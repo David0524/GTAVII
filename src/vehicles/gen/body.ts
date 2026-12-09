@@ -552,7 +552,9 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   for (const e of m.extras) {
     if (e === 'taxiLight') {
       b.box('trim', 0, roofTop + 0.02, roofMidZ - 0.1, 0.62, 0.04, 0.24);
-      b.box('white', 0, roofTop + 0.13, roofMidZ - 0.1, 0.56, 0.18, 0.2);
+      // housing in the body colour with a chrome cap; the lit faces are the two sign decals
+      b.box('paint', 0, roofTop + 0.13, roofMidZ - 0.1, 0.56, 0.18, 0.2);
+      b.box('chrome', 0, roofTop + 0.226, roofMidZ - 0.1, 0.57, 0.012, 0.21);
       for (const f of [-1, 1]) decals.push({ kind: 'taxiSign', pos: [0, roofTop + 0.13, roofMidZ - 0.1 + f * 0.102], normal: [0, 0, f], w: 0.54, h: 0.16 });
     } else if (e === 'bubble') {
       const segs = lod === 0 ? 14 : 8;
@@ -773,7 +775,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const geo = split.parts[i];
       if (!geo.index || geo.index.count < 3) return;
       const hingeZ = Math.min(r.z0, r.z1); // the front seam (the car faces -z): doors open front-hinged
-      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.045, [r.side, 0, 0], { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome'], rim: 'shut' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
+      doors.push({ side: r.side, z0: Math.min(r.z0, r.z1), z1: Math.max(r.z0, r.z1), geo: withInnerSkin(geo, 'interior', truckCabDoors ? 0.02 : 0.03, [-r.side, 0, 0], /* inward; only the outer panel gets a skin, the card, armrest and pull stay where the cabin put them */ { skip: ['glass', 'glassF', 'glassB', 'glassL', 'glassR', 'chrome', 'interior', 'seat', 'trim'], rim: 'shut' }), hinge: [r.side * (sideX(r.sFront, (m.sillY + m.beltY) / 2) + 0.01), (m.sillY + m.beltY) / 2, hingeZ] });
     });
   }
   // ---------------------------------------------------------------- deck (trunk) lid: its own part on notchbacks
@@ -990,10 +992,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       const face = new THREE.Matrix4().makeTranslation(x, panelY, panelZ).multiply(new THREE.Matrix4().makeRotationX(-0.12));
       b.add('chrome', new THREE.TorusGeometry(r, 0.006, 6, 24), face.clone());
       b.add('gauge', new THREE.CircleGeometry(r * 0.96, 24).translate(0, 0, -0.002), face.clone()); // faces the driver (+z)
-      for (let k = 0; k <= 8; k++) {
-        const t = -2.3 + (k / 8) * 4.6;
-        b.add('trim', new THREE.BoxGeometry(0.003, r * 0.18, 0.002).translate(0, r * 0.78, 0.001).applyMatrix4(new THREE.Matrix4().makeRotationZ(t)), face.clone());
-      }
+      // ticks and numerals are in the dial face texture (materials.ts dialFace)
       b.add('needle', new THREE.BoxGeometry(0.004, r * 0.8, 0.002).translate(0, r * 0.38, 0.003).applyMatrix4(new THREE.Matrix4().makeRotationZ(-1.1 + dx * 3)), face.clone());
     }
     // centre stack: radio with a chrome face and two knobs, heater slider panel below
@@ -1095,6 +1094,35 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         b.box('chrome', sx * (hw + 0.018), belt - 0.07, zz - 0.25, 0.01, 0.02, 0.09); // door pull
       }
       b.box('chrome', sx * (hw + 0.02), belt - 0.03, hip - 0.25, 0.012, 0.008, 0.14); // window crank
+    }
+    // door lock knobs on the sill top at the back of each door, and lap-belt buckles on the benches
+    for (const sx of [-1, 1]) for (const zz of [hip + 0.1, hip + 1.0]) if (zz < rearLimit - 0.1) {
+      b.add('chrome', new THREE.CylinderGeometry(0.006, 0.007, 0.04, 8), new THREE.Matrix4().makeTranslation(sx * (hw + 0.03), belt + 0.02, zz));
+    }
+    for (const bz of [hip + 0.02, hip + 0.97]) if (bz < rearLimit - 0.2) for (const sx of [-1, 1]) {
+      b.box('trim', sx * 0.08, belt - 0.15, bz, 0.035, 0.012, 0.1);      // webbing tail
+      b.box('chrome', sx * 0.08, belt - 0.145, bz - 0.06, 0.04, 0.01, 0.05); // buckle plate
+    }
+    if (m.cls === 'taxi') {
+      // fare meter on a stalk at the dash top, right of the cluster, its window facing the back seat,
+      // with the period "flag" arm on top (up = for hire)
+      const mx = d[0] + 0.32, my = belt + 0.2, mz = dashFace + 0.02;
+      b.add('chrome', new THREE.CylinderGeometry(0.01, 0.012, 0.1, 8), new THREE.Matrix4().makeTranslation(mx, belt + 0.11, mz));
+      b.box('trim', mx, my, mz, 0.2, 0.11, 0.12);
+      b.box('gauge', mx, my + 0.012, mz + 0.061, 0.15, 0.04, 0.002);   // fare window (lit with the panel)
+      b.box('chrome', mx, my - 0.03, mz + 0.061, 0.16, 0.008, 0.002);
+      b.box('chrome', mx + 0.09, my + 0.075, mz, 0.01, 0.05, 0.01);    // flag arm
+      b.box('indicator', mx + 0.09, my + 0.105, mz, 0.05, 0.032, 0.005); // the flag
+      // partition: a chrome-framed clear panel from the front seat back up to the headliner, a
+      // sliding money tray at the centre
+      const pz = hip + 0.22 + 0.12, py0 = belt + 0.22, py1 = g.roofY - 0.07;
+      if (py1 > py0 + 0.15) {
+        b.box('glass', 0, (py0 + py1) / 2, pz, hw * 1.7, py1 - py0, 0.006); // plain glass slot: it doesn't craze with the back window
+        for (const x of [-hw * 0.85, 0, hw * 0.85]) b.box('chrome', x, (py0 + py1) / 2, pz, 0.02, py1 - py0, 0.02);
+        for (const y of [py0, py1]) b.box('chrome', 0, y, pz, hw * 1.7, 0.02, 0.02);
+        b.box('trim', 0, belt + 0.12, pz, hw * 1.8, 0.2, 0.03);          // steel lower panel above the seat back
+        b.box('chrome', 0, belt + 0.2, pz + 0.03, 0.22, 0.015, 0.12);    // money tray
+      }
     }
     b.box('interior', 0, sill, (front + rearLimit) / 2, hw * 2 + 0.1, 0.03, len);
     b.box('interior', 0, sill + 0.09, (front + rearLimit) / 2, 0.24, 0.16, len * 0.9);

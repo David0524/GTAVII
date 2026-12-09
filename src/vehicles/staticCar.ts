@@ -99,7 +99,8 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
   const plateMat = new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
-  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); car.add(pm); }
+  const plateGeos: THREE.BufferGeometry[] = [];
+  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); car.add(pm); }
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
@@ -111,7 +112,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {
       root.removeFromParent();
-      decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose();
+      decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };

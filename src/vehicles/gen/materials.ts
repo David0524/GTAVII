@@ -199,6 +199,35 @@ function sidewallLetters(): THREE.Texture | null {
 }
 
 /**
+ * Instrument face: a near-black dial with white ticks over a 260° sweep and invented numerals
+ * (0-120), used both as the colour map (light markings on a dark face) and as the emissive map
+ * (only the markings glow when the panel lights are on). One face serves every dial.
+ */
+let dialTex: THREE.Texture | null | undefined;
+function dialFace(): THREE.Texture | null {
+  if (dialTex !== undefined) return dialTex;
+  if (typeof document === 'undefined') return (dialTex = null);
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d')!, R = N / 2;
+  g.fillStyle = '#121416'; g.fillRect(0, 0, N, N);
+  g.translate(R, R);
+  const a0 = (-220 * Math.PI) / 180, a1 = (40 * Math.PI) / 180; // canvas angles, clockwise from +x
+  g.strokeStyle = '#e8eee6'; g.lineCap = 'butt';
+  for (let k = 0; k <= 24; k++) {
+    const a = a0 + ((a1 - a0) * k) / 24, major = k % 4 === 0;
+    g.lineWidth = major ? 5 : 2.5;
+    const r0 = R * (major ? 0.7 : 0.78), r1 = R * 0.9;
+    g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke();
+  }
+  g.fillStyle = '#e8eee6'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let k = 0; k <= 6; k++) { const a = a0 + ((a1 - a0) * k) / 6; g.fillText(String(k * 20), Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5); }
+  g.font = 'bold 15px sans-serif'; g.fillText('MPH', 0, R * 0.34);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return (dialTex = t);
+}
+
+/**
  * Tyre detail. Wheels are lathed around local X, centred on the hub. Crown: tread blocks and
  * circumferential grooves. Sidewall: fine moulding rings and dust; with per-car `ext` also the
  * raised lettering band, kerb scuffs on the shoulder, and road dust that follows the car's dirt.
@@ -662,7 +691,9 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const indicator = lamp(0x8a4a08, 0xff8a10);
   const reverse = lamp(0xd8d6d0, 0xffffff);
   // instrument lighting (soft green-white behind the dials, orange needles) and the dome lamp
-  const gauge = lamp(0xd9d6cc, 0xa8f0c8); gauge.roughness = 0.5;
+  // dark faces with backlit markings, as in a real 1970s cluster (the markings glow, not the face)
+  const gauge = lamp(0x26292c, 0xa8f0c8); gauge.roughness = 0.35;
+  { const ft = dialFace(); if (ft) { gauge.color.setHex(0xffffff); gauge.map = ft; gauge.emissiveMap = ft; } }
   const needle = lamp(0xd2501a, 0xff6a20);
   const dome = lamp(0xe6e0d2, 0xfff0d6); dome.roughness = 0.4;
 
@@ -750,7 +781,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'headlamp': return 0xe8e4d8;
     case 'indicator': return 0x9a5a10;
     case 'reverse': return 0xd8d6d0;
-    case 'gauge': return 0xd9d6cc;
+    case 'gauge': return 0x26292c;
     case 'needle': return 0xd2501a;
     case 'dome': return 0xe6e0d2;
     case 'grille': return 0x0a0a0a;

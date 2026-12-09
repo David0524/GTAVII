@@ -79,12 +79,15 @@ export function headPoolTexture(): THREE.DataTexture {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
     const x = u * 5.5, z = v * 16 + 0.6; // metres from a point just behind the bumper
-    const r = Math.hypot(x * 1.6, z); // a little narrower than round
-    const ang = Math.atan2(Math.abs(x), z);
+    // US low beam: the pattern leans to the kerb (right, +x: the car faces -z) and reaches
+    // further on that side, so the cone axis skews ~4 deg right and the right half is longer
+    const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
+    const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
+    const ang = Math.atan2(Math.abs(xs), z);
     const cone = 1 - sstep(0.3, 0.62, ang);
     const radial = sstep(0.8, 3.2, r) * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
     let hot = 0;
-    for (const lx of [-0.7, 0.7]) { const rh = Math.hypot((x - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
+    for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
     const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
     const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
@@ -134,6 +137,8 @@ export interface LightCandidate {
   rear: { pos: THREE.Vector3; brake: boolean; reverse?: boolean } | null;
   /** Dome lamp inside the cabin (a door open, or switched on): a small warm fill. */
   dome?: { pos: THREE.Vector3 } | null;
+  /** Instrument panel lit (player's car only): a faint green spill on the cowl and the driver. */
+  dash?: { pos: THREE.Vector3 } | null;
   /** Rotating beacon (police / ambulance / fire): position, colour and the beam's current heading (rad). */
   beacon?: { pos: THREE.Vector3; color: number; angle: number } | null;
   dist2: number;
@@ -141,7 +146,10 @@ export interface LightCandidate {
 }
 
 export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number; beacons: number; domes: number }> = {
-  low: { spots: 1, glows: 1, beacons: 0, domes: 0 }, medium: { spots: 3, glows: 2, beacons: 1, domes: 1 }, high: { spots: 6, glows: 4, beacons: 2, domes: 2 }, ultra: { spots: 8, glows: 6, beacons: 3, domes: 2 },
+  // real spots: the player plus the ~3 nearest lit cars at most; everyone else keeps the decal pool.
+  // Forward shading evaluates every pooled light on every lit fragment whatever its range, so the
+  // count (fixed per tier, never changing at runtime) is the cost, not the range.
+  low: { spots: 1, glows: 1, beacons: 0, domes: 0 }, medium: { spots: 2, glows: 2, beacons: 1, domes: 1 }, high: { spots: 4, glows: 4, beacons: 2, domes: 2 }, ultra: { spots: 4, glows: 4, beacons: 2, domes: 2 },
 };
 
 /**
@@ -159,6 +167,7 @@ export class CarLightPool {
   tailIntensity = 0.8;
   reverseIntensity = 2.2;
   domeIntensity = 3;
+  dashIntensity = 0.04;
   private spots: THREE.SpotLight[] = [];
   private glows: THREE.PointLight[] = [];
   private domes: THREE.PointLight[] = [];
@@ -174,7 +183,9 @@ export class CarLightPool {
     this.object.name = 'vehicle-lights';
     const b = LIGHT_BUDGET[quality];
     for (let i = 0; i < b.spots; i++) {
-      const s = new THREE.SpotLight(0xfff0d0, 0, 55, 0.58, 0.6, 2);
+      // distance 0 (no cutoff, inverse-square only): a finite cutoff left these spots lighting
+      // nothing in the node renderer, so the player's headlamps glowed but threw no pool
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.58, 0.6, 2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);
@@ -191,7 +202,7 @@ export class CarLightPool {
       this.domes.push(p);
     }
     for (let i = 0; i < b.beacons; i++) {
-      const spot = new THREE.SpotLight(0xff2010, 0, 45, 0.32, 0.55, 1.6);
+      const spot = new THREE.SpotLight(0xff2010, 0, 0, 0.32, 0.55, 1.6);
       const fill = new THREE.PointLight(0xff2010, 0, 9, 2);
       this.object.add(spot, spot.target, fill);
       this.beacons.push({ spot, fill });
@@ -240,7 +251,14 @@ export class CarLightPool {
     for (const c of order) {
       if (!c.dome || di >= this.domes.length) continue;
       const p = this.domes[di++];
-      p.position.copy(c.dome.pos); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+      p.position.copy(c.dome.pos); p.color.setHex(0xffe0b0); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+    }
+    // a spare dome slot lights the player's instrument spill (only seen from the driver's seat)
+    for (const c of order) {
+      if (!c.dash || di >= this.domes.length) continue;
+      const p = this.domes[di++];
+      p.position.copy(c.dash.pos); p.color.setHex(0x9fe8c0); p.intensity = this.dashIntensity * groundLightLevel();
+      break;
     }
     for (; di < this.domes.length; di++) this.domes[di].intensity = 0;
     for (; si < this.spots.length; si++) this.spots[si].intensity = 0;

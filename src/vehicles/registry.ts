@@ -17,10 +17,12 @@ export const CLASS_MODELS: Record<VehicleClass, [string, number][]> = {
   taxi: [['bancroft_cab', 0.7], ['fareway', 0.3]],
   police: [['bancroft_patrol', 1]],
   bus: [['ct40', 1]],
-  // light commercials ride the nearest shared classes until 'pickup' and 'panel_van' are in the
-  // contract (ENGINE_REQUESTS: from vehicles 16)
-  box_truck: [['b60', 0.75], ['hauler', 0.25]],
-  step_van: [['walkin', 0.6], ['bandbox', 0.4]],
+  box_truck: [['b60', 1]],
+  step_van: [['walkin', 1]],
+  // vehicles 16 (accepted): the classes land in VEHICLE_CLASSES with the engine merge that takes
+  // these entries and sim's together; until then tsc flags these two keys, which is expected
+  pickup: [['hauler', 1]],
+  panel_van: [['bandbox', 1]],
   garbage: [['b80', 1]],
   // engine integration stopgap (sim request 8 classes added after the vehicles branch): vehicles to model these
   tow_truck: [['b60', 1]],
@@ -42,9 +44,6 @@ export const PROPOSED_CLASS_MODELS: Record<string, [string, number][]> = {
   van_coffee: [['van_coffee', 1]],
   /** Flatbed / stake-bed (Four Pianos foreshadow: piano under a tarp on W 35th St). */
   flatbed: [['stakebed', 1]],
-  /** Proposed shared classes (vehicles 16): half-ton pickup and full-size panel van. */
-  pickup: [['hauler', 1]],
-  panel_van: [['bandbox', 1]],
   /** Gas tanker (Moribund Oil / Ex-Oh Gas). */
   tanker: [['tanker', 1]],
 };

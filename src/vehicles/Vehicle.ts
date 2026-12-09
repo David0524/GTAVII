@@ -188,6 +188,7 @@ export class Vehicle implements Lightable {
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
   private lights = { head: false, hazard: false, beacon: false, dome: false };
   private candDome = { pos: new THREE.Vector3() };
+  private candDash = { pos: new THREE.Vector3() };
   private domeLocal: THREE.Vector3 | null = null;
   private brakeOverride: boolean | null = null;
   private t = 0;
@@ -301,7 +302,7 @@ export class Vehicle implements Lightable {
       badge.position.copy(ax).multiplyScalar(0.0165);
       badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax);
       this.steerPivot.add(badge);
-      this.hornBadge = { tex: bt, mat: bm };
+      this.hornBadge = { tex: bt, mat: bm, geo: badge.geometry };
     }
     g0.doors.forEach((d, i) => {
       const pivot = new THREE.Group();
@@ -702,6 +703,13 @@ export class Vehicle implements Lightable {
   get stash(): Trunk | null { return this.upgrades.includes('hiddenCompartment') ? (this._stash ??= { capacity: 4, items: [] }) : null; }
   private _stash: Trunk | null = null;
   private cbWhip: THREE.Mesh | null = null;
+  /** Remove the CB whip and free it (geometry and material of the whip and its loading coil). */
+  private setCbWhip(on: false) {
+    if (on || !this.cbWhip) return;
+    this.cbWhip.removeFromParent();
+    this.cbWhip.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.cbWhip = null;
+  }
   private applyModVisuals() {
     this.mats.u.tint.value = this.upgrades.includes('tintedGlass') ? 1 : 0;
     const cb = this.upgrades.includes('cbRadio');
@@ -716,7 +724,7 @@ export class Vehicle implements Lightable {
       whip.castShadow = true;
       this.object.add(whip);
       this.cbWhip = whip;
-    } else if (!cb && this.cbWhip) { this.cbWhip.removeFromParent(); this.cbWhip.geometry.dispose(); this.cbWhip = null; }
+    } else if (!cb && this.cbWhip) this.setCbWhip(false);
   }
 
   /**
@@ -1169,6 +1177,7 @@ export class Vehicle implements Lightable {
     const beacon = alive && this.lights.beacon && !!this.beaconLocal;
     const reverse = alive && this.physics.reverse && !this.components.taillamps;
     const dome = this.domeOn;
+    const dash = headOn && this.engine.running && (this.driverId === 'player' || this.isPlayer) && !!this.domeLocal;
     if (!headOn && !brake && !tail && !beacon && !reverse && !dome) return null;
     const g = this.asset.lod0;
     const c = this.cand;
@@ -1181,8 +1190,9 @@ export class Vehicle implements Lightable {
       const hs = g.lamps.head;
       let y = 0.7;
       if (hs.length) y = hs.reduce((a, p) => a + p[1], 0) / hs.length;
-      this.object.localToWorld(this.candHead.pos.set(0, y, g.minZ - 0.05));
-      this.object.localToWorld(this.candHead.target.set(0, y - 1.0, g.minZ - 14));
+      // just ahead of the bumper, so the car's own nose doesn't shadow the beam
+      this.object.localToWorld(this.candHead.pos.set(0, y + 0.05, g.minZ - 0.4));
+      this.object.localToWorld(this.candHead.target.set(0.7, y - 1.0, g.minZ - 14)); // a touch to the kerb (right)
       c.head = this.candHead;
     } else c.head = null;
     if (brake || tail || reverse) {
@@ -1191,6 +1201,7 @@ export class Vehicle implements Lightable {
       c.rear = this.candRear;
     } else c.rear = null;
     if (dome) { this.object.localToWorld(this.candDome.pos.copy(this.domeLocal!)); c.dome = this.candDome; } else c.dome = null;
+    if (dash) { const d = this.seatLocal('driver'); this.object.localToWorld(this.candDash.pos.set(d.x, d.y + 0.2, d.z - 0.66)); c.dash = this.candDash; } else c.dash = null;
     c.dist2 = this.object.position.distanceToSquared(cam);
     c.priority = this.driverId === 'player' || this.isPlayer ? 1 : 0;
     return c;
@@ -1244,7 +1255,9 @@ export class Vehicle implements Lightable {
     const headOn = alive && this.lights.head && !this.components.headlamps;
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
-    this.headPool.visible = night > 0.02 && headOn && !this.real.head;
+    // the decal pool stays under a real headlight too: the spot is a round cone that lights kerbs
+    // and cars, the decal gives the wide, flat low-beam spread a circular cone can't
+    this.headPool.visible = night > 0.02 && headOn;
     this.rearPool.visible = night > 0.02 && (brake || tail) && !this.real.rear;
     const gm = groundLightMats();
     this.rearPool.material = brake ? gm.brake : gm.tail;
@@ -1461,7 +1474,7 @@ export class Vehicle implements Lightable {
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
-  private hornBadge: { tex: THREE.Texture; mat: THREE.Material } | null = null;
+  private hornBadge: { tex: THREE.Texture; mat: THREE.Material; geo: THREE.BufferGeometry } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
@@ -1764,7 +1777,8 @@ export class Vehicle implements Lightable {
     (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
     (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
     (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
-    for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.head ? 1.2 : 0;
+    // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
+    for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && (this.lights.head || this.engine.running) ? 1.2 : 0;
     if (this.beaconMat) {
       const phase = (this.t * 2.4) % 1;
       this.beaconMat.emissiveIntensity = alive && this.lights.beacon ? (phase < 0.35 ? 6 : 0.3) : 0.05;
@@ -1873,7 +1887,9 @@ export class Vehicle implements Lightable {
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
-    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); }
+    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); this.hornBadge.geo.dispose(); }
+    this.scuffs.geometry.dispose();
+    this.setCbWhip(false);
     for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
