@@ -20,6 +20,8 @@ import { chooseRouteFor, occInsertV, occRemoveV } from './traffic';
 export interface Contra { pts: Float32Array; cum: Float32Array; len: number; slow: [number, number][]; exitLane: number; exitS: number; stuck: number }
 
 const tried = new WeakMap<Vehicle, { link: number; t: number }>();
+/** when each car last went the wrong way: one run per car per 30 s (a run every block read as a car that ignores one-ways) */
+const lastRun = new WeakMap<Vehicle, number>();
 /** Why wrong-way runs were or weren't taken (sim.debugContraflow(); gameplay's pursuit harness). */
 export const contraStats: Record<string, number> = {};
 const why = (k: string) => { contraStats[k] = (contraStats[k] ?? 0) + 1; return false; };
@@ -44,6 +46,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const tr = tried.get(v); if (tr && tr.link === v.link && S.t - tr.t < 1) return false; // (re-checked each second while in reach of the corner)
   tried.set(v, { link: v.link, t: S.t });
   contraStats.considered = (contraStats.considered ?? 0) + 1;
+  if (S.t - (lastRun.get(v) ?? -1e9) < 30) return why('cooldown');
   const J = L.endJ; if (J < 0) return why('noEndJunction');
   // the run leaves the lane's queue: nobody may be ahead of us on the rest of our own lane, unless they've pulled
   // over for the siren far enough to drive past (the same clearance the run itself keeps once stuck: 0.1 m)
@@ -64,7 +67,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
     const glen = net.len[lanes[0]]; if (glen < 30 || glen > 260) { reason = 'blockLength'; continue; }
     const A = G0.startJ; if (A < 0) continue;
     const ax = net.g.junctions[A].x, az = net.g.junctions[A].z;
-    if (hyp(gx - ax, gz - az) > dJ - 20) { reason = 'notCloser'; continue; } // must bring it closer
+    if (hyp(gx - ax, gz - az) > dJ + 15) { reason = 'notCloser'; continue; } // a quick pre-filter only: the route cost below decides (it must save 40-80 m); a far end level with this corner can still be the short way round
     // a clear lane at our end (nobody queued at the line we drive into), the one nearest the middle of the road
     let lane = -1;
     for (let i = lanes.length - 1; i >= 0; i--) { const l = lanes[i]; if (!S.occ[l].some((w) => w.s > net.len[l] - 30)) { lane = l; break; } }
@@ -78,7 +81,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
     }
   }
   if (!best) return why(reason);
-  contraStats.taken = (contraStats.taken ?? 0) + 1; void cand;
+  contraStats.taken = (contraStats.taken ?? 0) + 1; void cand; lastRun.set(v, S.t);
   // the path: into the lane at our end, up it against traffic, round into the exit lane
   const G = net.g.links[best.lane].pts, X = net.g.links[best.exit].pts, P = L.pts;
   const out: number[] = [P[P.length - 2], P[P.length - 1]];
