@@ -175,10 +175,24 @@ export class Interiors {
     return null;
   }
 
+  /** NPC role slots in world space (sim occupancy): every SlotOut field passes through (pose, line, order, serves, prio,
+   *  hours, tag, walk, booth); yaw is the world facing, (sin yaw, cos yaw), the same convention as local. */
   slots(interiorId: string) {
     const L = this.live.get(interiorId); if (!L) return [];
     const hy = this.frameYaw(L);
-    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { id: s.id, role: s.role, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+    return L.built.slots.map((s) => { const v = new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(L.matrix); return { ...s, x: v.x, y: v.y, z: v.z, yaw: this.toWorldHeading(L, s.yaw, hy) }; });
+  }
+  /** World floor points just inside each street door (0.6 m in from the closed leaf's middle): where served customers
+   *  walk out and arrivals walk in (sim occupancy). */
+  streetDoors(interiorId: string): { id: string; x: number; y: number; z: number }[] {
+    const L = this.live.get(interiorId); if (!L) return [];
+    return L.built.doors.filter((d) => d.street).map((d) => {
+      const mx = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, mz = d.hinge[2] - Math.sin(d.yaw) * d.w / 2;
+      let nx = Math.sin(d.yaw), nz = Math.cos(d.yaw);   // perpendicular to the leaf; point it into the door's interior cell
+      const c = L.built.cells[d.cellA]; if (c && ((c.box[0] + c.box[3]) / 2 - mx) * nx + ((c.box[2] + c.box[5]) / 2 - mz) * nz < 0) { nx = -nx; nz = -nz; }
+      const v = new THREE.Vector3(mx + nx * 0.6, d.hinge[1], mz + nz * 0.6).applyMatrix4(L.matrix);
+      return { id: d.id, x: v.x, y: v.y, z: v.z };
+    });
   }
   /** World state for story decor (content/foreshadow.json): the engine/mission runtime installs this. */
   private story: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' } = { flag: () => false, quest: () => 'unmet' };
