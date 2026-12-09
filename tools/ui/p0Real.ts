@@ -49,7 +49,9 @@ await withServer(async (base) => {
     await shot('2_armed', armed);
     await ev(page, `window.__T74.ui.show('weapons');`); await page.waitForTimeout(2500);
     await shot('3_wheel', 'wheel open');
-    await page.keyboard.press('Escape').catch(() => {}); await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
+    // close it the way that device would: a tap on the lit slot on a phone (a key press would switch the game to keyboard), Esc on a desktop
+    if (touch) await ev(page, `document.querySelector('.u-weapons .ws-slot.is-focus, .u-weapons .ws-slot.eq')?.click();`); else await page.keyboard.press('Escape').catch(() => {});
+    await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
     log.push('after wheel ' + await page.evaluate(() => JSON.stringify({ body: document.body.className, modal: [...document.querySelectorAll('.u-weapons, .t74-modal, [class*="u-"]')].filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > innerWidth * .9 && e.getBoundingClientRect().height > innerHeight * .9).map((e) => e.className.slice(0, 60)), canvasFilter: (document.querySelector('canvas') as HTMLCanvasElement | null)?.style.filter ?? '', backdrop: (document.querySelector('#backdrop') as HTMLElement | null)?.style.cssText.slice(0, 80) ?? '' })));
     console.log(name, 'after wheel', log[log.length - 1]);
     // 3. heat: a shot fired in the open, through gameplay's own crime → witnesses → police; then a dispatch line
