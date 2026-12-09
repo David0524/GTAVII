@@ -363,6 +363,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   const pos = new Float32Array(n * 3);
   // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
   // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
+  const bandW = new Float32Array(n);
   const nrmOut = Float32Array.from(h.nrm), BAND_NRM = !(typeof location !== 'undefined' && location.search.includes('bandnrm0'));
   for (let v = 0; v < n; v++) {
     let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
@@ -375,6 +376,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
       const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
+      bandW[v] = w;
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
         // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
@@ -398,7 +400,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
     const NB = 48, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;
     for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
-    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)); }
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
