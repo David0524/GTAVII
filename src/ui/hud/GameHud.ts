@@ -49,6 +49,8 @@ export class GameHud {
   private sub: HTMLElement;
   private subT = 0;
   private radioT = 0;
+  /** a voiced ambient line (audio's dispatch scanner) is up: the printed radio line stays down (one police caption at a time) */
+  private ambT = 0;
   private heatPhase: HeatView['phase'] = 'none';
   private idleT = 0;
   private lastPos = { x: NaN, z: NaN };
@@ -198,6 +200,7 @@ export class GameHud {
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
+    this.ambT = Math.max(0, this.ambT - dt);
 
     // DOM elements (clock, cash, weapon, health, location, route call-outs) update at 30 Hz; the
     // minimap below stays at full rate so the map never judders against the camera.
@@ -365,7 +368,7 @@ export class GameHud {
 
   /** Dispatch on the air: printed like a caption for as long as it's spoken (no information audio-only), then gone. */
   radio(line: string, seconds?: number) {
-    if (this.mode('hudRadio') === 'off') return;
+    if (this.mode('hudRadio') === 'off' || this.ambT > 0) return;
     const said = seconds ?? Math.min(9, Math.max(3, line.split(/\s+/).length * 0.32 + 1.4));
     this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = said;
   }
@@ -381,6 +384,7 @@ export class GameHud {
 
   /** Subtitle (N3 channels). Respects mode (off / scene only / all), names, colours, background, size. */
   subtitle(speaker: string, text: string, channel: 'scene' | 'ambient' = 'scene', seconds = Math.max(2.2, text.length / 14)) {
+    if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const mode = uiSettings.get('subtitleMode');
     if (!uiSettings.get('subtitles') || mode === 'off' || (mode === 'scene' && channel === 'ambient')) return;
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
