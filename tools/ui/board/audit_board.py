@@ -154,3 +154,22 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA VI and V put contacts, jobs and the map on a phone; RDR2 has Arthur\'s journal. A 1974 lead has neither a phone nor a sketchbook: a pocket notebook carries the same jobs (who, what work, where) in the lead\'s own hand, and its addresses drive the same waypoint.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_09.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 10: HUD pass 3 items 5-6: the map drawer and waypoint, settings with a live preview (and the taller phone mirror)
+P10 = [('map/map_wp_phone', 'Map, iPhone: legend shut, the waypoint said plainly, Remove waypoint'), ('map/map_drawer_phone', 'Map, iPhone: the legend pulled out'),
+       ('map/map_place_phone', 'A place: Set waypoint'), ('map/map_place_set_hd', 'The same place once set: Remove waypoint (1080p)'),
+       ('set/settings_subs_hd', 'Settings 1080p: slider bars, preview line with a live caption'), ('set/settings_subs_phone', 'Settings iPhone: 50px rows, the preview opens under the row'),
+       ('set/settings_display_phone', 'Brightness: the six-step card at the value'), ('set/clothes_phone', 'Tailor iPhone: mirror swatch ~40% taller')]
+page = Image.new('RGB', (W, 100 + 4 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Map and settings (HUD pass 3, items 5-6)', font=f_h, fill=(240, 240, 240))
+for k, (p, label) in enumerate(P10):
+    im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 4 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('Map', 'On the phone the legend is a drawer: shut, it is one line (Legend · 6 known · 3 new ›) plus the waypoint and Me / Remove waypoint. A place card takes the whole panel while it is open, so its actions are never pushed off; it says Set waypoint, or Remove waypoint when the waypoint is already on it. The card was zoomed twice at 1080p (2.25x); fixed.'),
+    ('Settings', 'Ranges carry a bar. Under the rows sits one preview line for the focused option: what it does, "Applies when ..." for options not live yet, and a live sample where you can see the result: a caption with your size, background, name and colour; the brightness steps; the touch buttons at your size and opacity. On the phone rows are 50px with one line each, and the preview opens under the row.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 keep a description box under the settings list and draw ranges as bars; GTA VI keeps the same shape, quieter. Their maps keep the legend to the side and toggle the waypoint on the same button. Ours follows that grammar in our own type and colours, no Rockstar assets; the phone drawer is ours, for a 390px-tall screen.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_10.jpg'); page.save(out, quality=82); print(out)
