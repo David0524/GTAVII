@@ -19,7 +19,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 
-interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean }
+interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
   id: string; unit: UnitRec; b: BuildingIdx; built: BuiltInterior;
   group: THREE.Group; matrix: THREE.Matrix4; inv: THREE.Matrix4;
@@ -95,6 +95,20 @@ export class Interiors {
     }
     return d;
   }
+  /**
+   * Gameplay's door action (DoorsBinding.open): hold a door open for 8 s so the player can walk through, on top of the
+   * auto-open within 1.7 m. `id` is a doorsForChunk record id (a unit id: its street door) or a full door id
+   * ('<unit>:street', '<unit>:basement', ...). Locked doors stay shut. Returns false if no door matches (an interior not
+   * streamed in yet is remembered and opened when it loads).
+   */
+  openDoor(id: string): boolean {
+    const until = performance.now() + 8000, want = id.includes(':') ? id : `${id}:street`;
+    let hit = false;
+    for (const L of this.live.values()) for (const d of L.doors) if (d.out.id === want) { d.forced = until; hit = true; }
+    if (!hit && this.units.has(want.split(':')[0])) { this.pendingOpen.set(want, until); return true; }
+    return hit;
+  }
+  private pendingOpen = new Map<string, number>();
   unit(id: string) { return this.units.get(id); }
   allUnits() { return this.units.values(); }
 
@@ -409,7 +423,8 @@ export class Interiors {
       d.locked = d.out.locked || (d.out.street && shop && !open);
       const hx = d.out.hinge[0] + Math.cos(d.out.yaw) * d.out.w / 2, hz = d.out.hinge[2] - Math.sin(d.out.yaw) * d.out.w / 2;
       const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && Math.abs(pl.y - d.out.hinge[1]) < 1.5;
-      d.target = near && !d.locked ? 1 : 0;
+      const po = this.pendingOpen.get(d.out.id); if (po !== undefined) { d.forced = po; this.pendingOpen.delete(d.out.id); }
+      d.target = (near || (d.forced ?? 0) > performance.now()) && !d.locked ? 1 : 0;
       const prev = d.open;
       d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 2.4);
       if (d.open !== prev) d.obj.rotation.y = d.out.yaw + d.out.swing * easeDoor(d.open) * 1.7;
