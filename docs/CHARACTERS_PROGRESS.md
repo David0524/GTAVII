@@ -2403,3 +2403,10 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Board 110's night row was printed at ×3, which exaggerated the shift.
   - Transmission is not the cause: the effective head term 0.5 × 0.1 × skin ≈ 0.033 red matches the body's 0.12 × 0.6 × 0.45 ≈ 0.032.
   - Open: the darker seam line at night.
+- **Albertine's torn left neck (board 110).**
+  - **Cause.** The tear was the head's stitched band standing out as a fin over the lapel. At the sides, the neck profile's ring window and the outermost ray hit both reached the trapezius. The band was laid out to shoulder radius there.
+  - **Fix.** Toward a shoulder (|sin| of the angle > 0.6), the profile radius is capped at the row's median (`?ringcap=`, default 1.0). The ray hit is capped at the profile + `?hitslack=` mm (default 0).
+  - **Result.** The fin is down to a small residual wedge.
+  - **Rejected.** A tighter 0.95 cap round the whole neck removed the wedge entirely, but opened 16 head and 11 body edges on Mi-sook.
+  - **Things that did not help.** A pull-in above the band (it cracked the neck), capping the 10 mm drop's flare, and limiting the keep-neck radius.
+  - **Tests.** Seam tests unchanged: Marjorie, Mi-sook and Odessa have 0 edges; Albertine 2 body edges (known); Mei-lin 4 (known). Albertine's tone ΔE is 5.19, down from 6.6.

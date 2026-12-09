@@ -253,6 +253,8 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 4) / 1000;
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
+const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
+const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -270,6 +272,8 @@ export type HeadFace = NonNullable<ReturnType<typeof headFaceExtents>>;
  */
 export interface NeckData { r: Float32Array; y0: number; y1: number; cx: number; cz: number }
 const NA = 32, NY = 8;
+/** the bin's direction points to the side (toward a shoulder): |sin| of its angle round the neck > 0.6 */
+const sideA = (a: number) => Math.abs(Math.sin(((a + 0.5) / NA) * 2 * Math.PI - Math.PI)) > 0.6;
 /** ?oldneck=1: the previous ICT neck stitch (tall-window profile, 35 mm band, no tuck), for A/B */
 export const OLD_NECK = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** Raw neck profile (transferable from the build worker). */
@@ -289,6 +293,7 @@ export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: num
     r[b * NA + a] = Math.max(r[b * NA + a], Math.hypot(x, z));
   }
   for (let it = 0; it < 4; it++) for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) if (!r[b * NA + a]) r[b * NA + a] = Math.max(r[b * NA + (a + 1) % NA], r[b * NA + (a + NA - 1) % NA], b > 0 ? r[(b - 1) * NA + a] : 0);
+  if (RING_CAP > 0) for (let b = 0; b < NY; b++) { const row = r.subarray(b * NA, (b + 1) * NA), med = Float32Array.from(row).sort()[NA >> 1]; for (let a = 0; a < NA; a++) if (sideA(a)) row[a] = Math.min(row[a], med * RING_CAP); }
   if (ring && !OLD_NECK) {
     const r1 = new Float32Array(NA);
     for (let k = 0; k < pos.length / 3; k++) {
@@ -300,6 +305,9 @@ export function neckProfileData(pos: Float32Array, joints: Float32Array, y0: num
       r1[a] = Math.max(r1[a], Math.hypot(x, z));
     }
     for (let it = 0; it < 6; it++) for (let a = 0; a < NA; a++) if (!r1[a]) r1[a] = Math.max(r1[(a + 1) % NA], r1[(a + NA - 1) % NA]);
+    // no further out than RING_CAP × the median radius: at the side the ring's window took in the trapezius, and the
+    // head's band was stitched out to it as a fin over Albertine's lapel (board 110 'torn edge'). ?ringcap=0 off
+    if (RING_CAP > 0) { const med = Float32Array.from(r1).sort()[NA >> 1]; for (let a = 0; a < NA; a++) if (sideA(a)) r1[a] = Math.min(r1[a], med * RING_CAP); }
     // a light smoothing round the neck (single stray vertices)
     const sm1 = r1.map((v, a) => (r1[(a + NA - 1) % NA] + 2 * v + r1[(a + 1) % NA]) / 4);
     for (let b = 0; b < NY; b++) for (let a = 0; a < NA; a++) r[b * NA + a] = sm1[a];
@@ -329,6 +337,9 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
     let best = -1, bn: [number, number, number] | undefined;
+    // and, toward a shoulder, the ray's hit no further out than that profile + HIT_SLACK (the outermost hit within 12 cm
+    // could be the trapezius). ?hitslack= mm
+    const tMax = s.r > 0 && RING_CAP > 0 && Math.abs(dx) > 0.6 ? Math.min(0.12, s.r + HIT_SLACK) : 0.12;
     for (let i = 0; i < T.length; i += 9) {
       // ray (cx, y, cz) + t (dx, 0, dz) against the triangle (Möller–Trumbore)
       const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
@@ -339,7 +350,7 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
       const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
       if (v < 0 || u + v > 1) continue;
       const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (tt > 0.01 && tt < 0.12 && tt > best) { best = tt; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
+      if (tt > 0.01 && tt < tMax && tt > best) { best = tt; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
     }
     return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn } : s;
   };
