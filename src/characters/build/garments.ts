@@ -631,10 +631,21 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
   }
 }
 
-function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number }, off: number) {
+function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number; bow?: boolean }, off: number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const y = ctx.F.y;
   const m = fabricMat(t, KIND.cloth);
+  if (t.bow) {
+    // a bow tie at the collar: two wings pinched at a knot (ushers, bellhops), ~10 cm across, 4 cm tall at the tips
+    const yc = y.neck - 0.004, r = 0.16, half = t.width / 2;
+    const cols = 9, rows: [number, number, number][][] = [];
+    for (let i = 0; i <= cols; i++) {
+      const u = i / cols * 2 - 1, au = Math.abs(u), hh = 0.006 + 0.016 * Math.pow(au, 0.8);
+      rows.push([tr.at(yc + hh, (u * half) / r, off + 0.012 - au * 0.004), tr.at(yc - hh, (u * half) / r, off + 0.012 - au * 0.004)]);
+    }
+    ribbon(ctx, mb, rows, m, false, 0.006);
+    return;
+  }
   const top = y.neck + 0.005, bottom = y.waist + 0.03;
   const rows: [number, number, number][][] = [];
   const steps = 14;

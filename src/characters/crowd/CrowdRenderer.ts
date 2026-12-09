@@ -22,6 +22,7 @@ import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
 import { computeTemplate, type TemplateSpec, type TemplateResult } from './templateBuild';
 import { crowdMaterial, ATLAS_ROWS, CROWD_PALETTE, PALETTE_ACCENTS } from './crowdMaterial';
+import { occupantClass, OCCUPANT_CLASS_ROLE } from '../wardrobe/outfit';
 /** A palette index from a hash in [0,1): accents (the last PALETTE_ACCENTS) 8% in all, the rest even; not `avoid`. */
 export function paletteIndex(u: number, avoid = -1): number {
   const n = CROWD_PALETTE.length, base = n - PALETTE_ACCENTS;
@@ -55,6 +56,8 @@ export interface AgentView {
   id: number; archetype: string; variant: number; x: number; y: number; z: number; yaw: number; speed: number; state: string;
   /** sim PedView.carry: what the ped holds ('frank', 'pretzel', 'coffee', 'newspaper', ...); '' or undefined = nothing */
   carry?: string;
+  /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
+  pose?: string;
 }
 
 /**
@@ -93,6 +96,8 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
     if (moving && /vendor|cart|push|arriv|clos/.test(s + arch) && /cart|vendor|grocer|news|flower/.test(arch)) return { crowd: 'push', near: 'push_cart' };
     if (!moving && /monte_dealer/.test(arch)) return { crowd: 'deal', near: 'deal_cards' };
   }
+  // in bed (occupancy pose 'lie': its state is 'down'): the bed pose, not knocked down on the pavement
+  if (a.pose === 'lie' && (/^down/.test(s) || s === 'idle')) return { crowd: 'lie_bed', near: 'lie_bed' };
   // bumps (sim MOVEMENT states): these win over everything else
   if (/^down/.test(s)) return { crowd: 'down', near: 'down' };
   if (/getup|get_up/.test(s)) return { crowd: 'get_up', near: 'get_up' };
@@ -202,7 +207,8 @@ export class CrowdRenderer {
     this.q = QUALITY[opts.quality];
     // atlas columns of 1024 frames sized to the tier's template pool (~720 frames per template with CORE_CLIPS + a share of
     // the actions, 800 with headroom); 23 bones × 3 texels × 8 B per frame: low ~9.6 MB … ultra ~33 MB of half-float texture
-    const cols = Math.ceil((this.q.templates * 800) / ATLAS_ROWS) + 1;
+    const occN = Object.keys(OCCUPANT_CLASS_ROLE).length * (opts.quality === 'low' ? 1 : 2);
+    const cols = Math.ceil(((this.q.templates + occN) * 800) / ATLAS_ROWS) + 1;
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
@@ -218,6 +224,9 @@ export class CrowdRenderer {
     this.toBuild.push(...order);
     this.plan = [];
     for (const f of FAMILIES) for (let i = 0; i < Math.max(1, Math.round(this.q.templates * f.share)); i++) this.plan.push(f);
+    // interior occupants (sim occupancy, npc.occupant.<role>): their work dress per class (nurses' whites, tellers' office
+    // dress, ushers' jackets...), planned up front (the atlas's CPU copy goes once the pool is complete) and built last
+    for (const [, role] of Object.entries(OCCUPANT_CLASS_ROLE)) for (let k = 0; k < (opts.quality === 'low' ? 1 : 2); k++) { this.toBuild.push(this.plan.length); this.plan.push({ kind: 'general', archetype: `npc.occupant.${role}` }); }
     // hand carts for garment workers (one instanced draw)
     this.carts = new THREE.InstancedMesh(cartGeometry(), new THREE.MeshStandardNodeMaterial({ color: 0x5a4a3a, roughness: 0.8 }), Math.max(8, Math.ceil(opts.max * 0.15)));
     this.carts.count = 0; this.carts.frustumCulled = false;
@@ -249,6 +258,11 @@ export class CrowdRenderer {
   /** Template index for an agent over the full plan: its archetype's templates, else its family's, else general. */
   private wantedTemplate(a: AgentView): number {
     let ids = this.planCache.get(a.archetype);
+    if (!ids && a.archetype.includes('occupant.')) {
+      // occupants: the templates of their role's class (a triage nurse wears a nurse's template)
+      const cls = occupantClass(a.archetype);
+      if (cls) { for (let i = 0; i < this.plan.length; i++) this.planArch[i] ??= this.templateSpec(i).arch; const byC = this.plan.map((_, i) => i).filter((i) => (this.planArch[i] ?? '').includes('occupant.') && occupantClass(this.planArch[i]!) === cls); if (byC.length) { ids = byC; this.planCache.set(a.archetype, ids); } }
+    }
     if (!ids) {
       for (let i = 0; i < this.plan.length; i++) this.planArch[i] ??= this.templateSpec(i).arch;
       const byA = this.plan.map((_, i) => i).filter((i) => this.planArch[i] === a.archetype || this.planArch[i] === `npc.${a.archetype}`);
@@ -267,7 +281,7 @@ export class CrowdRenderer {
     // general templates take turns dressing as registered narrative archetypes (street ones, by density)
     let arch = fam.archetype;
     const street = this.registry?.all.filter((d) => !d.scripted && (d.density?.day ?? 0) + (d.density?.night ?? 0) > 0) ?? [];
-    if (fam.kind === 'general' && street.length) arch = street[i % street.length].id;
+    if (fam.kind === 'general' && street.length && !fam.archetype) arch = street[i % street.length].id;
     const ctx = (this.registry?.outfitContext(arch) ?? { archetype: arch }) as Record<string, unknown>;
     return { i, seed, kind: fam.kind, ctx, police: fam.kind === 'police', actions: this.q.actions, kits: this.kits, arch: arch ?? fam.kind };
   }
@@ -310,7 +324,7 @@ export class CrowdRenderer {
     for (const l of lods) this.object.add(l.mesh);
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
-    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` };
+    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }

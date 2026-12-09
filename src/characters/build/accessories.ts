@@ -107,6 +107,10 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       break;
     }
     // a woman's small felt hat (1960s-70s pillbox): a short round crown perched on top of the set hair, not head-sized
+    // a starched nurse's cap (1970s): a small white folded cap set back on the crown, its brim flared and turned up
+    case 'nurseCap':
+      lathe(mb, [c[0], c[1] + 0.05, c[2] - 0.035], rx * 0.5, rz * 0.42, [[1.0, -0.004], [1.12, 0.012], [1.22, 0.026], [1.18, 0.03], [0.6, 0.032], [0, 0.033]], seg, m, J);
+      break;
     case 'pillbox':
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
       // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
