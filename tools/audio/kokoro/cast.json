@@ -1,0 +1,15 @@
+{
+  "_doc": "Kokoro cast table (oversight 2026-12-09): one fixed stock voice and settings per named character. pitch is in semitones, applied after synthesis (a variation of the stock voice, never an imitation of anyone). Crowd speakers (bark pools) use the 'crowd' list, picked per line.",
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX (hexgrad/Kokoro-82M v1.0, Apache-2.0), kokoro-js 1.2.1, fp32",
+  "characters": {
+    "char.teddy_arce": { "voice": "am_michael", "speed": 1.0, "pitch": 0, "why": "34, Puerto Rican New Yorker, ex-patrolman; the lead's clearest male voice" },
+    "char.carl_mayhew": { "voice": "am_fenrir", "speed": 0.96, "pitch": -1, "why": "46, the older partner; deeper, a touch slower" },
+    "char.odessa_pruitt": { "voice": "af_sarah", "speed": 0.92, "pitch": -1, "why": "67, a neighbour with authority; slower, lower" },
+    "npc.stickup_man": { "voice": "am_puck", "speed": 1.05, "pitch": 0, "why": "out-of-work adult, desperate; quicker" }
+  },
+  "crowd": {
+    "women": [ { "voice": "af_bella", "speed": 1.0, "pitch": 0 }, { "voice": "af_nicole", "speed": 1.0, "pitch": 0 }, { "voice": "af_kore", "speed": 1.0, "pitch": 0 } ],
+    "men": [ { "voice": "am_puck", "speed": 1.0, "pitch": -2 }, { "voice": "am_michael", "speed": 1.05, "pitch": 2 }, { "voice": "am_fenrir", "speed": 1.0, "pitch": 1 } ]
+  },
+  "emotionSpeed": { "_doc": "speed multiplier per emotion (Kokoro has no emotion control)", "tired": 0.9, "weary": 0.9, "sad": 0.9, "low": 0.93, "quiet": 0.94, "inner": 0.94, "grave": 0.92, "warm": 0.97, "brisk": 1.06, "urgent": 1.1, "panicked": 1.12, "angry": 1.06, "alarmed": 1.08, "cheerful": 1.04, "friendly": 1.02, "impatient": 1.07 }
+}
