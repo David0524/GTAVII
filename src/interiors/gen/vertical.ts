@@ -371,7 +371,9 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     const dx0 = L.x0 + 0.2, dx1 = dx0 + 0.9;
     // front wall (toward the lobby / floor) with the stair door, both faces
     k.wall(L.x1, L.zs, L.x0, L.zs, y0, y0 + L.fh, wall, 1, [{ s0: L.x1 - dx1, s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0.15 }]);
-    k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    // the face toward the floor beyond: only where a floor is built to see it from (a locked floor has no hall behind its door;
+    // the climb itself goes through the compartment, which stays whole)
+    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
