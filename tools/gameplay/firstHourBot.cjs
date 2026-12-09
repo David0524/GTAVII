@@ -597,6 +597,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   }
 
   // ------------------------------------------------------------------ table + contact sheet
+  // an empty capture must never pass (oversight: gl6's 'no held lines' was an empty log): dialogue ran, 0 lines = FAIL
+  try { await drainLines(true); await drainEnds(); } catch {}
+  { const nLines = (() => { try { return fs.readFileSync(linesFile, 'utf8').split('\n').filter((x) => x.includes('"text"')).length; } catch { return 0; } })();
+    const nEnds = (() => { try { return fs.readFileSync(endsFile, 'utf8').split('\n').filter(Boolean).length; } catch { return 0; } })();
+    const dlgSteps = steps.filter((x) => /dialogue/.test(x.step)).length;
+    steps.push({ step: 'dialogue capture', pass: nLines > 0 || dlgSteps === 0, objectivePass: true, t: +el().toFixed(0), shot: null, notes: `${nLines} lines in lines.jsonl, ${nEnds} engine endings, over ${dlgSteps} dialogue steps`, issues: nLines > 0 || dlgSteps === 0 ? [] : [{ owner: 'bot', what: 'dialogue ran but no line was captured: the held-line checks did not run' }] });
+    log(`${nLines > 0 || dlgSteps === 0 ? 'PASS' : 'FAIL'} dialogue capture ${nLines} lines, ${nEnds} endings, ${dlgSteps} dialogue steps`); }
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
     ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
   clearInterval(diagTimer);
