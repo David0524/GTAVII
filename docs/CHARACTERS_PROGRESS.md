@@ -2356,3 +2356,15 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Still visible at 1200 px.**
   - Mi-sook: a hard horizontal band where the neck meets the shirt collar. The tone metric doesn't measure it yet (fewer than 4 skin-both-sides probes).
   - Marjorie: a saw-tooth collar edge (the collar-edge item).
+
+### P0: the flesh patch in Mi-sook's shirt V (oversight board 108) — shot 109
+- **What it was.** Not a clip-through of the shirt. The baked head's bottom edge ends in a hard horizontal line in the open collar's V. Below it, our own neck skin renders darker, lit only by the fill in the close-up set. Together they read as a flat flesh rectangle.
+- **Checked and ruled out.**
+  - The kept neck depth (`?neckkeep`).
+  - The neck drop (`?neckdrop=0`).
+  - The head's shadow (`?hshadow0`).
+  - Alpha-to-coverage, which cuts hard in non-MSAA/software paths.
+  - Alpha blending, which shows no fade with the skin material yet (`?edgeblend`).
+- **Fix.** The packed head dissolves over its bottom 10 mm, measured per angle round the neck from its own lowest skin point (`?edgefade=` mm). The dissolve is a screen-space dithered threshold, which works without MSAA. Our neck shows through, so the hard line is gone.
+- **Remaining (honest).** A thin speckle line where our neck under the head renders darker than the head. Lighting parity between the two skin draws is the proper fix.
+- Tests: 26 pass, 0 fail, 5 todo. Albertine's seam tone is 6.46 (from 6.63).
