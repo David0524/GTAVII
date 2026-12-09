@@ -68,7 +68,7 @@ MARQUEES = [
 
 
 SOURCES = OUT / "sources"   # other chats' requests, transcribed by narrative: sources/<owner>.json = [{id,file,owner,use,aspect,size,prompt,text,accept,priority}]
-FINAL = False               # stays False while vendor carts (prop owner) and UI portraits (UI) wait; sign slots are final
+FINAL = True                # all slot sizes agreed (engine signs, vehicles carts, UI portraits), 2026-12-09
 SLICE_IDS = {"biz.hotel_corwin", "biz.hotel_arden", "biz.shamrock_rail", "biz.fifth_ave_luncheonette", "biz.baxter_lowe",
              "biz.royal_cafeteria", "biz.lucky_quarter", "biz.earls_shine", "biz.velvet_moon", "biz.varelas", "biz.moretti", "biz.krause"}
 
