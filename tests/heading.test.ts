@@ -37,3 +37,21 @@ test('moving forward relative to the camera turns the body toward the movement d
   assert.ok(Math.abs(d) < 0.05, `heading ${p.heading.toFixed(3)} vs movement ${move.toFixed(3)}`);
   assert.ok(Math.abs(Math.atan2(Math.sin(move - camYaw), Math.cos(move - camYaw))) < 0.05, 'stick-forward moves along the camera view');
 });
+
+test('melee lunge (gameplay notice {kind:"lunge"}) steps the body the asked distance along the yaw in ~0.2 s, and a wall stops it', async () => {
+  const { ph, p } = await world();
+  const idle = fakeInput(0, 0);
+  for (let k = 0; k < 30; k++) { p.fixedUpdate(1 / 60, idle, 0, false); ph.world.step(); }
+  const x0 = p.pos.x, z0 = p.pos.z, yaw = Math.atan2(-1, -0); // facing +x: (-sin, -cos) = (1, 0)
+  p.lunge(yaw, 0.6, 0.2);
+  for (let k = 0; k < 15; k++) { p.fixedUpdate(1 / 60, idle, 0, false); ph.world.step(); }
+  assert.ok(Math.abs(p.pos.x - x0 - 0.6) < 0.05, `stepped ${(p.pos.x - x0).toFixed(3)} m along +x`);
+  assert.ok(Math.abs(p.pos.z - z0) < 0.02);
+  assert.equal(p.heading, yaw);
+  // a wall 0.5 m ahead of the capsule's front: the step stops at it instead of passing through
+  ph.world.createCollider(RAPIER.ColliderDesc.cuboid(0.1, 2, 2).setTranslation(p.pos.x + 0.32 + 0.3 + 0.1, 1, p.pos.z).setCollisionGroups(GROUPS.world));
+  ph.world.step();
+  const x1 = p.pos.x; p.lunge(yaw, 0.8, 0.2);
+  for (let k = 0; k < 15; k++) { p.fixedUpdate(1 / 60, idle, 0, false); ph.world.step(); }
+  assert.ok(p.pos.x - x1 < 0.32, `stopped by the wall after ${(p.pos.x - x1).toFixed(3)} m`);
+});

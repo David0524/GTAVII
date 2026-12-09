@@ -440,7 +440,8 @@ async function main() {
         else if (onPlayer) (body as unknown as { hit?(r: string, o: { from?: THREE.Vector3; heavy?: boolean }): void }).hit?.(e.region, { from: e.dir ? new THREE.Vector3(...e.dir) : undefined, heavy: e.heavy });
         uiEvents.emit('hit', { target: e.target, region: e.region, damage: e.damage, killed: e.killed, downed: e.downed, byPlayer: e.shooter === 'player', onPlayer, from: !onPlayer ? undefined : e.from ? { x: e.from[0], z: e.from[2] } : e.shooter ? actorPos(e.shooter) : undefined }); // gameplay fd2c0dc carries from
       });
-      x.g.on('notice', (e: { kind: string; target?: string }) => {
+      x.g.on('notice', (e: { kind: string; target?: string; distance?: number; yaw?: number }) => {
+        if (e.kind === 'lunge' && e.distance && e.yaw !== undefined && !driving?.driving) player.lunge(e.yaw, e.distance, 0.2); // melee lock-on step (gameplay adc969d5)
         if (e.kind === 'jammed' || e.kind === 'downed' || e.kind === 'spared' || e.kind === 'cleared' || e.kind === 'revived') uiEvents.emit('combatNotice', { kind: e.kind, onPlayer: e.target === undefined || e.target === 'player' });
       });
       x.g.on('shot', (e: { player?: boolean; jammed?: boolean }) => { if (e.player && !e.jammed) (body as Partial<ArmedBody>).fire?.(); }); // recoil on the player's body only

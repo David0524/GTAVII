@@ -34,7 +34,9 @@ export class PlayerController {
   private climb: { t: number; dur: number; from: [number, number, number]; to: [number, number, number] } | null = null;
   /** When false the body holds still (e.g. until colliders around the spawn exist). */
   active = false;
-  stats = { climbs: 0, jumps: 0 };
+  stats = { climbs: 0, jumps: 0, lunges: 0 };
+  /** a melee lock-on step in progress (gameplay notice {kind:'lunge'}): planar velocity and time left */
+  private step: { vx: number; vz: number; t: number } | null = null;
 
   constructor(private physics: Physics, x: number, y: number, z: number, heading: number) {
     const w = physics.world;
@@ -52,9 +54,18 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
+  }
+
+  /** Step `dist` metres along gameplay's yaw (facing (-sin, -cos), as heading) over `dur` s, through the character
+   *  controller so walls and bodies still stop it; turns to face that way. Melee lock-on: gameplay adc969d5. */
+  lunge(yaw: number, dist: number, dur = 0.2) {
+    if (!(dist > 0) || this.climb) return;
+    const v = Math.min(dist, 1) / dur;
+    this.step = { vx: -Math.sin(yaw) * v, vz: -Math.cos(yaw) * v, t: dur };
+    this.heading = yaw; this.stats.lunges++;
   }
 
   /** Fixed-step update. camYaw orients stick/keys relative to the camera. */
@@ -89,7 +100,9 @@ export class PlayerController {
 
     // move with collision
     const want = { x: this.vel.x * h, y: this.vel.y * h, z: this.vel.z * h };
-    this.kcc.computeColliderMovement(this.collider, want);
+    let sx = 0, sz = 0;
+    if (this.step) { const k = Math.min(h, this.step.t); sx = this.step.vx * k; sz = this.step.vz * k; if ((this.step.t -= h) <= 0) this.step = null; }
+    this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
     if (this.vel.y > 0 && m.y < want.y * 0.5) this.vel.y = 0; // bumped head
