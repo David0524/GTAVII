@@ -154,3 +154,22 @@ test('melee assist (first-hour bot, M1 o7): the swing turns to the stick-up man 
   q.g.meleeAttack('light'); q.step(1);
   assert.equal(qw, 1, 'out of reach: a whiff, no assist');
 });
+
+test('a fight anchored on the player (no place of its own): the gunman stands in front of him, on his floor, short of a wall', () => {
+  // M1's stick-up: the engine anchors on the player at street ground height; the lobby floor is 0.6 m up and he faces +x
+  const r = rig(); r.pos[0] = 10; r.pos[1] = 0.6; r.pos[2] = 4; r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  r.g.beginCombatObjective(M1_STICKUP, [10, 0, 4], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.ok(Math.abs(a.pos[0] - 13) < 0.01 && Math.abs(a.pos[2] - 4) < 0.01, `3 m ahead along +x, got ${a.pos.map((v) => v.toFixed(2))}`);
+  assert.equal(a.pos[1], 0.6, 'on the lobby floor, not the street');
+  // a wall 2.2 m ahead: he stands 0.8 m short of it
+  const q = rig(); q.dir[0] = 1; q.dir[1] = 0; q.dir[2] = 0;
+  q.g.world.add({ id: 'lobbyWall', c: [2.35, 1.5, 0], h: [0.15, 1.5, 3], yaw: 0, material: 'brick' });
+  q.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const b = [...q.g.ai.agents.values()][0];
+  assert.ok(Math.abs(b.pos[0] - 1.4) < 0.25 && b.pos[0] < 2.2 - 0.5, `this side of the wall, got x ${b.pos[0].toFixed(2)}`);
+  // a placed fight (the engine passes the objective's own spot, away from the player) is left where it was put
+  const s = rig(); s.g.beginCombatObjective(M1_STICKUP, [20, 0, 0], 0);
+  const c = [...s.g.ai.agents.values()][0];
+  assert.ok(Math.abs(c.pos[0] - 20) < 0.01 && Math.abs(c.pos[2] + 3) < 0.01, 'anchor + forward(0)·3, as before');
+});

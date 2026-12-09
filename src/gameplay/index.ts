@@ -522,10 +522,30 @@ export class Gameplay {
       if (!inHand && (o.mode !== 'melee' || this.reg.weapon(wid).class === 'melee')) inHand = wid;
     }
     if (inHand) this.equip(inHand);
+    // no place of its own (the engine anchors it on the player, at street ground height): the fight starts in front of him,
+    // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
+    // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
+    const pp = this.player.position();
+    if (Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2) ({ anchor, yaw } = this.inFrontOfPlayer(o.mode === 'takedown' ? 3 : 5, o.mode === 'takedown'));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0 };
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /**
+   * A fight anchored on the player: the anchor and yaw for spawnRing so the fight starts in front of him, at his own
+   * floor height. Takedown: the gunman stands `reach` m ahead, pulled in to 0.8 m short of the first thing the world's
+   * ray hits (never closer than 1.6 m). Other modes: the anchor goes `reach` m ahead (same pull-in) and the ring opens
+   * beyond it. Engine heading: forward = (-sin h, -cos h); spawnRing's takedown man is at anchor + forward(yaw)·3.
+   */
+  private inFrontOfPlayer(reach: number, takedown: boolean): { anchor: V3; yaw: number } {
+    const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
+    const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1;
+    const hit = this.world.ray([p[0], p[1] + 1.2, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id);
+    const r = hit ? Math.max(1.6, Math.min(reach, hit.t - 0.8)) : reach;
+    if (takedown) return { anchor: [p[0] + fx * (r - 3), p[1], p[2] + fz * (r - 3)], yaw: Math.atan2(-fx, -fz) };
+    // the ring sits behind the anchor as seen along yaw: face the anchor back toward the player
+    return { anchor: [p[0] + fx * r, p[1], p[2] + fz * r], yaw: Math.atan2(fx, fz) };
   }
   // ------------------------------------------------------------------ random events (meta/randomEvents.ts)
   /** narrative's repeatable random events: when and where one fires (heat, clock, act, cooldowns, one live at a time) */
