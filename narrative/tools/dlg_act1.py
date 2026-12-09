@@ -52,7 +52,7 @@ S("dlg.m02_notice", "M2 o1. Corwin lobby, Saturday evening. Bernard reads the no
   (ODE, "worried", "What does it mean, Mr. Ostrow? In words a person uses."),
   (BER, "grave", "It means we've been bought, Mrs. Pruitt. Like a sofa. Nobody asks the sofa."),
   (T, "flat", "Lisle. Who's Lisle?"),
-  (BER, "dry", "A man who writes 'notwithstanding.' I'll know more when I've seen him type."))
+  (BER, "dry", "A man who writes 'notwithstanding.' Men like that don't come in person."))
 S("dlg.m02_prentiss", "M2 o2. A man in a plaid sport coat comes through the door with a box of doughnuts.",
   (PRE, "friendly", "Folks! Vic Prentiss. New management. I brought crullers. Who's the desk man?"),
   (T, "flat", "I am. Desk opens at eleven."),
@@ -88,7 +88,7 @@ S("dlg.m03_delroy", "M3 o1. Penn Station cab line, Seventh Ave side. Delroy lean
   (DEL, "teaching", "Rules. Sixth goes up, Seventh comes down, Broadway does what it wants."),
   (DEL, "teaching", "Twenty-Third, Thirty-Fourth, Forty-Second, two-way. Everything else, read the arrows."),
   (DEL, "easy", "Wrong way, the fare yells and the tip dies. Right way, you're a genius."),
-  (T, "warm", "Go eat. For the record, I never scratched a car I didn't mean to."))
+  (T, "warm", "Go eat. I never scratched a car I didn't mean to."))
 S("dlg.m03_navarro", "M3 o5. Herald Square. Ptl. Navarro steps off the curb and waves the cab down.",
   (NAV, "surprised", "Teddy? In a cab? You can't drive a cab, you don't have a hack license."),
   (T, "dry", "I'm parking it, Luis. Very slowly."),
@@ -277,7 +277,7 @@ S("dlg.m02_movers_after", "M2 o4c. The 11th-floor corridor after Prentiss's two 
 S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, caught on W 41st St.",
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),
-  (T, "inner", "Somebody on that corner saw my shirt. For the record, I always hated this shirt."))
+  (T, "inner", "Somebody on that corner saw my shirt. Good. I always hated this shirt."))
 S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek sits on a crate of wigs, his glasses cracked.",
   (BAE, "dry", "Thank you. Now two of us are bruised. Better than one."),
   (DWA, "cocky", "Used-to-be! You hit like a cop! I mean that nice!"),
