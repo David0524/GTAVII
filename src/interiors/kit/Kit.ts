@@ -115,19 +115,20 @@ export class Kit {
    * Bake plain geometry (positions, normals, per-vertex colours, indices; local frame, +x forward) at (x, y, z), turned by
    * yaw (local +x -> (cos yaw, -sin yaw)) and scaled by s. Used for the shared pigeon (src/shared/pigeon.ts).
    */
-  rawMesh(g: { positions: number[]; normals: number[]; colors: number[]; indices: number[] }, x: number, y: number, z: number, yaw: number, s = 1, pat: Mat['pat'] = 0 as Mat['pat']) {
+  rawMesh(g: { positions: number[]; normals: number[]; colors: number[]; indices: number[] }, x: number, y: number, z: number, yaw: number, s = 1, pat: Mat['pat'] = 0 as Mat['pat'], glass = false) {
     this.countProp();
-    const c = Math.cos(yaw), sn = Math.sin(yaw), base = this.m.vcount, n = g.positions.length / 3;
+    const mb = glass ? this.g : this.m;
+    const c = Math.cos(yaw), sn = Math.sin(yaw), base = mb.vcount, n = g.positions.length / 3;
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < n; i++) {
       const lx = g.positions[3 * i] * s, ly = g.positions[3 * i + 1] * s, lz = g.positions[3 * i + 2] * s;
       const wx = x + lx * c + lz * sn, wy = y + ly + this.oy, wz = z - lx * sn + lz * c;
       const nx = g.normals[3 * i], ny = g.normals[3 * i + 1], nz = g.normals[3 * i + 2];
-      this.m.v(wx, wy, wz, nx * c + nz * sn, ny, -nx * sn + nz * c, 0, 0, { c: [g.colors[3 * i], g.colors[3 * i + 1], g.colors[3 * i + 2]], pat, p: 0, wear: 0.2 });
+      mb.v(wx, wy, wz, nx * c + nz * sn, ny, -nx * sn + nz * c, 0, 0, { c: [g.colors[3 * i], g.colors[3 * i + 1], g.colors[3 * i + 2]], pat, p: 0, wear: 0.2 });
       x0 = Math.min(x0, wx); y0 = Math.min(y0, wy); z0 = Math.min(z0, wz); x1 = Math.max(x1, wx); y1 = Math.max(y1, wy); z1 = Math.max(z1, wz);
     }
-    for (let i = 0; i < g.indices.length; i += 3) this.m.tri(base + g.indices[i], base + g.indices[i + 1], base + g.indices[i + 2]);
-    this.contact(x0, y0, z0, x1, y1, z1);
+    for (let i = 0; i < g.indices.length; i += 3) mb.tri(base + g.indices[i], base + g.indices[i + 1], base + g.indices[i + 2]);
+    if (!glass) this.contact(x0, y0, z0, x1, y1, z1);
   }
   /** A flat polygon at height y (x/z ring, either winding), ear-clipped, facing up: roof membranes over a footprint. */
   polyFloor(ring: ArrayLike<number>, y: number, mat: Mat) {

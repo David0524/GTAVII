@@ -54,17 +54,55 @@ export function drapedCloth(k: Kit, x0: number, z0: number, x1: number, z1: numb
   side(x0, z0, x1, z0, 0, -1); side(x1, z1, x0, z1, 0, 1); side(x0, z1, x0, z0, -1, 0); side(x1, z0, x1, z1, 1, 0);
 }
 
-/** The clear plastic slipcover over a sofa built with P.sofa at the same frame and length (seat, back and arms). */
+/**
+ * A box with rounded edges and corners (radius r), as plain geometry with smooth normals: each face is a grid whose outer
+ * rows bend through the edge round, so neighbouring faces meet on a shared 45-degree seam. Local frame (x along, y up,
+ * z back), centred at (cx, cy, cz), half extents (hx, hy, hz). The bottom face is left open.
+ */
+function roundedBox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, r: number, low: boolean) {
+  const P: number[] = [], N: number[] = [], I: number[] = [];
+  const steps = (h: number) => { const rr = Math.min(r, h * 0.9); return low ? [-h, -h + rr, h - rr, h] : [-h, -h + rr * 0.3, -h + rr, 0, h - rr, h - rr * 0.3, h]; };
+  const H = [hx, hy, hz], R = H.map((h) => Math.min(r, h * 0.9));
+  for (const [ax, sg] of [[0, -1], [0, 1], [1, 1], [2, -1], [2, 1]] as [number, number][]) {   // no bottom face (y-)
+    const ua = (ax + 1) % 3, va = (ax + 2) % 3, us = steps(H[ua]), vs = steps(H[va]), base = P.length / 3;
+    for (const v of vs) for (const u of us) {
+      const p = [0, 0, 0]; p[ax] = sg * H[ax]; p[ua] = u; p[va] = v;
+      const q = p.map((x, a) => Math.max(-(H[a] - R[a]), Math.min(H[a] - R[a], x)));
+      let n = p.map((x, a) => x - q[a]); const l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map((x) => x / l);
+      P.push(cx + q[0] + n[0] * R[0], cy + q[1] + n[1] * R[1], cz + q[2] + n[2] * R[2]); N.push(n[0], n[1], n[2]);
+    }
+    const nu = us.length;
+    for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < nu - 1; i++) {
+      const a = base + j * nu + i, b = a + 1, c = a + nu, d = c + 1;
+      // outward winding: (u x v) points along +ax, so flip for the negative faces
+      if (sg > 0) I.push(a, b, d, a, d, c); else I.push(a, d, b, a, c, d);
+    }
+  }
+  return { P, N, I };
+}
+
+/**
+ * The clear plastic slipcover over a good sofa (frame as the sofa's, len its length). v2 (oversight 9 Dec: "reads
+ * lavender-grey, not red under plastic"): rounded cushions with smooth normals so the sheen grows toward the silhouettes
+ * instead of drawing pale box lines; the material is fresnel-rim only (face-on ~0, no white base), so the red reads first.
+ */
 export function slipcover(k: Kit, f: Frame, len: number) {
   const PL = { c: [0.95, 0.96, 0.97], pat: Pat.Plastic, p: 0, wear: 0 } as unknown as Mat;
-  const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
-    const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => toWorld(f, lx, lz));
-    const xs = c.map((p) => p[0]), zs = c.map((p) => p[1]);
-    k.box(Math.min(...xs), y0, Math.min(...zs), Math.max(...xs), y1, Math.max(...zs), PL, { glass: true, occlude: false });
-  };
-  box(-len / 2 + 0.15, 0.36, -0.42, len / 2 - 0.15, 0.5, 0.22);   // seat
-  box(-len / 2 + 0.15, 0.5, 0.2, len / 2 - 0.15, 0.86, 0.43);     // back
-  for (const s of [-1, 1]) box(s > 0 ? len / 2 - 0.19 : -len / 2 - 0.01, 0.3, -0.42, s > 0 ? len / 2 + 0.01 : -len / 2 + 0.19, 0.66, 0.43);   // arms
+  const parts: [number, number, number, number, number, number, number][] = [   // x0, y0, z0, x1, y1, z1, edge radius
+    [-len / 2 + 0.15, 0.36, -0.43, len / 2 - 0.15, 0.51, 0.23, 0.06],   // seat
+    [-len / 2 + 0.15, 0.5, 0.19, len / 2 - 0.15, 0.87, 0.44, 0.09],     // back
+    [len / 2 - 0.2, 0.3, -0.43, len / 2 + 0.02, 0.67, 0.44, 0.08],      // arms
+    [-len / 2 - 0.02, 0.3, -0.43, -len / 2 + 0.2, 0.67, 0.44, 0.08],
+  ];
+  for (const [x0, y0, z0, x1, y1, z1, r] of parts) {
+    const g = roundedBox((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, r, k.low);
+    const positions: number[] = [], normals: number[] = [];
+    for (let i = 0; i < g.P.length; i += 3) {
+      const [wx, wz] = toWorld(f, g.P[i], g.P[i + 2]); positions.push(wx, g.P[i + 1], wz);
+      const [nx, nz] = toWorld({ x: 0, z: 0, yaw: f.yaw }, g.N[i], g.N[i + 2]); normals.push(nx, g.N[i + 1], nz);
+    }
+    k.rawMesh({ positions, normals, colors: positions.map((_, i) => PL.c[i % 3]), indices: g.I }, 0, 0, 0, 0, 1, Pat.Plastic as Mat['pat'], true);
+  }
   // the plastic sags off the seat front in a loose skirt that bellies between the arms
   const n = k.low ? 4 : 8, cols: [V3, V3][] = [];
   for (let i = 0; i <= n; i++) { const t = i / n, lx = -len / 2 + 0.05 + t * (len - 0.1), belly = Math.sin(t * Math.PI) * 0.025; const [bx, bz] = toWorld(f, lx, -0.45 - belly), [tx, tz] = toWorld(f, lx, -0.425); cols.push([[bx, 0.26 - belly * 1.5, bz], [tx, 0.5, tz]]); }

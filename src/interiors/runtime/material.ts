@@ -494,12 +494,17 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
   const smokeOp = smoothstep(0, 1, sV).mul(sEnd).mul(sN.mul(0.25).add(0.75));
   const smokeCol = vec3(0.17, 0.12, 0.05).mul(lampPower.mul(0.8).add(0.3));   // not litG: the baked light on vertical glass-pass quads comes out NaN (the decal vanished)
-  // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"): ~90% transmission at normal incidence, a fresnel
-  // sheen at grazing angles and a few crease glints; shaded by the lamp level (vertical glass-pass bake comes out NaN)
+  // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"). v2 (9 Dec, "reads lavender-grey"): fresnel rim
+  // only. The rim is (1 - |n.v|)^8, so face-on opacity is ~0 and the sofa's own colour comes through untouched; the creases
+  // glint only where the rim already is. The colour is a reflection of the lamps (no constant white base); shaded by
+  // the lamp level (vertical glass-pass bake comes out NaN)
   const isPlastic = floor(patG.x.add(0.5)).equal(33);
   const plCrease = smoothstep(0.93, 1.0, sin(positionWorld.y.mul(38.0).add(positionWorld.x.mul(5.0)).add(positionWorld.z.mul(4.0))).mul(0.5).add(0.5));
-  const plOp = clamp(fres.mul(fres).mul(0.28).add(0.03).add(plCrease.mul(0.07)), 0, 0.4);
-  const plCol = vec3(0.96, 0.97, 1.0).mul(lampPower.mul(0.7).add(0.35));
+  // world-space facing term from the smooth per-vertex normals
+  const plNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
+  const plRim = float(1).sub(plNV).pow(8);   // a narrow rim: face-on 0; a seat top seen at 80 degrees still only ~8% opaque
+  const plOp = clamp(plRim.mul(0.35).add(plCrease.mul(plRim).mul(0.2)), 0, 0.25);
+  const plCol = vec3(0.86, 0.88, 0.92).mul(lampPower.mul(0.8).add(0.06));
   mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, glassCol))))));
   mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;

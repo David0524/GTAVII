@@ -572,7 +572,7 @@ export function genCarmen(c: GenCtx) {
       k.at(y0, () => {
         // the sewing machine by the window, with a basket of mending; the sofa with a crocheted throw; the TV
         if (p.win.living) { const [w0, w1] = p.win.living; P.sewingMachine(k, { x: (w0 + w1) / 2, z: Lr[1] + 0.55, yaw: Math.PI }); G.bb(k, { x: (w0 + w1) / 2 + 0.9, z: Lr[1] + 0.5, yaw: 0 }, -0.22, 0, -0.18, 0.22, 0.3, 0.18, tint(M.wood, '#b08a5a'), 0.05); }
-        P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), tint(M.fabricRust, '#8a4a2a'));
+        P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), tint(M.fabricRust, '#8e2422'));   // the good red velour
         SG.slipcover(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6));   // the good sofa under clear plastic
         P.consoleTV(k, { x: Lr[2] - 0.45, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: Math.PI / 2 }, false);
       });
