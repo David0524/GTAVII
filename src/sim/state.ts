@@ -87,6 +87,8 @@ export interface Ped {
   slotS?: number; slotLat?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
+  /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
+  turnTo?: number; turnNode?: number;
 }
 
 export interface Hail { ped: number; road: number; side: number; x: number; z: number; claimedBy: number; t: number }
@@ -189,6 +191,8 @@ export interface SimCore {
   crossConns: Map<number, number[]>;
   /** peds entering each road's sidewalks since the last foot-traffic sample, and the rolling per-minute average */
   footCount: Float32Array; footAvg: Float32Array;
+  /** people on each walk edge this step (route choice steers round a packed block) */
+  edgeOcc?: Uint16Array;
   spawnPedAt(x: number, z: number, reason: string): void;
   /** door hand-off hooks (src/sim/doors.ts) */
   doorArrived?(p: Ped, doorId: string): void; doorStepIn?(p: Ped): void;

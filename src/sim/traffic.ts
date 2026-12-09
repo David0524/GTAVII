@@ -12,20 +12,24 @@ import type { SimCore, Vehicle, Hail } from './state';
 import { vehDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { VehicleKind, ArchetypeRt } from './archetypes';
 import type { VehicleClass } from '../shared/traffic';
+import { VEHICLE_CLASSES } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
-const DIMS: Record<VehicleClass, [number, number]> = {
+const DIMS: Record<VehicleClass, [number, number]> & Record<string, [number, number]> = {
   sedan: [5.4, 2.0], hardtop: [5.3, 2.0], compact: [4.6, 1.8], wagon: [5.6, 2.0], taxi: [5.3, 2.0], police: [5.4, 2.0],
   bus: [12.0, 2.6], box_truck: [8.0, 2.5], step_van: [6.5, 2.3], garbage: [9.0, 2.5],
   // engine roster additions
   ambulance: [5.8, 2.1], fire_engine: [10.0, 2.5], ladder_truck: [14.0, 2.5], mail_truck: [5.6, 2.2], ice_cream: [6.0, 2.2],
   tow_truck: [6.8, 2.4], street_sweeper: [6.0, 2.4],
   motorcycle: [2.2, 0.8], police_motorcycle: [2.3, 0.9], bicycle: [1.8, 0.6],
+  pickup: [5.3, 2.0], panel_van: [5.4, 2.0], // vehicles request 16 (spawned once src/shared/traffic.ts lists them)
 };
+/** vehicles request 16: in the class list yet? (the engine merge adds them alongside this) */
+const HAS_WORK = (['pickup', 'panel_van'] as const).every((c) => (VEHICLE_CLASSES as readonly string[]).includes(c));
 /** Sim-side spawn mix inside each driver kind (models are the vehicles workstream's job). */
 function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleClass {
   if ((kind === 'service' || kind === 'emergency') && arch?.def.vclass) return arch.def.vclass as VehicleClass;
@@ -33,6 +37,7 @@ function pickClass(S: SimCore, kind: VehicleKind, arch?: ArchetypeRt): VehicleCl
   if (kind === 'cab') return 'taxi';
   if (kind === 'bus') return 'bus';
   if (kind === 'truck') return S.minute < 9 * 60 && r < 0.12 ? 'garbage' : r < 0.68 ? 'box_truck' : 'step_van';
+  if (HAS_WORK && r >= 0.92) return (r < 0.95 ? 'pickup' : 'panel_van') as VehicleClass; // ~3% pickups, ~5% panel vans of private traffic
   return r < 0.55 ? 'sedan' : r < 0.75 ? 'hardtop' : r < 0.87 ? 'wagon' : 'compact';
 }
 const tmp = [0, 0, 0, 0], tmp2 = [0, 0, 0, 0];
@@ -557,7 +562,8 @@ function canEnter(S: SimCore, v: Vehicle, t: number): string {
 
 /** Rear-most vehicle on a link, including vehicles still blending out of it after a lane change. */
 function firstOn(S: SimCore, link: number): { s: number; len: number; v: number; passable: boolean } | null {
-  let best: { s: number; len: number; v: number; passable: boolean } | null = S.occ[link][0] ?? null;
+  // (the rear-most one in the way: a cab stopped at the kerb is passed, and mustn't hide the bus queued behind it)
+  let best: { s: number; len: number; v: number; passable: boolean } | null = S.occ[link].find((w) => !w.passable) ?? S.occ[link][0] ?? null;
   for (const w of S.lcList) if (w.lcFrom === link && w.lcT < 0.8) {
     const ws = w.s * (S.net.len[link] / S.net.len[w.link]);
     if (!best || ws < best.s) best = { s: ws, len: w.len, v: w.v, passable: false };
@@ -588,7 +594,10 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
   let passSlow = Infinity, passing = 0;
   if (v.wid <= 2.1) for (const w of list) if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30) passing = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
   const gutter = !!v.cop?.siren && L.kind === LinkKind.Lane && Math.abs(v.lat) > L.width / 2;
+  let firstAhead = Infinity;
   for (const w of list) if (w !== v && w.s > v.s) {
+    // (by bumper gap, not centre: a 12 m bus's tail can be nearer than a car's whose centre is nearer)
+    if (w.s - firstAhead > 8) break;
     if (gutter && Math.abs(w.lat - v.lat) > (w.wid + v.wid) / 2 + 0.3) continue; // in the gutter: lane traffic isn't in the way
     if (w.passable && v.wid <= 2.1) {
       const tgt = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
@@ -596,7 +605,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     }
     consider(w.s - v.s - (w.len + v.len) / 2, w.v, w.state === 'drive' ? 'queue' : w.state);
     out.hard = Math.min(out.hard, w.s - (w.len + v.len) / 2 - 0.3);
-    break;
+    if (firstAhead === Infinity) firstAhead = w.s;
   }
   if (v.cop?.siren && v.state === 'drive') {
     // siren: take the gutter when anything slow is ahead in this lane (stay there to the end of the lane)
@@ -1069,7 +1078,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
       if (v.dwell <= 0 && Math.abs(v.lat - v.latTarget) < 0.05) {
         // pull out only when nobody is alongside or closing in from behind in this lane
         let clear = true;
-        for (const w of S.occ[v.link]) if (w !== v && w.s - v.s > -(w.len + v.len) / 2 - 10 && w.s - v.s < (w.len + v.len) / 2 + 1 && (w.passable === false)) { if (w.lat < -0.2 || w.s < v.s && w.v > 1) { clear = false; break; } }
+        for (const w of S.occ[v.link]) if (w !== v && w.s - v.s > -(w.len + v.len) / 2 - 10 && w.s - v.s < (w.len + v.len) / 2 + 1 && (w.passable === false)) { if (w.lat < -0.2 || w.s < v.s && w.v > 1 || Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 0.3) { clear = false; break; } } // (or a car stopped alongside: a queue crept up past the stopped bus)
         if (clear) endDwell(S, v); else v.dwell = 0.3;
       }
       placeVehicle(S, v); updateLights(S, v);
