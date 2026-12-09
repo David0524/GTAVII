@@ -164,7 +164,7 @@ export function genPennsylvanian(c: GenCtx) {
   for (let z = bz0 + 2.5; z < bz1 - 1.5; z += 3.5) for (const [px, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) {
     if (nx < 0 && z > svc.z0 - 0.8 && z < svc.z1 + 0.8) continue;
     k.box(Math.min(px, px + nx * 0.18), 0, z - 0.4, Math.max(px, px + nx * 0.18), Hb - 0.4, z + 0.4, PLASTER, { collide: true });
-    k.box(Math.min(px + nx * 0.18, px + nx * 0.19), 0.9, z - 0.3, Math.max(px + nx * 0.18, px + nx * 0.19), Hb - 1.0, z + 0.3, M.mirror, { occlude: false });
+    k.box(Math.min(px + nx * 0.18, px + nx * 0.19), 0.9, z - 0.3, Math.max(px + nx * 0.18, px + nx * 0.19), Hb - 1.0, z + 0.3, tint(M.marble, '#e8dfca'), { occlude: false });   // touch-up: veined cream marble (the antiqued mirror read as mottle)
     k.box(Math.min(px, px + nx * 0.22), Hb - 0.6, z - 0.46, Math.max(px, px + nx * 0.22), Hb - 0.4, z + 0.46, GILT, { occlude: false });
     k.light(px + nx * 0.3, 2.4, z, [1.0, 0.82, 0.55], 0.6, 'bulb');
     if (!k.low) for (const [ya, yb] of [[0, 0.22], [0.82, 0.9], [Hb - 1.06, Hb - 0.98]]) k.box(Math.min(px, px + nx * 0.2), ya, z - 0.42, Math.max(px, px + nx * 0.2), yb, z + 0.42, GILT, { occlude: false });   // v4: gilt base, dado and capital bands
@@ -173,7 +173,7 @@ export function genPennsylvanian(c: GenCtx) {
       if (!k.low) { const bx = px + nx * 0.01; k.box(Math.min(bx, bx + nx * 0.03), 2.15, sz - 0.08, Math.max(bx, bx + nx * 0.03), 2.55, sz + 0.08, GILT, { occlude: false });
         for (const sd of [-1, 1]) { k.tube([bx + nx * 0.03, 2.3, sz], [bx + nx * 0.2, 2.42, sz + sd * 0.16], 0.008, GILT, 4); k.cyl(bx + nx * 0.2, 2.42, sz + sd * 0.16, 0.025, 0.03, GILT, 6); k.cyl(bx + nx * 0.2, 2.45, sz + sd * 0.16, 0.012, 0.08, tint(M.bulb, '#ffd8a0', { e: 1.1 }), 5); k.cyl(bx + nx * 0.2, 2.47, sz + sd * 0.16, 0.06, 0.09, tint(M.glass, '#f4e4c4', { e: 0.5 }), 8, { r1: 0.035, top: false }); }
         for (let q = 0; q < 5; q++) k.box(bx + nx * 0.03, 2.08 - q * 0.01, sz - 0.1 + q * 0.05 - 0.005, bx + nx * 0.035, 2.14 - q * 0.01, sz - 0.1 + q * 0.05 + 0.005, tint(M.bulb, '#fff4e0', { e: 0.6 }), { occlude: false }); }   // crystal drops
-      k.light(px + nx * 0.25, 2.45, sz, [1.0, 0.8, 0.52], 0.45, 'bulb');
+      k.light(px + nx * 0.14, 2.5, sz, [1.0, 0.78, 0.5], 0.85, 'bulb');   // touch-up: close to the wall and brighter, a warm falloff on the damask
     }
   }
   for (const [bx, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) for (let z = bz0 + 0.6; z < bz1 - 5; z += 3.5) {
@@ -199,11 +199,15 @@ export function genPennsylvanian(c: GenCtx) {
   // parquet dance floor in the middle, ten round tables around it, chandeliers
   const dfx0 = bsx - 2.6, dfx1 = bsx + 2.6, dfz0 = bz1 - bd - 5.2, dfz1 = bz1 - bd - 0.4;
   k.box(dfx0, 0.001, dfz0, dfx1, 0.008, dfz1, tint(M.planks, '#8a5a32'), { occlude: false });
-  if (!k.low) {   // v4: a parquet of 0.6 m squares, grain turned square to square in two woods, a walnut border with a maple line
-    const PA = tint(M.planks, '#9a6a3a'), PB = tint(M.planks, '#6e4424'), sq = 0.6;
+  if (!k.low) {   // touch-up: basket-weave parquet: 0.4 m squares of four 10 cm boards, turned square to square, two woods, a walnut border
+    const PA = tint(M.planks, '#9a6a3a'), PB = tint(M.planks, '#7e5230'), sq = 0.4, bw = sq / 4, g = 0.003;
     for (let i = 0, x = dfx0 + 0.3; x + sq <= dfx1 - 0.29; x += sq, i++) for (let j = 0, z = dfz0 + 0.3; z + sq <= dfz1 - 0.29; z += sq, j++) {
-      const a = (i + j) % 2 === 0; k.quad([x, 0.0085, z], a ? [sq, 0, 0] : [0, 0, sq], a ? [0, 0, sq] : [sq, 0, 0], [0, 1, 0], a ? PA : PB, { tess: 99, uv0: [a ? 0 : 0.5, 0] });
+      const alongX = (i + j) % 2 === 0;
+      for (let b = 0; b < 4; b++) { const m = (b + i + j) % 2 ? PA : PB;
+        if (alongX) k.quad([x + g, 0.0085, z + b * bw + g], [sq - 2 * g, 0, 0], [0, 0, bw - 2 * g], [0, 1, 0], m, { tess: 99, uv0: [0, b * 0.37] });
+        else k.quad([x + b * bw + g, 0.0085, z + g], [0, 0, sq - 2 * g], [bw - 2 * g, 0, 0], [0, 1, 0], m, { tess: 99, uv0: [b * 0.37, 0] }); }
     }
+    k.quad([dfx0 + 0.3, 0.0082, dfz0 + 0.3], [dfx1 - dfx0 - 0.6, 0, 0], [0, 0, dfz1 - dfz0 - 0.6], [0, 1, 0], tint(M.planks, '#2a1a10'), { tess: 99 });   // dark gaps between the boards
     for (const [ax, az, bx, bz] of [[dfx0, dfz0, dfx1, dfz0 + 0.3], [dfx0, dfz1 - 0.3, dfx1, dfz1], [dfx0, dfz0, dfx0 + 0.3, dfz1], [dfx1 - 0.3, dfz0, dfx1, dfz1]]) k.quad([ax, 0.0088, az], [bx - ax, 0, 0], [0, 0, bz - az], [0, 1, 0], tint(M.planks, '#3e2414'), { tess: 99 });
     for (const [ax, az, bx, bz] of [[dfx0 + 0.27, dfz0 + 0.27, dfx1 - 0.27, dfz0 + 0.3], [dfx0 + 0.27, dfz1 - 0.3, dfx1 - 0.27, dfz1 - 0.27], [dfx0 + 0.27, dfz0 + 0.27, dfx0 + 0.3, dfz1 - 0.27], [dfx1 - 0.3, dfz0 + 0.27, dfx1 - 0.27, dfz1 - 0.27]]) k.quad([ax, 0.009, az], [bx - ax, 0, 0], [0, 0, bz - az], [0, 1, 0], tint(M.planks, '#d8b47a'), { tess: 99 });
   }
