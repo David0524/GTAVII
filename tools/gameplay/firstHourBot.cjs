@@ -55,6 +55,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
   p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 180)); });
+  // which resources fail (the console line has no URL): the first of each, by path
+  const badUrls = new Set(); p.on('response', (r) => { if (r.status() >= 400) { const u = r.url().replace(/^https?:\/\/[^/]+/, ''); if (!badUrls.has(u)) { badUrls.add(u); errs.push(`http ${r.status()} ${u.slice(0, 160)}`); } } });
   const t0 = Date.now(), el = () => (Date.now() - t0) / 1000, log = (s) => console.log(`[${el().toFixed(0)}s] ${s}`);
   const deadline = t0 + Number(CAP_MIN) * 60000;
   const steps = []; let shotN = 0;
