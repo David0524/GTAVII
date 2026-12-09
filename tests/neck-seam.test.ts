@@ -15,7 +15,7 @@ import path from 'node:path';
 
 const CAST = ['char.marjorie_kell', 'char.mi_sook_baek', 'char.mei_lin_chow', 'char.albertine_cho', 'char.odessa_pruitt'];
 /** open at this commit (docs/CHARACTERS_PROGRESS.md, board 99) */
-const OPEN = new Set(['char.albertine_cho', 'char.odessa_pruitt', 'char.mei_lin_chow']); // Mei-lin: 1 body edge under the collar at the shoulder, front camera
+const OPEN = new Set(['char.albertine_cho', 'char.mei_lin_chow']); // a few body edges under the collar (Albertine 2, Mei-lin 4), front cameras; heads 0 everywhere (board 101)
 
 let rows: { hero: string; edges: number; welded: number; visible: number; visibleHead: number; visibleBody: number; perCam: number[] }[] | null = null;
 function run() {

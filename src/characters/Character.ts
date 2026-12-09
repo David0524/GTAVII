@@ -63,6 +63,10 @@ export function rightOf(fwd: { x: number; z: number }): THREE.Vector3 { return n
 
 /** Full-body clips that sit the character down (their hips are kept over the root: see the pose application). */
 export const SIT_CLIP = /^(Sitting_|sit_)/;
+/** seated: the hips this far behind the seat point (m), and the recline per bone (rad; + leans back), the neck and head
+ * turning the other way so the head ends upright (tools/characters/scratch/sitprobe.ts measured the clips) */
+const SIT_BACK = 0.11;
+const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2], [JI.spine_03, -0.17], [JI.neck_01, 0.26], [JI.Head, 0.2]];
 
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
@@ -632,9 +636,17 @@ export class Character {
     // bust on top of it (board_cine_09, P0). Keep the hips over the root while seated: place the root on the seat point.
     const full = this.seat || this.ride ? null : this.animator.playing('full');
     this.sitBlend += ((full && SIT_CLIP.test(full) ? 1 : 0) - this.sitBlend) * Math.min(1, dt * 5);
-    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - pose.pelvis[2]) * this.sitBlend;
+    // ...and sitting back: moviegoers sit back in the seat, they don't perch on its front edge leaning forward (oversight,
+    // board 96 side view). The hips go SIT_BACK behind the seat point (the seat back is 0.25 m behind it: the cinematics
+    // contract, tests/seated.test.ts), the spine reclines against the back, the neck and head come back to upright
+    const px = pose.pelvis[0] + (this.restPelvis[0] - pose.pelvis[0]) * this.sitBlend, pz = pose.pelvis[2] + (this.restPelvis[2] - SIT_BACK - pose.pelvis[2]) * this.sitBlend;
     this.bones[JI.pelvis].position.set(px, pose.pelvis[1] + this.asm.lift * 0 + this.pelvisDrop + this.stepOff, pz);
     this.object.updateMatrixWorld(true);
+    if (this.sitBlend > 0.01) {
+      const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(this.object.getWorldQuaternion(new THREE.Quaternion())), q = new THREE.Quaternion(), pq = new THREE.Quaternion();
+      const tilt = (j: number, ang: number) => { const b = this.bones[j]; b.parent!.getWorldQuaternion(pq); const la = ax.clone().applyQuaternion(pq.invert()); b.quaternion.premultiply(q.setFromAxisAngle(la, ang * this.sitBlend)); b.updateMatrixWorld(true); };
+      for (const [j, k] of SIT_RECLINE) tilt(j, k);
+    }
     // procedural layers
     if (this.ride) this.rideFrame(dt);
     else if (!this.seat && this.sitBlend < 0.5) this.footIK(dt); // seated: the clip places the feet (IK planted them back under the hips)

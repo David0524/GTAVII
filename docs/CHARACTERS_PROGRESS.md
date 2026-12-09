@@ -2211,3 +2211,58 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - The prefetch no longer requests `lead_nick_o.webp`, which Nick doesn't ship (`noOpacity` in the index; engine report).
   - `shot.ts` reads Vite's banner from stderr too, and the seam test reuses a running dev server (Vite's command lock allows one per project).
 - **vs GTA V/VI/RDR2.** Their heads and bodies are one welded mesh with a shared neck texture. We now weld geometrically for three of five, but tone continuity at the weld still relies on `hfade`.
+
+### Mrs. Cho in the real engine path; modelled bags (2026-12-09) — shot 100
+- **Verified in the engine, not the test scene.**
+  - Setup: UI's `tools/ui/cineShots.ts side_screening --only s9b`, run on a local merge of `ui-cinematics` (ba4467cc) and this branch. Nothing was pushed to their branch.
+  - The current cut has no s7 or s9. The 85 mm Cho close-up was re-aimed locally: camera 1.55 m in front of her head, 85 mm.
+  - The eyes are drawn. A magenta debug (`?ictdbg=eye`) shows the ICT eye texels lit inside both lid openings: no missing eyeballs, so not empty sockets.
+- **Eye fixes.**
+  - ICT eye texels (packed roughness < 0.1) come out of the skin weight and the warm transmission.
+  - An eye fill of 0.1 × albedo, as emissive, plus a catchlight from a soft source above-left of the camera, like a film eye light (`?noeyelight` compares). This only matters in dim scenes.
+  - Result: in the theatre's night grade the whites and a highlight now read. The change is modest. Her dark irises fill most of the opening the monolid sculpt narrowed.
+- **Also visible in that frame (open).**
+  - The pillbox sits on a frizzy hairball: the hair's crown pokes up around it.
+  - The face reads flat in the house light.
+- **Bags.** `bagModel` in accessories.ts replaces the boxes. The body is a superellipse cross-section that tapers to the top, with a rounded bottom. It has a leather flap with a brass clasp; the handheld bag adds a round-tube handle whose apex lands in the grip.
+  - Delphine's "beige block at the waist" was her shoulder bag, drawn as a box. It is now a flap bag.
+  - Mrs. Cho's handbag hangs from her left hand, black, with a handle.
+  - Her hand is hidden in the box coat's sleeve, so the bag is only readable side-on. That gets fixed with the coat.
+
+### Faces v3 + neck drop weld (oversight board 97 (2), 2026-12-09) — shot 101
+- **Faces.**
+  - Mi-sook, Mei-lin and Albertine were neighbours on ICT's leading identity modes (0–4 nearly equal), so they read as one face.
+  - v3 spreads them apart on modes 1–6:
+    - Mi-sook (38): round and broad.
+    - Mei-lin (45): long and narrow, with a stronger hand sculpt (bridge 1.3, midface 1.1, lid 1.2, fold 1.1; up to 4.3 mm).
+    - Albertine (68): long and older.
+  - All read as different people at a glance and clearly adult. All synthesised.
+  - **Honest:** Mei-lin's long-face modes pull toward a neutral or European nose. The sculpt pulls it back only partly.
+- **Neck drop weld.** The new Mi-sook opened a band under the jaw: our neck under the chin is culled as "head" just above the ring.
+  - Fix: the head's bottom 6 mm now stretch 8 mm down onto our neck as built (`NECK_DROP`, `?neckdrop=` mm), so the head's edge always lands on skin we draw.
+  - Visible open head edges: **0 for all five** (Albertine was 23, Odessa 12, Mi-sook 15).
+  - Body edges left: Albertine 2, Mei-lin 4, under the collar at the front. Odessa now passes, which leaves 2 `todo` in the test.
+  - npm test: 24 pass, 0 fail, 2 todo.
+- **vs RDR2.** Faces now differ like a casting call, not like siblings. Ethnic specificity and age sculpting are still well short of RDR2's scanned bases (docs/research/LICENSED_HEAD_HAIR_ASSETS.md: no free scan at that level).
+
+### Seated: sit back (oversight board 96 (a), 2026-12-09) — shot 102
+- **Problem.** The sit clips perched on the front edge, leaning forward: the head was 26 cm ahead of the hips (`tools/characters/scratch/sitprobe.ts`).
+- **Fix, while a sit clip plays.**
+  - The hips go 11 cm (`SIT_BACK`) behind the seat point, toward the seat back. The cinematics contract is unchanged: root at the seat point, seat back 0.25 m behind it.
+  - The spine reclines (spine_01–03: −0.2, −0.2, −0.17 rad). The neck and head counter-rotate (+0.26, +0.2), so the head ends upright over the hips.
+- **Measured.** CPU-skinned back surface against the seat back:
+
+  | Character | Shoulder blades | Hips |
+  |---|---|---|
+  | Teddy | 5.4 cm | 6.7 cm |
+  | Delphine | 5.1 cm | 8.4 cm |
+  | Nick | 2.9 cm | 5.0 cm |
+
+- **`tests/seated.test.ts` now also asserts:**
+  - the shoulder-blade gap is < 6 cm and the hip gap < 9 cm, neither through the seat back;
+  - the head is within 10 cm of the hips front to back (no hunch);
+  - the hips are 6–14 cm behind the seat point;
+  - the knees are still forward (> 15 cm).
+  - The talking clip's gesturing hand may rise to 1.15 m.
+- **Mrs. Cho seated.** Her modelled handbag rests on her lap in her gloved hand.
+- **vs GTA V/VI/RDR2.** Their seated scenarios are authored per seat type, with IK to the seat back. Ours is one parametric sit-back on the generic clips, measured against the cinematics seat.

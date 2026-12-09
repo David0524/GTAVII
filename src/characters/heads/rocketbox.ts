@@ -9,7 +9,7 @@
  * 2 draws: main (body, clothes) + head.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -250,6 +250,7 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
 /** packed heads with our hair: drop their neck up to this far above the seam ring (m); our neck runs 22 mm above it, tucked
  * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
 const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
+const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 8) / 1000;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -374,7 +375,10 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
         // on it as a flat skin plate (cast close-ups, board 89 'collar plate'; ?collartuck= mm, 0 = off)
         const tuck = packed ? COLLAR_TUCK * sm(rb + 0.009, rb, p[1]) : 0;
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
+        // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
+        // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
+        const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; }
       }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
@@ -455,7 +459,12 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   const strands = texture(hairStrands(), uv().mul(vec2(70, 9))).r;
   const hairC = tc.rgb.mul(tintU).mul(mix(float(0.78), float(1.12), strands));
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
-  m.skinWeightNode = isCard.select(float(0), packed ? to.b : float(1).sub(hairM).mul(float(1).sub(eyeW)));
+  // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
+  if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
+  // ICT eyes (packed roughness < 0.1): out of the skin lighting. The warm transmission and the skin lobes reached the
+  // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
+  const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);
+  m.skinWeightNode = isCard.select(float(0), packed ? to.b.mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
   m.opacityNode = isCard.select(h.opacity ? to.a : float(1), float(1));
   m.alphaTest = 0.4;
   m.alphaToCoverage = true;
@@ -465,8 +474,18 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)));
+  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
+  // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
+  // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
+  // (Mrs. Cho, board_cine_09); the catchlight is what makes an eye read as wet and alive. ?noeyelight to compare
+  if (packed && !(typeof location !== 'undefined' && location.search.includes('noeyelight'))) {
+    const R = reflect(positionViewDirection.negate(), normalView), L = vec3(-0.3, 0.42, 1).normalize();
+    const glint = pow(max(dot(R, L), float(0)), float(120)).mul(1.2).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
+    // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
+    // daylight, but in a dim house the sclera no longer drops below the skin
+    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP));
+  }
   return m;
 }
 

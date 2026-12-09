@@ -302,11 +302,11 @@
  "cast_mi_sook_baek": {
   "c": [
    1.6,
-   0.76,
-   1.0,
-   1.38,
-   0.88,
-   -0.85,
+   1.6,
+   1.1,
+   1.6,
+   -1.0,
+   1.2,
    -1.68,
    0.68,
    0.53,
@@ -352,7 +352,7 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "status": "cast identity v3 (oversight board 97: far apart in shape space on the leading modes, not neighbours)",
   "sculpt": {
    "lid": 1,
    "fold": 0.9,
@@ -364,11 +364,11 @@
  "cast_mei_lin_chow": {
   "c": [
    1.6,
-   0.42,
-   1.4,
-   1.14,
-   0.81,
-   -1.56,
+   0.4,
+   1.5,
+   -1.3,
+   0.5,
+   -1.0,
    0.71,
    -0.45,
    0.39,
@@ -414,24 +414,24 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "status": "cast identity v3 (oversight board 97: far apart in shape space on the leading modes, not neighbours)",
   "sculpt": {
-   "lid": 0.9,
-   "fold": 0.8,
-   "bridge": 0.7,
-   "midface": 0.5,
-   "cheek": 0.6
+   "lid": 1.2,
+   "fold": 1.1,
+   "bridge": 1.3,
+   "midface": 1.1,
+   "cheek": 0.9
   }
  },
  "cast_albertine_cho": {
   "c": [
    1.6,
-   0.75,
+   0.2,
    2.6,
-   1.29,
-   1.39,
-   0.24,
-   -0.55,
+   0.4,
+   -2.0,
+   0.2,
+   1.5,
    1.46,
    1.78,
    -1.0,
@@ -476,7 +476,7 @@
    "sigma": 6,
    "strength": 1.15
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "status": "cast identity v3 (oversight board 97: far apart in shape space on the leading modes, not neighbours)",
   "sculpt": {
    "lid": 0.8,
    "fold": 0.7,
