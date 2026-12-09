@@ -13,6 +13,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+
+/**
+ * Reuse a running dev server only if it serves THIS checkout: its seamCheck.ts (Vite's ?raw, a JSON-escaped string)
+ * must equal ours. A server on the port from another checkout or branch measures the wrong code (the engine's run on
+ * b7c9e1b5 reported seam failures its own code doesn't have). Otherwise shot.ts starts one here.
+ */
+function servesThisCheckout(base: string) {
+  try {
+    const served = execFileSync('curl', ['-sf', `${base}/src/characters/test/seamCheck.ts?raw`], { timeout: 8000, encoding: 'utf8' });
+    const mine = fs.readFileSync(path.resolve(import.meta.dirname, '../src/characters/test/seamCheck.ts'), 'utf8');
+    return served.includes(JSON.stringify(mine).slice(1, -1));
+  } catch { return false; }
+}
+
 const CAST = ['char.marjorie_kell', 'char.mi_sook_baek', 'char.mei_lin_chow', 'char.albertine_cho', 'char.odessa_pruitt'];
 /** open at this commit (docs/CHARACTERS_PROGRESS.md, board 99) */
 const OPEN = new Set(['char.albertine_cho', 'char.mei_lin_chow']); // a few body edges under the collar (Albertine 2, Mei-lin 4), front cameras; heads 0 everywhere (board 101)
@@ -23,7 +37,7 @@ function run() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seam-')), out = path.join(dir, 'seam.png');
   // vite keeps one dev server per project (its command lock): reuse a running one (CHAR_BASE, else :5788) if it answers
   const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
-  let up = false; try { execFileSync('curl', ['-sf', '-o', '/dev/null', base], { timeout: 5000 }); up = true; } catch { /* none running: shot.ts starts one */ }
+  const up = servesThisCheckout(base);
   execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', `/?characters=1&scene=cast&t=1&seamcheck=1&ids=${CAST.join(',')}`, '--out', out, '--w', '160', '--h', '120', '--timeout', '600000'], { stdio: 'ignore', timeout: 900000 });
   rows = JSON.parse(fs.readFileSync(out.replace(/\.png$/, '.json'), 'utf8')).seam;
   return rows!;
@@ -50,7 +64,7 @@ function runTone() {
   if (tone) return tone;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tone-'));
   const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
-  let up = false; try { execFileSync('curl', ['-sf', '-o', '/dev/null', base], { timeout: 5000 }); up = true; } catch { /* shot.ts starts one */ }
+  const up = servesThisCheckout(base);
   const urls: string[] = [], outs: string[] = [];
   CAST.forEach((_, i) => { for (const q of [0, 1]) { urls.push(`/?characters=1&scene=cast&t=1&seamcheck=1&tone=1&zoom=p85&focus=${i}&q=${q}&ids=${CAST.join(',')}`); outs.push(path.join(dir, `t${i}_${q}.png`)); } });
   execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', urls.join('|'), '--out', outs.join('|'), '--w', '480', '--h', '600', '--timeout', '600000'], { stdio: 'ignore', timeout: 1500000 });
