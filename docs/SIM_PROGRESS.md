@@ -1317,6 +1317,13 @@ the BEFORE frame were crossing with food).
 - [ ] Cab dispatch over the next 2–3 blocks; bus route ids and denser stop service.
 - [x] Parked cars (sim supplies them; engine instances).
 - [ ] Rush-hour gridlock at Herald Square / West 34th: longest standstill in the test is up to ~179 s on seed 7 (cap 180).
+- [ ] Flatiron cluster (Broadway / 5th Ave at 23rd–24th, junctions 37 → 164 → 182): signals joined by 3–5 m stubs.
+      Broadway's green at 164 lines up with 182's red, so it passes about one car per lane per cycle and queues stand
+      60–110 s (stuck removals from Broadway 467–469). Tried 9 Dec: (a) choosing 182's offset to share its green
+      between both feeding phases, plus 24th St trimmed to 20 s: Broadway moves, but 5th Ave below 182 fills and
+      24th St stands 70 s+ (stuck removals 32 → 48); (b) the offset alone: worst standstill 172.6 s (cap 180).
+      Reverted both. It needs the cluster run as one controller with a 3-phase plan (5th Ave, Broadway, 24th St) and a
+      look at the 23rd St junction below, not per-junction offsets.
 - [ ] Walk graph: fall back to a narrower band or a kerb-hugging path where buildings meet the kerb.
 - [ ] Turn-arrow phases where 1974 practice had them; pedestrian countdown is implicit.
 - [ ] Clock-driven schedules once the engine clock exists (`setClock` already honoured).
