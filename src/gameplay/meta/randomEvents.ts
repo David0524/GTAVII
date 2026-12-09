@@ -19,10 +19,16 @@ export interface EventTrigger {
    * day-length setting (oversight/narrative 2026-12-09). Repeatable overhears default to 20. */
   cooldownRealMinMin?: number;
 }
-export interface EventWorld { x: number; z: number; minutes: number; day: number; heat: boolean; inMission: boolean; act: number; /** unpaused real seconds of play */ realS?: number; flag?: (f: string) => boolean; weather?: string }
+export interface EventWorld { x: number; z: number; minutes: number; day: number; heat: boolean; inMission: boolean; act: number; /** the new-game grace is on: encounters wait (overhears don't) */ grace?: boolean; /** unpaused real seconds of play */ realS?: number; flag?: (f: string) => boolean; weather?: string }
 
 /** Real-time floor for a repeatable overhear when the trigger names none (minutes of unpaused play). */
 export const OVERHEAR_REAL_FLOOR_MIN = 20;
+/**
+ * New-game grace (engine report: an encounter fired 0.2 s into a new game and took the slot ahead of M1): no random
+ * encounter until the first story mission is done, or until this many unpaused minutes of a game where none is.
+ * Overheard talk isn't held: it's ambience and takes no mission slot.
+ */
+export const NEW_GAME_GRACE_MIN = 20;
 /** The real-time floor that applies to a trigger, in seconds (0 = none). */
 export function realFloorS(t: EventTrigger) {
   const overhear = (t.do ?? []).some((a) => a?.type === 'overhear');
@@ -78,6 +84,7 @@ export class RandomEvents {
     for (const t of this.triggers.values()) {
       if (this.live.has(t.id)) continue;
       if (t.once && this.spent.has(t.id)) continue;
+      if (w.grace && !(t.do ?? []).every((a) => a?.type === 'overhear')) continue;
       if (t.flags?.length && !(w.flag && t.flags.every((f) => w.flag!(f)))) continue;
       if (t.weather?.length && !t.weather.includes('any') && w.weather && !t.weather.includes(w.weather)) continue;
       { const lr = this.lastFiredReal.get(t.id), floor = realFloorS(t); if (lr !== undefined && floor > 0 && w.realS !== undefined && w.realS - lr < floor) continue; }

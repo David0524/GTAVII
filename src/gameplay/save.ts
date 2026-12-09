@@ -20,6 +20,8 @@ export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { 
 export interface SaveV3 {
   /** the 1974 phone: call cooldowns and uses, slips waiting, who's in the cage (optional: older saves have none) */
   phone?: unknown;
+  /** story missions completed (ends the new-game grace for random encounters) */
+  storyDone?: number;
   /** first-need teaching (meta/teach.ts); optional: older saves teach from scratch */
   teach?: { shown: string[]; done: string[] };
   /** collectibles picked up (meta/collectibles.ts) */
