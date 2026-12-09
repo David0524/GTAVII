@@ -110,6 +110,15 @@ function analyse(s: Snap, label: string) {
   lastGroups = groups;
   log('\nBacking stores by holder path (edge names)');
   for (const [k, g] of [...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 20)) log(`  ${MB(g.s).padStart(7)} MB  ${String(g.n).padStart(6)}×  ${k}`);
+  // WHO=tailGlow,boneMatrices: who holds the objects reached through these edge names (count + 6 sample retainer paths)
+  for (const want of (process.env.WHO ?? '').split(',').filter(Boolean)) {
+    const hits: number[] = [];
+    for (let i = 0; i < N; i++) for (let e = first[i]; e < first[i + 1]; e += EF) if (!weak(e) && edgeName(e) === want) hits.push(i);
+    const paths = new Map<string, number>();
+    for (const i of hits) { const k = `${name(i).slice(0, 30)} ← ${pathOf(i, 7)}`.replace(/@\d+/g, ''); paths.set(k, (paths.get(k) ?? 0) + 1); }
+    log(`\nWHO ${want}: ${hits.length} holders`);
+    for (const [k, n] of [...paths].sort((a, b) => b[1] - a[1]).slice(0, 8)) log(`  ${String(n).padStart(5)}×  ${k}`);
+  }
   log('\nTop retainers (dominator tree; objects only, excluding the roots/global)');
   const cand: number[] = [];
   for (let i = 1; i < N; i++) { const t = type(i); if ((t === 'object' || t === 'closure' || t === 'array' || t === 'native') && retained[i] > 2 * 1048576 && !/^(Window|global|system \/ )/.test(name(i))) cand.push(i); }

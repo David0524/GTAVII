@@ -114,7 +114,7 @@ try {
     const s = await sample(min); samples.push(s);
     console.log(JSON.stringify(s));
     if (min === MIN) break;
-    while (Date.now() - t0 < (min + 1) * 60_000) { await hop(); await page.waitForTimeout(Math.min(30_000, Math.max(0, t0 + (min + 1) * 60_000 - Date.now()))); }
+    while (Date.now() - t0 < (min + 1) * 60_000) { const ok = await hop(); if (process.env.SOAK_VERBOSE) prog(`hop ${hopN} ${ok}`); await page.waitForTimeout(Math.min(30_000, Math.max(0, t0 + (min + 1) * 60_000 - Date.now()))); }
   }
 } finally { await browser.close(); stop(); }
 
