@@ -227,9 +227,9 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     const on = outfit.outer ? named(/coat|jacket|cardigan|blazer/) : null;
     if (on?.c && outfit.outer) outfit.outer.fabric = { ...outfit.outer.fabric, color: on.c };
   }
-  // an older woman's dress sits high at the throat (1970s day dresses past 55: a jewel or crew neck); the blouse's open
+  // an older woman's dress sits high at the throat (1970s day dresses past 55: a band or jewel neck); the blouse's open
   // collar dropped 4-8 cm and left a pale V of skin and a jagged cut edge under an open coat
-  if (outfit.dress && female && age >= 55 && outfit.top.collar !== 'crew') { outfit.top.collar = 'crew'; outfit.top.open = 0; }
+  if (outfit.dress && female && age >= 55) { outfit.top.collar = 'mock'; outfit.top.open = 0; } // a band collar up the neck (oversight: high-necked, over the neck join)
   if (!first) finishCast(outfit, seed, visualText ?? '');
   // a bag colour named in the sheet's props ('black handbag')
   for (const pr of e.visual?.props ?? []) if (/handbag|purse|pocketbook|\bbag\b/i.test(pr)) { const c = colourIn(pr.toLowerCase()); if (c) outfit.bagColor = c; }
