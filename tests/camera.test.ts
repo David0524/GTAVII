@@ -262,3 +262,27 @@ test('low ceiling: the pivot drops under a 1.65 m soffit (eye height is 1.5) so 
   assert.ok(cam.debug.arm > 2, `arm ${cam.debug.arm.toFixed(2)} m`);
   assert.ok(!solidAt(ph, cam.camera.position, 0.08));
 });
+
+test('handoff: a post filling the left frame edge near the lens turns the camera away (UI board 15, M1 opening)', async () => {
+  const ph = await Physics.create();
+  box(ph, 0.07, 1.6, 3.9, 0.1, 1.6, 0.1); // a lamp post just in front of the lens, left of the view
+  ph.world.step();
+  const cam = make(ph), feet = { x: 0, y: 0, z: 0 };
+  cam.snap(feet, 0);
+  const edgeBlocked = () => {
+    const p = cam.camera.position, f = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.camera.quaternion);
+    const hf = Math.atan(Math.tan(cam.camera.fov * Math.PI / 360) * cam.camera.aspect) * 0.6, yaw = Math.atan2(-f.x, -f.z);
+    const ray = (a: number) => ph.world.castShape(p, { x: 0, y: 0, z: 0, w: 1 }, { x: -Math.sin(yaw + a), y: 0, z: -Math.cos(yaw + a) }, new RAPIER.Ball(0.12), 0, 2.5, true) !== null;
+    return { left: ray(hf), right: ray(-hf) };
+  };
+  cam.update(DT, feet, loco());
+  assert.ok(edgeBlocked().left, 'the post starts on the left edge');
+  for (let i = 0; i < 90; i++) cam.update(DT, feet, loco());
+  assert.ok(cam.debug.lensTurns >= 1, 'turned');
+  const e = edgeBlocked();
+  assert.ok(!e.left && !e.right, `edges clear after the turn (${JSON.stringify(e)})`);
+  // the open street, no post: never turns
+  const ph2 = await Physics.create(); ph2.world.step();
+  const c2 = make(ph2); c2.snap(feet, 0); for (let i = 0; i < 90; i++) c2.update(DT, feet, loco());
+  assert.equal(c2.debug.lensTurns, 0);
+});

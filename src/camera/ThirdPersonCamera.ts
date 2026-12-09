@@ -66,6 +66,10 @@ const SWING = { below: 1.8, angles: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2], better: 0
 /** Low ceilings (stair soffits, mezzanines): the pivot drops so the arm's ball never starts inside the ceiling. The ray
  *  starts `from` above the feet (over counters and stoops one walks beside) and a hit at 0 (it began inside) is ignored. */
 const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
+/** A handoff (snap: mission start, cutscene end, respawn) must not open on a post or pillar filling a frame edge
+ *  (UI board 15: M1 opened with a pillar over the left fifth). For `after` s, probes from the lens towards both frame
+ *  edges (`edge` of the half FOV); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
+const LENS = { after: 1.0, edge: 0.6, near: 2.5, turn: 0.35, radius: 0.12 };
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -89,7 +93,7 @@ export class ThirdPersonCamera {
   /** Called when the player's opacity should change (1 = solid, down to 0.4 when the lens is close). */
   onPlayerFade?: (alpha: number) => void;
   /** Read by tests and the debug HUD. */
-  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0 };
+  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0, lensTurns: 0 };
 
   private target = new THREE.Vector3();
   private armLen = 5.6;
@@ -106,12 +110,15 @@ export class ThirdPersonCamera {
   private alleyK = 0;
   /** rotation still to turn (rad), seconds since the last look input */
   private swing = 0; private swingT = 0; private lookedT = 9;
+  /** seconds left of the post-handoff lens check */
+  private lensT = 0;
   /** the straight arm was short at the last search: recentre waits (it would turn the camera back into the wall) */
   private tight = false;
   private fade = 1;
   private fovApplied = 0; private fovWritten = -1;
   private readonly euler = new THREE.Euler(0, 0, 0, 'YXZ');
   private readonly ball = new RAPIER.Ball(RADIUS);
+  private readonly lensBall = new RAPIER.Ball(LENS.radius);
   private readonly rot = { x: 0, y: 0, z: 0, w: 1 };
   /** Static world and parked cars only: pedestrians and props never pull the camera in. */
   private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE);
@@ -122,7 +129,7 @@ export class ThirdPersonCamera {
   snap(feet: { x: number; y: number; z: number }, yaw: number) {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
-    this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false;
+    this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false; this.lensT = LENS.after;
     // a placement starts level, and look that piled up before it (menus, the intro: nothing consumed it) is dropped.
     // Gameplay's bot entered play pitched 43° up (the clamp) on every WebGPU run without sending any vertical look.
     this.pitch = -0.05; this.input?.consumeLook();
@@ -291,6 +298,15 @@ export class ThirdPersonCamera {
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
     pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
     this.camera.position.copy(pos);
+    if (this.lensT > 0) {
+      this.lensT -= dt;
+      if (this.swing === 0 && !this.tight && this.armLen > 2.5 && this.lookedT >= 1 && this.tune.swing !== false) { // open framing only: tight spots have the swing
+        const hf = Math.atan(Math.tan(this.camera.fov * DEG / 2) * this.camera.aspect) * LENS.edge, ball = this.lensBall;
+        const side = (sgn: number) => { const y = yaw + sgn * hf; return ph.world.castShape(pos, this.rot, { x: -Math.sin(y), y: 0, z: -Math.cos(y) }, ball, 0, LENS.near, true, undefined, this.filter, this.exclude) !== null; };
+        const left = side(1), right = side(-1); // yaw + is a turn to the left (forward is -sin/-cos)
+        if (left !== right) { this.swing = left ? -LENS.turn : LENS.turn; this.debug.lensTurns++; }
+      }
+    }
     this.euler.set(pitch, yaw, 0);
     this.camera.quaternion.setFromEuler(this.euler);
 

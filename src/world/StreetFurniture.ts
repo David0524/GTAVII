@@ -11,7 +11,7 @@
  *    bus-stop poles: simple period forms, vertex-coloured, no brands.
  */
 import * as THREE from 'three/webgpu';
-import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select } from 'three/tsl';
+import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select, frontFacing } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 
@@ -156,7 +156,10 @@ export class StreetFurniture {
     blade.setAttribute('cell', off);
     const bm = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.5 });
     const cell = attribute('cell', 'vec2');
-    bm.colorNode = texture(tex, uv().div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
+    // the back face of a double-sided quad samples u mirrored: flip it there so a blade reads right from both sides
+    // (oversight, Herald board: "TS ɛ W")
+    const bu = vec2(select(frontFacing, uv().x, float(1).sub(uv().x)), uv().y);
+    bm.colorNode = texture(tex, bu.div(vec2(cols, Math.max(1, rows))).add(cell)).rgb;
     const blades = new THREE.InstancedMesh(blade, bm, n2);
     S.forEach(([x, z, yaw, a, b], i) => {
       const y = heightAt(x, z) + CURB_HEIGHT;
