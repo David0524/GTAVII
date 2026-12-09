@@ -79,12 +79,15 @@ export function headPoolTexture(): THREE.DataTexture {
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
     const x = u * 5.5, z = v * 16 + 0.6; // metres from a point just behind the bumper
-    const r = Math.hypot(x * 1.6, z); // a little narrower than round
-    const ang = Math.atan2(Math.abs(x), z);
+    // US low beam: the pattern leans to the kerb (right, +x: the car faces -z) and reaches
+    // further on that side, so the cone axis skews ~4 deg right and the right half is longer
+    const xs = x - z * 0.07, kerb = x > 0 ? 0.82 : 1;
+    const r = Math.hypot(xs * 1.6, z * kerb); // a little narrower than round
+    const ang = Math.atan2(Math.abs(xs), z);
     const cone = 1 - sstep(0.3, 0.62, ang);
     const radial = sstep(0.8, 3.2, r) * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
     let hot = 0;
-    for (const lx of [-0.7, 0.7]) { const rh = Math.hypot((x - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
+    for (const lx of [-0.6, 0.8]) { const rh = Math.hypot((xs - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
     const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
     const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
@@ -143,7 +146,10 @@ export interface LightCandidate {
 }
 
 export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number; beacons: number; domes: number }> = {
-  low: { spots: 1, glows: 1, beacons: 0, domes: 0 }, medium: { spots: 3, glows: 2, beacons: 1, domes: 1 }, high: { spots: 6, glows: 4, beacons: 2, domes: 2 }, ultra: { spots: 8, glows: 6, beacons: 3, domes: 2 },
+  // real spots: the player plus the ~3 nearest lit cars at most; everyone else keeps the decal pool.
+  // Forward shading evaluates every pooled light on every lit fragment whatever its range, so the
+  // count (fixed per tier, never changing at runtime) is the cost, not the range.
+  low: { spots: 1, glows: 1, beacons: 0, domes: 0 }, medium: { spots: 2, glows: 2, beacons: 1, domes: 1 }, high: { spots: 4, glows: 4, beacons: 2, domes: 2 }, ultra: { spots: 4, glows: 4, beacons: 2, domes: 2 },
 };
 
 /**

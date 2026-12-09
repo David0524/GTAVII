@@ -7,7 +7,7 @@ import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../bran
  * Period lettering painted on as canvas textures. All text is generic or invented: no real
  * fleet, operator, department or route names. Fonts are the project's OFL period faces.
  */
-const BASE = import.meta.env.BASE_URL;
+const BASE = import.meta.env?.BASE_URL ?? '/'; // ?. : headless tests (tsx) have no import.meta.env
 let fontsReady: Promise<void> | null = null;
 export function loadDecalFonts(): Promise<void> {
   if (!fontsReady) {
