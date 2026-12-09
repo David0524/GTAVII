@@ -332,7 +332,7 @@ P16 = [('hd_2_cart_menu', 'A street cart, 1080p: the context says Buy; before, t
        ('hd_3_cart_bought', 'Bought a carnation: 25¢ off the cash (63.75), "Next." and the card goes; the carnation is in the pockets (row 12)'),
        ('hd_4_gun_door', 'The gun shop\'s corner (W 38th & 8th), 1080p: before, nothing; after, "[E] Go in · Wexler Sporting Arms" bottom right'),
        ('phone_4_gun_door', 'The same on iPhone: after, the context button appears (filmed with the long label; it now says just "Go in")'),
-       ('hd_5_gun_counter', 'The press: before, nothing (the counter below is opened by script for comparison); after, the counter opens'),
+       ('hd_5_gun_counter', 'The press at the corner: before, nothing happens; after, Wexler\'s counter opens'),
        ('hd_6_short', 'Short of cash at the counter: "Short $106.60" on each card, the price struck grey, the permit strip and the way to get one'),
        ('hd_7_diner', 'The Royal Cafeteria: "Pie", not "Pie (Royal Cafeteria)"; the rows at GTA weight on a 1080p screen'),
        ('phone_8_drugstore', 'The drugstore on iPhone: "First-aid kit", not "First-aid kit (drugstore)"; the thing\'s picture fits the pane'),
