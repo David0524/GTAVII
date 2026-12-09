@@ -1504,6 +1504,27 @@
       "status": "todo"
     },
     {
+      "id": "int.hoarder_hart_calendar_old",
+      "file": "int_hoarder_hart_calendar_old.png",
+      "owner": "interiors",
+      "use": "interior.delphine_apartment dining alcove: an old automat giveaway calendar left up, brand.hoarder_hart (0.30 × 0.44 m); ingest to art/interiors/hoarder_hart_calendar_old.png",
+      "aspect": "0.68:1",
+      "size": "680×1000",
+      "sizeFinal": true,
+      "prompt": "Create an old restaurant giveaway wall calendar left up for a year: at the top a painted illustration of a generic chrome automat wall, 4 by 3 small glazed doors each with a dish, a coin slot and a knob, a slice of cherry pie behind the middle door; below it the name in plain Art Deco sans-serif capitals (no script), the address line, then a December 1973 month grid with weekday headers and the dates 1 to 31 in plain type, December 1 falling on a Saturday. Paper yellowed by a year of kitchen air, the bottom-right sheets curling off the wall, hung on a nail, no handwriting. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no real brands or real logos, never the real automat chain's script logo or facade, no modern materials. EXACT TEXT: \"HOARDER & HART AUTOMAT\", \"W 34TH ST NEAR 7TH AVE · NEW YORK\", \"DECEMBER 1973\", weekday headers SUN MON TUE WED THU FRI SAT, and the dates 1 to 31. Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+      "text": "HOARDER & HART AUTOMAT / W 34TH ST NEAR 7TH AVE · NEW YORK / DECEMBER 1973 / SUN MON TUE WED THU FRI SAT / 1–31",
+      "textPolicy": "exact",
+      "accept": [
+        "text letter-perfect and legible at 512 px",
+        "December 1 on a Saturday; 31 days",
+        "no handwriting",
+        "yellowed paper, bottom-right corner curling",
+        "no real brand or logo"
+      ],
+      "priority": 2,
+      "status": "todo"
+    },
+    {
       "id": "int.lisle_door_goldleaf",
       "file": "int_lisle_door_goldleaf.png",
       "owner": "interiors",
