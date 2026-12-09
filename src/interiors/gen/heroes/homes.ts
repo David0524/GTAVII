@@ -40,6 +40,8 @@ interface HomeSpec {
   dress: (k: Kit, p: HomePlan, c: GenCtx) => void;
   /** v4 art pass (oversight 9 Dec): legible paper (exact-text art ids, src/interiors/artText.ts) and lived-in wear */
   v4?: { calendar: string; fridge: string; mail: string; tv: string; extra?: (k: Kit, p: HomePlan) => void };
+  /** narrative 9 Dec: the dining calendar is an old one left up (last December's page, curling), not a current one */
+  oldDiningCalendar?: boolean;
 }
 
 // ---------------------------------------------------------------- lived-in extras (art pass, oversight: "Franklin's aunt,
@@ -332,7 +334,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.use(cb); P.globeLight(k, (bed[0] + bed[2]) / 2, (bed[1] + bed[3]) / 2, y0 + H, 1.5);
   k.use(cf); P.globeLight(k, (foyer[0] + foyer[2]) / 2, (foyer[1] + foyer[3]) / 2, y0 + H, 1.2);
   k.marker('spawn', (foyer[0] + foyer[2]) / 2, y0, (foyer[1] + foyer[3]) / 2, `home: ${s.label}`);
-  if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H); }
+  if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H, !!s.oldDiningCalendar); }
   const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
   s.dress(k, plan, c);
   if (s.v4) livedInV4(k, plan, s.v4);
@@ -362,7 +364,7 @@ function diningRoom(k: Kit, d: R4, y0: number, H: number, fin: HomeSpec['finishe
 }
 
 /** A modest dining alcove (co-op flats): a chrome dinette for four, a maple hutch with the good dishes, a calendar, a globe light. */
-function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
+function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false) {
   const [x0, z0, x1, z1] = d, cx = x0 + Math.min(1.6, (x1 - x0) * 0.35), cz = (z0 + z1) / 2;
   k.at(y0, () => {
     G.dinetteTable(k, { x: cx, z: cz, yaw: 0 }, 1.0, 0.75, tint(M.formicaCream, '#d8c8a0'));
@@ -371,7 +373,17 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
     G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
     for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
   });
-  k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart');   // a giveaway calendar from the automat (parody brand), not a blank card
+  // a giveaway calendar from the automat (parody brand HOARDER & HART AUTOMAT). oldCal (Delphine, narrative 9 Dec): an
+  // old one never taken down, still on December 1973, its lower pages curling up off the wall (her notes are on the
+  // Hanyang House calendar in the kitchen)
+  if (!oldCal) k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart');
+  else {
+    k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart', 'int.hoarder_hart_calendar_old');
+    // the curl: the bottom-right corner of the month sheets lifting off the wall in two bends, paper backing showing
+    const PAPER = tint(M.paper, '#e4d8b8'), yb = y0 + 1.6 - 0.34, xr = cx + 0.225;
+    k.quad([xr - 0.14, yb, z1 - 0.034], [0.14, 0, 0], [0, 0.07, -0.025], [0, -0.34, -0.94], PAPER, { tess: 99 });
+    k.quad([xr - 0.12, yb + 0.07, z1 - 0.059], [0.12, 0, 0], [0, 0.035, 0.02], [0, 0.5, -0.87], PAPER, { tess: 99 });
+  }
   P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
 
@@ -396,6 +408,7 @@ const plantAt = (k: Kit, x: number, z: number, y0: number, tall: boolean) => {
 export function genDelphine(c: GenCtx) {
   genHomeTower(c, {
     floor: 6, label: '7C', lobby: 'coop1960',
+    oldDiningCalendar: true,
     v4: { calendar: 'int.delphine_calendar', fridge: 'int.delphine_fridge', mail: 'int.delphine_mail', tv: 'int.carmen_tv' }   /* narrative: one TV GLUED cover serves both flats */,
     finishes: { floor: tint(M.planks, '#8a6a46'), wall: tint(M.plasterCream, '#e2d8bc'), bedWall: tint(M.plasterBlue, '#a8b4b4'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo },
     dress: (k, p) => {
