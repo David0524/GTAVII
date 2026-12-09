@@ -207,22 +207,21 @@ function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, h
     const z = wr.range(z0 + 0.5, zs - 0.5), x = wr.range(hx0 + 0.15, hx1 - 0.15), a = wr.range(0, Math.PI), l = wr.range(0.25, 0.7), ux = Math.cos(a) * l, uz = Math.sin(a) * l;
     k.quad([x - ux / 2 + Math.sin(a) * 0.004, y0 + 0.0035, z - uz / 2 - Math.cos(a) * 0.004], [ux, 0, uz], [-Math.sin(a) * 0.008, 0, Math.cos(a) * 0.008], [0, 1, 0], tint(M.black, '#2a241c'), { tess: 99 });
   }
-  // peeling paint above the dado: bare plaster patches with a dark lifted rim
+  // peeling paint (oversight: "hard rectangles read as signage"): a torn, jagged patch of the darker old coat with a pale
+  // curled lip showing along its upper edge, and below it a faint tapered water streak (no bars, no straight edges)
+  const peel = (wx: number, n: number, z: number, y: number, w: number, h: number) => {
+    const lip = k.wallBlob(wx + n * 0.002, n, z, y + h * 0.06, w * 0.56, h * 0.56, tint(M.plasterCream, '#efe8d6'), 0.5);
+    k.wallBlob(wx + n * 0.004, n, z, y, w * 0.5, h * 0.5, tint(M.plasterCream, '#7e735f'), 0, 14, lip.map((r) => r * (0.86 + wr.next() * 0.1)));
+    const sh = wr.range(0.3, 0.55);   // the streak: a soft long smear just darker than the paint, under the patch
+    k.wallBlob(wx + n * 0.0015, n, z + wr.range(-0.04, 0.04), y - h * 0.35 - sh / 2, w * 0.2, sh / 2, tint(M.plasterCream, '#bcae88'), 0.25, 10);
+  };
   for (let q = 0; q < (k.low ? 3 : 6); q++) {
     const side = q % 2 ? 1 : -1, wx = side < 0 ? hx0 : hx1, w = wr.range(0.22, 0.42), h = wr.range(0.2, 0.4), z = wr.range(z0 + 0.6, zs - 0.6), y = y0 + wr.range(1.5, H - 0.4);
     if (!free(z, w)) continue;
-    const n = -side, ox = wx + n * 0.003;
-    k.quad([ox, y - h / 2 - 0.015, z + side * (w / 2 + 0.015)], [0, 0, -side * (w + 0.03)], [0, h + 0.03, 0], [n, 0, 0], tint(M.plasterCream, '#ece4d0'), { tess: 99 });   // the curled paint edge, pale
-    k.quad([ox + n * 0.002, y - h / 2, z + side * (w / 2)], [0, 0, -side * w], [0, h, 0], [n, 0, 0], tint(M.plasterCream, '#7a6e5c'), { tess: 99 });   // the bare plaster, darker
+    peel(wx, -side, z, y, w, h);
   }
-  // one sure patch on the x1 wall a few metres in, where the corridor camera looks (oversight: 'peeling still doesn't show')
-  for (const zt of [z0 + (zs - z0) * 0.28, z0 + (zs - z0) * 0.4, z0 + (zs - z0) * 0.55]) if (free(zt, 0.45)) {
-    const w = 0.4, h = 0.34, y = y0 + 1.72, ox = hx1 - 0.003;
-    k.quad([ox, y - h / 2 - 0.02, zt - w / 2 - 0.02], [0, 0, w + 0.04], [0, h + 0.04, 0], [-1, 0, 0], tint(M.plasterCream, '#ece4d0'), { tess: 99 });
-    k.quad([ox - 0.002, y - h / 2, zt - w / 2], [0, 0, w], [0, h, 0], [-1, 0, 0], tint(M.plasterCream, '#6e6252'), { tess: 99 });
-    k.quad([ox - 0.003, y - h / 2 - 0.12, zt - 0.05], [0, 0, 0.1], [0, 0.12, 0], [-1, 0, 0], tint(M.plasterCream, '#6e6252'), { tess: 99 });   // a drip of it lower down
-    break;
-  }
+  // one sure patch on the x1 wall a few metres in, where the corridor camera looks
+  for (const zt of [z0 + (zs - z0) * 0.28, z0 + (zs - z0) * 0.4, z0 + (zs - z0) * 0.55]) if (free(zt, 0.45)) { peel(hx1, -1, zt, y0 + 1.75, 0.46, 0.38); break; }
   // ground floor: a bulb inside the inner door so the hex tile reads (the street end was the only source)
   if (ground) P.bareBulb(k, cx, z0 + 1.3, y0 + H, 1.5);
   // a moulded dado rail on both walls (a bead over a flat), broken at the door casings

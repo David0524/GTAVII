@@ -229,6 +229,15 @@ export class Kit {
   use(c: number) { this.cur = c; return this; }
   /** tag a cell as belonging to a child unit (content/interiors.json `parent`), so inside() can report the child's id */
   unitOf(c: number, id: string) { if (this.cells[c]) this.cells[c].unit = id; return this; }
+  /** An irregular decal on an x-facing wall plane (x, facing nx): a jagged blob of n points around (zc, yc), radii rw x rh,
+   *  wobbled by `jag` (0..1) from the dressing stream; `shape` reuses a previous blob's radii (a lip behind a patch). */
+  wallBlob(x: number, nx: number, zc: number, yc: number, rw: number, rh: number, mat: Mat, jag = 0.45, n = 14, shape?: number[]): number[] {
+    const mb = this.m, rs = shape ?? Array.from({ length: n }, () => 1 - this.wr.next() * jag), N = rs.length, v0 = mb.vcount;
+    mb.v(x, yc + this.oy, zc, nx, 0, 0, zc, yc, mat);
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; mb.v(x, yc + Math.sin(a) * rh * rs[i] + this.oy, zc + Math.cos(a) * rw * rs[i], nx, 0, 0, zc, yc, mat); }
+    for (let i = 0; i < N; i++) { const a = v0 + 1 + i, b = v0 + 1 + ((i + 1) % N); if (nx > 0) mb.tri(v0, b, a); else mb.tri(v0, a, b); }   // (c, a, b) faces -x
+    return rs;
+  }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
