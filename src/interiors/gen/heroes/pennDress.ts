@@ -45,10 +45,10 @@ function newspapers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: n
 }
 /** Grime on tile (oversight: "reads too clean"): a dirt band at the floor and water streaks down from the ceiling, on an axis-aligned wall. */
 export function wallGrime(k: Kit, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number, n: number) {
-  const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, d = 0.004, DIRT = tint(M.concrete, '#5a554a'), WATER = tint(M.concrete, '#6e6656');
+  const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, d = 0.004, DIRT = tint(M.concrete, '#5a554a'), WATER = tint(M.concrete, '#948a76');
   const slab = (s0: number, s1: number, ya: number, yb: number, off: number, m: Mat) => { const p0x = ax + ux * s0 + nx * off, p0z = az + uz * s0 + nz * off, p1x = ax + ux * s1 + nx * (off + 0.002), p1z = az + uz * s1 + nz * (off + 0.002); k.box(Math.min(p0x, p1x), ya, Math.min(p0z, p1z), Math.max(p0x, p1x), yb, Math.max(p0z, p1z), m, { occlude: false }); };
   slab(0, L, y0, y0 + 0.22, d, DIRT);
-  for (let q = 0; q < lowN(k, n); q++) { const s = k.wr.range(0.2, L - 0.3), w = k.wr.range(0.04, 0.22), h = k.wr.range(0.4, Math.min(1.8, y1 - y0 - 0.3)); slab(s, s + w, y1 - h, y1 - 0.02, d + 0.001, WATER); }
+  for (let q = 0; q < lowN(k, n); q++) { const s = k.wr.range(0.2, L - 0.3), w = k.wr.range(0.02, 0.09), h = k.wr.range(0.4, Math.min(1.8, y1 - y0 - 0.3)); slab(s, s + w, y1 - h, y1 - 0.02, d + 0.001, WATER); }
 }
 /** A standing suitcase or a duffel beside a bench (floor y 0 inside k.at). */
 function luggage(k: Kit, x: number, z: number) {

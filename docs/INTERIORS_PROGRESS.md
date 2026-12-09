@@ -1319,3 +1319,21 @@ It is applied to the mezzanine, the island platform and the 33rd St passage.
 - Closed door leaves are now supports: a padlock on the passage gate, signs on doors.
 
 **Results:** 0 issues on all 14 heroes in the default list; Herald Square is now in it. Low is 26k tris.
+
+## Hotel Arden and Herald Square, v3 (9 Dec, oversight review of v2)
+
+Boards: `docs/interiors/arden_v2v3_r2.jpg`, `docs/interiors/herald_square_v2v3.jpg` (gallery, v2 left, v3 right).
+
+- **Arden.**
+  - Lobby and bar pendants now cast shaded pools; a warm neon spill comes off the bar back; the corners fall off to dark.
+  - The tufted chesterfield is now in view north of the desk run, under a new brass floor lamp (its own pool).
+  - The boiler header valves are rebuilt: a short vertical stem, a bonnet, a gland nut and a spoked handwheel.
+- **Herald Square.**
+  - The mezzanine and track walls carry 14 distinct parody ads from the ambient brand list, each aged: a torn corner, a peeled strip and grime at the foot.
+  - Grime bands and thin water streaks run on the white tile. The token booth is lit inside.
+  - The platform shows its edge strip, the track bed and the third-rail cover. Litter is tabloid-sized, folded or crumpled.
+  - 33rd St passage: the old black shop windows alternate between lit plywood boarding (battens and a posted notice) and tiled ad frames with torn posters. Caged ceiling fixtures cast pools, and every third one is dead.
+- **Gallery.**
+  - Placeholder cards now show the brand name, not the raw id.
+  - The cell view takes `ceye`, `cyaw` and `cpitch` framing overrides.
+- **Validator:** both heroes are at 0 floating, scale, camera and door issues.

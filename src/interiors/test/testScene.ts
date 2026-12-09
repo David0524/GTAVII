@@ -114,7 +114,7 @@ export async function runInteriorsTest() {
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
-        const title = (a.art ?? a.brand ?? a.use).replace(/^int\./, '').split('_').slice(-2).join(' ').toUpperCase();
+        const title = (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();
         const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.use, title, a.w / Math.max(0.05, a.h)) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
@@ -132,7 +132,7 @@ export async function runInteriorsTest() {
       if (vc) {
         // inside a named cell: stand in one corner at eye height, look across the diagonal
         const [x0, y0, z0, x1, , z1] = vc.box, ex = oppC ? x1 - 0.35 : x0 + 0.35, ez = oppC ? z1 - 0.35 : z0 + 0.35, tx = oppC ? x0 : x1, tz = oppC ? z0 : z1;
-        fset(ex, y0 + 1.6, ez, Math.atan2(-(tx - ex), -(tz - ez)), -0.16);
+        fset(ex, y0 + +(params.get('ceye') ?? 1.6), ez, Math.atan2(-(tx - ex), -(tz - ez)) + THREE.MathUtils.degToRad(+(params.get('cyaw') ?? 0)), THREE.MathUtils.degToRad(+(params.get('cpitch') ?? -9.2)));   // ceye/cyaw/cpitch: framing overrides
       } else if (view === 'cam' && cp) fset(cp[0], cp[1], cp[2], THREE.MathUtils.degToRad(cp[3]), THREE.MathUtils.degToRad(cp[4] ?? 0));
       else if (view === 'back') fset(Math.min(pick.u.w - 0.6, Math.max(0.6, pick.u.w * 0.75)), 1.65, pick.u.d - 1.0, 0.25 * (pick.u.w > 3 ? 1 : 0), -0.1);
       else fset(pick.u.door.t, 1.6, Math.min(1.8, pick.u.d * 0.18), Math.PI, -0.12);
