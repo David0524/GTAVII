@@ -855,6 +855,8 @@ async function main() {
             if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,
+          // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: elevPrompt } : base.context())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -913,7 +915,9 @@ async function main() {
   const CINE_MODEL: Record<string, string> = { vehicle: 'bancroft', sedan: 'bancroft', car: 'bancroft', truck: 'walkin', delivery_truck: 'walkin', van: 'walkin', taxi: 'bancroft_cab', police: 'bancroft_patrol' };
   Object.assign(host, {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
-    interactable: () => (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null,
+    // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
+    // whatever this returns, so a prompt held only here never reached the screen (board 16)
+    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
     /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */

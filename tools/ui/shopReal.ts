@@ -28,6 +28,9 @@ await withServer(async (base) => {
     const shot = async (n: string, wait = 1800, note: unknown = '') => { await page.waitForTimeout(wait); await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     // the context press the device would make: E on a keyboard, a tap on the touch context button
     const press = async () => {
+      // wait for the prompt the player would wait for (the 5 Hz prompt scan at a software renderer's frame rate)
+      await page.waitForFunction(() => !!(window as any).__T74?.host?.interactable?.(), null, { timeout: 10_000, polling: 250 }).catch(() => undefined);
+      if (touch) await page.locator('.tc-id-ctx').waitFor({ state: 'visible', timeout: 6000 }).catch(() => undefined);
       if (!touch) { await page.keyboard.down('KeyE'); await page.waitForTimeout(120); await page.keyboard.up('KeyE'); return 'key'; }
       const b = await page.locator('.tc-id-ctx').boundingBox().catch(() => null);
       if (!b) return 'no ctx button';
