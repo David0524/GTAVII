@@ -663,3 +663,11 @@ body:not(.touch) .u-hud .u-stars { transform: scale(1.5); transform-origin: 100%
 body:not(.touch) .u-hud .u-weapon { transform: scale(1.5); transform-origin: 100% 0; top: calc(max(22px, 2.4vh) + 1.5 * max(30px, 4.6vh) + max(26px, 3vh) + var(--safe-t)) !important; }
 .pb .pb-name { display: flex !important; justify-content: space-between; align-items: baseline; gap: 1.2em; }
 .pb .pb-name .pb-phone { flex: none; white-space: nowrap; font-style: normal; opacity: .85; }
+/* the long press reads as one (board 13): while a hold is filling, the button stays dark, a thick white ring fills round
+   it and the hold verb comes forward ("Mouth off"), the tap verb steps back, so the thumb knows what letting go now
+   does. GTA's hold prompts fill the same way. */
+.tc .tc-btn.holding { background: rgba(10,10,10,.6) !important; color: #fff !important; }
+.tc .tc-btn.holding::after { inset: -7px !important; background: conic-gradient(#fff var(--p, 0%), rgba(255,255,255,.2) 0) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; }
+.tc .tc-btn.has-alt.holding > b { opacity: .4; font-size: 10px; }
+.tc .tc-btn.has-alt.holding small.alt { color: #fff !important; font-size: 12px; letter-spacing: 0; text-transform: none; }
