@@ -78,12 +78,17 @@ export function headPoolTexture(): THREE.DataTexture {
     const along = sstep(0.0, 0.1, v) * (1 - sstep(0.3, 1, v)) * (1.1 - v * 0.7);
     // two lamp hot spots merging further out
     const hot = Math.exp(-(((Math.abs(u) - 0.1 * (1 - v)) / (0.08 + v * 0.2)) ** 2)) * (1 - sstep(0.2, 0.7, v)) * 0.6;
-    const a = Math.min(1, side * along + hot * along);
+    const edge = (1 - sstep(0.4, 0.5, Math.abs(u))) * (1 - sstep(0.9, 1, v)); // zero at every edge of the quad
+    const a = Math.min(1, (side * along + hot * along) * edge);
     const k = (j * W + i) * 4;
     data[k] = data[k + 1] = data[k + 2] = Math.round(Math.min(1, a) * 255); data[k + 3] = 255;
   }
   poolTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
-  poolTex.magFilter = THREE.LinearFilter; poolTex.minFilter = THREE.LinearMipmapLinearFilter; poolTex.generateMipmaps = true; poolTex.needsUpdate = true;
+  // no mipmaps: at grazing angles the small mips average the whole pattern into a flat value
+  // that fills the quad to its edges (a hard-edged warm rectangle on the road at distance).
+  // The pattern is smooth, so plain linear filtering doesn't shimmer.
+  poolTex.wrapS = poolTex.wrapT = THREE.ClampToEdgeWrapping;
+  poolTex.magFilter = THREE.LinearFilter; poolTex.minFilter = THREE.LinearFilter; poolTex.generateMipmaps = false; poolTex.needsUpdate = true;
   return poolTex;
 }
 /** Round soft glow (brake / tail lamps on the road). */
