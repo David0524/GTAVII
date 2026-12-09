@@ -72,8 +72,9 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   const files = [quality === 'low' ? 'body_low.bin' : 'body.bin', 'anims.bin', `fabric_a_${tag}.webp`, `fabric_b_${tag}.webp`, `skins_${tag}.webp`];
   const jobs: Promise<unknown>[] = files.map((f) => get(base + f));
   if (quality !== 'low') {
-    jobs.push(fetch(base + 'rb/index.json', { cache: 'force-cache' }).then((r) => r.json()).then((ix: { heads: { id: string; lead: string | null; tex?: string; ownHair?: boolean }[] }) =>
-      Promise.all(ix.heads.filter((h) => h.lead && /^lead_(teddy|nick|delphine)$/.test(h.id)).flatMap((h) => [`${h.id}.bin`, ...['c', 'n', 'o'].map((m) => `${h.tex ?? h.id}_${m}.webp`)].map((f) => get(base + 'rb/' + f))))).catch(() => null));
+    jobs.push(fetch(base + 'rb/index.json', { cache: 'force-cache' }).then((r) => r.json()).then((ix: { heads: { id: string; lead: string | null; tex?: string; ownHair?: boolean; noOpacity?: boolean }[] }) =>
+      // the card opacity map only where the head ships one (Nick's has no cards: it 404'd on every boot, engine report)
+      Promise.all(ix.heads.filter((h) => h.lead && /^lead_(teddy|nick|delphine)$/.test(h.id)).flatMap((h) => [`${h.id}.bin`, ...(h.noOpacity ? ['c', 'n'] : ['c', 'n', 'o']).map((m) => `${h.tex ?? h.id}_${m}.webp`)].map((f) => get(base + 'rb/' + f))))).catch(() => null));
   }
   await Promise.all(jobs);
 }

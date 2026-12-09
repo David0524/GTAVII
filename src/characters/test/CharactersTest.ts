@@ -121,6 +121,22 @@ export async function runCharactersTest() {
     const steps = Math.round(simT * 60);
     for (let i = 0; i < steps; i++) tick(1 / 60);
     if (report.waitFor) { await report.waitFor(tick); delete report.waitFor; }
+    // &seamcheck=1: open neck edges visible from 8 cameras (test/seamCheck.ts; tests/neck-seam.test.ts)
+    if (qp.has('seamcheck')) {
+      const { seamCheck } = await import('./seamCheck');
+      const { JOINT_INDEX } = await import('../rig');
+      report.seam = lineupChars.map((c) => {
+        const bones = (c as any).bones as THREE.Bone[], neck = new THREE.Vector3();
+        c.object.updateMatrixWorld(true);
+        const a = bones[(JOINT_INDEX as any).neck_01].getWorldPosition(new THREE.Vector3()), h = bones[(JOINT_INDEX as any).Head].getWorldPosition(new THREE.Vector3());
+        neck.copy(a).lerp(h, 0.3);
+        const r = seamCheck(c.object, (c as any).meshes, neck);
+        // &seamcheck=show: the visible open edges drawn in red over the frame
+        if (qp.get('seamcheck') === 'show') for (const [L, col] of [[r.lines, 0xff0000], [r.linesBody, 0x2080ff]] as const) { if (!L?.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); const ls = new THREE.LineSegments(g, new THREE.LineBasicNodeMaterial({ color: col, depthTest: false })); ls.renderOrder = 999; c.object.parent!.add(ls); }
+        delete r.lines; delete r.linesBody;
+        return { hero: c.desc.hero, ...r };
+      });
+    }
     draw(); // warm-up (shader compile)
     for (let i = 0; i < 3; i++) { const t0 = performance.now(); tick(1 / 60); draw(); frameMs.push(performance.now() - t0); }
     report.renderMsSoftware = frameMs;
@@ -158,10 +174,11 @@ function floor(world: THREE.Scene, size = 60, color = 0x4c4642) {
 }
 
 // ------------------------------------------------------------------------------------------------
+let lineupChars: Character[] = [];
 async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory, scene: string, report: any) {
   floor(world);
   if (qp.get('idle')?.startsWith('rb_') || qp.has('ambient')) report.ambient = await factory.loadAmbientClips();
-  const chars: Character[] = [];
+  const chars: Character[] = lineupChars = [];
   const zoom = qp.get('zoom');
   if (scene === 'rocketbox') {
     // Faces A/B: each lead with its altered Rocketbox-based head beside the same lead with our
@@ -216,6 +233,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
         chars.push(factory.spawn(world, { seed, overrides: { hat: null, glasses: null, rbHead: asset, headTint: tintFor(asset, a.skin.tone), ...hair } }));
       }
     }
+
     report.heads = chars.map((c) => ({ hero: c.desc.hero, head: (c.desc.overrides?.rbHead as any)?.id ?? null, tris: c.stats.tris, draws: c.stats.draws, style: c.appearance.hair.style, meshes: (c as any).meshes?.map((m: any) => m.name || m.geometry?.index?.count / 3) }));
   } else if (scene === 'hair') {
     // every hair style on a head; women's and men's styles on matching seeds; hats off

@@ -14,7 +14,8 @@
    "lead": "lead_nick",
    "ktx2": [
     "c"
-   ]
+   ],
+   "noOpacity": true
   },
   {
    "id": "Female_Adult_01",
