@@ -26,6 +26,7 @@ await withServer(async (base) => {
     const shot = async (n: string, note: unknown) => { await page.screenshot({ path: path.join(OUT, `${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(name, n, JSON.stringify(note)); };
     // start the way a player does: the title, New game, M1's opening (skipped to its last frame), so M1 is open and the
     // Pocketbook has its first lines
+const cam = async (tag: string) => { const r = await ev(page, `const T = window.__T74, c = T.camera.position, H = T.ui.cinema.host, p = H.player(); const cv = T.renderer.domElement; return { mode: T.mode, cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)), player: [p.x, p.z].map((v) => +v.toFixed(2)), aim: !!H.aim?.()?.aiming, canvas: cv.width + 'x' + cv.height + ' ' + getComputedStyle(cv).visibility + ' ' + getComputedStyle(cv).opacity };`); log.push(`${tag} ${JSON.stringify(r)}`); console.log(name, tag, JSON.stringify(r)); };
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await page.waitForTimeout(1000);
@@ -46,9 +47,9 @@ await withServer(async (base) => {
       const ok = gun ? (g.equip(gun.id) || g.equip(gun.id.replace(/^item\./, 'weapon.'))) : false;
       return { guns: guns.map((w) => w.id), equipped: ok };`);
     await page.waitForTimeout(2500);
-    await shot('2_armed', armed);
+    await shot('2_armed', armed); await cam('cam armed');
     await ev(page, `window.__T74.ui.show('weapons');`); await page.waitForTimeout(2500);
-    await shot('3_wheel', 'wheel open');
+    await shot('3_wheel', 'wheel open'); await cam('cam wheel');
     // close it the way that device would: a tap on the lit slot on a phone (a key press would switch the game to keyboard), Esc on a desktop
     if (touch) await ev(page, `document.querySelector('.u-weapons .ws-slot.is-focus, .u-weapons .ws-slot.eq')?.click();`); else await page.keyboard.press('Escape').catch(() => {});
     await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
@@ -63,7 +64,7 @@ await withServer(async (base) => {
     const h = await ev(page, `const H = window.__T74.ui.cinema.host; const x = H.heat(); return { phase: x.phase, units: x.units?.length ?? 0 };`);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'Shots fired, Broadway and Twenty-third. Units responding, see the man.', 'ambient', 30);`);
     await page.waitForTimeout(1200);
-    await shot('4_heat', { heat, h });
+    await cam('cam heat'); await shot('4_heat', { heat, h });
     // 4. outcome card after a beat (the HUD's own entry point; the payload a mission end sends)
     await ev(page, `window.__T74.ui.hud.mcard.show({ result: 'passed', title: 'Walk with Mayhew', cash: 40, lines: [{ label: 'Paid', value: '$40' }, { label: 'Mayhew', value: 'Owes you one' }] });`);
     await page.waitForTimeout(2200);
