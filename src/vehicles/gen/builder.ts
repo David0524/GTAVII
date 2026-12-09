@@ -11,6 +11,8 @@ export const SLOTS = [
   'shut',
   // instrument dial faces and needles (lit with the headlamps), the dome lamp lens (door open)
   'gauge', 'needle', 'dome',
+  // a cab's fare meter window (segment digits, lit while the engine runs)
+  'meter',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 

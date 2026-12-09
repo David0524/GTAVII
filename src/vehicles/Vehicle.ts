@@ -239,6 +239,7 @@ export class Vehicle implements Lightable {
       paint: save?.paint ?? variant.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: variant.metallic, vinyl: variant.vinylColor, dirt: save?.dirt ?? variant.dirt,
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
+      cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + 0.06, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3 } : undefined,
     });
     // dome lamp position (cabin cars): under the roof, between the pillars
     if (cabGlass) this.domeLocal = new THREE.Vector3(0, spec.gh.roofY - 0.12, (spec.gh.sA1 + spec.gh.sC1) / 2 - sMid(spec));
@@ -1777,6 +1778,7 @@ export class Vehicle implements Lightable {
     (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
     (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
     (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
+    (m.meter as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.engine.running ? 1.3 : 0;
     // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
     for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && (this.lights.head || this.engine.running) ? 1.2 : 0;
     if (this.beaconMat) {

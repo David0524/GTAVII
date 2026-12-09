@@ -1817,3 +1817,14 @@ Board: `shots/vehicles/interior_pass.jpg`.
 - **All hero passenger cars:** door lock knobs at the sill top, moving with the doors, and lap-belt buckles on the benches.
 - **Door inner skin:** see the night-read fixes above (inward, outer panel only, rim-closed).
 - **Not done yet:** vinyl grain and wear on the seats, a scuffed kick panel, and fare digits on the meter (it reuses the dial face).
+
+## Interior pass 2 (oversight round 3 follow-up)
+
+Board: `shots/vehicles/interior_pass2.jpg`
+
+- **Taxi meter:** has its own `meter` material slot, with a canvas face. FARE "1.15" shows in red seven-segment digits and EXTRAS ".00" in amber, with a RATE 1 label. The face lights when the engine is running, and the flag arm is up when the cab is vacant.
+- **Cabin ambient fill:** the fill now lifts dark interior albedos toward a warm grey, so the cab's rear no longer drops to black. The partition's lower panel uses the interior colour, so the fill reaches it.
+- **Seat vinyl:** large-scale sheen variation sits over the fine grain. Hero cabins get a wear mask on the driver's side (outboard cushion and back bolsters, plus the seat spot): dark vinyl fades pale and turns shinier, while light vinyl greys with grime. Hard-used cars (cabs, police) also get fine cracking. Strength scales with age and use (`CabinWear`).
+- **Floor and kick panels:** shoe scuffs (light streaks, dark smudges) on the lowest 12 to 30 cm of the interior surfaces, and a smooth pale heel patch worn into the mat under the driver's heel.
+- **Bancroft bench:** each passenger's panel sags about 1.2 cm, with the cushion box and rolls bent together. Welted piping runs down the panel edges on the cushion and the back, and across the top of the back panel.
+- **Known gaps:** no baked crease normals on the seats. The fill is a flat emissive floor, not GI. The kick-panel scuffs are subtle from the driver cam.
