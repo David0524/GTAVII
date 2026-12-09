@@ -7,11 +7,11 @@
  * vs GTA V / VI / RDR2: rooftop life is set dressing in GTA V; here it is a place with a keeper, a sign that changes, and a
  * plank route for chases.
  */
-import { dressCells, hallV4 } from '../../kit/wear';
+import { smokeStain } from '../../kit/wear';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
-import { type GenCtx } from '../common';
+import { type GenCtx, WALL_T } from '../common';
 import { genTenement } from '../vertical';
 import { Pat, type Mat } from '../../kit/materials';
 import * as G from '../../kit/propsGap';
@@ -182,11 +182,58 @@ export function pigeonCoop(k: Kit, x: number, y: number, z: number, w = 3.4, r: 
   k.light(x, y + lift + h - 0.2, z, [1, 0.9, 0.7], 0.25, 'bulb');
 }
 
+/**
+ * v4 redo (oversight 9 Dec, "an empty 8 x 18 m gym"): the walk-up is re-celled as a real 1925 tenement hall: a 1.5 m corridor
+ * from the street door to a 2.7 m stair compartment, three apartment doors a side (numbers, peepholes, kick plates, odd
+ * paint and locks), hex tile with a border on the ground floor and cracked lino above, peeling paint over the dado, a cast
+ * radiator on its riser, two bare bulbs a floor with the dark between them (the cell's bounce fill is cut to 70%).
+ */
+const DOOR_PAINT = [tint(M.woodDark, '#4a1e1a'), tint(M.woodDark, '#2a3a2a'), tint(M.woodDark, '#3a2a1e'), tint(M.paintGrey, '#5a5e5a'), tint(M.enamelCream, '#b8ac90'), tint(M.woodDark, '#24303a')];
+function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, hx1: number, zs: number, z0: number, ground: boolean, doorZ: number[]) {
+  const pv = k.cur, wr = k.wr, H = fh - 0.25, cx = (hx0 + hx1) / 2;
+  k.use(cell); k.fillOf(cell, 0.7);
+  const free = (z: number, w: number) => doorZ.every((d) => Math.abs(d - z) > 0.45 + w / 2 + 0.1) && z - w / 2 > z0 + 0.3 && z + w / 2 < zs - 0.3;
+  // a worn lane down the middle of the corridor (wear decal)
+  { const lw = 0.7, L = zs - z0 - 0.6; k.quad([cx - lw / 2, y0 + 0.0015, z0 + 0.3], [0, 0, L], [lw, 0, 0], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -lw / 2] }); }
+  // nicotine and soot in the upper band of both walls
+  smokeStain(k, hx0, zs, hx0, z0, 1, 0, y0 + H - 1.3, y0 + H - 0.02); smokeStain(k, hx1, z0, hx1, zs, -1, 0, y0 + H - 1.3, y0 + H - 0.02);
+  // ground floor: a dark hex border band along both walls; above: cracks in the lino
+  if (ground) for (const [xa, xb] of [[hx0, hx0 + 0.14], [hx1 - 0.14, hx1]]) k.quad([xa, y0 + 0.001, z0], [xb - xa, 0, 0], [0, 0, zs - z0], [0, 1, 0], tint(M.hexWhite, '#2e3a32'), { tess: 99 });
+  else for (let q = 0; q < (k.low ? 3 : 7); q++) {
+    const z = wr.range(z0 + 0.5, zs - 0.5), x = wr.range(hx0 + 0.15, hx1 - 0.15), a = wr.range(0, Math.PI), l = wr.range(0.25, 0.7), ux = Math.cos(a) * l, uz = Math.sin(a) * l;
+    k.quad([x - ux / 2 + Math.sin(a) * 0.004, y0 + 0.0035, z - uz / 2 - Math.cos(a) * 0.004], [ux, 0, uz], [-Math.sin(a) * 0.008, 0, Math.cos(a) * 0.008], [0, 1, 0], tint(M.black, '#2a241c'), { tess: 99 });
+  }
+  // peeling paint above the dado: bare plaster patches with a dark lifted rim
+  for (let q = 0; q < (k.low ? 3 : 6); q++) {
+    const side = q % 2 ? 1 : -1, wx = side < 0 ? hx0 : hx1, w = wr.range(0.15, 0.45), h = wr.range(0.1, 0.3), z = wr.range(z0 + 0.6, zs - 0.6), y = y0 + wr.range(1.25, H - 0.4);
+    if (!free(z, w)) continue;
+    const n = -side, ox = wx + n * 0.003;
+    k.quad([ox, y - h / 2 - 0.015, z + side * (w / 2 + 0.015)], [0, 0, -side * (w + 0.03)], [0, h + 0.03, 0], [n, 0, 0], tint(M.black, '#4a4034'), { tess: 99 });
+    k.quad([ox + n * 0.002, y - h / 2, z + side * (w / 2)], [0, 0, -side * w], [0, h, 0], [n, 0, 0], tint(M.plasterCream, '#d8d2c0'), { tess: 99 });
+  }
+  // the cast radiator on the floor between two doors, its riser into the wall and the ceiling
+  { const len = 0.9; for (const z of [zs - 1.6, (z0 + zs) / 2, z0 + 1.6]) if (free(z, len + 0.2)) {
+    k.at(y0, () => P.radiator(k, { x: hx0 + 0.05, z: z + len / 2, yaw: Math.PI / 2 }, len));
+    k.tube([hx0 + 0.06, y0, z - len / 2 - 0.08], [hx0 + 0.06, y0 + H, z - len / 2 - 0.08], 0.022, tint(M.enamelCream, '#c8bca0'), 6);   // riser
+    k.tube([hx0 + 0.06, y0 + 0.2, z - len / 2 - 0.08], [hx0 + 0.13, y0 + 0.2, z - len / 2 + 0.02], 0.016, tint(M.enamelCream, '#c8bca0'), 6);   // elbow into the radiator
+    break; } }
+  // at the doors: a mat here, the milk bottles there, a folded paper
+  for (const dz of doorZ) for (const side of [-1, 1]) {
+    const wx = side < 0 ? hx0 : hx1, t = wr.next();
+    if (t < 0.35) k.box(wx - side * 0.05 - 0.22, y0, dz - 0.35, wx - side * 0.05 + 0.22, y0 + 0.012, dz + 0.35, tint(M.fabricBrown, wr.pick(['#5a4430', '#3a3a2a', '#6a2a20'])), { occlude: false });
+    else if (t < 0.5) for (let q = 0; q < wr.int(1, 3); q++) k.cyl(wx - side * 0.12, y0, dz + 0.5 + q * 0.09, 0.035, 0.22, tint(M.glass, '#e8ecec'), 7, { r1: 0.025 });
+    else if (t < 0.6) k.box(wx - side * 0.3 - 0.12, y0, dz + 0.2, wx - side * 0.3 + 0.12, y0 + 0.03, dz + 0.5, M.newsprint, { occlude: false });
+  }
+  if (!ground && wr.chance(0.6)) k.at(y0, () => P.trashCan(k, hx1 - 0.3, zs - 0.45));
+  k.use(pv);
+}
+
 export function genPigeonRoof(c: GenCtx) {
   const { k, r } = c;
-  genTenement(c);
-  for (const cc of k.cells) if (/^floor\d+$/.test(cc.name)) hallV4(k, cc.id, cc.name === 'floor0', (f) => P.radiator(k, { x: f.x, z: f.z, yaw: f.yaw }, 0.9));   // v4: each walk-up hall
-  dressCells(k);   // v4 milestone (9 Dec): the tenement's lobby and halls get the clutter/wear pass the generic units get (heroes skip it by default; this one's ground floors are a plain walk-up)
+  const { L, Lh } = genTenement(c, false, 'tenement', [], { coreW: 2.7, hallW: 1.5, perSide: 3, doorMats: DOOR_PAINT, kick: tint(M.chrome, '#8a8478') });
+  { const hz0 = WALL_T + 0.6, hz1 = L.zs - 0.2, dz = [0, 1, 2].map((q) => hz0 + 0.9 + (q * (hz1 - 0.6 - hz0 - 0.9)) / 2);
+    for (const cc of k.cells) { const m = /^floor(\d+)$/.exec(cc.name); if (!m) continue; const f = +m[1];
+      walkupHall(k, cc.id, f * L.fh, L.fh, Lh.x0, Lh.x1, L.zs, f === 0 ? WALL_T + L.vest + 0.1 : WALL_T, f === 0, f === 0 ? [] : dz); } }
   const roof = k.cells.findIndex((cc) => cc.name === 'roof'); if (roof < 0) return;
   const rb = k.cells[roof].box, y = rb[1] + 0.5, pv = k.cur;
   k.use(roof);
