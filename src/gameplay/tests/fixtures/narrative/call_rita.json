@@ -1,0 +1,35 @@
+{
+  "id": "dlg.call_rita",
+  "context": "Rita Haines behind the Arden lobby bar, glasses clinking.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.rita: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.rita_haines",
+      "emotion": "dry",
+      "text": "The word is the ice machine's broke and Bauer's counting the limes."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.rita_haines",
+      "emotion": "low",
+      "text": "Lonnie was in. Sat by the door. Didn't drink. That's never good."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.rita_haines",
+      "emotion": "warm",
+      "text": "Club's got forty-one dollars this week. Don't tell anybody I said 'got.'"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.rita_haines",
+      "emotion": "low",
+      "text": "Two men in good shoes asked who keeps the club book. I said what book?",
+      "if": "flag.act2_started"
+    }
+  ]
+}

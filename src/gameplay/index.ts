@@ -27,6 +27,7 @@ import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
 import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type StoryEventKind, type PocketTable } from './meta/notebook';
+import { PhoneDirectory, SlipBox, CallLines, fillSlip, DIME_CENTS, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -92,7 +93,7 @@ import { cabFare, cabTip, rideMinutes, TOKEN, SUBWAY_KMH } from './meta/travel';
 import { TUNE, SessionRecorder } from './tuning';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export type GameplayEventType = 'teach' | 'taught' | 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
+export type GameplayEventType = 'relationship' | 'teach' | 'taught' | 'quest' | 'take' | 'race' | 'stealth' | 'pedReply' | 'wasted' | 'arrested' | 'crimeWitnessed' | 'reportFiled' | 'shot' | 'hit' | 'propBroken'
   | 'impact' | 'bark' | 'radio' | 'witness' | 'police' | 'melee' | 'money' | 'pickup' | 'ring' | 'call' | 'wear' | 'geyser' | 'tyreShot' | 'notice'
   | 'copKilled' | 'essentialKilled' | 'cleared' | 'released' | 'fire' | 'context' | 'cab' | 'tackle' | 'notebook';
 
@@ -308,6 +309,8 @@ export class Gameplay {
     // the city's street furniture (request 6), when the content loader found it: bound on the first update
     if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
     if ((c as any).pocketbook) this.loadPocketbook((c as any).pocketbook);
+    if ((c as any).phone) this.loadPhone((c as any).phone);
+    if ((c as any).callScripts) this.loadCallScripts((c as any).callScripts);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
     this.budget = COMBAT_BUDGET[opts.quality] ?? COMBAT_BUDGET.high;
     this.world = new BoxWorld();
@@ -650,7 +653,98 @@ export class Gameplay {
    * The engine forwards the four story events it already has: missionOpen(id), missionDone(id), sideFound(id),
    * placeFound(id). Every pocketbook entry they fire is written in the right book. Returns lines written or changed.
    */
-  storyEvent(kind: StoryEventKind, id: string) { return this.pocketbook.fire(kind, id, this.activeLead(), this.clock.clock.day, (r) => this.placeRef?.(r) ?? null); }
+  storyEvent(kind: StoryEventKind, id: string) {
+    if (kind === 'missionOpen') this.deliverMissionSlip(id);
+    return this.pocketbook.fire(kind, id, this.activeLead(), this.clock.clock.day, (r) => this.placeRef?.(r) ?? null);
+  }
+
+  // ------------------------------------------------------------------ the 1974 phone (meta/phoneDirectory.ts; narrative content/ui/phone.json)
+  readonly phoneDir = new PhoneDirectory();
+  readonly slips = new SlipBox();
+  readonly callLines = new CallLines();
+  loadCallScripts(list: readonly unknown[]) { return this.callLines.load(list); }
+  /** contacts in the cage tonight (bail.post, favor.cage): an event state the engine or a mission sets */
+  readonly cage = new Set<string>();
+  /** the last plate the player looked at or noted (favor.run_plate) */
+  lastPlate: { plate: string; vehicleId?: string; owner?: string } | null = null;
+  loadPhone(json: unknown) { return this.phoneDir.load(json); }
+  setInCage(character: string, on: boolean) { if (on) this.cage.add(character); else this.cage.delete(character); }
+  notePlate(plate: string, vehicleId?: string, owner?: string) { this.lastPlate = { plate, vehicleId, owner }; }
+  private phoneCtx(ownPhone: boolean): CallContext {
+    const lead = this.activeLead(), bk = this.pocketbook.book(lead);
+    const knows = (ch: string) => [...bk.contacts.values()].some((c) => c.character === ch || c.id === ch);
+    return { lead, wanted: !!this.player && this.policeSys.phase(this.player.id) !== 'none', minutes: this.clock.clock.minutes, day: this.clock.clock.day, act: this.story.act, ownPhone, cashCents: this.inv.ensure(lead).money, knows };
+  }
+  /** the active lead's phone book for UI: contacts, their calls, and why each can't be made now (null = can) */
+  phoneBook(ownPhone = false) { return this.phoneDir.book(this.phoneCtx(ownPhone)); }
+  /**
+   * Make a call. Pays the dime (payphone) and the call's cost, stamps cooldown and uses, and applies the effect:
+   * relationship deltas (event 'relationship'), activities, the cab (the sim's cab or a named driver), the car brought
+   * round, favours, bail, info scripts (text-only call lines), a channel's waiting slips. Raises notice {kind:'phoneCall'}.
+   */
+  phoneCall(contactId: string, label: string, o: { ownPhone?: boolean } = {}) {
+    const x = this.phoneCtx(!!o.ownPhone);
+    // bail with nobody in the cage: the bondsman says so, nothing is charged or stamped
+    { const k = this.phoneDir.contacts.get(contactId), c = k?.calls.find((q) => q.label === label); if (c?.effect === 'bail.post' && !this.cage.size) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: 'nobodyInCage', line: 'Nobody of yours in there tonight.' }); return { ok: false as const, reason: 'nobodyInCage' as CantCall, line: 'Nobody of yours in there tonight.' }; } }
+    const r = this.phoneDir.call(contactId, label, x);
+    if (!r.ok) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: r.reason, line: r.line }); return r; }
+    if (r.cents && !this.inv.spend(x.lead, r.cents, 'phone')) return { ok: false as const, reason: 'noDime' as CantCall };
+    const e = r.effect, who = r.contact.character ?? r.contact.id, out: Record<string, unknown> = { kind: e.kind };
+    const rel = (delta: number, reason: string) => { if (delta) this.emit('relationship', { a: x.lead, b: who, delta, reason }); };
+    switch (e.kind) {
+      case 'relationship': rel(e.delta, 'phone'); if (!e.delta) out.line = this.phoneDir.content.noAnswer?.default; break;
+      case 'activity': this.emit('notice', { kind: 'activityOffer', activity: e.activity, arg: e.arg ?? null, from: who }); out.activity = e.activity; break;
+      case 'cab': out.called = e.driver === 'any' ? this.hailCab() : (this.hailCab() || true); this.emit('notice', { kind: 'cabCalled', driver: e.driver, etaMin: e.etaMin }); break;
+      case 'vehicle': this.emit('notice', { kind: 'vehicleSummon', vehicle: e.vehicle, etaMin: e.etaMin, by: who }); break;
+      case 'favor':
+        if (e.favor === 'run_plate') { out.plate = this.lastPlate; rel(-1, 'favor'); }
+        else if (e.favor === 'cage') { out.booked = [...this.cage]; rel(-1, 'favor'); }
+        else this.emit('notice', { kind: 'favor', favor: e.favor, by: who, day: x.day });
+        break;
+      case 'bail': {
+        // the call's cost is the bail (narrative: $50 via the bondsman), already paid with the call
+        const jailed = [...this.cage][0]!;
+        this.cage.delete(jailed); this.emit('relationship', { a: x.lead, b: jailed, delta: 2, reason: 'bail' }); out.bailed = jailed; break;
+      }
+      case 'info': {
+        // pick one eligible line (its `if` flag holds) through the script's shuffle-bag; play only that line
+        const l = this.callLines.pick(e.script, (f) => !!this.triggerState.flag?.(f), () => this.rng.next());
+        if (!l) { out.line = this.phoneDir.content.noAnswer?.default; break; }
+        this.emit('notice', { kind: 'phoneScript', script: e.script, lineId: l.id, speaker: l.speaker ?? who, text: l.text, channel: 'phone', voiced: false });
+        Object.assign(out, { script: e.script, lineId: l.id, speaker: l.speaker ?? who, text: l.text }); break;
+      }
+      case 'messages': out.slips = this.slips.read(x.lead, e.channel); break;
+      default: out.unknown = (e as { effect?: string }).effect;
+    }
+    // the lead's own channel number (the desk, the answering service) reads the slips waiting there
+    const ch = this.phoneDir.content.channels?.[x.lead];
+    if (ch && (r.contact.id === `ph.${ch.id}` || r.contact.number === ch.number)) out.slips = this.slips.read(x.lead, ch.id);
+    this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: true, cents: r.cents, result: out });
+    return { ok: true as const, cents: r.cents, result: out };
+  }
+  /** call the lead's own channel (the Corwin desk, Belmont Answering, Eleni): the slips waiting are read back */
+  phoneChannel(o: { ownPhone?: boolean } = {}) {
+    const lead = this.activeLead(), ch = this.phoneDir.content.channels?.[lead];
+    if (!ch) return { ok: false as const, reason: 'unknown' as CantCall };
+    if (this.player && this.policeSys.phase(this.player.id) !== 'none') return { ok: false as const, reason: 'wanted' as CantCall };
+    if (!o.ownPhone && !this.inv.spend(lead, DIME_CENTS, 'phone')) return { ok: false as const, reason: 'noDime' as CantCall };
+    const slips = this.slips.read(lead, ch.id);
+    this.emit('notice', { kind: 'phoneCall', contact: `channel.${ch.id}`, label: ch.name, ok: true, cents: o.ownPhone ? 0 : DIME_CENTS, result: { kind: 'messages', slips } });
+    return { ok: true as const, channel: ch.id, slips };
+  }
+  /** a mission opened: its hook's slip goes to the lead whose channel it names (missionHooks) */
+  private deliverMissionSlip(mission: string) {
+    const c = this.phoneDir.content; const h = c.missionHooks?.find((m) => m.mission === mission); if (!h) return;
+    const lead = Object.entries(c.channels ?? {}).find(([, v]) => v.id === h.channel)?.[0] ?? this.activeLead();
+    const slip = this.slips.deliver({ lead, channel: h.channel, from: h.from, text: h.text, day: this.clock.clock.day, minutes: this.clock.clock.minutes, mission });
+    if (slip) this.emit('notice', { kind: 'slip', slip });
+  }
+  /** a slip from a pool ({who} {time}), e.g. when a contact calls while the lead is out */
+  leaveSlip(lead: string, channel: string, from: string, whoName: string) {
+    const pool = this.phoneDir.content.messagePools?.[channel] ?? []; if (!pool.length) return null;
+    const t = pool[Math.floor(this.rng.next() * pool.length)];
+    return this.slips.deliver({ lead, channel, from, text: fillSlip(t, whoName, this.clock.clock.minutes), day: this.clock.clock.day, minutes: this.clock.clock.minutes });
+  }
   /** Direct writes (the engine / narrative for anything outside the table): the active lead's book. */
   noteContact(c: Omit<ContactLine, 'met'>) { return this.pocketbook.book(this.activeLead()).contact(c, this.clock.clock.day); }
   noteJob(j: Omit<JobLine, 'written'>) { const t = this.pocketbook.jobFor(j.id); return this.pocketbook.book(this.activeLead()).job(t ? { ...j, title: t.title, note: t.note ?? j.note, giver: t.giver ?? j.giver } : j, this.clock.clock.day); }
@@ -3820,7 +3914,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3831,6 +3925,7 @@ export class Gameplay {
     this.collectibles.restore((s as any).collected);
     this.randomEvents.restore((s as any).randomEvents, this.realPlayS);
     this.pocketbook.restore((s as any).notebook);
+    { const ph = (s as any).phone; this.phoneDir.restore(ph?.dir); this.slips.restore(ph?.slips); this.callLines.restore(ph?.bags); this.cage.clear(); for (const c of ph?.cage ?? []) this.cage.add(c); }
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));

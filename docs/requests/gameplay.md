@@ -329,3 +329,13 @@ Nothing in the live build reads `content/triggers/*.json`, so no random encounte
 - **Cooldowns:** gameplay enforces `cooldownMin` in game minutes, plus a real-time floor for repeatable overhears: 20 minutes of unpaused play, or `cooldownRealMinMin` on the trigger.
   - It counts real time from the `update()` calls, so pauses don't count.
   - The floor survives save and load.
+
+## 2026-12-09: 26. "Carry on" after a failed mission must leave the job (UI board 15, oversight batch 9)
+After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.update` then auto-begins it within about 0.5 s, because `start.type === 'auto' && d < 40` and the player is still standing there. GTA's convention: the marker comes back, and the player has to walk back into it.
+- **Fix in `MissionRuntime`** (engine-owned):
+  - `fail()` records `this.declined = { id, x, z, minutes }` from the player's position and the clock.
+  - In `update()`, an `auto` or `enter_interior` start for that id is skipped until the player has been more than 30 m from the fail spot, or 120 game minutes have passed.
+  - Re-entering the start radius after that begins it as usual.
+  - "Retry" (`retry()`) clears `declined` and restarts at once, as today.
+- **Talk starts** aren't affected: the giver stays, and the player has to talk again.
+- **Test:** fail M1, choose Carry on, stand still: no restart within 10 s. Walk 35 m away and back: it begins.
