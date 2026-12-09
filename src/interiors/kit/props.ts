@@ -469,7 +469,7 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
 export function sewingMachine(k: Kit, f: Frame) {
   table(k, f, 1.1, 0.55, M.woodLight, 0.74, M.paintGrey);
   pbox(k, f, -0.25, 0.75, -0.08, 0.2, 0.83, 0.12, M.black); pbox(k, f, 0.1, 0.83, -0.06, 0.2, 1.05, 0.1, M.black); pbox(k, f, -0.25, 0.97, -0.05, 0.2, 1.05, 0.08, M.black);
-  pbox(k, f, -0.05, 0.12, 0.05, 0.25, 0.3, 0.25, M.paintGrey);
+  pbox(k, f, -0.05, 0, 0.05, 0.25, 0.18, 0.25, M.paintGrey);   // the foot-pedal housing stands on the floor (it used to hang 0.12 m up under the table)
   if (k.rng.chance(0.6)) pbox(k, f, -0.45, 0.75, -0.2, -0.1, 0.78, 0.2, k.rng.pick([M.fabricRust, M.fabricCamel, M.fabricDenim]));
 }
 export function cuttingTable(k: Kit, f: Frame, len: number) {

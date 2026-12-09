@@ -204,7 +204,7 @@ export function genStationHouse(c: GenCtx) {
     k.cyl(x0 + 0.3, 0.95, (zHall0 + zHall1) / 2, 0.14, 0.04, tint(M.chrome, '#c8c4b8'), 12);
     k.cyl(dMuster + 1.15, 0.9, zb - 0.1, 0.08, 0.5, tint(M.paintRed, '#b02018'), 10); k.cyl(dMuster + 1.15, 1.4, zb - 0.1, 0.03, 0.08, M.black, 6);   // extinguisher
     P.wallClock(k, (dBook + dMuster) / 2, 2.6, zb, 0, -1);
-    k.tube([x0 + 0.1, 1.75, zHall1 - 0.08], [dBook - 0.1, 1.75, zHall1 - 0.08], 0.012, BRASS, 5);   // coat hooks on the back wall beside the booking door
+    k.tube([x0 + 0.1, 1.75, zHall1 - 0.2], [dBook - 0.1, 1.75, zHall1 - 0.2], 0.012, BRASS, 5); for (const bx of [x0 + 0.1, dBook - 0.1]) k.tube([bx, 1.75, zHall1], [bx, 1.75, zHall1 - 0.2], 0.012, BRASS, 5);   // rod on two wall brackets   // coat hooks on the back wall beside the booking door
     for (const hx of [x0 + 0.35, x0 + 0.8]) D.hangingCoat(k, hx, 1.75, zHall1 - 0.2, 0, { mat: tint(M.fabricDenim, hx > x0 + 0.6 ? '#1a2440' : '#4a3a2a') });
     k.at(0, () => { k.cyl(x1 - 0.4, 0, zHall1 - 0.3, 0.13, 0.04, M.steel, 10); k.cyl(x1 - 0.4, 0.04, zHall1 - 0.3, 0.04, 0.62, M.steel, 8); k.cyl(x1 - 0.4, 0.66, zHall1 - 0.3, 0.13, 0.04, M.steel, 12); P.radiator(k, { x: (dBook + dMuster) / 2, z: zb - 0.12, yaw: 0 }, 0.9); });
   }
@@ -223,7 +223,7 @@ export function genStationHouse(c: GenCtx) {
       P.table(k, { x: tx, z: tz, yaw: 0 }, 1.2, 0.7, tint(M.formicaCream, '#c8c0a8'), 0.75, M.steel);
       for (let q = 0; q < 7; q++) k.box(tx - 0.5 + (q % 4) * 0.25, 0.76 + Math.floor(q / 4) * 0.012, tz + 0.1 + Math.floor(q / 4) * 0.2, tx - 0.3 + (q % 4) * 0.25, 0.77 + Math.floor(q / 4) * 0.012, tz + 0.38 + Math.floor(q / 4) * 0.2, tint(M.paper, '#c8a870'), { occlude: false });
       for (const cx of [tx - 0.35, tx + 0.35]) P.chromeChair(k, { x: cx, z: tz - 0.5, yaw: Math.PI }, M.vinylGreen);
-      k.cyl(tx + 0.45, 0.76, tz + 0.5, 0.07, 0.02, M.steel, 10); k.cyl(tx + 0.45, 0.78, tz + 0.5, 0.012, 0.2, M.steel, 5); k.tube([tx + 0.45, 1.0, tz + 0.45], [tx + 0.45, 1.0, tz + 0.55], 0.12, tint(M.steel, '#8a9088'), 12); }
+      k.cyl(tx + 0.48, 0.75, tz - 0.2, 0.07, 0.02, M.steel, 10); k.cyl(tx + 0.48, 0.77, tz - 0.2, 0.012, 0.22, M.steel, 5); k.tube([tx + 0.48, 1.0, tz - 0.25], [tx + 0.48, 1.0, tz - 0.15], 0.12, tint(M.steel, '#8a9088'), 12); }
     { const f = { x: xBook1 - 1.2, z: rear0 + 0.02, yaw: Math.PI };   // fingerprint card cabinet against the corridor wall, the coffee corner on top
       G.bb(k, f, -0.45, 0, -0.4, 0.45, 1.1, 0, OAK, 0.012, { collide: 'cover' });
       for (let r2 = 0; r2 < 6; r2++) for (let c2 = 0; c2 < 4; c2++) { const xa = -0.42 + c2 * 0.21, yy = 0.12 + r2 * 0.16; P.pbox(k, f, xa, yy, -0.415, xa + 0.19, yy + 0.13, -0.4, tint(OAK, '#8a6440'), { occlude: false }); P.pbox(k, f, xa + 0.07, yy + 0.05, -0.425, xa + 0.12, yy + 0.07, -0.415, BRASS, { occlude: false }); }

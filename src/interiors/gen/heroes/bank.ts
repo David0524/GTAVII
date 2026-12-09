@@ -146,7 +146,7 @@ export function genBank(c: GenCtx) {
   k.collider({ c: [(x0 + px1 - 1.2) / 2, 0.5, pz0], h: [(px1 - 1.2 - x0) / 2, 0.5, 0.05], yaw: 0 });
   k.at(0.15, () => {
     C.pedestalDesk(k, { x: x0 + 1.4, z: pz0 + 2.0, yaw: 0 }, 1.5, 0.8, WALNUT, { lamp: true }); P.armchair(k, { x: x0 + 1.4, z: pz0 + 2.8, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
-    C.pedestalDesk(k, { x: x0 + 1.4, z: pz0 + 4.6, yaw: 0 }, 1.5, 0.8, WALNUT, { phone: true }); D.typewriter(k, x0 + 1.1, 0.78, pz0 + 4.3, Math.PI); P.armchair(k, { x: x0 + 1.4, z: pz0 + 5.4, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
+    C.pedestalDesk(k, { x: x0 + 1.4, z: pz0 + 4.6, yaw: 0 }, 1.5, 0.8, WALNUT, { phone: true }); D.typewriter(k, x0 + 1.1, 0.78, pz0 + 4.92, Math.PI); P.armchair(k, { x: x0 + 1.4, z: pz0 + 5.4, yaw: Math.PI }, tint(M.vinylBrown, '#4a2a1a'));
     P.chair(k, { x: x0 + 2.5, z: pz0 + 2.0, yaw: -Math.PI / 2 }, WALNUT, tint(M.vinylBrown, '#4a2a1a'));
     P.bench(k, { x: px1 - 0.5, z: pz0 + 3.5, yaw: -Math.PI / 2 }, 1.6, WALNUT);
     C.rug(k, x0 + 0.3, pz0 + 0.6, px1 - 1.0, z1 - 0.4, 0, tint(M.carpetRed, '#7a3a2a'), tint(M.carpetRed, '#3a2a4a'));

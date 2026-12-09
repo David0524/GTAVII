@@ -249,7 +249,7 @@ export function genHospitalER(c: GenCtx) {
       const gz = zEnd - bd / 2 - 0.1;
       k.bbox(cx, 0.86, gz + 0.68, 0.22, 0.05, 0.14, 0, tint(M.enamelWhite, '#f0ece4'), 0.04, { occlude: false });
       k.at(0, () => { k.box(b - 0.6, 0, zb0 + 0.3, b - 0.3, 0.22, zb0 + 0.55, STEEL, { collide: 'cover' }); k.box(b - 0.62, 0.22, zb0 + 0.28, b - 0.28, 0.24, zb0 + 0.57, M.rubber, { occlude: false }); });
-      k.box(b - 0.62, 0.84, zEnd - 0.56, b - 0.38, 0.9, zEnd - 0.32, tint(M.fabricDenim, '#9ab0c0'), { occlude: false });   // a folded gown on the cabinet end (validator: its hook hung on the curtain line)
+      k.box(a + 0.14, 0.75, zEnd - 0.55, a + 0.32, 0.8, zEnd - 0.42, tint(M.fabricDenim, '#9ab0c0'), { occlude: false });   // a folded gown on the bedside cabinet's top (resting on it; it used to hang in mid-air at the bay's far end)
       k.tube([a + 0.6, 1.4, zEnd - 0.05], [a + 0.75, 0.9, zEnd - 0.4], 0.006, tint(M.paintRed, '#c8c0a0'), 3); k.cyl(a + 0.75, 0.84, zEnd - 0.4, 0.03, 0.06, tint(M.paintRed, '#c83a2a'), 6); }
     // the wall diagnostic set (otoscope and ophthalmoscope heads on a charger), a chart holder, a tissue box, a glove box,
     // a bedpan on the cabinet's lower shelf, a hanging thermometer
