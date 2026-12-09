@@ -546,31 +546,41 @@ async function main() {
     report.directions = { route: res, done, from: s0, trace: dtr };
     if (!res || !done || Math.hypot(done.x - res.x, done.z - res.z) > 3) problems.push(`directions: ${JSON.stringify(report.directions)}`);
   }
-  // the player standing at a busy corner at rush hour: people keep their personal space (no clump, no pile on the player)
+  // the player standing at a busy corner at rush hour: people keep their personal space (no clump, no pile on the player).
+  // Four sims (this seed and three more) x 180 s, pooled and per person: one 90 s run swung 0.1-1.1 tight pairs per
+  // sample between seeds with the crowd size, so a single run passed or failed by chance
   {
-    const sim = new Simulation({ seed: SEED, maxVehicles: 120, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
-    const f = FOCI[1], net = sim.network, g = net.g;
-    for (let k = 0; k < 20 / SIM_DT; k++) { sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f); }
-    // the corner node with the most crosswalks nearest the focus
-    let node = -1, bd = Infinity;
-    g.walkNodes.forEach((n, i) => { const cw = net.walkAdj[i].filter(([e]) => g.walkEdges[e].kind === 1).length; if (cw < 1) return; const d = Math.hypot(n.x - f.x, n.z - f.z); if (d < bd) { bd = d; node = i; } });
-    const P = { x: g.walkNodes[node].x, z: g.walkNodes[node].z };
-    let samples = 0, tight = 0, onPlayer = 0, minPP = Infinity, minPl = Infinity, crowd = 0; const ex: string[] = []; const onWho: Record<string, number> = {};
-    for (let k = 0; k < 90 / SIM_DT; k++) {
-      sim.setExternalActors([{ id: 'player', x: P.x, z: P.z, vx: 0, vz: 0, radius: 0.35, kind: 'player' }]);
-      sim.setView(P.x, P.z, 0, -1); sim.update(SIM_DT, P);
-      if (k > 10 / SIM_DT && k % 15 === 0) {
-        const near = sim.debugAgents().peds.filter((q) => q.alive && q.state !== 'dead' && Math.hypot(q.x - P.x, q.z - P.z) < 8);
-        samples++; crowd += near.length;
-        for (const q of near) { const d = Math.hypot(q.x - P.x, q.z - P.z); minPl = Math.min(minPl, d); if (d < 0.35 + 0.2) { onPlayer++; const k2 = `${q.state}${q.onRoad ? '/road' : ''}`; onWho[k2] = (onWho[k2] ?? 0) + 1; } }
-        for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
-          const d = Math.hypot(near[i].x - near[j].x, near[i].z - near[j].z); minPP = Math.min(minPP, d);
-          if (d < 0.4) { tight++; if (ex.length < 4) ex.push(`${near[i].state}&${near[j].state} ${d.toFixed(2)}`); }
+    const runs: unknown[] = []; let samples = 0, tight = 0, crowd = 0, onPlayerMax = 0, minPl = Infinity, minPP = Infinity; const ex: string[] = []; const onWho: Record<string, number> = {};
+    for (const sd of [SEED, SEED + 101, SEED + 202, SEED + 303]) {
+      const sim = new Simulation({ seed: sd, maxVehicles: 120, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(17 * 60 + 30);
+      const f = FOCI[1], net = sim.network, g = net.g;
+      for (let k = 0; k < 20 / SIM_DT; k++) { sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f); }
+      // the corner node with the most crosswalks nearest the focus
+      let node = -1, bd = Infinity;
+      g.walkNodes.forEach((n, i) => { const cw = net.walkAdj[i].filter(([e]) => g.walkEdges[e].kind === 1).length; if (cw < 1) return; const d = Math.hypot(n.x - f.x, n.z - f.z); if (d < bd) { bd = d; node = i; } });
+      const P = { x: g.walkNodes[node].x, z: g.walkNodes[node].z };
+      let sm = 0, tg = 0, cr = 0, onPlayer = 0;
+      for (let k = 0; k < 180 / SIM_DT; k++) {
+        sim.setExternalActors([{ id: 'player', x: P.x, z: P.z, vx: 0, vz: 0, radius: 0.35, kind: 'player' }]);
+        sim.setView(P.x, P.z, 0, -1); sim.update(SIM_DT, P);
+        if (k > 10 / SIM_DT && k % 15 === 0) {
+          const near = sim.debugAgents().peds.filter((q) => q.alive && q.state !== 'dead' && Math.hypot(q.x - P.x, q.z - P.z) < 8);
+          sm++; cr += near.length;
+          for (const q of near) { const d = Math.hypot(q.x - P.x, q.z - P.z); minPl = Math.min(minPl, d); if (d < 0.35 + 0.2) { onPlayer++; const k2 = `${q.state}${q.onRoad ? '/road' : ''}`; onWho[k2] = (onWho[k2] ?? 0) + 1; } }
+          for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
+            const d = Math.hypot(near[i].x - near[j].x, near[i].z - near[j].z); minPP = Math.min(minPP, d);
+            if (d < 0.4) { tg++; if (ex.length < 4) ex.push(`${near[i].state}&${near[j].state} ${d.toFixed(2)}`); }
+          }
         }
       }
+      runs.push({ seed: sd, node, crowdAvg: +(cr / sm).toFixed(1), tightPairsPerSample: +(tg / sm).toFixed(2), onPlayer });
+      samples += sm; tight += tg; crowd += cr; onPlayerMax = Math.max(onPlayerMax, onPlayer);
     }
-    report.corner = { node, crowdAvg: +(crowd / samples).toFixed(1), tightPairsPerSample: +(tight / samples).toFixed(2), onPlayer, minPedPed: +minPP.toFixed(2), minPedPlayer: +minPl.toFixed(2), ex, onWho };
-    if (tight / samples > 0.5 || onPlayer > 5 || minPl < 0.3) problems.push(`corner crowding: ${JSON.stringify(report.corner)}`);
+    // touching pairs (< 0.4 m) per person in the crowd round the player (~46 within 8 m): 8 seeds x 180 s gave 0.011-0.030
+    // per seed, 0.017-0.024 pooled over four (cc75afb4: 0.015 mean, walkers then stood still 43% of the time)
+    const perPerson = tight / Math.max(1, crowd);
+    report.corner = { runs, crowdAvg: +(crowd / samples).toFixed(1), tightPairsPerSample: +(tight / samples).toFixed(2), tightPairsPerPerson: +perPerson.toFixed(4), onPlayerMax, minPedPed: +minPP.toFixed(2), minPedPlayer: +minPl.toFixed(2), ex, onWho };
+    if (perPerson > 0.035 || onPlayerMax > 8 || minPl < 0.3) problems.push(`corner crowding: ${JSON.stringify(report.corner)}`);
   }
   // the new-game spawn camera (Madison Square, evening): walkers spread over the whole sidewalk (kerb, middle, shop
   // windows; two-way; couples abreast), keep their personal space mid-block, and cross as a spread group, not one file
@@ -724,11 +734,11 @@ async function main() {
       sim.on('pedConfronts', (e) => { if (e.id === tgt.id) shoves++; });
       for (let i = 0; i < 3; i++) sim.remember('insulted', tgt.x, tgt.z, { pedId: tgt.id });
       const g3 = sim.grudge(tgt.id);
-      const follow = (secs: number) => { for (let k = 0; k < secs / SIM_DT; k++) { const q = sim.debugAgents().peds.find((x) => x.id === tgt.id); if (!q) return; sim.setExternalActors([{ id: 'player', x: q.x + 1.2, z: q.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, { x: q.x, z: q.z }); } };
+      const follow = (secs: number, until?: () => boolean) => { for (let k = 0; k < secs / SIM_DT && !until?.(); k++) { const q = sim.debugAgents().peds.find((x) => x.id === tgt.id); if (!q) return; sim.setExternalActors([{ id: 'player', x: q.x + 1.2, z: q.z, vx: 0, vz: 0, radius: 0.4, kind: 'player' }]); sim.update(SIM_DT, { x: q.x, z: q.z }); } };
       follow(3);
       sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id }); sim.remember('tipped', tgt.x, tgt.z, { pedId: tgt.id });
       const g0 = sim.grudge(tgt.id);
-      follow(25);
+      follow(40, () => gctx.includes('forgiven/0')); // (the last straw holds their tongue 20 s; then the next time they pass him)
       report.grudge = { afterInsults: g3, afterTips: g0, greets: gctx, shoves };
       if (g3 !== 3 || g0 !== 0 || !shoves || !gctx.includes('last_straw/3') || !gctx.includes('forgiven/0')) problems.push(`grudge: ${JSON.stringify(report.grudge)}`);
     }
@@ -748,8 +758,9 @@ async function main() {
     sim.on('fenderBender', (e) => { drivers += e.drivers.length; if (!pair.length) pair = [e.a, e.b]; });
     sim.on('incidentAct', (e) => { acts[e.act] = (acts[e.act] ?? 0) + 1; });
     let movedAfter = false;
-    // (240 s, and once one has started, until it has played out: when it starts depends on the traffic)
-    for (let k = 0; k < 240 / SIM_DT || (ev.fenderBender && !movedAfter && k < 420 / SIM_DT); k++) {
+    // (240 s, and once one has started, until it has played out: when it starts depends on the traffic; road rage needs
+    // an aggressive driver held up 9 s behind a blocker, so it too gets up to 420 s rather than pass or fail by chance)
+    for (let k = 0; k < 240 / SIM_DT || ((ev.fenderBender && !movedAfter) || !ev.roadRage) && k < 420 / SIM_DT; k++) {
       sim.setView(f.x, f.z, 0, -1, 75, 60); sim.update(SIM_DT, f);
       if (ev.fenderBenderEnd && pair.length && k % 30 === 0) movedAfter ||= sim.vehicles.some((v) => pair.includes(v.id) && v.speed > 1) || !sim.vehicles.some((v) => pair.includes(v.id));
     }

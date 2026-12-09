@@ -557,7 +557,8 @@ function canEnter(S: SimCore, v: Vehicle, t: number): string {
 
 /** Rear-most vehicle on a link, including vehicles still blending out of it after a lane change. */
 function firstOn(S: SimCore, link: number): { s: number; len: number; v: number; passable: boolean } | null {
-  let best: { s: number; len: number; v: number; passable: boolean } | null = S.occ[link][0] ?? null;
+  // (the rear-most one in the way: a cab stopped at the kerb is passed, and mustn't hide the bus queued behind it)
+  let best: { s: number; len: number; v: number; passable: boolean } | null = S.occ[link].find((w) => !w.passable) ?? S.occ[link][0] ?? null;
   for (const w of S.lcList) if (w.lcFrom === link && w.lcT < 0.8) {
     const ws = w.s * (S.net.len[link] / S.net.len[w.link]);
     if (!best || ws < best.s) best = { s: ws, len: w.len, v: w.v, passable: false };
@@ -588,7 +589,10 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
   let passSlow = Infinity, passing = 0;
   if (v.wid <= 2.1) for (const w of list) if (w.passable && w !== v && w.s - v.s > -(w.len + v.len) / 2 - 1.5 && w.s - v.s < 30) passing = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
   const gutter = !!v.cop?.siren && L.kind === LinkKind.Lane && Math.abs(v.lat) > L.width / 2;
+  let firstAhead = Infinity;
   for (const w of list) if (w !== v && w.s > v.s) {
+    // (by bumper gap, not centre: a 12 m bus's tail can be nearer than a car's whose centre is nearer)
+    if (w.s - firstAhead > 8) break;
     if (gutter && Math.abs(w.lat - v.lat) > (w.wid + v.wid) / 2 + 0.3) continue; // in the gutter: lane traffic isn't in the way
     if (w.passable && v.wid <= 2.1) {
       const tgt = -Math.max(0, L.width / 2 - v.wid / 2 - 0.5);
@@ -596,7 +600,7 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
     }
     consider(w.s - v.s - (w.len + v.len) / 2, w.v, w.state === 'drive' ? 'queue' : w.state);
     out.hard = Math.min(out.hard, w.s - (w.len + v.len) / 2 - 0.3);
-    break;
+    if (firstAhead === Infinity) firstAhead = w.s;
   }
   if (v.cop?.siren && v.state === 'drive') {
     // siren: take the gutter when anything slow is ahead in this lane (stay there to the end of the lane)
@@ -1069,7 +1073,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
       if (v.dwell <= 0 && Math.abs(v.lat - v.latTarget) < 0.05) {
         // pull out only when nobody is alongside or closing in from behind in this lane
         let clear = true;
-        for (const w of S.occ[v.link]) if (w !== v && w.s - v.s > -(w.len + v.len) / 2 - 10 && w.s - v.s < (w.len + v.len) / 2 + 1 && (w.passable === false)) { if (w.lat < -0.2 || w.s < v.s && w.v > 1) { clear = false; break; } }
+        for (const w of S.occ[v.link]) if (w !== v && w.s - v.s > -(w.len + v.len) / 2 - 10 && w.s - v.s < (w.len + v.len) / 2 + 1 && (w.passable === false)) { if (w.lat < -0.2 || w.s < v.s && w.v > 1 || Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 0.3) { clear = false; break; } } // (or a car stopped alongside: a queue crept up past the stopped bus)
         if (clear) endDwell(S, v); else v.dwell = 0.3;
       }
       placeVehicle(S, v); updateLights(S, v);

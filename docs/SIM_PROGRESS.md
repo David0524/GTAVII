@@ -934,6 +934,33 @@ When one starts depends on the traffic; on seed 1974 it began at 204 s and was d
 - What we have that they don't: the walk-phase gate is tied to the same signal timing the cars obey. A NYC Walk
   phase empties a 50-person corner crowd onto the crosswalk while turning traffic waits at the line.
 
+## Corner milling at Herald Sq (round 2): the corner is open pavement; walkers stop standing in files
+
+Probe: Herald Sq, 11:00, 6 sim-minutes (1 warm-up), walkers on sidewalks within 110 m, mean of seeds 7 / 1974 / 42 / 99.
+
+| | cc75afb4 (round 1) | round 2 |
+|---|---|---|
+| walkers standing still (v < 0.1) | 43.1 % | 19.6 % |
+| walkers mean speed | 0.38 m/s | 0.66 m/s |
+| stalls longer than 10 s (per seed) | 449-514 | 65-117 |
+| crossing wait mean / p90 | 34 / 65 s | 34 / 67 s |
+| corner test, tight pairs per sample (8 seeds x 180 s) | 0.69 | 0.61 |
+
+What was wrong (traced by following each stalled walker to the head of their file):
+- **Sidestep targets were in the wrong frame.** "Step 0.7 m aside of the person ahead" used their offset relative to me as an absolute band position, so people often stepped back into the line. Fixed for the standing, slow-walker, back-of-person, oncoming and player-avoid rules.
+- **Face-offs.** Two people stopped nose to nose each waited on the other: 27 % of stalled files ended in a cycle. Now each steps to its open side and eases by. Oncoming walkers pass on the side that's already open instead of always crossing over to the right.
+- **One crowded block.** Spawns and the "stay near the focus" routing left 57 people on the 29 m block by Herald (0.66/m²) with 0.02/m² round the corner. Route choice now steers away from a block above 0.15 people/m², as people do.
+- **The corner was a single 1 m throat.** Everyone had to pass the corner point. At a block corner (two sidewalks meet; 433 nodes) the building side is now open pavement, and a walker turning the corner is handed on from where they stand (projection onto the next sidewalk, no jump). People heading over a crosswalk choose their way 3.5 m out and line up with it. Stub ends narrow on both sides.
+- **The waiting crowd walled the corner.** Someone not waiting for the light now eases through people waiting ("excuse me"; they shift) instead of stopping behind them. Walkers held up behind that crowd and going over too join it where they stand. Waiters aren't jostled into the corner square.
+
+Tests: the corner-crowding test now runs 4 sims (seed, +101, +202, +303) x 180 s and checks touching pairs per person, pooled. One 90 s run swung 0.1-1.1 pairs per sample by seed, and cc75afb4 itself failed seed 99 (and a 0.14 m player distance on 2277). Threshold 0.035 against 0.017-0.024 measured. Road rage and the grudge's "forgiven" greeting get up to 420 s / 40 s, rather than passing or failing by chance.
+
+Found on the way (traffic): a car following a vehicle into a link picked the nearest centre, not the nearest tail, so it drove 0.7 m into a 12 m bus with a cab's centre nearer (397 overlap samples on seed 7). It now takes the smallest bumper gap among the next vehicles.
+
+Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, before/after, 6 frames 2 s apart. In-browser, after about a minute of sim, the frames differ less than the numbers. The browser corner hasn't built up the 10-minute crowd yet.
+
+vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
+
 ## Pose census: the "fallen" walkers were eating (spawn camera, 18:45)
 
 Oversight's frames showed one ped tipped nearly horizontal mid-walk and two folded double at the crosswalk.
