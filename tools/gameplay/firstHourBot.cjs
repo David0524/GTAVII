@@ -113,7 +113,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const ground = T.world?.groundY?.(c.w.x, c.w.z) ?? T.physics?.groundAt?.(c.w.x, c.w.z) ?? null;
       if (ground !== null && bb.min.y - ground > 0.4) floating++;
     }
-    out.peds = peds; if (short) out.issues.push({ owner: 'characters', what: `${short}/${peds} peds in view under 1.3 m tall` }); if (floating) out.issues.push({ owner: 'characters', what: `${floating}/${peds} peds floating > 0.4 m` });
+    out.peds = peds;
+    // story characters near the lead (hero bodies: character:char.*), and the mission's people who should be there
+    { const heroes = []; for (const c of chars) { const m = /^character:(char\.[a-z_]+)/.exec(c.o.name || ''); if (!m || c.o === body) continue; const d = Math.hypot(c.w.x - pp.x, c.w.z - pp.z); if (d > 30) continue; const n = ndc(c.w.x, c.w.y + 1, c.w.z); heroes.push({ id: m[1], d: +d.toFixed(1), inFrame: n.z < 1 && Math.abs(n.x) <= 1 && Math.abs(n.y) <= 1 }); }
+      out.heroes = heroes;
+      const ms = T.missions, a = ms?.active, o = a?.def.objectives[a.idx];
+      const want = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : o && o.type === 'dialogue' && a.idx === 0 ? a.def.start?.who : null;
+      if (want && /^char\./.test(want)) { const h = heroes.find((x) => x.id === want); out.wantHero = { id: want, found: !!h, d: h?.d ?? null, inFrame: h?.inFrame ?? false };
+        if (!h) out.issues.push({ owner: 'engine', what: `${want} is not in the world (${o.type} "${(o.text ?? '').slice(0, 40)}")` });
+        else if ((o.type === 'escort' || o.type === 'follow') && h.d > 4) out.issues.push({ owner: 'engine', what: `${want} is ${h.d} m away at the ${o.type}` });
+        else if (!h.inFrame) out.issues.push({ owner: 'engine', what: `${want} is ${h.d} m away but out of frame` }); } } if (short) out.issues.push({ owner: 'characters', what: `${short}/${peds} peds in view under 1.3 m tall` }); if (floating) out.issues.push({ owner: 'characters', what: `${floating}/${peds} peds floating > 0.4 m` });
     // the context prompt
     const ca = g?.contextAction?.(); const ctx = document.querySelector('.u-ctx');
     const shown = !!ctx && getComputedStyle(ctx).display !== 'none' && +getComputedStyle(ctx).opacity > 0.05 && (ctx.textContent || '').trim().length > 0;
@@ -137,7 +146,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
