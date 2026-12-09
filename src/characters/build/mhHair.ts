@@ -1,0 +1,77 @@
+/**
+ * Authored card hair: the MakeHuman CC0 system hairs (tools/characters/build-mh-hair.ts → public/characters/rbh), bound
+ * to our body like the MakeHuman garments (fitGarment's mh path), conformed to a baked head's scalp, and drawn with a
+ * card-hair material: the strand texture's alpha through alpha-to-coverage (dithered edges, no sorting), its
+ * luminance as strand detail under the sheet's hair colour (grey mixed by the grey fraction), two specular lobes along
+ * the strands (a sharp white primary, a broad tinted secondary: Marschner-lite R and TRT on the card tangent).
+ * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
+ */
+import * as THREE from 'three/webgpu';
+import { texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt } from 'three/tsl';
+import type { GarmentAsset, FitResult } from './rbGarment';
+import type { HairStyle } from '../body/appearance';
+
+/** Which authored hair draws a style (null: keep our procedural hair). */
+export function mhHairFor(style: HairStyle, female: boolean): string | null {
+  switch (style) {
+    case 'bob': case 'pageboy': case 'flip': return 'bob02';
+    case 'longStraight': case 'centerPart': return 'long01';
+    case 'ponytail': return 'ponytail01';
+    case 'braid': return 'braid01';
+    case 'afro': case 'afroShort': case 'curlyMid': return 'afro01';
+    case 'setCurls': case 'pressedCurl': case 'updo': return 'short02';
+    case 'pixie': case 'shag': case 'earLength': case 'feathered': return female ? 'short03' : 'short01';
+    case 'short': case 'sidePart': case 'slick': case 'combOver': case 'pompadour': return female ? 'short03' : 'short04';
+    default: return null;
+  }
+}
+export const MH_HAIR_IDS = ['afro01', 'bob01', 'bob02', 'braid01', 'long01', 'ponytail01', 'short01', 'short02', 'short03', 'short04'];
+
+const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
+
+const mats = new Map<string, THREE.MeshPhysicalNodeMaterial>();
+function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhysicalNodeMaterial {
+  const key = `${g.meta.id}:${colour}:${grey.toFixed(2)}`;
+  let m = mats.get(key);
+  if (m) return m;
+  const pm = new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide });
+  const t = texture(g.maps.c, uv());
+  // the texture is brown hair: keep its luminance pattern (strands, clump shading) relative to its mean, take the colour
+  // from the sheet; grey hair: the base mixed toward a warm grey by the grey fraction
+  const base = lin(colour), gr = lin('#b4b0aa'), c = base.map((x, i) => x + (gr[i] - x) * grey) as [number, number, number];
+  const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(0.12).clamp(grey > 0.5 ? 0.6 : 0.3, grey > 0.5 ? 1.5 : 2.0);
+  pm.colorNode = vec3(...c).mul(pow(rel, float(0.85)));
+  pm.opacityNode = t.a;
+  pm.alphaTest = 0.32;
+  pm.alphaToCoverage = true;
+  // matte between the strand highlights (it read as moulded plastic at 0.62 with the full dielectric specular)
+  pm.roughness = 0.82; pm.metalness = 0; pm.specularIntensity = 0.25;
+  // strand highlights: a sharp primary (white) and a broad secondary (tinted) along the card's strand direction (the
+  // tangent from the UV v axis); Kajiya-Kay with shifted lobes, as an emissive-free specular added to the colour
+  const tg = normalize(attribute('tangent', 'vec4').xyz), V = positionViewDirection, N = normalView;
+  const kk = (shift: number, e: number) => { const T = normalize(tg.add(N.mul(shift))), H = normalize(V.add(vec3(0.3, 0.8, 0.4))); const th = dot(T, H); return pow(max(float(0), sqrt(max(float(0), float(1).sub(th.mul(th))))), float(e)); };
+  const spec = vec3(1, 0.98, 0.95).mul(kk(-0.1, 80).mul(0.06)).add(vec3(...c).mul(kk(0.12, 12).mul(0.05)));
+  pm.emissiveNode = spec.mul(smoothstep(0.3, 0.8, t.a));
+  void cross; void abs; void mix; void uniform;
+  mats.set(key, pm);
+  return pm;
+}
+
+/** The fitted hair as a skinned mesh on the character's skeleton; `positions` already lifted and conformed. */
+export function mhHairMesh(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(g.sj), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
+  geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
+  geo.computeVertexNormals();
+  geo.computeTangents();
+  geo.computeBoundingSphere();
+  const m = new THREE.SkinnedMesh(geo, material(g, colour, grey) as THREE.MeshPhysicalNodeMaterial);
+  m.bind(skeleton, bindMatrix);
+  m.name = 'hair';
+  m.frustumCulled = false; m.castShadow = true;
+  return m;
+}

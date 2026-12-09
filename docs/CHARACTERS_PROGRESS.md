@@ -2266,3 +2266,22 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - The talking clip's gesturing hand may rise to 1.15 m.
 - **Mrs. Cho seated.** Her modelled handbag rests on her lap in her gloved hand.
 - **vs GTA V/VI/RDR2.** Their seated scenarios are authored per seat type, with IK to the seat back. Ours is one parametric sit-back on the generic clips, measured against the cinematics seat.
+
+### Authored card hair from MakeHuman CC0 (oversight: hair first, 2026-12-09) — shot 103 (960×1200 per portrait)
+- **Asset.** `tools/characters/build-mh-hair.ts` converts the 10 MakeHuman CC0 system hairs (layered alpha-card meshes, 2048² RGBA strand maps) into the garment container, bound to the hm08 body.
+  - Output: `public/characters/rbh`, 150–530 KB each.
+  - Licence: each .mhclo header says "explicitly released as CC0 in september 2020". Logged in ASSETS.md.
+- **Runtime.** `build/mhHair.ts`:
+  - **Style map:** bob, pageboy and flip use bob02; long and centre-part use long01; ponytail and braid use their own; afro and curly use afro01; the roller set, pressed curls and updo use short02; the short and pixie women's cuts use short03; men's short cuts use short04.
+  - **Fit and conform:** fitted with the garment `fitMh`, then conformed to the baked head's scalp 3 mm proud (`?hairout=`), over the opaque cap.
+  - **Material:** alpha-to-coverage with alphaTest 0.32; the sheet's colour × the texture's relative luminance (grey mixed by the grey fraction); matte (roughness 0.82, specular 0.25); two Kajiya-Kay strand lobes.
+  - Replaces both of our card LODs for cast members with baked heads. The factory preloads each one's hair in `registerCast`. `?ourcards` brings back the old hair.
+- **Result.**
+  - At 400 px the straw, cut paper and visible scalp are gone. The hair reads as volume, and the pillbox (lowered to +36 mm) now sits on the hair.
+  - **At 1200 px, still open:**
+    - The hair reads as a smooth shell. The 1024² strand map is soft, and there is no strand-level breakup or flyaways.
+    - The front hairline has ragged alpha edges (Albertine, Mi-sook).
+    - Albertine's set is MakeHuman's short02, not a 1970s set, and there's no bun under the pillbox yet.
+  - Next: the 2048² map, a softer hairline fade, then Cho's set and bun.
+- **Seams.** The neck drop is now 10 mm: Odessa showed 1 marginal edge at 8 mm, 0 at 10, 1 at 12. Head edges are 0 for all five. npm test: 24 pass, 0 fail, 2 todo.
+  - **Honest:** at 1200 px Albertine's throat still shows a jagged tone and texture line where the ICT neck meets ours, even with no open edge. The test checks geometry, not tone, so it doesn't catch this. A tone-matched weld is still to do.

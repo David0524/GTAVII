@@ -1,0 +1,75 @@
+{
+ "licence": "CC0 1.0 (MakeHuman system assets)",
+ "hair": [
+  {
+   "id": "afro01",
+   "source": "MakeHuman system assets hair/afro01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 548096,
+   "tris": 2192
+  },
+  {
+   "id": "bob01",
+   "source": "MakeHuman system assets hair/bob01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 410594,
+   "tris": 8474
+  },
+  {
+   "id": "bob02",
+   "source": "MakeHuman system assets hair/bob02",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 246312,
+   "tris": 2248
+  },
+  {
+   "id": "braid01",
+   "source": "MakeHuman system assets hair/braid01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 253926,
+   "tris": 5518
+  },
+  {
+   "id": "long01",
+   "source": "MakeHuman system assets hair/long01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 260398,
+   "tris": 4108
+  },
+  {
+   "id": "ponytail01",
+   "source": "MakeHuman system assets hair/ponytail01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 460806,
+   "tris": 5352
+  },
+  {
+   "id": "short01",
+   "source": "MakeHuman system assets hair/short01",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 485988,
+   "tris": 3678
+  },
+  {
+   "id": "short02",
+   "source": "MakeHuman system assets hair/short02",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 238644,
+   "tris": 3344
+  },
+  {
+   "id": "short03",
+   "source": "MakeHuman system assets hair/short03",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 155498,
+   "tris": 1922
+  },
+  {
+   "id": "short04",
+   "source": "MakeHuman system assets hair/short04",
+   "licence": "CC0 1.0 (MakeHuman system assets, \"explicitly released as CC0 in september 2020\")",
+   "bytes": 242838,
+   "tris": 1050
+  }
+ ]
+}
