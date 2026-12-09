@@ -120,7 +120,10 @@ const film = Fn(([q, t]: [N, N]) => {
   const srcL: N = smoothstep(0.04, 0.95, dot(src, vec3(0.3, 0.59, 0.11)));
   const base: N = mix(proc, srcL, filmUniforms.mix);
   const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.06);
-  const sx = h21(vec2(fr, 1.7)), sc = step(abs(p.x.sub(sx)), float(0.0016)).mul(step(0.55, h21(vec2(fr, 9.2)))).mul(0.45);
+  // a print scratch now and then (oversight 9 Dec: a full-height bright line read as a seam in stills): one frame in five,
+  // faint, soft-edged, broken along its length rather than running the whole frame
+  const sx = h21(vec2(fr, 1.7)), sBreak = step(0.45, h21(vec2(fr, floor(p.y.mul(7)).add(4.4))));
+  const sc = smoothstep(0.0018, 0.0004, abs(p.x.sub(sx))).mul(step(0.8, h21(vec2(fr, 9.2)))).mul(sBreak).mul(0.16);
   const flick = h21(vec2(fr, 5.5)).mul(0.14).add(0.86);
   const vign = smoothstep(0.78, 0.25, length(p.sub(0.5)).mul(1.15));
   const lum = max(base.add(grain).add(sc), float(0)).mul(flick).mul(vign);

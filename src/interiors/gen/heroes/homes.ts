@@ -379,10 +379,37 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number, oldCal = false) {
   if (!oldCal) k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart');
   else {
     k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart', 'int.hoarder_hart_calendar_old');
-    // the curl: the bottom-right corner of the month sheets lifting off the wall in two bends, paper backing showing
-    const PAPER = tint(M.paper, '#e4d8b8'), yb = y0 + 1.6 - 0.34, xr = cx + 0.225;
-    k.quad([xr - 0.14, yb, z1 - 0.034], [0.14, 0, 0], [0, 0.07, -0.025], [0, -0.34, -0.94], PAPER, { tess: 99 });
-    k.quad([xr - 0.12, yb + 0.07, z1 - 0.059], [0.12, 0, 0], [0, 0.035, 0.02], [0, 0.5, -0.87], PAPER, { tess: 99 });
+    // the curl (oversight 9 Dec: "reads as a tan block"): the bottom-right corner of the sheets lifts off the wall as a
+    // curved triangular flap in the page's own yellowed paper, bending away from a fold line across the corner, with a
+    // soft shadow on the page beneath it (darkest under the lifted tip, fading to nothing at the fold)
+    const z0 = z1 - 0.03, s = 0.14, n = 5, xr = cx + 0.225, yb = y0 + 1.6 - 0.34;
+    const PAPER = [0.96, 0.91, 0.76], SH = [0.34, 0.3, 0.22];   // a shade above the page: the tilt bakes darker
+    const flap = { positions: [] as number[], normals: [] as number[], colors: [] as number[], indices: [] as number[] };
+    const shadow = { positions: [] as number[], normals: [] as number[], colors: [] as number[], indices: [] as number[] };
+    const rowStart: number[] = [];
+    for (let a = 0; a <= n; a++) {   // rows from the fold (a = 0) to the tip (a = n); row a has n - a + 1 points
+      rowStart.push(flap.positions.length / 3);
+      for (let b = 0; b <= n - a; b++) {
+        // barycentric over the corner triangle: fold endpoints (xr - s, yb) and (xr, yb + s), tip at (xr, yb)
+        const d = a / n, t = n - a > 0 ? b / (n - a) : 0.5;
+        const fx = xr - s + s * t, fy = yb + s * t;            // on the fold line
+        const x = fx + (xr - fx) * d, y = fy + (yb - fy) * d;  // toward the tip
+        const lift = 0.05 * d * d, curlUp = 0.012 * d * d * d;
+        const dl = 0.1 * d / s;                                 // d(lift)/d(distance from the fold)
+        const nx = -dl * 0.7, ny = dl * 0.7, nz = -1, nl = Math.hypot(nx, ny, nz);
+        flap.positions.push(x, y - y0 + curlUp, z0 - 0.003 - lift); flap.normals.push(nx / nl, ny / nl, nz / nl); flap.colors.push(...PAPER.map((c) => c * (1 - 0.12 * d)));
+        // the shadow on the page: the flap's footprint pushed a little down and right (the lamp is above), darkest at the tip
+        const sk = 0.4 + 0.6 * d;
+        shadow.positions.push(x + 0.012 * d, y - y0 - 0.014 * d, z0 - 0.0015); shadow.normals.push(0, 0, -1); shadow.colors.push(...PAPER.map((c, q) => c + (SH[q] - c) * sk * 0.85));
+      }
+    }
+    for (let a = 0; a < n; a++) for (let b = 0; b < n - a; b++) {
+      const p0 = rowStart[a] + b, p1 = p0 + 1, q0 = rowStart[a + 1] + b;
+      flap.indices.push(p0, p1, q0); shadow.indices.push(p0, p1, q0);   // wound to face the room (-z)
+      if (b < n - a - 1) { const q1 = q0 + 1; flap.indices.push(p1, q1, q0); shadow.indices.push(p1, q1, q0); }
+    }
+    k.rawMesh(shadow, 0, y0, 0, 0, 1, 25 as Mat['pat']);
+    k.rawMesh(flap, 0, y0, 0, 0, 1, 25 as Mat['pat']);
   }
   P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
