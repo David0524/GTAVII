@@ -11,6 +11,7 @@
 import { M, tint, type Mat } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
+import * as SG from '../../kit/soft';
 import * as DR from '../../kit/dress';
 import * as G from '../../kit/propsGap';
 import type { Kit } from '../../kit/Kit';
@@ -19,6 +20,8 @@ import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 import * as FS from './foreshadow';
 import { buildCorwinShaft } from './corwinShaft';
+import { smokeStain } from '../../kit/wear';
+import { wallGrime, wornLane } from './pennDress';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
@@ -284,6 +287,13 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
   k.at(y0, () => G.wallPayphone(k, { x: L.x1 - 0.02, z: (cz0 + cz1) / 2, yaw: Math.PI / 2 }, `hall phone, floor ${floorLabel}`));
   k.marker('hide', cx0 + 0.4, y0, cz1 - 0.3, 'linen closet');
   k.marker('stash', cx0 + 0.3, y0 + 2.6, cz0 + 0.3, 'loose ceiling tile');
+  // v4 art pass (9 Dec, M1/M2 floors): a worn lane down the runner from the stair door, nicotine under the ceiling, a dirt
+  // band and water streaks on both long walls, the house notices taped up by the stair door and halfway along
+  k.use(cell);
+  wornLane(k, dx0 + 0.45, (cz0 + cz1) / 2, cx0 + 0.6, (cz0 + cz1) / 2, 0.75, y0);
+  grime(k, cx0, cz0, L.x1, cz0, 0, 1, y0, y0 + H, 5); grime(k, L.x1, cz1, cx0, cz1, 0, -1, y0, y0 + H, 5);
+  k.artSlot('notice', dx0 + 1.6, y0 + 1.55, cz1 - 0.006, 0.28, 0.36, 0, -1, undefined, undefined, 'int.corwin_notice_rules');       // HOUSE RULES (narrative copy)
+  k.artSlot('notice', (cx0 + L.x1) / 2 - 1.5, y0 + 1.5, cz0 + 0.006, 0.3, 0.22, 0, 1, undefined, undefined, 'int.corwin_notice_bath');   // BATH ON THIS FLOOR (narrative copy)
   // doors and rooms
   for (const q of rooms) {
     const story = open.find((o) => o.label === q.label);
@@ -361,7 +371,14 @@ function sroDress(k: Kit, rc: [number, number, number, number], y0: number, H: n
     for (let q = 0; q < r.int(1, 4); q++) k.cyl(x0 + 1.1 + q * 0.08, 0, z0 + 2.2 + (q % 2) * 0.06, 0.035, 0.24, tint(M.glass, r.pick(['#3a6a3a', '#6a4a2a'])), 8);   // empties
   });
   DM.wallCalendar(k, x1 - 0.01, y0 + 1.5, Math.min(z1 - 1.4, z0 + 1.6), -1, 0, r.pick(['#c8783a', '#5a8ab8', '#8a5a9a']));
-  void H;
+  // v4: grime on the walls, nicotine at the ceiling, a lane worn from the door to the bed
+  grime(k, x0, z0, x0, z1, 1, 0, y0, y0 + H, 2); grime(k, x1, z1, x1, z0, -1, 0, y0, y0 + H, 2);
+  wornLane(k, door.x, door.z, x0 + 1.15, (z0 + z1) / 2, 0.55, y0);
+}
+/** Nicotine under the ceiling plus the dirt band and water streaks, on an axis-aligned wall with outward normal (nx, nz). */
+function grime(k: Kit, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number, streaks: number) {
+  smokeStain(k, ax, az, bx, bz, nx, nz, y1 - 1.4, y1 - 0.02);
+  if (!k.low) wallGrime(k, ax, az, bx, bz, nx, nz, y0, y1, streaks);   // Low (phone budget, Corwin at the line): the decal only
 }
 
 function bathroom(k: Kit, rc: [number, number, number, number], y0: number) {
@@ -393,6 +410,7 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
 function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) {
   const [x0, z0, x1, z1] = rc;
   k.at(y0, () => P.bed(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, Math.min(1.95, z1 - z0 - 1.3), tint(M.fabricOlive, '#5a5a3a')));
+  k.at(y0, () => SG.turnDown(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, 0.5, '#e4dfcc'));   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });
