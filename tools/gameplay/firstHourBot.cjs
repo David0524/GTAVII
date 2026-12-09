@@ -407,6 +407,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug after the ride failed)'}` : 'no bed offered Sleep'}`;
     if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
     const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
+    let nights = 0, after = null;
+    while (nights < 3) {
+    nights++;
     await tap('e'); await sleep(1500);
     const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
     if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
@@ -420,8 +423,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     notes += `; menu set to ${shown}`;
     await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
     await sleep(4500); await handleModals();
-    const after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
-    notes += `; slept: ${before} → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}; ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
+    notes += `; night ${nights}: → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}, ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    // the window is dated (M3 from 24 June): another night if the date hasn't come yet
+    if (after.status !== 'locked' || after.active === next.id || !next.dates || after.date >= next.dates[0]) break;
+    const still = await ev(() => window.__T74.rest?.prompt ?? null); if (still !== 'Sleep') { notes += `; not at the bed for night ${nights + 1} (${still})`; break; }
+    }
+    notes = notes.replace('; slept:', '; slept from ' + before + ':');
     return { ok: after.status === 'available' || after.status === 'active' || after.active === next.id, target, notes, owner: 'engine (clock) / narrative (window)' };
   };
   let lastKey = '', stallFor = 0;
