@@ -13,7 +13,7 @@
 import type { BuiltInterior } from './spec';
 
 type Box = [number, number, number, number, number, number];
-export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door'; cell: string; at: [number, number, number]; detail: string }
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
 export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
@@ -48,7 +48,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   const overlapXZ = (a: Box, d: Box, e = 0.01) => a[0] < d[3] + e && a[3] > d[0] - e && a[2] < d[5] + e && a[5] > d[2] - e;
   // floating: supports propagate (floor, ceiling and walls ground a box; a box resting on, hanging from or touching the side
   // of a grounded box is grounded too), so a globe on an arm on a post is fine and only truly unsupported boxes remain
-  const cellBox: (Box | null)[] = C.map((c) => { const cell = cellOf((c[0] + c[3]) / 2, c[1] + 0.01, (c[2] + c[5]) / 2); return cell && !/stair|bulkhead|shaft|elevator|roof/i.test(cell.name) ? cell.box as Box : null; });
+  const cellBox: (Box | null)[] = C.map((c) => { const cell = cellOf((c[0] + c[3]) / 2, c[1] + 0.01, (c[2] + c[5]) / 2); return cell && !/bulkhead|shaft|elevator|roof/i.test(cell.name) ? cell.box as Box : null; });   // stair cells are checked too (oversight 9 Dec)
   const ok = C.map((c, i) => { const cb = cellBox[i]; if (!cb || c[4] - c[1] < 0.004) return true; return c[1] <= cb[1] + tol || c[4] >= cb[4] - 0.12 || c[0] <= cb[0] + 0.1 || c[3] >= cb[3] - 0.1 || c[2] <= cb[2] + 0.1 || c[5] >= cb[5] - 0.1; });
   for (let pass = 0, changed = true; changed && pass < 12; pass++) {
     changed = false;
@@ -68,6 +68,21 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
     const cell = cellOf(cx, c[1] + 0.01, cz)!;
     out.push({ kind: 'floating', cell: cell.name, at: [+cx.toFixed(2), +c[1].toFixed(2), +cz.toFixed(2)], detail: `box ${(c[3] - c[0]).toFixed(2)} x ${(c[4] - c[1]).toFixed(2)} x ${(c[5] - c[2]).toFixed(2)} m, ${(c[1] - cb[1]).toFixed(2)} m above the cell floor` });
   });
+  // rail: a stair handrail must sit on posts. Walk its underside in 0.05 m steps; a post is a prop box under the rail line
+  // (xz within 3 cm) whose top meets the rail (within 6 cm). The horizontal run between supports, and from either end of
+  // the flight to the first support, must stay under 1.3 m (Low keeps a post every 4th tread, about 1.04-1.2 m)
+  for (const rl of dbg.rails ?? []) {
+    const dx = rl.b[0] - rl.a[0], dz = rl.b[2] - rl.a[2], H = Math.hypot(dx, dz); if (H < 0.3) continue;
+    const at: number[] = [];
+    for (let s = 0; s <= H + 1e-6; s += 0.05) {   // finer than a post plus the 3 cm tolerance (0.09 m), so none is stepped over
+      const t = s / H, x = rl.a[0] + dx * t, z = rl.a[2] + dz * t, y = rl.a[1] + (rl.b[1] - rl.a[1]) * t;
+      const q: Box = [x - 0.03, y - 1, z - 0.03, x + 0.03, y, z + 0.03];
+      for (const j of near(q)) { if (j >= nP) continue; const d = C[j]; if (d[0] <= x + 0.03 && d[3] >= x - 0.03 && d[2] <= z + 0.03 && d[5] >= z - 0.03 && Math.abs(d[4] - y) <= 0.06 && d[4] - d[1] > 0.3) { at.push(s); break; } }
+    }
+    const gaps = [at[0] ?? H, ...at.slice(1).map((s, i) => s - at[i]), H - (at[at.length - 1] ?? 0)];
+    const worst = Math.max(...gaps), cell = b.cells[rl.cell]?.name ?? '?';
+    if (worst > 1.3) out.push({ kind: 'rail', cell, at: rl.a.map((v) => +v.toFixed(2)) as [number, number, number], detail: `handrail ${H.toFixed(2)} m run, longest unsupported stretch ${worst.toFixed(2)} m (${at.length ? 'posts too far apart' : 'no posts'})` });
+  }
   // scale
   for (const r of dbg.records) for (const rule of (r.type === 'door' && r.box[4] - r.box[1] < 1.6 ? [] : SCALE[r.type] ?? [])) {
     const v = measure(r.box, rule.measure); if (v >= rule.min && v <= rule.max) continue;

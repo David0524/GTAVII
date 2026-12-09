@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant'] }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string }
 
 export class Kit {
   readonly rng: Rng;
@@ -115,19 +115,20 @@ export class Kit {
    * Bake plain geometry (positions, normals, per-vertex colours, indices; local frame, +x forward) at (x, y, z), turned by
    * yaw (local +x -> (cos yaw, -sin yaw)) and scaled by s. Used for the shared pigeon (src/shared/pigeon.ts).
    */
-  rawMesh(g: { positions: number[]; normals: number[]; colors: number[]; indices: number[] }, x: number, y: number, z: number, yaw: number, s = 1, pat: Mat['pat'] = 0 as Mat['pat']) {
+  rawMesh(g: { positions: number[]; normals: number[]; colors: number[]; indices: number[] }, x: number, y: number, z: number, yaw: number, s = 1, pat: Mat['pat'] = 0 as Mat['pat'], glass = false) {
     this.countProp();
-    const c = Math.cos(yaw), sn = Math.sin(yaw), base = this.m.vcount, n = g.positions.length / 3;
+    const mb = glass ? this.g : this.m;
+    const c = Math.cos(yaw), sn = Math.sin(yaw), base = mb.vcount, n = g.positions.length / 3;
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < n; i++) {
       const lx = g.positions[3 * i] * s, ly = g.positions[3 * i + 1] * s, lz = g.positions[3 * i + 2] * s;
       const wx = x + lx * c + lz * sn, wy = y + ly + this.oy, wz = z - lx * sn + lz * c;
       const nx = g.normals[3 * i], ny = g.normals[3 * i + 1], nz = g.normals[3 * i + 2];
-      this.m.v(wx, wy, wz, nx * c + nz * sn, ny, -nx * sn + nz * c, 0, 0, { c: [g.colors[3 * i], g.colors[3 * i + 1], g.colors[3 * i + 2]], pat, p: 0, wear: 0.2 });
+      mb.v(wx, wy, wz, nx * c + nz * sn, ny, -nx * sn + nz * c, 0, 0, { c: [g.colors[3 * i], g.colors[3 * i + 1], g.colors[3 * i + 2]], pat, p: 0, wear: 0.2 });
       x0 = Math.min(x0, wx); y0 = Math.min(y0, wy); z0 = Math.min(z0, wz); x1 = Math.max(x1, wx); y1 = Math.max(y1, wy); z1 = Math.max(z1, wz);
     }
-    for (let i = 0; i < g.indices.length; i += 3) this.m.tri(base + g.indices[i], base + g.indices[i + 1], base + g.indices[i + 2]);
-    this.contact(x0, y0, z0, x1, y1, z1);
+    for (let i = 0; i < g.indices.length; i += 3) mb.tri(base + g.indices[i], base + g.indices[i + 1], base + g.indices[i + 2]);
+    if (!glass) this.contact(x0, y0, z0, x1, y1, z1);
   }
   /** A flat polygon at height y (x/z ring, either winding), ear-clipped, facing up: roof membranes over a footprint. */
   polyFloor(ring: ArrayLike<number>, y: number, mat: Mat) {
@@ -190,6 +191,8 @@ export class Kit {
   readonly glassContacts: [number, number, number, number, number, number][] = [];
   /** typed scale records for the validator (validate.ts SCALE): lamp_shade, bed, nightstand, towel, door, chair, sofa ... */
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
+  /** stair handrails for the validator: the rail's underside line from the bottom to the top of the flight */
+  readonly rails: { a: V3; b: V3; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
     if (this.arch || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.012 || [x1 - x0, y1 - y0, z1 - z0].filter((d) => d < 0.006).length >= 2) return;   // cords and poles count; hairline wires (mesh guards) do not
@@ -222,6 +225,8 @@ export class Kit {
     this.cur = id; return id;
   }
   use(c: number) { this.cur = c; return this; }
+  /** tag a cell as belonging to a child unit (content/interiors.json `parent`), so inside() can report the child's id */
+  unitOf(c: number, id: string) { if (this.cells[c]) this.cells[c].unit = id; return this; }
   private noCollide = false;
   /**
    * Story-state decor: geometry built in fn goes into a variant cell of the current cell, shown by the runtime only while
@@ -660,13 +665,18 @@ export class Kit {
       const sides = o.rail === 'both' ? [0, 1] : o.rail === 'left' ? [1] : [0];
       for (const side of sides) {
         const rx = x + px * (side ? w - 0.05 : 0.05), rz = z + pz * (side ? w - 0.05 : 0.05);
+        this.rails.push({ a: [rx, y0 + 0.84 + this.oy, rz], b: [rx + dirX * L, y0 + rise + 0.84 + this.oy, rz + dirZ * L], cell: this.cur });
         // handrail as a thin sloped box made of a quad pair; balusters every other step
         this.m.quad([rx - px * 0.03, y0 + 0.9, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [px * 0.06, 0, pz * 0.06], [0, 1, 0], rm, 99);
         this.m.quad([rx - px * 0.03, y0 + 0.84, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [-px, 0, -pz], rm, 99);
         this.m.quad([rx + px * 0.03, y0 + 0.84, rz + pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [px, 0, pz], rm, 99);
-        for (let k = 0; k < n; k += 2) {
+        // balusters every other step; Low (phone budget): the end posts plus one every 4th tread (closer on long treads: <= 1.1 m apart), so the rail never floats
+        const posts: number[] = [];
+        if (this.low) { const every = Math.max(1, Math.min(4, Math.floor(1.1 / run))); for (let k = 0; k < n; k += every) posts.push(k); if (n > 1 && posts[posts.length - 1] !== n - 1) posts.push(n - 1); }
+        else for (let k = 0; k < n; k += 2) posts.push(k);
+        for (const k of posts) {
           const s = (k + 0.5) * run, yy = y0 + (k + 1) * rh;
-          this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false });
+          this.box(rx + dirX * s - 0.015, yy, rz + dirZ * s - 0.015, rx + dirX * s + 0.015, yy + 0.86 - 0.5 * rh, rz + dirZ * s + 0.015, M.paintDarkGreen, { occlude: false, ...(this.low ? { faces: F.ALL & ~(F.PY | F.NY) } : {}) });   // Low: ends hidden by tread and rail
         }
         this.addCol({ c: [x + dirX * L / 2 + px * (side ? w : 0), y0 + rise / 2 + 0.5, z + dirZ * L / 2 + pz * (side ? w : 0)], h: [0.03, 0.5, len / 2], yaw, pitch });
       }
@@ -747,7 +757,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}) }));
   }
 }
 

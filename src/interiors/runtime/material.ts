@@ -120,7 +120,10 @@ const film = Fn(([q, t]: [N, N]) => {
   const srcL: N = smoothstep(0.04, 0.95, dot(src, vec3(0.3, 0.59, 0.11)));
   const base: N = mix(proc, srcL, filmUniforms.mix);
   const grain = h21(mod(p.mul(vec2(640, 360)).add(fr.mul(17.3)), float(997))).sub(0.5).mul(0.06);
-  const sx = h21(vec2(fr, 1.7)), sc = step(abs(p.x.sub(sx)), float(0.0016)).mul(step(0.55, h21(vec2(fr, 9.2)))).mul(0.45);
+  // a print scratch now and then (oversight 9 Dec: a full-height bright line read as a seam in stills): one frame in five,
+  // faint, soft-edged, broken along its length rather than running the whole frame
+  const sx = h21(vec2(fr, 1.7)), sBreak = step(0.45, h21(vec2(fr, floor(p.y.mul(7)).add(4.4))));
+  const sc = smoothstep(0.0018, 0.0004, abs(p.x.sub(sx))).mul(step(0.8, h21(vec2(fr, 9.2)))).mul(sBreak).mul(0.16);
   const flick = h21(vec2(fr, 5.5)).mul(0.14).add(0.86);
   const vign = smoothstep(0.78, 0.25, length(p.sub(0.5)).mul(1.15));
   const lum = max(base.add(grain).add(sc), float(0)).mul(flick).mul(vign);
@@ -485,8 +488,31 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const skyR = winG.mul(light.w.mul(0.45)).mul(vec3(0.82, 0.92, 1.08)).add(light.xyz.mul(lampPower).mul(1.2));   // the sky by time of day (it glared white at dusk)   // v2: the sky (window/outdoor channel) or the room's lights
   const pudCol = mix(vec3(0.03, 0.035, 0.04).mul(litG), skyR.add(vec3(0.02)), pFres.mul(0.7).add(0.06));
   const pudOp = max(pIn.mul(pFres.mul(0.35).add(0.62)), pWet.mul(0.28));
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, glassCol))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, glassOp))));
+  // 32 smoke / nicotine stain on a wall (oversight: "a gradient, heavier toward the ceiling and above lamps and
+  // radiators", not a hard band): uv.y up from the decal's foot in metres (height in pat.y), uv.x along it (length in
+  // pat.w). Opacity rises with height, fades at both ends, and is broken up by low-frequency noise
+  const isSmoke = floor(patG.x.add(0.5)).equal(32);
+  const sH = max(patG.y, float(0.2)), sLen = max(patG.w, float(0.3));
+  const sV = clamp(uvG.y.div(sH), 0, 1), sEnd = smoothstep(0, min(sLen.mul(0.3), float(0.5)), uvG.x).mul(smoothstep(0, min(sLen.mul(0.3), float(0.5)), sLen.sub(uvG.x)));
+  const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
+  // v2 (oversight 9 Dec: "barely visible"; measured ~8% at mid-band): a fuller rise toward the ceiling, up to 60%, warmer
+  const smokeOp = pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6);
+  // a stain only darkens: a fixed dark nicotine brown, never scaled up by the lamp level (above 1 it came out lighter than
+  // the lit wall it sat on, which is why the decal looked absent)
+  const smokeCol = vec3(0.075, 0.055, 0.025);
+  // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"). v2 (9 Dec, "reads lavender-grey"): fresnel rim
+  // only. The rim is (1 - |n.v|)^8, so face-on opacity is ~0 and the sofa's own colour comes through untouched; the creases
+  // glint only where the rim already is. The colour is a reflection of the lamps (no constant white base); shaded by
+  // the lamp level (vertical glass-pass bake comes out NaN)
+  const isPlastic = floor(patG.x.add(0.5)).equal(33);
+  const plCrease = smoothstep(0.93, 1.0, sin(positionWorld.y.mul(38.0).add(positionWorld.x.mul(5.0)).add(positionWorld.z.mul(4.0))).mul(0.5).add(0.5));
+  // world-space facing term from the smooth per-vertex normals
+  const plNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
+  const plRim = float(1).sub(plNV).pow(8);   // a narrow rim: face-on 0; a seat top seen at 80 degrees still only ~8% opaque
+  const plOp = clamp(plRim.mul(0.35).add(plCrease.mul(plRim).mul(0.2)), 0, 0.25);
+  const plCol = vec3(0.86, 0.88, 0.92).mul(lampPower.mul(0.8).add(0.06));
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, glassCol))))));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

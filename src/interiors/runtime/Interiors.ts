@@ -157,14 +157,16 @@ export class Interiors {
     this.stats.colliders = n;
   }
 
-  inside(x: number, y: number, z: number): { interiorId: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
+  /** interiorId: the streamed hero; unit: the content interior the point is in (a child unit such as interior.corwin_9f when
+   *  its cell is tagged, else interiorId), for home checks and per-room tone */
+  inside(x: number, y: number, z: number): { interiorId: string; unit: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
     const p = new THREE.Vector3();
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
       for (const c of L.built.cells) {
         const b = c.box;
         if (p.x >= b[0] && p.x <= b[3] && p.y >= b[1] - 0.2 && p.y <= b[4] && p.z >= b[2] && p.z <= b[5])
-          return { interiorId: L.id, kind: L.unit.kind, roomVolume: Math.round((b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), reverb: L.built.reverb, cell: c.name };
+          return { interiorId: L.id, unit: c.unit ?? L.id, kind: L.unit.kind, roomVolume: Math.round((b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), reverb: L.built.reverb, cell: c.name };
       }
     }
     return null;

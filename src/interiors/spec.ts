@@ -27,6 +27,9 @@ export interface CellOut {
   /** lit by a projection screen (Velvet Moon auditorium): its screen spill is baked into the window channel (light.w) and
    *  the runtime drives that channel with the screen's colour times the projector state (Interiors.screen().setPlaying) */
   screenLit?: boolean;
+  /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
+   *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
+  unit?: string;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
   variant?: { id: string; of: number; when: VariantWhen };
 }
@@ -123,7 +126,7 @@ export interface TraversalMark {
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
-  debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] };
+  debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;
   kind: string;
   buildingId: number;

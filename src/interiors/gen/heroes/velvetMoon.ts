@@ -122,6 +122,7 @@ export function genVelvetMoon(c: GenCtx) {
   const aud = k.cell('interior.velvet_moon_auditorium', [ax0, yS - 0.2, az0, ax1, AH, az1], 0);
   k.wall(x0, az0, x1, az0, 0, AH, tint(PAPER_RED, '#7a3428'), 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
   for (const dd of [dA, dB]) k.portalRect(lob, aud, dd[0], zl, dd[1], zl, 0, 2.3);
+  const tessA = k.tess; if (k.low) k.tess = 2.2;   // Low: the big auditorium planes and the rake take a coarser baked-light grid (restored after the rows)
   k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#7a3428'), ceiling: tint(M.ceilingPlaster, '#8a7258') }, {}, { collide: true, skip: ['z0'] });
   if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
   if (ax1 > x1) k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
@@ -140,7 +141,7 @@ export function genVelvetMoon(c: GenCtx) {
       // on the aisle face of the end standards (theatreRow: seats every 0.54 m from x0 + 0.27, a standard at each seat's edge);
       // they hung 4 cm out in the aisle before (validator)
       const sx0 = ax0 + 0.9 + 0.27, sEnd = sx0 + Math.floor((a0 - sx0) / 0.54) * 0.54 + 0.27, sStart = sx0 + Math.ceil((a1 - sx0) / 0.54) * 0.54 - 0.27;
-      for (const ex of [sEnd + 0.02, sStart - 0.06]) k.box(ex, y + 0.12, z + 0.5, ex + 0.04, y + 0.2, z + 0.7, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false });
+      for (const ex of [sEnd + 0.02, sStart - 0.06]) { k.box(ex, y + 0.12, z + 0.5, ex + 0.04, y + 0.2, z + 0.7, tint(M.bulb, '#ffb060', { e: 1.4 }), { occlude: false }); if (k.low) k.box(ex, y, z + 0.55, ex + 0.04, y + 0.12, z + 0.65, tint(M.black, '#1a1614'), { occlude: false }); }   // Low: no end standards, so a short post to the tread
       if (q % 2 === 0) k.light((a0 + a1) / 2, y + 0.25, z + 0.4, [1.0, 0.7, 0.4], 0.35, 'bulb');
       k.box(a0 + 0.15, y + 0.003, z, a1 - 0.15, y + 0.008, z + 0.92, tint(M.carpetRed, '#4a1012'), { occlude: false });
     }
@@ -149,6 +150,7 @@ export function genVelvetMoon(c: GenCtx) {
     for (let q = 0; q < (k.low ? 3 : 8); q++) k.cyl(r.range(ax0 + 1, ax1 - 1), y + 0.001, z + r.range(0.1, 0.85), 0.012, 0.002, tint(M.black, '#2a2622'), 5);
     for (let q = 0; q < (k.low ? 2 : 6); q++) { const px = r.range(ax0 + 1, ax1 - 1), pz = z + r.range(0.2, 0.8); k.box(px, y + 0.001, pz, px + 0.02, y + 0.016, pz + 0.02, tint(M.paper, '#f0e0a0'), { occlude: false }); }
   });
+  k.tess = tessA;
   // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
   k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#6a3e24'), { collide: true });
   for (const [cx, w] of [[ax0 + 0.2, 1.6], [ax1 - 1.8, 1.6]] as [number, number][]) k.box(cx, yS, stageZ - 0.6, cx + w, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { collide: true });
@@ -213,10 +215,10 @@ export function genVelvetMoon(c: GenCtx) {
   k.room(stx0, WALL_T, stx1, az0 + 3.0, 0, by0 + 2.6, { floor: tint(M.planksWorn, '#4a3424'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: M.ceilingPlaster }, { x0: [{ s0: az0 + 3.0 - stairDoor.z1, s1: az0 + 3.0 - stairDoor.z0, y0: 0, y1: 2.05 }, { s0: 0.25, s1: 1.45, y0: by0, y1: by0 + 2.1 }] }, { collide: true });
   k.stair(stx1 - 0.05, WALL_T + 1.6, 0, 1, stx1 - stx0 - 0.1, 0, by0, tint(M.planksWorn, '#4a3424'), { run: 0.26, rail: 'right', railMat: M.steel });
   P.bareBulb(k, (stx0 + stx1) / 2, WALL_T + 4, by0 + 2.6, 0.8);
-  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.5, WALL_T + 0.45, 0.5);   // spare reel crates at the foot
+  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.4, WALL_T + 0.45, 0.5);   // spare reel crates at the foot (a crate stands 0.4 m: stacked flush)
   D.fireBuckets(k, { x: stx1 - 0.1, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 2);
   P.trashCan(k, stx1 - 0.35, WALL_T + 0.3);
-  D.paperStacks(k, stx0 + 0.45, 1.5, WALL_T + 0.45, 2);
+  D.paperStacks(k, stx0 + 0.45, 1.2, WALL_T + 0.45, 2);
   // the booth: a long room over the lobby end of the auditorium at by0, ports onto the screen
   const bx0 = x0 + 1.0, bx1 = stx0, bzz0 = az0, bzz1 = az0 + 3.0;   // the booth ends at the stair's wall; the stair arrives at its top end
   const booth = k.cell('velvet_moon_projection_booth', [bx0, by0, bzz0, bx1, by0 + 2.6, bzz1], 0);

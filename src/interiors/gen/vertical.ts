@@ -375,6 +375,8 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.box(L.x0, y0 + half - 0.2, zBackL, L.x1, y0 + half, L.ze, tread, { collide: true });
     k.stair(L.x1 - fw, zBackL, 0, -1, fw, y0 + half, y0 + L.fh, tread, { run, stringer: M.paintGrey, rail: 'right', railMat: M.paintGrey });
     P.bareBulb(k, (L.x0 + L.x1) / 2, L.zs + 0.5, y0 + L.fh - 0.2, 1.2);
+    // the top floor has no landing slab above it (the next floor's provides it lower down): the bulb hung from nothing
+    if (f === L.floors - 1) k.box(L.x0, y0 + L.fh - 0.2, L.zs, L.x1, y0 + L.fh, L.zs + L.landing, tread, { collide: true, faces: 0b010100 });   // NY | NZ
     if (prev >= 0) k.portalFloor(prev, cell, L.x0, L.zs + L.landing, L.x1, L.ze, y0);
     if (f === L.floors - 1) roofTop(c, L, cell);
     prev = cell;

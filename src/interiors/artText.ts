@@ -60,12 +60,11 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.bank_xmas_club': { kind: 'flyer', title: 'CHRISTMAS CLUB', lines: ['$2 A WEEK', 'OPEN YOURS TODAY', 'ASK ANY TELLER'], paper: '#c83a2a' },
   // ------------------------------------------------ Carmen's flat, 5D (interior.carmen_apartment)
   'int.carmen_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['ST. JUDE OF THE PIERS', 'SUN 23 — RUMMAGE SALE', 'AFTER THE 10:30', 'FRI 28 — NOVENA 7 P.M.'] },
-  'int.carmen_fridge': { kind: 'typed', title: 'TEDDY —', lines: ['CALL YOUR MOTHER', '— MA'], paper: '#f4f0e0' },
-  'int.carmen_mail': { kind: 'typed', title: 'MANHATTAN GAS & ELECTRIC', lines: ['FINAL NOTICE'], paper: '#e8e0f0' },
-  'int.carmen_tv': { kind: 'flyer', title: 'TV WEEK', lines: ['JUNE 22-28', '25¢'], paper: '#e8d860' },
+  'int.carmen_fridge': { kind: 'typed', title: 'TEDDY —', lines: ['LLAMA A TU MADRE.', '— MAMÁ'], paper: '#f4f0e0' },
+  'int.carmen_mail': { kind: 'typed', title: 'CONFUSED EDISON', lines: ['FINAL NOTICE'], paper: '#e8e0f0' },
+  'int.carmen_tv': { kind: 'flyer', title: 'TV GLUED', lines: ['JUNE 22-28', '25¢'], paper: '#d8b030' },
   // ------------------------------------------------ Delphine's flat, 7C (interior.penn_south_delphine)
-  'int.delphine_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['GARMENT WORKERS RETIREES', 'TUES 25 — LUNCHEON, UNION HALL', 'THURS 27 — CLINIC 10 A.M.', 'SAT 29 — CALL WILMINGTON'] },
-  'int.delphine_fridge': { kind: 'typed', title: 'TO GET', lines: ['TEA', 'OATS', 'STAMPS', 'PRESCRIPTION'], paper: '#f4f0e0' },
+  'int.delphine_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['COMPLIMENTS OF HANYANG HOUSE', 'THURS 27 — MONEY ORDER HOME', 'SAT 29 — CALL WILMINGTON', 'SUN 30 — R.'] },
+  'int.delphine_fridge': { kind: 'typed', title: 'TO GET', lines: ['1. MONEY ORDERS (3)', '2. STOCKINGS', '3. RICE, BEANS', '4. STAMPS'], paper: '#f4f0e0' },
   'int.delphine_mail': { kind: 'typed', title: 'MUTUAL REDEVELOPMENT HOUSES', lines: ['WATER OFF THURS 9-12'], paper: '#e0e8f0' },
-  'int.delphine_tv': { kind: 'flyer', title: 'TV WEEK', lines: ['JUNE 22-28', '25¢'], paper: '#e8d860' },
 };
