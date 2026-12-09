@@ -35,7 +35,9 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   const out: Issue[] = [];
   const dbg = b.debug; if (!dbg) return out;
   // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP
-  const nP = dbg.contacts.length, C = [...dbg.contacts, ...(dbg.glass ?? [])] as Box[], tol = o.floatTol ?? 0.02;
+  // closed door leaves are supports too (a padlock on a gate, a sign on a door)
+  const leaves: Box[] = b.doors.map((d) => { const ex = d.hinge[0] + Math.cos(d.yaw) * d.w, ez = d.hinge[2] - Math.sin(d.yaw) * d.w; return [Math.min(d.hinge[0], ex) - 0.03, d.hinge[1], Math.min(d.hinge[2], ez) - 0.03, Math.max(d.hinge[0], ex) + 0.03, d.hinge[1] + d.h, Math.max(d.hinge[2], ez) + 0.03] as Box; });
+  const nP = dbg.contacts.length, C = [...dbg.contacts, ...(dbg.glass ?? []), ...leaves] as Box[], tol = o.floatTol ?? 0.02;
   const cvol = (c: { box: number[] }) => (c.box[3] - c.box[0]) * (c.box[4] - c.box[1]) * (c.box[5] - c.box[2]);
   const cellOf = (x: number, y: number, z: number) => b.cells.filter((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y >= c.box[1] - 0.05 && y <= c.box[4] + 0.05).sort((p, q) => cvol(p) - cvol(q))[0];   // the smallest containing cell (an office inside a hall)
   // bucket the boxes on a 0.5 m grid

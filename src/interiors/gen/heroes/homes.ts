@@ -79,8 +79,8 @@ function kitchenExtras(k: Kit, p: HomePlan, cal: string, dishes: Mat) {
       P.radiator(k, { x: px0 + 3.0, z: wz - 0.12, yaw: 0 }, 0.8);
       k.tube([px0 + 3.6, 0.2, wz - 0.12], [px0 + 3.62, 1.35, wz - 0.06], 0.012, tint(M.woodDark, '#7a5a3a'), 4); k.box(px0 + 3.55, 0, wz - 0.2, px0 + 3.7, 0.25, wz - 0.06, tint(M.fabricCamel, '#c8b890'), { occlude: false });
       k.cyl(px0 + 3.85, 0, wz - 0.2, 0.15, 0.3, tint(M.steel, '#8a8a82'), 10, { top: false });
+      G.wallPayphone(k, { x: px0 + 2.6, z: wz - 0.02, yaw: 0 }, 'kitchen wall phone');   // inside k.at: it sat at lobby height before
     });
-    G.wallPayphone(k, { x: px0 + 2.6, z: wz - 0.02, yaw: 0 }, 'kitchen wall phone');
   }
   DM.railRound(k, K, y0 + 2.2, tint(M.enamelWhite, '#d8d0bc'));
 }
@@ -519,7 +519,7 @@ export function genCarmen(c: GenCtx) {
       const MAPLE = tint(M.wood, '#9a6a40'), bl = Math.min(2.0, Br[3] - Br[1] - 1.1), bcx = (Br[0] + Br[2]) / 2;
       k.at(y0, () => {
         DM.bed(k, { x: bcx, z: Br[1] + 0.25, yaw: 0 }, 1.4, bl, MAPLE, tint(M.fabricCamel, '#e8dcc0'), { blanket: tint(M.fabricRust, '#9a3a3a') });
-        P.dresser(k, { x: Br[2] - 0.3, z: Br[3] - 0.9, yaw: Math.PI / 2 });
+        P.dresser(k, { x: Br[2] - 0.48, z: Br[3] - 0.9, yaw: Math.PI / 2 });   // back to the wall (depth 0.48)
         for (const sx of [-1, 1]) { const nx = bcx + sx * 1.0; if (nx > Br[0] + 0.3 && nx < Br[2] - 0.3) { DM.nightstand(k, { x: nx, z: Br[1] + 0.45, yaw: Math.PI }, MAPLE); DM.tableLamp(k, nx, 0.6, Br[1] + 0.45, tint(M.enamelWhite, '#e8d8c0'), undefined, 0.7); } }
         CV.rug(k, bcx - 1.0, Br[1] + 0.6, bcx - 0.75, Br[1] + 0.6 + bl * 0.7, 0, tint(M.carpetRed, '#c8b090'), tint(M.carpetRed, '#8a5a4a'));
         // the wardrobe on the x0 wall, front half (the door is at the back of that wall)

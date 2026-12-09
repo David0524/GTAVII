@@ -165,7 +165,7 @@ export function transitSet(k: Kit, b: Box) {
 /** Transit floor only (platforms with open track edges): gum, newspapers, grime. */
 export function transitFloor(k: Kit, b: Box) {
   for (let q = 0; q < lowN(k, 14); q++) { const x = k.wr.range(b[0] + 0.3, b[3] - 0.3), z = k.wr.range(b[2] + 0.3, b[5] - 0.3); k.cyl(x, b[1] + 0.001, z, 0.012, 0.002, tint(M.black, '#3a3630'), 5); }   // gum spots
-  for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.2, b[1] + 0.001, -0.14, 0.2, b[1] + 0.006, 0.14, M.newsprint, 0.001); }
+  for (let q = 0; q < lowN(k, 5); q++) { const x = k.wr.range(b[0] + 0.5, b[3] - 0.5), z = k.wr.range(b[2] + 0.5, b[5] - 0.5); bb(k, { x, z, yaw: k.wr.range(0, 3) }, -0.14, b[1] + 0.001, -0.1, 0.14, b[1] + 0.006, 0.1, M.newsprint, 0.001); }   // tabloid folded, not a broadsheet
   grime(k, b, 1.2);
 }
 /** A CC0 painted wooden chair (Poly Haven, two mismatched designs) with its collider. */

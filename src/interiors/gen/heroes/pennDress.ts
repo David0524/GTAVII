@@ -34,8 +34,21 @@ export interface PennGeom {
 function litterAt(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, dens: number) {
   D.litter(k, x0, z0, x1, z1, y, Math.max(1, Math.round((x1 - x0) * (z1 - z0) * dens)));
 }
+/** Newspaper litter at real scale (oversight: "flat white sheets"): a folded tabloid with its crease lifted, or a crumpled ball. */
+export function paperLitter(k: Kit, x: number, y: number, z: number) {
+  const yaw = k.wr.range(0, 3.1);
+  if (k.wr.chance(0.55)) { for (const sd of [-1, 1]) k.obox(x + Math.cos(yaw) * sd * 0.07, y + 0.006 + (sd > 0 ? 0.012 : 0), z - Math.sin(yaw) * sd * 0.07, 0.07, 0.003, 0.1, yaw, tint(M.newsprint, sd > 0 ? '#d8d2c0' : '#c8c0aa')); }
+  else { for (let q = 0; q < 3; q++) k.obox(x + k.wr.range(-0.02, 0.02), y + 0.02 + q * 0.012, z + k.wr.range(-0.02, 0.02), 0.035, 0.022, 0.03, yaw + q, tint(M.newsprint, q % 2 ? '#d0c8b4' : '#b8b09c')); }
+}
 function newspapers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1); G.bb(k, { x, z, yaw: k.wr.range(0, 3.1) }, -0.2, y + 0.001, -0.14, 0.2, y + 0.005, 0.14, M.newsprint, 0.001); }
+  for (let q = 0; q < lowN(k, n); q++) paperLitter(k, k.wr.range(x0, x1), y, k.wr.range(z0, z1));
+}
+/** Grime on tile (oversight: "reads too clean"): a dirt band at the floor and water streaks down from the ceiling, on an axis-aligned wall. */
+export function wallGrime(k: Kit, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number, n: number) {
+  const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, d = 0.004, DIRT = tint(M.concrete, '#5a554a'), WATER = tint(M.concrete, '#948a76');
+  const slab = (s0: number, s1: number, ya: number, yb: number, off: number, m: Mat) => { const p0x = ax + ux * s0 + nx * off, p0z = az + uz * s0 + nz * off, p1x = ax + ux * s1 + nx * (off + 0.002), p1z = az + uz * s1 + nz * (off + 0.002); k.box(Math.min(p0x, p1x), ya, Math.min(p0z, p1z), Math.max(p0x, p1x), yb, Math.max(p0z, p1z), m, { occlude: false }); };
+  slab(0, L, y0, y0 + 0.22, d, DIRT);
+  for (let q = 0; q < lowN(k, n); q++) { const s = k.wr.range(0.2, L - 0.3), w = k.wr.range(0.02, 0.09), h = k.wr.range(0.4, Math.min(1.8, y1 - y0 - 0.3)); slab(s, s + w, y1 - h, y1 - 0.02, d + 0.001, WATER); }
 }
 /** A standing suitcase or a duffel beside a bench (floor y 0 inside k.at). */
 function luggage(k: Kit, x: number, z: number) {
@@ -101,7 +114,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   litterAt(k, bx - 5, bz + 2.2, bx + 5, bz + 8.6, yC, 0.16);
   // concrete planters at the ends of the waiting rows, a fern in each (CC0 scanned crown on Medium+, procedural on Low)
   k.at(yC, () => { for (const sx of [-6, 6]) for (const dz of [3.0, 7.4]) { const px = bx + sx, pz = bz + dz; k.box(px - 0.6, 0, pz - 0.6, px + 0.6, 0.5, pz + 0.6, tint(M.concrete, '#8a847a'), { collide: 'cover' }); k.box(px - 0.66, 0.5, pz - 0.66, px + 0.66, 0.56, pz + 0.66, tint(M.concrete, '#9a948a'), { occlude: false }); CV.pottedPalm(k, px, pz, tint(M.concrete, '#6a645a'), 1.7); } });
-  newspapers(k, bx - 4.6, bz + 2.8, bx + 4.6, bz + 7.8, yC + 0.45, 3);
+  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + 0.47, bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
   // benches facing the track gates, between the stair heads (people wait for the track call here)
   k.at(yC, () => {
     for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9
@@ -223,4 +236,27 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
     for (let z = mz0 + 5, q = 0; z < mz1 - 4; z += 6, q++) if (q % 2) k.box(dx - 0.2, ceil - 0.72, z, dx + 0.2, ceil - 0.68, z + 0.4, tint(M.enamelWhite, '#c8c4b8'), { occlude: false });   // diffusers
   }
   for (let q = 0; q < lowN(k, 26); q++) { const x = r.range(mx0 + 2, mx1 - 2), z = r.range(mz0 + 2, mz1 - 2); k.cyl(x, ceil - 0.006, z, r.range(0.3, 1.2), 0.003, tint(M.plasterCream, r.pick(['#a89670', '#9a8a68', '#b8a882'])), 12); }
+}
+
+/**
+ * A generic station-hall dressing (Herald Square, 9 Dec; Penn's v2/v3 grammar for any rectangular hall): litter drifting to
+ * the long walls and gathering at column feet, newspapers, gum, worn traffic lanes (Pat.Wear), puddles (Pat.Puddle) and an
+ * optional sleeper's corner. `box` is the walkable floor (x0, z0, x1, z1) at height y in the current cell.
+ */
+export function dressStationHall(k: Kit, cell: number, y: number, box: [number, number, number, number], o: { lanes?: [number, number, number, number, number][]; puddles?: [number, number, number][]; columns?: [number, number][]; sleeper?: [number, number, 'x' | 'z'] } = {}) {
+  const pv = k.cur; k.use(cell);
+  const [x0, z0, x1, z1] = box, r = k.wr, alongZ = z1 - z0 > x1 - x0;
+  if (alongZ) { litterAt(k, x0 + 0.2, z0 + 0.3, x0 + 1.1, z1 - 0.3, y, 0.16); litterAt(k, x1 - 1.1, z0 + 0.3, x1 - 0.2, z1 - 0.3, y, 0.16); }
+  else { litterAt(k, x0 + 0.3, z0 + 0.2, x1 - 0.3, z0 + 1.1, y, 0.16); litterAt(k, x0 + 0.3, z1 - 1.1, x1 - 0.3, z1 - 0.2, y, 0.16); }
+  litterAt(k, x0 + 1, z0 + 1, x1 - 1, z1 - 1, y, 0.03);
+  newspapers(k, x0 + 0.5, z0 + 0.5, x1 - 0.5, z1 - 0.5, y, Math.max(2, Math.round((x1 - x0) * (z1 - z0) * 0.012)));
+  for (const [cx, cz] of o.columns ?? []) { for (let q = 0; q < lowN(k, 4); q++) { const a = r.range(0, 6.28), d = r.range(0.3, 0.8); k.cyl(cx + Math.cos(a) * d, y + 0.001, cz + Math.sin(a) * d, 0.012, 0.002, GUM, 5); } litterAt(k, cx - 0.7, cz - 0.7, cx + 0.7, cz + 0.7, y, 0.8); }
+  let ly = 0.0012;
+  for (const [ax, az, bx, bz, w] of o.lanes ?? []) {
+    const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, px = -uz * w, pz = ux * w;
+    k.quad([ax - px / 2, y + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
+  }
+  for (const [px, pz, R] of o.puddles ?? []) k.quad([px - R, y + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
+  if (o.sleeper) { const [sx, sz, al] = o.sleeper; k.at(y, () => sleeperKit(k, sx, sz, al)); k.slot('sleeper', sx, y + 0.05, sz, 0); }
+  k.use(pv);
 }
