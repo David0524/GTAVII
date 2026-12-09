@@ -804,3 +804,31 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - A teleport into a shell chunk lands before its colliders exist. The player stands on terrain until the upgrade arrives (one worker parse). Spawn still waits for colliders.
   - The 9F camera report (neither head nor feet in frame) is still open. I'm waiting on gameplay's position rows.
   - Further memory cuts are possible (Uint16 indices, dropping vertex colour on Low, a smaller collider radius) and are proposed to oversight, not done.
+
+## 2026-12-09: batch 9, leak attributed, trigger files live, tight-room and handoff camera, Carry on, merges
+
+**Memory (the batch 8 CYCLE climb, ~4.6 MB/min `performance.memory`).** Not geometry. `soak GEOTRACK=1` hooks three's
+own geometry registry: every geometry counted after minute 1 is live in the scene, none orphaned; fullChunks flat
+at 29. A heap diff (`heapSnap --base=2`, CYCLE, minute 2 → 9) puts the growth in ArrayBuffer backing stores, the
+largest named holder being audio's `voiceLib.bankCache` (7.3 MB of Int16 PCM per bank, no cap). With `&sound=0` the
+same 12-minute CYCLE soak is flat from minute 5 to 12 (345–350 MB, ±4). Audio owns the cap (oversight asked for an LRU
+byte budget); the 20-minute gate (≤ 1 MB/min) is re-run when it lands. Honest: the snapshot could not name the owner
+of ~23 MB of element-held buffers; without sound they don't grow, so they are most likely audio's decoded buffers.
+
+**Request 25 (narrative's trigger files).** `src/engine/RandomEventGlue.ts`: content/triggers loads at boot into
+gameplay's RandomEvents; a firing starts the side piece where it fired (`MissionRuntime.beginTriggered` relocates its
+start place) or audio's overhear at the spot; slots are freed on end, on a walk-away (overhear 45 s at 60 m,
+encounter 300 m before its first objective) or when the encounter can't begin. Live: 32/32 loaded; the Penn grate
+overhear fired and its two lines subtitled; a cart-fire encounter began and was dropped on the walk-away.
+Critique: that encounter fired 0.2 s into a new game and took the mission slot (raised with gameplay: a new-game grace).
+
+**Camera.** Tight rooms (gl6): swing towards room when the straight arm is under 1.8 m (turns the real yaw, look
+input cancels), pivot drops under low ceilings, level arm under them. Handoff (UI board 15): for 1 s after any snap
+a post over one frame edge within 2.5 m turns the camera 0.35 rad away. In interiors' new 1.5 m walk-up corridor
+the lead is framed head to feet with a 2.2–2.7 m arm (shots/engine/batch9_walkup_corridor_camera.jpg). 16 camera
+tests, 27 µs/frame.
+
+**Also.** Request 26 (Carry on leaves the job: gameplay's CarryOnGuard in MissionRuntime, tested); street-name blades
+read right from both sides (shots/engine/batch9_street_blade_both_sides.jpg); merges: audio ca1d2909 (Kokoro behind
+?voice=kokoro), UI 095c8763 (shop doors and carts; the 14 m door reach is wide until interiors place doors), gameplay
+head, interiors 4e643776. 9F bed: not reproducible on current code (inside → room_9F, atHome true); the bot now logs it.
