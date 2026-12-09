@@ -318,3 +318,14 @@ After M1 ends (about 23:40 on 21 June), M2 `night_desk` is locked until its wind
   - Hospital and custody already advance the engine clock through `respawnAt`. Keep one owner for each, so leave those two out or drop them from `respawnAt`.
   - Everything else (`sleep`, `wait`, `mission`) has no other path.
 - **Test:** after M1, sleep in bed to 19:00. `missions.status('mission.night_desk')` should read `available` at 21:00 on 22 June.
+
+## 2026-12-09: 25. Run narrative's trigger files (content/triggers: 24 encounters, 8 overheard conversations)
+Nothing in the live build reads `content/triggers/*.json`, so no random encounter and no overheard street talk ever fires. Gameplay now runs them as written:
+- **Load:** `g.loadContentTriggers(list, resolve)`. `list` is the parsed files. `resolve(ref)` returns world `[x, z]` for a place ref (`MissionRuntime.resolve` / `places.resolve`).
+- **Conditions:** `g.bindTriggerState({ flag: (f) => missionState.flags[f], weather: () => worldClock.weather })` for `when.flags` and `when.weather`.
+- **Firing:** each firing raises `notice {kind:'randomEvent', id, spec, spot, do}`.
+  - For `do[i].type === 'encounter'`, start it (as for `enc_ev`), then call `g.randomEventEnded(id)` when it's done.
+  - For `'overhear'`, call `audio.dialogue.overhear({ script, at: spot, radius, falloff })`, then `g.randomEventEnded(id)` when the line ends.
+- **Cooldowns:** gameplay enforces `cooldownMin` in game minutes, plus a real-time floor for repeatable overhears: 20 minutes of unpaused play, or `cooldownRealMinMin` on the trigger.
+  - It counts real time from the `update()` calls, so pauses don't count.
+  - The floor survives save and load.

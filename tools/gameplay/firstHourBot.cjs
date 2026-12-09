@@ -294,7 +294,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
   const diagFile = path.join(OUT, 'diag.jsonl');
   const sampleDiag = async () => {
-    try { await wrapLines(); await drainLines(); } catch {}
+    try { await wrapLines(); await drainLines(); await drainEnds(); } catch {}
     const t = +el().toFixed(0), rss = chromeRssMb();
     const d = await Promise.race([
       p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
@@ -321,8 +321,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const say = h.say?.bind(h); if (say) h.say = (l, script) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), scriptId: script ?? null, lineId: l?.id ?? null, speaker: l?.speaker ?? null, text: l?.text ?? '', heldS: null }; window.__lines.push(rec); window.__sayOpen = rec; const r = say(l, script); Promise.resolve(r).then(() => { rec.heldS = +(performance.now() / 1000 - rec.t).toFixed(1); if (window.__sayOpen === rec) window.__sayOpen = null; }); return r; };
     const choose = h.choose?.bind(h); if (choose) h.choose = (prompt, choices, last) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), choice: (choices ?? []).map((c) => c.text), picked: null }; window.__lines.push(rec); const r = choose(prompt, choices, last); Promise.resolve(r).then((v) => { rec.picked = v; }); return r; };
     return true; });
-  const drainLines = async (all = false) => { const L = await ev((all) => { const x = window.__lines ?? []; const done = (r) => all || r.heldS != null || r.picked != null; window.__lines = x.filter((r) => !done(r)); return x.filter(done); }, all); if (Array.isArray(L) && L.length) try { fs.appendFileSync(linesFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} };
+  const drainLines = async (all = false) => { const L = await ev((all) => { const x = window.__lines ?? []; const now = performance.now() / 1000; const done = (r) => all || r.heldS != null || r.picked != null || now - r.t > 120; window.__lines = x.filter((r) => !done(r)); return x.filter(done); }, all); if (Array.isArray(L) && L.length) try { fs.appendFileSync(linesFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} };
   await wrapLines();
+  // engine's own record of every line's ending (batch 8 __T74.lines), saved as it grows: independent of the wrapper above
+  const endsFile = path.join(OUT, 'line_endings.jsonl'); try { fs.writeFileSync(endsFile, ''); } catch {}
+  let endsSeen = 0;
+  const drainEnds = async () => { const L = await ev((n) => (Array.isArray(window.__T74?.lines) ? window.__T74.lines.slice(n) : []), endsSeen); if (Array.isArray(L) && L.length) { endsSeen += L.length; try { fs.appendFileSync(endsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
   await p.getByText('New game', { exact: true }).first().click().catch(() => {});
@@ -510,7 +514,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'enter_interior': {
         // a floor of the building he's in (interior.corwin_floor11): the elevator to that stop, as a player would
         const floorNo = /floor_?(\d+)/i.exec(o.ref ?? '')?.[1];
-        if (floorNo && await ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); })) {
+        if (floorNo && await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length > 0)) { // a bank in reach is what matters (inside() read false in the Corwin lobby on gl6)
           const ride = await rideElevatorTo(0, floorNo);
           notes = ride.notes;
           const advancedF = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
@@ -603,6 +607,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const late = rows.filter((r) => r.audioS != null && r.heldS != null && r.heldS - r.audioS > 1);
     const hornHit = rows.filter((r) => Array.isArray(horns) && horns.some((h) => h >= r.t && h <= r.t + (r.heldS ?? 3)));
     md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns heard: ${Array.isArray(horns) ? horns.length : '?'}.`);
+    // engine's own record of how each line ended (batch 8: voice / reading / cap / error)
+    try { await drainEnds(); } catch {}
+    const ends = (() => { try { return fs.readFileSync(endsFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x)); } catch { return []; } })();
+    const dlgText = (script, line) => { try { const d = JSON.parse(fs.readFileSync(path.join(W, 'content/dialogue', `${String(script).replace(/^dlg\./, '')}.json`), 'utf8')); const l = (d.lines ?? []).find((x) => x.id === line); return l ? { speaker: l.speaker ?? null, text: l.text ?? '' } : {}; } catch { return {}; } };
+    for (const e of ends) Object.assign(e, dlgText(e.script, e.line));
+    if (Array.isArray(ends) && ends.length) { const by = {}; for (const e of ends) by[e.how] = (by[e.how] ?? 0) + 1; md.push('', `Line endings (engine __T74.lines): ${ends.length} lines, ${Object.entries(by).map(([k, v]) => `${k} ${v}`).join(', ')}`); try { fs.writeFileSync(path.join(OUT, 'line_endings.json'), JSON.stringify(ends)); } catch {} }
   } catch (e) { md.push('', `Dialogue summary failed: ${e.message}`); }
   if (diag.length) {
     const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));

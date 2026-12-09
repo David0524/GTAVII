@@ -1206,6 +1206,31 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - rare single-frame spikes (JIT/GC) are unexplained beyond that;
   - there's no phone measurement yet.
 
+## Honest critique, revisited (2026-12-09, from the real engine)
+The first-hour bot now plays the real build, rendered: title → M1 → elevator → sleep → M2 → sleep. That changes the picture above in both directions.
+
+### Better than the 11-26 critique said
+- **The integrations are real now.** The chase runs on sim's real cruisers and lanes (pursuitHeadless). The engine's doors, interiors, elevators, the bed and sleep, and the mission runtime are all driven by gameplay in the live build. The "tested only against fakes" item is closed.
+- **The police and witness model holds up live.** No pass has started wanted. Five escort legs through Herald Square crowds raised no false reports, and the per-precinct reports read correctly in the HUD.
+- **Failures are contained.** A bad report used to black out the iPhone. Now one malformed field just gives a vaguer description, and a frame error is counted and noticed without stopping the frame. Engine added the same guard around every stream.
+
+### Worse than it said, found only by playing the real build
+- **Melee never connected in the real engine until today.** Engine bodies stop about 1.6 m apart, and fists reach 1.45 m. Every headless melee test placed the fighters closer than real bodies can get. The lock-on lunge (adc969d5) fixes it, but it shows how far the unit tests' geometry had drifted from the real one.
+- **Interiors broke assumptions made for streets.**
+  - Fights spawned behind walls and counters.
+  - The AI walked through walls when cornered, and picked cover on the street outside.
+  - A held-up gunman wandered out of the door.
+  - All of this is fixed and tested now (4e6aa0ee, 26b8359a, 3383a6c5, 6d3c5c01, a1f2d375), but these were first-hour blockers that no headless scene caught.
+- **The leak.** Every pedestrian ever seen stayed in gameplay's tables, so the frame cost grew for the whole session. It's fixed (bf95c19e), but an hour of play would have shown it on any phone.
+- **Feel is still unproven on a person.**
+  - All the evidence is bots at 2 fps under software rendering.
+  - Nobody has yet thrown a punch on a phone and judged the lunge, the stagger or the hold-up timing.
+  - The tuning panel is wired for that playtest.
+- **The chase lost its 1974 signature.** After sim's traffic changes, cruisers no longer run the one-ways: 0/6 wrong-way runs (it was 3/6). The get-away time hasn't moved, but the chase reads more generic. It's with sim.
+
+### The bar
+The systems are where a 2031 game needs them. The real gap is the same as on 11-26, now measured: whether it feels right in a player's hands, plus presentation (animation weight, the camera in tight rooms, voice timing). Those need a human playtest on device and the characters and camera streams, not more gameplay code.
+
 ## Live smoke of the real game, and street furniture (2026-12-02)
 - **The smoke.** Engine build 2eed931d, run headless by `tools/gameplay/liveSmoke.cjs`; report in `docs/gameplay_live_smoke.md`.
   - The biggest find: the police were dead in the real game. Witnesses saw crimes but had no call box to run to.
@@ -1519,3 +1544,4 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
   - Got away in 6/6 runs, median about 55 s (was 53).
   - 11 intercepts (was 13).
   - Wrong-way cuts 0/6 (was 3/6): the ownLaneAhead and notCloser guards now refuse all 916 cases considered. The trade-off has gone to sim.
+- **Chase, sim d333264f (later the same evening):** the tail-role cars take a one-way when it saves 25 m. Wrong-way cuts are back: 3, in 2 of 6 chases. He got away in 6/6, median 62.8 s; the longest chase was 200 s, with two cuts. 13 intercepts. The 1974 signature is back, kept rare.
