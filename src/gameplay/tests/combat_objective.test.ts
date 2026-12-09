@@ -208,3 +208,12 @@ test('the stick-up tutorial: a light blow rocks the gunman, the heavy takes the 
   assert.equal(shots, 0, `no shot while rocked (${shots})`);
   assert.equal(r.g.healthSys.state('player')!.hp, hp0, 'Teddy unhurt');
 });
+
+test('a counter between them: the gunman spawns on the near side of it, not behind it', () => {
+  const r = rig(); r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  // a desk 1.0 m tall, 2.0 m ahead: under a chest-high ray
+  r.g.world.add({ id: 'desk', c: [2.3, 0.5, 0], h: [0.3, 0.5, 1.5], yaw: 0, material: 'wood' });
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
+});

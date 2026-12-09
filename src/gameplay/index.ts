@@ -543,8 +543,11 @@ export class Gameplay {
   private inFrontOfPlayer(reach: number, takedown: boolean): { anchor: V3; yaw: number } {
     const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
     const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1;
-    const hit = this.world.ray([p[0], p[1] + 1.2, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id);
-    const r = hit ? Math.max(1.6, Math.min(reach, hit.t - 0.8)) : reach;
+    // chest and knee height: a wall, and a counter between them (first-hour bot on Low: the stick-up man spawned
+    // behind the Corwin's desk, over a chest-high ray, and the player couldn't reach him)
+    let t = Infinity;
+    for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [fx, 0, fz], reach + 0.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+    const r = Number.isFinite(t) ? Math.max(1.6, Math.min(reach, t - 0.8)) : reach;
     if (takedown) return { anchor: [p[0] + fx * (r - 3), p[1], p[2] + fz * (r - 3)], yaw: Math.atan2(-fx, -fz) };
     // the ring sits behind the anchor as seen along yaw: face the anchor back toward the player
     return { anchor: [p[0] + fx * r, p[1], p[2] + fz * r], yaw: Math.atan2(fx, fz) };
