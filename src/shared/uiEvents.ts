@@ -32,7 +32,7 @@ export interface UiEvents {
   /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
   receipt: { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number };
   /** gameplay `wasted`, after the engine moved the player to the hospital and advanced the clock (cents). */
-  wasted: { lead: LeadId; hospital: { id: string; name: string }; bill: number; paid: number; debt: number; writtenOff: number; lostCash?: number; hoursLost: number; checkpoint: boolean; debtTotal?: number };
+  wasted: { lead: LeadId; hospital: { id: string; name: string }; bill: number; paid: number; debt: number; writtenOff: number; lostCash?: number; /** half the loose rounds go with the ambulance (rounds in the guns stay) */ ammoLost?: { id: string; qty: number }[]; hoursLost: number; checkpoint: boolean; debtTotal?: number };
   /** gameplay `arrested`: the UI opens the custody screen over host.custody. */
   arrested: { lead: LeadId; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] };
   /** gameplay `released`, after the engine put the player at the precinct desk and advanced the clock (cents). */

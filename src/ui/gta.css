@@ -685,3 +685,30 @@ body.touch .u-hud .u-clockel .date { display: none !important; }
 .bk-a .bk-hero.bk-none b { font-size: max(34px, 4.4vh) !important; line-height: 1.05; }
 .bk-a .bk-hero.bk-none small { display: block; max-width: 46ch; margin-top: 10px; font-size: max(14px, 1.7vh); color: rgba(255,255,255,.66); }
 .bk-a .bk-hero[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- board 15: the job's main title (MissionTitle.ts): low and
+   centred like a 1974 picture's title over the street, above the subtitle line; a small act line, the name, a short rule */
+.u-hud .u-mtitle { position: absolute; left: 50%; bottom: calc(22% + var(--safe-b)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; pointer-events: none; opacity: 0; text-align: center; max-width: 80vw; }
+.u-hud .u-mtitle.on { animation: mt-in .9s ease-out both; }
+.u-hud .u-mtitle.off { opacity: 0 !important; transition: opacity .5s; animation: none; }
+@keyframes mt-in { from { opacity: 0; letter-spacing: .04em; } to { opacity: 1; letter-spacing: 0; } }
+.u-hud .u-mtitle .mt-lbl { font: 500 max(14px, 1.9vh) var(--f-ui); color: rgba(255,255,255,.82); text-shadow: var(--gta-outline); }
+.u-hud .u-mtitle h2 { margin: 0; font: 900 max(40px, 7.4vh)/.95 var(--f-voice); letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 22px rgba(0,0,0,.55), var(--gta-outline); }
+.u-hud .u-mtitle .mt-rule { width: max(64px, 7vh); height: 2px; background: var(--gta-yellow); margin-top: 4px; transform-origin: center; animation: mt-rule .9s .3s ease-out both; }
+@keyframes mt-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-height: 480px) { .u-hud .u-mtitle { bottom: calc(30% + var(--safe-b)); } .u-hud .u-mtitle h2 { font-size: 34px; } .u-hud .u-mtitle .mt-lbl { font-size: 12px; } }
+
+/* the failed card: the job's name over the head (red), then Retry / Carry on (thumb-sized on a phone) */
+.u-mcard .mc-btns { display: flex; gap: 12px; margin-top: max(16px, 2.6vh); pointer-events: auto; }
+.u-mcard .mc-btns .u-btn { font: 600 max(15px, 2vh) var(--f-ui); min-height: 44px; padding: 0 22px; display: inline-flex; align-items: center; gap: 8px; }
+.u-mcard.fail .lbl { opacity: 1 !important; transform: none !important; }
+@media (max-height: 480px) { .u-mcard .mc-btns .u-btn { min-height: 48px; } .u-mcard h2 { font-size: 44px !important; } }
+/* board 15: a death or an arrest inside a job: the job's name over the card in red; the reel change goes to black first
+   (the street fades out, the cue mark flickers, the card comes up over the hospital steps) */
+.u-reel .a-job, .u-custody .a-job { display: block; font: 600 max(14px, 1.9vh) var(--f-ui); color: #ef6b5b; margin-bottom: 2px; }
+.u-reel::before { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.u-reel.on::before { animation: rl-black 2.2s ease-in-out both; }
+@keyframes rl-black { 0% { opacity: 0; } 30%, 55% { opacity: 1; } 100% { opacity: .35; } }
+:root[data-motion="reduce"] .u-reel.on::before { animation: none; }
+.u-reel .rl-in { position: relative; z-index: 1; } .u-reel .rl-cue { z-index: 1; }
+.u-custody .cu-held dd { font: 500 max(13px, 1.6vh) var(--f-ui) !important; white-space: normal; max-width: 34ch; }

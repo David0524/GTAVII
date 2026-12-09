@@ -520,9 +520,9 @@ async function main() {
         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
-      x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; checkpoint?: boolean; debtTotal?: number }) => {
+      x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
         respawnAt(e.hospital, e.hoursLost);
-        uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
+        uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, ammoLost: e.ammoLost, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
       });
       x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) => uiEvents.emit('arrested', { ...e, lead: e.lead as never }));
       x.g.on('released', (e: { lead: string; precinct: string; how: string; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Spot & { id: string; name: string } }) => {

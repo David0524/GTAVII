@@ -17,6 +17,7 @@ import { CATEGORIES, type RevealVia } from '../map/places';
 import { icon, type IconName } from '../icons';
 import { hydrateItemArt } from '../itemArt';
 import { MissionCard } from './MissionCard';
+import { MissionTitle } from './MissionTitle';
 import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding';
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
@@ -64,7 +65,9 @@ export class GameHud {
   visible = true;
   readonly cost = { frame: 0 };
 
-  private mcard = new MissionCard();
+  private mcard = new MissionCard(() => this.host ? { input: this.host.input, retry: this.host.retryCheckpoint ? () => { this.mtitle.retry(this.lastJob); this.host.retryCheckpoint!(); } : undefined } : null);
+  private lastJob: string | null = null;
+  private mtitle = new MissionTitle(() => this.host?.missionMarkers?.() ?? []);
   private combat!: CombatFeedback;
   private teachCards!: TeachCards;
   private ghost!: GhostThumbs;
@@ -112,6 +115,7 @@ export class GameHud {
     this.el.appendChild(this.minimap.el);
     // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armor
     this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
+    this.el.appendChild(this.mtitle.el);
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
     // teaching on touch (gameplay onboarding audit): help cards, the first-10-s ghost thumbs, the witness marks
@@ -129,7 +133,8 @@ export class GameHud {
     host.on('inventory', () => { this.dirtyPoll = true; this.ping('weapon', 6); });
     host.on('damage', () => { this.dirtyPoll = true; this.ping('injuries', 8); });
     host.on('heat', (e) => { if (e.radio) this.radio(e.radio); });
-    host.on('missionEnd', (e) => this.mcard.show(e));
+    window.addEventListener('t74-retry', () => this.mtitle.retry(this.lastJob)); // the hospital card's Retry
+    host.on('missionEnd', (e) => { this.lastJob = host.objective()?.mission ?? this.lastJob; this.mtitle.ended(); this.mcard.show(e); });
     host.on('achievement', (e) => { const a = host.achievements().find((x) => x.id === e.id); if (a) this.note('ACHIEVEMENT', `<i>${esc(a.name)}</i> · ${esc(a.text)}`, 6); });
     host.on('discover', (e) => { this.discoverHints.set(e.placeId, { notify: e.notify, mission: e.mission }); model.discovery.reveal(e.placeId, e.via); });
     // Discoveries are SILENT by default (user, 2026-11-27: "I shouldn't be notified unless it's like a story/character that's
@@ -177,11 +182,14 @@ export class GameHud {
     void dt;
   }
 
+  /** a failed job's card is waiting on Retry / Carry on */
+  get asking() { return this.mcard.asking; }
+
   update(dt: number) {
     if (!this.visible) return;
     const t0 = performance.now();
     this.trav(dt);
-    this.mcard.update(dt);
+    this.mcard.update(dt); this.mtitle.update(dt);
     this.combat.update(dt);
     this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
     this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
@@ -301,6 +309,8 @@ export class GameHud {
     // GTA gives an objective once, at the bottom of the screen where the subtitles live, then gets out of the way (the
     // route on the minimap carries it after that); 'on' in Settings keeps it up
     // one line at the bottom at a time: a subtitle takes the slot and the objective waits (its clock runs on)
+    // a job's first objective waits under its title card (MissionTitle), as GTA's line follows the mission name
+    if (this.mtitle.feed(o?.mission)) { this.show('.u-objective', false); return; }
     const on = !!o && this.mode('hudObjective') !== 'off' && (this.mode('hudObjective') === 'on' || this.objT > 0) && this.subT <= 0;
     this.show('.u-objective', on);
     this.q('.u-objective').classList.toggle('under-sub', this.subT > 0);

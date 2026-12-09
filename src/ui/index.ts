@@ -206,7 +206,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       for (const m of modals) m.update(dt);
       // the Pocketbook's pencil tick: a line written since the book was last opened (checked every 2 s; silent otherwise)
       if ((pbT -= dt) <= 0) { pbT = 2; document.body.classList.toggle('pb-unread', pocketbook.unread() > 0); }
-      if (root.state === 'play' && !Modal.current) {
+      if (root.state === 'play' && !Modal.current && !hud.asking) { // a failed job's Retry / Carry on keeps Esc for itself
         if (input.pressed('pause') || input.pressed('map')) root.show('map');
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');

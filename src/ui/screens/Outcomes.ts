@@ -18,6 +18,7 @@ import type { UiEvents } from '../../shared/uiEvents';
 import { Modal } from './Modal';
 import type { NavItem } from '../MenuNav';
 import { esc, money } from '../util';
+import { handedOff } from '../hud/MissionCard';
 
 const usd = (cents: number) => money(cents / 100);
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -30,6 +31,17 @@ export function later(hours: number, endMinutes?: number) {
   const w = h <= 12 ? NUM[h] : String(h);
   return `${w[0].toUpperCase()}${w.slice(1)} hour${h === 1 ? '' : 's'} later.`;
 }
+/** Item names by id, remembered from the pockets (what the clerk or the ambulance took is gone from them by the time the card shows). */
+const NAMES = new Map<string, string>();
+function remember(host: UiHost) { try { for (const it of host.inventory().items) NAMES.set(it.id, it.name); } catch { /* no lead yet */ } }
+const itemName = (id: string) => NAMES.get(id) ?? NAMES.get(`item.${id.replace(/^\w+\./, '')}`) ?? id.replace(/^\w+\./, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+/** "Service revolver, 36 .38 rounds" — what was taken, by name, the counts on ammo */
+export function takenList(items: { id: string; qty: number }[] | undefined) {
+  return (items ?? []).map((i) => { const n = itemName(i.id); return i.qty > 1 ? `${n} ×${i.qty}` : n; }).join(', ');
+}
+/** The job a death or an arrest just ended (the runtime's missionEnd lands a moment before the hospital or custody event). */
+let failedJob: { title: string; at: number } | null = null;
+const jobJustFailed = () => (failedJob && performance.now() - failedJob.at < 1500 ? failedJob.title : null);
 const clock12 = (min: number) => { const h = Math.floor(min / 60) % 24, m = Math.floor(min % 60); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}${h < 12 ? 'A' : 'P'}`; };
 
 /* ------------------------------------------------------------------ receipt */
@@ -71,9 +83,12 @@ const HOW: Record<CustodyRelease, string> = { desk: 'The desk sergeant', lawyer:
 export class CustodyScreen extends Modal {
   private arrest: UiEvents['arrested'] | null = null;
   private msg = '';
+  private job: string | null = null;
   constructor(input: Input, private host: UiHost) {
     super(input, 'dimbg u-custody');
-    host.on('arrested', (e) => { this.arrest = e; this.msg = ''; this.openCustody(); });
+    host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = jobJustFailed(); this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
+    host.on('inventory', () => remember(host)); remember(host);
+    host.on('missionEnd', (e) => { if (e.result === 'failed' && handedOff(e.reason)) failedJob = { title: e.title, at: performance.now() }; });
   }
   openCustody() { if (!this.host.custody?.view()) return; this.show(); this.render(); }
 
@@ -86,8 +101,8 @@ export class CustodyScreen extends Modal {
     for (const o of v.options) if (o.how === 'bail' && o.by?.length) for (const b of o.by) rows.push({ o, by: b }); else rows.push({ o });
     const taken = this.arrest?.cashTaken ? usd(this.arrest.cashTaken) : null;
     this.root.innerHTML = `<div class="cu-a">
-      <header class="cu-head"><span class="a-label">Booked · ${esc(station)}</span><h2 class="a-voice">In custody</h2>
-        <dl class="cu-facts"><div><dt>Fine</dt><dd class="a-num">${usd(v.fine)}</dd></div><div><dt>Priors</dt><dd class="a-num">${v.priors || 'None'}</dd></div>${taken ? `<div><dt>Taken at the desk</dt><dd class="a-num">${taken}</dd></div>` : ''}${this.arrest?.confiscated?.length ? `<div><dt>Property clerk</dt><dd>${this.arrest.confiscated.length} item${this.arrest.confiscated.length > 1 ? 's' : ''}</dd></div>` : ''}</dl></header>
+      <header class="cu-head">${this.job ? `<span class="a-job">${esc(this.job)} · Failed</span>` : ''}<span class="a-label">Booked · ${esc(station)}</span><h2 class="a-voice">In custody</h2>
+        <dl class="cu-facts"><div><dt>Fine</dt><dd class="a-num">${usd(v.fine)}</dd></div><div><dt>Priors</dt><dd class="a-num">${v.priors || 'None'}</dd></div>${taken ? `<div><dt>Taken at the desk</dt><dd class="a-num">${taken}</dd></div>` : ''}${this.arrest?.confiscated?.length ? `<div class="cu-held"><dt>Held by the property clerk</dt><dd>${esc(takenList(this.arrest.confiscated))}</dd></div>` : ''}</dl></header>
       <section class="cu-list">${rows.map(({ o, by }, i) => `<button class="cu-row${o.affordable ? '' : ' no'}" data-i="${i}">
           <div class="cu-name"><b>${o.how === 'bail' && by ? `Bail · ${esc(leads.get(by) ?? by)} comes down` : HOW[o.how]}</b><span>${esc(o.note)}</span></div>
           <div class="cu-tags">${o.chance !== undefined ? `<i>Odds ${Math.round(o.chance * 100)}%</i>` : ''}<i class="${o.propertyBack ? 'ok' : ''}">${o.propertyBack ? 'Property back' : 'Property kept'}</i></div>
@@ -116,17 +131,21 @@ export class ReelCard extends Modal {
   private t = 0; private auto = 0;
   constructor(input: Input, private host: UiHost) {
     super(input, 'u-reel');
-    host.on('wasted', (e) => this.hospital(e));
+    host.on('wasted', (e) => queueMicrotask(() => this.hospital(e)));
     host.on('released', (e) => this.released(e));
+    host.on('inventory', () => remember(host));
   }
 
   private hospital(e: UiEvents['wasted']) {
     const rows: [string, string][] = [['Bill', usd(e.bill)], ['Paid from your pockets', usd(e.paid)]];
     if (e.writtenOff > 0) rows.push(['Written off by the almoner', usd(e.writtenOff)]);
     if (e.debt > 0) rows.push(['Owed to the hospital', usd(e.debtTotal ?? e.debt)]);
+    if (e.lostCash) rows.push(['Gone with the ambulance crew', usd(e.lostCash)]);
+    if (e.ammoLost?.length) rows.push(['Loose rounds gone', takenList(e.ammoLost)]);
+    const job = jobJustFailed();
     const w = cardWords('hospital', { hospital: e.hospital.name, bill: e.paid ? usd(e.paid) : 0, debt: e.debt ? usd(e.debtTotal ?? e.debt) : 0, lost: (e as { lostCash?: number }).lostCash ? usd((e as { lostCash?: number }).lostCash!) : 0, hours: e.hoursLost });
     this.card('hospital', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ?? e.hospital.name, rows,
-      e.checkpoint && this.host.retryCheckpoint ? () => this.host.retryCheckpoint!() : null);
+      (e.checkpoint || job) && this.host.retryCheckpoint ? () => { window.dispatchEvent(new Event('t74-retry')); this.host.retryCheckpoint!(); } : null, job);
   }
   private released(e: UiEvents['released']) {
     const how = e.how === 'desk' ? 'The envelope did it.' : e.how === 'lawyer' ? 'The lawyer got you out.' : e.how === 'bail' ? 'Bail posted.' : 'Out with the morning shift.';
@@ -137,13 +156,13 @@ export class ReelCard extends Modal {
     this.card('released', later(e.hoursLost, this.host.clock().minutes), w.head, w.sub ? `${w.sub}. ${how}` : how, rows, null);
   }
 
-  private card(kind: string, place: string, when: string, line: string, rows: [string, string][], retry: (() => void) | null) {
+  private card(kind: string, place: string, when: string, line: string, rows: [string, string][], retry: (() => void) | null, job: string | null = null) {
     this.t = 0; this.auto = retry ? 0 : 7;
     this.root.className = `u-screen u-reel ${kind}`;
     this.root.innerHTML = `<i class="rl-cue"></i><div class="rl-in">
-      <span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
+      ${job ? `<span class="a-job">${esc(job)} · Failed</span>` : ''}<span class="a-label">${esc(place)}</span><h2 class="a-voice">${esc(when)}</h2><p class="rl-line">${esc(line)}</p>
       <dl class="rl-rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd class="a-num">${esc(v)}</dd></div>`).join('')}</dl>
-      <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry from the checkpoint</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
+      <div class="rl-btns">${retry ? '<button class="u-btn primary rl-retry">Retry</button>' : ''}<button class="u-btn rl-go">${retry ? 'Carry on from here' : 'Carry on'}</button></div></div>`;
     this.show(); gradeWorld('reel');
     const items: NavItem[] = [];
     const r = this.root.querySelector('.rl-retry') as HTMLElement | null;
