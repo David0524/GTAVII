@@ -36,3 +36,6 @@ shots/pause/
 
 # Kokoro render tool (build-time only, own install)
 tools/audio/kokoro/node_modules/
+/tmp/
+shots/beats/
+shots/shop/

@@ -74,6 +74,7 @@ import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
+import { shopDoors, nearestDoor, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture } from './vehicles';
 
@@ -549,6 +550,7 @@ async function main() {
         if (e.look?.length && b.setLook) b.setLook(e.look); else if (e.wardrobeSet) b.setWardrobe?.(e.wardrobeSet);
       });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
+      x.g.on('notice', (e: { kind: string; vendor?: string; menu?: { kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number }[] } | null }) => { if (e.kind === 'vendorMenu' && e.vendor && e.menu) uiEvents.emit('vendorMenu', { vendor: e.vendor, kind: e.menu.kind, regular: e.menu.regular, refuses: e.menu.refuses, open: e.menu.open, goods: e.menu.goods }); });
       x.g.on('notice', (e: { kind: string; receipt?: unknown }) => { if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
@@ -558,9 +560,9 @@ async function main() {
         player.teleport(p.x, heightAt(p.x, p.z) + SIDEWALK_H, p.z, p.heading ?? player.heading); orbit.snap(player.pos, p.heading ?? player.heading);
         if (hours > 0) advanceClock(hours * 60);
       };
-      x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; checkpoint?: boolean; debtTotal?: number }) => {
+      x.g.on('wasted', (e: { lead: string; hospital: Spot & { id?: string }; hoursLost: number; bill?: number; paid?: number; debt?: number; writtenOff?: number; lostCash?: number; ammoLost?: { id: string; qty: number }[]; checkpoint?: boolean; debtTotal?: number }) => {
         respawnAt(e.hospital, e.hoursLost);
-        uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
+        uiEvents.emit('wasted', { lead: e.lead as never, hospital: { id: e.hospital.id ?? 'hospital', name: e.hospital.name ?? 'Hospital' }, bill: e.bill ?? 0, paid: e.paid ?? 0, debt: e.debt ?? 0, writtenOff: e.writtenOff ?? 0, lostCash: e.lostCash, ammoLost: e.ammoLost, hoursLost: e.hoursLost, checkpoint: !!e.checkpoint, debtTotal: e.debtTotal });
       });
       x.g.on('arrested', (e: { lead: string; precinct: string; station: { id: string; name: string }; fine: number; cashTaken?: number; confiscated?: { id: string; qty: number }[]; priors?: number; kinds?: string[] }) => uiEvents.emit('arrested', { ...e, lead: e.lead as never }));
       x.g.on('released', (e: { lead: string; precinct: string; how: string; by?: string; cents: number; finePaid: number; hoursLost: number; propertyBack: boolean; at: Spot & { id: string; name: string } }) => {
@@ -740,6 +742,16 @@ async function main() {
   const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? []).filter((h) => h.lead.startsWith('char.'));
   const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
   const shopGreeted = new Map<string, number>();
+  // board 16 (UI, for engine batch 9): the shops' doors, located once the mission runtime's place resolver is up
+  const SHOPS_JSON = (Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; biz?: string; at?: string; name?: string }[] } | undefined)?.shops ?? [];
+  const BIZ_JSON = Object.values(import.meta.glob('/content/businesses.json', { eager: true, import: 'default' }))[0] as { businesses?: { id: string; name?: string; where?: string }[] } | { id: string; name?: string; where?: string }[] | undefined;
+  let shopDoorList: ShopDoor[] | null = null, shopSpot: ShopDoor | null = null;
+  const doorsOfShops = () => {
+    if (shopDoorList || !missions) return shopDoorList ?? [];
+    const r = shopDoors(SHOPS_JSON, Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? [], (ref) => missions!.resolve(ref));
+    if (r.missing.length) console.warn('shops without a door (address did not resolve):', r.missing.join(', '));
+    return (shopDoorList = r.doors);
+  };
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
   const host: UiHost = {
     // story flags for cutscene branches (showIf) and anything else that reads narrative's state
@@ -803,6 +815,8 @@ async function main() {
     stealth: () => (gp?.g as unknown as { stealthView?(): ReturnType<NonNullable<UiHost['stealth']>> } | undefined)?.stealthView?.() ?? null,
     objective: () => objective,
     location: () => loc,
+    // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
+    vendorBuy: (vendor, good) => !!(gp?.g as unknown as { buyFromVendor?(v: string, g: string): boolean } | undefined)?.buyFromVendor?.(vendor, good),
     shop: (id) => {
       const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
       const d = g?.reg.shops.get(id); if (!g || !d) return null;
@@ -1077,7 +1091,7 @@ async function main() {
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
   // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
   let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
-  const useElevOrRest = () => { elevPrompt = null; if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
+  const useElevOrRest = () => { elevPrompt = null; if (shopSpot) uiRef.ui?.show('shop', { shop: shopSpot.id }); else if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -1214,6 +1228,9 @@ async function main() {
           const home = isHome(ins, party.activeId, HOMES);
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
+          // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
+          shopSpot = !elevPrompt && !inCar && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (shopSpot) elevPrompt = `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
         }
         if (elevPrompt) carPrompt = null;
       }

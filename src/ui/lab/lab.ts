@@ -103,6 +103,10 @@ async function main() {
   // ?madenews=1: a week of the player's own news for the front page (a killing on his corner, a chase he got away from)
   if (q.get('madenews') === '1') { host.emit('heat', { phase: 'pursuit' }); host.emit('heat', { phase: 'none' }); host.emit('hit', { target: 'npc.x', region: 'head', damage: 90, byPlayer: true, onPlayer: false, killed: true }); }
   if (q.get('stealth') === '1') host.stealthCtx = true;
+  // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
+  const cart = q.get('cart');
+  if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',
+    goods: [{ id: 'hot_dog.frank', name: 'Frank, mustard and onions', cents: 35 }, { id: 'hot_dog.knish', name: 'Potato knish', cents: 40, listCents: 50, perk: cart === 'regular' }, { id: 'hot_dog.soda', name: 'Cel-Ray soda', cents: 25 }, { id: 'hot_dog.two', name: 'Two franks and a soda', cents: 9500 }] }), 400);
   const mEnd = q.get('mission');
   if (mEnd) setTimeout(() => host.emit('missionEnd', mEnd === 'fail'
     ? { result: 'failed', title: 'Walk with Me', reason: 'Mayhew got into a cab without you.' }

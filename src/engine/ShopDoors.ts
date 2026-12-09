@@ -1,0 +1,33 @@
+/**
+ * Where the shops are, for the one context button (board 16): narrative's shops (content/shops.json) located through
+ * their business (content/businesses.json `where`: a place id or a street corner) or their own `at`, resolved with the
+ * mission runtime's place resolver. Standing within reach of one, on foot, the context prompt says "Go in" and the
+ * press opens UI's counter for it (ui.show('shop', {shop})). A shop whose address doesn't resolve is listed in
+ * `missing` (and has no door) rather than guessed.
+ */
+export interface ShopDef { id: string; biz?: string; at?: string; name?: string }
+export interface BizDef { id: string; name?: string; where?: string }
+export interface ShopDoor { id: string; name: string; x: number; z: number }
+
+/** A street corner's centre is in the crossing; the shop's door is on one of its four sidewalk corners, so reach is wide. */
+export const SHOP_REACH = 14;
+
+export function shopDoors(shops: ShopDef[], biz: BizDef[], resolve: (ref: string) => { x: number; z: number } | null) {
+  const byId = new Map(biz.map((b) => [b.id, b]));
+  const doors: ShopDoor[] = [], missing: string[] = [];
+  for (const s of shops) {
+    const b = s.biz ? byId.get(s.biz) : undefined;
+    const ref = s.at ?? b?.where;
+    let p: { x: number; z: number } | null = null;
+    try { p = ref ? resolve(ref) : null; } catch { p = null; }
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) { missing.push(s.id); continue; }
+    doors.push({ id: s.id, name: s.name ?? b?.name ?? s.id, x: p.x, z: p.z });
+  }
+  return { doors, missing };
+}
+
+export function nearestDoor(doors: ShopDoor[], x: number, z: number, reach = SHOP_REACH) {
+  let best: ShopDoor | null = null, bd = reach;
+  for (const d of doors) { const r = Math.hypot(d.x - x, d.z - z); if (r < bd) { bd = r; best = d; } }
+  return best;
+}

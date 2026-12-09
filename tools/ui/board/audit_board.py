@@ -265,3 +265,63 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V mobile ports, RDR2', 'GTA\'s mobile ports and every good touch shooter accelerate the look and round the dead zone; RDR2 keeps its HUD minimal and gets out of the way in scenes. Ours does both in our own drawing: no Rockstar button art, our fill ring, our chip.')]):
     x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_13.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 14: the pause hub, before | after, filmed in the real game (tools/ui/pauseReal.ts --tag before/after)
+P14 = [('hd_1_map', 'Map at 1080p: before, a flat grey slab (tiles not loaded) with a void east and south; after, the city to every edge'),
+       ('phone_1_map', 'Map on iPhone: before, the sheet in half the panel; after, full bleed, fog over the unexplored blocks'),
+       ('hd_3_map_place', 'A place card over the map (1080p): the card, the sheet behind it filling the view'),
+       ('hd_7_business', 'Business at 1080p: before, a giant $0; after, a sentence that says where businesses turn up'),
+       ('phone_7_business', 'Business on iPhone'),
+       ('hd_9_record', 'Record: before, "0 of 0 achievements"; after, that line only when there are achievements'),
+       ('phone_5_pocketbook', 'Pocketbook on iPhone: unchanged (Teddy\'s hand, the walk with Mayhew already written in)'),
+       ('hd_11_saves', 'Saves (1080p): unchanged')]
+cw = (W - pad * 3) // 2; hh = int(cw * 9 / 16); rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P14) * rowh + 420), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The pause hub: before | after (the real game, 1080p and iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, through New game into M1. Before = UI 28d4ca88, after = dbc69c40.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P14):
+    y = 140 + k * rowh
+    for j, tag in enumerate(('before', 'after')):
+        im = Image.open(os.path.join(root, 'shots/pause', f'{tag}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P14) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'Every tab filmed after New game. Right already: Pockets, the Pocketbook, Paper ("No paper today", true at 8 PM on day one), Cars, Settings, Saves. Wrong: the map opened as a sheet floating in a void, a grey slab on the first pause; Business was a giant $0 over nothing; Record said "0 of 0 achievements".'),
+    ('What changed', 'The map: the open zoom and the pan limit now use what the aerial bake covers (the core sheet; the Grand Central annex came after the bake), hugging the picture, so the city fills the view; the coarse tile levels load a few seconds into the session. Business with nothing known says where places go up for sale. Record hides the achievements count when there are none.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA\'s pause map is the city, edge to edge, the moment you open it; RDR2 keeps unexplored land dim, as our fog does. Their empty states are sentences, not zeros. Still open (ours): the annex needs a re-bake of the aerial (tools/ui/mapAerial.ts on the engine renderer).')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_14.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 15: the moments around a mission, before | after, the real game (tools/ui/beatsReal.ts --tag before/after)
+P15 = [('hd_0_loading', 'First launch, 1080p: the loading screen (unchanged: the skyline from the river, the week\'s paper). The second before it is new (the wordmark splash), too quick to film here'),
+       ('phone_1_title', 'Title on iPhone: unchanged (the wordmark over the live city, New game first)'),
+       ('hd_2_handoff', 'Out of the M1 opening (1080p): after, the job\'s title card, "Act One · No. 1 / Dusk on Broadway", above Mayhew\'s first line'),
+       ('phone_2_handoff', 'Out of the opening on iPhone: the title card above the caption; it clears after 3.6 s and the objective takes the line'),
+       ('hd_4_failed', 'Failed (1080p): before, "Back to one / Spotted" and gone; after, the job\'s name, why in a sentence, Retry or Carry on'),
+       ('phone_4_failed', 'Failed on iPhone: Retry and Carry on as thumb buttons'),
+       ('hd_6_passed', 'Passed (1080p): unchanged (narrative\'s head, the job, the stats)'),
+       ('hd_7_death_fade', 'A death inside the job: after, the street fades to black first (the reel change), then the card comes up'),
+       ('hd_7b_hospital', 'The hospital card: after, the job failed in red, the ambulance crew\'s cut, the loose rounds gone, Retry'),
+       ('phone_7b_hospital', 'The hospital card on iPhone'),
+       ('hd_8_custody', 'Custody (1080p): after, what the property clerk holds by name, not "2 items"'),
+       ('phone_9_released', 'Out of the precinct on iPhone: unchanged')]
+rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P15) * rowh + 460), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The moments around a mission: before | after (the real game, 1080p and iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, New game into M1; failed, passed, a death and an arrest driven through the runtime and gameplay. Before = UI 671dd335, after = b5f48946.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P15):
+    y = 140 + k * rowh
+    for j, tag in enumerate(('before', 'after')):
+        im = Image.open(os.path.join(root, 'shots/beats', f'{tag}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P15) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'A job started with no name on screen, straight into dialogue. A fail showed narrative\'s head and the runtime\'s code ("Spotted", and "Wasted" when you died) for five seconds with no way back in. A death or an arrest inside a job put two cards up at once. The hospital card left out what the ambulance crew kept and the ammo lost; custody said "2 items". The first second of a launch was a line of monospace.'),
+    ('What changed', 'A title card: Act and number over the job\'s name, centred low like a 1974 picture\'s main title, a short yellow rule; the first objective waits under it; a Retry skips it. Failed: the job in red over the head, the reason as a sentence, Retry / Carry on (pad, keys or tap; Esc stays with the card). A death or arrest inside a job: one card, the hospital or custody one, with the job\'s name and Retry, after a fade to black. The losses by name. The boot splash is the wordmark.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA puts the mission name up as the job starts and the objective after it; we do too, in our own type, no coloured title. GTA\'s fail screen says why and offers Retry / Skip; ours says why in a sentence, with Retry / Carry on. GTA and RDR2 fade out on a death and respawn at the hospital or doctor, money taken; ours does the reel change and lists the bill, the cut and the rounds. No "WASTED", no "BUSTED", no stars: narrative\'s heads ("Lights out", "Collared") on a graded street.')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_15.jpg'); page.save(out, quality=82); print(out)

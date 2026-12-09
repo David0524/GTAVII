@@ -296,6 +296,14 @@ export class MockHost implements UiHost {
     this.minutes += (target - now + 1440) % 1440 || 1440;
   }
 
+  vendorBuy(_vendor: string, good: string) {
+    const c = ({ 'hot_dog.frank': 35, 'hot_dog.knish': 40, 'hot_dog.soda': 25 } as Record<string, number>)[good] ?? 30, lead = this.lead;
+    if (this.cash[lead] * 100 < c) return false;
+    this.cash[lead] = +(this.cash[lead] - c / 100).toFixed(2); this.hp = Math.min(100, this.hp + 6);
+    this.emit('money', { lead, delta: -c / 100, cash: this.cash[lead], reason: 'cart' });
+    return true;
+  }
+
   act(a: UiAction): ActionResult {
     const lead = this.lead;
     if (a.kind === 'buy') {
