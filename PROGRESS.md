@@ -719,3 +719,24 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
   - Verified: from the threshold the body walks in and `inside()` = the Corwin lobby. From 1.5 m out it reaches the door line; with a 15° camera yaw the walk drifts into interiors' left jamb, which narrows the 1.6 m opening by ~0.18 m (reported to interiors).
   - My first probes teleported the body under the pavement (stale y while inactive) and read a false "0.82 m riser". The sill is level with the sidewalk here. The guard I added for real raised sills stays: a door opening whose sill is > 0.12 m above the sidewalk now gets steps from props.ts's door builder, whose risers are capped at 0.3 m (the controller autosteps 0.4). Not exercised at the Corwin.
 - **P0 aim camera inside the spawn pillar (iPhone black screen):** the arm root (head + shoulder offset, widest when aiming) was clamped by one ray from the head; at a pillar corner the ray missed, the root started inside, and the lens went in with it. The camera's own 0.22 m ball is now swept from the head out to the shoulder, so the root is never inside geometry. Not reproduced on device here; UI's re-film confirms.
+
+## 2026-12-09: batch 6c, sleeping and waiting move the world clock (progression blocker), Mayhew keeps pace
+- **Merged:**
+  - NPC cc75afb4: corner milling, people cross on the Walk. Their pose census 82897f9f was already in.
+  - Vehicles 825b2012: three damage severities, plus `severity` on the impact event.
+  - Interiors a967ac98: the Corwin clerk partition clears the doorway; narrative copy fixes.
+- **Gameplay 24, time skips:**
+  - Before: after M1, nothing advanced the world clock, so M2's window was about 43 real minutes away.
+  - Now gameplay's sleep and wait skips reach `worldClock` (`bindSkips`).
+  - Interiors' bed and wait markers show "Sleep" or "Wait" on the use key, which opens UI's existing sleep menu.
+  - Beds count only at the lead's home. Teddy's 9F is a cell of the Corwin lobby build, so his home counts as "Corwin, within 4 m of his bed".
+  - The engine now tells gameplay when a mission is active, so a job can't be slept through.
+  - Checked live: the lobby sofa wait moved 20:00 → 22:00. Teddy's bed slept 22:00 on 21 June → 07:00 on 22 June, with both clocks in step.
+- **Mayhew's follow:**
+  - Before: he walked at most 1.6 m/s until 6 m behind, so any faster player left him 4–5 m back. His slot also swung around the player on a look-around.
+  - Now he matches the player's pace plus a catch-up term, and the slot only turns while the player moves.
+- **Critique:**
+  - The fade is a plain engine overlay; UI may want to own a styled one. There's no shot of it.
+  - I haven't verified M2 unlocking at 21:00 on 22 June end to end through M1. That needs gameplay's bot.
+  - 9F's audio room tone keys on the cell id `interior.corwin_9f`, but the build names the cell `room_9F`, so that tone probably never plays. Reported to interiors.
+  - Vehicles 16 (pickup and panel van) waits for sim's and vehicles' map entries.
