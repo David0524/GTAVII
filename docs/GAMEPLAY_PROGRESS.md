@@ -1499,3 +1499,23 @@ Shooting on the move is a spray, as in GTA V. The place for it is close and slow
 - **Still open:**
   - M2 is unreachable after M1 without about 43 real minutes of play. Nothing skips time into the engine clock: engine request 24.
   - The lead's feet are out of frame indoors.
+
+## 2026-12-09 (evening): rendered passes, the ped-churn leak, chase re-bench
+- **Rendered passes** (WebGL2 Low on SwiftShader, about 2 fps): the black-view FAIL is gone.
+  - Pass 11 (gl3) is the leak baseline.
+  - Pass 12 (gl4) is after the fix: 40.5 min with no stall, and actors flat.
+  - Pass 12 also plays M1 → elevator → sleep → M2 → sleep.
+- **Ped-churn leak** (bf95c19e): every sim ped ever seen stayed an actor, a health record and a melee fighter. Peds the sim no longer has are now pruned once a second, and the sim port's `ped(id)` reads an id map.
+  - Before: actors +40/min (344 → 1,174).
+  - After: actors -1.2/min, and the heap is flat after 25 min.
+  - The heap's 631 MB baseline at minute 1 belongs to engine, world and content.
+- **Fixes found by the rendered passes:**
+  - 3383a6c5: the hold-up check comes before the morale checks, so a held-up gunman no longer wanders out of the door.
+  - adc969d5: the melee lock-on lunge reaches up to 0.8 m. Bodies stop 1.6 m apart and fists reach 1.45 m, so before this no punch landed.
+  - a1f2d375: player-anchored fights spawn in the room with him.
+  - 0a130eeb (P0): descriptions are validated everywhere, and a frame error can't escape `update()`.
+- **Open: M1 dialogue freeze on engine e5684d87.** `host.say` waits on `audioPlay()`, which never settles headless. Engine has the repro and a suggested cap.
+- **Chase re-bench on sim's latest** (cc75afb4, 5a7cc7d1):
+  - Got away in 6/6 runs, median about 55 s (was 53).
+  - 11 intercepts (was 13).
+  - Wrong-way cuts 0/6 (was 3/6): the ownLaneAhead and notCloser guards now refuse all 916 cases considered. The trade-off has gone to sim.
