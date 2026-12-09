@@ -307,3 +307,14 @@ Wired and working live: the wallet in the HUD and pockets; `g.shops.buy`; the cl
 ## 2026-12-03: world slow-motion (UI's weapon wheel)
 - `g.setTimeScale(scale, reason)` / `g.clearTimeScale(reason)`, stackable by reason (the slowest wins). `g.timeScale()` gives the effective rate. A `notice {kind:'timeScale', scale, reasons}` fires on every change.
 - Gameplay already runs its own update on the scaled clock. **Engine:** multiply the sim, physics and animation dt by `gp.g.timeScale()`, and keep UI, input and UI audio on real time. Audio may pitch-duck the world bus from the notice.
+
+## 2026-12-09: 24. Skipped time must reach the world clock (found by first-hour bot pass 8)
+After M1 ends (about 23:40 on 21 June), M2 `night_desk` is locked until its window, 21:00–23:30 from 22 June. A player can only get there by playing about 43 real minutes, because nothing in the live build skips time:
+- **Sleep and wait:** nothing in the engine calls `g.sleep(hour)` or `g.wait(hours)`. Bed markers and lobby or bench waits have no route to them. A bed or wait button should call these: `canSleep()` gives the refusal reason for the UI.
+- **The clock goes one way only:** gameplay's `sleep`/`wait`/custody/hospital skips advance gameplay's own clock (`passTime` → `TimeKeeper.advance`), but the engine's `worldClock` never hears of it.
+  - The next `setClock` feed then sends the old engine time, and gameplay stays a day ahead of the world.
+  - Missions read the engine clock, so their windows never open.
+- **Fix, one listener:** `gp.g.clock.on('timeAdvanced', (e) => { if (e.how !== 'live' && e.how !== 'hospital' && e.how !== 'custody') advanceClock(e.hours * 60); })`.
+  - Hospital and custody already advance the engine clock through `respawnAt`. Keep one owner for each, so leave those two out or drop them from `respawnAt`.
+  - Everything else (`sleep`, `wait`, `mission`) has no other path.
+- **Test:** after M1, sleep in bed to 19:00. `missions.status('mission.night_desk')` should read `available` at 21:00 on 22 June.
