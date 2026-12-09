@@ -73,6 +73,7 @@ export function slipcover(k: Kit, f: Frame, len: number) {
 
 /** A crocheted doily lying on a surface at (x, y, z), radius r. */
 export function doily(k: Kit, x: number, y: number, z: number, r: number, col = '#f4f0e4') {
+  if (k.low) return;   // too small to read on a phone
   const m = tint(M.paper, col);
   k.cyl(x, y, z, r * 0.82, 0.002, m, lowSeg(k, 16));
   const n = lowSeg(k, 12);
