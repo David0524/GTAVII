@@ -520,8 +520,19 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const plRim = float(1).sub(plNV).pow(8);   // a narrow rim: face-on 0; a seat top seen at 80 degrees still only ~8% opaque
   const plOp = clamp(plRim.mul(0.35).add(plCrease.mul(plRim).mul(0.2)), 0, 0.25);
   const plCol = vec3(0.86, 0.88, 0.92).mul(lampPower.mul(0.8).add(0.06));
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, glassCol))))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, glassOp))))));
+  // 35 peeling paint (oversight: subtle, no polygon outlines): uv in metres from the patch centre, half-size in pat.y (w)
+  // and pat.w (h). A noise-eroded edge (cheap sines: fbm returned NaN on walls); inside, the old green coat showing
+  // through at low contrast (it only tints and darkens ~15%); a thin pale curled lip along the upper edge only
+  const isPeel = floor(patG.x.add(0.5)).equal(35);
+  const peR = vec2(max(patG.y, float(0.05)), max(patG.w, float(0.05))), peQ = uvG.div(peR);
+  const peN = sin(uvG.x.mul(31.0).add(sin(uvG.y.mul(23.0)).mul(1.7))).mul(0.5).add(0.5).mul(0.6).add(sin(uvG.y.mul(41.0).add(uvG.x.mul(13.0))).mul(0.5).add(0.5).mul(0.4));
+  const peEdge = float(0.78).add(peN.sub(0.5).mul(0.42)).add(sin(peQ.x.mul(5.0).add(peQ.y.mul(3.0))).mul(0.08));
+  const peD = length(peQ), peIn = float(1).sub(smoothstep(peEdge.sub(0.05), peEdge, peD));
+  const peLip = smoothstep(peEdge.sub(0.1), peEdge.sub(0.03), peD).mul(peIn).mul(smoothstep(0.15, 0.6, peQ.y));
+  const peelCol = mix(vec3(0.16, 0.2, 0.12), vec3(0.92, 0.9, 0.82).mul(min(lampPower, float(1)).mul(0.85)), peLip);
+  const peelOp = max(peIn.mul(0.2), peLip.mul(0.55));
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, glassCol)))))));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, glassOp)))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

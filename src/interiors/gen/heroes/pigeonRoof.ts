@@ -209,11 +209,9 @@ function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, h
   }
   // peeling paint (oversight: "hard rectangles read as signage"): a torn, jagged patch of the darker old coat with a pale
   // curled lip showing along its upper edge, and below it a faint tapered water streak (no bars, no straight edges)
-  const peel = (wx: number, n: number, z: number, y: number, w: number, h: number) => {
-    const lip = k.wallBlob(wx + n * 0.002, n, z, y + h * 0.06, w * 0.56, h * 0.56, tint(M.plasterCream, '#efe8d6'), 0.5);
-    k.wallBlob(wx + n * 0.004, n, z, y, w * 0.5, h * 0.5, tint(M.plasterCream, '#7e735f'), 0, 14, lip.map((r) => r * (0.86 + wr.next() * 0.1)));
-    const sh = wr.range(0.3, 0.55);   // the streak: a soft long smear just darker than the paint, under the patch
-    k.wallBlob(wx + n * 0.0015, n, z + wr.range(-0.04, 0.04), y - h * 0.35 - sh / 2, w * 0.2, sh / 2, tint(M.plasterCream, '#bcae88'), 0.25, 10);
+  const peel = (wx: number, n: number, z: number, y: number, w: number, h: number) => {   // v3: a soft alpha decal (Pat.Peel), one shape per site
+    const ox = wx + n * 0.003;
+    k.quad([ox, y - h / 2, z - (n > 0 ? -w / 2 : w / 2)], [0, 0, n > 0 ? -w : w], [0, h, 0], [n, 0, 0], { c: [1, 1, 1], pat: Pat.Peel, p: w / 2, wear: 0, e: h / 2 } as Mat, { glass: true, tess: 99, uv0: [-w / 2, -h / 2] });
   };
   for (let q = 0; q < (k.low ? 3 : 6); q++) {
     const side = q % 2 ? 1 : -1, wx = side < 0 ? hx0 : hx1, w = wr.range(0.22, 0.42), h = wr.range(0.2, 0.4), z = wr.range(z0 + 0.6, zs - 0.6), y = y0 + wr.range(1.5, H - 0.4);
