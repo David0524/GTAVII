@@ -2319,3 +2319,11 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Tried and dropped.** Control pairs across the seam (jaw shadow) and along it (the side flaps) masked the step, so the test uses the absolute ΔE.
 - **The fix it now measures.** Albertine's line is a darker, textured head neck over lighter, grainy chest skin. That needs a tone-matched weld: the head's fade band takes the body's albedo and its grain.
 - npm test: 26 pass, 0 fail, 5 todo.
+
+### Skin grain and sheen (2026-12-09) — shot 106 (960×1200)
+- **Grain.** The tone probes and a `?dbg=nobump` A/B found that the grain on necks and chests at 85 mm was the pore micro-normal aliasing (1600/m, fading only from 0.4 mm/px). Pores are now 1100/m and fade out by 0.3 mm/px.
+- **Sheen (Odessa's "oiled plastic").** Body skin roughness now has a floor of 0.52, with half the heat oiliness. The dark-skin specular lift drops from 0.6 to 0.25 (`?darkspec0` to compare).
+- **Tried and reverted.**
+  - Bending the stitched neck band's normals outward: the band lit up as a collar, ΔE 18.
+  - Trimming the ICT neck 15 mm higher: 40–81 open edges.
+- **Seam tone.** Albertine's front ΔE is 6.6 (from 7.2), so she still fails (todo). Her side flaps under the jaw (the ICT neck band) are still open. Mei-lin reads 28.7 on 4 probes, also todo.
