@@ -19,6 +19,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import * as FS from './foreshadow';
+import { dressStationHall } from './pennDress';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 
 const TILE = tint(M.subway, '#d8d2c0');
@@ -168,5 +169,21 @@ export function genHeraldSquare(c: GenCtx) {
   k.marker('prop', dip0 + 2, ym - 0.05, (pasz0 + pasz1) / 2, 'flooded dip (splash: noisy)');
   for (let q = 0; q < 4; q++) k.marker('prop', pasx0 + r.range(2, pLen2 - 2), ym, pasz0 + r.range(0.3, 2.7), 'rats');
   k.marker('hide', pasx0 + 1.0, ym, pasz1 - 0.6, 'dead end by the far shutters');
+  // art pass v2 (9 Dec, Penn's grammar): litter at the walls and column feet, newspapers, gum, worn lanes, puddles, a sleeper
+  { const mez = k.cells.findIndex((cc) => cc.name === 'subway_mezzanine'), plat = k.cells.findIndex((cc) => cc.name === 'subway_platform');
+    const mcols: [number, number][] = []; for (let x = mx0 + 3; x < mx1 - 1; x += 4.5) for (const z of [mz0 + 4.5, mz0 + 9.5]) mcols.push([x, z]);
+    if (mez >= 0) dressStationHall(k, mez, ym, [mx0 + 0.3, mz0 + 0.3, mx1 - 0.3, mzE - 0.3], { columns: mcols,
+      lanes: [[x0 + 1.6, mz0 + 0.3, (mx0 + mx1) / 2 + 1.5, mzE - 0.8, 2.6], [x0 + 1.6, mz0 + 0.6, mx0 + 0.4, (pasz0 + pasz1) / 2, 2.0], [x0 + 1.6, mz0 + 0.3, mx1 - 2.0, mz0 + 4.0, 2.2]],
+      puddles: [[x0 + 1.6, mz0 + 1.1, 0.8], [x0 + 2.6, mz0 + 2.0, 0.5]] });
+    // mid-height for the mezzanine: lit ad frames on the far wall, hung blade signs, trash cans at the columns, a wall bench
+    if (mez >= 0) { const pv = k.cur; k.use(mez);
+      for (let x = mx0 + 2.0; x < mx1 - 1.5; x += 3.2) { k.box(x - 0.62, ym + 0.95, mzE - 0.06, x + 0.62, ym + 2.15, mzE, tint(M.steel, '#2a2a28'), { occlude: false }); k.box(x - 0.58, ym + 0.98, mzE - 0.064, x + 0.58, ym + 2.12, mzE - 0.06, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false }); k.artSlot('poster', x, ym + 1.55, mzE - 0.066, 1.05, 1.05, 0, -1); }
+      for (const [cx, cz] of mcols.filter((_, q) => q % 3 === 1)) { const sx = cx + 1.3; k.box(sx - 0.8, ym + 2.2, cz - 0.03, sx + 0.8, ym + 2.55, cz + 0.03, tint(M.black, '#121212'), { occlude: false }); for (const dx of [-0.6, 0.6]) k.tube([sx + dx, ym + 2.55, cz], [sx + dx, ym + Hm, cz], 0.008, M.steel, 4); for (const nz of [-1, 1]) k.artSlot('sign', sx, ym + 2.37, cz + nz * 0.034, 1.5, 0.3, 0, nz); }
+      k.at(ym, () => { for (const [cx, cz] of mcols.filter((_, q) => q % 2 === 0)) P.trashCan(k, cx + 0.45, cz + 0.2); P.bench(k, { x: mx1 - 0.35, z: (mz0 + mzE) / 2, yaw: Math.PI / 2 }, 2.4, tint(M.wood, '#6a5038')); });
+      k.use(pv); }
+    const pcols: [number, number][] = []; for (let z = pz0; z < pz0 + pLen; z += 5) { pcols.push([(px0 + px1) / 2 - 1.0, z], [(px0 + px1) / 2 + 1.0, z]); }
+    if (plat >= 0) dressStationHall(k, plat, yp, [px0 + 0.35, pz0 + 0.5, px1 - 0.35, pz0 + pLen - 0.5], { columns: pcols,
+      lanes: [[(px0 + px1) / 2, pz0 + 1.0, (px0 + px1) / 2, pz0 + pLen - 1.0, 2.4]], puddles: [[px0 + 0.9, pz0 + 12, 0.6], [px1 - 0.8, pz0 + 23, 0.5]], sleeper: [(px0 + px1) / 2, pz0 + pLen - 2.5, 'z'] });
+    dressStationHall(k, pas, ym, [pasx0 + 0.3, pasz0 + 0.2, pasx1 - 1.3, pasz1 - 0.2], { lanes: [[pasx1 - 1.4, (pasz0 + pasz1) / 2, pasx0 + 1.0, (pasz0 + pasz1) / 2, 1.8]], puddles: [[pasx0 + 14, (pasz0 + pasz1) / 2 - 0.4, 0.9]] }); }
   k.use(ent);
 }

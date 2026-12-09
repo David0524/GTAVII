@@ -224,3 +224,26 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   }
   for (let q = 0; q < lowN(k, 26); q++) { const x = r.range(mx0 + 2, mx1 - 2), z = r.range(mz0 + 2, mz1 - 2); k.cyl(x, ceil - 0.006, z, r.range(0.3, 1.2), 0.003, tint(M.plasterCream, r.pick(['#a89670', '#9a8a68', '#b8a882'])), 12); }
 }
+
+/**
+ * A generic station-hall dressing (Herald Square, 9 Dec; Penn's v2/v3 grammar for any rectangular hall): litter drifting to
+ * the long walls and gathering at column feet, newspapers, gum, worn traffic lanes (Pat.Wear), puddles (Pat.Puddle) and an
+ * optional sleeper's corner. `box` is the walkable floor (x0, z0, x1, z1) at height y in the current cell.
+ */
+export function dressStationHall(k: Kit, cell: number, y: number, box: [number, number, number, number], o: { lanes?: [number, number, number, number, number][]; puddles?: [number, number, number][]; columns?: [number, number][]; sleeper?: [number, number, 'x' | 'z'] } = {}) {
+  const pv = k.cur; k.use(cell);
+  const [x0, z0, x1, z1] = box, r = k.wr, alongZ = z1 - z0 > x1 - x0;
+  if (alongZ) { litterAt(k, x0 + 0.2, z0 + 0.3, x0 + 1.1, z1 - 0.3, y, 0.16); litterAt(k, x1 - 1.1, z0 + 0.3, x1 - 0.2, z1 - 0.3, y, 0.16); }
+  else { litterAt(k, x0 + 0.3, z0 + 0.2, x1 - 0.3, z0 + 1.1, y, 0.16); litterAt(k, x0 + 0.3, z1 - 1.1, x1 - 0.3, z1 - 0.2, y, 0.16); }
+  litterAt(k, x0 + 1, z0 + 1, x1 - 1, z1 - 1, y, 0.03);
+  newspapers(k, x0 + 0.5, z0 + 0.5, x1 - 0.5, z1 - 0.5, y, Math.max(2, Math.round((x1 - x0) * (z1 - z0) * 0.012)));
+  for (const [cx, cz] of o.columns ?? []) { for (let q = 0; q < lowN(k, 4); q++) { const a = r.range(0, 6.28), d = r.range(0.3, 0.8); k.cyl(cx + Math.cos(a) * d, y + 0.001, cz + Math.sin(a) * d, 0.012, 0.002, GUM, 5); } litterAt(k, cx - 0.7, cz - 0.7, cx + 0.7, cz + 0.7, y, 0.8); }
+  let ly = 0.0012;
+  for (const [ax, az, bx, bz, w] of o.lanes ?? []) {
+    const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, px = -uz * w, pz = ux * w;
+    k.quad([ax - px / 2, y + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
+  }
+  for (const [px, pz, R] of o.puddles ?? []) k.quad([px - R, y + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
+  if (o.sleeper) { const [sx, sz, al] = o.sleeper; k.at(y, () => sleeperKit(k, sx, sz, al)); k.slot('sleeper', sx, y + 0.05, sz, 0); }
+  k.use(pv);
+}

@@ -1299,4 +1299,23 @@ Board: `docs/interiors/arden_v1v2.jpg`. The lobby already had its lived-in pass 
 - The boiler kit's feed-water line hung beside the shell; it now has brackets down to it.
 - The valve wheels have stems and spokes. This fixes every boiler that uses `dress.boiler`.
 
-**Validator and budget:** 0 issues; Arden is in the default list. Low is 25k tris.
+**Validator and budget:** 0 issues; Arden is in the default list. Low is 27k tris.
+
+## Herald Square station, art pass v2 (9 Dec)
+
+Board: `docs/interiors/herald_square_v1v2.jpg`.
+
+**`dressStationHall`** (new in `pennDress.ts`) is Penn's grammar for any rectangular station hall:
+- litter drifting to the long walls and gathering at column feet;
+- newspapers, gum, worn lanes (`Pat.Wear`) and puddles (`Pat.Puddle`);
+- an optional sleeper's corner.
+
+It is applied to the mezzanine, the island platform and the 33rd St passage.
+
+**Mezzanine mid-height:** lit ad frames on the far wall, hung blade signs, trash cans at the columns, and a wall bench.
+
+**Validator**
+- Axis-aligned `k.wall` planes are now supports, so ad frames on the track walls no longer float. This also cleared Corwin's last 3.
+- Closed door leaves are now supports: a padlock on the passage gate, signs on doors.
+
+**Results:** 0 issues on all 15 heroes in the default list; Herald Square is now in it. Low is 26k tris.

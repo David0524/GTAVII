@@ -462,6 +462,7 @@ export class Kit {
   private _wall(ax: number, az: number, bx: number, bz: number, y0: number, y1: number, mat: Mat, side: 1 | -1, openings: Opening[] = [], o: { collide?: boolean; thick?: number } = {}) {
     const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return;
     const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz * side, nz = dx * side;
+    if (Math.abs(dx) < 1e-6 || Math.abs(dz) < 1e-6) this.glassContacts.push([Math.min(ax, bx) - 0.012, y0 + this.oy, Math.min(az, bz) - 0.012, Math.max(ax, bx) + 0.012, y1 + this.oy, Math.max(az, bz) + 0.012]);   // a wall plane props hang on (validator support; axis-aligned walls)
     const ops = openings.map((q) => ({ ...q, s0: Math.max(0, q.s0), s1: Math.min(L, q.s1), y0: Math.max(y0, q.y0), y1: Math.min(y1, q.y1) })).filter((q) => q.s1 - q.s0 > 0.01 && q.y1 - q.y0 > 0.01);
     const ss = [0, L, ...ops.flatMap((q) => [q.s0, q.s1])].sort((p, q) => p - q).filter((v, k, a) => k === 0 || v - a[k - 1] > 1e-3);
     const ys = [y0, y1, ...ops.flatMap((q) => [q.y0, q.y1])].sort((p, q) => p - q).filter((v, k, a) => k === 0 || v - a[k - 1] > 1e-3);
