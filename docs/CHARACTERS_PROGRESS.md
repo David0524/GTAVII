@@ -2427,3 +2427,31 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - A hairline row of short wisp cards below the root line, plus a soft scalp gradient instead of the hard cap edge.
   - The Cho set: a pinned bun under the pillbox.
   - Mi-sook's hairline lift.
+
+### Crowd performance (P0 desktop lag; sim's profile of 6f0b73a6) — 1a1a55b7
+Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once the template pool is full (`report.crowdFull`). It runs WebGL2 on SwiftShader, so CPU numbers mean something and GPU numbers don't. The A/B against 160feed7 was run back to back in the same session, with the same bench code in both trees:
+
+| High, 400 agents | before (2 runs) | after (2 runs) | target |
+| --- | --- | --- | --- |
+| crowd draws (instanced + near ring) | 104 | 43 (25 + 18) | ≤ 30 |
+| crowd triangles | 755k | 275k (mid 81k, far 48k, near 147k) | ≤ 350k |
+| shadow-casting crowd draws | 86 | 15 | — |
+| setAgents in frame, median / p95 | 0.5–0.7 / 1.2–1.5 ms | 0.3 / 0.6–0.8 ms | ≤ 0.3 ms |
+| setAgents tight loop (incl. near-character updates 0.12–0.18) | 0.69–0.87 ms | 0.44–0.73 ms | — |
+
+- **Shadows.** Only the near and mid rings cast shadows. A far draw re-ran its skinning for every cascade. `?farshadow` restores far shadows.
+- **setAgents caches.** The work that ran per agent every frame is now done once and reused:
+  - the ready template list and the family/archetype maps, rebuilt only when a template arrives;
+  - the wanted template;
+  - the palette colours (9 hashes before);
+  - the clip, keyed by state, speed band, carry, hold and template (≈15 regexes and several findIndex calls before);
+  - clip offsets and names, as per-template tables;
+  - scratch Vector3/Frustum/Matrix4/Sphere objects, with in-place attribute writes and no array allocations;
+  - frame stamps in place of a Set for the sweep.
+- **Stand-in templates.** Mid-ring people (13–50 m) borrow one of a mid set: 6 general per sex, 2 for each other family and sex (≈16). Far-ring people borrow one of a far set: 2 general per sex, 1 for each other family and sex (≈8). The borrowed template plays the agent's own clip, matched by name at the agent's phase, and keeps the agent's own palette colours. Flags: `?midall` / `?farall` to turn it off, `?midgen=` / `?fargen=` for the set sizes.
+- **Decimation.** meshoptimizer (MIT) rebuilds triangles only, keeping vertices and their attributes. Mid ≈1.8k triangles per person (`?midtris=`), far ≈300 (`?fartris=`).
+- **Far animation LOD.** Two bone influences (renormalised) and the nearest frame: 6 texel fetches per vertex instead of 24. `?farblend` restores the blend.
+- **Draws: 43 against a target of 30.** The instanced crowd is 25 draws. The rest is the near ring, 8–10 full characters at about 2 draws each. Options:
+  1. Merge each near character's body and head into one draw (one material with per-vertex kind, as the leads' head + hair draw already does). That saves ~1 draw per near character.
+  2. One draw per LOD: every template in one vertex buffer, each instance selecting its template by an offset (multi-draw/indirect). That takes the instanced 25 down to about 2.
+  3. Fewer near-ring characters on High.
