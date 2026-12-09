@@ -54,7 +54,10 @@ function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: num
   }
 }
 
-export function genPennStation(c: GenCtx) {
+/** The station's shells are huge and evenly lit: a 1.2 m tessellation edge on High/Medium (floors 0.5 m), 2.4 m on Low;
+ *  the track runs untessellated on Low. */
+export function genPennStation(c: GenCtx) { const k = c.k, t0 = k.tess; k.tess = k.low ? 2.4 : Math.max(t0, 1.2); try { return genPennStationBody(c); } finally { k.tess = t0; } }
+function genPennStationBody(c: GenCtx) {
   const { k, unit: u, r } = c;
   const yC = -5.0, HC = 3.4;                         // concourse level and height
   // ------------------------------------------------ 8th Ave vestibule and the stair down (inside the 1968 strip)
@@ -109,7 +112,8 @@ export function genPennStation(c: GenCtx) {
   // the split-flap departures board hung from the ceiling over the middle, facing the ticket windows (-z)
   const bx = (mx0 + mx1) / 2, bz = mz0 + 20;
   k.box(bx - 4.2, yC + 2.35, bz - 0.15, bx + 4.2, yC + 3.3, bz + 0.15, tint(M.black, '#141414'), { occlude: false });
-  for (let row = 0; row < 6; row++) for (let q = 0; q < 24; q++) k.box(bx - 4.0 + q * 0.335, yC + 3.15 - row * 0.13, bz - 0.17, bx - 3.72 + q * 0.335, yC + 3.05 - row * 0.13, bz - 0.155, tint(M.enamelWhite, r.chance(0.7) ? '#2a2a28' : '#d8d4c4'), { occlude: false });
+  for (let row = 0; row < 6; row++) { if (k.low) k.box(bx - 4.0, yC + 3.05 - row * 0.13, bz - 0.17, bx - 3.72 + 23 * 0.335, yC + 3.15 - row * 0.13, bz - 0.158, tint(M.enamelWhite, '#2a2a28'), { occlude: false });   // Low: a dark row with only the lit flaps on it
+    for (let q = 0; q < 24; q++) { const lit = !r.chance(0.7); if (k.low && !lit) continue; k.box(bx - 4.0 + q * 0.335, yC + 3.15 - row * 0.13, bz - 0.17, bx - 3.72 + q * 0.335, yC + 3.05 - row * 0.13, bz - 0.155, tint(M.enamelWhite, lit ? '#d8d4c4' : '#2a2a28'), { occlude: false }); } }
   for (const sx of [-3.2, 3.2]) k.tube([bx + sx, yC + 3.3, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
   k.artSlot('sign', bx, yC + 2.83, bz - 0.18, 8.0, 0.9, 0, -1, undefined, undefined, 'int.penn_departures_board');
   k.light(bx, yC + 2.6, bz - 0.8, [0.9, 0.95, 1.0], 1.0, 'tube');
@@ -117,7 +121,7 @@ export function genPennStation(c: GenCtx) {
   for (const [t0, t1, art] of [[mx0 + 1.0, jx0 - 1.8, 'int.penn_amtrak_tickets'], [jx1 + 1.8, mx1 - 6.0, 'int.penn_lirr_tickets']] as [number, number, string][]) {
     k.at(yC, () => G.bb(k, { x: (t0 + t1) / 2, z: mz0 + 0.4, yaw: 0 }, -(t1 - t0) / 2, 0, -0.35, (t1 - t0) / 2, 1.05, 0.35, tint(M.formicaCream, '#b8ae96'), 0.02, { collide: 'cover' }));
     k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
-    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q++) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI); }
+    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI); }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
     k.artSlot('sign', (t0 + t1) / 2, yC + 2.52, mz0 + 0.81, Math.min(4, t1 - t0 - 0.4), 0.36, 0, 1, undefined, undefined, art);
     k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'LIRR ticket windows' : 'Amtrak ticket windows');
@@ -133,7 +137,7 @@ export function genPennStation(c: GenCtx) {
     k.stair(gx, gz - 1.4, 0, 1, 2.6, yC, yC - 1.9, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
     k.box(gx - 1.4, yC - 1.9, gz + 1.0, gx + 1.4, yC - 1.88, gz + 3.3, GRIME, { collide: true });
     k.box(gx - 1.6, yC - 1.9, gz + 3.3, gx + 1.6, yC + 0.3, gz + 3.4, tint(M.black, '#0c0c0c'), { collide: true });   // the dark below
-    for (let t = -1.4; t <= 1.4; t += 0.14) k.box(gx + t, yC, gz - 1.6, gx + t + 0.02, yC + 2.1, gz - 1.58, M.steel, { occlude: false });   // folding gate
+    for (let t = -1.4; t <= 1.4; t += k.low ? 0.28 : 0.14) k.box(gx + t, yC, gz - 1.6, gx + t + 0.02, yC + 2.1, gz - 1.58, M.steel, { occlude: false });   // folding gate
     k.collider({ c: [gx, yC + 1.05, gz - 1.6], h: [1.45, 1.05, 0.05], yaw: 0 });
     for (const sx of [-1.6, 1.6]) k.box(gx + sx - 0.05, yC, gz - 1.6, gx + sx + 0.05, yC + 1.0, gz + 3.4, tint(M.steel, '#6a6a62'), { collide: true });
     k.artSlot('sign', gx, yC + 2.6, gz - 1.62, 2.2, 0.35, 0, -1, undefined, undefined, `int.penn_track_${q}`);   // TRACKS 13·14 / 15·16 / 17·18
@@ -142,7 +146,8 @@ export function genPennStation(c: GenCtx) {
   for (let q = 0; q < 3; q++) {
     const lz0 = mz0 + 14 + q * 6.0;
     k.box(mx0 + 0.02, yC, lz0, mx0 + 0.55, yC + 1.95, lz0 + 4.2, tint(M.steel, '#7a7e74'), { collide: true });
-    for (let row = 0; row < 5; row++) for (let col = 0; col < 12; col++) k.box(mx0 + 0.55, yC + 0.12 + row * 0.36, lz0 + 0.05 + col * 0.345, mx0 + 0.56, yC + 0.44 + row * 0.36, lz0 + 0.36 + col * 0.345, tint(M.steel, r.chance(0.08) ? '#a83020' : '#8a8e84'), { occlude: false });
+    if (k.low) k.box(mx0 + 0.55, yC + 0.12, lz0 + 0.05, mx0 + 0.558, yC + 0.44 + 4 * 0.36, lz0 + 0.36 + 11 * 0.345, tint(M.steel, '#8a8e84'), { occlude: false });   // Low: one locker face, the odd red door on it
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 12; col++) { const red = r.chance(0.08); if (k.low && !red) continue; k.box(mx0 + 0.55, yC + 0.12 + row * 0.36, lz0 + 0.05 + col * 0.345, mx0 + 0.56, yC + 0.44 + row * 0.36, lz0 + 0.36 + col * 0.345, tint(M.steel, red ? '#a83020' : '#8a8e84'), { occlude: false }); }
     k.artSlot('notice', mx0 + 0.57, yC + 2.15, lz0 + 2.1, 0.8, 0.25, 1, 0);   // LOCKERS 25¢ · 24 HOURS
   }
   k.marker('stash', mx0 + 0.6, yC + 0.9, mz0 + 16.1, 'coin locker 1147 (loc.penn_station_lockers)');
@@ -214,7 +219,7 @@ export function genPennStation(c: GenCtx) {
     if (z > pzS - 3 && z < pzS1 + 3) continue;
     const y = z < pzS ? yC : yU, wx = r.chance(0.5) ? pass.x0 + 0.02 : pass.x1 - 0.02, sgn = wx < (pass.x0 + pass.x1) / 2 ? 1 : -1;
     k.box(Math.min(wx, wx + sgn * 0.04), y + 0.1, z - 1.6, Math.max(wx, wx + sgn * 0.04), y + 2.4, z + 1.6, tint(M.steel, '#5a5850'), { occlude: false });
-    for (let yy = y + 0.2; yy < y + 2.4; yy += 0.12) k.box(Math.min(wx, wx + sgn * 0.05), yy, z - 1.6, Math.max(wx, wx + sgn * 0.05), yy + 0.02, z + 1.6, tint(M.steel, '#4a4840'), { occlude: false });
+    for (let yy = y + 0.2; yy < y + 2.4; yy += k.low ? 0.36 : 0.12) k.box(Math.min(wx, wx + sgn * 0.05), yy, z - 1.6, Math.max(wx, wx + sgn * 0.05), yy + 0.02, z + 1.6, tint(M.steel, '#4a4840'), { occlude: false });
     k.artSlot('sign', wx + sgn * 0.06, y + 2.55, z, 2.4, 0.3, sgn, 0, undefined, r.pick(['brand.chock_nerves', 'brand.the_commuter_s_counter', 'brand.mr_lucky_s_lunch', 'brand.ny_tomes']));
   }
   for (let z = pz0 + 4; z < pz1; z += 7) { const y = z < pzS ? yC : z < pzS1 ? -99 : yU; if (y > -50) P.fluorescent(k, (pass.x0 + pass.x1) / 2, z, y + 2.8, 1.22, 1.3, Math.PI / 2, r.chance(0.3) ? 1 : 0); }
@@ -300,10 +305,11 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   for (const ez of [isl0, isl1 - 0.3]) k.box(px0, yp + 0.001, ez, px1, yp + 0.004, ez + 0.3, tint(M.plasterYellow, '#d8b830'), { occlude: false });
   for (let x = px0 + 3; x < px1; x += 5) { ibeam(k, x, isl0 + 0.9, yp, yp + Hp); ibeam(k, x, isl1 - 0.9, yp, yp + Hp); }
   k.at(yp, () => { for (let x = px0 + 6; x < px1 - 2; x += 12) if (Math.abs(x - (sTop + sLen)) > 4) P.bench(k, { x, z: sx, yaw: 0 }, 1.8, tint(M.wood, '#5a4430')); });
+  const tessT = k.tess; if (k.low) k.tess = 99;   // Low: the track bed runs untessellated (restored before the ceiling)
   for (const side of [-1, 1]) {
     const tz0 = side < 0 ? isl0 - tw : isl1, tz1 = side < 0 ? isl0 : isl1 + tw, ty = yp - 1.2;
     k.box(px0, ty - 0.2, tz0, px1, ty, tz1, tint(M.concrete, '#3a3630'), { collide: true });
-    for (let x = px0 + 0.2; x < px1; x += 0.6) k.box(x, ty, tz0 + 0.4, x + 0.22, ty + 0.12, tz1 - 0.4, tint(M.wood, '#3a2e22'), { occlude: false });
+    for (let x = px0 + 0.2; x < px1; x += k.low ? 1.2 : 0.6) k.box(x, ty, tz0 + 0.4, x + 0.22, ty + 0.12, tz1 - 0.4, tint(M.wood, '#3a2e22'), { occlude: false });
     for (const rz of [tz0 + 0.75, tz0 + 2.2]) k.box(px0, ty + 0.12, rz - 0.04, px1, ty + 0.27, rz + 0.04, tint(M.steel, '#6a6058'), { occlude: false });
     const r3 = side < 0 ? tz0 + 0.2 : tz1 - 0.2;
     k.box(px0, ty + 0.12, r3 - 0.04, px1, ty + 0.3, r3 + 0.04, tint(M.steel, '#5a5048'), { occlude: false });
@@ -314,6 +320,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
     k.marker('spawn', px0 + 4, ty + 0.2, (tz0 + tz1) / 2, side < 0 ? 'downtown A/C/E track (train arrivals: sim)' : 'uptown A/C/E track (train arrivals: sim)');
     for (let x = px0 + 8; x < px1 - 4; x += 15) k.artSlot('poster', x, yp + 1.5, (side < 0 ? tz0 : tz1) - side * 0.04, 1.1, 1.4, 0, -side, undefined, r.pick(S.AMBIENT));
   }
+  k.tess = tessT;
   k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
   // platform ends: a tiled end wall over the island, black tunnel mouths over the tracks (solid boxes: no sky either way)

@@ -12,7 +12,7 @@
 import { M, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
-import { type GenCtx, WALL_T, PARTY, fitRect } from '../common';
+import { type GenCtx, WALL_T, PARTY, fitRect, coarse } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 
@@ -28,7 +28,7 @@ export function genVarelasCo(c: GenCtx) {
   // ------------------------------------------------ ground: dock and receiving
   const dock = k.cell('vco_dock', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
   coreFacade(c, dock, { ...L, fh: H }, LOFT_WALL, M.steel, tint(M.steel, '#6a6a62'), false);
-  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: M.concrete, wall: LOFT_WALL, ceiling: tint(M.concrete, '#8a867c') }, {}, { skip: ['z0', 'z1'] });
+  coarse(k, 2.2, () => k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: M.concrete, wall: LOFT_WALL, ceiling: tint(M.concrete, '#8a867c') }, {}, { skip: ['z0', 'z1'] }));   // Low: coarse shell
   k.box(x0 + 0.4, 0, WALL_T + 0.2, x0 + 2.6, 0.02, WALL_T + 1.4, tint(M.steel, '#7a7a72'), { occlude: false });          // dock plate
   // hand trucks parked by the dock plate (these were the unexplained red poles in v2), a bolt cart waiting for the elevator,
   // and the delivery queue: cartons stacked along the west wall with claim labels
@@ -51,7 +51,7 @@ export function genVarelasCo(c: GenCtx) {
   const ex = Math.max(x0 + 1.2, L.x0 - 1.6);
   P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.6, 2.4, tint(M.steel, '#6a6a62'), true);
   k.elevator('freight', ex, zl + 1.0, [0, top * L.fh], { w: 2.0, d: 1.9, yaw: 0, labels: ['DOCK', 'PH'], panel: tint(M.steel, '#5a5a52') });
-  const stairs = stairTower(c, L, dock, [top]);
+  const stairs = coarse(k, 2.2, () => stairTower(c, L, dock, [top]));   // Low: 17 floors of fire stair, coarse walls
   // ------------------------------------------------ the vault (behind the dock, x0 side) and the compressor room
   const vx0 = x0 + 0.2, vx1 = Math.max(vx0 + 3.5, vx0 + (ex - 1.2 - vx0) * 0.6), vz0 = zl + 0.2, vz1 = Math.max(vz0 + 4, zEnd - 0.2); // vault 60%, compressor room the rest
   k.wall(L.x0, zl, x0, zl, 0, H, LOFT_WALL, 1, [{ s0: L.x0 - (vx0 + 1.9), s1: L.x0 - (vx0 + 0.7), y0: 0, y1: 2.1, depth: 0.45 }]);
@@ -64,7 +64,7 @@ export function genVarelasCo(c: GenCtx) {
   k.cyl(vx0 + 1.3, 1.05, zl - 0.06, 0.25, 0.03, M.chrome, 12);
   k.artSlot('sign', vx0 + 1.3, 2.35, zl - 0.03, 0.9, 0.22, 0, -1);
   k.use(vd);
-  k.room(vx0, vz0, vx1, vz1, 0, 3.0, { floor: tint(M.concrete, '#7a8080'), wall: VAULT_WALL, ceiling: tint(M.concrete, '#8a9096') }, { z0: [{ s0: 0.5, s1: 1.7, y0: 0, y1: 2.1, depth: 0.45 }] });
+  coarse(k, 2.2, () => k.room(vx0, vz0, vx1, vz1, 0, 3.0, { floor: tint(M.concrete, '#7a8080'), wall: VAULT_WALL, ceiling: tint(M.concrete, '#8a9096') }, { z0: [{ s0: 0.5, s1: 1.7, y0: 0, y1: 2.1, depth: 0.45 }] }));   // Low: coarse shell
   // rails of stored furs: hangers, shoulders, fur sheen, half in garment bags with claim tags (dressing kit)
   // three long rails run down the vault (frame x -> +z), two working aisles between them, broken every ~3 m for cross-aisles
   k.at(0, () => { const xs = [vx0 + 0.45, (vx0 + vx1) / 2, vx1 - 0.45]; for (const rx of xs) for (let z = vz0 + 2.6; z < vz1 - 1.2; z += 3.4) D.coatRail(k, { x: rx, z, yaw: -Math.PI / 2 }, Math.min(2.8, vz1 - 0.6 - z), { fur: true, bagChance: 0.45, fill: 0.92 }); });
@@ -98,9 +98,12 @@ export function genVarelasCo(c: GenCtx) {
   const y0 = top * L.fh, Hp = Math.min(3.6, L.fh - 0.2);
   const ph = k.cell('vco_cutting_floor', [x0, y0, WALL_T, L.x0 - 0.2, y0 + Hp, zEnd], top);
   k.portalRect(stairs[top], ph, L.x0 + 0.2, zl, L.x0 + 1.1, zl, y0, y0 + 2.1);
-  k.room(x0, WALL_T, L.x0 - 0.2, zEnd, y0, y0 + Hp, { floor: tint(M.planks, '#7a6448'), wall: LOFT_WALL, ceiling: tint(M.ceilingPlaster, '#d8d0bc') }, { x1: [{ s0: zl - WALL_T, s1: zl - WALL_T + 0.9, y0, y1: y0 + 2.1 }] });
+  coarse(k, 2.2, () => k.room(x0, WALL_T, L.x0 - 0.2, zEnd, y0, y0 + Hp, { floor: tint(M.planks, '#7a6448'), wall: LOFT_WALL, ceiling: tint(M.ceilingPlaster, '#d8d0bc') }, { x1: [{ s0: zl - WALL_T, s1: zl - WALL_T + 0.9, y0, y1: y0 + 2.1 }] }));   // Low: coarse shell
   k.box(x0, y0 - 0.25, WALL_T, L.x0 - 0.2, y0, zEnd, M.concrete, { collide: true, faces: 0b000100 });
   k.at(y0, () => P.elevatorDoors(k, { x: ex, z: zl - 0.02, yaw: 0 }, 1.6, 2.4, tint(M.steel, '#6a6a62'), true));
+  { const xr = Math.min(ex + 1.25, L.x0 - 0.2);   // the shaft front the indicator and call button hang on, open at the doors
+    k.box(ex - 1.25, y0, zl, ex - 0.95, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true }); k.box(ex + 0.95, y0, zl, xr, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true });
+    k.box(ex - 0.95, y0 + 2.58, zl, ex + 0.95, y0 + Hp, zl + 0.12, LOFT_WALL, { collide: true }); }
   const pz = Math.max(WALL_T + 5, zEnd - 4.2);                                                                // the office platform
   k.at(y0, () => {
     for (let q = 0; q < 2; q++) P.cuttingTable(k, { x: x0 + 1.2 + q * 2.4, z: WALL_T + 1.2, yaw: -Math.PI / 2 }, Math.min(5, pz - WALL_T - 2));
@@ -118,12 +121,14 @@ export function genVarelasCo(c: GenCtx) {
     // sewing rows down the middle: paired machines facing each other, a chair at each, a hanging lamp line, scraps under
     for (let z = WALL_T + 6.4; z < pz - 2.6; z += 2.6) for (let x = x0 + 5.2; x < L.x0 - 1.4; x += 1.25) for (const [dz, yw] of [[-0.35, 0], [0.35, Math.PI]] as [number, number][]) {
       P.sewingMachine(k, { x, z: z + dz, yaw: yw });
-      if (k.wr.chance(0.85)) P.chair(k, { x: x + k.wr.range(-0.1, 0.1), z: z + dz * 2.6, yaw: yw + Math.PI + k.wr.range(-0.4, 0.4) }, M.wood);
+      if (k.wr.chance(0.85)) { const cx = x + k.wr.range(-0.1, 0.1), cz = z + dz * 2.6, cy = yw + Math.PI + k.wr.range(-0.4, 0.4);
+        if (k.low) { k.obox(cx, 0.23, cz, 0.2, 0.23, 0.2, cy, M.wood); k.obox(cx - Math.sin(cy) * 0.18, 0.68, cz - Math.cos(cy) * 0.18, 0.19, 0.22, 0.02, cy, M.wood); }   // Low: seat block and back
+        else P.chair(k, { x: cx, z: cz, yaw: cy }, M.wood); }
     }
     D.scraps(k, x0 + 5.0, WALL_T + 5.6, L.x0 - 1.2, pz - 2.2, 0, 30);
   });
   for (let q = 0; q < 3; q++) P.dressForm(k, x0 + 0.6 + q * 0.6, pz - 1.0);
-  k.slot('cutter', x0 + 1.8, y0, WALL_T + 2.4, Math.PI / 2); k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
+  k.slot('cutter', x0 + 2.4, y0, WALL_T + 2.4, -Math.PI / 2);   // in the aisle between the tables, at the first one k.slot('fur_sewer', x0 + 5.6, y0, WALL_T + 1.5, 0);
   for (let z = WALL_T + 1.5; z < pz; z += 2.6) for (let x = x0 + 1.5; x < L.x0 - 0.5; x += 3) P.fluorescent(k, x, z, y0 + Hp, 1.22, 2.6, 0);
   D.ceilingPipes(k, x0, WALL_T, L.x0 - 0.2, pz, y0 + Hp);
   D.litter(k, x0 + 0.3, WALL_T + 0.3, L.x0 - 0.5, pz - 0.3, y0, 20);

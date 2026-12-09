@@ -127,14 +127,14 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.35 + 0.5 * day), toneMapped: true, fog: false }));
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.835 * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
       }
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
       if (!params.has('noModels') && built.models.length) { cellLights(built, cellMeshes); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
-      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5) continue; const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
+      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {

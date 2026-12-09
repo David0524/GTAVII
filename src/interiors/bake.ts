@@ -204,7 +204,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     }
     if (con && ny > 0.5) ao *= con.at(x, y, z);
     AO[v] = ao;
-    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky + scr) * ao;
+    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky * (c.win ?? 1) + scr) * ao;
     sumR += r; sumG += g; sumB += bl;
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
@@ -212,8 +212,8 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
   // floor until the engine's GI and probes land; dead fixtures still leave visibly darker patches above the floor
   // v3 (oversight: "pool the light, not one flat fill"; "everything floats"): the fill now carries the vertex's AO and
   // contact term, and the absolute floor is lower, so pendants pool and furniture sits in its own shadow
-  const k = nv ? 0.2 / nv : 0;
-  const FLOOR = [0.13, 0.12, 0.1];
+  const fm = c.fill ?? 1, k = nv ? (0.2 * fm) / nv : 0;
+  const FLOOR = [0.13 * fm, 0.12 * fm, 0.1 * fm];
   const fr = Math.max(sumR * k, FLOOR[0]), fg = Math.max(sumG * k, FLOOR[1]), fb = Math.max(sumB * k, FLOOR[2]);
   for (let v = 0; v < nv; v++) {
     const y = P[3 * v + 1], ao = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * AO[v]);

@@ -32,7 +32,7 @@ export interface PennGeom {
 
 /** Litter at a density per square metre (drifts at the walls, sparse in the walked middle). */
 function litterAt(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, dens: number) {
-  D.litter(k, x0, z0, x1, z1, y, Math.max(1, Math.round((x1 - x0) * (z1 - z0) * dens)));
+  D.litter(k, x0, z0, x1, z1, y, Math.max(1, Math.round((x1 - x0) * (z1 - z0) * dens * (k.low ? 0.5 : 1))));   // Low: half the litter (the station is vast)
 }
 /** Newspaper litter at real scale (oversight: "flat white sheets"): a folded tabloid with its crease lifted, or a crumpled ball. */
 export function paperLitter(k: Kit, x: number, y: number, z: number) {

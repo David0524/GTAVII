@@ -219,6 +219,10 @@ export function shelves(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
           for (let q = 0; q < n && x < len - 0.1; q++) { pbox(k, f, x, y, d * 0.2, x + ww, y + hh, d * 0.85, col); if (!k.low) pbox(k, f, x + ww * 0.15, y + hh * 0.3, d * 0.2 - 0.003, x + ww * 0.85, y + hh * 0.7, d * 0.2, lab, { occlude: false }); x += ww + 0.01; } x += 0.03; }
       } else {
         const ww = r.range(0.1, 0.24), hh = r.range(0.12, Math.min(0.34, (h - 0.25) / lv - 0.05)), n = r.int(2, 5), lab = LABEL[Math.floor(r.next() * LABEL.length)];
+        if (k.low) {   // Low: the run of facings as one block (same rolls, same extent)
+          const xs = x; for (let q = 0; q < n && x < len - 0.08; q++) { r.range(-0.004, 0.004); x += ww + 0.006; }
+          if (x > xs) pbox(k, f, xs, y, d * 0.1, x - 0.006, y + hh, d * 0.9, col); x += 0.03; continue;
+        }
         for (let q = 0; q < n && x < len - 0.08; q++) {                                 // facings: a run of the same packet, label panel and a top band
           const j = r.range(-0.004, 0.004);
           pbox(k, f, x, y, d * 0.1 + j, x + ww, y + hh, d * 0.9, col);
@@ -290,8 +294,9 @@ export function bareBulb(k: Kit, x: number, z: number, ceil: number, intensity =
 export function fluorescent(k: Kit, x: number, z: number, ceil: number, len = 1.22, intensity = 2.4, yaw = 0, flicker = 0) {
   const f: Frame = { x, z, yaw };
   pbox(k, f, -len / 2, ceil - 0.08, -0.15, len / 2, ceil, 0.15, M.enamelWhite, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });
+  if (k.low) pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });   // Low: the tube pair as one lit panel
+  else { pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
+    pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false }); }
   if (Math.abs(Math.sin(yaw)) > 0.5) { k.light(x, ceil - 0.15, z - len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); k.light(x, ceil - 0.15, z + len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); }
   else k.light(x, ceil - 0.15, z, [0.86, 0.95, 0.88], intensity, 'tube', flicker);
 }
@@ -452,8 +457,8 @@ export function mailboxes(k: Kit, f: Frame, cols: number, rows: number) {
 export function elevatorDoors(k: Kit, f: Frame, w = 1.1, h = 2.2, mat: Mat = tint(M.chrome, '#8a7a5a'), indicator = true) {
   pbox(k, f, -w / 2 - 0.15, 0, -0.05, w / 2 + 0.15, h + 0.18, 0, M.marble, { occlude: false });
   pbox(k, f, -w / 2, 0, -0.06, 0, h, -0.05, mat, { occlude: false }); pbox(k, f, 0.003, 0, -0.06, w / 2, h, -0.05, mat, { occlude: false });
-  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.07, 0.35, h + 0.4, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.075, 0.3, h + 0.37, -0.07, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
-  pbox(k, f, w / 2 + 0.25, 1.05, -0.07, w / 2 + 0.33, 1.25, -0.05, tint(M.chrome, '#b08a4a'), { occlude: false });
+  if (indicator) { pbox(k, f, -0.35, h + 0.22, -0.04, 0.35, h + 0.4, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false }); pbox(k, f, -0.3, h + 0.25, -0.045, 0.3, h + 0.37, -0.04, tint(M.bulb, '#ffb060', { e: 0.8 }), { occlude: false }); }
+  pbox(k, f, w / 2 + 0.25, 1.05, -0.04, w / 2 + 0.33, 1.25, 0.02, tint(M.chrome, '#b08a4a'), { occlude: false });   // indicator and call button sit on the wall (frames may stand 2 cm proud of it)
   k.collider({ c: [toWorld(f, 0, -0.03)[0], h / 2, toWorld(f, 0, -0.03)[1]], h: [w / 2 + 0.15, h / 2, 0.06], yaw: f.yaw });
 }
 export function poolTable(k: Kit, f: Frame) {

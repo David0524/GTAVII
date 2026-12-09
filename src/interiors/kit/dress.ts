@@ -71,25 +71,27 @@ export function letterBoard(k: Kit, f: Frame, w = 0.9, h = 0.6, y = 1.8) {
 // ---------------------------------------------------------------- garment loft / fur
 /** A coat on a hanger: hook and bar, sloped shoulders, a tapered body (lofted), optional garment bag and paper tag. */
 export function hangingCoat(k: Kit, x: number, rodY: number, z: number, yaw: number, o: { fur?: boolean; bag?: boolean; mat?: Mat } = {}) {
-  const f: Frame = { x, z, yaw }, seg = k.low ? 6 : 10;
+  const f: Frame = { x, z, yaw }, seg = k.low ? 5 : 10;
   const fur: Mat = o.mat ?? (o.fur ? k.wr.pick([tint(WM.ticking, '#5a4232'), tint(WM.ticking, '#3a2a20'), tint(WM.ticking, '#8a7a6a'), tint(WM.ticking, '#c8b8a0'), tint(WM.ticking, '#2a2420')]) : k.wr.pick([M.fabricBrown, M.fabricCamel, M.fabricOlive, tint(M.fabricDenim, '#3a3a4a'), M.fabricRust]));
   const furMat: Mat = o.fur ? { ...fur, pat: 24, p: 2, wear: 0.15 } : fur;                   // pattern 24 variant 2: the fur sheen
   k.tube(W(f, 0, rodY + 0.06, 0), W(f, 0, rodY - 0.02, 0), 0.006, M.chrome, 4);                 // hook
-  k.tube(W(f, -0.2, rodY - 0.06, 0), W(f, 0.2, rodY - 0.06, 0), 0.008, M.woodDark, 5);         // hanger bar
+  k.tube(W(f, -0.2, rodY - 0.06, 0), W(f, 0.2, rodY - 0.06, 0), 0.008, M.woodDark, k.low ? 3 : 5);   // hanger bar
   const L = o.fur ? 1.05 : 0.95, rings: V3[][] = [];
   const prof: [number, number, number][] = [[0.0, 0.07, 0.05], [0.04, 0.2, 0.07], [0.12, 0.24, 0.1], [0.45, 0.22, 0.11], [L * 0.8, 0.25, 0.12], [L, 0.27, 0.12]]; // [drop, half-width, half-depth]
-  for (const [dy, hw, hd] of prof) { const rg: V3[] = []; for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2; rg.push(W(f, Math.cos(a) * hw * (o.fur ? 1.1 : 1), rodY - 0.07 - dy, -Math.sin(a) * hd * (o.fur ? 1.25 : 1))); } rings.push(rg); }
+  for (const [dy, hw, hd] of k.low ? [prof[0], prof[2], prof[5]] : prof) {   // Low: neck, shoulder, hem
+ const rg: V3[] = []; for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2; rg.push(W(f, Math.cos(a) * hw * (o.fur ? 1.1 : 1), rodY - 0.07 - dy, -Math.sin(a) * hd * (o.fur ? 1.25 : 1))); } rings.push(rg); }
   k.loft(rings, furMat, { capEnd: true });
   if (!o.bag) for (const sx of [-1, 1]) {                                                    // sleeves: shoulder seam to cuff, hanging slightly forward
     const sw = o.fur ? 1.1 : 1;
-    k.tube(W(f, sx * 0.21 * sw, rodY - 0.13, 0), W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), (o.fur ? 0.065 : 0.05), furMat, k.low ? 5 : 7);
-    k.tube(W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), W(f, sx * 0.25 * sw, rodY - 0.78, -0.06), (o.fur ? 0.07 : 0.055), furMat, k.low ? 5 : 7);
+    if (k.low) { k.tube(W(f, sx * 0.21 * sw, rodY - 0.13, 0), W(f, sx * 0.25 * sw, rodY - 0.78, -0.06), (o.fur ? 0.068 : 0.052), furMat, 4); continue; }   // Low: one straight sleeve
+    k.tube(W(f, sx * 0.21 * sw, rodY - 0.13, 0), W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), (o.fur ? 0.065 : 0.05), furMat, 7);
+    k.tube(W(f, sx * 0.26 * sw, rodY - 0.5, -0.03), W(f, sx * 0.25 * sw, rodY - 0.78, -0.06), (o.fur ? 0.07 : 0.055), furMat, 7);
   }
   if (o.bag) {                                                                                // translucent garment bag over it
-    const bag: V3[][] = [[0.0, 0.1, 0.07], [0.1, 0.3, 0.16], [L + 0.05, 0.31, 0.16]].map(([dy, hw, hd]) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return W(f, Math.cos(a) * hw, rodY - 0.05 - dy, -Math.sin(a) * hd); }));
+    const bag: V3[][] = (k.low ? [[0.0, 0.1, 0.07], [L + 0.05, 0.31, 0.16]] : [[0.0, 0.1, 0.07], [0.1, 0.3, 0.16], [L + 0.05, 0.31, 0.16]]).map(([dy, hw, hd]) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return W(f, Math.cos(a) * hw, rodY - 0.05 - dy, -Math.sin(a) * hd); }));
     k.loft(bag, { c: [0.75, 0.76, 0.74], pat: 0, p: 0, wear: 0.2 } as Mat, { capEnd: true });
   }
-  if (k.wr.chance(0.7)) { const [tx, tz] = toWorld(f, 0.18, -0.12); k.box(tx - 0.025, rodY - 0.4, tz - 0.002, tx + 0.025, rodY - 0.34, tz + 0.002, M.paper, { occlude: false }); } // paper tag
+  if (k.wr.chance(0.7) && !k.low) { const [tx, tz] = toWorld(f, 0.18, -0.12); k.box(tx - 0.025, rodY - 0.4, tz - 0.002, tx + 0.025, rodY - 0.34, tz + 0.002, M.paper, { occlude: false }); } // paper tag
 }
 /** A rail of coats: two posts, a rod, and coats every ~0.18 m (frame x along the rail). */
 export function coatRail(k: Kit, f: Frame, len: number, o: { fur?: boolean; bagChance?: number; fill?: number; rodY?: number } = {}) {
@@ -141,7 +143,7 @@ export function fireBuckets(k: Kit, f: Frame, n = 3) {
 export function timeClock(k: Kit, f: Frame) {
   bb(k, f, -0.18, 1.2, -0.18, 0.18, 1.6, 0, tint(M.paintGrey, '#6a6a5a'), 0.02);
   const [cx, cz] = toWorld(f, 0, -0.185); k.cyl(cx, 1.48, cz, 0.08, 0.005, M.enamelWhite, 12);
-  for (const sx of [-0.5, 0.5]) for (let q = 0; q < 8; q++) bb(k, f, sx - 0.15, 0.9 + q * 0.11, -0.04, sx + 0.15, 0.95 + q * 0.11, 0, M.steel, 0.003);
+  for (const sx of [-0.5, 0.5]) { if (k.low) { bb(k, f, sx - 0.15, 0.9, -0.04, sx + 0.15, 1.72, 0, M.steel, 0.003); continue; } for (let q = 0; q < 8; q++) bb(k, f, sx - 0.15, 0.9 + q * 0.11, -0.04, sx + 0.15, 0.95 + q * 0.11, 0, M.steel, 0.003); }   // Low: one rack face per side
   const [mx, mz] = toWorld(f, 0, -0.5); k.marker('prop', mx, 1.4, mz, 'time clock (punch cards)');
 }
 
@@ -279,5 +281,6 @@ export function scrapBin(k: Kit, x: number, z: number) {
 /** Time card rack beside the clock: a slotted board with cards. */
 export function timeCardRack(k: Kit, f: Frame, rows = 10) {
   bb(k, f, -0.25, 1.0, -0.03, 0.25, 1.0 + rows * 0.05 + 0.06, 0, tint(M.woodDark, '#5a4030'), 0.004);
+  if (k.low) { for (let q = 0; q < rows * 2; q++) k.wr.chance(0.8); bb(k, f, -0.2, 1.03, -0.045, 0.2, 1.03 + rows * 0.05, -0.03, tint(M.paper, '#e8e0c8'), 0.001); return; }   // Low: the cards as one block
   for (let q = 0; q < rows * 2; q++) { if (!k.wr.chance(0.8)) continue; const x = q % 2 ? 0.05 : -0.2, y = 1.03 + Math.floor(q / 2) * 0.05; bb(k, f, x, y, -0.045, x + 0.15, y + 0.06, -0.03, tint(M.paper, '#e8e0c8'), 0.001); }
 }

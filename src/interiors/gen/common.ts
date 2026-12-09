@@ -33,6 +33,8 @@ export interface GenCtx {
 }
 /** Content overrides of the shared grade for heroes (homes.json grades: Teddy's Corwin worn; Delphine kept; Nick pristine). */
 export const HERO_COND: Record<string, number> = { 'interior.corwin_lobby': 1, 'interior.station_house_desk': 1, 'interior.penn_south_delphine': 3, 'interior.varelas_apartment': 4, 'interior.pennington_er': 1, 'interior.arden_lobby': 1, 'interior.varelas_office': 2, 'interior.herald_sq_station': 1 };
+/** Low: run fn with a coarser tessellation edge (big room shells, long trims); other tiers unchanged. */
+export function coarse<T>(k: Kit, t: number, fn: () => T): T { const t0 = k.tess; if (k.low) k.tess = t; try { return fn(); } finally { k.tess = t0; } }
 export const WALL_T = 0.3; // facade wall thickness (engine facade quad at z=0)
 export const PARTY = 0.12; // party-wall inset
 
