@@ -2,7 +2,7 @@
  * Title to play in the real game on WebGL2 (HUD pass 3 item 7): the title over the live city, New game, and a strip of
  * frames through the hand-off (title fade, M1's opening or the first gameplay frame), at 1080p and iPhone landscape.
  * Local only (no Vercel build).
- *   npx tsx tools/ui/titleReal.ts --port 5236 --out shots/hud3/title   [--only hd|phone] [--frames 24] [--every 400]
+ *   npx tsx tools/ui/titleReal.ts --port 5236 --out shots/hud3/title   [--only hd|phone] [--frames 24] [--every 400] [--end]
  */
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -31,6 +31,12 @@ await withServer(async (base) => {
     await page.screenshot({ path: path.join(OUT, `${name}_01_title.png`) }); log.push(`title ready +${((Date.now() - t0) / 1000) | 0}s ${await state()}`);
     const clicked = await page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent ?? '')); b?.click(); return b?.textContent?.trim() ?? 'none'; });
     log.push(`clicked ${clicked}`);
+    // --end: jump the opening to its last seconds to film its hand-off into play
+    if (process.argv.includes('--end')) {
+      await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing, null, { timeout: 120_000, polling: 500 });
+      await page.waitForTimeout(1500);
+      log.push('seek ' + await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; const d = c.tl.duration; c.seek(d - 4); return `${d.toFixed(1)}s -> ${(d - 4).toFixed(1)}s`; }));
+    }
     const s0 = Date.now();
     for (let f = 0; f < FRAMES; f++) {
       const at = Date.now() - s0;
