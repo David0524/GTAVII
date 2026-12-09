@@ -904,6 +904,21 @@ export class Gameplay {
     const id = `muscle${this.crimeSeq++}`;
     return this.spawnCombatant({ id, faction: 'muscle', squad: 'player', pos: [p[0] + 1.5, p[1], p[2] + 1.5], weapon: 'weapon.pistol', melee: 'weapon.pipe', ammo: 40, hp: 120 }) ? id : null;
   }
+  private pedPruneT = 1;
+  /**
+   * Forget sim peds the sim no longer has (streamed out, despawned). Without this every ped ever seen stayed an actor,
+   * a health record and a melee fighter, and the per-frame loops over them grew all session (first-hour bot
+   * diagnostics: +20 actors a minute, 1150 by minute 14; pass 10's page stalled at 34 min). A ped in a fight or a
+   * brawl is kept until that ends.
+   */
+  private pruneGonePeds() {
+    const live = new Set<string>(); for (const q of this.port.peds()) live.add(q.id);
+    for (const b of this.brawls.values()) live.add(`ped:${b.pedId}`);
+    for (const [id, a] of this.actors) {
+      if (a.kind !== 'ped' || live.has(id) || this.ai.agents.has(id) || this.brawls.has(id)) continue;
+      this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id); this.childPeds.delete(id);
+    }
+  }
   /** Register an ambient pedestrian body for hits (sim peds are registered automatically each frame). */
   private ensurePed(p: PedSnapshot) {
     if (this.actors.has(p.id)) return;
@@ -2034,6 +2049,7 @@ export class Gameplay {
     const p = this.player;
     // register sim peds as hittable bodies
     for (const q of this.port.peds()) if (q.alive) this.ensurePed(q);
+    if ((this.pedPruneT -= dt) <= 0) { this.pedPruneT = 1; this.pruneGonePeds(); }
     this.sampleSpeeds(dt);
     this.runOverCheck();
     // player gun timers and firing
