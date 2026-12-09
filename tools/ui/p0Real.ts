@@ -1,0 +1,75 @@
+/**
+ * The P0 "UI felt AI" board, filmed in the real game on WebGL2, locally (oversight 2026-12-09): free-roam HUD; combat
+ * with the weapon readout, then the wheel; heat rising with a dispatch caption; an outcome card; pause → Pocketbook.
+ * Each state is reached through the game's own systems where they exist (giveItem/equip, crime → witnesses → police),
+ * and through the HUD's own entry points where a beat would take minutes to reach (the outcome card, a dispatch line).
+ *   npx tsx tools/ui/p0Real.ts --port 5237 --out shots/p0   [--only hd|phone]
+ */
+import { chromium, type Page } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { withServer } from './shots';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const OUT = path.join(ROOT, arg('--out', 'shots/p0')); fs.mkdirSync(OUT, { recursive: true });
+const ONLY = arg('--only', '');
+const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const).filter(([n]) => !ONLY || n === ONLY);
+const ev = (p: Page, js: string) => p.evaluate(`(async () => { ${js} })()`).catch((e) => `ERR ${String(e).slice(0, 160)}`);
+
+await withServer(async (base) => {
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const [name, vp, touch] of SIZES) {
+    const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
+    await ctx.addInitScript('Object.defineProperty(navigator, "gpu", { get: () => undefined })');
+    const page = await ctx.newPage(); const log: string[] = [];
+    const shot = async (n: string, note: unknown) => { await page.screenshot({ path: path.join(OUT, `${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(name, n, JSON.stringify(note)); };
+    // start the way a player does: the title, New game, M1's opening (skipped to its last frame), so M1 is open and the
+    // Pocketbook has its first lines
+    await page.goto(`${base}/?quality=low`);
+    await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
+    await page.waitForTimeout(1000);
+    await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent ?? ''))?.click();`);
+    await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing || (window as any).__T74?.ui?.state === 'play', null, { timeout: 180_000, polling: 500 });
+    await ev(page, `const c = window.__T74.ui.cinema; if (c.playing && c.tl) c.seek(c.tl.duration - 0.3);`);
+    await page.waitForFunction(() => (window as any).__T74?.gameplay?.g && (window as any).__T74.ui?.state === 'play' && !(window as any).__T74.ui.cinema.playing, null, { timeout: 180_000, polling: 1000 });
+    await page.waitForTimeout(8000);
+    // 1. free roam: whatever the HUD shows on its own after a few seconds of walking about
+    await shot('1_roam', await ev(page, `const T = window.__T74; return { state: T.ui.state, backend: T.backend };`));
+    // 2. combat: a handgun from the build's catalogue, equipped and aimed; the readout shows
+    const armed = await ev(page, `const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
+      for (const id of ['item.revolver_service', 'item.snub', 'item.pump', 'item.knife']) { try { g.giveItem(lead, id, 1); } catch {} }
+      const guns = H.inventory().items.filter((i) => i.kind === 'weapon');
+      const gun = guns.find((w) => /revolver|snub|pistol/.test(w.id)) ?? guns[0];
+      const ok = gun ? (g.equip(gun.id) || g.equip(gun.id.replace(/^item\./, 'weapon.'))) : false;
+      return { guns: guns.map((w) => w.id), equipped: ok };`);
+    await page.waitForTimeout(2500);
+    await shot('2_armed', armed);
+    await ev(page, `window.__T74.ui.show('weapons');`); await page.waitForTimeout(2500);
+    await shot('3_wheel', 'wheel open');
+    await page.keyboard.press('Escape').catch(() => {}); await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
+    // 3. heat: a shot fired in the open, through gameplay's own crime → witnesses → police; then a dispatch line
+    // a witness got to a call box: gameplay's own report path (file → radio → units planned), so the heat is the game's
+    const heat = await ev(page, `const T = window.__T74, g = T.gameplay.g, P = g.policeSys, me = g.player, at = me ? (g.actors.get(me.id)?.pos() ?? [0, 0, 0]) : [0, 0, 0];
+      const r = P.file({ witness: 'p0.witness', perp: me.id, kinds: ['shooting'], desc: {}, lastKnown: [at[0], at[2]], crimeAt: [at[0], at[2]], via: 'callbox', time: 0 });
+      return { report: r?.id ?? null, heatLevel: r?.heat ?? null };`);
+    await page.waitForTimeout(9000);
+    const h = await ev(page, `const H = window.__T74.ui.cinema.host; const x = H.heat(); return { phase: x.phase, units: x.units?.length ?? 0 };`);
+    await ev(page, `window.__T74.ui.hud.subtitle('Central', 'Shots fired, Broadway and Twenty-third. Units responding, see the man.', 'ambient', 30);`);
+    await page.waitForTimeout(1200);
+    await shot('4_heat', { heat, h });
+    // 4. outcome card after a beat (the HUD's own entry point; the payload a mission end sends)
+    await ev(page, `window.__T74.ui.hud.mcard.show({ result: 'passed', title: 'Walk with Mayhew', cash: 40, lines: [{ label: 'Paid', value: '$40' }, { label: 'Mayhew', value: 'Owes you one' }] });`);
+    await page.waitForTimeout(2200);
+    await shot('5_outcome', 'missionEnd passed');
+    await page.waitForTimeout(6000);
+    // 5. pause → Pocketbook
+    await ev(page, `window.__T74.ui.show('pockets');`); await page.waitForTimeout(1500);
+    await ev(page, `[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click();`); await page.waitForTimeout(1500);
+    await shot('6_pocketbook', 'pause → Pocketbook');
+    fs.writeFileSync(path.join(OUT, `${name}.log`), log.join('\n') + '\n');
+    await ctx.close();
+  }
+  await browser.close();
+});
+process.exit(0);

@@ -157,7 +157,7 @@ export class GameHud {
   private set(sel: string, html: string) { if (this.last[sel] !== html) { this.last[sel] = html; this.q(sel).innerHTML = html; } }
   private show(sel: string, on: boolean) { const e = this.q(sel); if (e.classList.contains('off') === on) e.classList.toggle('off', !on); }
 
-  setVisible(v: boolean) { this.visible = v; this.el.style.visibility = v ? '' : 'hidden'; }
+  setVisible(v: boolean) { this.visible = v; this.el.style.visibility = v ? '' : 'hidden'; this.mcard.el.style.visibility = v ? '' : 'hidden'; }   /* the end card waits under a pause, never over it */
 
   /** One small prompt at the edge you'd climb or vault (pad/keyboard; touch shows it on the jump button). */
   private trav(dt: number) {

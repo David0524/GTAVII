@@ -54,7 +54,7 @@ const PAD_COPY: Record<string, string> = {
 };
 /** Earlier names for the same verbs (UI d96c056f), kept so either spelling works. */
 const ALIAS: Record<string, string> = { mouthOff: 'alt_talk', armed: 'lock_on', lock: 'lock_on' };
-const MAX_TIMES = 3, HOLD_S = 12;
+const MAX_TIMES = 3, HOLD_S = 8, /** the same card does not come straight back (GTA: once, then out of the way) */ AGAIN_S = 90;
 
 function store<T>(key: string, init: T): { get(): T; set(v: T): void } {
   return {
@@ -68,6 +68,7 @@ export class TeachCards {
   private cur: { verb: string; t: number; hold: number } | null = null;
   private queue: UiEvents['teach'][] = [];
   private talkT = 0;
+  private last = new Map<string, number>();
   private seen = store<Record<string, number>>('t74.teach', {});
   constructor(private host: UiHost) {
     this.el.className = 'u-teach';
@@ -87,6 +88,7 @@ export class TeachCards {
       return;
     }
     if (e.verb.startsWith('say:')) { if (!this.queue.some((q) => q.verb === e.verb)) this.queue.push(e); return; }
+    if (performance.now() - (this.last.get(e.verb) ?? -1e9) < AGAIN_S * 1000) return;
     const n = this.seen.get()[e.verb] ?? 0;
     if (n >= MAX_TIMES || this.cur?.verb === e.verb || this.queue.some((q) => q.verb === e.verb)) return;
     this.queue.push(e);
@@ -98,6 +100,7 @@ export class TeachCards {
     const aside = TOUCH_COPY[v]?.split('\n')[1];
     const text = e.text ?? (touch ? TOUCH_COPY[v] : PAD_COPY[v] ? `${PAD_COPY[v]}${aside ? `\n${aside}` : ''}` : TOUCH_COPY[v]);
     if (!text) return;
+    this.last.set(e.verb, performance.now());
     if (!e.verb.startsWith('say:')) { const s = this.seen.get(); s[e.verb] = (s[e.verb] ?? 0) + 1; this.seen.set(s); }
     this.cur = { verb: e.verb, t: 0, hold: (e as { seconds?: number }).seconds ?? HOLD_S };
     const [l1, l2] = text.split('\n');
