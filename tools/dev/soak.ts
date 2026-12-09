@@ -36,7 +36,20 @@ try {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter' }));
     await w(4000); for (let i = 0; i < 60 && T.screen !== 'play'; i++) { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } await w(1000); }
   });
-  const hop = () => page.evaluate(() => {
+  // CYCLE=1: hop round the same four spots (picked on the first lap), so caches that only fill on new ground plateau
+  // and anything still climbing is a leak
+  const cycle = process.env.CYCLE === '1', spots: { x: number; y: number; z: number }[] = [];
+  let hopN = 0;
+  const hop = async () => {
+    if (cycle && spots.length >= 4) {
+      const s = spots[hopN++ % 4];
+      return page.evaluate((s) => { const T = (window as any).__T74; T.player.teleport(s.x, s.y, s.z, Math.random() * Math.PI * 2); return true; }, s);
+    }
+    const ok = await hopFar(); hopN++;
+    if (cycle) spots.push(await page.evaluate(() => { const p = (window as any).__T74.player.pos; return { x: p.x, y: p.y + 0.05, z: p.z }; }));
+    return ok;
+  };
+  const hopFar = () => page.evaluate(() => {
     const T = (window as any).__T74, P = T.player.pos, peds = T.sim?.peds ?? [];
     const far = peds.filter((p: any) => Math.hypot(p.x - P.x, p.z - P.z) > 200 && Math.hypot(p.x - P.x, p.z - P.z) < 600);
     const p = far[Math.floor(Math.random() * far.length)]; if (!p) return false;
