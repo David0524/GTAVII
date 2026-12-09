@@ -16,7 +16,7 @@ type Fault = 'none' | '404' | 'corrupt' | 'hang';
 async function main() {
   const server = await createServer({ server: { port: 5221, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
   const br = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const run = async (name: string, o: { bank?: Fault; script?: Fault; suspend?: boolean; noUpdates?: boolean; action?: 'cut' | 'dispose' | 'preload'; at?: number; line?: [string, string] }, limit: (lineS: number) => number) => {
+  const run = async (name: string, o: { bank?: Fault; script?: Fault; suspend?: boolean; noUpdates?: boolean; action?: 'cut' | 'dispose' | 'preload'; at?: number; inner?: boolean; line?: [string, string] }, limit: (lineS: number) => number) => {
     const page = await br.newPage(); const held: Route[] = [];
     const fault = (f: Fault | undefined) => async (route: Route) => { if (f === '404') return route.fulfill({ status: 404, body: '' }); if (f === 'corrupt') return route.fulfill({ status: 200, contentType: 'audio/webm', body: Buffer.alloc(20000, 7) }); if (f === 'hang') { held.push(route); return; } return route.continue(); };
     await page.route(/\/audio\/voice\/.*\.(webm|m4a)$/, fault(o.bank)); await page.route(/\/content\/dialogue\/.*\.json$/, fault(o.script));
@@ -31,6 +31,7 @@ async function main() {
       if ((oo as any).suspend) await ctx.suspend();
       const t0 = performance.now(); let lineS = 0; const ends: any[] = [];
       sys.dialogue.on('subtitle', (e: any) => { lineS = e.duration; }); sys.dialogue.on('subtitleEnd', (e: any) => ends.push(e));
+      if ((oo as any).inner) sys.dialogue.registerScript({ id: 'dlg.settle_inner', lines: [{ id: 'l1', speaker: 'char.teddy_arce', emotion: 'inner', text: 'Three locks inside the bedroom door. Not to keep people out.' }] });
       let p: Promise<unknown>;
       if ((oo as any).action === 'preload') p = sys.preloadDialogue([(line as any)[0]]);
       else p = sys.dialogue.play((line as any)[0], (line as any)[1]);
@@ -59,6 +60,8 @@ async function main() {
   await run('9 dispose() mid-line', { action: 'dispose' }, L);
   await run('8b cutDialogue() while speaking', { action: 'cut', at: 3 }, L);
   await run('9b dispose() while speaking', { action: 'dispose', at: 3 }, L);
+  await run('12 inner thought (dry, unpositioned)', { inner: true, line: ['dlg.settle_inner', 'l1'] }, L);
+  await run('12b inner thought, context suspended', { inner: true, suspend: true, line: ['dlg.settle_inner', 'l1'] }, (s) => s + 2.5);
   await run('10 script fetch never answers', { script: 'hang' }, (s) => 6 + s + 2.5);
   await run('11 preloadDialogue, dead bank', { bank: 'hang', action: 'preload' }, () => 6 + 11);
   await br.close(); await server.close(); console.log(fails ? `voice settle check FAILED (${fails})` : 'voice settle check passed'); process.exit(fails ? 1 : 0);
