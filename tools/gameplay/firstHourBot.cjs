@@ -148,6 +148,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     return out;
   });
   const step = async (name, pass, notes = '', extra = {}) => {
+    try { if (typeof wrapLines === 'function') { await wrapLines(); await drainLines(); } } catch {}
     const s = await snap(name); const c = await checks();
     const issues = [...(c.issues ?? [])];
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
@@ -292,6 +293,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
   const diagFile = path.join(OUT, 'diag.jsonl');
   const sampleDiag = async () => {
+    try { await wrapLines(); await drainLines(); } catch {}
     const t = +el().toFixed(0), rss = chromeRssMb();
     const d = await Promise.race([
       p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
@@ -306,6 +308,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   try {
   await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
+  // narrative's review log: every line the player is shown (and each choice picked), as the mission runtime says it
+  const linesFile = path.join(OUT, 'lines.jsonl'); try { fs.writeFileSync(linesFile, ''); } catch {}
+  const wrapLines = () => ev(() => { const m = window.__T74?.missions; if (!m || m.__linesWrapped) return !!m; m.__linesWrapped = true; window.__lines = []; const h = m.host;
+    const ob = () => { const a = m.active; return a ? `${a.def.id}#${a.idx}` : null; };
+    const say = h.say?.bind(h); if (say) h.say = (l, script) => { window.__lines.push({ t: +(performance.now() / 1000).toFixed(1), objective: ob(), scriptId: script ?? null, lineId: l?.id ?? null, speaker: l?.speaker ?? null, text: l?.text ?? '' }); return say(l, script); };
+    const choose = h.choose?.bind(h); if (choose) h.choose = (prompt, choices, last) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), choice: (choices ?? []).map((c) => c.text), picked: null }; window.__lines.push(rec); const r = choose(prompt, choices, last); Promise.resolve(r).then((v) => { rec.picked = v; }); return r; };
+    return true; });
+  const drainLines = async () => { const L = await ev(() => { const x = window.__lines ?? []; window.__lines = []; return x; }); if (Array.isArray(L) && L.length) try { fs.appendFileSync(linesFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} };
+  await wrapLines();
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
   await p.getByText('New game', { exact: true }).first().click().catch(() => {});
@@ -579,6 +590,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
     ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
   clearInterval(diagTimer);
+  try { await drainLines(); } catch {}
   if (diag.length) {
     const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));
     md.push('', `Diagnostics (each minute, ${diag.length} samples, diag.jsonl): JS heap ${ok[0]?.heap ?? '?'} → ${ok.at(-1)?.heap ?? '?'} MB (max ${mx('heap')}); browser RSS max ${mx('rss')} MB; fps min ${Math.min(...ok.map((d) => d.fps ?? 99))}; longest main-thread task ${Math.round(mx('maxLong'))} ms; long-task time max ${mx('longSumMs')} ms/min; geometries ${ok.at(-1)?.geo ?? '?'}, textures ${ok.at(-1)?.tex ?? '?'}; unanswered samples ${diag.filter((d) => d.err).length}.`);
