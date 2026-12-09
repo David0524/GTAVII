@@ -13,10 +13,11 @@
  *   - determinism: two runs with the same seed produce identical state hashes
  * Writes docs/sim_test_report.json. Exit code 1 on failure.
  */
+import { runOccupancyTest } from './occupancy';
 import fs from 'node:fs';
 import path from 'node:path';
 import { RemoteSimulation, serveSimulation, portPair } from '../../src/sim/remote';
-import { Simulation, SIM_DT } from '../../src/sim/index.ts';
+import { Simulation, SIM_DT, heroDoorsFromIndex } from '../../src/sim/index.ts';
 import { readChunk, GroundKind } from '../../src/shared/chunkFormat.ts';
 import { CHUNK_SIZE } from '../../src/shared/geo.ts';
 import { edgeDistance } from '../../src/shared/bounds.ts';
@@ -843,6 +844,23 @@ async function main() {
   if (!full.doors.entered || !full.doors.exited) problems.push(`door traffic inactive: ${JSON.stringify(full.doors)}`);
   if (!full.subway.stations || !full.events.trainArriving) problems.push(`subway inactive: ${JSON.stringify(full.subway)}`);
   if (full.wildlife.peakVisible === 0 || full.wildlife.startles === 0) problems.push(`wildlife inactive: ${JSON.stringify(full.wildlife)}`);
+  { // hero doors: the kerb in front of each kept clear (gameplay: the Corwin's door was walled off by a parked car)
+    const sim = new Simulation({ seed: SEED, maxVehicles: 10, maxPeds: 10, fetchBinary }); await sim.load();
+    const doors = heroDoorsFromIndex(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8')));
+    let blocked = 0; const ex: string[] = [];
+    for (const h of [9, 14, 22]) { sim.setClock(h * 60); for (const d of doors) for (const c of sim.parkedCars(d.x, d.z, 15)) {
+      const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = c.x - d.x, rz = c.z - d.z, out = rx * ox + rz * oz, along = Math.abs(rx * oz - rz * ox);
+      if (out > 0 && out < 12 && along < c.len / 2 + d.width / 2 + 2.9) { blocked++; ex.push(`${d.id} ${h}:00 car at ${c.x.toFixed(1)},${c.z.toFixed(1)}`); }
+    } }
+    report.heroDoors = { doors: doors.length, blocked };
+    if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
+    if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
+  }
+  { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
+    const occ = runOccupancyTest(SEED, () => {});
+    report.occupancy = occ.report;
+    for (const f of occ.fail) problems.push(`occupancy: ${f}`);
+  }
   report.pass = problems.length === 0; report.problems = problems;
   fs.writeFileSync(path.join(ROOT, 'docs/sim_test_report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ high: { ...full, examples: undefined }, low: { stepMs: low.stepMs, final: low.final, failures: low.failures, events: low.events }, determinism: report.determinism, response: report.response }, null, 1));

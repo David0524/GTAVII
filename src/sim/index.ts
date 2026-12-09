@@ -36,6 +36,9 @@ export { DOOR_RATES } from './doors';
 export type { Station, TrainCall } from './subway';
 export type { ParkingRule } from './parking';
 import { contraStats } from './contraflow';
+import { decodeIndex, unitDoor, type WireIndex } from '../interiors/indexFormat';
+import { InteriorOccupancy, type OccSlot, type OccTier, type OccupantView } from './occupancy';
+export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 export type { WildlifeView } from './wildlife';
@@ -78,6 +81,14 @@ export const SIM_DT = 1 / 30;
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
+  /**
+   * People inside the hero interiors that are streamed in (src/sim/occupancy.ts): AgentView-shaped, so the crowd
+   * renderer can draw them with the street crowd (crowd.setAgents([...sim.peds, ...sim.occupants])). Their own budget
+   * (setInteriorTier), not the street's. pose/tag/booth/order say what the slot asked for.
+   */
+  get occupants(): readonly OccupantView[] { return this.occ?.views ?? []; }
+  private occ: InteriorOccupancy | null = null;
+  private calDay = 0; private calWeekday = 5;
   /** Pigeons and rats near the focus (one view per animal; instance them). */
   get wildlife(): readonly WildlifeView[] {
     if (!this.horses?.list.length) return this.wild?.views ?? [];
@@ -127,7 +138,16 @@ export class Simulation {
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
     this.init(readLaneGraph(buf));
+    // hero interiors' street doors (interiors' index): their kerb is kept clear of parked cars. Optional: the sim
+    // runs without it (setHeroDoors can also feed them)
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('interiors/index.json') : await fetch(base + 'interiors/index.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.setHeroDoors(heroDoorsFromIndex(JSON.parse(new TextDecoder().decode(ab))));
+    } catch { /* no interiors index: no hero doors */ }
   }
+  /** Hero interiors' street doors (world x, z; yaw = heading facing out of the building; width): no parking at the
+   *  kerb within 3 m either side of each. Loaded from interiors/index.json at load(); call to replace. */
+  setHeroDoors(doors: { x: number; z: number; yaw: number; width?: number }[]): void { this.parked.setHeroDoors(doors); }
 
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
@@ -208,13 +228,20 @@ export class Simulation {
     while (this.acc >= SIM_DT && steps < 6) { this.step(SIM_DT); this.acc -= SIM_DT; steps++; }
     if (steps === 6) this.acc = 0;
     this.writeViews(this.acc / SIM_DT);
+    if (this.occ?.shown().length) { const v = S.view; this.occ.update(Math.min(dt, 0.25), this.calDay * 1440 + this.minute, this.calWeekday, v ? { x: v.x, y: this.camY, z: v.z, dx: v.dx, dz: v.dz } : { x: focus.x, z: focus.z }); }
     this.lastUpdateMs = performance.now() - t0;
     this.lastSteps = steps;
   }
 
+  /** per-section ms accumulated while profiling (startProfile / takeProfile) */
+  private prof: Record<string, number> | null = null;
+  startProfile(): void { this.prof = {}; }
+  takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
+    const PR = this.prof; let tp = PR ? performance.now() : 0;
+    const lap = (k: string) => { if (!PR) return; const n = performance.now(); PR[k] = (PR[k] ?? 0) + n - tp; tp = n; };
     S.t += h;
     S.minute = this.minute; S.weather = this.weather; S.densityHook = this.densityHook;
     // expire events
@@ -222,26 +249,44 @@ export class Simulation {
     for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
     if (this.horses.list.length || S.actors.some((a) => a.id.startsWith('horse'))) S.actors = S.actors.filter((a) => !a.id.startsWith('horse')).concat(this.horses.actors()); // loose horses ride along as actors
     rebuildOcc(S);
+    lap('occ');
     S.pGrid.clear();
     for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
     S.vGrid.clear();
     for (let i = 0; i < S.vehicles.length; i++) S.vGrid.add(S.vehicles[i].x, S.vehicles[i].z, i);
+    lap('grids');
     stepVehicles(S, h);
+    lap('traffic');
     dodgeActors(S);
+    lap('dodge');
     for (const p of S.peds) if (p.cop2 && p.alive) policePedTick(S, p);
+    lap('police');
     stepPeds(S, h);
+    lap('peds');
     bumpReactions(S, h);
+    lap('bumps');
     separatePeds(S, this.sepParity ^= 1);
+    lap('separate');
     vehicleContacts(S, this.contactCd);
+    lap('contacts');
     this.wild.step(h);
+    lap('wildlife');
     this.horses.step(h);
+    lap('horses');
     this.parking.step(h);
+    lap('parking');
     this.subway.step(h);
+    lap('subway');
     this.doors.step(h);
+    lap('doors');
     this.vendors.tickDay(); this.vendors.step(h);
+    lap('vendors');
     this.memory.step(h);
+    lap('memory');
     this.incidents.step(h);
+    lap('incidents');
     this.scenarios.step(h);
+    lap('scenarios');
     // despawn
     const [, rV] = S.ringV, [, rP] = S.ringP;
     for (const v of S.vehicles) {
@@ -262,8 +307,11 @@ export class Simulation {
     }
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
     cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
+    lap('cull');
     spawnVehicles(S, 2, false);
+    lap('spawnV');
     spawnPeds(S, 3, false);
+    lap('spawnP');
     // now and then an ambulance runs through with its siren on (ambient; Gameplay dispatches the rest)
     if ((this.ambulanceT -= h) <= 0) {
       this.ambulanceT = S.rng.range(150, 320);
@@ -807,6 +855,27 @@ export class Simulation {
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
   setWeather(w: 'clear' | 'overcast' | 'rain'): void { this.weather = w; }
+  /** Calendar for the interiors' hours (paydays, weekends): day count since the start and weekday (0 = Sunday). */
+  setCalendar(day: number, weekday: number): void { this.calDay = Math.max(0, Math.floor(day)); this.calWeekday = ((Math.floor(weekday) % 7) + 7) % 7; }
+  /**
+   * A hero interior's rooms streamed in: its role slots in WORLD space (Interiors.slots(id), with the SlotOut fields
+   * pose/line/order/serves/prio/hours/tag/walk/booth passed through; yaw = facing (sin, cos)) and its street doors
+   * (just inside each, on the floor) for people to leave by. Occupants appear in `occupants` from the next update.
+   */
+  interiorShown(interiorId: string, slots: OccSlot[], exits: { x: number; z: number }[] = []): void {
+    (this.occ ??= new InteriorOccupancy(this.opts.seed >>> 0)).show(interiorId, slots, exits);
+  }
+  /** Where a named resident (resident_carmen, resident_nick...) is in that interior now: the slot for the hour (sofa,
+   *  bed, kitchen; world space, yaw = facing (sin, cos)), or null when out or the interior isn't shown. The sim never
+   *  puts a stand-in body there: narrative / characters place the character. */
+  residentSpot(interiorId: string, role: string): OccSlot | null { return this.occ?.residentAt(interiorId, role, this.calDay * 1440 + this.minute) ?? null; }
+  /** Its rooms streamed out: its occupants go. */
+  interiorHidden(interiorId: string): void { this.occ?.hide(interiorId); }
+  /** How many occupants are drawn per hero: low 10 (8-12 asked), medium 20, high 40. */
+  setInteriorTier(tier: OccTier): void { (this.occ ??= new InteriorOccupancy(this.opts.seed >>> 0)).tier = tier; }
+  /** Camera height (multi-storey heroes: people on the camera's floor count more). Optional. */
+  setCameraHeight(y: number): void { this.camY = y; }
+  private camY: number | undefined = undefined;
   /** Optional hook: spawn-probability multiplier (0..1) by place, e.g. per district. */
   setDensityHook(fn: ((x: number, z: number, kind: 'vehicle' | 'ped') => number) | null) { this.densityHook = fn; }
   /**
@@ -838,4 +907,11 @@ export class Simulation {
   debugWildlife() { return { startles: this.wild.startles, scatters: this.wild.scatters, feeders: this.wild.feeders, groups: this.wild.groupCount, animals: this.wild.allAnimals() }; }
   /** Raw internal agents, for tests and debug tools only. */
   debugAgents(): { vehicles: readonly Vehicle[]; peds: readonly Ped[]; core: SimCore } { return { vehicles: this.core.vehicles, peds: this.core.peds, core: this.core }; }
+}
+
+/** Street doors of the hero interiors in interiors' index (kind 'hero'). */
+export function heroDoorsFromIndex(w: WireIndex): { id: string; x: number; z: number; yaw: number; width: number }[] {
+  const f = decodeIndex(w, () => undefined), out: { id: string; x: number; z: number; yaw: number; width: number }[] = [];
+  for (const b of f.buildings) for (const u of b.units) if (u.kind === 'hero') { const d = unitDoor(u, b); out.push({ id: u.hero ?? u.id, x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6 }); }
+  return out;
 }
