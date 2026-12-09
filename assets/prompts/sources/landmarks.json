@@ -1,7 +1,7 @@
 [
   {
-    "id": "lm.lacys_banner",
-    "file": "lm_lacys_banner.png",
+    "id": "lm.mercys_banner",
+    "file": "lm_mercys_banner.png",
     "owner": "narrative",
     "use": "Mercy's, W 34th St facade banner",
     "aspect": "8:1",
@@ -19,8 +19,8 @@
     "priority": 1
   },
   {
-    "id": "lm.lacys_emblem",
-    "file": "lm_lacys_emblem.png",
+    "id": "lm.mercys_emblem",
+    "file": "lm_mercys_emblem.png",
     "owner": "narrative",
     "use": "Mercy's emblem (canopies, bags, banner)",
     "aspect": "1:1",
@@ -39,8 +39,8 @@
     "priority": 1
   },
   {
-    "id": "lm.lacys_canopy",
-    "file": "lm_lacys_canopy.png",
+    "id": "lm.mercys_canopy",
+    "file": "lm_mercys_canopy.png",
     "owner": "narrative",
     "use": "Mercy's entrance canopy letters",
     "aspect": "6:1",
