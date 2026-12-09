@@ -136,8 +136,9 @@ export class WeaponRig {
     // a leather holster on the belt for handguns (stays when the gun is drawn)
     if (this.def!.carry === 'hip') {
       const len = kind === 'snub' ? 0.1 : kind === 'pistol' ? 0.17 : 0.16;
-      const g = new THREE.BoxGeometry(0.042, 0.05, len); g.translate(0, 0.03, 0.02 + len / 2 - 0.035);
-      this.leather = new THREE.Mesh(g, new THREE.MeshStandardNodeMaterial({ color: 0x3a2214, roughness: 0.6 }));
+      // shared by length, one shared material: a new box + material per setWeapon leaked (engine CYCLE soak, batch 8)
+      const g = HOLSTER_GEO.get(len) ?? (() => { const g2 = new THREE.BoxGeometry(0.042, 0.05, len); g2.translate(0, 0.03, 0.02 + len / 2 - 0.035); HOLSTER_GEO.set(len, g2); return g2; })();
+      this.leather = new THREE.Mesh(g, HOLSTER_MAT ??= new THREE.MeshStandardNodeMaterial({ color: 0x3a2214, roughness: 0.6 }));
       this.leather.matrixAutoUpdate = false; this.leather.matrix.copy(this.holsterM); this.leather.castShadow = true;
       this.holsterBone!.add(this.leather);
     }
@@ -393,6 +394,8 @@ export class WeaponRig {
   }
 }
 
+const HOLSTER_GEO = new Map<number, THREE.BufferGeometry>();
+let HOLSTER_MAT: THREE.MeshStandardNodeMaterial | null = null;
 /** Knuckle frame of a hand in its own local space: f along the metacarpals, a across toward the index. */
 export function handAxes(bones: THREE.Bone[], side: 'l' | 'r') {
   const h = bones[JI[`hand_${side}`]]; h.updateMatrixWorld(true);
@@ -424,13 +427,13 @@ export function handProp(kind: HandPropKind, bones: THREE.Bone[]): THREE.Object3
   if (kind === 'broom') {
     // aimed each frame from the fist to the pavement (aimBroom): the stick along -y of its own group
     const b = new THREE.Group(); b.name = 'broom';
-    const stick = new THREE.CylinderGeometry(0.013, 0.013, 1.32, 8); stick.translate(0, -0.36, 0);
-    b.add(new THREE.Mesh(stick, pm('wood', 0x8a6a44)));
-    const head = new THREE.BoxGeometry(0.3, 0.07, 0.06); head.translate(0, -1.02, 0); b.add(new THREE.Mesh(head, pm('bristle', 0x9a8250, 0.95)));
+    // shared geometry (pg): a new pair per holdProp leaked on every near-ring action change (engine CYCLE soak, batch 8)
+    b.add(new THREE.Mesh(pg('broomStick', () => { const g2 = new THREE.CylinderGeometry(0.013, 0.013, 1.32, 8); g2.translate(0, -0.36, 0); return g2; }), pm('wood', 0x8a6a44)));
+    b.add(new THREE.Mesh(pg('broomHead', () => { const g2 = new THREE.BoxGeometry(0.3, 0.07, 0.06); g2.translate(0, -1.02, 0); return g2; }), pm('bristle', 0x9a8250, 0.95)));
     b.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
     return b; // parented by the caller (the character root), not the hand
   } else if (kind === 'cards') {
-    for (let i = 0; i < 5; i++) { const c = new THREE.BoxGeometry(0.062, 0.0008, 0.088); c.translate(0, 0, 0.03); c.rotateY((i - 2) * 0.18); c.translate(0, 0.022 + i * 0.001, 0.01); add(c, pm('card', 0xeee8dc, 0.5)); }
+    for (let i = 0; i < 5; i++) add(pg(`card${i}`, () => { const c = new THREE.BoxGeometry(0.062, 0.0008, 0.088); c.translate(0, 0, 0.03); c.rotateY((i - 2) * 0.18); c.translate(0, 0.022 + i * 0.001, 0.01); return c; }), pm('card', 0xeee8dc, 0.5));
   } else if (kind === 'notepad') {
     add(pg('pad', () => { const g = new THREE.BoxGeometry(0.08, 0.01, 0.12); g.translate(0, 0.024, -0.01); return g; }), pm('pad', 0xd8d0b4, 0.8));
   } else if (kind === 'frank') {
