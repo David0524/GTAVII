@@ -495,8 +495,11 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const sH = max(patG.y, float(0.2)), sLen = max(patG.w, float(0.3));
   const sV = clamp(uvG.y.div(sH), 0, 1), sEnd = smoothstep(0, min(sLen.mul(0.3), float(0.5)), uvG.x).mul(smoothstep(0, min(sLen.mul(0.3), float(0.5)), sLen.sub(uvG.x)));
   const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
-  const smokeOp = smoothstep(0, 1, sV).mul(sEnd).mul(sN.mul(0.25).add(0.75));
-  const smokeCol = vec3(0.17, 0.12, 0.05).mul(lampPower.mul(0.8).add(0.3));   // not litG: the baked light on vertical glass-pass quads comes out NaN (the decal vanished)
+  // v2 (oversight 9 Dec: "barely visible"; measured ~8% at mid-band): a fuller rise toward the ceiling, up to 60%, warmer
+  const smokeOp = pow(sV, float(0.7)).mul(sEnd).mul(sN.mul(0.25).add(0.75)).mul(0.6);
+  // a stain only darkens: a fixed dark nicotine brown, never scaled up by the lamp level (above 1 it came out lighter than
+  // the lit wall it sat on, which is why the decal looked absent)
+  const smokeCol = vec3(0.075, 0.055, 0.025);
   // 33 clear plastic slipcover (oversight: "red sofa, plastic over it"). v2 (9 Dec, "reads lavender-grey"): fresnel rim
   // only. The rim is (1 - |n.v|)^8, so face-on opacity is ~0 and the sofa's own colour comes through untouched; the creases
   // glint only where the rim already is. The colour is a reflection of the lamps (no constant white base); shaded by
