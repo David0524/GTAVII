@@ -16,6 +16,7 @@ import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMesh } from './heads/scalpHair';
+import { mhHairFor, mhHairMesh } from './build/mhHair';
 import { neckProfile, neckSampler, builtNeckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
@@ -71,6 +72,7 @@ const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
 
+const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
 /** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
 const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
 export class Character {
@@ -161,7 +163,7 @@ export class Character {
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...mg } : mg);
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg } : mg);
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
@@ -208,6 +210,18 @@ export class Character {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
         hair.name = 'hair';
+        // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
+        // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours)
+        const mhId = (this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5);
+        const mg2 = mhId && !(typeof location !== 'undefined' && location.search.includes('ourcards')) ? readyGarment(mhId) : undefined;
+        if (mg2 && this.asm.fitBody) {
+          const fit = fitGarment(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+          const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
+          const conf = conformHairTo({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT).position; // a few mm proud: the forehead poked through the hairline
+          hair.geometry.dispose();
+          hair = mhHairMesh(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
+          this.asm.hairNear = null;
+        }
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)

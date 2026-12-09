@@ -269,3 +269,4 @@ first:
 
 `public/vehicles/ktx2/coat.{512,1024}.ktx2` is our generated coat-grain map (hair strokes), encoded with the engine's
 `tools/textures/ktx2.ts` (UASTC data). No licence applies.
+| MakeHuman system hair `afro01, bob01, bob02, braid01, long01, ponytail01, short01-04` (public/characters/rbh) | CC0 1.0 | makehuman_system_assets_cc0.zip (files.makehumancommunity.org, downloaded 2026-12-03), hair/*: each .mhclo header read 2026-12-09: "This asset was explicitly released as CC0 in september 2020"; textures resized to 1024² RGBA by tools/characters/build-mh-hair.ts | Authored card hair for the cast with baked heads (oversight boards 99-101: procedural cards read as straw/cut paper) |

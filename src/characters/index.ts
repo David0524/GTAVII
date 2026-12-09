@@ -11,6 +11,7 @@
  */
 import { loadGarment, loadGarmentData } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
+import { mhHairFor } from './build/mhHair';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
@@ -182,6 +183,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         castHeadIds.add(id);
         const asset = await heads.load(id).catch(() => null);
         castHeads.set(e.id, asset ? { asset, tint: own ? [1, 1, 1] : tintFor(asset, app.skin.tone) } : null);
+        // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
+        const hid = own ? mhHairFor(app.hair.style, app.sex < 0.5) : null;
+        if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: opts.renderer }).catch((err) => console.warn('characters: hair', hid, err));
       })).then(() => undefined);
     },
     setGround(fn) { ground = fn; },
