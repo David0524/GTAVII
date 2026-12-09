@@ -21,6 +21,12 @@ import { sampleAt } from '../../src/sim/geom.ts';
 import { setTerrainData } from '../../src/shared/terrain.ts';
 import { Gameplay } from '../../src/gameplay/index.ts';
 
+/** a - b for flat or one-level-nested numeric counters (sim.debugContraflow: considered, taken, rejected{reason}) */
+function diffCounters(a: any, b: any): Record<string, number> {
+  const out: Record<string, number> = {};
+  const walk = (x: any, y: any, pre: string) => { for (const k of Object.keys(y ?? {})) { const v = y[k], u = x?.[k]; if (typeof v === 'number') { const d = v - (typeof u === 'number' ? u : 0); if (d) out[pre + k] = d; } else if (v && typeof v === 'object') walk(u, v, `${pre}${k}.`); } };
+  walk(a, b, ''); return out;
+}
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DATA = path.join(ROOT, 'public/data');
 const args = process.argv.slice(2);
@@ -63,6 +69,8 @@ async function run(k: number) {
   gp.setContext({ vehicle: { id: 'stolen', vclass: 'sedan', colour: '#5a3a22' }, speed: 0, vehicleYaw: 0 });
   gp.crime('carjack', { noise: 20 });
   let wrongWay = 0, wrongWaySaved = 0; (sim as any).on?.('policeWrongWay', (e: any) => { wrongWay++; wrongWaySaved += e.saved ?? 0; });
+  // sim's contraflow counters (88d37362) are module-wide and cumulative: diff them per run
+  const cf0: Record<string, number> = JSON.parse(JSON.stringify((sim as any).debugContraflow?.() ?? {}));
   let tailSum = 0, tailN = 0;
   let pedsStruck = 0; gp.on('crimeWitnessed', (e: any) => { if (e.crime.kind === 'hit_and_run' || e.crime.kind === 'homicide') pedsStruck++; });
 
@@ -105,7 +113,7 @@ async function run(k: number) {
     }
   }
   return { run: k, start: [Math.round(sx), Math.round(sz)], pursuitAt: pursuitAt === null ? null : +pursuitAt.toFixed(1), seenShare: +(seen / (MINUTES * 60)).toFixed(2), intercepts,
-    closest: Math.round(closest), meanTailM: tailN ? Math.round(tailSum / tailN) : null, wrongWay, wrongWaySavedM: Math.round(wrongWaySaved), deadEnds, gotAwayAt: lostAt === null ? null : +lostAt.toFixed(1), finalPhase: gp.policeSys.phase('player'), phases, maxUnits, roles,
+    closest: Math.round(closest), meanTailM: tailN ? Math.round(tailSum / tailN) : null, wrongWay, wrongWaySavedM: Math.round(wrongWaySaved), contraflow: diffCounters(cf0, (sim as any).debugContraflow?.() ?? {}), deadEnds, gotAwayAt: lostAt === null ? null : +lostAt.toFixed(1), finalPhase: gp.policeSys.phase('player'), phases, maxUnits, roles,
     gpMsPerFrame: +(gpMs / N).toFixed(2), reports: gp.policeSys.reports.length, pedsStruck };
 }
 
@@ -122,6 +130,7 @@ const summary = {
   pedsStruck: results.reduce((s, r) => s + r.pedsStruck, 0),
   meanTailM: (() => { const a = results.map((r) => r.meanTailM).filter((x): x is number => x !== null); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null; })(),
   wrongWayRuns: results.reduce((s, r) => s + r.wrongWay, 0),
+  contraflow: results.reduce((acc: Record<string, number>, r: any) => { for (const [k, v] of Object.entries(r.contraflow ?? {})) acc[k] = (acc[k] ?? 0) + (v as number); return acc; }, {}),
   limits: 'player car is kinematic (ignores traffic, lights, collisions and pedestrians, so it runs some down and the chase escalates; never slows to turn); police cars drive the sim lane graph',
 };
 console.log(JSON.stringify(summary, null, 1));
