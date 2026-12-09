@@ -56,7 +56,7 @@ function hoist(k: Kit, x: number, z: number, crank: boolean) {
  */
 function lobbyV4(k: Kit, lobby: number, x0: number, x1: number, zl: number, H: number, cars: number[]) {
   const z0 = WALL_T, cx = (x0 + x1) / 2, cz = (z0 + zl) / 2;
-  k.fillOf(lobby, 0.25);
+  k.fillOf(lobby, 0.25, 0.45);   // and the street spill through the doors at 45%, so the lantern pools carry dusk
   // the wainscot on both side walls: panels 1.2 m wide between the openings (skip the directory and the desk spans)
   for (const [wx, n] of [[x0, 1], [x1, -1]] as [number, number][]) {
     for (let z = z0 + 0.8; z < zl - 0.9; z += 1.25) {

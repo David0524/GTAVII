@@ -191,7 +191,7 @@ export function pigeonCoop(k: Kit, x: number, y: number, z: number, w = 3.4, r: 
 const DOOR_PAINT = [tint(M.woodDark, '#4a1e1a'), tint(M.woodDark, '#22301f'), tint(M.woodDark, '#3a2618'), tint(M.steel, '#3a3e3c'), tint(M.woodDark, '#5a3a22'), tint(M.woodDark, '#1e2830')];   // dark wood and painted steel
 function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, hx1: number, zs: number, z0: number, ground: boolean, doorZ: number[]) {
   const pv = k.cur, wr = k.wr, H = fh - 0.25, cx = (hx0 + hx1) / 2;
-  k.use(cell); k.fillOf(cell, 0.42);
+  k.use(cell); k.fillOf(cell, ground ? 0.62 : 0.42);
   const free = (z: number, w: number) => doorZ.every((d) => Math.abs(d - z) > 0.45 + w / 2 + 0.1) && z - w / 2 > z0 + 0.3 && z + w / 2 < zs - 0.3;
   // a worn lane down the middle of the corridor (wear decal)
   { const lw = 0.7, L = zs - z0 - 0.6; k.quad([cx - lw / 2, y0 + 0.0015, z0 + 0.3], [0, 0, L], [lw, 0, 0], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -lw / 2] }); }
@@ -215,6 +215,16 @@ function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, h
     k.quad([ox, y - h / 2 - 0.015, z + side * (w / 2 + 0.015)], [0, 0, -side * (w + 0.03)], [0, h + 0.03, 0], [n, 0, 0], tint(M.plasterCream, '#ece4d0'), { tess: 99 });   // the curled paint edge, pale
     k.quad([ox + n * 0.002, y - h / 2, z + side * (w / 2)], [0, 0, -side * w], [0, h, 0], [n, 0, 0], tint(M.plasterCream, '#7a6e5c'), { tess: 99 });   // the bare plaster, darker
   }
+  // one sure patch on the x1 wall a few metres in, where the corridor camera looks (oversight: 'peeling still doesn't show')
+  for (const zt of [z0 + (zs - z0) * 0.28, z0 + (zs - z0) * 0.4, z0 + (zs - z0) * 0.55]) if (free(zt, 0.45)) {
+    const w = 0.4, h = 0.34, y = y0 + 1.72, ox = hx1 - 0.003;
+    k.quad([ox, y - h / 2 - 0.02, zt - w / 2 - 0.02], [0, 0, w + 0.04], [0, h + 0.04, 0], [-1, 0, 0], tint(M.plasterCream, '#ece4d0'), { tess: 99 });
+    k.quad([ox - 0.002, y - h / 2, zt - w / 2], [0, 0, w], [0, h, 0], [-1, 0, 0], tint(M.plasterCream, '#6e6252'), { tess: 99 });
+    k.quad([ox - 0.003, y - h / 2 - 0.12, zt - 0.05], [0, 0, 0.1], [0, 0.12, 0], [-1, 0, 0], tint(M.plasterCream, '#6e6252'), { tess: 99 });   // a drip of it lower down
+    break;
+  }
+  // ground floor: a bulb inside the inner door so the hex tile reads (the street end was the only source)
+  if (ground) P.bareBulb(k, cx, z0 + 1.3, y0 + H, 1.5);
   // a moulded dado rail on both walls (a bead over a flat), broken at the door casings
   for (const [wx, n] of [[hx0, 1], [hx1, -1]] as [number, number][]) { let za = z0 + 0.05;
     for (const e of [...doorZ.map((d) => [d - 0.55, d + 0.55]), [zs - 0.05, zs]].sort((a, b) => a[0] - b[0])) { if (e[0] - za > 0.2) { k.box(Math.min(wx, wx + n * 0.022), y0 + 1.17, za, Math.max(wx, wx + n * 0.022), y0 + 1.23, e[0], tint(M.woodDark, '#2a2018'), { occlude: false }); k.box(Math.min(wx, wx + n * 0.035), y0 + 1.2, za, Math.max(wx, wx + n * 0.035), y0 + 1.225, e[0], tint(M.woodDark, '#3a2c20'), { occlude: false }); } za = e[1]; } }

@@ -127,7 +127,7 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.35 + 0.5 * day), toneMapped: true, fog: false }));
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.835 * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
       }

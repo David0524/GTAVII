@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -230,7 +230,7 @@ export class Kit {
   /** tag a cell as belonging to a child unit (content/interiors.json `parent`), so inside() can report the child's id */
   unitOf(c: number, id: string) { if (this.cells[c]) this.cells[c].unit = id; return this; }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
-  fillOf(c: number, v: number) { if (this.cells[c]) this.cells[c].fill = v; return this; }
+  fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
   /**
    * Story-state decor: geometry built in fn goes into a variant cell of the current cell, shown by the runtime only while
@@ -768,8 +768,8 @@ export class Kit {
     // apartment hardware (walk-up halls): a scuffed kick plate, a peephole, extra lock cylinders above the knob, both faces
     if (o.hw) for (const zs of [1, -1]) {
       if (o.hw.kick) mb.quad([zs > 0 ? 0.04 : w - 0.04, 0.02, zs * (t + 0.004)], [zs * (w - 0.08), 0, 0], [0, 0.24, 0], [0, 0, zs], o.hw.kick, 99);
-      if (o.hw.peep) mb.quad([w / 2 - (zs > 0 ? 0.015 : -0.015), 1.5, zs * (t + 0.006)], [zs * 0.03, 0, 0], [0, 0.03, 0], [0, 0, zs], M.chrome, 99);
-      for (let q = 0; q < (o.hw.locks ?? 0); q++) mb.quad([w - (zs > 0 ? 0.125 : 0.085), 1.12 + q * 0.13, zs * (t + 0.01)], [zs * 0.04, 0, 0], [0, 0.06, 0], [0, 0, zs], tint(M.chrome, q % 2 ? '#8a7a5a' : '#b0aaa0'), 99);
+      if (o.hw.peep) mb.quad([w / 2 - (zs > 0 ? 0.012 : -0.012), 1.5, zs * (t + 0.003)], [zs * 0.024, 0, 0], [0, 0.024, 0], [0, 0, zs], tint(M.chrome, '#4a4438'), 99);
+      for (let q = 0; q < (o.hw.locks ?? 0); q++) mb.quad([w - (zs > 0 ? 0.115 : 0.085), 1.12 + q * 0.13, zs * (t + 0.003)], [zs * 0.03, 0, 0], [0, 0.045, 0], [0, 0, zs], tint(M.chrome, q % 2 ? '#5a4a32' : '#6a6458'), 99);   // small, dull: they read as lock plates, not stickers
     }
     const out = mb.finish();
     if (glazed) {
@@ -784,7 +784,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

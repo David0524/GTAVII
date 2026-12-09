@@ -29,6 +29,8 @@ export interface CellOut {
   screenLit?: boolean;
   /** bake: scale on the cell's bounce fill and warm floor (below 1: darker between practicals, stronger pools) */
   fill?: number;
+  /** bake: scale on the window (daylight / street) channel; below 1 lets the cell's practicals dominate at dusk */
+  win?: number;
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;

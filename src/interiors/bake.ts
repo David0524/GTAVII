@@ -204,7 +204,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     }
     if (con && ny > 0.5) ao *= con.at(x, y, z);
     AO[v] = ao;
-    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky + scr) * ao;
+    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky * (c.win ?? 1) + scr) * ao;
     sumR += r; sumG += g; sumB += bl;
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
