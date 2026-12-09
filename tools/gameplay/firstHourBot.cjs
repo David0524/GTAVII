@@ -42,10 +42,12 @@ const RSS_CAP_MB = Number(process.env.BOT_RSS_CAP_MB || 11000);
 const chromeRssMb = () => { try { const out = require('child_process').execSync("ps -eo rss,comm | grep -i chrome | awk '{s+=$1} END {print s}'").toString().trim(); return Math.round(Number(out || 0) / 1024); } catch { return null; } }; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
 
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
-  const killSrv = () => { try { process.kill(-srv.pid); } catch {} };
+  // BOT_URL: play a deployed build (e.g. the live site) instead of a local vite preview of <W>/dist
+  const BASE = process.env.BOT_URL ? process.env.BOT_URL.replace(/\/?$/, '/') : `http://localhost:${PORT}/`;
+  const srv = process.env.BOT_URL ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
+  const killSrv = () => { try { if (srv) process.kill(-srv.pid); } catch {} };
   process.on('exit', killSrv);
-  for (let i = 0; i < 90; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
+  for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({ args });
   const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
@@ -260,7 +262,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // ------------------------------------------------------------------ the hour
   let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
   try {
-  await p.goto(`http://localhost:${PORT}/${QS()}`, { timeout: 180000 });
+  await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
@@ -284,7 +286,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   if (!m1ok && m1?.window) {
     // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
     const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
-    await p.goto(`http://localhost:${PORT}/${QS(`time=${at}`)}`, { timeout: 180000 });
+    await p.goto(`${BASE}${QS(`time=${at}`)}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).catch(() => {});
     await sleep(2000); await p.getByText('New game', { exact: true }).first().click().catch(() => {}); await sleep(3000); await handleModals();
     await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).catch(() => {}); await lock();
