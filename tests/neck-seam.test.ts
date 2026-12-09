@@ -37,3 +37,30 @@ for (const id of CAST) {
     assert.equal(r.visible, 0, `${id}: ${r.visibleHead} head + ${r.visibleBody} body edges visible (per camera ${r.perCam.join(',')})`);
   });
 }
+
+/**
+ * Tone (oversight, board 103: "add a tone/texture metric so tone breaks like Albertine's throat fail it, not just open
+ * geometry"). Each character at 85 mm, front and 3/4 (&tone=1): along the head's bottom edge where the camera sees skin
+ * 5 and 8 mm either side of it, the CIE76 ΔE between 7×7 px means 5 mm above and below the edge. The median must stay
+ * under 4 (about the just-noticeable step on skin) wherever at least 4 such probes exist.
+ */
+const TONE_OPEN = new Set(['char.albertine_cho', 'char.mi_sook_baek', 'char.mei_lin_chow']); // measured 7-28 ΔE (board 105)
+let tone: Record<string, { n: number; seamMed: number }[]> | null = null;
+function runTone() {
+  if (tone) return tone;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tone-'));
+  const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
+  let up = false; try { execFileSync('curl', ['-sf', '-o', '/dev/null', base], { timeout: 5000 }); up = true; } catch { /* shot.ts starts one */ }
+  const urls: string[] = [], outs: string[] = [];
+  CAST.forEach((_, i) => { for (const q of [0, 1]) { urls.push(`/?characters=1&scene=cast&t=1&seamcheck=1&tone=1&zoom=p85&focus=${i}&q=${q}&ids=${CAST.join(',')}`); outs.push(path.join(dir, `t${i}_${q}.png`)); } });
+  execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', urls.join('|'), '--out', outs.join('|'), '--w', '480', '--h', '600', '--timeout', '600000'], { stdio: 'ignore', timeout: 1500000 });
+  tone = {};
+  for (const o of outs) for (const t of (JSON.parse(fs.readFileSync(o.replace(/\.png$/, '.json'), 'utf8')).tone ?? []) as { hero: string; n: number; seamMed: number }[]) if (t.n > 0) (tone[t.hero] ??= []).push(t);
+  return tone;
+}
+for (const id of CAST) {
+  test(`neck seam tone: ${id} has no visible tone break at the seam (ΔE < 4)`, { todo: TONE_OPEN.has(id) ? 'known open (board 105)' : undefined }, () => {
+    const views = (runTone()[id] ?? []).filter((v) => v.n >= 4);
+    for (const v of views) assert.ok(v.seamMed < 4, `${id}: median ΔE ${v.seamMed} across the seam (${v.n} probes)`);
+  });
+}

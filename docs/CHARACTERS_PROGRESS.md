@@ -2302,3 +2302,20 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Cho's 1970s set and bun under the pillbox.
   - A tone/texture metric in the seam test (oversight's new ask).
 - npm test: 24 pass, 0 fail, 2 todo.
+
+### Seam tone metric (oversight on board 103) — board 105 (numbers only)
+- **Method.** `&seamcheck=1&tone=1` takes probes along the baked head's bottom edge, kept only where ray hits show *skin* 5 and 8 mm above and below the edge (not a collar). The frame is rendered to a 600 px target. For each probe, the CIE76 ΔE is taken between 7×7 px means 5 mm above and below the edge. `&seamcheck=show` draws the probes as green dots.
+- **Test.** `tests/neck-seam.test.ts` adds: median ΔE < 4 (about a just-noticeable step on skin) at front and 3/4, wherever ≥ 4 probes exist.
+- **Measured.** Seam medians (front / 3/4):
+
+  | Character | ΔE | Status |
+  |---|---|---|
+  | Odessa | 0.7 / 0.6 | passes |
+  | Albertine | 7.2 / 8.4 | **fails** (todo) |
+  | Mei-lin | 15 / 28 (3 probes) | todo |
+  | Mi-sook | 23 / 25 (3 probes) | unmeasured at ≥ 4 |
+  | Marjorie | no skin-both-sides probes (high collar) | unmeasured |
+
+- **Tried and dropped.** Control pairs across the seam (jaw shadow) and along it (the side flaps) masked the step, so the test uses the absolute ΔE.
+- **The fix it now measures.** Albertine's line is a darker, textured head neck over lighter, grainy chest skin. That needs a tone-matched weld: the head's fade band takes the body's albedo and its grain.
+- npm test: 26 pass, 0 fail, 5 todo.
