@@ -21,9 +21,9 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
-import { dressPenn, dressPennV3 } from './pennDress';
+import { dressPenn, dressPennV3, graffiti, waterStreaks } from './pennDress';
 
-const TERRAZZO = tint(M.terrazzo, '#a8a294');
+const TERRAZZO = tint(M.terrazzo, '#a8a294', { p: 1 });   // v4: the muted terrazzo (finer, quieter chips)
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
 const PLASTER = tint(M.plasterCream, '#c8c0a8');
 const EGGCRATE = tint(M.acoustic, '#b8b4a8');
@@ -102,7 +102,7 @@ function genPennStationBody(c: GenCtx) {
   k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
   // ------------------------------------------------ main concourse
   const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
-  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1);
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.6);   // v4: troffer pools on the concourse floor
   k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
   const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
   k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -210,6 +210,12 @@ function genPennStationBody(c: GenCtx) {
   const p1 = k.cell('penn_7th_ave_passage', [pass.x0, yC, pz0, pass.x1, yU + 2.8, pz1], -1);
   k.portalRect(main, p1, pass.x0, mz1, pass.x1, mz1, yC, yC + 2.8);
   k.room(pass.x0, pz0, pass.x1, pzS, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, {}, { collide: true, skip: ['z0', 'z1'] });
+  // v4: the passage after dark: water streaks from the ceiling joints, tags clustered at the stair and the far end, pools
+  k.fillOf(p1, 0.5);
+  for (const [wx, nx] of [[pass.x0, 1], [pass.x1, -1]] as [number, number][]) {
+    waterStreaks(k, wx, nx, pz0 + 2, pzS - 2, yC + 2.75, k.low ? 2 : 10);
+    if (!k.low) for (const [a, b] of [[pzS - 10, pzS - 3], [pz0 + 30, pz0 + 38], [pz0 + 80, pz0 + 88]] as [number, number][]) graffiti(k, 'x', wx, nx, a, b, yC + 0.3, yC + 2.0, 2);
+  }
   k.stair((pass.x0 + pass.x1) / 2, pzS, 0, 1, pass.x1 - pass.x0 - 0.2, yC, yU, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
   for (const [wx, side] of [[pass.x0, -1], [pass.x1, 1]] as [number, 1 | -1][]) k.wall(wx, pzS, wx, pzS1, yC, yU + 2.8, WALLTILE, side === -1 ? 1 : -1, [], { collide: true });
   k.ceiling(pass.x0, pzS, pass.x1, pzS1, yU + 2.8, EGGCRATE);
@@ -219,7 +225,7 @@ function genPennStationBody(c: GenCtx) {
     if (z > pzS - 3 && z < pzS1 + 3) continue;
     const y = z < pzS ? yC : yU, wx = r.chance(0.5) ? pass.x0 + 0.02 : pass.x1 - 0.02, sgn = wx < (pass.x0 + pass.x1) / 2 ? 1 : -1;
     k.box(Math.min(wx, wx + sgn * 0.04), y + 0.1, z - 1.6, Math.max(wx, wx + sgn * 0.04), y + 2.4, z + 1.6, tint(M.steel, '#5a5850'), { occlude: false });
-    for (let yy = y + 0.2; yy < y + 2.4; yy += k.low ? 0.36 : 0.12) k.box(Math.min(wx, wx + sgn * 0.05), yy, z - 1.6, Math.max(wx, wx + sgn * 0.05), yy + 0.02, z + 1.6, tint(M.steel, '#4a4840'), { occlude: false });
+    for (let yy = y + 0.2; yy < y + 2.4; yy += k.low ? 0.48 : 0.12) k.box(Math.min(wx, wx + sgn * 0.05), yy, z - 1.6, Math.max(wx, wx + sgn * 0.05), yy + 0.02, z + 1.6, tint(M.steel, '#4a4840'), { occlude: false });
     k.artSlot('sign', wx + sgn * 0.06, y + 2.55, z, 2.4, 0.3, sgn, 0, undefined, r.pick(['brand.chock_nerves', 'brand.the_commuter_s_counter', 'brand.mr_lucky_s_lunch', 'brand.ny_tomes']));
   }
   for (let z = pz0 + 4; z < pz1; z += 7) { const y = z < pzS ? yC : z < pzS1 ? -99 : yU; if (y > -50) P.fluorescent(k, (pass.x0 + pass.x1) / 2, z, y + 2.8, 1.22, 1.3, Math.PI / 2, r.chance(0.3) ? 1 : 0); }
@@ -322,6 +328,21 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   k.tess = tessT;
   k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  // v4: tag clusters across both track walls, dim work lights along the beds (rails and ties catch light), a signal head
+  // with red and green points at each tunnel mouth; the cell's bounce fill cut so the platform tubes pool
+  k.fillOf(plat, 0.65);
+  for (const [wz, nz] of [[isl0 - tw, 1], [isl1 + tw, -1]] as [number, number][]) {
+    for (let x = px0 + 4; x < px1 - 6; x += k.low ? 30 : 13) graffiti(k, 'z', wz, nz, x, x + 6, yp - 0.9, yp + 1.85, k.low ? 1 : 3);
+    const lz = wz + nz * 1.5; for (let x = px0 + 3; x < px1; x += 10) k.light(x, yp - 0.2, lz, [0.85, 0.82, 0.7], 0.45, 'bulb');
+    for (const [ex, dir] of [[px0 + 0.8, 1], [px1 - 0.8, -1]] as [number, number][]) {
+      const sz = wz + nz * 0.45, sy = yp - 1.2;
+      k.box(ex - 0.04, sy, sz - 0.04, ex + 0.04, sy + 2.2, sz + 0.04, tint(M.steel, '#2a2a26'), { occlude: false });
+      k.box(ex - 0.08, sy + 1.8, sz - 0.1, ex + 0.08, sy + 2.3, sz + 0.1, tint(M.black, '#121210'), { occlude: false });
+      for (const [yy, c, e] of [[sy + 2.18, '#ff3a2a', [1.0, 0.2, 0.15]], [sy + 1.95, '#3aff6a', [0.2, 1.0, 0.4]]] as [number, string, [number, number, number]][]) {
+        k.box(ex + dir * 0.08, yy - 0.035, sz - 0.035, ex + dir * 0.09, yy + 0.035, sz + 0.035, tint(M.bulb, c, { e: 2.0 }), { occlude: false });
+        k.light(ex + dir * 0.25, yy, sz, e, 0.18, 'bulb'); }
+    }
+  }
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
   // platform ends: a tiled end wall over the island, black tunnel mouths over the tracks (solid boxes: no sky either way)
   for (const [ex, side] of [[px0, 1], [px1, -1]] as [number, 1 | -1][]) {

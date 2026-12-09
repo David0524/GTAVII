@@ -19,7 +19,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import * as FS from './foreshadow';
-import { dressStationHall, paperLitter, wallGrime } from './pennDress';
+import { dressStationHall, paperLitter, wallGrime, graffiti, waterStreaks } from './pennDress';
 import { W as WEAR } from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 
@@ -28,45 +28,6 @@ const BAND = tint(M.subway, '#8a6a3a');          // the mosaic band (ochre on th
 const GRIME_FLOOR = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
-/**
- * v4 (9 Dec): 1974 marker and spray tags on a wall plane (x = wx, facing nx): each tag a scrawled random-walk stroke with
- * loops and a drip or two, in the era's colours (black marker, red, a silver-chrome outline, blue). Decal quads 4 mm proud.
- */
-const TAG_COLS = ['#141414', '#141414', '#a82a22', '#b8b8b0', '#2a3a8a', '#141414'];
-/** A stroke alphabet for tags (unit box, y up): invented letter runs plus a street number, never a real writer's name. */
-const GLYPH: Record<string, number[][][]> = {
-  A: [[[0, 0], [0.5, 1], [1, 0]], [[0.25, 0.5], [0.75, 0.5]]], E: [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.5], [0.7, 0.5]]],
-  K: [[[0, 0], [0, 1]], [[1, 1], [0, 0.45], [1, 0]]], S: [[[1, 1], [0, 1], [0, 0.5], [1, 0.5], [1, 0], [0, 0]]],
-  T: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]], O: [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]], R: [[[0, 0], [0, 1], [1, 1], [1, 0.5], [0, 0.5], [1, 0]]],
-  N: [[[0, 0], [0, 1], [1, 0], [1, 1]]], Z: [[[0, 1], [1, 1], [0, 0], [1, 0]]], L: [[[0, 1], [0, 0], [1, 0]]], M: [[[0, 0], [0, 1], [0.5, 0.5], [1, 1], [1, 0]]],
-  '1': [[[0.3, 0.8], [0.5, 1], [0.5, 0]]], '7': [[[0, 1], [1, 1], [0.3, 0]]], '4': [[[0.8, 0], [0.8, 1], [0, 0.35], [1, 0.35]]], '3': [[[0, 1], [1, 1], [0.4, 0.55], [1, 0.4], [0.8, 0], [0, 0]]],
-};
-const TAG_L = 'AEKSTORNZLM', TAG_N = '1743';
-function graffiti(k: Kit, wx: number, nx: number, za: number, zb: number, y0: number, y1: number, n: number) {
-  const wr = k.wr, ox = wx + nx * 0.004;
-  for (let t = 0; t < n; t++) {
-    const col = tint(M.black, wr.pick(TAG_COLS)), out = wr.chance(0.5) ? tint(M.black, wr.pick(['#141414', '#c8c8c0', '#2a3a8a'])) : null, sw0 = wr.range(0.06, 0.11), lh = wr.range(0.28, 0.48), lw = lh * wr.range(0.55, 0.75), slant = wr.range(0.1, 0.35);
-    const word = Array.from({ length: wr.int(3, 5) }, () => TAG_L[wr.int(0, TAG_L.length - 1)]).join('') + (wr.chance(0.6) ? ' ' + Array.from({ length: wr.int(2, 3) }, () => TAG_N[wr.int(0, TAG_N.length - 1)]).join('') : '');
-    const len = word.length * lw * 1.25, cz = wr.range(za + 0.2, Math.max(za + 0.3, zb - len - 0.2)), cy = wr.range(y0 + 0.2, y1 - lh - 0.1);
-    // read left to right for someone facing the wall: their right is -z on a +x-facing wall, so mirror the run within its span
-    const mz = (zz: number) => (nx > 0 ? 2 * cz + len - zz : zz);
-    // fat marker: the width wanders stroke to stroke; two-colour tags get a wider outline stroke laid first, 1 mm behind
-    const seg = (az0: number, ay: number, bz0: number, by: number) => { const az = mz(az0), bz = mz(bz0), dz = bz - az, dy = by - ay, l = Math.hypot(dz, dy) || 1, sw = sw0 * wr.range(0.7, 1.25);
-      const put = (w: number, m: typeof col, o: number) => { const qz = (-dy / l) * w, qy = (dz / l) * w; k.quad([ox - nx * o, ay - qy / 2, az - qz / 2], [0, by - ay, bz - az], [0, qy, qz], [nx, 0, 0], m, { tess: 99 }); };
-      if (out) put(sw * 1.7, out, 0.001); put(sw, col, 0); };
-    if (wr.chance(0.35)) k.quad([ox - nx * 0.001, cy - 0.08, cz - 0.1], [0, lh + 0.16, 0], [0, 0, len + 0.2], [nx, 0, 0], tint(M.black, wr.pick(['#c8c8c0', '#d8d4c8', '#b03028'])), { tess: 99 });   // a throw-up fill behind
-    let z = cz;
-    for (const ch of word) {
-      const g = GLYPH[ch]; if (g) for (const stroke of g) for (let q = 0; q + 1 < stroke.length; q++) {
-        const [ax, ay] = stroke[q], [bx, by] = stroke[q + 1], j = () => wr.range(-0.04, 0.04);
-        seg(z + (ax + ay * slant + j()) * lw, cy + (ay + j()) * lh, z + (bx + by * slant + j()) * lw, cy + (by + j()) * lh);
-      }
-      if (g && wr.chance(0.2)) seg(z + lw * 0.5, cy, z + lw * 0.52, cy - wr.range(0.08, 0.2));   // a drip
-      z += lw * 1.25;
-    }
-    if (wr.chance(0.5)) seg(cz, cy - 0.08, z, cy - 0.06);   // the underline
-  }
-}
 /** Ageing on a poster (oversight: "aged and torn"): a torn-off corner showing the wall, a strip peeling, a grime wash at the foot. */
 function agedPoster(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number) {
   const r = k.wr, off = 0.004, T = tint(M.subway, '#c8c0a8'), D = tint(M.concrete, '#4a4438');
@@ -217,13 +178,10 @@ export function genHeraldSquare(c: GenCtx) {
   // v4: tags across the track walls (the station's 1974 skin), water streaks from the ceiling
   for (const [wx, nx] of [[px0 - 3.0, 1], [px1 + 3.0, -1]] as [number, number][]) {
     // clusters, not scattered words: dense and layered by the stair end and opposite the benches, a few strays between
-    for (const [ca, cb] of [[pz0 - 4, pz0 + 1.5], [pz0 + 0.5, pz0 + 5], [pz0 + 10, pz0 + 15.5], [pz0 + 20.5, pz0 + 25]] as [number, number][]) graffiti(k, wx, nx, ca, cb, yp - 0.9, yp + 1.9, k.low ? 2 : 4);
-    graffiti(k, wx, nx, pz0 + 26, pz0 + pLen - 1, yp - 0.9, yp + 1.9, k.low ? 1 : 2);
+    for (const [ca, cb] of [[pz0 - 4, pz0 + 1.5], [pz0 + 0.5, pz0 + 5], [pz0 + 10, pz0 + 15.5], [pz0 + 20.5, pz0 + 25]] as [number, number][]) graffiti(k, 'x', wx, nx, ca, cb, yp - 0.9, yp + 1.9, k.low ? 2 : 4);
+    graffiti(k, 'x', wx, nx, pz0 + 26, pz0 + pLen - 1, yp - 0.9, yp + 1.9, k.low ? 1 : 2);
     // water streaks (oversight: 'hard black bars'): a dark rust source under the ceiling, fading and narrowing as it runs down
-    for (let q = 0; q < (k.low ? 4 : 9); q++) { const z = k.wr.range(pz0 - 4, pz0 + pLen - 1), w = k.wr.range(0.25, 0.6), h = k.wr.range(0.8, 1.9), top = yp + Hp - 0.05;
-      k.wallBlob(wx + nx * 0.0025, nx, z, top - h * 0.62, w * 0.16, h * 0.4, tint(M.subway, '#a8a08a'), 0.3, 10);
-      k.wallBlob(wx + nx * 0.003, nx, z, top - h * 0.32, w * 0.3, h * 0.3, tint(M.subway, '#857a62'), 0.35, 12);
-      k.wallBlob(wx + nx * 0.0035, nx, z, top - 0.1, w * 0.5, 0.12, tint(M.subway, '#5e4a36'), 0.4, 12); }
+    waterStreaks(k, wx, nx, pz0 - 4, pz0 + pLen - 1, yp + Hp - 0.05, k.low ? 4 : 9);
   }
   k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
   k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
