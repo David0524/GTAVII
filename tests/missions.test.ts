@@ -105,3 +105,17 @@ test('side runtime: start from `where`, act list, weekday, rotate by visit, ques
   date = '1974-06-30'; await go(); // next Sunday
   assert.ok(log.includes('dlg dlg.b') && log.at(-1) === 'end passed', `second visit rotates: ${log.join(', ')}`);
 });
+
+test('enter_interior matches the room, not any interior within 60 m (M2 "11th floor" on 9F, gameplay gl4)', () => {
+  const m = missions.get([...missions.keys()].find((k) => missions.get(k)!.objectives.some((o) => o.marker === 'interior.corwin_floor11'))!)!;
+  const run = play(m), tgt = places.resolve(interiors.find((i: { id: string }) => i.id === 'interior.corwin_floor11').address)!;
+  const at = (where?: { ids: string[]; units: string[] }) => ({ x: tgt.x + 3, z: tgt.z, lead: 'char.teddy_arce', inCar: false, interior: 'sro', where });
+  const units = ['interior.corwin_9f', 'interior.corwin_floor11', 'interior.corwin_basement'];
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', at({ ids: ['interior.corwin_lobby', 'interior.corwin_9f', 'room_9F'], units })), false, '9F room');
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', at({ ids: ['interior.corwin_lobby', 'interior.corwin_lobby', 'lobby'], units })), false, 'lobby');
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', at({ ids: ['interior.corwin_lobby', 'interior.corwin_floor11', 'corr_11'], units })), true, '11th floor');
+  assert.equal(run.rt.inInterior('interior.corwin_lobby', at({ ids: ['interior.corwin_lobby', 'interior.corwin_lobby', 'lobby'], units })), true, 'hero itself');
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', at({ ids: ['u_1234', 'u_1234', 'shop'], units: [] })), true, 'untagged generic unit nearby: old 60 m rule');
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', { ...at(), interior: null }), false, 'outdoors');
+  assert.equal(run.rt.inInterior('interior.corwin_floor11', at()), true, 'host without where: old rule');
+});

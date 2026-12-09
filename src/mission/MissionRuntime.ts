@@ -53,7 +53,9 @@ export function normalizeSide(m: MissionDef): MissionDef {
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 export interface MissionHost {
-  player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null };
+  /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
+   *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
+  player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] } };
   clock(): { minutes: number; date: string };
   state(): NarrativeState;
   loadDialogue(id: string): Promise<{ lines: DialogueLine[] } | null>;
@@ -152,6 +154,18 @@ export class MissionRuntime {
     return true;
   }
 
+  /** Is the player inside the interior `ref`? Exact when the host reports where (a tagged room or the hero itself); a
+   *  room of this build the player isn't in, or another known interior, is a no. Otherwise (untagged generic unit) the
+   *  old rule: any interior within 60 m of the ref's address. */
+  inInterior(ref: string | undefined, p: ReturnType<MissionHost['player']>) {
+    if (!p.interior) return false;
+    const tgt = this.where(ref), near = !tgt || Math.hypot(tgt.x - p.x, tgt.z - p.z) < 60;
+    if (!ref || !p.where) return near;
+    if (p.where.ids.includes(ref)) return true;
+    if (p.where.units.includes(ref) || p.where.ids.some((id) => this.interiorsById.has(id))) return false;
+    return near;
+  }
+
   private where(ref?: string) { return ref ? this.places.resolve(this.interiorsById.get(ref)?.address ?? ref) : null; }
 
   /** Givers to show and talk to (gameplay.bindTalk). */
@@ -180,7 +194,7 @@ export class MissionRuntime {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
       } else if (m.start.type === 'auto' && d < 40) { this.begin(m); return; }
-      else if (m.start.type === 'enter_interior' && p.interior && d < 60) { this.begin(m); return; }
+      else if (m.start.type === 'enter_interior' && this.inInterior(m.start.at ?? m.start.marker, p)) { this.begin(m); return; }
     }
   }
 
@@ -291,7 +305,7 @@ export class MissionRuntime {
     }
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
-      case 'enter_interior': done = !!p.interior && (!tgt || near(60)); break;
+      case 'enter_interior': done = this.inInterior(o.to ?? o.at ?? o.marker, p); break;
       case 'wait':
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
         if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {

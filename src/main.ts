@@ -379,10 +379,13 @@ async function main() {
   const cashOf = (lead: string, fallback: number) => gp ? (gp.g.inv.of(lead) as { money: number }).money / 100 : fallback;
   // ---------------------------------------------------------------- interiors (streamed within ~30 m of the player)
   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
+  // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
+  let insideWhere: { ids: string[]; units: string[] } | undefined;
+  const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null } });
-    it.onBuilt.add((id) => world.setInteriorLive(id, true));
-    it.onUnloaded.add((id) => world.setInteriorLive(id, false));
+    it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
+    it.onUnloaded.add((id) => { world.setInteriorLive(id, false); unitsByBuild.delete(id); });
     // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
     // Model and look per slot role, from interiors' ask (2026-12-02); unknown roles are skipped.
     const SLOT_CARS: Record<string, { model: string; o: Record<string, unknown> }> = {
@@ -957,7 +960,7 @@ async function main() {
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
-      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, interior: insideKind }),
+      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, interior: insideKind, where: insideWhere }),
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
@@ -1227,6 +1230,7 @@ async function main() {
       if ((insideT -= dt) <= 0) {
         insideT = 0.2;
         const ins = interiors.inside(f.x, f.y, f.z), k = ins?.kind ?? null, key = ins ? `${k}|${ins.interiorId}|${/^interior\./.test(ins.cell) ? ins.cell : ''}` : null;
+        insideWhere = ins ? { ids: [ins.interiorId, ins.unit, ins.cell], units: unitsByBuild.get(ins.interiorId) ?? [] } : undefined;
         if (key !== insideKey) { insideKey = key; insideKind = k; audioGlue?.interior(k, ins?.roomVolume, ins && /^interior\./.test(ins.cell) ? ins.cell : ins?.interiorId); } // audio 18: id per hero; a child room (Velvet Moon auditorium, Corwin basement) is its cell
       }
     }
