@@ -61,7 +61,7 @@ export function genCorwin(c: GenCtx) {
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
   k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
-  k.slot('desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2);
+  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2, { prio: 1, tag: 'reading' });
   k.marker('shop', cx - 1.2, 0, (cz0 + cz1) / 2, 'front desk (rooms by the week)');
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
@@ -90,7 +90,9 @@ export function genCorwin(c: GenCtx) {
     if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0); }
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(NICOTINE, '#d8c8a0'), { occlude: false }); // paler patch where a picture hung
   }
-  k.slot('resident_lobby', x0 + 0.5, 0.42, WALL_T + 2.4, -Math.PI / 2);
+  // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
+  for (let q = 0; q < 2; q++) { const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break; for (const dz of [-0.45, 0.45]) k.slot('resident_lobby', x0 + 0.55, 0.45, z + dz, Math.PI / 2, { pose: 'sit', tag: q ? 'reading' : 'smoking' }); }
+  k.slot('resident_lobby', x0 + 1.3, 0.45, WALL_T + 0.75, Math.PI * 0.8, { pose: 'sit' }); k.slot('resident_lobby', x0 + 2.5, 0.45, WALL_T + 0.8, -Math.PI * 0.8, { pose: 'sit' });
   // two worn armchairs by the street window, angled at each other (UI m30 'lobby chair': permanent lobby furniture)
   P.armchair(k, { x: x0 + 1.3, z: WALL_T + 0.75, yaw: Math.PI * 0.8 }, tint(M.fabricRust, '#6a3a2a'));
   P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));

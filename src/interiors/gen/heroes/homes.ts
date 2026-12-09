@@ -338,7 +338,33 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
   s.dress(k, plan, c);
   if (s.v4) livedInV4(k, plan, s.v4);
+  residentSlots(k, plan, s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant');
   k.use(lobby);
+}
+
+/**
+ * NPC occupancy (sim 9 Dec): the flat's resident on the sofa in the evening, in bed at night, in the kitchen in the
+ * morning, from the scale records the dressing left (sofa and bed footprints), so every flat gets them. Adults only.
+ */
+function residentSlots(k: Kit, p: HomePlan, who: string) {
+  const role = `resident_${who}`, inR = (r: R4, x: number, z: number) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
+  const recs = k.records.filter((q) => q.box[1] > p.y0 - 0.3 && q.box[1] < p.y0 + 0.5);
+  const sofa = recs.find((q) => q.type === 'sofa' && inR(p.living, (q.box[0] + q.box[3]) / 2, (q.box[2] + q.box[5]) / 2));
+  if (sofa) {
+    const [x0, , z0, x1, , z1] = sofa.box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = x1 - x0 > z1 - z0;
+    const lcx = (p.living[0] + p.living[2]) / 2, lcz = (p.living[1] + p.living[3]) / 2;
+    const yaw = alongX ? (lcz > cz ? 0 : Math.PI) : (lcx > cx ? Math.PI / 2 : -Math.PI / 2);   // facing into the room
+    k.slot(role, cx, p.y0 + 0.45, cz, yaw, { pose: 'sit', hours: ['18:00', '23:00'], tag: 'tv' });
+  }
+  const bed = recs.find((q) => q.type === 'bed' && inR(p.bed, (q.box[0] + q.box[3]) / 2, (q.box[2] + q.box[5]) / 2));
+  if (bed) {
+    const [x0, , z0, x1, , z1] = bed.box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongZ = z1 - z0 >= x1 - x0;
+    // head at the end nearer the bedroom wall; yaw = head-to-foot
+    const yaw = alongZ ? (z0 - p.bed[1] < p.bed[3] - z1 ? 0 : Math.PI) : (x0 - p.bed[0] < p.bed[2] - x1 ? Math.PI / 2 : -Math.PI / 2);
+    k.slot(role, cx, bed.box[4] ?? p.y0 + 0.6, cz, yaw, { pose: 'lie', hours: ['23:00', '07:00'] });
+  }
+  const K = p.kitchen;
+  k.slot(role, (K[0] + K[2]) / 2, p.y0, (K[1] + K[3]) / 2, 0, { hours: ['06:30', '09:00'], tag: 'cooking' });
 }
 
 /** A formal dining room: table for six under a chandelier, a sideboard with a runner, a china cabinet, a rug, framed pictures. */
