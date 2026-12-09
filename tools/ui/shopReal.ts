@@ -33,7 +33,7 @@ await withServer(async (base) => {
       if (!b) return 'no ctx button';
       await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return 'tap';
     };
-    const state = () => ev(page, `const T = window.__T74; return { prompts: T.host?.prompts?.().map((p) => p[1]), modal: document.querySelector('.u-screen:not([style*="none"]) , .u-vendor')?.className ?? null, cash: T.host?.inventory?.().cash };`);
+    const state = () => ev(page, `const T = window.__T74; return { prompts: T.host?.prompts?.().map((p) => p[1]), modal: (window.__T74.ui.modal ?? [...document.querySelectorAll('.u-screen')].find((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))?.className ?? null, cash: T.host?.inventory?.().cash };`);
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent ?? ''))?.click();`);
@@ -42,8 +42,10 @@ await withServer(async (base) => {
     await page.waitForFunction(() => (window as any).__T74?.ui?.state === 'play' && !(window as any).__T74.ui.cinema.playing, null, { timeout: 180_000, polling: 1000 });
     await page.waitForTimeout(5000);
     // off the job: fail M1 quietly (close its card) and walk the lead away from the giver
-    await ev(page, `const M = window.__T74.missions; if (M?.active) M.fail('Left'); setTimeout(() => document.querySelector('.u-mcard .mc-go, .u-mcard')?.click(), 300);`);
+    await ev(page, `const M = window.__T74.missions; if (M?.active) M.fail('Left'); setTimeout(() => (document.querySelector('.u-mcard .mc-go') as HTMLElement | null)?.click(), 1200);`);
     await page.waitForTimeout(1500);
+    // leave whatever counter or screen is up, the way a player would (its Leave / close), then the street
+    const leave = async () => { await ev(page, `for (const b of document.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && /^\\s*(Leave|Resume)\\s*$/i.test(b.textContent ?? '')) b.click(); }`); await page.waitForTimeout(600); };
     const go = (ref: string, dx = 0, dz = 0) => ev(page, `const T = window.__T74, p = T.missions.resolve(${JSON.stringify(ref)}); if (!p) return null; T.player.teleport(p.x + ${dx}, T.player.pos.y + 3, p.z + ${dz}); T.orbit?.snap?.(T.player.pos, T.player.heading); return [Math.round(p.x), Math.round(p.z)];`);
     const money = (dollars: number) => ev(page, `const g = window.__T74.gameplay.g, lead = window.__T74.ui.cinema.host.player().lead; g.inv.ensure(lead).money = ${Math.round(dollars * 100)};`);
     await money(64);
@@ -54,7 +56,7 @@ await withServer(async (base) => {
     await shot('2_cart_menu', 1500, await state());
     await ev(page, `document.querySelector('.u-vendor .vc-row')?.click();`);
     await shot('3_cart_bought', 600, await state());
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(2000); await leave();
     // 2. the gun shop's door, the press, the counter
     log.push('gun door at ' + JSON.stringify(await go('W 38th St & 8th Ave', 9, 9)));
     await shot('4_gun_door', 3500, await state());
@@ -63,18 +65,18 @@ await withServer(async (base) => {
     if (!(await ev(page, `return !!document.querySelector('.u-shop:not([style*="display: none"])')`))) await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.gun_shop_38' });`);
     await shot('5b_gun_counter', 1200);
     // 3. short of cash at the counter
-    await ev(page, `window.__T74.ui.show('hud');`); await money(3.4);
+    await leave(); await money(3.4);
     await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.gun_shop_38' });`);
     await shot('6_short', 1500, await state());
     // 4. a diner, the drugstore (buy: the tape, the cash), the clothing outlet
-    await ev(page, `window.__T74.ui.show('hud');`); await money(64);
+    await leave(); await money(64);
     await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.royal_cafeteria' });`); await shot('7_diner', 1500);
-    await ev(page, `window.__T74.ui.show('hud'); window.__T74.ui.show('shop', { shop: 'shop.drugstore_34' });`); await shot('8_drugstore', 1500);
+    await leave(); await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.drugstore_34' });`); await shot('8_drugstore', 1500);
     await ev(page, `document.querySelector('.u-shop .sh-card:not(.short)')?.click();`);
     await shot('9_bought', 700, await state());
-    await ev(page, `window.__T74.ui.show('hud');`); await shot('9b_tape', 300);
+    await leave(); await shot('9b_tape', 200);
     await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.eighth_ave_outlet' });`); await shot('10_clothes', 2500);
-    await ev(page, `window.__T74.ui.show('pockets');`); await shot('11_pockets', 2000);
+    await leave(); await ev(page, `window.__T74.ui.show('pockets');`); await shot('11_pockets', 2000);
     fs.writeFileSync(path.join(OUT, `${TAG}_${name}.log`), log.join('\n') + '\n');
     await ctx.close();
   }

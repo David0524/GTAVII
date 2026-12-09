@@ -734,3 +734,13 @@ body.touch .u-hud .u-clockel .date { display: none !important; }
 body.touch .u-vendor { top: auto; bottom: calc(16px + var(--safe-b, 0px)); left: 50%; transform: translateX(-50%); }
 body.touch .u-vendor .vc-card { width: min(420px, 60vw); }
 body.touch .u-vendor .vc-row, body.touch .u-vendor .vc-leave { min-height: 46px; }
+
+/* board 16 (the counter at GTA weight): rows scale with the screen at 1080p and up; on a phone the thing's picture fits
+   the pane and the register tape tears off low in the corner, clear of the keeper's line */
+body:not(.touch) .u-shop .sh-card { min-height: max(64px, 7vh); }
+body:not(.touch) .u-shop .sh-card .nm b { font-size: max(19px, 2.2vh) !important; } body:not(.touch) .u-shop .sh-card .nm small { font-size: max(15px, 1.6vh) !important; }
+body:not(.touch) .u-shop .sh-card .price { font-size: max(22px, 2.6vh) !important; }
+@media (max-height: 480px) {
+  .u-shop .pv-art { min-height: 0 !important; } .u-shop .pv-art img, .u-shop .pv-art svg { width: 96px !important; }
+  body.u-menu .rc-slip { top: auto; bottom: calc(10px + var(--safe-b, 0px)); right: calc(12px + var(--safe-r)); width: 128px; }
+}
