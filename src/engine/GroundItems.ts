@@ -13,7 +13,7 @@
  * `pickups()` is the UI host's `pickups` list (prompt anchoring): guns on the ground and on bodies.
  */
 import * as THREE from 'three/webgpu';
-import { itemModel } from '../render/itemModels';
+import { itemModel, disposeItemModel } from '../render/itemModels';
 
 interface AgentLike { id: string; alive: boolean; looted?: boolean; pos: number[]; yaw: number; gun: { def: { id: string } } | null }
 export interface GroundItemsGameplay {
@@ -80,7 +80,7 @@ export function createGroundItems(o: { scene: THREE.Scene; gameplay: GroundItems
       }
       const col = g.collectibles;
       if (col) for (const s of col.spots.values()) if (!col.taken.has(s.id) && near(s.x, s.z)) place(`collect:${s.id}`, s.item, s.x, s.z, hash(s.id) * Math.PI * 2);
-      for (const [k, m] of live) if (!seen.has(k)) { m.removeFromParent(); live.delete(k); }
+      for (const [k, m] of live) if (!seen.has(k)) { disposeItemModel(m); live.delete(k); }
     },
     /** UI host `pickups()`: guns on the ground and by bodies, with gameplay's short name (".38") */
     pickups(): { id: string; x: number; y: number; z: number; label: string }[] {
@@ -90,6 +90,6 @@ export function createGroundItems(o: { scene: THREE.Scene; gameplay: GroundItems
       for (const [id, c] of corpseGun) out.push({ id, x: c.x, y: o.ground(c.x, c.z) + 0.05, z: c.z, label: name(c.weapon) });
       return out;
     },
-    dispose() { group.removeFromParent(); live.clear(); corpseGun.clear(); },
+    dispose() { for (const m of live.values()) disposeItemModel(m); group.removeFromParent(); live.clear(); corpseGun.clear(); },
   };
 }

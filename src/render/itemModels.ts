@@ -74,6 +74,7 @@ function parts(id: string): { p: Part[]; w?: number; d?: number } {
     m.rotation.set(0, 0, Math.PI / 2); m.updateMatrix();
     const b = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position as THREE.BufferAttribute).applyMatrix4(m.matrix);
     m.position.y = -b.min.y;
+    m.userData.sharedGeo = true; // characters' cached weapon geometry: disposeItemModel leaves it
     return { p: [m], w: 0, d: 0 };
   }
   if (/rifle|longshot|hillsman/.test(s)) {
@@ -170,7 +171,7 @@ export function itemModel(id: string): THREE.Group {
   // the contact shadow follows the model's real footprint (bounds on the ground plane), a little larger
   const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
   const sh = contactShadow(Math.max(0.06, sz.x) * 1.3 + 0.04, Math.max(0.06, sz.z) * 1.3 + 0.04);
-  sh.position.x = c.x; sh.position.z = c.z;
+  sh.position.x = c.x; sh.position.z = c.z; sh.userData.sharedGeo = true;
   g.add(sh);
   return g;
 }
@@ -179,4 +180,10 @@ export function itemModel(id: string): THREE.Group {
 export function itemFootprint(id: string) {
   const g = rested(id);
   const b = new THREE.Box3().setFromObject(g); return { w: b.max.x - b.min.x, d: b.max.z - b.min.z, h: b.max.y - b.min.y, minY: b.min.y };
+}
+
+/** Free an itemModel's own primitives (materials are shared; so are the contact shadow and a gun's weapon geometry). */
+export function disposeItemModel(g: THREE.Object3D) {
+  g.removeFromParent();
+  g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.userData.sharedGeo) m.geometry.dispose(); });
 }
