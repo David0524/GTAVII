@@ -33,7 +33,7 @@ await withServer(async (base) => {
       if (!b) return 'no ctx button';
       await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return 'tap';
     };
-    const state = () => ev(page, `const T = window.__T74; return { prompts: T.host?.prompts?.().map((p) => p[1]), modal: (window.__T74.ui.modal ?? [...document.querySelectorAll('.u-screen')].find((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))?.className ?? null, cash: T.host?.inventory?.().cash };`);
+    const state = () => ev(page, `const T = window.__T74; return { prompts: T.host?.prompts?.().map((p) => p[1]), modal: (window.__T74.ui.modal ?? [...document.querySelectorAll('.u-screen')].find((e) => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden'))?.className ?? null, cash: T.host?.inventory?.().cash, spot: T.shops?.spot?.id ?? null, job: T.missions?.active?.def?.id ?? null };`);
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent ?? ''))?.click();`);
