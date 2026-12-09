@@ -1874,3 +1874,11 @@ Board: `shots/vehicles/damage_followups.jpg` (wall 10 m/s, wall 14 m/s, street p
   - With `vendor_brothers_umbrella.png`: Narrative's layout instead (brothers on the even gores, Big Cyrus on 1 and 3, Dominick on 5 and 7).
   - The valance lettering stays in code.
 - Checked in the test lot with placeholder PNGs (not committed): the panels and gores are unmirrored, and the brothers layout alternates. Test: `tests/vehicles_vendorart.test.ts`.
+
+### Seat crease wrinkles and belt webbing
+
+Board: `shots/vehicles/interior_wrinkles_webbing.jpg`
+
+- **Crease wrinkles:** on hero seats, the vinyl bunches into soft folds along the seat-to-back crease. The folds run across the crease, about 3 cm apart, in noise-driven clusters. They are deepest at the crease (they use the uv crease value the rolls already carry) and 2.2× deeper in the driver's worn spot. They are a bump (up to 6 mm) with light AO in the valleys, with no extra geometry, and fade out beyond 4 m.
+- **Webbing:** lap belts have their own `webbing` slot (appended after `satin`). The colour is the seat colour pulled 68% toward a period tan, so the belt separates from cream and from black vinyl. Up close it shows a 1 mm twill (from uv) with darker woven selvedges, which fade out beyond 1.2 m to avoid aliasing. It is matte, and the cabin fill reaches it. The strap is now 2.5 mm thick.
+- **Still behind:** no stitch-level detail, and the strap lies flat instead of sagging over the roll crowns.

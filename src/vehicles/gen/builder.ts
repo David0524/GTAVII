@@ -15,6 +15,8 @@ export const SLOTS = [
   'meter',
   // satin (brushed, dull) metal: belt tongue plates, small hardware that shouldn't mirror the sky
   'satin',
+  // woven belt webbing (lap belts): twill weave in uv, colour from the seat toward a period tan
+  'webbing',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 

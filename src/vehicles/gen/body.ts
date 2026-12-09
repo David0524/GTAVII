@@ -1165,8 +1165,8 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       // over the roll crowns, and ends in the latch: a rounded housing with a black press button and the
       // tongue's slot; the satin tongue (5 x 2.5 cm, a cut-out window, bent 15 deg) sits in it
       const cz = bz + 0.135, yc = belt - 0.152, x = sx * 0.08;
-      b.add('interior', new THREE.BoxGeometry(0.034, 0.002, 0.06).translate(0, 0, -0.03).applyMatrix4(new THREE.Matrix4().makeRotationX(-1.1)), new THREE.Matrix4().makeTranslation(x, yc - 0.045, cz + 0.012)); // down into the crease
-      b.add('interior', new THREE.BoxGeometry(0.034, 0.002, 0.075).translate(0, 0, -0.0375).applyMatrix4(new THREE.Matrix4().makeRotationX(-0.05)), new THREE.Matrix4().makeTranslation(x, yc, cz - 0.002));
+      b.add('webbing', new THREE.BoxGeometry(0.034, 0.0025, 0.06).translate(0, 0, -0.03).applyMatrix4(new THREE.Matrix4().makeRotationX(-1.1)), new THREE.Matrix4().makeTranslation(x, yc - 0.045, cz + 0.012)); // down into the crease
+      b.add('webbing', new THREE.BoxGeometry(0.034, 0.0025, 0.075, 1, 1, 6).translate(0, 0, -0.0375).applyMatrix4(new THREE.Matrix4().makeRotationX(-0.05)), new THREE.Matrix4().makeTranslation(x, yc, cz - 0.002));
       const lm = new THREE.Matrix4().makeTranslation(x, yc + 0.007, cz - 0.095).multiply(new THREE.Matrix4().makeRotationX(-0.18));
       b.add('trim', new RoundedBoxGeometry(0.036, 0.014, 0.042, 3, 0.005), lm.clone());                                    // latch housing
       b.add('rubber', new RoundedBoxGeometry(0.016, 0.004, 0.012, 2, 0.0015).translate(0, 0.0075, 0.004), lm.clone()); // press button
