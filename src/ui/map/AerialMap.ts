@@ -9,7 +9,7 @@ import { landmarks } from './landmarkData';
 import { FoldingMap } from './FoldingMap';
 import { LabelPlacer, type Box } from './labels';
 import { CATEGORIES, type Category } from './places';
-import { PLAYABLE, inPlayable } from '../../shared/bounds';
+import { PLAYABLE_CORE, inPlayable } from '../../shared/bounds';
 import { playablePath } from './playablePath';
 import { iconSprite, spritePad, LANDMARK_ICON, type IconName } from '../icons';
 import { F_UI, F_COND } from '../fonts';
@@ -39,6 +39,11 @@ function loadRegion(baseUrl: string) { regionP ??= fetch(`${baseUrl}map/region.j
 const REGION_VIEW = { minX: -7200, maxX: 6200, minZ: -8600, maxZ: 5200 };
 /** The bake covers the playable sheet plus this margin (tools/ui/mapAerial.ts default); the pyramid is padded past it. */
 const BAKE_PAD = 120;
+/** What the aerial bake actually covers: the core sheet (the Grand Central annex came later and is not in the bake yet; it
+ *  shows in the regional view). The open zoom and the pan limit use this, so the sheet always fills the view. */
+const BAKED = PLAYABLE_CORE;
+/** The bake's picture stops at the core's edge (BAKE_PAD is grid padding, not imagery): the sheet view hugs the picture. */
+const SHEET_PAD = 0;
 const WATER = '#0b1013', LAND = '#2b2925', SHORE = 'rgba(242,237,227,.22)';
 
 export class AerialMap extends FoldingMap {
@@ -61,18 +66,18 @@ export class AerialMap extends FoldingMap {
   /** Smooth zoom (wheel, triggers, keys): ease to a target around the cursor; pinch stays direct under the fingers. */
   protected override zoomAt(f: number, sx: number, sy: number) { this.zT = Math.min(2.4, Math.max(this.minZoom(), (this.zT ?? this.zoom) * f)); this.anchor = [sx, sy]; }
   /** The zoom at which the playable sheet fills the view: where the map opens (pull back for the region). */
-  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 2 * BAKE_PAD), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 2 * BAKE_PAD)); }
+  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (BAKED.maxX - BAKED.minX + 2 * SHEET_PAD), H / (BAKED.maxZ - BAKED.minZ + 2 * SHEET_PAD)); }
   /** The regional view fills the screen at the far end of the zoom. */
   private minZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (REGION_VIEW.maxX - REGION_VIEW.minX), H / (REGION_VIEW.maxZ - REGION_VIEW.minZ)); }
   /** Zoomed in, pan stays on the sheet (as before); pulled back past it, pan ranges over the region. */
   protected override clamp() {
     const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600;
     this.zoom = Math.min(2.4, Math.max(this.minZoom(), this.zoom));
-    const sheetFit = Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 2 * BAKE_PAD), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 2 * BAKE_PAD));
+    const sheetFit = Math.max(W / (BAKED.maxX - BAKED.minX + 2 * SHEET_PAD), H / (BAKED.maxZ - BAKED.minZ + 2 * SHEET_PAD));
     // blend the pan limits from the sheet (at sheet-fit zoom and closer) to the region (fully pulled back)
     const t = this.zoom >= sheetFit ? 0 : Math.min(1, Math.log(sheetFit / this.zoom) / Math.log(sheetFit / this.minZoom()));
     const lerp = (a: number, b: number) => a + (b - a) * t;
-    const lim = { minX: lerp(PLAYABLE.minX - BAKE_PAD, REGION_VIEW.minX), maxX: lerp(PLAYABLE.maxX + BAKE_PAD, REGION_VIEW.maxX), minZ: lerp(PLAYABLE.minZ - BAKE_PAD, REGION_VIEW.minZ), maxZ: lerp(PLAYABLE.maxZ + BAKE_PAD, REGION_VIEW.maxZ) };
+    const lim = { minX: lerp(BAKED.minX - SHEET_PAD, REGION_VIEW.minX), maxX: lerp(BAKED.maxX + SHEET_PAD, REGION_VIEW.maxX), minZ: lerp(BAKED.minZ - SHEET_PAD, REGION_VIEW.minZ), maxZ: lerp(BAKED.maxZ + SHEET_PAD, REGION_VIEW.maxZ) };
     const ax = (lo: number, hi: number, half: number) => (hi - lo > 2 * half ? [lo + half, hi - half] : [(lo + hi) / 2, (lo + hi) / 2]);
     const [x0, x1] = ax(lim.minX, lim.maxX, W / 2 / this.zoom), [z0, z1] = ax(lim.minZ, lim.maxZ, H / 2 / this.zoom);
     this.cx = Math.min(x1, Math.max(x0, this.cx)); this.cz = Math.min(z1, Math.max(z0, this.cz));
@@ -129,7 +134,7 @@ export class AerialMap extends FoldingMap {
     }
 
     // ---- 1. the aerial: the finest level the screen needs, parents underneath while children stream in
-    const bk = { x0: PLAYABLE.minX - BAKE_PAD, z0: PLAYABLE.minZ - BAKE_PAD, x1: PLAYABLE.maxX + BAKE_PAD, z1: PLAYABLE.maxZ + BAKE_PAD };
+    const bk = { x0: BAKED.minX - BAKE_PAD, z0: BAKED.minZ - BAKE_PAD, x1: BAKED.maxX + BAKE_PAD, z1: BAKED.maxZ + BAKE_PAD };
     const bakeClip = () => { g.beginPath(); g.rect(X(bk.x0), Y(bk.z0), (bk.x1 - bk.x0) * this.zoom, (bk.z1 - bk.z0) * this.zoom); g.clip(); };
     if (this.man) {
       g.save(); bakeClip();
