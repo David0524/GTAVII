@@ -1,0 +1,35 @@
+{
+  "id": "dlg.call_calloway",
+  "context": "Ruth Calloway, Special Prosecutor's office, from a pay phone of her own.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.calloway: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.ruth_calloway",
+      "emotion": "brisk",
+      "text": "Not on this line. Herald Square, the lunch counter, tomorrow. Order the soup."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.ruth_calloway",
+      "emotion": "low",
+      "text": "Keep writing things down. Dates, plates, who said what. Paper wins."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.ruth_calloway",
+      "emotion": "low",
+      "text": "I can't promise you anything. I can promise I'll read it."
+    },
+    {
+      "id": "l4",
+      "speaker": "char.ruth_calloway",
+      "emotion": "grave",
+      "text": "If it's the ledger, don't tell me on the phone. Don't tell anybody on the phone.",
+      "if": "flag.act3_started"
+    }
+  ]
+}

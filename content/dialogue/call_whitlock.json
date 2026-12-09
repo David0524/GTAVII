@@ -1,0 +1,36 @@
+{
+  "id": "dlg.call_whitlock",
+  "context": "Gordon Whitlock at Ashgrove Trust, the line very quiet.",
+  "channel": "phone",
+  "pick": "one",
+  "voiced": false,
+  "note": "phone.json effect info.whitlock: one eligible line per call, shuffle-bag; subtitles only",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "char.gordon_whitlock",
+      "emotion": "formal",
+      "text": "Your standing with the bank is satisfactory, Mr. Varelas. For now."
+    },
+    {
+      "id": "l2",
+      "speaker": "char.gordon_whitlock",
+      "emotion": "formal",
+      "text": "Rates are seven and a quarter and climbing. Borrow on Monday, regret on Friday."
+    },
+    {
+      "id": "l3",
+      "speaker": "char.gordon_whitlock",
+      "emotion": "careful",
+      "text": "Your note comes due at month's end. The committee likes punctual men.",
+      "if": "flag.act3_started"
+    },
+    {
+      "id": "l4",
+      "speaker": "char.gordon_whitlock",
+      "emotion": "careful",
+      "text": "Mr. Lisle's associates have a very generous line with us. I mention it.",
+      "if": "flag.act2_started"
+    }
+  ]
+}
