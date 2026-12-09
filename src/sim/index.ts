@@ -233,9 +233,15 @@ export class Simulation {
     this.lastSteps = steps;
   }
 
+  /** per-section ms accumulated while profiling (startProfile / takeProfile) */
+  private prof: Record<string, number> | null = null;
+  startProfile(): void { this.prof = {}; }
+  takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
+    const PR = this.prof; let tp = PR ? performance.now() : 0;
+    const lap = (k: string) => { if (!PR) return; const n = performance.now(); PR[k] = (PR[k] ?? 0) + n - tp; tp = n; };
     S.t += h;
     S.minute = this.minute; S.weather = this.weather; S.densityHook = this.densityHook;
     // expire events
@@ -243,26 +249,44 @@ export class Simulation {
     for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
     if (this.horses.list.length || S.actors.some((a) => a.id.startsWith('horse'))) S.actors = S.actors.filter((a) => !a.id.startsWith('horse')).concat(this.horses.actors()); // loose horses ride along as actors
     rebuildOcc(S);
+    lap('occ');
     S.pGrid.clear();
     for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
     S.vGrid.clear();
     for (let i = 0; i < S.vehicles.length; i++) S.vGrid.add(S.vehicles[i].x, S.vehicles[i].z, i);
+    lap('grids');
     stepVehicles(S, h);
+    lap('traffic');
     dodgeActors(S);
+    lap('dodge');
     for (const p of S.peds) if (p.cop2 && p.alive) policePedTick(S, p);
+    lap('police');
     stepPeds(S, h);
+    lap('peds');
     bumpReactions(S, h);
+    lap('bumps');
     separatePeds(S, this.sepParity ^= 1);
+    lap('separate');
     vehicleContacts(S, this.contactCd);
+    lap('contacts');
     this.wild.step(h);
+    lap('wildlife');
     this.horses.step(h);
+    lap('horses');
     this.parking.step(h);
+    lap('parking');
     this.subway.step(h);
+    lap('subway');
     this.doors.step(h);
+    lap('doors');
     this.vendors.tickDay(); this.vendors.step(h);
+    lap('vendors');
     this.memory.step(h);
+    lap('memory');
     this.incidents.step(h);
+    lap('incidents');
     this.scenarios.step(h);
+    lap('scenarios');
     // despawn
     const [, rV] = S.ringV, [, rP] = S.ringP;
     for (const v of S.vehicles) {
@@ -283,8 +307,11 @@ export class Simulation {
     }
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
     cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
+    lap('cull');
     spawnVehicles(S, 2, false);
+    lap('spawnV');
     spawnPeds(S, 3, false);
+    lap('spawnP');
     // now and then an ambulance runs through with its siren on (ambient; Gameplay dispatches the rest)
     if ((this.ambulanceT -= h) <= 0) {
       this.ambulanceT = S.rng.range(150, 320);

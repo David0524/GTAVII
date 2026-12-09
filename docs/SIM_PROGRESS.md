@@ -961,6 +961,73 @@ Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, bef
 
 vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
 
+## Street-crowd lag: measured at peak, then LOD
+
+Oversight asked for numbers rather than guesses: sim, traffic and crowd cost per frame at the busiest hour and spot,
+the top 5 costs, then LOD, with a budget of sim plus traffic under 3 ms per frame on desktop.
+
+**How it was measured.**
+- 17:30, the evening peak (pedDensity 1.0), at Herald Square and Madison Square, on the High (150 cars / 400 people)
+  and Low (90 / 240) tiers.
+- Node: 60 s of warm-up, then 60 s at 60 fps with the camera fixed. `Simulation.startProfile()` / `takeProfile()`
+  time each section of `step()`.
+- Browser: a local production build with the same hooks plus timers round the traffic and crowd renderers, in
+  headless Chromium. That uses swiftshader (software GL), so it runs at 1–4 fps and the numbers are pessimistic.
+
+**Before LOD, top 5 per frame at 60 fps.**
+
+| Spot / tier | Total | p95 | Max | Top 5 costs (ms) |
+| --- | --- | --- | --- | --- |
+| Herald, High (Node) | 0.57 | 1.60 | 3.7 | peds 0.208, traffic 0.176, grids 0.030, separate 0.029, cull 0.017 |
+| Madison, High (Node) | 0.61 | 1.77 | 5.0 | peds 0.286, traffic 0.111, separate 0.07, grids 0.03, cull 0.02 |
+| Herald, High (browser) | ~0.73 sim | | | peds 0.57, traffic 0.39, grids 0.13, cull 0.06, vendors 0.05 (per 1/30 s step) |
+
+In the browser at Herald High, rendering costs 0.34 ms per frame for traffic and 0.79 ms for the crowd (max 3.3). So
+sim plus traffic was already about 1.1 ms per frame, under budget. The crowd renderer is the largest single cost; it
+belongs to the engine.
+
+**LOD.** Walkers go in `pedLod()` in peds.ts, cars in `lodV()` in traffic.ts. These tiers always get full rate and
+full steering: anyone police, anyone on an errand, anyone not just walking, and anyone with someone within 1 m.
+
+| Tier | Walkers | Cars |
+| --- | --- | --- |
+| near | within 40 m of the camera: full rate, full steering (2.4 m look-ahead, passing, giving way) | within 60 m, or in view: full rate |
+| far, in view | beyond 40 m: full rate (no judder on screen), path-follow with contact avoidance only (neighbours within 1.1 m) | full rate |
+| off screen, near | within 70 m: every 2nd step at 2 × dt | 60–150 m: every 2nd step |
+| off screen, far | beyond 70 m: every 4th step at 4 × dt | beyond 150 m: every 4th step |
+
+Off-screen walkers are thin at peak because `cullPedsBehindView` already moves the crowd in front of the camera.
+About 65–80% of walkers are in the near tier, 10–25% in the far-in-view tier and about 6–10% rate-limited.
+
+A first try dropped all neighbour checks for the far-in-view tier. test:sim then caught 215–259 sampled pairs walking
+through each other, against a limit of 5. Keeping a 1.1 m contact ring fixed that.
+
+**After LOD (Node, 17:30, 60 fps).**
+
+| Spot / tier | Sim + traffic per frame | p95 | Max | Top 5 costs (ms) |
+| --- | --- | --- | --- | --- |
+| Herald, High | 0.52 | 1.62 | 3.0 | peds 0.232, traffic 0.132, separate 0.026, grids 0.024, cull 0.015 |
+| Herald, Low | 0.32 | 0.89 | 2.6 | peds 0.108, traffic 0.102, grids 0.017, separate 0.012, cull 0.010 |
+| Madison, High | 0.59 | 1.33 | 2.7 | peds 0.308, traffic 0.088, separate 0.040, grids 0.026, cull 0.015 |
+| Madison, Low | 0.32 | 0.68 | 2.6 | peds 0.140, traffic 0.073, separate 0.017, grids 0.015, cull 0.009 |
+
+All four are well under 3 ms. The worst single frame is now 3.0 ms, down from 5.0 (and a 14 ms outlier on Low).
+Those were frames running 2 sim steps plus a GC pause; no single section causes them.
+
+**Reading it honestly.**
+- The sim was never the main source of the street lag: about 0.5 ms of a 16.7 ms frame.
+- LOD mostly trims traffic (0.18 → 0.13 ms at Herald) and the worst-case frames.
+- Peds barely move, because the near tier is where the crowd is.
+- The next cost is in rendering: the crowd renderer (0.8 ms, spikes to 3 ms in swiftshader) and draw count. That is
+  engine work; the sim can feed it a "far" flag per agent if the engine wants cheaper skinning beyond 40 m.
+- Real-desktop numbers (rather than swiftshader) still need a device pass.
+
+**vs GTA V / VI / RDR2.** GTA V and RDR2 use the same pattern: full AI near the player, simplified "dummy"
+pedestrians and cars beyond a radius, low-rate updates out of view. Our tier radii (40 m / 70 m for walkers,
+60 m / 150 m for cars) sit in the same range. GTA VI's dense Vice City crowds push much more onto GPU crowd
+rendering than we can yet. Our sim budget is about 0.6 ms of 3 ms, so there is room to raise density when the
+renderer can draw it.
+
 ## Hero doors: the kerb in front stays clear
 
 Gameplay's first-hour bot found a parked car standing lengthwise in front of the Corwin's door (W 31st St), walling
@@ -1246,7 +1313,7 @@ the BEFORE frame were crossing with food).
 - [ ] Mounted officer renders as a ped with a `horse` prop until the engine has a horse rig.
 - [ ] Wildlife: rats on actual subway tracks need the engine's track geometry; pigeons don't yet react
       to the player's car specifically (only generic external vehicles).
-- [ ] Real-hardware timing (desktop + phone); move to a worker if High > 2 ms on device.
+- [ ] Real-hardware timing (desktop + phone); move to a worker if High > 2 ms on device. Node/swiftshader at peak: 0.3–0.6 ms/frame after LOD (see Street-crowd lag).
 - [ ] Cab dispatch over the next 2–3 blocks; bus route ids and denser stop service.
 - [x] Parked cars (sim supplies them; engine instances).
 - [ ] Rush-hour gridlock at Herald Square / West 34th: longest standstill in the test is up to ~179 s on seed 7 (cap 180).

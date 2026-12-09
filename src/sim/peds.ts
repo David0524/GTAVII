@@ -687,12 +687,25 @@ function arriveNode(S: SimCore, p: Ped) {
  * 1.8 m step every other frame with twice the step. Nothing in view changes; police, scripted and acting peds
  * always run at full rate.
  */
-function lodFar(S: SimCore, p: Ped): boolean {
-  const v = S.view; if (!v || p.cop2 || p.goal || p.state !== 'walk' || p.crowded) return false; // (anyone close by: full rate, so nobody steps through anyone)
-  const dx = p.x - v.x, dz = p.z - v.z, d = Math.sqrt(dx * dx + dz * dz);
-  if (d < 45) return false;
-  return (dx * v.dx + dz * v.dz) / d < v.cosHalf - 0.25;
+/**
+ * Level of detail for a walker (oversight, 9 Dec: full steering near the camera, cheap beyond, rate-limited off
+ * screen). 0: full rate, full steering (within 40 m of the camera, anyone crowded, on an errand, police, not walking).
+ * 1: on screen beyond 40 m: full rate (no judder in view), path-follow with contact avoidance only (neighbours
+ * within 1.1 m, no 2.4 m look-ahead). 2: off screen within 70 m: every 2nd step. 3: off screen beyond 70 m:
+ * every 4th step.
+ */
+const LOD_NEAR = 40, LOD_OFF_FAR = 70;
+function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 {
+  const v = S.view; if (!v || p.cop2 || p.goal || p.state !== 'walk' || p.crowded) return 0; // (anyone close by: full rate, so nobody steps through anyone)
+  const dx = p.x - v.x, dz = p.z - v.z, d2 = dx * dx + dz * dz;
+  if (d2 < LOD_NEAR * LOD_NEAR) return 0;
+  const d = Math.sqrt(d2);
+  if ((dx * v.dx + dz * v.dz) / d >= v.cosHalf - 0.25) return 1;
+  return d < LOD_OFF_FAR ? 2 : 3;
 }
+/** set by stepPeds around walk(): path-follow only (LOD 1) */
+let lodCheap = false;
+export const pedLodStats = { full: 0, cheap: 0, half: 0, quarter: 0 };
 export function stepPeds(S: SimCore, dt0: number) {
   const net = S.net, g = net.g;
   const tick = Math.round(S.t / dt0); // per-sim (several sims can share this module)
@@ -702,9 +715,12 @@ export function stepPeds(S: SimCore, dt0: number) {
   for (let i = 0; i < S.peds.length; i++) {
     const p = S.peds[i];
     if (!p.alive) continue;
-    const far = lodFar(S, p);
-    if (far && ((p.id + tick) & 1)) continue;
-    const dt = far ? dt0 * 2 : dt0;
+    const lod = pedLod(S, p);
+    if (lod === 0) pedLodStats.full++; else if (lod === 1) pedLodStats.cheap++; else if (lod === 2) pedLodStats.half++; else pedLodStats.quarter++;
+    const every = lod === 3 ? 4 : lod === 2 ? 2 : 1;
+    if (every > 1 && ((p.id + tick) % every)) continue;
+    const dt = dt0 * every;
+    lodCheap = lod === 1;
     p.px = p.x; p.pz = p.z; p.pyaw = p.yaw;
     p.jayCd -= dt; p.hailCd -= dt;
     if (p.carry && S.t > (p.carryUntil ?? 0)) { if (S.rng.chance(0.35)) S.emit('litter', { x: p.x, z: p.z, item: 'wrapper', from: p.carry }); p.carry = ''; }
@@ -870,12 +886,12 @@ function walk(S: SimCore, p: Ped, dt: number) {
   p.crowded = false;
   const passRoom = hiR - loR > 1.6 && Math.min(p.s, net.walkLen[p.edge] - p.s) > 5; // (overtaking: mid-block, never in a corner's taper)
   // (a plain loop over the grid cells, not a callback: this is the sim's hottest loop)
-  const nCells = S.pGrid.cellsNear(p.x, p.z, 2.4, cellBuf);
+  const nCells = S.pGrid.cellsNear(p.x, p.z, lodCheap ? 1.1 : 2.4, cellBuf); // (LOD 1, far in view: only who's within reach, no looking ahead)
   for (let ci = 0; ci < nCells; ci++) { const cell = cellBuf[ci]; for (let cj = 0; cj < cell.length; cj++) {
     const q = S.peds[cell[cj]]; if (q === p || !q.alive) continue;
     const pal = q.id === mateId || q.mate === p.id; // walking together: abreast, close
     const rx = q.x - p.x, rz = q.z - p.z, d2 = rx * rx + rz * rz;
-    if (d2 > 9.2) continue; // (the grid cells reach further than any test below: 2.4 m ahead x 1.85 m aside)
+    if (d2 > (lodCheap ? 1.21 : 9.2)) continue; // (the grid cells reach further than any test below: 2.4 m ahead x 1.85 m aside)
     const ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx; // + = to my right
     const d = Math.sqrt(d2);
     if (d < 1.0) p.crowded = true;

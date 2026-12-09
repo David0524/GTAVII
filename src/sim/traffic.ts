@@ -1027,12 +1027,14 @@ function pullSpotOnAPath(S: SimCore, v: Vehicle, lat: number): boolean {
 // ------------------------------------------------------------------ main step
 const obs: Obs = { gap: Infinity, vl: 0, why: '', hard: Infinity };
 
-/** Level of detail (budget): civilian cars well out of sight (off the camera cone, 60 m+ away) step every other frame at twice the step. */
-function lodFarV(S: SimCore, v: Vehicle): boolean {
-  const w = S.view; if (!w || v.cop || v.ride || v.lcT < 1) return false;
-  const dx = v.x - w.x, dz = v.z - w.z, d = Math.sqrt(dx * dx + dz * dz);
-  if (d < 60) return false;
-  return (dx * w.dx + dz * w.dz) / d < w.cosHalf - 0.3;
+/** Level of detail (budget): civilian cars off the camera cone step at a lower rate: 60 m+ every 2nd step, 150 m+ every 4th (1 = full rate). */
+function lodV(S: SimCore, v: Vehicle): 1 | 2 | 4 {
+  const w = S.view; if (!w || v.cop || v.ride || v.lcT < 1) return 1;
+  const dx = v.x - w.x, dz = v.z - w.z, d2 = dx * dx + dz * dz;
+  if (d2 < 60 * 60) return 1;
+  const d = Math.sqrt(d2);
+  if ((dx * w.dx + dz * w.dz) / d >= w.cosHalf - 0.3) return 1;
+  return d < 150 ? 2 : 4;
 }
 export function stepVehicles(S: SimCore, dt0: number) {
   const net = S.net, t = S.t;
@@ -1047,9 +1049,9 @@ export function stepVehicles(S: SimCore, dt0: number) {
   const rainF = S.weather === 'rain' ? 0.85 : 1;
   for (const v of S.vehicles) {
     if (!v.alive) continue;
-    const far = lodFarV(S, v);
-    if (far && ((v.id + tick) & 1)) continue;
-    const dt = far ? dt0 * 2 : dt0;
+    const every = lodV(S, v);
+    if (every > 1 && ((v.id + tick) % every)) continue;
+    const dt = dt0 * every;
     v.px = v.x; v.pz = v.z; v.pyaw = v.yaw;
     v.honkCd -= dt; v.lcCd -= dt;
     if (v.lcT < 1) v.lcT = Math.min(1, v.lcT + dt / 2.2);
