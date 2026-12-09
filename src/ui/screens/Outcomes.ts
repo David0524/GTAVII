@@ -88,6 +88,7 @@ export class CustodyScreen extends Modal {
     super(input, 'dimbg u-custody');
     host.on('arrested', (e) => queueMicrotask(() => { this.arrest = e; this.msg = ''; this.job = jobJustFailed(); this.openCustody(); })); // the job's missionEnd lands in the same emit, before or after
     host.on('inventory', () => remember(host)); remember(host);
+    setInterval(() => remember(host), 3000); // not every pickup emits 'inventory'; names are cheap to keep
     host.on('missionEnd', (e) => { if (e.result === 'failed' && handedOff(e.reason)) failedJob = { title: e.title, at: performance.now() }; });
   }
   openCustody() { if (!this.host.custody?.view()) return; this.show(); this.render(); }

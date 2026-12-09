@@ -41,11 +41,13 @@ export class MissionTitle {
     this.el.innerHTML = `${label ? `<span class="mt-lbl">${esc(label)}</span>` : ''}<h2>${esc(title)}</h2><i class="mt-rule"></i>`;
     this.el.classList.remove('on', 'off'); void this.el.offsetWidth;
     this.el.classList.add('on');
-    this.t = HOLD;
+    this.t = HOLD; this.at = 0;
   }
-  update(dt: number) {
+  // on the wall clock: the card is read in seconds, whatever the frame rate (a slow device's clamped dt would hold it)
+  private at = 0;
+  update(_dt: number) {
     if (this.t <= 0) return;
-    this.t -= dt;
+    const now = performance.now(); this.t -= Math.min(0.25, (now - (this.at || now)) / 1000); this.at = now;
     if (this.t <= 0.5 && !this.el.classList.contains('off')) this.el.classList.add('off');
     if (this.t <= 0) this.el.classList.remove('on', 'off');
   }
