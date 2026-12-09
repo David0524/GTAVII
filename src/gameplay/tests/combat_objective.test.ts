@@ -229,3 +229,18 @@ test('a nervous stick-up man still holds you up: low morale does not send him of
   assert.ok(a.holdUp, 'still holding');
   assert.ok(Math.hypot(a.pos[0] - p0[0], a.pos[2] - p0[2]) < 0.5, `stays put (moved ${Math.hypot(a.pos[0] - p0[0], a.pos[2] - p0[2]).toFixed(2)} m)`);
 });
+
+test('melee lock-on steps in: a swing at a gunman 1.6 m off (where bodies stop) lands, and the engine is told to lunge', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  a.pos[0] = 0; a.pos[2] = -1.6;
+  const lunges: any[] = []; r.g.on('notice', (e: any) => { if (e.kind === 'lunge') lunges.push(e); });
+  let hits = 0; r.g.on('melee', (e: any) => { if (e.kind === 'hit' && e.attacker === 'player') hits++; });
+  r.g.meleeAttack('light'); r.step(0.6);
+  assert.equal(hits, 1, 'the punch lands');
+  assert.equal(lunges.length, 1); assert.ok(lunges[0].distance > 0 && lunges[0].distance <= 0.8);
+  // out of the step's range (3 m): no lunge is asked for
+  r.step(1.5); a.pos[0] = 0; a.pos[2] = -3.0; r.g.meleeAttack('light');
+  assert.equal(lunges.length, 1, 'no lunge at 3 m');
+});

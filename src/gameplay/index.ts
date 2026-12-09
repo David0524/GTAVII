@@ -31,7 +31,7 @@ import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import { MeleeSystem, HOLDUP_STAGGER, type AttackKind, type FighterProfile } from './combat/melee';
+import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
 import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/ai';
@@ -997,6 +997,17 @@ export class Gameplay {
       }
       this.meleeAssist = best?.id ?? null;
       if (best) f.yaw = best.yaw;
+      // out of fist reach but locked on: the swing steps in (bodies stop ~1.6 m apart, fists reach 1.45 m: without
+      // this no punch ever landed on an engine-bodied NPC, first-hour bot gl4: 20 swings at 1.6 m, no hit)
+      if (best) {
+        const t = this.melee.fighters.get(best.id)!, d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]);
+        const reach = kind === 'kick' ? 1.25 : kind === 'grapple' ? 0.95 : f.weapon.melee?.reach ?? 1.1, need = d - (reach + t.radius) + 0.1;
+        if (need > 0 && need <= MAX_LUNGE) {
+          const ok = this.melee.attack(this.player.id, kind, { lunge: need, lungeAt: best.id });
+          if (ok) this.emit('notice', { kind: 'lunge', target: best.id, distance: +need.toFixed(2), yaw: best.yaw });
+          return ok;
+        }
+      }
     }
     return this.melee.attack(this.player.id, kind);
   }
