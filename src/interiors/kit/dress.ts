@@ -189,7 +189,15 @@ export function boiler(k: Kit, f: Frame, L = 2.6, R = 0.8, y0 = 0) {
   // feed-water line with two valve wheels
   k.tube(W(f, -L / 2 + 0.2, cy + R + 0.2, R + 0.2), W(f, L / 2, cy + R + 0.2, R + 0.2), 0.04, tint(M.paintGrey, '#5a544a'), 8);
   for (const bx of [-L / 2 + 0.4, 0, L / 2 - 0.3]) k.tube(W(f, bx, cy + R + 0.2, R + 0.2), W(f, bx, cy + R * 0.72, R * 0.68), 0.015, tint(M.steel, '#3a3630'), 5);   // brackets down to the shell (validator: the line hung in the air)
-  for (const vx of [-0.4, 0.6]) { const c0 = W(f, vx, cy + R + 0.2, R + 0.32); k.tube(W(f, vx, cy + R + 0.2, R + 0.2), c0, 0.012, tint(M.steel, '#3a3630'), 5);   /* the valve stem */ for (let i = 0; i < 8; i++) { const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2, r = 0.11; const [ux, uz] = toWorld({ x: 0, z: 0, yaw: f.yaw }, 1, 0); k.tube([c0[0] + ux * Math.cos(a0) * r, c0[1] + Math.sin(a0) * r, c0[2] + uz * Math.cos(a0) * r], [c0[0] + ux * Math.cos(a1) * r, c0[1] + Math.sin(a1) * r, c0[2] + uz * Math.cos(a1) * r], 0.012, M.paintRed, 4); if (i % 2 === 0) k.tube(c0, [c0[0] + ux * Math.cos(a0) * r, c0[1] + Math.sin(a0) * r, c0[2] + uz * Math.cos(a0) * r], 0.008, M.paintRed, 4); } }   /* rim + four spokes */
+  // valves on the feed line (oversight: "thin diagonal sticks"): a bonnet on the line, the gland nut, a short vertical stem,
+  // and a horizontal handwheel with four spokes
+  for (const vx of [-0.4, 0.6]) {
+    const lp = W(f, vx, cy + R + 0.2, R + 0.2), IRON = tint(M.steel, '#3a3630'), y0v = lp[1] + 0.03;
+    k.cyl(lp[0], y0v, lp[2], 0.04, 0.08, IRON, 8); k.cyl(lp[0], y0v + 0.08, lp[2], 0.026, 0.035, tint(M.chrome, '#a08850'), 6); k.cyl(lp[0], y0v + 0.115, lp[2], 0.009, 0.1, M.steel, 5);
+    const wy = y0v + 0.2, rr = 0.1;
+    for (let q = 0; q < 8; q++) { const a0 = (q / 8) * Math.PI * 2, a1 = ((q + 1) / 8) * Math.PI * 2; k.tube([lp[0] + Math.cos(a0) * rr, wy, lp[2] + Math.sin(a0) * rr], [lp[0] + Math.cos(a1) * rr, wy, lp[2] + Math.sin(a1) * rr], 0.011, M.paintRed, 4); if (q % 2 === 0) k.tube([lp[0], wy, lp[2]], [lp[0] + Math.cos(a0) * rr, wy, lp[2] + Math.sin(a0) * rr], 0.007, M.paintRed, 4); }
+    k.cyl(lp[0], wy - 0.015, lp[2], 0.018, 0.03, M.paintRed, 6);
+  }
   const [cx, cz] = toWorld(f, 0, 0); k.collider({ c: [cx, cy, cz], h: [L / 2 + 0.1, R, R], yaw: f.yaw, cover: true });
 }
 /** Coal bunker with a chute from the sidewalk hatch, a shovel and a scatter of coal (frame x along the bin). */

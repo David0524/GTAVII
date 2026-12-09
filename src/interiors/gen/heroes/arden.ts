@@ -79,8 +79,11 @@ export function genArden(c: GenCtx) {
   k.marker('wait', u.door.t + 1.2, 0.7, WALL_T + 0.8, "porter's stool");
   k.at(0, () => G.wallPayphone(k, { x: dx, z: zl - 0.8, yaw: Math.PI / 2 }, 'Arden lobby payphone'));
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 3.0, M.enamelCream);
-  for (const z of [bz0 + 1.0, bz1 - 1.0]) P.pendant(k, barX + 0.2, z, H, 1.2, 2.2, tint(M.enamelGreen, '#3a5a3a')); // green shades over the bar
+  // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
+  // and the corners fall away
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.84, 0.6], 2.6, 'shade'); }
+  k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, [1.0, 0.62, 0.32], 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
+  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.86, 0.62], 2.0, 'shade'); } // green shades over the bar, pooling on the bar top
   // ------------------------------------------------ art pass v2 (9 Dec, GTA VI / RDR2 saloon bar): the bar's brass foot rail and
   // leather bead, a ceiling fan over the tables, water stains on the tin, peeling paper, a sagging sofa and a tired plant
   {

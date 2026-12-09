@@ -19,13 +19,24 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import * as FS from './foreshadow';
-import { dressStationHall } from './pennDress';
+import { dressStationHall, paperLitter, wallGrime } from './pennDress';
+import { W as WEAR } from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 
 const TILE = tint(M.subway, '#d8d2c0');
 const BAND = tint(M.subway, '#8a6a3a');          // the mosaic band (ochre on the Broadway line)
 const GRIME_FLOOR = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
+
+/** Ageing on a poster (oversight: "aged and torn"): a torn-off corner showing the wall, a strip peeling, a grime wash at the foot. */
+function agedPoster(k: Kit, x: number, y: number, z: number, w: number, h: number, nx: number, nz: number) {
+  const r = k.wr, off = 0.004, T = tint(M.subway, '#c8c0a8'), D = tint(M.concrete, '#4a4438');
+  const at = (u: number, v: number, du: number, dv: number, m: typeof T, o2: number) => { const cx = x + (nz !== 0 ? u : 0) + nx * o2, cz = z + (nx !== 0 ? u : 0) + nz * o2; const hx = nz !== 0 ? du : 0.002, hz = nx !== 0 ? du : 0.002; k.box(cx - hx, v - dv, cz - hz, cx + hx, v + dv, cz + hz, m, { occlude: false }); };
+  const cu = (r.chance(0.5) ? 1 : -1) * (w / 2 - 0.09), cv = y + (r.chance(0.5) ? 1 : -1) * (h / 2 - 0.08);
+  at(cu, cv, 0.09, 0.08, T, off);                                              // the torn corner
+  at(r.range(-w / 3, w / 3), y - h / 2 + 0.06, r.range(0.08, 0.2), 0.06, D, off + 0.001);   // grime at the foot
+  if (r.chance(0.5)) at(r.range(-w / 3, w / 3), y + r.range(-h / 4, h / 4), 0.02, h / 3, T, off);   // a peeled strip
+}
 
 function column(k: Kit, x: number, z: number, y0: number, y1: number) {
   // painted I-beam: web plus two flanges, a riveted base plate
@@ -76,7 +87,9 @@ export function genHeraldSquare(c: GenCtx) {
   k.collider({ c: [tbx, ym + 1.6, tbz], h: [1.1, 0.7, 0.9], yaw: 0 });
   k.slot('token_clerk', tbx, ym, tbz, Math.PI);
   k.marker('shop', tbx, ym, tbz - 1.5, 'token booth (tokens 35¢ in 1974)');
-  k.light(tbx, ym + 2.1, tbz, [0.95, 1.0, 0.9], 1.2, 'tube');
+  k.light(tbx, ym + 2.1, tbz, [1.0, 0.86, 0.6], 1.6, 'bulb');   // v3: a warm lit booth
+  k.box(tbx - 0.9, ym + 2.27, tbz - 0.6, tbx + 0.9, ym + 2.3, tbz + 0.6, tint(M.bulb, '#fff0d0', { e: 1.1 }), { occlude: false });   // its ceiling light, seen through the glass
+  k.box(tbx - 0.5, ym + 1.0, tbz - 0.3, tbx + 0.5, ym + 1.03, tbz + 0.2, tint(M.paper, '#e8dcc0'), { occlude: false });   // the counter's tray and ledger
   // turnstile row between the free and paid areas (vault marks: fare evasion is noisy, police notice)
   const tz = mz0 + 9.5;
   for (let q = 0; q < 6; q++) {
@@ -145,11 +158,13 @@ export function genHeraldSquare(c: GenCtx) {
     } else if (r.chance(0.8)) k.at(yp, () => P.trashCan(k, cx - sx * 0.5, z + 0.6));
   }
   k.at(yp, () => { for (let q = 0; q < 6; q++) { const gx = px1 - 0.5 - r.range(0, 0.8), gz = pz0 + pLen - 0.6 - r.range(0, 1.2); k.loft([0, 0.12, 0.3, 0.42].map((y, i) => Array.from({ length: 8 }, (_, j) => { const a = (j / 8) * Math.PI * 2, rr = [0.2, 0.28, 0.24, 0.08][i]; return [gx + Math.cos(a) * rr, y, gz - Math.sin(a) * rr] as [number, number, number]; })), tint(M.black, '#1a1a18'), { capEnd: true }); } });
-  for (let q = 0; q < (k.low ? 12 : 26); q++) { const x = r.range(px0 + 0.4, px1 - 0.4), z = r.range(pz0 - 4.5, pz0 + pLen - 0.5); G.bb(k, { x, z, yaw: r.range(0, 3) }, -0.22, yp + 0.001, -0.15, 0.22, yp + 0.008, 0.15, M.newsprint, 0.001); }
+  for (let q = 0; q < (k.low ? 12 : 26); q++) paperLitter(k, r.range(px0 + 0.4, px1 - 0.4), yp, r.range(pz0 - 4.5, pz0 + pLen - 0.5));   // v3: folded tabloids and crumpled balls, not broadsheets
+  let adN = 3;   // v3: distinct brands in sequence (oversight: the same two posters everywhere)
   for (const side of [-1, 1]) for (let z = pz0 + 4; z < pz0 + pLen - 3; z += 7) {          // poster frames on the far track walls
     const wx = side < 0 ? px0 - 2.97 : px1 + 2.97;
     k.box(wx - (side < 0 ? 0 : 0.03), yp + 0.7, z - 0.65, wx + (side < 0 ? 0.03 : 0), yp + 2.3, z + 0.65, tint(M.steel, '#3a3a34'), { occlude: false });
-    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0, undefined, r.pick(S.AMBIENT));
+    k.artSlot('poster', wx + (side < 0 ? 0.04 : -0.04), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0, undefined, S.AMBIENT[(adN++) % S.AMBIENT.length]);
+    agedPoster(k, wx + (side < 0 ? 0.045 : -0.045), yp + 1.5, z, 1.1, 1.4, side < 0 ? 1 : -1, 0);
   }   // dressing kit: gum, newspapers, grime (not past the yellow strips)
   // ------------------------------------------------ the old 33rd St passage (west off the mezzanine, half-shuttered)
   const pasz0 = mz0 + 2.0, pasz1 = pasz0 + 3.0, pLen2 = 40, pasx1 = mx0, pasx0 = mx0 - pLen2;
@@ -161,8 +176,13 @@ export function genHeraldSquare(c: GenCtx) {
   k.door(`${u.id}:passage_gate`, pasx1 - 1.0, ym, pasz0 + 0.05, pasz1 - pasz0 - 0.1, 1.2, -Math.PI / 2, -1, { locked: true, cellA: pas, cellB: mez, mat: M.steel, key: 'key.teddy.passage' });
   FS.fsPadlock(k, pasx1 - 1.0, ym + 1.0, (pasz0 + pasz1) / 2);   // foreshadow: a padlock newer than the gate
   // shuttered shop windows, dead bulbs, the flooded dip, rats
-  for (let x = pasx1 - 5; x > pasx0 + 2; x -= 6) { k.box(x - 1.4, ym + 0.4, pasz1 - 0.04, x + 1.4, ym + 2.3, pasz1 - 0.02, tint(M.steel, '#5a564c'), { occlude: false }); for (let y = ym + 0.5; y < ym + 2.3; y += 0.12) k.box(x - 1.4, y, pasz1 - 0.05, x + 1.4, y + 0.02, pasz1 - 0.045, tint(M.steel, '#4a463c'), { occlude: false }); }
-  for (let x = pasx1 - 3; x > pasx0; x -= 5) P.bareBulb(k, x, (pasz0 + pasz1) / 2, ym + 2.8, r.chance(0.7) ? 0.05 : 0.8);
+  // v3 (oversight: "black rectangles read as missing textures"): old shop windows boarded with plywood and battens, alternating
+  // with tiled ad frames holding torn posters
+  for (let x = pasx1 - 5, q = 0; x > pasx0 + 2; x -= 6, q++) {
+    if (q % 2 === 0) { for (let b = 0; b < 6; b++) k.box(x - 1.4 + b * 0.47, ym + 0.4, pasz1 - 0.05, x - 1.4 + (b + 1) * 0.47 - 0.01, ym + 2.3, pasz1 - 0.02, tint(WEAR.plywood, b % 2 ? '#8a7656' : '#7a6848'), { occlude: false }); for (const by of [ym + 0.7, ym + 2.0]) k.box(x - 1.45, by, pasz1 - 0.07, x + 1.45, by + 0.09, pasz1 - 0.05, tint(WEAR.plywood, '#6a5a3e'), { occlude: false }); k.artSlot('notice', x + 0.6, ym + 1.4, pasz1 - 0.055, 0.4, 0.5, 0, -1); }
+    else { k.box(x - 1.2, ym + 0.7, pasz1 - 0.05, x + 1.2, ym + 2.2, pasz1 - 0.02, tint(M.subway, '#6a6252'), { occlude: false }); k.artSlot('poster', x, ym + 1.45, pasz1 - 0.055, 2.0, 1.3, 0, -1, undefined, S.AMBIENT[(q + 2) % S.AMBIENT.length]); agedPoster(k, x, ym + 1.45, pasz1 - 0.058, 2.0, 1.3, 0, -1); }
+  }
+  for (let x = pasx1 - 3, q = 0; x > pasx0; x -= 5, q++) { const on = q % 3 !== 2; P.bareBulb(k, x, (pasz0 + pasz1) / 2, ym + 2.8, on ? 0.35 : 0.03); if (on) { k.cyl(x, ym + 2.55, (pasz0 + pasz1) / 2, 0.16, 0.1, tint(M.steel, '#3a3a34'), 8, { top: false }); k.light(x, ym + 2.5, (pasz0 + pasz1) / 2, [1, 0.82, 0.58], 1.6, 'shade'); } }   // v3: caged fixtures cast pools; every third dead
   const dip0 = pasx0 + pLen2 * 0.45;
   k.box(dip0, ym - 0.35, pasz0, dip0 + 4, ym - 0.05, pasz1, GRIME_FLOOR, { collide: true });
   k.box(dip0, ym - 0.06, pasz0 + 0.01, dip0 + 4, ym - 0.05, pasz1 - 0.01, { c: [0.15, 0.17, 0.16], pat: 17, p: 0, wear: 0.1 } as never, { occlude: false }); // standing water
@@ -177,9 +197,15 @@ export function genHeraldSquare(c: GenCtx) {
       puddles: [[x0 + 1.6, mz0 + 1.1, 0.8], [x0 + 2.6, mz0 + 2.0, 0.5]] });
     // mid-height for the mezzanine: lit ad frames on the far wall, hung blade signs, trash cans at the columns, a wall bench
     if (mez >= 0) { const pv = k.cur; k.use(mez);
-      for (let x = mx0 + 2.0; x < mx1 - 1.5; x += 3.2) { k.box(x - 0.62, ym + 0.95, mzE - 0.06, x + 0.62, ym + 2.15, mzE, tint(M.steel, '#2a2a28'), { occlude: false }); k.box(x - 0.58, ym + 0.98, mzE - 0.064, x + 0.58, ym + 2.12, mzE - 0.06, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false }); k.artSlot('poster', x, ym + 1.55, mzE - 0.066, 1.05, 1.05, 0, -1); }
+      for (let x = mx0 + 2.0; x < mx1 - 1.5; x += 3.2) { k.box(x - 0.62, ym + 0.95, mzE - 0.06, x + 0.62, ym + 2.15, mzE, tint(M.steel, '#2a2a28'), { occlude: false }); k.box(x - 0.58, ym + 0.98, mzE - 0.064, x + 0.58, ym + 2.12, mzE - 0.06, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false }); k.artSlot('poster', x, ym + 1.55, mzE - 0.066, 1.05, 1.05, 0, -1, undefined, S.AMBIENT[(Math.round((x - mx0) / 3.2) + 7) % S.AMBIENT.length]); agedPoster(k, x, ym + 1.55, mzE - 0.07, 1.05, 1.05, 0, -1); }
       for (const [cx, cz] of mcols.filter((_, q) => q % 3 === 1)) { const sx = cx + 1.3; k.box(sx - 0.8, ym + 2.2, cz - 0.03, sx + 0.8, ym + 2.55, cz + 0.03, tint(M.black, '#121212'), { occlude: false }); for (const dx of [-0.6, 0.6]) k.tube([sx + dx, ym + 2.55, cz], [sx + dx, ym + Hm, cz], 0.008, M.steel, 4); for (const nz of [-1, 1]) k.artSlot('sign', sx, ym + 2.37, cz + nz * 0.034, 1.5, 0.3, 0, nz); }
       k.at(ym, () => { for (const [cx, cz] of mcols.filter((_, q) => q % 2 === 0)) P.trashCan(k, cx + 0.45, cz + 0.2); P.bench(k, { x: mx1 - 0.35, z: (mz0 + mzE) / 2, yaw: Math.PI / 2 }, 2.4, tint(M.wood, '#6a5038')); });
+      k.use(pv); }
+    // v3: grime on the white tile (dirt band, water streaks): mezzanine, passage, track walls
+    { const pv = k.cur;
+      if (mez >= 0) { k.use(mez); wallGrime(k, mx0, mzE, mx1, mzE, 0, -1, ym, ym + Hm, 14); wallGrime(k, mx0, mz0, mx0, mzE, 1, 0, ym, ym + Hm, 8); wallGrime(k, mx1, mzE, mx1, mz0, -1, 0, ym, ym + Hm, 8); }
+      k.use(pas); wallGrime(k, pasx1, pasz1, pasx0, pasz1, 0, -1, ym, ym + 2.8, 30); wallGrime(k, pasx0, pasz0, pasx1, pasz0, 0, 1, ym, ym + 2.8, 30);
+      if (plat >= 0) { k.use(plat); wallGrime(k, px0 - 3.0, pz0 + pLen, px0 - 3.0, pz0 - 5, 1, 0, yp - 1.2, yp + Hp, 18); wallGrime(k, px1 + 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, -1, 0, yp - 1.2, yp + Hp, 18); }
       k.use(pv); }
     const pcols: [number, number][] = []; for (let z = pz0; z < pz0 + pLen; z += 5) { pcols.push([(px0 + px1) / 2 - 1.0, z], [(px0 + px1) / 2 + 1.0, z]); }
     if (plat >= 0) dressStationHall(k, plat, yp, [px0 + 0.35, pz0 + 0.5, px1 - 0.35, pz0 + pLen - 0.5], { columns: pcols,
