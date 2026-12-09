@@ -1318,4 +1318,4 @@ It is applied to the mezzanine, the island platform and the 33rd St passage.
 - Axis-aligned `k.wall` planes are now supports, so ad frames on the track walls no longer float. This also cleared Corwin's last 3.
 - Closed door leaves are now supports: a padlock on the passage gate, signs on doors.
 
-**Results:** 0 issues on all 15 heroes in the default list; Herald Square is now in it. Low is 26k tris.
+**Results:** 0 issues on all 14 heroes in the default list; Herald Square is now in it. Low is 26k tris.
