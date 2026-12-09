@@ -813,7 +813,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     }]);
     if (sw.parts[0].index && sw.parts[0].index.count >= 3) { body = sw.rest; steering = { geo: sw.parts[0], centre: c, axis: ax }; }
   }
-  const hood = lod === 0 && m.hood && hoodB.pos.length ? hoodB.build() : null;
+  // the hood gets an underside (it's seen from the front once it springs open)
+  const hood = lod === 0 && m.hood && hoodB.pos.length ? withInnerSkin(hoodB.build(), 'paint', 0.03, [0, -1, 0], { rim: 'shut' }) : null;
   const tris = (g2: THREE.BufferGeometry | null) => (g2 ? (g2.index ? g2.index.count : g2.getAttribute('position').count) / 3 : 0);
   let maxZ = Z(L) + rDepth;
   for (const c of m.cargo ?? []) maxZ = Math.max(maxZ, Z(c.s1));

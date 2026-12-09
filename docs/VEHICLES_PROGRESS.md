@@ -1785,3 +1785,16 @@ Board: `shots/vehicles/night_read.jpg`. It uses the engine's PostFX (bloom, hala
 - **Reverse:** reversing is now a light candidate on its own, and the pooled rear glow turns white for it. Brake and tail stay red.
 - **Taxi roof sign:** already lit with the lamps (decal emissive); it now blooms under post.
 - **Test lot:** the engine PostFX is wired into `draw()` (loop, `renderOnce`, `capture`).
+
+### Round 3 (2): damage at three severity steps
+Board: `shots/vehicles/damage_severity.jpg`. These are real crashes into the test-lot wall (`__VEH.crashTest(speed)`) at 5.2, 10 and 14 m/s, giving dv of 4.7, 9.8 and 14.0.
+- **Steps (`impactSeverity(dv)`, exported):**
+  - **1 (dv 2–5):** local dents at the contact and scuffs.
+  - **2 (5–10):** nose crumple, windshield cracked (radial from the strike), bumper hanging off one end, hood latch sprung.
+  - **3 (over 10):** front crushed, glass shattered out, bumper torn off as a debris body, hood buckled and bent open, steam.
+- **Event:** `impact` now carries `severity`. It's sent once per blow, when the blow peaks (the first quiet physics step), so `speedChange` covers the whole hit; a blow past step 3 goes out at once. The engine hook is ENGINE_REQUESTS #17.
+- **Tuning:**
+  - Glass shatters at sev over 0.7. The bumper starts to sag from 30% zone damage (a visible one-end drop) and detaches at sev over 0.68.
+  - The hood is ajar at step 2 and bent open about 17° at step 3. It only tears off at sev over 1.3, or on a second big hit to an already wrecked front.
+- **Fix:** the hood had no underside, so once open it vanished when seen from the front. It now gets a painted inner skin (`withInnerSkin`, 3 cm down).
+- **Tests:** 40 pass.
