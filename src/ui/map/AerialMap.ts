@@ -143,8 +143,8 @@ export class AerialMap extends FoldingMap {
       let L = m.levels.length - 1;
       for (let i = 0; i < m.levels.length; i++) if (m.levels[i].mPerPx <= devMpp * 1.35) L = i; else break;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      // the bake reads dim at map scale: lift it so explored blocks read at a glance (fog still covers the rest)
-      g.filter = 'brightness(1.18) contrast(1.06)';
+      // the 2026-12-09 bake grades near-white on the ground: settle it about 10% above the old bake so streets read at a glance
+      g.filter = 'brightness(.9) contrast(1.06)';
       for (const lv of [Math.min(m.levels.length - 1, L + 1), L]) {
         const { mPerPx, cols, rows } = m.levels[lv], tm = m.tile * mPerPx;
         const c0 = Math.max(0, Math.floor((wx0 - m.x0) / tm)), c1 = Math.min(cols - 1, Math.floor((wx1 - m.x0) / tm));
