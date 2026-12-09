@@ -117,7 +117,8 @@ export function genHeraldSquare(c: GenCtx) {
   k.portalFloor(mez, -1, px0 + 1.0, mzE - 4.6, px1 - 1.0, mzE, ym);
   const plat = k.cell('subway_platform', [px0 - 3.2, yp - 1.3, pz0 - 5, px1 + 3.2, yp + Hp, pz0 + pLen], -2);
   k.portalRect(mez, plat, px0 + 1.0, mzE, px1 - 1.0, mzE, yp, ym + 2.4);
-  k.box(px0, yp - 0.3, pz0 - 5, px1, yp, pz0 + pLen, GRIME_FLOOR, { collide: true });
+  k.box(px0, yp - 1.4, pz0 - 5, px1, yp, pz0 + pLen, GRIME_FLOOR, { collide: true });   // full-depth slab: the edge face down to the track bed (no void under the lip)
+  for (const ex of [px0 - 0.003, px1]) k.box(ex, yp - 1.2, pz0 - 5, ex + 0.003, yp - 0.05, pz0 + pLen, tint(M.concrete, '#6a645a'), { occlude: false });   // stained concrete edge face
   k.floor(px0, pz0 - 5, px1, pz0 + pLen, yp, GRIME_FLOOR);
   for (const ex of [px0, px1 - 0.3]) k.box(ex, yp + 0.001, pz0 - 5, ex + 0.3, yp + 0.004, pz0 + pLen, tint(M.plasterYellow, '#d8b830'), { occlude: false }); // yellow edge strips
   for (let z = pz0; z < pz0 + pLen; z += 5) { column(k, (px0 + px1) / 2 - 1.0, z, yp, yp + Hp); column(k, (px0 + px1) / 2 + 1.0, z, yp, yp + Hp); }
@@ -125,12 +126,19 @@ export function genHeraldSquare(c: GenCtx) {
   // track beds both sides: ballast, sleepers, running rails, the third rail under its cover board (hazard)
   for (const side of [-1, 1]) {
     const tx0 = side < 0 ? px0 - 3.0 : px1, tx1 = side < 0 ? px0 : px1 + 3.0, ty = yp - 1.2;
-    k.box(tx0, ty - 0.2, pz0 - 5, tx1, ty, pz0 + pLen, tint(M.concrete, '#3a3630'), { collide: true });
-    for (let z = pz0 - 4.8; z < pz0 + pLen; z += 0.6) k.box(tx0 + 0.4, ty, z, tx1 - 0.4, ty + 0.12, z + 0.22, tint(M.wood, '#3a2e22'), { occlude: false });
-    for (const rx of [tx0 + 0.75, tx0 + 2.2]) k.box(rx - 0.04, ty + 0.12, pz0 - 5, rx + 0.04, ty + 0.27, pz0 + pLen, tint(M.steel, '#6a6058'), { occlude: false });
+    k.box(tx0, ty - 0.2, pz0 - 5, tx1, ty, pz0 + pLen, tint(M.concrete, '#5e5850'), { collide: true });
+    // v3.1 (oversight: "a pure black void"): grey ballast between the ties, oil-dark centre strip, ties, running rails with a
+    // bright worn head, the third rail on insulator chairs under its board on brackets, all lit by fixtures over the track
+    k.box(tx0 + 0.3, ty + 0.001, pz0 - 5, tx1 - 0.3, ty + 0.06, pz0 + pLen, tint(M.concrete, '#6e685e'), { occlude: false });
+    k.box(tx0 + 1.1, ty + 0.062, pz0 - 5, tx0 + 1.9, ty + 0.064, pz0 + pLen, tint(M.concrete, '#2e2a26'), { occlude: false });
+    for (let z = pz0 - 4.8; z < pz0 + pLen; z += 0.6) k.box(tx0 + 0.08, ty + 0.03, z, tx1 - 0.08, ty + 0.13, z + 0.22, tint(M.wood, '#5a4a38'), { occlude: false });
+    for (const rx of [tx0 + 0.75, tx0 + 2.2]) { k.box(rx - 0.07, ty + 0.13, pz0 - 5, rx + 0.07, ty + 0.15, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false }); k.box(rx - 0.012, ty + 0.15, pz0 - 5, rx + 0.012, ty + 0.25, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false }); k.box(rx - 0.035, ty + 0.25, pz0 - 5, rx + 0.035, ty + 0.29, pz0 + pLen, tint(M.chrome, '#c8c4bc'), { occlude: false }); }
     const rail3 = side < 0 ? tx0 + 0.2 : tx1 - 0.2;
-    k.box(rail3 - 0.04, ty + 0.12, pz0 - 5, rail3 + 0.04, ty + 0.3, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false });
-    k.box(rail3 - 0.12, ty + 0.36, pz0 - 5, rail3 + 0.12, ty + 0.39, pz0 + pLen, tint(M.wood, '#4a3a28'), { occlude: false });   // cover board
+    for (let z = pz0 - 4.8 + 0.11; z < pz0 + pLen; z += 1.8) { k.box(rail3 - 0.05, ty + 0.13, z - 0.05, rail3 + 0.05, ty + 0.2, z + 0.05, tint(M.enamelWhite, '#b8b0a0'), { occlude: false }); k.box(Math.min(rail3 + side * 0.13, rail3 + side * 0.16), ty, z - 0.03, Math.max(rail3 + side * 0.13, rail3 + side * 0.16), ty + 0.36, z + 0.03, tint(M.steel, '#4a443c'), { occlude: false }); }   // insulator chairs, board brackets
+    k.box(rail3 - 0.04, ty + 0.2, pz0 - 5, rail3 + 0.04, ty + 0.3, pz0 + pLen, tint(M.steel, '#7a7268'), { occlude: false });
+    k.box(rail3 - 0.17, ty + 0.36, pz0 - 5, rail3 + 0.17, ty + 0.39, pz0 + pLen, tint(M.wood, '#7a6448'), { occlude: false });   // cover board
+    for (let z = pz0 - 2; z < pz0 + pLen; z += 6) { const lx = (tx0 + tx1) / 2; k.box(lx - 0.08, yp + Hp - 0.08, z - 0.6, lx + 0.08, yp + Hp, z + 0.6, tint(M.steel, '#3a3a34'), { occlude: false }); k.box(lx - 0.05, yp + Hp - 0.09, z - 0.55, lx + 0.05, yp + Hp - 0.08, z + 0.55, tint(M.bulb, '#f0f4e8', { e: 1.0 }), { occlude: false }); k.light(lx, yp + Hp - 0.3, z, [0.9, 0.95, 0.88], 1.6, 'shade'); }
+    for (let q = 0; q < (k.low ? 5 : 10); q++) paperLitter(k, k.wr.range(tx0 + 0.4, tx1 - 0.4), ty + 0.065, k.wr.range(pz0, pz0 + pLen));
     k.wall(side < 0 ? tx0 : tx1, pz0 + pLen, side < 0 ? tx0 : tx1, pz0 - 5, ty, yp + Hp, TILE, side < 0 ? 1 : -1, [], { collide: true });
     k.marker('prop', rail3, ty + 0.3, pz0 + pLen / 2, 'third rail (600 V DC): touching it kills');
     for (let q = 0; q < 3; q++) k.marker('prop', (tx0 + tx1) / 2 + r.range(-0.8, 0.8), ty + 0.15, pz0 + r.range(0, pLen), 'rats');
