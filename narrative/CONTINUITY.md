@@ -26,6 +26,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `npc.hotel_bar_regular` · years i've come here: 40 (dlg.side_practice_chair_2:l1)
 - `npc.off_duty_cop` · years i walked sixth: 30 (dlg.side_vendor_tipsters_3:l2)
 - `npc.rail_buff` · years i conducted on: 31 (dlg.enc_high_line_1:l1)
+- `npc.sro_resident` · years at sea: 40 (dlg.amb_street_hollis_radio:l2)
 - `npc.stoop_husband` · years married and i pick: 20 (dlg.ev_stoop_opera:l_b)
 
 Errors: 0
