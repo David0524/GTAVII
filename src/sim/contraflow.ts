@@ -56,7 +56,9 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const legal = routeCost(S, L.group, tg);
   const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = hyp(gx - jx, gz - jz);
   // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
-  const need = hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
+  // the tail (mode 'pursue': the car on his bumper, the one the player sees) takes a one-way for 25 m: the movie moment
+  // (gameplay, 9 Dec: the other roles chase role targets ahead of him, where the legal way is already short)
+  const need = v.cop?.mode === 'pursue' ? 25 : hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
   let cand = 0, reason = 'noOneWayIntoThisCorner';
   for (const [g, lanes] of net.groups) {

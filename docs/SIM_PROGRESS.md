@@ -961,6 +961,66 @@ Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, bef
 
 vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
 
+## W 22nd St at 15:00: the sidewalk walked one way
+
+Oversight flagged characters' board 110b: on W 22nd St the far crowd walked in single-file lines hugging the kerb,
+evenly spaced, with people passing through each other. It asked for spread across the sidewalk, zero
+interpenetration over 60 s at 400 people, 20–30% in groups of 2–3, and some idlers.
+
+**Board 110b isn't the sim.** It comes from characters' `StreetTest` scene. That scene places its own stand-in
+walkers along fixed lines with no avoidance, "until the sim's AgentView feed is merged".
+
+**The sim had its own problem at that spot.** Measured from the board's camera (on the sidewalk, looking east down
+the block), 60 s at 15:00, 400 people:
+- **Direction:** 100% of walkers within 60 m walked toward the camera.
+- **Lateral spread** (kerb / middle / building): 0.52 / 0.39 / 0.10.
+- **Groups:** 26% after 2 minutes, falling to 2% by 6 minutes.
+- **Overlaps:** none under 0.4 m.
+
+**Causes.**
+1. **The block is fed from one end.** W 22nd is a 286 m block. Its west end lies outside the 150 m ped field, and
+   new walkers never appear in view inside the fade distance. So the block near the camera fills only with people
+   entering from the east end, walking west toward the camera.
+2. **The cull removed the other direction.** `cullPedsBehindView` despawned walkers behind the camera, including the
+   ones walking away from it, which are the only ones who could turn back.
+3. **Groups drained away.** Groups only formed at spawn. Once the crowd reaches its target, few new walkers appear,
+   so groups that left the field were never replaced.
+
+**Fixes (src/sim/peds.ts).**
+- **Recycling at the field edge** (`recyclePedsAtEdge`, GTA-style). A plain walker heading out past the field radius,
+  out of sight, turns round and walks back instead of walking off to be despawned. A group turns with its leader.
+- **Turning instead of culling.** Behind the camera and out of sight, a walker heading away is turned round rather
+  than despawned. One already heading the way the camera looks is left alone. Groups are never culled.
+- **Spawns behind the camera** mostly face into the view (80%).
+- **Company forms on the street.** A single walker who turns round out of sight may fall in with another single
+  going the same way within 8 m, at the hour's group rate. Off-peak group rates are raised to 0.26 (lunch 0.30,
+  evening 0.34).
+
+**After, same camera.**
+
+| | Seed 1974, 6 min | Seeds 7 / 42 / 101, 3 min |
+| --- | --- | --- |
+| Walking away / toward the camera | 51–63% / 37–49% | 40–45% / 55–60% |
+| Kerb / middle / building thirds | 0.33–0.41 / 0.40–0.49 / 0.15–0.27 | 0.29–0.40 / 0.41–0.50 / 0.09–0.25 |
+| In groups of 2–3 | 0.14–0.23, holding | 0.10–0.22 |
+| Idlers | 11–19% (queues, hailing, vendors) | 15–22% |
+| Overlaps under 0.4 m in 60 s | 0 | 0 |
+| People within 60 m | 31–38 (was 22–25) | |
+
+Board: docs/w22_sidewalk_flow_1500.jpg. Real game, local build, the sim fast-forwarded 4 minutes at the camera,
+before and after.
+
+**Still open.**
+- Groups at 10–23% against the 20–30% asked; seed 7 at 3 minutes is 13%.
+- The building-side third is still thin on some seeds (0.09).
+- People don't stop to look in windows yet. Storefront spots are used by loiterers only.
+
+**vs GTA V / VI / RDR2.** GTA V recycles ambient peds at the edge of its population zone and spawns them heading into
+view. That is why its sidewalks read as two-way however long you stand still, and it is what the sim now does.
+RDR2's Saint Denis adds window-shopping stops and conversations that form between strangers; we have the pairing,
+not the stops yet. GTA VI's crowds are denser, with more cross-traffic in and out of doorways. Doors here already
+take people in and out (doors.ts), but rarely on a plain block like W 22nd.
+
 ## Street-crowd lag: measured at peak, then LOD
 
 Oversight asked for numbers rather than guesses: sim, traffic and crowd cost per frame at the busiest hour and spot,

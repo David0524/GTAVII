@@ -254,6 +254,45 @@ function pedField(S: SimCore): PField {
 }
 function pedOutOfView(S: SimCore, x: number, z: number): boolean { return hiddenSpawn(S, x, z, 20); }
 /** Budget-neutral view bias for people (see cullBehindView in traffic.ts). */
+/**
+ * Behind the camera and walking the way it looks: about to walk past it into view. These are the half of the street
+ * walking away from the camera; new walkers only appear beyond the fade distance, so if the cull takes them, everyone
+ * on screen walks toward the camera in one file (oversight board 110b, W 22nd St at 15:00: 100% one way within 60 m).
+ */
+function headingWithView(S: SimCore, p: Ped): boolean {
+  const v = S.view!; const dx = p.x - v.x, dz = p.z - v.z, d = hyp(dx, dz) || 1;
+  return (-Math.sin(p.yaw) * v.dx - Math.cos(p.yaw) * v.dz) > 0.3 && (dx * v.dx + dz * v.dz) / d < 0 && d < 90;
+}
+/**
+ * The field's edge (GTA-style recycling): a plain walker heading out past the ped field's radius, out of sight, turns
+ * around and walks back instead of walking off to be despawned. New walkers are scattered over the whole field, so
+ * without this a long block (W 22nd St: 286 m, its far end outside the field) is fed from one end only and its
+ * sidewalk walks one way.
+ */
+/** Out of sight, a single walker just turned round may fall in with another single going the same way a few metres off:
+ *  company forms on the street too, not only at spawn (at the hour's group rate; groups otherwise drain away once
+ *  the crowd is at its target and few new walkers appear). */
+function pairUp(S: SimCore, p: Ped) {
+  if (p.mate !== undefined || p.mates || !S.rng.chance(groupChance(S.minute))) return;
+  let best: Ped | null = null, bd = 8;
+  S.pGrid.query(p.x, p.z, 8, (i) => { const q = S.peds[i]; if (!q || q === p || !q.alive || q.state !== 'walk' || q.goal || q.cop || q.cop2 || q.vendor || q.mate !== undefined || q.mates || q.edge !== p.edge || q.dir !== p.dir) return; const d = hyp(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = q; } });
+  const q = best as Ped | null; if (!q) return;
+  q.mate = p.id; q.mateSide = S.rng.chance(0.5) ? 1 : -1; q.speed = p.speed = Math.min(p.speed, q.speed); q.hug = undefined;
+  p.mates = 1; p.mateSide = q.mateSide; p.laneF = 0; p.hug = undefined;
+}
+export function recyclePedsAtEdge(S: SimCore) {
+  const R = S.ringP[1], fx = S.focus.x, fz = S.focus.z;
+  let lead: Set<number> | null = null;
+  for (const p of S.peds) {
+    if (!p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.cop || p.mate !== undefined || p.onRoad) continue; // (a group turns with its leader)
+    const dx = p.x - fx, dz = p.z - fz;
+    if (dx * dx + dz * dz < R * R) continue;
+    if ((-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) <= 0 || !pedOutOfView(S, p.x, p.z)) continue; // (heading back in already / someone could see it turn)
+    p.dir = -p.dir; p.yaw += Math.PI; p.pyaw = p.yaw;
+    if (p.mates) (lead ??= new Set()).add(p.id); else pairUp(S, p);
+  }
+  if (lead) for (const q of S.peds) if (q.alive && q.mate !== undefined && lead.has(q.mate) && q.state === 'walk') { q.dir = -q.dir; q.yaw += Math.PI; q.pyaw = q.yaw; }
+}
 export function cullPedsBehindView(S: SimCore, dt: number) {
   const view = S.view; if (!view || !S.peds.length) return;
   const target = pedTarget(S);
@@ -262,13 +301,17 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   if (S.peds.length > target * 1.08 && S.rng.chance(Math.min(1, dt * 8))) {
     const p = S.peds[S.rng.int(S.peds.length)];
     if (p.alive && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop2 && !p.cop && !p.vendor && !p.carry && p.mate === undefined && !p.mates
-      && hyp(p.x - view.x, p.z - view.z) > 30 && pedOutOfView(S, p.x, p.z)) { despawnPed(S, p); S.stats.despawnedP++; return; }
+      && hyp(p.x - view.x, p.z - view.z) > 30 && pedOutOfView(S, p.x, p.z) && !headingWithView(S, p)) { despawnPed(S, p); S.stats.despawnedP++; return; }
   }
   if (S.peds.length < target * 0.95 || !S.rng.chance(dt * 4)) return;
   const p = S.peds[S.rng.int(S.peds.length)];
-  if (!p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry) return;
+  if (!p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) return; // (company stays company)
   const dx = p.x - view.x, dz = p.z - view.z, d = hyp(dx, dz);
   if (d < 30 || (dx * view.dx + dz * view.dz) / d > -0.3) return;
+  if (headingWithView(S, p)) return;
+  // walking away behind the camera, out of sight: turn round and walk back into view (the half of the street walking
+  // away from the camera comes from here; despawning them left one direction on screen)
+  if ((-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.3 && !p.onRoad && pedOutOfView(S, p.x, p.z)) { p.dir = -p.dir; p.yaw += Math.PI; p.pyaw = p.yaw; pairUp(S, p); return; }
   despawnPed(S, p); S.stats.despawnedP++;
 }
 
@@ -304,6 +347,13 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     const arch = S.reg.pick((a) => a.behaviour !== 'driver' && a.behaviour !== 'critter' && a.behaviour !== 'vendor', tmp[0], tmp[1], S.minute, S.rng.next()); // vendors: vendors.ts
     if (!arch) continue;
     const p = newPed(S, arch, edge, s);
+    // out of sight behind the camera: mostly walking the way it looks (into view). The camera's own long block is fed
+    // from both ends this way; new walkers never appear in view inside the fade, so otherwise everyone it sees walks
+    // toward it in one file (oversight board 110b: W 22nd St at 15:00 was 100% one way within 60 m)
+    if (S.view && !full && d < 100 && pedOutOfView(S, tmp[0], tmp[1])) {
+      const v = S.view, bx = tmp[0] - v.x, bz = tmp[1] - v.z, along = (tmp[2] * v.dx + tmp[3] * v.dz);
+      if ((bx * v.dx + bz * v.dz) < 0 && Math.abs(along) > 0.5 && S.rng.chance(0.8)) p.dir = along > 0 ? 1 : -1;
+    }
     // personal space from the first frame: not on top of anyone already there or placed in this batch
     { const E = g.walkEdges[edge]; sampleAt(E.pts, net.walkCum[edge], s, tmp); const px = tmp[0] - tmp[3] * p.lat, pz = tmp[1] + tmp[2] * p.lat;
       let close = false; S.pGrid.query(px, pz, 0.8, (i) => { const q = S.peds[i]; if (q && q.alive && hyp(q.x - px, q.z - pz) < 0.8) close = true; });
@@ -348,7 +398,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
 /** Share of strollers out with company: couples and friends in the evening, mostly alone at rush hour. */
 function groupChance(minute: number): number {
   const h = minute / 60;
-  return h >= 18 && h < 23.5 ? 0.32 : h >= 11.5 && h < 14 ? 0.24 : (h >= 7 && h < 9.5) || (h >= 16.5 && h < 18) ? 0.1 : 0.18;
+  return h >= 18 && h < 23.5 ? 0.34 : h >= 11.5 && h < 14 ? 0.3 : (h >= 7 && h < 9.5) || (h >= 16.5 && h < 18) ? 0.12 : 0.26; // (oversight: 20-30% of the street in twos and threes off-peak)
 }
 /** One or two companions for `p`, abreast of them and at their pace (followers keep p's id in .mate). */
 function spawnGroup(S: SimCore, p: Ped, x: number, z: number): number {
