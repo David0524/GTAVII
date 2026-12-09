@@ -34,6 +34,18 @@ import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
+import { MeshoptSimplifier } from 'meshoptimizer';
+// the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
+let simplifierReady = false;
+void MeshoptSimplifier.ready.then(() => { simplifierReady = true; }).catch(() => {});
+/** far-ring triangle budget per person (sim's profile: LOD3's ~1.8k tris at 9-30 px tall were mostly sub-pixel). ?fartris= */
+const MID_ALL = typeof location !== 'undefined' && location.search.includes('midall');
+const FAR_ALL = typeof location !== 'undefined' && location.search.includes('farall');
+const FAR_GENERAL = typeof location !== 'undefined' && location.search.includes('fargen=') ? +new URLSearchParams(location.search).get('fargen')! : 2;
+const MID_GENERAL = typeof location !== 'undefined' && location.search.includes('midgen=') ? +new URLSearchParams(location.search).get('midgen')! : 6;
+/** mid-ring budget per person (13-50 m: 30-110 px tall). ?midtris= (0: the template's LOD2 as built) */
+const MID_TRIS = typeof location !== 'undefined' && location.search.includes('midtris=') ? +new URLSearchParams(location.search).get('midtris')! : 1800;
+const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
 import { readyGarmentData } from '../build/rbGarment';
 import type { ArchetypeRegistry } from '../archetypes';
@@ -110,12 +122,15 @@ function stateAction(kind: string, a: AgentView): { crowd: string; near: string 
 interface Template {
   archetype?: string;
   index: number; appearance: Appearance; outfit: Outfit; kind: string;
-  clips: BakeClip[]; frameBase: number; height: number;
+  clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
 }
 interface AgentState { phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
-  /** the near build's outfit signature (variety rule) */ outfitSig?: string | null }
+  /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
+  /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
+   *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
+  want?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
 
 // templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
@@ -146,6 +161,7 @@ export class CrowdRenderer {
   private atlasData: Uint16Array;
   private atlasFrames = 0;
   private material: THREE.MeshStandardNodeMaterial;
+  private materialFar: THREE.MeshStandardNodeMaterial;
   private agents = new Map<number, AgentState>();
   private camera: THREE.Camera | null = null;
   private lastT = performance.now();
@@ -167,10 +183,11 @@ export class CrowdRenderer {
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
+    this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
     this.registry = opts.archetypes ?? null;
@@ -183,6 +200,7 @@ export class CrowdRenderer {
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
     this.material = crowdMaterial(this.atlas);
+    this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
     // template plan: families by share, varied sex/age, adults only
     let n = 0;
     const byFam: number[][] = FAMILIES.map((f) => Array.from({ length: Math.max(1, Math.round(this.q.templates * f.share)) }, () => n++));
@@ -278,9 +296,14 @@ export class CrowdRenderer {
     const frameBase = this.atlasFrames;
     this.writeAtlas(r.baked.data, frameBase, r.baked.frames);
     this.atlasFrames += r.baked.frames;
-    const lods = r.lods.map((a) => this.instancedLod(a as unknown as Assembled));
+    const lods = r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
+    // shadows from the near and mid rings only: every far draw re-ran its 24-fetch skinning per cascade (sim's profile);
+    // a 9-30 px figure's shadow isn't worth a cascade pass. ?farshadow keeps them
+    for (let k = 1; k < lods.length; k++) lods[k].mesh.castShadow = typeof location !== 'undefined' && location.search.includes('farshadow');
     for (const l of lods) this.object.add(l.mesh);
-    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods };
+    const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
+    const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
+    this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` };
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
@@ -304,8 +327,16 @@ export class CrowdRenderer {
   }
 
   /** One instanced draw for a template LOD: geometry with crowd skin indices and merged hair. */
-  private instancedLod(a: Assembled) {
+  private instancedLod(a: Assembled, targetTris = 0) {
     const g = mergeHair(a.main, a.hair);
+    if (targetTris > 0 && simplifierReady && g.index.length / 3 > targetTris * 1.2) {
+      // vertices stay as they are (their attributes: slot, colours, skin); only the triangles are rebuilt. Across UV and
+      // garment seams (Permissive), then sloppy if the budget still isn't met
+      const idx = Uint32Array.from(g.index);
+      let [out] = MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, 0.05, ['Permissive']);
+      if (out.length / 3 > targetTris * 1.5) [out] = MeshoptSimplifier.simplifySloppy(idx, g.position, 3, null, targetTris * 3, 0.2);
+      if (out.length >= 3) { g.index = out; this.simplified++; }
+    }
     const geo = new THREE.InstancedBufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(g.position, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(g.normal, 3));
@@ -325,7 +356,7 @@ export class CrowdRenderer {
     packVertexBuffers(geo);
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
-    const mesh = new THREE.Mesh(geo, this.material);
+    const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
     mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
@@ -401,6 +432,32 @@ export class CrowdRenderer {
   }
 
   private lastPos = new Map<number, [number, number]>();
+  private readonly cp = new THREE.Vector3();
+  private readonly frustum = new THREE.Frustum();
+  private readonly pv = new THREE.Matrix4();
+  private readonly sphere = new THREE.Sphere(new THREE.Vector3(), 1.2);
+  private readonly cartM = new THREE.Matrix4();
+  private frameNo = 0;
+  private readyN = -1;
+  private ready: Template[] = [];
+  private byFamily = new Map<string, Template[]>();
+  private byArch = new Map<string, Template[]>();
+  private nearCands: { a: AgentView; d: number }[] = [];
+  private farSet = new Map<string, Template[]>();
+  private midSet = new Map<string, Template[]>();
+  /** the mid-ring stand-in: a larger set than the far ring's (?midall: every template keeps its own mid LOD) */
+  private midOf(T: Template, variant: number): Template {
+    if (MID_ALL) return T;
+    const b = this.midSet.get(T.bucket);
+    return b?.length && !b.includes(T) ? b[(variant >>> 5) % b.length] : T;
+  }
+  private simplified = 0;
+  /** the far-ring stand-in for a template: same family and sex (?farall: every template keeps its own far LOD) */
+  private farOf(T: Template, variant: number): Template {
+    if (FAR_ALL) return T;
+    const b = this.farSet.get(T.bucket);
+    return b?.length ? b[(variant >>> 3) % b.length] : T;
+  }
   private clock = 0;
   /** A sim event's one-shot on a ped (vendorServed -> 'vendor_serve', vendorCall -> 'vendor_call', vendorShout -> 'vendor_shout', vendorAct right_cart -> 'right_cart', a paying customer -> 'pay'). */
   trigger(id: number, action: string) {
@@ -424,45 +481,57 @@ export class CrowdRenderer {
     const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
-    const ready = this.templates.filter(Boolean);
+    // the ready templates and their family/archetype maps: rebuilt only when a template arrives
+    if (this.stats.templatesReady !== this.readyN) {
+      this.readyN = this.stats.templatesReady;
+      this.ready = this.templates.filter(Boolean);
+      // far-ring silhouettes: a few templates per family and sex (general 2 each, the rest 1); stable as the pool fills
+      this.farSet.clear(); this.midSet.clear();
+      for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
+      for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
+      this.byFamily.clear(); this.byArch.clear();
+      for (const t of this.ready) { const k = t.kind; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
+      for (const t of this.ready) if (t.archetype) { if (!this.byArch.has(t.archetype)) this.byArch.set(t.archetype, []); this.byArch.get(t.archetype)!.push(t); }
+    }
+    const ready = this.ready, byFamily = this.byFamily, byArch = this.byArch;
     if (!ready.length) return;
     const cam = this.camera;
-    const cp = new THREE.Vector3(), frustum = new THREE.Frustum();
-    if (cam) { cam.getWorldPosition(cp); cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
+    const cp = this.cp, frustum = this.frustum;
+    if (cam) { cam.getWorldPosition(cp); cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); }
     for (const t of ready) for (const l of t.lods) l.count = 0;
-    let near = 0, mid = 0, far = 0, culled = 0, carts = 0;
-    const seen = new Set<number>();
+    let near = 0, mid = 0, far = 0, culled = 0, carts = 0, nearMs = 0;
+    const frame = ++this.frameNo;
     // nearest agents get full characters
-    const nearCands: { a: AgentView; d: number }[] = [];
-    const sphere = new THREE.Sphere(new THREE.Vector3(), 1.2);
-    const byFamily = new Map<string, Template[]>();
-    for (const t of ready) { const k = t.kind; if (!byFamily.has(k)) byFamily.set(k, []); byFamily.get(k)!.push(t); }
-    const byArch = new Map<string, Template[]>();
-    for (const t of ready) if (t.archetype) { if (!byArch.has(t.archetype)) byArch.set(t.archetype, []); byArch.get(t.archetype)!.push(t); }
+    const nearCands = this.nearCands; nearCands.length = 0;
+    const sphere = this.sphere;
     for (const a of list) {
-      seen.add(a.id);
       let st = this.agents.get(a.id);
       // the template this agent is meant to wear, chosen over the whole PLAN (stable while the pool fills from the worker);
       // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
       // borrowed one before: with worker builds the whole street wore the first few templates)
-      const want = this.wantedTemplate(a);
-      const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [];
-      const fam = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? ready;
-      const tpl = this.templates[want] ?? fam[hash2(a.variant, 0x51) % fam.length];
-      if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false }; this.agents.set(a.id, st); }
-      if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want])) st.tpl = tpl.index;
+      const want = st?.want ?? this.wantedTemplate(a);
+      if (!st || st.tpl !== want || !this.templates[st.tpl]) {
+        const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [];
+        const fam = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? ready;
+        const tpl = this.templates[want] ?? fam[hash2(a.variant, 0x51) % fam.length];
+        if (!st) { st = { phase: (hash2(a.id, 3) % 1000) / 1000, clip: 0, tpl: tpl.index, lastX: a.x, lastZ: a.z, vx: 0, vz: 0, near: null, pending: false, want }; this.agents.set(a.id, st); }
+        if (!this.templates[st.tpl] || (st.tpl !== want && this.templates[want])) st.tpl = tpl.index;
+      }
+      st.frame = frame;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z;
-      this.lastPos.set(a.id, [a.x, a.z]);
+      { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
       if (d <= this.q.nearR) nearCands.push({ a, d });
     }
+    const tP1 = performance.now();
     nearCands.sort((x, y) => x.d - y.d);
     const nearIds = new Set(nearCands.slice(0, this.q.near).map((c) => c.a.id));
     for (const a of list) {
       const st = this.agents.get(a.id)!;
       const T = this.templates[st.tpl];
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
+      if (!nearIds.has(a.id) && !st.near && (d > this.q.farR || (cam && (sphere.center.set(a.x, a.y + 0.9, a.z), !frustum.intersectsSphere(sphere))))) { culled++; st.pending = false; continue; }
       sphere.center.set(a.x, a.y + 0.9, a.z);
       const visible = !cam || frustum.intersectsSphere(sphere);
       // --- near ring: full character ---
@@ -483,7 +552,7 @@ export class CrowdRenderer {
             st.near.holdProp(propFor(want, a.carry));
           }
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
-          if (visible) st.near.update(dt);
+          if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; }
           st.near.object.visible = visible;
           near++;
           continue;
@@ -496,41 +565,61 @@ export class CrowdRenderer {
       const c = T.clips[ci];
       if (c.speed > 0) st.phase += (dt * (a.speed / c.speed)) / c.cycle; else st.phase += dt / c.cycle;
       st.phase -= Math.floor(st.phase);
-      let off = 0; for (let i = 0; i < ci; i++) off += T.clips[i].frames;
-      const fp = st.phase * c.frames, f0 = Math.floor(fp) % c.frames, f1 = (f0 + 1) % c.frames;
-      const lod = T.lods[d <= this.q.midR ? 0 : 1];
-      if (d <= this.q.midR) mid++; else far++;
+      const isMid = d <= this.q.midR;
+      // far: a silhouette stand-in plays the same clip (by name) at the same phase; the palette keeps the variety
+      const TD = isMid ? this.midOf(T, a.variant >>> 0) : this.farOf(T, a.variant >>> 0);
+      const cD = TD === T ? ci : TD.clipIdx.get(c.name) ?? TD.clipIdx.get(c.speed > 0 ? 'walk' : 'idle') ?? 0;
+      const cc = TD.clips[cD];
+      const off = TD.clipOff[cD];
+      const fp = st.phase * cc.frames, f0 = Math.floor(fp) % cc.frames, f1 = (f0 + 1) % cc.frames;
+      const lod = TD.lods[isMid ? 0 : 1];
+      if (isMid) mid++; else far++;
       const i = lod.count++;
-      const v = a.variant >>> 0;
-      const h = (k: number) => ((hash2(v, k) % 10000) / 10000);
-      lod.attrs[0].array.set([a.x, a.y, a.z, a.yaw], i * 4);
-      lod.attrs[1].array.set([T.frameBase + off + f0, T.frameBase + off + f1, fp - Math.floor(fp), 1 + (h(9) - 0.5) * 0.05], i * 4);
-      // garment colours from the 1974 palette by variant hash (uniforms keep their template colours: index -1)
-      const uni = T.kind === 'police' || !!T.outfit.uniform;
-      const top = uni ? -1 : paletteIndex(h(1)), bot = uni ? -1 : paletteIndex(h(3), top), coat = uni ? -1 : paletteIndex(h(5), top);
-      lod.attrs[2].array.set([top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3], i * 4);
-      lod.attrs[3].array.set([coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0], i * 4);
-      if (T.kind === 'worker' && a.speed > 0.2 && carts < this.carts.count + 1e9 && carts < (this.carts.instanceMatrix.count)) {
-        const m = new THREE.Matrix4().makeRotationY(a.yaw).setPosition(a.x + Math.sin(a.yaw) * 0.9, a.y, a.z + Math.cos(a.yaw) * 0.9);
-        this.carts.setMatrixAt(carts++, m);
+      // garment colours from the 1974 palette by variant hash (uniforms keep their template colours: index -1); computed
+      // once per agent and template (9 hashes per agent per frame before)
+      if (st.colTpl !== T.index || !st.col) {
+        const v = a.variant >>> 0, h = (k: number) => ((hash2(v, k) % 10000) / 10000);
+        const uni = T.kind === 'police' || !!T.outfit.uniform;
+        const top = uni ? -1 : paletteIndex(h(1)), bot = uni ? -1 : paletteIndex(h(3), top), coat = uni ? -1 : paletteIndex(h(5), top);
+        st.col = Float32Array.of(top, 0.82 + h(2) * 0.32, bot, 0.82 + h(4) * 0.3, coat, 0.82 + h(6) * 0.3, (h(7) - 0.5) * 0.25, 0, 1 + (h(9) - 0.5) * 0.05);
+        st.colTpl = T.index;
+      }
+      const o = i * 4, A0 = lod.attrs[0].array as Float32Array, A1 = lod.attrs[1].array as Float32Array, A2 = lod.attrs[2].array as Float32Array, A3 = lod.attrs[3].array as Float32Array, col = st.col;
+      A0[o] = a.x; A0[o + 1] = a.y; A0[o + 2] = a.z; A0[o + 3] = a.yaw;
+      A1[o] = TD.frameBase + off + f0; A1[o + 1] = TD.frameBase + off + f1; A1[o + 2] = fp - Math.floor(fp); A1[o + 3] = col[8];
+      A2[o] = col[0]; A2[o + 1] = col[1]; A2[o + 2] = col[2]; A2[o + 3] = col[3];
+      A3[o] = col[4]; A3[o + 1] = col[5]; A3[o + 2] = col[6]; A3[o + 3] = 0;
+      if (T.kind === 'worker' && a.speed > 0.2 && carts < this.carts.instanceMatrix.count) {
+        this.cartM.makeRotationY(a.yaw).setPosition(a.x + Math.sin(a.yaw) * 0.9, a.y, a.z + Math.cos(a.yaw) * 0.9);
+        this.carts.setMatrixAt(carts++, this.cartM);
       }
     }
+    const tP2 = performance.now();
     this.carts.count = carts; this.carts.instanceMatrix.needsUpdate = true;
-    let draws = carts ? 1 : 0, tris = 0;
+    let draws = carts ? 1 : 0, tris = 0, midTris = 0, farTris = 0;
     for (const t of ready) for (const l of t.lods) {
       l.geo.instanceCount = l.count;
       l.mesh.visible = l.count > 0;
-      if (l.count) { draws++; tris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
+      if (l.count) { draws++; tris += l.tris * l.count; if (l === t.lods[0]) midTris += l.tris * l.count; else farTris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
     }
-    for (const [id, st] of this.agents) if (!seen.has(id)) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
-    for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; }
+    for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
+    const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
+    for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
+    for (const st of this.agents.values()) if (st.near) { draws += st.near.stats.draws; tris += st.near.stats.tris; nearDraws += st.near.stats.draws; nearTris += st.near.stats.tris; }
     const heads: Record<string, number> = {};
     for (const s of this.agents.values()) if (s.near) { const k = s.headId ? (s.headId.startsWith('ict_') ? 'ict' : 'rocketbox') : 'ours'; heads[k] = (heads[k] ?? 0) + 1; }
-    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads });
+    Object.assign(this.stats, { cpuMs: performance.now() - t0, near, mid, far, culled, draws, tris, nearHeads: heads, instDraws, nearDraws, nearTris, shadowDraws, midTris, farTris, simplified: this.simplified, nearMs, p1Ms: tP1 - t0, p2Ms: tP2 - tP1, p3Ms: performance.now() - tP2 });
   }
 
   private pickClip(T: Template, a: AgentView, st: AgentState): number {
-    const idx = (n: string) => T.clips.findIndex((c) => c.name === n);
+    const idx = (n: string) => T.clipIdx.get(n) ?? -1;
+    // the clip only changes with state, speed band, carry, hold or template: cached on that key (sim's profile: ~15 regexes
+    // and several findIndex per agent per frame)
+    if (!st.oneShot) {
+      const sp = a.speed, band = sp <= 0.15 ? 0 : sp < 1.05 ? 1 : sp < 1.55 ? 2 : sp < 2.0 ? 3 : sp < 2.2 ? 4 : sp < 2.4 ? 5 : sp < 4.8 ? 6 : 7;
+      if (st.kOk && st.kState === a.state && st.kBand === band && st.kCarry === a.carry && st.kHold === st.hold && st.kTpl === T.index && st.clip >= 0 && st.clip < T.clips.length) return st.clip;
+      st.kOk = true; st.kState = a.state; st.kBand = band; st.kCarry = a.carry; st.kHold = st.hold; st.kTpl = T.index;
+    } else st.kOk = false;
     const s = a.state.toLowerCase();
     let name: string;
     // sim one-shot (vendor events): played once from its start, then back to the state mapping
