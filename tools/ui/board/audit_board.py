@@ -265,3 +265,31 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V mobile ports, RDR2', 'GTA\'s mobile ports and every good touch shooter accelerate the look and round the dead zone; RDR2 keeps its HUD minimal and gets out of the way in scenes. Ours does both in our own drawing: no Rockstar button art, our fill ring, our chip.')]):
     x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_13.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 14: the pause hub, before | after, filmed in the real game (tools/ui/pauseReal.ts --tag before/after)
+P14 = [('hd_1_map', 'Map at 1080p: before, a flat grey slab (tiles not loaded) with a void east and south; after, the city to every edge'),
+       ('phone_1_map', 'Map on iPhone: before, the sheet in half the panel; after, full bleed, fog over the unexplored blocks'),
+       ('hd_3_map_place', 'A place card over the map (1080p): the card, the sheet behind it filling the view'),
+       ('hd_7_business', 'Business at 1080p: before, a giant $0; after, a sentence that says where businesses turn up'),
+       ('phone_7_business', 'Business on iPhone'),
+       ('hd_9_record', 'Record: before, "0 of 0 achievements"; after, that line only when there are achievements'),
+       ('phone_5_pocketbook', 'Pocketbook on iPhone: unchanged (Teddy\'s hand, the walk with Mayhew already written in)'),
+       ('hd_11_saves', 'Saves (1080p): unchanged')]
+cw = (W - pad * 3) // 2; hh = int(cw * 9 / 16); rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P14) * rowh + 420), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The pause hub: before | after (the real game, 1080p and iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, through New game into M1. Before = UI 28d4ca88, after = dbc69c40.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P14):
+    y = 140 + k * rowh
+    for j, tag in enumerate(('before', 'after')):
+        im = Image.open(os.path.join(root, 'shots/pause', f'{tag}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P14) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'Every tab filmed after New game. Right already: Pockets, the Pocketbook, Paper ("No paper today", true at 8 PM on day one), Cars, Settings, Saves. Wrong: the map opened as a sheet floating in a void, a grey slab on the first pause; Business was a giant $0 over nothing; Record said "0 of 0 achievements".'),
+    ('What changed', 'The map: the open zoom and the pan limit now use what the aerial bake covers (the core sheet; the Grand Central annex came after the bake), hugging the picture, so the city fills the view; the coarse tile levels load a few seconds into the session. Business with nothing known says where places go up for sale. Record hides the achievements count when there are none.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA\'s pause map is the city, edge to edge, the moment you open it; RDR2 keeps unexplored land dim, as our fog does. Their empty states are sentences, not zeros. Still open (ours): the annex needs a re-bake of the aerial (tools/ui/mapAerial.ts on the engine renderer).')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_14.jpg'); page.save(out, quality=82); print(out)
