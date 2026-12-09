@@ -402,7 +402,7 @@ export class Kit {
   tube(a: V3, b: V3, r: number, mat: Mat, seg = 10) {
     this.countProp();
     if (this.oy) { a = [a[0], a[1] + this.oy, a[2]]; b = [b[0], b[1] + this.oy, b[2]]; }
-    if (this.low) seg = Math.max(5, Math.round(seg * 0.6));
+    if (this.low && seg > 4) seg = Math.max(5, Math.round(seg * 0.6));   // 3- and 4-sided tubes (fronds, wire) stay as asked
     this.contact(Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r);
     const mb = this.m, d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]); if (L < 1e-4) return;
     const w = [d[0] / L, d[1] / L, d[2] / L], up = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];

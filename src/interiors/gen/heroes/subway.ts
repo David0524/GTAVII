@@ -133,6 +133,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (let z = pz0; z < pz0 + pLen; z += 5) { column(k, (px0 + px1) / 2 - 1.0, z, yp, yp + Hp); column(k, (px0 + px1) / 2 + 1.0, z, yp, yp + Hp); }
   k.at(yp, () => { for (let z = pz0 + 2.5; z < pz0 + pLen; z += 10) P.bench(k, { x: (px0 + px1) / 2 - 0.3, z, yaw: Math.PI / 2 }, 1.8, tint(M.wood, '#5a4430')); });
   // track beds both sides: ballast, sleepers, running rails, the third rail under its cover board (hazard)
+  const tessT = k.tess; if (k.low) k.tess = 99;   // Low (phone budget): the long track pieces untessellated (the bed is dark; no light gradient to carry)
   for (const side of [-1, 1]) {
     const tx0 = side < 0 ? px0 - 3.0 : px1, tx1 = side < 0 ? px0 : px1 + 3.0, ty = yp - 1.2;
     k.box(tx0, ty - 0.2, pz0 - 5, tx1, ty, pz0 + pLen, tint(M.concrete, '#5e5850'), { collide: true });
@@ -140,7 +141,7 @@ export function genHeraldSquare(c: GenCtx) {
     // bright worn head, the third rail on insulator chairs under its board on brackets, all lit by fixtures over the track
     k.box(tx0 + 0.3, ty + 0.001, pz0 - 5, tx1 - 0.3, ty + 0.06, pz0 + pLen, tint(M.concrete, '#6e685e'), { occlude: false });
     k.box(tx0 + 1.1, ty + 0.062, pz0 - 5, tx0 + 1.9, ty + 0.064, pz0 + pLen, tint(M.concrete, '#2e2a26'), { occlude: false });
-    for (let z = pz0 - 4.8; z < pz0 + pLen; z += 0.6) k.box(tx0 + 0.08, ty + 0.03, z, tx1 - 0.08, ty + 0.13, z + 0.22, tint(M.wood, '#5a4a38'), { occlude: false });
+    for (let z = pz0 - 4.8; z < pz0 + pLen; z += k.low ? 1.2 : 0.6) k.box(tx0 + 0.08, ty + 0.03, z, tx1 - 0.08, ty + 0.13, z + 0.22, tint(M.wood, '#5a4a38'), { occlude: false });
     for (const rx of [tx0 + 0.75, tx0 + 2.2]) { k.box(rx - 0.07, ty + 0.13, pz0 - 5, rx + 0.07, ty + 0.15, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false }); k.box(rx - 0.012, ty + 0.15, pz0 - 5, rx + 0.012, ty + 0.25, pz0 + pLen, tint(M.steel, '#5a5048'), { occlude: false }); k.box(rx - 0.035, ty + 0.25, pz0 - 5, rx + 0.035, ty + 0.29, pz0 + pLen, tint(M.chrome, '#c8c4bc'), { occlude: false }); }
     const rail3 = side < 0 ? tx0 + 0.2 : tx1 - 0.2;
     for (let z = pz0 - 4.8 + 0.11; z < pz0 + pLen; z += 1.8) { k.box(rail3 - 0.05, ty + 0.13, z - 0.05, rail3 + 0.05, ty + 0.2, z + 0.05, tint(M.enamelWhite, '#b8b0a0'), { occlude: false }); k.box(Math.min(rail3 + side * 0.13, rail3 + side * 0.16), ty, z - 0.03, Math.max(rail3 + side * 0.13, rail3 + side * 0.16), ty + 0.36, z + 0.03, tint(M.steel, '#4a443c'), { occlude: false }); }   // insulator chairs, board brackets
@@ -153,6 +154,7 @@ export function genHeraldSquare(c: GenCtx) {
     for (let q = 0; q < 3; q++) k.marker('prop', (tx0 + tx1) / 2 + r.range(-0.8, 0.8), ty + 0.15, pz0 + r.range(0, pLen), 'rats');
     k.marker('spawn', (tx0 + tx1) / 2, ty + 0.2, pz0 - 4, side < 0 ? 'downtown track (train arrivals: sim)' : 'uptown track (train arrivals: sim)');
   }
+  k.tess = tessT;
   k.ceiling(px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
   // platform ends: tiled end walls over the platform, black tunnel mouths over each track (no sky at the ends)
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;

@@ -47,7 +47,7 @@ export function pottedPalm(k: Kit, x: number, z: number, urn: Mat = tint(M.chrom
     k.tube([sx, 0.54, sz], [mx, my, mz], 0.012, dark, 4);
     k.tube([mx, my, mz], [ex, ey, ez], 0.01, dark, 4);
     // leaflets: flat blades either side of the frond's outer half
-    for (let t = 0.3; t < 1; t += k.low ? 0.35 : 0.14) {
+    for (let t = 0.3; t < 1; t += k.low ? 0.45 : 0.14) {
       const px = mx + (ex - mx) * t, py = my + (ey - my) * t, pz = mz + (ez - mz) * t, s = 0.16 * (1.1 - t);
       k.tube([px, py, pz], [px - Math.sin(a) * s, py - 0.06, pz + Math.cos(a) * s], 0.022, q % 2 ? leaf : dark, 3);
       k.tube([px, py, pz], [px + Math.sin(a) * s, py - 0.06, pz - Math.cos(a) * s], 0.022, q % 2 ? dark : leaf, 3);
