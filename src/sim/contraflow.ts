@@ -45,8 +45,9 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   tried.set(v, { link: v.link, t: S.t });
   contraStats.considered = (contraStats.considered ?? 0) + 1;
   const J = L.endJ; if (J < 0) return why('noEndJunction');
-  // the run leaves the lane's queue: nobody may be ahead of us on the rest of our own lane
-  if (S.occ[v.link].some((w) => w !== v && w.s > v.s - 1)) return why('ownLaneAhead');
+  // the run leaves the lane's queue: nobody may be ahead of us on the rest of our own lane, unless they've pulled
+  // over for the siren far enough to drive past (the same clearance the run itself keeps once stuck: 0.1 m)
+  if (S.occ[v.link].some((w) => w !== v && w.s > v.s - 1 && Math.abs(w.lat - v.lat) < (w.wid + v.wid) / 2 + 0.1)) return why('ownLaneAhead');
   const tl = nearestLane(S, gx, gz); if (tl.lane < 0) return why('targetOffLanes');
   const tg = net.g.links[tl.lane].group;
   const legal = routeCost(S, L.group, tg);
