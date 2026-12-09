@@ -385,6 +385,11 @@ async function main() {
   const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null } });
+    // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
+    // and leaves by its street doors; the crowd renderer draws occupants with the street peds
+    sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
+    it.onBuilt.add((id) => { try { sim?.interiorShown(id, it.slots(id) as never, it.streetDoors(id)); } catch (e) { guard.report('occupancy', e); } });
+    it.onUnloaded.add((id) => sim?.interiorHidden(id));
     it.onBuilt.add((id, b) => { world.setInteriorLive(id, true); unitsByBuild.set(id, [...new Set(b.cells.flatMap((c) => (c.unit ? [c.unit] : [])))]); });
     it.onUnloaded.add((id) => { world.setInteriorLive(id, false); unitsByBuild.delete(id); });
     // scenery cars on interiors' `vehicle_*` slots (Dukes' garage lift); interiors provides the body collider.
@@ -1048,7 +1053,7 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   // frame-loop isolation (oversight P0): another stream's throw is logged (throttled) and the frame still renders
-  let releaseT = 2;
+  let releaseT = 2, simCalDate = '';
   const guard = new FrameGuard();
   renderer.setAnimationLoop((t) => {
     const cpu0 = performance.now(); prof.begin();
@@ -1215,6 +1220,8 @@ async function main() {
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
       sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);
+      sim.setCameraHeight(camera.position.y); // multi-storey heroes: occupants on the camera's floor
+      if (worldClock.date !== simCalDate) { simCalDate = worldClock.date; const d = new Date(worldClock.date + 'T12:00:00Z'); sim.setCalendar(Math.max(0, Math.round((d.getTime() - Date.UTC(1974, 5, 21, 12)) / 864e5)), d.getUTCDay()); } // day count since the story's first day, weekday (paydays, weekends)
       camera.getWorldDirection(simFwd); sim.setView(camera.position.x, camera.position.z, simFwd.x, simFwd.z, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)), simFade);
       const a = simActors[0]; a.x = player.pos.x; a.z = player.pos.z; a.vx = player.vel.x; a.vz = player.vel.z;
       const carActor = driving?.actor();
@@ -1295,7 +1302,7 @@ async function main() {
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowd!.setAgents(cutSet || hid?.size ? sim.peds.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; const all = sim.occupants.length ? [...sim.peds, ...sim.occupants] : sim.peds; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
