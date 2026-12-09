@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
 import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
@@ -978,7 +979,17 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
   const wheelM = new THREE.Matrix4().makeTranslation(d[0], wy, wz).multiply(new THREE.Matrix4().makeRotationX(-0.45));
   b.add('trim', new THREE.TorusGeometry(0.19, hero ? 0.018 : 0.016, hero ? 14 : 4, hero ? 64 : 12), wheelM.clone());
   const colLen = Math.hypot(wz - dashFace, 0.12) + 0.05;
-  b.add('trim', new THREE.CylinderGeometry(0.025, 0.03, colLen, 6), new THREE.Matrix4().makeTranslation(d[0], wy - 0.06, (wz + dashFace) / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.45)));
+  const colM = new THREE.Matrix4().makeTranslation(d[0], wy - 0.06, (wz + dashFace) / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 - 0.45));
+  if (hero) {
+    // turned column: a flared boot at the dash, a slim tube, a ribbed collar and a shroud under the wheel
+    const h = colLen / 2, prof: [number, number][] = [[0.0, -h], [0.05, -h], [0.046, -h + 0.02], [0.03, -h + 0.06], [0.027, -h + 0.1], [0.027, h - 0.12],
+      [0.031, h - 0.11], [0.031, h - 0.1], [0.028, h - 0.095], [0.032, h - 0.085], [0.032, h - 0.075], [0.038, h - 0.068], [0.04, h - 0.062], [0, h - 0.06]];
+    b.add('trim', new THREE.LatheGeometry(prof.map(([rr, yy]) => new THREE.Vector2(rr, yy)), 28), colM.clone());
+    // turn-signal stalk on the left: a tapered chrome arm with a black tip
+    const sm = colM.clone().multiply(new THREE.Matrix4().makeTranslation(0, h - 0.07, 0)).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2 + 0.2));
+    b.add('chrome', new THREE.CylinderGeometry(0.004, 0.006, 0.15, 10).translate(0, 0.105, 0), sm.clone());
+    b.add('trim', new THREE.CapsuleGeometry(0.007, 0.03, 3, 10).translate(0, 0.19, 0), sm.clone());
+  } else b.add('trim', new THREE.CylinderGeometry(0.025, 0.03, colLen, 6), colM);
   if (hero) {
     // three-spoke wheel with a horn pad, and the instrument cluster: two big dials, two small, chrome bezels
     for (const a of [Math.PI / 2, Math.PI / 2 + 2.3, Math.PI / 2 - 2.3]) b.add('trim', new THREE.BoxGeometry(0.17, 0.022, 0.012).translate(0.085, 0, 0).applyMatrix4(new THREE.Matrix4().makeRotationZ(a)), wheelM.clone());
@@ -1001,8 +1012,8 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     b.box('trim', 0.05, belt - 0.13, dashFace + 0.006, 0.2, 0.035, 0.01);
     // pedals and the column-shift lever
     for (const dx of [-0.08, 0.06]) b.box('rubber', d[0] + dx, m.sillY + 0.18, dashFace + 0.12, 0.08, 0.1, 0.02, 0, 0.5);
-    b.add('chrome', new THREE.CylinderGeometry(0.006, 0.006, 0.22, 6).rotateZ(Math.PI / 2 - 0.3), new THREE.Matrix4().makeTranslation(d[0] + 0.14, wy - 0.07, wz + 0.1));
-    b.add('trim', new THREE.SphereGeometry(0.016, 10, 8), new THREE.Matrix4().makeTranslation(d[0] + 0.245, wy - 0.035, wz + 0.1)); // shift knob
+    b.add('chrome', new THREE.CylinderGeometry(0.0045, 0.008, 0.22, 12).rotateZ(Math.PI / 2 - 0.3), new THREE.Matrix4().makeTranslation(d[0] + 0.14, wy - 0.07, wz + 0.1));
+    b.add('trim', new THREE.SphereGeometry(0.019, 16, 12).scale(1.3, 1, 1), new THREE.Matrix4().makeTranslation(d[0] + 0.25, wy - 0.035, wz + 0.1)); // shift knob
     // shift quadrant (P R N D 2 1) on top of the column, just behind the wheel hub
     b.add('gauge', new THREE.BoxGeometry(0.1, 0.004, 0.022), new THREE.Matrix4().makeTranslation(d[0], wy - 0.02, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45)));
     b.add('needle', new THREE.BoxGeometry(0.003, 0.006, 0.02), new THREE.Matrix4().makeTranslation(d[0] + 0.02, wy - 0.017, wz + 0.16).multiply(new THREE.Matrix4().makeRotationX(-0.45))); // pointer
@@ -1025,7 +1036,32 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
     return lerp(g.roofY, belt, clamp((s - g.sC1) / Math.max(0.05, g.sC0 - g.sC1), 0, 1));
   };
   const bench = (back: number, headrests: boolean) => {
-    b.box('seat', 0, belt - 0.24, back - 0.27, hw * 2, 0.15, 0.52); // cushion (mostly below the belt)
+    // a used bench sags where people sit: each passenger's panel dips ~1.2 cm toward its middle
+    // (deepest a third of the way back), the bolsters and front lip hold their shape
+    const px = Math.abs(d[0]), panelW = 0.5;
+    const sag = (x: number, z: number) => {
+      const pz = clamp(1 - ((z - (back - 0.3)) / 0.24) ** 2, 0, 1);
+      let pxs = 0; for (const sx of [-1, 1]) pxs = Math.max(pxs, 1 - ((x - sx * px) / (panelW / 2)) ** 2);
+      return 0.012 * Math.max(0, pxs) * pz;
+    };
+    const sagGeo = (geo: THREE.BufferGeometry) => {
+      const p = geo.getAttribute('position');
+      for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - sag(p.getX(i), p.getZ(i)));
+      p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+    };
+    // plain vinyl (bolsters, the centre strip, the front lip) gets the same seam shading as the rolls:
+    // uv.x drops toward -1 at the welted panel edges, uv.y = 2 + nearness to the seat-to-back crease
+    const seamUV = (geo: THREE.BufferGeometry, crease: (x: number, y: number, z: number) => number) => {
+      const p = geo.getAttribute('position'), uv = geo.getAttribute('uv');
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i);
+        let e = 1; for (const sx of [-1, 1]) e = Math.min(e, Math.abs(Math.abs(x - sx * px) - panelW / 2 - 0.004));
+        uv.setXY(i, 1 - 1.6 * Math.exp(-e / 0.01), 2 + crease(x, p.getY(i), p.getZ(i)));
+      }
+      return geo;
+    };
+    if (hero) b.add('seat', sagGeo(seamUV(new THREE.BoxGeometry(hw * 2, 0.15, 0.52, 64, 1, 26).translate(0, belt - 0.24, back - 0.27), (_x, _y, z) => clamp(1 - (back - 0.07 - z) / 0.08, 0, 1))), new THREE.Matrix4());
+    else b.box('seat', 0, belt - 0.24, back - 0.27, hw * 2, 0.15, 0.52); // cushion (mostly below the belt)
     // the back's top leans 0.06 m rearward: check the glass there, keep 7 cm of clearance
     const bottom = belt - 0.25, top = Math.min(belt + 0.33, ghTop(back + 0.06) - 0.07);
     const hb = Math.max(0.25, top - bottom);
@@ -1038,22 +1074,43 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       for (let i = 0; i < p.count; i++) { const t = clamp((p.getY(i) + hb / 2) / hb, 0, 1); p.setX(i, p.getX(i) * lerp(1, kTop, t * t)); }
       p.needsUpdate = true; geo.computeVertexNormals(); return geo;
     };
-    b.add('seat', taper(new THREE.BoxGeometry(hw * 2, hb, 0.13, 6, 4, 1)), backM.clone());
+    if (hero) b.add('seat', taper(seamUV(new THREE.BoxGeometry(hw * 2, hb, 0.13, 64, 12, 1), (_x, y) => clamp(1 - (y + hb / 2) / 0.08, 0, 1))), backM.clone());
+    else b.add('seat', taper(new THREE.BoxGeometry(hw * 2, hb, 0.13, 6, 4, 1)), backM.clone());
     if (hero) {
       // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
       // plain bolster round it, piping along the cushion's front edge, a chrome side-trim on the back
-      const rollR = 0.022, panelW = 0.5;
+      const rollR = 0.022;
+      // a soft sewn roll: a flattened cylinder (crown 55% of its half-width) so neighbours meet in a
+      // tight seam; uv carries the roll's shading terms for the seat material (uv.x: 1 at the crown,
+      // -1 in the seam; uv.y: 2 + how close the roll sits to the seat-to-back crease)
+      const roll = (crown: 'y' | '-z', crease: number) => {
+        const g0 = new THREE.CylinderGeometry(rollR, rollR, panelW, 16, 8).rotateZ(Math.PI / 2);
+        const p = g0.getAttribute('position'), uv = g0.getAttribute('uv');
+        for (let i = 0; i < p.count; i++) {
+          const c = crown === 'y' ? p.getY(i) / rollR : -p.getZ(i) / rollR;
+          uv.setXY(i, c, 2 + crease);
+          if (crown === 'y') p.setY(i, p.getY(i) * 0.55); else p.setZ(i, p.getZ(i) * 0.55);
+        }
+        return g0;
+      };
       for (const sx of [-1, 1]) {
-        const x0 = sx * Math.abs(d[0]);
+        const x0 = sx * px;
         // rolls overlap (spacing < diameter) and sit sunk into the panel, so only their crowns show
         for (let k = 0; k < 11; k++) { // cushion rolls, front to back
           const z = back - 0.5 + 0.04 + k * 0.038;
-          b.add('seat', new THREE.CylinderGeometry(rollR, rollR, panelW, 12).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(x0, belt - 0.165 - rollR * 0.55, z));
+          b.add('seat', sagGeo(roll('y', Math.max(0, (k - 7) / 3)).translate(x0, belt - 0.165 - rollR * 0.2, z)), new THREE.Matrix4());
         }
+        // welted seams: piping down both sides of the panel on the cushion, and along the top of the
+        // back's sewn panel, so the rolls read as stitched-in rather than moulded
+        for (const ex of [-1, 1]) {
+          b.add('trim', sagGeo(new THREE.CylinderGeometry(0.006, 0.006, 0.46, 6, 6).rotateX(Math.PI / 2).translate(x0 + ex * (panelW / 2 + 0.004), belt - 0.163, back - 0.29)), new THREE.Matrix4());
+          b.add('trim', new THREE.CylinderGeometry(0.006, 0.006, hb - 0.04, 6).translate(ex * (panelW / 2 + 0.004), 0, -0.066), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
+        }
+        b.add('trim', new THREE.CylinderGeometry(0.006, 0.006, panelW + 0.01, 6).rotateZ(Math.PI / 2).translate(0, hb / 2 - 0.02, -0.066), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
         const nB = Math.max(6, Math.round((hb - 0.1) / 0.038));
         for (let k = 0; k < nB; k++) { // back rolls, bottom to top, on the back's front face
           const yl = -hb / 2 + 0.05 + k * ((hb - 0.1) / (nB - 1));
-          b.add('seat', new THREE.CylinderGeometry(rollR, rollR, panelW, 12).rotateZ(Math.PI / 2).translate(0, yl, -0.065 + rollR * 0.55), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
+          b.add('seat', roll('-z', Math.max(0, 1 - k / 3)).translate(0, yl, -0.065 + rollR * 0.2), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
         }
       }
       b.add('trim', new THREE.CylinderGeometry(0.008, 0.008, hw * 2, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt - 0.165, back - 0.53)); // piping
@@ -1062,7 +1119,9 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         // the top edge, and a chrome-ended grab strap across the top
         for (const sx of [-1, 1]) for (let k = 0; k < 9; k++) {
           const xk = sx * (0.12 + k * 0.045);
-          b.add('seat', new THREE.CylinderGeometry(0.016, 0.016, hb * 0.72, 8).translate(0, 0, 0.065 - 0.016 * 0.45), backM.clone().multiply(new THREE.Matrix4().makeTranslation(xk, -0.02, 0)));
+          const pl = new THREE.CylinderGeometry(0.024, 0.024, hb * 0.72, 16, 4);
+          { const pp = pl.getAttribute('position'), pu = pl.getAttribute('uv'); for (let i = 0; i < pp.count; i++) { pu.setXY(i, pp.getZ(i) / 0.024, 2 + clamp(1 - (pp.getY(i) + hb * 0.36) / 0.06, 0, 1) * 0.6); pp.setZ(i, pp.getZ(i) * 0.5); } }
+          b.add('seat', pl.translate(0, 0, 0.065), backM.clone().multiply(new THREE.Matrix4().makeTranslation(xk, -0.02, 0)));
         }
         b.add('trim', new THREE.CylinderGeometry(0.009, 0.009, hw * 2, 6).rotateZ(Math.PI / 2).translate(0, hb / 2, 0.065), backM.clone()); // top piping
         b.add('trim', new THREE.BoxGeometry(hw * 1.2, 0.022, 0.012).translate(0, hb / 2 - 0.07, 0.078), backM.clone()); // grab strap
@@ -1100,8 +1159,23 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       b.add('chrome', new THREE.CylinderGeometry(0.006, 0.007, 0.04, 8), new THREE.Matrix4().makeTranslation(sx * (hw + 0.03), belt + 0.02, zz));
     }
     for (const bz of [hip + 0.02, hip + 0.97]) if (bz < rearLimit - 0.2) for (const sx of [-1, 1]) {
-      b.box('trim', sx * 0.08, belt - 0.15, bz, 0.035, 0.012, 0.1);      // webbing tail
-      b.box('chrome', sx * 0.08, belt - 0.145, bz - 0.06, 0.04, 0.01, 0.05); // buckle plate
+      // lap belt: a webbing strap out of the seat crease, lying forward over the cushion, ending in a
+      // small dull tongue plate (5 x 2.5 cm) in a dark latch housing, tipped up against the roll
+      // webbing rises out of the crease (its root buried 4 cm down between cushion and back), lies
+      // over the roll crowns, and ends in the latch: a rounded housing with a black press button and the
+      // tongue's slot; the satin tongue (5 x 2.5 cm, a cut-out window, bent 15 deg) sits in it
+      const cz = bz + 0.135, yc = belt - 0.152, x = sx * 0.08;
+      b.add('interior', new THREE.BoxGeometry(0.034, 0.002, 0.06).translate(0, 0, -0.03).applyMatrix4(new THREE.Matrix4().makeRotationX(-1.1)), new THREE.Matrix4().makeTranslation(x, yc - 0.045, cz + 0.012)); // down into the crease
+      b.add('interior', new THREE.BoxGeometry(0.034, 0.002, 0.075).translate(0, 0, -0.0375).applyMatrix4(new THREE.Matrix4().makeRotationX(-0.05)), new THREE.Matrix4().makeTranslation(x, yc, cz - 0.002));
+      const lm = new THREE.Matrix4().makeTranslation(x, yc + 0.007, cz - 0.095).multiply(new THREE.Matrix4().makeRotationX(-0.18));
+      b.add('trim', new RoundedBoxGeometry(0.036, 0.014, 0.042, 3, 0.005), lm.clone());                                    // latch housing
+      b.add('rubber', new RoundedBoxGeometry(0.016, 0.004, 0.012, 2, 0.0015).translate(0, 0.0075, 0.004), lm.clone()); // press button
+      b.add('under', new THREE.BoxGeometry(0.028, 0.004, 0.002).translate(0, 0, -0.0215), lm.clone());                 // tongue slot
+      const tongue = new THREE.Shape([new THREE.Vector2(-0.0125, 0), new THREE.Vector2(0.0125, 0), new THREE.Vector2(0.0125, 0.042), new THREE.Vector2(0.008, 0.05), new THREE.Vector2(-0.008, 0.05), new THREE.Vector2(-0.0125, 0.042)]);
+      tongue.holes.push(new THREE.Path([new THREE.Vector2(-0.007, 0.012), new THREE.Vector2(0.007, 0.012), new THREE.Vector2(0.007, 0.026), new THREE.Vector2(-0.007, 0.026)]));
+      const tg = new THREE.ExtrudeGeometry(tongue, { depth: 0.0025, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0006, bevelSegments: 1, curveSegments: 2 });
+      { const tp = tg.getAttribute('position'); for (let i = 0; i < tp.count; i++) { const v = tp.getY(i); if (v > 0.03) tp.setZ(i, tp.getZ(i) + (v - 0.03) * 0.27); } } // the bend
+      b.add('satin', tg.rotateX(Math.PI / 2).translate(0, 0.003, -0.021).rotateY(Math.PI), lm.clone());
     }
     if (m.cls === 'taxi') {
       // fare meter on a stalk at the dash top, right of the cluster, its window facing the back seat,
@@ -1109,8 +1183,8 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       const mx = d[0] + 0.32, my = belt + 0.2, mz = dashFace + 0.02;
       b.add('chrome', new THREE.CylinderGeometry(0.01, 0.012, 0.1, 8), new THREE.Matrix4().makeTranslation(mx, belt + 0.11, mz));
       b.box('trim', mx, my, mz, 0.2, 0.11, 0.12);
-      b.box('gauge', mx, my + 0.012, mz + 0.061, 0.15, 0.04, 0.002);   // fare window (lit with the panel)
-      b.box('chrome', mx, my - 0.03, mz + 0.061, 0.16, 0.008, 0.002);
+      b.box('meter', mx, my + 0.008, mz + 0.061, 0.16, 0.06, 0.002);   // fare window: segment digits, lit while the engine runs
+      b.box('chrome', mx, my - 0.03, mz + 0.061, 0.17, 0.008, 0.002);
       b.box('chrome', mx + 0.09, my + 0.075, mz, 0.01, 0.05, 0.01);    // flag arm
       b.box('indicator', mx + 0.09, my + 0.105, mz, 0.05, 0.032, 0.005); // the flag
       // partition: a chrome-framed clear panel from the front seat back up to the headliner, a
@@ -1120,8 +1194,11 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         b.box('glass', 0, (py0 + py1) / 2, pz, hw * 1.7, py1 - py0, 0.006); // plain glass slot: it doesn't craze with the back window
         for (const x of [-hw * 0.85, 0, hw * 0.85]) b.box('chrome', x, (py0 + py1) / 2, pz, 0.02, py1 - py0, 0.02);
         for (const y of [py0, py1]) b.box('chrome', 0, y, pz, hw * 1.7, 0.02, 0.02);
-        b.box('trim', 0, belt + 0.12, pz, hw * 1.8, 0.2, 0.03);          // steel lower panel above the seat back
+        b.box('interior', 0, belt + 0.12, pz, hw * 1.8, 0.2, 0.03);      // painted steel lower panel above the seat back (interior colour, so the cabin fill reaches it)
+        for (const y of [belt + 0.02, belt + 0.22]) b.box('chrome', 0, y, pz + 0.017, hw * 1.8, 0.012, 0.006); // bright metal edges on the panel
         b.box('chrome', 0, belt + 0.2, pz + 0.03, 0.22, 0.015, 0.12);    // money tray
+        b.box('chrome', 0, belt + 0.215, pz + 0.088, 0.22, 0.016, 0.004); // tray lip
+        for (const sx of [-1, 1]) b.box('chrome', sx * 0.108, belt + 0.215, pz + 0.03, 0.004, 0.016, 0.12);
       }
     }
     b.box('interior', 0, sill, (front + rearLimit) / 2, hw * 2 + 0.1, 0.03, len);
