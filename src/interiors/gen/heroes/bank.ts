@@ -39,7 +39,7 @@ export function genBank(c: GenCtx) {
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: hall, cellB: -1, mat: BRONZE });
   // the corner office takes the front-left corner; its partition is walnut below and glass above
   const ox1 = x0 + Math.min(5.0, W * 0.32), oz1 = WALL_T + 4.6;
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: { ...tint(M.terrazzo, '#948a78'), wear: 0.55 } as typeof MARBLE, wall: MARBLE,   /* v5: aged, darker stone with less sheen (the bright glossy floor flattened the hall) */ ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: { ...tint(M.terrazzo, '#887e6c'), wear: 0.78 } as typeof MARBLE, wall: MARBLE,   /* v5: aged, darker stone with less sheen (the bright glossy floor flattened the hall) */ ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
   // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
   // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
   const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
@@ -231,4 +231,37 @@ export function genBank(c: GenCtx) {
     k.box(ex - 0.32, 0.6, ez - 0.012, ex + 0.32, 1.5, ez + 0.012, tint(M.paper, '#f0ead8'), { occlude: false });
     k.artSlot('poster', ex, 1.05, ez - 0.014, 0.6, 0.86, 0, -1, undefined, 'brand.pan_amity'); }
   { const cz = oz1 + 2.5; k.box(x0 + 0.04, 1.45, cz - 0.21, x0 + 0.045, 2.05, cz + 0.21, tint(M.paper, '#f0ead8'), { occlude: false }); k.artSlot('calendar', x0 + 0.047, 1.75, cz, 0.38, 0.58, 1, 0, undefined, 'brand.mercys'); }
+  // ------------------------------------------------ art pass v4 (oversight 9 Dec, precinct standard): legible paper, wear
+  const SCUFF = tint(M.plasterCream, '#8a8068'), YEL = tint(M.plasterCream, '#b8a478');
+  const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.08), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
+    const p0x = ax + nx * 0.005, p0z = az + nz * 0.005, p1x = bx + nx * 0.007, p1z = bz + nz * 0.007; k.box(Math.min(p0x, p1x), H - 1.1, Math.min(p0z, p1z), Math.max(p0x, p1x), H - 0.02, Math.max(p0z, p1z), YEL, { occlude: false });   // smoke-yellowed band under the cornice
+  };
+  wearW(x0, z1 - 0.2, x0, oz1 + 0.2, 1, 0, 14); wearW(x1 - 0.2, z1, x0 + 0.2, z1, 0, -1, 10);
+  // the rate board over the officers' platform, the queue sign at the rope line, a NEXT WINDOW card on two grilles, notices by the doors
+  { const rx = x0 + W * 0.28 + 1.2; k.box(rx - 0.78, 1.9, z1 - 0.04, rx + 0.78, 3.0, z1 - 0.01, tint(M.woodDark, '#3a2616'), { occlude: false }); k.artSlot('notice', rx, 2.45, z1 - 0.045, 1.44, 0.98, 0, -1, undefined, undefined, 'int.bank_rates'); }
+  k.at(0, () => { const qx = tx - 1.9, qz = tz1 + 0.35; k.cyl(qx, 0, qz, 0.16, 0.03, BRONZE, 10); k.cyl(qx, 0.03, qz, 0.02, 1.1, BRONZE, 6); k.box(qx - 0.24, 1.1, qz - 0.012, qx + 0.24, 1.42, qz + 0.012, tint(M.woodDark, '#3a2616'), { occlude: false }); });
+  k.artSlot('notice', tx - 1.9, 1.26, tz1 + 0.35 - 0.014, 0.44, 0.28, 0, -1, undefined, undefined, 'int.bank_wait_here');
+  for (const q of [1, nWin - 1]) { const wz = tz0 + q * bay + bay / 2; k.artSlot('notice', tx - 0.03, 1.5, wz, 0.24, 0.14, -1, 0, undefined, undefined, 'int.bank_next_window'); }
+  k.artSlot('notice', tx - 0.03, 1.95, tz0 + bay * 0.5, 0.3, 0.2, -1, 0, undefined, undefined, 'int.bank_notice_id');
+  k.artSlot('notice', d.s0 - 0.5, 1.55, WALL_T + 0.02, 0.32, 0.22, 0, 1, undefined, undefined, 'int.bank_fdic');
+  k.artSlot('notice', d.s1 + 0.55, 1.55, WALL_T + 0.02, 0.34, 0.26, 0, 1, undefined, undefined, 'int.bank_hours');
+  k.artSlot('poster', x0 + 0.05, 1.75, oz1 + 5.0, 0.5, 0.7, 1, 0, undefined, undefined, 'int.bank_xmas_club');
+  // wastebaskets by the check desks with spoiled slips round them
+  k.at(0, () => { for (let z = WALL_T + 5.5; z < z1 - 5; z += 3.0) { const bx = x0 + W * 0.55 + 0.55, bz = z + 0.5; k.cyl(bx, 0, bz, 0.16, 0.38, tint(M.steel, '#4a4a42'), 10, { top: false }); for (let q = 0; q < 3; q++) k.box(bx - 0.05 + q * 0.02, 0.35, bz - 0.05, bx + 0.04 + q * 0.02, 0.42, bz + 0.04, tint(M.paper, '#d8e8d0'), { occlude: false }); for (let q = 0; q < 4; q++) { const px = bx + r.range(-0.6, 0.4), pz = bz + r.range(-0.4, 0.6); k.box(px, 0.001, pz, px + 0.07, 0.03, pz + 0.06, tint(M.paper, q % 2 ? '#d8e8d0' : '#f0e8d0'), { occlude: false }); } } });
+  // v4.1 (oversight: "a bright, clean, empty terrazzo field"): queue wear at the teller line and in the rope line, the
+  // officers' desks worked at (blotters, ledgers, ashtrays, paper), and an afternoon haze that lowers the daylight contrast
+  k.haze = Math.max(k.haze, 0.016);
+  wornLane(k, tx - 0.85, tz0 + 0.2, tx - 0.85, tz1 - 0.2, 1.5, 0); wornLane(k, tx - 0.95, tz0 + 0.4, tx - 0.95, tz1 - 0.4, 0.8, 0);
+  wornLane(k, tx - 1.9, tz1 + 0.6, tx - 1.9, tz1 - 3.8, 0.7, 0); wornLane(k, tx - 1.9, tz1 - 3.8, tx - 1.0, tz1 - 3.9, 0.7, 0);
+  k.at(0.15, () => {
+    const LEDGER = tint(M.fabricRust, '#5a2a1e'), BLOT = tint(M.vinylGreen, '#2a4a32');
+    for (const [dz, open] of [[2.0, false], [4.6, true]] as [number, boolean][]) { const dx = x0 + 1.4, z = pz0 + dz;
+      k.box(dx - 0.32, 0.78, z + 0.22, dx + 0.28, 0.786, z + 0.62, BLOT, { occlude: false });                                   // blotter
+      if (open) { k.box(dx - 0.62, 0.78, z + 0.3, dx - 0.36, 0.81, z + 0.65, tint(M.paper, '#ece6d4'), { occlude: false }); k.box(dx - 0.62, 0.81, z + 0.3, dx - 0.36, 0.815, z + 0.47, LEDGER, { occlude: false }); }
+      else for (let q = 0; q < 3; q++) k.box(dx + 0.36, 0.78 + q * 0.045, z + 0.12 + q * 0.01, dx + 0.68, 0.825 + q * 0.045, z + 0.52 + q * 0.01, q === 1 ? tint(LEDGER, '#3a3a2e') : LEDGER, { occlude: false });   // ledgers
+      k.cyl(dx - 0.55, 0.78, z + 0.15, 0.06, 0.02, tint(M.glass, '#8a9a8a'), 10); for (let q = 0; q < 4; q++) k.tube([dx - 0.55 + Math.cos(q * 1.6) * 0.02, 0.8, z + 0.15 + Math.sin(q * 1.6) * 0.02], [dx - 0.55 + Math.cos(q * 1.6) * 0.055, 0.803, z + 0.15 + Math.sin(q * 1.6) * 0.055], 0.005, tint(M.paper, '#e8e0c8'), 3);
+      for (let q = 0; q < 4; q++) k.box(dx - 0.1 + q * 0.012, 0.786 + q * 0.003, z + 0.3 + q * 0.01, dx + 0.12 + q * 0.012, 0.789 + q * 0.003, z + 0.58 + q * 0.01, tint(M.paper, q % 2 ? '#f0ead8' : '#dce8d8'), { occlude: false }); }
+  });
 }

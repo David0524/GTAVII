@@ -131,15 +131,17 @@ export interface LightCandidate {
   /** Headlamp centre and the point the beam aims at (null when headlights are off). */
   head: { pos: THREE.Vector3; target: THREE.Vector3 } | null;
   /** Rear lamp glow position (null when no brake/tail light is on). */
-  rear: { pos: THREE.Vector3; brake: boolean } | null;
+  rear: { pos: THREE.Vector3; brake: boolean; reverse?: boolean } | null;
+  /** Dome lamp inside the cabin (a door open, or switched on): a small warm fill. */
+  dome?: { pos: THREE.Vector3 } | null;
   /** Rotating beacon (police / ambulance / fire): position, colour and the beam's current heading (rad). */
   beacon?: { pos: THREE.Vector3; color: number; angle: number } | null;
   dist2: number;
   priority?: number;
 }
 
-export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number; beacons: number }> = {
-  low: { spots: 1, glows: 1, beacons: 0 }, medium: { spots: 3, glows: 2, beacons: 1 }, high: { spots: 6, glows: 4, beacons: 2 }, ultra: { spots: 8, glows: 6, beacons: 3 },
+export const LIGHT_BUDGET: Record<Quality, { spots: number; glows: number; beacons: number; domes: number }> = {
+  low: { spots: 1, glows: 1, beacons: 0, domes: 0 }, medium: { spots: 3, glows: 2, beacons: 1, domes: 1 }, high: { spots: 6, glows: 4, beacons: 2, domes: 2 }, ultra: { spots: 8, glows: 6, beacons: 3, domes: 2 },
 };
 
 /**
@@ -155,8 +157,11 @@ export class CarLightPool {
   headIntensity = 220;
   brakeIntensity = 3.5;
   tailIntensity = 0.8;
+  reverseIntensity = 2.2;
+  domeIntensity = 3;
   private spots: THREE.SpotLight[] = [];
   private glows: THREE.PointLight[] = [];
+  private domes: THREE.PointLight[] = [];
   /** Sweeping beacon beams: a narrow spot that turns with the beacon, plus a soft point fill. */
   private beacons: { spot: THREE.SpotLight; fill: THREE.PointLight }[] = [];
   beaconIntensity = 160;
@@ -180,6 +185,11 @@ export class CarLightPool {
       this.object.add(p);
       this.glows.push(p);
     }
+    for (let i = 0; i < b.domes; i++) {
+      const p = new THREE.PointLight(0xffe0b0, 0, 3, 2);
+      this.object.add(p);
+      this.domes.push(p);
+    }
     for (let i = 0; i < b.beacons; i++) {
       const spot = new THREE.SpotLight(0xff2010, 0, 45, 0.32, 0.55, 1.6);
       const fill = new THREE.PointLight(0xff2010, 0, 9, 2);
@@ -189,7 +199,7 @@ export class CarLightPool {
     scene.add(this.object);
   }
 
-  get budget() { return { spots: this.spots.length, glows: this.glows.length, beacons: this.beacons.length }; }
+  get budget() { return { spots: this.spots.length, glows: this.glows.length, beacons: this.beacons.length, domes: this.domes.length }; }
 
   /** Hand the lights to the nearest candidates (priority first, e.g. the player). */
   assign(cands: LightCandidate[]) {
@@ -218,11 +228,21 @@ export class CarLightPool {
       if (c.rear && gi < this.glows.length) {
         const p = this.glows[gi++];
         p.position.copy(c.rear.pos);
-        p.intensity = (c.rear.brake ? this.brakeIntensity : this.tailIntensity) * groundLightLevel();
+        // reversing: the white reverse lamps outshine the red tail glow
+        p.color.setHex(c.rear.reverse ? 0xfff2e0 : 0xff2a10);
+        p.intensity = (c.rear.reverse ? this.reverseIntensity : c.rear.brake ? this.brakeIntensity : this.tailIntensity) * groundLightLevel();
         this.litRear.add(c.key);
       }
       if (si >= this.spots.length && gi >= this.glows.length) break;
     }
+    // dome lamps: the nearest cars with a door open (a dim warm fill; by day it barely shows)
+    let di = 0;
+    for (const c of order) {
+      if (!c.dome || di >= this.domes.length) continue;
+      const p = this.domes[di++];
+      p.position.copy(c.dome.pos); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+    }
+    for (; di < this.domes.length; di++) this.domes[di].intensity = 0;
     for (; si < this.spots.length; si++) this.spots[si].intensity = 0;
     for (; gi < this.glows.length; gi++) this.glows[gi].intensity = 0;
   }
@@ -230,6 +250,7 @@ export class CarLightPool {
   dispose() {
     for (const s of this.spots) { s.dispose(); }
     for (const p of this.glows) p.dispose();
+    for (const p of this.domes) p.dispose();
     for (const b of this.beacons) { b.spot.dispose(); b.fill.dispose(); }
     this.object.removeFromParent();
   }

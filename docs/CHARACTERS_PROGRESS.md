@@ -2302,3 +2302,57 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Cho's 1970s set and bun under the pillbox.
   - A tone/texture metric in the seam test (oversight's new ask).
 - npm test: 24 pass, 0 fail, 2 todo.
+
+### Seam tone metric (oversight on board 103) — board 105 (numbers only)
+- **Method.** `&seamcheck=1&tone=1` takes probes along the baked head's bottom edge, kept only where ray hits show *skin* 5 and 8 mm above and below the edge (not a collar). The frame is rendered to a 600 px target. For each probe, the CIE76 ΔE is taken between 7×7 px means 5 mm above and below the edge. `&seamcheck=show` draws the probes as green dots.
+- **Test.** `tests/neck-seam.test.ts` adds: median ΔE < 4 (about a just-noticeable step on skin) at front and 3/4, wherever ≥ 4 probes exist.
+- **Measured.** Seam medians (front / 3/4):
+
+  | Character | ΔE | Status |
+  |---|---|---|
+  | Odessa | 0.7 / 0.6 | passes |
+  | Albertine | 7.2 / 8.4 | **fails** (todo) |
+  | Mei-lin | 15 / 28 (3 probes) | todo |
+  | Mi-sook | 23 / 25 (3 probes) | unmeasured at ≥ 4 |
+  | Marjorie | no skin-both-sides probes (high collar) | unmeasured |
+
+- **Tried and dropped.** Control pairs across the seam (jaw shadow) and along it (the side flaps) masked the step, so the test uses the absolute ΔE.
+- **The fix it now measures.** Albertine's line is a darker, textured head neck over lighter, grainy chest skin. That needs a tone-matched weld: the head's fade band takes the body's albedo and its grain.
+- npm test: 26 pass, 0 fail, 5 todo.
+
+### Skin grain and sheen (2026-12-09) — shot 106 (960×1200)
+- **Grain.** The tone probes and a `?dbg=nobump` A/B found that the grain on necks and chests at 85 mm was the pore micro-normal aliasing (1600/m, fading only from 0.4 mm/px). Pores are now 1100/m and fade out by 0.3 mm/px.
+- **Sheen (Odessa's "oiled plastic").** Body skin roughness now has a floor of 0.52, with half the heat oiliness. The dark-skin specular lift drops from 0.6 to 0.25 (`?darkspec0` to compare).
+- **Tried and reverted.**
+  - Bending the stitched neck band's normals outward: the band lit up as a collar, ΔE 18.
+  - Trimming the ICT neck 15 mm higher: 40–81 open edges.
+- **Seam tone.** Albertine's front ΔE is 6.6 (from 7.2), so she still fails (todo). Her side flaps under the jaw (the ICT neck band) are still open. Mei-lin reads 28.7 on 4 probes, also todo.
+
+### Engine seam P0 and hair locks (2026-12-09)
+- **Engine b7c9e1b5 seam report.** The seam test passes on a clean b7c9e1b5 checkout, both alone and merged with 09e828e5: Marjorie, Mi-sook and Odessa 0. The engine head carries our current heads (byte-identical). The failure came from the test reusing any dev server on :5788, including one from another checkout. Fixed in a157b167: the test reuses a server only if its served seamCheck.ts matches the checkout's own.
+- **Hair locks (board 107).** Oversight decided: layered cards, starting with Cho, no shells.
+  - `tools/characters/hair_locks.py` takes the 4 tallest single strand-lock cards from MakeHuman CC0 bob01's texture (connected components of its alpha). It writes them in our strand-texture layout: 4 variants, root at the top, R brightness, G root-to-tip, A coverage.
+  - `?locks` draws our procedural cards with those locks, with no thin-strand ribbons and no MakeHuman shells.
+  - Result: black hair (Mi-sook) reads as hair. Grey and brown still show card edges, and the set-curls layout sprays outward.
+  - Next: a dedicated set generator for Cho (short rows of cards lying close to the head, rolled ends, a pinned bun under the pillbox) on this lock texture.
+
+### Engine seam P0 resolved: the harness; Mi-sook adult read (2026-12-09) — shot 108
+- **Engine b7c9e1b5's 3 red neck-seam tests.** Not the weld: the harness. In engine's container a `shot.ts` + vite orphaned by an earlier timeout held vite's per-project command lock. Every later `shot.ts` couldn't start its server and hung or threw. That surfaced as "shows no open edge" failures for Marjorie, Mi-sook and Odessa.
+  - Reproduced here: a stale vite for this checkout, plus the a157b167 harness, hangs.
+- **Fixes.**
+  - `shot.ts`:
+    - starts its own vite with `--bypass-lock` in its own process group;
+    - kills the group on exit, signal or uncaught error;
+    - exits if its parent dies (a test runner's timeout kills npx, not it);
+    - has a hard time limit.
+  - The seam tests start their own server unless `CHAR_BASE` is set, and then only if it serves this checkout.
+  - Verified: the full `npm test` with a stale vite holding the lock gives 26 pass, 0 fail, 5 todo, and leaves no orphans.
+  - The 3 tests stay strict (not todo).
+- **Mi-sook (38) adult read** (oversight board 107, item 1):
+  - The ICT identity is less round (mode 3 0.8) and older (mode 2 1.9).
+  - New hand-sculpt terms in `bake-ict.ts`: `naso` (nasolabial folds), `undereye` (a slight hollow) and `jaw` (a firmer jaw line).
+  - Hair: swept-back short01, with ears and brow showing. The set, perm and updo styles map to short01 until the card generator replaces them; short02's fringe bowl read as a teen.
+  - `?mhhair=<id>` picks a MakeHuman hair for A/B.
+- **Still visible at 1200 px.**
+  - Mi-sook: a hard horizontal band where the neck meets the shirt collar. The tone metric doesn't measure it yet (fewer than 4 skin-both-sides probes).
+  - Marjorie: a saw-tooth collar edge (the collar-edge item).

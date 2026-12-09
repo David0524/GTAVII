@@ -44,7 +44,11 @@ export interface ImpactEvent {
   /** Driver ids (set by gameplay via vehicle.driverId), for crediting rams to characters. */
   attackerDriverId: string | null;
   closingSpeed: number;
+  /** 1 = dents and scuffs (dv 2–5 m/s), 2 = crumple, cracked glass, sagging bumper, hood sprung (5–10), 3 = shattered glass, bumper off, hood bent open (>10). */
+  severity: 1 | 2 | 3;
 }
+/** Impact severity step from the episode's speed change (m/s). */
+export function impactSeverity(dv: number): 1 | 2 | 3 { return dv > 10 ? 3 : dv > 5 ? 2 : 1; }
 export interface DamageEvent { damage: number; stage: DamageStage; zones: Record<Zone, number>; source: string | null }
 export interface ComponentEvent { vehicleId: string; kind: 'glass' | 'tyre' | 'radiator' | 'engine' | 'fuelTank' | 'lamp' | 'part'; detail: string; source: string | null; point?: THREE.Vector3 }
 export interface TheftEvent { vehicleId: string; kind: 'unlock' | 'slimJim' | 'windowSmash' | 'hotwire' | 'lock'; loud: boolean; position: THREE.Vector3 }
@@ -180,9 +184,11 @@ export class Vehicle implements Lightable {
   private holeN = 0;
   private smoke: Emitter; private fire: Emitter; private sparks: Emitter; private fireLight: THREE.PointLight | null = null;
   private burnT = 0; private fireHeat = 0;
-  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false };
+  private episode = { dv: 0, applied: 0, quiet: 1, emitted: false, carReported: false, front0: 0, ev: null as Omit<ImpactEvent, 'speedChange' | 'severity' | 'damage'> | null };
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
-  private lights = { head: false, hazard: false, beacon: false };
+  private lights = { head: false, hazard: false, beacon: false, dome: false };
+  private candDome = { pos: new THREE.Vector3() };
+  private domeLocal: THREE.Vector3 | null = null;
   private brakeOverride: boolean | null = null;
   private t = 0;
   private lod: THREE.LOD;
@@ -199,12 +205,13 @@ export class Vehicle implements Lightable {
   private real = { head: false, rear: false };
   private cand: LightCandidate = { key: '', head: null, rear: null, dist2: 0 };
   private candHead = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
-  private candRear = { pos: new THREE.Vector3(), brake: false };
+  private candRear = { pos: new THREE.Vector3(), brake: false, reverse: false };
   // ---- local dents (copy-on-write clone of the shared body geometry)
   /** Dented copies: body, hood, and the doors and deck lid (all authored in body space). */
   private dentGeo: { body: THREE.BufferGeometry; hood: THREE.BufferGeometry | null; extra: Map<string, THREE.BufferGeometry> } | null = null;
   private dentCooldown = 0;
   private disposed = false;
+  private cavUnsub: (() => void) | null = null;
   private pendingDent: { p: THREE.Vector3; amount: number } | null = null;
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
@@ -232,11 +239,8 @@ export class Vehicle implements Lightable {
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
     });
-    // gap grime and cavity occlusion (physical tiers): one field per model, built off the spawn frame
-    if (quality !== 'low') {
-      const g = asset.lod0;
-      requestCavity(asset, () => [g.body, g.hood, g.bumperF, g.bumperR, g.trunkLid?.geo, ...g.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
-    }
+    // dome lamp position (cabin cars): under the roof, between the pillars
+    if (cabGlass) this.domeLocal = new THREE.Vector3(0, spec.gh.roofY - 0.12, (spec.gh.sA1 + spec.gh.sC1) / 2 - sMid(spec));
     // distant LODs have no cabin: they keep opaque glass
     const opaque = this.mats.array.map((mt, i) => (SLOTS[i].startsWith('glass') ? this.mats.bySlot.glass : mt));
     if (save?.paint != null) this.paint = save.paint;
@@ -536,7 +540,9 @@ export class Vehicle implements Lightable {
   private emit(type: VehicleEventType, e: unknown) { this.listeners.get(type)?.forEach((cb) => cb(e)); }
 
   /** Optional: headlights / hazard flashers / police beacon. */
-  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean }>) { Object.assign(this.lights, o); }
+  setLights(o: Partial<{ head: boolean; hazard: boolean; beacon: boolean; dome: boolean }>) { Object.assign(this.lights, o); }
+  /** The cabin dome lamp: on with any door open (or switched on), cabin cars only. */
+  get domeOn(): boolean { return this.stage !== 'destroyed' && !!this.domeLocal && (this.lights.dome || this.doors.some((d) => d.angle > 0.08)); }
   /** Optional: force the brake lights (AI parked etc.); null = follow the brake input. */
   set brakeLight(v: boolean | null) { this.brakeOverride = v; }
   get brakeLight(): boolean { return this.brakeOverride ?? (this.physics.input.brake > 0.05 && !this.physics.reverse); }
@@ -769,12 +775,12 @@ export class Vehicle implements Lightable {
     if (zone === 'front') {
       this.hurt('radiator', sev * 1.1, source); this.hurt('engine', sev * 0.3, source);
       if (this.zones.front > 0.35 && !c.headlamps) { c.headlamps = true; this.emit('component', { vehicleId: this.id, kind: 'lamp', detail: 'headlamps', source } satisfies ComponentEvent); }
-      if (sev > 0.3) this.setGlass('front', Math.min(2, c.glass.front + 1) as 0 | 1 | 2, source);
+      if (sev > 0.3) this.setGlass('front', (sev > 0.7 ? 2 : Math.min(2, c.glass.front + 1)) as 0 | 1 | 2, source);
     } else if (zone === 'rear') {
       this.hurt('fuelTank', sev * 0.4, source);
       if (this.zones.rear > 0.35 && !c.taillamps) { c.taillamps = true; this.emit('component', { vehicleId: this.id, kind: 'lamp', detail: 'taillamps', source } satisfies ComponentEvent); }
-      if (sev > 0.35) this.setGlass('rear', 1, source);
-    } else if (sev > 0.25) this.setGlass(zone, Math.min(2, c.glass[zone] + 1) as 0 | 1 | 2, source);
+      if (sev > 0.35) this.setGlass('rear', (sev > 0.7 ? 2 : Math.max(1, c.glass.rear)) as 0 | 1 | 2, source);
+    } else if (sev > 0.25) this.setGlass(zone, (sev > 0.7 ? 2 : Math.min(2, c.glass[zone] + 1)) as 0 | 1 | 2, source);
     this.refreshDamage();
   }
 
@@ -962,7 +968,7 @@ export class Vehicle implements Lightable {
       this.scuffCool = 0.1;
     }
     if (dvStep > 0.3) {
-      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; this.episode.carReported = false; }
+      if (this.episode.quiet > 0.2) { this.episode.dv = 0; this.episode.applied = 0; this.episode.emitted = false; this.episode.carReported = false; this.episode.ev = null; this.episode.front0 = this.zones.front; }
       this.episode.quiet = 0;
       this.episode.dv += dvStep;
 
@@ -978,12 +984,15 @@ export class Vehicle implements Lightable {
         const amt = Math.min(0.16, delta * 0.55);
         if (this.pendingDent) { this.pendingDent.amount += amt; this.pendingDent.p.lerp(this.contact.point, 0.3); }
         else this.pendingDent = { p: this.contact.point.clone(), amount: amt };
+        // the impact event goes out once the episode peaks (the next quiet step), so its severity
+        // covers the whole blow; a blow past step 3 goes out at once
         if (!this.episode.emitted && this.episode.dv > 2) {
-          this.episode.emitted = true;
-          this.emit('impact', { vehicleId: this.id, speedChange: this.episode.dv, impulse: this.contact.impulse, point: this.contact.point.clone(), normal: this.contact.normal.clone(), zone, damage: this.damage, other: this.contact.other, otherVehicleId: other?.id ?? null, ...blame } satisfies ImpactEvent);
+          if (!this.episode.ev) this.episode.ev = { vehicleId: this.id, impulse: this.contact.impulse, point: this.contact.point.clone(), normal: this.contact.normal.clone(), zone, other: this.contact.other, otherVehicleId: other?.id ?? null, ...blame };
+          else this.episode.ev.impulse = Math.max(this.episode.ev.impulse, this.contact.impulse);
+          if (this.episode.dv > 10) this.emitImpact();
         }
       }
-    } else this.episode.quiet += dt;
+    } else { this.episode.quiet += dt; if (!this.episode.emitted && this.episode.ev) this.emitImpact(); }
     this.dentCooldown -= dt;
     if (this.pendingDent && this.dentCooldown <= 0) {
       const d = this.pendingDent; this.pendingDent = null;
@@ -1054,6 +1063,13 @@ export class Vehicle implements Lightable {
     this.stepMs = performance.now() - t0;
   }
 
+  private emitImpact() {
+    const ep = this.episode;
+    if (!ep.ev || ep.emitted) return;
+    ep.emitted = true;
+    this.emit('impact', { ...ep.ev, speedChange: ep.dv, damage: this.damage, severity: impactSeverity(ep.dv) } satisfies ImpactEvent);
+    ep.ev = null;
+  }
   /** Who rammed whom: the vehicle driving into the contact harder. */
   /** Where on THIS car the other one hit, the heading difference, closing and own speed (gameplay's carCollision shape). */
   private carContact(other: Vehicle, closing: number): CarContactEvent {
@@ -1151,7 +1167,9 @@ export class Vehicle implements Lightable {
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
     const beacon = alive && this.lights.beacon && !!this.beaconLocal;
-    if (!headOn && !brake && !tail && !beacon) return null;
+    const reverse = alive && this.physics.reverse && !this.components.taillamps;
+    const dome = this.domeOn;
+    if (!headOn && !brake && !tail && !beacon && !reverse && !dome) return null;
     const g = this.asset.lod0;
     const c = this.cand;
     if (beacon) {
@@ -1167,11 +1185,12 @@ export class Vehicle implements Lightable {
       this.object.localToWorld(this.candHead.target.set(0, y - 1.0, g.minZ - 14));
       c.head = this.candHead;
     } else c.head = null;
-    if (brake || tail) {
+    if (brake || tail || reverse) {
       this.object.localToWorld(this.candRear.pos.set(0, 0.55, g.maxZ + 0.35));
-      this.candRear.brake = brake;
+      this.candRear.brake = brake; this.candRear.reverse = reverse;
       c.rear = this.candRear;
     } else c.rear = null;
+    if (dome) { this.object.localToWorld(this.candDome.pos.copy(this.domeLocal!)); c.dome = this.candDome; } else c.dome = null;
     c.dist2 = this.object.position.distanceToSquared(cam);
     c.priority = this.driverId === 'player' || this.isPlayer ? 1 : 0;
     return c;
@@ -1410,6 +1429,12 @@ export class Vehicle implements Lightable {
       if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
       this.hero = ready;
     } else this.hero = null;
+    // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
+    this.cavUnsub?.(); this.cavUnsub = null;
+    if (this.hero && this.quality !== 'low') {
+      const l0 = this.asset.lod0;
+      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
+    } else this.mats.setCavity(null);
     const g = this.hero ?? this.asset.lod0;
     this.dropDentGeo(false); // the new detail level's meshes go on just below
     this.bodyMesh.geometry = g.body;
@@ -1629,12 +1654,12 @@ export class Vehicle implements Lightable {
       const part = this.parts[name];
       if (!part || this.components.detached?.includes(name)) continue;
       const z = this.zones[zone];
-      const target = Math.max(0, (z - 0.5) / 0.3);
+      const target = Math.min(1, Math.max(0, (z - 0.3) / 0.4));
       part.sag += (target - part.sag) * Math.min(1, dt * 4);
       // one end drops (the side that took it), the bar twists down
       const side = Math.sign(this.zones.right - this.zones.left) || 1;
-      part.holder.rotation.set((zone === 'front' ? 1 : -1) * part.sag * 0.08, 0, side * part.sag * 0.1);
-      part.holder.position.y = -part.sag * 0.06;
+      part.holder.rotation.set((zone === 'front' ? 1 : -1) * part.sag * 0.1, 0, side * part.sag * 0.17);
+      part.holder.position.y = -part.sag * 0.07;
     }
     for (const d of this.partDebris) {
       const t = d.body.translation(), r = d.body.rotation();
@@ -1645,9 +1670,10 @@ export class Vehicle implements Lightable {
     const fwd = _v4.set(0, 0, zone === 'front' ? -1 : 1).applyQuaternion(this.object.quaternion);
     if (zone === 'front' || zone === 'rear') {
       const name = zone === 'front' ? 'bumperF' : 'bumperR';
-      if (this.zones[zone] > 0.82 || sev > 0.55) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
+      if (this.zones[zone] > 0.82 || sev > 0.68) this.detachPart(name, { x: fwd.x * 1.5, y: 0.5, z: fwd.z * 1.5 }, source);
     }
-    if (zone === 'front' && (this.zones.front > 0.9 || sev > 0.7)) this.detachPart('hood', { x: fwd.x * 0.5, y: 3, z: fwd.z * 0.5 }, source);
+    // the hood stays on, bent open, through one hard blow; it tears off on a very hard one or on a second big hit to a wrecked front
+    if (zone === 'front' && (sev > 1.3 || (this.episode.front0 > 0.9 && sev > 0.5))) this.detachPart('hood', { x: fwd.x * 0.5, y: 3, z: fwd.z * 0.5 }, source);
     if (zone === 'rear' && (this.zones.rear > 0.92 || sev > 0.75)) this.detachPart('trunk', { x: fwd.x * 0.5, y: 2.5, z: fwd.z * 0.5 }, source);
     if ((zone === 'left' || zone === 'right') && (this.zones[zone] > 0.88 || sev > 0.6)) {
       const side = zone === 'right' ? 1 : -1;
@@ -1733,6 +1759,11 @@ export class Vehicle implements Lightable {
     (m.taillamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
     (m.indicator as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.hazard && blink ? 3 : 0;
     (m.reverse as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && ph.reverse ? 2 : 0;
+    // instrument lighting rides the headlamp switch (with the ignition on); the dome lamp, a door
+    const dash = alive && this.lights.head && this.engine.running ? 1 : 0;
+    (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
+    (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
+    (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
     for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.head ? 1.2 : 0;
     if (this.beaconMat) {
       const phase = (this.t * 2.4) % 1;
@@ -1741,7 +1772,9 @@ export class Vehicle implements Lightable {
 
     // hood: pops above 45% front damage, flutters with the body's vertical motion
     if (this.hoodPivot) {
-      const target = this.zones.front > 0.45 ? 0.06 + this.zones.front * 0.05 : 0;
+      // latch sprung (step 2): ajar a few degrees; a step-3 front: buckled up and open
+      const zf = this.zones.front;
+      const target = zf > 0.62 ? 0.16 + (zf - 0.62) * 0.36 : zf > 0.3 ? 0.07 + (zf - 0.3) * 0.25 : 0;
       const lv = ph.body.linvel();
       this.hoodAngle += (target - this.hoodAngle) * Math.min(1, dt * 6);
       this.hoodPivot.rotation.x = this.hoodAngle + (target > 0 ? Math.sin(this.t * 23) * 0.012 * Math.min(1, Math.abs(ph.speed) / 10) + lv.y * 0.01 : 0);
@@ -1826,6 +1859,7 @@ export class Vehicle implements Lightable {
 
   dispose() {
     this.disposed = true;
+    this.cavUnsub?.(); this.cavUnsub = null;
     deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
     this.object.removeFromParent();

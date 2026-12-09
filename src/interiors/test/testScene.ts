@@ -9,6 +9,7 @@
  *   &quality=low|medium|high|ultra  &webgl=1
  * Keys: 1 portals overlay · 2 streaming overlay · 3 collider view · P free cam · H hud
  */
+import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -115,7 +116,7 @@ export async function runInteriorsTest() {
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.use, title, a.w / Math.max(0.05, a.h)) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.brand && !a.art && (a.use === 'sign' || a.use === 'calendar') ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -285,8 +286,77 @@ function geom(m: MeshArrays) {
 
 /** Gallery placeholder for an art slot: a canvas card (poster / menu / sign / photo / notice) with a title. */
 const artCache = new Map<string, THREE.Texture>();
-function placeholderArt(use: string, title: string, aspect: number): THREE.Texture {
-  const key = `${use}:${title}:${aspect.toFixed(2)}`; const hit = artCache.get(key); if (hit) return hit;
+/** Gallery stand-in portrait for a WANTED / MISSING sheet: a drawn adult face (seeded, invented), front-on against a
+ *  height chart, printed as newspaper halftone dots. No real people. */
+function mugshot(seed: string, w: number, h: number, face?: ArtText['face']): HTMLCanvasElement {
+  let s0 = 0; for (const ch of seed) s0 = (s0 * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { s0 = (Math.imul(s0, 1103515245) + 12345) >>> 0; return (s0 >>> 8) / 16777216; };   // imul: a plain multiply overflows 2^53 and every seed collapses
+  const src = document.createElement('canvas'); src.width = w; src.height = h; const g = src.getContext('2d')!;
+  g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#555'; g.lineWidth = Math.max(1, h / 120); g.fillStyle = '#444'; g.font = `${Math.round(h / 16)}px Helvetica, sans-serif`;
+  for (let i = 0; i < 6; i++) { const y = h * (0.12 + i * 0.13); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.fillText(`${6 - Math.floor(i / 2)}'${i % 2 ? '6' : '0'}`, 2, y - 2); }
+  const fem = face?.sex === 'f', cx = w / 2, cy = h * 0.46, fw = w * ((fem ? 0.18 : 0.2) + rnd() * 0.04), fh = h * (0.25 + rnd() * 0.03), skin = (face?.tone === 'dark' ? 95 : face?.tone === 'medium' ? 150 : 190) + Math.floor(rnd() * 20), sk = `rgb(${skin},${skin},${skin})`;
+  g.fillStyle = '#2a2a2a'; g.fillRect(cx - w * 0.38, cy + fh * 0.9, w * 0.76, h);   // shoulders, jacket
+  g.fillStyle = '#e8e8e8'; g.beginPath(); g.moveTo(cx - fw * 0.55, cy + fh * 0.9); g.lineTo(cx, cy + fh * 1.35); g.lineTo(cx + fw * 0.55, cy + fh * 0.9); g.fill();   // open collar
+  g.fillStyle = sk; g.fillRect(cx - fw * 0.42, cy + fh * 0.5, fw * 0.84, fh * 0.55);   // neck
+  g.beginPath(); g.ellipse(cx - fw * 1.0, cy, fw * 0.16, fh * 0.2, 0, 0, Math.PI * 2); g.ellipse(cx + fw * 1.0, cy, fw * 0.16, fh * 0.2, 0, 0, Math.PI * 2); g.fill();   // ears
+  g.beginPath(); g.ellipse(cx, cy, fw, fh, 0, 0, Math.PI * 2); g.fill();
+  const hair = Math.floor(rnd() * 70); g.fillStyle = `rgb(${hair},${hair},${hair})`;
+  const style = fem ? 1 : face?.tone === 'dark' ? 2 : Math.floor(rnd() * 2) * 0;
+  g.beginPath(); g.ellipse(cx, cy - fh * 0.55, fw * 1.04, fh * (style === 2 ? 0.75 : 0.55), 0, Math.PI, Math.PI * 2); g.fill();
+  if (style === 1) { g.fillRect(cx - fw * 1.08, cy - fh * 0.6, fw * 0.25, fh * 1.3); g.fillRect(cx + fw * 0.83, cy - fh * 0.6, fw * 0.25, fh * 1.3); }   // long hair
+  if (style === 2) g.fillRect(cx - fw * 1.0, cy - fh * 0.6, fw * 2.0, fh * 0.25);   // afro / full
+  const ey = cy - fh * 0.08; g.fillStyle = '#1a1a1a';
+  for (const sx of [-1, 1]) { g.fillRect(cx + sx * fw * 0.42 - fw * 0.2, ey - fh * 0.2, fw * 0.4, fh * 0.06); g.beginPath(); g.ellipse(cx + sx * fw * 0.42, ey, fw * 0.12, fh * 0.06, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = `rgb(${skin - 60},${skin - 60},${skin - 60})`; g.lineWidth = Math.max(1.5, w / 60); g.beginPath(); g.moveTo(cx, ey + fh * 0.05); g.lineTo(cx - fw * 0.1, cy + fh * 0.3); g.lineTo(cx + fw * 0.08, cy + fh * 0.32); g.stroke();   // nose
+  g.fillStyle = `rgb(${skin - 70},${skin - 70},${skin - 70})`; g.fillRect(cx - fw * 0.32, cy + fh * 0.5, fw * 0.64, fh * 0.07);   // mouth
+  if (!fem && (face?.mustache ?? rnd() < 0.3)) { g.fillStyle = `rgb(${hair},${hair},${hair})`; g.fillRect(cx - fw * 0.38, cy + fh * 0.4, fw * 0.76, fh * 0.08); }   // mustache
+  if (fem) { g.fillStyle = `rgb(${skin - 90},${skin - 90},${skin - 90})`; g.fillRect(cx - fw * 0.3, cy + fh * 0.5, fw * 0.6, fh * 0.08); }   // darker lips
+  const sh = g.createLinearGradient(cx - fw, 0, cx + fw, 0); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = sh; g.beginPath(); g.ellipse(cx, cy, fw, fh, 0, 0, Math.PI * 2); g.fill();
+  // halftone: sample luminance on a grid, print black dots sized by darkness on newsprint
+  const img = g.getImageData(0, 0, w, h).data, out = document.createElement('canvas'); out.width = w; out.height = h; const o = out.getContext('2d')!;
+  o.fillStyle = '#e8e4d8'; o.fillRect(0, 0, w, h); o.fillStyle = '#141414';
+  const step = Math.max(3, Math.round(w / 58));
+  for (let y = step / 2; y < h; y += step) for (let x = (Math.round(y / step) % 2) * step / 2; x < w; x += step) { const i = (Math.floor(y) * w + Math.floor(x)) * 4, l = (img[i] + img[i + 1] + img[i + 2]) / 765, r = (step * 0.62) * Math.sqrt(1 - l); if (r > 0.3) { o.beginPath(); o.arc(x, y, r, 0, Math.PI * 2); o.fill(); } }
+  return out;
+}
+function textCard(t: ArtText, aspect: number): THREE.Texture {
+  // gallery stand-in for an exact-text art slot (src/interiors/artText.ts): the same words the art pack renders, legible
+  const H = 512, W = Math.max(64, Math.min(1400, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const paper = t.paper ?? '#ece4cc', INK = parseInt(paper.slice(1, 3), 16) < 90 ? '#ecebe4' : '#1a1612';   // letter boards: white on black
+  g.fillStyle = paper; g.fillRect(0, 0, W, H);
+  const grd = g.createRadialGradient(W * 0.5, H * 0.5, H * 0.2, W * 0.5, H * 0.5, H * 0.8); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(90,60,20,0.28)'); g.fillStyle = grd; g.fillRect(0, 0, W, H);   // age
+  const fit = (txt: string, maxW: number, px: number, face: string) => { g.font = `${face.replace('PX', String(Math.round(px)))}`; const w = g.measureText(txt).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'top';
+  const lines = t.lines ?? [];
+  if (t.kind === 'wanted') {
+    fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
+    const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
+    g.drawImage(mugshot(t.title + lines.join('|'), Math.round(pw), Math.round(ph), t.face), px0, py0);
+    g.fillStyle = INK; let y = py0 + ph + H * 0.03;
+    for (const l of lines) { fit(l, W * 0.9, H * 0.058, 'bold PXpx Courier New, monospace'); g.fillText(l, W / 2, y); y += H * 0.068; }
+  } else if (t.kind === 'map') {
+    g.fillStyle = '#e8e0c4'; g.fillRect(W * 0.04, H * 0.12, W * 0.92, H * 0.84); g.strokeStyle = '#8a8270'; g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { const y = H * (0.2 + i * 0.14); g.beginPath(); g.moveTo(W * 0.06, y); g.lineTo(W * 0.94, y); g.stroke(); }
+    for (let i = 0; i < 4; i++) { const x = W * (0.15 + i * 0.24); g.beginPath(); g.moveTo(x, H * 0.14); g.lineTo(x, H * 0.94); g.stroke(); }
+    g.fillStyle = 'rgba(200,60,40,0.16)'; g.fillRect(W * 0.15, H * 0.34, W * 0.48, H * 0.42);
+    fit(t.title, W * 0.9, H * 0.07, 'bold PXpx Helvetica, sans-serif'); g.fillStyle = INK; g.fillText(t.title, W / 2, H * 0.025);
+    g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; lines.forEach((l, i) => { if (i < 3) g.fillText(l, W * 0.06 + g.measureText(l).width / 2 + 4, H * (0.215 + i * 0.28)); else g.fillText(l, W * (0.15 + (i - 3) * 0.24), H * 0.9); });
+    let h = 7; for (let i = 0; i < 18; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const x = W * (0.1 + ((h >>> 8) % 1000) / 1250), y = H * (0.2 + ((h >>> 18) % 1000) / 1400); g.fillStyle = ['#c82a1a', '#1a4ac8', '#e8c020', '#1a8a3a'][i % 4]; g.beginPath(); g.arc(x, y, H * 0.014, 0, Math.PI * 2); g.fill(); }
+  } else {
+    const flyer = t.kind === 'flyer';
+    fit(t.title, W * 0.88, H * (flyer ? 0.14 : 0.09), flyer ? 'bold PXpx Impact, Helvetica, sans-serif' : 'bold PXpx Courier New, monospace'); g.fillText(t.title, W / 2, H * 0.07);
+    g.fillRect(W * 0.08, H * (flyer ? 0.25 : 0.2), W * 0.84, 3);
+    let y = H * (flyer ? 0.32 : 0.27); const step = Math.min(H * 0.1, (H * 0.68) / Math.max(1, lines.length));
+    for (const l of lines) { fit(l, W * 0.86, step * (flyer ? 0.72 : 0.62), flyer ? 'bold PXpx Helvetica, sans-serif' : 'PXpx Courier New, monospace'); g.textAlign = flyer ? 'center' : 'left'; g.fillText(l, flyer ? W / 2 : W * 0.07, y); y += step; }
+  }
+  g.strokeStyle = 'rgba(60,40,20,0.5)'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
+  const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
+  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); return t; }
   const H = 256, W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -297,10 +367,11 @@ function placeholderArt(use: string, title: string, aspect: number): THREE.Textu
     // gallery only (oversight v3: "one keyhole motif, recoloured"): six 1970s subway-car-card layouts picked by the title
     // hash: type-led, a product bottle, a face illustration, a cigarette pack, an airline sky, a beer glass
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
-    const tag = ['It\'s the real thing in town', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'You\'ve come the long way', 'Fly the friendly way', 'Smoother. Cooler. Yours.', 'Since 1921'][(h >>> 8) % 8];
+    let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
     const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
-    const lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
+    let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
+    if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;
     const fit = (txt: string, maxW: number, px: number, face = sans) => { g.font = face(px); const w = g.measureText(txt).width; if (w > maxW) g.font = face(px * maxW / w); };   // shrink a line to its column
     if (lay === 0) {   // type-led: stacked words, a rule, the tag
@@ -309,8 +380,8 @@ function placeholderArt(use: string, title: string, aspect: number): THREE.Textu
       words.forEach((w, i) => g.fillText(w, W * 0.07, H * 0.08 + i * fs * 0.95));
       g.fillStyle = acc; g.fillRect(W * 0.07, H * 0.72, W * 0.5, H * 0.03); g.fillStyle = ink; g.font = sans(H * 0.07); g.fillText(tag, W * 0.07, H * 0.8);
     } else if (lay === 1) {   // product: a soda bottle with a highlight, the name on a banner
-      const bx = W * 0.72; g.fillStyle = acc; g.beginPath(); g.moveTo(bx - W * 0.03, H * 0.1); g.lineTo(bx + W * 0.03, H * 0.1); g.lineTo(bx + W * 0.035, H * 0.28); g.quadraticCurveTo(bx + W * 0.09, H * 0.36, bx + W * 0.08, H * 0.52); g.lineTo(bx + W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.52); g.quadraticCurveTo(bx - W * 0.09, H * 0.36, bx - W * 0.035, H * 0.28); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(bx - W * 0.055, H * 0.45, W * 0.018, H * 0.4); g.fillStyle = P2[0]; g.fillRect(bx - W * 0.08, H * 0.6, W * 0.16, H * 0.1);
+      const bx = W * 0.72; g.fillStyle = title === 'PEP UP' ? '#cfe0d6' : acc; g.beginPath(); g.moveTo(bx - W * 0.03, H * 0.1); g.lineTo(bx + W * 0.03, H * 0.1); g.lineTo(bx + W * 0.035, H * 0.28); g.quadraticCurveTo(bx + W * 0.09, H * 0.36, bx + W * 0.08, H * 0.52); g.lineTo(bx + W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.52); g.quadraticCurveTo(bx - W * 0.09, H * 0.36, bx - W * 0.035, H * 0.28); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(bx - W * 0.055, H * 0.45, W * 0.018, H * 0.4); g.fillStyle = title === 'PEP UP' ? acc : P2[0]; g.fillRect(bx - W * 0.08, H * 0.6, W * 0.16, H * 0.1);
       g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(tag, W * 0.56, H * 0.08); g.fillText(tag, W * 0.06, H * 0.62); drawTitle = false; fit(title, W * 0.56, H * 0.15); g.fillText(title, W * 0.06, H * 0.38);
     } else if (lay === 2) {   // face illustration: a woman in profile, hair, lips, the name beside her
       const fx = W * 0.32; g.fillStyle = '#e8b890'; g.beginPath(); g.ellipse(fx, H * 0.46, H * 0.2, H * 0.27, 0, 0, Math.PI * 2); g.fill();

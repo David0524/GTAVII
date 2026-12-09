@@ -33,6 +33,7 @@ import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
 import type { Quality } from './gen/materials';
 
+export { impactSeverity } from './Vehicle';
 export type { Vehicle, VehicleEventType, SkidEvent, ImpactEvent, CarContactEvent, DamageEvent, DamageStage, ComponentEvent, TheftEvent, EngineEvent, Hit, SeatId, VehicleInit } from './Vehicle';
 export { vehicleOfCollider, updateHeroRing, HERO_RING } from './Vehicle';
 export type { VehicleSave, TrimTier, Condition, Upgrade, TrunkItem, FailureKind } from './state';

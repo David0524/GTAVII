@@ -177,7 +177,8 @@ export function surfaceNodes(tint?: (col: any) => any) {
     const r = float(m0.z).toVar();
     If(kind.equal(KIND.skin).or(kind.equal(KIND.hosiery)), () => {
       const oily = m1.w.mul(charUniforms.heat).mul(0.25);
-      r.assign(mix(0.62, 0.48, m0.x).sub(oily).add(nHi.mul(0.08)));
+      // never below 0.52: at 0.4 with the heat's sheen dark skin read as oiled plastic (Odessa, board 101)
+      r.assign(mix(0.64, 0.54, m0.x).sub(oily.mul(0.5)).add(nHi.mul(0.06)).max(0.52));
     });
     If(kind.equal(KIND.cloth), () => { r.assign(mix(m0.z, 0.5, m0.w.mul(0.6)).add(m1.z.mul(0.1))); });
     If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
@@ -203,7 +204,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const age = m1.z; // 0..1 (90 years)
       // detail fades out once it's under a pixel (else the derivative bump sparkles)
       const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
-      const pores = mx_noise_float(p.mul(1600)).mul(0.25).mul(smoothstep(0.0012, 0.0004, fp));
+      // 1100/m (≈0.9 mm) and gone before a pixel covers ~0.3 mm a side: at 1600/m with the old fade the pores aliased into
+      // grain on the neck and chest at 85 mm (Albertine's throat, board 104)
+      const pores = mx_noise_float(p.mul(1100)).mul(0.25).mul(smoothstep(0.0009, 0.0003, fp));
       const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(sin(p.y.mul(900)).mul(0.5).add(0.5));
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
       h.assign(pores.add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
@@ -271,7 +274,9 @@ let strandTex: THREE.Texture | null = null;
 export function hairStrands(): THREE.Texture {
   if (!strandTex) {
     const base = typeof import.meta !== 'undefined' && (import.meta as any).env?.BASE_URL ? (import.meta as any).env.BASE_URL : '/';
-    strandTex = new THREE.TextureLoader().load(`${base}characters/hair_strands.png`);
+    // ?locks: authored strand locks (tools/characters/hair_locks.py, MakeHuman CC0 bob01) in place of our synthetic strands
+    const LOCKS = typeof location !== 'undefined' && /[?&]locks/.test(location.search);
+    strandTex = new THREE.TextureLoader().load(`${base}characters/${LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
     strandTex.colorSpace = THREE.NoColorSpace; strandTex.anisotropy = 4;
     strandTex.wrapS = THREE.ClampToEdgeWrapping; strandTex.wrapT = THREE.ClampToEdgeWrapping;
     strandTex.minFilter = THREE.LinearMipmapLinearFilter; strandTex.generateMipmaps = true;

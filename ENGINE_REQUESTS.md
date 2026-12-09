@@ -324,3 +324,10 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Until then:** they ride existing classes. `box_truck` resolves to the Hauler 25% of the time and `step_van` resolves to the Bandbox 40% of the time.
 - **Already wired:** `PROPOSED_CLASS_MODELS` in `src/vehicles/registry.ts` maps `pickup` and `panel_van`. Once the classes are in the contract, move those entries into `CLASS_MODELS` and drop the stand-in weights.
 - **Sim:** spawn weights are the sim's call. Pickups are suggested around 3% and vans around 5% of Midtown traffic.
+
+## From vehicles: 17. Impact severity on the existing `impact` event
+- **Hook:** keep listening to `vehicle.on('impact', (e: ImpactEvent) => ...)`. The event now carries `severity: 1 | 2 | 3`, and `impactSeverity(dv)` is exported from `src/vehicles` for anyone who needs the same steps.
+- **Steps (speed change of the blow, m/s):** 1 = dents and scuffs (2–5), 2 = crumple, cracked glass, sagging bumper, hood sprung (5–10), 3 = shattered glass, bumper off, hood bent open (over 10).
+- **Timing:** one event per blow. It goes out when the blow peaks (the first quiet physics step), so `speedChange` and `severity` cover the whole hit. A blow past step 3 goes out at once.
+- **Source:** vehicles keep sampling their own Rapier contacts; the engine doesn't need to forward collision events. When the city's colliders are swapped in, nothing changes as long as they're in the same Rapier world.
+- **Open question:** a per-vehicle emitter today. If the engine wants a global bus, re-emit from `VehicleFactory` (one line per spawn); say if you want that.

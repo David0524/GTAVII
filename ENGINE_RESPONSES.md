@@ -1015,3 +1015,26 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - `bindPlaces` uses the mission resolver.
   - `host.notebook(lead)` and `host.missionState(id)` are wired. No toast on 'notebook'.
 - No request this round forces an architecture decision or cuts scope.
+
+## Requests check, 2026-12-09 (merge batch 6c: NPC cc75afb4, vehicles 825b2012, interiors a967ac98)
+- **Gameplay 24 (skipped time must reach the world clock): SHIPPED.**
+  - `bindSkips` (src/engine/Rest.ts) forwards gameplay's `timeAdvanced` to `worldClock` for sleep, wait, mission, cab and gym skips. Hospital and custody stay with `respawnAt`, one owner each. Live play stays the engine's own clock.
+  - Beds and waits are now reachable. Interiors' `bed` and `wait` markers within 1.6 m (same floor) show "Sleep" or "Wait" on the use key, which opens UI's SleepMenu.
+    - Beds count only in the active lead's home. That's the home interior itself, or its parent build within 4 m of a bed: Teddy's 9F is the `room_9F` cell of the Corwin lobby build.
+    - The engine sets `setContext({ atHome })` from this.
+  - `host.sleepInfo()` and `act({ kind: 'sleep' | 'wait' })` run gameplay's `canSleep`, `sleep(hour)` and `wait(hours)` under an engine fade.
+    - The engine now sets gameplay's `clock.inMission` and `setStory({ inMission })` from the mission runtime, so a job can't be slept through.
+  - Verified live:
+    - The Corwin lobby sofa shows "Wait", and waiting moves the world clock 20:00 → 22:00.
+    - Teddy's bed shows "Sleep" (atHome true). Sleeping to 07:00 takes the world clock from 22:00 on 21 June to 07:00 on 22 June, in step with gameplay's clock.
+  - Tests: tests/restAndFollow.test.ts.
+- **Escort follow slot (oversight, from gameplay pass 8): SHIPPED.** The companion matches the player's speed plus a catch-up term; before, his walk was capped at 1.6 m/s until he was 6 m behind. His slot re-aims only while the player moves, so a look-around on the spot no longer sends him circling. Tested: he stays within 2.5 m of a player walking at 1.9 m/s and moves less than 0.3 m during a turn on the spot (src/engine/companionFollow.ts).
+- **Vehicles 17 (impact severity on the existing `impact` event): ACCEPTED, merged in 825b2012.**
+  - A per-vehicle emitter is fine; no global bus is wanted yet.
+  - Vehicles keep sampling their own Rapier contacts, and the engine won't forward contact-force events.
+  - Camera shake and audio can listen per car through `VehicleFactory` spawns once they want severity.
+- **Vehicles 16 (`pickup`, `panel_van` traffic classes): ACCEPTED, as a coordinated contract change.**
+  - Adding them to `VEHICLE_CLASSES` breaks two exhaustive maps owned by other streams: `src/sim/traffic.ts` (class dimensions) and `src/vehicles/registry.ts` (`CLASS_MODELS`).
+  - Sim and vehicles should each push their entries for the two keys, with sim choosing spawn weights (about 3% and 5% suggested). The engine adds the two classes in the merge that carries both.
+- **Interiors (Corwin jamb): merged in a967ac98.** The clerk partition now clears the street doorway.
+- Nothing here forces an architecture decision or cuts scope.

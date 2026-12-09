@@ -25,6 +25,8 @@ import { StreetFurniture } from './world/StreetFurniture';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
+import { followStep } from './engine/companionFollow';
+import { nearestRest, isHome, bedDistance, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
@@ -217,7 +219,7 @@ async function main() {
   // player driving (engine/Driving.ts): created with the vehicle factory after the title
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
-  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number }[] = [];
+  const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number }[] = [];
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
@@ -411,6 +413,8 @@ async function main() {
   void afterTitle.then(() => createGameplay({ quality: quality.name, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
       gp = x; loadReport.mark('gameplay');
+      // gameplay's skipped hours (sleep, wait, mission time, cab, gym) move the world clock (gameplay request 24)
+      bindSkips(x.g.clock, advanceClock);
       // pocketbook (gameplay 2cb4c6d3): addresses and jobs get world x/z from the mission runtime's place resolver
       (x.g as unknown as { bindPlaces?(f: (r: string) => { x: number; z: number } | null): void }).bindPlaces?.((r) => missions?.resolve(r) ?? null);
       // prompts print the live bindings (GTA V keys: E interact, F car); gameplay asks per verb and device
@@ -647,7 +651,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -688,6 +692,9 @@ async function main() {
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
+  const PARENT = new Map(((Object.values(import.meta.glob('/content/interiors.json', { eager: true, import: 'default' }))[0] as { interiors?: { id: string; parent?: string }[] } | undefined)?.interiors ?? []).map((u) => [u.id, u.parent]));
+  const HOMES = ((Object.values(import.meta.glob('/content/homes.json', { eager: true, import: 'default' }))[0] as { homes?: { lead: string; interior: string }[] } | undefined)?.homes ?? [])
+    .filter((h) => h.lead.startsWith('char.')).map((h) => ({ ...h, parent: PARENT.get(h.interior) }));
   const SHOP_TEXT = new Map(((Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; keeper?: string; greeting?: string }[] } | undefined)?.shops ?? []).map((x) => [x.id, x]));
   const shopGreeted = new Map<string, number>();
   const witnessList = new Map<string, { state: 'heading' | 'calling'; to: { kind: 'callbox' | 'payphone'; x: number; z: number } }>();
@@ -789,7 +796,25 @@ async function main() {
         const ok = r === true || r === 'ok' || (typeof r === 'object' && r !== null && (r as { ok?: boolean }).ok !== false);
         return ok ? { ok: true } : { ok: false, text: typeof r === 'string' ? r : (r as { reason?: string } | null)?.reason ?? 'Not possible' };
       }
+      // beds and waits (gameplay request 24): gameplay's rules, run under a fade; its skip reaches the world clock (bindSkips)
+      if ((a.kind === 'sleep' || a.kind === 'wait') && gp) {
+        const G = gp.g, why = G.canSleep();
+        if (why && (a.kind === 'sleep' || why !== 'notHome')) return { ok: false, text: CANT_REST[why] ?? 'Not now' };
+        if (restBusy) return { ok: false, text: 'Not now' };
+        const until = a.until, hours = hoursUntil(worldClock.minutes, until);
+        restBusy = true; elevPrompt = null;
+        void fadeThrough(() => {
+          const r = a.kind === 'sleep' ? G.sleep(Number(until.split(':')[0])) : G.wait(hours);
+          if (!r.ok) uiEvents.emit('notify', { kind: 'toast', text: CANT_REST[r.reason ?? ''] ?? 'Not now' });
+        }).finally(() => { restBusy = false; });
+        return { ok: true };
+      }
       return { ok: false, text: 'Not in the game yet' };
+    },
+    sleepInfo: () => {
+      const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
+      const can = !why || (!bed && why === 'notHome');
+      return { canSleep: can, reason: can ? undefined : CANT_REST[why!], bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: worldClock.nextPinnedDate };
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
@@ -814,7 +839,7 @@ async function main() {
           doContext: ((d: unknown) => {
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
             if (carPrompt && !elevPrompt) { driving?.tryEnter(); return; }
-            if (elevPrompt) { elevPrompt = null; elevators.use(); return; }
+            if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,
           stealthy: () => !!g.stealth?.active || player.crouched,
@@ -1005,6 +1030,9 @@ async function main() {
   });
   let meleeHeld = 0, meleeHeavyDone = false, carSyncT = 0;
   let elevFrozen = false, elevT = 0, elevHum: { stop(): void } | null = null;
+  // beds and waits (gameplay request 24): an interiors bed/wait marker within reach shares the elevator's use slot
+  let restSpot: RestSpot | null = null, restAtHome = false, restBusy = false;
+  const useElevOrRest = () => { elevPrompt = null; if (restSpot) uiRef.ui?.show('sleep'); else elevators.use(); };
   const elevDebug: ElevatorBank[] = [];
   let touchHost: ReturnType<typeof gameplayTouch> | undefined;
 
@@ -1130,12 +1158,20 @@ async function main() {
       if (playing) {
         elevators.update(dt);
         // elevator doors are indoors: they win over a car seen through a wall (refresh 5 Hz, not gated on gameplay)
-        if ((elevT -= dt) <= 0) { elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; }
+        if ((elevT -= dt) <= 0) {
+          elevT = 0.2; elevPrompt = !inCar ? elevators.prompt() : null; restSpot = null;
+          if (gp) { const on = !!missions?.active; if (gp.g.clock.inMission !== on) { gp.g.clock.inMission = on; gp.g.setStory({ inMission: on }); } } // no sleeping through a job
+          const ins = interiors && !inCar ? interiors.inside(player.pos.x, player.pos.y + 1, player.pos.z) : null;
+          const mk = ins ? interiors!.markers(ins.interiorId) : [];
+          const home = isHome(ins, party.activeId, HOMES, bedDistance(mk, player.pos));
+          if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
+          if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
+        }
         if (elevPrompt) carPrompt = null;
       }
       if (playing && !frozen && !elevFrozen) {
         if (inCar) { if (input.pressed('vehicle') && driving!.useInCar() === 'exited') orbit.snap(player.pos, player.heading); }
-        else if (elevPrompt && input.pressed('use')) { elevPrompt = null; elevators.use(); }
+        else if (elevPrompt && input.pressed('use')) useElevOrRest();
         else if (carPrompt && input.pressed('vehicle')) driving!.tryEnter();
         // GTA V keys: F (car) and E (interact) are separate, so a car nearby no longer swallows E; on the pad Y serves both
         // and the car wins, as before
@@ -1196,14 +1232,13 @@ async function main() {
     prof.mark('interiors');
     if (missions && playing && !frozen) missions.update(dt);
     for (const c of companions) {
-      // keep 1.6 m off the player's right shoulder; walk to it (run if far), stop when there
-      const o = c.ch.object.position, h = player.heading, tx = player.pos.x + Math.cos(h) * 1.6, tz = player.pos.z - Math.sin(h) * 1.6;
-      const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), sp = d < 0.4 ? 0 : Math.min(d > 6 ? 4.2 : 1.6, d * 2);
-      c.vx += ((d > 0 ? (dx / d) * sp : 0) - c.vx) * Math.min(1, dt * 4); c.vz += ((d > 0 ? (dz / d) * sp : 0) - c.vz) * Math.min(1, dt * 4);
-      if (d > 40) { o.set(tx, player.pos.y, tz); c.vx = c.vz = 0; } // left behind (cut, car): catch up
-      o.x += c.vx * dt; o.z += c.vz * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
+      // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
+      const o = c.ch.object.position, h = player.heading;
+      const f = { x: o.x, z: o.z, vx: c.vx, vz: c.vz, slotH: c.slotH };
+      const st = followStep(f, { x: player.pos.x, z: player.pos.z, heading: h, vx: player.vel.x, vz: player.vel.z }, dt);
+      c.vx = f.vx; c.vz = f.vz; c.slotH = f.slotH; o.x = f.x; o.z = f.z; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
       const v = Math.hypot(c.vx, c.vz);
-      c.ch.setLocomotion({ velocity: [c.vx, 0, c.vz], grounded: true, heading: v > 0.2 ? Math.atan2(c.vx, c.vz) : h + Math.PI, mode: v > 3 ? 'run' : 'walk' });
+      c.ch.setLocomotion({ velocity: [c.vx, 0, c.vz], grounded: true, heading: v > 0.2 ? Math.atan2(c.vx, c.vz) : h + Math.PI, mode: st.run ? 'run' : 'walk' });
       c.ch.update(dt);
     }
     if (signals && sim) { sigBuf = sim.signalStates(sigBuf); signals.update(dt, sigBuf); }

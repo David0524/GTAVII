@@ -26,6 +26,7 @@ import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
+import { paperLitter } from './pennDress';
 
 type R4 = [number, number, number, number];
 export interface HomePlan { living: R4; bed: R4; foyer: R4; kitchen: R4; bath: R4; dining?: R4; y0: number; H: number; win: { living?: [number, number]; bed?: [number, number]; sill: number; head: number } }
@@ -36,6 +37,8 @@ interface HomeSpec {
   lobby: 'coop1960' | 'prewar';
   finishes: { floor: Mat; wall: Mat; bedWall: Mat; ceiling: Mat; hall: Mat; hallFloor: Mat; diningWall?: Mat; kitchenTable?: Mat };
   dress: (k: Kit, p: HomePlan, c: GenCtx) => void;
+  /** v4 art pass (oversight 9 Dec): legible paper (exact-text art ids, src/interiors/artText.ts) and lived-in wear */
+  v4?: { calendar: string; fridge: string; mail: string; tv: string; extra?: (k: Kit, p: HomePlan) => void };
 }
 
 // ---------------------------------------------------------------- lived-in extras (art pass, oversight: "Franklin's aunt,
@@ -115,6 +118,69 @@ function bedroomExtras(k: Kit, p: HomePlan, o: { w: number; wood: Mat; spread: M
   rosetteAt(k, cx, y0 + p.H, (B[1] + B[3]) / 2, tint(M.plasterCream, '#e8e0d0'), 0.25);
 }
 
+/**
+ * v4 lived-in pass for the story flats (oversight 9 Dec, precinct standard): legible paper on the fridge, the kitchen
+ * calendar, the mail and the TV listings; hand-height scuffs and kitchen yellowing; a ceiling water stain; shoes and a
+ * folding shopping cart by the door; a newspaper and an ashtray in the living room; a laundry basket in the bedroom.
+ */
+function livedInV4(k: Kit, p: HomePlan, o: NonNullable<HomeSpec['v4']>) {
+  const { living: L, bed: B, foyer: F, kitchen: K, bath: Ba, y0, H } = p, r = k.wr;
+  const cell = (n: string) => k.cells.findIndex((cc) => cc.name === n);
+  const SCUFF = tint(M.plasterCream, '#6e6450'), YEL = tint(M.plasterCream, '#a88e58'), STAIN = tint(M.plasterCream, '#a08a5c');
+  const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, yel = false) => {
+    const Ln = Math.hypot(bx - ax, bz - az); if (Ln < 0.6) return; const ux = (bx - ax) / Ln, uz = (bz - az) / Ln;
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, Ln - 0.4), s1 = s0 + r.range(0.1, 0.4), y = y0 + r.range(0.75, 1.2), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.07), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
+    if (yel) { const p0x = ax + nx * 0.005, p0z = az + nz * 0.005, p1x = bx + nx * 0.007, p1z = bz + nz * 0.007; k.box(Math.min(p0x, p1x), y0 + H - 0.6, Math.min(p0z, p1z), Math.max(p0x, p1x), y0 + H - 0.02, Math.max(p0z, p1z), YEL, { occlude: false }); }
+  };
+  // kitchen: the calendar's legible sheet, a note under a magnet on the fridge, grease-yellowed walls, a ceiling stain
+  k.use(cell('home_kitchen'));
+  k.artSlot('calendar', K[0] + 0.026, y0 + 1.5, (K[1] + K[3]) / 2 - 0.3, 0.3, 0.44, 1, 0, undefined, undefined, o.calendar);
+  wear(K[0], K[3] - 0.05, K[0], K[1] + 0.05, 1, 0, 4, true); wear(K[2], K[1] + 0.05, K[2], K[3] - 0.05, -1, 0, 4, true);
+  { const cx = K[0] + (K[2] - K[0]) * 0.7, cz = K[1] + 0.4; k.cyl(cx, y0 + H - 0.003, cz, 0.35, 0.002, STAIN, 14); k.cyl(cx + 0.1, y0 + H - 0.004, cz + 0.05, 0.22, 0.002, tint(M.plasterCream, '#8a7448'), 12); }
+  // the fridge note: on the kitchen's z1 wall beside the counter run, at eye height (a magnet holds it)
+  { const nx = K[0] + 0.55, nz = K[3] - 0.03; k.artSlot('notice', nx, y0 + 1.45, nz, 0.16, 0.2, 0, -1, undefined, undefined, o.fridge); k.cyl(nx, y0 + 1.56, nz - 0.004, 0.015, 0.008, tint(M.paintRed, '#c83a2a'), 8); }
+  // foyer: shoes by the door, a folding shopping cart, the mail on the floor under the slot, scuffs
+  k.use(cell('home_foyer'));
+  k.at(y0, () => {
+    for (let q = 0; q < (k.low ? 1 : 2); q++) for (const dx of [-0.06, 0.06]) k.bbox(F[0] + 0.35 + q * 0.3 + dx, 0.03, F[1] + 0.3, 0.04, 0.03, 0.12, 0, tint(M.fabricBrown, q ? '#2a2420' : '#5a3a28'), 0.02, { occlude: false });
+    const cx = F[2] - 0.35, cz = F[1] + 0.5, WIRE = tint(M.chrome, '#a8a8a0');
+    if (!k.low) { for (const [a, b] of [[[cx - 0.18, 0.05, cz - 0.15], [cx - 0.18, 0.95, cz - 0.12]], [[cx + 0.18, 0.05, cz - 0.15], [cx + 0.18, 0.95, cz - 0.12]], [[cx - 0.18, 0.95, cz - 0.12], [cx + 0.18, 0.95, cz - 0.12]]] as [[number, number, number], [number, number, number]][]) k.tube(a, b, 0.008, WIRE, 4);
+      for (let y = 0.2; y < 0.75; y += 0.1) k.tube([cx - 0.18, y, cz - 0.15], [cx + 0.18, y, cz - 0.15], 0.004, WIRE, 3); for (const sx of [-0.2, 0.2]) k.cyl(cx + sx, 0, cz, 0.08, 0.02, M.rubber, 10); }
+  });
+  for (let q = 0; q < 3; q++) k.box(F[0] + 0.5 + q * 0.07, y0 + 0.001 + q * 0.002, F[3] - 0.5 + q * 0.03, F[0] + 0.74 + q * 0.07, y0 + 0.003 + q * 0.002, F[3] - 0.38 + q * 0.03, tint(M.paper, q % 2 ? '#e8e0c8' : '#f4f0e6'), { occlude: false });
+  k.artSlot('notice', F[0] + 0.62, y0 + 0.006, F[3] - 0.44, 0.24, 0.12, 0, 0, undefined, undefined, o.mail, { yaw: 0.2 });
+  wear(F[0], F[1] + 0.05, F[0], F[3] - 0.05, 1, 0, 3);
+  // living: the TV listings and an ashtray on the coffee table / TV top, yesterday's paper by the sofa, scuffs and yellowing
+  k.use(cell('home_living'));
+  wear(L[0], L[3] - 0.05, L[0], L[1] + 0.05, 1, 0, 6, true); wear(L[2], L[1] + 0.05, L[2], L[3] - 0.05, -1, 0, 5, true);
+  paperLitter(k, L[0] + 0.9, y0, (L[1] + L[3]) / 2 + 1.2);
+  k.box(L[0] + 1.05, y0 + 0.001, (L[1] + L[3]) / 2 + 0.75, L[0] + 1.21, y0 + 0.006, (L[1] + L[3]) / 2 + 0.98, tint(M.paper, '#e8e0d0'), { occlude: false });
+  k.artSlot('notice', L[0] + 1.13, y0 + 0.008, (L[1] + L[3]) / 2 + 0.865, 0.16, 0.23, 0, 0, undefined, undefined, o.tv, { yaw: -0.4 });   // the TV listings dropped by the sofa
+  // bedroom: a laundry basket of folded wash at the foot of the bed
+  k.use(cell('home_bedroom'));
+  k.at(y0, () => { const bx = B[0] + 0.45, bz = B[1] + 0.45; if (!k.low) { k.box(bx - 0.25, 0, bz - 0.17, bx + 0.25, 0.3, bz + 0.17, tint(M.wood, '#c8b080'), { occlude: false, collide: 'cover' }); for (let q = 0; q < 3; q++) k.box(bx - 0.2, 0.3 + q * 0.05, bz - 0.13, bx + 0.2, 0.35 + q * 0.05, bz + 0.13, tint(M.fabricCamel, ['#e8e4d8', '#9ab0c8', '#d8a8a0'][q]), { occlude: false }); } });
+  wear(B[0], B[3] - 0.05, B[0], B[1] + 0.05, 1, 0, 3);
+  k.use(cell('home_bath')); { const cx = (Ba[0] + Ba[2]) / 2, cz = (Ba[1] + Ba[3]) / 2; k.cyl(cx, y0 + H - 0.003, cz, 0.3, 0.002, STAIN, 14); }
+  // v4.1 heavier set-dressing (High only where Low is at its cap): a window air-conditioner, a picture cluster over the
+  // sofa, a magazine rack and a footstool; canisters, a percolator and a bread box on the counter; the kitchen table set
+  k.use(cell('home_living'));
+  if (p.win.living) { const [w0, w1] = p.win.living, ax = (w0 + w1) / 2 + (w1 - w0) * 0.2, sy = p.win.sill; k.box(ax - 0.33, sy, L[1] - 0.25, ax + 0.33, sy + 0.38, L[1] + 0.3, tint(M.enamelCream, '#d8d0bc'), { occlude: false }); k.box(ax - 0.29, sy + 0.05, L[1] + 0.302, ax + 0.29, sy + 0.33, L[1] + 0.31, tint(M.steel, '#8a8a80'), { occlude: false }); for (let y = sy + 0.08; y < sy + 0.31; y += 0.035) k.box(ax - 0.27, y, L[1] + 0.311, ax + 0.27, y + 0.012, L[1] + 0.316, tint(M.steel, '#5a5a52'), { occlude: false }); k.cyl(ax + 0.2, sy + 0.2, L[1] + 0.315, 0.025, 0.02, M.black, 8); }
+  if (!k.low) {
+    const pz = (L[1] + L[3]) / 2 + 0.3; [[-0.75, 1.55, 0.26, 0.32], [-0.35, 1.7, 0.2, 0.26], [0.05, 1.55, 0.3, 0.24], [0.45, 1.68, 0.22, 0.28]].forEach(([dz, y, w, h], q) => { k.box(L[0] + 0.01, y0 + y - h / 2 - 0.02, pz + dz - w / 2 - 0.02, L[0] + 0.03, y0 + y + h / 2 + 0.02, pz + dz + w / 2 + 0.02, tint(M.woodDark, q % 2 ? '#3a2616' : '#c8a860'), { occlude: false }); k.artSlot('photo', L[0] + 0.032, y0 + y, pz + dz, w, h, 1, 0); });
+    k.at(y0, () => {
+      const mx = L[0] + 0.35, mz = pz + 1.35; k.box(mx - 0.18, 0, mz - 0.12, mx + 0.18, 0.04, mz + 0.12, tint(M.woodDark, '#5a3a24'), { occlude: false, collide: 'cover' }); for (const sz of [-0.11, 0.11]) k.box(mx - 0.18, 0.04, mz + sz - 0.01, mx + 0.18, 0.38, mz + sz + 0.01, tint(M.woodDark, '#5a3a24'), { occlude: false }); for (let q = 0; q < 4; q++) k.box(mx - 0.15 + q * 0.07, 0.04, mz - 0.08, mx - 0.1 + q * 0.07, 0.34 - (q % 2) * 0.04, mz + 0.08, tint(M.paper, ['#c83a2a', '#e8c040', '#2a5a9a', '#e8e0d0'][q]), { occlude: false });
+      k.box(L[0] + 1.2, 0, (L[1] + L[3]) / 2 - 0.8, L[0] + 1.6, 0.36, (L[1] + L[3]) / 2 - 0.45, tint(M.fabricRust, '#8a5a3a'), { occlude: false, collide: 'cover' });   // footstool
+    });
+  }
+  k.use(cell('home_kitchen'));
+  k.at(y0, () => {
+    const tx = (K[0] + K[2]) / 2, tz = K[1] + (K[3] - K[1] - 0.62) / 2;
+    if (K[3] - K[1] > 3.2 && K[2] - K[0] > 2.4) { k.box(tx - 0.42, 0.76, tz + 0.02, tx - 0.12, 0.765, tz + 0.24, tint(M.paper, '#e4dcc4'), { occlude: false }); k.cyl(tx + 0.22, 0.76, tz - 0.15, 0.04, 0.08, tint(M.enamelWhite, '#e8e4d8'), 8); k.cyl(tx + 0.3, 0.76, tz + 0.12, 0.06, 0.07, tint(M.glass, '#d8e0e0'), 10); }
+    const rx = K[2] - K[0] > 5.4 ? K[2] - 4.6 : K[0] + 0.05, cz = K[3] - 0.3, room = K[2] - 1.35 - (rx + 1.9);
+    if (!k.low && room > 0.5) { k.cyl(rx + 1.95, 0.92, cz, 0.06, 0.22, tint(M.chrome, '#c8c4b8'), 10); k.cyl(rx + 1.95, 1.14, cz, 0.03, 0.04, tint(M.glass, '#a87a4a'), 8); k.box(rx + 2.1, 0.92, cz - 0.15, rx + 2.42, 1.08, cz + 0.12, tint(M.enamelCream, '#c83a2a'), { occlude: false }); }
+  });
+  o.extra?.(k, p);
+}
 export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const { k, unit: u } = c;
   const L = towerLayout(u, c.b);
@@ -265,7 +331,9 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   k.use(cf); P.globeLight(k, (foyer[0] + foyer[2]) / 2, (foyer[1] + foyer[3]) / 2, y0 + H, 1.2);
   k.marker('spawn', (foyer[0] + foyer[2]) / 2, y0, (foyer[1] + foyer[3]) / 2, `home: ${s.label}`);
   if (dining) { k.use(cd); if (s.grand) diningRoom(k, dining, y0, H, fin); else diningAlcove(k, dining, y0, H); }
-  s.dress(k, { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } }, c);
+  const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
+  s.dress(k, plan, c);
+  if (s.v4) livedInV4(k, plan, s.v4);
   k.use(lobby);
 }
 
@@ -325,6 +393,7 @@ const plantAt = (k: Kit, x: number, z: number, y0: number, tall: boolean) => {
 export function genDelphine(c: GenCtx) {
   genHomeTower(c, {
     floor: 6, label: '7C', lobby: 'coop1960',
+    v4: { calendar: 'int.delphine_calendar', fridge: 'int.delphine_fridge', mail: 'int.delphine_mail', tv: 'int.delphine_tv' },
     finishes: { floor: tint(M.planks, '#8a6a46'), wall: tint(M.plasterCream, '#e2d8bc'), bedWall: tint(M.plasterBlue, '#a8b4b4'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo },
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;
@@ -490,6 +559,7 @@ export function genVarelas(c: GenCtx) {
 export function genCarmen(c: GenCtx) {
   genHomeTower(c, {
     floor: 4, label: '5D', lobby: 'coop1960',
+    v4: { calendar: 'int.carmen_calendar', fridge: 'int.carmen_fridge', mail: 'int.carmen_mail', tv: 'int.carmen_tv' },
     finishes: { floor: tint(M.lino, '#9a8a6a'), wall: tint(M.plasterYellow, '#e4d4a4'), bedWall: tint(M.plasterBlue, '#b4c0c8'), ceiling: M.ceilingPlaster, hall: tint(M.subway, '#d0c8ae'), hallFloor: M.terrazzo, kitchenTable: tint(M.formicaCream, '#c84a3a') },   // the red oilcloth table
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;

@@ -18,7 +18,14 @@ let base = arg('base', '');
 let server: ReturnType<typeof spawn> | null = null;
 if (!base) {
   const port = 5600 + Math.floor(Math.random() * 300);
-  server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'pipe' });
+  // its own server, in its own process group: --bypass-lock (vite keeps one dev server per project; an orphan from a
+  // killed run held the lock and every later run failed to start one: engine's container, a seamcheck vite 1.5 h old),
+  // and the whole group is killed on any exit (engine report: orphaned shot.ts + vite after a test timeout)
+  server = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
+  const killServer = () => { try { if (server?.pid) process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } };
+  process.on('exit', killServer);
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(sig, () => { killServer(); process.exit(1); });
+  process.on('uncaughtException', (e) => { console.error(e); killServer(); process.exit(1); });
   base = `http://localhost:${port}`;
   await new Promise<void>((res, rej) => {
     let log = '';
@@ -27,6 +34,11 @@ if (!base) {
     server!.stdout!.on('data', on); server!.stderr!.on('data', on);
   });
 }
+// watchdogs: exit (killing the server) if the parent that started us dies (a test runner's timeout kills npx, not us),
+// or after a hard limit
+const ppid0 = process.ppid;
+setInterval(() => { if (process.ppid !== ppid0 || process.ppid === 1) { console.error('shot: parent gone'); process.exit(1); } }, 2000).unref();
+setTimeout(() => { console.error('shot: hard time limit'); process.exit(1); }, +arg('limit', '1800000')).unref();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   for (let i = 0; i < urls.length; i++) {
@@ -49,5 +61,5 @@ try {
   }
 } finally {
   await browser.close();
-  server?.kill();
+  try { if (server?.pid) process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ }
 }

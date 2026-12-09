@@ -130,7 +130,10 @@ export async function runCharactersTest() {
         c.object.updateMatrixWorld(true);
         const a = bones[(JOINT_INDEX as any).neck_01].getWorldPosition(new THREE.Vector3()), h = bones[(JOINT_INDEX as any).Head].getWorldPosition(new THREE.Vector3());
         neck.copy(a).lerp(h, 0.3);
-        const r = seamCheck(c.object, (c as any).meshes, neck);
+        const r = seamCheck(c.object, (c as any).meshes, neck, c.object.visible ? camera.position.clone() : undefined);
+        if (r.probes?.length) seamTone.push({ hero: c.desc.hero ?? '', p: r.probes });
+        if (qp.get('seamcheck') === 'show' && r.probes?.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.probes.flatMap((q) => q.slice(18, 21)), 3)); const pts = new THREE.Points(g, new THREE.PointsNodeMaterial({ color: 0x00ff40, size: 6, sizeAttenuation: false, depthTest: false })); pts.renderOrder = 1000; c.object.parent!.add(pts); }
+        delete r.probes;
         // &seamcheck=show: the visible open edges drawn in red over the frame
         if (qp.get('seamcheck') === 'show') for (const [L, col] of [[r.lines, 0xff0000], [r.linesBody, 0x2080ff]] as const) { if (!L?.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3)); const ls = new THREE.LineSegments(g, new THREE.LineBasicNodeMaterial({ color: col, depthTest: false })); ls.renderOrder = 999; c.object.parent!.add(ls); }
         delete r.lines; delete r.linesBody;
@@ -158,6 +161,38 @@ export async function runCharactersTest() {
       for (let k = 0; k < W * H; k++) if (Math.abs(d[k * 4] - bg[0]) + Math.abs(d[k * 4 + 1] - bg[1]) + Math.abs(d[k * 4 + 2] - bg[2]) > 24) hit++;
       report.readback = { coverage: +(hit / (W * H)).toFixed(4), png: cv.toDataURL('image/png') };
     }
+    // &seamcheck=..&tone: the colour across the head's bottom edge where the camera sees it (CIE76 ΔE of 3×3 px means 6 mm
+    // above vs below), against a control pair on the head's own skin 12/24 mm up: a tone break fails even with no open
+    // edge (oversight: Albertine's throat line). Rendered to a 600 px wide target (same scene and camera).
+    if (qp.has('tone') && seamTone.length) {
+      const W = 600, H = Math.round(600 * innerHeight / innerWidth), rt = new THREE.RenderTarget(W, H);
+      const r = renderer as unknown as THREE.WebGPURenderer;
+      r.setRenderTarget(rt); r.render(world, camera); r.setRenderTarget(null);
+      const px = await r.readRenderTargetPixelsAsync(rt, 0, 0, W, H) as Uint8Array;
+      const at = (x: number, y: number, z: number) => {
+        const v = new THREE.Vector3(x, y, z).project(camera); const sx = Math.round((v.x * 0.5 + 0.5) * W), sy0 = Math.round((v.y * 0.5 + 0.5) * H), sy = backend === 'webgpu' ? H - 1 - sy0 : sy0;
+        let rr = 0, gg = 0, bb = 0, n = 0;
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const X = sx + dx, Y = sy + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = (Y * W + X) * 4; rr += px[k]; gg += px[k + 1]; bb += px[k + 2]; n++; }
+        return n ? [rr / n, gg / n, bb / n] : null;
+      };
+      const lab = (c: number[]) => { const l = c.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); const X = (0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.9505, Y = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2], Z = (0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.089; const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116); return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+      const dE = (a: number[] | null, b: number[] | null) => { if (!a || !b) return null; const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+      const med = (xs: number[]) => { const s2 = [...xs].sort((x, y) => x - y); return s2.length ? s2[Math.floor(s2.length / 2)] : 0; };
+      const p90 = (xs: number[]) => { const s2 = [...xs].sort((x, y) => x - y); return s2.length ? s2[Math.floor(s2.length * 0.9)] : 0; };
+      report.tone = seamTone.map(({ hero, p }) => {
+        // per probe: the step across the seam beyond the larger of the two same-side steps (the skin's own gradient there)
+        const seam: number[] = [], excess: number[] = [];
+        for (const q of p) {
+          const s1 = dE(at(q[0], q[1], q[2]), at(q[3], q[4], q[5])), h1 = dE(at(q[6], q[7], q[8]), at(q[9], q[10], q[11])), b1 = dE(at(q[12], q[13], q[14]), at(q[15], q[16], q[17]));
+          if (s1 === null || h1 === null || b1 === null) continue;
+          // a thin line on the seam (a crease, a lit lip): the seam point against the mean of its ±4 mm neighbours
+          const a0 = at(q[0], q[1], q[2]), a1 = at(q[3], q[4], q[5]), mid = at(q[18], q[19], q[20]);
+          const line = a0 && a1 && mid ? dE(mid, a0.map((x, k) => (x + a1[k]) / 2)) ?? 0 : 0;
+          seam.push(s1); excess.push(Math.max(s1, line) - Math.max(h1, b1));
+        }
+        return { hero, n: seam.length, seamMed: +med(seam).toFixed(2), excessMed: +med(excess).toFixed(2), excessP90: +p90(excess).toFixed(2) };
+      });
+    }
     requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
@@ -175,6 +210,7 @@ function floor(world: THREE.Scene, size = 60, color = 0x4c4642) {
 
 // ------------------------------------------------------------------------------------------------
 let lineupChars: Character[] = [];
+const seamTone: { hero: string; p: number[][] }[] = [];
 async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory, scene: string, report: any) {
   floor(world);
   if (qp.get('idle')?.startsWith('rb_') || qp.has('ambient')) report.ambient = await factory.loadAmbientClips();

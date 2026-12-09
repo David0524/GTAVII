@@ -799,7 +799,7 @@ Nothing in view is thinned.
   - Cross traffic held its line for an ambulance parked on scene (siren on, still within 40 m of its line), freezing 7th Avenue at 42nd. Now only a driving siren unit that's moving, or only just stopped, claims a junction.
   - Riders surfacing from the subway wait below while 5 or more people are on the top step.
   - A unit on scene with room to spare pulls toward the kerb so traffic can squeeze by.
-- **Known:** the corner of 34th & 7th by Penn Station mills slowly at the late-morning peak. Walkers get through, but slowly (the directions test's walker takes about 20 min there on seed 7). Next on the crowd list.
+- **Known:** the corner of 34th & 7th by Penn Station mills slowly at the late-morning peak. Walkers get through, but slowly (the directions test's walker takes about 20 min there on seed 7). Next on the crowd list. (Round 1 of the fix: see "Corner milling at Herald Sq / 34th St".)
 
 ## Subway ridership and car loading (oversight queue 2)
 - **Loads:** each train run (id line:dir:cycle) carries riders.
@@ -862,6 +862,77 @@ Oversight's report: in the deployed preview, the new-game spawn showed crowds ma
   - RDR2's towns have companions and window shoppers on the boardwalks.
   - We now get lane-by-pace flow, browsers on the building side, and couples abreast on 1974 Manhattan sidewalks.
   - Still missing against GTA VI's dense crowds: chatting pairs that stop together, and corner crowds that spill around the corner's full area. Corners are still a point in the walk graph.
+
+## Corner milling at Herald Sq / 34th St (round 1): the Walk is used again; the corner itself is next
+
+**Measured:**
+- The directions-test walker on seed 7 was at 797 s at 11:00. Its corner trace:
+  - 138 s waiting at one corner, then 95 s shuffling within 0.8 m of the kerb.
+  - It went back to waiting, then 126 s at the next corner.
+- An area probe (`scratchpad/prof/mill.mts`, everyone within 110 m of Herald Sq, 5 min at 11:00):
+  - 46–51% of walker samples were stalled (v < 0.1).
+  - 618 stalls lasted over 10 s.
+  - Crossing waits: p90 98–111 s.
+
+**Root causes found, in order of size:**
+1. **People never used the Walk.**
+   - On the walk signal, waiters were still held back for any car anywhere in a conflicting junction connector, any
+     car within 35 m on the approach, and any turning car within 25 m.
+   - At Herald Sq's long junction connectors that is nearly always: about 160k blocked waiter-frames during Walk vs
+     638 clear ones.
+   - Now, on the walk signal (`trafficClearForCrosswalk(…, walkPhase)`), they wait only for:
+     - a car in the junction that hasn't yet passed this crosswalk;
+     - an approaching car that can't stop short at 3 m/s²;
+     - a turning car that is about 1.5 s out.
+   - Drivers short of the junction already yield to people on a crosswalk (traffic.ts), and a car already in the
+     box keeps the crosswalk until it's past (letting people out in front of it gridlocked the network:
+     moving fraction 0.03).
+2. **The corner is one point.**
+   - Every turn and crossing has to reach the walk node. The band tapered to ±0.3 m there, so a two-way crowd
+     (people stepping up to cross vs people stepping off the crosswalk) met head-on in a 0.6 m throat.
+   - The throat is now ±0.75 m (`CORNER_MIN`).
+3. **Stopping dead behind anyone standing.**
+   - Someone standing and facing your way stopped you completely, so stalled walkers stopped the walkers behind
+     them.
+   - Now only a queue, or the crowd waiting at the corner you're heading to, stops you. Anyone else standing is
+     stepped round and edged past (0.3 m/s once you're aside). Behind a moving person you drop to half their pace
+     instead of 0.
+4. **Crush spawn.**
+   - Two blocks by the Herald Sq subway exits held 144 of the 271 people on sidewalks in the area (edge 441:
+     65 people on 29 m × 3 m, 0.75/m²).
+   - They pile in at the corner and stay; this is the dynamic in 2, not where people spawn.
+
+**Results** (Herald Sq, 11:00, seeds 7 / 1974):
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Crossing wait, mean | 48 s / 37 s | 35 s / 32 s |
+| Crossing wait, p90 | 111 s / 98 s | 63 s / 64 s |
+| Crossings completed in 5 min | 373 / 318 | 383 / 339 |
+| Directions walker, seed 7 | 797 s | 639 s |
+| Directions walker, seed 1974 | 186 s | 185 s |
+
+test:sim passes on both seeds.
+
+**Not fixed yet: the corner deadlock itself.** Stalled walkers are still about 43–46%. Probes showed that letting a
+walker stuck within 2.5 m of a corner hand off to its next edge from where it stands (with the body gliding onto the
+new path over 0.4 s instead of jumping) drops that to 22–30%, with corner stalls at about 1%. That variant isn't in
+yet: it made the corner-crowding test, off-sidewalk check and network flow swing too much between runs to call it
+green. It needs:
+- a corner-area model, where the hand-off projects onto the next edge so no glide crosses a kerb radius;
+- a longer, multi-seed corner-crowding test window. HEAD itself scores 0.11–0.60 tight pairs across seeds
+  1974/7/42/99 against a 0.5 limit.
+
+**Test change:** the fender-bender check now runs until an incident that has started has played out (up to 420 s).
+When one starts depends on the traffic; on seed 1974 it began at 204 s and was due to end at 253 s.
+
+**vs GTA V / VI / RDR2.**
+- GTA V's peds cross on the Walk and cars nudge through turning; its corners are open navmesh polygons, not graph
+  nodes, which is the model our corner hand-off is moving toward.
+- RDR2 handles dense crowds (Saint Denis) with per-ped patience and shoulder-checks; our edging past standing people
+  is the first step of that.
+- What we have that they don't: the walk-phase gate is tied to the same signal timing the cars obey. A NYC Walk
+  phase empties a 50-person corner crowd onto the crosswalk while turning traffic waits at the line.
 
 ## Pose census: the "fallen" walkers were eating (spawn camera, 18:45)
 
