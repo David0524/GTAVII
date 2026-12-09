@@ -9,6 +9,7 @@
  *   &quality=low|medium|high|ultra  &webgl=1
  * Keys: 1 portals overlay · 2 streaming overlay · 3 collider view · P free cam · H hud
  */
+import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -115,7 +116,7 @@ export async function runInteriorsTest() {
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.use, title, a.w / Math.max(0.05, a.h)) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.brand && !a.art && (a.use === 'sign' || a.use === 'calendar') ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -285,8 +286,42 @@ function geom(m: MeshArrays) {
 
 /** Gallery placeholder for an art slot: a canvas card (poster / menu / sign / photo / notice) with a title. */
 const artCache = new Map<string, THREE.Texture>();
-function placeholderArt(use: string, title: string, aspect: number): THREE.Texture {
-  const key = `${use}:${title}:${aspect.toFixed(2)}`; const hit = artCache.get(key); if (hit) return hit;
+function textCard(t: ArtText, aspect: number): THREE.Texture {
+  // gallery stand-in for an exact-text art slot (src/interiors/artText.ts): the same words the art pack renders, legible
+  const H = 512, W = Math.max(64, Math.min(1400, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  g.fillStyle = t.paper ?? '#ece4cc'; g.fillRect(0, 0, W, H);
+  const grd = g.createRadialGradient(W * 0.5, H * 0.5, H * 0.2, W * 0.5, H * 0.5, H * 0.8); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(90,60,20,0.28)'); g.fillStyle = grd; g.fillRect(0, 0, W, H);   // age
+  const fit = (txt: string, maxW: number, px: number, face: string) => { g.font = `${face.replace('PX', String(Math.round(px)))}`; const w = g.measureText(txt).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
+  g.fillStyle = '#1a1612'; g.textAlign = 'center'; g.textBaseline = 'top';
+  const lines = t.lines ?? [];
+  if (t.kind === 'wanted') {
+    fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
+    const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
+    g.fillStyle = '#9a9488'; g.fillRect(px0, py0, pw, ph); g.fillStyle = '#3a3630'; g.beginPath(); g.ellipse(W / 2, py0 + ph * 0.42, pw * 0.24, ph * 0.26, 0, 0, Math.PI * 2); g.fill(); g.fillRect(W / 2 - pw * 0.36, py0 + ph * 0.7, pw * 0.72, ph * 0.3);
+    g.fillStyle = '#1a1612'; let y = py0 + ph + H * 0.03;
+    for (const l of lines) { fit(l, W * 0.9, H * 0.058, 'bold PXpx Courier New, monospace'); g.fillText(l, W / 2, y); y += H * 0.068; }
+  } else if (t.kind === 'map') {
+    g.fillStyle = '#e8e0c4'; g.fillRect(W * 0.04, H * 0.12, W * 0.92, H * 0.84); g.strokeStyle = '#8a8270'; g.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { const y = H * (0.2 + i * 0.14); g.beginPath(); g.moveTo(W * 0.06, y); g.lineTo(W * 0.94, y); g.stroke(); }
+    for (let i = 0; i < 4; i++) { const x = W * (0.15 + i * 0.24); g.beginPath(); g.moveTo(x, H * 0.14); g.lineTo(x, H * 0.94); g.stroke(); }
+    g.fillStyle = 'rgba(200,60,40,0.16)'; g.fillRect(W * 0.15, H * 0.34, W * 0.48, H * 0.42);
+    fit(t.title, W * 0.9, H * 0.07, 'bold PXpx Helvetica, sans-serif'); g.fillStyle = '#1a1612'; g.fillText(t.title, W / 2, H * 0.025);
+    g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; lines.forEach((l, i) => { if (i < 3) g.fillText(l, W * 0.06 + g.measureText(l).width / 2 + 4, H * (0.215 + i * 0.28)); else g.fillText(l, W * (0.15 + (i - 3) * 0.24), H * 0.9); });
+    let h = 7; for (let i = 0; i < 18; i++) { h = (h * 1103515245 + 12345) >>> 0; const x = W * (0.1 + ((h >>> 8) % 1000) / 1250), y = H * (0.2 + ((h >>> 18) % 1000) / 1400); g.fillStyle = ['#c82a1a', '#1a4ac8', '#e8c020', '#1a8a3a'][i % 4]; g.beginPath(); g.arc(x, y, H * 0.014, 0, Math.PI * 2); g.fill(); }
+  } else {
+    const flyer = t.kind === 'flyer';
+    fit(t.title, W * 0.88, H * (flyer ? 0.14 : 0.09), flyer ? 'bold PXpx Impact, Helvetica, sans-serif' : 'bold PXpx Courier New, monospace'); g.fillText(t.title, W / 2, H * 0.07);
+    g.fillRect(W * 0.08, H * (flyer ? 0.25 : 0.2), W * 0.84, 3);
+    let y = H * (flyer ? 0.32 : 0.27); const step = Math.min(H * 0.1, (H * 0.68) / Math.max(1, lines.length));
+    for (const l of lines) { fit(l, W * 0.86, step * (flyer ? 0.72 : 0.62), flyer ? 'bold PXpx Helvetica, sans-serif' : 'PXpx Courier New, monospace'); g.textAlign = flyer ? 'center' : 'left'; g.fillText(l, flyer ? W / 2 : W * 0.07, y); y += step; }
+  }
+  g.strokeStyle = 'rgba(60,40,20,0.5)'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
+  const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
+  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); return t; }
   const H = 256, W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
