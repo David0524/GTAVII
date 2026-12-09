@@ -97,7 +97,8 @@ export function wallPayphone(k: Kit, f: Frame, label = 'payphone') {
   bb(k, f, -0.3, 0.95, 0.0, 0.3, 2.0, 0.02, tint(M.steel, '#7a7a74'), 0.008);                         // backboard
   bb(k, f, -0.12, 1.2, -0.14, 0.12, 1.62, 0.0, M.steel, 0.02);                                         // housing
   bb(k, f, -0.1, 1.5, -0.145, 0.04, 1.57, -0.13, M.sign, 0.004);                                       // instruction card
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) bb(k, f, -0.065 + c * 0.04, 1.3 + r * 0.04, -0.15, -0.04 + c * 0.04, 1.325 + r * 0.04, -0.14, M.chrome, 0.003); // keypad buttons
+  if (k.low) bb(k, f, -0.07, 1.295, -0.148, 0.045, 1.445, -0.14, M.chrome, 0.003);   // Low: one keypad plate
+  else for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) bb(k, f, -0.065 + c * 0.04, 1.3 + r * 0.04, -0.15, -0.04 + c * 0.04, 1.325 + r * 0.04, -0.14, M.chrome, 0.003); // keypad buttons
   bb(k, f, 0.06, 1.58, -0.15, 0.1, 1.6, -0.14, M.black, 0.002);                                         // coin slot
   bb(k, f, 0.12, 1.28, -0.08, 0.17, 1.5, -0.03, M.black, 0.02);                                         // handset on its hook
   k.tube(W(f, 0.145, 1.28, -0.055), W(f, 0.1, 1.22, -0.1), 0.008, M.chrome, 5);                        // armoured cord

@@ -49,13 +49,14 @@ export function genCorwin(c: GenCtx) {
   k.wall(cx - 0.15, zl, cx - 0.15, WALL_T, 0, H, NICOTINE, -1, [{ s0: zl - (cz1 - 0.4), s1: zl - (cz0 + 0.4), y0: 1.05, y1: 2.25 }]);
   k.box(cx - 0.4, 1.0, cz0 + 0.35, cx + 0.15, 1.05, cz1 - 0.35, M.woodDark, { collide: true });           // counter shelf
   k.box(cx - 0.15, 0, cz0 + 0.4, cx, 1.0, cz1 - 0.4, M.paneling, { collide: true });
-  for (let z = cz0 + 0.5; z < cz1 - 0.45; z += 0.09) k.box(cx - 0.17, 1.05, z - 0.006, cx - 0.155, 2.25, z + 0.006, tint(M.steel, '#5a5a50'), { occlude: false }); // 1970s wire grille
+  for (let z = cz0 + 0.5; z < cz1 - 0.45; z += k.low ? 0.18 : 0.09) k.box(cx - 0.17, 1.05, z - 0.006, cx - 0.155, 2.25, z + 0.006, tint(M.steel, '#5a5a50'), { occlude: false }); // 1970s wire grille
   k.collider({ c: [cx - 0.16, 1.65, (cz0 + cz1) / 2], h: [0.02, 0.6, (cz1 - cz0) / 2 - 0.4], yaw: 0 });
   k.box(cx - 0.18, 1.05, (cz0 + cz1) / 2 - 0.2, cx - 0.14, 1.2, (cz0 + cz1) / 2 + 0.2, M.steel, { occlude: false }); // pass-through slot
   // pigeonholes + key board on the clerk room's back wall, seen through the window
   const kb = { x: x1 - 0.02, z: (cz0 + cz1) / 2, yaw: Math.PI / 2 };
   P.pbox(k, kb, -1.3, 1.0, -0.02, 1.3, 2.6, 0.02, M.woodDark, { occlude: false });
-  for (let row = 0; row < 11; row++) for (let col = 0; col < 12; col++) { P.pbox(k, kb, -1.25 + col * 0.21, 1.05 + row * 0.14, -0.06, -1.06 + col * 0.21, 1.17 + row * 0.14, -0.02, M.black, { occlude: false }); if (r.chance(0.55)) P.pbox(k, kb, -1.2 + col * 0.21, 1.07 + row * 0.14, -0.065, -1.12 + col * 0.21, 1.13 + row * 0.14, -0.06, r.chance(0.6) ? tint(M.chrome, '#b08a4a') : M.paper, { occlude: false }); }
+  if (k.low) { for (let row = 0; row <= 11; row++) P.pbox(k, kb, -1.27, 1.03 + row * 0.14, -0.06, 1.27, 1.05 + row * 0.14, -0.02, M.woodDark, { occlude: false }); for (let col = 0; col <= 12; col++) P.pbox(k, kb, -1.27 + col * 0.21, 1.03, -0.06, -1.25 + col * 0.21, 2.59, -0.02, M.woodDark, { occlude: false }); P.pbox(k, kb, -1.25, 1.05, -0.03, 1.25, 2.57, -0.02, M.black, { occlude: false }); for (let q = 0; q < 132; q++) if (r.chance(0.55)) r.chance(0.6); }   // Low: a slat grid (draws the High tags' rolls so every later roll, locks included, matches High) over a dark back (same read at phone scale)
+  else for (let row = 0; row < 11; row++) for (let col = 0; col < 12; col++) { P.pbox(k, kb, -1.25 + col * 0.21, 1.05 + row * 0.14, -0.06, -1.06 + col * 0.21, 1.17 + row * 0.14, -0.02, M.black, { occlude: false }); if (r.chance(0.55)) P.pbox(k, kb, -1.2 + col * 0.21, 1.07 + row * 0.14, -0.065, -1.12 + col * 0.21, 1.13 + row * 0.14, -0.06, r.chance(0.6) ? tint(M.chrome, '#b08a4a') : M.paper, { occlude: false }); }
   FS.fsHighLinePrint(k, x1 - 0.03, 1.75, Math.min(cz1 - 0.4, (cz0 + cz1) / 2 + 1.75), -1, 0);   // after side.high_line: the freight-train print beside the pigeonholes
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
@@ -96,7 +97,7 @@ export function genCorwin(c: GenCtx) {
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
-    for (let row = 0; row < 3; row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
+    for (let row = 0; row < (k.low ? 2 : 3); row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
   });
   k.marker('wait', x0 + 0.5, 0.42, WALL_T + 2.8, 'lobby sofa');
@@ -134,6 +135,10 @@ export function genCorwin(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
+  // phone tier (oversight P0, 9 Dec): the eleven stair compartments, the shaft and the upper halls repeat floor after floor,
+  // so on Low their big planes take a coarser baked-light grid. Same vertices at every edge and corner; colliders,
+  // doors, treads and markers are untouched (the M1 climb is the same geometry, just fewer interior subdivisions)
+  const tess0 = k.tess; if (k.low) k.tess = 2.2;
   const stairs = stairTower(c, L, lobby, [2, 4, nine, top]);   // 3 (index 2): the rent_day corridor; 5 (index 4): the condemned rear hall out of the machine room
   // the elevator works (engine Elevators.ts): lobby, 9 and the top floor; doors on each served corridor's back wall
   // M19 (narrative content/flags.json): Prentiss cuts the power; dead from M19 o1 until Teddy restores it in o2b. The stalled
@@ -148,6 +153,7 @@ export function genCorwin(c: GenCtx) {
   k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
+  k.tess = tess0;
   k.use(lobby);
 }
 
