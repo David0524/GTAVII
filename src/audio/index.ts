@@ -90,12 +90,15 @@ export class AudioSystem {
   private customStations = false;
   private useContent = true;
   private voiceLib: VoiceLibrary | null = null;
+  /** Which rendered speech set plays (eSpeak by default; Kokoro behind the flag until the user approves it). */
+  readonly voiceSet: 'espeak' | 'kokoro';
   private ready: Promise<void>;
   radio!: { setStation(id: string | null): void; readonly stations: readonly { id: string; name: string }[]; readonly system: RadioSystem };
   dialogue!: { play(scriptId: string, lineId: string, at?: Vec3, opts?: { filter?: 'phone' | 'radio' }): Promise<void>; on(type: 'subtitle' | 'subtitleEnd', cb: (e: any) => void): void; overhear: DialogueSystem['overhear']; registerScript(s: Script): void; bark: DialogueSystem['bark']; readonly system: DialogueSystem };
   readonly timing = { updateMs: 0, updateMaxMs: 0, frames: 0, sumMs: 0, samples: [] as number[], parts: {} as Record<string, number>, partsMax: {} as Record<string, number> };
 
-  constructor(opts: { quality: QualityName; baseUrl?: string; context?: BaseAudioContext; stations?: StationDef[]; content?: boolean; /** Radio stations (paused by the user): default false. */ radio?: boolean }) {
+  constructor(opts: { quality: QualityName; baseUrl?: string; context?: BaseAudioContext; stations?: StationDef[]; content?: boolean; /** Radio stations (paused by the user): default false. */ radio?: boolean; /** Speech voice set: 'espeak' (default) or 'kokoro' (Kokoro-82M, preview; also ?voice=kokoro in the URL). */ voiceSet?: 'espeak' | 'kokoro' }) {
+    this.voiceSet = opts.voiceSet ?? (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('voice') === 'kokoro' ? 'kokoro' : 'espeak'; } catch { return 'espeak'; } })();
     this.quality = AUDIO_PRESETS[opts.quality] ?? AUDIO_PRESETS.high;
     this.baseUrl = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/');
     this.runtime = new AudioRuntime({ context: opts.context as AudioContext | OfflineAudioContext | undefined, latencyHint: this.quality.latencyHint });
@@ -130,7 +133,7 @@ export class AudioSystem {
     this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
-    this.voiceLib = new VoiceLibrary(ctx, this.baseUrl); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
+    this.voiceLib = new VoiceLibrary(ctx, this.baseUrl, undefined, undefined, this.voiceSet === 'kokoro' ? 'audio/voice_kokoro/' : 'audio/voice/'); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
     // Reaction barks from the narrative's bark pools (content/barks/*.json), positional, subtitled as overheard.
     // `fallback`: another pool/context to try when the first has no such line (yet).

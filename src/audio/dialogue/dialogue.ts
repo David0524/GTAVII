@@ -67,7 +67,9 @@ export class DialogueSystem {
     const duration = buf ? buf.duration : ph.duration;
     if (buf) this.stats.rendered++; else this.stats.placeholder++;
     const filter = o.filter; const env = this.env;
-    const voice = env.vm.play({ name: `dlg.${line.id}`, bus: 'dialogue', category: 'voice', priority: o.unkeyed ? 6 : 9, duration: duration + 0.3, gain: o.gain ?? 1, at: o.at, occlude: !!o.at, unkeyed: o.unkeyed, pinned: !o.at,
+    // Inner thoughts (Teddy's) are dry and in the head: no room, no position.
+    const dry = line.emotion === 'inner';
+    const voice = env.vm.play({ name: `dlg.${line.id}`, bus: 'dialogue', category: 'voice', priority: o.unkeyed ? 6 : 9, duration: duration + 0.3, gain: o.gain ?? 1, at: dry ? undefined : o.at, occlude: !dry && !!o.at, ...(dry ? { wet: 0 } : {}), unkeyed: o.unkeyed, pinned: !o.at,
       onEnd: o.onDone,
       build: (ctx) => {
         if (buf) {

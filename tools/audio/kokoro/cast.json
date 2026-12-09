@@ -1,15 +1,176 @@
 {
-  "_doc": "Kokoro cast table (oversight 2026-12-09): one fixed stock voice and settings per named character. pitch is in semitones, applied after synthesis (a variation of the stock voice, never an imitation of anyone). Crowd speakers (bark pools) use the 'crowd' list, picked per line.",
-  "model": "onnx-community/Kokoro-82M-v1.0-ONNX (hexgrad/Kokoro-82M v1.0, Apache-2.0), kokoro-js 1.2.1, fp32",
-  "characters": {
-    "char.teddy_arce": { "voice": "am_michael", "speed": 1.0, "pitch": 0, "why": "34, Puerto Rican New Yorker, ex-patrolman; the lead's clearest male voice" },
-    "char.carl_mayhew": { "voice": "am_fenrir", "speed": 0.96, "pitch": -1, "why": "46, the older partner; deeper, a touch slower" },
-    "char.odessa_pruitt": { "voice": "af_sarah", "speed": 0.92, "pitch": -1, "why": "67, a neighbour with authority; slower, lower" },
-    "npc.stickup_man": { "voice": "am_puck", "speed": 1.05, "pitch": 0, "why": "out-of-work adult, desperate; quicker" }
+ "_doc": "Kokoro cast table (oversight 2026-12-09): one fixed stock voice and settings per named character. pitch is in semitones, applied after synthesis (a variation of the stock voice, never an imitation of anyone). Crowd speakers (bark pools) use the 'crowd' list, picked per line. Named characters not listed here get a fixed voice from their cast pronouns and age (tools/audio/voices.ts kokoroCast), recorded in public/audio/voice_kokoro/manifest.json 'cast' and docs/AUDIO_SOURCES_VOICES.md.",
+ "model": "onnx-community/Kokoro-82M-v1.0-ONNX (hexgrad/Kokoro-82M v1.0, Apache-2.0), kokoro-js 1.2.1, fp32",
+ "characters": {
+  "char.teddy_arce": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 0,
+   "why": "34, Puerto Rican New Yorker, ex-patrolman; the lead's clearest male voice"
   },
-  "crowd": {
-    "women": [ { "voice": "af_bella", "speed": 1.0, "pitch": 0 }, { "voice": "af_nicole", "speed": 1.0, "pitch": 0 }, { "voice": "af_kore", "speed": 1.0, "pitch": 0 } ],
-    "men": [ { "voice": "am_puck", "speed": 1.0, "pitch": -2 }, { "voice": "am_michael", "speed": 1.05, "pitch": 2 }, { "voice": "am_fenrir", "speed": 1.0, "pitch": 1 } ]
+  "char.carl_mayhew": {
+   "voice": "am_fenrir",
+   "speed": 0.96,
+   "pitch": -1,
+   "why": "46, the older partner; deeper, a touch slower"
   },
-  "emotionSpeed": { "_doc": "speed multiplier per emotion (Kokoro has no emotion control)", "tired": 0.9, "weary": 0.9, "sad": 0.9, "low": 0.93, "quiet": 0.94, "inner": 0.94, "grave": 0.92, "warm": 0.97, "brisk": 1.06, "urgent": 1.1, "panicked": 1.12, "angry": 1.06, "alarmed": 1.08, "cheerful": 1.04, "friendly": 1.02, "impatient": 1.07 }
+  "char.odessa_pruitt": {
+   "voice": "af_sarah",
+   "speed": 0.92,
+   "pitch": -1,
+   "why": "67, a neighbour with authority; slower, lower"
+  },
+  "npc.stickup_man": {
+   "voice": "am_puck",
+   "speed": 1.05,
+   "pitch": 0,
+   "why": "out-of-work adult, desperate; quicker"
+  }
+ },
+ "crowd": {
+  "women": [
+   {
+    "voice": "af_bella",
+    "speed": 1.0,
+    "pitch": 0
+   },
+   {
+    "voice": "af_nicole",
+    "speed": 1.0,
+    "pitch": 0
+   },
+   {
+    "voice": "af_kore",
+    "speed": 1.0,
+    "pitch": 0
+   }
+  ],
+  "men": [
+   {
+    "voice": "am_puck",
+    "speed": 1.0,
+    "pitch": -2
+   },
+   {
+    "voice": "am_michael",
+    "speed": 1.05,
+    "pitch": 2
+   },
+   {
+    "voice": "am_fenrir",
+    "speed": 1.0,
+    "pitch": 1
+   }
+  ]
+ },
+ "dispatch": {
+  "dispatch.central": {
+   "voice": "am_fenrir",
+   "speed": 1.04,
+   "pitch": 1
+  },
+  "dispatch.car": {
+   "voice": "am_puck",
+   "speed": 1.06,
+   "pitch": -1
+  },
+  "dispatch.sergeant": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": -2
+  }
+ },
+ "emotion": {
+  "_doc": "Small, stable offsets per emotion (oversight 2026-12-09): speed multiplier, pitch in semitones, level in dB, dry = no room (thoughts).",
+  "shaken": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "desperate": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "panicked": {
+   "speed": 1.06,
+   "st": 0.5
+  },
+  "alarmed": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "startled": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "frightened": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "scared": {
+   "speed": 1.05,
+   "st": 0.5
+  },
+  "urgent": {
+   "speed": 1.05,
+   "st": 0.3
+  },
+  "breathless": {
+   "speed": 1.05,
+   "st": 0.3
+  },
+  "worried": {
+   "speed": 1.02,
+   "st": 0.2
+  },
+  "tired": {
+   "speed": 0.94,
+   "st": -0.5
+  },
+  "low": {
+   "speed": 0.95,
+   "st": -0.5
+  },
+  "weary": {
+   "speed": 0.94,
+   "st": -0.5
+  },
+  "sad": {
+   "speed": 0.94,
+   "st": -0.5
+  },
+  "grave": {
+   "speed": 0.95,
+   "st": -0.5
+  },
+  "inner": {
+   "speed": 0.97,
+   "db": -3,
+   "dry": true
+  },
+  "quiet": {
+   "speed": 0.97,
+   "db": -1
+  },
+  "soft": {
+   "speed": 0.97,
+   "db": -1
+  },
+  "angry": {
+   "speed": 1.03,
+   "db": 1
+  },
+  "brisk": {
+   "speed": 1.04
+  },
+  "cheerful": {
+   "speed": 1.03,
+   "st": 0.2
+  },
+  "friendly": {
+   "speed": 1.02
+  },
+  "impatient": {
+   "speed": 1.05
+  }
+ }
 }

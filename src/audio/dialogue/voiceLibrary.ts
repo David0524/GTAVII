@@ -37,14 +37,16 @@ export class VoiceLibrary {
   stats = { lines: 0, banks: 0, hits: 0, misses: 0, fetched: 0, banksLoaded: 0, downloadedBytes: 0, cachedBytes: 0, bankBytes: 0, failures: 0, maxShiftMs: 0 };
 
   /** `budget`: decoded lines (bytes); `bankBudget`: resident banks (16-bit at 16 kHz: 32 MB is ~17 minutes of speech). */
-  constructor(private ctx: BaseAudioContext, private baseUrl: string, private budget = 6 * 1024 * 1024, private bankBudget = 32 * 1024 * 1024) {}
+  constructor(private ctx: BaseAudioContext, private baseUrl: string, private budget = 6 * 1024 * 1024, private bankBudget = 32 * 1024 * 1024, private dir = 'audio/voice/') {}
+  /** Level trim so every voice set sits where the mix was tuned (-20 LUFS lines): Kokoro lines are rendered at -18. */
+  private trim = 1;
 
   async init(enabled = true) {
     if (!enabled) return;
     try { const a = document.createElement('audio'); this.codec = a.canPlayType('audio/webm; codecs="opus"') === 'probably' ? 'opus' : 'aac'; } catch { /* aac */ }
     try {
-      const r = await fetch(this.baseUrl + 'audio/voice/manifest.json');
-      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const m = await r.json(); this.files = m.files ?? {}; this.banks = m.banks ?? {}; this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; }
+      const r = await fetch(this.baseUrl + this.dir + 'manifest.json');
+      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const m = await r.json(); this.files = m.files ?? {}; this.banks = m.banks ?? {}; if (typeof m.targetLufs === 'number') this.trim = 10 ** ((-20 - m.targetLufs) / 20); this.stats.lines = Object.keys(this.files).length; this.stats.banks = Object.keys(this.banks).length; }
     } catch { /* no rendered voices */ }
   }
 
@@ -93,7 +95,7 @@ export class VoiceLibrary {
   private async slice(e: Entry): Promise<AudioBuffer | null> {
     const b = await this.loadBank(e.bank!); if (!b) return null;
     const sr = b.sr, a = Math.max(0, Math.round((e.off! + b.shift) * sr)), n = Math.min(b.pcm.length - a, Math.round(e.dur * sr)); if (n <= 0) return null;
-    const out = this.ctx.createBuffer(1, n, sr), x = out.getChannelData(0); for (let i = 0; i < n; i++) x[i] = b.pcm[a + i] / 32767; return out;
+    const out = this.ctx.createBuffer(1, n, sr), x = out.getChannelData(0), g = this.trim / 32767; for (let i = 0; i < n; i++) x[i] = b.pcm[a + i] * g; return out;
   }
 
   /** Fetch, decode, resample to 16 kHz and align one bank; LRU-evicts others past the bank budget. */
@@ -130,7 +132,7 @@ export class VoiceLibrary {
 
   /** Older manifests: one file per line. */
   private async fetchLine(k: string): Promise<AudioBuffer | null> {
-    const r = await fetchWithTimeout(`${this.baseUrl}audio/voice/${k}.${this.codec === 'opus' ? 'webm' : 'm4a'}`, FETCH_S); if (!r.ok) throw new Error(String(r.status));
+    const r = await fetchWithTimeout(`${this.baseUrl}${this.dir}${k}.${this.codec === 'opus' ? 'webm' : 'm4a'}`, FETCH_S); if (!r.ok) throw new Error(String(r.status));
     const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength; this.stats.fetched++;
     return this.ctx.decodeAudioData(ab);
   }
