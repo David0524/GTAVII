@@ -117,7 +117,8 @@ body.touch .u-hud .t74-reveal .name { font-size: 16px !important; } body.touch .
 body.touch .u-hud .u-radio, body.touch .u-hud .u-notes { bottom: auto !important; top: 30% !important; left: 50% !important; transform: translateX(-50%) !important; max-width: 46vw !important; }
 body.touch .u-hud .u-radio .line { font-size: 12.5px !important; }
 /* the weapon button carries the gun on touch; the clock stays small */
-body.touch .u-hud .u-weapon { display: none !important; }
+/* touch: the held gun shows top right as a compact chip (art + rounds, no name), and a tap on it opens the wheel
+   (GTA's mobile ports: the weapon icon with its ammo, tap to switch). It still hides with the rest when not drawn. */
 body.touch .u-hud .t74-clock .time { font-size: 15px !important; } body.touch .u-hud .t74-clock .date { font-size: 10.5px !important; }
 
 /* ------------------------------------------------------------ the context prompt */
@@ -627,3 +628,9 @@ body:not(.touch) .u-clothes .cs-cloth.has-look { height: calc(40vh / var(--menu-
 .u-hud .u-stars .wd::first-letter { text-transform: uppercase; }
 body.touch .u-hud .u-stars .mtr { height: 24px; gap: 3px; } body.touch .u-hud .u-stars .mtr i { width: 7px; }
 body.touch .u-hud .u-stars .wd { font-size: 13px; }
+
+body.touch .u-hud .u-weapon { position: absolute; top: calc(44px + var(--safe-t)) !important; right: calc(88px + var(--safe-r)) !important; gap: 6px !important; padding: 3px 8px 3px 4px; background: rgba(0,0,0,.38); border-radius: 6px; pointer-events: none; cursor: pointer; }
+body.touch .u-hud .u-weapon:not(.off) { pointer-events: auto; }
+body.touch .u-hud .u-weapon .art { width: 54px !important; height: 30px !important; }
+body.touch .u-hud .u-weapon .nm, body.touch .u-hud .u-weapon .u-conceal { display: none !important; }
+body.touch .u-hud .u-weapon .ct { font-size: 15px !important; }

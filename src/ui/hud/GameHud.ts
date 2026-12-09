@@ -118,6 +118,8 @@ export class GameHud {
     this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
     this.el.append(this.teachCards.el, this.ghost.el, this.witness.el, this.pickupMarks.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
+    // touch: the weapon chip opens the wheel (index.ts listens; a long-press on the Weapon button still works)
+    this.q('.u-weapon').addEventListener('click', () => { if (document.body.classList.contains('touch')) dispatchEvent(new CustomEvent('t74-wheel')); });
     document.body.appendChild(this.el);
 
     host.on('money', (e) => { this.dirtyPoll = true; if (e.lead === host.player().lead) this.cashDelta(e.delta); });

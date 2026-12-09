@@ -117,6 +117,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // touch controls (TOUCH_CONTROLS.md): built on touch devices; the settings tab opens the layout editor
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');
+  addEventListener('t74-wheel', () => { if (root.state === 'play') root.show('weapons'); });
   if (touch) settingsTab.extraButtons.push(['Edit touch layout', () => { hub.hide(); touch.edit(() => hub.show('settings')); }]);
   const fsAct = touch?.fullscreenAction; if (fsAct) settingsTab.extraButtons.unshift(['Full screen', () => { hub.hide(); fsAct(); }]);
   const creditsTab = new CreditsTab(host.baseUrl); hub.add(creditsTab);

@@ -192,3 +192,29 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 go from the menu to black and up into the first cinematic, never through a raw gameplay frame; GTA VI\'s trailers keep the same hard-black grammar. Ours does the same, with our own title and type.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_11.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 12: the user's P0 (d) "UI felt AI", filmed in the real game (WebGL2, local, tools/ui/p0Real.ts), 1080p | iPhone
+P12 = [('1_roam', '1_roam', 'Free roam: minimap, area name, the line being said, nothing else'),
+       ('2_armed', '2_armed', 'Armed: the gun as the street draws it, rounds, its name, what shows'),
+       ('3_wheel', '3_wheel', 'The wheel: six slots, the gun lit, rounds and concealment in the hub'),
+       ('4_heat', '4_heat', 'Heat from the police system: Searching, five bars, one dispatch caption'),
+       ('5_outcome', '5_outcome', 'Outcome: narrative\'s words, the takings counted up, the world graded down'),
+       ('6_pocketbook', '6b_pocketbook_later', 'Pause → Pocketbook: Teddy\'s book after the walk with Mayhew')]
+cw = (W - pad * 3) // 2; hh = int(cw * 9 / 16); ph = int(cw * 390 / 844)
+rowh = max(hh, ph) + 52
+page = Image.new('RGB', (W, 120 + len(P12) * rowh + 560), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'UI felt AI: the real game, filmed (1080p | iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, engine 6a94ec9b + UI e6fc5556 and after. Every frame is the game running, nothing staged in the lab.', font=f_s, fill=(160, 160, 160))
+for k, (a, b, label) in enumerate(P12):
+    y = 120 + k * rowh
+    for j, (sz, n) in enumerate((('hd', a), ('phone', b))):
+        im = Image.open(os.path.join(root, 'shots/p0', f'{sz}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im, (pad + j * (cw + pad), y))
+    d.text((pad, y + max(hh, ph) + 10), label, font=f_l, fill=(240, 194, 58))
+y0 = 120 + len(P12) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What still read generic, and what changed', 'Filmed four times; each pass found what the lab never showed. UI: the end card sat over the pause menu; the help box kept coming back; bare hands was one cream disc (now six slots); the dispatch meter was a sliver (now GTA\'s weight); two police captions at once (now one); the book blanked on a sparse line. Engine: no equipped gun or rounds reached the HUD. Gameplay: guns were named by maker only.'),
+    ('Density, type, motion', 'Density: free roam carries the minimap, the area and the line being said; the gun, rounds and heat appear only while they matter, like GTA VI. Type: one family, sentence case, no labels in caps, the dispatch tier in words. Motion: the takings count up, the world grades down under the card, the wheel slows time to a quarter.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'Same grammar, our own things: GTA\'s stars become a five-bar dispatch meter with the tier in words; its phone is the lead\'s own pocket book; its weapon wheel is ours (six slots, concealment under the rounds); its mission-passed banner is narrative\'s line over a graded frame. No Rockstar art, type, colours or icons.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_12.jpg'); page.save(out, quality=82); print(out)
