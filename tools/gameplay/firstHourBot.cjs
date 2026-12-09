@@ -267,7 +267,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
       } else {
         // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
-        if (dist > 1.4) { await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
+        if (dist > 2.0) { /* gameplay's melee assist reaches 2.2 m; two bodies stop about 1.6 m apart */ await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
         F.swings++; await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
         // a gun on the floor: pick it up (E) if the prompt offers it
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
