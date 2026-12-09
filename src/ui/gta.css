@@ -617,3 +617,4 @@ body:not(.touch) .t74-mapside .ms-wp { min-width: 0; padding: 6px 2px 2px; }
 .u-clothes .cs-cloth.has-look .weave { opacity: .25; }
 .u-clothes .cs-cloth.has-look .cs-bolt { display: none; }
 body:not(.touch) .u-clothes .cs-cloth.has-look { height: calc(40vh / var(--menu-zoom, 1)) !important; }
+.u-weapons .ws-seg.empty { fill: rgba(22,18,16,.55); stroke: rgba(210,206,198,.25); }

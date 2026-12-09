@@ -31,17 +31,21 @@ await withServer(async (base) => {
     await shot('1_roam', await ev(page, `const T = window.__T74; return { state: T.ui.state, backend: T.backend };`));
     // 2. combat: a handgun from the build's catalogue, equipped and aimed; the readout shows
     const armed = await ev(page, `const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
-      const cat = g.weaponCatalog ? g.weaponCatalog() : []; const picks = [];
-      for (const cls of ['handgun', 'shotgun', 'melee']) { const w = cat.find((c) => c.class === cls); if (w) { g.giveItem(lead, w.item, 1); picks.push(w.item); } }
-      const hg = cat.find((c) => c.class === 'handgun'); const ok = hg ? g.equip(hg.item) : false;
-      return { picks, equipped: ok };`);
+      for (const id of ['item.revolver_service', 'item.snub', 'item.pump', 'item.knife']) { try { g.giveItem(lead, id, 1); } catch {} }
+      const guns = H.inventory().items.filter((i) => i.kind === 'weapon');
+      const gun = guns.find((w) => /revolver|snub|pistol/.test(w.id)) ?? guns[0];
+      const ok = gun ? (g.equip(gun.id) || g.equip(gun.id.replace(/^item\./, 'weapon.'))) : false;
+      return { guns: guns.map((w) => w.id), equipped: ok };`);
     await page.waitForTimeout(2500);
     await shot('2_armed', armed);
     await ev(page, `window.__T74.ui.show('weapons');`); await page.waitForTimeout(2500);
     await shot('3_wheel', 'wheel open');
     await page.keyboard.press('Escape').catch(() => {}); await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
     // 3. heat: a shot fired in the open, through gameplay's own crime → witnesses → police; then a dispatch line
-    const heat = await ev(page, `const T = window.__T74, g = T.gameplay.g; const c = g.crime('shooting', { noise: 1, visible: true }); return { crime: !!c };`);
+    // a witness got to a call box: gameplay's own report path (file → radio → units planned), so the heat is the game's
+    const heat = await ev(page, `const T = window.__T74, g = T.gameplay.g, P = g.policeSys, me = g.player, at = me ? (g.actors.get(me.id)?.pos() ?? [0, 0, 0]) : [0, 0, 0];
+      const r = P.file({ witness: 'p0.witness', perp: me.id, kinds: ['shooting'], desc: {}, lastKnown: [at[0], at[2]], crimeAt: [at[0], at[2]], via: 'callbox', time: 0 });
+      return { report: r?.id ?? null, heatLevel: r?.heat ?? null };`);
     await page.waitForTimeout(9000);
     const h = await ev(page, `const H = window.__T74.ui.cinema.host; const x = H.heat(); return { phase: x.phase, units: x.units?.length ?? 0 };`);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'Shots fired, Broadway and Twenty-third. Units responding, see the man.', 'ambient', 30);`);

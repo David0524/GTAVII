@@ -134,6 +134,9 @@ export class LeadPicker extends Modal {
  * the centre. Direction picks (mouse, either stick, or the finger still down from the long-press); release equips; a
  * tap or click on a slot works too. Time slows while it's open when gameplay offers setTimeScale.
  */
+/** Slots the wheel always shows, filled or not. */
+const MIN_SLOTS = 6;
+
 export class WeaponSelect extends Modal {
   private opts: (ItemView | null)[] = [];
   private hold = false; private sel = -1; private r0 = 110;
@@ -153,9 +156,9 @@ export class WeaponSelect extends Modal {
   /** A direction from the centre picks the slot under it (inside the hub nothing changes). */
   private aim(dx: number, dy: number) {
     if (Math.hypot(dx, dy) < this.r0 * 0.45) return;
-    const n = this.opts.length, a = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
-    const i = Math.floor((a / (Math.PI * 2)) * n + 0.5) % n;
-    if (i !== this.sel) this.nav.focus(i);
+    const N = Math.max(this.opts.length, MIN_SLOTS), a = (Math.atan2(dy, dx) + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+    const i = Math.floor((a / (Math.PI * 2)) * N + 0.5) % N;
+    if (i < this.opts.length && i !== this.sel) this.nav.focus(i);   /* an empty slot picks nothing */
   }
   private focusSlot(i: number) {
     this.sel = i;
@@ -180,7 +183,8 @@ export class WeaponSelect extends Modal {
     const inv = this.host.inventory(), items: NavItem[] = [];
     const weapons = inv.items.filter((i) => i.kind === 'weapon');
     this.opts = [null, ...weapons];
-    const n = this.opts.length, small = Math.min(innerWidth, innerHeight);
+    // the ring always shows its slots (GTA: an empty wheel is still a wheel), so bare hands alone is one lit slot of six
+    const n = Math.max(this.opts.length, MIN_SLOTS), small = Math.min(innerWidth, innerHeight);
     const R = Math.round(Math.min(250, small * 0.42)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
     const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
     const seg = (i: number) => {
@@ -194,7 +198,7 @@ export class WeaponSelect extends Modal {
         <defs><linearGradient id="wsChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#8d8a84"/><stop offset=".55" stop-color="#c9c6c0"/><stop offset="1" stop-color="#5e5b56"/></linearGradient>
           <radialGradient id="wsEnamel" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient></defs>
         <circle cx="${R}" cy="${R}" r="${R - 1}" fill="none" stroke="url(#wsChrome)" stroke-width="2"/>
-        ${this.opts.map((_, i) => `<path class="ws-seg" d="${seg(i)}"/>`).join('')}
+        ${Array.from({ length: n }, (_, i) => `<path class="ws-seg${i >= this.opts.length ? ' empty' : ''}" d="${seg(i)}"/>`).join('')}
         <circle cx="${R}" cy="${R}" r="${r0 - 6}" class="ws-disc"/>
       </svg>
       <div class="ws-hub"></div></div>`;
