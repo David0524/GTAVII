@@ -2335,3 +2335,24 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - `?locks` draws our procedural cards with those locks, with no thin-strand ribbons and no MakeHuman shells.
   - Result: black hair (Mi-sook) reads as hair. Grey and brown still show card edges, and the set-curls layout sprays outward.
   - Next: a dedicated set generator for Cho (short rows of cards lying close to the head, rolled ends, a pinned bun under the pillbox) on this lock texture.
+
+### Engine seam P0 resolved: the harness; Mi-sook adult read (2026-12-09) — shot 108
+- **Engine b7c9e1b5's 3 red neck-seam tests.** Not the weld: the harness. In engine's container a `shot.ts` + vite orphaned by an earlier timeout held vite's per-project command lock. Every later `shot.ts` couldn't start its server and hung or threw. That surfaced as "shows no open edge" failures for Marjorie, Mi-sook and Odessa.
+  - Reproduced here: a stale vite for this checkout, plus the a157b167 harness, hangs.
+- **Fixes.**
+  - `shot.ts`:
+    - starts its own vite with `--bypass-lock` in its own process group;
+    - kills the group on exit, signal or uncaught error;
+    - exits if its parent dies (a test runner's timeout kills npx, not it);
+    - has a hard time limit.
+  - The seam tests start their own server unless `CHAR_BASE` is set, and then only if it serves this checkout.
+  - Verified: the full `npm test` with a stale vite holding the lock gives 26 pass, 0 fail, 5 todo, and leaves no orphans.
+  - The 3 tests stay strict (not todo).
+- **Mi-sook (38) adult read** (oversight board 107, item 1):
+  - The ICT identity is less round (mode 3 0.8) and older (mode 2 1.9).
+  - New hand-sculpt terms in `bake-ict.ts`: `naso` (nasolabial folds), `undereye` (a slight hollow) and `jaw` (a firmer jaw line).
+  - Hair: swept-back short01, with ears and brow showing. The set, perm and updo styles map to short01 until the card generator replaces them; short02's fringe bowl read as a teen.
+  - `?mhhair=<id>` picks a MakeHuman hair for A/B.
+- **Still visible at 1200 px.**
+  - Mi-sook: a hard horizontal band where the neck meets the shirt collar. The tone metric doesn't measure it yet (fewer than 4 skin-both-sides probes).
+  - Marjorie: a saw-tooth collar edge (the collar-edge item).

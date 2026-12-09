@@ -211,7 +211,7 @@ export class Character {
         hair.name = 'hair';
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
         // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours)
-        const mhId = (this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5);
+        const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5));
         const mg2 = mhId && !(typeof location !== 'undefined' && /ourcards|[?&]locks/.test(location.search)) ? readyGarment(mhId) : undefined;
         if (mg2 && this.asm.fitBody) {
           const fit = fitGarment(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});

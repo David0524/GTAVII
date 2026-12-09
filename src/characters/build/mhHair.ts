@@ -19,7 +19,7 @@ export function mhHairFor(style: HairStyle, female: boolean): string | null {
     case 'ponytail': return 'ponytail01';
     case 'braid': return 'braid01';
     case 'afro': case 'afroShort': case 'curlyMid': return 'afro01';
-    case 'setCurls': case 'pressedCurl': case 'updo': return 'short02';
+    case 'setCurls': case 'pressedCurl': case 'updo': return 'short01'; // swept back, ears and brow showing: an adult read (short02's fringe bowl read as a teen: Mi-sook, oversight board 107)
     case 'shag': case 'feathered': return female ? 'bob01' : 'short01'; // a longer, side-swept cut: short03 read as a girl's bowl (Mi-sook)
     case 'pixie': case 'earLength': return female ? 'short03' : 'short01';
     case 'short': case 'sidePart': case 'slick': case 'combOver': case 'pompadour': return female ? 'short03' : 'short04';

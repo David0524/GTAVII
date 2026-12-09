@@ -37,7 +37,7 @@ function run() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seam-')), out = path.join(dir, 'seam.png');
   // vite keeps one dev server per project (its command lock): reuse a running one (CHAR_BASE, else :5788) if it answers
   const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
-  const up = servesThisCheckout(base);
+  const up = !!process.env.CHAR_BASE && servesThisCheckout(base); // by default its own server (shot.ts, --bypass-lock)
   execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', `/?characters=1&scene=cast&t=1&seamcheck=1&ids=${CAST.join(',')}`, '--out', out, '--w', '160', '--h', '120', '--timeout', '600000'], { stdio: 'ignore', timeout: 900000 });
   rows = JSON.parse(fs.readFileSync(out.replace(/\.png$/, '.json'), 'utf8')).seam;
   return rows!;
@@ -64,7 +64,7 @@ function runTone() {
   if (tone) return tone;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tone-'));
   const base = process.env.CHAR_BASE ?? 'http://localhost:5788';
-  const up = servesThisCheckout(base);
+  const up = !!process.env.CHAR_BASE && servesThisCheckout(base); // by default its own server (shot.ts, --bypass-lock)
   const urls: string[] = [], outs: string[] = [];
   CAST.forEach((_, i) => { for (const q of [0, 1]) { urls.push(`/?characters=1&scene=cast&t=1&seamcheck=1&tone=1&zoom=p85&focus=${i}&q=${q}&ids=${CAST.join(',')}`); outs.push(path.join(dir, `t${i}_${q}.png`)); } });
   execFileSync('npx', ['tsx', 'tools/characters/shot.ts', ...(up ? ['--base', base] : []), '--url', urls.join('|'), '--out', outs.join('|'), '--w', '480', '--h', '600', '--timeout', '600000'], { stdio: 'ignore', timeout: 1500000 });

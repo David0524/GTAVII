@@ -54,7 +54,7 @@ const P = Float32Array.from(neutral);
 //   fold: skin drawn over the inner corner (epicanthic fold)
 //   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
 if (spec.sculpt) {
-  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number };
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number; naso?: number; undereye?: number; jaw?: number };
   const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
   const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
   const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
@@ -88,6 +88,17 @@ if (spec.sculpt) {
       // cheekbones: wider and a touch forward under the outer eye
       const wc = (sc.cheek ?? 0) * g(m - 0.05, 0.014) * g(y - (ey - 0.022), 0.015) * (z > ez - 0.03 ? 1 : 0);
       dx += 0.0032 * wc * Math.sign(x - mx); dz += 0.0012 * wc;
+      // age (an adult read: oversight on Mi-sook): nasolabial folds (a crease from the nose wing to past the mouth
+      // corner, the cheek just lateral of it fuller), a slight hollow under each eye, a firmer jaw line
+      if (sc.naso) {
+        const ax0 = 0.017, ay0 = ey - 0.042, ax1 = 0.028, ay1 = ey - 0.07, sx2 = Math.abs(x - mx);
+        const ux = ax1 - ax0, uy = ay1 - ay0, L2 = ux * ux + uy * uy, tt = Math.min(1, Math.max(0, ((sx2 - ax0) * ux + (y - ay0) * uy) / L2));
+        const px2 = ax0 + ux * tt, py2 = ay0 + uy * tt, dl = Math.hypot(sx2 - px2, y - py2), side = (sx2 - px2) * uy - (y - py2) * ux > 0 ? 1 : -1;
+        const fr = z > ez ? 1 : 0;
+        dz -= 0.0016 * sc.naso * g(dl, 0.0025) * fr; dz += 0.001 * sc.naso * g(dl - 0.005, 0.004) * (side > 0 ? 1 : 0) * fr;
+      }
+      if (sc.undereye) { const lat2 = Math.abs(x - mx) - Math.abs(EL[0] - mx); dz -= 0.0009 * sc.undereye * g(lat2, 0.009) * g(y - (ey - 0.014), 0.004) * (z > ez ? 1 : 0); }
+      if (sc.jaw) { const m2 = Math.abs(x - mx); const wj = g(y - (ey - 0.095), 0.01) * g(m2 - 0.045, 0.02) * (z > ez - 0.04 ? 1 : 0); dx += 0.002 * sc.jaw * wj * Math.sign(x - mx); dyy -= 0.0015 * sc.jaw * wj; }
     }
     if (dx || dyy || dz) { P[k * 3] += dx; P[k * 3 + 1] += dyy; P[k * 3 + 2] += dz; moved++; maxD = Math.max(maxD, Math.hypot(dx, dyy, dz)); }
   }
