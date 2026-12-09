@@ -34,7 +34,7 @@ function b64(buf: ArrayBuffer): string {
   return btoa(s);
 }
 
-export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** One recorded rain surface alone at weight 1.5 ('pavement' | 'puddle' | 'metal' | 'canvas'), or 'roof': the recorded car roof alone. */ rainRecSolo?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
+export async function render(id: string, o: { quality?: QualityName; seconds?: number; profile?: LoudnessProfile; sr?: number; solo?: string; only?: string; /** Replace the scenario's events. */ events?: Scenario['events']; /** Listener stands still. */ still?: boolean; /** Load narrative content and rendered voices (dispatch, barks). */ content?: boolean; /** Listener inside this interior kind ('bar', 'diner'...). */ interior?: string; interiorId?: string; /** CC0 field-recording layer (default on; false = synthesis only, the A/B). */ recordings?: boolean; /** The player holds an open umbrella. */ umbrella?: boolean; /** Rendered speech set ('espeak' default, 'kokoro'). */ voiceSet?: 'espeak' | 'kokoro'; /** One recorded rain surface alone at weight 1.5 ('pavement' | 'puddle' | 'metal' | 'canvas'), or 'roof': the recorded car roof alone. */ rainRecSolo?: string; /** Log district weights every ~0.25 s. */ mixLog?: boolean;
     /** Weather override: rain intensity keys [t, rain 0..1] (wet follows); one rain surface alone. */ rain?: [number, number][]; rainSolo?: string;
     /** Game minutes per real second (time-lapse; default 1/60, real time). */ clockRate?: number; /** Start the clock here (minutes after midnight) / on this date instead of the scenario's. */ clockAt?: number; date?: string;
     /** A scripted attached vehicle 6 m from the listener: engine profile and [t, rpm, load] keyframes (linear), skids [t, surface]. */
@@ -45,7 +45,7 @@ export async function render(id: string, o: { quality?: QualityName; seconds?: n
   const sc: Scenario = { ...base, events: o.events ?? base.events, walk: o.still ? 0 : base.walk }; const seconds = o.seconds ?? 60, sr = o.sr ?? 48000, quality = o.quality ?? 'high';
   live.clear(); created.n = 0;
   const ctx = new OfflineAudioContext({ numberOfChannels: 2, length: Math.round(seconds * sr), sampleRate: sr });
-  const sys = new AudioSystem({ quality, context: ctx, content: !!o.content }); // hermetic by default: no narrative content fetched
+  const sys = new AudioSystem({ quality, context: ctx, content: !!o.content, voiceSet: o.voiceSet }); // hermetic by default: no narrative content fetched
   await sys.whenReady();
   const streets: StreetRec[] = await fetch('/data/streets.json').then((r) => r.json());
   await sys.load({ streets });

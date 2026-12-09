@@ -371,7 +371,9 @@ function tpLimit(x: Float32Array, sr: number, ceilDb = -1): Float32Array {
 }
 async function renderKokoro(j: Job) {
   const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? {}, film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
-  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? 0;
+  // Level per emotion as eSpeak has it (soft -3, loud +2: voice-level-check found tired +3 dB, panicked/gruff -2 dB vs
+  // eSpeak), unless the Kokoro emotion table sets its own.
+  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[j.emotion]?.[2] ?? 'medium'] ?? 0);
   const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1`;
   // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
   const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
