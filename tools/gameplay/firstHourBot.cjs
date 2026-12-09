@@ -283,7 +283,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     }
     return done(false);
   };
-  const teleport = (target) => ev((t) => window.__T74.player.teleport?.(t[0], t[1]) ?? null, target);
+  // engine teleport is (x, y, z, heading): a target is [x, z]; drop him 1.5 m above his current height and let him land
+  // (the old (x, z) call put z in y and left z undefined: NaN positions after a skip, gl5)
+  const teleport = (target) => ev((t) => { const T = window.__T74; return T.player.teleport?.(t[0], T.player.pos.y + 1.5, t[1], T.player.heading ?? 0) ?? null; }, target);
 
   // ------------------------------------------------------------------ the hour
   let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
