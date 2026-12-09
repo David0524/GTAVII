@@ -1,0 +1,84 @@
+/**
+ * Long-run leak check (batch 7, oversight: "actors and heap should be flat").
+ * Built game, new game, then the player is moved every 30 s to a pedestrian ~200+ m away so the sim keeps streaming
+ * people in and out (the churn that grew gameplay's actor registry by ~20 a minute before bf95c19e). Once a minute,
+ * after a forced GC, it samples the retained JS heap, gameplay's actors by kind, sim peds and vehicles, scene objects,
+ * GPU geometries/textures and FrameGuard errors, then fits a least-squares slope after the warm-up.
+ *   npx vite build && npx tsx tools/dev/soak.ts [minutes=20] [out.json]
+ */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const MIN = Number(process.argv[2] ?? 20), OUT = process.argv[3], WARM = Math.min(5, Math.floor(MIN / 4));
+const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
+const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
+process.on('exit', stop);
+for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
+type Sample = { min: number; heapMB: number; actors: Record<string, number>; actorsTotal: number; peds: number; vehicles: number; sceneObjects: number; geometries: number; textures: number; guardErrors: number; fps: number };
+const samples: Sample[] = [];
+try {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  await page.addInitScript('globalThis.__name = (f) => f;'); // tsx keeps function names via a helper the page lacks
+  page.setDefaultTimeout(600_000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30`);
+  await page.waitForFunction(() => (window as any).__T74);
+  await page.evaluate(async () => {
+    const T = (window as any).__T74, w = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    await T.whenIdle();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter' }));
+    await w(4000); for (let i = 0; i < 60 && T.screen !== 'play'; i++) { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } await w(1000); }
+  });
+  const hop = () => page.evaluate(() => {
+    const T = (window as any).__T74, P = T.player.pos, peds = T.sim?.peds ?? [];
+    const far = peds.filter((p: any) => Math.hypot(p.x - P.x, p.z - P.z) > 200 && Math.hypot(p.x - P.x, p.z - P.z) < 600);
+    const p = far[Math.floor(Math.random() * far.length)]; if (!p) return false;
+    const R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x: p.x, y: (p.y ?? 0) + 3, z: p.z }, { x: 0, y: -1, z: 0 }), 10, true);
+    T.player.teleport(p.x, (p.y ?? 0) + 3 - (hit?.timeOfImpact ?? 3) + 0.05, p.z, Math.random() * Math.PI * 2); return true;
+  });
+  const sample = async (min: number): Promise<Sample> => {
+    await page.evaluate(() => (globalThis as any).gc?.());
+    const m = await cdp.send('Performance.getMetrics');
+    const heap = m.metrics.find((x) => x.name === 'JSHeapUsedSize')!.value;
+    const s = await page.evaluate(() => {
+      const T = (window as any).__T74, actors: Record<string, number> = {};
+      const reg = T.gameplay?.g?.actors as Map<string, { kind: string }> | undefined;
+      if (reg) for (const a of reg.values()) actors[a.kind] = (actors[a.kind] ?? 0) + 1;
+      let objs = 0; T.scene.traverse(() => { objs++; });
+      const mem = T.renderer.info.memory ?? {};
+      return { actors, actorsTotal: reg?.size ?? -1, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, sceneObjects: objs, geometries: mem.geometries ?? -1, textures: mem.textures ?? -1, guardErrors: T.frameGuard?.total ?? -1, fps: T.frames?.summary?.().fps ?? -1 };
+    });
+    return { min, heapMB: +(heap / 1048576).toFixed(1), ...s };
+  };
+  const t0 = Date.now();
+  for (let min = 0; min <= MIN; min++) {
+    const s = await sample(min); samples.push(s);
+    console.log(JSON.stringify(s));
+    if (min === MIN) break;
+    while (Date.now() - t0 < (min + 1) * 60_000) { await hop(); await page.waitForTimeout(Math.min(30_000, Math.max(0, t0 + (min + 1) * 60_000 - Date.now()))); }
+  }
+} finally { await browser.close(); stop(); }
+
+const slope = (k: (s: Sample) => number) => {
+  const xs = samples.filter((s) => s.min >= WARM); const n = xs.length; if (n < 3) return NaN;
+  const mx = xs.reduce((a, s) => a + s.min, 0) / n, my = xs.reduce((a, s) => a + k(s), 0) / n;
+  return xs.reduce((a, s) => a + (s.min - mx) * (k(s) - my), 0) / xs.reduce((a, s) => a + (s.min - mx) ** 2, 0);
+};
+const fit = {
+  warmupMinutes: WARM,
+  heapMBPerMin: +slope((s) => s.heapMB).toFixed(3),
+  actorsPerMin: +slope((s) => s.actorsTotal).toFixed(3),
+  pedActorsPerMin: +slope((s) => s.actors.ped ?? 0).toFixed(3),
+  sceneObjectsPerMin: +slope((s) => s.sceneObjects).toFixed(3),
+  geometriesPerMin: +slope((s) => s.geometries).toFixed(3),
+  texturesPerMin: +slope((s) => s.textures).toFixed(3),
+};
+console.log('FIT', JSON.stringify(fit));
+if (OUT) writeFileSync(OUT, JSON.stringify({ samples, fit }, null, 1));
