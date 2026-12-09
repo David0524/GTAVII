@@ -110,7 +110,7 @@ export class GameHud {
       <div class="u-stars" aria-label="wanted"></div>`;
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
-    // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armour
+    // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armor
     this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);

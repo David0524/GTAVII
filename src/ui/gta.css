@@ -671,6 +671,9 @@ body:not(.touch) .u-hud .u-weapon { transform: scale(1.5); transform-origin: 100
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; }
 .tc .tc-btn.has-alt.holding > b { opacity: .4; font-size: 10px; }
 .tc .tc-btn.has-alt.holding small.alt { color: #fff !important; font-size: 12px; letter-spacing: 0; text-transform: none; }
-/* touch: the gun chip lives under the minimap (the status column: health, armour, the gun), clear of the cash and clock
+/* touch: the gun chip lives under the minimap (the status column: health, stamina, the gun), clear of the cash and clock
    stack and the context button on the right */
 body.touch .u-hud .u-weapon { right: auto !important; left: calc(14px + var(--safe-l)) !important; top: calc(var(--mm-touch-bottom, 116px) + 8px + var(--safe-t)) !important; flex-direction: row-reverse; }
+/* touch: time only under the cash (the date line ran into the context button's hold ring at 667-844 px; GTA's phone-size
+   HUD shows the time alone) */
+body.touch .u-hud .u-clockel .date { display: none !important; }
