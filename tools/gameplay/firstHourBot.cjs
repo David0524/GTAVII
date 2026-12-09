@@ -42,17 +42,27 @@ const RSS_CAP_MB = Number(process.env.BOT_RSS_CAP_MB || 11000);
 const chromeRssMb = () => { try { const out = require('child_process').execSync("ps -eo rss,comm | grep -i chrome | awk '{s+=$1} END {print s}'").toString().trim(); return Math.round(Number(out || 0) / 1024); } catch { return null; } }; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
 
 (async () => {
-  const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
-  const killSrv = () => { try { process.kill(-srv.pid); } catch {} };
+  // BOT_URL: play a deployed build (e.g. the live site) instead of a local vite preview of <W>/dist
+  const BASE = process.env.BOT_URL ? process.env.BOT_URL.replace(/\/?$/, '/') : `http://localhost:${PORT}/`;
+  const srv = process.env.BOT_URL ? null : spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: W, stdio: 'ignore', detached: true });
+  const killSrv = () => { try { if (srv) process.kill(-srv.pid); } catch {} };
   process.on('exit', killSrv);
-  for (let i = 0; i < 90; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
+  for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
   const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({ args });
   const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
+  // stall diagnostics (oversight, pass 10 stalled at 34 min): frames, long main-thread tasks, JS heap, sampled each minute
+  await p.addInitScript(() => {
+    const D = window.__diag = { raf: 0, long: 0, longMs: 0, maxLong: 0, maxLongAt: 0 };
+    const tick = () => { D.raf++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { D.long++; D.longMs += e.duration; if (e.duration > D.maxLong) { D.maxLong = e.duration; D.maxLongAt = performance.now(); } } }).observe({ type: 'longtask', buffered: true }); } catch {}
+  });
   const cdp = await p.context().newCDPSession(p);
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
   p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 180)); });
+  // which resources fail (the console line has no URL): the first of each, by path
+  const badUrls = new Set(); p.on('response', (r) => { if (r.status() >= 400) { const u = r.url().replace(/^https?:\/\/[^/]+/, ''); if (!badUrls.has(u)) { badUrls.add(u); errs.push(`http ${r.status()} ${u.slice(0, 160)}`); } } });
   const t0 = Date.now(), el = () => (Date.now() - t0) / 1000, log = (s) => console.log(`[${el().toFixed(0)}s] ${s}`);
   const deadline = t0 + Number(CAP_MIN) * 60000;
   const steps = []; let shotN = 0;
@@ -111,7 +121,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const ground = T.world?.groundY?.(c.w.x, c.w.z) ?? T.physics?.groundAt?.(c.w.x, c.w.z) ?? null;
       if (ground !== null && bb.min.y - ground > 0.4) floating++;
     }
-    out.peds = peds; if (short) out.issues.push({ owner: 'characters', what: `${short}/${peds} peds in view under 1.3 m tall` }); if (floating) out.issues.push({ owner: 'characters', what: `${floating}/${peds} peds floating > 0.4 m` });
+    out.peds = peds;
+    // story characters near the lead (hero bodies: character:char.*), and the mission's people who should be there
+    { const heroes = []; for (const c of chars) { const m = /^character:(char\.[a-z_]+)/.exec(c.o.name || ''); if (!m || c.o === body) continue; const d = Math.hypot(c.w.x - pp.x, c.w.z - pp.z); if (d > 30) continue; const n = ndc(c.w.x, c.w.y + 1, c.w.z); heroes.push({ id: m[1], d: +d.toFixed(1), inFrame: n.z < 1 && Math.abs(n.x) <= 1 && Math.abs(n.y) <= 1 }); }
+      out.heroes = heroes;
+      const ms = T.missions, a = ms?.active, o = a?.def.objectives[a.idx];
+      const want = o && (o.type === 'escort' || o.type === 'follow') ? (o.who ?? o.target ?? o.character) : o && o.type === 'dialogue' && a.idx === 0 ? a.def.start?.who : null;
+      if (want && /^char\./.test(want)) { const h = heroes.find((x) => x.id === want); out.wantHero = { id: want, found: !!h, d: h?.d ?? null, inFrame: h?.inFrame ?? false };
+        if (!h) out.issues.push({ owner: 'engine', what: `${want} is not in the world (${o.type} "${(o.text ?? '').slice(0, 40)}")` });
+        else if ((o.type === 'escort' || o.type === 'follow') && h.d > 4) out.issues.push({ owner: 'engine', what: `${want} is ${h.d} m away at the ${o.type}` });
+        else if (!h.inFrame) out.issues.push({ owner: 'engine', what: `${want} is ${h.d} m away but out of frame` }); } } if (short) out.issues.push({ owner: 'characters', what: `${short}/${peds} peds in view under 1.3 m tall` }); if (floating) out.issues.push({ owner: 'characters', what: `${floating}/${peds} peds floating > 0.4 m` });
     // the context prompt
     const ca = g?.contextAction?.(); const ctx = document.querySelector('.u-ctx');
     const shown = !!ctx && getComputedStyle(ctx).display !== 'none' && +getComputedStyle(ctx).opacity > 0.05 && (ctx.textContent || '').trim().length > 0;
@@ -135,7 +154,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
@@ -173,7 +192,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const o = a.def.objectives[a.idx]; if (!o) return { mission: a.def.id, idx: a.idx, done: true };
       const ref = o.route?.length ? o.route[a.leg ?? 0] : o.to ?? o.herd?.to ?? o.at ?? o.marker;
       const w = where(ref);
-      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
+      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, ref: o.to ?? o.marker ?? o.at ?? null, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy };
     }
     // no mission running: the next main story mission the map shows
     const mains = [...m.missions.values()].filter((d) => d.kind !== 'side' && (d.number ?? 99) <= 3 && m.status(d.id) === 'available').sort((x, y) => (x.number ?? 99) - (y.number ?? 99));
@@ -209,7 +228,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         await sleep(700);
         if (Date.now() - lastT > 3500) {
           const np = await pos(); const moved = Math.hypot(np[0] - last[0], np[1] - last[1]);
-          if (moved < 1.5) { stuck++; const side = stuck % 2 ? 'd' : 'a'; await p.keyboard.up('w'); await p.keyboard.down(side); await tap('Space'); await sleep(1300); await p.keyboard.up(side); await p.keyboard.down('w'); }
+          if (moved < 1.5) { stuck++; /* a widening search round the obstacle (a parked car across a doorway is 5.4 m): two tries right, two left, each longer */ const side = Math.floor((stuck - 1) / 2) % 2 ? 'a' : 'd', ms = Math.min(4000, 1300 + 700 * (stuck - 1)); await p.keyboard.up('w'); await p.keyboard.down(side); await tap('Space'); await sleep(ms); await p.keyboard.up(side); await p.keyboard.down('w'); }
           last = np; lastT = Date.now();
         }
       }
@@ -222,45 +241,67 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const c = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
       if (c && (!want || want.test(c))) {
         // GTA V on PC (engine 519a3b18): E interacts, F is the car key; older builds had one F 'use' key
+        // did E act? gameplay's own notice for the verb (a door stays the context while you stand at it), else the context changed
+        const n0 = await ev(() => (window.__botNotices ||= (window.__T74.gameplay?.g?.on?.('notice', (e) => window.__botNotices.push(e.kind)), [])).length);
         await tap('e'); await sleep(900);
+        const acted = await ev((n) => (window.__botNotices ?? []).slice(n).length > 0, n0);
         const still = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-        if (still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; F did)`; }
+        if (acted !== true && still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; tried F)`; }
         return c;
       }
       await sleep(600);
     }
     return null;
   };
+  let fightLog = null;
   const fight = async (seconds) => { // face the nearest hostile and swing / fire
     const until = Date.now() + seconds * 1000;
+    const F = fightLog = { swings: 0, shots: 0, minDist: Infinity, hostiles0: null, hpStart: null, hpEnd: null, myHp: null, lastDist: null, y: null };
+    const probe = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const ts = (g.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); const hp = ts.map((t) => Math.round(g.healthSys?.state?.(t.id)?.hp ?? -1)); const me = g.healthSys?.state?.(g.player?.id); return { n: ts.length, hp, dy: ts[0] ? +(ts[0].chest[1] - 1.2 - P.y).toFixed(2) : null, myHp: me ? Math.round(me.hp) : null }; });
+    { const p0 = await probe(); F.hostiles0 = p0?.n ?? null; F.hpStart = p0?.hp ?? null; }
+    const done = async (r) => { const p1 = await probe(); F.hpEnd = p1?.hp ?? null; F.myHp = p1?.myHp ?? null; F.y = p1?.dy ?? null; if (!Number.isFinite(F.minDist)) F.minDist = null; else F.minDist = +F.minDist.toFixed(2); return r; };
     while (Date.now() < until) {
       await handleModals(); await lock();
       const t = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; const ts = (g?.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); ts.sort((a, b) => Math.hypot(a.chest[0] - P.x, a.chest[2] - P.z) - Math.hypot(b.chest[0] - P.x, b.chest[2] - P.z)); return ts[0] ? [ts[0].chest[0], ts[0].chest[2], ts.length] : null; });
-      if (!t) return true;
+      if (!t) return done(true);
       const [x, z] = await pos(); const err = wrap(Math.atan2(t[0] - x, t[1] - z) - await camYaw());
       if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
       const armed = await ev(() => { const g = window.__T74.gameplay?.g; return !!g && g.reg.weapon(g.pc.weapon).class !== 'melee'; });
-      const dist = Math.hypot(t[0] - x, t[1] - z);
-      if (armed) {
+      const dist = Math.hypot(t[0] - x, t[1] - z); F.lastDist = +dist.toFixed(2); F.minDist = Math.min(F.minDist, dist);
+      if (armed) { F.shots++;
         if (dist > 12) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
         await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
       } else {
         // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
-        if (dist > 1.4) { await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
-        await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
+        if (dist > 2.0) { /* gameplay's melee assist reaches 2.2 m; two bodies stop about 1.6 m apart */ await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
+        F.swings++; await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
         // a gun on the floor: pick it up (E) if the prompt offers it
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
         if (ctx === 'pickUp') { await tap('e'); await sleep(800); }
       }
     }
-    return false;
+    return done(false);
   };
   const teleport = (target) => ev((t) => window.__T74.player.teleport?.(t[0], t[1]) ?? null, target);
 
   // ------------------------------------------------------------------ the hour
   let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
+  const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
+  const diagFile = path.join(OUT, 'diag.jsonl');
+  const sampleDiag = async () => {
+    const t = +el().toFixed(0), rss = chromeRssMb();
+    const d = await Promise.race([
+      p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
+      new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
+    ]);
+    const row = { t, rss, ...d };
+    if (d.raf != null) { row.fps = +((d.raf - lastRaf) / 60).toFixed(1); row.longN = d.long - lastLong; row.longSumMs = Math.round(d.longMs - lastLongMs); lastRaf = d.raf; lastLong = d.long; lastLongMs = d.longMs; }
+    diag.push(row); try { fs.appendFileSync(diagFile, JSON.stringify(row) + '\n'); } catch {}
+  };
+  try { fs.writeFileSync(diagFile, ''); } catch {}
+  const diagTimer = setInterval(() => { void sampleDiag(); }, 60000);
   try {
-  await p.goto(`http://localhost:${PORT}/${QS()}`, { timeout: 180000 });
+  await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
@@ -284,18 +325,99 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   if (!m1ok && m1?.window) {
     // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
     const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
-    await p.goto(`http://localhost:${PORT}/${QS(`time=${at}`)}`, { timeout: 180000 });
+    await p.goto(`${BASE}${QS(`time=${at}`)}`, { timeout: 180000 });
     await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).catch(() => {});
     await sleep(2000); await p.getByText('New game', { exact: true }).first().click().catch(() => {}); await sleep(3000); await handleModals();
     await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).catch(() => {}); await lock();
     await step(`restart at ${at} (rig ?time=)`, (await screen()) === 'play', 'to test the rest of the hour');
   }
 
+  const restedFor = new Set();
+  // sleep until the next main mission's window opens: to the lead's bed (debug placement: the bot doesn't ride the
+  // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
+  // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
+  const rideElevatorTo = async (y) => {
+    const bank = await ev((y) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
+      for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0), to = b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
+        const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
+        if (!best || d < best.d) best = { id: b.id, stand: [sx, sz], d, from, to, label: b.stops[to].label, fromY: b.stops[from].y, toY: b.stops[to].y, n: b.stops.length }; }
+      return best; }, y);
+    if (!bank) return { ok: false, notes: 'no elevator bank in this interior' };
+    if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
+    const g = await goTo(bank.stand, 0.6, 60, null);
+    let prompt = null;
+    for (let k = 0; k < 8 && !prompt; k++) { prompt = await ev(() => window.__T74.elevators?.prompt?.() ?? null); if (!prompt) { const [x, z] = await pos(); const err = wrap(Math.atan2(bank.stand[0] - x, bank.stand[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); await sleep(300); } }
+    if (!prompt) return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short`})` };
+    await tap('e'); await sleep(1200);
+    if (bank.n > 2) {
+      // the floor choice (UI's choice list): the button whose text is the stop's label
+      const picked = await ev((label) => { const bs = [...document.querySelectorAll('.u-choices .ch-btn, .u-choices button')]; const b = bs.find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === label || x.textContent.trim().endsWith(label)); if (b) { b.click(); return b.textContent.trim(); } return bs.map((x) => x.textContent.trim()).join('|') || null; }, bank.label);
+      if (!picked || picked.includes('|')) return { ok: false, notes: `elevator ${bank.id}: '${prompt}', floor ${bank.label} not in the choice (${picked})` };
+    }
+    for (let k = 0; k < 20; k++) { await sleep(500); if (!(await ev(() => window.__T74.elevators?.busy ?? false))) break; }
+    const yNow = await ev(() => window.__T74.player.pos.y);
+    const ok = Math.abs(yNow - bank.toY) < 1.2;
+    return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
+  };
+  const sleepToNextWindow = async () => {
+    const next = await ev(() => { const T = window.__T74, m = T.missions; const c = m.host.clock(); const ds = [...m.missions.values()].filter((x) => x.kind !== 'side' && m.status(x.id) === 'locked').sort((a, b) => (a.number ?? 99) - (b.number ?? 99)); const d = ds[0]; return d ? { id: d.id, number: d.number, window: d.requires?.timeWindow ?? null, dates: d.requires?.dateRange ?? null, date: c.date, minutes: c.minutes } : null; });
+    if (!next?.window) return { ok: false, notes: `no locked main mission with a time window (${JSON.stringify(next)})`, owner: 'narrative?' };
+    const target = next.window[0], [th, tm] = target.split(':').map(Number);
+    const label12 = `${((th + 11) % 12) + 1}:${String(tm).padStart(2, '0')} ${th < 12 ? 'AM' : 'PM'}`;
+    let notes = `${next.id} needs ${next.window.join('–')} ${next.dates ? `from ${next.dates[0]}` : ''}; now ${next.date} ${Math.floor(next.minutes / 60)}:${String(Math.floor(next.minutes % 60)).padStart(2, '0')}`;
+    // the lead's bed: try each bed marker in the interior he's in until the engine offers 'Sleep' (home check)
+    const beds = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; const ins = I?.inside?.(P.x, P.y, P.z); if (!ins) return { inside: null, beds: [] }; return { inside: ins.interiorId, beds: (I.markers(ins.interiorId) ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z, m.name ?? '']) }; });
+    if (!beds.inside) return { ok: false, notes: `${notes}; not inside an interior (no bed to find)`, owner: 'bot' };
+    let atBed = null, how = '';
+    // played: ride the elevator to the bed's floor and walk to it; the debug placement is only the fallback
+    for (const b of beds.beds) {
+      const ride = await rideElevatorTo(b[1]);
+      how = ride.notes;
+      if (ride.ok) {
+        const r0 = await goTo([b[0], b[2]], 1.2, 90, null);
+        for (let k = 0; k < 6 && !atBed; k++) { const r = await ev(() => window.__T74.rest ?? null); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else { await p.keyboard.down('w'); await sleep(250); await p.keyboard.up('w'); await sleep(300); } }
+        how += `; walked to the bed (${r0.ok ? 'reached' : `${r0.d?.toFixed(1)} m short`})`;
+      }
+      if (atBed) break;
+      await ev((b) => { const T = window.__T74; T.player.teleport(b[0] + 0.6, b[1], b[2], T.player.heading ?? 0); }, b);
+      await sleep(1500);
+      const r = await ev(() => window.__T74.rest ?? null);
+      if (r?.prompt === 'Sleep') { atBed = { b, r, played: false }; break; }
+    }
+    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug after the ride failed)'}` : 'no bed offered Sleep'}`;
+    if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
+    const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
+    await tap('e'); await sleep(1500);
+    const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
+    if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
+    let shown = '';
+    for (let i = 0; i < 26; i++) {
+      shown = await ev(() => document.querySelector('.u-sleep .ts-time')?.textContent?.trim() ?? '');
+      if (shown.replace(/\s+/g, ' ').toUpperCase().startsWith(label12.toUpperCase())) break;
+      await ev(() => document.querySelector('.u-sleep .ts-arrow[aria-label="An hour later"]')?.click());
+      await sleep(150);
+    }
+    notes += `; menu set to ${shown}`;
+    await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
+    await sleep(4500); await handleModals();
+    const after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
+    notes += `; slept: ${before} → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}; ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    return { ok: after.status === 'available' || after.status === 'active' || after.active === next.id, target, notes, owner: 'engine (clock) / narrative (window)' };
+  };
   let lastKey = '', stallFor = 0;
+  const stuckOn = new Map();
   while (Date.now() < deadline) {
     await handleModals();
     const o = await objective();
     if (!o) { await step('missions runtime', false, 'no mission runtime'); break; }
+    if (o.none && !restedFor.has(o.statuses?.join())) {
+      // between missions: the next one waits for its window (M2: 21:00 from 22 June). A player turns in: Teddy's bed in
+      // Corwin 9F, the sleep menu, 'Until…' the window's hour (engine request 24: sleep reaches the world clock)
+      restedFor.add(o.statuses?.join());
+      const r = await sleepToNextWindow();
+      await step(`sleep to the next window (${r.target ?? '?'})`, !!r.ok, r.notes, r.ok ? {} : { owner: r.owner ?? 'engine+ui (sleep)' });
+      if (r.ok) continue;
+    }
     if (o.none) { await step('next main mission', false, `none available: ${o.statuses?.join(', ')}`); break; }
     const num = o.number ?? 0;
     if (!o.start && num > 3) break;
@@ -311,7 +433,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
       if (o.type === 'talk') notes += `; context ${await useContext(/talk|greet/)}`;
       await sleep(2000); await handleModals();
-      const started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+      let started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+      if (started !== true) {
+        // it should have begun at its marker: a FAIL with the facts, then begin it by debug so the rest of the hour gets played
+        const why = await ev((id) => { const m = window.__T74.missions, d = m.missions.get(id), hp = m.host.player(), at = m.where(d.start.at ?? d.start.marker); return { status: m.status(id), hostPlayer: [Math.round(hp.x), Math.round(hp.z)], body: [Math.round(window.__T74.player.pos.x), Math.round(window.__T74.player.pos.z)], at: at && [Math.round(at.x), Math.round(at.z)] }; }, o.mission);
+        await step(`M${num} start: ${o.title}`, false, `${notes}; did not begin at its marker: ${JSON.stringify(why)}`, { owner: 'engine (mission start)' });
+        await ev((id) => { const m = window.__T74.missions; m.begin(m.missions.get(id)); }, o.mission);
+        await sleep(2000); started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+        await step(`M${num} begun by debug`, started === true, 'missions.begin (bot fallback, not a player action)');
+        continue;
+      }
       await step(`M${num} start: ${o.title}`, r.ok && started, notes);
       continue;
     }
@@ -328,13 +459,45 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car (F)' : '; F did not get him in';
         break;
       }
-      case 'combat': { ok = await fight(150); notes = ok ? 'hostiles down' : 'fight timed out'; break; }
+      case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
       case 'enter_interior': {
         // to the door itself (its reach is ~1.8 m), then the interact key
-        const door = await ev((t) => { const g = window.__T74.gameplay?.g; const d = g?.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z] : null; }, o.target ?? [0, 0]);
-        const r = await goTo(door ?? o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? 'to the door' : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
+        // the objective's own door: its id is the interior's (the Corwin's 'hero' door is 1.2 m further from the marker than a pawnshop's in the same building)
+        const door = await ev(([t, ref]) => { const g = window.__T74.gameplay?.g; if (!g) return null; const S = g.doors?.chunkSize ?? 200; let best = null; for (let i = Math.floor(t[0] / S) - 1; i <= Math.floor(t[0] / S) + 1; i++) for (let j = Math.floor(t[1] / S) - 1; j <= Math.floor(t[1] / S) + 1; j++) for (const d of (g.doors?.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) best = d; const d = best ?? g.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z, d.id] : null; }, [o.target ?? [0, 0], o.ref]);
+        const r = await goTo(door ? [door[0], door[1]] : o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? `to door ${door[2]}` : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
+        // at the door: nudge in until gameplay offers it (log what it offers on the way), then E
+        const seen = [];
+        for (let k = 0; k < 8 && door; k++) {
+          const c = await ev(() => { const g = window.__T74.gameplay?.g; const P = g?.player?.position?.(); return { kind: g?.contextAction?.()?.kind ?? null, d: P ? null : null }; });
+          const [x, z] = await pos(); const dd = Math.hypot(door[0] - x, door[1] - z); seen.push(`${c.kind ?? '-'}@${dd.toFixed(1)}m`);
+          if (c.kind === 'door') break;
+          const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
+          await p.keyboard.down('w'); await sleep(400); await p.keyboard.up('w'); await sleep(300);
+        }
+        notes += `; context on approach ${seen.join(' ')}`;
         const used = await useContext(/door/); notes += `; used ${used}`;
-        ok = false; for (let i = 0; i < 8 && !ok; i++) { await sleep(1000); ok = !!(await ev(() => !!window.__T74.missions?.host?.player?.().interior)); } // the interior loads in
+        // opening the door doesn't put him inside: walk through it (toward the door and on, 3 s)
+        // the engine counts the door's zone as inside (M1 o4 completes at the door): check first, step in a little only if needed
+        const advanced = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
+        ok = false; for (let i = 0; i < 5 && !ok; i++) { await sleep(1000); ok = await advanced(); }
+        // inside means past the door line (the engine's interior volume): aim once at the door, then straight on through
+        if (!ok && door) {
+          const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
+          await p.keyboard.down('w');
+          for (let k = 0; k < 5 && !ok; k++) { await sleep(600); ok = await advanced(); }
+          await p.keyboard.up('w');
+          for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
+          if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
+          // why not inside: is the interior streamed in (live), and does inside() hit 2 m past the door line?
+          if (!ok) notes += `; interiors ${JSON.stringify(await ev(([d, ref]) => { const T = window.__T74, I = T.interiors, P = T.player.pos; if (!I) return { interiors: null }; const L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1, x = d[0] + (d[0] - P.x) / L * 2, z = d[1] + (d[1] - P.z) / L * 2; const live = [...(I.live?.keys?.() ?? [])]; return { live: live.length, refLive: live.some((k) => k === ref || k.includes(String(ref).replace(/^interior\./, ''))), at2m: I.inside?.(x, P.y, z)?.interiorId ?? null, liveIds: live.slice(0, 6) }; }, [door, o.ref]))}`;
+          if (!ok) {
+            // blocked at the threshold (no door-open in the binding, 2026-12-09): FAIL logged by this step; carry on 1 m inside by debug
+            await step(`${o.mission} door blocked`, false, `${notes}; walked into the doorway and stopped short`, { owner: 'interiors+engine (door cannot be opened)' });
+            await ev((d) => { const T = window.__T74, P = T.player.pos, L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1; T.player.teleport(d[0] + (d[0] - P.x) / L * 1.0, P.y, d[1] + (d[1] - P.z) / L * 1.0, T.player.heading ?? 0); }, door);
+            for (let k = 0; k < 5 && !ok; k++) { await sleep(1000); ok = await advanced(); }
+            notes += ok ? '; placed 1 m inside by debug (bot fallback)' : '; still not inside after debug placement';
+          }
+        }
         if (!ok) notes += '; not inside';
         break;
       }
@@ -350,6 +513,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const after = await objective();
     const advanced = !after || after.start || after.mission !== o.mission || after.idx !== o.idx || (after.leg ?? 0) !== (o.leg ?? 0);
     await step(label, ok && advanced, `${notes}${advanced ? '' : '; objective did not advance'}`);
+    // the same objective failing twice: skip it by debug (labelled) so the rest of the hour still gets played
+    if (!advanced && !o.start) {
+      const key = `${o.mission}#${o.idx}`; stuckOn.set(key, (stuckOn.get(key) ?? 0) + 1);
+      if (stuckOn.get(key) >= 2) {
+        const moved = await ev(([id, idx]) => { const m = window.__T74.missions; const a = m.active; if (!a || a.def.id !== id || a.idx !== idx) return false; m.begin(a.def, idx + 1); return true; }, [o.mission, o.idx]);
+        await step(`M${num}.${o.idx} skipped by debug`, false, `objective failed twice; missions.begin(def, ${o.idx + 1}) (bot fallback, not a player action): ${moved ? 'moved on' : 'could not move on'}`, { owner: 'bot fallback' });
+      }
+    }
     if (!o.start && num === 3 && after && (after.start ? after.number > 3 : after.mission !== o.mission)) break;
   }
   await step('end', true, `hour capped at ${CAP_MIN} min; ran ${(el() / 60).toFixed(1)} min`);
@@ -362,6 +533,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // ------------------------------------------------------------------ table + contact sheet
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
     ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
+  clearInterval(diagTimer);
+  if (diag.length) {
+    const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));
+    md.push('', `Diagnostics (each minute, ${diag.length} samples, diag.jsonl): JS heap ${ok[0]?.heap ?? '?'} → ${ok.at(-1)?.heap ?? '?'} MB (max ${mx('heap')}); browser RSS max ${mx('rss')} MB; fps min ${Math.min(...ok.map((d) => d.fps ?? 99))}; longest main-thread task ${Math.round(mx('maxLong'))} ms; long-task time max ${mx('longSumMs')} ms/min; geometries ${ok.at(-1)?.geo ?? '?'}, textures ${ok.at(-1)?.tex ?? '?'}; unanswered samples ${diag.filter((d) => d.err).length}.`);
+  }
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });

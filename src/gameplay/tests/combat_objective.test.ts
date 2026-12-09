@@ -154,3 +154,66 @@ test('melee assist (first-hour bot, M1 o7): the swing turns to the stick-up man 
   q.g.meleeAttack('light'); q.step(1);
   assert.equal(qw, 1, 'out of reach: a whiff, no assist');
 });
+
+test('a fight anchored on the player (no place of its own): the gunman stands in front of him, on his floor, short of a wall', () => {
+  // M1's stick-up: the engine anchors on the player at street ground height; the lobby floor is 0.6 m up and he faces +x
+  const r = rig(); r.pos[0] = 10; r.pos[1] = 0.6; r.pos[2] = 4; r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  r.g.beginCombatObjective(M1_STICKUP, [10, 0, 4], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.ok(Math.abs(a.pos[0] - 13) < 0.01 && Math.abs(a.pos[2] - 4) < 0.01, `3 m ahead along +x, got ${a.pos.map((v) => v.toFixed(2))}`);
+  assert.equal(a.pos[1], 0.6, 'on the lobby floor, not the street');
+  // a wall 2.2 m ahead: he stands 0.8 m short of it
+  const q = rig(); q.dir[0] = 1; q.dir[1] = 0; q.dir[2] = 0;
+  q.g.world.add({ id: 'lobbyWall', c: [2.35, 1.5, 0], h: [0.15, 1.5, 3], yaw: 0, material: 'brick' });
+  q.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const b = [...q.g.ai.agents.values()][0];
+  assert.ok(Math.abs(b.pos[0] - 1.4) < 0.25 && b.pos[0] < 2.2 - 0.5, `this side of the wall, got x ${b.pos[0].toFixed(2)}`);
+  // a placed fight (the engine passes the objective's own spot, away from the player) is left where it was put
+  const s = rig(); s.g.beginCombatObjective(M1_STICKUP, [20, 0, 0], 0);
+  const c = [...s.g.ai.agents.values()][0];
+  assert.ok(Math.abs(c.pos[0] - 20) < 0.01 && Math.abs(c.pos[2] + 3) < 0.01, 'anchor + forward(0)·3, as before');
+});
+
+test('walls hold: a disarmed stick-up man in a lobby does not flee or take cover through the wall', () => {
+  // a 6 x 6 m lobby (walls 3 m tall) around the player, a parked car out on the street beyond the north wall
+  const r = rig(); const W = r.g.world;
+  W.add({ id: 'wN', c: [0, 1.5, -3.2], h: [3.4, 1.5, 0.15], yaw: 0, material: 'brick' });
+  W.add({ id: 'wS', c: [0, 1.5, 3.2], h: [3.4, 1.5, 0.15], yaw: 0, material: 'brick' });
+  W.add({ id: 'wE', c: [3.2, 1.5, 0], h: [0.15, 1.5, 3.4], yaw: 0, material: 'brick' });
+  W.add({ id: 'wW', c: [-3.2, 1.5, 0], h: [0.15, 1.5, 3.4], yaw: 0, material: 'brick' });
+  r.g.addCover('streetCar', [0, 0.65, -9], [2.3, 0.65, 0.9], 0);
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  // cover out on the street is not his: the best reachable cover is none
+  const c = r.g.cover.best(a.pos[0], a.pos[2], 0, 0, { who: a.id, maxDist: 22, reachable: (ax, az, bx, bz) => !W.blocked(ax, az, bx, bz, 1.7) });
+  assert.equal(c, null, `no cover through the wall, got ${c?.id}`);
+  // he breaks and runs: he stays inside the lobby
+  a.state = 'flee'; a.gun = null; a.holdUp = false;
+  r.step(6);
+  assert.ok(Math.abs(a.pos[0]) < 3.1 && Math.abs(a.pos[2]) < 3.1, `inside the walls, got ${a.pos.map((v) => v.toFixed(2))}`);
+});
+
+test('the stick-up tutorial: a light blow rocks the gunman, the heavy takes the gun, and he never gets a shot off', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  a.pos[0] = 0; a.pos[2] = -1.0; // at arm's length
+  let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; });
+  let disarmed = false; r.g.on('notice', (e) => { if (e.kind === 'disarmed') disarmed = true; });
+  const hp0 = r.g.healthSys.state('player')!.hp;
+  // the first-hour bot's timing: tap V (light), 0.5 s, hold V (heavy)
+  r.g.meleeAttack('light'); r.step(0.5); r.g.meleeAttack('heavy'); r.step(1.2);
+  for (let i = 0; i < 3 && !disarmed; i++) { r.g.meleeAttack('heavy'); r.step(1.2); }
+  assert.ok(disarmed, 'disarmed');
+  assert.equal(shots, 0, `no shot while rocked (${shots})`);
+  assert.equal(r.g.healthSys.state('player')!.hp, hp0, 'Teddy unhurt');
+});
+
+test('a counter between them: the gunman spawns on the near side of it, not behind it', () => {
+  const r = rig(); r.dir[0] = 1; r.dir[1] = 0; r.dir[2] = 0;
+  // a desk 1.0 m tall, 2.0 m ahead: under a chest-high ray
+  r.g.world.add({ id: 'desk', c: [2.3, 0.5, 0], h: [0.3, 0.5, 1.5], yaw: 0, material: 'wood' });
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
+});

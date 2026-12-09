@@ -78,6 +78,8 @@ export interface AiCtx {
   targets: readonly CombatTarget[];
   /** can the agent walk straight from a to b (no box in the way at knee height)? */
   walkable?: (ax: number, az: number, bx: number, bz: number) => boolean;
+  /** cover he can get to: no wall in the way at head height (low cover he walks round doesn't count) */
+  reachable?: (ax: number, az: number, bx: number, bz: number) => boolean;
 }
 
 const THINK_HZ = 4, EYE = 1.6, CROUCH_EYE = 1.05;
@@ -245,7 +247,7 @@ export class CombatAI extends Emitter<AiEvents> {
       this.setState(a, 'flee'); a.firing = false; this.bark(a, 'run', 99); ctx.cover.release(a.id); this.emit('fled', { id: a.id }); return;
     }
     if (m < 0.3 && st !== 'retreat' && a.faction !== 'muscle') {
-      const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4 });
+      const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: 'away', maxDist: 22, minThreatDist: dist + 4, reachable: ctx.reachable });
       if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
     }
 
@@ -262,7 +264,7 @@ export class CombatAI extends Emitter<AiEvents> {
 
     switch (st) {
       case 'alert': case 'advance': case 'follow': {
-        const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16 });
+        const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, prefer: dist > 22 ? 'toward' : 'near', maxDist: 16, reachable: ctx.reachable });
         if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'moveToCover'); }
         // no cover in reach (an open avenue): a gunman with the token stands and shoots; the rest hold at arm's length
         // rather than walking into a fistfight with a gun in hand (measured: before this, nobody fired in the open)
@@ -283,7 +285,7 @@ export class CombatAI extends Emitter<AiEvents> {
           else if (!a.token && a.unseenT < 6 && this.rng.chance(0.45)) { this.setState(a, 'suppress'); a.burst = a.gun?.def.auto ? 5 : 2; this.bark(a, 'cover_me', 7); }
           else if (tgt.inCover && a.unseenT > 2.5 && this.squadFlankFree(a) && this.rng.chance(F.flanks)) {
             const from: [number, number] = [a.pos[0], a.pos[2]];
-            const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, flankFrom: from, maxDist: 24 });
+            const c = ctx.cover.best(a.pos[0], a.pos[2], tgt.pos[0], tgt.pos[2], { who: a.id, flankFrom: from, maxDist: 24, reachable: ctx.reachable });
             if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'flank'); this.bark(a, 'flanking', 6); }
           } else if (a.unseenT > 4) {
             // can't see them from here and they aren't pinned: work closer, cover to cover
@@ -325,6 +327,8 @@ export class CombatAI extends Emitter<AiEvents> {
         const aimAt: V3 = a.state === 'suppress' && a.lastKnown ? [a.lastKnown[0], tgt.pos[1] + 0.9, a.lastKnown[1]] : [tgt.pos[0], tgt.pos[1] + (tgt.stance === 'crouch' ? 0.75 : 1.15), tgt.pos[2]];
         this.face(a, aimAt, dt);
         if (a.flinch > 0 || a.gun.reloading) break;
+        // rocked by a blow, on the floor or in a hold: no shot (the melee system owns those states)
+        { const mf = ctx.melee.fighters.get(a.id); if (mf && (mf.state === 'stagger' || mf.state === 'down' || mf.state === 'grappled')) { a.firing = false; break; } }
         const eyeOk = a.state === 'suppress' || this.los(ctx, a.pos, EYE, aimAt);
         if (!eyeOk) break;
         if (a.gun.canFire) {
@@ -392,10 +396,14 @@ export class CombatAI extends Emitter<AiEvents> {
     if (ctx.walkable) {
       const probe = Math.min(d, 1.4);
       if (!ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + dirx * probe, a.pos[2] + dirz * probe)) {
+        let found = false;
         for (const off of [0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
           const c = Math.cos(off), s = Math.sin(off), nx = dirx * c - dirz * s, nz = dirx * s + dirz * c;
-          if (ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + nx * probe, a.pos[2] + nz * probe)) { dirx = nx; dirz = nz; break; }
+          if (ctx.walkable(a.pos[0], a.pos[2], a.pos[0] + nx * probe, a.pos[2] + nz * probe)) { dirx = nx; dirz = nz; found = true; break; }
         }
+        // walled in every way he could turn: stand (never through the wall; first-hour bot: the stick-up man fled
+        // through the Corwin lobby's wall onto Broadway)
+        if (!found) { a.vel = [0, 0]; return false; }
       }
     }
     // separation from squadmates

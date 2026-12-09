@@ -25,7 +25,9 @@ test('the pocket notebook: home on the first page; contacts, jobs, addresses wri
 
 import fs from 'node:fs';
 import path from 'node:path';
-const TABLE = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/narrative/pocketbook.json'), 'utf8'));
+// narrative's live table when the build has its content (repo content/ui/pocketbook.json), else the fixture copy
+const LIVE = path.join(import.meta.dirname, '../../../content/ui/pocketbook.json');
+const TABLE = JSON.parse(fs.readFileSync(fs.existsSync(LIVE) ? LIVE : path.join(import.meta.dirname, 'fixtures/narrative/pocketbook.json'), 'utf8'));
 
 test("narrative's pocketbook.json, table-driven: M1 opens Mayhew and the job in Teddy's book; an update strikes the old note; Nick's lines stay in Nick's book", () => {
   const r = rig(); const g = r.g;

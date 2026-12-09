@@ -34,7 +34,8 @@ export const NPC_TELEGRAPH = 1.2, NPC_TELEGRAPH_ADD = 0.22;
 const DODGE_TIME = 0.45, DODGE_COOLDOWN = 0.6, DODGE_DIST = 2.2;
 /** the light-punch string: the window after a landed punch to throw the next, and what the steps do */
 export const COMBO = { window: 0.45, step2Windup: 0.85, finisher: { damage: 1.6, poise: 2, push: 3 }, slamReach: 1.1 } as const;
-const STAGGER = 0.6, PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, COUNTER_WINDOW = 0.9;
+export const STAGGER = 0.6, HOLDUP_STAGGER = 1.4;
+const PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, COUNTER_WINDOW = 0.9;
 
 export interface FighterProfile { damage: number; speed: number; parryWindow: number; dodgeIframes: number; npc: boolean }
 export interface Fighter {

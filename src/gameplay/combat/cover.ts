@@ -17,6 +17,9 @@ const SPACING = 0.9, OFFSET = 0.5;
 export const SNAP_REACH = 3.2, SWAP_REACH = 10, SWAP_CONE = 0.7, CORNER_REACH = 2.2;
 export const PROTECT_DOT = -0.35;
 
+/** Cover candidates checked for a clear walk, best first (each is one world ray). */
+export const REACH_CHECKS = 6;
+
 export class CoverSystem {
   readonly objects = new Map<string, CoverObject>();
   points: CoverPoint[] = [];
@@ -63,10 +66,10 @@ export class CoverSystem {
   }
 
   /** Best free cover for an agent at (x,z) against threat (tx,tz). `prefer` biases: 'near' | 'toward' (advance) | 'away' (retreat) | flank angle. */
-  best(x: number, z: number, tx: number, tz: number, o: { maxDist?: number; who?: string; prefer?: 'near' | 'toward' | 'away'; flankFrom?: [number, number]; minThreatDist?: number } = {}) {
+  best(x: number, z: number, tx: number, tz: number, o: { maxDist?: number; who?: string; prefer?: 'near' | 'toward' | 'away'; flankFrom?: [number, number]; minThreatDist?: number; reachable?: (ax: number, az: number, bx: number, bz: number) => boolean } = {}) {
     this.rebuild();
     const maxD = o.maxDist ?? 14;
-    let best: CoverPoint | null = null, bs = -Infinity;
+    const scored: { p: CoverPoint; s: number }[] = [];
     const td0 = Math.hypot(tx - x, tz - z);
     for (const p of this.points) {
       if (p.occupant && p.occupant !== o.who) continue;
@@ -87,9 +90,14 @@ export class CoverSystem {
         s += da > 0.9 ? 2.5 + da : -2;
       }
       if (p.edge !== 0) s += 0.3; // edges let you peek
-      if (s > bs) { bs = s; best = p; }
+      scored.push({ p, s });
     }
-    return best;
+    scored.sort((a, b) => b.s - a.s);
+    if (!o.reachable) return scored[0]?.p ?? null;
+    // only cover he can get to: a straight walk not through a wall (a stick-up man in a lobby doesn't pick the
+    // parked car out on the street); the best few are checked, so a blocked room costs at most a handful of rays
+    for (const c of scored.slice(0, REACH_CHECKS)) if (o.reachable(x, z, c.p.x, c.p.z)) return c.p;
+    return null;
   }
 
   /** Player: nearest point within reach in roughly the direction of movement (or any if dir is 0); with a threat,
