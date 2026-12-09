@@ -744,3 +744,8 @@ body:not(.touch) .u-shop .sh-card .price { font-size: max(22px, 2.6vh) !importan
   .u-shop .pv-art { min-height: 0 !important; } .u-shop .pv-art img, .u-shop .pv-art svg { width: 96px !important; }
   body.u-menu .rc-slip { top: auto; bottom: calc(10px + var(--safe-b, 0px)); right: calc(12px + var(--safe-r)); width: 128px; }
 }
+/* oversight (board 16): subtitles are never covered. On a phone the cart's card sits at the top, under the minimap's
+   row, and ends above the subtitle band (it scrolls if a cart sells more than fits); 1080p keeps it top left. */
+body.touch .u-vendor { top: calc(8px + var(--safe-t, 0px)); bottom: auto; }
+body.touch .u-vendor .vc-card { max-height: calc(100vh - 8px - var(--safe-t, 0px) - 96px - var(--safe-b, 0px)); overflow-y: auto; padding: 8px 0 4px; }
+body.touch .u-vendor .vc-row, body.touch .u-vendor .vc-leave { min-height: 42px; }

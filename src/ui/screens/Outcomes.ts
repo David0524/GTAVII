@@ -18,6 +18,7 @@ import type { UiEvents } from '../../shared/uiEvents';
 import { Modal } from './Modal';
 import type { NavItem } from '../MenuNav';
 import { esc, money } from '../util';
+import { itemName } from '../itemName';
 import { handedOff } from '../hud/MissionCard';
 
 const usd = (cents: number) => money(cents / 100);
@@ -33,11 +34,11 @@ export function later(hours: number, endMinutes?: number) {
 }
 /** Item names by id, remembered from the pockets (what the clerk or the ambulance took is gone from them by the time the card shows). */
 const NAMES = new Map<string, string>();
-function remember(host: UiHost) { try { for (const it of host.inventory().items) NAMES.set(it.id, it.name); } catch { /* no lead yet */ } }
-const itemName = (id: string) => NAMES.get(id) ?? NAMES.get(`item.${id.replace(/^\w+\./, '')}`) ?? id.replace(/^\w+\./, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+function remember(host: UiHost) { try { for (const it of host.inventory().items) NAMES.set(it.id, itemName(it.name)); } catch { /* no lead yet */ } }
+const nameOf = (id: string) => NAMES.get(id) ?? NAMES.get(`item.${id.replace(/^\w+\./, '')}`) ?? id.replace(/^\w+\./, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 /** "Service revolver, 36 .38 rounds" — what was taken, by name, the counts on ammo */
 export function takenList(items: { id: string; qty: number }[] | undefined) {
-  return (items ?? []).map((i) => { const n = itemName(i.id); return i.qty > 1 ? `${n} ×${i.qty}` : n; }).join(', ');
+  return (items ?? []).map((i) => { const n = nameOf(i.id); return i.qty > 1 ? `${n} ×${i.qty}` : n; }).join(', ');
 }
 /** The job a death or an arrest just ended (the runtime's missionEnd lands a moment before the hospital or custody event). */
 let failedJob: { title: string; at: number } | null = null;
@@ -58,7 +59,7 @@ export class ReceiptSlip {
     el.className = 'rc-slip';
     el.innerHTML = `<div class="rc-tape">
       <b class="rc-shop">${esc(r.shopName)}</b>
-      <div class="rc-lines">${r.lines.map((l) => `<div><span>${l.qty > 1 ? `${l.qty} ` : ''}${esc(l.name)}</span><i>${tape(l.cents)}</i></div>`).join('')}</div>
+      <div class="rc-lines">${r.lines.map((l) => `<div><span>${l.qty > 1 ? `${l.qty} ` : ''}${esc(itemName(l.name, r.shopName))}</span><i>${tape(l.cents)}</i></div>`).join('')}</div>
       <div class="rc-total"><span>Total</span><i>${tape(r.total)}</i></div>
       <div class="rc-foot"><span>${date}</span><span>${clock12(r.minutes)}</span></div>
       <em>Thank you · Come again</em></div>`;
