@@ -245,29 +245,34 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     }
     return null;
   };
+  let fightLog = null;
   const fight = async (seconds) => { // face the nearest hostile and swing / fire
     const until = Date.now() + seconds * 1000;
+    const F = fightLog = { swings: 0, shots: 0, minDist: Infinity, hostiles0: null, hpStart: null, hpEnd: null, myHp: null, lastDist: null, y: null };
+    const probe = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const ts = (g.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); const hp = ts.map((t) => Math.round(g.healthSys?.state?.(t.id)?.hp ?? -1)); const me = g.healthSys?.state?.(g.player?.id); return { n: ts.length, hp, dy: ts[0] ? +(ts[0].chest[1] - 1.2 - P.y).toFixed(2) : null, myHp: me ? Math.round(me.hp) : null }; });
+    { const p0 = await probe(); F.hostiles0 = p0?.n ?? null; F.hpStart = p0?.hp ?? null; }
+    const done = async (r) => { const p1 = await probe(); F.hpEnd = p1?.hp ?? null; F.myHp = p1?.myHp ?? null; F.y = p1?.dy ?? null; if (!Number.isFinite(F.minDist)) F.minDist = null; else F.minDist = +F.minDist.toFixed(2); return r; };
     while (Date.now() < until) {
       await handleModals(); await lock();
       const t = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; const ts = (g?.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); ts.sort((a, b) => Math.hypot(a.chest[0] - P.x, a.chest[2] - P.z) - Math.hypot(b.chest[0] - P.x, b.chest[2] - P.z)); return ts[0] ? [ts[0].chest[0], ts[0].chest[2], ts.length] : null; });
-      if (!t) return true;
+      if (!t) return done(true);
       const [x, z] = await pos(); const err = wrap(Math.atan2(t[0] - x, t[1] - z) - await camYaw());
       if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
       const armed = await ev(() => { const g = window.__T74.gameplay?.g; return !!g && g.reg.weapon(g.pc.weapon).class !== 'melee'; });
-      const dist = Math.hypot(t[0] - x, t[1] - z);
-      if (armed) {
+      const dist = Math.hypot(t[0] - x, t[1] - z); F.lastDist = +dist.toFixed(2); F.minDist = Math.min(F.minDist, dist);
+      if (armed) { F.shots++;
         if (dist > 12) { await p.keyboard.down('w'); await sleep(500); await p.keyboard.up('w'); }
         await p.mouse.down({ button: 'right' }); await p.mouse.down(); await sleep(250); await p.mouse.up(); await p.mouse.up({ button: 'right' });
       } else {
         // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
         if (dist > 1.4) { await p.keyboard.down('w'); await sleep(Math.min(900, dist * 250)); await p.keyboard.up('w'); continue; }
-        await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
+        F.swings++; await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
         // a gun on the floor: pick it up (E) if the prompt offers it
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
         if (ctx === 'pickUp') { await tap('e'); await sleep(800); }
       }
     }
-    return false;
+    return done(false);
   };
   const teleport = (target) => ev((t) => window.__T74.player.teleport?.(t[0], t[1]) ?? null, target);
 
@@ -352,7 +357,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car (F)' : '; F did not get him in';
         break;
       }
-      case 'combat': { ok = await fight(150); notes = ok ? 'hostiles down' : 'fight timed out'; break; }
+      case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
       case 'enter_interior': {
         // to the door itself (its reach is ~1.8 m), then the interact key
         // the objective's own door: its id is the interior's (the Corwin's 'hero' door is 1.2 m further from the marker than a pawnshop's in the same building)
