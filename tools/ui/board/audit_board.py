@@ -295,10 +295,10 @@ for k, (hd, txt) in enumerate([
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_14.jpg'); page.save(out, quality=82); print(out)
 
 # ---- page 15: the moments around a mission, before | after, the real game (tools/ui/beatsReal.ts --tag before/after)
-P15 = [('hd_0_loading', 'First launch, 1080p: the first second before the script runs (after: the wordmark and a running leader line, not a line of monospace)'),
+P15 = [('hd_0_loading', 'First launch, 1080p: the loading screen (unchanged: the skyline from the river, the week\'s paper). The second before it is new (the wordmark splash), too quick to film here'),
        ('phone_1_title', 'Title on iPhone: unchanged (the wordmark over the live city, New game first)'),
        ('hd_2_handoff', 'Out of the M1 opening (1080p): after, the job\'s title card, "Act One · No. 1 / Dusk on Broadway", above Mayhew\'s first line'),
-       ('phone_5b_start_obj', 'The job started afresh on iPhone: its title card, the objective waits under it'),
+       ('phone_2_handoff', 'Out of the opening on iPhone: the title card above the caption; it clears after 3.6 s and the objective takes the line'),
        ('hd_4_failed', 'Failed (1080p): before, "Back to one / Spotted" and gone; after, the job\'s name, why in a sentence, Retry or Carry on'),
        ('phone_4_failed', 'Failed on iPhone: Retry and Carry on as thumb buttons'),
        ('hd_6_passed', 'Passed (1080p): unchanged (narrative\'s head, the job, the stats)'),
