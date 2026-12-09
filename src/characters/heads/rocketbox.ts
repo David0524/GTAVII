@@ -163,7 +163,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     }
     const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
   };
-  const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true) : Promise.resolve(null)]);
+  const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   meta.face = faceOf(pos, kind, meta.landmarks);
   if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, B('idx'), meta.skinIdx);
   return { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
