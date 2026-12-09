@@ -224,9 +224,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const c = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
       if (c && (!want || want.test(c))) {
         // GTA V on PC (engine 519a3b18): E interacts, F is the car key; older builds had one F 'use' key
+        // did E act? gameplay's own notice for the verb (a door stays the context while you stand at it), else the context changed
+        const n0 = await ev(() => (window.__botNotices ||= (window.__T74.gameplay?.g?.on?.('notice', (e) => window.__botNotices.push(e.kind)), [])).length);
         await tap('e'); await sleep(900);
+        const acted = await ev((n) => (window.__botNotices ?? []).slice(n).length > 0, n0);
         const still = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-        if (still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; F did)`; }
+        if (acted !== true && still === c) { await tap('f'); await sleep(900); return `${c} (E did nothing; tried F)`; }
         return c;
       }
       await sleep(600);
@@ -345,6 +348,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const door = await ev((t) => { const g = window.__T74.gameplay?.g; const d = g?.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z] : null; }, o.target ?? [0, 0]);
         const r = await goTo(door ?? o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? 'to the door' : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
         const used = await useContext(/door/); notes += `; used ${used}`;
+        // opening the door doesn't put him inside: walk through it (toward the door and on, 3 s)
+        if (door) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(3000); await p.keyboard.up('w'); }
         ok = false; for (let i = 0; i < 8 && !ok; i++) { await sleep(1000); ok = !!(await ev(() => !!window.__T74.missions?.host?.player?.().interior)); } // the interior loads in
         if (!ok) notes += '; not inside';
         break;
