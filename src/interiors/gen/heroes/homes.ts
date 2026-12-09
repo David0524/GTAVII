@@ -26,7 +26,7 @@ import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
-import { paperLitter } from './pennDress';
+import { paperLitter, wornLane } from './pennDress';
 import * as SG from '../../kit/soft';
 
 type R4 = [number, number, number, number];
@@ -340,6 +340,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
   s.dress(k, plan, c);
   if (s.v4) livedInV4(k, plan, s.v4);
+  flatWear(k, plan);
   residentSlots(k, plan, s.resident ?? (s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant'));
   k.use(lobby);
 }
@@ -348,6 +349,20 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
  * NPC occupancy (sim 9 Dec): the flat's resident on the sofa in the evening, in bed at night, in the kitchen in the
  * morning, from the scale records the dressing left (sofa and bed footprints), so every flat gets them. Adults only.
  */
+/** v4 milestone (9 Dec): the paths a life wears into the floors, foyer to the living room, the kitchen and the bedroom. */
+function flatWear(k: Kit, p: HomePlan) {
+  const c = (r: R4): [number, number] => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
+  const [fx, fz] = c(p.foyer), pv = k.cur;
+  for (const [r, cellName] of [[p.living, 'home_living'], [p.kitchen, 'home_kitchen'], [p.bed, 'home_bedroom']] as [R4, string][]) {
+    const ci = k.cells.findIndex((cc) => cc.name === cellName); if (ci < 0) continue;
+    const [tx, tz] = c(r); k.use(ci);
+    // from where the room meets the foyer side to its middle: clipped to the room's own rectangle
+    const sx = Math.max(r[0] + 0.3, Math.min(r[2] - 0.3, fx)), sz = Math.max(r[1] + 0.3, Math.min(r[3] - 0.3, fz));
+    wornLane(k, sx, sz, tx, tz, 0.6, p.y0);
+  }
+  k.use(pv);
+}
+
 function residentSlots(k: Kit, p: HomePlan, who: string) {
   const role = `resident_${who}`, inR = (r: R4, x: number, z: number) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
   const recs = k.records.filter((q) => q.box[1] > p.y0 - 0.3 && q.box[1] < p.y0 + 0.5);
