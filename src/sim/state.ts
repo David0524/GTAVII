@@ -77,6 +77,8 @@ export interface Ped {
   laneF?: number; hug?: number; space?: number;
   /** latGoal (to their own right) overrides laneF until this time (pushed aside, drunk weave) */
   latGoalT?: number;
+  /** in the road with a stopped car across the way: its id, and until when to keep going round it */
+  detourV?: number; detourT?: number;
   /** walking together: the leader's id (followers), the side they walk on, and the group's choice at the next corner */
   mate?: number; mateSide?: number; mates?: number; grpNode?: number; grpEdge?: number;
   /** someone within 1.8 m on the last walk step (update LOD stays off) */
@@ -193,6 +195,8 @@ export interface SimCore {
   footCount: Float32Array; footAvg: Float32Array;
   /** people on each walk edge this step (route choice steers round a packed block) */
   edgeOcc?: Uint16Array;
+  /** people waiting to cross, per crosswalk (rebuilt each step) */
+  cwWait?: Uint16Array;
   spawnPedAt(x: number, z: number, reason: string): void;
   /** door hand-off hooks (src/sim/doors.ts) */
   doorArrived?(p: Ped, doorId: string): void; doorStepIn?(p: Ped): void;
