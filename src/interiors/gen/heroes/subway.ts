@@ -35,7 +35,14 @@ function agedPoster(k: Kit, x: number, y: number, z: number, w: number, h: numbe
   const cu = (r.chance(0.5) ? 1 : -1) * (w / 2 - 0.09), cv = y + (r.chance(0.5) ? 1 : -1) * (h / 2 - 0.08);
   at(cu, cv, 0.09, 0.08, T, off);                                              // the torn corner
   at(r.range(-w / 3, w / 3), y - h / 2 + 0.06, r.range(0.08, 0.2), 0.06, D, off + 0.001);   // grime at the foot
-  if (r.chance(0.5)) at(r.range(-w / 3, w / 3), y + r.range(-h / 4, h / 4), 0.02, h / 3, T, off);   // a peeled strip
+  if (r.chance(0.5)) {   // a peeled flap (oversight v3.1: the old 4 cm grey band read as a stray bar): tile shows through at the top
+    // edge, and the torn sheet curls out from the wall with its pale back facing up, shading under it
+    const u = r.range(-w / 3, w / 3), fw = r.range(0.1, 0.18), fh = r.range(0.12, 0.22), top = y + h / 2;
+    at(u, top - fh / 2, fw / 2, fh / 2, T, off);
+    const ux = nz !== 0 ? 1 : 0, uz = nx !== 0 ? 1 : 0, bx = x + ux * (u - fw / 2) + nx * (off + 0.002), bz = z + uz * (u - fw / 2) + nz * (off + 0.002), by = top - fh;
+    k.quad([bx, by, bz], [ux * fw, 0, uz * fw], [nx * 0.07, fh * 0.75, nz * 0.07], [nx * 0.7, -0.7, nz * 0.7], tint(M.paper, '#e8dfc4'));   // the curled sheet, back side out
+    at(u, by - 0.012, fw / 2, 0.012, D, off + 0.001);   // its shadow on the poster
+  }
 }
 
 function column(k: Kit, x: number, z: number, y0: number, y1: number) {
