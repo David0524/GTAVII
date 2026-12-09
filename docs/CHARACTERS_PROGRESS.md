@@ -2157,3 +2157,57 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
 - **Fix, feet:** foot IK stands aside while seated, so the clip places the feet; IK had planted them back under the hips.
 - **Test:** `tests/seated.test.ts` covers Teddy, Delphine and Nick × `Sitting_Idle_Loop` and `Sitting_Talking_Loop`. It checks hips within 6 cm of the seat point at 0.4–0.7 m, every upper-body and leg joint in front of a seat back 0.25 m behind the hips, the head ≥ 0.45 m over the hips, knees forward, feet on the floor, and hands at lap height. 21/21 pass.
 - **Test scene:** `&clip=<name>` plays a clip on every character; `&seatrow=1` adds a mock theatre seat.
+
+### Board-89 faces, part 1 (oversight order 3, 2026-12-03) — shot 97
+- **Distinct adult identities.** The five cast ICT identities were rebaked from a candidate grid. Coefficients are in `tools/characters/ict_leads.json`: Mi-sook age 1.0, Mei-lin 1.4, Marjorie 1.1, Albertine 2.6 (strength 1.15), Odessa 2.4 (1.15). All are synthesised, none fitted to a photograph. The `cast_side` fixture is now narrative's canonical `content/cast/side.json`.
+- **Opaque hair cap.** `scalpCapMesh` (heads/scalpHair.ts) is one solid layer 2.4 mm off the baked head's own hair weight, in the hair colour at 0.45 with no grey noise. It sits under both hair LODs. Our root shell is dropped on baked heads (`capped`): it stood off the MakeHuman skull and read as white sheets on grey hair (Odessa). On the board, no scalp shows from front, 3/4 or rear on any of the five. `?nocap` compares.
+- **Albertine wardrobe from her sheet.** Small felt hat → `pillbox`, white gloves (hand-region cloth on the body), and the handbag colour from the sheet's props ("black handbag").
+- **Still open (honest).**
+  - East Asian anatomy: the epicanthic fold and the flatter midface do not read yet. These need hand-authored ICT shape edits, not coefficients alone.
+  - The collar plate is still visible on Mi-sook and Albertine.
+  - Mei-lin's centre part shows a skin line.
+  - Hair styling is weak: Albertine reads frizzy, not a set perm, and Odessa's grey cards are spiky with a sphere bun.
+  - Albertine's coat is still a box, and her bag is a flat slab, not held.
+  - Mayhew's identity is not shipped: the ICT neck flange is still open.
+- **vs GTA V/VI/RDR2.** RDR2's older women carry groomed hair with a dense opaque base. This is our first step to that: the cap closes the scalp gap, but styling and density are a generation behind. The faces are now distinct people, but well short of RDR2's sculpted ageing and ethnic specificity.
+
+### Board-89 faces, part 2: anatomy, collar, Albertine's set (2026-12-03) — shot 98
+- **East Asian anatomy.** `spec.sculpt` in `bake-ict.ts` adds smooth hand-authored displacements after the identity modes, measured from each eyeball centre and the face midline:
+  - `lid`: the supratarsal crease filled, the upper lid fuller and lower (monolid);
+  - `fold`: skin drawn over the inner canthus (epicanthic fold);
+  - `bridge`: the radix set back;
+  - `midface`: flatter;
+  - `cheek`: wider zygomas.
+  Mi-sook, Mei-lin and Albertine are rebaked (max 2.3–2.6 mm displacement). The change is deliberately restrained: the lids read hooded and the bridge lower, not caricatured. Faces are synthesised, never fitted to photographs.
+- **Collar plate.** On packed heads the last 9 mm of the ICT neck now dives 7 mm inside our neck surface (`?collartuck=` mm, 0 = off). Under closed collars the edge goes behind the collar (Marjorie is clean). On open V necklines (Mi-sook, Albertine) a seam line remains: **open**.
+- **Albertine.**
+  - Pillbox: about 3.5 cm tall, worn toward the back of the crown (it was a tall drum).
+  - `setCurls`: shorter, denser (640 guides), sprayed (`sleek` clumps), regular waves, ends turned under.
+  - **Still a mop, open.** Strand waves don't read as a sculpted set. The next step is a relief-shelled set (an opaque wave-grooved shell) with short fuzz strands on top.
+- **vs GTA V/VI/RDR2.** RDR2 gives ethnicity through sculpted base meshes per identity. We now have the same lever (hand sculpt on the bake), used conservatively. Their necklines never show a seam: ours still does on open collars.
+
+### Neck seams: weld + boundary-edge test (oversight board 97 (1), 2026-12-09) — shot 99
+- **Test.** `tests/neck-seam.test.ts` runs the cast scene with `&seamcheck=1` (`src/characters/test/seamCheck.ts`).
+  - **What counts as an edge:** every open edge within 5 cm above the bottom of the baked head's skin, plus our body's *skin* edges (garment piece edges excluded) within 14 cm of the neck. Vertices are welded by position first, so UV-seam splits don't count.
+  - **What passes:** an edge with another surface within 1.2 mm is a weld. Every other edge is ray-tested from 8 cameras at 0.9 m around the neck, alternately 12 cm above and 6 cm below, against CPU-skinned body, garment and head triangles (hair excluded). Any visible edge fails.
+  - **Debug:** `&seamcheck=show` draws the visible edges, head in red and body in blue.
+- **Fixes.**
+  - (a) The head's bottom band is laid on **our neck as built** (`builtNeckSampler`: a horizontal ray to the outermost skin, with assemble's tucks and cuts applied), 0.4 mm over it. Before, it used the pre-assemble shape profile, so the edge floated 2–5 mm beside our tucked neck.
+  - (b) Kits and procedural pieces no longer hide our neck skin under a collar on substituted heads (from 4 cm below the neck joint up). The cut skin edge inside a stand-off collar was the dark gap.
+  - Old path: `?shapeneck&collartuck=7&hideneck`.
+- **Visible open edges (before → after).**
+
+  | Character | Before | After |
+  |---|---|---|
+  | Marjorie | 4 | 0 |
+  | Mi-sook | 40 | 0 |
+  | Mei-lin | 121 | 1 (a body edge under the collar at the shoulder) |
+  | Odessa | 74 | 13 |
+  | Albertine | 217 | 61 |
+
+  The last three are `todo` in the test, reported rather than hidden. Tests: 23 pass, 0 fail, 3 todo.
+- **Still open.** Albertine's torn line under her procedural box coat's collar and on the lapels. Odessa's ring on a bare neck needs a tone-matched weld.
+- **Also in this commit.**
+  - The prefetch no longer requests `lead_nick_o.webp`, which Nick doesn't ship (`noOpacity` in the index; engine report).
+  - `shot.ts` reads Vite's banner from stderr too, and the seam test reuses a running dev server (Vite's command lock allows one per project).
+- **vs GTA V/VI/RDR2.** Their heads and bodies are one welded mesh with a shared neck texture. We now weld geometrically for three of five, but tone continuity at the weld still relies on `hfade`.

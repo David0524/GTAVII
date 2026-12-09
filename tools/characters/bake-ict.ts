@@ -47,6 +47,53 @@ const parts = C.meta.parts as Record<string, [number, number]>;
 const P = Float32Array.from(neutral);
 (spec.c as number[]).forEach((w, m) => { if (!w || m >= modes) return; const s = w * scales[m], o = m * nv * 3; for (let i = 0; i < nv * 3; i++) P[i] += s * deltas[o + i]; });
 
+// --- hand sculpt (spec.sculpt, each 0..1): anatomy the identity modes don't reach. East Asian features (oversight
+// board 89: "epicanthic fold / monolid, lower nasal bridge, flatter midface, wider cheekbones: respectful, not
+// caricature"): small smooth displacements of the skin, measured from each eyeball's centre and the face midline.
+//   lid: the supratarsal crease filled, the upper lid fuller and hanging lower over the lash line (monolid)
+//   fold: skin drawn over the inner corner (epicanthic fold)
+//   bridge: the nasal bridge and radix set back; midface: nose and the centre of the face flatter; cheek: zygomas wider
+if (spec.sculpt) {
+  const sc = spec.sculpt as { lid?: number; fold?: number; bridge?: number; midface?: number; cheek?: number };
+  const ctr = (a: number, b: number) => { const c = [0, 0, 0]; for (let k = a; k < b; k++) for (let i = 0; i < 3; i++) c[i] += P[k * 3 + i] / (b - a); return c; };
+  const EL = ctr(parts.eyeL[0], parts.irisL[0]), ER = ctr(parts.eyeR[0], parts.irisR[0]);
+  const mx = (EL[0] + ER[0]) / 2, ey = (EL[1] + ER[1]) / 2, ez = (EL[2] + ER[2]) / 2;
+  const g = (x: number, s: number) => Math.exp(-((x / s) ** 2));
+  const lidParts = ['face', 'eyeSocketL', 'eyeSocketR', 'lashesL', 'lashesR'], faceParts = ['face', 'headNeck'];
+  const inAny = (k: number, ps: string[]) => ps.some((q) => k >= parts[q][0] && k < parts[q][1]);
+  let moved = 0, maxD = 0;
+  for (let k = 0; k < nv; k++) {
+    const lidOK = inAny(k, lidParts), faceOK = inAny(k, faceParts);
+    if (!lidOK && !faceOK) continue;
+    const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+    const E = x > mx ? EL : ER, out = Math.sign(E[0] - mx); // +1 lateral (away from the nose) on this side
+    const lat = (x - E[0]) * out, dy = y - E[1], front = z - E[2];
+    let dx = 0, dyy = 0, dz = 0;
+    if (lidOK && front > 0.002) {
+      // monolid: fill the crease band 5-14 mm above the eye centre across the lid
+      const wl = (sc.lid ?? 0) * g(dy - 0.0095, 0.0045) * g(lat - 0.001, 0.014);
+      dz += 0.0022 * wl; dyy -= 0.0011 * wl;
+      // epicanthic fold: over the inner corner (~13 mm medial, at the eye line), skin forward and drawn toward the eye
+      const wf = (sc.fold ?? 0) * g(lat + 0.0135, 0.0045) * g(dy - 0.0015, 0.0055);
+      dz += 0.0016 * wf; dx += 0.0012 * wf * out;
+    }
+    if (faceOK) {
+      const m = Math.abs(x - mx);
+      // bridge: radix (between the eyes) to mid-nose, set back
+      const wb = (sc.bridge ?? 0) * g(m, 0.011) * g(y - (ey - 0.004), 0.014) * (z > ez ? 1 : 0);
+      dz -= 0.0032 * wb;
+      // midface: nose tip and the central face a little flatter
+      const wm = (sc.midface ?? 0) * g(m, 0.022) * g(y - (ey - 0.038), 0.02) * (z > ez ? 1 : 0);
+      dz -= 0.0025 * wm;
+      // cheekbones: wider and a touch forward under the outer eye
+      const wc = (sc.cheek ?? 0) * g(m - 0.05, 0.014) * g(y - (ey - 0.022), 0.015) * (z > ez - 0.03 ? 1 : 0);
+      dx += 0.0032 * wc * Math.sign(x - mx); dz += 0.0012 * wc;
+    }
+    if (dx || dyy || dz) { P[k * 3] += dx; P[k * 3 + 1] += dyy; P[k * 3 + 2] += dz; moved++; maxD = Math.max(maxD, Math.hypot(dx, dyy, dz)); }
+  }
+  console.log(`${id}: sculpt ${JSON.stringify(sc)}: ${moved} vertices, max ${(maxD * 1000).toFixed(1)} mm`);
+}
+
 // S: positions the triangle-selecting cuts are decided on (the neutral for the pool)
 const S = pool ? Float32Array.from(neutral) : P;
 let neckCutY = 0, liftY = 0;

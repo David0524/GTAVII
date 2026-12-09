@@ -246,16 +246,26 @@
  },
  "cast_marjorie_kell": {
   "c": [
-   1.8,
-   0.3,
-   0.5,
-   -0.5,
-   0.4,
-   -0.3,
-   0.6,
-   -0.2,
-   0.2,
-   -0.4
+   1.6,
+   -0.24,
+   1.1,
+   0.93,
+   -0.85,
+   -0.24,
+   0.68,
+   -1.21,
+   -0.46,
+   -0.94,
+   0.82,
+   -0.91,
+   0.86,
+   -1.7,
+   1.28,
+   -0.26,
+   1.56,
+   1.07,
+   1.23,
+   -1.69
   ],
   "tone": "#e9cdb9",
   "iris": "#5a6a7a",
@@ -287,20 +297,30 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
  },
  "cast_mi_sook_baek": {
   "c": [
-   1.5,
-   -0.4,
-   0.8,
-   1.3,
-   0.2,
-   0.5,
-   -0.4,
-   0.3,
-   -0.5,
-   0.2
+   1.6,
+   0.76,
+   1.0,
+   1.38,
+   0.88,
+   -0.85,
+   -1.68,
+   0.68,
+   0.53,
+   -1.7,
+   -1.49,
+   0.71,
+   0.6,
+   -1.05,
+   -0.86,
+   -0.29,
+   -1.73,
+   -0.72,
+   -0.94,
+   -1.65
   ],
   "tone": "#d9b591",
   "iris": "#2a1a10",
@@ -332,19 +352,36 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 1,
+   "fold": 0.9,
+   "bridge": 0.8,
+   "midface": 0.6,
+   "cheek": 0.7
+  }
  },
  "cast_mei_lin_chow": {
   "c": [
-   1.5,
-   0.3,
+   1.6,
+   0.42,
    1.4,
-   1.5,
-   -0.4,
-   0.2,
+   1.14,
+   0.81,
+   -1.56,
+   0.71,
+   -0.45,
+   0.39,
+   -1.19,
+   -0.56,
+   -0.84,
+   -0.61,
+   0.82,
+   -0.1,
+   1.67,
    0.3,
-   -0.5,
-   0.3,
+   -1.0,
+   0.41,
    0.1
   ],
   "tone": "#e1bf98",
@@ -377,20 +414,37 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 0.9,
+   "fold": 0.8,
+   "bridge": 0.7,
+   "midface": 0.5,
+   "cheek": 0.6
+  }
  },
  "cast_albertine_cho": {
   "c": [
-   1.3,
-   0.1,
-   3.0,
-   1.3,
-   0.3,
-   -0.5,
-   0.2,
-   0.4,
-   -0.2,
-   -0.3
+   1.6,
+   0.75,
+   2.6,
+   1.29,
+   1.39,
+   0.24,
+   -0.55,
+   1.46,
+   1.78,
+   -1.0,
+   -1.28,
+   -0.21,
+   0.57,
+   -1.22,
+   0.31,
+   0.15,
+   1.08,
+   -1.28,
+   -1.29,
+   0.07
   ],
   "tone": "#d8b38c",
   "iris": "#2a1a10",
@@ -420,22 +474,39 @@
     318
    ],
    "sigma": 6,
-   "strength": 0.85
+   "strength": 1.15
   },
-  "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "sculpt": {
+   "lid": 0.8,
+   "fold": 0.7,
+   "bridge": 0.8,
+   "midface": 0.5,
+   "cheek": 0.6
+  }
  },
  "cast_odessa_pruitt": {
   "c": [
+   1.6,
+   -0.99,
+   2.4,
    1.5,
-   0.4,
-   1.9,
-   0.9,
-   -0.3,
-   0.6,
-   -0.8,
-   0.2,
-   0.5,
-   -0.6
+   1.0,
+   -0.93,
+   0.44,
+   -1.55,
+   -1.17,
+   0.33,
+   -0.48,
+   -0.27,
+   -1.6,
+   0.02,
+   -0.1,
+   -0.97,
+   0.46,
+   -0.99,
+   -0.53,
+   -1.42
   ],
   "tone": "#4e3022",
   "iris": "#2a1810",
@@ -465,22 +536,32 @@
     318
    ],
    "sigma": 6,
-   "strength": 0.85
+   "strength": 1.15
   },
-  "status": "cast identity (oversight: doll faces); synthesised, MakeHuman CC0 skin detail"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
  },
  "cast_carl_mayhew": {
   "c": [
-   -1.9,
-   0.2,
-   1.0,
-   0.9,
-   -0.4,
-   0.5,
-   0.3,
-   -0.6,
-   0.4,
-   -0.2
+   -2.0,
+   0.6,
+   1.2,
+   1.1,
+   -1.76,
+   -0.45,
+   0.13,
+   0.67,
+   1.65,
+   0.41,
+   -1.71,
+   -0.09,
+   -0.9,
+   0.89,
+   1.42,
+   -1.49,
+   0.98,
+   -0.74,
+   -1.14,
+   -0.17
   ],
   "tone": "#e2b59a",
   "iris": "#4a5a6a",

@@ -78,11 +78,17 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // --- which skin is hidden under opaque garments ---
   const covered = new Uint8Array(F.n);
   for (let k = 0; k < F.n; k++) if (shoes.covers(k)) covered[k] = 1;
-  if (opts.mhHide) for (const k of opts.mhHide) covered[k] = 1;
+  // a kit hides the skin under it, but not the neck: a collar stands off the neck, and the cut skin edge inside it read
+  // as a torn edge over a dark gap at 85 mm (oversight board 97, the seam test: test/seamCheck.ts). Keep the neck from
+  // 4 cm under the neck joint up; the collar draws over it. ?hideneck: the old cut
+  const neckKeepY = shape.joints[JI.neck_01 * 3 + 1] - 0.04, NECK_KEEP = !(typeof location !== 'undefined' && location.search.includes('hideneck'));
+  const keepNeck = (k: number) => NECK_KEEP && shape.pos[k * 3 + 1] > neckKeepY && (F.part[k] === PART.head || F.part[k] === PART.neck || F.part[k] === PART.torso);
+  if (opts.mhHide) for (const k of opts.mhHide) if (!keepNeck(k)) covered[k] = 1;
   for (const p of all) {
     if (!p.hides) continue;
     const margin = p.hideMargin ?? 0.012;
-    for (let k = 0; k < F.n; k++) if (!covered[k] && p.fields.every((f) => f(k) >= margin)) covered[k] = 1;
+    // (a substituted head: our neck stays under collars, as for kits above)
+    for (let k = 0; k < F.n; k++) if (!covered[k] && !(opts.headCutY !== undefined && keepNeck(k)) && p.fields.every((f) => f(k) >= margin)) covered[k] = 1;
   }
 
   // --- skin ---
@@ -123,7 +129,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     faceMasks(k, P, F, ff, masks);
     const leg = F.part[k] === PART.legL || F.part[k] === PART.legR;
     let m: MatData;
-    if (leg && legsVisibleSock && F.legS[k] > shoes.sockFrom) {
+    const gloved = !!outfit.gloves && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] > 1.93;
+    if (gloved) {
+      m = { cA: lin(outfit.gloves!), cB: lin(outfit.gloves!), m0: [0, 0.004, 0.75, 0], m1: [KIND.cloth, 0.05, 0.05, 0] };
+    } else if (leg && legsVisibleSock && F.legS[k] > shoes.sockFrom) {
       m = { cA: lin(outfit.socks!), cB: lin(outfit.socks!), m0: [9, 0.004, 0.85, 0], m1: [KIND.cloth, 0.1, 0.1, 0] };
     } else if (leg && outfit.hosiery > 0) {
       m = { cA: skinBase, cB: lin('#6a4a38'), m0: [0, 0, 0, 0], m1: [KIND.hosiery, outfit.hosiery, app.skin.melanin, 0] };
@@ -226,11 +235,12 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   // white/grey hair over an ICT head: no root shell under strands (it read as white sheets, a flap at the nape: Odessa);
   // the head's own scalp between thin white strands is right at her age
-  const hl = lin(app.hair.color), lightHair = app.hair.grey > 0.5 || 0.3 * hl[0] + 0.6 * hl[1] + 0.1 * hl[2] > 0.3;
+
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
-  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered }) : null;
+  const capped = opts.headBand !== undefined;
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, rootShell: opts.headBand !== undefined && !lightHair }) : null;
+  const hairNear = wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;

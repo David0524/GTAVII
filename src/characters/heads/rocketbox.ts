@@ -250,6 +250,7 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
 /** packed heads with our hair: drop their neck up to this far above the seam ring (m); our neck runs 22 mm above it, tucked
  * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
 const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
+const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
   if (!f) return undefined;
@@ -308,6 +309,38 @@ export function neckSampler(d: NeckData) {
     return { r: d.r[b * NA + a], cx: d.cx, cz: d.cz };
   };
 }
+/**
+ * Our neck as actually built (assemble's tucks and cuts applied): the outermost skin surface along a horizontal ray from
+ * the neck axis, so a baked head's bottom edge can be laid on it (a weld, not an edge floating beside our neck: oversight
+ * board 97, test/seamCheck.ts). Falls back to the shape profile where no skin is hit (under a collar cut).
+ */
+export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>) {
+  const P = g.position, I = g.index, T: number[] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    if (g.m1[a * 4] !== 0 || g.m1[b * 4] !== 0 || g.m1[c * 4] !== 0) continue; // skin only
+    const ya = P[a * 3 + 1] - lift, yb = P[b * 3 + 1] - lift, yc = P[c * 3 + 1] - lift;
+    if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
+    T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
+  }
+  return (x: number, y: number, z: number) => {
+    const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
+    let best = -1;
+    for (let i = 0; i < T.length; i += 9) {
+      // ray (cx, y, cz) + t (dx, 0, dz) against the triangle (Möller–Trumbore)
+      const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
+      const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < 1e-14) continue;
+      const inv = 1 / det, sx = s.cx - T[i], sy = y - T[i + 1], sz = s.cz - T[i + 2], u = (sx * px + sy * py + sz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (tt > 0.01 && tt < 0.12 && tt > best) best = tt;
+    }
+    return best > 0 ? { r: best, cx: s.cx, cz: s.cz } : s;
+  };
+}
 /** Radial profile of our neck (pre-lift), for stitching the head's neck ring onto our body. */
 export function neckProfile(pos: Float32Array, joints: Float32Array, y0: number, y1: number, ring?: (x: number, z: number) => number) { return neckSampler(neckProfileData(pos, joints, y0, y1, ring)); }
 
@@ -333,9 +366,15 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // (ICT: 14 mm, with the thin-window profile; our neck's teeth above it are tucked in by assemble)
       const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : 0.014) : 0.025;
       const rb = fit.ringY(p[0], p[2]), w = sm(rb + band, rb, p[1]);
+      // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
+      // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
+      const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
+        // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
+        // on it as a flat skin plate (cast close-ups, board 89 'collar plate'; ?collartuck= mm, 0 = off)
+        const tuck = packed ? COLLAR_TUCK * sm(rb + 0.009, rb, p[1]) : 0;
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const tr = d + (r + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, p[1], cz + (dz / d) * tr]; }
       }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];

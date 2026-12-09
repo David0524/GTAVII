@@ -21,8 +21,10 @@ if (!base) {
   server = spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'pipe' });
   base = `http://localhost:${port}`;
   await new Promise<void>((res, rej) => {
-    const t = setTimeout(() => rej(new Error('vite did not start')), 60000);
-    server!.stdout!.on('data', (d: Buffer) => { if (/Local:/.test(d.toString())) { clearTimeout(t); res(); } });
+    let log = '';
+    const t = setTimeout(() => rej(new Error('vite did not start: ' + log.slice(-400))), 180000);
+    const on = (d: Buffer) => { log += d.toString(); if (/Local:/.test(log.replace(/\x1b\[[0-9;]*m/g, ""))) { clearTimeout(t); res(); } };
+    server!.stdout!.on('data', on); server!.stderr!.on('data', on);
   });
 }
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

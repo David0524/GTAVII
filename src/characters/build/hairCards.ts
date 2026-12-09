@@ -234,8 +234,10 @@ function styleFor(style: HairStyle, ff: FaceFrame, app: Appearance, neckY: numbe
     case 'setCurls': return {
       ...base, fringe: 0.035,
       flow: (p, root) => (root[2] > 0.2 * r && root[1] > 0 ? combed(p) : falling(p, 0.5)),
-      len: [0.08, 0.14 * Math.max(0.8, L)], cut: () => mouthY + 0.008, vol: (root) => (0.018 + 0.014 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
-      lift: (t) => 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1)), count: 480, wave: 0.0045, waveL: [0.012, 0.02],
+      // set and sprayed: short, dense, in neat regular waves, ends turned under at the ear (oversight board 88: 'a short,
+      // set 1970s perm, dense'; it read as frizz with long loose strands)
+      len: [0.065, 0.105 * Math.max(0.8, L)], cut: () => mouthY + 0.022, vol: (root) => (0.012 + 0.012 * sm(-0.2 * r, 0.7 * r, root[1])) * V,
+      lift: (t) => (t < 0.7 ? 0.35 + 0.3 * Math.sin(Math.PI * t / 0.7) : 0.35 * (1 - (t - 0.7) / 0.3)), count: 640, wave: 0.005, waveL: [0.015, 0.016],
     };
     // smooth chin-length pageboy: full bangs, the ends turned under (lift drops to the surface at the tip)
     case 'pageboy': return {
@@ -303,7 +305,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const rng = new Rng((app.seed ^ 0x9e3779b9) >>> 0);
   const partX = app.hair.parting * 0.028 * (ff.eyeDist / 0.064);
   const c = map.c, r = ff.headRadius;
-  const hatLine = outfit.hat ? ff.browY + 0.03 * (ff.eyeDist / 0.064) : Infinity;
+  const hatLine = outfit.hat && outfit.hat.kind !== 'pillbox' ? ff.browY + 0.03 * (ff.eyeDist / 0.064) : Infinity;
   const thinCrown = app.hair.thinning > 0.6 && style !== 'combOver';
   // narrower, more numerous cards (each carries ~35 textured strands): wide cards read as flat
   // ribbons; the same coverage from 0.62x width and 1.6x count breaks the mass into clumps
@@ -338,7 +340,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const K = Math.max(4, Math.round((w0 / 0.0006) * (style === 'slick' ? 0.8 : 1) * SDENS));
     const sw0 = 0.00055 * (1 + 0.6 * light); // white hair: a little wider (alpha carries the softness)
     // combed-back styles (a bun, slicked hair) lie against the head in smooth clumps; others keep some frizz and depth
-    const sleek = style === 'updo' || style === 'slick' || style === 'ponytail';
+    const sleek = style === 'updo' || style === 'slick' || style === 'ponytail' || style === 'setCurls'; // a roller set is sprayed in place
     const tight = style === 'slick' ? 0.25 : sleek ? 0.75 : 0.5 + 0.3 * rng.next(); // how much the clump narrows at the tip
     for (let k = 0; k < K; k++) {
       const ax = rng.range(-0.5, 0.5), dz = rng.range(-0.5, 0.5) * w0 * (sleek ? 0.15 : 0.45);

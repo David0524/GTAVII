@@ -17,7 +17,15 @@ const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, 
 
 interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: number) => number; density: (w: number) => number; freq: number; clump: 0 | 2; brow: boolean }
 
-export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number, lod = 0) {
+/**
+ * The opaque hair cap under our own hair on a baked head: one layer 1.2 mm off the head's own scalp (its baked hair
+ * weight), the hair's colour in shadow, solid except for a soft edge at the hairline. Strands and cards on top carry
+ * the look; the cap makes sure no scalp shows between them from any angle (oversight, board 89).
+ */
+export function scalpCapMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) {
+  return scalpHairMesh(h, fit, app, skeleton, bindMatrix, lift, 0, true);
+}
+export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number, lod = 0, cap = false) {
   if (!h.hair) return null;
   const coily = /afro|curly/.test(app.hair.style) || app.hair.texture > 0.7;
   const lm = h.meta.landmarks, eyeY = (lm.LEye[1] + lm.REye[1]) / 2;
@@ -34,7 +42,9 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   // brows: ~1 mm of short straight strands
   // (both: triangles touching the mask are kept, density tapers to 0 at its edge: no hard cut) lying along the arc (LOD 0-1 only)
   if (h.brow && lod <= 1) specs.push({ w: h.brow, layers: 2, thick: (_u, w) => 0.0012 * w, density: (w) => w ** 1.5 * 0.85, freq: 5200, clump: 0, brow: true });
-  const col = lin(app.hair.color), tip = col.map((c) => Math.min(1, c * 1.25 + 0.02));
+  if (cap) specs.splice(0, specs.length, { w: h.hair, layers: 1, thick: () => 0.0024, density: (w) => Math.min(1.2, w * 3), freq: 1800, clump: 0, brow: false });
+  const grey0 = [0.72, 0.7, 0.67].map((c) => c ** 2.2 / 0.72 ** 1.2);
+  const col = cap ? lin(app.hair.color).map((c, i) => (c + (grey0[i] - c) * app.hair.grey) * 0.45) : lin(app.hair.color), tip = cap ? col : col.map((c) => Math.min(1, c * 1.25 + 0.02));
   const hc = lm.Head;
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
   for (const sp of specs) {
@@ -50,7 +60,7 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
         const w = hw[v] / 255;
         const x = h.pos[v * 3], y = h.pos[v * 3 + 1], z = h.pos[v * 3 + 2];
         const up = Math.min(1, Math.max(0, (y - eyeY) / 0.11));
-        const off = sp.thick(up, w) * (0.12 + 0.88 * hl);
+        const off = cap ? sp.thick(up, w) : sp.thick(up, w) * (0.12 + 0.88 * hl);
         const p = fit.map(x + h.nrm[v * 3] * off, y + h.nrm[v * 3 + 1] * off, z + h.nrm[v * 3 + 2] * off);
         out.P.push(p[0], p[1] + lift, p[2]);
         for (let c = 0; c < 3; c++) { out.N.push(h.nrm[v * 3 + c]); out.CA.push(col[c]); out.CB.push(tip[c]); }
@@ -59,8 +69,8 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
         // Brows: strands run along the arc, so v (the long axis of the strand noise) follows x
         if (sp.brow) out.UV.push((y - eyeY) * fit.s * 3, Math.abs(x - hc[0]) * fit.s);
         else out.UV.push(Math.atan2(x - hc[0], z - hc[2]) * 0.09 * fit.s, (hc[1] + 0.09 - y) * fit.s);
-        out.M0.push(hl, sp.density(w), sp.freq, sp.brow ? 0.1 : app.hair.texture);
-        out.M1.push(KIND.hair, 0, app.hair.grey, sp.clump);
+        out.M0.push(cap ? 0 : hl, sp.density(w), sp.freq, sp.brow ? 0.1 : app.hair.texture);
+        out.M1.push(KIND.hair, 0, cap ? 0 : app.hair.grey, sp.clump);
       }
       for (const k of tri) out.I.push(base + at.get(k)!);
     }

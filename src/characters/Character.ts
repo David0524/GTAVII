@@ -15,8 +15,8 @@ import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh } from './heads/scalpHair';
-import { neckProfile, neckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { scalpHairMesh, scalpCapMesh } from './heads/scalpHair';
+import { neckProfile, neckSampler, builtNeckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
@@ -67,6 +67,8 @@ export const SIT_CLIP = /^(Sitting_|sit_)/;
 /** Foot IK ignores ground hits more than this above the character's base (m). */
 export const FOOT_IK_MAX_STEP = 0.45;
 
+/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
+const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
@@ -155,7 +157,7 @@ export class Character {
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: 0.022 } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...mg } : mg);
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...mg } : mg);
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
@@ -188,8 +190,11 @@ export class Character {
       }
       if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
     }
+    if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
-    const hopts = { neck: this.rbNeck ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
+    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : this.rbNeck;
+    const hopts = { neck: neckS ?? undefined, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { const hh = headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
@@ -198,14 +203,18 @@ export class Character {
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
+        hair.name = 'hair';
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
+        // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
     const far = merge ? this.meshes.find((m) => m.name === 'headHair') ?? this.meshes[this.meshes.length - 1] : hair;
     if (this.asm.hairNear && far && !(typeof location !== 'undefined' && location.search.includes('nostrandlod'))) {
       const near: THREE.SkinnedMesh = merge ? headWithHairMesh(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : hairSkinnedMesh(this.asm.hairNear, skeleton, main.bindMatrix);
+      near.name = 'hairNear';
       this.meshes.push(near);
       near.visible = false;
       let useNear = false;

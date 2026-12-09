@@ -66,7 +66,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -82,6 +82,10 @@ export interface Outfit {
   hosiery: number;
   hat: HatDesc | null;
   glasses: GlassesDesc | null;
+  /** dress gloves over the hands (cast sheets: 'white gloves'): the hand skin drawn as cloth in this colour */
+  gloves?: string | null;
+  /** handbag colour from the sheet ('black handbag'); else by seed */
+  bagColor?: string | null;
   /** Carried props (ids from wardrobe/props.ts). */
   props: string[];
   uniform: string | null;
