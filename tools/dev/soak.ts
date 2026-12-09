@@ -29,7 +29,7 @@ try {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
   const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0)} s] ${m}`);
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30`, { waitUntil: 'domcontentloaded' }); prog('loaded');
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30${process.env.SOAK_QS ?? ""}`, { waitUntil: 'domcontentloaded' }); prog('loaded');
   await page.waitForFunction(() => (window as any).__T74); prog('engine up');
   await page.evaluate(async () => {
     const T = (window as any).__T74, w = (ms: number) => new Promise((r) => setTimeout(r, ms));
