@@ -961,6 +961,69 @@ Strip: docs/herald_corner_round2_strip.jpg, street level by the subway rail, bef
 
 vs GTA V / VI / RDR2: GTA V's ambient peds never queue at corners at all (they spawn round you and wander); RDR2's Saint Denis crowds do push past each other with shoulder checks, which is what "excuse me" approximates. Herald now reads as a moving crowd that waits at the kerb, closer to RDR2 than GTA V. GTA VI's dense Vice City crowds are the bar: we still have one walking line per sidewalk side and no shoulder-turn animation when easing past.
 
+## Madison Sq at 20:20: the "parade line" was a deadlock, not a queue
+
+**What it was.** Seed 7, 20:20, crosswalk 589 (park side of Madison Sq): the line along the park-edge sidewalk
+(edge 366) grew to 59 waiting with a 108 s longest wait, and the Walk phase didn't drain it. Two causes:
+1. **A cab stuck across the crosswalk for 107 s.** Its turning path (connector 1045) runs alongside the crosswalk
+   for about 8 m, at a shallow angle. People stepped out after it entered. It stopped for them, and they stopped
+   for it, with its nose half a metre from them. Both sides waited for ever.
+2. **Crosswalk starvation.** In the Walk phase, any car on a turning path over the crosswalk that hadn't
+   passed it yet held everyone at the kerb. With a steady stream of turning traffic, the Walk sign came and went
+   with nobody crossing.
+
+**Fixes (src/sim/peds.ts):**
+- People in the road facing a car stopped in the intersection (stopped more than 1.5 s, on a turning path,
+  not at the very end of the crosswalk) step out round the near end of it, then back onto the crosswalk.
+  Cars at the kerb don't count.
+- In the Walk phase, a car on the turning path now holds people back only if it is on the crosswalk or can't stop
+  short of it. A slow turner further back yields and stops at the crossing (it already stopped for people within
+  3.2 m of the crossing).
+- **Queue cap.** People waiting per crosswalk are counted each step (`S.cwWait`). From the 7th waiter on, each
+  extra one costs the crosswalk 1.0 in the choice of way. People stalled behind the crowd choose again every
+  second, so newcomers go on round the block instead of joining a line 50 deep. Errands that need that
+  crosswalk still go.
+- **Population governor.** Subway exits, bus and cab drop-offs, and scenes all added people without checking the
+  hour's target, and nobody ever left. At 23:00 there were 276 people against a target of 140. Now:
+  - over 108% of the target, ordinary walkers out of sight (more than 30 m away, out of the view cone) go home;
+  - drop-off spawns stop at 115%.
+
+**Numbers (seed 7, 20:20, `prof/mad2`, 200 s; crosswalk 589):**
+
+| | c749195d | now |
+|---|---|---|
+| longest line waiting | 59 | 16 |
+| longest wait | 108 s | ~80 s (one full Don't Walk) |
+| Walk phase drains the line | no (stuck cab; then 0 crossing on a Walk) | yes, every cycle |
+| cab stopped on the crosswalk | 107 s | none |
+
+**Crowd by hour** (seed 7, people within 60 m of the Madison Sq spawn, mean of samples from 60–120 s):
+
+| hour | 08:00 | 12:30 | 17:30 | 20:20 | 23:00 |
+|---|---|---|---|---|---|
+| all people / hour's target (c749195d) | | 340/340 | | 285/260 | 276/140 |
+| all people / hour's target (now) | 400/400 | 340/340 | 400/400 | 260/260 | 145/140 |
+| within 60 m (c749195d) | 217 | 182 | 197 | 178 | 157 |
+| within 60 m (now) | 217 | 171 | 197 | 132 | 107 |
+
+**Red tops.** The sim hands out outfit variants evenly: 17–29 archetype/state mixes and about 250 distinct variants
+within 60 m, with no variant more than 7 times. Garment colour is set in the crowd renderer: `crowdMaterial` rotates
+each template's base colour by only ±0.45 rad (`iC.x`). So a template with a red base top always reads red-ish,
+whatever the variant. Passed to characters: widen the top's hue range, or pick tops from a period palette per
+variant.
+
+**Before/after (same camera, 20:20 + 70 s):** `docs/madison_queue_before_after.jpg`. In the before frame, a car
+is stopped across the crosswalk in the foreground. The 3x crops show the park-edge line.
+
+**vs GTA V / VI / RDR2.**
+- **GTA V:** peds and cars do mutually block at junctions; the game hides it by despawning stuck cars out of view.
+  Here nothing is despawned in view: the people walk round the car, the way people do.
+- **GTA VI (as shown):** its crowds read as dense but self-clearing. The queue cap gives the same read here: a
+  corner crowd of about a dozen, then people go the other way.
+- **RDR2:** town density follows the time of day strongly (Saint Denis empties at night). The governor now makes
+  11 pm here a third of rush hour across the whole crowd, and about half near the camera, which is weighted to
+  stay fuller.
+
 ## Pose census: the "fallen" walkers were eating (spawn camera, 18:45)
 
 Oversight's frames showed one ped tipped nearly horizontal mid-walk and two folded double at the crosswalk.
