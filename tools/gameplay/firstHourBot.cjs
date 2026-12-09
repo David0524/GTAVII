@@ -222,7 +222,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         await sleep(700);
         if (Date.now() - lastT > 3500) {
           const np = await pos(); const moved = Math.hypot(np[0] - last[0], np[1] - last[1]);
-          if (moved < 1.5) { stuck++; const side = stuck % 2 ? 'd' : 'a'; await p.keyboard.up('w'); await p.keyboard.down(side); await tap('Space'); await sleep(1300); await p.keyboard.up(side); await p.keyboard.down('w'); }
+          if (moved < 1.5) { stuck++; /* a widening search round the obstacle (a parked car across a doorway is 5.4 m): two tries right, two left, each longer */ const side = Math.floor((stuck - 1) / 2) % 2 ? 'a' : 'd', ms = Math.min(4000, 1300 + 700 * (stuck - 1)); await p.keyboard.up('w'); await p.keyboard.down(side); await tap('Space'); await sleep(ms); await p.keyboard.up(side); await p.keyboard.down('w'); }
           last = np; lastT = Date.now();
         }
       }
