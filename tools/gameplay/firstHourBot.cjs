@@ -311,7 +311,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
       if (o.type === 'talk') notes += `; context ${await useContext(/talk|greet/)}`;
       await sleep(2000); await handleModals();
-      const started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+      let started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+      if (started !== true) {
+        // it should have begun at its marker: a FAIL with the facts, then begin it by debug so the rest of the hour gets played
+        const why = await ev((id) => { const m = window.__T74.missions, d = m.missions.get(id), hp = m.host.player(), at = m.where(d.start.at ?? d.start.marker); return { status: m.status(id), hostPlayer: [Math.round(hp.x), Math.round(hp.z)], body: [Math.round(window.__T74.player.pos.x), Math.round(window.__T74.player.pos.z)], at: at && [Math.round(at.x), Math.round(at.z)] }; }, o.mission);
+        await step(`M${num} start: ${o.title}`, false, `${notes}; did not begin at its marker: ${JSON.stringify(why)}`, { owner: 'engine (mission start)' });
+        await ev((id) => { const m = window.__T74.missions; m.begin(m.missions.get(id)); }, o.mission);
+        await sleep(2000); started = await ev((id) => window.__T74.missions?.active?.def.id === id, o.mission);
+        await step(`M${num} begun by debug`, started === true, 'missions.begin (bot fallback, not a player action)');
+        continue;
+      }
       await step(`M${num} start: ${o.title}`, r.ok && started, notes);
       continue;
     }
