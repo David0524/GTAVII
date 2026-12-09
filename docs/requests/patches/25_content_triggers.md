@@ -1,4 +1,4 @@
-# Request 25: narrative's trigger files in the live game (gameplay side done: 78c76f2a, wiring helper 2c… see the commit below)
+# Request 25: narrative's trigger files in the live game (gameplay side: 78c76f2a rules and floor, de62df3e wiring helper)
 Gameplay owns the rules (conditions, cooldowns, the overhear real-time floor) and the routing
 (`src/gameplay/integration/contentTriggers.ts`, tested in `content_triggers.test.ts`). The engine needs one call, made
 once both `missions` (MissionRuntime) and `gp` (gameplay) exist, e.g. next to the MissionGlue setup in `main.ts`:
