@@ -255,6 +255,7 @@ const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
+const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -355,6 +356,37 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
     return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn } : s;
   };
 }
+/**
+ * The innermost garment surface along the same horizontal ray from the neck axis (0: none), so a baked head's neck can
+ * be tucked inside a collar: wider than ours above the stitched band, it swallowed the shirt collar's upper part and
+ * their intersection read as a saw-tooth collar edge (Marjorie, boards 109-110).
+ */
+export function garmentNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>) {
+  const P = g.position, I = g.index, T: number[] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    if (g.m1[a * 4] === 0 && g.m1[b * 4] === 0 && g.m1[c * 4] === 0) continue; // garments only
+    const ya = P[a * 3 + 1] - lift, yb = P[b * 3 + 1] - lift, yc = P[c * 3 + 1] - lift;
+    if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
+    T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
+  }
+  return (x: number, y: number, z: number) => {
+    const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
+    let best = Infinity;
+    for (let i = 0; i < T.length; i += 9) {
+      const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
+      const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < 1e-14) continue;
+      const inv = 1 / det, sx = s.cx - T[i], sy = y - T[i + 1], sz = s.cz - T[i + 2], u = (sx * px + sy * py + sz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (tt > 0.01 && tt < 0.12 && tt < best) best = tt;
+    }
+    return { r: best < Infinity ? best : 0, cx: s.cx, cz: s.cz };
+  };
+}
 /** Radial profile of our neck (pre-lift), for stitching the head's neck ring onto our body. */
 export function neckProfile(pos: Float32Array, joints: Float32Array, y0: number, y1: number, ring?: (x: number, z: number) => number) { return neckSampler(neckProfileData(pos, joints, y0, y1, ring)); }
 
@@ -366,6 +398,8 @@ export interface HeadMeshOpts {
   hairTight?: number;
   /** Drop the head's own hair/lash cards (our strand cards are drawn instead). */
   noCards?: boolean;
+  /** the innermost garment surface round the neck (garmentNeckSampler): the head's neck is tucked inside a collar */
+  collar?: ReturnType<typeof garmentNeckSampler>;
 }
 
 /** The head as one skinned draw on the character's skeleton. */
@@ -398,6 +432,12 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
         if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? (o.neck(p[0], y2, p[2]) as { n?: number[] }).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
+    }
+    // inside a collar: where the head's neck lies outside a garment's inner surface (and less than 6 cm above the ring),
+    // it goes COLLAR_GAP inside it, so the collar's edge is drawn over skin instead of cutting through it (?collargap=0 off)
+    if (o.collar && COLLAR_GAP > 0 && !h.kind[v] && (h.meta as { packed?: boolean }).packed) {
+      const rb = fit.ringY(p[0], p[2]);
+      if (p[1] < rb + 0.06) { const c = o.collar(p[0], p[1], p[2]); if (c.r > 0) { const dx = p[0] - c.cx, dz = p[2] - c.cz, d = Math.hypot(dx, dz) || 1; if (d > c.r - COLLAR_GAP) { const tr = c.r - COLLAR_GAP; p = [c.cx + (dx / d) * tr, p[1], c.cz + (dz / d) * tr]; } } }
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
   }

@@ -2410,3 +2410,8 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - **Rejected.** A tighter 0.95 cap round the whole neck removed the wedge entirely, but opened 16 head and 11 body edges on Mi-sook.
   - **Things that did not help.** A pull-in above the band (it cracked the neck), capping the 10 mm drop's flare, and limiting the keep-neck radius.
   - **Tests.** Seam tests unchanged: Marjorie, Mi-sook and Odessa have 0 edges; Albertine 2 body edges (known); Mei-lin 4 (known). Albertine's tone ΔE is 5.19, down from 6.6.
+- **Marjorie's saw-tooth collar (boards 109–110).**
+  - **Cause.** With the head hidden (`?nohead`), the shirt collar stands much higher. Above the stitched band, the ICT head's neck is wider than ours and swallowed the collar's upper part. The saw-tooth was the line where they intersect.
+  - **Fix.** `garmentNeckSampler` finds the innermost garment surface along the same rays from the neck axis. Head neck vertices outside it (less than 6 cm above the ring) go 1.5 mm inside it (`?collargap=`, 0 = off). The collar's edge is now drawn over skin.
+  - **Result.** The front collar line is smooth. A short jagged stretch remains at the left end in the 3/4 view.
+  - **Tests.** Seams: 5 pass, 5 known todo, no change.
