@@ -17,6 +17,7 @@ import { coreLayout } from '../../layout';
 import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
+import { wallGrime, wornLane, paperLitter } from './pennDress';
 
 const GREEN = tint(M.dadoHall, '#9aa88a');        // institutional two-tone: green dado, cream above
 const CREAM = tint(M.plasterCream, '#ddd4b4');
@@ -82,7 +83,7 @@ export function genStationHouse(c: GenCtx) {
   k.floor(x0, zHall0, x1, zHall1, 0, tint(M.lino, '#6a6250')); k.ceiling(x0, zHall0, x1, zHall1, H, M.ceilingPlaster);
   k.wall(x1, zHall0, x1, zHall1, 0, H, GREEN, 1); k.wall(x0, zHall1, x0, zHall0, 0, H, GREEN, 1);
   FS.fsWanted1971(k, x1 - 0.02, 1.6, (zHall0 + zHall1) / 2, -1, 0);   // foreshadow: the faded 1971 wanted poster
-  P.fluorescent(k, xMid, (zHall0 + zHall1) / 2, H, 1.22, 1.6, Math.PI / 2, r.chance(0.3) ? 1 : 0);
+  P.fluorescent(k, xMid, (zHall0 + zHall1) / 2, H, 1.22, 1.1, Math.PI / 2, 0);
   // stairs to the squad room: a locked door at the corridor end
   k.door(`${u.id}:squad_stairs`, x1 - 0.1, 0, zHall0 + 0.35, 0.9, 2.1, Math.PI / 2, 1, { locked: true, cellA: hall, cellB: -1, mat: tint(M.paintBrown, '#4a3a2a'), key: 'key.precinct.squad' });
   // back wall with doors into booking (left), muster (right) and property (right, small)
@@ -123,7 +124,7 @@ export function genStationHouse(c: GenCtx) {
   k.bbox(x0 + 2.6, 1.5, rear0 + 2.8, 0.13, 0.1, 0.11, 0, M.black, 0.015);   // mugshot camera
   k.marker('service', x0 + 2.0, 0, zc - 2.2, 'booking desk (arrests are processed here)');
   k.marker('hide', x0 + 0.4, 0, zc - 0.4, 'behind the fingerprint stand');
-  for (let z = rear0 + 1.5; z < zc - 0.5; z += 2.8) P.fluorescent(k, (x0 + xBook1) / 2, z, H, 1.22, 2.6, 0, r.chance(0.25) ? 1 : 0);
+  for (let z = rear0 + 1.5; z < zc - 0.5; z += 2.8) P.fluorescent(k, (x0 + xBook1) / 2, z, H, 1.22, 2.2, 0, z > rear0 + 2 && z < rear0 + 5 ? 1 : 0);   // v3 art pass: one tube dead, the rest dimmer (pools from the lamps below)
   P.bareBulb(k, x0 + cw / 2, zEnd - cellD / 2, H, 0.8); P.bareBulb(k, x0 + cw * 1.5, zEnd - cellD / 2, H, 0.8);
 
   // ------------------------------------------------ muster room
@@ -135,7 +136,7 @@ export function genStationHouse(c: GenCtx) {
   const mw = xProp0 - xBook1;
   k.at(0, () => {
     G.bb(k, { x: xBook1 + mw / 2, z: zEnd - 0.7, yaw: Math.PI }, -0.3, 0, -0.25, 0.3, 1.15, 0.25, M.woodDark, 0.02, { collide: 'cover' }); // lectern
-    for (let z = rear0 + 1.0; z < zEnd - 1.8; z += 0.9) for (let x = xBook1 + 0.6; x < xProp0 - 0.4; x += 0.6) if (!r.chance(0.15)) G.dinetteChair(k, { x, z, yaw: Math.PI }, M.paintGrey);
+    for (let z = rear0 + 1.0, zi = 0; z < zEnd - 1.8; z += 0.9, zi++) for (let x = xBook1 + 0.6, xi = 0; x < xProp0 - 0.4; x += 0.6, xi++) if (!r.chance(0.15) && !(k.low && (xi + zi) % 2)) G.dinetteChair(k, { x, z, yaw: Math.PI }, M.paintGrey);
   });
   k.box(xBook1 + 0.5, 1.1, zEnd - 0.03, xProp0 - 0.5, 2.1, zEnd - 0.02, tint(M.paintDarkGreen, '#2a3a2a'), { occlude: false }); // roll-call board
   k.artSlot('notice', xBook1 + mw / 2, 1.6, zEnd - 0.04, Math.max(0.8, mw - 1.2), 0.9, 0, -1);
@@ -149,11 +150,11 @@ export function genStationHouse(c: GenCtx) {
   k.wall(xProp0, zEnd, xProp0, rear0, 0, H, GREEN, 1); // faces +x, into the property room
   // wire-mesh cage across the room with a pass-through counter; steel shelves of envelopes and tagged evidence behind
   const zCage = rear0 + 1.4;
-  for (let x = xProp0 + 0.05; x < x1; x += 0.1) k.tube([x, 1.1, zCage], [x, 2.6, zCage], 0.004, M.steel, 4);
+  for (let x = xProp0 + 0.05; x < x1; x += k.low ? 0.2 : 0.1) k.tube([x, 1.1, zCage], [x, 2.6, zCage], 0.004, M.steel, k.low ? 3 : 4);   // Low: half the wires (phone budget)
   k.tube([xProp0, 2.6, zCage], [x1, 2.6, zCage], 0.02, M.steel, 6);
   k.box(xProp0, 0, zCage - 0.3, x1, 1.05, zCage + 0.05, M.woodDark, { collide: 'cover' });
   k.collider({ c: [(xProp0 + x1) / 2, 1.8, zCage], h: [(x1 - xProp0) / 2, 0.8, 0.02], yaw: 0 });
-  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'boxes', h: 2.2 }); });
+  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'boxes', h: 2.2, levels: k.low ? 4 : 5, fill: k.low ? 0.6 : 0.85 }); });
   k.marker('deposit_box', (xProp0 + x1) / 2, 1.05, zCage - 0.15, 'property clerk (claim / impound)');
   k.marker('stash', x1 - 0.4, 0, zEnd - 0.3, 'evidence bin, bottom shelf');
   k.slot('property_clerk', (xProp0 + x1) / 2, 0, zCage + 0.5, Math.PI);
@@ -187,7 +188,7 @@ export function genStationHouse(c: GenCtx) {
   });
   // the public side: palms gone dusty, sand urns, a water cooler, a pamphlet rack, the rail gates' posts with brass caps
   k.at(0, () => {
-    for (const [px, pz] of [[x0 + 0.5, WALL_T + 0.5], [x1 - 0.5, zDesk - 0.6]] as [number, number][]) C.pottedPalm(k, px, pz, tint(M.enamelWhite, '#a89878'), 1.5);
+    for (const [px, pz] of [[x1 - 0.5, WALL_T + 0.5], [x1 - 0.5, zDesk - 0.6]] as [number, number][]) C.pottedPalm(k, px, pz, tint(M.enamelWhite, '#a89878'), 1.5);
     for (const ux of [x0 + W * 0.3, x1 - W * 0.3]) { k.cyl(ux, 0, zDesk - 1.1, 0.14, 0.05, M.steel, 10); k.cyl(ux, 0.05, zDesk - 1.1, 0.05, 0.6, M.steel, 8); k.cyl(ux, 0.65, zDesk - 1.1, 0.15, 0.05, M.steel, 12, { r1: 0.12 }); k.cyl(ux, 0.7, zDesk - 1.1, 0.12, 0.005, tint(M.concrete, '#c8c0b0'), 10); }
     { const wx = x1 - 0.4, wz = WALL_T + 4.0; if (wz < zDesk - 1.0) { G.bb(k, { x: wx, z: wz, yaw: Math.PI / 2 }, -0.16, 0, -0.16, 0.16, 0.95, 0.16, M.enamelCream, 0.02, { collide: 'cover' }); k.cyl(wx, 0.95, wz, 0.13, 0.42, tint(M.glass, '#9ab0c0'), 10); for (let q = 0; q < 4; q++) k.cyl(wx - 0.18, 0.75 + q * 0.02, wz, 0.03, 0.09, tint(M.paper, '#f0ece0'), 6); } }
     G.bb(k, { x: x0 + 0.15, z: WALL_T + 4.0, yaw: -Math.PI / 2 }, -0.3, 0.9, -0.05, 0.3, 1.6, 0.05, OAK, 0.01, { occlude: false });   // pamphlet rack
@@ -236,4 +237,52 @@ export function genStationHouse(c: GenCtx) {
   P.wallClock(k, (x0 + xBook1) / 2, 2.8, rear0 + 0.05, 0, 1);
   for (let y = 0.3; y < 2.1; y += 0.15) k.box(xBook1 - 0.035, y, rear0 + 0.8, xBook1 - 0.03, y + 0.008, rear0 + (Math.round(y / 0.15) % 2 ? 1.0 : 1.4), M.black, { occlude: false });   // height chart rules
   wallBreakup(k, x0, zc - 0.1, x0, rear0, 1, 0, 0, H, { pilaster: GREEN, panel: GREEN, cornice: tint(M.plasterCream, '#d8ccb0'), panels: false, every: 3 });
+
+  // ------------------------------------------------ art pass v3 (9 Dec, Arden/Herald grammar): pools and dark corners, grime,
+  // wear, lived-in clutter, parody signage
+  const LAMPG = tint(M.enamelGreen, '#2e4a32'), SMOKE = tint(M.concrete, '#3a3630');
+  // booking: a gooseneck lamp throwing a pool on the desk, warm caged pools in the cells, the far corners left dark
+  k.use(book);
+  { const lx = x0 + 2.45, lz = zc - 1.1; k.cyl(lx, 0.76, lz, 0.07, 0.02, LAMPG, 10); k.tube([lx, 0.78, lz], [lx - 0.05, 1.1, lz + 0.05], 0.01, M.chrome, 5); k.tube([lx - 0.05, 1.1, lz + 0.05], [lx - 0.25, 1.18, lz + 0.12], 0.01, M.chrome, 5);
+    k.cyl(lx - 0.27, 1.06, lz + 0.13, 0.11, 0.13, LAMPG, 10, { r1: 0.05 }); k.light(lx - 0.27, 1.02, lz + 0.13, [1, 0.84, 0.56], 3.2, 'shade');
+    k.record('lamp_shade', lx - 0.38, 1.06, lz + 0.02, lx - 0.16, 1.19, lz + 0.24); }
+  for (let q = 0; q < 2; q++) k.light(x0 + cw * (q + 0.5), H - 0.5, zEnd - cellD / 2, [1, 0.8, 0.55], 2.2, 'shade');
+  // the desk: an ashtray heaped with butts, cold coffee, the mugshot letter board waiting for the next number
+  k.cyl(x0 + 1.45, 0.76, zc - 1.0, 0.07, 0.02, tint(M.glass, '#8a9a8a'), 10);
+  for (let q = 0; q < 6; q++) { const a = q * 1.1; k.tube([x0 + 1.45 + Math.cos(a) * 0.03, 0.785, zc - 1.0 + Math.sin(a) * 0.03], [x0 + 1.45 + Math.cos(a) * 0.065, 0.79, zc - 1.0 + Math.sin(a) * 0.065], 0.005, tint(M.paper, q % 2 ? '#e8e0c8' : '#c8a070'), 4); }
+  k.cyl(x0 + 2.2, 0.76, zc - 1.05, 0.04, 0.09, tint(M.enamelWhite, '#e0dccc'), 8);
+  k.box(x0 + 1.55, 0.76, zc - 1.3, x0 + 1.85, 0.78, zc - 1.2, M.black, { occlude: false }); for (let q = 0; q < 6; q++) k.box(x0 + 1.58 + q * 0.045, 0.78, zc - 1.27, x0 + 1.61 + q * 0.045, 0.782, zc - 1.23, tint(M.paper, '#f0f0e8'), { occlude: false });
+  // grime: a dirt band at the skirting, water streaks under the window line; scuffed lanes door -> desk -> cells
+  wallGrime(k, x0, zc - 0.1, x0, rear0 + 0.1, 1, 0, 0, H, 4);
+  wallGrime(k, xBook1, rear0 + 0.1, xBook1, zc - 0.1, -1, 0, 0, H, 3);
+  wornLane(k, dBook + 0.45, rear0 + 0.3, x0 + 2.0, zc - 2.0, 0.9, 0);
+  wornLane(k, x0 + 2.0, zc - 2.0, x0 + cw, zc - 0.4, 0.8, 0);
+  // the cells: scratched initials and tally marks on the side walls, butts and a crushed cup on the floor
+  for (let q = 0; q < 2; q++) { const a = x0 + q * cw, wx = q === 0 ? a + 0.002 : a + cw - 0.002, sx = q === 0 ? 1 : -1;
+    for (let t = 0; t < 7; t++) k.box(Math.min(wx, wx + sx * 0.003), 1.1 + (t % 2) * 0.01, zc + 0.6 + t * 0.035, Math.max(wx, wx + sx * 0.003), 1.24, zc + 0.612 + t * 0.035, SMOKE, { occlude: false });
+    k.box(Math.min(wx, wx + sx * 0.003), 1.3, zc + 1.1, Math.max(wx, wx + sx * 0.003), 1.48, zc + 1.42, tint(M.concrete, '#4a4438'), { occlude: false });
+    for (let t = 0; t < 5; t++) k.cyl(a + 0.3 + r.range(0, cw - 0.6), 0.001, zc + 0.25 + r.range(0, cellD - 0.7), 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4); }
+  paperLitter(k, x0 + 2.9, 0, zc - 0.7); paperLitter(k, x0 + 0.9, 0, rear0 + 1.8);
+  // signage: a parody-brand calendar by the phone, a toy-drive poster on the cell partition
+  k.box(xBook1 - 0.012, 1.45, rear0 + 4.35, xBook1 - 0.008, 2.05, rear0 + 4.75, tint(M.paper, '#f0ead8'), { occlude: false });
+  k.artSlot('calendar', xBook1 - 0.014, 1.75, rear0 + 4.55, 0.38, 0.58, -1, 0, undefined, 'brand.komodo_color');
+  k.artSlot('poster', x0 + cw + 0.035, 1.6, zc - 0.03 - 0.5, 0.5, 0.7, 0, -1, undefined, 'brand.mercys');
+  // two-tone institutional paint: the green stays below the chair rail, cream gloss above it (the flat one-green read)
+  const paintUp = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number) => { const L = Math.hypot(bx - ax, bz - az); k.quad([ax + nx * 0.003, 1.22, az + nz * 0.003], [bx - ax, 0, bz - az], [0, H - 1.22, 0], [nx, 0, nz], CREAM, { tess: Math.max(1, L / 3) }); };
+  paintUp(x0, zc - 0.05, x0, rear0, 1, 0); paintUp(xBook1, rear0, xBook1, zc - 0.05, -1, 0); paintUp(xBook1, rear0 + 0.003, x0, rear0 + 0.003, 0, 1);
+  // the hall: dimmer tube, a caged work bulb's pool by the board, grime, a mop and pail, butts around the can
+  k.use(hall);
+  { const bx = (dBook + dMuster) / 2; P.bareBulb(k, bx, (zHall0 + zHall1) / 2, H, 0.4); k.light(bx, H - 0.45, (zHall0 + zHall1) / 2 + 0.2, [1, 0.84, 0.6], 2.4, 'shade'); }
+  paintUp(x0, zHall1, x0, zHall0, 1, 0); paintUp(x1, zHall0, x1, zHall1, -1, 0); paintUp(x1, zHall1 - 0.003, x0, zHall1 - 0.003, 0, -1);
+  wallGrime(k, x0, zHall1 - 0.05, x0, zHall0 + 0.05, 1, 0, 0, H, 2);
+  wallGrime(k, x1, zHall0 + 1.4, x1, zHall1 - 0.05, -1, 0, 0, H, 2);
+  wornLane(k, x0 + 0.6, (zHall0 + zHall1) / 2, x1 - 0.6, (zHall0 + zHall1) / 2, 1.0, 0);
+  k.at(0, () => { const mx = x1 - 0.85, mz = zHall1 - 0.3; k.cyl(mx, 0, mz, 0.17, 0.3, tint(M.steel, '#6a6a5e'), 10, { top: false }); k.cyl(mx, 0.27, mz, 0.15, 0.01, tint(M.glass, '#5a5444'), 10); k.tube([mx + 0.05, 0.05, mz], [mx + 0.18, 1.35, mz + 0.05], 0.012, tint(M.wood, '#a88a5a'), 5); k.cyl(mx + 0.05, 0.02, mz, 0.09, 0.12, tint(M.fabricCamel, '#8a8068'), 8); });
+  for (let t = 0; t < 6; t++) k.cyl(x1 - 0.4 + r.range(-0.35, 0.3), 0.001, zHall1 - 0.3 + r.range(-0.4, 0.15), 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4);
+  // the public room: a cigarette machine by the pamphlet rack under a parody tin sign, grime at the rail, a lane to the desk
+  k.use(front);
+  k.at(0, () => P.cigaretteMachine(k, { x: x0 + 0.3, z: WALL_T + 3.15, yaw: -Math.PI / 2 }));
+  k.artSlot('sign', x0 + 0.04, 2.0, WALL_T + 3.15, 0.6, 0.3, 1, 0, undefined, 'brand.marlbrawl');
+  wornLane(k, u.door.t, WALL_T + 0.4, (dx0 + dx1) / 2, zDesk - 0.6, 1.2, 0);
+  for (const gx of [x0 + 0.05, x1 - 0.05]) wallGrime(k, gx, gx < xMid ? zHall0 - 0.2 : WALL_T + 0.2, gx, gx < xMid ? WALL_T + 0.2 : zHall0 - 0.2, gx < xMid ? 1 : -1, 0, 0, 1.2, 0);
 }
