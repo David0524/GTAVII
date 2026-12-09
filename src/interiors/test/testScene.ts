@@ -367,10 +367,11 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
     // gallery only (oversight v3: "one keyhole motif, recoloured"): six 1970s subway-car-card layouts picked by the title
     // hash: type-led, a product bottle, a face illustration, a cigarette pack, an airline sky, a beer glass
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
-    const tag = ['It\'s the real thing in town', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'You\'ve come the long way', 'Fly the friendly way', 'Smoother. Cooler. Yours.', 'Since 1921'][(h >>> 8) % 8];
+    let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
     const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
-    const lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
+    let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
+    if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;
     const fit = (txt: string, maxW: number, px: number, face = sans) => { g.font = face(px); const w = g.measureText(txt).width; if (w > maxW) g.font = face(px * maxW / w); };   // shrink a line to its column
     if (lay === 0) {   // type-led: stacked words, a rule, the tag
@@ -379,8 +380,8 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
       words.forEach((w, i) => g.fillText(w, W * 0.07, H * 0.08 + i * fs * 0.95));
       g.fillStyle = acc; g.fillRect(W * 0.07, H * 0.72, W * 0.5, H * 0.03); g.fillStyle = ink; g.font = sans(H * 0.07); g.fillText(tag, W * 0.07, H * 0.8);
     } else if (lay === 1) {   // product: a soda bottle with a highlight, the name on a banner
-      const bx = W * 0.72; g.fillStyle = acc; g.beginPath(); g.moveTo(bx - W * 0.03, H * 0.1); g.lineTo(bx + W * 0.03, H * 0.1); g.lineTo(bx + W * 0.035, H * 0.28); g.quadraticCurveTo(bx + W * 0.09, H * 0.36, bx + W * 0.08, H * 0.52); g.lineTo(bx + W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.52); g.quadraticCurveTo(bx - W * 0.09, H * 0.36, bx - W * 0.035, H * 0.28); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(bx - W * 0.055, H * 0.45, W * 0.018, H * 0.4); g.fillStyle = P2[0]; g.fillRect(bx - W * 0.08, H * 0.6, W * 0.16, H * 0.1);
+      const bx = W * 0.72; g.fillStyle = title === 'PEP UP' ? '#cfe0d6' : acc; g.beginPath(); g.moveTo(bx - W * 0.03, H * 0.1); g.lineTo(bx + W * 0.03, H * 0.1); g.lineTo(bx + W * 0.035, H * 0.28); g.quadraticCurveTo(bx + W * 0.09, H * 0.36, bx + W * 0.08, H * 0.52); g.lineTo(bx + W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.9); g.lineTo(bx - W * 0.08, H * 0.52); g.quadraticCurveTo(bx - W * 0.09, H * 0.36, bx - W * 0.035, H * 0.28); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(bx - W * 0.055, H * 0.45, W * 0.018, H * 0.4); g.fillStyle = title === 'PEP UP' ? acc : P2[0]; g.fillRect(bx - W * 0.08, H * 0.6, W * 0.16, H * 0.1);
       g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; fit(tag, W * 0.56, H * 0.08); g.fillText(tag, W * 0.06, H * 0.62); drawTitle = false; fit(title, W * 0.56, H * 0.15); g.fillText(title, W * 0.06, H * 0.38);
     } else if (lay === 2) {   // face illustration: a woman in profile, hair, lips, the name beside her
       const fx = W * 0.32; g.fillStyle = '#e8b890'; g.beginPath(); g.ellipse(fx, H * 0.46, H * 0.2, H * 0.27, 0, 0, Math.PI * 2); g.fill();

@@ -40,7 +40,9 @@ export function genCorwin(c: GenCtx) {
   // shallow bowl pendants, patterned carpet on a terrazzo border, sofas and lamp tables along the wall, framed pictures,
   // a mailbox bank with a clock on the back wall. 1974 (worn grade): carpet threadbare, one bowl dead, a wire grille added
   // to the desk window, vinyl patched, pictures gone from one hook.
-  const cx = Math.min(L.x0 - 0.5, x1 - 2.4), cz0 = WALL_T + 1.4, cz1 = Math.min(zl - 1.2, cz0 + 3.2);
+  // the partition starts at the facade, so it must clear the street door's opening (engine bug report: it stood 0.18 m
+  // inside the 1.6 m doorway and caught players entering off-centre)
+  const cx = Math.min(x1 - 1.6, Math.max(Math.min(L.x0 - 0.5, x1 - 2.4), u.door.t + u.door.w / 2 + 0.26)), cz0 = WALL_T + 1.4, cz1 = Math.min(zl - 1.2, cz0 + 3.2);
   // the clerk's room behind a full-height partition; the desk window opens in it (counter 1.05, opening to 2.25)
   const deskOps = [{ s0: cz0 + 0.4 - WALL_T, s1: cz1 - 0.4 - WALL_T, y0: 1.05, y1: 2.25, depth: 0.15 }];
   k.wall(cx, WALL_T, cx, zl, 0, H, NICOTINE, -1, deskOps);               // clerk-room face (+x)

@@ -41,7 +41,7 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.er_poster_bp': { kind: 'flyer', title: 'HIGH BLOOD PRESSURE', lines: ['THE SILENT KILLER', 'FREE SCREENING', 'TUESDAYS — CLINIC B'], paper: '#d8e4ec' },
   'int.er_poster_vd': { kind: 'flyer', title: 'V.D. IS NO JOKE', lines: ['FREE, CONFIDENTIAL', 'CLINIC MON-FRI 9-5', 'ASK AT THE DESK'], paper: '#f0e0b0' },
   'int.er_memo_1': { kind: 'typed', title: 'CASHIER', lines: ['CLOSES 9 P.M.', 'PAYMENT DUE', 'AT DISCHARGE'] },
-  'int.er_memo_2': { kind: 'typed', title: 'WE ACCEPT', lines: ['MEDICAID', 'MEDICARE', 'BLUE CROSS'] },
+  'int.er_memo_2': { kind: 'typed', title: 'WE ACCEPT', lines: ['MEDICAID', 'MEDICARE', 'MOST INSURANCE PLANS'] },
   'int.er_memo_3': { kind: 'typed', title: 'VISITING HOURS', lines: ['2-4 P.M.', '7-8 P.M.'] },
   'int.er_memo_4': { kind: 'typed', title: 'NO SMOKING', lines: ['NEAR OXYGEN'], paper: '#f0d8d0' },
   'int.er_memo_5': { kind: 'typed', title: 'LOST PROPERTY', lines: ['AT SECURITY', 'GROUND FLOOR'] },
@@ -51,7 +51,7 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.er_clinic': { kind: 'typed', title: 'OUTPATIENT CLINIC', lines: ['2ND FLOOR — ELEVATOR B', 'MON-FRI 9 A.M. - 5 P.M.', 'BRING YOUR CLINIC CARD'] },
   'int.er_oxygen': { kind: 'typed', title: 'OXYGEN IN USE', lines: ['NO SMOKING', 'NO OPEN FLAMES'], paper: '#f0d8d0' },
   // ------------------------------------------------ Fifth Avenue savings bank (interior.bank_branch)
-  'int.bank_rates': { kind: 'typed', title: 'INTEREST RATES', lines: ['REGULAR SAVINGS . . . . . . 5%', '90-DAY NOTICE . . . . . . . 5 1/4%', '1-YEAR CERTIFICATE . . . . 6 1/2%', '4-YEAR CERTIFICATE . . . . 7 1/4%', 'CHRISTMAS CLUB . . . ASK INSIDE'], paper: '#1e1e1c' },
+  'int.bank_rates': { kind: 'typed', title: 'INTEREST RATES', lines: ['REGULAR SAVINGS . . . . . . 5%', '90-DAY NOTICE . . . . . . . 5 1/2%', '1-YEAR CERTIFICATE . . . . 6%', '4-YEAR CERTIFICATE . . . . 7 1/4%', 'CHRISTMAS CLUB . . . ASK INSIDE'], paper: '#1e1e1c' },
   'int.bank_wait_here': { kind: 'typed', title: 'PLEASE WAIT HERE', lines: ['FOR THE NEXT', 'AVAILABLE TELLER'] },
   'int.bank_next_window': { kind: 'typed', title: 'NEXT WINDOW', lines: ['PLEASE'] },
   'int.bank_notice_id': { kind: 'typed', title: 'NO CHECKS CASHED', lines: ['WITHOUT PROPER I.D.', 'THE MANAGEMENT'] },
