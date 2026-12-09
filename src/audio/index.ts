@@ -365,6 +365,11 @@ export class AudioSystem {
    * Voices ship in banks loaded on demand. Call at a mission or scene start (or a loading screen) with its dialogue ids
    * so the first line doesn't wait for its bank; resolves when they're resident.
    */
+  /**
+   * Load the voice banks of these bark pools ('deuce', 'garment', 'commuter'...): call during a loading screen with the
+   * 2-3 pools of where play starts, so the first barks don't wait on a download.
+   */
+  async preloadBarks(pools: string[]): Promise<void> { await this.voiceLib?.preloadSpeakers(pools.flatMap((p) => { const q = p.replace(/^barks\./, ''); return [`npc.${q}`, `npc.${q}.b`]; })); }
   async preloadDialogue(scriptIds: string[]): Promise<void> { await Promise.all(scriptIds.map((id) => this.dialogue?.system.preload(id))); }
 
   /**

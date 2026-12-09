@@ -47,6 +47,11 @@ export const SOURCES: Src[] = [
   { family: 'rec.rain.canvas', group: 'recrain', kind: 'loop', id: 554577, user: '1888software', title: 'rain-on-canvas-awning.wav', file: '554577_11447152-hq.mp3', cuts: [[40, 49]], note: 'rain on a canvas awning' },
   { family: 'rec.rain.carroof', group: 'recrain', kind: 'loop', id: 679357, user: 'JohanHauskater', title: 'rain_on_car_roof_inside.flac', file: '679357_14729805-hq.mp3', cuts: [[32.5, 41.5]], note: 'rain on a car roof, heard inside' },
   { family: 'rec.rain.cloth', group: 'recrain', kind: 'loop', id: 575224, user: 'TRP', title: 'red skirt rain on fabric, big raindrops 08.mp3', file: '575224_97550-hq.mp3', cuts: [[14, 23]], note: 'big raindrops on fabric' },
+  // Recorded beds per room type (oversight queue item 4): under the hero rooms' recipes in place of the generic air.
+  { family: 'rec.room.hospital', group: 'interior', kind: 'loop', id: 618354, user: 'tferrino', title: 'HOSPITAL - LONG CORRIDOR - ATMO / AMB (01)', file: '618354_7891112-hq.mp3', cuts: [[47, 56]], note: 'a long hospital corridor' },
+  { family: 'rec.room.cinema_house', group: 'interior', kind: 'loop', id: 853576, user: 'ElevatorFan2020', title: 'Crowd Ambience - Theater', file: '853576_14269391-hq.mp3', cuts: [[159.5, 168.5]], note: 'an audience murmuring in a theater' },
+  { family: 'rec.room.cinema_lobby', group: 'interior', kind: 'loop', id: 883181, user: 'ANARKYA', title: 'Movie theater lobby', file: '883181_4448255-hq.mp3', cuts: [[49, 58]], note: 'a movie theater lobby' },
+  { family: 'rec.room.precinct', group: 'interior', kind: 'loop', id: 438135, user: 'craigsmith', title: 'G16-11-Police Teletype and Ambience.wav', file: '438135_2524442-hq.mp3', cuts: [[62, 71]], note: 'a police teletype and the room around it' },
   { family: 'rec.room', group: 'rec', kind: 'loop', id: 426767, user: 'cMilan', title: 'Apartment Room Tone.wav', file: '426767_7905750-hq.mp3', cuts: [[2, 11]], note: 'room tone of a city apartment' },
   { family: 'rec.wash', group: 'rec', kind: 'loop', id: 776263, user: 'soundandmelodies', title: 'AMB-Night,Quiet,DistantTraffic,Lisbon,Portugal', file: '776263_10924423-hq.mp3', cuts: [[42.5, 51.5]], note: 'distant traffic over a quiet city at night' },
 ];

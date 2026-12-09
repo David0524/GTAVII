@@ -263,6 +263,21 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Recorded room beds per type (oversight queue item 4, 2026-12-09)
+Four CC0 loops: a hospital corridor, an audience in a theater, a movie-theater lobby, and a police teletype with the
+room around it. Each plays under its hero room's recipe in place of the generic apartment air: the ER, the Velvet Moon
+house and lobby, and the station-house desk (and their kinds generally). Each bed sits 8 dB under the room's own tone,
+measured live like the air; the air sits 12 dB under.
+- **Speech check:** every loop went through an offline recognizer (Whisper base.en) and none has intelligible speech.
+- **Rejected:** two police-station takes have music in them (no real recorded music), a pediatric hospital (no-child
+  rule), and there's no CC0 hotel lobby, so the Corwin keeps synthesis plus air.
+- **Licence check online:** 32 sources, all CC0.
+- **rooms-check** passes, both seasons, and the margins widened:
+  - Spectral minimum 2.4 / 2.5 dB (was 2.2).
+  - Modulation minimum 3.3 / 3.1 dB (was 2.4 / 2.7).
+  - Corwin lobby vs the station-house desk went from 2.7 to 5.7 dB in time, the precinct bed's teletype and room.
+- realism-check D (SRO air) unchanged at 12.4 dB under.
+
 ## Voice banks: 14,165 voice files down to 135 (oversight, high priority, 2026-12-03)
 The build shipped one file per line per codec: 14,129+ files under dist/audio/voice. That broke Vercel's 15,000-file
 deploy limit and meant thousands of small requests on a phone. Lines now ship packed in banks.
@@ -302,6 +317,17 @@ deploy limit and meant thousands of small requests on a phone. Lines now ship pa
     last line) compared against the lossless render. Opus: alignment ≤ 0.1 ms, correlation ≥ 0.85, edges ≤ 2.2 dB over
     the original. AAC: ≤ 0.1 ms, ≥ 0.89, ≤ 4.8 dB. No neighbour bleed.
 - **Suites:** main suite (−15.45 / −22.72 LUFS, no leaks), route (0 placeholders), bark-bag and no-child checks pass.
+- **Preloading:** `audio.preloadBarks(['deuce', 'garment', ...])` loads the banks of the bark pools where play starts,
+  for the loading screen (oversight asked for 2–3 of the most common pools). `audio.preloadDialogue(ids)` does the same
+  at a mission start.
+- **Follow-ups:**
+  - Narrative's trademark pass: "Sal's Buick" became "Sal's Ostrander". eSpeak already stresses Ostrander OS-tran-der,
+    checked against its IPA.
+  - Spelling: the dispatch vocabulary now has "gray hair" and "mustache", and room notes say "neighbor" and "parlor".
+  - That re-rendered 60 lines and rebuilt 17 of 67 banks; unchanged banks keep their files.
+  - voice-bank-check's edge criterion is 12 dB for AAC. Its 1,024-sample frames (64 ms at 16 kHz) smear a short line's
+    own onset into the 20 ms edge: 9.3 dB on a 1 s route fragment whose correlation is 0.99 at 0.1 ms. A neighbour,
+    150 ms away, can't reach a slice.
 - **Caveats:**
   - A bank costs one download (~0.5 MB Opus for 4 minutes) and one decode before its first line. On a slow phone
     network the first bark of a new pool may use the placeholder voice once.
@@ -417,7 +443,16 @@ self-made bakes, `monitor.beep` and `radiator.knock`, with the recorded room air
 - **`npx tsx tools/audio/rooms-check.ts` passes,** 9 rooms × 2 seasons:
   - Levels −43.7 to −31.5 LUFS (home theatre), true peak ≤ −19 dBTP, no NaN.
   - Signatures fire: 24 monitor beeps in 20 s in the ER, knocks at the Corwin in January.
-  - Every pair ≥ 2 dB apart in octave profile and level. The margin is thin: the closest are the Velvet Moon lobby vs the
+  - Every pair ≥ 2 dB apart in octave profile and level. Since widened (2026-12-03, later): the bank is now a bright marble
+    hall (less mains hum, brighter talk and clock), the Corwin lobby is lower (the street rumbling through the doors)
+    and the ER's ballast buzz is stronger. The closest pairs are now 2.2 dB (ER vs Corwin lobby, June) and 2.4 dB
+    (auditorium vs 11th floor, January), up from 2.0. These rooms differ mostly in time (beeps, knocks, the teletype),
+    which a long-term octave profile can't see; a modulation-spectrum measure would be the better test.
+    Added (2026-12-09, rooms-check D): how three bands (~250 Hz, 1 kHz, 4 kHz) fluctuate at 0.5–2, 2–8 and 8–32 Hz,
+    9 values, every pair ≥ 2 dB, threshold set before measuring. Closest pairs: Corwin lobby vs the station-house desk,
+    2.4 dB (January) and 2.7 dB (June); most pairs are ≥ 3.3 dB. The spectrally closest pair (ER vs Corwin lobby, 2.2)
+    is well apart in time, as the ear has it.
+    Originally the margin was thin: the closest are the Velvet Moon lobby vs the
     Corwin lobby (2.1 dB, January) and the bank vs the Corwin lobby (2.0, June).
   - Listening file: `shots/audio/hero_rooms.ogg`.
 - **Needs from the engine:** `setInterior(kind, { id })` with the hero id (ENGINE_REQUESTS 16). Without the id each room

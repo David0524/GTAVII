@@ -77,6 +77,17 @@ swift (a different call) was not used in its place:
 | Mockingbird song phrases (5 cuts: 6.84-8.1 s, 33.12-34.22 s, 166.32-167.64 s, 54.02-55.36 s, 50.36-51.62 s) | "Northern Mockingbird" by may23rd2007, freesound.org/people/may23rd2007/sounds/515108/ | CC0 1.0 | `public/audio/rec/rec.bird.mockingbird.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
 | Common grackle song (5 cuts: 35.9-37.04 s, 23.2-24.2 s, 24.96-25.82 s, 12.72-13.56 s, 1.52-2.48 s) | "Common Grackle song 2pm Stratford b 190419.flac" by TRP, freesound.org/people/TRP/sounds/574258/ | CC0 1.0 | `public/audio/rec/rec.bird.grackle.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
 
+Room beds per room type (added 2026-12-09, same process). Every loop was checked for intelligible speech with an offline
+recognizer (none). Rejected: #427858 and #427859 (police station takes with music in them, and real recorded music is not
+allowed), #640627 (a pediatric hospital; the no-child rule). No CC0 hotel-lobby recording was found:
+
+| What | Source (author, Freesound id) | Licence (page read) | Files / where | Shipped to players? | Attribution |
+|---|---|---|---|---|---|
+| A long hospital corridor (loop: 47-56 s) | "HOSPITAL - LONG CORRIDOR - ATMO / AMB (01)" by tferrino, freesound.org/people/tferrino/sounds/618354/ | CC0 1.0 | `public/audio/rec/rec.room.hospital.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| An audience murmuring in a theater (loop: 159.5-168.5 s) | "Crowd Ambience - Theater" by ElevatorFan2020, freesound.org/people/ElevatorFan2020/sounds/853576/ | CC0 1.0 | `public/audio/rec/rec.room.cinema_house.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| A movie theater lobby (loop: 49-58 s) | "Movie theater lobby" by ANARKYA, freesound.org/people/ANARKYA/sounds/883181/ | CC0 1.0 | `public/audio/rec/rec.room.cinema_lobby.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+| A police teletype and the room around it (loop: 62-71 s) | "G16-11-Police Teletype and Ambience.wav" by craigsmith, freesound.org/people/craigsmith/sounds/438135/ | CC0 1.0 | `public/audio/rec/rec.room.precinct.*.{webm,m4a}` | Yes | Not required; credited as a courtesy |
+
 Not allowed for audio (gate): BBC Sound Effects (RemArc licence is non-commercial), any NC/ND or "no raw
 redistribution" library, real recorded music, imitations of real voices, stations or jingles.
 

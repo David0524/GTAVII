@@ -33,6 +33,17 @@ function mix(ctx: BaseAudioContext, parts: SourceGraph[]): SourceGraph {
 const NO_AIR = new Set(['rooftop', 'subway']);
 /** Recorded room air: dB under the room tone as measured while it plays (RMS), and a ceiling on its gain. */
 const AIR_UNDER = 12, ROOM_AIR_MAX = 0.3;
+/**
+ * Recorded beds per room type (CC0, docs/licenses/ASSETS.md) in place of the generic air, by hero id or kind. They carry
+ * the room's own character, so they sit closer: BED_UNDER dB under the recipe, measured the same way as the air.
+ */
+const BED_BY: Record<string, string> = {
+  'interior.pennington_er': 'rec.room.hospital', hospital: 'rec.room.hospital',
+  'interior.velvet_moon_auditorium': 'rec.room.cinema_house', cinema: 'rec.room.cinema_house',
+  'interior.velvet_moon_lobby': 'rec.room.cinema_lobby', cinema_lobby: 'rec.room.cinema_lobby',
+  'interior.station_house_desk': 'rec.room.precinct', precinct: 'rec.room.precinct',
+};
+const BED_UNDER = 8;
 
 /** Kinds with hand-built graphs below (cinema film, subway trains, rooftop wind, the original bar/diner...). */
 const LEGACY = new Set(['cinema', 'subway', 'rooftop', 'stairwell']);
@@ -64,16 +75,17 @@ export class RoomTone {
    * times a second, mean square smoothed over ~3 s). A fixed level sat only ~4 dB under the quiet rooms and made them
    * sound alike (tools/audio/rooms-check.ts B); a room's noise floor follows the room.
    */
-  private tap: AnalyserNode | null = null; private recipeMs = 0; private airMs = 0; private airK = 0; private tapT = 0; private tapBuf = new Float32Array(2048);
+  private tap: AnalyserNode | null = null; private recipeMs = 0; private airMs = 0; private airK = 0; private tapT = 0; private tapBuf = new Float32Array(2048); private airUnder = AIR_UNDER;
   private air: Voice | null = null;
   private airUpdate(dt: number) {
     if (this.air && this.tap && (this.tapT += dt) >= 0.25) {
       this.tapT = 0; this.tap.getFloatTimeDomainData(this.tapBuf); let e = 0; for (const v of this.tapBuf) e += v * v; e /= this.tapBuf.length;
       this.recipeMs = this.recipeMs ? this.recipeMs + (e - this.recipeMs) * 0.08 : e;
-      this.airK = this.airMs > 0 ? Math.min(ROOM_AIR_MAX, Math.sqrt(this.recipeMs / this.airMs) * 10 ** (-AIR_UNDER / 20)) : 0; this.air.setGain(this.blend * this.airK);
+      this.airK = this.airMs > 0 ? Math.min(ROOM_AIR_MAX, Math.sqrt(this.recipeMs / this.airMs) * 10 ** (-this.airUnder / 20)) : 0; this.air.setGain(this.blend * this.airK);
     }
     if (this.air || !this.kind || NO_AIR.has(this.kind) || !this.env.recordings) { if (this.air && !this.env.recordings) { this.air.stop(0.3); this.air = null; } return; }
-    const buf = this.env.bank.get('rec.room', 0); if (!buf) return;
+    const fam = (this.id && BED_BY[this.id]) || BED_BY[this.kind] || 'rec.room', buf = this.env.bank.get(fam, 0) ?? this.env.bank.get('rec.room', 0); if (!buf) return;
+    this.airUnder = fam !== 'rec.room' && this.env.bank.has(fam) ? BED_UNDER : AIR_UNDER;
     { const x = buf.getChannelData(0); let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; this.airMs = e / x.length; } this.airK = 0;
     this.air = this.env.vm.play({ name: `room.air`, bus: 'ambience', category: 'bed', priority: 5, loop: true, gain: 0, room: true, build: (ctx) => bufferSource(ctx, buf, { loop: true }) });
   }
