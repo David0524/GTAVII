@@ -1762,3 +1762,39 @@ Board: `shots/vehicles/polish_rust_wheels_pool.jpg`.
 - **Promenade hood:** confirmed to be one panel. With the hood hidden there's only the engine bay below. The lighter read is that panel's own sun fade and sky reflection on its flat top.
 - **Headlight ground pool:** now radial. Light falls off with distance from the lamps inside a soft cone, two hot spots merge about 4 m out, and a soft shoulder replaces the clipped plateau (peak 0.87). The quad-edge window stays as a safety net.
 - **Name:** "Fleetside" (Chevrolet's bed name) is replaced by "Broadside", per narrative's scan. Promenade and Bandbox passed.
+
+### Cavity wear v2: deck valley (oversight re-check of ed7f7242)
+Board: `shots/vehicles/cavity_wear_v2_deck.jpg`.
+- **Cause of the deck stripe:** two problems combined.
+  - The one-sided field counted the raked backlight about 10 cm in front of the lid, so grime sat out on the open lid.
+  - The deck lid's 3 cm inner skin was generated 3 cm *above* the lid instead of below it. `withInnerSkin` moves the skin along `dir`, and the lid passed "up". It was back-facing, so invisible, but the field saw it.
+- **Fixes:**
+  - The lid now passes "down". Door skins have the same offset issue (the card sits outside the outer skin). They're left alone for now because the armrest and pull are placed for that position. That's logged as a follow-up.
+  - The field is now two channels at about 2 cm. The recess channel (R, sampled in front of the panel) leaves glass out: bumpers, the grille surround and lamp bezels still count, raked glass no longer does. The joint channel (G, ±1 cell, glass included) rises only within a few cm of where two surfaces meet: pillar bases, cowl corner, door shut lines, moulding steps.
+  - Only outward-facing triangles are voxelized, judged against a centre line at the body's mean vertex height (the bounding box is skewed by the aerial).
+- **Cost:** fields are built for hero cars only (the hero ring), about 0.4–0.7 s per model time-sliced in steps of 4 ms or less. At most 6 models are kept (2–5 MB each, RG8); the least recently requested is dropped.
+- **Tests:** 40 pass.
+
+### Round 3 (1): night read
+Board: `shots/vehicles/night_read.jpg`. It uses the engine's PostFX (bloom, halation, grade) on the test lot: `?post=1` or `__VEH.setPost(true)`.
+- **New material slots** `gauge`, `needle` and `dome`, appended to `SLOTS`, so existing indices are unchanged. Before this, the dial needles used the `reverse` slot and the shift pointer used `taillamp`, so they lit up when reversing and braking.
+- **Dash:** dial faces glow soft green-white and needles orange, with the headlamp switch on and the engine running. This covers the passenger cluster and the truck-cab pod.
+- **Dome lamp:**
+  - **Lens:** the existing headliner lens is now the `dome` slot, emissive when any door is open or with `setLights({ dome: true })`.
+  - **Light:** a pooled warm PointLight. `CarLightPool` has a `domes` budget: 0 on low, 1 on medium, 2 on high and ultra. The nearest cars with the dome on get it.
+- **Reverse:** reversing is now a light candidate on its own, and the pooled rear glow turns white for it. Brake and tail stay red.
+- **Taxi roof sign:** already lit with the lamps (decal emissive); it now blooms under post.
+- **Test lot:** the engine PostFX is wired into `draw()` (loop, `renderOnce`, `capture`).
+
+### Round 3 (2): damage at three severity steps
+Board: `shots/vehicles/damage_severity.jpg`. These are real crashes into the test-lot wall (`__VEH.crashTest(speed)`) at 5.2, 10 and 14 m/s, giving dv of 4.7, 9.8 and 14.0.
+- **Steps (`impactSeverity(dv)`, exported):**
+  - **1 (dv 2–5):** local dents at the contact and scuffs.
+  - **2 (5–10):** nose crumple, windshield cracked (radial from the strike), bumper hanging off one end, hood latch sprung.
+  - **3 (over 10):** front crushed, glass shattered out, bumper torn off as a debris body, hood buckled and bent open, steam.
+- **Event:** `impact` now carries `severity`. It's sent once per blow, when the blow peaks (the first quiet physics step), so `speedChange` covers the whole hit; a blow past step 3 goes out at once. The engine hook is ENGINE_REQUESTS #17.
+- **Tuning:**
+  - Glass shatters at sev over 0.7. The bumper starts to sag from 30% zone damage (a visible one-end drop) and detaches at sev over 0.68.
+  - The hood is ajar at step 2 and bent open about 17° at step 3. It only tears off at sev over 1.3, or on a second big hit to an already wrecked front.
+- **Fix:** the hood had no underside, so once open it vanished when seen from the front. It now gets a painted inner skin (`withInnerSkin`, 3 cm down).
+- **Tests:** 40 pass.

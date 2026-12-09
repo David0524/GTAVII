@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import RAPIER from '../rapier';
 import { mix, color, positionWorld, mx_noise_float, float, smoothstep, fract, step, max } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
+import { PostFX } from '../../render/PostFX';
 import { qualityFromUrl } from '../../engine/quality';
 import { Input } from '../../input/Input';
 import { TouchControls } from '../../ui/TouchControls';
@@ -116,6 +117,13 @@ export async function runTestLot() {
     scene.environmentIntensity = THREE.MathUtils.lerp(0.9, 0.1, f);
     setVehicleEnvironmentIntensity(THREE.MathUtils.lerp(1, 0.12, f));
     setGroundLightLevel(f);
+  };
+
+  // the engine's post (bloom, halation, grade, grain) for night and lamp checks: ?post=1 or api.setPost(true)
+  let postFx: PostFX | null = null, postOn = params.has('post');
+  const draw = () => {
+    if (postOn) { postFx ??= new PostFX(renderer as THREE.WebGPURenderer, scene, camera, { ...quality, bloom: true }); postFx.render(); }
+    else renderer.render(scene, camera);
   };
 
   // ------------------------------------------------------------------ world
@@ -523,9 +531,10 @@ export async function runTestLot() {
     setCamera(x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 55) { freeCam = { p: new THREE.Vector3(x, y, z), l: new THREE.Vector3(lx, ly, lz), fov }; },
     clearCamera() { freeCam = null; camera.fov = 55; camera.updateProjectionMatrix(); },
     /** Render one frame (info counters reset first: with the loop paused nothing else resets them). */
-    renderOnce() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.info.reset(); renderer.render(scene, camera); },
+    renderOnce() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.info.reset(); draw(); },
+    setPost(on: boolean) { postOn = on; },
     /** Render now and return the canvas as a PNG data URL (read before the frame is composited). */
-    capture() { if (freeCam) applyFree(); moveTraffic(0); prerender(); renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    capture() { if (freeCam) applyFree(); moveTraffic(0); prerender(); draw(); return renderer.domElement.toDataURL('image/png'); },
     /** Stop / restart the interactive loop (the shot rig drives frames itself). */
     pause() { renderer.setAnimationLoop(null); },
     resume() { renderer.setAnimationLoop(loop); },
@@ -669,7 +678,7 @@ export async function runTestLot() {
     moveTraffic(dt);
     sun.target.position.copy(player.object.position); sun.position.copy(player.object.position).add(new THREE.Vector3(-40, 60, 25));
     prerender();
-    renderer.render(scene, camera);
+    draw();
     const s = frames.summary();
     const ph = player.physics;
     const info = renderer.info.render;
