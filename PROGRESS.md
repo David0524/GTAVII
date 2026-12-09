@@ -781,3 +781,26 @@ Merged narrative, sim (horses), vehicles, characters (skin SSS, disarm), interio
 - **Critique:**
   - The engine's own core (physics step, player controller, camera, world streaming, atmosphere) is not wrapped. A throw there still skips the frame's render. Those are this stream's code and should fail loudly in development.
   - A guarded system that throws every frame is silent to the player. The report button should list `frameGuard.errors`; that's next to wire.
+
+## 2026-12-09: batch 8, memory cut (615 → 291 MB at minute 1 on Low), leaks, M2 floor check, lunge, occupancy
+- **Memory, measured** with tools/dev/heapSnap.ts (a V8 heap snapshot over CDP at minute N on Low, plus retainer paths and a dominator tree):
+  - Live JS objects were 75 MB. Typed-array backing stores were 546 MB. `performance.memory` (what the first-hour bot reads) counts both; CDP's JSHeapUsedSize, which the soak used, does not. That's why the soak said 80 MB while the bot said 631.
+  - About 370 MB was chunk vertex arrays: colour, normal, position, facade, index, uv and wallAO.
+  - Cause: on Low, lod1Radius is 1,600 m, so most of the map is resident. Every resident chunk held its lod0 meshes, but only chunks within 350 m ever draw them. Only 702 of 5,174 chunk attributes had ever been uploaded.
+- **Fix (World):**
+  - A chunk keeps lod0 and its physics parts only within max(lod0Radius, collider radius 320 m) + 75 m. Past +150 m it drops back to the lod1 shell.
+  - A shell is re-requested from the worker, nearest first, 75 m before it needs lod0.
+  - Drawn chunk meshes also hand back the CPU copies three.js keeps after upload. Positions and indices stay, because physics rebuilds colliders from them.
+  - **Result: 615 → 291 MB at minute 1 on Low.** Backing stores went 546 → 227 MB, and streaming the Corwin interiors in adds 4 MB. Street-level and 180 m overview shots are unchanged.
+- **Geometry leaks (CYCLE soak):**
+  - GroundItems now dispose their item primitives. The shared contact shadow and gun geometry are skipped.
+  - Characters' hand props and holster, and vehicles' badge, scuffs, door decals, CB coil and plates, were each fixed by their own stream.
+  - Baseline soak before the fixes: geometries plateaued at 555, with a fit of +1.5/min.
+- **M2 floor check:** `enter_interior` now matches the room the player is in (hero id, tagged child unit, cell). Before, it accepted any interior within 60 m, so "11th floor" completed on 9F. Untagged generic units keep the 60 m rule.
+- **Melee lunge:** gameplay's `notice {kind:'lunge'}` steps the body along its yaw over 0.2 s through the character controller, so walls still stop it.
+- **Report button:** lists FrameGuard errors per system.
+- **Occupancy:** sim's hero interior occupancy is wired. There were 7 occupants in the Corwin lobby, live.
+- **Critique:**
+  - A teleport into a shell chunk lands before its colliders exist. The player stands on terrain until the upgrade arrives (one worker parse). Spawn still waits for colliders.
+  - The 9F camera report (neither head nor feet in frame) is still open. I'm waiting on gameplay's position rows.
+  - Further memory cuts are possible (Uint16 indices, dropping vertex colour on Low, a smaller collider radius) and are proposed to oversight, not done.
