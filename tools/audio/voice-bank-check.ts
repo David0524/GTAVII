@@ -29,8 +29,11 @@ function compare(a: Float32Array, b: Float32Array) {
   for (let d = -L; d <= L; d++) { let s = 0; for (let i = Math.max(0, -d); i < a.length && i + d < b.length; i++) s += a[i] * b[i + d]; const c = s / (ea * eb + 1e-12); if (c > best) { best = c; lag = d; } }
   return { corr: best, lagMs: (lag / SR) * 1000 };
 }
-/** Neighbour bleed: the slice's first and last 20 ms vs the same 20 ms of the lossless line, floored at 30 dB under the line. */
-const bleedDb = (x: Float32Array, ref: Float32Array) => { const n = Math.round(0.02 * SR), rms = (s: Float32Array) => 10 * Math.log10(s.reduce((q, v) => q + v * v, 0) / Math.max(1, s.length) + 1e-10); const floor = rms(ref) - 30; /* codec noise under digital silence isn't bleed: a neighbour would be at speech level */ return Math.max(rms(x.subarray(0, n)) - Math.max(floor, rms(ref.subarray(0, n))), rms(x.subarray(x.length - n)) - Math.max(floor, rms(ref.subarray(ref.length - n)))); };
+/** Neighbour bleed: the slice's first and last 20 ms vs the lossless line's own energy within one codec frame of that edge
+ *  (Opus frames are 20 ms + 6.5 ms lookahead, so a line that stops abruptly smears its own last syllable into the edge; that is
+ *  not bleed), floored at 30 dB under the line. A neighbour sits >=150 ms away at speech level; part D measures the gaps directly. */
+const rmsDb = (s: Float32Array) => 10 * Math.log10(s.reduce((q, v) => q + v * v, 0) / Math.max(1, s.length) + 1e-10);
+const bleedDb = (x: Float32Array, ref: Float32Array) => { const n = Math.round(0.02 * SR), w = Math.round(0.045 * SR); const floor = rmsDb(ref) - 30; return Math.max(rmsDb(x.subarray(0, n)) - Math.max(floor, rmsDb(ref.subarray(0, w))), rmsDb(x.subarray(x.length - n)) - Math.max(floor, rmsDb(ref.subarray(ref.length - w)))); };
 
 async function main() {
   console.log('A. files in public/audio (dist)');
@@ -64,6 +67,19 @@ async function main() {
     if (missing === sample.size && codec === 'aac') { console.log('  (this Chromium build has no AAC decoder: AAC banks checked by index only)'); continue; }
     if (missing) fail(`${codec}: ${missing} lines not sliced`); if (worstLag > 10) fail(`${codec}: alignment ${worstLag.toFixed(1)} ms`); if (worstCorr < 0.7) fail(`${codec}: correlation ${worstCorr.toFixed(2)}`); const edgeMax = codec === 'aac' ? 12 : 6; /* AAC frames are 1024 samples (64 ms at 16 kHz): its pre-echo smears a line's own onset into the 20 ms edge; a neighbour (150 ms away, aligned to 0.1 ms) can't reach a slice */ if (worstEdge > edgeMax) fail(`${codec}: an edge ${worstEdge.toFixed(1)} dB over the original's (> ${edgeMax}: a neighbour bleeding in?)`);
   }
-  await br.close(); await server.close(); console.log(fails ? `voice bank check FAILED (${fails})` : 'voice bank check passed'); process.exit(fails ? 1 : 0);
+  await br.close(); await server.close();
+  console.log('D. gaps between lines (direct bleed measure)');
+  // Every bank decoded whole; the middle 50 ms of each gap between neighbours must sit >= 30 dB under the quieter neighbour,
+  // i.e. no line's codec smear reaches far enough to be heard at the edge of another's slice.
+  for (const codec of ['opus', 'aac'] as const) {
+    let worst = -99, where = '', gaps = 0;
+    for (const [bk, ks] of byBank) {
+      const r = spawnSync(ffmpegPath as unknown as string, ['-loglevel', 'error', '-i', join('public', banks[bk][codec]), '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }); const bb = r.stdout as Buffer; const x = new Float32Array(bb.buffer, bb.byteOffset, bb.byteLength / 4);
+      const at = (t: number, d: number) => x.subarray(Math.round(t * SR), Math.round((t + d) * SR));
+      for (let i = 1; i < ks.length; i++) { const a = files[ks[i - 1]], b = files[ks[i]], g0 = a.off + a.dur, g1 = b.off; if (g1 - g0 < 0.1) continue; gaps++; const mid = rmsDb(at((g0 + g1) / 2 - 0.025, 0.05)), lvl = Math.min(rmsDb(at(a.off, a.dur)), rmsDb(at(b.off, b.dur))), d = mid - lvl; if (d > worst) { worst = d; where = `${bk} at ${((g0 + g1) / 2).toFixed(2)} s`; } }
+    }
+    console.log(`  ${codec}: ${gaps} gaps; loudest gap centre ${worst.toFixed(1)} dB re the quieter neighbour (${where})`); if (worst > -30) fail(`${codec}: a gap ${worst.toFixed(1)} dB re its neighbours (> -30)`);
+  }
+  console.log(fails ? `voice bank check FAILED (${fails})` : 'voice bank check passed'); process.exit(fails ? 1 : 0);
 }
 void main();
