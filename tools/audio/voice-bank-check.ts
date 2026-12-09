@@ -18,7 +18,9 @@ import ffmpegPath from 'ffmpeg-static';
 
 let fails = 0; const fail = (m: string) => { fails++; console.log(`  FAIL: ${m}`); };
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const SR = 16000, CACHE = 'node_modules/.cache/t74-voices';
+/** VOICE_SET=kokoro checks public/audio/voice_kokoro against its own lossless cache. */
+const SET = process.env.VOICE_SET === 'kokoro' ? 'kokoro' : 'espeak', VDIR = SET === 'kokoro' ? 'voice_kokoro' : 'voice';
+const SR = 16000, CACHE = SET === 'kokoro' ? 'node_modules/.cache/t74-voices-kokoro' : 'node_modules/.cache/t74-voices';
 function ref(key: string): Float32Array { const r = spawnSync(ffmpegPath as unknown as string, ['-loglevel', 'error', '-i', join(CACHE, `${key}.flac`), '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-'], { maxBuffer: 1 << 28 }); const b = r.stdout as Buffer; return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).slice(); }
 function compare(a: Float32Array, b: Float32Array) {
   // Cross-correlation over +-40 ms; normalised at the peak.
@@ -35,7 +37,7 @@ async function main() {
   const all = walk('public/audio'), voice = all.filter((f) => f.includes('/voice/')), mb = (fs: string[]) => fs.reduce((s, f) => s + statSync(f).size, 0) / 1048576;
   console.log(`  ${all.length} files, ${mb(all).toFixed(1)} MB; voices ${voice.length} files, ${mb(voice).toFixed(1)} MB`); if (all.length >= 400) fail(`${all.length} files (want < 400)`);
   console.log('B. index');
-  const m = JSON.parse(readFileSync('public/audio/voice/manifest.json', 'utf8')); const banks = m.banks as Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number }>, files = m.files as Record<string, { dur: number; bank: string; off: number }>;
+  const m = JSON.parse(readFileSync(`public/audio/${VDIR}/manifest.json`, 'utf8')); const banks = m.banks as Record<string, { opus: string; aac: string; dur: number; onset: number; lines: number }>, files = m.files as Record<string, { dur: number; bank: string; off: number }>;
   let bad = 0; for (const [k, f] of Object.entries(files)) { const b = banks[f.bank]; if (!b || !(f.off >= 0) || f.off + f.dur > b.dur + 1e-3) { bad++; if (bad < 4) console.log(`  bad: ${k} ${JSON.stringify(f)}`); } }
   for (const b of Object.values(banks)) for (const p of [b.opus, b.aac]) if (!existsSync(join('public', p))) fail(`${p} missing`);
   console.log(`  ${Object.keys(files).length} lines in ${Object.keys(banks).length} banks; ${bad} bad entries; longest bank ${Math.max(...Object.values(banks).map((b) => b.dur)).toFixed(0)} s`); if (bad) fail(`${bad} lines outside their bank`);
@@ -47,13 +49,13 @@ async function main() {
   const server = await createServer({ server: { port: 5219, host: '127.0.0.1', hmr: false, watch: { ignored: ['**/*'] } }, logLevel: 'error' }); await server.listen();
   const br = await chromium.launch(); const page = await br.newPage(); await page.goto('http://127.0.0.1:5219/?audio=offline');
   for (const codec of ['opus', 'aac'] as const) {
-    const res = await page.evaluate(async ([ks, c]) => {
+    const res = await page.evaluate(async ([ks, c, vd]) => {
       const { VoiceLibrary } = await import(/* @vite-ignore */ '/src/audio/dialogue/voiceLibrary.ts' as string);
-      const ctx = new OfflineAudioContext(1, 16000, 16000); const lib: any = new VoiceLibrary(ctx, '/'); await lib.init(true); lib.codec = c;
+      const ctx = new OfflineAudioContext(1, 16000, 16000); const lib: any = new VoiceLibrary(ctx, '/', undefined, undefined, `audio/${vd}/`); await lib.init(true); lib.codec = c; lib.trim = 1;
       const out: Record<string, string> = {}; const files = lib.files as Record<string, { dur: number }>;
       for (const k of ks) { const e = (lib.files as any)[k]; const buf = await (lib as any).slice(e); if (!buf) { out[k] = ''; continue; } const x = buf.getChannelData(0); const b = new Uint8Array(x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength)); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); out[k] = btoa(s); void files; }
       return { out, stats: lib.stats };
-    }, [[...sample], codec] as const);
+    }, [[...sample], codec, VDIR] as const);
     let worstLag = 0, worstCorr = 1, worstEdge = -99, missing = 0;
     const rows: string[] = [];
     for (const k of sample) { const s = res.out[k]; if (!s) { missing++; continue; } const b = Buffer.from(s, 'base64'); const x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); const rf = ref(k), c = compare(rf, x); worstLag = Math.max(worstLag, Math.abs(c.lagMs)); worstCorr = Math.min(worstCorr, c.corr); worstEdge = Math.max(worstEdge, bleedDb(x, rf)); if (process.env.DBG && (c.corr < 0.7 || Math.abs(c.lagMs) > 10 || bleedDb(x, rf) > 6)) rows.push(`${k} ${files[k].bank} off ${files[k].off.toFixed(2)} dur ${files[k].dur.toFixed(2)} corr ${c.corr.toFixed(2)} lag ${c.lagMs.toFixed(1)} bleed ${bleedDb(x, rf).toFixed(1)}`); }

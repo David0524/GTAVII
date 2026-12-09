@@ -33,3 +33,6 @@ shots/hud3/
 shots/p0/
 shots/touch/
 shots/pause/
+
+# Kokoro render tool (build-time only, own install)
+tools/audio/kokoro/node_modules/
