@@ -52,6 +52,8 @@ P = [
   "Red grille badge, a star over a stalk of wheat, never the real 'IH' person-on-tractor mark.", "available"),
  # available for ambient use (period consumer brands), not yet placed
  ("brand.cola_coma", "Coca-Cola", "Cola-Coma", "soda", 0.75, "'Cola-Coma: the pause that never ends.'", "Red disc, white flowing script, drawn fresh: a sleepy eye in the O.", "available"),
+ ("brand.tv_glued", "TV Guide", "TV Glued", "magazine (weekly TV listings)", 0.75, "'TV Glued: what's on, and why you're still on the couch.'",
+  "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.", "available"),
  ("brand.pep_up", "Pepsi-Cola", "Pep-Up Cola", "soda", 0.7, "'Pep-Up: for the generation that's still awake.'", "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).", "available"),
  ("brand.marlbrawl", "Marlboro", "Marlbrawl", "cigarettes", 0.75, "'Come to where the fighting is.' A cowboy with a black eye.", "Red chevron 'roof' pack feel, drawn fresh with a lasso.", "available"),
  ("brand.ghoul", "Kool", "Ghoul Menthols", "cigarettes", 0.7, "'Come up to Ghoul.' The ad shows a pale man smiling.", "Green and white, a penguin replaced by a crow.", "available"),

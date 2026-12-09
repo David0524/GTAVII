@@ -259,6 +259,17 @@
       "livery": "The pause that never ends"
     },
     {
+      "id": "brand.tv_glued",
+      "real": "TV Guide",
+      "name": "TV Glued",
+      "category": "magazine (weekly TV listings)",
+      "similarity": 0.75,
+      "joke": "'TV Glued: what's on, and why you're still on the couch.'",
+      "art": "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.",
+      "status": "available",
+      "ids": []
+    },
+    {
       "id": "brand.pep_up",
       "real": "Pepsi-Cola",
       "name": "Pep-Up Cola",
@@ -1338,6 +1349,7 @@
       "Swindle Cycle Co.",
       "Interstellar Harvester",
       "Cola-Coma",
+      "TV Glued",
       "Pep-Up Cola",
       "Marlbrawl",
       "Ghoul Menthols",

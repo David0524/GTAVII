@@ -1745,5 +1745,138 @@
       "1974-plausible materials only"
     ],
     "priority": 2
+  },
+  {
+    "id": "int.carmen_calendar",
+    "file": "int_carmen_calendar.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): parish wall calendar (0.30 × 0.44 m); ingest to art/interiors/carmen_calendar.png",
+    "aspect": "0.68:1",
+    "size": "680×1000",
+    "sizeFinal": true,
+    "prompt": "Create a parish giveaway wall calendar page: a small printed devotional picture of a plain church facade at the top, a June grid below with the lines printed and the events written in blue ballpoint in a neat older woman's hand, hung on a nail on a pale yellow kitchen wall. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"JUNE 1974 / ST. JUDE OF THE PIERS / SUN 23 — RUMMAGE SALE / AFTER THE 10:30 / FRI 28 — NOVENA 7 P.M.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+    "text": "JUNE 1974 / ST. JUDE OF THE PIERS / SUN 23 — RUMMAGE SALE / AFTER THE 10:30 / FRI 28 — NOVENA 7 P.M.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_fridge",
+    "file": "int_carmen_fridge.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): note under a magnet (0.16 × 0.20 m); ingest to art/interiors/carmen_fridge.png",
+    "aspect": "0.8:1",
+    "size": "800×1000",
+    "sizeFinal": true,
+    "prompt": "Create a handwritten note: blue ballpoint, looping careful handwriting of a Puerto Rican mother in her sixties, on a torn square of cream notepad paper (#f4f0e0), held to a white enamel refrigerator door by a small plastic fruit magnet. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TEDDY — / LLAMA A TU MADRE. / — MAMÁ\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.8:1.",
+    "text": "TEDDY — / LLAMA A TU MADRE. / — MAMÁ",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_mail",
+    "file": "int_carmen_mail.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): utility final-notice envelope (0.24 × 0.12 m); ingest to art/interiors/carmen_mail.png",
+    "aspect": "2:1",
+    "size": "2000×1000",
+    "sizeFinal": true,
+    "prompt": "Create a utility bill window envelope: pale lavender paper (#e8e0f0), the company name printed small in the corner in plain blue sans-serif, FINAL NOTICE stamped in red ink at an angle, a glassine window with no readable address, lying on a formica table. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"CONFUSED EDISON / FINAL NOTICE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "CONFUSED EDISON / FINAL NOTICE",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.carmen_tv",
+    "file": "int_carmen_tv.png",
+    "owner": "interiors",
+    "use": "interior.carmen_apartment (Carmen's flat, 5D, Penn South): TV listings magazine cover (also used in Delphine's flat as int.delphine_tv) (0.16 × 0.23 m); ingest to art/interiors/carmen_tv.png",
+    "aspect": "0.7:1",
+    "size": "700×1000",
+    "sizeFinal": true,
+    "prompt": "Create a digest-size weekly TV listings magazine cover: mustard-yellow cover (#e8d860), the title in black rounded letters inside a drawn TV-screen outline, a generic illustration of a 1970s living-room TV set, a little coffee stain, a dog-eared corner. Never a red box logo. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TV GLUED / JUNE 22-28 / 25¢\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.7:1.",
+    "text": "TV GLUED / JUNE 22-28 / 25¢",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_calendar",
+    "file": "int_delphine_calendar.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): giveaway wall calendar (0.30 × 0.44 m); ingest to art/interiors/delphine_calendar.png",
+    "aspect": "0.68:1",
+    "size": "680×1000",
+    "sizeFinal": true,
+    "prompt": "Create a restaurant giveaway wall calendar page: a small printed picture of a red lacquer gate at the top, a June grid below with the lines printed and the events written in a neat looped hand in blue ink, numbers circled, hung on a pushpin on a white kitchen wall. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"JUNE 1974 / COMPLIMENTS OF HANYANG HOUSE / THURS 27 — MONEY ORDER HOME / SAT 29 — CALL WILMINGTON / SUN 30 — R.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.68:1.",
+    "text": "JUNE 1974 / COMPLIMENTS OF HANYANG HOUSE / THURS 27 — MONEY ORDER HOME / SAT 29 — CALL WILMINGTON / SUN 30 — R.",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_fridge",
+    "file": "int_delphine_fridge.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): shopping list under a magnet (0.16 × 0.20 m); ingest to art/interiors/delphine_fridge.png",
+    "aspect": "0.8:1",
+    "size": "800×1000",
+    "sizeFinal": true,
+    "prompt": "Create a handwritten shopping list: neat looped handwriting in blue ink, the numbers circled, on cream notepad paper (#f4f0e0), held to a white enamel refrigerator door by a plain round magnet. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"TO GET / 1. MONEY ORDERS (3) / 2. STOCKINGS / 3. RICE, BEANS / 4. STAMPS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 0.8:1.",
+    "text": "TO GET / 1. MONEY ORDERS (3) / 2. STOCKINGS / 3. RICE, BEANS / 4. STAMPS",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.delphine_mail",
+    "file": "int_delphine_mail.png",
+    "owner": "interiors",
+    "use": "interior.delphine_apartment (Delphine's flat, Penn South): co-op notice envelope (0.24 × 0.12 m); ingest to art/interiors/delphine_mail.png",
+    "aspect": "2:1",
+    "size": "2000×1000",
+    "sizeFinal": true,
+    "prompt": "Create a co-op management notice: a pale blue envelope (#e0e8f0) with the sender printed in plain black type, a typed slip tucked half out of it, lying on a formica table. Manhattan, June 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: \"MUTUAL REDEVELOPMENT HOUSES / WATER OFF THURS 9-12\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
+    "text": "MUTUAL REDEVELOPMENT HOUSES / WATER OFF THURS 9-12",
+    "textPolicy": "exact",
+    "accept": [
+      "text letter-perfect and legible at 512 px",
+      "the item fills the frame",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
   }
 ]
