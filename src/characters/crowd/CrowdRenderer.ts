@@ -187,7 +187,7 @@ export class CrowdRenderer {
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
@@ -584,6 +584,8 @@ export class CrowdRenderer {
       const off = TD.clipOff[cD];
       const fp = st.phase * cc.frames, f0 = Math.floor(fp) % cc.frames, f1 = (f0 + 1) % cc.frames;
       const lod = TD.lods[isMid ? 0 : 1];
+      // instance buffers hold `max` per LOD: past that (a list longer than the renderer was made for) the agent is counted, not drawn
+      if (lod.count >= this.max) { culled++; this.stats.overflow++; continue; }
       if (isMid) mid++; else far++;
       const i = lod.count++;
       // garment colours from the 1974 palette by variant hash (uniforms keep their template colours: index -1); computed
