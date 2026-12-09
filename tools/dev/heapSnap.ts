@@ -24,7 +24,7 @@ process.on('exit', stop);
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
 const lines: string[] = [];
-const log = (s = '') => { console.log(s); lines.push(s); };
+const log = (s = '') => { console.log(s); lines.push(s); if (OUT) writeFileSync(OUT, lines.join('\n') + '\n'); };
 const t0 = Date.now(), prog = (s: string) => console.error(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}`);
 const MB = (b: number) => (b / 1048576).toFixed(1);
 
@@ -95,6 +95,16 @@ function analyse(s: Snap, label: string) {
   for (const [k, r] of [...byCtor].sort((a, b) => b[1].s - a[1].s).slice(0, 20)) log(`  ${MB(r.s).padStart(7)} MB  ${String(r.n).padStart(8)}×  ${k}`);
   log('\nBiggest buffers (backing stores, with the path that names them)');
   for (const i of abNodes.sort((a, b) => self(b) - self(a)).slice(0, 20)) log(`  ${MB(self(i)).padStart(7)} MB  ${pathOf(i, 6)}`);
+  // backing stores grouped by the shape of the path that holds them (edge names only; constructor names are minified)
+  const edgePath = (v: number, depth: number) => { const out: string[] = []; let x = v;
+    for (let d = 0; d < depth; d++) { let best = -1, be = -1;
+      for (let r = retFirst[x]; r < retFirst[x + 1]; r++) { if (weak(retEdge[r])) continue; const u = retNode[r]; if (u === 0) continue; best = u; be = retEdge[r]; if (type(u) !== 'hidden') break; }
+      if (best < 0) break; const en = edgeName(be); out.push(/^\[\d+\]$/.test(en) ? '[i]' : /^\d+$/.test(en) ? 'i' : en.replace(/@\d+/g, '')); x = best; }
+    return out.join('←'); };
+  const groups = new Map<string, { n: number; s: number }>();
+  for (const i of abNodes) { const k = edgePath(i, 5); const g = groups.get(k) ?? { n: 0, s: 0 }; g.n++; g.s += self(i); groups.set(k, g); }
+  log('\nBacking stores by holder path (edge names)');
+  for (const [k, g] of [...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 20)) log(`  ${MB(g.s).padStart(7)} MB  ${String(g.n).padStart(6)}×  ${k}`);
   log('\nTop retainers (dominator tree; objects only, excluding the roots/global)');
   const cand: number[] = [];
   for (let i = 1; i < N; i++) { const t = type(i); if ((t === 'object' || t === 'closure' || t === 'array' || t === 'native') && retained[i] > 2 * 1048576 && !/^(Window|global|system \/ )/.test(name(i))) cand.push(i); }
@@ -134,10 +144,13 @@ try {
   if (INTERIORS) {
     await page.evaluate(async () => {
       const T = (window as any).__T74, w = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      for (const id of ['interior.corwin_lobby', 'interior.corwin_9f', 'interior.corwin_floor11']) { try { await T.interiors.ensure(id); } catch { /* */ } }
+      // ensure() can wait on the player being near: cap each at 20 s and teleport to the lobby first
+      const L = T.interiors.markers?.('interior.corwin_lobby')?.[0];
+      if (L) T.player.teleport(L.x, L.y + 0.05, L.z);
+      for (const id of ['interior.corwin_lobby', 'interior.corwin_9f', 'interior.corwin_floor11']) { try { await Promise.race([T.interiors.ensure(id), w(20000)]); } catch { /* */ } }
       await w(5000);
     });
-    await totals('after the Corwin interiors streamed in');
+    prog('interiors in'); await totals('after the Corwin interiors streamed in');
     analyse(await snapshot(cdp), 'Corwin interiors loaded');
   }
 } finally { await browser.close(); stop(); if (OUT) writeFileSync(OUT, lines.join('\n') + '\n'); }

@@ -136,6 +136,7 @@ async function main() {
   }
   world.onChunkReady.add((c) => physics.addChunk(c));
   world.onChunkUnload.add((k) => physics.removeChunk(k));
+  world.fullRadius = physics.radius; // chunks keep lod0 + collider sources out to the collider radius (World.fullRadius)
   const base = import.meta.env.BASE_URL + 'data/';
   const [skyline, streets] = await Promise.all([
     loadSkyline(base + 'skyline.bin'),
@@ -1047,6 +1048,7 @@ async function main() {
 
   // ---------------------------------------------------------------- loop
   // frame-loop isolation (oversight P0): another stream's throw is logged (throttled) and the frame still renders
+  let releaseT = 2;
   const guard = new FrameGuard();
   renderer.setAnimationLoop((t) => {
     const cpu0 = performance.now(); prof.begin();
@@ -1207,6 +1209,8 @@ async function main() {
     director.update(dt);
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
+    // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
+    if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean } })._attributes; if (A) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
     prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;

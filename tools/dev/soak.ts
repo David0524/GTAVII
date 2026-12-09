@@ -19,8 +19,8 @@ const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--stric
 const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stop);
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
-type Sample = { min: number; heapMB: number; actors: Record<string, number>; actorsTotal: number; peds: number; vehicles: number; sceneObjects: number; geometries: number; textures: number; guardErrors: number; fps: number };
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
+type Sample = { min: number; heapMB: number; pmMB: number; fullChunks: number; actors: Record<string, number>; actorsTotal: number; peds: number; vehicles: number; sceneObjects: number; geometries: number; textures: number; guardErrors: number; fps: number };
 const samples: Sample[] = [];
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
@@ -68,7 +68,9 @@ try {
       const mem = T.renderer.info.memory ?? {};
       return { actors, actorsTotal: reg?.size ?? -1, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, sceneObjects: objs, geometries: mem.geometries ?? -1, textures: mem.textures ?? -1, guardErrors: T.frameGuard?.total ?? -1, fps: T.frames?.summary?.().fps ?? -1 };
     });
-    return { min, heapMB: +(heap / 1048576).toFixed(1), ...s };
+    // performance.memory counts typed-array backing stores too (what the first-hour bot reads); CDP's heap does not
+    const pm = await page.evaluate(() => { const T = (window as any).__T74; return { pm: ((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576, full: T.world?.stats?.full ?? -1 }; });
+    return { min, heapMB: +(heap / 1048576).toFixed(1), pmMB: +pm.pm.toFixed(1), fullChunks: pm.full, ...s };
   };
   const t0 = Date.now();
   for (let min = 0; min <= MIN; min++) {
@@ -87,6 +89,7 @@ const slope = (k: (s: Sample) => number) => {
 const fit = {
   warmupMinutes: WARM,
   heapMBPerMin: +slope((s) => s.heapMB).toFixed(3),
+  pmMBPerMin: +slope((s) => s.pmMB).toFixed(3),
   actorsPerMin: +slope((s) => s.actorsTotal).toFixed(3),
   pedActorsPerMin: +slope((s) => s.actors.ped ?? 0).toFixed(3),
   sceneObjectsPerMin: +slope((s) => s.sceneObjects).toFixed(3),

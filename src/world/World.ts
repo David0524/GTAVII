@@ -33,7 +33,16 @@ type ChunkState = {
   /** storefront plugs and each unit's quads (vertex starts) in them */
   plugs?: { hide: THREE.BufferAttribute; pos: THREE.BufferAttribute; orig: Float32Array; units: Map<string, number[]> };
   lod: -1 | 0 | 1;
+  /** meshes whose CPU-side arrays are still held, waiting for the GPU upload (releaseUploaded) */
+  holdCpu?: THREE.Mesh[];
+  /** lod0 meshes (and the physics parts) are resident; false = lod1 shell only (beyond fullRadius) */
+  full?: boolean;
+  /** a ready shell chunk re-requested from the worker to become full */
+  upgrading?: boolean;
 };
+
+/** Attributes physics rebuilds chunk colliders from (Physics.build, on every return within its radius) */
+const PHYSICS_KEEP = new Set(['position']);
 
 function toGeometry(m: MeshArrays): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -110,7 +119,16 @@ export class World {
   }
   /** Debug/bench: mesh names to hide in every chunk ('buildings' | 'ground' | 'props' | 'lod1'). */
   readonly debugHide = new Set<string>();
-  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0 };
+  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0, cpuFreedMB: 0, full: 0, upgrades: 0, downgrades: 0 };
+  /**
+   * Memory (oversight batch 8: 546 MB of typed arrays at minute 1 on Low, ~330 MB of it lod0 meshes of chunks in the
+   * lod1 ring that never draw lod0). A chunk keeps its lod0 meshes only within fullRadius (at least lod0Radius; the
+   * host raises it to the physics collider radius); beyond fullRadius + FULL_HYST it drops back to the lod1 shell and
+   * is re-requested from the worker when the camera comes back.
+   */
+  fullRadius = 0;
+  private static FULL_HYST = 150;
+  private lastCam = new THREE.Vector3(1e9, 0, 1e9);
 
   constructor(private quality: QualitySettings, private base = import.meta.env.BASE_URL + 'data/') {
     this.root.name = 'world';
@@ -160,7 +178,9 @@ export class World {
   update(camPos: THREE.Vector3) {
     const { lod0Radius, lod1Radius } = this.quality;
     const S = this.manifest.chunkSize;
-    const want: { key: string; d: number }[] = [];
+    const want: { key: string; d: number }[] = [], upgrade: { key: string; d: number }[] = [];
+    const fullR = Math.max(lod0Radius, this.fullRadius);
+    this.lastCam.copy(camPos);
     let lod0 = 0, lod1 = 0;
     for (const c of this.chunks.values()) {
       const dx = Math.max(Math.abs(camPos.x - c.cx) - S / 2, 0);
@@ -170,7 +190,9 @@ export class World {
       if (target !== -1 && c.status === 'idle') want.push({ key: c.key, d });
       if (c.status === 'ready') {
         if (target === -1 && d > lod1Radius * 1.25) { this.unload(c); continue; }
-        this.setLod(c, target);
+        if (!c.full && !c.upgrading && d <= fullR + World.FULL_HYST / 2) { c.upgrading = true; upgrade.push({ key: c.key, d }); }
+        else if (c.full && d > fullR + World.FULL_HYST) this.toShell(c);
+        this.setLod(c, c.full ? target : target === 0 ? 1 : target);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
@@ -184,6 +206,9 @@ export class World {
     }
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
+    upgrade.sort((a, b) => a.d - b.d);
+    for (const w of upgrade) this.queue.unshift(w.key); // nearest shells first, ahead of new far shells
+    let full = 0; for (const c of this.chunks.values()) if (c.full) full++; this.stats.full = full;
     this.pump();
     this.stats.lod0 = lod0; this.stats.lod1 = lod1;
     this.stats.loading = this.queue.length + this.pendingCount;
@@ -227,7 +252,7 @@ export class World {
 
   private onWorker(k: number, msg: ChunkResponse) {
     this.busy[k] = Math.max(0, this.busy[k] - 1); this.pendingCount = Math.max(0, this.pendingCount - 1);
-    if (!msg.ok) { console.warn('chunk failed', msg.key, msg.error); this.stats.failed++; const c = this.chunks.get(msg.key); if (c) c.status = 'idle'; this.pump(); return; }
+    if (!msg.ok) { console.warn('chunk failed', msg.key, msg.error); this.stats.failed++; const c = this.chunks.get(msg.key); if (c?.upgrading) c.upgrading = false; else if (c) c.status = 'idle'; this.pump(); return; }
     this.stats.parseMsTotal += msg.parseMs;
     const t0 = performance.now();
     this.install(msg.mesh);
@@ -252,7 +277,15 @@ export class World {
 
   private install(m: ChunkMeshes) {
     const c = this.chunks.get(m.key);
-    if (!c || c.status !== 'loading') return;
+    if (!c) return;
+    const upgrading = !!c.upgrading && c.status === 'ready';
+    if (c.status !== 'loading' && !upgrading) return;
+    c.upgrading = false;
+    // full (lod0 resident) only near the camera; a far chunk keeps the lod1 shell and drops the rest of the message
+    const S = this.manifest.chunkSize, dc = Math.hypot(Math.max(Math.abs(this.lastCam.x - c.cx) - S / 2, 0), Math.max(Math.abs(this.lastCam.z - c.cz) - S / 2, 0));
+    const fullR = Math.max(this.quality.lod0Radius, this.fullRadius);
+    if (!upgrading && dc > fullR + World.FULL_HYST / 2) { this.installShell(c, m); return; }
+    if (upgrading) { if (dc > fullR + World.FULL_HYST) return; this.dropGroup(c); this.stats.upgrades++; }
     const group = new THREE.Group(); group.name = `chunk_${m.key}`;
     group.position.set(c.cx, 0, c.cz);
     const lod0 = new THREE.Group();
@@ -282,11 +315,75 @@ export class World {
     group.add(lod0, lod1);
     lod0.visible = false; lod1.visible = false;
     const win = m.windows; for (let k = 0; k < win.length; k += 6) { win[k] += c.cx; win[k + 2] += c.cz; }
-    Object.assign(c, { group, lod0, lod1, props: pr, detail, plugs, windows: win, status: 'ready', lod: -1 });
+    Object.assign(c, { group, lod0, lod1, props: pr, detail, plugs, windows: win, status: 'ready', lod: -1, full: true, holdCpu: [b, g, pr, ...detail, ...lights.filter((l) => l.name !== 'plugs'), lod1] });
+    group.userData = { chunk: m.key, stats: m.stats };
+    this.root.add(group);
+    if (!upgrading) this.stats.ready++;
+    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts: [b.geometry, g.geometry, pr.geometry] }); // detail props get no colliders (AC units, fire escapes)
+  }
+
+  /**
+   * Memory (oversight batch 8, heap snapshot at minute 1 on Low: 546 MB of typed-array backing stores, ~370 MB of it
+   * chunk vertex arrays three.js keeps after upload). Once every attribute of a chunk mesh is on the GPU, swap its
+   * CPU array for an empty one of the same type (count, itemSize and the vertex format stay; bounds are computed
+   * first so culling never reads them again). The parts physics builds colliders from keep position and index.
+   * Plugs are dynamic (storefront cut-outs rewrite their positions) and are never released.
+   */
+  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean) {
+    let freed = 0;
+    for (const c of this.chunks.values()) {
+      if (!c.holdCpu?.length) continue;
+      const physicsParts = new Set<THREE.BufferGeometry>([c.lod0!.getObjectByName('buildings'), c.lod0!.getObjectByName('ground'), c.props].map((m) => (m as THREE.Mesh | undefined)?.geometry).filter(Boolean) as THREE.BufferGeometry[]);
+      c.holdCpu = c.holdCpu.filter((m) => {
+        const g = m.geometry, attrs = Object.values(g.attributes) as THREE.BufferAttribute[];
+        if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) return true; // not drawn yet (lod1 until it's far)
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        if (!g.boundingBox) g.computeBoundingBox();
+        const keep = physicsParts.has(g);
+        for (const [name, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {
+          if (keep && PHYSICS_KEEP.has(name)) continue;
+          freed += a.array.byteLength; a.array = new (a.array.constructor as Float32ArrayConstructor)(0);
+        }
+        if (g.index && !keep) { freed += g.index.array.byteLength; g.index.array = new (g.index.array.constructor as Uint32ArrayConstructor)(0); }
+        return false;
+      });
+    }
+    this.stats.cpuFreedMB += freed / 1048576;
+    return freed;
+  }
+
+  /** A far chunk: the lod1 shell only (no lod0 meshes, no physics parts, no plugs). */
+  private installShell(c: ChunkState, m: ChunkMeshes) {
+    const group = new THREE.Group(); group.name = `chunk_${m.key}`;
+    group.position.set(c.cx, 0, c.cz);
+    const lod0 = new THREE.Group();
+    const lod1 = new THREE.Mesh(toGeometry(m.buildingsLod1), this.buildingMat); lod1.name = 'lod1';
+    group.add(lod0, lod1); lod0.visible = false; lod1.visible = false;
+    const win = m.windows; for (let k = 0; k < win.length; k += 6) { win[k] += c.cx; win[k + 2] += c.cz; }
+    Object.assign(c, { group, lod0, lod1, props: undefined, detail: undefined, plugs: undefined, windows: win, status: 'ready', lod: -1, full: false, holdCpu: [lod1] });
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     this.stats.ready++;
-    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts: [b.geometry, g.geometry, pr.geometry] }); // detail props get no colliders (AC units, fire escapes)
+  }
+
+  /** Full → shell: free the lod0 meshes and the physics parts; the lod1 shell stays drawn. */
+  private toShell(c: ChunkState) {
+    if (!c.lod0) return;
+    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.lod0.clear();
+    for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
+    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
+    if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
+    this.stats.downgrades++;
+    for (const cb of this.onChunkUnload) cb(c.key); // physics drops the chunk's collider source
+  }
+
+  /** Before an upgrade re-installs the chunk: remove the old shell group (its lod1 is rebuilt from the message). */
+  private dropGroup(c: ChunkState) {
+    if (!c.group) return;
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    this.root.remove(c.group);
+    for (const cb of this.onChunkUnload) cb(c.key);
   }
 
   private setLod(c: ChunkState, lod: -1 | 0 | 1) {
@@ -300,7 +397,7 @@ export class World {
     if (!c.group) return;
     c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
     this.root.remove(c.group);
-    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1 });
+    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
     this.stats.ready--;
     for (const cb of this.onChunkUnload) cb(c.key);
   }
