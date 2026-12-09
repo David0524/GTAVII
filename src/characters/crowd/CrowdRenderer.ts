@@ -159,10 +159,12 @@ export class CrowdRenderer {
   private toBuild: number[] = [];
   private atlas: THREE.DataTexture;
   private atlasData: Uint16Array;
-  /** frames since the template pool completed: the atlas's CPU copy is released after the last upload (engine heap
-   *  snapshot: ~9 MB resident after upload). Nothing reads it on the CPU afterwards; a lost context can't re-upload it. */
+  /** frames since the template pool completed: the atlas's CPU copy is released once a crowd mesh has drawn after its
+   *  last change (engine heap snapshot: ~9 MB resident after upload). Nothing reads it on the CPU afterwards; a lost
+   *  context can't re-upload it. (texture.onUpdate never fired for this atlas under the WebGL2 backend.) */
   private poolDoneFrames = -1;
-  private atlasUploaded = -1;
+  /** a crowd mesh has been drawn since the atlas last changed (its upload happens in that draw) */
+  private atlasDrawn = false;
   private atlasFrames = 0;
   private material: THREE.MeshStandardNodeMaterial;
   private materialFar: THREE.MeshStandardNodeMaterial;
@@ -203,7 +205,6 @@ export class CrowdRenderer {
     this.atlasData = new Uint16Array(cols * NB * 3 * ATLAS_ROWS * 4);
     this.atlas = new THREE.DataTexture(this.atlasData, cols * NB * 3, ATLAS_ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
-    this.atlas.onUpdate = () => { this.atlasUploaded = this.atlas.version; };
     this.material = crowdMaterial(this.atlas);
     this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
     // template plan: families by share, varied sex/age, adults only
@@ -330,7 +331,7 @@ export class CrowdRenderer {
         for (let c = 0; c < 4; c++) this.atlasData[o + c] = THREE.DataUtils.toHalfFloat(data[s + c]);
       }
     }
-    this.atlas.needsUpdate = true;
+    this.atlas.needsUpdate = true; this.atlasDrawn = false;
   }
 
   /** One instanced draw for a template LOD: geometry with crowd skin indices and merged hair. */
@@ -364,7 +365,7 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
-    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; };
+    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }
@@ -489,7 +490,7 @@ export class CrowdRenderer {
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
     // release the atlas's CPU copy a few frames after the pool is complete (its last needsUpdate has been drawn by then)
-    if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && ++this.poolDoneFrames > 30 && this.atlasUploaded === this.atlas.version && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
+    if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && ++this.poolDoneFrames > 30 && this.atlasDrawn && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
       this.atlasData = new Uint16Array(0); (this.atlas.image as { data: unknown }).data = null; this.stats.atlasReleased = true;
     }
     // the ready templates and their family/archetype maps: rebuilt only when a template arrives
