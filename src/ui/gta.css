@@ -677,3 +677,7 @@ body.touch .u-hud .u-weapon { right: auto !important; left: calc(14px + var(--sa
 /* touch: time only under the cash (the date line ran into the context button's hold ring at 667-844 px; GTA's phone-size
    HUD shows the time alone) */
 body.touch .u-hud .u-clockel .date { display: none !important; }
+/* the context button reads on any sky (oversight, SE nit): a soft dark disc behind it and nothing under 11 px */
+.tc .tc-id-ctx:not(.on) { background: rgba(8,8,8,.45) !important; }
+.tc .tc-id-ctx > b { font-size: 13px !important; }
+.tc .tc-btn small.alt { font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.78) !important; }
