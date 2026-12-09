@@ -432,6 +432,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
+  m.onBeforeRender = (r: any, scene: THREE.Object3D) => updateEyeLight(scene, r?.info?.render?.frame ?? 0);
   return m;
 }
 
@@ -440,6 +441,25 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
  * landmark's vertex, then the lid ring ~16 mm out): [u, v, radius] per eye, the radius 0.72 of the way to the ring.
  * The skin tint and skin lighting stay off them (the tint turned Nick's sclera yellow and his irises jaundiced).
  */
+/**
+ * The scene's fill level for the eye light (0..~1): the sky hemisphere's intensity × luminance, 1 under the studio set
+ * and the noon atmosphere, ~0.07 at night. Set per frame from the first head drawn in a scene (heads' onBeforeRender);
+ * the eye fill and catchlight scale with it, so at night the eyes take the scene's light like the skin does (board 110:
+ * a constant fill made every sclera a bright disc in the night row, on Odessa the only thing visible).
+ */
+export const eyeLight = uniform(1);
+const hemiOf = new WeakMap<THREE.Object3D, THREE.HemisphereLight[]>();
+let eyeLightFrame = -1;
+export function updateEyeLight(scene: THREE.Object3D, frame: number) {
+  if (frame === eyeLightFrame) return; eyeLightFrame = frame;
+  let hs = hemiOf.get(scene);
+  if (!hs) { hs = []; scene.traverse((o) => { if ((o as THREE.HemisphereLight).isHemisphereLight) hs!.push(o as THREE.HemisphereLight); }); hemiOf.set(scene, hs); }
+  let f = 0; for (const h of hs) if (h.visible) f += h.intensity * (0.2126 * h.color.r + 0.7152 * h.color.g + 0.0722 * h.color.b);
+  eyeLight.value = hs.length ? Math.min(1, f / 1.0) : 1;
+}
+/** Sclera albedo cap (linear luminance): ~0.62 sRGB, a real sclera's 0.55-0.65; the ICT texels were 0.9+ */
+const SCLERA_MAX = 0.34;
+
 /** Skin and cards in one material: the per-vertex kind picks the texture set. */
 function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [number, number, number] | null) {
   const m = new SkinNodeMaterial({ side: typeof location !== 'undefined' && location.search.includes('rbfront') ? THREE.FrontSide : THREE.DoubleSide, roughness: 0.5 });
@@ -487,6 +507,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // sclera, which read red-brown, darker than the skin, in the theatre's dim warm key (Mrs. Cho at 85 mm, board_cine_09)
   const eyeP = packed ? smoothstep(0.12, 0.08, to.r) : float(0);
   m.skinWeightNode = isCard.select(float(0), packed ? to.b.mul(float(1).sub(eyeP)) : float(1).sub(hairM).mul(float(1).sub(eyeW)));
+  if (packed) { const c0 = m.colorNode as any, lum = dot(c0, vec3(0.2126, 0.7152, 0.0722)); m.colorNode = mix(c0, c0.mul(float(SCLERA_MAX).div(lum.max(SCLERA_MAX))), eyeP); }
   // packed heads' bottom edge: a screen-space dithered dissolve (hash threshold), so it works without MSAA (alpha-to-
   // coverage alone cut hard at the alpha test in software and non-MSAA paths). Only headMesh builds packed heads (hedge).
   const dith = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233))).mul(43758.5453));
@@ -512,7 +533,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
     const glint = pow(max(dot(R, L), float(0)), float(120)).mul(1.2).add(pow(max(dot(R, L), float(0)), float(12)).mul(0.04));
     // and an eye fill: a floor of light on the eye (≈0.1 of its albedo), what a film eye light adds; nothing next to
     // daylight, but in a dim house the sclera no longer drops below the skin
-    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP));
+    m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight));
   }
   return m;
 }

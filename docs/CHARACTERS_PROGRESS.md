@@ -2392,3 +2392,7 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Odessa's dark band under the jaw.
   - The night-light parity above.
 - Tests: 26 pass, 0 fail, 5 todo.
+
+### Crowd palette and night eyes (oversight on board 110) — boards 110b, 110c
+- **Crowd palette (65b9ae2c).** Each crowd member's top, bottom and coat take a colour from a 20-colour 1974 palette (16 muted, 4 saturated accents), picked by variant hash. The template is reduced to its luminance under the palette colour; uniforms keep theirs. The garment slot and palette index are rounded in the shader: interpolated as 0.9999 they speckled garments. Shares over 4000 variants: max 6.1%, accents 8.2% together (`tests/crowd-palette.test.ts`). Board 110b: before/after at 15:00 and 20:20 on West 22nd St (the street scene's street, a block south of Madison Sq). Before: one olive top and swirl-moiré denim on every far walker.
+- **Night eyes (P0).** The eye fill (0.1 of albedo) and the catchlight were emissive at a constant level, so at night every sclera was a bright disc. Both now scale with `eyeLight`: the scene's sky-hemisphere intensity × luminance, set each frame from the first head drawn (1 under the studio set and at noon, ~0.07 at night). Sclera albedo is capped at 0.34 linear (≈0.62 sRGB). Day renders are unchanged. Board 110c.
