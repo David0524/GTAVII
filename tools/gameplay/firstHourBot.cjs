@@ -381,6 +381,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           await p.keyboard.up('w');
           for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
           if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
+          // why not inside: is the interior streamed in (live), and does inside() hit 2 m past the door line?
+          if (!ok) notes += `; interiors ${JSON.stringify(await ev(([d, ref]) => { const T = window.__T74, I = T.interiors, P = T.player.pos; if (!I) return { interiors: null }; const L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1, x = d[0] + (d[0] - P.x) / L * 2, z = d[1] + (d[1] - P.z) / L * 2; const live = [...(I.live?.keys?.() ?? [])]; return { live: live.length, refLive: live.some((k) => k === ref || k.includes(String(ref).replace(/^interior\./, ''))), at2m: I.inside?.(x, P.y, z)?.interiorId ?? null, liveIds: live.slice(0, 6) }; }, [door, o.ref]))}`;
           if (!ok) {
             // blocked at the threshold (no door-open in the binding, 2026-12-09): FAIL logged by this step; carry on 1 m inside by debug
             await step(`${o.mission} door blocked`, false, `${notes}; walked into the doorway and stopped short`, { owner: 'interiors+engine (door cannot be opened)' });
