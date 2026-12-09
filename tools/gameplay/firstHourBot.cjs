@@ -360,8 +360,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         notes += `; context on approach ${seen.join(' ')}`;
         const used = await useContext(/door/); notes += `; used ${used}`;
         // opening the door doesn't put him inside: walk through it (toward the door and on, 3 s)
-        if (door) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(3000); await p.keyboard.up('w'); }
-        ok = false; for (let i = 0; i < 8 && !ok; i++) { await sleep(1000); ok = !!(await ev(() => !!window.__T74.missions?.host?.player?.().interior)); } // the interior loads in
+        // the engine counts the door's zone as inside (M1 o4 completes at the door): check first, step in a little only if needed
+        const advanced = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
+        ok = false; for (let i = 0; i < 5 && !ok; i++) { await sleep(1000); ok = await advanced(); }
+        for (let k = 0; k < 3 && !ok && door; k++) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(600); await p.keyboard.up('w'); await sleep(1200); ok = await advanced(); }
         if (!ok) notes += '; not inside';
         break;
       }
