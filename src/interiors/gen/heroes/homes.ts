@@ -614,9 +614,9 @@ export function genCarmen(c: GenCtx) {
         if (p.win.living) { const [w0, w1] = p.win.living; P.sewingMachine(k, { x: (w0 + w1) / 2, z: Lr[1] + 0.55, yaw: Math.PI }); G.bb(k, { x: (w0 + w1) / 2 + 0.9, z: Lr[1] + 0.5, yaw: 0 }, -0.22, 0, -0.18, 0.22, 0.3, 0.18, tint(M.wood, '#b08a5a'), 0.05); }
         P.sofa(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), tint(M.fabricRust, '#8e2422'));   // the good red velour
         SG.slipcover(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6));   // the good sofa under clear plastic
+        SG.throwOverArm(k, { x: Lr[0] + 0.5, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: -Math.PI / 2 }, Math.min(1.9, Lr[3] - Lr[1] - 1.6), 1);   // the crocheted afghan folded over one arm (it was a flat slab that read as a hovering plank)
         P.consoleTV(k, { x: Lr[2] - 0.45, z: (Lr[1] + Lr[3]) / 2 + 0.3, yaw: Math.PI / 2 }, false);
       });
-      k.box(Lr[0] + 0.15, y0 + 0.86, (Lr[1] + Lr[3]) / 2 - 0.5, Lr[0] + 0.85, y0 + 0.9, (Lr[1] + Lr[3]) / 2 + 1.1, tint(M.fabricCamel, '#c8a04a'), { occlude: false });   // crocheted throw
       // the saint candles: a shelf altar with tall glass novena candles, a framed saint, Teddy's academy photo face-up
       const ax = Lr[2] - 0.03, az = Lr[3] - 1.1;   // the back of the x1 wall (the bedroom door is at its front)
       k.box(ax - 0.25, y0 + 1.0, az - 0.45, ax, y0 + 1.03, az + 0.45, tint(M.woodDark, '#4a3424'), { occlude: false });
