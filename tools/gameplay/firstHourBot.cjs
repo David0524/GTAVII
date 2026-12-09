@@ -312,12 +312,59 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     await step(`restart at ${at} (rig ?time=)`, (await screen()) === 'play', 'to test the rest of the hour');
   }
 
+  const restedFor = new Set();
+  // sleep until the next main mission's window opens: to the lead's bed (debug placement: the bot doesn't ride the
+  // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
+  const sleepToNextWindow = async () => {
+    const next = await ev(() => { const T = window.__T74, m = T.missions; const c = m.host.clock(); const ds = [...m.missions.values()].filter((x) => x.kind !== 'side' && m.status(x.id) === 'locked').sort((a, b) => (a.number ?? 99) - (b.number ?? 99)); const d = ds[0]; return d ? { id: d.id, number: d.number, window: d.requires?.timeWindow ?? null, dates: d.requires?.dateRange ?? null, date: c.date, minutes: c.minutes } : null; });
+    if (!next?.window) return { ok: false, notes: `no locked main mission with a time window (${JSON.stringify(next)})`, owner: 'narrative?' };
+    const target = next.window[0], [th, tm] = target.split(':').map(Number);
+    const label12 = `${((th + 11) % 12) + 1}:${String(tm).padStart(2, '0')} ${th < 12 ? 'AM' : 'PM'}`;
+    let notes = `${next.id} needs ${next.window.join('–')} ${next.dates ? `from ${next.dates[0]}` : ''}; now ${next.date} ${Math.floor(next.minutes / 60)}:${String(Math.floor(next.minutes % 60)).padStart(2, '0')}`;
+    // the lead's bed: try each bed marker in the interior he's in until the engine offers 'Sleep' (home check)
+    const beds = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; const ins = I?.inside?.(P.x, P.y, P.z); if (!ins) return { inside: null, beds: [] }; return { inside: ins.interiorId, beds: (I.markers(ins.interiorId) ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z, m.name ?? '']) }; });
+    if (!beds.inside) return { ok: false, notes: `${notes}; not inside an interior (no bed to find)`, owner: 'bot' };
+    let atBed = null;
+    for (const b of beds.beds) {
+      await ev((b) => { const T = window.__T74; T.player.teleport(b[0] + 0.6, b[1], b[2], T.player.heading ?? 0); }, b);
+      await sleep(1500);
+      const r = await ev(() => window.__T74.rest ?? null);
+      if (r?.prompt === 'Sleep') { atBed = { b, r }; break; }
+    }
+    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'} (placed by debug: the bot doesn't ride the elevator)` : 'no bed offered Sleep'}`;
+    if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
+    const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
+    await tap('e'); await sleep(1500);
+    const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
+    if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
+    let shown = '';
+    for (let i = 0; i < 26; i++) {
+      shown = await ev(() => document.querySelector('.u-sleep .ts-time')?.textContent?.trim() ?? '');
+      if (shown.replace(/\s+/g, ' ').toUpperCase().startsWith(label12.toUpperCase())) break;
+      await ev(() => document.querySelector('.u-sleep .ts-arrow[aria-label="An hour later"]')?.click());
+      await sleep(150);
+    }
+    notes += `; menu set to ${shown}`;
+    await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
+    await sleep(4500); await handleModals();
+    const after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
+    notes += `; slept: ${before} → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}; ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    return { ok: after.status === 'available' || after.status === 'active' || after.active === next.id, target, notes, owner: 'engine (clock) / narrative (window)' };
+  };
   let lastKey = '', stallFor = 0;
   const stuckOn = new Map();
   while (Date.now() < deadline) {
     await handleModals();
     const o = await objective();
     if (!o) { await step('missions runtime', false, 'no mission runtime'); break; }
+    if (o.none && !restedFor.has(o.statuses?.join())) {
+      // between missions: the next one waits for its window (M2: 21:00 from 22 June). A player turns in: Teddy's bed in
+      // Corwin 9F, the sleep menu, 'Until…' the window's hour (engine request 24: sleep reaches the world clock)
+      restedFor.add(o.statuses?.join());
+      const r = await sleepToNextWindow();
+      await step(`sleep to the next window (${r.target ?? '?'})`, !!r.ok, r.notes, r.ok ? {} : { owner: r.owner ?? 'engine+ui (sleep)' });
+      if (r.ok) continue;
+    }
     if (o.none) { await step('next main mission', false, `none available: ${o.statuses?.join(', ')}`); break; }
     const num = o.number ?? 0;
     if (!o.start && num > 3) break;
