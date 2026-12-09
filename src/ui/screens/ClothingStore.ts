@@ -46,7 +46,7 @@ export class ClothingStore extends Modal {
       <section class="cs-list">${pieces.map((p) => row(p, this.pick)).join('') || '<p class="cs-empty">Nothing in this line today.</p>'}</section>
       <aside class="cs-mirror">
         <span class="a-label">In the mirror</span>
-        ${cur ? `<div class="cs-cloth" style="--cloth:${swatch(this.pick!.colour)}"><i class="weave"></i>${garment(cur.slot)}</div><h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Nothing in this line today</h3>'}
+        ${cur ? `<div class="cs-cloth" style="--cloth:${swatch(this.pick!.colour)}"><i class="weave"></i>${this.host.outfitPreview ? '<img class="cs-look" alt="">' : ''}<span class="cs-bolt">${esc(label(cur, this.pick!.colour))}</span></div><h3 class="a-voice">${esc(cur.name)}</h3><p class="cs-col">${esc(label(cur, this.pick!.colour))}</p>` : '<h3 class="a-voice cs-dim">Nothing in this line today</h3>'}
         ${look.length ? `<p class="cs-reads"><span>Reads as</span> ${look.map((w) => esc(w.trim())).filter(Boolean).join(' · ')}</p>` : ''}
         ${cur ? `<div class="cs-price"><span class="a-label">${cur.days ? `Tailored · ready in ${cur.days} day${cur.days > 1 ? 's' : ''}` : 'Off the rail'}</span><b class="a-num">${owned(cur, this.pick!.colour) ? 'Yours' : money(cur.price)}</b></div>` : ''}
         <div class="cs-btns"></div>
@@ -59,6 +59,15 @@ export class ClothingStore extends Modal {
       items.push({ el: r, activate: () => { this.pick = { piece: p.id, colour: this.pick?.piece === p.id ? this.pick.colour : p.colours[0]?.colour ?? '' }; this.toastMsg = ''; this.render(true); } });
       r.querySelectorAll<HTMLElement>('.cs-sw').forEach((sw) => items.push({ el: sw, activate: () => { this.pick = { piece: p.id, colour: sw.dataset.c! }; this.render(true); } }));
     });
+    // the lead in the piece (characters' render through the engine), when the build has it; the cloth stays behind it
+    const mirror = this.root.querySelector<HTMLImageElement>('.cs-look');
+    if (mirror && cur && this.pick && this.host.outfitPreview) {
+      const want = `${cur.id}|${this.pick.colour}`; mirror.dataset.want = want;
+      this.host.outfitPreview(this.host.player().lead, { piece: cur.id, colour: this.pick.colour }).then((b) => {
+        if (mirror.dataset.want !== want || !mirror.isConnected) return;
+        mirror.src = URL.createObjectURL(b); mirror.onload = () => { URL.revokeObjectURL(mirror.src); mirror.closest('.cs-cloth')?.classList.add('has-look'); };
+      }, () => {});
+    }
     const btns = this.root.querySelector('.cs-btns')!;
     if (cur && this.pick) {
       const have = owned(cur, this.pick.colour);
@@ -90,14 +99,4 @@ function row(p: ClothingPiece, pick: { piece: string; colour: string } | null) {
 }
 /** Period cloth colours by name; anything unknown reads as a mid grey rather than inventing a colour. */
 const SW: Record<string, string> = { navy: '#1f2a44', charcoal: '#36383c', camel: '#b08a5a', brown: '#5a3e2b', tan: '#a8865c', olive: '#5d5f38', burgundy: '#5e1f2a', cream: '#e8dfc8', white: '#ece9e1', black: '#141414', grey: '#77787a', 'powder blue': '#9cb8d4', rust: '#9a4a26', mustard: '#c49a2c', 'bottle green': '#1f4232', plaid: '#6b4a3a', denim: '#3b4e6b', maroon: '#5c1c22', 'harvest gold': '#c8902c', avocado: '#6f7a3a' };
-/** The garment drawn on the cloth, by slot (a tailor's chalk outline, not an icon): suit, coat, shirt, trousers, shoes, hat. */
-const GARMENT: Partial<Record<ClothingSlot, string>> = {
-  full: 'M20 18 L38 10 L50 30 L62 10 L80 18 L88 60 L76 62 L76 92 L24 92 L24 62 L12 60 Z M38 10 L46 44 L50 30 L54 44 L62 10 M50 44 V92',
-  outer: 'M22 14 L40 8 L50 26 L60 8 L78 14 L88 64 L78 66 L78 96 L22 96 L22 66 L12 64 Z M40 8 L46 40 L50 26 L54 40 L60 8 M22 58 H78',
-  top: 'M24 20 L40 12 L50 22 L60 12 L76 20 L86 50 L74 52 L74 90 L26 90 L26 52 L14 50 Z M40 12 L44 26 L50 22 L56 26 L60 12 M50 22 V90',
-  bottom: 'M30 10 H70 L74 92 H56 L50 40 L44 92 H26 Z M30 18 H70',
-  shoes: 'M14 62 C14 50 30 48 40 50 L58 56 C72 58 86 60 86 70 V74 H14 Z M14 70 H86',
-  hat: 'M14 64 C30 56 70 56 86 64 C70 72 30 72 14 64 Z M32 61 C32 36 40 28 50 31 C60 28 68 36 68 61 M32 53 H68',
-};
-const garment = (slot: ClothingSlot) => GARMENT[slot] ? `<svg class="cs-garment" viewBox="0 0 100 100" aria-hidden="true"><path d="${GARMENT[slot]}"/></svg>` : '';
 const swatch = (c: string) => SW[c.toLowerCase()] ?? '#808080';

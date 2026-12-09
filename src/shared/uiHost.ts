@@ -203,6 +203,12 @@ export interface UiHost {
    * transparent, 512×512, framed to the item's bounds. `angle` is the turntable yaw in radians (0 = three-quarter).
    */
   itemThumb?(itemId: string, angle?: number): Promise<Blob>;
+  /**
+   * Optional (characters + engine): the lead wearing a clothing piece in a colourway, the rest of their current outfit
+   * kept, a studio render like the shop's mirror (image/webp, transparent, about 512×768, full figure, three-quarter).
+   * The tailor's mirror shows it; without it the mirror shows the cloth alone.
+   */
+  outfitPreview?(lead: string, pick: { piece: string; colour: string }, angle?: number): Promise<Blob>;
   /** Slow the world while the weapon wheel is open (1 = normal): gameplay's, optional. */
   setTimeScale?(scale: number): void;
   /** A cutscene line's rendered speech length in seconds (audio's voice manifest), undefined when it has no render yet. */

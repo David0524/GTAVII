@@ -605,3 +605,15 @@ body:not(.touch) .t74-mapside .ms-wp { min-width: 0; padding: 6px 2px 2px; }
 /* the title-to-play hand-off (HUD pass 3 item 7): one black veil, 0.45 s down, 0.8 s up */
 .t74-veil { position: fixed; inset: 0; z-index: 9000; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s ease-out; }
 .t74-veil.on { opacity: 1; pointer-events: auto; transition: opacity .45s ease-in; }
+/* tailor (oversight): no chalk outline. The mirror is the lead in the piece (host.outfitPreview) over the cloth; without
+   that render it is the cloth itself, lit like a bolt on the cutting table, with its tag */
+.u-clothes .cs-cloth { background:
+  linear-gradient(115deg, rgba(255,255,255,.10) 0%, transparent 28%, rgba(0,0,0,.22) 46%, transparent 60%, rgba(255,255,255,.07) 74%, rgba(0,0,0,.28) 100%),
+  radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.14), transparent 60%), var(--cloth, #555) !important; }
+.u-clothes .cs-cloth .cs-bolt { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px 4px; background: #efe9dc; color: #1a1a1a; font: 600 12px var(--f-ui); box-shadow: 0 1px 3px rgba(0,0,0,.4); text-transform: none !important; }
+.u-clothes .cs-cloth .cs-look { position: absolute; inset: 4% 0 0; width: 100%; height: 96%; object-fit: contain; object-position: center bottom; opacity: 0; transition: opacity .25s; }
+.u-clothes .cs-cloth.has-look .cs-look { opacity: 1; }
+.u-clothes .cs-cloth.has-look { background: radial-gradient(70% 80% at 50% 40%, #3a3a3a, #141414) !important; }
+.u-clothes .cs-cloth.has-look .weave { opacity: .25; }
+.u-clothes .cs-cloth.has-look .cs-bolt { display: none; }
+body:not(.touch) .u-clothes .cs-cloth.has-look { height: calc(40vh / var(--menu-zoom, 1)) !important; }

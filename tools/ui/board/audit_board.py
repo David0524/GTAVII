@@ -173,3 +173,22 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 keep a description box under the settings list and draw ranges as bars; GTA VI keeps the same shape, quieter. Their maps keep the legend to the side and toggle the waypoint on the same button. Ours follows that grammar in our own type and colours, no Rockstar assets; the phone drawer is ours, for a 390px-tall screen.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_10.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 11: HUD pass 3 item 7, title to play in the real game (WebGL2, local), and oversight's two notes on board 10
+P11 = [('title2/hd_01_title', '1080p: the title over the live city'), ('title2/hd_f00', 'New game: down to black in 0.45 s, the game set up under it'),
+       ('title2/hd_f01', 'Up from black on the opening\'s first playing shot (no bare gameplay frame)'), ('title2/hd_f03', 'M1\'s opening, the title card'),
+       ('title2/phone_01_title', 'iPhone: the title'), ('title2/phone_f01', 'iPhone: the opening mid-fade (veil 0.17)'),
+       ('set/clothes_hd', 'Tailor: no chalk outline; the cloth with its tag until characters\' render lands'), ('set/settings_display_phone', 'Settings: "Takes effect in a later update"')]
+page = Image.new('RGB', (W, 100 + 4 * (h + 60) + 330), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Title to play (HUD pass 3, item 7)', font=f_h, fill=(240, 240, 240))
+for k, (p, label) in enumerate(P11):
+    im = Image.open(os.path.join(root, 'shots/hud3', p + '.png')).convert('RGB'); im = im.resize((col, int(im.height * col / im.width)))
+    x = pad + (k % 2) * (col + pad); y = 100 + (k // 2) * (h + 60)
+    page.paste(im.crop((0, 0, col, min(h, im.height))), (x, y)); d.text((x, y + min(h, im.height) + 12), label, font=f_l, fill=(240, 194, 58))
+y0 = 100 + 4 * (h + 60) + 10
+for k, (hd, txt) in enumerate([
+    ('What was wrong', 'Filmed in the real game: after New game the title vanished and a bare gameplay frame (the lead in the street, no HUD, no bars) sat on screen while M1\'s opening loaded, then the letterbox cut in. That frame was the pop.'),
+    ('The hand-off', 'One black veil: down in 0.45 s on New game or Continue; the game is set up and the title closed under it; it lifts in 0.8 s only once the opening is really playing (or two frames into play for Continue). A failed load lifts it and says so. Filmed at 1080p and iPhone on WebGL2, built locally.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 go from the menu to black and up into the first cinematic, never through a raw gameplay frame; GTA VI\'s trailers keep the same hard-black grammar. Ours does the same, with our own title and type.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_11.jpg'); page.save(out, quality=82); print(out)

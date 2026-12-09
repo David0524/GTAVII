@@ -1,6 +1,6 @@
 /**
  * Settings (about 75 options plus remapping), grouped like a period instruction booklet. Every row
- * says whether it's live today or waits on another stream ("Applies when audio lands"), so nothing
+ * says whether it's live today or waits on another stream ("Takes effect in a later update"), so nothing
  * pretends to work. Per-group "Restore defaults". Remapping: keyboard and controller per action,
  * with conflict swap and per-action reset; menu navigation is not rebindable, so a bad binding can
  * always be undone. Layout presets (Standard / Classic / Left-handed) stay as named bundles.
@@ -8,7 +8,6 @@
 import type { Input, ButtonAction } from '../../input/Input';
 import { DEFAULT_KEYS, REBINDABLE, PAD_PRESETS } from '../../input/Input';
 import { settings, DEFAULTS, type SettingsData } from '../../settings/Settings';
-import { CONSUMER } from '../settings/uiSettings';
 import type { NavItem } from '../MenuNav';
 import type { Tab } from './PauseHub';
 import { esc } from '../util';
@@ -20,7 +19,7 @@ type Row =
   | { key: keyof SettingsData; label: string; help?: string; kind: 'bool' }
   | { key: keyof SettingsData; label: string; help?: string; kind: 'range'; min: number; max: number; step: number; fmt?: (v: number) => string };
 
-/** Keys whose consumer reads them today. Everything else shows "Applies when … lands". */
+/** Keys whose consumer reads them today. Everything else says "Takes effect in a later update" (player words, not which team it waits on). */
 const WIRED = new Set<keyof SettingsData>([
   'controlPreset', 'buttonPrompts', 'padLookSensitivity', 'padLookCurve', 'padDeadzone', 'padInvertY', 'padVibration', 'padVibrationStrength',
   'mouseSensitivity', 'mouseInvertY', 'touchLookSensitivity', 'fov', 'hud', 'subtitles', 'subtitleScale', 'bindings',
@@ -29,7 +28,6 @@ const WIRED = new Set<keyof SettingsData>([
   'textScale', 'colourMode', 'highContrast', 'reduceFlashing', 'reduceMotion', 'cutsceneLetterbox', 'filmGrain', 'units', 'clock24', 'safeZone', 'mapIconSize', 'touchButtonSize', 'touchOpacity', 'touchLeftHanded', 'skipTimers',
   'haptics', 'touchAimSensitivity', 'touchDriveLookSensitivity', 'steerMode',
 ]);
-const WAITS: Record<string, string> = { audio: 'audio lands', gameplay: 'gameplay lands', engine: 'the engine wires it', post: 'the Phase 3 film grade lands', vehicles: 'driving lands in the game', input: 'the input layer supports it', ui: 'the UI wires it' };
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const M3: [string, string][] = [['on', 'On'], ['dynamic', 'Dynamic'], ['off', 'Off']];
@@ -160,7 +158,7 @@ export class SettingsTab implements Tab {
     // phone: the pane is short, so the line opens right under the row it describes instead of covering the list
     if (row && innerHeight <= 480 && pv.previousElementSibling !== row) row.after(pv);
     const g = <K extends keyof SettingsData>(k: K) => settings.get(k);
-    const live = WIRED.has(r.key), consumer = CONSUMER[r.key] ?? 'ui';
+    const live = WIRED.has(r.key);
     let sample = '';
     if (/^subtitle|^textScale$/.test(r.key)) {
       const mode = g('subtitleMode'), on = g('subtitles') && mode !== 'off';
@@ -173,7 +171,7 @@ export class SettingsTab implements Tab {
     } else if (r.key === 'touchButtonSize' || r.key === 'touchOpacity') {
       sample = `<div class="st-pv-touch"><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Jump</i><i style="transform:scale(${g('touchButtonSize')});opacity:${g('touchOpacity')}">Use</i></div>`;
     }
-    pv.innerHTML = `<div class="st-pv-text"><b>${esc(r.label)}</b><span>${esc(r.help ?? '')}${live ? '' : `${r.help ? ' ' : ''}<em>Applies when ${esc(WAITS[consumer])}.</em>`}</span></div>${sample}`;
+    pv.innerHTML = `<div class="st-pv-text"><b>${esc(r.label)}</b><span>${esc(r.help ?? '')}${live ? '' : `${r.help ? ' ' : ''}<em>Takes effect in a later update.</em>`}</span></div>${sample}`;
     pv.classList.toggle('has-sample', !!sample);
     if (row && innerHeight <= 480) requestAnimationFrame(() => pv.scrollIntoView({ block: 'nearest' }));
   }
@@ -258,8 +256,7 @@ export class SettingsTab implements Tab {
       if (!inGroup) continue;
       const el = document.createElement('div'); el.className = 't74-row';
       const live = WIRED.has(r.key);
-      const consumer = CONSUMER[r.key] ?? 'ui';
-      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}${live ? '' : `<small class="wait">Applies when ${WAITS[consumer]}</small>`}</div><div class="v"></div>`;
+      el.innerHTML = `<div class="k">${esc(r.label)}${r.help ? `<small>${esc(r.help)}</small>` : ''}${live ? '' : `<small class="wait">Takes effect in a later update</small>`}</div><div class="v"></div>`;
       const v = el.querySelector('.v') as HTMLElement;
       const key = r.key;
       const paint = () => {
