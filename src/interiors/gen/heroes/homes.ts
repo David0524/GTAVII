@@ -42,6 +42,8 @@ interface HomeSpec {
   v4?: { calendar: string; fridge: string; mail: string; tv: string; extra?: (k: Kit, p: HomePlan) => void };
   /** narrative 9 Dec: the dining calendar is an old one left up (last December's page, curling), not a current one */
   oldDiningCalendar?: boolean;
+  /** the resident's name for the NPC slots (resident_<name>); defaults to the v4 calendar's owner */
+  resident?: string;
 }
 
 // ---------------------------------------------------------------- lived-in extras (art pass, oversight: "Franklin's aunt,
@@ -338,7 +340,7 @@ export function genHomeTower(c: GenCtx, s: HomeSpec) {
   const plan: HomePlan = { living, bed, foyer, kitchen, bath, dining, y0, H, win: { living: bwin, bed: bwin2, sill, head } };
   s.dress(k, plan, c);
   if (s.v4) livedInV4(k, plan, s.v4);
-  residentSlots(k, plan, s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant');
+  residentSlots(k, plan, s.resident ?? (s.v4 ? s.v4.calendar.replace(/^int\./, '').split('_')[0] : 'tenant'));
   k.use(lobby);
 }
 
@@ -529,7 +531,7 @@ export function genDelphine(c: GenCtx) {
 // ---------------------------------------------------------------- Nick Varelas, Madison & E 37th, 11th floor (pristine)
 export function genVarelas(c: GenCtx) {
   genHomeTower(c, {
-    floor: 10, label: '11A', lobby: 'prewar', grand: true,
+    floor: 10, label: '11A', lobby: 'prewar', grand: true, resident: 'nick',
     finishes: { floor: tint(M.planks, '#6a4a2a'), wall: M.paneling, bedWall: tint(M.wallpaper, '#8a7a5a'), ceiling: M.ceilingPlaster, hall: tint(M.wallpaper, '#a08a64'), hallFloor: M.carpetRed, diningWall: tint(M.wallpaperGreen, '#56604a') },
     dress: (k, p) => {
       const { living: Lr, bed: Br, y0 } = p;
