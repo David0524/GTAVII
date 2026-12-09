@@ -217,3 +217,15 @@ test('a counter between them: the gunman spawns on the near side of it, not behi
   const a = [...r.g.ai.agents.values()][0];
   assert.ok(a.pos[0] < 2.0, `this side of the desk, got x ${a.pos[0].toFixed(2)}`);
 });
+
+test('a nervous stick-up man still holds you up: low morale does not send him off to cover', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  r.g.addCover('outside', [0, 0.65, -9], [2.3, 0.65, 0.9], 0); // cover he could reach, away from the player
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  a.morale = 0.2; a.bravery = 0.2;
+  const p0 = [...a.pos];
+  r.step(20);
+  assert.ok(a.holdUp, 'still holding');
+  assert.ok(Math.hypot(a.pos[0] - p0[0], a.pos[2] - p0[2]) < 0.5, `stays put (moved ${Math.hypot(a.pos[0] - p0[0], a.pos[2] - p0[2]).toFixed(2)} m)`);
+});

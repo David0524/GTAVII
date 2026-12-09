@@ -236,6 +236,10 @@ export class CombatAI extends Emitter<AiEvents> {
     if (sees) { a.lastKnown = [tgt.pos[0], tgt.pos[2]]; a.seeT += 0.25; a.unseenT = 0; }
     else { a.unseenT += 0.25; a.seeT = 0; }
 
+    // --- a hold-up: the gun stays on you and nobody fires until it's broken. It comes before the morale gates: a man
+    // with the drop on you doesn't wander off to cover because he's nervous (first-hour bot: the Corwin stick-up man
+    // 'retreated' out of the open lobby door while still holding Teddy up, and was 39 m away when the bot reached the desk)
+    if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- morale gates (surrender / flee / retreat)
     const size = this.squadSize.get(a.squad) ?? 1;
     const alive = this.squadAlive.get(a.squad) ?? 1;
@@ -251,8 +255,6 @@ export class CombatAI extends Emitter<AiEvents> {
       if (c) { ctx.cover.claim(c, a.id); a.cover = c; a.goal = [c.x, c.z]; this.setState(a, 'retreat'); this.bark(a, 'cease', 8); return; }
     }
 
-    // --- a hold-up: the gun stays on you and nobody fires until it's broken
-    if (a.holdUp) { a.firing = false; if (st !== 'alert') this.setState(a, 'alert'); return; }
     // --- melee: no gun, out of ammo, or they're right on top of you
     const gunUsable = !!a.gun && (a.gun.loaded > 0 || a.ammo > 0);
     if (!gunUsable || (dist < 2.6 && a.faction !== 'police')) {
