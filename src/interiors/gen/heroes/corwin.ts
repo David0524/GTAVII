@@ -154,6 +154,14 @@ export function genCorwin(c: GenCtx) {
   corridor(c, L, stairs[nine], nine, '9', [{ label: '9F', open: true, dress: teddy }]);
   corridor(c, L, stairs[top], top, `${L.floors}`, [{ label: `${L.floors}04`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Odessa') }, { label: `${L.floors}12`, open: true, dress: (kk, rc, y) => tenant(kk, rc, y, 'Hollis') }], true);
   k.tess = tess0;
+  // child units (content/interiors.json parent = interior.corwin_lobby): inside() reports these ids as `unit` (engine 9 Dec:
+  // Teddy's home check and audio's room tone key on interior.corwin_9f, not the cell name room_9F)
+  k.cells.forEach((cc, i) => {
+    if (cc.variant) return;
+    if (cc.name === 'room_9F') k.unitOf(i, 'interior.corwin_9f');
+    else if (cc.level === top && !cc.name.startsWith('fire_stair')) k.unitOf(i, 'interior.corwin_floor11');
+    else if (cc.name === 'interior.corwin_basement') k.unitOf(i, 'interior.corwin_basement');
+  });
   k.use(lobby);
 }
 
