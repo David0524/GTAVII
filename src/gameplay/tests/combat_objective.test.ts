@@ -192,3 +192,19 @@ test('walls hold: a disarmed stick-up man in a lobby does not flee or take cover
   r.step(6);
   assert.ok(Math.abs(a.pos[0]) < 3.1 && Math.abs(a.pos[2]) < 3.1, `inside the walls, got ${a.pos.map((v) => v.toFixed(2))}`);
 });
+
+test('the stick-up tutorial: a light blow rocks the gunman, the heavy takes the gun, and he never gets a shot off', () => {
+  const r = rig(); r.g.inv.ensure('char.teddy_arce').items.clear();
+  r.g.beginCombatObjective(M1_STICKUP, [0, 0, 0], 0);
+  const a = [...r.g.ai.agents.values()][0];
+  a.pos[0] = 0; a.pos[2] = -1.0; // at arm's length
+  let shots = 0; r.g.on('shot', (e) => { if (e.shooter === a.id) shots++; });
+  let disarmed = false; r.g.on('notice', (e) => { if (e.kind === 'disarmed') disarmed = true; });
+  const hp0 = r.g.healthSys.state('player')!.hp;
+  // the first-hour bot's timing: tap V (light), 0.5 s, hold V (heavy)
+  r.g.meleeAttack('light'); r.step(0.5); r.g.meleeAttack('heavy'); r.step(1.2);
+  for (let i = 0; i < 3 && !disarmed; i++) { r.g.meleeAttack('heavy'); r.step(1.2); }
+  assert.ok(disarmed, 'disarmed');
+  assert.equal(shots, 0, `no shot while rocked (${shots})`);
+  assert.equal(r.g.healthSys.state('player')!.hp, hp0, 'Teddy unhurt');
+});

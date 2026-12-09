@@ -327,6 +327,8 @@ export class CombatAI extends Emitter<AiEvents> {
         const aimAt: V3 = a.state === 'suppress' && a.lastKnown ? [a.lastKnown[0], tgt.pos[1] + 0.9, a.lastKnown[1]] : [tgt.pos[0], tgt.pos[1] + (tgt.stance === 'crouch' ? 0.75 : 1.15), tgt.pos[2]];
         this.face(a, aimAt, dt);
         if (a.flinch > 0 || a.gun.reloading) break;
+        // rocked by a blow, on the floor or in a hold: no shot (the melee system owns those states)
+        { const mf = ctx.melee.fighters.get(a.id); if (mf && (mf.state === 'stagger' || mf.state === 'down' || mf.state === 'grappled')) { a.firing = false; break; } }
         const eyeOk = a.state === 'suppress' || this.los(ctx, a.pos, EYE, aimAt);
         if (!eyeOk) break;
         if (a.gun.canFire) {
