@@ -23,7 +23,7 @@ export const skinPost = uniform(0);
 /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
 const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
-const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.6;
+const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
  *  materials then write their weight to it. Off by default: an mrtNode on a material rendered straight to the
