@@ -143,7 +143,7 @@ export function genHospitalER(c: GenCtx) {
   k.slot('triage_nurse', (tx0 + tx1) / 2, 0, zWait + 0.4, Math.PI);
   k.marker('service', (tx0 + tx1) / 2, 0, zWait - 0.9, 'triage (treatment for cash; the bill comes in an envelope)');
   k.marker('register', tx1 - 0.4, 1.05, zWait - 0.35, 'cashier window');
-  k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1);
+  k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1, undefined, undefined, 'int.er_triage_sign');
   k.at(0, () => G.wallPayphone(k, { x: wx1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
   k.marker('spawn', wx0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
   k.marker('wait', wx0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
@@ -159,15 +159,15 @@ export function genHospitalER(c: GenCtx) {
   k.wall(x1, zWait, x0, zWait, 0, H, PAINT, 1, hallOps.map((q) => ({ s0: (x1 - x0) - q.s1, s1: (x1 - x0) - q.s0, y0: q.y0, y1: q.y1, depth: 0.15 })));
   // the back wall reads as a hospital wall: a clock over the doors, public-health posters, a bulletin board
   P.wallClock(k, doorX, 2.55, zWait - 0.03, 0, -1);
-  k.artSlot('poster', doorX - 1.6, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1);
-  k.artSlot('poster', doorX + 1.25, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1);
+  k.artSlot('poster', doorX - 1.6, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1, undefined, undefined, 'int.er_poster_bp');
+  k.artSlot('poster', doorX + 1.25, 1.6, zWait - 0.02, 0.5, 0.7, 0, -1, undefined, undefined, 'int.er_poster_vd');
   k.box(tx0 - 1.2, 1.2, zWait - 0.03, tx0 - 0.2, 1.9, zWait - 0.01, tint(M.woodDark, '#9a7a52'), { occlude: false });
   for (let q = 0; q < 5; q++) k.box(tx0 - 1.12 + q * 0.18, 1.3 + (q % 2) * 0.25, zWait - 0.035, tx0 - 0.98 + q * 0.18, 1.52 + (q % 2) * 0.25, zWait - 0.031, tint(M.paper, q % 2 ? '#efe8d4' : '#d8e0e8'), { occlude: false });
   k.use(hall);
   k.wall(x0, zWait, x1, zWait, 0, H, PAINT, 1, hallOps, { collide: true });
   k.portalRect(wait, hall, doorX - 0.75, zWait, doorX + 0.75, zWait, 0, 2.2);
-  k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
-  k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#a8aca0') });
+  k.door(`${u.id}:swing_a`, doorX - 0.75, 0, zWait + 0.05, 0.75, 2.1, 0, 1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#5e6a62') });
+  k.door(`${u.id}:swing_b`, doorX + 0.75, 0, zWait + 0.05, 0.75, 2.1, Math.PI, -1, { cellA: wait, cellB: hall, mat: tint(M.steel, '#5e6a62') });   // v4: painted, scuffed green-grey, not a blank white pair
   if (amb) { ambulanceEntry(c, amb, sx0, sx1, zAmbIn, zWait, H, hall); k.use(hall); }
   k.floor(x0, zWait, x1, zHall1, 0, tint(M.lino, '#7a7a68')); k.ceiling(x0, zWait, x1, zHall1, H, M.acoustic);
   k.wall(x1, zWait, x1, zHall1, 0, H, PAINT, 1); k.wall(x0, zHall1, x0, zWait, 0, H, PAINT, 1);
@@ -387,4 +387,61 @@ export function genHospitalER(c: GenCtx) {
     for (let t = 0; t < 3; t++) k.box(cx - 0.6 + r.range(0, 1.2), 0.001, zEnd - bd + 0.3 + r.range(0, 0.5), cx - 0.52 + r.range(0, 1.2), 0.004, zEnd - bd + 0.42 + r.range(0, 0.5), GAUZE, { occlude: false }); }
   wornLane(k, x0 + 0.5, zEnd - bd - 0.6, bx1 - 0.3, zEnd - bd - 0.6, 1.2, 0);
   wallGrime(k, x0, zEnd - 0.05, x0, zHall1 + 0.05, 1, 0, 0, 1.4, 2);
+
+  // ------------------------------------------------ art pass v4 (oversight 9 Dec, precinct standard): legible paper,
+  // people-sized clutter, gurney-scarred walls
+  const SCUFF = tint(M.plasterGreen, '#6e7866'), BUMP = tint(M.concrete, '#4e4a42');
+  const wearW = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, y0: number, y1: number, m: typeof SCUFF) => {
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, L - 0.4), s1 = s0 + r.range(0.15, 0.6), y = r.range(y0, y1), p0x = ax + ux * s0 + nx * 0.005, p0z = az + uz * s0 + nz * 0.005, p1x = ax + ux * s1 + nx * 0.007, p1z = az + uz * s1 + nz * 0.007; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.015, 0.06), Math.max(p0z, p1z), m, { occlude: false }); }
+  };
+  const wheelchair = (x: number, z: number, yaw: number) => {
+    const f = { x, z, yaw }, seg = k.low ? 6 : 12, CH = tint(M.chrome, '#b8b8b0');
+    G.bb(k, f, -0.22, 0.46, -0.22, 0.22, 0.5, 0.2, tint(M.vinylBrown, '#2a2a2a'), 0.01); G.bb(k, f, -0.22, 0.55, 0.2, 0.22, 0.95, 0.23, tint(M.vinylBrown, '#2a2a2a'), 0.01);
+    for (const sx of [-1, 1]) { const [hx, hz] = P.toWorld(f, sx * 0.29, 0.05); for (let q = 0; q < seg; q++) { const a0 = (q / seg) * Math.PI * 2, a1 = ((q + 1) / seg) * Math.PI * 2; const [p0x, p0z] = P.toWorld(f, sx * 0.29, 0.05 + Math.cos(a0) * 0.29), [p1x, p1z] = P.toWorld(f, sx * 0.29, 0.05 + Math.cos(a1) * 0.29); k.tube([p0x, 0.3 + Math.sin(a0) * 0.29, p0z], [p1x, 0.3 + Math.sin(a1) * 0.29, p1z], 0.012, M.rubber, 4); }
+      k.tube([hx, 0.3, hz], [P.toWorld(f, sx * 0.22, 0)[0], 0.48, P.toWorld(f, sx * 0.22, 0)[1]], 0.01, CH, 4);
+      const [fx, fz] = P.toWorld(f, sx * 0.2, -0.3); k.cyl(fx, 0, fz, 0.05, 0.03, M.rubber, 6); k.tube([fx, 0.03, fz], [P.toWorld(f, sx * 0.2, -0.2)[0], 0.48, P.toWorld(f, sx * 0.2, -0.2)[1]], 0.01, CH, 4);
+      const [bx, bz] = P.toWorld(f, sx * 0.21, 0.24); k.tube([bx, 0.48, bz], [bx, 1.0, bz], 0.011, CH, 4); }
+  };
+  // waiting room: take-a-number post, magazines left on the seats, chair-back scuffs, the board's memos, a wheelchair
+  k.use(wait);
+  { const qx = wx0 + W * 0.3 + 0.9, qz = WALL_T + 1.1; k.cyl(qx, 0, qz, 0.16, 0.03, M.steel, 10); k.cyl(qx, 0.03, qz, 0.025, 1.12, M.steel, 6); k.cyl(qx, 1.15, qz, 0.09, 0.16, tint(M.paintRed, '#b02018'), 12); k.box(qx - 0.03, 1.2, qz - 0.1, qx + 0.03, 1.24, qz - 0.085, tint(M.paper, '#f0ead8'), { occlude: false });
+    k.box(qx - 0.15, 1.33, qz - 0.005, qx + 0.15, 1.55, qz + 0.005, M.steel, { occlude: false }); k.artSlot('notice', qx, 1.44, qz - 0.008, 0.28, 0.2, 0, -1, undefined, undefined, 'int.er_take_number'); k.artSlot('notice', qx, 1.44, qz + 0.008, 0.28, 0.2, 0, 1, undefined, undefined, 'int.er_take_number'); }
+  // the front wall's inside face: a clinic notice, a parody soft-drink card, chair-back scuffs
+  k.artSlot('notice', wx0 + 3.4, 1.75, WALL_T + 0.02, 0.5, 0.4, 0, 1, undefined, undefined, 'int.er_clinic');
+  k.artSlot('poster', wx1 - 1.5, 1.75, WALL_T + 0.02, 0.5, 0.7, 0, 1, undefined, 'brand.pep_up');
+  wearW(wx0 + 0.2, WALL_T + 0.006, wx1 - 0.2, WALL_T + 0.006, 0, 1, 8, 0.3, 1.0, SCUFF);
+  { let n = 0; for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { if ((n++ * 7) % 5 !== 1) continue; const c2 = ['#c83a2a', '#2a5a9a', '#e8c040', '#3a8a5a'][n % 4]; k.box(x - 0.11, 0.5, z - 0.12, x + 0.09, 0.507, z + 0.06, tint(M.paper, c2), { occlude: false }); } }
+  wearW(wx0, zWait - 0.1, wx0, WALL_T + 0.1, 1, 0, 8, 0.8, 0.95, SCUFF);
+  for (let q = 0; q < 5; q++) k.artSlot('notice', tx0 - 1.03 + q * 0.18, 1.41 + (q % 2) * 0.25, zWait - 0.037, 0.14, 0.22, 0, -1, undefined, undefined, `int.er_memo_${q + 1}`);
+  k.at(0, () => wheelchair(wx1 - 1.3, WALL_T + 0.6, 0.4));
+  // over the swing doors, a sign; gurney-bumper scars either side
+  k.artSlot('notice', doorX, 2.32, zWait - 0.02, 0.9, 0.24, 0, -1, undefined, undefined, 'int.er_doors');
+  wearW(doorX + 0.8, zWait - 0.01, doorX + 2.2, zWait - 0.01, 0, -1, 4, 0.3, 0.55, BUMP); wearW(doorX - 2.2, zWait - 0.01, doorX - 0.8, zWait - 0.01, 0, -1, 4, 0.3, 0.55, BUMP);
+  // corridor: the nursing schedule, a crash cart by the bays, a second wheelchair, the triage side of the glass with its
+  // chart rack and lamp (seen from the waiting room), gurney scars all along
+  k.use(hall);
+  { const cz = (zWait + zHall1) / 2; k.box(x0 + 0.004, 1.3, cz - 0.3, x0 + 0.012, 2.05, cz + 0.3, tint(M.woodDark, '#7a5a3a'), { occlude: false }); k.artSlot('notice', x0 + 0.016, 1.67, cz, 0.5, 0.66, 1, 0, undefined, undefined, 'int.er_nursing_schedule'); }
+  k.at(0, () => {
+    const cx = x1 - 2.4, cz = zHall1 - 0.35, RED = tint(M.paintRed, '#a01c14');
+    k.box(cx - 0.3, 0.1, cz - 0.24, cx + 0.3, 1.0, cz + 0.24, RED, { collide: 'cover' }); for (let q = 0; q < 4; q++) k.box(cx - 0.27, 0.2 + q * 0.2, cz - 0.245, cx + 0.27, 0.21 + q * 0.2, cz - 0.24, tint(M.steel, '#c8c8c0'), { occlude: false });
+    for (const [ox, oz] of [[-0.25, -0.2], [0.25, -0.2], [-0.25, 0.2], [0.25, 0.2]]) k.cyl(cx + ox, 0, cz + oz, 0.04, 0.1, M.rubber, 6);
+    k.box(cx - 0.22, 1.0, cz - 0.15, cx + 0.12, 1.18, cz + 0.12, tint(M.steel, '#3a3a34'), { occlude: false }); k.box(cx - 0.18, 1.12, cz - 0.152, cx - 0.04, 1.16, cz - 0.15, tint(M.bulb, '#80e080', { e: 0.6 }), { occlude: false });   // defibrillator
+    k.cyl(cx + 0.36, 0.1, cz, 0.07, 0.8, tint(M.enamelGreen, '#2a6a3a'), 10); k.cyl(cx + 0.36, 0.9, cz, 0.025, 0.08, M.chrome, 6);   // oxygen bottle
+    for (let q = 0; q < 3; q++) k.box(cx - 0.05 + q * 0.02, 1.0 + q * 0.006, cz + 0.13, cx + 0.2, 1.006 + q * 0.006, cz + 0.22, tint(M.paper, '#ece8de'), { occlude: false });
+    wheelchair(x0 + 3.4, zWait + 0.45, Math.PI / 2 + 0.3);
+    // triage side of the window: a chart rack and a lamp behind the glass
+    const rx0 = tx0 + 0.3, rx1 = tx1 - 0.5; if (rx1 - rx0 > 0.6) { k.box(rx0, 1.0, zWait + 0.35, rx1, 1.04, zWait + 0.7, tint(M.formicaCream, '#d8d0b8'), { collide: 'cover' }); k.box(rx0, 0, zWait + 0.65, rx1, 1.0, zWait + 0.7, tint(M.formicaCream, '#c8c0a8'), { occlude: false });
+      for (let q = 0; q < Math.floor((rx1 - rx0) / 0.06); q++) k.box(rx0 + 0.05 + q * 0.06, 1.04, zWait + 0.5, rx0 + 0.09 + q * 0.06, 1.3 + (q % 3) * 0.03, zWait + 0.68, tint(M.paper, ['#c84a3a', '#3a6ac8', '#e8c040', '#4a9a5a', '#e8e0c8'][q % 5]), { occlude: false });
+      k.cyl(rx1 - 0.2, 1.04, zWait + 0.45, 0.07, 0.02, tint(M.enamelGreen, '#2e4a32'), 10); k.cyl(rx1 - 0.2, 1.06, zWait + 0.45, 0.012, 0.3, M.chrome, 5); k.cyl(rx1 - 0.2, 1.3, zWait + 0.45, 0.11, 0.12, tint(M.enamelGreen, '#2e4a32'), 10, { r1: 0.05 }); k.record('lamp_shade', rx1 - 0.31, 1.3, zWait + 0.34, rx1 - 0.09, 1.42, zWait + 0.56); }
+  });
+  k.light(tx1 - 0.7, 1.25, zWait + 0.45, [1, 0.86, 0.6], 1.6, 'shade');
+  wearW(x0 + 0.3, zHall1 - 0.006, x1 - 0.3, zHall1 - 0.006, 0, -1, 14, 0.3, 0.55, BUMP); wearW(x1 - 0.3, zWait + 0.006, x0 + 0.3, zWait + 0.006, 0, 1, 10, 0.3, 0.55, BUMP);
+  // bays: IV bags in use (a line down to the gurney), clipboards, the oxygen notice
+  k.use(bays);
+  for (let q = 0; q < nBays; q++) { const a = x0 + q * bw, b = a + bw - 0.05, px = b - 0.3, pz = zEnd - 0.4;
+    k.cyl(px + 0.1, 1.62, pz, 0.045, 0.2, tint(M.glass, '#d8e4e0'), 8); k.tube([px + 0.1, 1.62, pz], [(a + b) / 2 + 0.25, 0.83, zEnd - bd / 2 + 0.2], 0.003, tint(M.glass, '#e0e8e8'), 3);
+    k.box((a + b) / 2 - 0.12, 0.82, zEnd - bd / 2 - 0.55, (a + b) / 2 + 0.12, 0.83, zEnd - bd / 2 - 0.22, tint(M.woodDark, '#8a6a44'), { occlude: false }); k.box((a + b) / 2 - 0.1, 0.83, zEnd - bd / 2 - 0.52, (a + b) / 2 + 0.1, 0.832, zEnd - bd / 2 - 0.27, tint(M.paper, '#f0ead8'), { occlude: false }); }
+  k.artSlot('notice', x0 + 0.02, 1.7, zEnd - 0.9, 0.4, 0.3, 1, 0, undefined, undefined, 'int.er_oxygen');
+  wearW(x0 + 0.2, zEnd - 0.006, bx1 - 0.2, zEnd - 0.006, 0, -1, 10, 0.3, 0.55, BUMP);
 }

@@ -18,6 +18,7 @@ import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
 import { wallGrime, wornLane, paperLitter } from './pennDress';
+import * as WR from '../../kit/wear';
 
 const GREEN = tint(M.dadoHall, '#9aa88a');        // institutional two-tone: green dado, cream above
 const CREAM = tint(M.plasterCream, '#ddd4b4');
@@ -71,7 +72,7 @@ export function genStationHouse(c: GenCtx) {
   // gates through the rail at both ends, benches along the side walls, the wanted board, a payphone
   k.at(0, () => { P.bench(k, { x: x0 + 0.3, z: WALL_T + 1.2, yaw: Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); P.bench(k, { x: x1 - 0.3, z: WALL_T + 1.2 + Math.min(3, zDesk - WALL_T - 1.6), yaw: -Math.PI / 2 }, Math.min(3, zDesk - WALL_T - 1.6), M.woodDark); });
   k.box(x0 + 0.02, 1.2, WALL_T + 0.6, x0 + 0.04, 2.1, WALL_T + 1.9, tint(M.paper, '#b8ad8a'), { occlude: false });
-  k.artSlot('notice', x0 + 0.05, 1.65, WALL_T + 1.25, 1.2, 0.85, 1, 0); // WANTED board
+  for (let q = 0; q < 3; q++) k.artSlot('notice', x0 + 0.052, 1.62, WALL_T + 0.82 + q * 0.43, 0.36, 0.5, 1, 0, undefined, undefined, `int.precinct_wanted_${q + 1}`);   // v4: the WANTED board, legible sheets with photos
   k.at(0, () => G.wallPayphone(k, { x: x1 - 0.02, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 'station house payphone'));
   k.marker('wait', x0 + 0.5, 0.45, WALL_T + 2.0, 'bench (complainants)');
   for (const fx of [x0 + W * 0.3, x0 + W * 0.7]) P.globeLight(k, fx, WALL_T + 1.8, H, 2.2);
@@ -136,7 +137,7 @@ export function genStationHouse(c: GenCtx) {
   const mw = xProp0 - xBook1;
   k.at(0, () => {
     G.bb(k, { x: xBook1 + mw / 2, z: zEnd - 0.7, yaw: Math.PI }, -0.3, 0, -0.25, 0.3, 1.15, 0.25, M.woodDark, 0.02, { collide: 'cover' }); // lectern
-    for (let z = rear0 + 1.0, zi = 0; z < zEnd - 1.8; z += 0.9, zi++) for (let x = xBook1 + 0.6, xi = 0; x < xProp0 - 0.4; x += 0.6, xi++) if (!r.chance(0.15) && !(k.low && (xi + zi) % 2)) G.dinetteChair(k, { x, z, yaw: Math.PI }, M.paintGrey);
+    for (let z = rear0 + 1.0, zi = 0; z < zEnd - 1.8; z += 0.9, zi++) for (let x = xBook1 + 0.6, xi = 0; x < xProp0 - 0.4; x += 0.6, xi++) if (!r.chance(0.15) && !(k.low && (xi + zi) % 3)) G.dinetteChair(k, { x, z, yaw: Math.PI }, M.paintGrey);
   });
   k.box(xBook1 + 0.5, 1.1, zEnd - 0.03, xProp0 - 0.5, 2.1, zEnd - 0.02, tint(M.paintDarkGreen, '#2a3a2a'), { occlude: false }); // roll-call board
   k.artSlot('notice', xBook1 + mw / 2, 1.6, zEnd - 0.04, Math.max(0.8, mw - 1.2), 0.9, 0, -1);
@@ -154,7 +155,7 @@ export function genStationHouse(c: GenCtx) {
   k.tube([xProp0, 2.6, zCage], [x1, 2.6, zCage], 0.02, M.steel, 6);
   k.box(xProp0, 0, zCage - 0.3, x1, 1.05, zCage + 0.05, M.woodDark, { collide: 'cover' });
   k.collider({ c: [(xProp0 + x1) / 2, 1.8, zCage], h: [(x1 - xProp0) / 2, 0.8, 0.02], yaw: 0 });
-  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'boxes', h: 2.2, levels: k.low ? 4 : 5, fill: k.low ? 0.6 : 0.85 }); });
+  k.at(0, () => { for (let z = zCage + 0.8; z < zEnd - 0.4; z += 1.3) P.shelves(k, { x: xProp0 + 0.2, z, yaw: 0 }, x1 - xProp0 - 0.4, { goods: 'boxes', h: 2.2, levels: k.low ? 3 : 5, fill: k.low ? 0.45 : 0.85 }); });
   k.marker('deposit_box', (xProp0 + x1) / 2, 1.05, zCage - 0.15, 'property clerk (claim / impound)');
   k.marker('stash', x1 - 0.4, 0, zEnd - 0.3, 'evidence bin, bottom shelf');
   k.slot('property_clerk', (xProp0 + x1) / 2, 0, zCage + 0.5, Math.PI);
@@ -285,4 +286,111 @@ export function genStationHouse(c: GenCtx) {
   k.artSlot('sign', x0 + 0.04, 2.0, WALL_T + 3.15, 0.6, 0.3, 1, 0, undefined, 'brand.marlbrawl');
   wornLane(k, u.door.t, WALL_T + 0.4, (dx0 + dx1) / 2, zDesk - 0.6, 1.2, 0);
   for (const gx of [x0 + 0.05, x1 - 0.05]) wallGrime(k, gx, gx < xMid ? zHall0 - 0.2 : WALL_T + 0.2, gx, gx < xMid ? WALL_T + 0.2 : zHall0 - 0.2, gx < xMid ? 1 : -1, 0, 0, 1.2, 0);
+
+  // ------------------------------------------------ art pass v4 (oversight 9 Dec): legible period paper, people-sized
+  // clutter, worn and yellowed walls (hand-height scuffs, chair-rail scrapes, nicotine toward the ceiling, peeling paint)
+  const SCUFF = tint(M.plasterCream, '#7e735c'), CHIP = tint(M.plasterCream, '#f0e8d4'), NICO = tint(M.plasterCream, '#9c8048'), CARD = tint(M.paper, '#a8875a');
+  /** grubby hand-height smudges and chair-rail scrapes along an axis-aligned wall (the wall's outward normal nx/nz) */
+  const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number) => {
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    const slab = (s0: number, s1: number, y0: number, y1: number, off: number, m: typeof SCUFF) => { const p0x = ax + ux * s0 + nx * off, p0z = az + uz * s0 + nz * off, p1x = ax + ux * s1 + nx * (off + 0.002), p1z = az + uz * s1 + nz * (off + 0.002); k.box(Math.min(p0x, p1x), y0, Math.min(p0z, p1z), Math.max(p0x, p1x), y1, Math.max(p0z, p1z), m, { occlude: false }); };
+    for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n * 2); q++) { const sMid = r.range(0.2, L - 0.3), w = r.range(0.08, 0.45), y = r.range(0.8, 1.2); slab(sMid, sMid + w, y, y + r.range(0.02, 0.09), 0.005, SCUFF); }
+    for (let q = 0; q < (k.low ? 2 : n / 2); q++) { const sMid = r.range(0.2, L - 0.3); slab(sMid, sMid + r.range(0.1, 0.4), 1.17, 1.2 + r.range(0, 0.03), 0.0055, CHIP); }
+    slab(0.02, L - 0.02, H - 0.75, H - 0.02, 0.0045, NICO);   // nicotine yellowing in a band under the ceiling
+  };
+  // booking
+  k.use(book);
+  wear(x0, zc - 0.1, x0, rear0 + 0.1, 1, 0, 10); wear(xBook1, rear0 + 0.1, xBook1, zc - 0.1, -1, 0, 8); wear(xBook1 - 0.1, rear0 + 0.006, x0 + 0.1, rear0 + 0.006, 0, 1, 6);
+  if (zc - 1.0 > rear0 + 4.7) k.artSlot('notice', x0 + 0.05, 1.7, zc - 1.0, 0.42, 0.56, 1, 0, undefined, undefined, 'int.precinct_notice_booking');
+  { const mx0 = dBook + 1.15, mx1 = xBook1 - 1.8; if (mx1 - mx0 > 0.7) { const mw = Math.min(1.3, mx1 - mx0 - 0.1), mx = (mx0 + mx1) / 2; k.box(mx - mw / 2 - 0.03, 1.2, rear0 + 0.006, mx + mw / 2 + 0.03, 2.25, rear0 + 0.02, tint(M.woodDark, '#5a3a24'), { occlude: false }); k.artSlot('notice', mx, 1.725, rear0 + 0.024, mw, 0.95, 0, 1, undefined, undefined, 'int.precinct_pin_map'); } }
+  k.at(0, () => {
+    // evidence cartons stacked by the property table, a coat on the booking coat tree, a stain on the arrestees' bench
+    const ex = (x0 + xBook1) / 2 + 1.75, ez = rear0 + 2.4;
+    for (let q = 0; q < (k.low ? 2 : 4); q++) { const y = Math.floor(q / 2) * 0.3, ox = (q % 2) * 0.42 + (q > 1 ? 0.1 : 0); k.box(ex + ox, y, ez, ex + ox + 0.4, y + 0.3, ez + 0.32, CARD, { occlude: false, collide: q < 2 ? 'cover' : undefined }); k.box(ex + ox + 0.08, y + 0.12, ez - 0.002, ex + ox + 0.3, y + 0.2, ez, tint(M.paper, '#f0ead8'), { occlude: false }); }
+    D.hangingCoat(k, dBook + 1.3 + 0.17, 1.66, rear0 + 0.35, Math.PI / 2, { mat: tint(M.fabricCamel, '#6a5a44') });
+  });
+  { const bz0 = rear0 + 2.0, bz1 = Math.min(zc - 0.6, bz0 + 2.4); if (bz1 - bz0 > 1.2) { const [sx, sz] = P.toWorld({ x: x0 + 0.3, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, (bz1 - bz0) * 0.35, 0); k.cyl(sx, 0.47, sz, 0.13, 0.002, tint(M.woodDark, '#2a1c10'), 12); } }
+  // hall: property-clerk hours by the cage door, scuffed walls, peeling paint over the radiator
+  k.use(hall);
+  wear(x0, zHall1 - 0.05, x0, zHall0 + 0.05, 1, 0, 3); wear(x1 - 0.05, zHall1 - 0.006, x0 + 0.05, zHall1 - 0.006, 0, -1, 12);
+  k.artSlot('notice', dProp - 0.42, 1.6, zHall1 - 0.03, 0.36, 0.46, 0, -1, undefined, undefined, 'int.precinct_notice_property');
+  { const rx = (dBook + dMuster) / 2, zb = zHall1 - 0.012; for (let q = 0; q < 7; q++) { const px = rx + r.range(-0.6, 0.5), py = r.range(0.95, 1.7), pw = r.range(0.06, 0.2), ph = r.range(0.04, 0.14); k.box(px, py, zb - 0.003, px + pw, py + ph, zb, q % 2 ? CHIP : tint(M.plasterCream, '#a8a088'), { occlude: false }); }
+    for (let q = 0; q < 5; q++) k.box(rx + r.range(-0.6, 0.6), 0.001, zb - r.range(0.05, 0.3), rx + r.range(-0.6, 0.6) + 0.03, 0.003, zb - 0.02, CHIP, { occlude: false }); }
+  // public room: the duty roster and the union flyer on the patrol board, the bail schedule by the rail, no-loitering over
+  // the bench, a complaints card taped to the desk front; in/out trays and corded phones on the desk; coats on the tree
+  k.use(front);
+  wear(x0, zHall0 - 0.1, x0, WALL_T + 0.1, 1, 0, 8); wear(x1, WALL_T + 0.1, x1, zHall0 - 0.1, -1, 0, 8);
+  k.artSlot('notice', x1 - 0.047, 1.66, WALL_T + 3.13, 0.42, 0.56, -1, 0, undefined, undefined, 'int.precinct_duty_roster');
+  k.artSlot('notice', x1 - 0.047, 1.62, WALL_T + 2.72, 0.3, 0.4, -1, 0, undefined, undefined, 'int.precinct_pba_flyer');
+  if (WALL_T + 5.0 < zDesk - 0.45) k.artSlot('notice', x0 + 0.05, 1.7, WALL_T + 4.95, 0.46, 0.64, 1, 0, undefined, undefined, 'int.precinct_bail_schedule');
+  k.artSlot('notice', x1 - 0.05, 2.1, WALL_T + 4.1, 0.5, 0.38, -1, 0, undefined, undefined, 'int.precinct_notice_loiter');
+  k.artSlot('notice', dx0 + 0.7, 0.95, zDesk - 0.1 - 0.012 - 0.03, 0.36, 0.26, 0, -1, undefined, undefined, 'int.precinct_notice_desk');
+  { const ty = 1.5, cz = zDesk + 0.25, cx = (dx0 + dx1) / 2, WIRE = tint(M.steel, '#5a5a52');
+    for (let t = 0; t < 2; t++) { const y = ty + t * 0.09; k.box(cx + 1.17, y, cz - 0.2, cx + 1.47, y + 0.006, cz + 0.04, WIRE, { occlude: false }); for (const [a, b] of [[cx + 1.17, cx + 1.176], [cx + 1.464, cx + 1.47]]) k.box(a, y, cz - 0.2, b, y + 0.07, cz + 0.04, WIRE, { occlude: false }); for (let q = 0; q < 4 - t; q++) k.box(cx + 1.19, y + 0.008 + q * 0.008, cz - 0.18, cx + 1.44, y + 0.012 + q * 0.008, cz + 0.02, tint(M.paper, q % 2 ? '#f0e8d0' : '#e0e8f0'), { occlude: false }); }
+    for (const px of [cx - 1.0, cx + 1.6]) { let prev: [number, number, number] = [px + 0.06, ty + 0.03, cz]; for (let q = 1; q <= 5; q++) { const nxt: [number, number, number] = [px + 0.06 + q * 0.03, ty + 0.004 + Math.abs(Math.sin(q * 1.3)) * 0.02, cz + 0.06 * q]; k.tube(prev, nxt, 0.004, M.black, 4); prev = nxt; } } }
+  k.at(0, () => { D.hangingCoat(k, x0 + 0.5 + 0.17, 1.66, zDesk - 0.6, Math.PI / 2, { mat: tint(M.fabricDenim, '#1a2440') }); D.hangingCoat(k, x0 + 0.5 - 0.17, 1.66, zDesk - 0.6, -Math.PI / 2, { mat: tint(M.fabricBrown, '#4a3424') }); });
+  // v4.1: the floors were empty planes. Booking gets a second processing desk mid-room (typewriter, phone, an overflowing
+  // basket, a file cart); the public room gets back-to-back complainants' benches with a sand urn, a paper and a coat
+  k.use(book);
+  k.at(0, () => {
+    const px = (x0 + xBook1) / 2 + 0.4, pz = rear0 + 3.3;
+    if (pz + 0.75 < zc - 2.2) {
+      P.desk(k, { x: px, z: pz, yaw: Math.PI }, 1.4, 0.75, M.steel);
+      D.typewriter(k, px + 0.25, 0.76, pz - 0.4, 0); D.paperStacks(k, px - 0.4, 0.76, pz - 0.35, 3);
+      k.bbox(px - 0.05, 0.795, pz - 0.6, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false });
+      P.chromeChair(k, { x: px + 0.1, z: pz - 1.05, yaw: 0 }, M.vinylGreen);
+      const bx = px + 0.95, bz = pz - 0.2; k.cyl(bx, 0, bz, 0.17, 0.4, tint(M.steel, '#6a6a5e'), 10, { top: false }); for (let q = 0; q < (k.low ? 2 : 5); q++) { const a = q * 1.3; k.box(bx + Math.cos(a) * 0.06 - 0.05, 0.36 + q * 0.015, bz + Math.sin(a) * 0.06 - 0.05, bx + Math.cos(a) * 0.06 + 0.05, 0.44 + q * 0.015, bz + Math.sin(a) * 0.06 + 0.05, tint(M.paper, '#e8e0c8'), { occlude: false }); }
+      for (let q = 0; q < 3; q++) paperLitter(k, bx + r.range(-0.5, 0.4), 0, bz + r.range(0.3, 0.9));
+      // file cart: two shelves of folders on castors
+      const cx = px - 1.1, cz = pz - 1.2; for (const y of [0.15, 0.6]) k.box(cx - 0.3, y, cz - 0.2, cx + 0.3, y + 0.03, cz + 0.2, tint(M.steel, '#7a7a70'), { occlude: false }); for (const [ox, oz] of [[-0.28, -0.18], [0.28, -0.18], [-0.28, 0.18], [0.28, 0.18]]) k.box(cx + ox - 0.012, 0.05, cz + oz - 0.012, cx + ox + 0.012, 0.66, cz + oz + 0.012, tint(M.steel, '#7a7a70'), { occlude: false });
+      for (const [ox, oz] of [[-0.28, -0.18], [0.28, -0.18], [-0.28, 0.18], [0.28, 0.18]]) k.cyl(cx + ox, 0, cz + oz, 0.03, 0.05, M.black, 6);
+      for (let q = 0; q < (k.low ? 4 : 9); q++) k.box(cx - 0.27 + q * 0.06, 0.63, cz - 0.15, cx - 0.23 + q * 0.06, 0.63 + r.range(0.18, 0.26), cz + 0.15, tint(M.paper, ['#c8a870', '#d8c088', '#a8c0d8'][q % 3]), { occlude: false });
+    }
+  });
+  k.use(front);
+  k.at(0, () => {
+    const bx = xMid - 1.2, bz = WALL_T + 2.7;
+    if (bz + 0.6 < zDesk - 1.4) {
+      P.bench(k, { x: bx, z: bz - 0.22, yaw: 0 }, 2.4, M.woodDark); P.bench(k, { x: bx + 2.4, z: bz + 0.22, yaw: Math.PI }, 2.4, M.woodDark);
+      k.box(bx, 0.47, bz - 0.02, bx + 2.4, 0.95, bz + 0.02, M.woodDark, { collide: true });   // the shared back
+      k.cyl(bx + 2.65, 0, bz, 0.14, 0.05, M.steel, 10); k.cyl(bx + 2.65, 0.05, bz, 0.05, 0.6, M.steel, 8); k.cyl(bx + 2.65, 0.65, bz, 0.15, 0.05, M.steel, 12); k.cyl(bx + 2.65, 0.7, bz, 0.12, 0.004, tint(M.concrete, '#c8c0a8'), 10);
+      for (let q = 0; q < 5; q++) { const a = r.range(0, 6.28); k.cyl(bx + 2.65 + Math.cos(a) * 0.3, 0.001, bz + Math.sin(a) * 0.3, 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4); }
+      k.box(bx + 0.5, 0.47, bz - 0.4, bx + 0.92, 0.485, bz - 0.12, tint(M.paper, '#e4dcc4'), { occlude: false });   // a folded newspaper left on the seat
+      if (!k.low) D.hangingCoat(k, bx + 1.6, 0.97, bz + 0.05, 0, { mat: tint(M.fabricCamel, '#7a6448') });
+      paperLitter(k, bx + 1.2, 0, bz - 0.9);
+    }
+  });
+  // v4.2 (oversight: "corkboard sheets still blank"; "push the clutter to read from the main camera")
+  k.use(hall);
+  { const zb = zHall1 - 0.02, bx0 = dBook + 1.1, bx1 = Math.min(xBook1 - 0.2, dMuster - 0.2); let q = 0;
+    if (bx1 - bx0 > 1) for (let x = bx0 + 0.1; x < bx1 - 0.25; x += 0.3) { const y0 = 1.2 + (Math.round(x * 7) % 3) * 0.2; k.artSlot('notice', x + 0.11, y0 + 0.15, zb - 0.027, 0.22, 0.3, 0, -1, undefined, undefined, `int.precinct_memo_${(q++ % 8) + 1}`); } }
+  k.use(book);
+  k.at(0, () => {
+    if (!k.low) P.coatRack(k, x0 + 0.45, zc - 0.55); if (!k.low) D.hangingCoat(k, x0 + 0.45 + 0.17, 1.66, zc - 0.55, Math.PI / 2, { mat: tint(M.fabricDenim, '#2a3448') });   // a second coat tree by the cells
+    for (const [cx, cz, yw] of [[x0 + 2.55, zc - 0.55, 0.5], [(x0 + xBook1) / 2 - 0.2, rear0 + 2.5, -0.7]].slice(0, k.low ? 1 : 2) as [number, number, number][]) P.chromeChair(k, { x: cx, z: cz, yaw: yw }, M.vinylGreen);   // chairs pushed out of line
+    for (let q = 0; q < (k.low ? 3 : 7); q++) paperLitter(k, x0 + 1.2 + r.range(0, 2.4), 0, zc - 2.3 + r.range(0, 1.4));
+  });
+  for (let q = 0; q < 3; q++) D.paperStacks(k, xBook1 - 0.3, 1.32, rear0 + 2.0 + q * 0.5, 2);   // stacks on the file cabinets
+  k.use(front);
+  for (let q = 0; q < (k.low ? 3 : 6); q++) paperLitter(k, (dx0 + dx1) / 2 + r.range(-2, 2), 0, zDesk - 0.6 - r.range(0, 1.0));
+  D.paperStacks(k, (dx0 + dx1) / 2 - 2.0, 1.5, zDesk + 0.3, 3); D.paperStacks(k, dx1 - 0.15, 1.5, zDesk + 0.4, 2);
+  // v4.3: mid-frame clutter for the main cameras (High only: Low is at its 30k cap)
+  if (!k.low) {
+    k.use(book);
+    k.at(0, () => {
+      const mx = x0 + 2.9, mz = rear0 + 5.0;
+      if (mz < zc - 2.4) {
+        WR.fallenChair(k, { x: mx, z: mz, yaw: 0.6 }, M.paintGrey);
+        for (let q = 0; q < 3; q++) k.box(mx + 0.7 + (q % 2) * 0.05, q * 0.28, mz - 0.5 + q * 0.03, mx + 1.1 + (q % 2) * 0.05, q * 0.28 + 0.28, mz - 0.18 + q * 0.03, CARD, { occlude: false, collide: q === 0 ? 'cover' : undefined });
+        k.cyl(mx - 0.8, 0, mz + 0.4, 0.17, 0.3, tint(M.steel, '#6a6a5e'), 10, { top: false }); k.cyl(mx - 0.8, 0.27, mz + 0.4, 0.15, 0.01, tint(M.glass, '#5a5444'), 10); k.tube([mx - 0.75, 0.05, mz + 0.4], [mx - 0.62, 1.35, mz + 0.45], 0.012, tint(M.wood, '#a88a5a'), 5);
+        for (let q = 0; q < 6; q++) paperLitter(k, mx + r.range(-1.2, 1.2), 0, mz + r.range(-0.8, 0.8));
+      }
+    });
+    k.use(front);
+    k.at(0, () => {
+      const cx = u.door.t; k.box(cx - 0.55, 0.001, WALL_T + 0.4, cx + 0.55, 0.012, zDesk - 0.8, tint(M.rubber, '#2a2622'), { occlude: false });   // rubber runner, door to rail
+      k.cyl(x1 - 0.45, 0, WALL_T + 0.55, 0.13, 0.55, tint(M.steel, '#5a5a50'), 10, { top: false }); for (let q = 0; q < 3; q++) k.tube([x1 - 0.45 + (q - 1) * 0.05, 0.05, WALL_T + 0.55], [x1 - 0.45 + (q - 1) * 0.08, 0.85, WALL_T + 0.55 + (q - 1) * 0.04], 0.015, [M.black, tint(M.fabricDenim, '#1a2a4a'), tint(M.paintRed, '#7a1a14')][q], 5);   // umbrella stand
+      for (let q = 0; q < 4; q++) k.box(x0 + 0.5 + q * 0.02, 0.001 + q * 0.012, WALL_T + 3.3, x0 + 0.9 + q * 0.015, 0.012 + q * 0.012, WALL_T + 3.62, tint(M.paper, q % 2 ? '#e4dcc4' : '#d8d0b8'), { occlude: false });   // newspaper heap by the machine
+    });
+  }
 }
