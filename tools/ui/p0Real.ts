@@ -58,7 +58,7 @@ const cam = async (tag: string) => { const r = await ev(page, `const T = window.
     // 3. heat: a shot fired in the open, through gameplay's own crime → witnesses → police; then a dispatch line
     // a witness got to a call box: gameplay's own report path (file → radio → units planned), so the heat is the game's
     const heat = await ev(page, `const T = window.__T74, g = T.gameplay.g, P = g.policeSys, me = g.player, at = me ? (g.actors.get(me.id)?.pos() ?? [0, 0, 0]) : [0, 0, 0];
-      const r = P.file({ witness: 'p0.witness', perp: me.id, kinds: ['shooting'], desc: {}, lastKnown: [at[0], at[2]], crimeAt: [at[0], at[2]], via: 'callbox', time: 0 });
+      const r = P.file({ witness: 'p0.witness', perp: me.id, kinds: ['shooting'], desc: { sex: { v: 'man', c: 0.8 }, clothes: [{ v: 'tan suit', c: 0.6 }], armed: { v: true, c: 0.9 } }, lastKnown: [at[0], at[2]], crimeAt: [at[0], at[2]], via: 'callbox', time: 0 });
       return { report: r?.id ?? null, heatLevel: r?.heat ?? null };`);
     await page.waitForTimeout(9000);
     const h = await ev(page, `const H = window.__T74.ui.cinema.host; const x = H.heat(); return { phase: x.phase, units: x.units?.length ?? 0 };`);
