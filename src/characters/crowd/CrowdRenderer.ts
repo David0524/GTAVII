@@ -44,7 +44,8 @@ const FAR_ALL = typeof location !== 'undefined' && location.search.includes('far
 const FAR_GENERAL = typeof location !== 'undefined' && location.search.includes('fargen=') ? +new URLSearchParams(location.search).get('fargen')! : 2;
 const MID_GENERAL = typeof location !== 'undefined' && location.search.includes('midgen=') ? +new URLSearchParams(location.search).get('midgen')! : 6;
 /** mid-ring budget per person (13-50 m: 30-110 px tall). ?midtris= (0: the template's LOD2 as built) */
-const MID_TRIS = typeof location !== 'undefined' && location.search.includes('midtris=') ? +new URLSearchParams(location.search).get('midtris')! : 1800;
+const MID_TRIS = typeof location !== 'undefined' && location.search.includes('midtris=') ? +new URLSearchParams(location.search).get('midtris')! : 3000;
+const MID_ERR = typeof location !== 'undefined' && location.search.includes('miderr=') ? +new URLSearchParams(location.search).get('miderr')! : 0.01;
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
 import { readyGarmentData } from '../build/rbGarment';
@@ -159,10 +160,10 @@ export class CrowdRenderer {
   private toBuild: number[] = [];
   private atlas: THREE.DataTexture;
   private atlasData: Uint16Array;
-  /** frames since the template pool completed: the atlas's CPU copy is released once a crowd mesh has drawn after its
+  /** when the template pool completed (ms; setAgents runs far less often than frames in the engine): the atlas's CPU copy is released once a crowd mesh has drawn after its
    *  last change (engine heap snapshot: ~9 MB resident after upload). Nothing reads it on the CPU afterwards; a lost
    *  context can't re-upload it. (texture.onUpdate never fired for this atlas under the WebGL2 backend.) */
-  private poolDoneFrames = -1;
+  private poolDoneAt = -1;
   /** a crowd mesh has been drawn since the atlas last changed (its upload happens in that draw) */
   private atlasDrawn = false;
   private atlasFrames = 0;
@@ -314,7 +315,7 @@ export class CrowdRenderer {
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
     this.stats.templatesReady = this.templates.filter(Boolean).length;
-    this.poolDoneFrames = -1;
+    this.poolDoneAt = -1;
   }
 
   private writeAtlas(data: Float32Array, frameBase: number, frames: number) {
@@ -341,8 +342,11 @@ export class CrowdRenderer {
       // vertices stay as they are (their attributes: slot, colours, skin); only the triangles are rebuilt. Across UV and
       // garment seams (Permissive), then sloppy if the budget still isn't met
       const idx = Uint32Array.from(g.index);
-      let [out] = MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, 0.05, ['Permissive']);
-      if (out.length / 3 > targetTris * 1.5) [out] = MeshoptSimplifier.simplifySloppy(idx, g.position, 3, null, targetTris * 3, 0.2);
+      // mid (13-50 m, a figure up to ~110 px): garment edges stay where they are (LockBorder), a tight error bound. Collapsing
+      // across the seams (Permissive) let inner layers through as dark patches on light shirts and trousers (board 111a)
+      const far = targetTris === FAR_TRIS;
+      let [out] = far ? MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, 0.05, ['Permissive']) : MeshoptSimplifier.simplify(idx, g.position, 3, targetTris * 3, MID_ERR, ['LockBorder']);
+      if (far && out.length / 3 > targetTris * 1.5) [out] = MeshoptSimplifier.simplifySloppy(idx, g.position, 3, null, targetTris * 3, 0.2);
       if (out.length >= 3) { g.index = out; this.simplified++; }
     }
     const geo = new THREE.InstancedBufferGeometry();
@@ -490,8 +494,8 @@ export class CrowdRenderer {
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
     // release the atlas's CPU copy a few frames after the pool is complete (its last needsUpdate has been drawn by then)
-    if (this.atlasData.length) this.stats.atlasWait = this.toBuild.length ? 'toBuild' : this.tplInFlight ? 'inFlight' : !this.stats.templatesReady ? 'noTemplates' : this.poolDoneFrames <= 30 ? 'frames' : !this.atlasDrawn ? 'notDrawn' : '';
-    if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && ++this.poolDoneFrames > 30 && this.atlasDrawn && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
+    if (this.atlasData.length) this.stats.atlasWait = this.toBuild.length ? 'toBuild' : this.tplInFlight ? 'inFlight' : !this.stats.templatesReady ? 'noTemplates' : this.poolDoneAt < 0 || performance.now() - this.poolDoneAt < 2000 ? 'time' : !this.atlasDrawn ? 'notDrawn' : '';
+    if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && (this.poolDoneAt < 0 ? (this.poolDoneAt = performance.now(), false) : performance.now() - this.poolDoneAt > 2000) && this.atlasDrawn && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
       this.atlasData = new Uint16Array(0); (this.atlas.image as { data: unknown }).data = null; this.stats.atlasReleased = true;
     }
     // the ready templates and their family/archetype maps: rebuilt only when a template arrives
