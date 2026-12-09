@@ -692,7 +692,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -899,6 +899,8 @@ async function main() {
             if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,
+          // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -957,7 +959,9 @@ async function main() {
   const CINE_MODEL: Record<string, string> = { vehicle: 'bancroft', sedan: 'bancroft', car: 'bancroft', truck: 'walkin', delivery_truck: 'walkin', van: 'walkin', taxi: 'bancroft_cab', police: 'bancroft_patrol' };
   Object.assign(host, {
     /** UI's world-anchored prompt (label, alt verb, worldPos), on every device */
-    interactable: () => (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null,
+    // the engine's own use-slot prompts (a shop's door, an elevator, a bed or a wait spot) win over gameplay's: UI draws
+    // whatever this returns, so a prompt held only here never reached the screen (board 16)
+    interactable: () => (elevPrompt && !driving?.driving ? { verb: 'use', label: elevPrompt, keyAction: 'use' } : (gp?.g as unknown as { nearestInteractable?(): unknown } | undefined)?.nearestInteractable?.() ?? null) as never,
     /** UI: the screening cutscene drives the Velvet Moon's screen (setPlaying(false) for the beam off, setSource for the film) */
     interiorScreen: (interiorId: string) => interiors?.screen(interiorId) ?? null,
     /** UI 5571aab5: has a side mission been finished (the screening plays its full version when the lost husband is) */

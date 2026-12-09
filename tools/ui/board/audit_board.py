@@ -325,3 +325,35 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA puts the mission name up as the job starts and the objective after it; we do too, in our own type, no coloured title. GTA\'s fail screen says why and offers Retry / Skip; ours says why in a sentence, with Retry / Carry on. GTA and RDR2 fade out on a death and respawn at the hospital or doctor, money taken; ours does the reel change and lists the bill, the cut and the rounds. No "WASTED", no "BUSTED", no stars: narrative\'s heads ("Lights out", "Collared") on a graded street.')]):
     x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_15.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 16: the shop and purchase flow, before | after, the real game (tools/ui/shopReal.ts --tag before/after)
+P16 = [('hd_2_cart_menu', 'A street cart, 1080p: the context says Buy; before, the press did nothing; after, the cart\'s menu, top left where GTA\'s help box lives'),
+       ('phone_2_cart_menu', 'The cart on iPhone: before, the tap did nothing; after, the menu at the thumbs, the touch buttons away while it\'s up'),
+       ('hd_3_cart_bought', 'Bought a carnation: 25¢ off the cash (63.75), "Next." and the card goes; the carnation is in the pockets (row 12)'),
+       ('hd_4_gun_door', 'The gun shop\'s corner (W 38th & 8th), 1080p: before, nothing; after, "[E] Go in · Wexler Sporting Arms" bottom right'),
+       ('phone_4_gun_door', 'The same on iPhone: after, the context button appears (filmed with the long label; it now says just "Go in")'),
+       ('hd_5_gun_counter', 'The press at the corner: before, nothing happens; after, Wexler\'s counter opens'),
+       ('hd_6_short', 'Short of cash at the counter: "Short $106.60" on each card, the price struck grey, the permit strip and the way to get one'),
+       ('hd_7_diner', 'The Royal Cafeteria: "Pie", not "Pie (Royal Cafeteria)"; the rows at GTA weight on a 1080p screen'),
+       ('phone_8_drugstore', 'The drugstore on iPhone: "First-aid kit", not "First-aid kit (drugstore)"; the thing\'s picture fits the pane'),
+       ('phone_9_bought', 'Bought on iPhone: before, the register tape over the pharmacist\'s line; after, low in the corner'),
+       ('hd_10_clothes', 'The clothing outlet (gameplay\'s tailoring): unchanged'),
+       ('hd_11_pockets', 'Pockets after: the carnation and the first-aid kit, $61')]
+rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P16) * rowh + 460), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Shops and purchases: before | after (the real game, 1080p and iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, New game, M1 ended, a street cart, the gun shop\'s corner, the counters. Before = UI 54c68919 (no way in), after = 7c3cb488.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P16):
+    y = 140 + k * rowh
+    for j, tag in enumerate(('before', 'after')):
+        im = Image.open(os.path.join(root, 'shots/shop', f'{tag}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P16) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'No shop could be reached in the live game. A cart\'s Buy went to gameplay and stopped there (its menu was never passed to UI); none of the 11 shops in shops.json had a way in (nothing opened the counter). Worse, any prompt the engine held itself (an elevator, a bed, a wait spot) was never drawn: UI drew gameplay\'s nearest interactable only, and the touch button asked gameplay only. At the counters: item names carried the shop in brackets, rows were small at 1080p, the phone\'s tape covered the keeper.'),
+    ('What changed', 'The cart\'s menu: a small black card (what he sells, the price, your cash, his line), buy on the spot. Every shop has a door from its address (its own corner or its business\'s place), "Go in · <shop>" on foot within reach and not in a job; the press opens its counter. The engine\'s use-slot prompts now reach the screen and the touch button (doors, elevators, beds). Names without the shop\'s bracket, rows that scale, the tape clear of the keeper. All of this is UI\'s branch, for engine\'s batch 9.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA marks a shop on the map and puts its prompt at the door; inside, a list with the thing big beside it and the price. RDR2\'s catalogue and counter menus name the keeper and say what you can\'t afford. Ours: the prompt at the door, the keeper\'s line, the thing, the price, "Short $46". A street cart is GTA\'s hot-dog stand, but with a menu. Open: the door is the street corner (14 m reach) until interiors place real shop doors; M1 restarts near its giver and leaves Mayhew walking after a fail (gameplay).')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_16.jpg'); page.save(out, quality=82); print(out)

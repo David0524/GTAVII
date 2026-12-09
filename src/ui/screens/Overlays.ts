@@ -16,6 +16,14 @@ import { settings } from '../../settings/Settings';
 import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
 
+/** "Pie (Royal Cafeteria)" at the Royal Cafeteria reads "Pie": the registry's disambiguating parenthesis is dropped
+ *  when the counter you're standing at already says it (any of its words in the shop's name). */
+export function counterName(item: string, shop: string) {
+  const m = /^(.*?)\s*\(([^)]+)\)$/.exec(item); if (!m) return item;
+  const sw = new Set(shop.toLowerCase().match(/[a-z]+/g) ?? []);
+  return (m[2].toLowerCase().match(/[a-z]+/g) ?? []).some((w) => w.length > 3 && sw.has(w)) ? m[1] : item;
+}
+
 export class ShopCounter extends Modal {
   private shop: ShopView | null = null;
   private mode: 'buy' | 'sell' = 'buy';
@@ -67,11 +75,12 @@ export class ShopCounter extends Modal {
         const short = inv.cash < it.price;
         const carry = it.kind === 'weapon' || it.kind === 'tool' ? CARRY[it.size] : '';
         b.className = `sh-card${it.illegal ? ' illegal' : ''}${short ? ' short' : ''}`;
-        b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
+        const nm = counterName(it.name, s.name);
+        b.innerHTML = `<span class="nm"><b>${esc(nm)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
           <span class="tags">${carry ? `<i>Carry · ${carry}</i>` : ''}${it.stock ? `<i>${it.stock} left</i>` : ''}${it.illegal ? '<i class="il">Illegal</i>' : ''}</span>
           <span class="price a-num">${money(it.price)}${short ? `<em>Short ${money(it.price - inv.cash)}</em>` : ''}</span>`;
         counter.appendChild(b);
-        const show = () => preview(it.name, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
+        const show = () => preview(nm, it.note, [carry ? `Carried in: ${carry.toLowerCase()}` : '', it.stock ? `${it.stock} left` : '', it.illegal ? '<span class="il">Illegal to carry</span>' : ''].filter(Boolean), money(it.price), it.kind, short ? `You're ${money(it.price - inv.cash)} short` : '', it.id);
         if (!items.some((x) => x.focus)) show();
         items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'buy', shop: s.id, item: it.id }); this.msg = r.ok ? (fence ? 'Pleasure. You never saw me.' : 'There you go. Anything else?') : r.text === 'no_permit' ? 'Not without a permit, friend. Centre Street, then come back.' : (r.text ?? ''); this.render(); } });
       }
