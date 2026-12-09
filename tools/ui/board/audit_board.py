@@ -293,3 +293,35 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA\'s pause map is the city, edge to edge, the moment you open it; RDR2 keeps unexplored land dim, as our fog does. Their empty states are sentences, not zeros. Still open (ours): the annex needs a re-bake of the aerial (tools/ui/mapAerial.ts on the engine renderer).')]):
     x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_14.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 15: the moments around a mission, before | after, the real game (tools/ui/beatsReal.ts --tag before/after)
+P15 = [('hd_0_loading', 'First launch, 1080p: the first second before the script runs (after: the wordmark and a running leader line, not a line of monospace)'),
+       ('phone_1_title', 'Title on iPhone: unchanged (the wordmark over the live city, New game first)'),
+       ('hd_2_handoff', 'Out of the M1 opening (1080p): after, the job\'s title card, "Act One · No. 1 / Dusk on Broadway", above Mayhew\'s first line'),
+       ('phone_5b_start_obj', 'The job started afresh on iPhone: its title card, the objective waits under it'),
+       ('hd_4_failed', 'Failed (1080p): before, "Back to one / Spotted" and gone; after, the job\'s name, why in a sentence, Retry or Carry on'),
+       ('phone_4_failed', 'Failed on iPhone: Retry and Carry on as thumb buttons'),
+       ('hd_6_passed', 'Passed (1080p): unchanged (narrative\'s head, the job, the stats)'),
+       ('hd_7_death_fade', 'A death inside the job: after, the street fades to black first (the reel change), then the card comes up'),
+       ('hd_7b_hospital', 'The hospital card: after, the job failed in red, the ambulance crew\'s cut, the loose rounds gone, Retry'),
+       ('phone_7b_hospital', 'The hospital card on iPhone'),
+       ('hd_8_custody', 'Custody (1080p): after, what the property clerk holds by name, not "2 items"'),
+       ('phone_9_released', 'Out of the precinct on iPhone: unchanged')]
+rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P15) * rowh + 460), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The moments around a mission: before | after (the real game, 1080p and iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, New game into M1; failed, passed, a death and an arrest driven through the runtime and gameplay. Before = UI 671dd335, after = b5f48946.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P15):
+    y = 140 + k * rowh
+    for j, tag in enumerate(('before', 'after')):
+        im = Image.open(os.path.join(root, 'shots/beats', f'{tag}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P15) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'A job started with no name on screen, straight into dialogue. A fail showed narrative\'s head and the runtime\'s code ("Spotted", and "Wasted" when you died) for five seconds with no way back in. A death or an arrest inside a job put two cards up at once. The hospital card left out what the ambulance crew kept and the ammo lost; custody said "2 items". The first second of a launch was a line of monospace.'),
+    ('What changed', 'A title card: Act and number over the job\'s name, centred low like a 1974 picture\'s main title, a short yellow rule; the first objective waits under it; a Retry skips it. Failed: the job in red over the head, the reason as a sentence, Retry / Carry on (pad, keys or tap; Esc stays with the card). A death or arrest inside a job: one card, the hospital or custody one, with the job\'s name and Retry, after a fade to black. The losses by name. The boot splash is the wordmark.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA puts the mission name up as the job starts and the objective after it; we do too, in our own type, no coloured title. GTA\'s fail screen says why and offers Retry / Skip; ours says why in a sentence, with Retry / Carry on. GTA and RDR2 fade out on a death and respawn at the hospital or doctor, money taken; ours does the reel change and lists the bill, the cut and the rounds. No "WASTED", no "BUSTED", no stars: narrative\'s heads ("Lights out", "Collared") on a graded street.')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_15.jpg'); page.save(out, quality=82); print(out)
