@@ -13,7 +13,7 @@ import { withServer } from './shots';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.join(ROOT, arg('--out', 'shots/shop')); fs.mkdirSync(OUT, { recursive: true });
-const TAG = arg('--tag', 'before'), ONLY = arg('--only', '');
+const TAG = arg('--tag', 'before'), ONLY = arg('--only', ''), DOOR_ONLY = process.argv.includes('--door');
 const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const).filter(([n]) => !ONLY || n === ONLY);
 const ev = (p: Page, js: string) => p.evaluate(`(async () => { ${js} })()`).catch((e) => `ERR ${String(e).slice(0, 160)}`);
 
@@ -42,13 +42,16 @@ await withServer(async (base) => {
     await page.waitForFunction(() => (window as any).__T74?.ui?.state === 'play' && !(window as any).__T74.ui.cinema.playing, null, { timeout: 180_000, polling: 1000 });
     await page.waitForTimeout(5000);
     // off the job: fail M1 quietly (close its card) and walk the lead away from the giver
-    await ev(page, `const M = window.__T74.missions; if (M?.active) M.fail('Left'); setTimeout(() => (document.querySelector('.u-mcard .mc-go') as HTMLElement | null)?.click(), 1200);`);
+    // M1 restarts itself when its giver is near (reported to gameplay), and a job keeps the shop doors shut: for the
+    // capture the opening job is marked done, as a player past M1 would have it
+    await ev(page, `const M = window.__T74.missions; const id = M?.active?.def?.id; if (M?.active) M.fail('Left'); if (id) M.host?.state?.().missions && (M.host.state().missions[id] = 'done'); setTimeout(() => (document.querySelector('.u-mcard .mc-go') as HTMLElement | null)?.click(), 1200);`);
     await page.waitForTimeout(1500);
     // leave whatever counter or screen is up, the way a player would (its Leave / close), then the street
     const leave = async () => { await ev(page, `for (const b of document.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && /^\\s*(Leave|Resume)\\s*$/i.test(b.textContent ?? '')) b.click(); }`); await page.waitForTimeout(600); };
     const go = (ref: string, dx = 0, dz = 0) => ev(page, `const T = window.__T74, p = T.missions.resolve(${JSON.stringify(ref)}); if (!p) return null; T.player.teleport(p.x + ${dx}, T.player.pos.y + 3, p.z + ${dz}); T.orbit?.snap?.(T.player.pos, T.player.heading); return [Math.round(p.x), Math.round(p.z)];`);
     const money = (dollars: number) => ev(page, `const g = window.__T74.gameplay.g, lead = window.__T74.ui.cinema.host.player().lead; g.inv.ensure(lead).money = ${Math.round(dollars * 100)};`);
     await money(64);
+    if (!DOOR_ONLY) {
     // 1. a street cart: the nearest vendor the street has spawned
     const cart = await ev(page, `const T = window.__T74, g = T.gameplay.g; const [id, p] = [...g.vendorPos.entries()].find(([k]) => g.vendors.list.get(k)?.kind !== 'monte' && g.vendors.list.get(k)?.kind !== 'shoeshine') ?? []; if (!p) return null; T.player.teleport(p.x + 1.4, T.player.pos.y + 3, p.z + 0.6); T.orbit?.snap?.(T.player.pos, T.player.heading); return { id, kind: g.vendors.list.get(id).kind };`);
     await shot('1_cart_walkup', 3500, { cart, s: await state() });
@@ -57,6 +60,7 @@ await withServer(async (base) => {
     await ev(page, `document.querySelector('.u-vendor .vc-row')?.click();`);
     await shot('3_cart_bought', 600, await state());
     await page.waitForTimeout(2000); await leave();
+    }
     // 2. the gun shop's door, the press, the counter
     log.push('gun door at ' + JSON.stringify(await go('W 38th St & 8th Ave', 9, 9)));
     await shot('4_gun_door', 3500, await state());
@@ -64,6 +68,7 @@ await withServer(async (base) => {
     await shot('5_gun_counter', 2000, await state());
     if (!(await ev(page, `return !!document.querySelector('.u-shop:not([style*="display: none"])')`))) await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.gun_shop_38' });`);
     await shot('5b_gun_counter', 1200);
+    if (DOOR_ONLY) { fs.writeFileSync(path.join(OUT, `${TAG}_${name}_door.log`), log.join('\n') + '\n'); await ctx.close(); continue; }
     // 3. short of cash at the counter
     await leave(); await money(3.4);
     await ev(page, `window.__T74.ui.show('shop', { shop: 'shop.gun_shop_38' });`);
