@@ -291,7 +291,8 @@ export class Gameplay {
   /** Light provider for witness/cop perception (engine clock). */
   light = (_x: number, _z: number) => 1;
 
-  constructor(opts: { quality: Quality; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+  constructor(opts: { quality: Quality; strict?: boolean; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+    this.strict = opts.strict ?? ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_TEST_CONTEXT !== undefined);
     const c = opts.content ?? ({} as any);
     const content: GameplayContent = {
       items: Array.isArray(c.items) && c.items.length ? (c.items as ItemDef[]) : DEFAULT_CONTENT.items,
@@ -1999,7 +2000,25 @@ export class Gameplay {
   /** The world's clock rate now: the slowest of the active reasons, 1 when none. */
   timeScale() { let s = 1; for (const v of this.timeScales.values()) s = Math.min(s, v); return s; }
 
+  /** tests: rethrow from update() (the live game keeps its frame loop) */
+  private strict = false;
+  /** frame errors caught in update(): message → count (the first of each is logged and noticed) */
+  readonly frameErrors = new Map<string, number>();
+  /**
+   * One frame of gameplay. An error inside never escapes into the engine's frame loop (oversight P0: a bad police
+   * report threw here and the iPhone's world stopped drawing until reload): it is counted, logged once per message and
+   * raised as `notice {kind:'error'}`, and the next frame runs as usual. `strict` (the test harness) rethrows.
+   */
   update(realDt: number) {
+    try { this.updateFrame(realDt); }
+    catch (e) {
+      if (this.strict) throw e;
+      const msg = e instanceof Error ? e.message : String(e), n = (this.frameErrors.get(msg) ?? 0) + 1;
+      this.frameErrors.set(msg, n);
+      if (n === 1) { console.error('[gameplay] frame error (the frame loop carries on):', e); this.emit('notice', { kind: 'error', message: msg }); }
+    }
+  }
+  private updateFrame(realDt: number) {
     const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
     this.updateGunner(dt);

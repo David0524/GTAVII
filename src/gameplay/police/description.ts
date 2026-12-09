@@ -32,10 +32,31 @@ export interface Description {
   armed?: Field<boolean>;
 }
 
-/** A description from outside gameplay, made safe: `clothes` an array of {v, c} fields, the rest left as given. */
-export function normalizeDescription(d: Partial<Description> | null | undefined): Description {
-  const ok = (x: unknown): x is Field<string> => !!x && typeof (x as Field<string>).v === 'string' && typeof (x as Field<string>).c === 'number';
-  return { ...(d ?? {}), clothes: Array.isArray(d?.clothes) ? d!.clothes.filter(ok) : [] } as Description;
+/**
+ * Any description made safe (UI WS9 / oversight P0: a report with no `clothes` threw inside the frame loop and the world
+ * stopped drawing). Every field is checked: a malformed one is dropped, so the description is only vaguer, never fatal.
+ * A field is {v, c} with c a finite number (clamped 0..1); clothes and vehicle features are arrays of such fields.
+ */
+export function normalizeDescription(d: unknown): Description {
+  const src = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>;
+  const field = <T>(x: unknown, type: 'string' | 'boolean'): Field<T> | undefined => {
+    if (!x || typeof x !== 'object') return undefined;
+    const { v, c } = x as { v: unknown; c: unknown };
+    if (typeof v !== type || typeof c !== 'number' || !Number.isFinite(c)) return undefined;
+    return { v: v as T, c: Math.max(0, Math.min(1, c)) };
+  };
+  const list = (x: unknown) => (Array.isArray(x) ? x.map((e) => field<string>(e, 'string')).filter((e): e is Field<string> => !!e) : []);
+  const out: Description = { clothes: list(src.clothes) };
+  const subject = field<string>(src.subject, 'string'), sex = field<string>(src.sex, 'string'), hat = field<string>(src.hat, 'string'), armed = field<boolean>(src.armed, 'boolean');
+  if (subject) out.subject = subject; if (sex) out.sex = sex; if (hat) out.hat = hat; if (armed) out.armed = armed;
+  const v = src.vehicle;
+  if (v && typeof v === 'object') {
+    const vv = v as Record<string, unknown>, vehicle: NonNullable<Description['vehicle']> = { id: typeof vv.id === 'string' ? vv.id : 'unknown' };
+    const vclass = field<string>(vv.vclass, 'string'), colour = field<string>(vv.colour, 'string'), plate = field<string>(vv.plate, 'string'), features = list(vv.features);
+    if (vclass) vehicle.vclass = vclass; if (colour) vehicle.colour = colour; if (plate) vehicle.plate = plate; if (features.length) vehicle.features = features;
+    out.vehicle = vehicle;
+  }
+  return out;
 }
 
 export const WEIGHTS = { subject: 0.18, sex: 0.07, clothes: 0.38, hat: 0.07, vclass: 0.08, vcolour: 0.1, plate: 0.12, vfeature: 0.06 } as const;
@@ -68,6 +89,7 @@ export function observe(a: Appearance, clarity: number, rng: Rng): Description {
 
 /** Combine two accounts: agreeing fields gain confidence, conflicts keep the more confident one. */
 export function merge(a: Description, b: Description): Description {
+  a = normalizeDescription(a); b = normalizeDescription(b);
   const f = <T>(x?: Field<T>, y?: Field<T>): Field<T> | undefined => {
     if (!x) return y; if (!y) return x;
     if (x.v === y.v) return { v: x.v, c: Math.min(1, 1 - (1 - x.c) * (1 - y.c)) };
@@ -98,6 +120,7 @@ function longerPlate(a?: Field<string>, b?: Field<string>) {
  * (a lone "male" matches half the city, so it can't justify a stop on its own).
  */
 export function match(d: Description, a: Appearance): number {
+  d = normalizeDescription(d);
   let got = 0, avail = 0;
   const add = (w: number, c: number, ok: boolean) => { avail += w * c; if (ok) got += w * c; };
   if (d.subject) add(WEIGHTS.subject, d.subject.c, d.subject.v === a.subject);
@@ -125,6 +148,7 @@ export function match(d: Description, a: Appearance): number {
 
 /** Radio / overheard phrasing: "…male, thirties, medium build, tan leisure suit, green sedan, plate starting 4K…" */
 function describeTextRaw(d: Description, minConf = 0.3): string {
+  d = normalizeDescription(d);
   const parts: string[] = [];
   if (d.subject && d.subject.c >= minConf) parts.push(d.subject.v);
   else if (d.sex && d.sex.c >= minConf) parts.push(d.sex.v);

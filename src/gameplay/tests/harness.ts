@@ -5,7 +5,7 @@ import type { V3 } from '../core/vec';
 
 /** Headless rig: Gameplay + stand-in sim + a movable player. */
 export function rig(lead = 'char.teddy_arce', opts: { quality?: 'low' | 'high'; armed?: boolean } = {}) {
-  const g = new Gameplay({ quality: opts.quality ?? 'high', content: { items: null, shops: null, weapons: null } });
+  const g = new Gameplay({ quality: opts.quality ?? 'high', strict: true, content: { items: null, shops: null, weapons: null } });
   const sim = new StandInSim(new Rng(99));
   const pos: V3 = [0, 0, 0];
   const dir: V3 = [0, 0, -1];
