@@ -51,6 +51,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({ args });
   const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
+  // stall diagnostics (oversight, pass 10 stalled at 34 min): frames, long main-thread tasks, JS heap, sampled each minute
+  await p.addInitScript(() => {
+    const D = window.__diag = { raf: 0, long: 0, longMs: 0, maxLong: 0, maxLongAt: 0 };
+    const tick = () => { D.raf++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { D.long++; D.longMs += e.duration; if (e.duration > D.maxLong) { D.maxLong = e.duration; D.maxLongAt = performance.now(); } } }).observe({ type: 'longtask', buffered: true }); } catch {}
+  });
   const cdp = await p.context().newCDPSession(p);
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
@@ -280,6 +286,20 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
 
   // ------------------------------------------------------------------ the hour
   let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
+  const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
+  const diagFile = path.join(OUT, 'diag.jsonl');
+  const sampleDiag = async () => {
+    const t = +el().toFixed(0), rss = chromeRssMb();
+    const d = await Promise.race([
+      p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
+      new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
+    ]);
+    const row = { t, rss, ...d };
+    if (d.raf != null) { row.fps = +((d.raf - lastRaf) / 60).toFixed(1); row.longN = d.long - lastLong; row.longSumMs = Math.round(d.longMs - lastLongMs); lastRaf = d.raf; lastLong = d.long; lastLongMs = d.longMs; }
+    diag.push(row); try { fs.appendFileSync(diagFile, JSON.stringify(row) + '\n'); } catch {}
+  };
+  try { fs.writeFileSync(diagFile, ''); } catch {}
+  const diagTimer = setInterval(() => { void sampleDiag(); }, 60000);
   try {
   await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
@@ -315,6 +335,30 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const restedFor = new Set();
   // sleep until the next main mission's window opens: to the lead's bed (debug placement: the bot doesn't ride the
   // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
+  // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
+  const rideElevatorTo = async (y) => {
+    const bank = await ev((y) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
+      for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0), to = b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
+        const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
+        if (!best || d < best.d) best = { id: b.id, stand: [sx, sz], d, from, to, label: b.stops[to].label, fromY: b.stops[from].y, toY: b.stops[to].y, n: b.stops.length }; }
+      return best; }, y);
+    if (!bank) return { ok: false, notes: 'no elevator bank in this interior' };
+    if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
+    const g = await goTo(bank.stand, 0.6, 60, null);
+    let prompt = null;
+    for (let k = 0; k < 8 && !prompt; k++) { prompt = await ev(() => window.__T74.elevators?.prompt?.() ?? null); if (!prompt) { const [x, z] = await pos(); const err = wrap(Math.atan2(bank.stand[0] - x, bank.stand[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); await sleep(300); } }
+    if (!prompt) return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short`})` };
+    await tap('e'); await sleep(1200);
+    if (bank.n > 2) {
+      // the floor choice (UI's choice list): the button whose text is the stop's label
+      const picked = await ev((label) => { const bs = [...document.querySelectorAll('.u-choices .ch-btn, .u-choices button')]; const b = bs.find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === label || x.textContent.trim().endsWith(label)); if (b) { b.click(); return b.textContent.trim(); } return bs.map((x) => x.textContent.trim()).join('|') || null; }, bank.label);
+      if (!picked || picked.includes('|')) return { ok: false, notes: `elevator ${bank.id}: '${prompt}', floor ${bank.label} not in the choice (${picked})` };
+    }
+    for (let k = 0; k < 20; k++) { await sleep(500); if (!(await ev(() => window.__T74.elevators?.busy ?? false))) break; }
+    const yNow = await ev(() => window.__T74.player.pos.y);
+    const ok = Math.abs(yNow - bank.toY) < 1.2;
+    return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
+  };
   const sleepToNextWindow = async () => {
     const next = await ev(() => { const T = window.__T74, m = T.missions; const c = m.host.clock(); const ds = [...m.missions.values()].filter((x) => x.kind !== 'side' && m.status(x.id) === 'locked').sort((a, b) => (a.number ?? 99) - (b.number ?? 99)); const d = ds[0]; return d ? { id: d.id, number: d.number, window: d.requires?.timeWindow ?? null, dates: d.requires?.dateRange ?? null, date: c.date, minutes: c.minutes } : null; });
     if (!next?.window) return { ok: false, notes: `no locked main mission with a time window (${JSON.stringify(next)})`, owner: 'narrative?' };
@@ -324,14 +368,23 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // the lead's bed: try each bed marker in the interior he's in until the engine offers 'Sleep' (home check)
     const beds = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; const ins = I?.inside?.(P.x, P.y, P.z); if (!ins) return { inside: null, beds: [] }; return { inside: ins.interiorId, beds: (I.markers(ins.interiorId) ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z, m.name ?? '']) }; });
     if (!beds.inside) return { ok: false, notes: `${notes}; not inside an interior (no bed to find)`, owner: 'bot' };
-    let atBed = null;
+    let atBed = null, how = '';
+    // played: ride the elevator to the bed's floor and walk to it; the debug placement is only the fallback
     for (const b of beds.beds) {
+      const ride = await rideElevatorTo(b[1]);
+      how = ride.notes;
+      if (ride.ok) {
+        const r0 = await goTo([b[0], b[2]], 1.2, 90, null);
+        for (let k = 0; k < 6 && !atBed; k++) { const r = await ev(() => window.__T74.rest ?? null); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else { await p.keyboard.down('w'); await sleep(250); await p.keyboard.up('w'); await sleep(300); } }
+        how += `; walked to the bed (${r0.ok ? 'reached' : `${r0.d?.toFixed(1)} m short`})`;
+      }
+      if (atBed) break;
       await ev((b) => { const T = window.__T74; T.player.teleport(b[0] + 0.6, b[1], b[2], T.player.heading ?? 0); }, b);
       await sleep(1500);
       const r = await ev(() => window.__T74.rest ?? null);
-      if (r?.prompt === 'Sleep') { atBed = { b, r }; break; }
+      if (r?.prompt === 'Sleep') { atBed = { b, r, played: false }; break; }
     }
-    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'} (placed by debug: the bot doesn't ride the elevator)` : 'no bed offered Sleep'}`;
+    notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug after the ride failed)'}` : 'no bed offered Sleep'}`;
     if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
     const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
     await tap('e'); await sleep(1500);
@@ -480,6 +533,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // ------------------------------------------------------------------ table + contact sheet
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
     ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
+  clearInterval(diagTimer);
+  if (diag.length) {
+    const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));
+    md.push('', `Diagnostics (each minute, ${diag.length} samples, diag.jsonl): JS heap ${ok[0]?.heap ?? '?'} → ${ok.at(-1)?.heap ?? '?'} MB (max ${mx('heap')}); browser RSS max ${mx('rss')} MB; fps min ${Math.min(...ok.map((d) => d.fps ?? 99))}; longest main-thread task ${Math.round(mx('maxLong'))} ms; long-task time max ${mx('longSumMs')} ms/min; geometries ${ok.at(-1)?.geo ?? '?'}, textures ${ok.at(-1)?.tex ?? '?'}; unanswered samples ${diag.filter((d) => d.err).length}.`);
+  }
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });
