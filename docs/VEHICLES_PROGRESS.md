@@ -1697,3 +1697,68 @@ Board: `shots/vehicles/streetcars_reflections_wear.jpg` (`--only streetcars2`).
   - **GTA V** cars reflect a dynamic cube map plus screen-space reflections, so they show the actual street. Ours is a static panorama: it reads as a city and a sky but doesn't match the surroundings.
   - **GTA VI** (trailers) adds ray-traced or very high-resolution reflections and wet reflections. We have neither.
   - **Next lever:** a real-time probe from the city (engine) passed to `setVehicleEnvironment`.
+
+### Oversight round 2, step 1: LOD0 body smoothing (silhouette at 2 m)
+Board: `shots/vehicles/body_smoothing_before_after.jpg` (before left, after right).
+- **Crease-aware normals:** `GeoBuilder.crease` welds normals across separate grids where same-slot vertices meet at less than 42°. The shoulder, the end rolls and the end faces shade as one panel; real corners stay crisp.
+- **Rolled ends:** the last 18 mm of the body curls into the nose and tail faces as a quarter circle, so the hood front, deck rear and fender ends catch a highlight line.
+- **Fender caps:**
+  - The plan-view corners are sampled at eight stations, so they read round instead of in four facets.
+  - The end faces are rows straight across instead of a fan from the centre, whose slivers to the shoulder shaded as crumpled facets.
+- **Bumpers (LOD0):** a rolled section (full face bowed 14–20 mm, rolled lips top and bottom) swept along a smooth plan. The plan runs straight along the side, round an elliptical corner, then bows slightly across the face. The ends are rounded off, not cut flat.
+  - Chrome bumpers on cars get guards: chrome uprights with a black rubber face strip.
+  - 5 mph bumpers get rounded rubber impact guards.
+  - Plates moved clear of the new face.
+- **Front details:** `GeoBuilder.rbox`, a box with rolled edges, is used for the grille surround (now one rolled frame), lamp housings, rectangular lamp bezels and parking lamps.
+- **Station filter fix:** door and deck-lid seam stations are now protected. A dense corner station used to knock one out, leaving slivers hanging in the deck-lid gap.
+- **Cost:** about 16 more stations per LOD0 body. LOD1 is unchanged.
+
+### Oversight round 2, step 2: flush lids, the fender over the wheel, three new silhouettes
+Boards: `shots/vehicles/flush_lid_fender_before_after.jpg`, `roster_pickup_hauler.jpg`, `roster_van_bandbox.jpg`, `roster_formal_promenade.jpg`.
+- **Flush deck lid:**
+  - **Cause:** the lid cut took every triangle whose centre fell in the lid rectangle. That included the shut-line tubes along the cut and part of the parcel shelf, and their open ends grew the lid's 3 cm rim walls and an offset inner copy. The result read as a raised lip and a step all round the lid.
+  - **Fix:** the lid now takes only its own panels (and the badge on it). The shut line is drawn on the real cut at 0.95 of the half-width (it used to sit at 0.9, giving a second edge).
+  - **Hood:** it was already its own grid on the top rows, with its line on the cut, so it needed no change.
+- **Fender top over the wheel:** the side section was profiled per station from the arch height. Over a tall arch, the crease-to-shoulder curve was squeezed into a few centimetres, and its key heights could cross, folding the profile back on itself. Every station now uses the same section; the arch only cuts the skin off below its lip.
+- **Three new silhouettes:** classes `pickup` and `van`, both truck-cab doored.
+  - **Valmonde Promenade formal sedan:** upright prow grille, long hood, formal backlight, opera windows, long deck, rear skirts.
+  - **Ostrander Hauler 10 Broadside pickup:** the loft runs the full length and is open on top over the bed (`ModelSpec.bed`), with inner walls, a ribbed floor, wheel tubs, the bulkhead and the tailgate's inner face.
+  - **Ostrander Bandbox 20 panel van:** short nose, doors behind the front wheels, rear double doors.
+  - **Truck cab interior** now fits raked glass: the headliner sits under the roof only (it poked out like a visor), the dash stays behind the windshield, and the back wall stops at the belt behind a rear window.
+  - **Traffic:** the new models ride `sedan`, `box_truck` and `step_van` until engine request 16 adds the `pickup` and `panel_van` classes.
+- **Roster:** 14 distinct silhouettes plus 10 variants on shared bodies.
+- **Names:** two working names were real vehicles and were renamed: Sovereign (Daimler) and Porter (Mazda, Hyundai). Narrative's scan has been asked for.
+- **Tests:** 40 pass.
+
+### Oversight round 2, step 3: cavity wear
+Board: `shots/vehicles/cavity_wear_before_after.jpg` (Bancroft, age 0.55, dirt 0.6).
+- **What:** grime packed into the recesses a car actually collects it in, plus a soft occlusion there on every car. Covered:
+  - the lamp panel and valance behind the bumpers
+  - under the grille
+  - the deck-to-backlight valley
+  - mirror and handle bases
+  - moulding steps
+- **How (`gen/cavity.ts`):**
+  - The LOD0 body, hood, doors, deck lid and bumpers are voxelized at about 3 cm and box-blurred over ±6 cm into an R8 3D texture, once per model and shared by every car of that model. Cabin slots are left out.
+  - The paint samples it about 11 cm out along the normal, so it measures only what sits in front of the panel. An open panel reads 0. The structure behind a panel never counts (trunk floor, inner skins, door cards). A symmetric field read the whole deck lid as a cavity because of the layer under it.
+- **Look:** the grime amount scales with dirt and age. It raises roughness and kills the clearcoat locally (through the existing grime mask) and is broken up with noise. The occlusion is up to 30% on clean cars too.
+- **Cost:**
+  - **Build:** 130–160 ms of CPU per model, time-sliced in chunks of 4 ms or less across macrotasks, so a spawn burst doesn't hitch.
+  - **Memory:** about 0.6–1.2 MB of GPU texture per model.
+  - **Shader:** one 3D texture fetch per paint fragment.
+  - **Tiers:** medium and up. Low, static cars and thumbnails stay off (a neutral placeholder plus an off flag).
+- **Debug:** `__VEH.setCavityDebug(true)` paints the mask (red = recess, blue = open).
+
+### Oversight polish notes on round 2
+Board: `shots/vehicles/polish_rust_wheels_pool.jpg`.
+- **Hauler wheels:** every non-truck class used a car rim ratio of 0.62, which put the pickup on an 18.6" rim with a thin sidewall. Pickups and vans now use 0.53 (16" light-truck rims, `rimRatio()` in body.ts, shared with the tyre-lettering shader).
+  - Hauler: tyre 0.78 m, 23 cm wide; arch gap cut from 7 to 4.5 cm.
+  - Bandbox: tyre 0.76 m; arch gap cut from 6 to 4.5 cm.
+- **Rust shape:** the old rust was an even ring at every arch, the same on every car. It now varies per car (`WearOptions.seed` = variant seed):
+  - one side is heavier (the gutter side)
+  - each arch rots in uneven bites, starting from the bottom-rear where the spray hits
+  - a patchy band runs along the lower doors and quarters, above the rocker
+  - the stain halo is fainter and breaks up
+- **Promenade hood:** confirmed to be one panel. With the hood hidden there's only the engine bay below. The lighter read is that panel's own sun fade and sky reflection on its flat top.
+- **Headlight ground pool:** now radial. Light falls off with distance from the lamps inside a soft cone, two hot spots merge about 4 m out, and a soft shoulder replaces the clipped plateau (peak 0.87). The quad-edge window stays as a safety net.
+- **Name:** "Fleetside" (Chevrolet's bed name) is replaced by "Broadside", per narrative's scan. Promenade and Bandbox passed.

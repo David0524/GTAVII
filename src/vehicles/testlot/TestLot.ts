@@ -16,7 +16,7 @@ import type { TwoWheeler } from '../twowheel/TwoWheeler';
 import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
-import { setVehicleEnvironment, setVehicleEnvironmentIntensity } from '../gen/materials';
+import { setVehicleEnvironment, setVehicleEnvironmentIntensity, setCavityDebug } from '../gen/materials';
 import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { TrafficHandoff } from '../handoff';
@@ -518,6 +518,7 @@ export async function runTestLot() {
     simulate(seconds: number) { const n = Math.round(seconds / DT); for (let k = 0; k < n; k++) stepOnce(); updateCamera(seconds); },
     /** Scripted input (null = keyboard/touch). */
     setAuto(i: typeof auto) { auto = i; },
+    setCavityDebug,
     setModel(id: string, v = 0, pose = { x: 0, z: 40, yaw: 0 }) { modelIdx = MODELS.findIndex((m) => m.id === id); variant = v; spawnPlayer(pose.x, pose.z, pose.yaw); },
     setCamera(x: number, y: number, z: number, lx: number, ly: number, lz: number, fov = 55) { freeCam = { p: new THREE.Vector3(x, y, z), l: new THREE.Vector3(lx, ly, lz), fov }; },
     clearCamera() { freeCam = null; camera.fov = 55; camera.updateProjectionMatrix(); },
@@ -679,7 +680,7 @@ export async function runTestLot() {
       `${(Math.abs(ph.speed) * 2.237).toFixed(0)} mph  ${ph.reverse ? 'R' : 'D' + ph.gear}  ${ph.rpm.toFixed(0)} rpm  ` +
       `damage ${(player.damage * 100).toFixed(0)}% ${player.stage}  [F ${(player.zones.front * 100).toFixed(0)} R ${(player.zones.rear * 100).toFixed(0)} L ${(player.zones.left * 100).toFixed(0)} R ${(player.zones.right * 100).toFixed(0)}]\n` +
       `${player.trim} · plate ${player.plate} · ${player.mileage.toFixed(0)} mi · ${player.engineRunning ? 'engine on' : 'ENGINE OFF'} ${player.engine.temp.toFixed(0)}°C${player.engine.overheating ? ' OVERHEATING' : ''} · fuel ${player.fuel.toFixed(1)} L · ${player.security.locked ? 'locked' : 'unlocked'}${player.security.keysIn ? ' keys' : ''}${player.security.hotwired ? ' hot-wired' : ''}\n` +
-      `glass F${player.components.glass.front} R${player.components.glass.rear} L${player.components.glass.left} R${player.components.glass.right} · tyres ${player.components.tyresFlat.map((f) => (f ? 'X' : 'o')).join('')} · radiator ${(player.components.radiator * 100).toFixed(0)}% engine ${(player.components.engine * 100).toFixed(0)}% tank ${(player.components.fuelTank * 100).toFixed(0)}%\n` +
+      `glass F${player.components.glass.front} R${player.components.glass.rear} L${player.components.glass.left} R${player.components.glass.right} · tires ${player.components.tyresFlat.map((f) => (f ? 'X' : 'o')).join('')} · radiator ${(player.components.radiator * 100).toFixed(0)}% engine ${(player.components.engine * 100).toFixed(0)}% tank ${(player.components.fuelTank * 100).toFixed(0)}%\n` +
       `physics ${physMs.toFixed(2)} ms/step (all vehicles)  player ${player.stepMs.toFixed(2)} ms` + (traffic ? `  traffic ${nTraffic} inst ${traffic.lastMs.toFixed(2)} ms` : '') + '\n' +
       log.slice(0, 4).join('\n') + '\n' +
       (input.isTouch ? 'stick drive · BRAKE · HAND · NEXT model · CAM' : 'WASD drive · Space handbrake · F model · V variant · H lights · B beacon · C cam · R reset · 1-4 dent · 5 crash test · I ignition · G shoot · O overheat · K dead battery · U vapor lock · N bikes · J right a bike'),

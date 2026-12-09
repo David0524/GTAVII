@@ -48,7 +48,7 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   if (car && spec.wheelStyle === 'fullcover' && r() < 0.3) wheelStyle = 'hubcap';
   const dirt = spec.cls === 'taxi' ? 0.35 + r() * 0.45 : spec.cls === 'garbage' ? 0.7 + r() * 0.3 : 0.12 + r() * 0.55;
   // wear draws come last so every earlier choice (paint, vinyl, wheels, dirt) is unchanged
-  const fleetHard = spec.cls === 'taxi' || ['boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'bus'].includes(spec.cls);
+  const fleetHard = spec.cls === 'taxi' || ['boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'bus', 'van'].includes(spec.cls);
   const kept = spec.cls === 'police' || spec.cls === 'ambulance' || spec.cls === 'fire' || spec.cls === 'ladder';
   const a = r(), b = r(), c = r(), d = r(), e = r();
   let wDirt = dirt, age: number, rust: number;
@@ -69,7 +69,7 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
   const near = (c: number) => PRIVATE.reduce((b, x) => { const d = (h: number) => (((c >> 16) & 255) - ((h >> 16) & 255)) ** 2 + (((c >> 8) & 255) - ((h >> 8) & 255)) ** 2 + ((c & 255) - (h & 255)) ** 2; return d(x) < d(b) ? x : b; }, PRIVATE[0]);
   const interior = spec.cls === 'taxi' ? pick([0x1c1a18, 0xa8865a])
     : spec.cls === 'police' ? pick([0x5a5c5e, 0x2a3a5a])
-      : ['bus', 'boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'ambulance', 'fire', 'ladder'].includes(spec.cls) ? pick([0x2a2a2a, 0x4a4a46, 0x3a2e24])
+      : ['bus', 'boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'ambulance', 'fire', 'ladder', 'van', 'pickup'].includes(spec.cls) ? pick([0x2a2a2a, 0x4a4a46, 0x3a2e24])
         : r() < 0.4 ? near(paint) : pick(PRIVATE);
   if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
   return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };

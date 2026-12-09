@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
-import { texture } from 'three/tsl';
+import { texture, texture3D } from 'three/tsl';
+import { neutralCavity, type CavityField } from './cavity';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -41,7 +42,7 @@ export interface WearShape {
   /** Tyre outer radius and rim radius: the moulded sidewall lettering band and kerb scuffs. */
   wheel?: { r: number; rim: number };
 }
-export interface WearOptions { age: number; rust: number; shape?: WearShape }
+export interface WearOptions { age: number; rust: number; shape?: WearShape; /** per-car: where the rust took hold */ seed?: number }
 
 export interface MaterialSet {
   /** Indexed by SLOTS order (matches geometry group materialIndex). */
@@ -53,6 +54,8 @@ export interface MaterialSet {
   /** Per-pane glass state uniforms (0/1). */
   panes: Record<'front' | 'rear' | 'left' | 'right', { cracked: FloatUniform; broken: FloatUniform; hit: ReturnType<typeof v3u> }>;
   setPaint(hex: number): void;
+  /** Hand the paint its cavity field (gap grime and occlusion); null turns it off. */
+  setCavity(f: CavityField | null): void;
   /** Another paint with the same wear/dirt/damage uniforms (a mismatched replacement panel). */
   extraPaint(hex: number): THREE.Material;
   dispose(): void;
@@ -343,6 +346,10 @@ function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength =
   m.emissiveNode = (color(albedo) as N).mul(cabinDay as N).mul(window).mul(strength);
 }
 
+let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
+/** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
+const cavDebug = uniform(0);
+export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
 export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions }): MaterialSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
@@ -363,6 +370,9 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const wheelU = uniform(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
   const physical = q !== 'low';
   const owned: THREE.Material[] = [];
+  // cavity field (gaps, recesses): a neutral placeholder until the car's field is built
+  const cavTex = texture3D(NEUTRAL_CAV ??= neutralCavity());
+  const cavMin = v3u(), cavSize = uniform(new THREE.Vector3(1, 1, 1)), cavOn = uniform(0), cavOff = uniform(0.075);
 
   const makePaint = (hex: number, metallic: boolean) => {
     const p = physical
@@ -386,22 +396,35 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const sideV: N = sideU;
       // on the sides only (fender and rocker faces, not the hood or deck tops)
       const side: N = (smoothstep(sideV.x.mul(0.55), sideV.x.mul(0.85), abs(pl0.x)) as N).mul(smoothstep(float(0.35), float(0.75), abs(normalLocal.x)));
+      // per car: which side and which arches went first (one side parks in the gutter slush)
+      const sd = ((o.wear?.seed ?? 0) * 0.6180339) % 1;
+      const seedV: N = float(sd * 37.1);
+      const sideBias: N = float(1).add(float(sd < 0.5 ? 0.3 : -0.3).mul(step(float(0), pl0.x).mul(2).sub(1)));
       let arch: N = float(0);
-      for (const a of archU) {
+      archU.forEach((a, ai) => {
         const A: N = a; // (z, y, r, on)
-        const d: N = length(vec3(float(0), pl0.y.sub(A.y), pl0.z.sub(A.x))).sub(A.z); // metres outside the arch radius
-        const lip: N = (smoothstep(float(0.22), float(0.03), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w);
+        const dy: N = pl0.y.sub(A.y), dz: N = pl0.z.sub(A.x);
+        const d: N = length(vec2(dy, dz)).sub(A.z); // metres outside the arch radius
+        // not a ring: the lip goes at the bottom-rear first (spray), in uneven bites round the arc
+        const ang: N = atan(dy, dz);
+        const bite: N = (mx_fractal_noise_float(vec3(ang.mul(2.2), seedV.add(ai * 5.3), pl0.x.sign().mul(3)), 2) as N).mul(0.5).add(0.5);
+        const rear: N = float(0.65).add(smoothstep(float(-0.1), float(0.3), dz).mul(0.35)).add(smoothstep(A.y.add(0.1), A.y.sub(0.15), pl0.y).mul(0.4));
+        const width: N = float(0.05).add(bite.mul(0.2));
+        const lip: N = (smoothstep(width, float(0.02), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w).mul(rear).mul(smoothstep(float(0.3), float(0.65), bite).mul(0.6).add(0.6));
         arch = max(arch, lip);
-      }
-      const rocker: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
+      });
+      const rockerBand: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
+      // lower doors and quarters rot from the drain line up: a patchy band along the length
+      const lowDoor: N = (smoothstep(sideV.y.add(0.34), sideV.y.add(0.06), pl0.y) as N).mul(smoothstep(float(0.5), float(0.75), (mx_noise_float(vec3(pl0.z.mul(1.3), seedV, pl0.x.sign())) as N).mul(0.5).add(0.5)));
+      const rocker: N = max(rockerBand, lowDoor.mul(1.1));
       const n1: N = (mx_fractal_noise_float(pl0.mul(7.5), 3) as N).mul(0.5).add(0.5);
-      // light rust stays a few freckles at the lips; heavy rust eats the whole lip and rocker
+      // light rust stays a few freckles at the lips; heavy rust eats the lips, rockers and door bottoms
       const rr: N = (u.rust as N).mul(u.rust as N).mul(0.55).add((u.rust as N).mul(0.45));
-      const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5);
+      const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5).mul(sideBias);
       rustM = smoothstep(float(0.42), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
       const rustCol: N = mix(color(0x4a2210), color(0x8a4a1e), (mx_noise_float(pl0.mul(31)) as N).mul(0.5).add(0.5));
       // a paler halo of stain around the rust (bleed under the paint), then the rust itself
-      const halo: N = smoothstep(float(0.25), float(0.45), raw.add(n1.sub(0.5).mul(0.7))).mul(0.35);
+      const halo: N = smoothstep(float(0.3), float(0.48), raw.add(n1.sub(0.5).mul(0.9))).mul(0.25);
       wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars
@@ -474,7 +497,22 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     }
     const primer: N = mix(color(0x8a8378), color(0x6e6a66), smoothstep(float(0.5), float(0.9), rub)); // grey primer, then dull steel
     const lifted: N = mix(g0.col, vec3(0.78, 0.77, 0.74), 0.55); // a scratch through the clear: pale, matte
-    const g = { col: mix(mix(mix(g0.col, primer, rub), lifted, scratch.mul(0.7)), sprayCol, spray.mul(0.85)), mask: max(max(g0.mask, spray), max(rub, scratch.mul(0.6))) };
+    // cavities: grime packed into gaps and recesses (cowl, shut lines, grille, bumper joins),
+    // heavier on dirty and old cars, and a soft occlusion there on every car
+    let cav: N = float(0), cavG: N = float(0);
+    if (physical) {
+      // sampled out along the normal: only what is in front of the panel counts (a recess, a
+      // neighbouring part), never the structure behind it
+      const uvw: N = (positionLocal as N).add((normalLocal as N).mul(cavOff)).sub(cavMin).div(cavSize);
+      const v: N = (cavTex as N).sample(uvw).r;
+      cav = (smoothstep(float(0.04), float(0.32), v) as N).mul(cavOn);
+      const nC: N = (mx_fractal_noise_float(positionLocal.mul(11), 2) as N).mul(0.5).add(0.5);
+      const amt: N = clamp((u.dirt as N).mul(0.9).add((u.age as N).mul(0.7)).add(0.12), 0, 1);
+      cavG = (smoothstep(float(0.15), float(0.75), cav.mul(float(0.7).add(nC.mul(0.6)))) as N).mul(amt).mul(float(1).sub(u.burnt as N));
+    }
+    const cavCol: N = mix(color(0x2c251d), color(0x4a3f32), (mx_noise_float(positionLocal.mul(23)) as N).mul(0.5).add(0.5));
+    const col1: N = mix(mix(mix(mix(g0.col, cavCol, cavG.mul(0.85)), primer, rub), lifted, scratch.mul(0.7)), sprayCol, spray.mul(0.85));
+    const g = { col: (col1 as N).mul(float(1).sub(cav.mul(0.3))), mask: max(max(max(g0.mask, cavG.mul(0.9)), spray), max(rub, scratch.mul(0.6))) };
     const wet: N = u.wet;
     const pl: N = positionLocal;
     const rough0 = physical ? (metallic ? 0.34 : 0.42) : 0.3;
@@ -487,7 +525,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const upF: N = smoothstep(float(-0.2), float(0.8), normalWorld.y);
     const cells: N = mx_worley_noise_float(pl.mul(85));
     const bead: N = (smoothstep(float(0.32), float(0.0), cells) as N).mul(wet).mul(float(0.35).add(upF.mul(0.65))).mul(clamp(float(1).sub(g.mask.mul(1.5)), 0, 1));
-    p.colorNode = (mix(g.col, (g.col as N).mul(0.72), wet.mul(0.8)) as N).add(flake.mul(0.06));
+    p.colorNode = mix((mix(g.col, (g.col as N).mul(0.72), wet.mul(0.8)) as N).add(flake.mul(0.06)), mix(vec3(0.2, 0.5, 0.9), vec3(1, 0.15, 0.05), cav), cavDebug);
     p.roughnessNode = mix(mix(float(rough0).sub(flake.mul(0.2)).add(ageN.mul(0.3)), float(rough0 * 0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
@@ -681,6 +719,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   return {
     array, bySlot, u, panes,
     wheelArray: array.map((m) => (m === s.rubber ? tyre : m === chrome && wheelChrome ? wheelChrome : m === s.trim && wheelTrim ? wheelTrim : m === s.white && whitewall ? whitewall : m)),
+    setCavity(f: CavityField | null) {
+      if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = 1; }
+      else { (cavTex as unknown as { value: THREE.Texture }).value = NEUTRAL_CAV!; cavOn.value = 0; }
+    },
     setPaint(hex: number) { ((paint as unknown as { userData: { base: { value: THREE.Color } } }).userData.base.value).setHex(hex); },
     extraPaint(hex: number) { return makePaint(hex, false); },
     dispose() { for (const m of owned) m.dispose(); },

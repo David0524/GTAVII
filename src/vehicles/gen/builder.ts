@@ -30,6 +30,12 @@ export class GeoBuilder {
   sub = 0;
   /** Segment count multiplier for round trims (tubes) at hero detail. */
   tubeSegs = 5;
+  /**
+   * Crease angle (degrees) for welding normals across separate grids at build: coincident vertices
+   * of the same slot whose normals differ by less than this share one normal (the shoulder, the end
+   * rolls and the caps read as one panel); sharper joins stay hard. 0 = off.
+   */
+  crease = 0;
 
   get vcount() { return this.pos.length / 3; }
 
@@ -179,9 +185,70 @@ export class GeoBuilder {
     }
     g.setIndex(all);
     angleWeightedNormals(g);
+    if (this.crease > 0) weldNormals(g, this.crease);
     g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }
+
+  /**
+   * Box with rolled edges: a rounded-rectangle section (corner radius r) extruded along z, its front
+   * and back edges rolled with the same radius, so every edge catches a highlight instead of a
+   * razor line. Axis-aligned; `rotY` turns it about its centre.
+   */
+  rbox(slot: Slot, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, r: number, rotY = 0) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    r = Math.max(0.0005, Math.min(r, hx * 0.95, hy * 0.95, hz * 0.95));
+    const cs = 3, roll = 3;
+    const cy0 = Math.cos(rotY), sy0 = Math.sin(rotY);
+    const P = (x: number, y: number, z: number): V3 => [cx + x * cy0 + z * sy0, cy + y, cz - x * sy0 + z * cy0];
+    const ring = (inset: number, z: number): V3[] => {
+      const out: V3[] = [];
+      const rr = Math.max(0.0002, r - inset), ax = hx - r, ay = hy - r;
+      for (const [qx, qy, a0] of [[1, 1, 0], [-1, 1, 0.5], [-1, -1, 1], [1, -1, 1.5]] as const)
+        for (let k = 0; k <= cs; k++) { const t = (a0 + (0.5 * k) / cs) * Math.PI; out.push(P(qx * ax + Math.cos(t) * rr, qy * ay + Math.sin(t) * rr, z)); }
+      return out;
+    };
+    const rows: V3[][] = [];
+    for (let k = roll; k >= 0; k--) { const a = (k / roll) * Math.PI / 2; rows.push(ring(r * (1 - Math.cos(a)), -hz + r * (1 - Math.sin(a)))); }
+    for (let k = 0; k <= roll; k++) { const a = (k / roll) * Math.PI / 2; rows.push(ring(r * (1 - Math.cos(a)), hz - r * (1 - Math.sin(a)))); }
+    this.grid(rows, slot, { closeJ: true, inside: [cx, cy, cz], smooth: false });
+    const f = rows[0], bk = rows[rows.length - 1];
+    this.cap(f, slot, P(0, 0, -1).map((v, i) => v - [cx, cy, cz][i]) as V3);
+    this.cap(bk, slot, P(0, 0, 1).map((v, i) => v - [cx, cy, cz][i]) as V3);
+  }
+}
+
+/**
+ * Weld normals across coincident vertices of the same group (material slot) when they differ by
+ * less than `deg`: separate grids that meet at a shallow angle shade as one surface.
+ */
+export function weldNormals(g: THREE.BufferGeometry, deg: number) {
+  const pos = g.getAttribute('position') as THREE.BufferAttribute, nrm = g.getAttribute('normal') as THREE.BufferAttribute;
+  const P = pos.array as ArrayLike<number>, N = nrm.array as Float32Array;
+  const slotOf = new Int16Array(pos.count).fill(-1);
+  const I = g.index!.array as ArrayLike<number>;
+  for (const grp of g.groups) for (let k = grp.start; k < grp.start + grp.count; k++) slotOf[I[k]] = grp.materialIndex ?? 0;
+  const q = 1e4, buckets = new Map<string, number[]>();
+  for (let i = 0; i < pos.count; i++) {
+    if (slotOf[i] < 0) continue;
+    const key = `${Math.round(P[i * 3] * q)},${Math.round(P[i * 3 + 1] * q)},${Math.round(P[i * 3 + 2] * q)},${slotOf[i]}`;
+    let l = buckets.get(key); if (!l) buckets.set(key, (l = [])); l.push(i);
+  }
+  const cosT = Math.cos((deg * Math.PI) / 180);
+  const src = Float32Array.from(N);
+  for (const l of buckets.values()) {
+    if (l.length < 2) continue;
+    for (const i of l) {
+      let x = 0, y = 0, z = 0;
+      for (const j of l) {
+        const d = src[i * 3] * src[j * 3] + src[i * 3 + 1] * src[j * 3 + 1] + src[i * 3 + 2] * src[j * 3 + 2];
+        if (d >= cosT) { x += src[j * 3]; y += src[j * 3 + 1]; z += src[j * 3 + 2]; }
+      }
+      const len = Math.hypot(x, y, z) || 1;
+      N[i * 3] = x / len; N[i * 3 + 1] = y / len; N[i * 3 + 2] = z / len;
+    }
+  }
+  nrm.needsUpdate = true;
 }
 
 export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

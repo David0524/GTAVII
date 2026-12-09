@@ -31,7 +31,7 @@ export interface ModDef {
   excludes?: ModelSpec['cls'][];
 }
 
-const TRUCKS: ModelSpec['cls'][] = ['bus', 'boxtruck', 'garbage', 'stepvan', 'ambulance', 'fire', 'ladder', 'mail', 'icecream'];
+const TRUCKS: ModelSpec['cls'][] = ['bus', 'boxtruck', 'garbage', 'stepvan', 'ambulance', 'fire', 'ladder', 'mail', 'icecream', 'van', 'pickup'];
 
 export const MODS: ModDef[] = [
   { id: 'rebuiltV8', slot: 'engine', label: 'Rebuilt V8 (bored .030 over, new cam)', price: [450, 900], kind: 'performance', effect: '+18% torque, +5% redline; the engine counts as fresh (wear reset)' },

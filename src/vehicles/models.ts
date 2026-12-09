@@ -415,5 +415,95 @@ const vanCoffee: ModelSpec = {
   physics: truckPhysics({ mass: 3200, comY: 1.0, frontWeight: 0.47, torque: 420, peakRpm: 2200, redline: 3800, gears: [2.5, 1.5, 1.0], finalDrive: 4.1, reverseRatio: 2.2, cdA: 4.4, freqF: 1.35, freqR: 1.5, brakeForce: 0.72, steerRate: 1.75 }),
 };
 
-export const MODELS: readonly ModelSpec[] = [bancroft, butterfly, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed, tanker];
+
+// ============================================================ roster round 2 (oversight: 8-10 silhouettes for a 1974 street)
+
+/**
+ * Valmonde Promenade: a formal-roof luxury sedan. A longer, flatter hood behind an upright prow
+ * grille, an upright formal backlight, wide C pillars with small opera windows, a long deck.
+ */
+const promenade: ModelSpec = {
+  ...bancroft, id: 'promenade', cls: 'sedan', displayName: 'Valmonde Promenade Formal Sedan',
+  L: 5.86, W: 2.02, sF: 1.14, wheelbase: 3.25, wheelR: 0.36, tireW: 0.225, track: 1.64,
+  sillY: 0.31, beltY: 0.88,
+  top: [[0, 0.8], [0.07, 0.85], [0.6, 0.865], [2.22, 0.875], [2.32, 0.88], [4.6, 0.88], [4.7, 0.9], [5.7, 0.89], [5.8, 0.86], [5.86, 0.81]],
+  crown: 0.02, cornerF: 0.2, cornerR: 0.22, noseRake: -0.01, tailRake: 0.015, crease: 0.58, archGap: 0.05, skirts: true,
+  shape: { tuck: 0.87, round: 0.6, tumble: 0.97, peak: 0.01, hip: { s: 4.5, w: 0.8, amount: 0.01 } },
+  hood: [0.07, 2.28],
+  gh: { sA0: 2.32, sA1: 2.92, sC1: 4.3, sC0: 4.6, roofY: 1.36, beltInset: 0.075, roofHalfW: 0.69, crown: 0.035, bow: 0.05,
+    bands: [{ u: 0, k: 'pillar' }, { u: 0.04, k: 'glass' }, { u: 0.43, k: 'pillar' }, { u: 0.475, k: 'glass' }, { u: 0.74, k: 'pillar' }, { u: 0.8, k: 'opera' }, { u: 0.9, k: 'pillar' }],
+    winV: [0.04, 0.9], drip: true },
+  grille: { kind: 'vert', hw: 0.3, y0: 0.46, y1: 0.82, bars: 16, prow: 0.1 },
+  headlamps: { kind: 'quadRect', y: 0.64, xOut: 0.14, size: 0.14, housing: 'chrome' },
+  taillamps: { kind: 'vertical', y0: 0.5, y1: 0.82 },
+  bumper: { kind: '5mph', y: 0.3, h: 0.21, depth: 0.16, wrap: 0.32 },
+  rearBumper: { kind: 'chrome', y: 0.33, h: 0.18, depth: 0.09, wrap: 0.32 },
+  trim: { side: { y: 0.58, kind: 'chrome' }, rocker: true, wheelLip: true, windowFrame: 'chrome', doors: true },
+  wheelStyle: 'wire', whitewall: true,
+  extras: ['mirrorsBoth', 'antenna'],
+  seats: carSeats(0.42),
+  palette: [C.black, C.sgMaroon, C.navy, C.silver, C.sgCream, C.forest, C.burgundy, C.bronze, 0x2a3a5a],
+  metallicChance: 0.7, vinylChance: 0.9,
+  physics: carPhysics({ mass: 2300, torque: 540, freqF: 0.9, freqR: 1.0, zeta: 0.19, muPeak: 0.85, cdA: 1.05 }),
+};
+
+/**
+ * Ostrander Hauler 10: a half-ton smooth-side pickup. Square-shouldered cab with an upright backlight,
+ * a long open bed (straight sides, wheel tubs inside, the tailgate is the rear face), step bumper.
+ */
+const hauler: ModelSpec = {
+  id: 'hauler', cls: 'pickup', displayName: 'Ostrander Hauler 10 Broadside Pickup',
+  L: 5.32, W: 2.0, sF: 0.92, wheelbase: 3.3, wheelR: 0.39, tireW: 0.23, track: 1.66,
+  sillY: 0.46, beltY: 1.02,
+  top: [[0, 0.9], [0.06, 0.96], [0.6, 0.99], [1.52, 1.0], [1.6, 1.02], [5.32, 1.02]],
+  crown: 0.02, cornerF: 0.16, cornerR: 0.07, noseRake: 0.02, tailRake: 0, crease: 0.55, archGap: 0.045,
+  shape: { tuck: 0.93, round: 0.25, tumble: 0.99, peak: 0.012 },
+  hood: [0.06, 1.56],
+  gh: { sA0: 1.6, sA1: 2.0, sC1: 2.68, sC0: 2.72, roofY: 1.8, beltInset: 0.05, roofHalfW: 0.82, crown: 0.035, bow: 0.03,
+    bands: [{ u: 0, k: 'pillar' }, { u: 0.05, k: 'glass' }, { u: 0.84, k: 'pillar' }], winV: [0.04, 0.9], backlight: 'glass', drip: true },
+  bed: { s0: 2.8, s1: 5.3, floorY: 0.68 },
+  grille: { kind: 'horiz', hw: 0.58, y0: 0.6, y1: 0.88, bars: 4 },
+  headlamps: { kind: 'dualRound', y: 0.75, xOut: 0.13, size: 0.18, housing: 'chrome' },
+  taillamps: { kind: 'vertical', y0: 0.62, y1: 0.92 },
+  bumper: { kind: 'chrome', y: 0.4, h: 0.16, depth: 0.08, wrap: 0.1 },
+  rearBumper: { kind: 'chrome', y: 0.42, h: 0.15, depth: 0.12, wrap: 0.04 },
+  trim: { side: { y: 0.72, kind: 'chrome' }, windowFrame: 'chrome', doors: true },
+  wheelStyle: 'dogdish', whitewall: false,
+  extras: ['mirrorsBoth', 'antenna'],
+  seats: { driver: [-0.4, 1.0, -0.3], passenger: [0.4, 1.0, -0.3] },
+  palette: [C.forest, C.harvest, C.sgAvocado, C.powder, C.red, C.tan, C.white, C.brown, C.orange, C.navy],
+  metallicChance: 0.05, vinylChance: 0,
+  physics: carPhysics({ mass: 1900, comY: 0.72, frontWeight: 0.57, travel: 0.12, freqF: 1.2, freqR: 1.45, zeta: 0.25, antiRoll: 0.12, torque: 420, finalDrive: 3.54, cdA: 1.45, muPeak: 0.82, muSlide: 0.62 }),
+};
+
+/**
+ * Ostrander Bandbox 20: a full-size panel van. Short nose with the engine under a cover between the
+ * seats, front wheels ahead of the cab doors, a tall slab-sided body with rear double doors.
+ */
+const bandbox: ModelSpec = {
+  id: 'bandbox', cls: 'van', displayName: 'Ostrander Bandbox 20 Panel Van',
+  L: 4.86, W: 2.0, sF: 0.62, wheelbase: 3.15, wheelR: 0.38, tireW: 0.22, track: 1.65,
+  sillY: 0.42, beltY: 1.0,
+  top: [[0, 0.86], [0.05, 0.92], [0.5, 0.98], [0.56, 1.0], [4.86, 1.0]],
+  crown: 0.02, cornerF: 0.18, cornerR: 0.08, noseRake: 0.03, tailRake: 0, crease: 0.5, archGap: 0.045,
+  shape: { tuck: 0.94, round: 0.2, tumble: 0.99 },
+  hood: [0.05, 0.54],
+  gh: { sA0: 0.58, sA1: 1.12, sC1: 4.8, sC0: 4.86, roofY: 2.0, beltInset: 0.03, roofHalfW: 0.92, crown: 0.05, bow: 0.04,
+    bands: [{ u: 0, k: 'pillar' }, { u: 0.03, k: 'blank' }, { u: 0.12, k: 'glass' }, { u: 0.27, k: 'pillar' }, { u: 0.29, k: 'blank' }],
+    winV: [0.04, 0.88], backlight: 'twoWindows', drip: true },
+  grille: { kind: 'horiz', hw: 0.42, y0: 0.55, y1: 0.82, bars: 4 },
+  headlamps: { kind: 'dualRound', y: 0.7, xOut: 0.14, size: 0.18, housing: 'chrome' },
+  taillamps: { kind: 'vertical', y0: 0.6, y1: 0.95 },
+  bumper: { kind: 'chrome', y: 0.36, h: 0.15, depth: 0.08, wrap: 0.12 },
+  rearBumper: { kind: 'chrome', y: 0.38, h: 0.14, depth: 0.08, wrap: 0.06 },
+  trim: { windowFrame: 'trim', doors: true },
+  wheelStyle: 'hubcap', whitewall: false,
+  extras: ['mirrorsBoth'],
+  seats: { driver: [-0.45, 1.1, -0.62], passenger: [0.45, 1.1, -0.62] },
+  palette: [C.white, C.sgWhite, C.harvest, C.sgAvocado, C.powder, C.tan, C.brown, C.orange, C.navy],
+  metallicChance: 0, vinylChance: 0,
+  physics: carPhysics({ mass: 2050, comY: 0.86, frontWeight: 0.52, travel: 0.11, freqF: 1.25, freqR: 1.4, zeta: 0.26, antiRoll: 0.15, torque: 400, finalDrive: 3.54, cdA: 2.6, muPeak: 0.8, muSlide: 0.62, maxSteer: 0.62 }),
+};
+
+export const MODELS: readonly ModelSpec[] = [bancroft, butterfly, police, bancroftCab, tiverton, ferris, homestead, fareway, ct40, b60, walkin, b80, medic, pumper, ladder, courier, scoop, vanCoffee, stakebed, tanker, promenade, hauler, bandbox];
 export const MODEL_BY_ID = new Map(MODELS.map((m) => [m.id, m]));
