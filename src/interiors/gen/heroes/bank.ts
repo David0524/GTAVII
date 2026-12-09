@@ -239,7 +239,7 @@ export function genBank(c: GenCtx) {
     for (let q = 0; q < (k.low ? Math.ceil(n / 3) : n); q++) { const s0 = r.range(0.1, L - 0.5), s1 = s0 + r.range(0.12, 0.5), y = r.range(0.85, 1.15), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.08), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
     smokeStain(k, ax, az, bx, bz, nx, nz, H - 2.4, H - 0.02);   // smoke-yellowed toward the cornice (gradient decal)
   };
-  for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) smokeAbove(k, x0, z, 1, 0, 2.95, H - 0.25, 0.8);   // soot over each sconce
+  for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) smokeAbove(k, x0, z, 1, 0, 2.95, H - 0.02, 0.8);   // soot over each sconce
   wearW(x0, z1 - 0.2, x0, oz1 + 0.2, 1, 0, 14); wearW(x1 - 0.2, z1, x0 + 0.2, z1, 0, -1, 10);
   // the rate board over the officers' platform, the queue sign at the rope line, a NEXT WINDOW card on two grilles, notices by the doors
   { const rx = x0 + W * 0.28 + 1.2; k.box(rx - 0.78, 1.9, z1 - 0.04, rx + 0.78, 3.0, z1 - 0.01, tint(M.woodDark, '#3a2616'), { occlude: false }); k.artSlot('notice', rx, 2.45, z1 - 0.045, 1.44, 0.98, 0, -1, undefined, undefined, 'int.bank_rates'); }

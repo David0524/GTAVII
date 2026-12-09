@@ -314,7 +314,7 @@ export function genStationHouse(c: GenCtx) {
   k.use(hall);
   wear(x0, zHall1 - 0.05, x0, zHall0 + 0.05, 1, 0, 3); wear(x1 - 0.05, zHall1 - 0.006, x0 + 0.05, zHall1 - 0.006, 0, -1, 12);
   k.artSlot('notice', dProp - 0.42, 1.6, zHall1 - 0.03, 0.36, 0.46, 0, -1, undefined, undefined, 'int.precinct_notice_property');
-  WR.smokeAbove(k, (dBook + dMuster) / 2, zHall1 - 0.006, 0, -1, 0.75, 2.6, 1.2);   // heat streak above the radiator
+  WR.smokeAbove(k, (dBook + dMuster) / 2, zHall1 - 0.006, 0, -1, 0.75, H - 0.02, 1.2);   // heat streak above the radiator
   { const rx = (dBook + dMuster) / 2, zb = zHall1 - 0.012; for (let q = 0; q < 7; q++) { const px = rx + r.range(-0.6, 0.5), py = r.range(0.95, 1.7), pw = r.range(0.06, 0.2), ph = r.range(0.04, 0.14); k.box(px, py, zb - 0.003, px + pw, py + ph, zb, q % 2 ? CHIP : tint(M.plasterCream, '#a8a088'), { occlude: false }); }
     for (let q = 0; q < 5; q++) k.box(rx + r.range(-0.6, 0.6), 0.001, zb - r.range(0.05, 0.3), rx + r.range(-0.6, 0.6) + 0.03, 0.003, zb - 0.02, CHIP, { occlude: false }); }
   // public room: the duty roster and the union flyer on the patrol board, the bail schedule by the rail, no-loitering over

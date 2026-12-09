@@ -116,7 +116,7 @@ export async function runInteriorsTest() {
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: placeholderArt(a.brand && !a.art && (a.use === 'sign' || a.use === 'calendar') ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.brand && !a.art && a.use === 'calendar' ? giveawayCalendar(title, a.w / Math.max(0.05, a.h)) : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -353,6 +353,28 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   }
   g.strokeStyle = 'rgba(60,40,20,0.5)'; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+/** Gallery stand-in for a branded giveaway calendar (1974 grammar): a picture on top, the business name and address,
+ *  then the month grid. Parody businesses only. */
+function giveawayCalendar(name: string, aspect: number): THREE.Texture {
+  const key = `cal:${name}:${aspect.toFixed(2)}`; const hit = artCache.get(key); if (hit) return hit;
+  const H = 768, W = Math.max(256, Math.round(H * aspect)); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  g.fillStyle = '#f2ecdc'; g.fillRect(0, 0, W, H);
+  // picture: a painted lake-and-mountains scene, the staple of 1970s giveaway calendars
+  const ph = H * 0.42, sky = g.createLinearGradient(0, 0, 0, ph); sky.addColorStop(0, '#6a9ac8'); sky.addColorStop(1, '#e8d0a0'); g.fillStyle = sky; g.fillRect(W * 0.05, H * 0.03, W * 0.9, ph);
+  g.fillStyle = '#5a6a7a'; g.beginPath(); g.moveTo(W * 0.05, H * 0.03 + ph * 0.7); g.lineTo(W * 0.3, H * 0.03 + ph * 0.3); g.lineTo(W * 0.5, H * 0.03 + ph * 0.6); g.lineTo(W * 0.72, H * 0.03 + ph * 0.22); g.lineTo(W * 0.95, H * 0.03 + ph * 0.65); g.lineTo(W * 0.95, H * 0.03 + ph); g.lineTo(W * 0.05, H * 0.03 + ph); g.fill();
+  g.fillStyle = '#3a6a8a'; g.fillRect(W * 0.05, H * 0.03 + ph * 0.75, W * 0.9, ph * 0.25); g.fillStyle = '#2a4a2a'; for (let i = 0; i < 9; i++) { const x = W * (0.08 + i * 0.1); g.beginPath(); g.moveTo(x, H * 0.03 + ph * 0.78); g.lineTo(x + W * 0.025, H * 0.03 + ph * 0.55); g.lineTo(x + W * 0.05, H * 0.03 + ph * 0.78); g.fill(); }
+  // business name and address
+  const fit = (t: string, px: number, face: string, maxW: number) => { g.font = face.replace('PX', String(Math.round(px))); const w = g.measureText(t).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
+  g.fillStyle = '#8a1a14'; g.textAlign = 'center'; g.textBaseline = 'top'; fit(name, H * 0.07, 'bold PXpx Georgia, serif', W * 0.9); g.fillText(name, W / 2, H * 0.475);
+  g.fillStyle = '#2a2420'; fit('W 34TH ST NEAR 7TH AVE · NEW YORK', H * 0.032, 'PXpx Helvetica, sans-serif', W * 0.9); g.fillText('W 34TH ST NEAR 7TH AVE · NEW YORK', W / 2, H * 0.56);
+  // the month grid
+  g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; g.fillText('JUNE 1974', W / 2, H * 0.61);
+  const gx0 = W * 0.07, gw = W * 0.86, gy0 = H * 0.67, cw = gw / 7, ch = H * 0.052; g.font = `${Math.round(H * 0.026)}px Helvetica, sans-serif`;
+  'SMTWTFS'.split('').forEach((d, i) => g.fillText(d, gx0 + cw * (i + 0.5), gy0));
+  g.strokeStyle = '#8a8070'; g.lineWidth = 1;
+  for (let d = 1; d <= 30; d++) { const c = (d + 5) % 7, row = Math.floor((d + 5) / 7); const x = gx0 + c * cw, y = gy0 + H * 0.035 + row * ch; g.strokeRect(x, y, cw, ch); g.fillStyle = c === 0 ? '#a01a14' : '#2a2420'; g.fillText(String(d), x + cw / 2, y + ch * 0.2); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; artCache.set(key, tex); return tex;
 }
 function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
   const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;

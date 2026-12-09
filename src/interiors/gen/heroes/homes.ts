@@ -371,7 +371,7 @@ function diningAlcove(k: Kit, d: R4, y0: number, H: number) {
     G.bb(k, { x: x0 + 0.27, z: cz, yaw: Math.PI / 2 }, -0.6, 0, -0.22, 0.6, 1.8, 0.22, tint(M.woodLight, '#b08a5a'), 0.02, { collide: 'cover' });
     for (let q = 0; q < 4; q++) k.cyl(x0 + 0.27, 1.8, cz - 0.42 + q * 0.28, 0.1, 0.01, tint(M.enamelWhite, '#e8e4d8'), 12);   // the good plates stacked on the hutch
   });
-  k.artSlot('calendar', cx, y0 + 1.55, z1 - 0.03, 0.3, 0.45, 0, -1, undefined, 'brand.hoarder_hart');   // a giveaway calendar from the automat (parody brand), not a blank card
+  k.artSlot('calendar', cx, y0 + 1.6, z1 - 0.03, 0.45, 0.68, 0, -1, undefined, 'brand.hoarder_hart');   // a giveaway calendar from the automat (parody brand), not a blank card
   P.globeLight(k, cx, cz, y0 + H, 1.5);
 }
 

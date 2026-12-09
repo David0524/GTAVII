@@ -9,16 +9,16 @@
  *   turnDown        - a bed's top sheet folded back over the spread, with the pillow
  */
 import { type Kit, type V3 } from './Kit';
-import { M, type Mat, tint } from './materials';
+import { M, type Mat, tint, Pat } from './materials';
 import { toWorld, type Frame } from './props';
 
 const lowSeg = (k: Kit, n: number) => (k.low ? Math.max(2, Math.round(n / 2)) : n);
 
 /** One strip of quads through a list of points (each point a column bottom/top pair). */
-function strip(k: Kit, cols: [V3, V3][], n: V3, m: Mat) {
+function strip(k: Kit, cols: [V3, V3][], n: V3, m: Mat, glass = false, alt?: Mat) {
   for (let i = 0; i < cols.length - 1; i++) {
     const [a0, a1] = cols[i], [b0] = cols[i + 1];
-    k.quad(a0, [b0[0] - a0[0], b0[1] - a0[1], b0[2] - a0[2]], [a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]], n, m, { tess: 99 });
+    k.quad(a0, [b0[0] - a0[0], b0[1] - a0[1], b0[2] - a0[2]], [a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2]], n, alt && i % 2 ? alt : m, { tess: 99, glass });
   }
 }
 
@@ -29,12 +29,12 @@ export function pleatedCurtain(k: Kit, ax: number, az: number, bx: number, bz: n
   const n = Math.max(2, Math.round(L / pw)), segs = k.low ? Math.ceil(n / 2) : n;
   const cols: [V3, V3][] = [];
   for (let i = 0; i <= segs; i++) {
-    const t = i / segs, s = t * L, depth = off + (i % 2 ? 0.035 : -0.01) * (1 - 0.3 * Math.abs(t - 0.5));   // pleats stand out and in
-    const hem = yBot + sag * Math.sin(Math.PI * t) * 0.6 + (i % 2 ? 0.012 : 0);                              // the hem dips between hooks
-    const x = ax + ux * s + nx * depth, z = az + uz * s + nz * depth;
-    cols.push([[x, hem, z], [x, yTop, z]]);
+    const t = i / segs, s = t * L, depth = off + (i % 2 ? 0.065 : -0.015) * (1 - 0.3 * Math.abs(t - 0.5));   // v2: deeper pleats
+    const hem = yBot + sag * Math.sin(Math.PI * t) * 0.6 + (i % 2 ? 0.015 : 0);                              // the hem dips between hooks
+    const flare = (i % 2 ? 0.035 : 0.01);                                                                      // and flares out at the bottom
+    cols.push([[ax + ux * s + nx * (depth + flare), hem, az + uz * s + nz * (depth + flare)], [ax + ux * s + nx * depth, yTop, az + uz * s + nz * depth]]);
   }
-  strip(k, cols, [nx, 0, nz], mat);
+  strip(k, cols, [nx, 0, nz], mat, false, { ...mat, c: mat.c.map((v) => v * 0.62) as typeof mat.c });   // pleat faces alternate light and shadow
   if (o.rod !== false) k.tube([ax - ux * 0.08 + nx * (off + 0.02), yTop + 0.03, az - uz * 0.08 + nz * (off + 0.02)], [bx + ux * 0.08 + nx * (off + 0.02), yTop + 0.03, bz + uz * 0.08 + nz * (off + 0.02)], 0.011, tint(M.chrome, '#a08850'), 6);
 }
 
@@ -56,7 +56,7 @@ export function drapedCloth(k: Kit, x0: number, z0: number, x1: number, z1: numb
 
 /** The clear plastic slipcover over a sofa built with P.sofa at the same frame and length (seat, back and arms). */
 export function slipcover(k: Kit, f: Frame, len: number) {
-  const PL = { c: [0.92, 0.94, 0.95], pat: 0, p: 0, wear: 0.05 } as unknown as Mat;
+  const PL = { c: [0.95, 0.96, 0.97], pat: Pat.Plastic, p: 0, wear: 0 } as unknown as Mat;
   const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
     const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([lx, lz]) => toWorld(f, lx, lz));
     const xs = c.map((p) => p[0]), zs = c.map((p) => p[1]);
@@ -65,6 +65,10 @@ export function slipcover(k: Kit, f: Frame, len: number) {
   box(-len / 2 + 0.15, 0.36, -0.42, len / 2 - 0.15, 0.5, 0.22);   // seat
   box(-len / 2 + 0.15, 0.5, 0.2, len / 2 - 0.15, 0.86, 0.43);     // back
   for (const s of [-1, 1]) box(s > 0 ? len / 2 - 0.19 : -len / 2 - 0.01, 0.3, -0.42, s > 0 ? len / 2 + 0.01 : -len / 2 + 0.19, 0.66, 0.43);   // arms
+  // the plastic sags off the seat front in a loose skirt that bellies between the arms
+  const n = k.low ? 4 : 8, cols: [V3, V3][] = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, lx = -len / 2 + 0.05 + t * (len - 0.1), belly = Math.sin(t * Math.PI) * 0.025; const [bx, bz] = toWorld(f, lx, -0.45 - belly), [tx, tz] = toWorld(f, lx, -0.425); cols.push([[bx, 0.26 - belly * 1.5, bz], [tx, 0.5, tz]]); }
+  const [fnx, fnz] = toWorld({ x: 0, z: 0, yaw: f.yaw }, 0, -1); strip(k, cols, [fnx, 0, fnz], { ...PL } as Mat, true);
 }
 
 /** A crocheted doily lying on a surface at (x, y, z), radius r. */
