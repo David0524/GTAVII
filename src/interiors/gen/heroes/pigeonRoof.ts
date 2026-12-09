@@ -188,29 +188,36 @@ export function pigeonCoop(k: Kit, x: number, y: number, z: number, w = 3.4, r: 
  * paint and locks), hex tile with a border on the ground floor and cracked lino above, peeling paint over the dado, a cast
  * radiator on its riser, two bare bulbs a floor with the dark between them (the cell's bounce fill is cut to 70%).
  */
-const DOOR_PAINT = [tint(M.woodDark, '#4a1e1a'), tint(M.woodDark, '#2a3a2a'), tint(M.woodDark, '#3a2a1e'), tint(M.paintGrey, '#5a5e5a'), tint(M.enamelCream, '#b8ac90'), tint(M.woodDark, '#24303a')];
+const DOOR_PAINT = [tint(M.woodDark, '#4a1e1a'), tint(M.woodDark, '#22301f'), tint(M.woodDark, '#3a2618'), tint(M.steel, '#3a3e3c'), tint(M.woodDark, '#5a3a22'), tint(M.woodDark, '#1e2830')];   // dark wood and painted steel
 function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, hx1: number, zs: number, z0: number, ground: boolean, doorZ: number[]) {
   const pv = k.cur, wr = k.wr, H = fh - 0.25, cx = (hx0 + hx1) / 2;
-  k.use(cell); k.fillOf(cell, 0.7);
+  k.use(cell); k.fillOf(cell, 0.42);
   const free = (z: number, w: number) => doorZ.every((d) => Math.abs(d - z) > 0.45 + w / 2 + 0.1) && z - w / 2 > z0 + 0.3 && z + w / 2 < zs - 0.3;
   // a worn lane down the middle of the corridor (wear decal)
   { const lw = 0.7, L = zs - z0 - 0.6; k.quad([cx - lw / 2, y0 + 0.0015, z0 + 0.3], [0, 0, L], [lw, 0, 0], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -lw / 2] }); }
   // nicotine and soot in the upper band of both walls
   smokeStain(k, hx0, zs, hx0, z0, 1, 0, y0 + H - 1.3, y0 + H - 0.02); smokeStain(k, hx1, z0, hx1, zs, -1, 0, y0 + H - 1.3, y0 + H - 0.02);
   // ground floor: a dark hex border band along both walls; above: cracks in the lino
-  if (ground) for (const [xa, xb] of [[hx0, hx0 + 0.14], [hx1 - 0.14, hx1]]) k.quad([xa, y0 + 0.001, z0], [xb - xa, 0, 0], [0, 0, zs - z0], [0, 1, 0], tint(M.hexWhite, '#2e3a32'), { tess: 99 });
-  else for (let q = 0; q < (k.low ? 3 : 7); q++) {
+  if (ground) for (const [xa, xb] of [[hx0, hx0 + 0.2], [hx1 - 0.2, hx1]]) k.quad([xa, y0 + 0.001, z0], [xb - xa, 0, 0], [0, 0, zs - z0], [0, 1, 0], tint(M.hexWhite, '#161616'), { tess: 99 });
+  else {   // lino: butt seams across the corridor every 0.9 m, scuffs by the doors
+    for (let z = z0 + 0.9; z < zs - 0.2; z += 0.9) k.quad([hx0, y0 + 0.0025, z], [hx1 - hx0, 0, 0], [0, 0, 0.006], [0, 1, 0], tint(M.black, '#1e1a14'), { tess: 99 });
+    for (const dz of doorZ) for (const sd of [-1, 1]) { const x = sd < 0 ? hx0 + 0.35 : hx1 - 0.35, w = wr.range(0.18, 0.32); k.quad([x - w / 2, y0 + 0.0028, dz - 0.2], [w, 0, 0.05], [0.03, 0, 0.4], [0, 1, 0], tint(M.black, '#3a3226'), { tess: 99 }); }
+  }
+  if (!ground) for (let q = 0; q < (k.low ? 3 : 7); q++) {
     const z = wr.range(z0 + 0.5, zs - 0.5), x = wr.range(hx0 + 0.15, hx1 - 0.15), a = wr.range(0, Math.PI), l = wr.range(0.25, 0.7), ux = Math.cos(a) * l, uz = Math.sin(a) * l;
     k.quad([x - ux / 2 + Math.sin(a) * 0.004, y0 + 0.0035, z - uz / 2 - Math.cos(a) * 0.004], [ux, 0, uz], [-Math.sin(a) * 0.008, 0, Math.cos(a) * 0.008], [0, 1, 0], tint(M.black, '#2a241c'), { tess: 99 });
   }
   // peeling paint above the dado: bare plaster patches with a dark lifted rim
   for (let q = 0; q < (k.low ? 3 : 6); q++) {
-    const side = q % 2 ? 1 : -1, wx = side < 0 ? hx0 : hx1, w = wr.range(0.15, 0.45), h = wr.range(0.1, 0.3), z = wr.range(z0 + 0.6, zs - 0.6), y = y0 + wr.range(1.25, H - 0.4);
+    const side = q % 2 ? 1 : -1, wx = side < 0 ? hx0 : hx1, w = wr.range(0.22, 0.42), h = wr.range(0.2, 0.4), z = wr.range(z0 + 0.6, zs - 0.6), y = y0 + wr.range(1.5, H - 0.4);
     if (!free(z, w)) continue;
     const n = -side, ox = wx + n * 0.003;
-    k.quad([ox, y - h / 2 - 0.015, z + side * (w / 2 + 0.015)], [0, 0, -side * (w + 0.03)], [0, h + 0.03, 0], [n, 0, 0], tint(M.black, '#4a4034'), { tess: 99 });
-    k.quad([ox + n * 0.002, y - h / 2, z + side * (w / 2)], [0, 0, -side * w], [0, h, 0], [n, 0, 0], tint(M.plasterCream, '#d8d2c0'), { tess: 99 });
+    k.quad([ox, y - h / 2 - 0.015, z + side * (w / 2 + 0.015)], [0, 0, -side * (w + 0.03)], [0, h + 0.03, 0], [n, 0, 0], tint(M.plasterCream, '#ece4d0'), { tess: 99 });   // the curled paint edge, pale
+    k.quad([ox + n * 0.002, y - h / 2, z + side * (w / 2)], [0, 0, -side * w], [0, h, 0], [n, 0, 0], tint(M.plasterCream, '#7a6e5c'), { tess: 99 });   // the bare plaster, darker
   }
+  // a moulded dado rail on both walls (a bead over a flat), broken at the door casings
+  for (const [wx, n] of [[hx0, 1], [hx1, -1]] as [number, number][]) { let za = z0 + 0.05;
+    for (const e of [...doorZ.map((d) => [d - 0.55, d + 0.55]), [zs - 0.05, zs]].sort((a, b) => a[0] - b[0])) { if (e[0] - za > 0.2) { k.box(Math.min(wx, wx + n * 0.022), y0 + 1.17, za, Math.max(wx, wx + n * 0.022), y0 + 1.23, e[0], tint(M.woodDark, '#2a2018'), { occlude: false }); k.box(Math.min(wx, wx + n * 0.035), y0 + 1.2, za, Math.max(wx, wx + n * 0.035), y0 + 1.225, e[0], tint(M.woodDark, '#3a2c20'), { occlude: false }); } za = e[1]; } }
   // the cast radiator on the floor between two doors, its riser into the wall and the ceiling
   { const len = 0.9; for (const z of [zs - 1.6, (z0 + zs) / 2, z0 + 1.6]) if (free(z, len + 0.2)) {
     k.at(y0, () => P.radiator(k, { x: hx0 + 0.05, z: z + len / 2, yaw: Math.PI / 2 }, len));
@@ -230,7 +237,7 @@ function walkupHall(k: Kit, cell: number, y0: number, fh: number, hx0: number, h
 
 export function genPigeonRoof(c: GenCtx) {
   const { k, r } = c;
-  const { L, Lh } = genTenement(c, false, 'tenement', [], { coreW: 2.7, hallW: 1.5, perSide: 3, doorMats: DOOR_PAINT, kick: tint(M.chrome, '#8a8478') });
+  const { L, Lh } = genTenement(c, false, 'tenement', [], { coreW: 2.7, hallW: 1.5, perSide: 3, doorMats: DOOR_PAINT, kick: tint(M.chrome, '#b0a890'), casing: tint(M.woodDark, '#2e2016'), wall: M.dadoTenement, floor: tint(M.linoGreen, '#5a6048', { wear: 0.7 }) });
   { const hz0 = WALL_T + 0.6, hz1 = L.zs - 0.2, dz = [0, 1, 2].map((q) => hz0 + 0.9 + (q * (hz1 - 0.6 - hz0 - 0.9)) / 2);
     for (const cc of k.cells) { const m = /^floor(\d+)$/.exec(cc.name); if (!m) continue; const f = +m[1];
       walkupHall(k, cc.id, f * L.fh, L.fh, Lh.x0, Lh.x1, L.zs, f === 0 ? WALL_T + L.vest + 0.1 : WALL_T, f === 0, f === 0 ? [] : dz); } }

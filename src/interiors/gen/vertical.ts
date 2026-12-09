@@ -183,7 +183,7 @@ function pointInRing(r: Float64Array, x: number, z: number) {
 export interface LoftPlan { f: number; side: 'x0' | 'x1'; rc: [number, number, number, number]; dz: number }
 /** Narrow walk-up (opt-in, heroes): a hallW corridor from the street door to a coreW stair compartment at the back, flush
  *  with its x1 wall; perSide apartment doors on each corridor wall. The default (generic tenements) is unchanged. */
-export interface WalkUpNarrow { coreW: number; hallW: number; perSide: number; doorMats: Mat[]; kick: Mat }
+export interface WalkUpNarrow { coreW: number; hallW: number; perSide: number; doorMats: Mat[]; kick: Mat; casing: Mat; wall?: Mat; floor?: Mat }
 export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 'tenement', lofts: LoftPlan[] = [], narrow?: WalkUpNarrow) {
   const { k, unit: u, r } = c;
   const L0 = coreLayout(u, c.b);
@@ -194,7 +194,8 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
     L = { ...L0, x0: hx1 - narrow.coreW, x1: hx1, flightW: Math.min(1.25, (narrow.coreW - 0.08) / 2) };
     Lh = { ...L, x0: hx0 };
   }
-  const st = vstyle(c, mode === 'loft' ? 'loft' : sro ? 'sro' : 'tenement');
+  const st0 = vstyle(c, mode === 'loft' ? 'loft' : sro ? 'sro' : 'tenement');
+  const st = narrow ? { ...st0, wall: narrow.wall ?? st0.wall, floor: narrow.floor ?? st0.floor } : st0;   // the hero picks its finishes (the rolls stay)
   const fw = L.flightW, half = L.fh / 2;
   const zFront = L.zs, zBackL = L.zs + L.landing + L.run;
   const avoid: [number, number, number, number][] = [[L.x0 - 0.15, 0, L.x1 + 0.15, L.ze + 0.15]];
@@ -271,7 +272,13 @@ export function genTenement(c: GenCtx, sro = false, mode: 'tenement' | 'loft' = 
       const hz = d.side === 'x1' ? d.z - 0.45 : d.z + 0.45;
       k.door(`${u.id}:apt${d.label}`, x + (d.side === 'x1' ? -0.03 : 0.03), y0, hz, 0.9, 2.05, d.side === 'x1' ? -Math.PI / 2 : Math.PI / 2, 1, { locked: !d.open, cellA: cell, cellB: -1, mat: narrow ? k.wr.pick(narrow.doorMats) : st.door, key: `key.${u.id}.${d.label}`, ...(narrow ? { hw: { kick: narrow.kick, peep: true, locks: k.wr.int(1, 3) } } : {}) });
       // brass numbers above the door
-      k.box(x + (d.side === 'x1' ? -0.015 : 0), y0 + 2.12, d.z - 0.08, x + (d.side === 'x1' ? 0 : 0.015), y0 + 2.22, d.z + 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+      const ny = narrow ? 0.12 : 0;   // narrow halls: the numbers sit above the casing
+      k.box(x + (d.side === 'x1' ? -0.015 : 0), y0 + 2.12 + ny, d.z - 0.08, x + (d.side === 'x1' ? 0 : 0.015), y0 + 2.22 + ny, d.z + 0.08, tint(M.chrome, '#b08a4a'), { occlude: false });
+      if (narrow) {   // the casing: jambs and a head standing 3 cm proud of the wall, so each door reads down the corridor
+        const sg = d.side === 'x1' ? -1 : 1, xa = Math.min(x, x + sg * 0.03), xb = Math.max(x, x + sg * 0.03), CAS = narrow.casing;
+        for (const zz of [d.z - 0.53, d.z + 0.45]) k.box(xa, y0, zz, xb, y0 + 2.17, zz + 0.08, CAS, { occlude: false });
+        k.box(Math.min(x, x + sg * 0.04), y0 + 2.05, d.z - 0.53, Math.max(x, x + sg * 0.04), y0 + 2.19, d.z + 0.53, CAS, { occlude: false });   // the head, a hair deeper
+      }
     }
     // stair flights: A (front landing -> half landing, left half, +z), B (half landing -> next floor, right half, -z)
     const ya = y0, yb = y0 + half, yc = y0 + L.fh;

@@ -24,8 +24,9 @@ const MARBLE = tint(M.marble, '#cfc6b4');
 const MARBLE_DK = tint(M.marble, '#5a4a3e');
 const BRONZE = tint(M.chrome, '#c8a060');   // v4 redo: warmer, brighter brass (oversight)
 const BRASS_DK = tint(M.chrome, '#8a6a3a');
-const VEIN = tint(M.marble, '#e0d6c2');      // the wainscot: pale veined marble panels
-const VEIN_GN = tint(M.marble, '#3e5244');   // inlay: verde antique
+const VEIN = tint(M.marble, '#d6cab2', { p: 3 });   // the wainscot: bold-veined marble slabs with a warm sheen (material variant 3)
+const STONE_LT = tint(M.marble, '#c8bca2');           // medallion star: matte stone
+const VEIN_GN = tint(M.marble, '#4a5648');   // inlay: verde antique, muted
 const GREASE = tint(M.steel, '#2e2a26');
 const MACH = tint(M.paintDarkGreen, '#3e5a40', { wear: 0.7 });   // v2: a lighter machinery green so the hoists read under the work light
 
@@ -55,7 +56,7 @@ function hoist(k: Kit, x: number, z: number, crank: boolean) {
  */
 function lobbyV4(k: Kit, lobby: number, x0: number, x1: number, zl: number, H: number, cars: number[]) {
   const z0 = WALL_T, cx = (x0 + x1) / 2, cz = (z0 + zl) / 2;
-  k.fillOf(lobby, 0.65);
+  k.fillOf(lobby, 0.25);
   // the wainscot on both side walls: panels 1.2 m wide between the openings (skip the directory and the desk spans)
   for (const [wx, n] of [[x0, 1], [x1, -1]] as [number, number][]) {
     for (let z = z0 + 0.8; z < zl - 0.9; z += 1.25) {
@@ -69,10 +70,10 @@ function lobbyV4(k: Kit, lobby: number, x0: number, x1: number, zl: number, H: n
   // the floor: a verde band inside the black one, brass strips either side of it, a compass medallion at the centre
   const band = (o: number, w: number, m: typeof VEIN_GN, y: number) => { for (const [ax, az, bx, bz] of [[x0 + o, z0 + o, x1 - o, z0 + o + w], [x0 + o, zl - o - w, x1 - o, zl - o], [x0 + o, z0 + o, x0 + o + w, zl - o], [x1 - o - w, z0 + o, x1 - o, zl - o]]) k.quad([ax, y, az], [bx - ax, 0, 0], [0, 0, bz - az], [0, 1, 0], m, { tess: 99 }); };
   band(0.9, 0.28, VEIN_GN, 0.0018); band(0.86, 0.02, BRONZE, 0.0022); band(1.2, 0.02, BRONZE, 0.0022);
-  { const R0 = Math.min(1.3, (x1 - x0) / 2 - 1.6), mz = cz + 0.4;   // the medallion: a brass ring, a verde disc, an eight-point compass star in pale marble
+  { const R0 = Math.min(1.3, (x1 - x0) / 2 - 1.6) * 0.6, mz = cz + 0.4;   // the medallion: a brass ring, a verde disc, an eight-point compass star in pale marble
     const ring = (r0: number, n: number, star = false) => { const out: number[] = []; for (let q = 0; q < n; q++) { const a = (q / n) * Math.PI * 2, rr = star && q % 2 ? r0 * 0.38 : r0; out.push(cx + Math.cos(a) * rr, mz + Math.sin(a) * rr); } return out; };
-    k.polyFloor(ring(R0 + 0.06, k.low ? 16 : 32), 0.0019, BRONZE); k.polyFloor(ring(R0, k.low ? 16 : 32), 0.0023, VEIN_GN); k.polyFloor(ring(R0 * 0.92, 16, true), 0.0027, VEIN);
-    k.polyFloor(ring(0.1, 12), 0.003, BRONZE); }
+    k.polyFloor(ring(R0 + 0.04, k.low ? 16 : 32), 0.0019, BRASS_DK); k.polyFloor(ring(R0, k.low ? 16 : 32), 0.0023, VEIN_GN); k.polyFloor(ring(R0 * 0.9, 16, true), 0.0027, STONE_LT);
+    k.polyFloor(ring(0.06, 12), 0.003, BRASS_DK); }
   // the directory under glass in a brass frame (the black letter board was already on the left wall)
   { const za = zl - 2.65, zb = zl - 1.15, ya = 0.95, yb = 2.45, f = 0.05;
     for (const [y0, y1, a, b] of [[ya - f, ya, za - f, zb + f], [yb, yb + f, za - f, zb + f], [ya, yb, za - f, za], [ya, yb, zb, zb + f]]) k.box(x0, y0, a, x0 + 0.075, y1, b, BRONZE, { occlude: false });
@@ -90,12 +91,12 @@ function lobbyV4(k: Kit, lobby: number, x0: number, x1: number, zl: number, H: n
     k.slot('elevator_starter', px, 0, pz + 0.55, Math.PI); k.marker('service', px, 0, pz + 0.9, "the starter's podium"); }
   // three deco lanterns on the coffers, glowing amber at brownout voltage: warm pools under each, dark between
   for (const lx of [cx - (x1 - x0) * 0.28, cx + (x1 - x0) * 0.28].concat([cx])) {
-    const lz = lx === cx ? zl - 2.4 : cz - 0.6, drop = 1.05, y = H - drop;
+    const lz = lx === cx ? zl - 2.4 : cz - 0.6, drop = 1.7, y = H - drop;   // hung low (bottom at ~2.9 m) so each pool has an edge
     k.cyl(lx, H - 0.04, lz, 0.12, 0.04, BRONZE, 12); k.cyl(lx, y + 0.42, lz, 0.01, drop - 0.46, BRASS_DK, 5, { top: false });
     k.cyl(lx, y, lz, 0.17, 0.42, tint(M.glass, '#f0d8a8', { e: 0.35 }), 10, { glass: true, top: false });
     for (const yy of [y - 0.02, y + 0.4]) k.cyl(lx, yy, lz, 0.185, 0.04, BRONZE, 10);
     k.cyl(lx, y - 0.06, lz, 0.05, 0.04, BRONZE, 8);
-    k.light(lx, y + 0.1, lz, [1.0, 0.62, 0.3], 3.2, 'shade', 0.15); k.light(lx, y + 0.25, lz, [1.0, 0.6, 0.3], 0.5, 'bulb');
+    k.light(lx, y + 0.1, lz, [1.0, 0.62, 0.3], 8.0, 'shade', 0.15); k.light(lx, y + 0.25, lz, [1.0, 0.6, 0.3], 0.5, 'bulb');
   }
   k.use(lobby);
 }
@@ -108,7 +109,7 @@ export function genFifthAveTower(c: GenCtx) {
   // ------------------------------------------------ the lobby at brownout
   const lobby = k.cell('fifth_ave_tower_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
   coreFacade(c, lobby, { ...L, fh: H }, MARBLE, BRONZE, BRONZE, true);
-  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.terrazzo, '#c4b89e'), wall: tint(M.plasterCream, '#d6c8a8'),   // v4 redo: a terrazzo field, plaster above a marble wainscot
+  k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.terrazzo, '#9a9282', { p: 1 }), wall: tint(M.plasterCream, '#d6c8a8'),   // v4 redo: a terrazzo field, plaster above a marble wainscot
     ceiling: tint(M.ceilingPlaster, '#d8ccb0') }, {}, { skip: ['z0', 'z1'], dado: MARBLE_DK });
   k.wall(L.x0, zl, x0, zl, 0, H, MARBLE, 1);
   // the elevator bank on the back wall: three cars, dials over each, the middle needle stopped between 9 and 10

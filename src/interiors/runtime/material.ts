@@ -181,7 +181,9 @@ function albedoNode() {
       If(variant.greaterThan(1.5), () => {
         // v5.1 (oversight: "contour lines on a topo map"): Carrara-like. Domain-warped ridged noise gives soft, branching veins;
         // their width varies along them and a low-frequency mask fades them out; a faint secondary web and a warm cloudy body.
-        const wq2 = uvv.mul(0.45).add(vec2(fbm(uvv.mul(0.6)), fbm(uvv.mul(0.6).add(5.2))).mul(1.6));
+        // variant 3 (bold, wainscot slabs): veins at twice the frequency and stronger, plus a warm sheen from the room
+        const bold = variant.greaterThan(2.5), vu = uvv.mul(select(bold, float(2.2), float(1)));
+        const wq2 = vu.mul(0.45).add(vec2(fbm(vu.mul(0.6)), fbm(vu.mul(0.6).add(5.2))).mul(1.6));
         const ridge = float(1).sub(abs(fbm(wq2).mul(2).sub(1)));
         const vw = mix(float(0.03), float(0.12), fbm(uvv.mul(0.3).add(9.1)));
         const fade = smoothstep(0.32, 0.72, fbm(uvv.mul(0.22).add(3.3)));
@@ -189,7 +191,9 @@ function albedoNode() {
         const ridge2 = float(1).sub(abs(fbm(wq2.mul(2.4).add(1.7)).mul(2).sub(1)));
         const vein2 = smoothstep(0.965, 1.0, ridge2).mul(fbm(uvv.mul(0.5).add(7.7)));
         const cloud = fbm(uvv.mul(0.55).add(1.7)).mul(0.1).add(0.95);
-        col.assign(mix(c.mul(vec3(1.03, 1.0, 0.95)).mul(cloud), c.mul(vec3(0.6, 0.59, 0.58)), clamp(vein.mul(0.5).add(vein2.mul(0.16)), 0, 0.6)));
+        const vk = select(bold, float(0.85), float(0.5));
+        col.assign(mix(c.mul(vec3(1.03, 1.0, 0.95)).mul(cloud), c.mul(vec3(0.5, 0.49, 0.47)), clamp(vein.mul(vk).add(vein2.mul(vk.mul(0.35))), 0, 0.75)));
+        If(bold, () => { const rv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld)); col.addAssign(vec3(1.0, 0.72, 0.42).mul(smoothstep(0.15, 0.7, rv.y)).mul(0.09)); });
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
         const strips = lines(fract(uvv.div(1.2)), float(0.006));
@@ -340,8 +344,8 @@ function albedoNode() {
     // by the authored colour; 0 detail: procedural layout keeps, texture luminance modulates). Cavity from normal + AO.
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
-      [2, 'tile_hex_mosaic', 0.45, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
-      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(1.5)], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [2, 'tile_hex_mosaic', 0.7, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
+      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
@@ -365,7 +369,9 @@ function albedoNode() {
       const replaced = a.mul(c).div(mean);
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
-      const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(1.55)), vec3(0.02)), replaced);
+      // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
+      const tz = select(variant.greaterThan(0.5), float(0.6), float(1.55));
+      const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
