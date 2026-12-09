@@ -81,10 +81,18 @@ const pedId = (id: string) => Number(id.startsWith('ped:') ? id.slice(4) : id);
 export const CORNER_GRACE = 4;
 /** 1. Pedestrian port over setGoal/kill. */
 export function simAgentPort(sim: SimLike): AgentPort {
+  let idx = new Map<unknown, SimPedView>(), idxArr: readonly SimPedView[] | null = null, idxLen = -1, idxAt = -1e9;
+  const byId = () => {
+    const arr = sim.peds, t = Date.now();
+    if (arr !== idxArr || arr.length !== idxLen || t - idxAt > 50) { idx = new Map(arr.map((q) => [q.id, q])); idxArr = arr; idxLen = arr.length; idxAt = t; }
+    return idx;
+  };
   const snap = (p: SimPedView): PedSnapshot => ({ id: `ped:${p.id}`, x: p.x, y: p.y, z: p.z, yaw: p.yaw, alive: p.state !== 'dead', nerve: p.nerve });
   return {
     peds: () => sim.peds.map(snap),
-    ped: (id) => { const n = pedId(id); const p = sim.peds.find((q) => q.id === n); return p ? snap(p) : undefined; },
+    // an id → ped map, rebuilt when the sim's array changes or every 50 ms: actor pos() calls this per ped per frame,
+    // and a linear find made aim targets and melee O(actors × peds)
+    ped: (id) => { const n = pedId(id); const p = byId().get(n); return p ? snap(p) : undefined; },
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
       switch (c.type) {

@@ -484,7 +484,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (!ok && door) {
           const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
           await p.keyboard.down('w');
-          for (let k = 0; k < 5 && !ok; k++) { await sleep(600); ok = await advanced(); }
+          for (let k = 0; k < 20 && !ok; k++) { await sleep(600); ok = await advanced(); } // up to 12 s: at 2 fps (software GL) the walk through is slow
           await p.keyboard.up('w');
           for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
           if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
