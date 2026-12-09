@@ -17,6 +17,7 @@ import * as W from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import * as FS from './foreshadow';
+import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
 const WALLPAPER = tint(M.wallpaper, '#8a6a4a');
@@ -80,6 +81,23 @@ export function genArden(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');
   for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 3.0, M.enamelCream);
   for (const z of [bz0 + 1.0, bz1 - 1.0]) P.pendant(k, barX + 0.2, z, H, 1.2, 2.2, tint(M.enamelGreen, '#3a5a3a')); // green shades over the bar
+  // ------------------------------------------------ art pass v2 (9 Dec, GTA VI / RDR2 saloon bar): the bar's brass foot rail and
+  // leather bead, a ceiling fan over the tables, water stains on the tin, peeling paper, a sagging sofa and a tired plant
+  {
+    const BRASS = tint(M.chrome, '#a8884a'), H0 = 1.05;
+    k.tube([barX + 0.2, 0.2, bz0 + 0.15], [barX + 0.2, 0.2, bz1 - 0.15], 0.025, BRASS, k.low ? 6 : 10);
+    for (let z = bz0 + 0.3; z < bz1 - 0.1; z += 1.1) { k.tube([barX + 0.2, 0.2, z], [barX + 0.005, 0.2, z], 0.012, BRASS, 5); k.tube([barX + 0.2, 0.2, z], [barX + 0.2, 0.0, z], 0.012, BRASS, 5); }
+    k.tube([barX + 0.2, H0 + 0.01, bz0], [barX + 0.2, H0 + 0.01, bz1], 0.03, tint(M.vinylBrown, '#3a2214'), k.low ? 6 : 10);   // the leather armrest bead
+    // a ceiling fan over the tables
+    const fx = (barX + 2.1 + u.w - PARTY - 1.75) / 2, fz = WALL_T + 4.4;
+    k.tube([fx, H, fz], [fx, H - 0.5, fz], 0.015, tint(M.chrome, '#5a4a32'), 6); k.cyl(fx, H - 0.62, fz, 0.1, 0.12, tint(M.chrome, '#5a4a32'), 12);
+    for (let q = 0; q < 4; q++) { const a2 = q * Math.PI / 2 + 0.3; k.obox(fx + Math.cos(a2) * 0.42, H - 0.58, fz - Math.sin(a2) * 0.42, 0.34, 0.006, 0.07, a2, tint(M.wood, '#5a3a22')); }
+    // water stains on the tin and peeling paper on the side walls
+    for (let q = 0; q < 6; q++) k.cyl(x0 + 1 + k.wr.range(0, u.w - 3), H - 0.004, WALL_T + 1 + k.wr.range(0, zl - WALL_T - 2), k.wr.range(0.25, 0.7), 0.002, tint(M.plasterCream, '#8a7650'), 12);
+    for (let q = 0; q < 5; q++) { const z = WALL_T + 1.5 + q * 1.6, y = k.wr.range(1.4, 2.8), w = k.wr.range(0.25, 0.6), xw = u.w - PARTY - 0.004; if (z > dz0 - 0.3 && z < dz0 + 2.7) continue; k.box(xw - 0.004, y, z, xw, y + w * 0.8, z + w, NICOTINE, { occlude: false }); k.obox(xw - 0.03, y + w * 0.8, z + w * 0.5, 0.025, 0.004, w * 0.45, 0, tint(M.wallpaper, '#7a5a3a')); }
+    // a sagging tufted sofa against the desk wall, a tired plant beside it
+    k.at(0, () => { CV.chesterfield(k, { x: u.w - PARTY - 0.48, z: Math.min(zl - 2.6, dz0 + 4.4), yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#5a3a2a')); CV.pottedPalm(k, u.w - PARTY - 0.45, Math.min(zl - 1.3, dz0 + 5.8), tint(M.enamelWhite, '#a89878'), 1.2); });
+  }
   // ------------------------------------------------ hotel stair (upper floors locked)
   stairTower(c, L, lobby, []);
   // ------------------------------------------------ service corridor -> back stairs down -> boiler room
@@ -111,6 +129,7 @@ export function genArden(c: GenCtx) {
   k.at(0, () => {
     G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.7, 0.85, -0.3, 0.7, 0.9, 0.3, M.woodDark, 0.01, { collide: 'cover' });
     G.bb(k, { x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, -0.65, 0.3, -0.28, 0.65, 0.33, 0.28, M.woodDark, 0.006);      // the shelf below
+    for (const [lx, lz] of [[-0.66, -0.26], [0.66, -0.26], [-0.66, 0.26], [0.66, 0.26]]) { const [wx, wz] = P.toWorld({ x: bx0 + 0.45, z: rz0 + 1.2, yaw: Math.PI / 2 }, lx, lz); k.box(wx - 0.03, 0, wz - 0.03, wx + 0.03, 0.85, wz + 0.03, M.woodDark, { occlude: false }); }   // the bench's legs (it stood on nothing)
     P.chair(k, { x: bx0 + 1.1, z: rz0 + 1.2, yaw: -Math.PI / 2 });
     D.paperStacks(k, bx0 + 0.45, 0.9, rz0 + 0.8, 2);
   });

@@ -1284,3 +1284,19 @@ Board: `docs/interiors/pigeon_roof_v3_engine.jpg`. It is shot in the real game w
 **Pigeon roof v3.1** (board `docs/interiors/pigeon_roof_v31_engine.jpg`, in-engine at golden hour):
 - The roof membrane's albedo is now weathered grey-brown with a sun-bleached top. It read near-black.
 - Scale check: the shared rock dove measured 0.416 m long, against a real bird's 32 cm. It is now exactly 0.320 m long and 0.220 m tall. The birds read small because they are small at roof distances; close shots show them properly.
+
+## Hotel Arden, art pass v2 (9 Dec)
+
+Board: `docs/interiors/arden_v1v2.jpg`. The lobby already had its lived-in pass at 6.6 props/m².
+
+**Lobby**
+- Rita's bar gets a brass foot rail on brackets and a leather armrest bead.
+- A ceiling fan over the tables, water stains on the tin ceiling, and peeling paper on the side wall.
+- A sagging tufted sofa and a tired CC0 plant by the desk wall.
+
+**Boiler room** (validator, 20 floating to 0)
+- The workbench had no legs; it now stands on four.
+- The boiler kit's feed-water line hung beside the shell; it now has brackets down to it.
+- The valve wheels have stems and spokes. This fixes every boiler that uses `dress.boiler`.
+
+**Validator and budget:** 0 issues; Arden is in the default list. Low is 25k tris.
