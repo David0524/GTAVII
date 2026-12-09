@@ -48,7 +48,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const killSrv = () => { try { if (srv) process.kill(-srv.pid); } catch {} };
   process.on('exit', killSrv);
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  const args = [...(BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--enable-precise-memory-info']; // precise: performance.memory is bucketed without it
   const browser = await chromium.launch({ args });
   const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
   // stall diagnostics (oversight, pass 10 stalled at 34 min): frames, long main-thread tasks, JS heap, sampled each minute
@@ -154,7 +154,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
-    const row = { step: name, pass: ok, objectivePass: pass, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    const where = await ev(() => { const T = window.__T74, P = T?.player?.pos, C = T?.camera?.position; return P ? { player: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), camera: C ? [C.x, C.y, C.z].map((v) => +v.toFixed(2)) : null } : null; }).catch(() => null);
+    const row = { step: name, pass: ok, objectivePass: pass, at: where?.player ?? null, cam: where?.camera ?? null, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
     steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
@@ -336,13 +337,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // sleep until the next main mission's window opens: to the lead's bed (debug placement: the bot doesn't ride the
   // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
   // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
-  const rideElevatorTo = async (y) => {
-    const bank = await ev((y) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
-      for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0), to = b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
+  const rideElevatorTo = async (y, label = null) => {
+    const bank = await ev(([y, label]) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
+      for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0); const byLabel = label == null ? -1 : b.stops.findIndex((s) => String(s.label).trim() === String(label)); if (label != null && byLabel < 0) continue; const to = byLabel >= 0 ? byLabel : b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
         const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
         if (!best || d < best.d) best = { id: b.id, stand: [sx, sz], d, from, to, label: b.stops[to].label, fromY: b.stops[from].y, toY: b.stops[to].y, n: b.stops.length }; }
-      return best; }, y);
-    if (!bank) return { ok: false, notes: 'no elevator bank in this interior' };
+      return best; }, [y, label]);
+    if (!bank) return { ok: false, notes: `no elevator bank${label != null ? ` with a stop '${label}'` : ''} in this interior` };
     if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
     const g = await goTo(bank.stand, 0.6, 60, null);
     let prompt = null;
@@ -406,6 +407,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     notes += `; ${beds.beds.length} bed(s) in ${beds.inside}; ${how}; ${atBed ? `'Sleep' offered at ${atBed.b[3] || 'a bed'}${atBed.played ? ' (played: elevator and walk)' : ' (placed by debug after the ride failed)'}` : 'no bed offered Sleep'}`;
     if (!atBed) return { ok: false, target, notes, owner: 'engine (rest prompt / home)' };
     const before = await ev(() => { const c = window.__T74.missions.host.clock(); return `${c.date} ${c.minutes}`; });
+    let nights = 0, after = null;
+    while (nights < 3) {
+    nights++;
     await tap('e'); await sleep(1500);
     const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
     if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
@@ -419,8 +423,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     notes += `; menu set to ${shown}`;
     await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
     await sleep(4500); await handleModals();
-    const after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
-    notes += `; slept: ${before} → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}; ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
+    notes += `; night ${nights}: → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}, ${next.id} ${after.active === next.id ? 'active' : after.status}`;
+    // the window is dated (M3 from 24 June): another night if the date hasn't come yet
+    if (after.status !== 'locked' || after.active === next.id || !next.dates || after.date >= next.dates[0]) break;
+    const still = await ev(() => window.__T74.rest?.prompt ?? null); if (still !== 'Sleep') { notes += `; not at the bed for night ${nights + 1} (${still})`; break; }
+    }
+    notes = notes.replace('; slept:', '; slept from ' + before + ':');
     return { ok: after.status === 'available' || after.status === 'active' || after.active === next.id, target, notes, owner: 'engine (clock) / narrative (window)' };
   };
   let lastKey = '', stallFor = 0;
@@ -480,10 +489,25 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       }
       case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
       case 'enter_interior': {
+        // a floor of the building he's in (interior.corwin_floor11): the elevator to that stop, as a player would
+        const floorNo = /floor_?(\d+)/i.exec(o.ref ?? '')?.[1];
+        if (floorNo && await ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); })) {
+          const ride = await rideElevatorTo(0, floorNo);
+          notes = ride.notes;
+          const advancedF = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
+          ok = false; for (let i = 0; i < 6 && !ok; i++) { await sleep(1000); ok = await advancedF(); }
+          if (!ok && ride.ok) { await p.keyboard.down('w'); for (let i = 0; i < 8 && !ok; i++) { await sleep(500); ok = await advancedF(); } await p.keyboard.up('w'); notes += '; stepped out of the lift'; }
+          if (!ok) notes += `; not on ${o.ref} (${await ev(() => JSON.stringify(window.__T74.missions?.host?.player?.().where ?? null))})`;
+          break;
+        }
         // to the door itself (its reach is ~1.8 m), then the interact key
         // the objective's own door: its id is the interior's (the Corwin's 'hero' door is 1.2 m further from the marker than a pawnshop's in the same building)
         const door = await ev(([t, ref]) => { const g = window.__T74.gameplay?.g; if (!g) return null; const S = g.doors?.chunkSize ?? 200; let best = null; for (let i = Math.floor(t[0] / S) - 1; i <= Math.floor(t[0] / S) + 1; i++) for (let j = Math.floor(t[1] / S) - 1; j <= Math.floor(t[1] / S) + 1; j++) for (const d of (g.doors?.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) best = d; const d = best ?? g.nearestDoor?.(t[0], t[1], 40); return d ? [d.x, d.z, d.id] : null; }, [o.target ?? [0, 0], o.ref]);
-        const r = await goTo(door ? [door[0], door[1]] : o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? `to door ${door[2]}` : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
+        // on another floor of the building (back to the lobby from the 11th): the elevator down to the door's level first
+        let rideNote = '';
+        if (door) { const lv = await ev((ref) => { const T = window.__T74, g = T.gameplay?.g, P = T.player.pos; const S = g?.doors?.chunkSize ?? 200; let dy = null; for (let i = Math.floor(P.x / S) - 1; i <= Math.floor(P.x / S) + 1; i++) for (let j = Math.floor(P.z / S) - 1; j <= Math.floor(P.z / S) + 1; j++) for (const d of (g?.doors?.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) dy = d.y; return { inside: !!T.interiors?.inside?.(P.x, P.y, P.z), y: P.y, doorY: dy }; }, door[2]);
+          if (lv.inside && lv.doorY != null && Math.abs(lv.y - lv.doorY) > 2) { const ride = await rideElevatorTo(lv.doorY); rideNote = `; ${ride.notes}`; } }
+        const r = await goTo(door ? [door[0], door[1]] : o.target, door ? 1.2 : 4, 300, o.id); notes = `${door ? `to door ${door[2]}` : 'to the marker'} (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})${rideNote}`;
         // at the door: nudge in until gameplay offers it (log what it offers on the way), then E
         const seen = [];
         for (let k = 0; k < 8 && door; k++) {
