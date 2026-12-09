@@ -192,3 +192,76 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA V and RDR2 go from the menu to black and up into the first cinematic, never through a raw gameplay frame; GTA VI\'s trailers keep the same hard-black grammar. Ours does the same, with our own title and type.')]):
     x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_11.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 12: the user's P0 (d) "UI felt AI", filmed in the real game (WebGL2, local, tools/ui/p0Real.ts), 1080p | iPhone
+P12 = [('1_roam', '1_roam', 'Free roam: minimap, area name, the line being said, nothing else'),
+       ('2_armed', '2_armed', 'Armed: the gun as the street draws it and its rounds (phone: a chip, tap for the wheel)'),
+       ('3_wheel', '3_wheel', 'The wheel: six slots, the gun lit, rounds and concealment in the hub'),
+       ('4_heat', '4_heat', 'Heat from the police system: Searching, five bars, one dispatch caption'),
+       ('5_outcome', '5_outcome', 'Outcome: narrative\'s words, the takings counted up, the world graded down'),
+       ('6_pocketbook', '6b_pocketbook_later', 'Pause → Pocketbook: Teddy\'s book after the walk with Mayhew')]
+cw = (W - pad * 3) // 2; hh = int(cw * 9 / 16); ph = int(cw * 390 / 844)
+rowh = max(hh, ph) + 52
+page = Image.new('RGB', (W, 120 + len(P12) * rowh + 560), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'UI felt AI: the real game, filmed (1080p | iPhone)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, engine 6a94ec9b + UI e6fc5556 and after. Every frame is the game running, nothing staged in the lab.', font=f_s, fill=(160, 160, 160))
+for k, (a, b, label) in enumerate(P12):
+    y = 120 + k * rowh
+    for j, (sz, n) in enumerate((('hd', a), ('phone', b))):
+        im = Image.open(os.path.join(root, 'shots/p0', f'{sz}_{n}.png')).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im, (pad + j * (cw + pad), y))
+    d.text((pad, y + max(hh, ph) + 10), label, font=f_l, fill=(240, 194, 58))
+y0 = 120 + len(P12) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What still read generic, and what changed', 'Filmed four times; each pass found what the lab never showed. UI: the end card sat over the pause menu; the help box kept coming back; bare hands was one cream disc (now six slots); the dispatch meter was a sliver (now GTA\'s weight); two police captions at once (now one); the book blanked on a sparse line; phones never showed the held gun (now a chip, tap for the wheel). Engine: no equipped gun or rounds reached the HUD. Gameplay: guns were named by maker only.'),
+    ('Density, type, motion', 'Density: free roam carries the minimap, the area and the line being said; the gun, rounds and heat appear only while they matter, like GTA VI. Type: one family, sentence case, no labels in caps, the dispatch tier in words. Motion: the takings count up, the world grades down under the card, the wheel slows time to a quarter.'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'Same grammar, our own things: GTA\'s stars become a five-bar dispatch meter with the tier in words; its phone is the lead\'s own pocket book; its weapon wheel is ours (six slots, concealment under the rounds); its mission-passed banner is narrative\'s line over a graded frame. No Rockstar art, type, colours or icons.')]):
+    x = pad + k * (c3 + pad); d.text((x, y0), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y0 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_12.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 13: the phone touch controls, before | after, filmed in the real game (tools/ui/touchReal.ts --tag before/after;
+# the long press in the lab, where a person stands in reach), with the feel curves from src/ui/touch/feel.ts
+# (shots/touch/curves.json, written by: npx tsx <scratch>/curves.mts > shots/touch/curves.json)
+import json
+P13 = [('before_1_idle', 'after_1_idle', 'Idle on foot: the stick only under the thumb, Jump and Menu fade to a third'),
+       ('before_2_stick', 'after_2_stick', 'The stick under the thumb: same drag gives 0.43/0.49 before, 0.35/0.40 after (a walk you can steer)'),
+       ('lp_hold_phone', 'lp_hold_mid_phone', 'The long press (lab): before, a solid white button; after, a white ring fills and "Mouth off" comes forward'),
+       ('before_4_dialogue', 'after_4_dialogue', 'Walk-and-talk: the controls stay faded under the line, out of the way'),
+       ('before_5_armed', 'after_5_armed', 'Armed: the gun chip moved under the minimap, clear of the cash and clock'),
+       ('before_0_cutscene', 'after_0_cutscene', 'Cutscene: the controls are gone; pause and Hold to skip only')]
+cw = (W - pad * 3) // 2; ph = int(cw * 390 / 844); rowh = ph + 52
+chart_h = 520
+page = Image.new('RGB', (W, 140 + len(P13) * rowh + chart_h + 420), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'Phone touch controls: before | after (iPhone landscape, the real game)', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally. Before = UI c9615510, after = f269e31c. The long-press row is the lab (a person in reach); every other row is the game running.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), 'Before', font=f_l, fill=(160, 160, 160)); d.text((pad * 2 + cw, 104), 'After', font=f_l, fill=(240, 194, 58))
+for k, (a, b, label) in enumerate(P13):
+    y = 140 + k * rowh
+    for j, n in enumerate((a, b)):
+        p = os.path.join(root, 'shots/touch', n + ('' if n.startswith(('before', 'after')) else '') + '.png')
+        im = Image.open(p).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(ph, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + ph + 10), label, font=f_l, fill=(240, 194, 58))
+# the charts
+cv = json.load(open(os.path.join(root, 'shots/touch/curves.json')))
+y0 = 140 + len(P13) * rowh + 20
+def chart(x0, title, xs_label, ys_label, series, xmax, ymax):
+    gw, gh = cw - 120, chart_h - 130; ox, oy = x0 + 90, y0 + 60 + gh
+    d.text((x0, y0), title, font=f_l, fill=(240, 240, 240))
+    d.line([(ox, oy - gh), (ox, oy), (ox + gw, oy)], fill=(120, 120, 120), width=2)
+    for i in range(5):
+        gy = oy - gh * i / 4; d.line([(ox, gy), (ox + gw, gy)], fill=(40, 40, 40)); d.text((ox - 80, gy - 10), f'{ymax * i / 4:.3g}', font=f_s, fill=(150, 150, 150))
+        gx = ox + gw * i / 4; d.text((gx - 10, oy + 8), f'{xmax * i / 4:.3g}', font=f_s, fill=(150, 150, 150))
+    d.text((ox + gw - 260, oy + 40), xs_label, font=f_s, fill=(150, 150, 150)); d.text((x0, y0 + 30), ys_label, font=f_s, fill=(150, 150, 150))
+    for pts, col, name, ly in series:
+        P = [(ox + gw * p[0] / xmax, oy - gh * min(1, p[1] / ymax)) for p in pts]
+        d.line(P, fill=col, width=4); d.text((ox + 20, oy - gh + ly), name, font=f_s, fill=col)
+chart(pad, 'Stick: output vs thumb travel', 'thumb travel (px)', 'output', [([(p[0], p[1]) for p in cv['stick']], (150, 150, 150), 'before: 5 px square dead zone, linear', 10), ([(p[0], p[2]) for p in cv['stick']], (240, 194, 58), 'after: round 12% dead zone, curve 1.35', 40)], 70, 1)
+chart(pad * 2 + cw, 'Look: turn per pixel vs drag speed', 'drag speed (px/ms)', 'radians per px', [([(p[0], p[1]) for p in cv['look']], (150, 150, 150), 'before: flat 0.006', 10), ([(p[0], p[2]) for p in cv['look']], (240, 194, 58), 'after: 0.7x slow (aim) to 1.65x fast (turn)', 40)], 3, 0.011)
+y1 = y0 + chart_h + 10
+for k, (hd, txt) in enumerate([
+    ('What the audit found', 'Already right: the controls vanish in cutscenes, fade to a third when idle and under dialogue, the stick appears only under the thumb, the armed layout is three buttons. Wrong: a square 5 px dead zone and a linear stick (a nudge jogged), a flat look gain (no fine aim, no quick turn), a long press that just went white, and the gun chip colliding with the cash and clock.'),
+    ('What changed', 'src/ui/touch/feel.ts (tested): a round 12% dead zone and a 1.35 curve on a 56 px stick, direction exact; look gain by drag speed, 0.7x slow to 1.65x fast, smooth between. The long press: the button stays dark, a thick white ring fills over 0.45 s and the hold verb comes forward. The gun chip sits under the minimap, with health and stamina.'),
+    ('vs GTA VI (primary), GTA V mobile ports, RDR2', 'GTA\'s mobile ports and every good touch shooter accelerate the look and round the dead zone; RDR2 keeps its HUD minimal and gets out of the way in scenes. Ours does both in our own drawing: no Rockstar button art, our fill ring, our chip.')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_13.jpg'); page.save(out, quality=82); print(out)

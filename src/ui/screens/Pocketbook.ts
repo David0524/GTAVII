@@ -58,9 +58,10 @@ export class Pocketbook implements Tab {
   lines() {
     const nb = this.host.notebook?.(this.host.player().lead);
     if (nb) return {
-      people: nb.contacts.map((c): Person => c.previous ? { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.previous, phone: c.phone, when: {}, update: { when: {}, note: c.note } } : { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.note, phone: c.phone, when: {} }),
+      // gameplay's lines may leave note / where / place out: normalise here so one sparse line never blanks the book
+      people: nb.contacts.map((c): Person => c.previous ? { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.previous, phone: c.phone, when: {}, update: { when: {}, note: c.note ?? '' } } : { id: c.id, book: 'any', name: c.name, where: c.where ?? '', note: c.note ?? '', phone: c.phone, when: {} }),
       jobs: nb.jobs.map((j): Job => ({ id: `pb.j.${j.id}`, books: ['any'], mission: j.id, title: j.title, note: j.note ?? '', done: j.done ?? (j.status === 'failed' ? 'Gone wrong.' : undefined), side: j.side, when: {}, strike: j.status === 'open' ? undefined : {}, xz: j.at })),
-      addresses: nb.addresses.map((a): Address => ({ id: a.id, book: 'any', place: a.place, name: a.name, at: a.note, waypoint: a.place, when: {}, xz: [a.x, a.z] })),
+      addresses: nb.addresses.map((a): Address => ({ id: a.id, book: 'any', place: a.place ?? a.id, name: a.name, at: a.note ?? '', waypoint: a.place ?? a.id, when: {}, xz: [a.x, a.z] })),
     };
     return {
       people: B.people.filter((p) => this.mine(p.book) && this.met(p.when)),

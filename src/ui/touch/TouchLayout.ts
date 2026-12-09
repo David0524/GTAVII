@@ -17,6 +17,7 @@ import type { Input } from '../../input/Input';
 import { settings } from '../../settings/Settings';
 import { fullscreenRoute, enterFullscreen, showInstallCard, type FullscreenRoute } from './installCard';
 import './touch.css';
+import { STICK, LOOK, stickResponse, lookGain } from './feel';
 
 type Slot = 'primary' | 'ctx' | 'a' | 'b' | 'c' | 'd' | 'menu' | 'arrowL' | 'arrowR';
 /** Centre offsets from the bottom-right safe corner (CSS px at scale 1); menu is from the top-right. */
@@ -43,7 +44,7 @@ export class TouchLayout {
   private defs: Def[];
   private mode: TouchMode = 'foot';
   private stick = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
-  private look = { id: -1, lx: 0, ly: 0, t0: 0, sx: 0, sy: 0, moved: 0 };
+  private look = { id: -1, lx: 0, ly: 0, t0: 0, sx: 0, sy: 0, moved: 0, lt: 0 };
   private stickBase = document.createElement('div');
   private stickKnob = document.createElement('div');
   private marks: HTMLElement[] = [];
@@ -199,7 +200,7 @@ export class TouchLayout {
 
   // ------------------------------------------------------------------ stick
   private bindStick(zone: HTMLElement) {
-    const R = 52;
+    const R = STICK.radius;
     zone.addEventListener('pointerdown', (e) => {
       if (this.editing || this.stick.id >= 0) return;
       zone.setPointerCapture(e.pointerId);
@@ -217,8 +218,9 @@ export class TouchLayout {
       if (m > R * 1.9) { const k = (m - R * 1.9) / m; this.stick.ox += dx * k; this.stick.oy += dy * k; this.stickBase.style.left = `${this.stick.ox}px`; this.stickBase.style.top = `${this.stick.oy}px`; dx -= dx * k; dy -= dy * k; }
       const mm = Math.hypot(dx, dy), cl = mm > R ? R / mm : 1;
       this.stickKnob.style.transform = `translate(${dx * cl}px, ${dy * cl}px)`;
-      const dz = (v: number) => (Math.abs(v) < 5 ? 0 : (v - Math.sign(v) * 5) / (R - 5));
-      this.stick.x = Math.max(-1, Math.min(1, dz(dx))); this.stick.y = Math.max(-1, Math.min(1, -dz(dy)));
+      // a round dead zone and a gentle curve (feel.ts): a nudge walks, the rim runs
+      const st = stickResponse(dx * cl, dy * cl, R);
+      this.stick.x = st.x; this.stick.y = st.y;
       this.input.touchMove.x = this.stick.x; this.input.touchMove.y = drive ? 0 : this.stick.y;
       // push past the rim to sprint (on foot)
       if (!drive && mm > R * 1.5) this.input.touchHeld.add('sprint'); else this.input.touchHeld.delete('sprint');
@@ -236,13 +238,15 @@ export class TouchLayout {
     zone.addEventListener('pointerdown', (e) => {
       if (this.editing || this.look.id >= 0) return;
       zone.setPointerCapture(e.pointerId);
-      this.look = { id: e.pointerId, lx: e.clientX, ly: e.clientY, t0: performance.now(), sx: e.clientX, sy: e.clientY, moved: 0 };
+      this.look = { id: e.pointerId, lx: e.clientX, ly: e.clientY, t0: performance.now(), sx: e.clientX, sy: e.clientY, moved: 0, lt: performance.now() };
     });
     zone.addEventListener('pointermove', (e) => {
       if (e.pointerId !== this.look.id) return;
       const dx = e.clientX - this.look.lx, dy = e.clientY - this.look.ly;
       this.look.moved += Math.hypot(dx, dy);
-      const k = 0.006 * settings.get('touchLookSensitivity') * (this.mode === 'combat' ? settings.get('touchAimSensitivity') : this.mode === 'drive' ? settings.get('touchDriveLookSensitivity') : 1);
+      // drag speed sets the gain (feel.ts): slow is precise, a swipe turns the camera round
+      const now = performance.now(), spd = Math.hypot(dx, dy) / Math.max(1, now - this.look.lt); this.look.lt = now;
+      const k = LOOK.base * lookGain(spd) * settings.get('touchLookSensitivity') * (this.mode === 'combat' ? settings.get('touchAimSensitivity') : this.mode === 'drive' ? settings.get('touchDriveLookSensitivity') : 1);
       // locked on: a vertical drag nudges the lock up to the head or down to the legs (never automatic; gameplay
       // nudgeLock(dyPx since the drag began, negative = up)); horizontal still looks
       const t = this.host.touch;

@@ -61,18 +61,18 @@ export class AerialMap extends FoldingMap {
   /** Smooth zoom (wheel, triggers, keys): ease to a target around the cursor; pinch stays direct under the fingers. */
   protected override zoomAt(f: number, sx: number, sy: number) { this.zT = Math.min(2.4, Math.max(this.minZoom(), (this.zT ?? this.zoom) * f)); this.anchor = [sx, sy]; }
   /** The zoom at which the playable sheet fills the view: where the map opens (pull back for the region). */
-  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 400), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 400)); }
+  sheetZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 2 * BAKE_PAD), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 2 * BAKE_PAD)); }
   /** The regional view fills the screen at the far end of the zoom. */
   private minZoom() { const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600; return Math.max(W / (REGION_VIEW.maxX - REGION_VIEW.minX), H / (REGION_VIEW.maxZ - REGION_VIEW.minZ)); }
   /** Zoomed in, pan stays on the sheet (as before); pulled back past it, pan ranges over the region. */
   protected override clamp() {
     const W = this.canvas.clientWidth || 800, H = this.canvas.clientHeight || 600;
     this.zoom = Math.min(2.4, Math.max(this.minZoom(), this.zoom));
-    const sheetFit = Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 400), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 400));
+    const sheetFit = Math.max(W / (PLAYABLE.maxX - PLAYABLE.minX + 2 * BAKE_PAD), H / (PLAYABLE.maxZ - PLAYABLE.minZ + 2 * BAKE_PAD));
     // blend the pan limits from the sheet (at sheet-fit zoom and closer) to the region (fully pulled back)
     const t = this.zoom >= sheetFit ? 0 : Math.min(1, Math.log(sheetFit / this.zoom) / Math.log(sheetFit / this.minZoom()));
     const lerp = (a: number, b: number) => a + (b - a) * t;
-    const lim = { minX: lerp(PLAYABLE.minX - 200, REGION_VIEW.minX), maxX: lerp(PLAYABLE.maxX + 200, REGION_VIEW.maxX), minZ: lerp(PLAYABLE.minZ - 200, REGION_VIEW.minZ), maxZ: lerp(PLAYABLE.maxZ + 200, REGION_VIEW.maxZ) };
+    const lim = { minX: lerp(PLAYABLE.minX - BAKE_PAD, REGION_VIEW.minX), maxX: lerp(PLAYABLE.maxX + BAKE_PAD, REGION_VIEW.maxX), minZ: lerp(PLAYABLE.minZ - BAKE_PAD, REGION_VIEW.minZ), maxZ: lerp(PLAYABLE.maxZ + BAKE_PAD, REGION_VIEW.maxZ) };
     const ax = (lo: number, hi: number, half: number) => (hi - lo > 2 * half ? [lo + half, hi - half] : [(lo + hi) / 2, (lo + hi) / 2]);
     const [x0, x1] = ax(lim.minX, lim.maxX, W / 2 / this.zoom), [z0, z1] = ax(lim.minZ, lim.maxZ, H / 2 / this.zoom);
     this.cx = Math.min(x1, Math.max(x0, this.cx)); this.cz = Math.min(z1, Math.max(z0, this.cz));
@@ -87,6 +87,13 @@ export class AerialMap extends FoldingMap {
     super.update(dt, input);
   }
 
+  /** Warm the coarse levels (the whole sheet in a handful of tiles) so the first open never shows a grey slab while the
+   *  fine tiles stream: draw() lays the next-coarser level under any tile still loading. Cheap; called once after boot. */
+  prefetch() {
+    const go = () => { const lv = this.man?.m.levels; if (!lv) return;
+      for (let L = lv.length - 1; L >= 0 && lv[L].cols * lv[L].rows <= 64; L--) for (let c = 0; c < lv[L].cols; c++) for (let r = 0; r < lv[L].rows; r++) this.tile(L, c, r); };
+    if (this.man) go(); else if (!this.loading) { this.loading = true; void loadManifest(this.baseUrl).then((mf) => { this.man = mf; this.dirtyKey = ''; go(); }); }
+  }
   private tile(L: number, c: number, r: number): HTMLImageElement | null {
     const k = `${L}/${c}_${r}`, t = this.tiles.get(k);
     if (t instanceof HTMLImageElement) return t;

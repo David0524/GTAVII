@@ -64,6 +64,13 @@ export class MapScreen {
     this.renderSide();
     this.measureOccluders();
     this.map.draw(true);
+    // the hub lays the tab out after open(): measured now the canvas can be 0×0 (sheetZoom falls back to 800×600 and the
+    // sheet floats in a void). Once it has its real size, open on the sheet filling the view, as GTA's map always does.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!this.el.offsetParent) return;
+      const f = (this.map as AerialMap).sheetZoom?.() ?? 0.42;
+      this.map.centerOn(p.x, p.z, Math.max(f, 0.42)); this.measureOccluders(); this.map.draw(true);
+    }));
   }
 
   /** Screen areas the map's own UI covers (measured on open and resize, never per frame). */

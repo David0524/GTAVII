@@ -1,5 +1,6 @@
 /** Small shared UI helpers. */
-export function esc(s: string) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!); }
+/** HTML-escape. Tolerates a missing value (an optional field from another stream renders as nothing, never throws). */
+export function esc(s: string | null | undefined) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!); }
 
 /** 1974 money: "$43.15", "$2,310", "35¢". */
 export function money(v: number, cents = true) {

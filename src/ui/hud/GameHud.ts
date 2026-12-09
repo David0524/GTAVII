@@ -49,6 +49,8 @@ export class GameHud {
   private sub: HTMLElement;
   private subT = 0;
   private radioT = 0;
+  /** a voiced ambient line (audio's dispatch scanner) is up: the printed radio line stays down (one police caption at a time) */
+  private ambT = 0;
   private heatPhase: HeatView['phase'] = 'none';
   private idleT = 0;
   private lastPos = { x: NaN, z: NaN };
@@ -108,7 +110,7 @@ export class GameHud {
       <div class="u-stars" aria-label="wanted"></div>`;
     this.minimap = new MiniMap(model, host.streets);
     this.el.appendChild(this.minimap.el);
-    // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armour
+    // GTA's two bars sit under the minimap: health (left, wide) and stamina (right) in place of armor
     this.bars.className = 'u-bars'; this.bars.innerHTML = '<i class="hp"><b></b></i><i class="st"><b></b></i>'; this.minimap.el.appendChild(this.bars);
     this.ctx = new ContextPrompt(host); this.el.appendChild(this.ctx.el);
     this.combat = new CombatFeedback(host); this.el.appendChild(this.combat.el);
@@ -116,6 +118,8 @@ export class GameHud {
     this.teachCards = new TeachCards(host); this.ghost = new GhostThumbs(host); this.witness = new WitnessMarks(host); this.pickupMarks = new PickupMarks(host);
     this.el.append(this.teachCards.el, this.ghost.el, this.witness.el, this.pickupMarks.el);
     this.notes = this.q('.u-notes'); this.sub = this.q('.u-sub');
+    // touch: the weapon chip opens the wheel (index.ts listens; a long-press on the Weapon button still works)
+    this.q('.u-weapon').addEventListener('click', () => { if (document.body.classList.contains('touch')) dispatchEvent(new CustomEvent('t74-wheel')); });
     document.body.appendChild(this.el);
 
     host.on('money', (e) => { this.dirtyPoll = true; if (e.lead === host.player().lead) this.cashDelta(e.delta); });
@@ -198,6 +202,7 @@ export class GameHud {
     if (heat.phase !== this.heatPhase) { this.heatPhase = heat.phase; const l = radioLine(heat); if (l) this.radio(l); }
     if (heat.phase !== 'none') this.ping('minimap', 3);
     if (this.radioT > 0 && (this.radioT -= dt) <= 0) this.show('.u-radio', false);
+    this.ambT = Math.max(0, this.ambT - dt);
 
     // DOM elements (clock, cash, weapon, health, location, route call-outs) update at 30 Hz; the
     // minimap below stays at full rate so the map never judders against the camera.
@@ -250,7 +255,7 @@ export class GameHud {
       // GTA VI's readout: the gun itself (engine itemThumb; the drawn icon until it lands), rounds in it / rounds on you
       const art = this.q('.u-weapon .art');
       if (art.dataset.item !== w.id) { art.innerHTML = icon('weapon', 40); hydrateItemArt(this.host, art, w.id); }
-      this.set('.u-weapon .nm', esc(w.name.replace(/\s*".*?"/, '')));
+      this.set('.u-weapon .nm', esc(w.name.replace(/\s*["“][^"”]*["”]/, '')));
       this.set('.u-weapon .ld', w.ammo ? String(w.ammo.loaded) : '');
       this.set('.u-weapon .sp', w.ammo ? `/ ${w.ammo.spare}` : '');
       const cs = this.q('.u-conceal'); const lbl = { hidden: 'Hidden', printing: 'Printing', visible: 'In plain sight' }[w.state];
@@ -365,7 +370,7 @@ export class GameHud {
 
   /** Dispatch on the air: printed like a caption for as long as it's spoken (no information audio-only), then gone. */
   radio(line: string, seconds?: number) {
-    if (this.mode('hudRadio') === 'off') return;
+    if (this.mode('hudRadio') === 'off' || this.ambT > 0) return;
     const said = seconds ?? Math.min(9, Math.max(3, line.split(/\s+/).length * 0.32 + 1.4));
     this.set('.u-radio .line', `<b class="who">Dispatch:</b> ${esc(line)}`); this.show('.u-radio', true); this.radioT = said;
   }
@@ -383,6 +388,8 @@ export class GameHud {
   subtitle(speaker: string, text: string, channel: 'scene' | 'ambient' = 'scene', seconds = Math.max(2.2, text.length / 14)) {
     const mode = uiSettings.get('subtitleMode');
     if (!uiSettings.get('subtitles') || mode === 'off' || (mode === 'scene' && channel === 'ambient')) return;
+    // only a line that is actually printed takes the radio line's place (captions off: the radio line still prints)
+    if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
     const name = lead?.short ?? speaker;
     const col = uiSettings.get('subtitleSpeakerColours') ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';

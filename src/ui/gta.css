@@ -117,7 +117,8 @@ body.touch .u-hud .t74-reveal .name { font-size: 16px !important; } body.touch .
 body.touch .u-hud .u-radio, body.touch .u-hud .u-notes { bottom: auto !important; top: 30% !important; left: 50% !important; transform: translateX(-50%) !important; max-width: 46vw !important; }
 body.touch .u-hud .u-radio .line { font-size: 12.5px !important; }
 /* the weapon button carries the gun on touch; the clock stays small */
-body.touch .u-hud .u-weapon { display: none !important; }
+/* touch: the held gun shows top right as a compact chip (art + rounds, no name), and a tap on it opens the wheel
+   (GTA's mobile ports: the weapon icon with its ammo, tap to switch). It still hides with the rest when not drawn. */
 body.touch .u-hud .t74-clock .time { font-size: 15px !important; } body.touch .u-hud .t74-clock .date { font-size: 10.5px !important; }
 
 /* ------------------------------------------------------------ the context prompt */
@@ -627,3 +628,60 @@ body:not(.touch) .u-clothes .cs-cloth.has-look { height: calc(40vh / var(--menu-
 .u-hud .u-stars .wd::first-letter { text-transform: uppercase; }
 body.touch .u-hud .u-stars .mtr { height: 24px; gap: 3px; } body.touch .u-hud .u-stars .mtr i { width: 7px; }
 body.touch .u-hud .u-stars .wd { font-size: 13px; }
+
+body.touch .u-hud .u-weapon { position: absolute; top: calc(44px + var(--safe-t)) !important; right: calc(88px + var(--safe-r)) !important; gap: 6px !important; padding: 3px 8px 3px 4px; background: rgba(0,0,0,.38); border-radius: 6px; pointer-events: none; cursor: pointer; }
+body.touch .u-hud .u-weapon:not(.off) { pointer-events: auto; }
+body.touch .u-hud .u-weapon .art { width: 54px !important; height: 30px !important; }
+body.touch .u-hud .u-weapon .nm, body.touch .u-hud .u-weapon .u-conceal { display: none !important; }
+body.touch .u-hud .u-weapon .ct { font-size: 15px !important; }
+/* the chip needs its own ground: the street-drawn gun is dark metal, lost on dark trees at night */
+body.touch .u-hud .u-weapon { background: rgba(10,10,10,.55) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important; border-radius: 8px !important; }
+body.touch .u-hud .u-weapon .art img { filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 1px 2px rgba(0,0,0,.6)) !important; }
+/* ---- the Pocketbook in real hands (oversight: the typed, letter-spaced caps were the last "UI kit" tell). One OFL hand
+   per lead (public/fonts/LICENSES.md); names stay in Teddy's block capitals, the notes in his ordinary print; every line
+   sits a little off the rule, as a hand does */
+.pb-teddy_arce { --hand: 'Patrick Hand', 'Arial Narrow', sans-serif; text-transform: none; letter-spacing: 0; }
+.pb-delphine_moore { --hand: 'Caveat', 'Segoe Script', cursive; font-style: normal; }
+.pb-nick_varelas { --hand: 'Cedarville Cursive', 'Segoe Script', cursive; font-style: normal; }
+.u-hub .pb .pb-line, .u-hub .pb .pb-line * { letter-spacing: 0 !important; }
+.u-hub .pb-teddy_arce .pb-line, .u-hub .pb-teddy_arce .pb-line *, .u-hub .pb-teddy_arce .pb-head b { text-transform: none !important; letter-spacing: .01em !important; }
+.u-hub .pb-teddy_arce .pb-name, .u-hub .pb-teddy_arce .pb-head b { text-transform: uppercase !important; letter-spacing: .04em !important; }
+.pb .pb-line { font-size: max(19px, 2.4vh); }
+.pb-delphine_moore .pb-line { font-size: max(22px, 2.8vh); } .pb-delphine_moore .pb-head b { font-size: max(30px, 3.6vh); font-weight: 700; }
+.pb-nick_varelas .pb-line { font-size: max(18px, 2.3vh); line-height: 1.7; }
+.pb .pb-line > span { display: block; transform-origin: 0 50%; }
+.pb .pb-line:nth-child(3n+1) > span:nth-child(2n+1) { transform: translateY(.06em) rotate(-.35deg); }
+.pb .pb-line:nth-child(3n+1) > span:nth-child(2n) { transform: translate(.15em, -.04em) rotate(.25deg); }
+.pb .pb-line:nth-child(3n+2) > span:nth-child(2n+1) { transform: translate(-.1em, -.05em) rotate(.3deg); }
+.pb .pb-line:nth-child(3n+2) > span:nth-child(2n) { transform: translateY(.07em) rotate(-.2deg); }
+.pb .pb-line:nth-child(3n) > span:nth-child(2n+1) { transform: translate(.08em, .03em) rotate(-.15deg); }
+.pb .pb-line:nth-child(3n) > span:nth-child(2n) { transform: translateY(-.05em) rotate(.4deg); }
+.pb .pb-line > span.pb-go { transform: none !important; }
+
+/* ---- desktop top-right cluster at GTA's couch distance (oversight: the 1080p meter and readout read small beside the phone) */
+body:not(.touch) .u-hud .u-stars { transform: scale(1.5); transform-origin: 100% 0; }
+body:not(.touch) .u-hud .u-weapon { transform: scale(1.5); transform-origin: 100% 0; top: calc(max(22px, 2.4vh) + 1.5 * max(30px, 4.6vh) + max(26px, 3vh) + var(--safe-t)) !important; }
+.pb .pb-name { display: flex !important; justify-content: space-between; align-items: baseline; gap: 1.2em; }
+.pb .pb-name .pb-phone { flex: none; white-space: nowrap; font-style: normal; opacity: .85; }
+/* the long press reads as one (board 13): while a hold is filling, the button stays dark, a thick white ring fills round
+   it and the hold verb comes forward ("Mouth off"), the tap verb steps back, so the thumb knows what letting go now
+   does. GTA's hold prompts fill the same way. */
+.tc .tc-btn.holding { background: rgba(10,10,10,.6) !important; color: #fff !important; }
+.tc .tc-btn.holding::after { inset: -7px !important; background: conic-gradient(#fff var(--p, 0%), rgba(255,255,255,.2) 0) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)) !important; }
+.tc .tc-btn.has-alt.holding > b { opacity: .4; font-size: 10px; }
+.tc .tc-btn.has-alt.holding small.alt { color: #fff !important; font-size: 12px; letter-spacing: 0; text-transform: none; }
+/* touch: the gun chip lives under the minimap (the status column: health, stamina, the gun), clear of the cash and clock
+   stack and the context button on the right */
+body.touch .u-hud .u-weapon { right: auto !important; left: calc(14px + var(--safe-l)) !important; top: calc(var(--mm-touch-bottom, 116px) + 8px + var(--safe-t)) !important; flex-direction: row-reverse; }
+/* touch: time only under the cash (the date line ran into the context button's hold ring at 667-844 px; GTA's phone-size
+   HUD shows the time alone) */
+body.touch .u-hud .u-clockel .date { display: none !important; }
+/* the context button reads on any sky (oversight, SE nit): a soft dark disc behind it and nothing under 11 px */
+.tc .tc-id-ctx:not(.on) { background: rgba(8,8,8,.45) !important; }
+.tc .tc-id-ctx > b { font-size: 13px !important; }
+.tc .tc-btn small.alt { font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.78) !important; }
+/* Business with nothing known yet: a sentence, not a giant $0 (board 14) */
+.bk-a .bk-hero.bk-none b { font-size: max(34px, 4.4vh) !important; line-height: 1.05; }
+.bk-a .bk-hero.bk-none small { display: block; max-width: 46ch; margin-top: 10px; font-size: max(14px, 1.7vh); color: rgba(255,255,255,.66); }
+.bk-a .bk-hero[hidden] { display: none !important; }
