@@ -90,6 +90,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     return { place: loc?.crossing || loc?.district || 'Manhattan', time: gameTime(campaignMinutes(c.date, c.minutes)), cash: lead ? lead.cash : null };
   };
   const mapScreen = new MapScreen(host, o.model, o.heroes ?? host.heroes);
+  // the map's coarse tiles load a few seconds into the session, so the first pause shows the city, not a grey sheet
+  setTimeout(() => (mapScreen.map as { prefetch?: () => void }).prefetch?.(), 4000);
   const toast = (text: string) => {
     const t = el('div', 'u-toast'); t.textContent = text; document.body.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 2600);
