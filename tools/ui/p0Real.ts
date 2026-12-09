@@ -82,8 +82,9 @@ const cam = async (tag: string) => { const r = await ev(page, `const T = window.
     const pbd = await ev(page, `const w = document.querySelector('.pb-wrap'), b = document.querySelector('.pb'); const r = b?.getBoundingClientRect();
       const anc = []; let e = w; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) anc.push(e.className.slice(0, 40) + ':' + cs.display + '/' + cs.visibility + '/' + cs.opacity); e = e.parentElement; }
       const tabs = [...document.querySelectorAll('.t74-subtabs button')].map((x) => x.textContent.trim() + (x.classList.contains('on') ? '*' : ''));
-      return { wrap: !!w, len: w?.innerHTML.length ?? 0, rect: r ? [r.x, r.y, r.width, r.height].map((v) => v | 0) : null, hidden: anc, tabs, inHub: !!w?.closest('.u-hubbody'), bodyKids: document.querySelector('.u-hubbody')?.children.length ?? -1 };`);
+      return { body: document.body.className, mcard: document.querySelector('.u-mcard')?.className ?? '-', wrap: !!w, len: w?.innerHTML.length ?? 0, rect: r ? [r.x, r.y, r.width, r.height].map((v) => v | 0) : null, hidden: anc, tabs, inHub: !!w?.closest('.u-hubbody'), bodyKids: document.querySelector('.u-hubbody')?.children.length ?? -1 };`);
     await shot('6_pocketbook', pbd);
+    await page.waitForTimeout(2500); await shot('6b_pocketbook_later', 'same, 2.5 s later');
     fs.writeFileSync(path.join(OUT, `${name}.log`), log.join('\n') + '\n');
     fs.writeFileSync(path.join(OUT, `${name}.console.log`), con.join('\n') + '\n');
     await ctx.close();
