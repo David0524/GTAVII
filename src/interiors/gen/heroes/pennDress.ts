@@ -146,7 +146,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
     k.box(nx - 1.6, 2.35, nz - 1.1, nx + 1.6, 2.47, nz + 1.1, tint(M.paintDarkGreen, '#24382a'), { occlude: false });
   });
   k.artSlot('sign', nx, yC + 2.62, nz - 1.11, 2.8, 0.3, 0, -1, undefined, 'brand.ny_tomes');
-  k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 0.9, 'tube');
+  k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 1.5, 'tube');   // v4: a focal point among the dead troffer runs
   k.slot('counterman', nx, yC, nz + 0.2, Math.PI, { booth: true }); k.marker('shop', nx, yC, nz - 1.6, 'concourse newsstand');
   litterAt(k, nx - 2.2, nz - 2.2, nx + 2.2, nz + 2.2, yC, 0.3);
 
@@ -315,9 +315,9 @@ export function graffiti(k: Kit, axis: 'x' | 'z', wx: number, nx: number, za: nu
 }
 /** Water streaks on an x-facing tiled wall (x = wx, facing nx) between z a0..a1: a dark rust source under the ceiling (top),
  *  fading and narrowing down the tile, as layered irregular decals. */
-export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: number, top: number, n: number) {
+export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: number, top: number, n: number, axis: 'x' | 'z' = 'x') {
   for (let q = 0; q < n; q++) { const z = k.wr.range(a0, a1), w = k.wr.range(0.25, 0.6), h = k.wr.range(0.8, 1.9);
-    k.wallBlob(wx + nx * 0.0025, nx, z, top - h * 0.62, w * 0.16, h * 0.4, tint(M.subway, '#a8a08a'), 0.3, 10);
-    k.wallBlob(wx + nx * 0.003, nx, z, top - h * 0.32, w * 0.3, h * 0.3, tint(M.subway, '#857a62'), 0.35, 12);
-    k.wallBlob(wx + nx * 0.0035, nx, z, top - 0.1, w * 0.5, 0.12, tint(M.subway, '#5e4a36'), 0.4, 12); }
+    k.wallBlob(wx + nx * 0.0025, nx, z, top - h * 0.62, w * 0.16, h * 0.4, tint(M.subway, '#a8a08a'), 0.3, 10, undefined, axis);
+    k.wallBlob(wx + nx * 0.003, nx, z, top - h * 0.32, w * 0.3, h * 0.3, tint(M.subway, '#857a62'), 0.35, 12, undefined, axis);
+    k.wallBlob(wx + nx * 0.0035, nx, z, top - 0.1, w * 0.5, 0.12, tint(M.subway, '#5e4a36'), 0.4, 12, undefined, axis); }
 }

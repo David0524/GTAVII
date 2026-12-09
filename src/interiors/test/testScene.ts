@@ -122,7 +122,7 @@ export async function runInteriorsTest() {
         const seen = new Set<string>();
         for (const p of built.portals) {
           if (p.b !== -1) continue; const c = built.cells[p.a]; if (!c) continue;
-          const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2) continue;
+          const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2 || Math.max(...ys) - Math.min(...ys) < 0.05 || c.box[1] < -1) continue;   /* street windows only: no card for floor openings or below-grade cells (one stood across the IND platform) */
           const bot = [...p.pts].sort((a, b) => a[1] - b[1]); let ux = bot[1][0] - bot[0][0], uz = bot[1][2] - bot[0][2]; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L;
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward

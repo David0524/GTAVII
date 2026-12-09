@@ -15,7 +15,7 @@
  * vs GTA V / VI / RDR2: GTA V's Union Depot is a facade; RDR2's stations are small halls. A walkable 1974 Penn with two
  * real exits for a chase and a working subway platform underneath is new ground; GTA VI's density is the bar for clutter.
  */
-import { M, tint } from '../../kit/materials';
+import { M, tint, Pat, type Mat } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
@@ -47,10 +47,13 @@ function ibeam(k: Kit, x: number, z: number, y0: number, y1: number) {
 /** Recessed fluorescent troffers on a grid (the 1968 eggcrate ceiling), some dead. */
 function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, step: number, dead: number) {
   // v2: dead fixtures (grey tubes, no light) break the even wash into pools; a few more flicker
-  for (let x = x0 + step / 2; x < x1; x += step) for (let z = z0 + step / 2; z < z1; z += step) {
+  // v4 (oversight: 'bright/dim banding, not flat fill'): whole runs go dead together, decided by a hash of the 3 x 2 block
+  // the fixture sits in (deterministic, clustered, never a checkerboard); the per-fixture roll stays so the stream is kept
+  const blockDead = (i: number, j: number) => { const h = Math.sin(Math.floor(i / 3) * 127.1 + Math.floor(j / 2) * 311.7) * 43758.5453; return h - Math.floor(h) < dead * 1.4; };
+  for (let x = x0 + step / 2, i = 0; x < x1; x += step, i++) for (let z = z0 + step / 2, j = 0; z < z1; z += step, j++) {
     const q = k.rng.next();
-    if (q < dead * 1.4) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
-    else P.fluorescent(k, x, z, y, 1.22, 1.35, 0, q < dead * 2 ? 1 : 0);
+    if (blockDead(i, j)) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
+    else P.fluorescent(k, x, z, y, 1.22, 1.35, 0, !k.low && q < 0.02 ? 0.35 : 0);   // one or two ballast-sick tubes, a slow subtle flicker (High)
   }
 }
 
@@ -102,7 +105,7 @@ function genPennStationBody(c: GenCtx) {
   k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
   // ------------------------------------------------ main concourse
   const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
-  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.6);   // v4: troffer pools on the concourse floor
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.42);   // v4: low enough that the dead runs go dim
   k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
   const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
   k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -116,6 +119,7 @@ function genPennStationBody(c: GenCtx) {
     for (let q = 0; q < 24; q++) { const lit = !r.chance(0.7); if (k.low && !lit) continue; k.box(bx - 4.0 + q * 0.335, yC + 3.15 - row * 0.13, bz - 0.17, bx - 3.72 + q * 0.335, yC + 3.05 - row * 0.13, bz - 0.155, tint(M.enamelWhite, lit ? '#d8d4c4' : '#2a2a28'), { occlude: false }); } }
   for (const sx of [-3.2, 3.2]) k.tube([bx + sx, yC + 3.3, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
   k.artSlot('sign', bx, yC + 2.83, bz - 0.18, 8.0, 0.9, 0, -1, undefined, undefined, 'int.penn_departures_board');
+  for (const sx of [-2.6, 0, 2.6]) k.light(bx + sx, yC + 2.25, bz - 0.9, [0.92, 0.96, 1.0], 1.1, 'shade');   // v4: the board's own downlights, a lit focal point
   k.light(bx, yC + 2.6, bz - 0.8, [0.9, 0.95, 1.0], 1.0, 'tube');
   // ticket windows along the near wall (Amtrak left of the passage, LIRR right): counters with grilles and the window signs
   for (const [t0, t1, art] of [[mx0 + 1.0, jx0 - 1.8, 'int.penn_amtrak_tickets'], [jx1 + 1.8, mx1 - 6.0, 'int.penn_lirr_tickets']] as [number, number, string][]) {
@@ -213,7 +217,7 @@ function genPennStationBody(c: GenCtx) {
   // v4: the passage after dark: water streaks from the ceiling joints, tags clustered at the stair and the far end, pools
   k.fillOf(p1, 0.5);
   for (const [wx, nx] of [[pass.x0, 1], [pass.x1, -1]] as [number, number][]) {
-    waterStreaks(k, wx, nx, pz0 + 2, pzS - 2, yC + 2.75, k.low ? 2 : 10);
+    waterStreaks(k, wx, nx, pz0 + 2, pzS - 2, yC + 2.75, k.low ? 1 : 10);
     if (!k.low) for (const [a, b] of [[pzS - 10, pzS - 3], [pz0 + 30, pz0 + 38], [pz0 + 80, pz0 + 88]] as [number, number][]) graffiti(k, 'x', wx, nx, a, b, yC + 0.3, yC + 2.0, 2);
   }
   k.stair((pass.x0 + pass.x1) / 2, pzS, 0, 1, pass.x1 - pass.x0 - 0.2, yC, yU, TERRAZZO, { run: 0.27, rail: 'both', railMat: M.chrome });
@@ -332,7 +336,15 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   // with red and green points at each tunnel mouth; the cell's bounce fill cut so the platform tubes pool
   k.fillOf(plat, 0.65);
   for (const [wz, nz] of [[isl0 - tw, 1], [isl1 + tw, -1]] as [number, number][]) {
-    for (let x = px0 + 4; x < px1 - 6; x += k.low ? 30 : 13) graffiti(k, 'z', wz, nz, x, x + 6, yp - 0.9, yp + 1.85, k.low ? 1 : 3);
+    for (let x = px0 + 4; x < px1 - 6; x += k.low ? 30 : 9) graffiti(k, 'z', wz, nz, x, x + 6, yp - 0.9, yp + 1.85, k.low ? 1 : 3);
+    // (oversight: 'the flattest surface in the station') a second tile band under the IND band, a grime gradient up from
+    // the track bed, rust streaks from the ceiling, a red standpipe cabinet every 25 m
+    k.quad([px0, yp + 1.62, wz + nz * 0.005], [px1 - px0, 0, 0], [0, 0.06, 0], [0, 0, nz], tint(M.subway, '#2a3a6a'), { tess: 99 });
+    k.quad([px0, yp - 0.65, wz + nz * 0.004], [px1 - px0, 0, 0], [0, -0.55, 0], [0, 0, nz], { c: [1, 1, 1], pat: Pat.Smoke, p: 0.55, wear: 0, e: px1 - px0 } as Mat, { glass: true, tess: 99 });
+    if (!k.low) waterStreaks(k, wz, nz, px0 + 2, px1 - 2, yp + Hp - 0.05, 12, 'z');
+    if (!k.low) for (let x = px0 + 12; x < px1 - 4; x += 25) { const a = Math.min(wz, wz + nz * 0.14), b = Math.max(wz, wz + nz * 0.14);
+      k.box(x - 0.3, yp + 0.4, a, x + 0.3, yp + 1.35, b, tint(M.paintRed, '#9a2a22'), { occlude: false });
+      k.box(x - 0.24, yp + 0.48, Math.min(wz + nz * 0.141, wz + nz * 0.146), x + 0.24, yp + 1.2, Math.max(wz + nz * 0.141, wz + nz * 0.146), M.glass, { glass: true, occlude: false }); }
     const lz = wz + nz * 1.5; for (let x = px0 + 3; x < px1; x += 10) k.light(x, yp - 0.2, lz, [0.85, 0.82, 0.7], 0.45, 'bulb');
     for (const [ex, dir] of [[px0 + 0.8, 1], [px1 - 0.8, -1]] as [number, number][]) {
       const sz = wz + nz * 0.45, sy = yp - 1.2;
