@@ -603,6 +603,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const late = rows.filter((r) => r.audioS != null && r.heldS != null && r.heldS - r.audioS > 1);
     const hornHit = rows.filter((r) => Array.isArray(horns) && horns.some((h) => h >= r.t && h <= r.t + (r.heldS ?? 3)));
     md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns heard: ${Array.isArray(horns) ? horns.length : '?'}.`);
+    // engine's own record of how each line ended (batch 8: voice / reading / cap / error)
+    const ends = await ev(() => (Array.isArray(window.__T74?.lines) ? window.__T74.lines : []));
+    if (Array.isArray(ends) && ends.length) { const by = {}; for (const e of ends) by[e.how] = (by[e.how] ?? 0) + 1; md.push('', `Line endings (engine __T74.lines): ${ends.length} lines, ${Object.entries(by).map(([k, v]) => `${k} ${v}`).join(', ')}`); try { fs.writeFileSync(path.join(OUT, 'line_endings.json'), JSON.stringify(ends)); } catch {} }
   } catch (e) { md.push('', `Dialogue summary failed: ${e.message}`); }
   if (diag.length) {
     const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));
