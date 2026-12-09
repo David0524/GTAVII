@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D } from 'three/tsl';
+import { texture, texture3D, uv } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -349,6 +349,7 @@ function sharedMats(q: Quality) {
     interior: std({ color: 0x171310, metalness: 0, roughness: 0.95 }),
     reverse: std({ color: 0xd8d6d0, metalness: 0, roughness: 0.2, emissive: 0xffffff, emissiveIntensity: 0 }),
     tyre: std({ color: 0x161616, metalness: 0, roughness: 0.9 }),
+    satin: std({ color: 0xa9a7a2, metalness: 1, roughness: 0.42 }),
   };
   if (q !== 'low') {
     const p: N = positionLocal;
@@ -410,7 +411,7 @@ function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength =
   // dark trims (a cab's black vinyl) still get some fill: the fill colour leans toward a warm grey, so
   // a black cabin reads as dark surfaces in a lit space rather than a void
   const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
-  const fill = c.clone().lerp(new THREE.Color(0x6a655c), Math.max(0, 0.45 - lum) * 1.1);
+  const fill = c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8));
   m.emissiveNode = (color(fill) as N).mul(cabinDay as N).mul(window).mul(strength);
 }
 
@@ -707,7 +708,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   let interiorMat: THREE.Material = s.interior!;
   if (o.interior !== undefined && q !== 'low') {
     const im = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.interior, roughness: 0.85, metalness: 0 }));
-    cabinFill(im, o.interior, 0.3);
+    cabinFill(im, o.interior, 0.42);
     const cw = o.cabin;
     if (cw && physical) {
       // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
@@ -727,12 +728,19 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     }
     owned.push(im); interiorMat = im;
   }
-  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.26);
+  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.36);
   if (physical) {
     seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).mul(near(0.5, 4)));
     // vinyl: broad sheen variation (panels stretched differently) over the fine grain
-    const sheen: N = mx_noise_float(positionLocal.mul(3.2)) as N;
-    let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.08));
+    const sheen: N = (mx_noise_float(positionLocal.mul(3.2)) as N).add((mx_noise_float(positionLocal.mul(9.5)) as N).mul(0.5));
+    // tuck-and-roll shading (hero rolls carry it in uv, see body.ts bench): each seam between rolls
+    // goes dark (cavity AO) and rougher, the crowns keep a soft sheen; rolls next to the seat-to-back
+    // crease sit in its shadow
+    const isRoll: N = step(float(1.5), uv().y as N);
+    const crown: N = uv().x as N, crease: N = clamp((uv().y as N).sub(2), float(0), float(1));
+    const seamAO: N = mix(float(0.32), float(1), smoothstep(float(-0.35), float(0.7), crown)).mul(float(1).sub(crease.mul(0.5)));
+    const ao: N = mix(float(1), seamAO, isRoll);
+    let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.1)).add(float(1).sub(seamAO).mul(isRoll).mul(0.25));
     let col: N = (color(o.seat ?? 0x5a4632) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
     const cw = o.cabin;
     if (cw) {
@@ -752,7 +760,8 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       col = mix(col, rubbed, clamp(worn, float(0), float(1))).mul(float(1).sub(cracks.mul(0.35)));
       rough = rough.sub(worn.mul(0.3));
     }
-    seat.colorNode = col; seat.roughnessNode = clamp(rough, float(0.18), float(0.85));
+    seat.colorNode = col.mul(ao); seat.roughnessNode = clamp(rough, float(0.18), float(0.9));
+    if (seat.emissiveNode) seat.emissiveNode = (seat.emissiveNode as N).mul(ao);
   }
   owned.push(seat);
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
@@ -824,7 +833,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
   // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
@@ -868,6 +877,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'needle': return 0xd2501a;
     case 'dome': return 0xe6e0d2;
     case 'meter': return 0x1a0806;
+    case 'satin': return 0xa9a7a2;
     case 'grille': return 0x0a0a0a;
     case 'interior': return 0x171310;
     case 'seat': return 0x4a3828;

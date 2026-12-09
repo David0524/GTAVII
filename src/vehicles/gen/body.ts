@@ -1057,12 +1057,25 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       // tuck-and-roll: each passenger's panel is a row of sewn rolls running across the seat, with a
       // plain bolster round it, piping along the cushion's front edge, a chrome side-trim on the back
       const rollR = 0.022;
+      // a soft sewn roll: a flattened cylinder (crown 55% of its half-width) so neighbours meet in a
+      // tight seam; uv carries the roll's shading terms for the seat material (uv.x: 1 at the crown,
+      // -1 in the seam; uv.y: 2 + how close the roll sits to the seat-to-back crease)
+      const roll = (crown: 'y' | '-z', crease: number) => {
+        const g0 = new THREE.CylinderGeometry(rollR, rollR, panelW, 16, 8).rotateZ(Math.PI / 2);
+        const p = g0.getAttribute('position'), uv = g0.getAttribute('uv');
+        for (let i = 0; i < p.count; i++) {
+          const c = crown === 'y' ? p.getY(i) / rollR : -p.getZ(i) / rollR;
+          uv.setXY(i, c, 2 + crease);
+          if (crown === 'y') p.setY(i, p.getY(i) * 0.55); else p.setZ(i, p.getZ(i) * 0.55);
+        }
+        return g0;
+      };
       for (const sx of [-1, 1]) {
         const x0 = sx * px;
         // rolls overlap (spacing < diameter) and sit sunk into the panel, so only their crowns show
         for (let k = 0; k < 11; k++) { // cushion rolls, front to back
           const z = back - 0.5 + 0.04 + k * 0.038;
-          b.add('seat', sagGeo(new THREE.CylinderGeometry(rollR, rollR, panelW, 12, 8).rotateZ(Math.PI / 2).translate(x0, belt - 0.165 - rollR * 0.55, z)), new THREE.Matrix4());
+          b.add('seat', sagGeo(roll('y', Math.max(0, (k - 7) / 3)).translate(x0, belt - 0.165 - rollR * 0.2, z)), new THREE.Matrix4());
         }
         // welted seams: piping down both sides of the panel on the cushion, and along the top of the
         // back's sewn panel, so the rolls read as stitched-in rather than moulded
@@ -1074,7 +1087,7 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
         const nB = Math.max(6, Math.round((hb - 0.1) / 0.038));
         for (let k = 0; k < nB; k++) { // back rolls, bottom to top, on the back's front face
           const yl = -hb / 2 + 0.05 + k * ((hb - 0.1) / (nB - 1));
-          b.add('seat', new THREE.CylinderGeometry(rollR, rollR, panelW, 12).rotateZ(Math.PI / 2).translate(0, yl, -0.065 + rollR * 0.55), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
+          b.add('seat', roll('-z', Math.max(0, 1 - k / 3)).translate(0, yl, -0.065 + rollR * 0.2), backM.clone().multiply(new THREE.Matrix4().makeTranslation(x0, 0, 0)));
         }
       }
       b.add('trim', new THREE.CylinderGeometry(0.008, 0.008, hw * 2, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, belt - 0.165, back - 0.53)); // piping
@@ -1121,8 +1134,13 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
       b.add('chrome', new THREE.CylinderGeometry(0.006, 0.007, 0.04, 8), new THREE.Matrix4().makeTranslation(sx * (hw + 0.03), belt + 0.02, zz));
     }
     for (const bz of [hip + 0.02, hip + 0.97]) if (bz < rearLimit - 0.2) for (const sx of [-1, 1]) {
-      b.box('trim', sx * 0.08, belt - 0.15, bz, 0.035, 0.012, 0.1);      // webbing tail
-      b.box('chrome', sx * 0.08, belt - 0.145, bz - 0.06, 0.04, 0.01, 0.05); // buckle plate
+      // lap belt: a webbing strap out of the seat crease, lying forward over the cushion, ending in a
+      // small dull tongue plate (5 x 2.5 cm) in a dark latch housing, tipped up against the roll
+      const cz = bz + 0.13, y0 = belt - 0.163;
+      b.add('interior', new THREE.BoxGeometry(0.036, 0.003, 0.11).translate(0, 0, -0.055).applyMatrix4(new THREE.Matrix4().makeRotationX(-0.12)), new THREE.Matrix4().makeTranslation(sx * 0.08, y0 + 0.004, cz));
+      const lm = new THREE.Matrix4().makeTranslation(sx * 0.08, y0 + 0.018, cz - 0.13).multiply(new THREE.Matrix4().makeRotationX(-0.5));
+      b.add('trim', new THREE.BoxGeometry(0.03, 0.01, 0.028), lm.clone());                                          // latch housing
+      b.add('satin', new THREE.BoxGeometry(0.025, 0.003, 0.05).translate(0, 0.001, -0.036), lm.clone());         // tongue plate
     }
     if (m.cls === 'taxi') {
       // fare meter on a stalk at the dash top, right of the cluster, its window facing the back seat,

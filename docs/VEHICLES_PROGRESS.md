@@ -1828,3 +1828,12 @@ Board: `shots/vehicles/interior_pass2.jpg`
 - **Floor and kick panels:** shoe scuffs (light streaks, dark smudges) on the lowest 12 to 30 cm of the interior surfaces, and a smooth pale heel patch worn into the mat under the driver's heel.
 - **Bancroft bench:** each passenger's panel sags about 1.2 cm, with the cushion box and rolls bent together. Welted piping runs down the panel edges on the cushion and the back, and across the top of the back panel.
 - **Known gaps:** no baked crease normals on the seats. The fill is a flat emissive floor, not GI. The kick-panel scuffs are subtle from the driver cam.
+
+### Interior pass 2b (oversight notes on pass 2)
+
+Board: `shots/vehicles/interior_pass2b.jpg`
+
+- **Lap belts:** a webbing strap comes out of the seat crease and lies forward over the cushion. It ends in a dark latch with a 5 × 2.5 cm tongue plate in a new `satin` slot (dull brushed metal, roughness 0.42), replacing the flat chrome tiles.
+- **Tuck-and-roll seats:** the rolls are flattened cylinders (crown height 55% of the half-width), so neighbouring rolls meet in tight seams. The rolls carry their shading in uv: uv.x gives crown versus seam, and uv.y = 2 + closeness to the seat-to-back crease. The seat material uses it to darken and roughen the seams, and to shadow the rolls next to the crease. The sheen breakup now runs at two scales.
+- **Cabin fill:** raised (interior 0.42, seats 0.36). Very dark trims now lean further toward a warm grey, so the cab's rear partition, money tray and bench back read by day.
+- **Still to do:** crease wrinkle normals, a night practical in the cab's rear, and a dim headliner.

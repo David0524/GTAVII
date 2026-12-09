@@ -13,6 +13,8 @@ export const SLOTS = [
   'gauge', 'needle', 'dome',
   // a cab's fare meter window (segment digits, lit while the engine runs)
   'meter',
+  // satin (brushed, dull) metal: belt tongue plates, small hardware that shouldn't mirror the sky
+  'satin',
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 
