@@ -117,3 +117,28 @@ export function fillSlip(t: string, who: string, minutes: number) {
   const h = Math.floor(minutes / 60) % 24, mm = String(Math.floor(minutes % 60)).padStart(2, '0');
   return t.replace(/\{who\}/g, who).replace(/\{time\}/g, `${((h + 11) % 12) + 1}:${mm} ${h < 12 ? 'A.M.' : 'P.M.'}`);
 }
+
+/** A pick-one call script (content/dialogue/call_<who>.json): lines with an optional `if` flag. */
+export interface CallScript { id: string; pick?: string; lines: { id: string; speaker?: string; text: string; if?: string; emotion?: string }[] }
+/**
+ * Pick one line per call: only lines whose `if` flag holds, through a shuffle-bag per script (every eligible line
+ * once before any repeats; never the same line twice running across a refill). `rand` 0..1.
+ */
+export class CallLines {
+  readonly scripts = new Map<string, CallScript>();
+  /** script → line ids left in this round, and the last line played */
+  readonly bags = new Map<string, { left: string[]; last: string | null }>();
+  load(list: readonly unknown[]) { for (const s of list as CallScript[]) if (s?.id && Array.isArray(s.lines)) this.scripts.set(s.id, s); return this.scripts.size; }
+  pick(script: string, flag: (f: string) => boolean, rand: () => number) {
+    const s = this.scripts.get(script); if (!s) return null;
+    const ok = s.lines.filter((l) => !l.if || flag(l.if)); if (!ok.length) return null;
+    const bag = this.bags.get(script) ?? { left: [], last: null };
+    bag.left = bag.left.filter((id) => ok.some((l) => l.id === id));
+    if (!bag.left.length) { bag.left = ok.map((l) => l.id); if (bag.left.length > 1 && bag.last) bag.left = bag.left.filter((id) => id !== bag.last); }
+    const id = bag.left.splice(Math.floor(rand() * bag.left.length), 1)[0];
+    bag.last = id; this.bags.set(script, bag);
+    return s.lines.find((l) => l.id === id)!;
+  }
+  serialize() { return Object.fromEntries(this.bags); }
+  restore(d: unknown) { this.bags.clear(); for (const [k, v] of Object.entries((d ?? {}) as Record<string, { left: string[]; last: string | null }>)) if (Array.isArray(v?.left)) this.bags.set(k, { left: [...v.left], last: v.last ?? null }); }
+}

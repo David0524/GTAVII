@@ -73,3 +73,21 @@ test('bail, the office, slips: a mission hook leaves a slip at the desk; calling
   r.g.setInCage('char.carl_mayhew', true); const s = JSON.parse(JSON.stringify(r.g.serialize()));
   const q = setup(); q.g.deserialize(s); assert.ok(q.g.cage.has('char.carl_mayhew')); assert.equal(q.g.slips.slips.length, 1);
 });
+
+test('info calls play one line: only lines whose flag holds, shuffle-bag (all before a repeat, never twice running)', () => {
+  const r = setup('char.delphine_moore'); know(r, 'char.rita_haines');
+  const rita = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/narrative/call_rita.json'), 'utf8'));
+  r.g.loadCallScripts([rita]);
+  const flags = new Set<string>(); r.g.bindTriggerState({ flag: (f) => flags.has(f) });
+  const eligible = rita.lines.filter((l: any) => !l.if).map((l: any) => l.id);
+  const seen: string[] = [];
+  for (let i = 0; i < eligible.length; i++) {
+    r.g.clock.clock.day += 2;
+    const c = r.g.phoneCall('ph.rita_haines', "What's the word at the bar?") as any;
+    assert.ok(c.ok, `call ${i}: ${c.reason}`); assert.equal(c.result.script, 'dlg.call_rita'); seen.push(c.result.lineId);
+    assert.ok(c.result.text.length > 0);
+  }
+  assert.deepEqual([...seen].sort(), [...eligible].sort(), 'every eligible line once before a repeat, none flag-gated');
+  r.g.clock.clock.day += 2; const next = (r.g.phoneCall('ph.rita_haines', "What's the word at the bar?") as any).result.lineId;
+  assert.notEqual(next, seen.at(-1), 'not the same line twice running');
+});

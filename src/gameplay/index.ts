@@ -27,7 +27,7 @@ import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
 import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type StoryEventKind, type PocketTable } from './meta/notebook';
-import { PhoneDirectory, SlipBox, fillSlip, DIME_CENTS, type CallContext, type CantCall } from './meta/phoneDirectory';
+import { PhoneDirectory, SlipBox, CallLines, fillSlip, DIME_CENTS, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -310,6 +310,7 @@ export class Gameplay {
     if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
     if ((c as any).pocketbook) this.loadPocketbook((c as any).pocketbook);
     if ((c as any).phone) this.loadPhone((c as any).phone);
+    if ((c as any).callScripts) this.loadCallScripts((c as any).callScripts);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
     this.budget = COMBAT_BUDGET[opts.quality] ?? COMBAT_BUDGET.high;
     this.world = new BoxWorld();
@@ -660,6 +661,8 @@ export class Gameplay {
   // ------------------------------------------------------------------ the 1974 phone (meta/phoneDirectory.ts; narrative content/ui/phone.json)
   readonly phoneDir = new PhoneDirectory();
   readonly slips = new SlipBox();
+  readonly callLines = new CallLines();
+  loadCallScripts(list: readonly unknown[]) { return this.callLines.load(list); }
   /** contacts in the cage tonight (bail.post, favor.cage): an event state the engine or a mission sets */
   readonly cage = new Set<string>();
   /** the last plate the player looked at or noted (favor.run_plate) */
@@ -703,7 +706,13 @@ export class Gameplay {
         const jailed = [...this.cage][0]!;
         this.cage.delete(jailed); this.emit('relationship', { a: x.lead, b: jailed, delta: 2, reason: 'bail' }); out.bailed = jailed; break;
       }
-      case 'info': this.emit('notice', { kind: 'phoneScript', script: e.script, who: e.who }); out.script = e.script; break;
+      case 'info': {
+        // pick one eligible line (its `if` flag holds) through the script's shuffle-bag; play only that line
+        const l = this.callLines.pick(e.script, (f) => !!this.triggerState.flag?.(f), () => this.rng.next());
+        if (!l) { out.line = this.phoneDir.content.noAnswer?.default; break; }
+        this.emit('notice', { kind: 'phoneScript', script: e.script, lineId: l.id, speaker: l.speaker ?? who, text: l.text, channel: 'phone', voiced: false });
+        Object.assign(out, { script: e.script, lineId: l.id, speaker: l.speaker ?? who, text: l.text }); break;
+      }
       case 'messages': out.slips = this.slips.read(x.lead, e.channel); break;
       default: out.unknown = (e as { effect?: string }).effect;
     }
@@ -3905,7 +3914,7 @@ export class Gameplay {
   serialize(): SaveV3 {
     const health: Record<string, unknown> = {};
     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage] }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
   }
   deserialize(raw: unknown) {
     const s = migrate(raw);
@@ -3916,7 +3925,7 @@ export class Gameplay {
     this.collectibles.restore((s as any).collected);
     this.randomEvents.restore((s as any).randomEvents, this.realPlayS);
     this.pocketbook.restore((s as any).notebook);
-    { const ph = (s as any).phone; this.phoneDir.restore(ph?.dir); this.slips.restore(ph?.slips); this.cage.clear(); for (const c of ph?.cage ?? []) this.cage.add(c); }
+    { const ph = (s as any).phone; this.phoneDir.restore(ph?.dir); this.slips.restore(ph?.slips); this.callLines.restore(ph?.bags); this.cage.clear(); for (const c of ph?.cage ?? []) this.cage.add(c); }
     this.permits.clear(); this.permitRefused.clear();
     this.luxOwned.clear(); this.tenancy.clear();
     for (const [l, a] of Object.entries(((s as any).luxury?.owned ?? {}) as Record<string, string[]>)) this.luxOwned.set(l, new Set(a));
