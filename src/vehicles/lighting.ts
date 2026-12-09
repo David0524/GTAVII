@@ -136,7 +136,7 @@ export interface LightCandidate {
   /** Rear lamp glow position (null when no brake/tail light is on). */
   rear: { pos: THREE.Vector3; brake: boolean; reverse?: boolean } | null;
   /** Dome lamp inside the cabin (a door open, or switched on): a small warm fill. */
-  dome?: { pos: THREE.Vector3 } | null;
+  dome?: { pos: THREE.Vector3; scale?: number } | null;
   /** Instrument panel lit (player's car only): a faint green spill on the cowl and the driver. */
   dash?: { pos: THREE.Vector3 } | null;
   /** Rotating beacon (police / ambulance / fire): position, colour and the beam's current heading (rad). */
@@ -251,7 +251,7 @@ export class CarLightPool {
     for (const c of order) {
       if (!c.dome || di >= this.domes.length) continue;
       const p = this.domes[di++];
-      p.position.copy(c.dome.pos); p.color.setHex(0xffe0b0); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+      p.position.copy(c.dome.pos); p.color.setHex(0xffe0b0); p.intensity = this.domeIntensity * (c.dome.scale ?? 1) * (0.25 + 0.75 * groundLightLevel());
     }
     // a spare dome slot lights the player's instrument spill (only seen from the driver's seat)
     for (const c of order) {

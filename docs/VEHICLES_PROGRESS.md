@@ -1837,3 +1837,16 @@ Board: `shots/vehicles/interior_pass2b.jpg`
 - **Tuck-and-roll seats:** the rolls are flattened cylinders (crown height 55% of the half-width), so neighbouring rolls meet in tight seams. The rolls carry their shading in uv: uv.x gives crown versus seam, and uv.y = 2 + closeness to the seat-to-back crease. The seat material uses it to darken and roughen the seams, and to shadow the rolls next to the crease. The sheen breakup now runs at two scales.
 - **Cabin fill:** raised (interior 0.42, seats 0.36). Very dark trims now lean further toward a warm grey, so the cab's rear partition, money tray and bench back read by day.
 - **Still to do:** crease wrinkle normals, a night practical in the cab's rear, and a dim headliner.
+
+### Interior pass 2c (oversight notes on 2b)
+
+Board: `shots/vehicles/interior_pass2c.jpg`. The first three frames are from the real game build (engine b3528045 with this branch's vehicles), at 21:40 at Madison Square.
+
+- **Buckles:** a rounded latch housing (RoundedBoxGeometry) with a black press button and the tongue slot. The satin tongue is 5 × 2.5 cm, with a cut-out window and a 15° bend. The webbing's root is buried 4 cm down in the seat-to-back crease, so it rises out of the seam and lies over the roll crowns.
+- **Plain vinyl:** the bolsters, centre strip and front lip carry the same seam and crease shading as the rolls (uv-encoded, darkening at the welted panel edges and the crease). Seat albedo is capped at 0.75 sRGB, so cream holds its detail in sun.
+- **Cab rear:**
+  - The partition has bright metal edges on its lower panel, and the money tray has a raised lip.
+  - The rear face of the front bench uses wide, flattened pleats with seam AO.
+  - At night, when the player's cab has its engine on, a dim practical (0.22 of the dome lamp, 45 cm behind the dome point) lights the compartment. It takes a dome slot: on Medium, that slot also serves the dash spill.
+  - The blurred blocks in the partition glass are the real view through the partition and windshield.
+- **Column:** a turned lathe column (flared boot, ribbed collar, shroud stopping short of the hub). A turn-signal stalk with a black tip, and a tapered shift lever with a larger knob.
