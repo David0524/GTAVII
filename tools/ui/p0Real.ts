@@ -67,7 +67,8 @@ const cam = async (tag: string) => { const r = await ev(page, `const T = window.
     await cam('cam heat'); await shot('4_heat', { heat, h });
     // 4. outcome card after a beat (the HUD's own entry point; the payload a mission end sends)
     await ev(page, `window.__T74.ui.hud.mcard.show({ result: 'passed', title: 'Walk with Mayhew', cash: 40, lines: [{ label: 'Paid', value: '$40' }, { label: 'Mayhew', value: 'Owes you one' }] });`);
-    await page.waitForTimeout(2200);
+    await page.waitForFunction(() => { const c = document.querySelector('.u-mcard .cash'); return !c || c.textContent === '$40.00'; }, null, { timeout: 30_000, polling: 250 }).catch(() => {});
+    await page.waitForTimeout(300);
     await shot('5_outcome', 'missionEnd passed');
     await page.waitForTimeout(6000);
     // 5. pause → Pocketbook

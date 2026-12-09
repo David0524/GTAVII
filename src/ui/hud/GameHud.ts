@@ -253,7 +253,7 @@ export class GameHud {
       // GTA VI's readout: the gun itself (engine itemThumb; the drawn icon until it lands), rounds in it / rounds on you
       const art = this.q('.u-weapon .art');
       if (art.dataset.item !== w.id) { art.innerHTML = icon('weapon', 40); hydrateItemArt(this.host, art, w.id); }
-      this.set('.u-weapon .nm', esc(w.name.replace(/\s*".*?"/, '')));
+      this.set('.u-weapon .nm', esc(w.name.replace(/\s*["“][^"”]*["”]/, '')));
       this.set('.u-weapon .ld', w.ammo ? String(w.ammo.loaded) : '');
       this.set('.u-weapon .sp', w.ammo ? `/ ${w.ammo.spare}` : '');
       const cs = this.q('.u-conceal'); const lbl = { hidden: 'Hidden', printing: 'Printing', visible: 'In plain sight' }[w.state];
