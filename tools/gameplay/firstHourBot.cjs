@@ -380,6 +380,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           await p.keyboard.up('w');
           for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
           if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
+          if (!ok) {
+            // blocked at the threshold (no door-open in the binding, 2026-12-09): FAIL logged by this step; carry on 1 m inside by debug
+            await step(`${o.mission} door blocked`, false, `${notes}; walked into the doorway and stopped short`, { owner: 'interiors+engine (door cannot be opened)' });
+            await ev((d) => { const T = window.__T74, P = T.player.pos, L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1; T.player.teleport(d[0] + (d[0] - P.x) / L * 1.0, P.y, d[1] + (d[1] - P.z) / L * 1.0, T.player.heading ?? 0); }, door);
+            for (let k = 0; k < 5 && !ok; k++) { await sleep(1000); ok = await advanced(); }
+            notes += ok ? '; placed 1 m inside by debug (bot fallback)' : '; still not inside after debug placement';
+          }
         }
         if (!ok) notes += '; not inside';
         break;
