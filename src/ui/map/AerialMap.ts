@@ -9,7 +9,7 @@ import { landmarks } from './landmarkData';
 import { FoldingMap } from './FoldingMap';
 import { LabelPlacer, type Box } from './labels';
 import { CATEGORIES, type Category } from './places';
-import { PLAYABLE_CORE, inPlayable } from '../../shared/bounds';
+import { PLAYABLE, inPlayable } from '../../shared/bounds';
 import { playablePath } from './playablePath';
 import { iconSprite, spritePad, LANDMARK_ICON, type IconName } from '../icons';
 import { F_UI, F_COND } from '../fonts';
@@ -39,9 +39,9 @@ function loadRegion(baseUrl: string) { regionP ??= fetch(`${baseUrl}map/region.j
 const REGION_VIEW = { minX: -7200, maxX: 6200, minZ: -8600, maxZ: 5200 };
 /** The bake covers the playable sheet plus this margin (tools/ui/mapAerial.ts default); the pyramid is padded past it. */
 const BAKE_PAD = 120;
-/** What the aerial bake actually covers: the core sheet (the Grand Central annex came later and is not in the bake yet; it
- *  shows in the regional view). The open zoom and the pan limit use this, so the sheet always fills the view. */
-const BAKED = PLAYABLE_CORE;
+/** What the aerial bake covers: the whole playable area, the Grand Central annex included (re-baked 2026-12-09,
+ *  tools/ui/mapAerial.ts --bounds -1412,-1875,590,212). The open zoom and the pan limit use this, so the sheet fills the view. */
+const BAKED = PLAYABLE;
 /** The bake's picture stops at the core's edge (BAKE_PAD is grid padding, not imagery): the sheet view hugs the picture. */
 const SHEET_PAD = 0;
 const WATER = '#0b1013', LAND = '#2b2925', SHORE = 'rgba(242,237,227,.22)';
