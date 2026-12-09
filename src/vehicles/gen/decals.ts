@@ -322,7 +322,7 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
 export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other'): { group: THREE.Group; lit: THREE.Material[]; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
-  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Material[] = [];
+  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Material[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
     const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : seed;
     const { c, emissive } = draw(a.kind, s);
@@ -332,13 +332,16 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
     if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = practical ? 0.55 : 0.0; if (!practical) lit.push(m); }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
+    geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
     mesh.renderOrder = 2;
     group.add(mesh);
     mats.push(m); texs.push(tex);
   }
-  return { group, lit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); } };
+  // geometries are tracked here, not found by walking the group: door lettering is re-parented onto
+  // the door pivots (Vehicle), so a group walk missed those and leaked them
+  return { group, lit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); for (const g of geos) g.dispose(); } };
 }
 
 /**

@@ -302,7 +302,7 @@ export class Vehicle implements Lightable {
       badge.position.copy(ax).multiplyScalar(0.0165);
       badge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ax);
       this.steerPivot.add(badge);
-      this.hornBadge = { tex: bt, mat: bm };
+      this.hornBadge = { tex: bt, mat: bm, geo: badge.geometry };
     }
     g0.doors.forEach((d, i) => {
       const pivot = new THREE.Group();
@@ -703,6 +703,13 @@ export class Vehicle implements Lightable {
   get stash(): Trunk | null { return this.upgrades.includes('hiddenCompartment') ? (this._stash ??= { capacity: 4, items: [] }) : null; }
   private _stash: Trunk | null = null;
   private cbWhip: THREE.Mesh | null = null;
+  /** Remove the CB whip and free it (geometry and material of the whip and its loading coil). */
+  private setCbWhip(on: false) {
+    if (on || !this.cbWhip) return;
+    this.cbWhip.removeFromParent();
+    this.cbWhip.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.cbWhip = null;
+  }
   private applyModVisuals() {
     this.mats.u.tint.value = this.upgrades.includes('tintedGlass') ? 1 : 0;
     const cb = this.upgrades.includes('cbRadio');
@@ -717,7 +724,7 @@ export class Vehicle implements Lightable {
       whip.castShadow = true;
       this.object.add(whip);
       this.cbWhip = whip;
-    } else if (!cb && this.cbWhip) { this.cbWhip.removeFromParent(); this.cbWhip.geometry.dispose(); this.cbWhip = null; }
+    } else if (!cb && this.cbWhip) this.setCbWhip(false);
   }
 
   /**
@@ -1467,7 +1474,7 @@ export class Vehicle implements Lightable {
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
-  private hornBadge: { tex: THREE.Texture; mat: THREE.Material } | null = null;
+  private hornBadge: { tex: THREE.Texture; mat: THREE.Material; geo: THREE.BufferGeometry } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
@@ -1880,7 +1887,9 @@ export class Vehicle implements Lightable {
     this.decals.dispose();
     this.mats.dispose();
     this.beaconMat?.dispose();
-    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); }
+    if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); this.hornBadge.geo.dispose(); }
+    this.scuffs.geometry.dispose();
+    this.setCbWhip(false);
     for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
