@@ -244,3 +244,23 @@ test('melee lock-on steps in: a swing at a gunman 1.6 m off (where bodies stop) 
   r.step(1.5); a.pos[0] = 0; a.pos[2] = -3.0; r.g.meleeAttack('light');
   assert.equal(lunges.length, 1, 'no lunge at 3 m');
 });
+
+test('a melee fight anchored on the player in a small room: every target spawns inside the room with him', () => {
+  const r = rig(); const W = r.g.world;
+  // a 4 x 4 m hotel room around the player
+  W.add({ id: 'n', c: [0, 1.5, -2.1], h: [2.2, 1.5, 0.1], yaw: 0, material: 'brick' });
+  W.add({ id: 's', c: [0, 1.5, 2.1], h: [2.2, 1.5, 0.1], yaw: 0, material: 'brick' });
+  W.add({ id: 'e', c: [2.1, 1.5, 0], h: [0.1, 1.5, 2.2], yaw: 0, material: 'brick' });
+  W.add({ id: 'w', c: [-2.1, 1.5, 0], h: [0.1, 1.5, 2.2], yaw: 0, material: 'brick' });
+  r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] } as any, [0, 0, 0], 0);
+  const ags = [...r.g.ai.agents.values()];
+  assert.equal(ags.length, 2);
+  for (const a of ags) assert.ok(Math.abs(a.pos[0]) < 2 && Math.abs(a.pos[2]) < 2, `inside, got ${a.pos.map((v) => v.toFixed(2))}`);
+  // and in a corridor running away from him, they come down the corridor, in front
+  const q = rig(); const W2 = q.g.world;
+  W2.add({ id: 'l', c: [-1.0, 1.5, -6], h: [0.1, 1.5, 8], yaw: 0, material: 'brick' });
+  W2.add({ id: 'rr', c: [1.0, 1.5, -6], h: [0.1, 1.5, 8], yaw: 0, material: 'brick' });
+  W2.add({ id: 'back', c: [0, 1.5, 1.2], h: [1.2, 1.5, 0.1], yaw: 0, material: 'brick' });
+  q.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] } as any, [0, 0, 0], 0);
+  for (const a of q.g.ai.agents.values()) assert.ok(Math.abs(a.pos[0]) < 1 && a.pos[2] < -1.5, `down the corridor, got ${a.pos.map((v) => v.toFixed(2))}`);
+});
