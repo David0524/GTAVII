@@ -2327,3 +2327,11 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Bending the stitched neck band's normals outward: the band lit up as a collar, ΔE 18.
   - Trimming the ICT neck 15 mm higher: 40–81 open edges.
 - **Seam tone.** Albertine's front ΔE is 6.6 (from 7.2), so she still fails (todo). Her side flaps under the jaw (the ICT neck band) are still open. Mei-lin reads 28.7 on 4 probes, also todo.
+
+### Engine seam P0 and hair locks (2026-12-09)
+- **Engine b7c9e1b5 seam report.** The seam test passes on a clean b7c9e1b5 checkout, both alone and merged with 09e828e5: Marjorie, Mi-sook and Odessa 0. The engine head carries our current heads (byte-identical). The failure came from the test reusing any dev server on :5788, including one from another checkout. Fixed in a157b167: the test reuses a server only if its served seamCheck.ts matches the checkout's own.
+- **Hair locks (board 107).** Oversight decided: layered cards, starting with Cho, no shells.
+  - `tools/characters/hair_locks.py` takes the 4 tallest single strand-lock cards from MakeHuman CC0 bob01's texture (connected components of its alpha). It writes them in our strand-texture layout: 4 variants, root at the top, R brightness, G root-to-tip, A coverage.
+  - `?locks` draws our procedural cards with those locks, with no thin-strand ribbons and no MakeHuman shells.
+  - Result: black hair (Mi-sook) reads as hair. Grey and brown still show card edges, and the set-curls layout sprays outward.
+  - Next: a dedicated set generator for Cho (short rows of cards lying close to the head, rolled ends, a pinned bun under the pillbox) on this lock texture.
