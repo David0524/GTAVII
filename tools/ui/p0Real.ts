@@ -39,6 +39,8 @@ await withServer(async (base) => {
     // 2. combat: a handgun from the build's catalogue, equipped and aimed; the readout shows
     const armed = await ev(page, `const T = window.__T74, g = T.gameplay.g, H = T.ui.cinema.host, lead = H.player().lead;
       for (const id of ['item.revolver_service', 'item.snub', 'item.pump', 'item.knife']) { try { g.giveItem(lead, id, 1); } catch {} }
+      for (const it of H.inventory().items.filter((i) => i.kind === 'weapon')) { const d = g.reg.items.get(it.id), wid = d?.weapon; if (!wid) continue; const w = g.reg.weapon(wid);
+        if (w.ammo) { g.giveItem(lead, w.ammo, 24); g.inv.ensure(lead).loaded.set(wid, w.magazine ?? 6); } }
       const guns = H.inventory().items.filter((i) => i.kind === 'weapon');
       const gun = guns.find((w) => /revolver|snub|pistol/.test(w.id)) ?? guns[0];
       const ok = gun ? (g.equip(gun.id) || g.equip(gun.id.replace(/^item\./, 'weapon.'))) : false;
@@ -48,6 +50,8 @@ await withServer(async (base) => {
     await ev(page, `window.__T74.ui.show('weapons');`); await page.waitForTimeout(2500);
     await shot('3_wheel', 'wheel open');
     await page.keyboard.press('Escape').catch(() => {}); await ev(page, `const T = window.__T74; T.ui.hub?.hide?.(); document.querySelector('.u-weapons')?.dispatchEvent(new Event('close'));`); await page.waitForTimeout(1500);
+    log.push('after wheel ' + await page.evaluate(() => JSON.stringify({ body: document.body.className, modal: [...document.querySelectorAll('.u-weapons, .t74-modal, [class*="u-"]')].filter((e) => getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > innerWidth * .9 && e.getBoundingClientRect().height > innerHeight * .9).map((e) => e.className.slice(0, 60)), canvasFilter: (document.querySelector('canvas') as HTMLCanvasElement | null)?.style.filter ?? '', backdrop: (document.querySelector('#backdrop') as HTMLElement | null)?.style.cssText.slice(0, 80) ?? '' })));
+    console.log(name, 'after wheel', log[log.length - 1]);
     // 3. heat: a shot fired in the open, through gameplay's own crime → witnesses → police; then a dispatch line
     // a witness got to a call box: gameplay's own report path (file → radio → units planned), so the heat is the game's
     const heat = await ev(page, `const T = window.__T74, g = T.gameplay.g, P = g.policeSys, me = g.player, at = me ? (g.actors.get(me.id)?.pos() ?? [0, 0, 0]) : [0, 0, 0];
