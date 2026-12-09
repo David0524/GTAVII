@@ -286,6 +286,40 @@ function geom(m: MeshArrays) {
 
 /** Gallery placeholder for an art slot: a canvas card (poster / menu / sign / photo / notice) with a title. */
 const artCache = new Map<string, THREE.Texture>();
+/** Gallery stand-in portrait for a WANTED / MISSING sheet: a drawn adult face (seeded, invented), front-on against a
+ *  height chart, printed as newspaper halftone dots. No real people. */
+function mugshot(seed: string, w: number, h: number, face?: ArtText['face']): HTMLCanvasElement {
+  let s0 = 0; for (const ch of seed) s0 = (s0 * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { s0 = (Math.imul(s0, 1103515245) + 12345) >>> 0; return (s0 >>> 8) / 16777216; };   // imul: a plain multiply overflows 2^53 and every seed collapses
+  const src = document.createElement('canvas'); src.width = w; src.height = h; const g = src.getContext('2d')!;
+  g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#555'; g.lineWidth = Math.max(1, h / 120); g.fillStyle = '#444'; g.font = `${Math.round(h / 16)}px Helvetica, sans-serif`;
+  for (let i = 0; i < 6; i++) { const y = h * (0.12 + i * 0.13); g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); g.fillText(`${6 - Math.floor(i / 2)}'${i % 2 ? '6' : '0'}`, 2, y - 2); }
+  const fem = face?.sex === 'f', cx = w / 2, cy = h * 0.46, fw = w * ((fem ? 0.18 : 0.2) + rnd() * 0.04), fh = h * (0.25 + rnd() * 0.03), skin = (face?.tone === 'dark' ? 95 : face?.tone === 'medium' ? 150 : 190) + Math.floor(rnd() * 20), sk = `rgb(${skin},${skin},${skin})`;
+  g.fillStyle = '#2a2a2a'; g.fillRect(cx - w * 0.38, cy + fh * 0.9, w * 0.76, h);   // shoulders, jacket
+  g.fillStyle = '#e8e8e8'; g.beginPath(); g.moveTo(cx - fw * 0.55, cy + fh * 0.9); g.lineTo(cx, cy + fh * 1.35); g.lineTo(cx + fw * 0.55, cy + fh * 0.9); g.fill();   // open collar
+  g.fillStyle = sk; g.fillRect(cx - fw * 0.42, cy + fh * 0.5, fw * 0.84, fh * 0.55);   // neck
+  g.beginPath(); g.ellipse(cx - fw * 1.0, cy, fw * 0.16, fh * 0.2, 0, 0, Math.PI * 2); g.ellipse(cx + fw * 1.0, cy, fw * 0.16, fh * 0.2, 0, 0, Math.PI * 2); g.fill();   // ears
+  g.beginPath(); g.ellipse(cx, cy, fw, fh, 0, 0, Math.PI * 2); g.fill();
+  const hair = Math.floor(rnd() * 70); g.fillStyle = `rgb(${hair},${hair},${hair})`;
+  const style = fem ? 1 : face?.tone === 'dark' ? 2 : Math.floor(rnd() * 2) * 0;
+  g.beginPath(); g.ellipse(cx, cy - fh * 0.55, fw * 1.04, fh * (style === 2 ? 0.75 : 0.55), 0, Math.PI, Math.PI * 2); g.fill();
+  if (style === 1) { g.fillRect(cx - fw * 1.08, cy - fh * 0.6, fw * 0.25, fh * 1.3); g.fillRect(cx + fw * 0.83, cy - fh * 0.6, fw * 0.25, fh * 1.3); }   // long hair
+  if (style === 2) g.fillRect(cx - fw * 1.0, cy - fh * 0.6, fw * 2.0, fh * 0.25);   // afro / full
+  const ey = cy - fh * 0.08; g.fillStyle = '#1a1a1a';
+  for (const sx of [-1, 1]) { g.fillRect(cx + sx * fw * 0.42 - fw * 0.2, ey - fh * 0.2, fw * 0.4, fh * 0.06); g.beginPath(); g.ellipse(cx + sx * fw * 0.42, ey, fw * 0.12, fh * 0.06, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = `rgb(${skin - 60},${skin - 60},${skin - 60})`; g.lineWidth = Math.max(1.5, w / 60); g.beginPath(); g.moveTo(cx, ey + fh * 0.05); g.lineTo(cx - fw * 0.1, cy + fh * 0.3); g.lineTo(cx + fw * 0.08, cy + fh * 0.32); g.stroke();   // nose
+  g.fillStyle = `rgb(${skin - 70},${skin - 70},${skin - 70})`; g.fillRect(cx - fw * 0.32, cy + fh * 0.5, fw * 0.64, fh * 0.07);   // mouth
+  if (!fem && (face?.mustache ?? rnd() < 0.3)) { g.fillStyle = `rgb(${hair},${hair},${hair})`; g.fillRect(cx - fw * 0.38, cy + fh * 0.4, fw * 0.76, fh * 0.08); }   // mustache
+  if (fem) { g.fillStyle = `rgb(${skin - 90},${skin - 90},${skin - 90})`; g.fillRect(cx - fw * 0.3, cy + fh * 0.5, fw * 0.6, fh * 0.08); }   // darker lips
+  const sh = g.createLinearGradient(cx - fw, 0, cx + fw, 0); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = sh; g.beginPath(); g.ellipse(cx, cy, fw, fh, 0, 0, Math.PI * 2); g.fill();
+  // halftone: sample luminance on a grid, print black dots sized by darkness on newsprint
+  const img = g.getImageData(0, 0, w, h).data, out = document.createElement('canvas'); out.width = w; out.height = h; const o = out.getContext('2d')!;
+  o.fillStyle = '#e8e4d8'; o.fillRect(0, 0, w, h); o.fillStyle = '#141414';
+  const step = Math.max(3, Math.round(w / 58));
+  for (let y = step / 2; y < h; y += step) for (let x = (Math.round(y / step) % 2) * step / 2; x < w; x += step) { const i = (Math.floor(y) * w + Math.floor(x)) * 4, l = (img[i] + img[i + 1] + img[i + 2]) / 765, r = (step * 0.62) * Math.sqrt(1 - l); if (r > 0.3) { o.beginPath(); o.arc(x, y, r, 0, Math.PI * 2); o.fill(); } }
+  return out;
+}
 function textCard(t: ArtText, aspect: number): THREE.Texture {
   // gallery stand-in for an exact-text art slot (src/interiors/artText.ts): the same words the art pack renders, legible
   const H = 512, W = Math.max(64, Math.min(1400, Math.round(H * aspect)));
@@ -298,7 +332,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   if (t.kind === 'wanted') {
     fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
     const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
-    g.fillStyle = '#9a9488'; g.fillRect(px0, py0, pw, ph); g.fillStyle = '#3a3630'; g.beginPath(); g.ellipse(W / 2, py0 + ph * 0.42, pw * 0.24, ph * 0.26, 0, 0, Math.PI * 2); g.fill(); g.fillRect(W / 2 - pw * 0.36, py0 + ph * 0.7, pw * 0.72, ph * 0.3);
+    g.drawImage(mugshot(t.title + lines.join('|'), Math.round(pw), Math.round(ph), t.face), px0, py0);
     g.fillStyle = '#1a1612'; let y = py0 + ph + H * 0.03;
     for (const l of lines) { fit(l, W * 0.9, H * 0.058, 'bold PXpx Courier New, monospace'); g.fillText(l, W / 2, y); y += H * 0.068; }
   } else if (t.kind === 'map') {
@@ -308,7 +342,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
     g.fillStyle = 'rgba(200,60,40,0.16)'; g.fillRect(W * 0.15, H * 0.34, W * 0.48, H * 0.42);
     fit(t.title, W * 0.9, H * 0.07, 'bold PXpx Helvetica, sans-serif'); g.fillStyle = '#1a1612'; g.fillText(t.title, W / 2, H * 0.025);
     g.font = `bold ${Math.round(H * 0.04)}px Helvetica, sans-serif`; lines.forEach((l, i) => { if (i < 3) g.fillText(l, W * 0.06 + g.measureText(l).width / 2 + 4, H * (0.215 + i * 0.28)); else g.fillText(l, W * (0.15 + (i - 3) * 0.24), H * 0.9); });
-    let h = 7; for (let i = 0; i < 18; i++) { h = (h * 1103515245 + 12345) >>> 0; const x = W * (0.1 + ((h >>> 8) % 1000) / 1250), y = H * (0.2 + ((h >>> 18) % 1000) / 1400); g.fillStyle = ['#c82a1a', '#1a4ac8', '#e8c020', '#1a8a3a'][i % 4]; g.beginPath(); g.arc(x, y, H * 0.014, 0, Math.PI * 2); g.fill(); }
+    let h = 7; for (let i = 0; i < 18; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; const x = W * (0.1 + ((h >>> 8) % 1000) / 1250), y = H * (0.2 + ((h >>> 18) % 1000) / 1400); g.fillStyle = ['#c82a1a', '#1a4ac8', '#e8c020', '#1a8a3a'][i % 4]; g.beginPath(); g.arc(x, y, H * 0.014, 0, Math.PI * 2); g.fill(); }
   } else {
     const flyer = t.kind === 'flyer';
     fit(t.title, W * 0.88, H * (flyer ? 0.14 : 0.09), flyer ? 'bold PXpx Impact, Helvetica, sans-serif' : 'bold PXpx Courier New, monospace'); g.fillText(t.title, W / 2, H * 0.07);
