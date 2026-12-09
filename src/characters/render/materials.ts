@@ -281,7 +281,8 @@ export function hairStrands(): THREE.Texture {
     const base = typeof import.meta !== 'undefined' && (import.meta as any).env?.BASE_URL ? (import.meta as any).env.BASE_URL : '/';
     // ?locks: authored strand locks (tools/characters/hair_locks.py, MakeHuman CC0 bob01) in place of our synthetic strands
     const LOCKS = typeof location !== 'undefined' && /[?&]locks/.test(location.search);
-    strandTex = new THREE.TextureLoader().load(`${base}characters/${LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
+    const CL = typeof location !== 'undefined' && location.search.includes('clumps');
+    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
     strandTex.colorSpace = THREE.NoColorSpace; strandTex.anisotropy = 4;
     strandTex.wrapS = THREE.ClampToEdgeWrapping; strandTex.wrapT = THREE.ClampToEdgeWrapping;
     strandTex.minFilter = THREE.LinearMipmapLinearFilter; strandTex.generateMipmaps = true;
