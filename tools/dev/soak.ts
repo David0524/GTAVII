@@ -38,6 +38,23 @@ try {
     await w(4000); for (let i = 0; i < 60 && T.screen !== 'play'; i++) { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } await w(1000); }
   });
   prog('in play');
+  // GEOTRACK=1: tag every geometry with the scene path it was added under, mark dispose(), and report the ones that left
+  // the scene undisposed (grouped by owner, with their CPU bytes) — the batch 8 "geometries +2/min, objects flat" hunt
+  const track = process.env.GEOTRACK === '1';
+  if (track) await page.evaluate(() => {
+    const T = (window as any).__T74;
+    let o3 = Object.getPrototypeOf(T.scene); while (o3 && !(Object.hasOwn(o3, 'add') && Object.hasOwn(o3, 'traverse'))) o3 = Object.getPrototypeOf(o3);
+    let mesh: any; T.scene.traverse((o: any) => { if (!mesh && o.isMesh && o.geometry) mesh = o; });
+    let bg = Object.getPrototypeOf(mesh.geometry); while (bg && !Object.hasOwn(bg, 'setAttribute')) bg = Object.getPrototypeOf(bg);
+    const seen = new Map<any, { tag: string; t: number }>(), G = { seen, disposed: new WeakSet() };
+    (window as any).__geo = G;
+    const path = (o: any) => { const n: string[] = []; for (let p = o, k = 0; p && k < 4; p = p.parent, k++) n.push(p.name || p.type); return n.reverse().join('/'); };
+    const stamp = (root: any, via: string) => root.traverse((o: any) => { if (o.geometry && !seen.has(o.geometry)) seen.set(o.geometry, { tag: `${via}${path(o)}`, t: performance.now() }); });
+    const add = o3.add; o3.add = function (...objs: any[]) { const r = add.apply(this, objs); for (const ob of objs) if (ob?.traverse) stamp(ob, ''); return r; };
+    const dis = bg.dispose; bg.dispose = function () { G.disposed.add(this); return dis.call(this); };
+    (window as any).__geoStamp = () => stamp(T.scene, '');
+    stamp(T.scene, 'pre:');
+  });
   // CYCLE=1: hop round the same four spots (picked on the first lap), so caches that only fill on new ground plateau
   // and anything still climbing is a leak
   const cycle = process.env.CYCLE === '1', spots: { x: number; y: number; z: number }[] = [];
@@ -72,6 +89,20 @@ try {
     });
     // performance.memory counts typed-array backing stores too (what the first-hour bot reads); CDP's heap does not
     const pm = await page.evaluate(() => { const T = (window as any).__T74; return { pm: ((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576, full: T.world?.stats?.full ?? -1 }; });
+    if (track) {
+      const g = await page.evaluate(() => {
+        const G = (window as any).__geo, T = (window as any).__T74; (window as any).__geoStamp();
+        const live = new Set<any>(); T.scene.traverse((o: any) => { if (o.geometry) live.add(o.geometry); });
+        const by: Record<string, { n: number; kb: number }> = {}; let n = 0, kb = 0;
+        for (const [geo, v] of G.seen) {
+          if (live.has(geo) || G.disposed.has(geo)) continue;
+          let b = geo.index?.array?.byteLength ?? 0; for (const a of Object.values(geo.attributes) as any[]) b += a.array?.byteLength ?? 0;
+          const key = v.tag.replace(/[0-9a-f]{6,}|\d+(_\d+)*/g, '#'); const e = (by[key] ??= { n: 0, kb: 0 }); e.n++; e.kb += b / 1024; n++; kb += b / 1024;
+        }
+        return { n, mb: +(kb / 1024).toFixed(1), top: Object.entries(by).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([k, v]) => `${v.n}×${k} ${(v.kb / 1024).toFixed(1)}MB`) };
+      });
+      console.error(`  orphans ${g.n} (${g.mb} MB): ${g.top.join(' | ')}`);
+    }
     return { min, heapMB: +(heap / 1048576).toFixed(1), pmMB: +pm.pm.toFixed(1), fullChunks: pm.full, ...s };
   };
   const t0 = Date.now();
