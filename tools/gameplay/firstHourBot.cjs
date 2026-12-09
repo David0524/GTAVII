@@ -291,6 +291,23 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
 
   // ------------------------------------------------------------------ the hour
   let crashed = null; p.on('crash', () => { crashed = `page crashed at ${el().toFixed(0)} s`; });
+  // narrative's review log: every line the player is shown (and each choice picked), as the mission runtime says it
+  const linesFile = path.join(OUT, 'lines.jsonl'); try { fs.writeFileSync(linesFile, ''); } catch {}
+  const wrapLines = () => ev(() => { const m = window.__T74?.missions;
+    // the voice clip (audio.dialogue.play) and horns (audio.vehicles.horn): when each clip ran, and every horn's time
+    const A = window.__T74.audio; window.__horns = window.__horns ?? [];
+    const dp = A?.dialogue?.play?.bind(A.dialogue); if (dp && !A.dialogue.__w) { A.dialogue.__w = true; A.dialogue.play = (script, line) => { const rec = window.__sayOpen; const t0 = performance.now() / 1000; const r = dp(script, line); if (rec) { rec.voice = r ? 'clip' : 'none'; Promise.resolve(r).then(() => { rec.audioS = +(performance.now() / 1000 - t0).toFixed(2); }); } return r; }; }
+    const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { window.__horns.push(+(performance.now() / 1000).toFixed(2)); return hn(...a); }; }
+    if (!m || m.__linesWrapped) return !!m; m.__linesWrapped = true; window.__lines = []; const h = m.host;
+    const ob = () => { const a = m.active; return a ? `${a.def.id}#${a.idx}` : null; };
+    const say = h.say?.bind(h); if (say) h.say = (l, script) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), scriptId: script ?? null, lineId: l?.id ?? null, speaker: l?.speaker ?? null, text: l?.text ?? '', heldS: null }; window.__lines.push(rec); window.__sayOpen = rec; const r = say(l, script); Promise.resolve(r).then(() => { rec.heldS = +(performance.now() / 1000 - rec.t).toFixed(1); if (window.__sayOpen === rec) window.__sayOpen = null; }); return r; };
+    const choose = h.choose?.bind(h); if (choose) h.choose = (prompt, choices, last) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), choice: (choices ?? []).map((c) => c.text), picked: null }; window.__lines.push(rec); const r = choose(prompt, choices, last); Promise.resolve(r).then((v) => { rec.picked = v; }); return r; };
+    return true; });
+  const drainLines = async (all = false) => { const L = await ev((all) => { const x = window.__lines ?? []; const now = performance.now() / 1000; const done = (r) => all || r.heldS != null || r.picked != null || now - r.t > 120; window.__lines = x.filter((r) => !done(r)); return x.filter(done); }, all); if (Array.isArray(L) && L.length) try { fs.appendFileSync(linesFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} };
+  // engine's own record of every line's ending (batch 8 __T74.lines), saved as it grows: independent of the wrapper above
+  const endsFile = path.join(OUT, 'line_endings.jsonl'); try { fs.writeFileSync(endsFile, ''); } catch {}
+  let endsSeen = 0;
+  const drainEnds = async () => { const L = await ev((n) => (Array.isArray(window.__T74?.lines) ? window.__T74.lines.slice(n) : []), endsSeen); if (Array.isArray(L) && L.length) { endsSeen += L.length; try { fs.appendFileSync(endsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
   const diagFile = path.join(OUT, 'diag.jsonl');
   const sampleDiag = async () => {
@@ -309,24 +326,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   try {
   await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
-  // narrative's review log: every line the player is shown (and each choice picked), as the mission runtime says it
-  const linesFile = path.join(OUT, 'lines.jsonl'); try { fs.writeFileSync(linesFile, ''); } catch {}
-  const wrapLines = () => ev(() => { const m = window.__T74?.missions;
-    // the voice clip (audio.dialogue.play) and horns (audio.vehicles.horn): when each clip ran, and every horn's time
-    const A = window.__T74.audio; window.__horns = window.__horns ?? [];
-    const dp = A?.dialogue?.play?.bind(A.dialogue); if (dp && !A.dialogue.__w) { A.dialogue.__w = true; A.dialogue.play = (script, line) => { const rec = window.__sayOpen; const t0 = performance.now() / 1000; const r = dp(script, line); if (rec) { rec.voice = r ? 'clip' : 'none'; Promise.resolve(r).then(() => { rec.audioS = +(performance.now() / 1000 - t0).toFixed(2); }); } return r; }; }
-    const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { window.__horns.push(+(performance.now() / 1000).toFixed(2)); return hn(...a); }; }
-    if (!m || m.__linesWrapped) return !!m; m.__linesWrapped = true; window.__lines = []; const h = m.host;
-    const ob = () => { const a = m.active; return a ? `${a.def.id}#${a.idx}` : null; };
-    const say = h.say?.bind(h); if (say) h.say = (l, script) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), scriptId: script ?? null, lineId: l?.id ?? null, speaker: l?.speaker ?? null, text: l?.text ?? '', heldS: null }; window.__lines.push(rec); window.__sayOpen = rec; const r = say(l, script); Promise.resolve(r).then(() => { rec.heldS = +(performance.now() / 1000 - rec.t).toFixed(1); if (window.__sayOpen === rec) window.__sayOpen = null; }); return r; };
-    const choose = h.choose?.bind(h); if (choose) h.choose = (prompt, choices, last) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), choice: (choices ?? []).map((c) => c.text), picked: null }; window.__lines.push(rec); const r = choose(prompt, choices, last); Promise.resolve(r).then((v) => { rec.picked = v; }); return r; };
-    return true; });
-  const drainLines = async (all = false) => { const L = await ev((all) => { const x = window.__lines ?? []; const now = performance.now() / 1000; const done = (r) => all || r.heldS != null || r.picked != null || now - r.t > 120; window.__lines = x.filter((r) => !done(r)); return x.filter(done); }, all); if (Array.isArray(L) && L.length) try { fs.appendFileSync(linesFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} };
   await wrapLines();
-  // engine's own record of every line's ending (batch 8 __T74.lines), saved as it grows: independent of the wrapper above
-  const endsFile = path.join(OUT, 'line_endings.jsonl'); try { fs.writeFileSync(endsFile, ''); } catch {}
-  let endsSeen = 0;
-  const drainEnds = async () => { const L = await ev((n) => (Array.isArray(window.__T74?.lines) ? window.__T74.lines.slice(n) : []), endsSeen); if (Array.isArray(L) && L.length) { endsSeen += L.length; try { fs.appendFileSync(endsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}`);
   await p.getByText('New game', { exact: true }).first().click().catch(() => {});
