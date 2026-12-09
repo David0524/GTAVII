@@ -433,6 +433,10 @@ self-made bakes, `monitor.beep` and `radiator.knock`, with the recorded room air
     and the ER's ballast buzz is stronger. The closest pairs are now 2.2 dB (ER vs Corwin lobby, June) and 2.4 dB
     (auditorium vs 11th floor, January), up from 2.0. These rooms differ mostly in time (beeps, knocks, the teletype),
     which a long-term octave profile can't see; a modulation-spectrum measure would be the better test.
+    Added (2026-12-09, rooms-check D): how three bands (~250 Hz, 1 kHz, 4 kHz) fluctuate at 0.5–2, 2–8 and 8–32 Hz,
+    9 values, every pair ≥ 2 dB, threshold set before measuring. Closest pairs: Corwin lobby vs the station-house desk,
+    2.4 dB (January) and 2.7 dB (June); most pairs are ≥ 3.3 dB. The spectrally closest pair (ER vs Corwin lobby, 2.2)
+    is well apart in time, as the ear has it.
     Originally the margin was thin: the closest are the Velvet Moon lobby vs the
     Corwin lobby (2.1 dB, January) and the bank vs the Corwin lobby (2.0, June).
   - Listening file: `shots/audio/hero_rooms.ogg`.
