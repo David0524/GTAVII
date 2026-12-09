@@ -1863,3 +1863,14 @@ Board: `shots/vehicles/damage_followups.jpg` (wall 10 m/s, wall 14 m/s, street p
 - **Bumpers** can now take local dents (they are cloned on the first dent and restored on repair).
 - **Scuffs:** paint streak cards now come only from scrapes (low dv, long contact), not crashes. This fixes streaks that stuck out of crumpled corners.
 - **Still behind GTA:** no torn sheet metal or exposed inner structure. The crumple is a vertex morph plus local displacement, not a soft-body sim.
+
+### Vendor art hookup (Narrative's cart panels and umbrella gores)
+
+- **Where the art goes:** `art/vendors/vendor_<brand>_cart.png` (1536×512) and `art/vendors/vendor_<brand>_umbrella.png` (768×1024, one gore). These are the `file` names in Narrative's prompt queue. They are found at build time (`props/vendorArt.ts`), so carts with no art keep the canvas panel and the stripe canopy. No requests fail at runtime.
+- **Cart panel:** the painted panel replaces the canvas texture once it has loaded. A half cart shows the matching half of the panel.
+- **Umbrella:** a gore mesh 4 mm above the stripe canopy, with one material per gore. Its UVs map the art's triangle: apex (0.5, 1), rim from u 1 to u 0, so the lettering reads left to right from outside.
+  - Plain umbrella: the brand's gore on all 8.
+  - Sewn umbrella: this brand on gores 0–3, the other brand on 4–7.
+  - With `vendor_brothers_umbrella.png`: Narrative's layout instead (brothers on the even gores, Big Cyrus on 1 and 3, Dominick on 5 and 7).
+  - The valance lettering stays in code.
+- Checked in the test lot with placeholder PNGs (not committed): the panels and gores are unmirrored, and the brothers layout alternates. Test: `tests/vehicles_vendorart.test.ts`.
