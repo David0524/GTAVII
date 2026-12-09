@@ -863,6 +863,96 @@ Oversight's report: in the deployed preview, the new-game spawn showed crowds ma
   - We now get lane-by-pace flow, browsers on the building side, and couples abreast on 1974 Manhattan sidewalks.
   - Still missing against GTA VI's dense crowds: chatting pairs that stop together, and corner crowds that spill around the corner's full area. Corners are still a point in the walk graph.
 
+## Pose census: the "fallen" walkers were eating (spawn camera, 18:45)
+
+Oversight's frames showed one ped tipped nearly horizontal mid-walk and two folded double at the crosswalk.
+The census decides between a sim state (stumble, shove, sit with no seat) and a clip problem.
+
+**Method.**
+- Every crowd clip was played through the crowd baker's own Animator and forward kinematics. The hip-to-head
+  axis angle from vertical was measured on 3 body seeds (`scratchpad/prof/tilt.mts`).
+- Separately, the sim ran at the spawn camera (seeds 1974 and 7, 18:45). Every ped within 90 m was mapped to its
+  crowd clip using the renderer's own `stateAction`/`pickClip` rules: 60 snapshots, 2 s apart, ~16.7k ped-samples
+  per seed.
+
+**Clip tilt** (max, degrees off vertical):
+
+| Clip | Before | After |
+| --- | --- | --- |
+| idle | 7.7 | 7.7 |
+| idle_heat | 18.7 | 18.7 |
+| walk_slow / walk / walk_brisk | ~25 | ~25 |
+| lean | 3.1 | 3.1 |
+| queue | 8.9 | 8.9 |
+| watch | 22 | 22 |
+| **walk_eat** | **49.3** | 25.7 |
+| **walk_sip** | **49.3** | 25.7 |
+| **walk_drunk** | **61.5** | ~12 |
+
+Deliberate poses, not flagged: run 48, sprint 59, sit 29, cower 61, push (cart) 60, inspect 48, fall/down 83,
+get_up 49, cards 46, slumped 32.
+
+Sideways tilt (roll) is under 5° in every clip. No crowd clip leans a ped sideways.
+
+**State → clip census**
+
+Seed 1974, top rows, of 16,577 samples:
+
+| Samples | State → clip |
+| --- | --- |
+| 2,946 | walk → walk |
+| 2,873 | walk → walk_slow |
+| 2,870 | waitCross → lean |
+| 2,623 | waitCross → idle |
+| 1,319 | walk (stopped) → idle |
+| 596 | walk (stopped) → idle_heat |
+| 574 | queue → queue |
+| 357 | walk → walk_brisk |
+| 301 | crossing → walk |
+| 240 | vendor → idle |
+| 221 | hail → hail |
+| … | walk/crossing/stepping + pretzel or knish → **walk_eat** |
+
+Bump states (down, stumble, get_up) did not occur, and neither did sit or cower: zero near the camera on either seed.
+
+**Flagged** (over 30° while not ragdolled or deliberately crouched):
+- Seed 1974: 244 samples (1.5%).
+- Seed 7: 148 samples (0.9%).
+- In both seeds the flagged peds are all `walk_eat`: shoppers and commuters walking or crossing with a hot pretzel
+  or knish from a vendor. The only exception is 4 `act:inspect` samples, which are a deliberate bend over a dented
+  car.
+
+**Cause.** The eat/sip overlays are upper-body actions masked to `MASKS.upper`, which includes spine_01–03 and
+replaces the walk clip's spine with the relaxed standing spine. The stock walk carries its pelvis pitched forward
+and counters it in spine_01, so swapping that spine out folds the walker forward to about 49°. Seen from the side
+that looks like a ped falling over, and on a crosswalk it looks like a ped folded double (the yellow and pink pair in
+the BEFORE frame were crossing with food).
+
+**Fix** (`src/characters/anim/authored.ts`, three masks; characters own this file and have been told):
+- `eat_walk` and `sip_walk` are masked to the right arm plus head.
+- `drunk_sway` keeps the walk's spine_01 and still sways spine_02/03 and the neck.
+- After the fix, no everyday clip exceeds 26°, and the flagged count at the spawn camera drops to the 4 deliberate
+  `inspect` samples.
+- The near character uses the same overlays, so it gets the fix too.
+- Before/after stick figures: `docs/pose_census_sticks.png`.
+- New test `tests/crowdPoses.test.ts` (0.6 s, part of `npm test`): every everyday crowd clip must stay within 30°
+  of upright. It fails on the old masks with walk_eat 48°, walk_sip 48° and walk_drunk 60°.
+
+**Handed to characters, not fixed here:**
+- The stock walk clips already sit at about 20–24° hip-to-head (head well forward of the pelvis), and run is at
+  about 42°. Both read as a hunched gait.
+- `waitCross`, `loiter` and `waitBus` map to `lean` (`lean_wall`) for odd variants. The clip is upright (3°), but it
+  is a back-to-the-wall pose played in the open at the kerb.
+- Workers' walking `push` clip (60°) relies on the cart being drawn.
+
+**vs GTA V / VI / RDR2.**
+- GTA V's ambient eaters and drinkers use an additive upper-body layer over the walk: the spine never leaves the
+  locomotion pose. That is what this fix restores.
+- RDR2 goes further with per-bone additive blends, so a drunk sways around the walk instead of replacing it. Our
+  drunk overlay still replaces spine_02/03; moving it to additive is a characters item.
+- What we have that they don't: a census tool that maps every live sim state to its clip at a given camera, plus a
+  pose-angle test in CI, so a clip change can't silently fold walkers again.
+
 ## Narrative's open sim events
 - **window_neighbor:**
   - `sim.setWindowSource(fn)`: the engine passes `world.windowsNear`. Entries can be objects `{x,y,z,yaw,buildingId,floor}` or arrays `[x,y,z,yaw,id,floor]`.
