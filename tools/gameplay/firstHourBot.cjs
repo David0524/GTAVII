@@ -48,7 +48,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const killSrv = () => { try { if (srv) process.kill(-srv.pid); } catch {} };
   process.on('exit', killSrv);
   for (let i = 0; i < 90; i++) { try { if ((await fetch(BASE)).ok) break; } catch {} await new Promise((r) => setTimeout(r, 1000)); }
-  const args = BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+  const args = [...(BACKEND === 'webgpu' ? ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']), '--enable-precise-memory-info']; // precise: performance.memory is bucketed without it
   const browser = await chromium.launch({ args });
   const p = await browser.newPage({ viewport: { width: VIEW[0], height: VIEW[1] } });
   // stall diagnostics (oversight, pass 10 stalled at 34 min): frames, long main-thread tasks, JS heap, sampled each minute
