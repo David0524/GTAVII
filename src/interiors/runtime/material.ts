@@ -485,8 +485,17 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const skyR = winG.mul(light.w.mul(0.45)).mul(vec3(0.82, 0.92, 1.08)).add(light.xyz.mul(lampPower).mul(1.2));   // the sky by time of day (it glared white at dusk)   // v2: the sky (window/outdoor channel) or the room's lights
   const pudCol = mix(vec3(0.03, 0.035, 0.04).mul(litG), skyR.add(vec3(0.02)), pFres.mul(0.7).add(0.06));
   const pudOp = max(pIn.mul(pFres.mul(0.35).add(0.62)), pWet.mul(0.28));
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, glassCol))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, glassOp))));
+  // 32 smoke / nicotine stain on a wall (oversight: "a gradient, heavier toward the ceiling and above lamps and
+  // radiators", not a hard band): uv.y up from the decal's foot in metres (height in pat.y), uv.x along it (length in
+  // pat.w). Opacity rises with height, fades at both ends, and is broken up by low-frequency noise
+  const isSmoke = floor(patG.x.add(0.5)).equal(32);
+  const sH = max(patG.y, float(0.2)), sLen = max(patG.w, float(0.3));
+  const sV = clamp(uvG.y.div(sH), 0, 1), sEnd = smoothstep(0, min(sLen.mul(0.3), float(0.5)), uvG.x).mul(smoothstep(0, min(sLen.mul(0.3), float(0.5)), sLen.sub(uvG.x)));
+  const sN = sin(uvG.x.mul(2.3).add(uvG.y.mul(1.1))).mul(0.5).add(0.5).mul(sin(uvG.x.mul(0.7).add(1.3)).mul(0.5).add(0.5));   // cheap variation (an fbm here returned NaN on walls)
+  const smokeOp = sV.mul(sV).mul(sEnd).mul(sN.mul(0.35).add(0.65)).mul(0.7);
+  const smokeCol = vec3(0.2, 0.15, 0.07).mul(lampPower.add(0.35));   // not litG: the baked light on vertical glass-pass quads comes out NaN (the decal vanished)
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, glassCol)))));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, glassOp)))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

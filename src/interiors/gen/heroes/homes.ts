@@ -21,7 +21,7 @@ import * as CV from '../../kit/civic';
 import * as DR from '../../kit/dress';
 import { rosetteAt } from '../../kit/arch';
 import * as G from '../../kit/propsGap';
-import { W as WM } from '../../kit/wear';
+import { W as WM, smokeStain } from '../../kit/wear';
 import { kitchenRun, type KitchenStyle } from '../../kit/kitchen';
 import { type GenCtx, WALL_T, PARTY, fitRect, bayWindowSpans, floorWindowY } from '../common';
 import { coreFacade, stairTower } from '../vertical';
@@ -126,11 +126,11 @@ function bedroomExtras(k: Kit, p: HomePlan, o: { w: number; wood: Mat; spread: M
 function livedInV4(k: Kit, p: HomePlan, o: NonNullable<HomeSpec['v4']>) {
   const { living: L, bed: B, foyer: F, kitchen: K, bath: Ba, y0, H } = p, r = k.wr;
   const cell = (n: string) => k.cells.findIndex((cc) => cc.name === n);
-  const SCUFF = tint(M.plasterCream, '#6e6450'), YEL = tint(M.plasterCream, '#a88e58'), STAIN = tint(M.plasterCream, '#a08a5c');
+  const SCUFF = tint(M.plasterCream, '#6e6450'), STAIN = tint(M.plasterCream, '#a08a5c');
   const wear = (ax: number, az: number, bx: number, bz: number, nx: number, nz: number, n: number, yel = false) => {
     const Ln = Math.hypot(bx - ax, bz - az); if (Ln < 0.6) return; const ux = (bx - ax) / Ln, uz = (bz - az) / Ln;
     for (let q = 0; q < (k.low ? Math.ceil(n / 2) : n); q++) { const s0 = r.range(0.1, Ln - 0.4), s1 = s0 + r.range(0.1, 0.4), y = y0 + r.range(0.75, 1.2), p0x = ax + ux * s0 + nx * 0.006, p0z = az + uz * s0 + nz * 0.006, p1x = ax + ux * s1 + nx * 0.008, p1z = az + uz * s1 + nz * 0.008; k.box(Math.min(p0x, p1x), y, Math.min(p0z, p1z), Math.max(p0x, p1x), y + r.range(0.02, 0.07), Math.max(p0z, p1z), SCUFF, { occlude: false }); }
-    if (yel) { const p0x = ax + nx * 0.005, p0z = az + nz * 0.005, p1x = bx + nx * 0.007, p1z = bz + nz * 0.007; k.box(Math.min(p0x, p1x), y0 + H - 0.6, Math.min(p0z, p1z), Math.max(p0x, p1x), y0 + H - 0.02, Math.max(p0z, p1z), YEL, { occlude: false }); }
+    if (yel) smokeStain(k, ax, az, bx, bz, nx, nz, y0 + Math.max(2.12, H - 1.3), y0 + H - 0.02);   // above the door heads   // cooking and cigarette yellowing, a gradient
   };
   // kitchen: the calendar's legible sheet, a note under a magnet on the fridge, grease-yellowed walls, a ceiling stain
   k.use(cell('home_kitchen'));
