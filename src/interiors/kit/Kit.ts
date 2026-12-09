@@ -191,6 +191,8 @@ export class Kit {
   readonly glassContacts: [number, number, number, number, number, number][] = [];
   /** typed scale records for the validator (validate.ts SCALE): lamp_shade, bed, nightstand, towel, door, chair, sofa ... */
   readonly records: { type: string; box: [number, number, number, number, number, number]; cell: number }[] = [];
+  /** stair handrails for the validator: the rail's underside line from the bottom to the top of the flight */
+  readonly rails: { a: V3; b: V3; cell: number }[] = [];
   record(type: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { this.records.push({ type, box: [Math.min(x0, x1), Math.min(y0, y1) + this.oy, Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1) + this.oy, Math.max(z0, z1)], cell: this.cur }); }
   private contact(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, glass?: boolean) {
     if (this.arch || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.012 || [x1 - x0, y1 - y0, z1 - z0].filter((d) => d < 0.006).length >= 2) return;   // cords and poles count; hairline wires (mesh guards) do not
@@ -663,13 +665,14 @@ export class Kit {
       const sides = o.rail === 'both' ? [0, 1] : o.rail === 'left' ? [1] : [0];
       for (const side of sides) {
         const rx = x + px * (side ? w - 0.05 : 0.05), rz = z + pz * (side ? w - 0.05 : 0.05);
+        this.rails.push({ a: [rx, y0 + 0.84 + this.oy, rz], b: [rx + dirX * L, y0 + rise + 0.84 + this.oy, rz + dirZ * L], cell: this.cur });
         // handrail as a thin sloped box made of a quad pair; balusters every other step
         this.m.quad([rx - px * 0.03, y0 + 0.9, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [px * 0.06, 0, pz * 0.06], [0, 1, 0], rm, 99);
         this.m.quad([rx - px * 0.03, y0 + 0.84, rz - pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [-px, 0, -pz], rm, 99);
         this.m.quad([rx + px * 0.03, y0 + 0.84, rz + pz * 0.03], [dirX * L, rise, dirZ * L], [0, 0.06, 0], [px, 0, pz], rm, 99);
-        // balusters every other step; Low (phone budget): the end posts plus one every 4th tread, so the rail never floats
+        // balusters every other step; Low (phone budget): the end posts plus one every 4th tread (closer on long treads: <= 1.1 m apart), so the rail never floats
         const posts: number[] = [];
-        if (this.low) { for (let k = 0; k < n; k += 4) posts.push(k); if (n > 1 && posts[posts.length - 1] !== n - 1) posts.push(n - 1); }
+        if (this.low) { const every = Math.max(1, Math.min(4, Math.floor(1.1 / run))); for (let k = 0; k < n; k += every) posts.push(k); if (n > 1 && posts[posts.length - 1] !== n - 1) posts.push(n - 1); }
         else for (let k = 0; k < n; k += 2) posts.push(k);
         for (const k of posts) {
           const s = (k + 0.5) * run, yy = y0 + (k + 1) * rh;

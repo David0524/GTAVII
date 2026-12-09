@@ -213,10 +213,10 @@ export function genVelvetMoon(c: GenCtx) {
   k.room(stx0, WALL_T, stx1, az0 + 3.0, 0, by0 + 2.6, { floor: tint(M.planksWorn, '#4a3424'), wall: tint(M.plasterCream, '#8a7a5a'), ceiling: M.ceilingPlaster }, { x0: [{ s0: az0 + 3.0 - stairDoor.z1, s1: az0 + 3.0 - stairDoor.z0, y0: 0, y1: 2.05 }, { s0: 0.25, s1: 1.45, y0: by0, y1: by0 + 2.1 }] }, { collide: true });
   k.stair(stx1 - 0.05, WALL_T + 1.6, 0, 1, stx1 - stx0 - 0.1, 0, by0, tint(M.planksWorn, '#4a3424'), { run: 0.26, rail: 'right', railMat: M.steel });
   P.bareBulb(k, (stx0 + stx1) / 2, WALL_T + 4, by0 + 2.6, 0.8);
-  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.5, WALL_T + 0.45, 0.5);   // spare reel crates at the foot
+  for (let q = 0; q < 3; q++) D.crate(k, stx0 + 0.45, q * 0.4, WALL_T + 0.45, 0.5);   // spare reel crates at the foot (a crate stands 0.4 m: stacked flush)
   D.fireBuckets(k, { x: stx1 - 0.1, z: WALL_T + 0.9, yaw: Math.PI / 2 }, 2);
   P.trashCan(k, stx1 - 0.35, WALL_T + 0.3);
-  D.paperStacks(k, stx0 + 0.45, 1.5, WALL_T + 0.45, 2);
+  D.paperStacks(k, stx0 + 0.45, 1.2, WALL_T + 0.45, 2);
   // the booth: a long room over the lobby end of the auditorium at by0, ports onto the screen
   const bx0 = x0 + 1.0, bx1 = stx0, bzz0 = az0, bzz1 = az0 + 3.0;   // the booth ends at the stair's wall; the stair arrives at its top end
   const booth = k.cell('velvet_moon_projection_booth', [bx0, by0, bzz0, bx1, by0 + 2.6, bzz1], 0);

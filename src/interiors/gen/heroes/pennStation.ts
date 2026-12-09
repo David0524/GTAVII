@@ -235,7 +235,7 @@ export function genPennStation(c: GenCtx) {
   for (const [wz, side] of [[E.d0, 1], [E.d1, -1]] as [number, 1 | -1][]) k.wall(E.s1 + 1.0, wz, E.s0 - 1.2, wz, yU, E.y, WALLTILE, side === 1 ? -1 : 1, [], { collide: true });
   k.wall(E.s1 + 1.0, E.d1, E.s1 + 1.0, E.d0, yU, E.y, WALLTILE, 1, [], { collide: true });
   k.wall(E.s0 - 1.2, E.d0, E.s0 - 1.2, E.d1, yU, E.y, WALLTILE, 1, [], { collide: true });
-  P.fluorescent(k, E.s1 - 0.6, sc, ym + 2.2, 1.22, 1.3, 0); P.fluorescent(k, lx0 - 1.5, sc, E.y - 0.2, 1.22, 1.2, 0);
+  P.fluorescent(k, E.s1 - 0.6, E.d0 + 0.17, ym + 2.2, 1.22, 1.3, 0);   /* on the side wall: the well is open above it (validator) */ P.fluorescent(k, lx0 - 1.5, sc, E.y - 0.2, 1.22, 1.2, 0);
   k.portalRect(sh, -1, E.s0 - 1.2, E.d0, E.s0 - 1.2 + (lx0 - (E.s0 - 1.2)), E.d0, E.y - 0.1, E.y + 2.5);   // open to the sky over the top flight
   k.artSlot('sign', E.s1 + 0.97, yU + 2.2, sc, 1.6, 0.35, -1, 0, undefined, undefined, 'int.penn_7th_ave_exit');   // 7 AV · 32 ST ↑ STREET
   k.marker('spawn', E.s0 - 0.6, E.y, sc, 'Penn Station 7th Ave exit (sidewalk kiosk)');
