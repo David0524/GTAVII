@@ -31,7 +31,7 @@ import { RandomEvents, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
-import { MeleeSystem, HOLDUP_STAGGER, type AttackKind, type FighterProfile } from './combat/melee';
+import { MeleeSystem, HOLDUP_STAGGER, MAX_LUNGE, type AttackKind, type FighterProfile } from './combat/melee';
 import { CoverSystem, type CoverPoint } from './combat/cover';
 import { Aim, type AimTarget, type AssistLevel, type Limb, lockRangeFor } from './combat/aim';
 import { CombatAI, type Faction, type CombatTarget, type Agent } from './combat/ai';
@@ -529,11 +529,35 @@ export class Gameplay {
     // at his own floor height (a lobby is not the street's level), short of any wall (first-hour bot: M1's stick-up man
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
     const pp = this.player.position();
-    if (Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2) ({ anchor, yaw } = this.inFrontOfPlayer(o.mode === 'takedown' ? 3 : 5, o.mode === 'takedown'));
-    this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0 };
+    const onPlayer = Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2;
+    if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
+    this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
     return squad;
+  }
+  /**
+   * Spawn spots for a fight with no place of its own (anchored on the player), each with a clear line from him:
+   * fanned round his facing (0, ±26°, ±52°, ±77°, then behind), at up to 5 m and 0.8 m short of anything the world's
+   * rays hit at knee and chest height; a direction with under 2.4 m free is skipped. In a hotel room or corridor this
+   * keeps every target in the room with him (first-hour bot gl4: M2's movers spawned beyond the 9F room's walls).
+   */
+  private clearSpotsAhead(n: number, wave = 0): V3[] {
+    const p = this.player!.position(), a = this.player!.aim(), L = Math.hypot(a.dir[0], a.dir[2]);
+    const fx = L > 1e-3 ? a.dir[0] / L : 0, fz = L > 1e-3 ? a.dir[2] / L : -1, base = Math.atan2(fx, fz);
+    const out: V3[] = [], free: { ang: number; r: number }[] = [];
+    for (const off of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, Math.PI, Math.PI - 0.6, -(Math.PI - 0.6)]) {
+      const ang = base + off, dx = Math.sin(ang), dz = Math.cos(ang);
+      let t = 5.8; for (const h of [0.5, 1.2]) { const hit = this.world.ray([p[0], p[1] + h, p[2]], [dx, 0, dz], 5.8, this.player!.id); if (hit) t = Math.min(t, hit.t); }
+      if (t >= 2.4) free.push({ ang, r: Math.min(5, t - 0.8) - (wave % 2) * 0.4 });
+    }
+    for (let i = 0; i < n; i++) {
+      const f = free[i % Math.max(1, free.length)];
+      if (!f) { out.push([p[0] + fx * 1.6, p[1], p[2] + fz * 1.6]); continue; }
+      const r = Math.max(1.6, f.r - Math.floor(i / Math.max(1, free.length)) * 0.9);
+      out.push([p[0] + Math.sin(f.ang) * r, p[1], p[2] + Math.cos(f.ang) * r]);
+    }
+    return out;
   }
   /**
    * A fight anchored on the player: the anchor and yaw for spawnRing so the fight starts in front of him, at his own
@@ -689,7 +713,7 @@ export class Gameplay {
   /** first-need teaching (meta/teach.ts): `teach {verb}` at the first need, `taught {verb}` at the first use */
   readonly teach = new Teach((t, e) => this.emit(t, e));
   private teachT = 0; private heatSeen = false; private playerHits = 0;
-  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number } | null = null;
+  private combatObj: { o: CombatObjective; squad: string; anchor: V3; yaw: number; wave: number; waves: ReturnType<typeof combatWaves>; ids: string[]; start: number; done: boolean; failed: string | null; spawned: number; onPlayer?: boolean } | null = null;
   /** narrative's archetype combat blocks (id → {weapon, hp, nerve, surrender, style}); the loader passes them in content */
   readonly archetypeCombat = new Map<string, NarrativeCombat>();
   loadArchetypeCombat(m: Record<string, unknown>) { for (const [id, v] of Object.entries(m)) if (v && typeof v === 'object') this.archetypeCombat.set(id, v as NarrativeCombat); }
@@ -704,7 +728,7 @@ export class Gameplay {
   agentLook(id: string): { archetype?: string; character?: string } | null { return this.agentLooks.get(id) ?? (this.brawls.get(id)?.archetype ? { archetype: this.brawls.get(id)!.archetype } : null); }
   private spawnWave() {
     const C = this.combatObj!; const w = C.waves[C.wave] ?? [];
-    const spots = spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
+    const spots = C.onPlayer ? this.clearSpotsAhead(w.length, C.wave) : spawnRing(C.anchor, w.length, C.o.mode, C.yaw, C.wave);
     w.forEach((t, i) => {
       const base = withNarrative(fighterFor(t, C.o.mode), t.archetype ? this.archetypeCombat.get(t.archetype) : undefined, (it) => this.weaponForItem(it));
       // the objective's enemyWeapons win over the archetype's (in turn across the fighters)
@@ -997,6 +1021,17 @@ export class Gameplay {
       }
       this.meleeAssist = best?.id ?? null;
       if (best) f.yaw = best.yaw;
+      // out of fist reach but locked on: the swing steps in (bodies stop ~1.6 m apart, fists reach 1.45 m: without
+      // this no punch ever landed on an engine-bodied NPC, first-hour bot gl4: 20 swings at 1.6 m, no hit)
+      if (best) {
+        const t = this.melee.fighters.get(best.id)!, d = Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]);
+        const reach = kind === 'kick' ? 1.25 : kind === 'grapple' ? 0.95 : f.weapon.melee?.reach ?? 1.1, need = d - (reach + t.radius) + 0.1;
+        if (need > 0 && need <= MAX_LUNGE) {
+          const ok = this.melee.attack(this.player.id, kind, { lunge: need, lungeAt: best.id });
+          if (ok) this.emit('notice', { kind: 'lunge', target: best.id, distance: +need.toFixed(2), yaw: best.yaw });
+          return ok;
+        }
+      }
     }
     return this.melee.attack(this.player.id, kind);
   }

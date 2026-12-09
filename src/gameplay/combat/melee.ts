@@ -34,6 +34,8 @@ export const NPC_TELEGRAPH = 1.2, NPC_TELEGRAPH_ADD = 0.22;
 const DODGE_TIME = 0.45, DODGE_COOLDOWN = 0.6, DODGE_DIST = 2.2;
 /** the light-punch string: the window after a landed punch to throw the next, and what the steps do */
 export const COMBO = { window: 0.45, step2Windup: 0.85, finisher: { damage: 1.6, poise: 2, push: 3 }, slamReach: 1.1 } as const;
+/** GTA-style melee lock-on: a swing steps up to this far toward the assisted target (bodies stop ~1.6 m apart). */
+export const MAX_LUNGE = 0.8;
 export const STAGGER = 0.6, HOLDUP_STAGGER = 1.4;
 const PARRY_STAGGER = 0.85, KNOCKDOWN = 1.3, POISE_MAX = 100, POISE_REGEN = 30, COUNTER_WINDOW = 0.9;
 
@@ -46,6 +48,8 @@ export interface Fighter {
   grappleWith: string | null; team: string; breaksLeft: number; stunFor: number;
   /** light-punch string: 0 opener, 1 follow-up, 2 finisher; `chainUntil` is the rhythm window */
   chain: number; chainUntil: number;
+  /** this swing's step-in toward an assisted target (m; set by the attacker's lock-on, cleared on the next attack) */
+  lunge?: number; lungeAt?: string | null;
 }
 
 export interface MeleeHit { attacker: string; target: string; kind: AttackKind; damage: number; region: Region; blocked: boolean; counter: boolean; bleed: number; push: [number, number]; /** the light string's step (0..2) */ combo?: number }
@@ -91,13 +95,14 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
   }
 
   /** Start an attack; returns false if busy. */
-  attack(id: string, kind: AttackKind): boolean {
+  attack(id: string, kind: AttackKind, o?: { lunge?: number; lungeAt?: string | null }): boolean {
     const f = this.fighters.get(id);
     if (!f || !this.canAct(f) || f.grappleWith) return false;
     f.blocking = false;
     // in rhythm, a light continues the string; anything else (or a late press) starts over
     f.chain = kind === 'light' && this.time <= f.chainUntil ? Math.min(2, f.chain + 1) : 0;
     f.state = 'windup'; f.t = 0; f.attack = kind; f.hitDone = false;
+    if (o?.lunge === undefined) { f.lunge = 0; f.lungeAt = null; } else { f.lunge = Math.max(0, Math.min(MAX_LUNGE, o.lunge)); f.lungeAt = o.lungeAt ?? null; }
     this.emit('windup', { id, kind, duration: this.phase(f).windup });
     return true;
   }
@@ -202,7 +207,8 @@ export class MeleeSystem extends Emitter<MeleeEvents> {
     const targets = [...this.fighters.values()].filter((t) => t !== f && t.team !== f.team && t.state !== 'down')
       .map((t) => ({ t, d: Math.hypot(t.pos[0] - f.pos[0], t.pos[2] - f.pos[2]) })).sort((a, b) => a.d - b.d);
     for (const { t, d } of targets) {
-      if (d > reach + t.radius) continue;
+      // the lock-on step-in reaches only the target it was aimed at
+      if (d > reach + t.radius + (f.lungeAt === t.id ? f.lunge ?? 0 : 0)) continue;
       if (Math.abs(t.pos[1] - f.pos[1]) > 1.2) continue;
       const ang = Math.abs(wrapAngle(Math.atan2(-(t.pos[0] - f.pos[0]), -(t.pos[2] - f.pos[2])) - f.yaw));
       if (ang > (spec.arcDeg * Math.PI) / 360) continue;

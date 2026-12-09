@@ -291,7 +291,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const sampleDiag = async () => {
     const t = +el().toFixed(0), rss = chromeRssMb();
     const d = await Promise.race([
-      p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
+      p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
       new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
     ]);
     const row = { t, rss, ...d };
@@ -393,7 +393,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       how = ride.notes;
       if (ride.ok) {
         const r0 = await goTo([b[0], b[2]], 1.2, 90, null);
-        for (let k = 0; k < 6 && !atBed; k++) { const r = await ev(() => window.__T74.rest ?? null); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else { await p.keyboard.down('w'); await sleep(250); await p.keyboard.up('w'); await sleep(300); } }
+        const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } }
+        how += `; at the bed: ${restLog.join(' ')}`;
         how += `; walked to the bed (${r0.ok ? 'reached' : `${r0.d?.toFixed(1)} m short`})`;
       }
       if (atBed) break;
