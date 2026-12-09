@@ -73,6 +73,8 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean } 
   };
   const { color, roughness } = surfaceNodes(tint);
   m.colorNode = color;
+  // ?slotdbg: the garment slot as colour (0 skin grey, 1 top red, 2 bottom green, 3 outer blue, 4 shoes yellow, 5 acc magenta, 6 hair cyan)
+  if (typeof location !== 'undefined' && location.search.includes('slotdbg')) { const sr = slot.add(0.5).floor(); m.colorNode = sr.equal(1).select(vec3(0.9, 0.1, 0.1), sr.equal(2).select(vec3(0.1, 0.8, 0.1), sr.equal(3).select(vec3(0.1, 0.2, 0.9), sr.equal(4).select(vec3(0.9, 0.9, 0.1), sr.equal(5).select(vec3(0.9, 0.1, 0.9), sr.equal(6).select(vec3(0.1, 0.9, 0.9), vec3(0.5))))))) as any; }
   m.roughnessNode = roughness;
   m.metalnessNode = float(0);
   void uniform;
