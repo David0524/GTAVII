@@ -28,14 +28,16 @@ try {
   page.setDefaultTimeout(600_000);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Performance.enable');
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30`);
-  await page.waitForFunction(() => (window as any).__T74);
+  const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0)} s] ${m}`);
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=low&time=12:30`, { waitUntil: 'domcontentloaded' }); prog('loaded');
+  await page.waitForFunction(() => (window as any).__T74); prog('engine up');
   await page.evaluate(async () => {
     const T = (window as any).__T74, w = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    await T.whenIdle();
+    await Promise.race([T.whenIdle(), w(90_000)]);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter' }));
     await w(4000); for (let i = 0; i < 60 && T.screen !== 'play'; i++) { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } await w(1000); }
   });
+  prog('in play');
   // CYCLE=1: hop round the same four spots (picked on the first lap), so caches that only fill on new ground plateau
   // and anything still climbing is a leak
   const cycle = process.env.CYCLE === '1', spots: { x: number; y: number; z: number }[] = [];
