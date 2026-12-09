@@ -281,8 +281,8 @@ export function genStationHouse(c: GenCtx) {
   for (let t = 0; t < 6; t++) k.cyl(x1 - 0.4 + r.range(-0.35, 0.3), 0.001, zHall1 - 0.3 + r.range(-0.4, 0.15), 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4);
   // the public room: a cigarette machine by the pamphlet rack under a parody tin sign, grime at the rail, a lane to the desk
   k.use(front);
-  k.at(0, () => P.cigaretteMachine(k, { x: x0 + 0.4, z: WALL_T + 2.4, yaw: Math.PI / 2 }));
-  k.artSlot('sign', x0 + 0.04, 2.05, WALL_T + 2.4, 0.6, 0.3, 1, 0, undefined, 'brand.marlbrawl');
+  k.at(0, () => P.cigaretteMachine(k, { x: x0 + 0.3, z: WALL_T + 3.15, yaw: -Math.PI / 2 }));
+  k.artSlot('sign', x0 + 0.04, 2.0, WALL_T + 3.15, 0.6, 0.3, 1, 0, undefined, 'brand.marlbrawl');
   wornLane(k, u.door.t, WALL_T + 0.4, (dx0 + dx1) / 2, zDesk - 0.6, 1.2, 0);
   for (const gx of [x0 + 0.05, x1 - 0.05]) wallGrime(k, gx, gx < xMid ? zHall0 - 0.2 : WALL_T + 0.2, gx, gx < xMid ? WALL_T + 0.2 : zHall0 - 0.2, gx < xMid ? 1 : -1, 0, 0, 1.2, 0);
 }
