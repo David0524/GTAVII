@@ -102,9 +102,30 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
       k.box(sx - 0.03, y + 0.44, z + 0.14, sx + 0.03, y + 0.52, z + 0.152, brass, { occlude: false });   // on the leg's face
     }
   };
+  // Low (oversight 9 Dec, phone budget): one strip per run of seats between aisles instead of per-seat boxes. A dark base
+  // block on the tread, the cushion, the back (and its screen-lit rim), with a thin dark seam at each seat boundary on the
+  // back's two faces so it still reads as seats. About 40 tris a run plus 4 a seat (it was ~48 a seat)
+  if (k.low) {
+    const SEAM = tint(plush, '#1a0808'), tess0 = k.tess; k.tess = 99;   // untessellated strips (the spill varies little along a run)
+    for (let q = 0; q < xs.length;) {
+      let e = q; while (e + 1 < xs.length && xs[e + 1] - xs[e] < pitch + 0.01) e++;
+      const ax = xs[q] - pitch / 2 + 0.03, bx = xs[e] + pitch / 2 - 0.03;
+      k.box(ax + 0.02, y, z + 0.04, bx - 0.02, y + 0.06, z + 0.36, iron, { occlude: false, faces: F.ALL & ~F.NY });
+      k.box(ax, y + 0.05, z - 0.02, bx, y + 0.45, z + 0.42, plush, { occlude: false, faces: F.ALL & ~F.NY });
+      k.box(ax, y + 0.4, z - 0.12, bx, y + 0.95, z - 0.02, plush, { occlude: false, faces: F.ALL & ~F.NY });
+      if (rim > 0.02) k.box(ax, y + 0.95, z - 0.12, bx, y + 0.96, z - 0.02, RIM, { occlude: false, faces: F.PY });
+      for (let t = q; t < e; t++) {
+        const sx = (xs[t] + xs[t + 1]) / 2;
+        k.quad([sx - 0.006, y + 0.42, z - 0.019], [0.012, 0, 0], [0, 0.52, 0], [0, 0, 1], SEAM, { tess: 99 });    // sitter side
+        k.quad([sx - 0.006, y + 0.42, z - 0.121], [0.012, 0, 0], [0, 0.52, 0], [0, 0, -1], SEAM, { tess: 99 });   // the row behind sees this
+      }
+      q = e + 1;
+    }
+    k.tess = tess0;
+  }
   for (const [q, x] of xs.entries()) {
     const up = r() < 0.12, torn = r() < 0.08;
-    if (k.low) { k.box(x - 0.22, y, z + 0.04, x + 0.22, y + 0.06, z + 0.36, iron, { occlude: false }); k.box(x - 0.24, y + 0.05, z - 0.02, x + 0.24, y + 0.45, z + 0.42, plush, { occlude: false }); k.box(x - 0.24, y + 0.4, z - 0.12, x + 0.24, y + 0.95, z - 0.02, plush, { occlude: false }); if (rim > 0.02) k.box(x - 0.24, y + 0.95, z - 0.12, x + 0.24, y + 0.96, z - 0.02, RIM, { occlude: false }); continue; }   // Low: a dark seat base on the tread under the block (no standards)
+    if (k.low) continue;   // Low: built as run strips after this loop (the rolls above still advance, so later rolls match)
     const runStart = q === 0 || x - xs[q - 1] > pitch + 0.01, runEnd = q === xs.length - 1 || xs[q + 1] - x > pitch + 0.01;
     standard(x - pitch / 2, runStart);
     if (runEnd) standard(x + pitch / 2, true);

@@ -122,6 +122,7 @@ export function genVelvetMoon(c: GenCtx) {
   const aud = k.cell('interior.velvet_moon_auditorium', [ax0, yS - 0.2, az0, ax1, AH, az1], 0);
   k.wall(x0, az0, x1, az0, 0, AH, tint(PAPER_RED, '#7a3428'), 1, [{ s0: dA[0] - x0, s1: dA[1] - x0, y0: 0, y1: 2.3 }, { s0: dB[0] - x0, s1: dB[1] - x0, y0: 0, y1: 2.3 }]);
   for (const dd of [dA, dB]) k.portalRect(lob, aud, dd[0], zl, dd[1], zl, 0, 2.3);
+  const tessA = k.tess; if (k.low) k.tess = 2.2;   // Low: the big auditorium planes and the rake take a coarser baked-light grid (restored after the rows)
   k.room(ax0, az0, ax1, az1, yS, AH, { floor: CARPET, wall: tint(PAPER_RED, '#7a3428'), ceiling: tint(M.ceilingPlaster, '#8a7258') }, {}, { collide: true, skip: ['z0'] });
   if (ax0 < x0) k.wall(ax0, az0, x0, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
   if (ax1 > x1) k.wall(x1, az0, ax1, az0, yS, AH, tint(PAPER_RED, '#4a1a18'), 1, [], { collide: true });
@@ -149,6 +150,7 @@ export function genVelvetMoon(c: GenCtx) {
     for (let q = 0; q < (k.low ? 3 : 8); q++) k.cyl(r.range(ax0 + 1, ax1 - 1), y + 0.001, z + r.range(0.1, 0.85), 0.012, 0.002, tint(M.black, '#2a2622'), 5);
     for (let q = 0; q < (k.low ? 2 : 6); q++) { const px = r.range(ax0 + 1, ax1 - 1), pz = z + r.range(0.2, 0.8); k.box(px, y + 0.001, pz, px + 0.02, y + 0.016, pz + 0.02, tint(M.paper, '#f0e0a0'), { occlude: false }); }
   });
+  k.tess = tessA;
   // the stage: apron, proscenium arch with gilt, red curtains drawn back, the screen
   k.box(ax0 + 1.0, yS, stageZ - 0.2, ax1 - 1.0, yS + 0.9, az1, tint(M.woodDark, '#6a3e24'), { collide: true });
   for (const [cx, w] of [[ax0 + 0.2, 1.6], [ax1 - 1.8, 1.6]] as [number, number][]) k.box(cx, yS, stageZ - 0.6, cx + w, AH - 0.5, stageZ, tint(M.plasterCream, '#8a6a4a'), { collide: true });
