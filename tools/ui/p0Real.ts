@@ -23,7 +23,11 @@ await withServer(async (base) => {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch });
     await ctx.addInitScript('Object.defineProperty(navigator, "gpu", { get: () => undefined })');
     const page = await ctx.newPage(); const log: string[] = [];
-    const shot = async (n: string, note: unknown) => { await page.screenshot({ path: path.join(OUT, `${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(name, n, JSON.stringify(note)); };
+    // every console line except the GL driver's chatter goes to <size>.console.log (what a guarded throw says, and when)
+    const con: string[] = []; const c0 = Date.now(); const ts = () => `+${((Date.now() - c0) / 1000).toFixed(1)}s`;
+    page.on('console', (m) => { const t = m.text(); if (/GL Driver Message/.test(t)) return; con.push(`${ts()} ${m.type()} ${t.slice(0, 400)}`); if (m.type() === 'error') console.log('  [page]', t.slice(0, 200)); });
+    page.on('pageerror', (e) => { con.push(`${ts()} pageerror ${String(e).slice(0, 400)}`); console.log('  [pageerror]', String(e).slice(0, 200)); });
+    const shot = async (n: string, note: unknown) => { con.push(`--- ${n}`); await page.screenshot({ path: path.join(OUT, `${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(name, n, JSON.stringify(note)); };
     // start the way a player does: the title, New game, M1's opening (skipped to its last frame), so M1 is open and the
     // Pocketbook has its first lines
 const cam = async (tag: string) => { const r = await ev(page, `const T = window.__T74, c = T.camera.position, H = T.ui.cinema.host, p = H.player(); const cv = T.renderer.domElement; return { mode: T.mode, cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)), player: [p.x, p.z].map((v) => +v.toFixed(2)), aim: !!H.aim?.()?.aiming, canvas: cv.width + 'x' + cv.height + ' ' + getComputedStyle(cv).visibility + ' ' + getComputedStyle(cv).opacity };`); log.push(`${tag} ${JSON.stringify(r)}`); console.log(name, tag, JSON.stringify(r)); };
@@ -76,6 +80,7 @@ const cam = async (tag: string) => { const r = await ev(page, `const T = window.
     await ev(page, `[...document.querySelectorAll('.t74-subtabs button')].find((b) => /pocketbook/i.test(b.textContent ?? ''))?.click();`); await page.waitForTimeout(1500);
     await shot('6_pocketbook', 'pause → Pocketbook');
     fs.writeFileSync(path.join(OUT, `${name}.log`), log.join('\n') + '\n');
+    fs.writeFileSync(path.join(OUT, `${name}.console.log`), con.join('\n') + '\n');
     await ctx.close();
   }
   await browser.close();
