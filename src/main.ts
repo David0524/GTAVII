@@ -663,10 +663,16 @@ async function main() {
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
+  // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
+  // report is where a tester sees it
+  const guardText = () => {
+    if (!guard.total) return 'frame errors: none';
+    return `frame errors: ${guard.total}\n` + [...guard.errors].map(([n, e]) => `  ${n} ×${e.count} (first ${(e.first / 1000).toFixed(0)} s, last ${(e.last / 1000).toFixed(0)} s): ${e.message}`).join('\n');
+  };
   const report = mountReportButton(() => buildReport({
     renderer, backend, quality: quality.name, frames, world, device: input.activeDevice,
     view: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(0)},${camera.position.z.toFixed(0)} ${mode}`,
-    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`],
+    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`, guardText()],
   }));
   report.show(hud.visible);
   document.getElementById('loading')?.remove();
