@@ -2228,3 +2228,19 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Delphine's "beige block at the waist" was her shoulder bag, drawn as a box. It is now a flap bag.
   - Mrs. Cho's handbag hangs from her left hand, black, with a handle.
   - Her hand is hidden in the box coat's sleeve, so the bag is only readable side-on. That gets fixed with the coat.
+
+### Faces v3 + neck drop weld (oversight board 97 (2), 2026-12-09) — shot 101
+- **Faces.**
+  - Mi-sook, Mei-lin and Albertine were neighbours on ICT's leading identity modes (0–4 nearly equal), so they read as one face.
+  - v3 spreads them apart on modes 1–6:
+    - Mi-sook (38): round and broad.
+    - Mei-lin (45): long and narrow, with a stronger hand sculpt (bridge 1.3, midface 1.1, lid 1.2, fold 1.1; up to 4.3 mm).
+    - Albertine (68): long and older.
+  - All read as different people at a glance and clearly adult. All synthesised.
+  - **Honest:** Mei-lin's long-face modes pull toward a neutral or European nose. The sculpt pulls it back only partly.
+- **Neck drop weld.** The new Mi-sook opened a band under the jaw: our neck under the chin is culled as "head" just above the ring.
+  - Fix: the head's bottom 6 mm now stretch 8 mm down onto our neck as built (`NECK_DROP`, `?neckdrop=` mm), so the head's edge always lands on skin we draw.
+  - Visible open head edges: **0 for all five** (Albertine was 23, Odessa 12, Mi-sook 15).
+  - Body edges left: Albertine 2, Mei-lin 4, under the collar at the front. Odessa now passes, which leaves 2 `todo` in the test.
+  - npm test: 24 pass, 0 fail, 2 todo.
+- **vs RDR2.** Faces now differ like a casting call, not like siblings. Ethnic specificity and age sculpting are still well short of RDR2's scanned bases (docs/research/LICENSED_HEAD_HAIR_ASSETS.md: no free scan at that level).

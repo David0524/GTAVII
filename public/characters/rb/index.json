@@ -1140,22 +1140,22 @@
    "ownHair": true
   },
   {
-   "id": "lead_cast_mi_sook_baek",
+   "id": "lead_cast_albertine_cho",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1179650,
+   "bytes": 1117076,
    "tag": null,
    "skinRGB": [
-    217,
-    181,
-    145
+    216,
+    179,
+    140
    ],
-   "lead": "lead_cast_mi_sook_baek",
+   "lead": "lead_cast_albertine_cho",
    "ownHair": true
   },
   {
    "id": "lead_cast_mei_lin_chow",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1178746,
+   "bytes": 1164284,
    "tag": null,
    "skinRGB": [
     225,
@@ -1166,16 +1166,16 @@
    "ownHair": true
   },
   {
-   "id": "lead_cast_albertine_cho",
+   "id": "lead_cast_mi_sook_baek",
    "source": "ICT-FaceKit Light, synthesised identity",
-   "bytes": 1124760,
+   "bytes": 1170538,
    "tag": null,
    "skinRGB": [
-    216,
-    179,
-    140
+    217,
+    181,
+    145
    ],
-   "lead": "lead_cast_albertine_cho",
+   "lead": "lead_cast_mi_sook_baek",
    "ownHair": true
   }
  ]

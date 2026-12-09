@@ -81,7 +81,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // a kit hides the skin under it, but not the neck: a collar stands off the neck, and the cut skin edge inside it read
   // as a torn edge over a dark gap at 85 mm (oversight board 97, the seam test: test/seamCheck.ts). Keep the neck from
   // 4 cm under the neck joint up; the collar draws over it. ?hideneck: the old cut
-  const neckKeepY = shape.joints[JI.neck_01 * 3 + 1] - 0.04, NECK_KEEP = !(typeof location !== 'undefined' && location.search.includes('hideneck'));
+  const neckKeepY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckkeep=') ? +new URLSearchParams(location.search).get('neckkeep')! / 100 : 0.07), NECK_KEEP = !(typeof location !== 'undefined' && location.search.includes('hideneck'));
   const keepNeck = (k: number) => NECK_KEEP && shape.pos[k * 3 + 1] > neckKeepY && (F.part[k] === PART.head || F.part[k] === PART.neck || F.part[k] === PART.torso);
   if (opts.mhHide) for (const k of opts.mhHide) if (!keepNeck(k)) covered[k] = 1;
   for (const p of all) {
