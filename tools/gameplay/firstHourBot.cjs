@@ -359,6 +359,17 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const ok = Math.abs(yNow - bank.toY) < 1.2;
     return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
   };
+  // a door by its interior id: walk to it, the use key, then straight through until inside (up to 12 s)
+  const walkInThrough = async (ref) => {
+    const door = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return [d.x, d.z]; return null; }, ref);
+    if (!door) return 'door not found nearby';
+    const r = await goTo(door, 1.2, 180, null);
+    await useContext(/door/);
+    const inside = () => ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); });
+    let ok = await inside();
+    if (!ok) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); for (let k = 0; k < 24 && !ok; k++) { await sleep(500); ok = await inside(); } await p.keyboard.up('w'); }
+    return `${r.ok ? 'reached the door' : `${r.d?.toFixed(0)} m short`}, ${ok ? 'inside' : 'not inside'}`;
+  };
   const sleepToNextWindow = async () => {
     const next = await ev(() => { const T = window.__T74, m = T.missions; const c = m.host.clock(); const ds = [...m.missions.values()].filter((x) => x.kind !== 'side' && m.status(x.id) === 'locked').sort((a, b) => (a.number ?? 99) - (b.number ?? 99)); const d = ds[0]; return d ? { id: d.id, number: d.number, window: d.requires?.timeWindow ?? null, dates: d.requires?.dateRange ?? null, date: c.date, minutes: c.minutes } : null; });
     if (!next?.window) return { ok: false, notes: `no locked main mission with a time window (${JSON.stringify(next)})`, owner: 'narrative?' };
@@ -367,7 +378,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     let notes = `${next.id} needs ${next.window.join('–')} ${next.dates ? `from ${next.dates[0]}` : ''}; now ${next.date} ${Math.floor(next.minutes / 60)}:${String(Math.floor(next.minutes % 60)).padStart(2, '0')}`;
     // the lead's bed: try each bed marker in the interior he's in until the engine offers 'Sleep' (home check)
     const beds = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; const ins = I?.inside?.(P.x, P.y, P.z); if (!ins) return { inside: null, beds: [] }; return { inside: ins.interiorId, beds: (I.markers(ins.interiorId) ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z, m.name ?? '']) }; });
-    if (!beds.inside) return { ok: false, notes: `${notes}; not inside an interior (no bed to find)`, owner: 'bot' };
+    if (!beds.inside) {
+      // outside (M1 can end on the street): back in through the door of the next mission's start interior, as a player would
+      const ref = await ev((id) => { const d = window.__T74.missions.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; return r && /^interior\./.test(r) ? r : 'interior.corwin_lobby'; }, next.id);
+      const back = await walkInThrough(ref);
+      notes += `; outside: back in through ${ref} (${back})`;
+      Object.assign(beds, await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; const ins = I?.inside?.(P.x, P.y, P.z); if (!ins) return { inside: null, beds: [] }; return { inside: ins.interiorId, beds: (I.markers(ins.interiorId) ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z, m.name ?? '']) }; }));
+      if (!beds.inside) return { ok: false, target, notes: `${notes}; still outside`, owner: 'bot' };
+    }
     let atBed = null, how = '';
     // played: ride the elevator to the bed's floor and walk to it; the debug placement is only the fallback
     for (const b of beds.beds) {
@@ -506,7 +524,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
-        if (ctx && /pickUp|talk|door|buy|collect|douse/.test(ctx)) notes += `; used ${await useContext()}`;
+        if (ctx && /pickUp|talk|buy|collect|douse/.test(ctx)) notes += `; used ${await useContext()}`; // not doors: a door press here walked Teddy out of the Corwin after M1.7
       }
     }
     await sleep(1500); await handleModals();
