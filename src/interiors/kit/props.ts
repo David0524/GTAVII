@@ -294,8 +294,9 @@ export function bareBulb(k: Kit, x: number, z: number, ceil: number, intensity =
 export function fluorescent(k: Kit, x: number, z: number, ceil: number, len = 1.22, intensity = 2.4, yaw = 0, flicker = 0) {
   const f: Frame = { x, z, yaw };
   pbox(k, f, -len / 2, ceil - 0.08, -0.15, len / 2, ceil, 0.15, M.enamelWhite, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
-  pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });
+  if (k.low) pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false });   // Low: the tube pair as one lit panel
+  else { pbox(k, f, -len / 2 + 0.04, ceil - 0.1, -0.1, len / 2 - 0.04, ceil - 0.08, -0.04, M.tube, { occlude: false });
+    pbox(k, f, -len / 2 + 0.04, ceil - 0.1, 0.04, len / 2 - 0.04, ceil - 0.08, 0.1, M.tube, { occlude: false }); }
   if (Math.abs(Math.sin(yaw)) > 0.5) { k.light(x, ceil - 0.15, z - len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); k.light(x, ceil - 0.15, z + len * 0.3, [0.86, 0.95, 0.88], intensity / 2, 'bulb', flicker); }
   else k.light(x, ceil - 0.15, z, [0.86, 0.95, 0.88], intensity, 'tube', flicker);
 }
