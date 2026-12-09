@@ -1129,6 +1129,122 @@
    }
   ]
  },
+ "rec.room.hospital": {
+  "group": "interior",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.room.hospital.0.webm",
+    "aac": "audio/rec/rec.room.hospital.0.m4a",
+    "bytesOpus": 89581,
+    "bytesAac": 130090,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 618354,
+    "url": "https://freesound.org/people/tferrino/sounds/618354/",
+    "author": "tferrino",
+    "title": "HOSPITAL - LONG CORRIDOR - ATMO / AMB (01)",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      47,
+      56
+     ]
+    ],
+    "note": "a long hospital corridor"
+   }
+  ]
+ },
+ "rec.room.cinema_house": {
+  "group": "interior",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.room.cinema_house.0.webm",
+    "aac": "audio/rec/rec.room.cinema_house.0.m4a",
+    "bytesOpus": 90246,
+    "bytesAac": 130366,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 853576,
+    "url": "https://freesound.org/people/ElevatorFan2020/sounds/853576/",
+    "author": "ElevatorFan2020",
+    "title": "Crowd Ambience - Theater",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      159.5,
+      168.5
+     ]
+    ],
+    "note": "an audience murmuring in a theater"
+   }
+  ]
+ },
+ "rec.room.cinema_lobby": {
+  "group": "interior",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.room.cinema_lobby.0.webm",
+    "aac": "audio/rec/rec.room.cinema_lobby.0.m4a",
+    "bytesOpus": 89597,
+    "bytesAac": 130858,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 883181,
+    "url": "https://freesound.org/people/ANARKYA/sounds/883181/",
+    "author": "ANARKYA",
+    "title": "Movie theater lobby",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      49,
+      58
+     ]
+    ],
+    "note": "a movie theater lobby"
+   }
+  ]
+ },
+ "rec.room.precinct": {
+  "group": "interior",
+  "kind": "loop",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.room.precinct.0.webm",
+    "aac": "audio/rec/rec.room.precinct.0.m4a",
+    "bytesOpus": 94983,
+    "bytesAac": 132128,
+    "seconds": 8
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 438135,
+    "url": "https://freesound.org/people/craigsmith/sounds/438135/",
+    "author": "craigsmith",
+    "title": "G16-11-Police Teletype and Ambience.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      62,
+      71
+     ]
+    ],
+    "note": "a police teletype and the room around it"
+   }
+  ]
+ },
  "rec.room": {
   "group": "rec",
   "kind": "loop",

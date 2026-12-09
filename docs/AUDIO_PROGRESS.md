@@ -263,6 +263,21 @@ before any file lands. BBC Sound Effects is out (non-commercial).
 - **Check:** 0 spoken lines contain a real brand name. The dispatch test still airs with 0 garbled fragments and 0 misses.
 - **Radio:** the station data (narrative's radio.json) is current too. Stations stay paused.
 
+## Recorded room beds per type (oversight queue item 4, 2026-12-09)
+Four CC0 loops: a hospital corridor, an audience in a theater, a movie-theater lobby, and a police teletype with the
+room around it. Each plays under its hero room's recipe in place of the generic apartment air: the ER, the Velvet Moon
+house and lobby, and the station-house desk (and their kinds generally). Each bed sits 8 dB under the room's own tone,
+measured live like the air; the air sits 12 dB under.
+- **Speech check:** every loop went through an offline recognizer (Whisper base.en) and none has intelligible speech.
+- **Rejected:** two police-station takes have music in them (no real recorded music), a pediatric hospital (no-child
+  rule), and there's no CC0 hotel lobby, so the Corwin keeps synthesis plus air.
+- **Licence check online:** 32 sources, all CC0.
+- **rooms-check** passes, both seasons, and the margins widened:
+  - Spectral minimum 2.4 / 2.5 dB (was 2.2).
+  - Modulation minimum 3.3 / 3.1 dB (was 2.4 / 2.7).
+  - Corwin lobby vs the station-house desk went from 2.7 to 5.7 dB in time, the precinct bed's teletype and room.
+- realism-check D (SRO air) unchanged at 12.4 dB under.
+
 ## Voice banks: 14,165 voice files down to 135 (oversight, high priority, 2026-12-03)
 The build shipped one file per line per codec: 14,129+ files under dist/audio/voice. That broke Vercel's 15,000-file
 deploy limit and meant thousands of small requests on a phone. Lines now ship packed in banks.
