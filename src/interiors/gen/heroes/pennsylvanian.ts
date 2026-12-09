@@ -13,7 +13,7 @@
  * populated function room. This one is built for a social-stealth beat: seating, a station to watch, a quiet corridor.
  */
 import { M, tint, Pat } from '../../kit/materials';
-import { W as WEAR } from '../../kit/wear';
+import { W as WEAR, smokeStain } from '../../kit/wear';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
@@ -187,6 +187,22 @@ export function genPennsylvanian(c: GenCtx) {
     for (let lv = 0; lv < 4; lv++) { const n = 4 - lv; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) k.cyl(csx - (n - 1) * 0.05 + i * 0.1, 0.8 + lv * 0.11, csz - (n - 1) * 0.05 + j * 0.1, 0.045, 0.11, tint(M.glass, '#e0e8e0'), 6, { r1: 0.02 }); }
   });
   k.marker('service', csx, 0.8, csz, 'champagne station');
+  // v4 (9 Dec): the room after twenty years of dinners. Worn lanes in the carpet from the gallery to the floor and along the
+  // table rows, cigarette burns by the tables, a smoke band yellowing the upper walls, dropped napkins and a program
+  k.fillOf(bal, 0.6);   // chandelier pools over the tables, the corners falling off
+  { const wr = k.wr, y = 0.0016;
+    const lane = (ax: number, az: number, bx: number, bz: number, lw: number) => { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1, px = (-dz / L) * lw, pz = (dx / L) * lw;
+      k.quad([ax - px / 2, y, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: lw / 2, wear: 0, e: L } as never, { glass: true, tess: 99, uv0: [0, -lw / 2] }); };
+    lane((gal.x0 + gal.x1) / 2, bz0 + 0.3, bsx, dfz0 - 0.2, 1.4);
+    for (const tx of [x0 + (xb1 - x0) * 0.27 + 1.6, xb1 - (xb1 - x0) * 0.27 - 1.6]) lane(tx, bz0 + 1.0, tx, bz1 - bd - 1.0, 0.9);
+    lane(dfx0 - 0.3, dfz1, dfx1 + 0.3, dfz1, 0.8);   // along the bandstand step
+    for (const [tx, tz] of tables.slice(0, 12)) for (let q = 0; q < (k.low ? 1 : 3); q++) { const a = wr.range(0, 6.28), rr = wr.range(1.0, 1.6), bx = tx + Math.cos(a) * rr, bz = tz + Math.sin(a) * rr, s2 = wr.range(0.012, 0.025);
+      k.quad([bx - s2, y + 0.0004, bz - s2 * 0.7], [s2 * 2, 0, 0], [0, 0, s2 * 1.4], [0, 1, 0], tint(M.black, '#1a0e0a'), { tess: 99 }); }   // cigarette burns
+    for (const [ax, az, bx, bz, nx, nz] of [[x0, bz1, x0, bz0, 1, 0], [xb1, bz0, xb1, bz1, -1, 0], [x0, bz0, xb1, bz0, 0, 1]] as number[][]) smokeStain(k, ax, az, bx, bz, nx, nz, Hb - 1.6, Hb - 0.05);
+    if (!k.low) for (let q = 0; q < 6; q++) { const [tx, tz] = tables[q % tables.length], a = wr.range(0, 6.28), bx = tx + Math.cos(a) * 1.35, bz = tz + Math.sin(a) * 1.35;
+      k.obox(bx, 0.006, bz, 0.11, 0.006, 0.08, wr.range(0, 3.14), tint(M.enamelWhite, '#f4f0e6')); }   // dropped napkins
+    k.obox(dfx0 + 0.8, 0.01, dfz0 + 0.6, 0.11, 0.002, 0.15, 0.4, tint(M.paper, '#e8d8b0'));   // a trodden program on the parquet
+  }
   k.slot('waiter', csx, 0, csz + 0.8, Math.PI); k.slot('bellhop', csx + 0.9, 0, csz + 0.5, -Math.PI / 2);
   // ------------------------------------------------ service corridor behind the right wall: carts, linen, the staff exit
   const scx0 = xb1, scx1 = x1, scz0 = bz0 + 4, scz1 = bz1 + 0.5;
