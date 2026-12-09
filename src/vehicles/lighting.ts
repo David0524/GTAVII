@@ -134,6 +134,8 @@ export interface LightCandidate {
   rear: { pos: THREE.Vector3; brake: boolean; reverse?: boolean } | null;
   /** Dome lamp inside the cabin (a door open, or switched on): a small warm fill. */
   dome?: { pos: THREE.Vector3 } | null;
+  /** Instrument panel lit (player's car only): a faint green spill on the cowl and the driver. */
+  dash?: { pos: THREE.Vector3 } | null;
   /** Rotating beacon (police / ambulance / fire): position, colour and the beam's current heading (rad). */
   beacon?: { pos: THREE.Vector3; color: number; angle: number } | null;
   dist2: number;
@@ -159,6 +161,7 @@ export class CarLightPool {
   tailIntensity = 0.8;
   reverseIntensity = 2.2;
   domeIntensity = 3;
+  dashIntensity = 0.04;
   private spots: THREE.SpotLight[] = [];
   private glows: THREE.PointLight[] = [];
   private domes: THREE.PointLight[] = [];
@@ -174,7 +177,9 @@ export class CarLightPool {
     this.object.name = 'vehicle-lights';
     const b = LIGHT_BUDGET[quality];
     for (let i = 0; i < b.spots; i++) {
-      const s = new THREE.SpotLight(0xfff0d0, 0, 55, 0.58, 0.6, 2);
+      // distance 0 (no cutoff, inverse-square only): a finite cutoff left these spots lighting
+      // nothing in the node renderer, so the player's headlamps glowed but threw no pool
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.58, 0.6, 2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);
@@ -191,7 +196,7 @@ export class CarLightPool {
       this.domes.push(p);
     }
     for (let i = 0; i < b.beacons; i++) {
-      const spot = new THREE.SpotLight(0xff2010, 0, 45, 0.32, 0.55, 1.6);
+      const spot = new THREE.SpotLight(0xff2010, 0, 0, 0.32, 0.55, 1.6);
       const fill = new THREE.PointLight(0xff2010, 0, 9, 2);
       this.object.add(spot, spot.target, fill);
       this.beacons.push({ spot, fill });
@@ -240,7 +245,14 @@ export class CarLightPool {
     for (const c of order) {
       if (!c.dome || di >= this.domes.length) continue;
       const p = this.domes[di++];
-      p.position.copy(c.dome.pos); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+      p.position.copy(c.dome.pos); p.color.setHex(0xffe0b0); p.intensity = this.domeIntensity * (0.25 + 0.75 * groundLightLevel());
+    }
+    // a spare dome slot lights the player's instrument spill (only seen from the driver's seat)
+    for (const c of order) {
+      if (!c.dash || di >= this.domes.length) continue;
+      const p = this.domes[di++];
+      p.position.copy(c.dash.pos); p.color.setHex(0x9fe8c0); p.intensity = this.dashIntensity * groundLightLevel();
+      break;
     }
     for (; di < this.domes.length; di++) this.domes[di].intensity = 0;
     for (; si < this.spots.length; si++) this.spots[si].intensity = 0;

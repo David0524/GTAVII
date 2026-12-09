@@ -188,6 +188,7 @@ export class Vehicle implements Lightable {
   private contact = { impulse: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), other: null as RAPIER.Collider | null, veh: { impulse: 0, other: null as RAPIER.Collider | null, point: new THREE.Vector3(), normal: new THREE.Vector3() } };
   private lights = { head: false, hazard: false, beacon: false, dome: false };
   private candDome = { pos: new THREE.Vector3() };
+  private candDash = { pos: new THREE.Vector3() };
   private domeLocal: THREE.Vector3 | null = null;
   private brakeOverride: boolean | null = null;
   private t = 0;
@@ -1169,6 +1170,7 @@ export class Vehicle implements Lightable {
     const beacon = alive && this.lights.beacon && !!this.beaconLocal;
     const reverse = alive && this.physics.reverse && !this.components.taillamps;
     const dome = this.domeOn;
+    const dash = headOn && this.engine.running && (this.driverId === 'player' || this.isPlayer) && !!this.domeLocal;
     if (!headOn && !brake && !tail && !beacon && !reverse && !dome) return null;
     const g = this.asset.lod0;
     const c = this.cand;
@@ -1181,7 +1183,8 @@ export class Vehicle implements Lightable {
       const hs = g.lamps.head;
       let y = 0.7;
       if (hs.length) y = hs.reduce((a, p) => a + p[1], 0) / hs.length;
-      this.object.localToWorld(this.candHead.pos.set(0, y, g.minZ - 0.05));
+      // just ahead of the bumper, so the car's own nose doesn't shadow the beam
+      this.object.localToWorld(this.candHead.pos.set(0, y + 0.05, g.minZ - 0.4));
       this.object.localToWorld(this.candHead.target.set(0, y - 1.0, g.minZ - 14));
       c.head = this.candHead;
     } else c.head = null;
@@ -1191,6 +1194,7 @@ export class Vehicle implements Lightable {
       c.rear = this.candRear;
     } else c.rear = null;
     if (dome) { this.object.localToWorld(this.candDome.pos.copy(this.domeLocal!)); c.dome = this.candDome; } else c.dome = null;
+    if (dash) { const d = this.seatLocal('driver'); this.object.localToWorld(this.candDash.pos.set(d.x, d.y + 0.2, d.z - 0.66)); c.dash = this.candDash; } else c.dash = null;
     c.dist2 = this.object.position.distanceToSquared(cam);
     c.priority = this.driverId === 'player' || this.isPlayer ? 1 : 0;
     return c;
@@ -1244,7 +1248,9 @@ export class Vehicle implements Lightable {
     const headOn = alive && this.lights.head && !this.components.headlamps;
     const brake = alive && this.brakeLight && !this.components.taillamps;
     const tail = alive && this.lights.head && !this.components.taillamps;
-    this.headPool.visible = night > 0.02 && headOn && !this.real.head;
+    // the decal pool stays under a real headlight too: the spot is a round cone that lights kerbs
+    // and cars, the decal gives the wide, flat low-beam spread a circular cone can't
+    this.headPool.visible = night > 0.02 && headOn;
     this.rearPool.visible = night > 0.02 && (brake || tail) && !this.real.rear;
     const gm = groundLightMats();
     this.rearPool.material = brake ? gm.brake : gm.tail;
@@ -1764,7 +1770,8 @@ export class Vehicle implements Lightable {
     (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
     (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
     (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
-    for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.head ? 1.2 : 0;
+    // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
+    for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && (this.lights.head || this.engine.running) ? 1.2 : 0;
     if (this.beaconMat) {
       const phase = (this.t * 2.4) % 1;
       this.beaconMat.emissiveIntensity = alive && this.lights.beacon ? (phase < 0.35 ? 6 : 0.3) : 0.05;

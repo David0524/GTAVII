@@ -1798,3 +1798,15 @@ Board: `shots/vehicles/damage_severity.jpg`. These are real crashes into the tes
   - The hood is ajar at step 2 and bent open about 17° at step 3. It only tears off at sev over 1.3, or on a second big hit to an already wrecked front.
 - **Fix:** the hood had no underside, so once open it vanished when seen from the front. It now gets a painted inner skin (`withInnerSkin`, 3 cm down).
 - **Tests:** 40 pass.
+
+### Night-read fixes (oversight on b4978fa2)
+Board: `shots/vehicles/night_fixes.jpg`.
+- **Headlight pool:**
+  - **Cause:** the pooled headlight and beacon SpotLights had a finite cutoff distance (55 m and 45 m), and in the node renderer that left them lighting nothing. They now use distance 0 (inverse-square only).
+  - **Spot position:** it sits 40 cm ahead of the bumper, so the nose doesn't shadow it.
+  - **Decal pool:** it stays on under a real headlight too. It gives the wide, flat low-beam footprint that a round cone can't.
+- **Dials:** one canvas face (`dialFace()`: dark face, 260° of ticks, 0–120 numerals, MPH) is both the colour map and the emissive map, so only the markings glow. The modelled trim ticks are gone. The player's car also gets a faint green cluster spill, using a spare dome-pool light (`dashIntensity` 0.04).
+- **Roof sign:** the housing is in the body colour with a chrome cap, not a bare white box. Lit signs now light whenever the engine runs, not only with the headlamps.
+- **Door inner skin** (folded in from round 3 (3)):
+  - The skin used to copy the whole door (card, armrest and pull included) and push it 4.5 cm outward. That made a ghost layer outside the shell.
+  - It now skins only the outer panel, 3 cm inward, with the `shut` rim closing the edge. The card, armrest and pull stay where the cabin put them.
