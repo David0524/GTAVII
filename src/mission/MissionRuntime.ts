@@ -16,6 +16,7 @@
  */
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
+import { CarryOnGuard } from '../gameplay/integration/carryOn';
 
 export interface MissionDef {
   id: string; title: string; number?: number; act?: number; playAs?: string; giver?: string;
@@ -224,15 +225,22 @@ export class MissionRuntime {
       if (m.kind === 'side' && d < 150 && !this.discovered.has(m.id)) { this.discovered.add(m.id); this.host.questState?.(m.id, 'discovered'); this.host.story?.('sideFound', m.id); }
       if (m.playAs && m.playAs !== p.lead) continue;
       if (this.triggered.has(m.id)) continue;
+      const held = this.carryOn.blocks(m.id, p.x, p.z, this.absMinute()); // asked every scan: it notices the walk away
       if (m.start.type === 'talk') {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
-      } else if (m.start.type === 'auto' && d < 40) { this.begin(m); return; }
-      else if (m.start.type === 'enter_interior' && this.inInterior(m.start.at ?? m.start.marker, p)) { this.begin(m); return; }
+      } else if (m.start.type === 'auto' && d < 40) { if (!held) { this.begin(m); return; } }
+      else if (m.start.type === 'enter_interior' && this.inInterior(m.start.at ?? m.start.marker, p)) { if (!held) { this.begin(m); return; } }
     }
   }
 
+  /** request 26 (gameplay CarryOnGuard): after a fail, the player who chose Carry on is not pulled straight back into an
+   *  auto / enter_interior start; it waits until they have been 30 m away or two game hours pass. Talk starts are unchanged. */
+  readonly carryOn = new CarryOnGuard();
+  private absMinute() { const c = this.host.clock(); return Math.floor(Date.parse(c.date + 'T00:00:00Z') / 86_400_000) * 1440 + c.minutes; }
+
   begin(m: MissionDef, fromObjective = 0) {
+    this.carryOn.clear(m.id);
     if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
     const g = this.givers.get(m.id); if (g) { g.remove(); this.givers.delete(m.id); }
     this.host.state().missions[m.id] = 'active';
@@ -411,6 +419,7 @@ export class MissionRuntime {
     // retry from the last checkpoint reached (the player chooses to start it again by walking back to it; MVP: restart there)
     if (cp) { const idx = a.def.objectives.findIndex((o) => o.id === cp); this.resumeAt = { id: a.def.id, idx }; }
     this.lastFailed = a.def.id;
+    { const p = this.host.player(); this.carryOn.decline(a.def.id, p.x, p.z, this.absMinute()); } // retry() → begin() clears it
     this.ended(a.def.id, 'failed');
   }
   private lastFailed: string | null = null;
