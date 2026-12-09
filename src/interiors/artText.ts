@@ -58,4 +58,14 @@ export const ART_TEXT: Record<string, ArtText> = {
   'int.bank_fdic': { kind: 'typed', title: 'F.D.I.C.', lines: ['EACH DEPOSITOR INSURED', 'TO $20,000'], paper: '#d8c890' },
   'int.bank_hours': { kind: 'typed', title: 'BANKING HOURS', lines: ['MON - THU 9 A.M. - 3 P.M.', 'FRIDAY 9 A.M. - 6 P.M.', 'CLOSED SATURDAY'] },
   'int.bank_xmas_club': { kind: 'flyer', title: 'CHRISTMAS CLUB', lines: ['$2 A WEEK', 'OPEN YOURS TODAY', 'ASK ANY TELLER'], paper: '#c83a2a' },
+  // ------------------------------------------------ Carmen's flat, 5D (interior.carmen_apartment)
+  'int.carmen_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['ST. JUDE OF THE PIERS', 'SUN 23 — RUMMAGE SALE', 'AFTER THE 10:30', 'FRI 28 — NOVENA 7 P.M.'] },
+  'int.carmen_fridge': { kind: 'typed', title: 'TEDDY —', lines: ['CALL YOUR MOTHER', '— MA'], paper: '#f4f0e0' },
+  'int.carmen_mail': { kind: 'typed', title: 'MANHATTAN GAS & ELECTRIC', lines: ['FINAL NOTICE'], paper: '#e8e0f0' },
+  'int.carmen_tv': { kind: 'flyer', title: 'TV WEEK', lines: ['JUNE 22-28', '25¢'], paper: '#e8d860' },
+  // ------------------------------------------------ Delphine's flat, 7C (interior.penn_south_delphine)
+  'int.delphine_calendar': { kind: 'typed', title: 'JUNE 1974', lines: ['GARMENT WORKERS RETIREES', 'TUES 25 — LUNCHEON, UNION HALL', 'THURS 27 — CLINIC 10 A.M.', 'SAT 29 — CALL WILMINGTON'] },
+  'int.delphine_fridge': { kind: 'typed', title: 'TO GET', lines: ['TEA', 'OATS', 'STAMPS', 'PRESCRIPTION'], paper: '#f4f0e0' },
+  'int.delphine_mail': { kind: 'typed', title: 'MUTUAL REDEVELOPMENT HOUSES', lines: ['WATER OFF THURS 9-12'], paper: '#e0e8f0' },
+  'int.delphine_tv': { kind: 'flyer', title: 'TV WEEK', lines: ['JUNE 22-28', '25¢'], paper: '#e8d860' },
 };
