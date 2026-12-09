@@ -14,7 +14,7 @@ import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh, scalpCapMesh } from './heads/scalpHair';
+import { scalpHairMesh, scalpCapMesh, hairlineWispsMesh } from './heads/scalpHair';
 import { mhHairFor, mhHairMesh } from './build/mhHair';
 import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
@@ -225,7 +225,7 @@ export class Character {
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } const wm = hairlineWispsMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)

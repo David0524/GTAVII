@@ -100,3 +100,94 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   m.frustumCulled = false; m.castShadow = true;
   return m;
 }
+
+/**
+ * The hairline's fine hairs (oversight, boards 110-111: a hard line where the hair meets the skin; a real hairline thins
+ * out over a centimetre into single short hairs): short cards of the thin-strand texture, rooted just inside the head's
+ * hairline (its baked hair weight 0.2-0.6) and running out over the skin, down the weight's slope. Each card is a few
+ * millimetres wide with ~10 strands; their alpha (strands, not clumps) leaves skin between them. ?nowisps to compare.
+ */
+export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) {
+  if (!h.hair || (typeof location !== 'undefined' && location.search.includes('nowisps'))) return null;
+  const n = h.pos.length / 3, w = h.hair;
+  // weight gradient per vertex from its triangle neighbours (toward more hair)
+  const g = new Float32Array(n * 3), cnt = new Uint16Array(n);
+  for (let t = 0; t < h.meta.skinIdx; t += 3) {
+    const vs = [h.idx[t], h.idx[t + 1], h.idx[t + 2]];
+    if (vs.some((v) => h.kind[v])) continue;
+    for (const a of vs) for (const b of vs) {
+      if (a === b) continue;
+      const dw = (w[b] - w[a]) / 255;
+      for (let c = 0; c < 3; c++) g[a * 3 + c] += dw * (h.pos[b * 3 + c] - h.pos[a * 3 + c]);
+      cnt[a]++;
+    }
+  }
+  const lm = h.meta.landmarks, eyeY = (lm.LEye[1] + lm.REye[1]) / 2;
+  let seed = 1974;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const grey0 = [0.72, 0.7, 0.67].map((c) => c ** 2.2 / 0.72 ** 1.2);
+  const col = lin(app.hair.color).map((c, i) => (c + (grey0[i] - c) * app.hair.grey) * 0.7);
+  const tip = col.map((c) => Math.min(1, c * 1.05));
+  const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
+  let id = 0;
+  for (let v = 0; v < n; v++) {
+    if (h.kind[v]) continue;
+    const wv = w[v] / 255;
+    if (wv < 0.2 || wv > 0.6 || !cnt[v]) continue;
+    if (h.pos[v * 3 + 1] < eyeY - 0.01) continue; // not the nape / behind the ears' lower line (hidden by the hair there)
+    if (rnd() > WISP_DENSITY) continue;
+    const N = [h.nrm[v * 3], h.nrm[v * 3 + 1], h.nrm[v * 3 + 2]];
+    // down the slope (out over the skin), in the scalp's tangent plane
+    let d = [-g[v * 3], -g[v * 3 + 1], -g[v * 3 + 2]];
+    const dn = d[0] * N[0] + d[1] * N[1] + d[2] * N[2];
+    d = [d[0] - N[0] * dn, d[1] - N[1] * dn, d[2] - N[2] * dn];
+    const dl = Math.hypot(d[0], d[1], d[2]); if (dl < 1e-6) continue;
+    d = d.map((x) => x / dl);
+    // across the card: N x d
+    const a = [N[1] * d[2] - N[2] * d[1], N[2] * d[0] - N[0] * d[2], N[0] * d[1] - N[1] * d[0]];
+    for (let rep = 0; rep < WISP_PER; rep++) {
+    const len = 0.004 + rnd() * 0.01, wid = 0.0006 + rnd() * 0.0004, back = 0.003 + rnd() * 0.005, turn = (rnd() - 0.5) * 1.2;
+    const base = out.P.length / 3;
+    const SEG = 3;
+    for (let i = 0; i <= SEG; i++) {
+      const t = i / SEG, along = -back + (len + back) * t;
+      // a slight sideways sweep and a lift that grows to the tip (hairs stand a hair's breadth off the skin)
+      const sx = turn * along, lf = 0.0006 + 0.0012 * t;
+      for (const side of [-0.5, 0.5]) {
+        const q = [0, 1, 2].map((c) => h.pos[v * 3 + c] + d[c] * along + a[c] * (side * wid * (1 - 0.5 * t) + sx) + N[c] * lf);
+        const p = fit.map(q[0], q[1], q[2]);
+        out.P.push(p[0], p[1] + lift, p[2]);
+        for (let c = 0; c < 3; c++) { out.N.push(N[c]); out.CA.push(col[c]); out.CB.push(tip[c]); }
+        for (let c = 0; c < 4; c++) { out.SJ.push(h.sj[v * 4 + c]); out.SW.push(h.sw[v * 4 + c]); }
+        // one strand per ribbon (the hair material's strand LOD, m1.w = 3: a soft round profile across, a tapering tip); a
+        // slice of the card texture mip-averaged into solid grey tabs at a few pixels across
+        out.UV.push(id + side + 0.5, t);
+        out.M0.push(0.9, 1, t, app.hair.texture);
+        out.M1.push(KIND.hair, 4, app.hair.grey, 3);
+      }
+      if (i) { const r0 = base + (i - 1) * 2, r1 = base + i * 2; out.I.push(r0, r1, r1 + 1, r0, r1 + 1, r0 + 1); }
+    }
+    id++;
+    }
+  }
+  if (!out.I.length) return null;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(out.P), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(out.N), 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(out.UV), 2));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(Uint16Array.from(out.SJ), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from(out.SW), 4));
+  geo.setAttribute('cA', new THREE.BufferAttribute(Float32Array.from(out.CA), 3));
+  geo.setAttribute('cB', new THREE.BufferAttribute(Float32Array.from(out.CB), 3));
+  geo.setAttribute('m0', new THREE.BufferAttribute(Float32Array.from(out.M0), 4));
+  geo.setAttribute('m1', new THREE.BufferAttribute(Float32Array.from(out.M1), 4));
+  geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(out.I), 1));
+  geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, out.I, out.P.length / 3), 4));
+  geo.computeBoundingSphere();
+  const m = new THREE.SkinnedMesh(geo, hairMaterial());
+  m.bind(skeleton, bindMatrix);
+  m.frustumCulled = false; m.castShadow = false;
+  return m;
+}
+const WISP_DENSITY = typeof location !== 'undefined' && location.search.includes('wisps=') ? +new URLSearchParams(location.search).get('wisps')! : 1;
+const WISP_PER = typeof location !== 'undefined' && location.search.includes('wispper=') ? +new URLSearchParams(location.search).get('wispper')! : 4;
