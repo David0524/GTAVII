@@ -38,7 +38,7 @@ export interface CamLoco {
 }
 
 /** Settings the host copies in (Settings: onFootFollow, cameraShake, reduceMotion; device: mobile). */
-export interface CamTune { follow: number; shake: number; reduceMotion: boolean; mobile: boolean; /** ease back behind the body after ~1.75 s without camera input while moving */ recentre?: boolean }
+export interface CamTune { follow: number; shake: number; reduceMotion: boolean; mobile: boolean; /** ease back behind the body after ~1.75 s without camera input while moving */ recentre?: boolean; /** tight spots turn the camera towards room (default on) */ swing?: boolean }
 
 const DEG = Math.PI / 180;
 const RADIUS = 0.22, SIDE = 0.35, MIN_ARM = 0.6, FADE_ARM = 1.0;
@@ -59,6 +59,13 @@ export function closePitchBias(arm: number, userPitch: number, vfovDeg: number) 
   const need = -(Math.atan2(CLOSE.feet, Math.max(0.3, arm)) - CLOSE.edge * (vfovDeg * DEG) / 2);
   return Math.max(-CLOSE.max, Math.min(0, need - userPitch));
 }
+/** Tight rooms (gameplay gl6, oversight: corridors and 8×10 rooms). When the arm behind is shorter than `below`, try arms
+ *  swung round the player (`angles`, radians; each costs `cost` m per radian) and turn the camera (`rate` rad/s) to one
+ *  that is `better` m longer. `every`: seconds between searches. */
+const SWING = { below: 1.8, angles: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2], better: 0.5, cost: 0.35, rate: 2.2, every: 0.25 };
+/** Low ceilings (stair soffits, mezzanines): the pivot drops so the arm's ball never starts inside the ceiling. The ray
+ *  starts `from` above the feet (over counters and stoops one walks beside) and a hit at 0 (it began inside) is ignored. */
+const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -82,7 +89,7 @@ export class ThirdPersonCamera {
   /** Called when the player's opacity should change (1 = solid, down to 0.4 when the lens is close). */
   onPlayerFade?: (alpha: number) => void;
   /** Read by tests and the debug HUD. */
-  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0 };
+  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0 };
 
   private target = new THREE.Vector3();
   private armLen = 5.6;
@@ -97,6 +104,10 @@ export class ThirdPersonCamera {
   private pinnedT = 0;
   private idleLookT = 0;
   private alleyK = 0;
+  /** rotation still to turn (rad), seconds since the last look input */
+  private swing = 0; private swingT = 0; private lookedT = 9;
+  /** the straight arm was short at the last search: recentre waits (it would turn the camera back into the wall) */
+  private tight = false;
   private fade = 1;
   private fovApplied = 0; private fovWritten = -1;
   private readonly euler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -104,14 +115,14 @@ export class ThirdPersonCamera {
   private readonly rot = { x: 0, y: 0, z: 0, w: 1 };
   /** Static world and parked cars only: pedestrians and props never pull the camera in. */
   private readonly filter = groups(G.PLAYER, G.WORLD | G.VEHICLE);
-  private readonly v = { origin: new THREE.Vector3(), back: new THREE.Vector3(), right: new THREE.Vector3(), pos: new THREE.Vector3() };
+  private readonly v = { flat: new THREE.Vector3(), head: new THREE.Vector3(), origin: new THREE.Vector3(), back: new THREE.Vector3(), right: new THREE.Vector3(), pos: new THREE.Vector3() };
 
   constructor(public camera: THREE.PerspectiveCamera, private input: Input | null, private physics: Physics, private exclude?: RAPIER.Collider) {}
 
   snap(feet: { x: number; y: number; z: number }, yaw: number) {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
-    this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0;
+    this.sideT = this.side; this.swapAge = 1; this.clearT = 0; this.idleLookT = 0; this.swing = 0; this.tight = false;
     // a placement starts level, and look that piled up before it (menus, the intro: nothing consumed it) is dropped.
     // Gameplay's bot entered play pitched 43° up (the clamp) on every WebGPU run without sending any vertical look.
     this.pitch = -0.05; this.input?.consumeLook();
@@ -130,6 +141,7 @@ export class ThirdPersonCamera {
       const look = this.input.consumeLook();
       this.yaw += look.yaw;
       this.idleLookT = look.yaw || look.pitch ? 0 : this.idleLookT + dt;
+      this.lookedT = look.yaw || look.pitch ? 0 : this.lookedT + dt;
       this.pitch = THREE.MathUtils.clamp(this.pitch + look.pitch, -1.1, 0.75);
       const w = this.input.consumeWheel();
       if (w) this.distance = THREE.MathUtils.clamp(this.distance * (w > 0 ? 1.12 : 0.89), 1.6, 9);
@@ -172,13 +184,13 @@ export class ThirdPersonCamera {
     // ---- recentre (GTA-style): the camera orbits freely and never turns the body; after ~1.75 s with no camera input
     // while moving away from it, it eases round behind the body. Not while aiming or looking back, and only when the body
     // is within ~100° of camera-forward, so a sideways stick never sends the player running in circles.
-    if (tune.recentre !== false && loco?.heading !== undefined && speed > 1 && !aiming && this.behind === 0 && this.idleLookT > 1.75) {
+    if (tune.recentre !== false && !this.tight && loco?.heading !== undefined && speed > 1 && !aiming && this.behind === 0 && this.idleLookT > 1.75) {
       let d = loco.heading - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       if (Math.abs(d) < 1.75) this.yaw += d * k(1.1 * fs0(tune), dt);
     }
 
     // ---- frame
-    const yaw = this.yaw + Math.PI * (tune.reduceMotion ? ease(this.behind) : easeOut(this.behind));
+    const yaw0 = this.yaw + Math.PI * (tune.reduceMotion ? ease(this.behind) : easeOut(this.behind));
     // close quarters from last frame's arm (the arm is solved below, after the pitch it depends on)
     this.closeBias = approach(this.closeBias, closePitchBias(this.armLen, this.pitch, this.camera.fov) * (1 - this.aim) * (1 - this.climb) * (1 - this.ladder), CLOSE.rate * dt);
     const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH + this.closeBias;
@@ -188,12 +200,39 @@ export class ThirdPersonCamera {
 
     const { origin, back, right, pos } = this.v;
     const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const ph = this.physics;
+    // ---- low ceiling: drop the pivot under it (the ball cast from inside a soffit hits at 0 and the lens lands on the head)
+    const head = this.v.head.copy(this.target);
+    const up = ph.world.castRay(new RAPIER.Ray({ x: head.x, y: feet.y + CEIL.from, z: head.z }, { x: 0, y: 1, z: 0 }), 2, true, undefined, this.filter, this.exclude)?.timeOfImpact;
+    const roof = up === undefined || up < 1e-3 ? Infinity : feet.y + CEIL.from + up - RADIUS - CEIL.gap;
+    if (head.y > roof) head.y = Math.max(feet.y + CEIL.minAbove, roof);
+    this.debug.pivotDrop = this.target.y - head.y;
+    // ---- swing: in a tight spot turn the camera round the player towards room (GTA-style; it turns the real yaw, so
+    // stick-forward stays screen-forward). Look input cancels it and holds off the next search for a second.
+    // Aiming, climbing, ladders and look-behind keep the straight arm.
+    const swingable = this.tune.swing !== false && this.aim < 0.05 && this.climb < 0.05 && this.ladder < 0.05 && this.behind === 0;
+    if (this.lookedT < 1 || !swingable) this.swing = 0;
+    else if (this.swing === 0 && (this.swingT -= dt) <= 0) {
+      this.swingT = SWING.every;
+      const free = (a: number) => {
+        const y = yaw0 + a, d = { x: Math.sin(y) * cp, y: -sp, z: Math.cos(y) * cp };
+        return ph.world.castShape(head, this.rot, d, this.ball, 0, SWING.below * 2, true, undefined, this.filter, this.exclude)?.time_of_impact ?? SWING.below * 2;
+      };
+      const straight = free(0);
+      this.tight = straight < SWING.below;
+      if (this.tight) {
+        let best = 0, bestScore = straight;
+        for (const a of SWING.angles) { const sc = free(a) - SWING.cost * Math.abs(a); if (sc > bestScore + SWING.better) { best = a; bestScore = sc; } }
+        if (best) { this.swing = best; this.debug.swings++; }
+      }
+    }
+    let yaw = yaw0;
+    if (this.swing) { const st = Math.sign(this.swing) * Math.min(Math.abs(this.swing), SWING.rate * dt); this.yaw += st; yaw += st; this.swing -= st; if (Math.abs(this.swing) < 1e-4) this.swing = 0; }
+    this.debug.swing = this.swing;
     back.set(Math.sin(yaw) * cp, -sp, Math.cos(yaw) * cp);
     right.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    const head = this.target;
 
     // ---- lateral probes from the head: alley detection, shoulder clamp, automatic swap
-    const ph = this.physics;
     const rHit = ph.world.castRay(new RAPIER.Ray(head, right), ALLEY_W, true, undefined, this.filter, this.exclude)?.timeOfImpact ?? null;
     const lHit = ph.world.castRay(new RAPIER.Ray(head, { x: -right.x, y: 0, z: -right.z }), ALLEY_W, true, undefined, this.filter, this.exclude)?.timeOfImpact ?? null;
     const alley = rHit !== null && lHit !== null;
@@ -223,13 +262,23 @@ export class ThirdPersonCamera {
 
     // ---- collision: sphere along the arm, two rays alongside it
     const max = want + 0.3;
-    const hit = ph.world.castShape(origin, this.rot, back, this.ball, 0, max, true, undefined, this.filter, this.exclude);
-    let free = hit ? Math.max(0, hit.time_of_impact - 0.02) : want;
-    for (const s of [-SIDE, SIDE]) {
-      const o = { x: origin.x + right.x * s, y: origin.y, z: origin.z + right.z * s };
-      const r = ph.world.castRay(new RAPIER.Ray(o, back), max, true, undefined, this.filter, this.exclude);
-      if (r && r.timeOfImpact - 0.2 < free) free = Math.max(0, r.timeOfImpact - 0.2);
+    const armFree = (dir: { x: number; y: number; z: number }) => {
+      const h = ph.world.castShape(origin, this.rot, dir, this.ball, 0, max, true, undefined, this.filter, this.exclude);
+      let f = h ? Math.max(0, h.time_of_impact - 0.02) : want;
+      for (const s of [-SIDE, SIDE]) {
+        const o = { x: origin.x + right.x * s, y: origin.y, z: origin.z + right.z * s };
+        const r = ph.world.castRay(new RAPIER.Ray(o, dir), max, true, undefined, this.filter, this.exclude);
+        if (r && r.timeOfImpact - 0.2 < f) f = Math.max(0, r.timeOfImpact - 0.2);
+      }
+      return { f, hit: !!h };
+    };
+    let arm = armFree(back), dirArm: THREE.Vector3 = back;
+    // under a low ceiling an arm that rises behind (looking down) hits it at once: run it level instead when that's longer
+    if (roof !== Infinity && back.y > 0.02 && arm.f < want) {
+      const flat = this.v.flat.set(back.x, 0, back.z).normalize(), lv = armFree(flat);
+      if (lv.f > arm.f + 0.3) { arm = lv; dirArm = flat; }
     }
+    const hit = arm.hit; let free = arm.f;
     want = Math.max(MIN_ARM, Math.min(want, free));
     // instant pull-in; ease back out at 2.5 m/s once clear for 0.25 s
     // "clear" means the arm could be longer than it is now; pinned at equal length doesn't count
@@ -237,7 +286,7 @@ export class ThirdPersonCamera {
     else { this.clearT += dt; if (this.clearT >= CLEAR_HOLD) this.armLen = approach(this.armLen, want, EASE_OUT * dt); }
     // a hard floor: even at minimum arm, never let the lens end up past the hit
     const lens = hit && free < MIN_ARM ? Math.max(0.05, free) : this.armLen;
-    pos.copy(origin).addScaledVector(back, Math.min(this.armLen, lens));
+    pos.copy(origin).addScaledVector(dirArm, Math.min(this.armLen, lens));
     // landing dip
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
     pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
