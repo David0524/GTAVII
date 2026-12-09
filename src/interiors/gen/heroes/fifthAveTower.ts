@@ -10,6 +10,7 @@
  * The cars are decor (no MoverOut): the upper floors are not built, so a working car would go nowhere.
  * vs GTA V / VI: no comparable climb-and-crank beat; the bar is the readability of the machinery under a work light.
  */
+import { dressCells, hallV4 } from '../../kit/wear';
 import { M, tint } from '../../kit/materials';
 import { type Kit, F } from '../../kit/Kit';
 import * as P from '../../kit/props';
@@ -109,6 +110,8 @@ export function genFifthAveTower(c: GenCtx) {
   // ------------------------------------------------ the stair tower to the roof (lobby door), then the machine-room penthouse
   { const qx1 = L.x0 - 0.3; k.roofKeepOut.push([Math.max(x0, qx1 - 5.4), L.zs, qx1, Math.min(L.ze + 1.5, L.zs + 4.4)]); }   // the penthouse: no chimney through it
   stairTower(c, L, lobby, []);
+  hallV4(k, lobby, false, (f) => P.radiator(k, { x: f.x, z: f.z, yaw: f.yaw }, 1.0));   // v4: leavings, nicotine, the worn lane
+  dressCells(k); k.use(lobby);   // v4 milestone (9 Dec): the clutter/wear pass the generic units get (heroes skip it by default)
   const y = L.roofY, ph = 3.0, px1 = L.x0 - 0.3, px0 = Math.max(x0, px1 - 5.4), pz0 = L.zs, pz1 = Math.min(L.ze + 1.5, L.zs + 4.4);
   if (px1 - px0 < 3.0) { k.use(lobby); return; }
   const mr = k.cell('fifth_ave_machine_room', [px0, y - 0.3, pz0, px1, y + ph, pz1], L.floors);

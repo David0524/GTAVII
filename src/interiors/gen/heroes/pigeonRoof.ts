@@ -7,6 +7,7 @@
  * vs GTA V / VI / RDR2: rooftop life is set dressing in GTA V; here it is a place with a keeper, a sign that changes, and a
  * plank route for chases.
  */
+import { dressCells, hallV4 } from '../../kit/wear';
 import { M, tint } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
@@ -184,6 +185,8 @@ export function pigeonCoop(k: Kit, x: number, y: number, z: number, w = 3.4, r: 
 export function genPigeonRoof(c: GenCtx) {
   const { k, r } = c;
   genTenement(c);
+  for (const cc of k.cells) if (/^floor\d+$/.test(cc.name)) hallV4(k, cc.id, cc.name === 'floor0', (f) => P.radiator(k, { x: f.x, z: f.z, yaw: f.yaw }, 0.9));   // v4: each walk-up hall
+  dressCells(k);   // v4 milestone (9 Dec): the tenement's lobby and halls get the clutter/wear pass the generic units get (heroes skip it by default; this one's ground floors are a plain walk-up)
   const roof = k.cells.findIndex((cc) => cc.name === 'roof'); if (roof < 0) return;
   const rb = k.cells[roof].box, y = rb[1] + 0.5, pv = k.cur;
   k.use(roof);
