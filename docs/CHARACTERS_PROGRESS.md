@@ -2285,3 +2285,20 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - Next: the 2048² map, a softer hairline fade, then Cho's set and bun.
 - **Seams.** The neck drop is now 10 mm: Odessa showed 1 marginal edge at 8 mm, 0 at 10, 1 at 12. Head edges are 0 for all five. npm test: 24 pass, 0 fail, 2 todo.
   - **Honest:** at 1200 px Albertine's throat still shows a jagged tone and texture line where the ICT neck meets ours, even with no open edge. The test checks geometry, not tone, so it doesn't catch this. A tone-matched weld is still to do.
+
+### Hair v2 (oversight on board 103, 2026-12-09) — shot 104 (960×1200 per portrait)
+- **Hair.**
+  - The strand maps are now the full 2048² RGBA.
+  - The alpha-to-coverage cutoff dropped from 0.32 to 0.12, so card edges soften through coverage.
+  - Strand-frequency luminance noise along the cards breaks up the moulded-shell read.
+- **Mi-sook (38).**
+  - A grown woman whose sheet names no hair now defaults to a 1970s shag, not a bob (`cast.ts`). Mi-sook gets short03.
+  - Her face gets a little more age: identity mode 2 is 1.6 and skin detail strength 1.05.
+  - Still open: the cut reads as a short bowl, and her brows are the bake's.
+- **Tried and reverted.** I gave the scalp cap's edge a strand-noise fade to soften the hairline. It changed nothing: the cap's mask (the ICT hair weight) ends behind the authored fringe.
+- **Still open.**
+  - The torn front hairline: the MakeHuman short hairs' own fringe edge against bare skin.
+  - A glossy band on black crowns.
+  - Cho's 1970s set and bun under the pillbox.
+  - A tone/texture metric in the seam test (oversight's new ask).
+- npm test: 24 pass, 0 fail, 2 todo.

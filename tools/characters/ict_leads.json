@@ -303,7 +303,7 @@
   "c": [
    1.6,
    1.6,
-   1.1,
+   1.6,
    1.6,
    -1.0,
    1.2,
@@ -350,7 +350,7 @@
     318
    ],
    "sigma": 6,
-   "strength": 0.85
+   "strength": 1.05
   },
   "status": "cast identity v3 (oversight board 97: far apart in shape space on the leading modes, not neighbours)",
   "sculpt": {

@@ -52,7 +52,7 @@ function hairFrom(text: string, female: boolean, age: number): { style: HairStyl
     /pressed and curled|pressed curls|hot comb|pressed hair/.test(t) ? 'pressedCurl' : /pageboy|page boy/.test(t) ? 'pageboy' : /pixie|cropped short|gamine/.test(t) ? 'pixie' : /cent(er|re)[- ]part/.test(t) ? 'centerPart' :
     /set curls|permanent|perm|rollers|teased/.test(t) ? 'setCurls' : /braid|plait/.test(t) ? 'braid' : /ponytail/.test(t) ? 'ponytail' : /shag/.test(t) ? 'shag' : /feather/.test(t) ? 'feathered' :
     /flip/.test(t) ? 'flip' : /bob/.test(t) ? 'bob' : /long/.test(t) ? 'longStraight' : /curl/.test(t) ? 'curlyMid' : /crew|buzz|brush cut/.test(t) ? 'buzz' :
-    /side[- ]part/.test(t) ? 'sidePart' : /collar|ears/.test(t) ? 'earLength' : female ? (age > 50 ? 'setCurls' : 'bob') : 'short';
+    /side[- ]part/.test(t) ? 'sidePart' : /collar|ears/.test(t) ? 'earLength' : female ? (age > 50 ? 'setCurls' : age >= 30 ? 'shag' : 'bob') : 'short'; // no hair named: a grown woman wears a 1970s shag, not a girl's bob (oversight: Mi-sook read young)
   const facial: FacialHair = /full beard|beard/.test(t) && !/no beard|clean/.test(t) ? 'beard' : /goatee/.test(t) ? 'goatee' : /horseshoe/.test(t) ? 'horseshoe' :
     /mustache|moustache/.test(t) && /sideburn/.test(t) ? 'moustacheSideburns' : /mustache|moustache/.test(t) ? 'moustache' : /sideburn/.test(t) ? 'sideburns' : /stubble|five o'clock/.test(t) ? 'stubble' : 'none';
   return { style, facial: female ? 'none' : facial, thinning: /thinning|receding|balding/.test(t) ? 0.65 : 0, recession: /receding|high forehead|balding/.test(t) ? 0.7 : 0 };

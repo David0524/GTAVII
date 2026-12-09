@@ -7,7 +7,7 @@
  * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt } from 'three/tsl';
+import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt } from 'three/tsl';
 import type { GarmentAsset, FitResult } from './rbGarment';
 import type { HairStyle } from '../body/appearance';
 
@@ -40,9 +40,12 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   // from the sheet; grey hair: the base mixed toward a warm grey by the grey fraction
   const base = lin(colour), gr = lin('#b4b0aa'), c = base.map((x, i) => x + (gr[i] - x) * grey) as [number, number, number];
   const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(0.12).clamp(grey > 0.5 ? 0.6 : 0.3, grey > 0.5 ? 1.5 : 2.0);
-  pm.colorNode = vec3(...c).mul(pow(rel, float(0.85)));
+  // strand breakup: fine luminance noise along the strands (the texture alone read as a moulded shell at 1200 px) and
+  // darker roots toward the scalp (v near the card root)
+  const sn = mx_noise_float(vec3(uv().x.mul(900), uv().y.mul(40), 0)).mul(0.5).add(0.5);
+  pm.colorNode = vec3(...c).mul(pow(rel, float(0.85))).mul(mix(float(0.78), float(1.12), sn));
   pm.opacityNode = t.a;
-  pm.alphaTest = 0.32;
+  pm.alphaTest = 0.12; // coverage carries the soft card edges (a hard 0.32 cut tore the hairline)
   pm.alphaToCoverage = true;
   // matte between the strand highlights (it read as moulded plastic at 0.62 with the full dielectric specular)
   pm.roughness = 0.82; pm.metalness = 0; pm.specularIntensity = 0.25;

@@ -8,7 +8,7 @@
  *
  *   npx tsx tools/characters/build-mh-hair.ts
  * Input: data/raw/characters/mh_hair/hair/<id>/ (unzip -o makehuman_system_assets_cc0.zip 'hair/*').
- * Output: public/characters/rbh/<id>.bin + <id>_c.webp (RGBA, 1024²) + index.json.
+ * Output: public/characters/rbh/<id>.bin + <id>_c.webp (RGBA, 2048²) + index.json.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -74,8 +74,8 @@ for (const id of fs.readdirSync(SRC).sort()) {
   // texture: the RGBA strand map, 1024², alpha kept (the material alpha-tests it with alpha-to-coverage)
   const mat = fs.readFileSync(path.join(dir, head('material')![0]), 'utf8');
   const tex = path.join(dir, path.basename(mat.match(/^diffuseTexture\s+(\S+)/m)![1]));
-  execFileSync('python3', ['-I', '-c', `import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGBA').resize((1024,1024),Image.LANCZOS)\nim.save(sys.argv[2],'WEBP',quality=88,method=6)`, tex, path.join(OUT, `${id}_c.webp`)]);
-  const meta = { id, kind: 'mh', hair: true, source: `MakeHuman system assets hair/${id}`, licence: 'CC0 1.0 (MakeHuman system assets, "explicitly released as CC0 in september 2020")', scales: [scales], tex: 1024, maps: ['c'], joints: {} };
+  execFileSync('python3', ['-I', '-c', `import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGBA')\nim=im if im.size[0]==2048 else im.resize((2048,2048),Image.LANCZOS)\nim.save(sys.argv[2],'WEBP',quality=88,method=6)`, tex, path.join(OUT, `${id}_c.webp`)]);
+  const meta = { id, kind: 'mh', hair: true, source: `MakeHuman system assets hair/${id}`, licence: 'CC0 1.0 (MakeHuman system assets, "explicitly released as CC0 in september 2020")', scales: [scales], tex: 2048, maps: ['c'], joints: {} };
   const blob = writeContainer(meta, { ref: Uint16Array.from(R), w: Float32Array.from(W), off: Float32Array.from(O), piece: new Uint8Array(n), uv: Uint16Array.from(uv.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 65535))), idx: n < 65536 ? Uint16Array.from(idx) : Uint32Array.from(idx), hide: new Uint16Array(0) });
   fs.writeFileSync(path.join(OUT, `${id}.bin`), Buffer.from(blob));
   const bytes = blob.byteLength + fs.statSync(path.join(OUT, `${id}_c.webp`)).size;
