@@ -359,9 +359,10 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // inner layers darker (self-shadowing), tips lighter; grey strands mixed in by age
   const shellCol = mix(cA.mul(m1.w.greaterThan(1.5).select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
   // cards: darker near the root and on inner layers, strand-to-strand variation, lighter tips
-  const cardCol = mix(cA.mul(0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
+  const CLUMPS_M = typeof location !== 'undefined' && location.search.includes('clumps');
+  const cardCol = mix(cA.mul(CLUMPS_M ? 0.75 : 0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(CLUMPS_M ? mix(0.82, 1.12, strand) : mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
   // per-card tone (±12%) and per-strand value for grey/white strands: one flat grey made light hair read as sheets
-  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(0.24).add(0.88), float(1));
+  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(CLUMPS_M ? 0.08 : 0.24).add(CLUMPS_M ? 0.96 : 0.88), float(1));
   const greyCol = OLD_HAIR ? vec3(0.72, 0.7, 0.67) : vec3(0.72, 0.7, 0.67).mul(sub.equal(4).select(mix(0.62, 1.12, strand).mul(st.g.mul(0.3).add(0.7)), mix(0.8, 1.1, n)));
   m.colorNode = mix(sub.equal(4).select(cardCol, shellCol), greyCol, grey).mul(cardVar);
   // the solid root shell (sub 0, layer 0: the scalp under cards, the innermost layer of a shell stack) is hair in its own

@@ -441,7 +441,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
     const tLen = pts[total].t || 1;
     // each card twisted about its strand axis (±~30°, more toward the tip) and lifted by its raised
     // edge: cards lying tangent to the scalp read as flat layered sheets on the crown
-    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05) * (CLUMPS ? 0.3 : 1); // slicked hair lies flat
+    const twist = (rng.next() - 0.5) * (style === 'slick' ? 0.12 : 1.05) * (CLUMPS ? 0 : 1); // slicked hair lies flat
     const path: { p: V3; n: V3; tg: V3; bt: V3; w: number; wv: number; tt: number }[] = [];
     for (let i = 0; i <= nseg; i++) {
       const f = (i / nseg) * total, i0 = Math.min(total - 1, Math.floor(f)), u = f - i0;
