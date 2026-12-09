@@ -242,6 +242,8 @@ export interface UiHost {
   /** Period district and nearest corner ("The Tenderloin", "Broadway & W 26 St"). */
   location(): { district: string; crossing: string };
   shop(id: string): ShopView | null;
+  /** Buy from a street vendor's cart (gameplay buyFromVendor): false when he won't, or you're short. */
+  vendorBuy?(vendor: string, good: string): boolean;
   newspaper(): NewsIssue | null;
   businesses(): BusinessView[];
   stats(): StatRow[];

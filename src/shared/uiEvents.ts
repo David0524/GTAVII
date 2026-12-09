@@ -30,6 +30,8 @@ export interface UiEvents {
   /** speaker/line: who just spoke and what they said (the hero of the choice screen); prompt: a stage direction ("Mayhew waits."). */
   choices: { prompt?: string; speaker?: string; line?: string; seconds?: number; choices: DialogueChoice[]; resolve: (id: string) => void };
   /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
+  /** A street vendor's cart (gameplay's notice vendorMenu, forwarded): what he has, at what price, today. */
+  vendorMenu: { vendor: string; kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number; listCents?: number; perk?: boolean; affordable?: boolean }[] };
   receipt: { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number };
   /** gameplay `wasted`, after the engine moved the player to the hospital and advanced the clock (cents). */
   wasted: { lead: LeadId; hospital: { id: string; name: string }; bill: number; paid: number; debt: number; writtenOff: number; lostCash?: number; /** half the loose rounds go with the ambulance (rounds in the guns stay) */ ammoLost?: { id: string; qty: number }[]; hoursLost: number; checkpoint: boolean; debtTotal?: number };

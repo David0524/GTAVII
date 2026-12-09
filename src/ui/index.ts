@@ -21,6 +21,7 @@ import { Newspaper } from './screens/Newspaper';
 import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
+import { VendorCart } from './screens/VendorCart';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -126,6 +127,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   // fewer top-level tabs for thumbs (oversight review): Saves, Settings and Credits live under one System tab
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
+  const cart = new VendorCart(input, host);
   const clothes = new ClothingStore(input, host);
   const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
@@ -138,7 +140,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -211,10 +213,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
-      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices;
+      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
-      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && input.activeDevice === 'touch'); touch.update(dt); }
+      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },

@@ -717,3 +717,20 @@ body.touch .u-hud .u-clockel .date { display: none !important; }
 .u-custody .cu-facts dd { font: 700 max(17px, 2.4vh) var(--f-ui) !important; color: #fff !important; }
 .u-custody .cu-facts .cu-held dd { font: 500 max(14px, 1.8vh) var(--f-ui) !important; text-align: right; }
 @media (max-height: 480px) { .u-custody .cu-facts dt { font-size: 12px !important; } .u-custody .cu-facts dd { font-size: 15px !important; } .u-custody .cu-facts .cu-held dd { font-size: 12px !important; } }
+
+/* ---------------------------------------------------------------- board 16: a street vendor's cart (VendorCart.ts): a small
+   black card top left where GTA's help box lives, the world live behind it; rows with the price right, white on focus */
+.u-vendor { position: fixed; inset: auto; left: calc(max(24px, 3vw) + var(--safe-l)); top: calc(max(24px, 4vh) + var(--safe-t, 0px)); z-index: 60; background: none !important; display: block; pointer-events: auto; }
+.u-vendor .vc-card { width: max(380px, 24vw); background: rgba(0,0,0,.78); padding: 14px 0 8px; font: 500 max(16px, 2.2vh) var(--f-ui); color: #fff; }
+.u-vendor .vc-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 16px 8px; }
+.u-vendor .vc-head b { font: 700 max(18px, 2.6vh) var(--f-ui); }
+.u-vendor .vc-head span { color: #9fdcae; font-weight: 600; }
+.u-vendor .vc-line { margin: 0 16px 8px; color: rgba(255,255,255,.8); font-style: italic; }
+.u-vendor .vc-row, .u-vendor .vc-leave { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; min-height: max(40px, 4.4vh); padding: 0 16px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.u-vendor .vc-row b { font-weight: 600; } .u-vendor .vc-row s { color: rgba(255,255,255,.5); font-weight: 400; margin-right: 4px; }
+.u-vendor .vc-row.short { color: rgba(255,255,255,.45); }
+.u-vendor .vc-row.is-focus, .u-vendor .vc-leave.is-focus, .u-vendor .vc-row:hover, .u-vendor .vc-leave:hover { background: #fff; color: #000; }
+.u-vendor .vc-leave { color: rgba(255,255,255,.7); border-top: 1px solid rgba(255,255,255,.14); margin-top: 4px; }
+body.touch .u-vendor { top: auto; bottom: calc(16px + var(--safe-b, 0px)); left: 50%; transform: translateX(-50%); }
+body.touch .u-vendor .vc-card { width: min(420px, 60vw); }
+body.touch .u-vendor .vc-row, body.touch .u-vendor .vc-leave { min-height: 46px; }
