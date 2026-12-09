@@ -155,7 +155,7 @@ TIP_POOLS = {
    ("any", "easy", "Quiet today. Nobody's looking for nobody."),
    ("any", "wry", "No cops. Even the pigeons are relaxed."),
    ("any", "easy", "Clean as a whistle. Buy a frank, celebrate."),
-   ("any", "wry", "Dead quiet. Too quiet, my wife would say. She says it about everything.")]),
+   ("any", "wry", "Dead quiet. Too quiet, my wife would say. She says it about everything.", "man")]),
  "barks.vendor_tip_warning": ("Vendor tip: an open report matches the player. {description} comes from the report.", [
    ("any", "low", "They're asking about {description}. Sounds a lot like you."),
    ("any", "urgent", "Hey. Cop came by asking for {description}. I said I'm blind. Go."),
@@ -173,7 +173,7 @@ def write():
         "lines": [{"context": c, "emotion": e, "text": t} for c, e, t in pool_lines]}, ensure_ascii=False, indent=2) + "\n")
     for pid, (note, lines) in TIP_POOLS.items():
         (C / "barks" / f"{pid.split('.', 1)[1]}.json").write_text(json.dumps({"id": pid, "core": False, "note": note + " Adults only. Gameplay emits the key with the text (b69b367).",
-            "lines": [{"context": c, "emotion": e, "text": t} for c, e, t in lines]}, ensure_ascii=False, indent=2) + "\n")
+            "lines": [dict({"context": x[0], "emotion": x[1], "text": x[2]}, **({"voice": x[3]} if len(x) > 3 else {})) for x in lines]}, ensure_ascii=False, indent=2) + "\n")
     for sid, title, leads, acts, objs, rtxt, money, dur, heat, where, systems, mobile, rank in SIDE:
         sp = {"id": f"mission.side_{sid}", "kind": "side", "title": title, "number": None, "leads": leads, "acts": acts, "objectives": objs,
               "fail": [], "checkpoints": [objs[1]["id"]], "rewards": {"text": rtxt}, "where": where, "systems": systems, "mobile": mobile,
@@ -184,29 +184,30 @@ def write():
         (C / "side" / f"{sid}.json").write_text(json.dumps(sp, ensure_ascii=False, indent=2) + "\n")
     # image prompts
     R = ("Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. "
-         "No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s colour.")
+         "No people, no logos other than the exact text given, no modern materials. Muted, slightly sun-faded 1970s color.")
     E = []
     for b in BRANDS:
         k = b["id"].split(".", 1)[1]
         if b["umbrella"]:
+            gore = b["umbrella"].split(" · ")[0]
             E.append({"id": f"vendor.{k}.umbrella", "file": f"vendor_{k}_umbrella.png", "owner": "narrative",
-                      "use": f"{b['name']}: cart umbrella panel (tiled around the umbrella)", "aspect": "2:1", "size": "2048×1024", "sizeFinal": False,
-                      "prompt": f"Create one flat panel of a street-vendor cart umbrella in {b['umbrellaLook']} canvas stripes, unrolled flat, with lettering along the scalloped edge. {R} EXACT TEXT: \"{b['umbrella']}\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
-                      "text": b["umbrella"], "textPolicy": "exact", "accept": ["text letter-perfect", "no real brand", "flat panel, no umbrella frame"], "priority": 2})
+                      "use": f"{b['name']}: one triangular umbrella gore (apex top centre, rim along the bottom), tiled on all 8 gores or alternating with Vehicles' stripes; Vehicles keeps the valance lettering", "aspect": "3:4", "size": "768×1024", "sizeFinal": True,
+                      "prompt": f"Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: a tall narrow triangle with its point at the top centre and its wide edge along the bottom of the frame, in {b['umbrellaLook']} canvas stripes running from the point to the bottom edge, the area outside the triangle plain black. Hand-painted lettering across the lower third, where the triangle is widest. {R} EXACT TEXT: \"{gore}\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+                      "text": gore, "textPolicy": "exact", "accept": ["text letter-perfect, inside the triangle's lower third", "triangle apex top centre, base along the bottom edge", "outside the triangle plain black", "no real brand"], "priority": 2})
         E.append({"id": f"vendor.{k}.cart", "file": f"vendor_{k}_cart.png", "owner": "narrative",
-                  "use": f"{b['name']}: cart side panel", "aspect": "3:1", "size": "3072×1024", "sizeFinal": False,
-                  "prompt": f"Create the flat side panel of a 1970s stainless-steel New York street-food cart with hand-painted sign-writer lettering, a little dented and greasy. {R} EXACT TEXT: \"{b['cart']}\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.",
+                  "use": f"{b['name']}: cart side panel", "aspect": "3:1", "size": "1536×512", "sizeFinal": True,
+                  "prompt": f"Create the flat side panel of a 1970s stainless-steel New York street-food cart with hand-painted sign-writer lettering kept clear of the outer left and right edges, a little dented and greasy. {R} EXACT TEXT: \"{b['cart']}\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.",
                   "text": b["cart"], "textPolicy": "exact", "accept": ["text letter-perfect", "no real brand", "frontal"], "priority": 2})
     E.append({"id": "vendor.brothers.umbrella", "file": "vendor_brothers_umbrella.png", "owner": "narrative",
-              "use": "Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion)", "aspect": "2:1", "size": "2048×1024", "sizeFinal": False,
-              "prompt": f"Create one flat panel of a street-vendor cart umbrella, half yellow-and-red stripes and half blue-and-white stripes sewn together down the middle, unrolled flat, with lettering along the scalloped edge. {R} EXACT TEXT: \"DOMINICK & CYRUS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 2:1.",
-              "text": "DOMINICK & CYRUS", "textPolicy": "exact", "accept": ["text letter-perfect", "two stripe patterns sewn together", "no real brand"], "priority": 3})
+              "use": "Whose Corner Is It? brothers ending: the shared umbrella (appears after side.permit_fight's reunion). One gore, used on alternating gores; the rest reuse vendor.big_cyrus.umbrella (gores 0-3 side) and vendor.dominick_red_hots.umbrella (4-7)", "aspect": "3:4", "size": "768×1024", "sizeFinal": True,
+              "prompt": f"Create one triangular panel (gore) of a street-vendor cart umbrella, laid flat: a tall narrow triangle with its point at the top centre and its wide edge along the bottom of the frame, the left half yellow-and-red stripes and the right half blue-and-white stripes, sewn together down the centre with a visible, slightly uneven hand-stitched seam; the area outside the triangle plain black. Fresh hand-painted lettering across the lower third. {R} EXACT TEXT: \"DOMINICK & CYRUS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:4.",
+              "text": "DOMINICK & CYRUS", "textPolicy": "exact", "accept": ["text letter-perfect, inside the triangle's lower third", "two stripe patterns sewn down the centre", "outside the triangle plain black", "no real brand"], "priority": 3})
     E.append({"id": "vendor.price_board", "file": "vendor_price_board.png", "owner": "narrative", "use": "Generic cart price board (the renderer sets the prices from vendors.json)",
-              "aspect": "3:4", "size": "768×1024", "sizeFinal": False,
+              "aspect": "3:4", "size": "768×1024", "sizeFinal": True,
               "prompt": f"Create a small black-painted price board with a white chalk-line border and EMPTY rows for prices, hung from a street cart. {R} NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 3:4.",
               "text": None, "textPolicy": "none", "accept": ["no legible text", "rows empty"], "priority": 2})
     E.append({"id": "vendor.pennant", "file": "vendor_pennant.png", "owner": "narrative", "use": "Peddler's souvenir pennant (period slogan, not the 1977 heart slogan)",
-              "aspect": "3:1", "size": "1536×512", "sizeFinal": False,
+              "aspect": "3:1", "size": "1536×512", "sizeFinal": True,
               "prompt": f"Create a flat felt souvenir pennant, triangular, red with white felt letters and a simple skyline silhouette (no real building logos). {R} EXACT TEXT: \"NEW YORK · SEE IT TO BELIEVE IT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 3:1.",
               "text": "NEW YORK · SEE IT TO BELIEVE IT", "textPolicy": "exact", "accept": ["text letter-perfect", "no heart symbol", "no real logo"], "priority": 3})
     (ROOT / "assets" / "prompts" / "sources" / "vendors.json").write_text(json.dumps(E, ensure_ascii=False, indent=2) + "\n")
