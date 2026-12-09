@@ -856,7 +856,7 @@ async function main() {
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: elevPrompt } : base.context())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
