@@ -15,6 +15,7 @@ import { facadeOpenings } from '../../facade';
 import * as C from '../../kit/civic';
 import * as D from '../../kit/dress';
 import { wallBreakup, ceilingCoffers } from '../../kit/arch';
+import { wallGrime, wornLane, paperLitter } from './pennDress';
 
 const MARBLE = tint(M.marble, '#d4ccbc');
 const MARBLE_DK = tint(M.marble, '#7a6a58');   // the dado and plinths: a warm dark marble, light enough to read under baked light
@@ -38,11 +39,11 @@ export function genBank(c: GenCtx) {
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: hall, cellB: -1, mat: BRONZE });
   // the corner office takes the front-left corner; its partition is walnut below and glass above
   const ox1 = x0 + Math.min(5.0, W * 0.32), oz1 = WALL_T + 4.6;
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: tint(M.terrazzo, '#b4aa98'), wall: MARBLE, ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: { ...tint(M.terrazzo, '#948a78'), wear: 0.55 } as typeof MARBLE, wall: MARBLE,   /* v5: aged, darker stone with less sheen (the bright glossy floor flattened the hall) */ ceiling: PLASTER }, {}, { collide: true, skip: ['z0'], dado: MARBLE_DK });
   // art pass v2 (3 Dec): a coffered ceiling with a rosette at each crossing and globe pendants hung from every other one;
   // pilasters, panel mouldings and a cornice round three walls; bronze sconces in the bays of the long wall
   const pts = ceilingCoffers(k, x0, WALL_T, x1, z1, H, 2.0, tint(M.plasterCream, '#e0d4bc'), tint(M.plasterCream, '#d0c0a0'));
-  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 1.5, 0); });
+  pts.forEach(([px, pz], q) => { if (q % 3 === 0 && !(px < ox1 + 0.3 && pz < oz1 + 0.3)) C.globePendant(k, px, pz, H - 0.3, 1.3, BRONZE, 0.75, 0); });   // v5: dimmer globes, the sconces carry the walls
   const WB = { pilaster: tint(M.marble, '#c8bca8'), panel: tint(M.marble, '#b8ac98'), cornice: tint(M.plasterCream, '#e0d4bc'), y0: 1.1, every: 2.4 };
   wallBreakup(k, x0, z1, x0, oz1 + 0.1, 1, 0, 0, H, WB);
   wallBreakup(k, x1, WALL_T, x1, z1, -1, 0, 0, H, { ...WB, panels: false });
@@ -50,7 +51,7 @@ export function genBank(c: GenCtx) {
   wallBreakup(k, 0, WALL_T, u.w, WALL_T, 0, 1, 0, H, { ...WB, panels: false, skip: [[0, ox1 + 0.3], ...fo.map((q) => [q.s0, q.s1] as [number, number])] });
   wallBreakup(k, ox1 + 0.1, oz1 + 0.1, ox1 + 0.1, WALL_T, 1, 0, 3.2, H, { ...WB, y0: 0.2, every: 2.2 });   // the office's partition, hall side, above its ceiling
   wallBreakup(k, x0, oz1 + 0.1, ox1 + 0.1, oz1 + 0.1, 0, 1, 3.2, H, { ...WB, y0: 0.2, every: 2.2 });
-  for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) C.sconce(k, x0 + 0.06, 2.9, z, 1, 0, 0.9, BRONZE);
+  for (let z = oz1 + 1.3; z < z1 - 0.8; z += 2.4) C.sconce(k, x0 + 0.06, 2.9, z, 1, 0, 1.5, BRONZE);
   // teller line along the right wall: a verde marble counter on a plinth with fielded panels between pilaster strips, a
   // bullnosed top, then the bronze screen: posts at each window, bars between, an arched window head, a frieze and cresting
   const tx = x1 - 1.4, tz0 = WALL_T + 3.0, tz1 = z1 - 5.0;
@@ -127,13 +128,8 @@ export function genBank(c: GenCtx) {
     for (const bz of [oz1 + 2.0, oz1 + 4.6]) if (bz < z1 - 8) P.bench(k, { x: x0 + 0.35, z: bz, yaw: -Math.PI / 2 }, 1.8, WALNUT);
     for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) { k.cyl(ux, 0, uz, 0.14, 0.05, BRONZE, 10); k.cyl(ux, 0.05, uz, 0.05, 0.6, BRONZE, 8); k.cyl(ux, 0.65, uz, 0.16, 0.05, BRONZE, 12, { r1: 0.12 }); k.cyl(ux, 0.7, uz, 0.13, 0.005, tint(M.concrete, '#c8c0b0'), 10); }   // sand urns
     k.box(d.s0 - 0.2, 0.002, WALL_T + 0.2, d.s1 + 0.2, 0.014, WALL_T + 2.2, tint(M.rubber, '#3a3430'), { occlude: false });   // entrance mat
-    // v3: the worn traffic path (dull, scuffed terrazzo) from the doors to the teller line, feathered in three widths
-    { const TW = (w: number) => ({ ...tint(M.terrazzo, '#b4aa98'), wear: w }) as typeof MARBLE;   // v4: same stone, only the sheen is gone
-      for (const [hw, w, y] of [[0.9, 0.55, 0.003], [0.6, 0.75, 0.004], [0.35, 0.95, 0.005]] as [number, number, number][]) {
-        const cx = (d.s0 + d.s1) / 2;
-        k.box(cx - hw, y - 0.001, WALL_T + 2.2, cx + hw, y, tz0 + 1.0, TW(w), { occlude: false });
-        k.box(cx - hw, y - 0.001, tz0 + 0.2, tx - 0.5, y, tz0 + 0.2 + hw * 2, TW(w), { occlude: false });
-      } }
+    // v5 (oversight: "real wear has no edges"): the traffic path from the doors to the teller line is a shader wear decal
+    { const cx = (d.s0 + d.s1) / 2; wornLane(k, cx, WALL_T + 2.2, cx, tz0 + 0.6, 1.5, 0); wornLane(k, cx, tz0 + 0.6, tx - 0.5, tz0 + 0.6, 1.3, 0); wornLane(k, cx, WALL_T + 2.2, x0 + W * 0.55, tz0 + 2.5, 0.9, 0); }
     for (const [rx, rz] of fo.filter((q) => q.kind === 'window').map((q) => [(q.s0 + q.s1) / 2, WALL_T + 0.12] as [number, number])) if (rx > ox1 + 0.6) P.radiator(k, { x: rx, z: rz, yaw: Math.PI }, 1.0);
   });
   // the officers' platform at the back left behind a low bronze rail: two desks, a secretary, a waiting bench
@@ -218,4 +214,21 @@ export function genBank(c: GenCtx) {
   k.use(hall);
   k.marker('spawn', d.s0 + 0.5, 0, WALL_T + 1.2, 'Ashgrove Trust lobby');
   for (let q = 0; q < 4; q++) k.slot('bank_customer', r.range(x0 + W * 0.4, x1 - 2), 0, r.range(WALL_T + 3, z1 - 6), r.range(0, 6.28));
+
+  // ------------------------------------------------ art pass v5 (9 Dec, Arden/Herald grammar): grime, debris, parody signage
+  k.use(hall);
+  wallGrime(k, x0, z1 - 0.1, x0, oz1 + 0.2, 1, 0, 0, 1.1, 0);
+  wallGrime(k, x1 - 0.1, z1 - 0.06, x0 + 0.1, z1 - 0.06, 0, -1, 0, 1.1, 0);
+  // butts round the sand urns, dropped deposit slips by the check desk, a crumpled withdrawal form under the bench
+  for (const [ux, uz] of [[x0 + 0.4, oz1 + 3.3], [tx - 0.9, tz1 + 0.6]] as [number, number][]) for (let q = 0; q < 6; q++) { const a = r.range(0, 6.28), dd = r.range(0.22, 0.6); k.cyl(ux + Math.cos(a) * dd, 0.001, uz + Math.sin(a) * dd, 0.004, 0.006, tint(M.paper, '#d8d0b8'), 4); }
+  for (let q = 0; q < 7; q++) { const x = x0 + W * 0.55 + r.range(-1.2, 1.2), z = tz0 + r.range(0.5, tz1 - tz0 - 0.5); k.box(x, 0.001, z, x + 0.09, 0.0025, z + 0.16, tint(M.paper, q % 3 ? '#d8e8d0' : '#f0e8d0'), { occlude: false }); }
+  paperLitter(k, x0 + 0.9, 0, oz1 + 2.6);
+  // an easel by the doors with the parody airline's traveller's-cheque card, a department-store calendar on the long wall
+  { const ex = d.s1 + 1.8, ez = WALL_T + 3.4;
+    for (const sx of [-0.28, 0.28]) k.tube([ex + sx, 0, ez], [ex + sx * 0.8, 1.55, ez + 0.02], 0.014, WALNUT, 5);
+    k.tube([ex, 0, ez + 0.4], [ex, 1.5, ez + 0.03], 0.012, WALNUT, 5);
+    k.box(ex - 0.34, 0.55, ez - 0.03, ex + 0.34, 0.6, ez + 0.03, WALNUT, { occlude: false });
+    k.box(ex - 0.32, 0.6, ez - 0.012, ex + 0.32, 1.5, ez + 0.012, tint(M.paper, '#f0ead8'), { occlude: false });
+    k.artSlot('poster', ex, 1.05, ez - 0.014, 0.6, 0.86, 0, -1, undefined, 'brand.pan_amity'); }
+  { const cz = oz1 + 2.5; k.box(x0 + 0.04, 1.45, cz - 0.21, x0 + 0.045, 2.05, cz + 0.21, tint(M.paper, '#f0ead8'), { occlude: false }); k.artSlot('calendar', x0 + 0.047, 1.75, cz, 0.38, 0.58, 1, 0, undefined, 'brand.mercys'); }
 }
