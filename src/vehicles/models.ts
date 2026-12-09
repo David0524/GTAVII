@@ -448,15 +448,15 @@ const promenade: ModelSpec = {
 };
 
 /**
- * Ostrander Hauler 10: a half-ton fleetside pickup. Square-shouldered cab with an upright backlight,
+ * Ostrander Hauler 10: a half-ton smooth-side pickup. Square-shouldered cab with an upright backlight,
  * a long open bed (straight sides, wheel tubs inside, the tailgate is the rear face), step bumper.
  */
 const hauler: ModelSpec = {
-  id: 'hauler', cls: 'pickup', displayName: 'Ostrander Hauler 10 Fleetside Pickup',
-  L: 5.32, W: 2.0, sF: 0.92, wheelbase: 3.3, wheelR: 0.38, tireW: 0.215, track: 1.66,
+  id: 'hauler', cls: 'pickup', displayName: 'Ostrander Hauler 10 Broadside Pickup',
+  L: 5.32, W: 2.0, sF: 0.92, wheelbase: 3.3, wheelR: 0.39, tireW: 0.23, track: 1.66,
   sillY: 0.46, beltY: 1.02,
   top: [[0, 0.9], [0.06, 0.96], [0.6, 0.99], [1.52, 1.0], [1.6, 1.02], [5.32, 1.02]],
-  crown: 0.02, cornerF: 0.16, cornerR: 0.07, noseRake: 0.02, tailRake: 0, crease: 0.55, archGap: 0.07,
+  crown: 0.02, cornerF: 0.16, cornerR: 0.07, noseRake: 0.02, tailRake: 0, crease: 0.55, archGap: 0.045,
   shape: { tuck: 0.93, round: 0.25, tumble: 0.99, peak: 0.012 },
   hood: [0.06, 1.56],
   gh: { sA0: 1.6, sA1: 2.0, sC1: 2.68, sC0: 2.72, roofY: 1.8, beltInset: 0.05, roofHalfW: 0.82, crown: 0.035, bow: 0.03,
@@ -482,10 +482,10 @@ const hauler: ModelSpec = {
  */
 const bandbox: ModelSpec = {
   id: 'bandbox', cls: 'van', displayName: 'Ostrander Bandbox 20 Panel Van',
-  L: 4.86, W: 2.0, sF: 0.62, wheelbase: 3.15, wheelR: 0.37, tireW: 0.21, track: 1.65,
+  L: 4.86, W: 2.0, sF: 0.62, wheelbase: 3.15, wheelR: 0.38, tireW: 0.22, track: 1.65,
   sillY: 0.42, beltY: 1.0,
   top: [[0, 0.86], [0.05, 0.92], [0.5, 0.98], [0.56, 1.0], [4.86, 1.0]],
-  crown: 0.02, cornerF: 0.18, cornerR: 0.08, noseRake: 0.03, tailRake: 0, crease: 0.5, archGap: 0.06,
+  crown: 0.02, cornerF: 0.18, cornerR: 0.08, noseRake: 0.03, tailRake: 0, crease: 0.5, archGap: 0.045,
   shape: { tuck: 0.94, round: 0.2, tumble: 0.99 },
   hood: [0.05, 0.54],
   gh: { sA0: 0.58, sA1: 1.12, sC1: 4.8, sC0: 4.86, roofY: 2.0, beltInset: 0.03, roofHalfW: 0.92, crown: 0.05, bow: 0.04,

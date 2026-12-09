@@ -1722,7 +1722,7 @@ Boards: `shots/vehicles/flush_lid_fender_before_after.jpg`, `roster_pickup_haule
 - **Fender top over the wheel:** the side section was profiled per station from the arch height. Over a tall arch, the crease-to-shoulder curve was squeezed into a few centimetres, and its key heights could cross, folding the profile back on itself. Every station now uses the same section; the arch only cuts the skin off below its lip.
 - **Three new silhouettes:** classes `pickup` and `van`, both truck-cab doored.
   - **Valmonde Promenade formal sedan:** upright prow grille, long hood, formal backlight, opera windows, long deck, rear skirts.
-  - **Ostrander Hauler 10 fleetside pickup:** the loft runs the full length and is open on top over the bed (`ModelSpec.bed`), with inner walls, a ribbed floor, wheel tubs, the bulkhead and the tailgate's inner face.
+  - **Ostrander Hauler 10 Broadside pickup:** the loft runs the full length and is open on top over the bed (`ModelSpec.bed`), with inner walls, a ribbed floor, wheel tubs, the bulkhead and the tailgate's inner face.
   - **Ostrander Bandbox 20 panel van:** short nose, doors behind the front wheels, rear double doors.
   - **Truck cab interior** now fits raked glass: the headliner sits under the roof only (it poked out like a visor), the dash stays behind the windshield, and the back wall stops at the belt behind a rear window.
   - **Traffic:** the new models ride `sedan`, `box_truck` and `step_van` until engine request 16 adds the `pickup` and `panel_van` classes.
@@ -1748,3 +1748,17 @@ Board: `shots/vehicles/cavity_wear_before_after.jpg` (Bancroft, age 0.55, dirt 0
   - **Shader:** one 3D texture fetch per paint fragment.
   - **Tiers:** medium and up. Low, static cars and thumbnails stay off (a neutral placeholder plus an off flag).
 - **Debug:** `__VEH.setCavityDebug(true)` paints the mask (red = recess, blue = open).
+
+### Oversight polish notes on round 2
+Board: `shots/vehicles/polish_rust_wheels_pool.jpg`.
+- **Hauler wheels:** every non-truck class used a car rim ratio of 0.62, which put the pickup on an 18.6" rim with a thin sidewall. Pickups and vans now use 0.53 (16" light-truck rims, `rimRatio()` in body.ts, shared with the tyre-lettering shader).
+  - Hauler: tyre 0.78 m, 23 cm wide; arch gap cut from 7 to 4.5 cm.
+  - Bandbox: tyre 0.76 m; arch gap cut from 6 to 4.5 cm.
+- **Rust shape:** the old rust was an even ring at every arch, the same on every car. It now varies per car (`WearOptions.seed` = variant seed):
+  - one side is heavier (the gutter side)
+  - each arch rots in uneven bites, starting from the bottom-rear where the spray hits
+  - a patchy band runs along the lower doors and quarters, above the rocker
+  - the stain halo is fainter and breaks up
+- **Promenade hood:** confirmed to be one panel. With the hood hidden there's only the engine bay below. The lighter read is that panel's own sun fade and sky reflection on its flat top.
+- **Headlight ground pool:** now radial. Light falls off with distance from the lamps inside a soft cone, two hot spots merge about 4 m out, and a soft shoulder replaces the clipped plateau (peak 0.87). The quad-edge window stays as a safety net.
+- **Name:** "Fleetside" (Chevrolet's bed name) is replaced by "Broadside", per narrative's scan. Promenade and Bandbox passed.

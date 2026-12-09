@@ -10,6 +10,9 @@ export interface DecalAnchor {
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
 export interface BoxCollider { cx: number; cy: number; cz: number; hx: number; hy: number; hz: number }
 
+/** Rim radius / tyre radius: 22.5" truck rims, 16" light-truck rims on tall tyres, car rims. */
+export function rimRatio(cls: string) { return cls === 'bus' || cls === 'boxtruck' || cls === 'garbage' ? 0.56 : cls === 'pickup' || cls === 'van' ? 0.53 : 0.62; }
+
 export interface GeneratedModel {
   body: THREE.BufferGeometry;
   hood: THREE.BufferGeometry | null;
@@ -1415,7 +1418,7 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   const R = m.wheelR, w = m.tireW;
   const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 10;
   if (o.hero) return heroWheel(b, m, o, side, segs);
-  const rim = R * (m.cls === 'bus' || m.cls === 'boxtruck' || m.cls === 'garbage' ? 0.56 : 0.62);
+  const rim = R * rimRatio(m.cls);
   const mir = side < 0;
   const tire: [number, number][] = o.lod === 0
     ? [[rim * 0.98, -w / 2], [R - 0.035, -w / 2 - 0.005], [R - 0.008, -w / 2 + 0.02], [R, -w / 4], [R, w / 4], [R - 0.008, w / 2 - 0.02], [R - 0.035, w / 2 + 0.005], [rim * 0.98, w / 2]]
@@ -1454,7 +1457,7 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
  */
 function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, segs: number): THREE.BufferGeometry {
   const R = m.wheelR, w = m.tireW, mir = side < 0;
-  const rim = R * (m.cls === 'bus' || m.cls === 'boxtruck' || m.cls === 'garbage' ? 0.56 : 0.62);
+  const rim = R * rimRatio(m.cls);
   const face = w / 2;
   // profile across the tyre [radius, x]: bead, sidewall (lettering band), shoulder, crown with grooves
   const xs = (t: number) => -w / 2 + t * w;

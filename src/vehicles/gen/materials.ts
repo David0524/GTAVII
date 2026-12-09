@@ -42,7 +42,7 @@ export interface WearShape {
   /** Tyre outer radius and rim radius: the moulded sidewall lettering band and kerb scuffs. */
   wheel?: { r: number; rim: number };
 }
-export interface WearOptions { age: number; rust: number; shape?: WearShape }
+export interface WearOptions { age: number; rust: number; shape?: WearShape; /** per-car: where the rust took hold */ seed?: number }
 
 export interface MaterialSet {
   /** Indexed by SLOTS order (matches geometry group materialIndex). */
@@ -396,22 +396,35 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const sideV: N = sideU;
       // on the sides only (fender and rocker faces, not the hood or deck tops)
       const side: N = (smoothstep(sideV.x.mul(0.55), sideV.x.mul(0.85), abs(pl0.x)) as N).mul(smoothstep(float(0.35), float(0.75), abs(normalLocal.x)));
+      // per car: which side and which arches went first (one side parks in the gutter slush)
+      const sd = ((o.wear?.seed ?? 0) * 0.6180339) % 1;
+      const seedV: N = float(sd * 37.1);
+      const sideBias: N = float(1).add(float(sd < 0.5 ? 0.3 : -0.3).mul(step(float(0), pl0.x).mul(2).sub(1)));
       let arch: N = float(0);
-      for (const a of archU) {
+      archU.forEach((a, ai) => {
         const A: N = a; // (z, y, r, on)
-        const d: N = length(vec3(float(0), pl0.y.sub(A.y), pl0.z.sub(A.x))).sub(A.z); // metres outside the arch radius
-        const lip: N = (smoothstep(float(0.22), float(0.03), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w);
+        const dy: N = pl0.y.sub(A.y), dz: N = pl0.z.sub(A.x);
+        const d: N = length(vec2(dy, dz)).sub(A.z); // metres outside the arch radius
+        // not a ring: the lip goes at the bottom-rear first (spray), in uneven bites round the arc
+        const ang: N = atan(dy, dz);
+        const bite: N = (mx_fractal_noise_float(vec3(ang.mul(2.2), seedV.add(ai * 5.3), pl0.x.sign().mul(3)), 2) as N).mul(0.5).add(0.5);
+        const rear: N = float(0.65).add(smoothstep(float(-0.1), float(0.3), dz).mul(0.35)).add(smoothstep(A.y.add(0.1), A.y.sub(0.15), pl0.y).mul(0.4));
+        const width: N = float(0.05).add(bite.mul(0.2));
+        const lip: N = (smoothstep(width, float(0.02), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w).mul(rear).mul(smoothstep(float(0.3), float(0.65), bite).mul(0.6).add(0.6));
         arch = max(arch, lip);
-      }
-      const rocker: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
+      });
+      const rockerBand: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
+      // lower doors and quarters rot from the drain line up: a patchy band along the length
+      const lowDoor: N = (smoothstep(sideV.y.add(0.34), sideV.y.add(0.06), pl0.y) as N).mul(smoothstep(float(0.5), float(0.75), (mx_noise_float(vec3(pl0.z.mul(1.3), seedV, pl0.x.sign())) as N).mul(0.5).add(0.5)));
+      const rocker: N = max(rockerBand, lowDoor.mul(1.1));
       const n1: N = (mx_fractal_noise_float(pl0.mul(7.5), 3) as N).mul(0.5).add(0.5);
-      // light rust stays a few freckles at the lips; heavy rust eats the whole lip and rocker
+      // light rust stays a few freckles at the lips; heavy rust eats the lips, rockers and door bottoms
       const rr: N = (u.rust as N).mul(u.rust as N).mul(0.55).add((u.rust as N).mul(0.45));
-      const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5);
+      const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5).mul(sideBias);
       rustM = smoothstep(float(0.42), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
       const rustCol: N = mix(color(0x4a2210), color(0x8a4a1e), (mx_noise_float(pl0.mul(31)) as N).mul(0.5).add(0.5));
       // a paler halo of stain around the rust (bleed under the paint), then the rust itself
-      const halo: N = smoothstep(float(0.25), float(0.45), raw.add(n1.sub(0.5).mul(0.7))).mul(0.35);
+      const halo: N = smoothstep(float(0.3), float(0.48), raw.add(n1.sub(0.5).mul(0.9))).mul(0.25);
       wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars

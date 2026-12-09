@@ -67,21 +67,28 @@ export function shadowMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial 
 // ------------------------------------------------------------------ light pools (ground decals)
 let poolTex: THREE.DataTexture | null = null;
 let glowTex: THREE.DataTexture | null = null;
-/** Low-beam pattern on the road: a widening wedge, brightest 3–9 m ahead, sharp-ish cut-off far. */
+/**
+ * Low-beam pattern on the road, radial: light falls off with distance from the lamps (rounded
+ * near the bumper and far out, never a straight-edged wedge), within a soft cone that hugs the
+ * car's width close in and opens ahead; two lamp hot spots merge a few metres out.
+ * Texture space: u across (quad ~5.5 m wide), v from the bumper (0) to 16 m ahead (1).
+ */
 export function headPoolTexture(): THREE.DataTexture {
   if (poolTex) return poolTex;
   const W = 64, H = 128, data = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H; // v: 0 at the bumper, 1 far ahead
-    const half = 0.16 + v * 0.34;
-    const side = 1 - sstep(half * 0.55, half, Math.abs(u));
-    const along = sstep(0.0, 0.1, v) * (1 - sstep(0.3, 1, v)) * (1.1 - v * 0.7);
-    // two lamp hot spots merging further out
-    const hot = Math.exp(-(((Math.abs(u) - 0.1 * (1 - v)) / (0.08 + v * 0.2)) ** 2)) * (1 - sstep(0.2, 0.7, v)) * 0.6;
-    const edge = (1 - sstep(0.4, 0.5, Math.abs(u))) * (1 - sstep(0.9, 1, v)); // zero at every edge of the quad
-    const a = Math.min(1, (side * along + hot * along) * edge);
+    const u = (i + 0.5) / W - 0.5, v = (j + 0.5) / H;
+    const x = u * 5.5, z = v * 16 + 0.6; // metres from a point just behind the bumper
+    const r = Math.hypot(x * 1.6, z); // a little narrower than round
+    const ang = Math.atan2(Math.abs(x), z);
+    const cone = 1 - sstep(0.3, 0.62, ang);
+    const radial = sstep(0.8, 3.2, r) * (1 - sstep(5, 14.5, r)) / (1 + (r / 9) ** 2);
+    let hot = 0;
+    for (const lx of [-0.7, 0.7]) { const rh = Math.hypot((x - lx) * 2.2, z - 4.2); hot += Math.exp(-((rh / 3.2) ** 2)) * 0.35; }
+    const edge = (1 - sstep(0.42, 0.5, Math.abs(u))) * (1 - sstep(0.92, 1, v)); // safety: zero at the quad's edges
+    const a = (1 - Math.exp(-1.7 * (radial * cone + hot * cone * 0.6))) * edge; // soft shoulder, no clipped plateau
     const k = (j * W + i) * 4;
-    data[k] = data[k + 1] = data[k + 2] = Math.round(Math.min(1, a) * 255); data[k + 3] = 255;
+    data[k] = data[k + 1] = data[k + 2] = Math.round(a * 255); data[k + 3] = 255;
   }
   poolTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
   // no mipmaps: at grazing angles the small mips average the whole pattern into a flat value
