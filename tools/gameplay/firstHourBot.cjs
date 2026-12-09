@@ -363,7 +363,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // the engine counts the door's zone as inside (M1 o4 completes at the door): check first, step in a little only if needed
         const advanced = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
         ok = false; for (let i = 0; i < 5 && !ok; i++) { await sleep(1000); ok = await advanced(); }
-        for (let k = 0; k < 3 && !ok && door; k++) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(600); await p.keyboard.up('w'); await sleep(1200); ok = await advanced(); }
+        // inside means past the door line (the engine's interior volume): aim once at the door, then straight on through
+        if (!ok && door) {
+          const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
+          await p.keyboard.down('w');
+          for (let k = 0; k < 5 && !ok; k++) { await sleep(600); ok = await advanced(); }
+          await p.keyboard.up('w');
+          for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
+          if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
+        }
         if (!ok) notes += '; not inside';
         break;
       }
