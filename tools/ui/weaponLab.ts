@@ -11,7 +11,7 @@ await withServer(async (base) => {
   const b = await chromium.launch();
   for (const [n, vp, touch] of [['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const) {
     const page = await b.newPage({ viewport: vp, hasTouch: touch, isMobile: touch, deviceScaleFactor: touch ? 3 : 1 });
-    await page.goto(`${base}/uilab.html?screen=hud&bg=frame${touch ? '&touch=1' : ''}`); await page.waitForTimeout(2200);
+    await page.goto(`${base}/uilab.html?screen=hud&bg=frame&thumbs=${process.argv.includes("--thumbs") ? 1 : 0}${touch ? '&touch=1' : ''}`); await page.waitForTimeout(2200);
     await page.evaluate(`window.__UI.ui.hud.ping('weapon', 30)`); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT, `${TAG}_${n}_readout.png`) });
     await page.evaluate(`window.__UI.ui.show('weapons')`); await page.waitForTimeout(900);

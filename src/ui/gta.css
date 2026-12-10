@@ -955,3 +955,9 @@ body:not(.touch) .u-custody .cu-a { grid-template-columns: minmax(360px, 32%) 1f
 .t74-picout .po-line { font: 500 max(16px, 2.5vh) var(--f-ui); opacity: .35; transition: opacity .4s; }
 .t74-picout.ready .po-line { opacity: .92; }
 .t74-picout .po-saved { font: 600 max(12px, 1.5vh) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; font-variant: all-small-caps; color: rgba(236,228,208,.55); margin-top: 6px; }
+.u-custody .cu-row { transition: none !important; } /* the plate and its dark type switch together: on a slow frame the .14s background fade could sit at its start, dark type on no plate (period_real 1080p) */
+/* the engine's render is a 512 px square with the gun wherever its framing put it: pin it inside the art box, which ends
+   above the name, and keep the name over it (period_real: the selected wedge's render sat on "Revolver .38") */
+.u-weapons .ws-slot .art { position: relative; }
+.u-weapons .ws-slot .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.u-weapons .ws-slot .wn { z-index: 1; }
