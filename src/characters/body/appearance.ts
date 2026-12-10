@@ -189,3 +189,15 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(MIN_ADULT_AGE, out.body.macro.age) } };
   return out;
 }
+
+/**
+ * Police and guards: the heaviest tenth of the weight draw trimmed (1974 patrol officers passed a fitness standard;
+ * oversight on board 129: keep the heavy tail, trim its top 10%). Caps the macro weight at the draw's 90th percentile
+ * for that age (mean + 1.28 sd). Same object back when nothing changes. ?oldbuild keeps the full range.
+ */
+export function dutyFit(app: Appearance, uniform: string | null | undefined): Appearance {
+  if ((uniform !== 'police' && uniform !== 'guard') || (typeof location !== 'undefined' && location.search.includes('oldbuild'))) return app;
+  const ageW = app.age > 40 ? (app.age - 40) / 50 : 0, cap = 0.42 + ageW * 0.18 + 1.28 * 0.13;
+  if (app.body.macro.weight <= cap) return app;
+  return { ...app, body: { ...app.body, macro: { ...app.body.macro, weight: cap } } };
+}

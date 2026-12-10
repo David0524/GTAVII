@@ -5,7 +5,7 @@
  * → {type:'built', id, asm, appearance, outfit} with the geometry buffers transferred.
  */
 import { BodyModel } from '../body/BodyModel';
-import { generateAppearance } from '../body/appearance';
+import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
 import { assemble, setStrandLod } from '../build/assemble';
 import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
@@ -68,8 +68,8 @@ self.onmessage = async (e: MessageEvent) => {
     return;
   }
   if (m.type === 'build' && model) {
-    const appearance = generateAppearance(m.seed);
-    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, archetype: m.archetype });
+    const app0 = generateAppearance(m.seed);
+    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
     const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;

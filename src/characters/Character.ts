@@ -9,7 +9,7 @@ import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from './body/BodyModel';
-import { generateAppearance, type Appearance } from './body/appearance';
+import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -125,6 +125,8 @@ export class Character {
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
+    // police and guards: the heaviest tenth trimmed (body/appearance.ts dutyFit); a passed-in appearance is taken as given
+    if (!(opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance)) this.appearance = dutyFit(this.appearance, this.outfit.uniform);
     if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
     if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
