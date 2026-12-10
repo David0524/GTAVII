@@ -490,7 +490,7 @@ function occupantPreset(role: string): Preset | null {
     // bellhop: a short waist-length jacket, a double row of brass buttons, gold piping, the pillbox; usher: a longer
     // jacket with dark satin lapels open over the shirt and a visible bow tie (oversight: the two read alike on board 112)
     o.outer = bell
-      ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#b8933c', buttons: 'double', piping: '#c9a23a' } }
+      ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#d4a94a', buttons: 'double', piping: '#d4a94a' } }
       : { kind: 'uniformJacket', length: 0.36, lapel: 0.075, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#5e1a26', { rough: 0.7 }), trim: { lapelColor: '#17110f' } };
     o.tie = { ...fabric(rng, CLOTH.black), width: bell ? 0.09 : 0.115, bow: true };
     o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;

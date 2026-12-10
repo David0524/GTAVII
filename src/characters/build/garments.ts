@@ -344,7 +344,7 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   if (o.trim?.buttons === 'double' && ctx.lod <= 2) {
     // (on the jacket's surface: it stands up to ~1 cm off at the waist, so at the stock button offset they were inside it)
     const ys = [buttonY + 0.17, buttonY + 0.11, buttonY + 0.05, buttonY - 0.01].filter((yy) => yy > jacketBottom + 0.015);
-    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.017, o.trim!.color ?? '#b8933c', 0.0075); });
+    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.017, o.trim!.color ?? '#d4a94a', 0.009); });
   }
   if (o.trim?.piping) {
     const pip = { ...o.fabric, color: o.trim.piping, color2: o.trim.piping, pattern: 'solid' as const, rough: 0.35, sheen: 0.5 };
