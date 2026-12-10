@@ -478,7 +478,7 @@ for (const h of heroContent) {
   const cornerB = (h as { _corner?: BuildingIdx })._corner;
   if (!cornerB) { m[2] = avName(m[2]); m[3] = avName(m[3]); }
   const cand = out.filter((b) => (cornerB ? b === cornerB : true) && b.frontage.some((e) => e[4] === sIdx)).map((b) => {
-    if (cornerB) { const e = b.frontage.find((q) => q[4] === sIdx)!; return { b, e, ok: true }; }
+    if (cornerB) { const len = (q: (string | number)[]) => Math.hypot(+q[2] - +q[0], +q[3] - +q[1]); const e = place.building !== undefined ? b.frontage.filter((q) => q[4] === sIdx).sort((p2, q2) => len(q2) - len(p2))[0] : b.frontage.find((q) => q[4] === sIdx)!; return { b, e, ok: true }; }   // pinned: the longest front on the street (Grand Central's data labels all its edges E 42nd St)
     const e = b.frontage.find((q) => q[4] === sIdx)!; const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2;
     const xa = avenueXAt(m[2], mz), xb = avenueXAt(m[3], mz);
     const between = mx > Math.min(xa, xb) && mx < Math.max(xa, xb);

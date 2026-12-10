@@ -510,6 +510,7 @@ export function barberChair(k: Kit, f: Frame) {
   pbox(k, f, -0.12, 1.25, 0.2, 0.12, 1.4, 0.28, M.vinylRed);
   pbox(k, f, -0.33, 0.62, -0.25, -0.27, 0.8, 0.2, M.chrome); pbox(k, f, 0.27, 0.62, -0.25, 0.33, 0.8, 0.2, M.chrome);
   pbox(k, f, -0.15, 0.2, -0.55, 0.15, 0.24, -0.35, M.chrome);
+  pbox(k, f, -0.02, 0, -0.47, 0.02, 0.2, -0.43, M.chrome);   // the footrest's post (validator: it hung free)
 }
 export function washer(k: Kit, f: Frame, dryer = false) {
   pbox(k, f, -0.33, 0, -0.35, 0.33, 0.95, 0.35, M.enamelWhite, { collide: 'cover' });

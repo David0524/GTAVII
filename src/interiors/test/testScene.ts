@@ -38,7 +38,7 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
-import { artCardTexture } from '../runtime/artCards';
+import { artCardTexture, slatCardTexture } from '../runtime/artCards';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -165,7 +165,7 @@ export async function runInteriorsTest() {
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -499,6 +499,13 @@ function realArt(t: THREE.Texture, art: string) {
   const name = art.replace(/^int\./, '').replace(/^gc\./, 'gc/');
   const tryExt = (exts: string[]) => { if (!exts.length) return; const img = new Image(); img.onload = () => { const cv = t.image as HTMLCanvasElement; const g = cv.getContext?.('2d'); if (g) { g.drawImage(img, 0, 0, cv.width, cv.height); t.needsUpdate = true; } }; /* drawn into the card's own canvas: the texture keeps its size */ img.onerror = () => tryExt(exts.slice(1)); img.src = `${import.meta.env.BASE_URL ?? '/'}art/interiors/${name}.${exts[0]}`; };
   tryExt(['jpg', 'png']);
+}
+/** slats and gate plates with their copy (runtime/artCards.ts); ?realArt=1 draws the letters over narrative's blank image */
+function slatArt(art: string, text: string, aspect: number): THREE.Texture {
+  if (!new URLSearchParams(location.search).has('realArt')) return slatCardTexture(art, text, aspect);
+  const t = slatCardTexture(art, text, aspect).clone(); const img = new Image();
+  img.onload = () => { const c = slatCardTexture(art, text, aspect, img); t.image = c.image; t.needsUpdate = true; };
+  img.src = `/art/interiors/${art.replace(/^int\./, '').replace(/^gc\./, 'gc/')}.jpg`; return t;
 }
 function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
   const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
