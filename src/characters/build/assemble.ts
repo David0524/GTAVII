@@ -313,7 +313,10 @@ function idxPush(mb: MeshBuilder, v: number) { pending.push(v); if (pending.leng
 
 function teeth(model: BodyModel, shape: BodyShape, app: Appearance, lod: number, mb: MeshBuilder) {
   const P = shape.pos;
-  const col = lin(app.age > 55 ? '#c8b894' : '#ddd2bc');
+  // in the mouth's shadow (x0.22): the base mesh's lips rest a hair apart, and full-bright teeth showed through as a white line,
+  // a grimace on every generated face at close range (board 119, oversight); ?brightteeth for the old
+  const tk = typeof location !== 'undefined' && location.search.includes('brightteeth') ? 1 : 0.22;
+  const col = lin(app.age > 55 ? '#c8b894' : '#ddd2bc').map((c) => c * tk) as [number, number, number];
   for (const g of ['helper-upper-teeth', 'helper-lower-teeth']) {
     const idx = model.indices(g, lod);
     const map = new Map<number, number>();

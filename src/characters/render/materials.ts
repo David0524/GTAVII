@@ -188,7 +188,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(kind.equal(KIND.cloth), () => { r.assign(mix(m0.z, 0.5, m0.w.mul(0.6)).add(m1.z.mul(0.1))); });
     If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
     If(kind.equal(KIND.eye), () => { r.assign(0.06); });
-    If(kind.equal(KIND.teeth), () => { r.assign(0.3); });
+    If(kind.equal(KIND.teeth), () => { r.assign(0.8); }); // (0.3: the sky's reflection off the teeth between resting lips read as a bared white line: board 119)
     If(kind.equal(KIND.lens), () => { r.assign(0.04); });
     return clamp(r.sub(charUniforms.wetness.mul(0.35)), 0.03, 1);
   });
