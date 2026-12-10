@@ -2600,3 +2600,15 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
 - **The tuck:** below the band, the shirt's torso vertices now sit 6 mm inside the trousers. The trousers' radius is taken per angle and per 1 cm of height, and the narrowest value from that height up to the band is used. This applies in the front and back sectors only, because the sleeves hang at the sides. `?notuck` compares.
 - **Band height:** it now comes from the trousers' front and back sectors. The suit's kept sleeve fragment at the sides had lifted the 98th percentile, which put the belt about 3 cm above a heavier man's waistband.
 - **Open:** a small chip of shirt at the band's top edge on the heavier man.
+
+## Buzz cut as stubble over the scalp (board 125)
+
+Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz shells now use their own mode (m1.w = 5):
+- **Dots:** stubble dots with skin between them, placed in rest-pose 3D position. The strand uv had no usable u on the sides of the head, so dots placed in uv smeared into streaks. Dot frequency is capped so a dot is never under about 1.4 px. Sub-pixel dots had averaged back into a flat cap.
+- **Tone per dot:** about 20% base colour, 50% mid grey (0.16 linear), 30% near-white (0.45 linear), weighted toward the base colour as the grey amount drops.
+- **Layers:** outer layers draw about 45% of the dots at any height. The generic threshold rises with h and left none at h = 1.
+- **Root layer:** it sits at a 1.2 mm floor. At 15% of the thickness it was 0.4 mm off the skin's own triangles, lost the depth test, and never drew. With one layer (LOD 1+) that layer is now the root; before, LOD 1 had no root at all.
+- **Hairline:** density fades over the last 12.5 mm inside the hairline. Temple recession is at least 0.3.
+- **Shadows:** hair shells now receive shadows, so the cap's brim shadows the hair (`?hairnorecv` turns it off).
+- **Flags:** `?oldbuzzlook` compares with the old look. `?forcehair=<style>` puts every generated person in one style, for look checks.
+- **Cost:** triangle counts are unchanged. TSL's `select` evaluates both branches, so the buzz noise (one 3D noise plus a hash) runs on every hair-shell pixel.

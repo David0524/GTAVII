@@ -319,14 +319,39 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // coily hair: clumps (Worley cells) that shrink outward, so the silhouette breaks into tufts
   const clumpD = mx_worley_noise_float(vec3(uvA.mul(freq.mul(0.045)), h.mul(1.7)));
   const footC = length(fwidth(uvA)).mul(freq.mul(0.045));
-  const clump = m1.w.greaterThan(1.5).select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)), float(1));
+  const coily = m1.w.greaterThan(1.5).and(m1.w.lessThan(2.5));
+  const clump = coily.select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)), float(1));
+  // ---- buzz stubble (m1.w = 5, build/hair.ts; oversight on board 121: salt-and-pepper, skin showing, soft hairline) ----
+  const buzzM = m1.w.greaterThan(4.5).and(m1.w.lessThan(5.5)).and(sub.equal(0));
+  // dots per metre: ~0.8 mm stubble clusters up close, never under ~1.4 px a dot further out (sub-pixel dots averaged into a
+  // flat matte cap: the painted read again); the skin shows between them at every distance
+  // (in rest-pose 3D position, not the strand uv: around the x axis the sides had no u to speak of and the dots smeared
+  // into streaks; position is stable under skinning)
+  const bzP = positionGeometry;
+  const bzF = min(float(1250), float(0.7).div(max(length(fwidth(bzP)), 1e-6)));
+  const bzCov = density.mul(0.5).clamp(0, 0.62);
+  const bzN = mx_noise_float(bzP.mul(bzF).add(vec3(h.mul(7.3), 0, 0))).mul(0.5).add(0.5);
+  const buzzDots = smoothstep(float(1).sub(bzCov).sub(0.05), float(1).sub(bzCov).add(0.05), bzN);
+  // per-dot tone: ~20% the base (dark) colour, 50% mid grey, 30% near-white, toward the base by (1 - grey)
+  // (linear: mid grey 0.16 and white 0.45, ~0.21 on average: mid grey on screen; 0.36 read as a near-white cap)
+  const bzCell = floor(bzP.mul(bzF.mul(0.9))), bzH = fract(sin(dot(bzCell, vec3(12.9898, 78.233, 37.719)).add(h.mul(31.7))).mul(43758.5453));
+  const bzTone = bzH.lessThan(0.2).select(cA.mul(0.85), bzH.lessThan(0.7).select(vec3(0.165, 0.16, 0.155), vec3(0.46, 0.45, 0.44)));
+  const bzStrand = mix(cA, bzTone, m1.z);
+  // (the root dots sit in their own shadow: darker)
+  const bzRootCol = bzStrand.mul(0.8);
   const alpha = Fn(() => {
-    const a = m1.w.greaterThan(1.5).select(clump.mul(density), n.mul(density).mul(cornrow)).toVar();
+    // (buzz: the outer layers are sparse stubble, ~45% of the strands, so the scalp and the root dots show between them)
+    const a = coily.select(clump.mul(density), n.mul(density).mul(cornrow)).toVar();
     // shells thin out towards the tips; the innermost layer is solid scalp coverage
     const keep = smoothstep(h.mul(0.75).sub(0.06), h.mul(0.75).add(0.06), a);
     // outer shells seen edge-on stretch into flat shards: fade them at grazing angles
     const graze = mix(float(1), smoothstep(0.12, 0.45, abs(dot(normalView, positionViewDirection))), smoothstep(0.12, 0.45, h));
-    return sub.equal(3).select(float(1), h.lessThan(0.02).select(density.mul(cornrow), keep.mul(graze)));
+    // buzz (m1.w = 5): the root layer is stubble dots over the skin (the scalp shows between them); where a pixel spans
+    // many dots it is their coverage, so the far read is a tinted mix (colour below), and the hairline fades out with it
+    // (buzz outer layers: sparse stubble, about 45% of the strands at any height, so the scalp and the root dots show
+    // between them; the generic keep threshold rises with h and left none at h = 1)
+    const keepB = smoothstep(float(1).sub(bzCov.mul(0.8)).sub(0.05), float(1).sub(bzCov.mul(0.8)).add(0.05), bzN);
+    return sub.equal(3).select(float(1), h.lessThan(0.02).select(buzzM.select(buzzDots, density.mul(cornrow)), buzzM.select(keepB, keep.mul(graze))));
   });
   // strand cards (sub 4): uv.x = card id + across (0..1), uv.y = root → tip
   const cu = fract(uvA.x), seed = floor(uvA.x), cv = uvA.y;
@@ -373,7 +398,7 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   m.alphaToCoverage = true;
 
   // inner layers darker (self-shadowing), tips lighter; grey strands mixed in by age
-  const shellCol = mix(cA.mul(m1.w.greaterThan(1.5).select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
+  const shellCol = mix(cA.mul(coily.select(float(0.82), float(0.55))), cB, h.mul(0.8).add(0.1)).mul(mix(0.8, 1.15, n));
   // cards: darker near the root and on inner layers, strand-to-strand variation, lighter tips
   const CLUMPS_M = typeof location !== 'undefined' && location.search.includes('clumps');
   const cardCol = mix(cA.mul(CLUMPS_M ? 0.75 : 0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(CLUMPS_M ? mix(0.82, 1.12, strand) : mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
@@ -388,6 +413,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const rootShell = OLD_HAIR ? float(0) : sub.equal(0).and(h.lessThan(0.02)).select(float(1), float(0));
   // (less of that self-shadow as the hair greys: grey roots under grey hair are not black)
   m.colorNode = (m.colorNode as any).mul(rootShell.mul(GREY_STEP ? -0.45 : m1.z.mul(0.3).sub(0.45)).add(1));
+  // buzz: its own strand tones (outer layers a touch lighter, catching the light), the root layer as above
+  m.colorNode = buzzM.select(h.lessThan(0.02).select(bzRootCol, bzStrand.mul(h.mul(0.25).add(0.9))), m.colorNode as any) as any;
   if (!rb && typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = sub.equal(4).select(isStr.select(vec3(0.1, 0.8, 0.1), vec3(0.1, 0.3, 0.9)), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)));
   // Marschner-lite inputs (render/hairLighting.ts). Strand direction: on cards, dP/dv from screen derivatives
   // (the inverse uv Jacobian: v runs root → tip); on shells, the combed-down direction on the volume surface.

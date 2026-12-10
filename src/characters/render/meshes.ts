@@ -105,6 +105,7 @@ export function* hairSkinnedMeshSteps(hair: GeoArrays, skeleton: THREE.Skeleton,
   hg.setAttribute('tangent', new THREE.BufferAttribute(yield* strandTangentsSteps(hair.position, hair.uv, hair.index, hair.vertexCount), 4));
   const h = new THREE.SkinnedMesh(hg, hairMaterial());
   h.bind(skeleton, bindMatrix);
-  h.frustumCulled = false; h.castShadow = true;
+  // receives too: a cap's shadow falls on the hair under its brim (oversight, board 121; it lit as if bare-headed)
+  h.frustumCulled = false; h.castShadow = true; h.receiveShadow = !(typeof location !== 'undefined' && location.search.includes('hairnorecv'));
   return h;
 }

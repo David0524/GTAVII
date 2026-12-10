@@ -159,7 +159,8 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const baseHair = r.hair.weighted(bg.hairCols);
   const recession = male ? Math.max(0, (clampAge - 25) / 50 * r.hair.range(0, 1.4)) : 0;
   const hair: HairDesc = {
-    style: male && recession > 0.85 && style !== 'combOver' && r.hair.chance(0.5) ? 'bald' : style,
+    // (?forcehair=<style>: every generated person in that style, for look checks; the rng draws are unchanged)
+    style: (typeof location !== 'undefined' && (new URLSearchParams(location.search).get('forcehair') as HairStyle | null)) || (male && recession > 0.85 && style !== 'combOver' && r.hair.chance(0.5) ? 'bald' : style),
     color: mix(baseHair, clampAge > 60 ? '#d8d4cc' : '#8a8680', grey * 0.85), texture, grey,
     recession: Math.min(1, recession), thinning: male ? Math.min(1, Math.max(0, (clampAge - 35) / 45 * r.hair.range(0, 1.3))) : 0,
     volume: r.hair.range(0.8, 1.2), length: r.hair.range(0.8, 1.2), parting: r.hair.pick([-1, 0, 1] as const),
