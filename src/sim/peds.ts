@@ -304,12 +304,12 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   // ordinary walkers out of sight go home, so 11 pm is quieter than noon even under a busy station
   if (S.peds.length > target * 1.08 && S.rng.chance(Math.min(1, dt * 8))) {
     const p = S.peds[S.rng.int(S.peds.length)];
-    if (p.alive && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop2 && !p.cop && !p.vendor && !p.carry && p.mate === undefined && !p.mates
+    if (p.alive && !p.castId && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop2 && !p.cop && !p.vendor && !p.carry && p.mate === undefined && !p.mates
       && hyp(p.x - view.x, p.z - view.z) > 30 && pedOutOfView(S, p.x, p.z) && !headingWithView(S, p)) { despawnPed(S, p); S.stats.despawnedP++; return; }
   }
   if (S.peds.length < target * 0.95 || !S.rng.chance(dt * 4)) return;
   const p = S.peds[S.rng.int(S.peds.length)];
-  if (!p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) return; // (company stays company)
+  if (!p.alive || p.castId || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) return; // (company stays company; cast never)
   const dx = p.x - view.x, dz = p.z - view.z, d = hyp(dx, dz);
   if (d < 30 || (dx * view.dx + dz * view.dz) / d > -0.3) return;
   if (headingWithView(S, p)) return;
@@ -412,11 +412,11 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
 /** Share of strollers out with company: couples and friends in the evening, mostly alone at rush hour. */
 function groupChance(minute: number): number {
   const h = minute / 60;
-  return h >= 18 && h < 23.5 ? 0.34 : h >= 11.5 && h < 14 ? 0.3 : (h >= 7 && h < 9.5) || (h >= 16.5 && h < 18) ? 0.12 : 0.26; // (oversight: 20-30% of the street in twos and threes off-peak)
+  return h >= 18 && h < 23.5 ? 0.4 : h >= 11.5 && h < 14 ? 0.36 : (h >= 7 && h < 9.5) || (h >= 16.5 && h < 18) ? 0.16 : 0.38; // (oversight: 20-30% of the street in twos and threes off-peak)
 }
 /** One or two companions for `p`, abreast of them and at their pace (followers keep p's id in .mate). */
 function spawnGroup(S: SimCore, p: Ped, x: number, z: number): number {
-  const k = S.rng.chance(0.3) ? 2 : 1;
+  const k = S.rng.chance(0.3) ? 2 : 1; // (threes nearly as often as twos: friends out shopping)
   bandAt(S, p.edge, p.s);
   const lr0 = p.dir > 0 ? (bLo + bHi) / 2 : -(bLo + bHi) / 2; // leader in the middle of the band (room both sides)
   p.laneF = 0; p.hug = undefined; p.lat = lr0 * p.dir; p.mates = 0;
@@ -767,6 +767,28 @@ function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 {
   if ((dx * v.dx + dz * v.dz) / d >= v.cosHalf - 0.25) return 1;
   return d < LOD_OFF_FAR ? 2 : 3;
 }
+/**
+ * Window-shopping (RDR2's Saint Denis beat): a solo walker passing a storefront on its side of the sidewalk stops for
+ * 4-11 s, facing the glass (state act:windowShop), then walks on. Shopping hours, busiest at lunch and late afternoon;
+ * people with somewhere to be (goals, rush hour) don't.
+ */
+const shopSpots = new WeakMap<object, Map<number, number[]>>();
+function windowShop(S: SimCore, p: Ped) {
+  if (p.goal || p.onRoad || p.cop || p.cop2 || p.castId || p.vendor || p.carry || p.mate !== undefined || p.mates || p.jaywalking) return;
+  const h = S.minute / 60; if (h < 10 || h >= 20 || (h >= 16.5 && h < 18 && p.arch.behaviour === 'commuter')) return;
+  const g = S.net.g;
+  let m = shopSpots.get(g); if (!m) { m = new Map(); g.spots.forEach((q, i) => { if (q.kind === SpotKind.Storefront) { const l = m!.get(q.edge) ?? []; l.push(i); m!.set(q.edge, l); } }); shopSpots.set(g, m); }
+  const list = m.get(p.edge); if (!list) return;
+  for (const i of list) {
+    const q = g.spots[i];
+    if (q.s < 5 || q.s > S.net.walkLen[p.edge] - 5 || Math.abs(q.s - p.s) > 1.5 || hyp(q.x - p.x, q.z - p.z) > 2.4 || (S.spotOwner[i] ?? -1) >= 0) continue;
+    if (!S.rng.chance(h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.08 : 0.05)) return; // (about one person in 15 on a shopping block at 15:00)
+    p.state = 'act'; p.actName = 'windowShop'; p.actPrev = 'walk'; p.timer = S.rng.range(4, 11); p.v = 0;
+    p.yaw = p.pyaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); // (facing the glass)
+    S.emit('windowShop', { id: p.id, x: p.x, z: p.z, spot: i });
+    return;
+  }
+}
 /** set by stepPeds around walk(): path-follow only (LOD 1) */
 let lodCheap = false;
 export const pedLodStats = { full: 0, cheap: 0, half: 0, quarter: 0 };
@@ -789,6 +811,7 @@ export function stepPeds(S: SimCore, dt0: number) {
     p.jayCd -= dt; p.hailCd -= dt;
     if (p.carry && S.t > (p.carryUntil ?? 0)) { if (S.rng.chance(0.35)) S.emit('litter', { x: p.x, z: p.z, item: 'wrapper', from: p.carry }); p.carry = ''; }
     if (p.goal?.until !== undefined && S.t > p.goal.until && p.state !== 'dead') setPedGoal(S, p, null);
+    if (p.state === 'walk' && (p.id + tick) % 20 === 0) windowShop(S, p);
     switch (p.state) {
       case 'external': break; // driven by gameplay (Simulation.releasePed) until reclaimed
       case 'dead': p.v = 0; if ((p.timer -= dt) <= 0) { despawnPed(S, p); S.stats.despawnedP++; } break;
@@ -950,6 +973,7 @@ function walk(S: SimCore, p: Ped, dt: number) {
   p.crowded = false;
   const passRoom = hiR - loR > 1.6 && Math.min(p.s, net.walkLen[p.edge] - p.s) > 5; // (overtaking: mid-block, never in a corner's taper)
   // (a plain loop over the grid cells, not a callback: this is the sim's hottest loop)
+  let nose = false; // (someone right on my nose: no squeezing through them)
   const nCells = S.pGrid.cellsNear(p.x, p.z, lodCheap ? 1.1 : 2.4, cellBuf); // (LOD 1, far in view: only who's within reach, no looking ahead)
   for (let ci = 0; ci < nCells; ci++) { const cell = cellBuf[ci]; for (let cj = 0; cj < cell.length; cj++) {
     const q = S.peds[cell[cj]]; if (q === p || !q.alive) continue;
@@ -957,6 +981,7 @@ function walk(S: SimCore, p: Ped, dt: number) {
     const rx = q.x - p.x, rz = q.z - p.z, d2 = rx * rx + rz * rz;
     if (d2 > (lodCheap ? 1.21 : 9.2)) continue; // (the grid cells reach further than any test below: 2.4 m ahead x 1.85 m aside)
     const ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx; // + = to my right
+    if (ahead > 0 && ahead < 0.45 && Math.abs(side) < 0.32) nose = true;
     const d = Math.sqrt(d2);
     if (d < 1.0) p.crowded = true;
     // about to walk through someone (corners funnel everyone through one point): one of the two gives way
@@ -993,6 +1018,9 @@ function walk(S: SimCore, p: Ped, dt: number) {
       }
     }
   } }
+  // a knot of walkers stalled on each other (two-way traffic in a narrow throat): after a few seconds people squeeze
+  // past ("excuse me"): the body push keeps them apart while they edge through, so the corner always clears
+  { const jt = (p as any).jamT ?? 0; (p as any).jamT = speed < 0.3 ? Math.min(jt + dt, 8) : Math.max(0, jt - dt * 2); if (jt > 6 && !p.mates && p.mate === undefined && !nose) speed = Math.max(speed, 0.3); }
   for (const a of S.actors) {
     // people make way: further ahead for someone running at them (crowds part for a sprinting player)
     const rx = a.x - p.x, rz = a.z - p.z, ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx;

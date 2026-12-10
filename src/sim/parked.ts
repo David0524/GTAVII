@@ -17,9 +17,9 @@ import type { SimCore } from './state';
 import type { Parking } from './parking';
 import type { VehicleClass } from '../shared/traffic';
 
-export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1 }
+export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1; /** a hotel's cab rank (waiting taxi) */ stand?: boolean }
 
-interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number }
+interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; stand?: boolean }
 interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array }
 
 const PITCH = 6.3, END_CLEAR = 8;
@@ -37,9 +37,9 @@ export class ParkedCars {
 
   /** hero interiors' street doors (outward = (-sin yaw, -cos yaw)): their kerb stays clear (gameplay, 9 Dec: a parked car
    *  walled off the Corwin's door and the camera framed a car door instead of the hotel) */
-  private heroDoors: { x: number; z: number; yaw: number; width: number }[] = [];
-  setHeroDoors(doors: { x: number; z: number; yaw: number; width?: number }[]) {
-    this.heroDoors = doors.map((d) => ({ x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6 }));
+  private heroDoors: { x: number; z: number; yaw: number; width: number; hotel: boolean }[] = [];
+  setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]) {
+    this.heroDoors = doors.map((d) => ({ x: d.x, z: d.z, yaw: d.yaw, width: d.width ?? 1.6, hotel: /lobby|hotel/.test(d.id ?? '') }));
     for (const ks of this.lanes.values()) for (const ls of ks) ls.bucket = -1;
   }
   /** Would a car in this slot stand within KEEP_CLEAR m (either side) of a hero door's opening, at its kerb? */
@@ -48,6 +48,21 @@ export class ParkedCars {
       const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = sl.x - d.x, rz = sl.z - d.z;
       const out = rx * ox + rz * oz, along = Math.abs(rx * oz - rz * ox); // (out from the facade; along it)
       if (out > 0 && out < 12 && along < sl.len / 2 + d.width / 2 + KEEP_CLEAR) return true;
+    }
+    return false;
+  }
+  /** vehicles' distinctVariant (src/vehicles/variety.ts), injected by the engine so the sim doesn't import the vehicle
+   *  registry: each slot's variant steps until its look differs from the car behind it (no identical neighbours) */
+  private variety: ((vclass: VehicleClass, variant: number, neighbours: readonly (readonly [VehicleClass, number])[]) => number) | null = null;
+  setVariety(fn: ParkedCars['variety']) { this.variety = fn; this.lanes.clear(); }
+  /** The kerb just past a hotel door's clear zone (either side, up to 12 m past it): the hotel's cab rank (vehicles: a row of
+   *  waiting cabs is a 1974 hotel front; the renderer draws parked taxis). */
+  private atCabStand(sl: { x: number; z: number; yaw: number; len: number }): boolean {
+    for (const d of this.heroDoors) {
+      if (!d.hotel) continue;
+      const ox = -Math.sin(d.yaw), oz = -Math.cos(d.yaw), rx = sl.x - d.x, rz = sl.z - d.z;
+      const out = rx * ox + rz * oz, along = rx * oz - rz * ox, clear = sl.len / 2 + d.width / 2 + KEEP_CLEAR;
+      if (out > 0 && out < 12 && Math.abs(along) > clear && Math.abs(along) < clear + 12) return true;
     }
     return false;
   }
@@ -79,7 +94,9 @@ export class ParkedCars {
       let r = (h % 10000) / 10000, ci = 0;
       for (; ci < CLASSES.length - 1; ci++) { if (r < CLASSES[ci][1]) break; r -= CLASSES[ci][1]; }
       const [vclass, , cl, cw] = CLASSES[ci];
-      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant: hash(h, 31) & 0x3fffffff, len: cl, wid: cw, h });
+      const prev = slots[slots.length - 1];
+      const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
+      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h });
     }
     return { side, slots, bucket: -1, occ: new Uint8Array(slots.length) };
   }
@@ -92,8 +109,13 @@ export class ParkedCars {
     for (const ls of ks) if (ls.bucket !== bucket) {
       ls.bucket = bucket;
       const night = S.minute < 6 * 60 || S.minute >= 20 * 60, fill = night ? 0.93 : 0.86;
+      const cabs = S.minute >= 7 * 60 || S.minute < 2 * 60; // (the rank works from breakfast to the late shows)
       ls.slots.forEach((sl, i) => {
         const roll = (hash(sl.h, this.parking.dow + 11) % 10000) / 10000;
+        if (this.heroDoors.length && this.atCabStand(sl)) { // cab rank: taxis, waiting, most of the day
+          sl.stand = true; sl.vclass = 'taxi'; sl.len = 5.3; sl.wid = 2.0;
+          ls.occ[i] = cabs && roll < 0.9 && !this.nearHeroDoor(sl) ? 1 : 0; return;
+        }
         ls.occ[i] = roll < fill && this.parking.rule(sl.x, sl.z).allowed && !(this.heroDoors.length && this.nearHeroDoor(sl)) ? 1 : 0;
       });
     }
@@ -128,7 +150,7 @@ export class ParkedCars {
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
         if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
-        out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side });
+        out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side, stand: sl.stand });
       });
     }
     return out;

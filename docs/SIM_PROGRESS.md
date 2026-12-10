@@ -1477,6 +1477,47 @@ the BEFORE frame were crossing with food).
   - archetype validation: "behavior must be one of". The JSON key `behaviour` stays.
 - **vs GTA V / VI / RDR2:** RDR2 has townsfolk calling down from balconies. GTA V's windows are dead facades. A neighbor leaning out over the stoop opera is RDR2-level street theatre.
 
+## Oversight queue (10 Dec): cast spawns, cab stands, fuller rooms, groups, window-shoppers
+- **Scripted cast (engine M1.7 witness):** `sim.spawnPedAt(x, z, { id, castId, facing?, after?: 'stay'|'ambient'|'companion' })`
+  puts a named adult at an exact spot. It emits `castSpawned` and is never culled, recycled or made room for.
+  `despawnPedById(id)` removes it. `scriptedPed(id)` returns it. `PedView.cast` carries the cast id to the renderer
+  (remote worker: PI_ is 7). The test spawns 'lefkowitz', checks the pose, checks the cast id is still alive after 60 s,
+  checks one ped per id, then despawns.
+- **Parked variety:** `sim.setParkedVariety(fn)` runs each parked slot through the vehicles stream's `distinctVariant`
+  with the previous slot as neighbour, so no two cars in a row match.
+- **Hotel cab stand:** a 12 m stand past the clear zone at hotel / lobby hero doors. It holds taxis 90% of the time
+  from 07:00 to 02:00 and carries `stand: true` (Corwin 1, Velvet 4, Arden 2). Double-parked delivery trucks run at
+  0.14/s per eligible car from 07:00 to 11:00, and 0.06 otherwise. W 22nd between 5th and 6th has 65 parked cars.
+- **Rooms at 40–70%:**
+  - ER waiting room: 65% in the evening.
+  - Bank queue: 55% at lunch, ×1.27 on Fridays (payday), capped at 70%.
+  - Customer desks: 60% at lunch.
+  - Precinct detainees and public queue: 55% at night.
+  - Bars: 70% at night, 55% otherwise.
+  - Sit slots' y is the floor, and `seat` (height) is passed through unchanged to the occupant view.
+  - The renderer gets street peds and interior occupants in one feed. Renderer capacity is the pool plus 40.
+- **Groups and window-shoppers:** Groups of 2–3 make up 38% of off-peak spawns, 36% at lunch and 16% at the rush
+  peaks. Groups were 20–28% of the people at W 22nd 15:00 (seeds 1974 / 7 / 42).
+  Window-shoppers stop at a storefront for 4–11 s facing the glass (`act: windowShop`, event `windowShop`). This
+  happens from 10:00 to 20:00, never within 5 m of a corner, and not for commuters 16:30–18:00. That gives about
+  4–5 within 60 m of the camera.
+- **Jams clear:** walkers stalled more than 6 s (two-way traffic in a narrow throat) squeeze past at 0.3 m/s unless
+  someone is right on their nose. The body push keeps them apart. This fixed a 6-person knot at a 1.2 m corner by
+  7th Ave / W 33rd.
+- **Lane graph:** the unnamed Broadway link at the Flatiron lies inside 5th Avenue's roadway. Its west lane ran 1 m
+  from 5th Ave's through path with no conflict, so a siren unit drove through a car. The pipeline now drops any lane
+  laid over another road's junction path when its road keeps another lane. That is the only one city-wide (2003 → 1999
+  links). Runtime lane groups are compacted.
+- **Wrong-way runs** keep the unit's gutter offset until it swings out. Before, it snapped onto the lane line beside the
+  car it was passing.
+- **vs GTA V / VI / RDR2:**
+  - Cab ranks at hotel doors are GTA IV/V staples, and V's crowds walk in pairs and stop at shop windows. We now do
+    both, by time of day.
+  - Rooms that fill by hour and weekday (payday bank queue, evening ER) go past GTA V, where interiors are mostly
+    empty sets. They are closer to RDR2's saloons and stores.
+  - The scripted cast spawn is the same contract as RDR2's mission peds: exact placement, never culled, and handed
+    back to ambient life afterwards.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

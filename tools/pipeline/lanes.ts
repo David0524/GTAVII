@@ -711,6 +711,29 @@ const EDGE_EXIT = 60;
   if (!killed) break;
   }
   const alive = links.map((l, i) => (l.kind === LinkKind.Lane ? gAlive[l.group] : gAlive[links[srcOf.get(i)!].group] && gAlive[tgtGroup(i)]));
+  // a lane laid over another road's junction path (the unnamed Broadway link at the Flatiron runs inside 5th Avenue's
+  // roadway: its west lane passed 1 m from 5th Ave's through path with no conflict between them, and cars on the two
+  // drove through each other): dropped, with the connectors into and out of it, when its road keeps another lane
+  {
+    const bb = links.map((l) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < l.pts.length; k += 2) { x0 = Math.min(x0, l.pts[k]); x1 = Math.max(x1, l.pts[k]); z0 = Math.min(z0, l.pts[k + 1]); z1 = Math.max(z1, l.pts[k + 1]); } return [x0, x1, z0, z1]; });
+    const o = [0, 0, 0, 0]; let dropped = 0;
+    links.forEach((l, i) => {
+      if (l.kind !== LinkKind.Lane || !alive[i] || groupLanes[l.group].filter((x) => alive[x]).length < 2) return;
+      const cum = cumLengths(l.pts), L = cum[cum.length - 1];
+      for (let j = 0; j < links.length; j++) {
+        const c = links[j];
+        if (c.kind === LinkKind.Lane || !alive[j] || srcOf.get(j) === i || l.next.includes(j) || links[c.next[0]] === l) continue;
+        if (bb[j][0] > bb[i][1] + 2 || bb[j][1] < bb[i][0] - 2 || bb[j][2] > bb[i][3] + 2 || bb[j][3] < bb[i][2] - 2) continue;
+        let run = 0;
+        for (let t = 0; t <= L; t += 2) { sampleAt(l.pts, cum, t, o); const pr = projectOnPoly(c.pts, o[0], o[1]); if (pr.d < 1.6) run += 2; }
+        if (run >= 8) { alive[i] = false; dropped++; return; }
+      }
+    });
+    if (dropped) {
+      links.forEach((l, i) => { if (l.kind !== LinkKind.Lane && alive[i] && (!alive[srcOf.get(i)!] || !alive[l.next[0]])) alive[i] = false; });
+      log(`lanes laid over another road's junction path, dropped: ${dropped}`);
+    }
+  }
   if (process.env.LANES_DEBUG) fs.writeFileSync(process.env.LANES_DEBUG, JSON.stringify({
     lanes: links.map((l, i) => ({ k: l.kind, a: alive[i] ? 1 : 0, n: l.kind === 0 ? names[roads[l.owner].name] : '', p: Array.from(l.pts).map((v) => Math.round(v * 10) / 10) })),
     corners: dbgCorners, roads: roads.map((r) => ({ n: names[r.name], o: r.oneway, p: Array.from(r.pts) })), junctions: junctions.map((j) => [j.x, j.z, j.flags, j.arms.length]),

@@ -110,7 +110,7 @@ export class Doors {
     const S = this.S;
     for (let k = 0; k < 8; k++) {
       const p = S.peds[S.rng.int(S.peds.length)];
-      if (!p || !p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) continue;
+      if (!p || !p.alive || p.castId || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) continue;
       if (hyp(p.x - S.focus.x, p.z - S.focus.z) < 40 || !hiddenSpawn(S, p.x, p.z, 20)) continue;
       despawnPed(S, p); S.stats.despawnedP++; return true;
     }

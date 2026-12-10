@@ -186,6 +186,7 @@ async function main() {
   const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
   // Pedestrians: the characters crowd renderer, fed from sim.peds (created with the factory).
   let crowd: ReturnType<CharacterFactory['createCrowdRenderer']> | null = null;
+  const crowdFeed: any[] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
     f.registerCast(castEntries() as never); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
@@ -198,7 +199,7 @@ async function main() {
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
-    if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 : 650); warm.add(crowd.object); }
+    if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 + 10 : 650 + 40); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40)
     let disposeWarm: (() => void) | null = null;
     return Promise.race([
       (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())
@@ -879,7 +880,7 @@ async function main() {
       }
       parked.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position);
     }
-    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); crowd.setAgents(sim.peds); crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); crowdFeed.length = 0; for (const a of sim.peds) crowdFeed.push(a); for (const a of sim.occupants) crowdFeed.push(a as never); crowd.setAgents(crowdFeed); crowd.update?.(dt, camera); } // the director's camera renders play and cutscenes
     checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last

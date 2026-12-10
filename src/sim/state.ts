@@ -47,6 +47,8 @@ export interface Vehicle {
 
 export interface Ped {
   id: number; arch: ArchetypeRt; variant: number; alive: boolean;
+  /** a scripted cast character placed by spawnPedAt (the renderer draws this hero, not the archetype); its script id */
+  castId?: string; scriptId?: string;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;

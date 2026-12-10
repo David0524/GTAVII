@@ -103,6 +103,7 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const len = cum[cum.length - 1];
   v.contra = { pts, cum, len, slow: [[0, cum[sJ1 - 1] + 6], [cum[sJ2i - 1] - 15, len]], exitLane: best.exit, exitS: 3, stuck: 0 };
   occRemoveV(S, v);
+  (v as any).clat = v.lat; // (out in the gutter beside the queue: it stays there until it swings out, not snapped onto the lane line beside a car)
   v.state = 'contraflow'; v.next = -1; v.want = -1; v.lat = 0; v.latTarget = 0;
   (v as any).cs = -(net.len[v.link] - v.s); // negative: still on its own lane, catching up to the path start
   S.emit('policeWrongWay', { id: v.id, street: net.roadName(net.g.links[best.lane].owner), x: v.x, z: v.z, saved: Math.round(legal - best.cost) });
@@ -115,7 +116,10 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   let s = (v as any).cs as number;
   // pose: before the path starts, still on its own lane
   const poseAt = (ss: number, o: number[]) => {
-    if (ss < 0) { const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o); return; }
+    if (ss < 0) {
+      const L = net.g.links[v.link], len = net.len[v.link]; sampleLane(L.pts, net.cum[v.link], len + ss, o);
+      const lat = ((v as any).clat ?? 0) * Math.min(1, -ss / 6); o[0] -= o[3] * lat; o[1] += o[2] * lat; return;
+    }
     sampleLane(C.pts, C.cum, Math.min(ss, C.len), o);
   };
   const o = [0, 0, 0, 0];
@@ -144,11 +148,12 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   v.v = want > v.v ? Math.min(want, v.v + 3 * dt) : Math.max(want, v.v - 7 * dt);
   C.stuck = v.v < 0.3 ? C.stuck + dt : 0;
   s += v.v * dt; (v as any).cs = s;
+  if (s < 0) v.s = net.len[v.link] + s; // (still in its own lane: its place there, for the occupancy lists)
   poseAt(s, o);
   v.x = o[0]; v.z = o[1]; v.yaw = Math.atan2(-o[2], -o[3]); v.acc = 0;
   if (s >= C.len - 3) {
     // rejoin traffic on the exit lane
-    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined;
+    v.link = C.exitLane; v.s = C.exitS; v.prevLink = -1; v.state = 'drive'; v.contra = undefined; (v as any).cs = undefined; (v as any).clat = undefined;
     v.lcFrom = -1; v.lcT = 1; v.atLine = false;
     occInsertV(S, v); chooseRouteFor(S, v);
     S.emit('policeWrongWayEnd', { id: v.id, x: v.x, z: v.z });

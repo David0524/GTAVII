@@ -25,6 +25,8 @@ export interface OccSlot {
   id: string; role: string; x: number; y: number; z: number; yaw: number;
   pose?: OccPose; line?: string; order?: number; serves?: string; prio?: 1 | 2 | 3; hours?: [string, string];
   tag?: string; walk?: string[]; booth?: boolean;
+  /** pose 'sit': seat height above y (y is the floor at the seat; interiors 2f140621). Passed through, never added to y. */
+  seat?: number;
 }
 /** An occupant for the crowd renderer (the AgentView fields) plus what the slot says about them. yaw: sim/ped
  *  convention, forward = (-sin yaw, -cos yaw). */
@@ -35,6 +37,8 @@ export interface OccupantView {
   order: number;
   /** inside an enclosed kiosk whose collider covers them: no collision */
   booth: boolean;
+  /** seated: seat height above y (y stays the floor: the seated clip's root) */
+  seat?: number;
 }
 export type OccTier = 'low' | 'medium' | 'high';
 export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 40 };
@@ -95,22 +99,23 @@ const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(
 
 /**
  * How full a public role is at this hour (0..1). weekday: 0 = Sunday ... 5 = Friday (payday). The shapes:
- * ER waiting ~60% in the evening, 30% at 4 am; the bank queue longest at lunch and on a Friday; the precinct busiest
+ * Public roles fill 40-70% at their peak (interiors: every slot full reads as capacity, not use). ER waiting 65% in
+ * the evening, 30% at 4 am; the bank queue 55% at lunch and 70% on a Friday (payday), 30% otherwise; the precinct busiest
  * at night; the cinema by its showings; bars in the evening.
  */
 export function fillFraction(role: string, minute: number, weekday: number): number {
   const h = (((minute % 1440) + 1440) % 1440) / 60, night = h >= 20 || h < 4;
   switch (role) {
-    case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : 0.6;
-    case 'public_patient_bed': return 0.75;
+    case 'public_patient_waiting': return h < 6 ? 0.3 : h < 12 ? 0.4 : h < 18 ? 0.5 : h < 24 ? 0.65 : 0.4; // (evenings: the peak, never every chair)
+    case 'public_patient_bed': return 0.65;
     case 'public_relative': return h >= 7 && h < 23 ? 0.6 : 0.15; // (only beside an occupied bed; see below)
-    case 'public_customer_queue': { const f = h >= 11.5 && h < 14 ? 0.9 : 0.45; return Math.min(1, f * (weekday === 5 ? 1.3 : 1)); }
-    case 'public_customer_desk': return 0.6;
-    case 'public_queue': return night ? 0.6 : 0.3;
+    case 'public_customer_queue': { const f = h >= 11.5 && h < 14 ? 0.55 : 0.3; return Math.min(0.7, f * (weekday === 5 ? 1.27 : 1)); } // (payday lunch: 70% of the line, the rest of the week 30-55%; interiors: a full line reads as capacity)
+    case 'public_customer_desk': return h >= 11.5 && h < 14 ? 0.6 : 0.4;
+    case 'public_queue': return night ? 0.55 : 0.3;
     case 'public_complainant': return night ? 0.55 : 0.3;
-    case 'public_detainee': return night ? 0.6 : 0.3;
+    case 'public_detainee': return night ? 0.55 : 0.3;
     case 'public_guest_lobby': return h >= 7 && h < 23 ? 0.4 : 0.1;
-    case 'public_bar': return h >= 17 || h < 2 ? 0.6 : h >= 11 ? 0.25 : 0.05;
+    case 'public_bar': return h >= 20 || h < 1 ? 0.7 : h >= 17 || h < 2 ? 0.55 : h >= 11 ? 0.25 : 0.05;
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }
@@ -172,7 +177,7 @@ export class InteriorOccupancy {
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
         this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: '',
-          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order });
+          interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat });
       }
     }
   }
