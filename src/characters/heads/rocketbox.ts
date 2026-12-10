@@ -430,7 +430,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       if (packed && BAND_NRM && w <= 0 && NRM_UP > 0) {
         if (typeof location !== 'undefined' && location.search.includes('nrmdbg')) (globalThis as any).__nrmup = ((globalThis as any).__nrmup ?? 0) + 1;
         const f = sm(rb + 0.065, rb + 0.01, p[1]) * NRM_UP;
-        if (f > 0) { const s1 = o.neck(p[0], Math.min(p[1], rb + band), p[2]) as { r: number; n?: number[] }; // our neck under the head is trimmed: its normal at the band's top if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+        if (f > 0) { const s1 = o.neck(p[0], Math.min(p[1], rb + band), p[2]) as { r: number; n?: number[] }; /* our neck under the head is trimmed: its normal at the band's top */ if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
