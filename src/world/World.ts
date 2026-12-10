@@ -339,6 +339,14 @@ export class World {
     g.dispose();
   }
 
+  /** A chunk mesh leaving for good: its geometry, then a 'dispose' event on the mesh itself. three's RenderObject only
+   *  resets on a geometry dispose; it is freed on the object's (or material's) dispose, and until then the scene's
+   *  LightsNode 'dispose' listener holds it and the mesh (PERF heap 2026-12-10: detached ground 39 RO, plugs 30 RO). */
+  private disposeMesh(m: THREE.Mesh) {
+    this.disposeGeo(m.geometry);
+    (m as unknown as THREE.EventDispatcher<{ dispose: object }>).dispatchEvent({ type: 'dispose' });
+  }
+
   releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean, uploadBudget = 4 << 20) {
     let freed = 0, uploaded = 0;
     for (const c of this.chunks.values()) {
@@ -385,7 +393,7 @@ export class World {
   /** Full → shell: free the lod0 meshes and the physics parts; the lod1 shell stays drawn. */
   private toShell(c: ChunkState) {
     if (!c.lod0) return;
-    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
+    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
     Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
@@ -397,7 +405,7 @@ export class World {
   /** Before an upgrade re-installs the chunk: remove the old shell group (its lod1 is rebuilt from the message). */
   private dropGroup(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
@@ -411,7 +419,7 @@ export class World {
 
   private unload(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
     Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
     this.stats.ready--;
