@@ -2498,3 +2498,9 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - the band stitch never had our neck's normal: the ray finds no body triangles there (`?nrmdbg`: 0 of 3,843).
   - Two tries, both off by default: profile-derived normals (`?nrmprofile`) and an ease toward them over the lower neck (`?nrmup=`). Both lit a bright crescent at the front V cut, and the jaw's underside. Next: keep more of our neck under the jaw, so the ray has a surface to take normals from.
 - **Night seam line**: the same cause. At 22:30 the head's down-facing neck takes a warm crescent while our neck takes the cool sky fill, and the 12 mm dissolve between them reads as a speckled line.
+- **Neck join, follow-up** (0b1b39b0, 7d8002e5):
+  - assemble now keeps the skin triangles its head cut drops within 10 cm over the ring (`neckCut`, never drawn). The head's neck sampler raycasts them too, so the stitch band takes our real neck surface and normal (3,733 of 3,843 vertices now find one). `?noneckcut` turns it off.
+  - The head's bottom rows were skinned to the jaw and Head bones; only 25 of the 287 band vertices had any neck_01 weight. They are now skinned fully to neck_01 in the band, easing back to ICT's weights 40 mm over the ring. `?neckw0` restores the old weights.
+  - Neither change alters the day render much. Measured down three columns through the neck, the head's neck is within a few grey levels of our own neck at the same spot (head hidden), and our throat is just as dark there. The "patch" reads from the light jagged flaps where the head's neck stands outside ours at the sides, and from the speckled dissolve edge (present with flat grey skin too: geometry and alpha, not texture).
+  - Seam tests: 8 pass, 2 todo. Mei-lin's open tone ΔE went from 7.91 to 8.43 (not enforced).
+  - Next: the side flaps and the dissolve speckle.
