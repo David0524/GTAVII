@@ -35,3 +35,41 @@
 - **Board-injection artefacts.** Engine's procedural detail mesh (AC units) for this building can't be removed. Crowd and traffic differ between runs.
 - **Not verified on WebGPU.** Headless WebGPU on SwiftShader renders near-black here. Engine accepts WebGL2 + `ultrapost=1` as the proxy.
 - **No 1970s reference frame on the board yet.** The facade was read from a 2010 CC BY-SA photo, which is reference only and not shipped. A public-domain 1970s photo of the corner is still to find.
+
+## Milestone 2, in progress (2026-12-10): windows, grime, clutter, board hygiene
+
+Oversight accepted milestone 1 and approved the 8-building slice. Its notes, in priority order:
+
+1. **Windows** (`src/world/exteriors/nodes.ts`, kind `window`/`shop`): interior mapping.
+   - A box room is traced per fragment behind each pane: wallpaper from a 1974 palette, floor, ceiling and a furniture band, lit by a warm ceiling fixture with falloff.
+   - Holland or venetian blinds and lined curtains, both backlit when the room is lit.
+   - Schlick-Fresnel reflection of the sky and street, plus a grime film on the glass.
+   - Window AC units in about 22% of upper windows, with the lower sash propped on top.
+   - Shops use the same tracer with a deep room and shelving bands.
+2. **Grime and clutter:**
+   - soot-streak decals under every sill, in ragged columns;
+   - a rain-wash band under the cornice, on the piers only, so it never films the glass;
+   - striped canvas awnings on iron arms;
+   - roll-down steel gates pulled down on closed shops.
+
+   Still to do: painted-over ground-floor brick, water staining, hand-painted signs (narrative art).
+3. **Blown-out panes:** engine says these are interiors' Ultra-only RGBM storefront lightmaps (Storefronts are identical at High and Ultra). Passed on via oversight. Once the hero hook lands, engine's Storefronts glows and signs are skipped inside hero footprints.
+4. **Budget:** engine's High → Ultra breakdown is in the plan §4. The GTAO normals pre-pass is about 1× the scene's draws, which accounts for most of the doubling; add the radii and the cascades.
+5. **Board hygiene:**
+   - boards run `sim=0&seed=1974`, so there is no crowd or traffic: the comparison is architecture only;
+   - the injector now also hides engine's procedural detail mesh inside the hero footprint, on the GPU, with a cloned prop material whose vertices collapse there (it applies in the shadow pass too).
+6. **PD reference row:** DOCUMERICA 554293 (6th Ave & 32nd St, Aug 1973, NARA). It is not this corner: no public-domain 1970s photo of 23rd & 5th found yet (Wikimedia search was rate-limited). It shows the period loft facades, AC units, signs and grime.
+
+**Boards:**
+- `shots/exteriors/wu_facade.jpg` (the corner);
+- `shots/exteriors/wu_close.jpg` (the 23rd St face at about 8 m).
+
+Both are HIGH vs ULTRA at 20:50 and 23:00, plus the reference row. One building is now 21.9 k triangles, 15 draws, 42.7 MB of GPU textures.
+
+**Honest gaps still visible:**
+- the facade is still too clean and too evenly lit next to the 1973 photo;
+- the streaks read only up close;
+- the lit rooms are better than flat cards, but still read as uniform at distance;
+- engine's signs (Storefronts) clip my piers until the hook skips them;
+- the shopfront fascia texture is blotchy;
+- glass reflections are a sky/street gradient, not real probes (engine U2).
