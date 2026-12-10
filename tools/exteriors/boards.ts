@@ -7,4 +7,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'wu186', from: [-22, 1.7, -33], to: [-44, 8.5, -16.3], times: ['20:50', '23:00'], extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this corner: period loft facades, AC units, signs, grime', // sim=0: no crowd or traffic, so HIGH and ULTRA compare like for like
   },
+  /** Board 1b: close at street level on the 23rd St face (window interiors, streaks, AC units, shopfront). */
+  wu_close: {
+    title: 'Exteriors board 1b: Western Union Building, 23rd St face, close (8 m). HIGH (left) vs ULTRA (right)',
+    building: 'wu186', from: [-41, 1.7, -27], to: [-47, 9.5, -16.3], times: ['20:50', '23:00'],
+    extra: { camrel: '1', sim: '0', seed: '1974' },
+    ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this corner: period loft facades, AC units, signs, grime',
+  },
 };

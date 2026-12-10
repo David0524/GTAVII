@@ -128,7 +128,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     let rough: N = def.roughness !== undefined ? float(def.roughness) : clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
     if (def.kind === 'gate') {
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
-      alb = alb.mul(rib.mul(0.35).add(0.65)).add(vec3(0.12, 0.12, 0.12)); rough = rough.mul(rib.mul(0.3).add(0.7));
+      alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }
     m.colorNode = alb.mul(vc);
     m.normalNode = normalMap(texture(maps.normal, uvT), vec2(def.normalScale ?? 1, def.normalScale ?? 1));

@@ -31,6 +31,6 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.62, 0.58, 0.5], roughMul: 1.0 },
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
-  gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.75, 0.75, 0.75], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
+  gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
