@@ -258,7 +258,7 @@ const RING_CAP = typeof location !== 'undefined' && location.search.includes('ri
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 /** ?nrmup=: how far the head's neck normals above the stitch band ease toward our neck's (0 = ICT's own) */
 const NRM_DBG = typeof location !== 'undefined' && location.search.includes('nrmdbg') ? { v: 0, f: 0, r: 0, n: 0 } : null;
-const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0.8;
+const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
