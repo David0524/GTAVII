@@ -1028,3 +1028,4 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
   .t74-benchp .bp-btns { bottom: -28px; margin: 8px -36px -28px; padding: 14px 36px 20px; }
   .t74-benchp .bp-btns button { min-height: 48px; font-size: max(14px, 1.7vh); padding: 0 26px; }
 }
+.t74-benchp .bp-table td.cost { color: rgba(236,228,208,.55); font-weight: 400; }
