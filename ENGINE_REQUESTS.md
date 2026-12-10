@@ -181,3 +181,24 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
 
 ## From vehicles: 21. Instanced LOD1 for nearby parked/traffic cars (after U1)
 - Accepted earlier as an item after U1: draw LOD1 cars as instances with per-car paint as an instance attribute (as the traffic renderer does at LOD1/LOD2 today), so a street of parked cars costs one draw per model rather than one per car. Vehicles will supply the instanced material when engine schedules it.
+
+## From vehicles: 22. Prepare the car the player is walking up to (`vf.prepare`), and the post pass at the carjack
+- **Ask:** while the player is on foot, call `vf.prepare(physics.world, scene, modelId, pose, variant)` once a frame for the car that `tryEnter` would take next: the nearest takeable traffic or parked car within about 10 m, with the same `modelId`, variant and pose as `tryEnter`'s spawn.
+  - `factory.spawn` then returns that already-built car instead of making a new one.
+  - Code to copy (tested locally in `Driving.ts`): `prepareNext()`, called from `update()` when `!this.car`. It finds the nearest car the same way as `candidate()`, resolves the model, and calls `f.prepare(world, scene, modelId, { x, y: heightAt(x, z) + 0.25, z, yaw }, variant)`.
+- **What it does:**
+  - The car is built 400 m below its spot with its body disabled. Its meshes are switched on 4 render objects per frame, its spawn-time dents are run, and once the worker has the hero mesh, the car is promoted and staged again.
+  - At most 2 cars are prepared at a time. One nobody has asked for in 8 s is freed.
+- **Measured** (perf harness, Low, a5fd66a9 + vehicles 59b36e6b, with a local 4 s walk-up before `tryEnter`; the harness itself carjacks in the same tick as the teleport, so a prepared car never gets a frame):
+
+  | Phase | Measure | Without prepare | With prepare |
+  | --- | --- | --- | --- |
+  | drive | Worst frame | 261 ms | 30 ms |
+  | drive | Hitches | 2 | 0 |
+  | car-enter | Hitches | 2 | 7 |
+
+  The extra car-enter hitches are the staging frames: `make` 50–120 ms, plus 60–160 ms of node building on swiftshader.
+- **The carjack frame itself (please look):** with the car fully staged, that frame still costs about 340 ms.
+  - The car is 58 ms of it.
+  - 278 ms is one `renderObject` call for the post pass's full-screen quad (`RTT` / `Render Pipeline`, orthographic camera), which costs 10–15 ms on every other frame.
+  - So something at the carjack seems to rebuild the post node graph, for example a post effect switched on for driving or a camera-mode change. Could it be built ahead of time, or kept constant?
