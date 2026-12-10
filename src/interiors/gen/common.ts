@@ -83,6 +83,8 @@ export function floorMatFor(c: GenCtx, kind: InteriorKind): Mat {
 export function doorPath(s: { doorX: number; doorZ: number }, dw = 1.0) { return { x0: s.doorX - dw / 2 - 0.35, x1: s.doorX + dw / 2 + 0.35, z: s.doorZ + 1.3 }; }
 /** Does an x span [xa, xb] stand in the street door's path band? */
 export function inDoorPath(s: { doorX: number; doorZ: number }, xa: number, xb: number) { const p = doorPath(s); return Math.max(xa, xb) > p.x0 && Math.min(xa, xb) < p.x1; }
+/** A floor box clear of the street door's path (its x span outside the path band, or its front behind the path's depth). */
+export function clearOfDoor(s: { doorX: number; doorZ: number }, x0: number, x1: number, zFront: number) { return !inDoorPath(s, x0, x1) || zFront >= doorPath(s).z; }
 export interface ShopShell {
   cell: number;
   /** interior usable box (inside the walls) */
