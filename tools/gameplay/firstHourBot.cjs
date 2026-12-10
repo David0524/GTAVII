@@ -558,7 +558,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       // straight line into the wall (fh14: '16 m short', then a debug teleport left him outside for M2.2)
       { const startRef = await ev((id) => { const d = window.__T74.missions.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; return r && /^interior\./.test(r) ? r.split(':')[0] : null; }, o.mission);
         const inThere = startRef ? await ev((ref) => { const T = window.__T74, P = T.player.pos; try { return T.interiors?.inside?.(P.x, P.y + 1, P.z)?.interiorId === ref; } catch { return false; } }, startRef) : true;
-        if (startRef && !inThere) { const w = await walkInThrough(startRef); await step(`M${num} start: into ${startRef}`, /inside/.test(w) && !/not inside/.test(w), w); } }
+        if (startRef && !inThere) { const w = await walkInThrough(startRef); await step(`M${num} start: into ${startRef}`, /inside/.test(w) && !/not inside/.test(w), w); }
+        // in the building but on another floor (fh16: he wakes on 9F, Night Desk starts in the lobby): the elevator down first
+        const ty = await ev((id) => { const m = window.__T74.missions, d = m.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; try { const w = r ? m.where?.(r) ?? m.resolve?.(r) : null; return w?.y ?? null; } catch { return null; } }, o.mission);
+        const py = await ev(() => window.__T74.player.pos.y);
+        if (startRef && inThere && Math.abs(py - (ty ?? 0.8)) > 2.5) { const ride = await rideElevatorTo(ty ?? 0.8); await step(`M${num} start: elevator to the start's floor`, ride.ok, ride.notes); } }
       const r = await goTo(o.target, 5, 240, null);
       let notes = `walked to start (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
