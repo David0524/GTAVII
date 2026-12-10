@@ -26,7 +26,8 @@ export function floorRange(u: Pick<UnitRec, 'kind' | 'y'>, b: { fh: number; top:
 }
 /** Footprint test from the index alone (before the interior is built): heroes reach past their frontage rectangle. */
 export function inFootprint(u: Pick<UnitRec, 'kind' | 'ox' | 'oz' | 'ux' | 'uz' | 'nx' | 'nz' | 'w' | 'd' | 'y'>, X: number, Z: number): boolean {
-  const [x, , z] = toLocal({ ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz }, X, 0, Z);
+  // inline toLocal: no frame object or tuple per call (perf 10 Dec: streamRank ran per unit per frame, 40 MB churn)
+  const dx = X - u.ox, dz = Z - u.oz, det = u.ux * u.nz - u.nx * u.uz, x = (dx * u.nz - dz * u.nx) / det, z = (u.ux * dz - u.uz * dx) / det;
   const m = u.kind === 'hero' ? 12 : 0.3;
   return x >= -m && x <= u.w + m && z >= -0.5 && z <= u.d + m;
 }
@@ -36,7 +37,8 @@ export function inFootprint(u: Pick<UnitRec, 'kind' | 'ox' | 'oz' | 'ux' | 'uz' 
  * up on 9) pushed out of range so they never take a live slot from the building the player is in.
  */
 export function streamRank(u: UnitRec, b: { fh: number; top: number }, p: { x: number; y: number; z: number }, doorDist: number): number {
-  const [y0, y1] = floorRange(u, b), inY = p.y >= y0 && p.y <= y1;
+  // floorRange inlined (no tuple per call)
+  const multi = MULTI_FLOOR.has(u.kind), y0 = multi ? u.y - 12 : u.y - 9, y1 = multi ? Math.max(b.top, u.y + b.fh) + 4 : u.y + Math.max(b.fh, 4) + 3.5, inY = p.y >= y0 && p.y <= y1;
   if (inY && inFootprint(u, p.x, p.z)) return -1;
   return inY ? doorDist : doorDist + 100;
 }

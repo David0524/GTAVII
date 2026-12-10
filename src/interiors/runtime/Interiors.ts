@@ -50,7 +50,7 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null;
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpIn = new THREE.Vector3();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -136,14 +136,17 @@ export class Interiors {
     }
     want.sort((p, q) => p.d - q.d);
     for (const w of want.slice(0, MAX_LIVE)) if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id);
-    // drop queued items that went out of range, keep nearest first
-    this.queue = this.queue.filter((id) => want.some((w) => w.id === id)).sort((p, q) => (want.find((w) => w.id === p)!.d - want.find((w) => w.id === q)!.d));
+    // drop queued items that went out of range (ensure()'d ones stay, first), keep nearest first
+    for (const [id, until] of this.ensured) if (until < now) this.ensured.delete(id);
+    const rank = new Map<string, number>(); for (const w of want) rank.set(w.id, w.d);
+    for (const id of this.ensured.keys()) if (!this.live.has(id)) rank.set(id, -1);
+    this.queue = this.queue.filter((id) => rank.has(id)).sort((p, q) => rank.get(p)! - rank.get(q)!);
     this.pump();
     // 2. unload far ones (never the one we're in)
     const inside = this.inside(player.x, player.y, player.z);
     for (const L of this.live.values()) {
       const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z;
-      if (Math.hypot(dx, dz) > STREAM_OUT && inside?.interiorId !== L.id && !this.insideBox(L, player)) this.unload(L);
+      if (Math.hypot(dx, dz) > STREAM_OUT && inside?.interiorId !== L.id && !this.insideBox(L, player) && !this.ensured.has(L.id)) this.unload(L);
     }
     // 3. doors, lights by clock/power
     for (const L of this.live.values()) this.tickInterior(L, dt, player);
@@ -171,7 +174,7 @@ export class Interiors {
     // every live interior's best containing cell (never a variant; the highest floor at or below, then the smallest box),
     // and the best across interiors: overlapping volumes (a hero over the shops of its own building) resolve to the unit
     // whose floor the player is on (gameplay, 10 Dec: Teddy's bed read as the ground-floor laundromat or as nothing)
-    const p = new THREE.Vector3(); let best: { L: Live; c: CellLike; score: number } | null = null;
+    const p = this.tmpIn; let best: { L: Live; c: CellLike; score: number } | null = null;
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
       const hit = pickCell(L.built.cells, [p.x, p.y, p.z]);
@@ -303,9 +306,11 @@ export class Interiors {
   /** Ensure an interior is built (missions, previews); resolves when resident. */
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */
+  private ensured = new Map<string, number>();
   ensure(id: string): Promise<BuiltInterior> {
     id = HERO_CHILDREN[id] ?? id;
     const L = this.live.get(id); if (L) return Promise.resolve(L.built);
+    this.ensured.set(id, performance.now() + 60000);   // held at the front of the queue for a minute (perf 10 Dec: the STREAM_IN re-filter dropped it)
     if (!this.pending.has(id) && !this.queue.includes(id)) this.queue.unshift(id);
     this.pump();
     return new Promise((res) => { const f = (bid: string, b: BuiltInterior) => { if (bid === id) { this.onBuilt.delete(f); res(b); } }; this.onBuilt.add(f); });
@@ -531,14 +536,14 @@ export class Interiors {
     setDayLights(L.group.userData.dayLights, day);
     L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
-    const dayC = new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6), nightC = new THREE.Color(0.32, 0.2, 0.1).multiplyScalar(pw === 'off' ? 0.35 : 1);
-    L.look.window.copy(nightC).lerp(dayC, day);
+    { const nk = pw === 'off' ? 0.35 : 1, a = 1 - day;   // no Color objects per interior per frame (perf churn)
+      L.look.window.setRGB(0.32 * nk * a + 1.52 * day, 0.2 * nk * a + 1.376 * day, 0.1 * nk * a + 1.152 * day); }
     L.look.ambient = 0.004 + day * 0.02;
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
       (L.look.sun ??= new THREE.Vector4()).set(w.x, w.y, w.z, Math.max(0, Math.min(1, sp.elevation / 8))); }
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
-    const pl = new THREE.Vector3(player.x, player.y, player.z).applyMatrix4(L.inv);
+    const pl = this.tmpPl.set(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {
       d.locked = d.out.locked || (d.out.street && shop && !open);
       const hx = d.out.hinge[0] + Math.cos(d.out.yaw) * d.out.w / 2, hz = d.out.hinge[2] - Math.sin(d.out.yaw) * d.out.w / 2;
