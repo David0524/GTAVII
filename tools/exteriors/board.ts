@@ -44,10 +44,11 @@ function bundleInjector(): string {
   return out;
 }
 
-async function shot(page: Page, port: number, q: Record<string, string>, hero: boolean, injector: string | null, file: string) {
+async function shot(page: Page, port: number, q: Record<string, string>, hero: boolean, injector: string | null, file: string, weather?: string) {
   await page.goto(`http://localhost:${port}/?${new URLSearchParams(q)}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 120_000 });
   await page.evaluate(() => (window as any).__T74.whenIdle());
+  if (weather) { await page.evaluate((w) => { (window as any).__T74.worldClock.weather = w; }, weather); await page.waitForTimeout(4000); }
   let heroStats: unknown = null;
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
@@ -91,9 +92,9 @@ async function main() {
   for (const time of board.times) for (const tier of ['high', 'ultra'] as const) {
     const q: Record<string, string> = { quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
     const file = path.join(SCRATCH, `${boardId}_${tier}_${time.replace(':', '')}.jpg`);
-    const s = await shot(page, port, q, tier === 'ultra', injector, file);
+    const s = await shot(page, port, q, tier === 'ultra', injector, file, board.weather?.[time]);
     report.push({ tier, time, ...s });
-    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
+    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
     console.log(tier, time, s.backend, `avg ${s.avg.toFixed(1)} ms`, `draws ${s.drawCalls}`, `tris ${s.triangles}`, JSON.stringify(s.hero));
   }
   await browser.close();

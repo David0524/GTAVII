@@ -47,7 +47,7 @@
    "id": "brick_painted",
    "src": "polyhaven:painted_worn_brick",
    "tile": 1.8,
-   "stage": "u3",
+   "stage": "board2",
    "base": "textures/exteriors/brick_painted"
   },
   {

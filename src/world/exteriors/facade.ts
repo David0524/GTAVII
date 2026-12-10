@@ -209,7 +209,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number) {
   const edges = bays;
   for (let i = 0; i < edges.length; i++) {
     const s = edges[i];
-    k.grime = 0.7; k.box('stone', s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.85, 0.55);
+    k.grime = 0.7; k.box('brick_paint', s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.8, 0.45); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
     // bulkhead
@@ -263,6 +263,9 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
   const yc = floorsTop + spec.cornice.h;
   let holes = 0;
+  // building-scale soot (reads at 20–30 m): dark under the cornice fading over ~7 m, a dirty ground storey
+  const gTop = floorsTop, gGround = spec.floors[0].h;
+  k.heightGrime = (y) => (y > gTop - 7 ? 0.62 + 0.38 * Math.min(1, (gTop - y) / 7) : 1) * (y < gGround + 1.5 ? 0.7 + 0.3 * Math.max(0, y / (gGround + 1.5)) : 1);
   for (const face of spec.faces) {
     const { fr, L } = frameFor(face, oy); k.f = fr;
     if (face.kind === 'party') {
@@ -281,7 +284,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       if (f.kind === 'shop') {
         shopFloor(k, L, edges, f.h);
         // brick returns at the face ends beside the outer piers
-        k.grime = 0.8; k.wall('brick', 0, edges[0] - 0.275, -0.5, f.h); k.wall('brick', edges[n] + 0.275, L, -0.5, f.h);
+        k.grime = 0.75; k.wall('brick_paint', 0, edges[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edges[n] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
         continue;
       }
       const hs: Hole[] = [];
@@ -325,6 +328,12 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       for (const [g0, g1] of gaps) { k.rgb = [0.75, g1 - g0, (g0 * 0.37) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (floorsTop - y) / 2.2]; k.wall('streak', g0, g1, floorsTop - 2.2, floorsTop, 0.004); }
       k.rgb = null; k.uvMap = null;
     }
+    // long soot runs down the piers from the cornice to the shop fascia (bay edges: the piers clear of openings)
+    for (let i = 0; i < edges.length; i++) {
+      const c = edges[i], w0 = c - (i === 0 ? 0.35 : 0.5), w1 = c + (i === edges.length - 1 ? 0.35 : 0.5), yTop = floorsTop - 0.05, yBot = spec.floors[0].h + 0.3, Ls = yTop - yBot;
+      k.rgb = [0.6, w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
+      k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
+    }
     // cornice
     cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0);
     // mansard: a sloped slate band from the cornice back by `inset`, hipped at street corners
@@ -344,6 +353,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h);
     }
   }
+  k.heightGrime = null;
   // flat roof (tar) inside the mansard
   if (spec.mansard) {
     const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
@@ -353,4 +363,21 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
     k.grime = 0.8; k.worldPoly('roof', [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]);
   }
   return { kit: k, holes };
+}
+
+/** Sign slots for engine's Storefronts inside a hero footprint: one per shop bay, centred on the fascia band, so signs
+ *  sit within the bays instead of straddling piers. World x/z of the slot centre, y (world) of its centre, width/height
+ *  (m) of the clear fascia between piers, yaw = atan2(nx, nz) of the outward normal, and the face index. */
+export function heroSignSlots(spec: BuildingSpec, oy: number) {
+  const out: { x: number; y: number; z: number; yaw: number; width: number; height: number; face: number }[] = [];
+  const shop = spec.floors[0]; if (shop.kind !== 'shop') return out;
+  spec.faces.forEach((face, fi) => {
+    if (face.kind !== 'street') return;
+    const { fr, L } = frameFor(face, oy), margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.bay ?? 3.7))), bw = (L - 2 * margin) / n;
+    for (let i = 0; i < n; i++) {
+      const s = margin + (i + 0.5) * bw, d = 0.17;
+      out.push({ x: fr.ox + fr.tx * s + fr.nx * d, y: oy + shop.h - 0.54, z: fr.oz + fr.tz * s + fr.nz * d, yaw: Math.atan2(fr.nx, fr.nz), width: bw - 0.55 - 0.1, height: 0.8, face: fi });
+    }
+  });
+  return out;
 }

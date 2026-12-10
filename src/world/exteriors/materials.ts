@@ -32,5 +32,6 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.62, 0.58, 0.5], roughMul: 1.0 },
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
+  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

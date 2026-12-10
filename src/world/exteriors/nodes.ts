@@ -77,14 +77,37 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       : float(1).sub(step(hy, float(0.95).add(hash(floor(hx.mul(1.3).add(hz))).mul(0.5))).mul(0.55));
     const floorC: N = vec3(0.16, 0.1, 0.06).mul(float(0.8).add(step(0.5, fract(hx.mul(4).add(hz.mul(4)))).mul(0.2)));
     const ceilC: N = vec3(0.7, 0.68, 0.62);
-    const albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
-    // light: a ceiling fixture mid-room (warm incandescent), inverse-square-ish falloff; unlit rooms take a trace of dusk
+    // picture rail / ceiling line on the walls
+    const rail: N = float(1).sub(step(room.ceil - 0.13, hy).mul(step(hy, room.ceil - 0.06)).mul(0.45).mul(float(1).sub(isCeil)));
+    const albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).mul(rail).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
+    // light: a ceiling fixture mid-room, inverse-square-ish falloff; per window brightness and colour temperature:
+    // most rooms incandescent (~2700 K), some fluorescent (~4000 K), a few lit only by a flickering TV
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
-    const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
-    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit).mul(seed.mul(0.6).add(0.7));
+    const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).mul(0.8).add(0.55);
+    const incand: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
+    const fluor: N = vec3(0.78, 0.9, 1.0);
+    const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
+    const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
+    const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
+    const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
+    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit);
     const Eamb: N = vec3(0.03, 0.032, 0.04).mul(float(1).sub(ctx.lightsOn.mul(0.85)));
     let interior: N = albedoR.mul(Ein.add(Eamb));
+    if (!isShop) {
+      // a table lamp's shade against the back wall in some lit rooms (bright, warm)
+      const lampX: N = fract(seed.mul(17.3)).sub(0.5).mul(1.6);
+      const shadeD: N = vec2(hx.sub(lampX), hy.sub(0.35).mul(1.5)).length();
+      const shade: N = smoothstep(0.26, 0.2, shadeD).mul(isBack).mul(lit).mul(step(0.45, fract(seed.mul(5.9))));
+      interior = mix(interior, incand.mul(1.8), shade);
+      // now and then someone in the room: a silhouette on a plane mid-room, against the lit back wall
+      const zP: N = float(room.depth * 0.55), tP: N = zP.div(vz.negate());
+      const fx: N = fract(seed.mul(23.9)).sub(0.5).mul(1.4), sxp: N = px.add(vx.mul(tP)).sub(fx), syp: N = py.add(vy.mul(tP)).sub(room.floor);
+      const body: N = step(abs(sxp), float(0.2).sub(step(1.2, syp).mul(0.05))).mul(step(syp, 1.48));
+      const head: N = step(vec2(sxp, syp.sub(1.62)).length(), 0.12);
+      const fig: N = max(body, head).mul(lit).mul(step(fract(seed.mul(3.3)), 0.16)).mul(step(tP, tHit));
+      interior = mix(interior, interior.mul(0.07), fig);
+    }
     // blinds (pane plane): pale holland blinds or venetian slats, backlit when the room is lit
     const blindC: N = vec3(0.72, 0.66, 0.52).mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
     const blindE: N = blindC.mul(lit.mul(warm).mul(0.55).add(Eamb.mul(2)));

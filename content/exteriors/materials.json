@@ -1,23 +1,174 @@
 {
-  "_doc": "Exteriors slice material sets (docs/plans/exteriors_slice.md §2). CC0 only: Poly Haven (polyhaven.com, CC0 1.0) and ambientCG (ambientcg.com, CC0 1.0); credits in docs/CREDITS.md. tools/exteriors/materials.ts fetches stage 'board1'/'u3' sets and encodes KTX2 into public/textures/exteriors/<id>/ (albedo 2K/1K/512 ETC1S; normal + ORM 1K/512 UASTC; ORM = R AO, G roughness, B metalness, A height). `tile` = metres per repeat (Poly Haven's published scan size where it has one). `tint` multiplies albedo at encode. Sets already in content/materials.json (engine's library) are referenced, not duplicated.",
-  "sets": [
-    { "id": "brick_red_pressed", "src": "polyhaven:red_brick", "tile": 1.4, "tint": [0.86, 0.8, 0.78], "stage": "board1", "use": "Hardenbergh-era pressed red brick, tight joints (Western Union 186 Fifth); 1974 grime via tint + vertex grime" },
-    { "id": "brick_sooty", "src": "polyhaven:red_brick_03", "tile": 1.0, "tint": [0.8, 0.76, 0.74], "stage": "board1", "use": "sooty common brick: party walls, light courts, rear walls" },
-    { "id": "stone_trim", "src": "ambientcg:Concrete012", "tile": 1.2, "tint": [0.86, 0.74, 0.68], "stage": "board1", "use": "dressed stone / cast stone trim: surrounds, sills, string courses, cornice cap (pinkish grey)" },
-    { "id": "terracotta_unglazed", "src": "ambientcg:GlazedTerracotta001", "tile": 0.9, "tint": [0.82, 0.62, 0.5], "stage": "board1", "use": "unglazed orange terracotta frieze and dormer gables (roughness raised at runtime)" },
-    { "id": "slate_roof", "src": "polyhaven:roof_slates_02", "tile": 3.0, "tint": [0.9, 0.9, 0.95], "stage": "board1", "use": "slate mansards and dormer cheeks" },
-    { "id": "iron_black", "src": "ambientcg:Metal021", "tile": 1.0, "tint": [0.45, 0.43, 0.42], "stage": "board1", "use": "black-painted wrought iron, rust showing: fire escapes, railings, crestings, fascia caps" },
-
-    { "id": "brick_painted", "src": "polyhaven:painted_worn_brick", "tile": 1.8, "stage": "u3", "use": "painted brick party walls (ghost-sign ground), taxpayer fronts" },
-    { "id": "limestone_ashlar", "src": "ambientcg:Concrete034", "tile": 1.5, "tint": [0.9, 0.86, 0.78], "stage": "u3", "use": "limestone (200 Fifth, Flatiron base): joints as geometry, not texture" },
-    { "id": "terracotta_glazed_buff", "src": "ambientcg:GlazedTerracotta003", "tile": 0.9, "tint": [0.92, 0.86, 0.74], "stage": "u3", "use": "Flatiron's buff glazed terracotta above the limestone base" },
-    { "id": "granite_kerb", "src": "polyhaven:granite_tile", "tile": 2.3, "tint": [0.8, 0.78, 0.76], "stage": "u3", "use": "granite kerbstones (the kerb face and top), 0.15 m reveal" },
-    { "id": "asphalt_dry", "src": "polyhaven:asphalt_02", "tile": 3.0, "stage": "u3", "use": "roadway, dry (wet = engine's wetness term: darker albedo, roughness → 0.05–0.15, puddle mask)" },
-    { "id": "asphalt_patched", "src": "polyhaven:road_damaged", "tile": 2.2, "stage": "u3", "use": "patched and cracked asphalt near kerbs, trench patches over utility cuts" },
-    { "id": "setts_through_asphalt", "src": "polyhaven:cobblestone_embedded_asphalt", "tile": 1.9, "stage": "u3", "use": "worn-through patches showing the Belgian block under the asphalt (1974: common)" },
-    { "id": "sidewalk_flags", "src": "polyhaven:concrete_pavement", "tile": 1.8, "stage": "u3", "use": "concrete sidewalk flags (5 ft squares at 1.52 m; the set's joints at 1.8 m get retiled)" },
-    { "id": "vault_plate", "src": "polyhaven:metal_grate_rusty", "tile": 0.5, "stage": "u3", "use": "diamond-plate sidewalk vault doors and cellar hatches" },
-    { "id": "grate_storm", "src": "ambientcg:Grate002", "tile": 1.0, "stage": "u3", "use": "storm-drain grate decal at kerb inlets" },
-    { "id": "cast_iron_painted", "src": "engine:cast_iron_painted", "tile": 1.5, "stage": "u3", "use": "cast-iron storefront piers (engine library set, reused)" }
-  ]
+ "_doc": "Exteriors slice material sets (docs/plans/exteriors_slice.md \u00a72). CC0 only: Poly Haven (polyhaven.com, CC0 1.0) and ambientCG (ambientcg.com, CC0 1.0); credits in docs/CREDITS.md. tools/exteriors/materials.ts fetches stage 'board1'/'u3' sets and encodes KTX2 into public/textures/exteriors/<id>/ (albedo 2K/1K/512 ETC1S; normal + ORM 1K/512 UASTC; ORM = R AO, G roughness, B metalness, A height). `tile` = metres per repeat (Poly Haven's published scan size where it has one). `tint` multiplies albedo at encode. Sets already in content/materials.json (engine's library) are referenced, not duplicated.",
+ "sets": [
+  {
+   "id": "brick_red_pressed",
+   "src": "polyhaven:red_brick",
+   "tile": 1.4,
+   "tint": [
+    0.86,
+    0.8,
+    0.78
+   ],
+   "stage": "board1",
+   "use": "Hardenbergh-era pressed red brick, tight joints (Western Union 186 Fifth); 1974 grime via tint + vertex grime"
+  },
+  {
+   "id": "brick_sooty",
+   "src": "polyhaven:red_brick_03",
+   "tile": 1.0,
+   "tint": [
+    0.8,
+    0.76,
+    0.74
+   ],
+   "stage": "board1",
+   "use": "sooty common brick: party walls, light courts, rear walls"
+  },
+  {
+   "id": "stone_trim",
+   "src": "ambientcg:Concrete012",
+   "tile": 1.2,
+   "tint": [
+    0.86,
+    0.74,
+    0.68
+   ],
+   "stage": "board1",
+   "use": "dressed stone / cast stone trim: surrounds, sills, string courses, cornice cap (pinkish grey)"
+  },
+  {
+   "id": "terracotta_unglazed",
+   "src": "ambientcg:GlazedTerracotta001",
+   "tile": 0.9,
+   "tint": [
+    0.82,
+    0.62,
+    0.5
+   ],
+   "stage": "board1",
+   "use": "unglazed orange terracotta frieze and dormer gables (roughness raised at runtime)"
+  },
+  {
+   "id": "slate_roof",
+   "src": "polyhaven:roof_slates_02",
+   "tile": 3.0,
+   "tint": [
+    0.9,
+    0.9,
+    0.95
+   ],
+   "stage": "board1",
+   "use": "slate mansards and dormer cheeks"
+  },
+  {
+   "id": "iron_black",
+   "src": "ambientcg:Metal021",
+   "tile": 1.0,
+   "tint": [
+    0.45,
+    0.43,
+    0.42
+   ],
+   "stage": "board1",
+   "use": "black-painted wrought iron, rust showing: fire escapes, railings, crestings, fascia caps"
+  },
+  {
+   "id": "brick_painted",
+   "src": "polyhaven:painted_worn_brick",
+   "tile": 1.8,
+   "stage": "board2",
+   "use": "painted brick party walls (ghost-sign ground), taxpayer fronts",
+   "tint": [
+    0.9,
+    0.9,
+    0.88
+   ]
+  },
+  {
+   "id": "limestone_ashlar",
+   "src": "ambientcg:Concrete034",
+   "tile": 1.5,
+   "tint": [
+    0.9,
+    0.86,
+    0.78
+   ],
+   "stage": "u3",
+   "use": "limestone (200 Fifth, Flatiron base): joints as geometry, not texture"
+  },
+  {
+   "id": "terracotta_glazed_buff",
+   "src": "ambientcg:GlazedTerracotta003",
+   "tile": 0.9,
+   "tint": [
+    0.92,
+    0.86,
+    0.74
+   ],
+   "stage": "u3",
+   "use": "Flatiron's buff glazed terracotta above the limestone base"
+  },
+  {
+   "id": "granite_kerb",
+   "src": "polyhaven:granite_tile",
+   "tile": 2.3,
+   "tint": [
+    0.8,
+    0.78,
+    0.76
+   ],
+   "stage": "u3",
+   "use": "granite kerbstones (the kerb face and top), 0.15 m reveal"
+  },
+  {
+   "id": "asphalt_dry",
+   "src": "polyhaven:asphalt_02",
+   "tile": 3.0,
+   "stage": "u3",
+   "use": "roadway, dry (wet = engine's wetness term: darker albedo, roughness \u2192 0.05\u20130.15, puddle mask)"
+  },
+  {
+   "id": "asphalt_patched",
+   "src": "polyhaven:road_damaged",
+   "tile": 2.2,
+   "stage": "u3",
+   "use": "patched and cracked asphalt near kerbs, trench patches over utility cuts"
+  },
+  {
+   "id": "setts_through_asphalt",
+   "src": "polyhaven:cobblestone_embedded_asphalt",
+   "tile": 1.9,
+   "stage": "u3",
+   "use": "worn-through patches showing the Belgian block under the asphalt (1974: common)"
+  },
+  {
+   "id": "sidewalk_flags",
+   "src": "polyhaven:concrete_pavement",
+   "tile": 1.8,
+   "stage": "u3",
+   "use": "concrete sidewalk flags (5 ft squares at 1.52 m; the set's joints at 1.8 m get retiled)"
+  },
+  {
+   "id": "vault_plate",
+   "src": "polyhaven:metal_grate_rusty",
+   "tile": 0.5,
+   "stage": "u3",
+   "use": "diamond-plate sidewalk vault doors and cellar hatches"
+  },
+  {
+   "id": "grate_storm",
+   "src": "ambientcg:Grate002",
+   "tile": 1.0,
+   "stage": "u3",
+   "use": "storm-drain grate decal at kerb inlets"
+  },
+  {
+   "id": "cast_iron_painted",
+   "src": "engine:cast_iron_painted",
+   "tile": 1.5,
+   "stage": "u3",
+   "use": "cast-iron storefront piers (engine library set, reused)"
+  }
+ ]
 }
