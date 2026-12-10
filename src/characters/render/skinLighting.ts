@@ -23,6 +23,8 @@ export const skinPost = uniform(0);
 /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
 const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
+/** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
+const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.3;
 const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
@@ -65,7 +67,11 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // curvature wrap: red light bleeding past the terminator on the nose, ears and lips. It was 0.32/0.12/0.05, which
     // flooded shadowed creases (under Teddy's lower lip, round the eyes) with red, read as smeared lipstick and an
     // orange cast: the screen-space curvature spikes at the mesh's geometric creases. A third of that, curvature softened.
-    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1));
+    // deep skin: a broader, warm-neutral wrap (light carried past the terminator by subsurface scattering, which deep
+    // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
+    // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
+    const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
+    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
