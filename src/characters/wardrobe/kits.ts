@@ -12,8 +12,26 @@ export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
 export const CROWD_KITS = ['mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks', 'mh_women_jacket_skirt', 'mh_women_knit_jacket_skirt'];
 
+/**
+ * Uniform kits (docs/plans/characters_uniform_kits.md, police and guard first): the shirt-and-trousers kits (CC0 Toigo /
+ * Namuhekam pieces, already the leads' and the crowd's), tinted from the uniform's fabrics: light-blue shirt and navy
+ * trousers and tie for the police, grey for guards. Cap, badge plate and nightstick stay ours (accessories). Straight
+ * legs (the uniform cap, outfit.ts). Other uniforms keep our pieces until their kits are built. ?nouniformkit to compare.
+ */
+export function uniformKit(o: Outfit, sex: number): KitChoice | null {
+  if (typeof location !== 'undefined' && location.search.includes('nouniformkit')) return null;
+  if ((o.uniform !== 'police' && o.uniform !== 'guard') || o.outer) return null;
+  // women keep our pieces: the women's top kit is a collarless tee (no collar, no tie: the uniform read went), and it
+  // clung to the bust; a collared blouse kit is still to find
+  // (the kits we have are wrong for a uniform: the men's shirtsleeves kit is a short-sleeved henley, no collar or tie, so
+  // the uniform read went; tried on the guard and desk sergeant, 2026-12-10). None until a collared shirt-and-tie kit passes
+  // the licence gate; ?uniformkit=<id> tries one
+  const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('uniformkit') : null;
+  return want && sex >= 0.5 ? { id: want, keep: [], style: { flare: 0.003 } } : null;
+}
+
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
-  if (o.uniform) return null; // uniforms keep their own construction (badges, belts)
+  if (o.uniform) return uniformKit(o, sex); // the rest keep their own construction (badges, belts) until their kits exist
   const male = sex >= 0.5, outer = o.outer?.kind ?? null, flare = { flare: 0.03 };
   if (male) {
     if (outer === 'suitJacket') return { id: seed % 3 === 0 ? 'mh_teddy_suit' : 'mh_nick_suit', keep: [], style: { ...flare, lapel: 1.6, vDepth: 0.03, collarPoint: 0.018 } };

@@ -335,13 +335,17 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // Mipmapped, so coverage averages at distance; the mip-level boost keeps far hair from thinning
   // out, and the fwidth sharpening keeps strand edges crisp under alpha-to-coverage
   const variant = floor(fract(seed.mul(0.618)).mul(4));
-  const uvT = vec2(variant.add(cu.mul(0.96).add(0.02)).div(4), float(1).sub(cv.clamp(0.005, 0.995)));
+  // coarse cards (m1.w = 4, build/shellCards.ts): a third of a variant's width across the card (~12 strands, each a few px
+  // at portrait distance); the full width's ~35 strands mip-averaged into a solid quad there, and the cards read as blocks
+  const coarse = m1.w.greaterThan(3.5);
+  const cuT = coarse.select(cu.mul(0.34).add(fract(seed.mul(0.371)).mul(0.62)), cu);
+  const uvT = vec2(variant.add(cuT.mul(0.96).add(0.02)).div(4), float(1).sub(cv.clamp(0.005, 0.995)));
   const st = tex2D(hairStrands(), uvT);
   const mip = max(float(0), log2(max(fwidth(uvT.x), fwidth(uvT.y)).mul(512)));
   const aRaw = st.a.mul(mip.mul(0.3).add(1));
   // strand LOD (hairCards.ts strands, m1.w = 3): one ribbon is one strand: a soft round profile across, a
   // tapering, thinning tip; tone per strand instead of the card texture
-  const isStr = m1.w.greaterThan(2.5);
+  const isStr = m1.w.greaterThan(2.5).and(m1.w.lessThan(3.5));
   const sHash = fract(sin(seed.mul(78.233).add(1.3)).mul(43758.5453));
   const strand = isStr.select(sHash.mul(0.7).add(0.15), st.r);
   // tips fade over the last fifth of the card (staggered card ends stair-stepped)
@@ -366,7 +370,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const CLUMPS_M = typeof location !== 'undefined' && location.search.includes('clumps');
   const cardCol = mix(cA.mul(CLUMPS_M ? 0.75 : 0.62), cB, cv.mul(0.55).add(h.mul(0.25))).mul(CLUMPS_M ? mix(0.82, 1.12, strand) : mix(0.62, 1.25, strand)).mul(isStr.select(float(1), st.g.mul(0.35).add(0.65)));
   // per-card tone (±12%) and per-strand value for grey/white strands: one flat grey made light hair read as sheets
-  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(CLUMPS_M ? 0.08 : 0.24).add(CLUMPS_M ? 0.96 : 0.88), float(1));
+  // (coarse shell cards: ±4%; at ±12% neighbouring cards over one shell read as a patchwork)
+  const cardVar = OLD_HAIR ? float(1) : sub.equal(4).select(fract(sin(seed.mul(12.9898)).mul(43758.5453)).mul(coarse.select(float(0.08), float(CLUMPS_M ? 0.08 : 0.24))).add(coarse.select(float(0.96), float(CLUMPS_M ? 0.96 : 0.88))), float(1));
   const greyCol = OLD_HAIR ? vec3(0.72, 0.7, 0.67) : vec3(0.72, 0.7, 0.67).mul(sub.equal(4).select(mix(0.62, 1.12, strand).mul(st.g.mul(0.3).add(0.7)), mix(0.8, 1.1, n)));
   m.colorNode = mix(sub.equal(4).select(cardCol, shellCol), greyCol, grey).mul(cardVar);
   // the solid root shell (sub 0, layer 0: the scalp under cards, the innermost layer of a shell stack) is hair in its own

@@ -39,7 +39,7 @@ if (!base) {
 const ppid0 = process.ppid;
 setInterval(() => { if (process.ppid !== ppid0 || process.ppid === 1) { console.error('shot: parent gone'); process.exit(1); } }, 2000).unref();
 setTimeout(() => { console.error('shot: hard time limit'); process.exit(1); }, +arg('limit', '1800000')).unref();
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.env.SHOT_GC ? ['--js-flags=--expose-gc'] : [])] });
 try {
   for (let i = 0; i < urls.length; i++) {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
