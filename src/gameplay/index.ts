@@ -2204,7 +2204,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
-    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + 0.5), reachable: (ax, az, bx, bz) => !this.world.blocked(ax, az, bx, bz, this.world.ground(ax, az) + REACH_EYE_H) });
+    this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
     this.melee.update(dt);

@@ -264,3 +264,14 @@ test('a melee fight anchored on the player in a small room: every target spawns 
   q.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] } as any, [0, 0, 0], 0);
   for (const a of q.g.ai.agents.values()) assert.ok(Math.abs(a.pos[0]) < 1 && a.pos[2] < -1.5, `down the corridor, got ${a.pos.map((v) => v.toFixed(2))}`);
 });
+
+test('upstairs fights stay upstairs: movers on the Corwin 11th floor keep its height (no snap to the street 46 m below)', () => {
+  const r = rig(); r.pos[1] = 46; r.g.world.add({ id: 'floor11', c: [0, 45.9, 0], h: [10, 0.1, 10], yaw: 0, material: 'wood' });
+  r.g.beginCombatObjective({ id: 'o4b', mode: 'melee', targets: [{ archetype: 'npc.prentiss_mover', count: 2 }] } as any, [0, 0, 0], 0);
+  r.step(5);
+  for (const a of r.g.ai.agents.values()) assert.ok(Math.abs(a.pos[1] - 46) < 0.3, `on the 11th floor, got y ${a.pos[1].toFixed(2)}`);
+  let hits = 0; r.g.on('melee', (e: any) => { if (e.kind === 'hit' && e.attacker === 'player') hits++; });
+  const a = [...r.g.ai.agents.values()][0]; a.pos[0] = 0; a.pos[2] = -1.2;
+  r.g.meleeAttack('light'); r.step(0.6);
+  assert.ok(hits >= 1, 'and a punch lands on the same floor');
+});
