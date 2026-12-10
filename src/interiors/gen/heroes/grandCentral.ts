@@ -103,6 +103,16 @@ function body(c: GenCtx) {
     k.box(x + ox - ax - 0.1, EB - 0.55, z + oz - az - 0.1, x + ox + ax + 0.1, EB, z + oz + az + 0.1, GILT, { occlude: false });
   };
   for (const x of pilX.slice(1, -1)) { pilaster(x, WZ0, 0, 1); if (Math.abs(x - cx) > 5.5) pilaster(x, WZ1, 0, -1); }
+  // the passage mouth on the north wall: an eared marble surround with a cornice and a gilt clock above (v2b)
+  { const zf = WZ1 - 0.24, m0 = cx - 5, m1 = cx + 5, SURR = tint(M.marble, '#d0c2a4', { p: 3 });
+    for (const [xa, xb] of [[m0 - 0.6, m0], [m1, m1 + 0.6]]) k.box(xa, 0, zf, xb, 5.5, WZ1, SURR, { collide: true });
+    k.box(m0 - 0.95, 5.5, zf - 0.02, m1 + 0.95, 6.4, WZ1, SURR, { occlude: false });
+    for (const [xa, xb] of [[m0 - 0.95, m0 - 0.6], [m1 + 0.6, m1 + 0.95]]) k.box(xa, 5.1, zf - 0.02, xb, 5.5, WZ1, SURR, { occlude: false });
+    k.sweep(m1 + 1.1, zf - 0.02, m0 - 1.1, zf - 0.02, 0, -1, [[0, 6.4], [0.1, 6.46], [0.1, 6.55], [0.36, 6.72], [0.36, 6.8], [0, 6.8]], SURR);
+    k.box(m0 - 0.1, 5.32, zf - 0.04, m1 + 0.1, 5.5, zf, GILT, { occlude: false });
+    k.box(cx - 0.75, 6.8, zf - 0.12, cx + 0.75, 8.3, WZ1, GILT, { occlude: false });                         // the clock's gilt case, on the wall
+    k.box(cx - 0.6, 6.95, zf - 0.13, cx + 0.6, 8.15, zf - 0.12, tint(M.enamelWhite, '#f0e8d2', { e: 0.3 }), { occlude: false });   // its opal face
+    if (!k.low) for (const [ang, len] of [[((9 + 30 / 60) / 12) * Math.PI * 2, 0.3], [(30 / 60) * Math.PI * 2, 0.45]] as number[][]) { const steps = 5; for (let q = 0; q < steps; q++) { const t = (q + 0.5) / steps * len; k.box(cx + Math.sin(ang) * t - 0.02, 7.55 + Math.cos(ang) * t - 0.02, zf - 0.14, cx + Math.sin(ang) * t + 0.02, 7.55 + Math.cos(ang) * t + 0.02, zf - 0.13, DARK, { occlude: false }); } } }
   for (const z of [WZ0 + 4.0, WZ1 - 4.0]) { pilaster(WX0, z, 1, 0); pilaster(WX1, z, -1, 0); }
   // coffered ceiling: a gilt-edged grid of beams every 4 m
   k.ceiling(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, WH, COFFER);
@@ -254,7 +264,7 @@ function body(c: GenCtx) {
     k.box(x - 1.05, SPR - 2.2, nz > 0 ? z : z - 0.65, x + 1.05, SPR - 1.4, nz > 0 ? z + 0.65 : z, GILT, { occlude: false });
   }
   // ---- the vault: an elliptical barrel from the spring line to the apex, dark, with gilt stars
-  const NS = k.low ? 12 : k.ultra ? 36 : 22;
+  const NS = k.low ? 11 : k.ultra ? 36 : 22;
   const arc = (t: number): [number, number] => { const a = Math.PI * (1 - t); return [ZC + HALF * Math.cos(a), SPR + RISE * Math.sin(a)]; };
   for (let i = 0; i < NS; i++) {
     const [za, ya] = arc(i / NS), [zb, yb] = arc((i + 1) / NS), [zm, ym] = arc((i + 0.5) / NS);
@@ -263,7 +273,7 @@ function body(c: GenCtx) {
   }
   k.collider({ c: [cx, APEX + 0.3, ZC], h: [W / 2, 0.3, HALF], yaw: 0 });
   // the zodiac band and stars: small gilt squares (Low: the bright ones only)
-  const nStars = k.low ? 40 : 140;
+  const nStars = k.low ? 20 : 140;
   for (let i = 0; i < nStars; i++) {
     const t = 0.12 + 0.76 * r.next(), x = 4 + (W - 8) * r.next(), [z, y] = arc(t), s = 0.12 + 0.18 * r.next();
     const a = Math.PI * (1 - t), nz = -Math.cos(a) / HALF, ny = -Math.sin(a) / RISE, nl = Math.hypot(nz, ny), Nz = nz / nl, Ny = ny / nl;

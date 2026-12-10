@@ -207,6 +207,9 @@ function albedoNode(ultra = false) {
         const cloud = fbm(uvv.mul(0.55).add(1.7)).mul(0.1).add(0.95);
         const vk = select(bold, float(0.85), float(0.5));
         col.assign(mix(c.mul(vec3(1.03, 1.0, 0.95)).mul(cloud), c.mul(vec3(0.5, 0.49, 0.47)), clamp(vein.mul(vk).add(vein2.mul(vk.mul(0.35))), 0, 0.75)));
+        // bold wainscot slabs (oversight v2b: the marble read flat beige on High at room distance): 1.2 x 0.75 m slabs, each a
+        // shade apart, with dark seams: structure that survives the distance fade the veins don't
+        If(bold, () => { const sq = uvv.div(vec2(1.2, 0.75)), seam = lines(fract(sq), float(0.012)), tone = h21(floor(sq)).mul(0.14).add(0.92); col.assign(mix(c.mul(0.55), col.mul(tone), seam)); });
         If(bold, () => { const rv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld)); col.addAssign(vec3(1.0, 0.72, 0.42).mul(smoothstep(0.15, 0.7, rv.y)).mul(0.09)); });
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
@@ -250,10 +253,10 @@ function albedoNode(ultra = false) {
     If(id.equal(10), () => {
       const ash = variant.greaterThan(1.5);
       const q = uvv.div(select(ash, vec2(1.2, 0.6), vec2(0.205, 0.068))); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
-      const g = lines(fract(qq), select(ash, float(0.012), float(0.05))); const t = h21(floor(qq));
+      const g = lines(fract(qq), select(ash, float(0.028), float(0.05))); const t = h21(floor(qq));
       const paint = variant.greaterThan(0.5);
-      const bc = select(ash, c.mul(t.mul(0.1).add(0.93)), select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75))));
-      const joint = select(ash, c.mul(0.72), select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)));
+      const bc = select(ash, c.mul(t.mul(0.16).add(0.9)), select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75))));
+      const joint = select(ash, c.mul(0.58), select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)));
       col.assign(mix(joint, bc, g).mul(fbm(uvv.mul(select(ash, float(0.35), float(0.9)))).mul(0.25).add(0.8)));
     });
     // 11 paneling: vertical boards with V grooves and grain
