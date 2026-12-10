@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf, setHeroDensity } from './assets';
+import { getAsset, variantOf, setHeroDensity, requestHeroModel } from './assets';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -137,6 +137,11 @@ function pipelineCache(r?: THREE.Renderer): Map<string, PinnablePipeline> | unde
 /** Warm-up objects kept alive so the programs they linked stay linked. */
 /** Models whose hero mesh the warm-up shows (a sedan's cabin set; a cab's partition glass and meter). */
 const HERO_WARM = ['butterfly', 'bancroft_cab'];
+/** The warm-up's variant of the i-th model: metallic and flat paint alternate across the roster. */
+function warmVariant(m: (typeof MODELS)[number], i: number) {
+  for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) return k;
+  return 0;
+}
 const WARM_KEEP: unknown[] = [];
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
@@ -150,6 +155,8 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
   };
   const prepared = new PreparedSpawns(make);
+  // the warm-up's hero meshes, started now in the worker (the game makes its factory well before the warm passes)
+  if (opts.renderer) MODELS.forEach((m, i) => { if (HERO_WARM.includes(m.id)) void requestHeroModel(m, variantOf(m, warmVariant(m, i))).catch(() => undefined); });
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
     ready: Promise.all([loadDecalFonts(), opts.renderer ? preloadCompressedTextures(opts.renderer, q) : Promise.resolve(false)]).then(() => undefined),
@@ -191,8 +198,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       const heroes: { c: Vehicle; p: Promise<boolean> }[] = [];
       MODELS.forEach((m, i) => {
         // alternate metallic and flat paint across the roster so both paint programs are covered
-        let vi = 0;
-        for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) { vi = k; break; }
+        const vi = warmVariant(m, i);
         try {
           const c = this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi);
           cars.push(c);
@@ -210,13 +216,6 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         } catch (e) { console.warn('[vehicles] warmup damage', e); }
       }
       shardsFor(room); // the glass-shard and chrome-chip pools
-      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
-      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
-      // their worker meshes land, waiting at most 3 s (engine's provider cap is 6 s).
-      if (heroes.length) {
-        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
-        for (const h of heroes) { try { h.c.setHero(true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
-      }
       // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled
       room.traverse((o) => {
         o.visible = true;
@@ -235,6 +234,16 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
           m.name = `veh-anon${x.map ? '-map' : ''}${x.emissiveMap ? '-em' : ''}${m.transparent ? '-tr' : ''}${m.polygonOffset ? '-po' : ''}${x.colorNode ? '-cn' : ''}${x.normalNode ? '-nn' : ''}${x.emissiveNode ? '-en' : ''}${x.roughnessNode ? '-rn' : ''}${x.positionNode ? '-pn' : ''}${m.blending === 2 ? '-add' : ''}`;
         }
       });
+      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
+      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
+      // their worker meshes land (prefetched when the factory was made), waiting at most 3 s; the rest of the room is
+      // already switched on, so if the engine's 6 s cap draws before this resolves it still gets every LOD0 class.
+      if (heroes.length) {
+        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
+        for (const h of heroes) {
+          try { if (h.c.setHero(true)) h.c.object.traverse((o) => { o.visible = true; o.frustumCulled = false; }); } catch (e) { console.warn('[vehicles] warmup hero', e); }
+        }
+      }
       room.updateMatrixWorld(true);
       // shadow pass: render once under a shadow-casting sun with a cheap colour override
       const r = opts.renderer as (THREE.Renderer & { shadowMap: { enabled: boolean } }) | undefined;
