@@ -11,7 +11,7 @@
  *     while a slice is being copied, <= 16 MB + the one bank it reads (a bark's bank is held for the copy, then dropped);
  *     the line cache <= 6 MB.
  *  F. Tiers: a scene/mission bank (tier 1) survives bark/dispatch bank loads (tier 0), which still slice.
- *  E. Cost of the budget (reported): bank loads and decode time over a simulated 10-minute taxi shift at 16, 24 and 32 MB.
+ *  E. Cost of the budget (random keys; tools/audio/voice-reload-check.ts measures the real bark/dispatch/scene paths) (reported): bank loads and decode time over a simulated 10-minute taxi shift at 16, 24 and 32 MB.
  *   npx tsx tools/audio/voice-cache-check.ts
  */
 import { createServer } from 'vite';
@@ -56,7 +56,7 @@ async function main() {
       // D (through get(), the path dialogue uses: line cache + banks)
       lib.stats.peakBankBytes = lib.stats.bankBytes; let worstLine = 0, nulls = 0, steady = 0;
       const byKey = new Map<string, any>(); for (const k of soak) byKey.set(k, lib.files[k]);
-      for (const k of soak) { const e = byKey.get(k); const key = k; const b = await (async () => { const c = lib.cache.get(key); if (c) return c; const buf = await lib.slice(e); if (!buf) return null; lib.cache.set(key, buf); lib.bytes += buf.length * 4; for (const [kk, bb] of lib.cache) { if (lib.bytes <= lib.budget) break; if (kk === key) continue; lib.cache.delete(kk); lib.bytes -= bb.length * 4; } return buf; })(); if (!b) nulls++; worstLine = Math.max(worstLine, lib.bytes); steady = Math.max(steady, lib.stats.bankBytes); }
+      for (const k of soak) { const e = byKey.get(k); const key = k; const b = await lib.getKey(key, 30); void e; if (!b) nulls++; worstLine = Math.max(worstLine, lib.bytes); steady = Math.max(steady, lib.stats.bankBytes); }
       return { failures: lib.stats.failures, lastError: lib.stats.lastError, sceneKept, sceneEvicted, barkOk, steps, evicted, reloaded, maxDiff, survived, overWhilePinned, goneAfter, afterRelease, peakMB: steady / 1048576, transientMB: lib.stats.peakBankBytes / 1048576, lineMB: worstLine / 1048576, nulls, mainMs: lib.stats.maxMainMs, slices: lib.stats.mainSlices, over1: lib.stats.mainSlicesOver1ms, loads: lib.stats.banksLoaded, evictions: lib.stats.banksEvicted };
     }, [dir, top, soak] as const);
     console.log(`${dir}:`);
@@ -83,7 +83,7 @@ async function main() {
       const { VoiceLibrary } = await import(/* @vite-ignore */ '/src/audio/dialogue/voiceLibrary.ts' as string);
       const out: { mb: number; loads: number; ms: number }[] = [];
       for (const mb of [16, 24, 32]) { const ctx = new OfflineAudioContext(1, 16000, 16000); const lib: any = new VoiceLibrary(ctx, '/', undefined, mb * 1048576, `audio/${vd}/`); await lib.init(true); lib.codec = 'opus'; let ms = 0;
-        for (const k of seq) { if (lib.cache.has(k)) continue; const before = lib.stats.banksLoaded, t0 = performance.now(); const buf = await lib.slice(lib.files[k]); if (lib.stats.banksLoaded > before) ms += performance.now() - t0; if (buf) { lib.cache.set(k, buf); lib.bytes += buf.length * 4; for (const [kk, bb] of lib.cache) { if (lib.bytes <= lib.budget) break; if (kk === k) continue; lib.cache.delete(kk); lib.bytes -= bb.length * 4; } } }
+        for (const k of seq) { const before = lib.stats.banksLoaded, t0 = performance.now(); await lib.getKey(k, 30); if (lib.stats.banksLoaded > before) ms += performance.now() - t0; }
         out.push({ mb, loads: lib.stats.banksLoaded, ms }); }
       return out;
     }, [dir, seq] as const);
