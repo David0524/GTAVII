@@ -8,7 +8,10 @@ import type { ModelSpec } from './gen/spec';
 
 export interface Variant {
   seed: number;
+  /** Paint as seen: the palette colour with this car's own fade/respray shade (private and trade vehicles). */
   paint: number; metallic: boolean;
+  /** The palette colour before the per-car shade: what two cars share when they are "the same colour". */
+  paintBase: number;
   vinyl: 'none' | 'full' | 'landau'; vinylColor: number;
   whitewall: boolean; wheelStyle: ModelSpec['wheelStyle'];
   dirt: number;
@@ -34,10 +37,20 @@ export function setWearEnabled(on: boolean) { wearEnabled = on; }
 
 const VINYLS = [0xe6e1d2, 0x141414, 0x3a281a, 0xb8a684, 0x141414, 0xe6e1d2];
 
+/** A palette colour drifted per car: lightness ±6%, saturation ±10%, hue ±1.5% (sRGB hex in, out). */
+const _sc = new THREE.Color();
+export function shadeOf(hex: number, h: number): number {
+  const u = (k: number) => (((h >>> (k * 8)) & 255) / 255) * 2 - 1; // three independent [-1, 1] draws from one hash
+  const hsl = { h: 0, s: 0, l: 0 };
+  _sc.setHex(hex, THREE.SRGBColorSpace).getHSL(hsl, THREE.SRGBColorSpace);
+  _sc.setHSL((hsl.h + u(0) * 0.015 + 1) % 1, Math.min(1, Math.max(0, hsl.s * (1 + u(1) * 0.1))), Math.min(1, Math.max(0, hsl.l * (1 + u(2) * 0.06))), THREE.SRGBColorSpace);
+  return _sc.getHex(THREE.SRGBColorSpace);
+}
+
 /** Deterministic variant from an integer: paint, trim level, vinyl roof, wheels, grime. */
 export function variantOf(spec: ModelSpec, variant: number): Variant {
   const r = rng((variant * 977 + strHash(spec.id)) >>> 0);
-  const paint = spec.palette[Math.floor(r() * spec.palette.length)];
+  let paint = spec.palette[Math.floor(r() * spec.palette.length)];
   const metallic = r() < spec.metallicChance;
   const car = spec.cls === 'sedan' || spec.cls === 'coupe' || spec.cls === 'compact' || spec.cls === 'wagon';
   const hasVinyl = r() < spec.vinylChance;
@@ -71,8 +84,14 @@ export function variantOf(spec: ModelSpec, variant: number): Variant {
     : spec.cls === 'police' ? pick([0x5a5c5e, 0x2a3a5a])
       : ['bus', 'boxtruck', 'garbage', 'stepvan', 'mail', 'icecream', 'ambulance', 'fire', 'ladder', 'van', 'pickup'].includes(spec.cls) ? pick([0x2a2a2a, 0x4a4a46, 0x3a2e24])
         : r() < 0.4 ? near(paint) : pick(PRIVATE);
-  if (!wearEnabled) return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
-  return { seed: variant, paint, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
+  // street variety (oversight audit): no two private cars are quite the same shade in 1974; fade, resprays and
+  // dealer batches drift a palette colour a little. Fleet liveries stay exact. Hashed apart from the rng stream
+  // above, so every other choice is unchanged.
+  const paintBase = paint;
+  const LIVERY = ['taxi', 'police', 'bus', 'garbage', 'ambulance', 'fire', 'ladder', 'mail', 'icecream'];
+  if (!LIVERY.includes(spec.cls)) paint = shadeOf(paintBase, (variant * 2654435761 + strHash(spec.id) * 40503) >>> 0);
+  if (!wearEnabled) return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt, wear: { age: 0, rust: 0, mismatch: null, dents: 0 }, interior };
+  return { seed: variant, paint, paintBase, metallic, vinyl: hasVinyl ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none', vinylColor, whitewall, wheelStyle, dirt: wDirt, wear: { age, rust, mismatch, dents }, interior };
 }
 
 export interface ModelAsset {

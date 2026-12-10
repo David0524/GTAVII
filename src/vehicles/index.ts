@@ -147,3 +147,4 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   };
 }
 export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';
+export { lookKey, distinctVariant } from './variety';
