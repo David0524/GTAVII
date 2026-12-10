@@ -512,6 +512,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     if (o.start) {
       // walk to the giver / start marker, then talk
       if (!o.target) { await step(`M${num} start`, false, `no start location for ${o.mission}`); break; }
+      // a start inside a building (Night Desk: the Corwin lobby): in through its door as a player would, not a
+      // straight line into the wall (fh14: '16 m short', then a debug teleport left him outside for M2.2)
+      { const startRef = await ev((id) => { const d = window.__T74.missions.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; return r && /^interior\./.test(r) ? r.split(':')[0] : null; }, o.mission);
+        const inThere = startRef ? await ev((ref) => { const T = window.__T74, P = T.player.pos; try { return T.interiors?.inside?.(P.x, P.y + 1, P.z)?.interiorId === ref; } catch { return false; } }, startRef) : true;
+        if (startRef && !inThere) { const w = await walkInThrough(startRef); await step(`M${num} start: into ${startRef}`, /inside/.test(w) && !/not inside/.test(w), w); } }
       const r = await goTo(o.target, 5, 240, null);
       let notes = `walked to start (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
