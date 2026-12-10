@@ -1265,6 +1265,44 @@ No bark fell back to the placeholder voice, and every dispatch fragment was voic
 - **Line cache stored as 16-bit.** That's twice the capacity in the same 6 MB (~196 s of speech). Playback builds the float buffer. A 10 MB float cache measured the same 23/25, so the line cache was the limit.
 - `voice-cache-check` part E (random keys) is kept for the budget comparison. It doesn't model selection.
 
+## Audio's memory share (PERF: 662 MB JS heap on Low against a 400 MB budget, 2026-12-10)
+Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-check.ts`: the real AudioSystem on Low, Herald Square at rush hour, 90 s of play with lines, barks and dispatch, headless Chromium on Linux.
+
+**Audio's own data**, steady → peak:
+
+| Owner | Steady | Peak | Notes |
+|---|---|---|---|
+| Asset bank (float) | 33.2 MB | 33.2 | 19.4 MB of it always resident (traffic, steps, guns) |
+| Noise tables | 2.1 | 2.1 | |
+| Voice banks (16-bit) | 10.9 | 21.9 | the peak is a bark slice being copied while a scene bank is resident |
+| Voice line cache (16-bit) | 4.0 | 4.0 | |
+| Engine grains, IRs | 0 | 0 | none on Low |
+| **Total** | **50.1** | **61.1** | |
+
+- The asset bank is over its 23 MB Low budget by design: resident families and groups wanted at the current position are never evicted.
+- V8 JS heap: +6.8 MB. Audio is not a meaningful part of a 662 MB JS heap.
+
+**Renderer allocators**, after forced GCs:
+
+| Pool | Before | After |
+|---|---|---|
+| ArrayBuffer partition | +62.5 MB | +59.0 MB |
+| Blink buffer partition | +27.4 | +13.4 |
+| malloc | +44.3 | +9.7 |
+| Worker isolates | +13.4 | +4.6 |
+| V8 main heap | +8.5 | +8.7 |
+
+**Chromium resident memory**:
+- All processes: +250 MB (peak +304) → **+199 MB (peak +238)**.
+- Renderer: +177 → +127 MB.
+- Chrome's audio-service process is +61 MB of that. It's the output stream, and differs on iOS.
+
+**Cuts, none audible:**
+1. **No HRTF database on Low.** Low has `hrtf: 0`, but prewarm made an HRTF panner anyway and the HRTF latency was measured anyway. The database is about 46 MB of malloc and buffer partition held for the page's life. Now skipped where no HRTF voice can play.
+2. **Workers retire after 15 s idle.** The bake worker and the bank-pack worker are each a V8 isolate. They come back on the next job. Worker isolates went from 13.4 to 4.6 MB.
+3. **Recordings decode at the rate they're kept at.** A 24/32 kHz OfflineAudioContext replaces decoding at 48 kHz and resampling. At most 3 families load at once, so decode and bake transients don't pile up while warming a district: warm-up went +112 → +58 MB of renderer.
+4. **Sample rates stay as they are.** HF=1 shows 62 families at ≥ 32 kHz. Only 0.8 MB of them have nothing above 12 kHz (< −45 dB): guns, steps, glass, UI and paper all use the band.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

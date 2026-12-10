@@ -39,6 +39,8 @@ async function downsample(b: AudioBuffer, sr: number): Promise<AudioBuffer> {
   const oc = new OfflineAudioContext(b.numberOfChannels, Math.max(1, Math.floor(b.length * sr / b.sampleRate)), sr); const s = oc.createBufferSource(); s.buffer = b; s.connect(oc.destination); s.start();
   const out = await oc.startRendering(); s.disconnect(); return out;
 }
+/** Families loading at once (fetch + decode or bake). */
+const LOAD_CONCURRENCY = 3;
 const HI_RATE = /^(ui\.|glass|whistle|bird\.|signal|step\.|fence\.|foley\.|paper\.|gun\.(?!far\.|tail)|bullet\.|shell\.)/;
 /** Groups loaded before play starts and never evicted: what can happen anywhere, any second (traffic, steps, guns). */
 export const RESIDENT_GROUPS = ['boot', 'power', 'traffic', 'movement', 'combat', 'district'];
@@ -51,7 +53,7 @@ interface ManifestItem { variants: { opus: string; aac: string; bytesOpus: numbe
 export class AssetBank {
   private entries = new Map<string, Entry>();
   private loading = new Map<string, Promise<void>>();
-  private worker: Worker | null = null; private nextId = 1;
+  private worker: Worker | null = null; private nextId = 1; private workerOk = false; private idleT: ReturnType<typeof setTimeout> | null = null;
   private pending = new Map<number, (r: { data?: Float32Array; ms?: number; error?: string }) => void>();
   private manifest: Record<string, ManifestItem> = {};
   private rng = new Rng(97);
@@ -61,13 +63,13 @@ export class AssetBank {
   recFamilies: string[] = [];
   /** Groups the scene wants right now (set by AudioSystem): never evicted, so wanted groups can't thrash each other. */
   wanted = new Set<string>();
-  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
+  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, workerRetired: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
 
   /** `rates`: bake rates [full band, the rest] (Low bakes at 32/24 kHz). */
   constructor(private ctx: BaseAudioContext, private budget: number, private baseUrl: string, private variants: number, private rates: [number, number] = [44100, 32000]) {}
 
   async init() {
-    try { this.worker = new BakeWorker(); this.worker.onmessage = (e) => { const cb = this.pending.get(e.data.id); this.pending.delete(e.data.id); cb?.(e.data); }; } catch { this.worker = null; }
+    this.workerOk = !!this.spawnWorker();
     try {
       const a = document.createElement('audio');
       this.codec = a.canPlayType('audio/webm; codecs="opus"') === 'probably' ? 'opus' : 'aac';
@@ -78,13 +80,30 @@ export class AssetBank {
     try { const r = await fetch(this.baseUrl + 'audio/rec/rec.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const idx = await r.json(); for (const [f, e] of Object.entries(idx as Record<string, ManifestItem & { group?: string }>)) { this.manifest[f] = e; const g = e.group ?? 'rec'; if (!(GROUPS[g] ??= []).includes(f)) GROUPS[g].push(f); } this.recFamilies = Object.keys(idx); } } catch { /* synthesis only */ }
   }
 
+  /** The bake worker is a V8 isolate of its own (~6-8 MB, more after a run of bakes): it goes after 15 s idle and comes
+   *  back on the next bake (audio-memory-check). */
+  private spawnWorker(): Worker | null {
+    try { const w = new BakeWorker(); w.onmessage = (e) => { const cb = this.pending.get(e.data.id); this.pending.delete(e.data.id); cb?.(e.data); if (!this.pending.size) this.idleLater(); }; this.worker = w; return w; } catch { this.worker = null; return null; }
+  }
+  private idleLater() { if (this.idleT) clearTimeout(this.idleT); this.idleT = setTimeout(() => { if (!this.pending.size && this.worker) { this.worker.terminate(); this.worker = null; this.stats.workerRetired++; } }, 15000); }
   private bake(family: string, seed: number, sr: number): Promise<Float32Array> {
+    if (!this.worker && this.workerOk) this.spawnWorker();
+    if (this.idleT) { clearTimeout(this.idleT); this.idleT = null; }
     if (!this.worker) { const t0 = performance.now(); const d = BAKERS[family].bake(seed, sr); this.stats.bakeMs += performance.now() - t0; return Promise.resolve(d); }
     const id = this.nextId++;
     return new Promise((res, rej) => { this.pending.set(id, (r) => { if (r.data) { this.stats.bakeMs += r.ms ?? 0; res(r.data); } else rej(new Error(r.error)); }); this.worker!.postMessage({ id, family, seed, sr }); });
   }
 
+  private decoders = new Map<number, BaseAudioContext>();
+  private decoderAt(sr: number): BaseAudioContext | null { if (typeof OfflineAudioContext === 'undefined') return null; let d = this.decoders.get(sr); if (!d) { try { d = new OfflineAudioContext(1, 1, sr); } catch { return null; } this.decoders.set(sr, d); } return d; }
+  /** At most LOAD_CONCURRENCY families fetching/decoding/baking at once: their transients don't pile up. */
+  private slots = 0; private waiters: (() => void)[] = [];
   private async loadFamily(family: string, group: string): Promise<void> {
+    if (this.slots >= LOAD_CONCURRENCY) await new Promise<void>((r) => this.waiters.push(r));
+    this.slots++;
+    try { return await this.loadFamilyNow(family, group); } finally { this.slots--; this.waiters.shift()?.(); }
+  }
+  private async loadFamilyNow(family: string, group: string): Promise<void> {
     const m = this.manifest[family];
     const buffers: AudioBuffer[] = []; let streamed = false;
     if (m) {
@@ -93,10 +112,15 @@ export class AssetBank {
           const url = this.baseUrl + (this.codec === 'opus' ? v.opus : v.aac);
           const r = await fetch(url); if (!r.ok) throw new Error(`${r.status}`);
           const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength;
-          const dec = await this.ctx.decodeAudioData(ab); buffers.push(await downsample(dec, recRate(family, (m as { kind?: string }).kind))); streamed = true;
+          // Recordings decode straight at the rate they're kept at (a 16-32 kHz OfflineAudioContext), not at the context's
+          // 48 kHz and then resampled: audio-memory-check found decode/bake transients, not held buffers, drove the
+          // renderer's growth while warming a district (+112 MB for 33 MB held).
+          const rate = recRate(family, (m as { kind?: string }).kind), dc = rate ? this.decoderAt(rate) : null, spare = dc ? ab.slice(0) : null;
+          const dec = dc ? await dc.decodeAudioData(ab).catch(() => this.ctx.decodeAudioData(spare!)) : await this.ctx.decodeAudioData(ab);
+          buffers.push(await downsample(dec, rate)); streamed = true;
         } catch (e) {
           // Opus decode can fail on older Safari even when canPlayType is optimistic: fall back to AAC once.
-          if (this.codec === 'opus') { this.codec = 'aac'; this.stats.codec = 'aac (fallback)'; this.stats.failures.push(`${family}: opus ${e}`); return this.loadFamily(family, group); }
+          if (this.codec === 'opus') { this.codec = 'aac'; this.stats.codec = 'aac (fallback)'; this.stats.failures.push(`${family}: opus ${e}`); return this.loadFamilyNow(family, group); }
           this.stats.failures.push(`${family}: ${e}`);
         }
       }

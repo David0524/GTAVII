@@ -164,8 +164,9 @@ export class AudioSystem {
   prewarm(listener: Listener) {
     if (!this.loaded) return;
     const ctx = this.runtime.ctx;
-    // The HRTF database loads lazily on the first HRTF panner: make one now. (The worklets warm with the real voices below.)
-    try { ctx.createPanner().panningModel = 'HRTF'; } catch { /* */ }
+    // The HRTF database loads lazily on the first HRTF panner: make one now, where HRTF is used at all (Low has none: the
+    // database is several MB of decoded responses held for the page's life; audio-memory-check). The worklets warm below.
+    if (this.quality.hrtf > 0) try { ctx.createPanner().panningModel = 'HRTF'; } catch { /* */ }
     this.update(0.016, listener); this.vm.prewarm(listener);
   }
 
@@ -192,7 +193,7 @@ export class AudioSystem {
     if (!this.customStations) {
       try { const r = await fetch(this.baseUrl + 'content/radio.json'); if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) { const defs = stationsFromNarrative(await r.json()); if (defs.length) this.radio.system.setStations(defs); } } catch { /* no content */ }
     }
-    this.vm.hrtfLatency = await measureHrtfLatency(this.runtime.ctx.sampleRate); this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
+    this.vm.hrtfLatency = this.quality.hrtf > 0 ? await measureHrtfLatency(this.runtime.ctx.sampleRate) : 0; // (no HRTF on Low: don't load its database to measure it) this.loadStats.hrtfLatencyMs = +(this.vm.hrtfLatency * 1000).toFixed(2);
     await this.bank.init();
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);

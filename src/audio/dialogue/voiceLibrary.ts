@@ -48,9 +48,9 @@ export class VoiceLibrary {
   private hot = new Map<string, number>(); private byBank = new Map<string, string[]>();
   /** Decodes run in a 16 kHz context: a 360 s bank decodes to 23 MB of float instead of 69 MB at 48 kHz, with no resample pass. */
   private decodeCtx: BaseAudioContext | null = null;
-  private worker: Worker | null | undefined; private jobId = 0; private pool: Float32Array<ArrayBuffer>[] = []; private jobs = new Map<number, (r: { pcm: Int16Array; mk: number | null }) => void>();
+  private worker: Worker | null | undefined; private idleT: ReturnType<typeof setTimeout> | null = null; private jobId = 0; private pool: Float32Array<ArrayBuffer>[] = []; private jobs = new Map<number, (r: { pcm: Int16Array; mk: number | null }) => void>();
   private codec: 'opus' | 'aac' = 'aac';
-  stats = { lines: 0, banks: 0, hits: 0, misses: 0, fetched: 0, banksLoaded: 0, banksEvicted: 0, sceneBanksEvicted: 0, harvested: 0, downloadedBytes: 0, cachedBytes: 0, bankBytes: 0, peakBankBytes: 0, failures: 0, lastError: '', maxShiftMs: 0, maxMainMs: 0, mainSlices: 0, mainSlicesOver1ms: 0 };
+  stats = { lines: 0, banks: 0, hits: 0, misses: 0, fetched: 0, banksLoaded: 0, banksEvicted: 0, sceneBanksEvicted: 0, harvested: 0, downloadedBytes: 0, cachedBytes: 0, bankBytes: 0, peakBankBytes: 0, failures: 0, workerRetired: 0, lastError: '', maxShiftMs: 0, maxMainMs: 0, mainSlices: 0, mainSlicesOver1ms: 0 };
 
   /** `budget`: cached lines (16-bit, bytes: 6 MB is ~196 s of speech); `bankBudget`: resident banks, by bytes (16-bit at 16 kHz: 16 MB is
    *  ~8.7 minutes of speech, one 360 s bank plus change). The newest bank and any bank a slice is reading are never evicted. */
@@ -203,7 +203,10 @@ export class VoiceLibrary {
    *  workers, the same work inline, time-sliced the same way. `maxMainMs`: the longest main-thread stretch, measured. */
   private async pack(buf: AudioBuffer): Promise<{ pcm: Int16Array; mk: number | null }> {
     const n = buf.length, sr = buf.sampleRate;
-    if (this.worker === undefined) { try { this.worker = new BankWorker(); this.worker.onmessage = (e) => { if (e.data.free) { if (this.pool.length < 16) this.pool.push(e.data.free); return; } const f = this.jobs.get(e.data.id); this.jobs.delete(e.data.id); f?.(e.data); }; } catch { this.worker = null; } }
+    // The worker goes after 15 s without a bank to pack (its isolate is several MB) and comes back for the next one.
+    if (this.idleT) { clearTimeout(this.idleT); this.idleT = null; }
+    if (this.worker === undefined) { try { this.worker = new BankWorker(); this.worker.onmessage = (e) => { if (e.data.free) { if (this.pool.length < 16) this.pool.push(e.data.free); return; } const f = this.jobs.get(e.data.id); this.jobs.delete(e.data.id); f?.(e.data);
+      if (!this.jobs.size) { if (this.idleT) clearTimeout(this.idleT); this.idleT = setTimeout(() => { if (!this.jobs.size && this.worker) { this.worker.terminate(); this.worker = undefined; this.pool.length = 0; this.stats.workerRetired++; } }, 15000); } }; } catch { this.worker = null; } }
     const w = this.worker, id = ++this.jobId; let t = performance.now();
     const lap = async () => { const d = performance.now() - t; this.stats.maxMainMs = Math.max(this.stats.maxMainMs, d); if (d >= SLICE_MS) { this.stats.mainSlices++; if (d > 1) this.stats.mainSlicesOver1ms++; await yieldFrame(); t = performance.now(); } };
     if (w) {
