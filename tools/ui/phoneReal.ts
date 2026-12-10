@@ -35,7 +35,7 @@ await withServer(async (base) => {
       const b = await page.locator('.tc-id-ctx').boundingBox().catch(() => null); if (!b) return 'no ctx button';
       await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return 'tap';
     };
-    const tap = async (sel: string) => { const l = page.locator(sel).first(); if (!(await l.count())) return false; if (touch) await l.tap(); else await l.click(); return true; };
+    const tap = async (sel: string) => { const l = page.locator(`${sel} >> visible=true`).first(); if (!(await l.count())) { log.push(`no ${sel}`); return false; } try { if (touch) await l.tap({ timeout: 4000 }); else await l.click({ timeout: 4000 }); return true; } catch { log.push(`tap failed ${sel}`); return false; } };
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);

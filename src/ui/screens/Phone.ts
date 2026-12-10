@@ -83,7 +83,9 @@ export class SlipView extends Modal {
   openSlips(s: PhoneSlip[]) { if (!s.length) return; this.list = s; this.i = 0; this.show(); this.render(); }
   private render() {
     const s = this.list[this.i], lead = this.host.party?.().find((l) => l.id === this.host.player().lead);
-    const to = (lead?.name ?? '').split(' ').slice(-1)[0]?.toUpperCase() ?? '';
+    // the surname, as Manny writes it on the pad (the lead's id carries it: char.teddy_arce → ARCE)
+    const sur = (lead?.id ?? this.host.player().lead ?? '').split('_').slice(-1)[0] || (lead?.name ?? '').split(' ').slice(-1)[0] || '';
+    const to = sur.toUpperCase();
     // the paper: the writer's form, the writer's hand
     const body = s.channel === 'desk'
       ? `<div class="sl-pad"><div class="sl-print">${esc(SLIP_HEAD.desk)}</div><dl><div><dt>For</dt><dd>MR. ${esc(to)}</dd></div><div><dt>From</dt><dd>${esc(s.from ?? '')}</dd></div><div><dt>Time</dt><dd>${esc(s.time)}</dd></div></dl><p class="sl-hand">${esc(s.text)}</p></div>`
