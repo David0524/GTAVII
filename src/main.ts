@@ -671,8 +671,9 @@ async function main() {
   const hideMesh = (n: string) => ({ apply: () => { world.debugHide.add(n); }, revert: () => { world.clearDebugHide(); } });
   const hideObj = (o: THREE.Object3D) => ({ apply: () => { o.visible = false; }, revert: () => { o.visible = true; } });
   // ?bench=lamps: only the baseline and the lamp cases (streetlight round 2)
-  const benchSel = params.get('bench'), benchKeep = (c: { name: string }) => benchSel !== 'lamps' || /baseline|lamp|street lights/.test(c.name);
-  const bench = benchSel === '1' || benchSel === 'lamps' ? new Bench(([
+  // ?bench=ultra: only the baseline and the Ultra pass cases (a short run for the per-pass table)
+  const benchSel = params.get('bench'), benchKeep = (c: { name: string }) => benchSel === 'lamps' ? /baseline|lamp|street lights/.test(c.name) : benchSel === 'ultra' ? /baseline|ultra/.test(c.name) : true;
+  const bench = benchSel === '1' || benchSel === 'lamps' || benchSel === 'ultra' ? new Bench(([
     { name: 'baseline', apply: () => {}, revert: () => {} },
     { name: 'post stack off', apply: () => { benchFlags.noPost = true; }, revert: () => { benchFlags.noPost = false; } },
     { name: 'DOM overlays hidden', apply: () => { benchFlags.noDom = true; document.head.appendChild(domHide); }, revert: () => { benchFlags.noDom = false; domHide.remove(); } },
