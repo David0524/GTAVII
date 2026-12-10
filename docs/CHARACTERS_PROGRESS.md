@@ -2586,3 +2586,11 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
 - **The guard's tie:** the kit's low-frequency vertex shading divides by the slot's mean luminance. The tie's UV box is mostly atlas background, so the ratio lifted the charcoal tie up to 1.8×. Slot 5 now takes no kit shading.
 - **Polyester sheen:** it now takes the cloth's own colour (`?sheenwhite` restores the old untinted sheen).
 - **Ruled out on the way:** shadows (studio light A/B), back faces (front-side render), the bump and normal path, the kit's colour, normal and roughness maps, and vcol.
+
+## Women police and guards on the patrol kit (board 123)
+
+- **What changed:** `uniformKit` now gives women the same `mh_uniform_patrol` kit, with `drape: 1`. MakeHuman clothes follow the body's shape targets, and the front drape makes the shirt hang from the bust instead of shrink-wrapping it. `?nouniformkitw` keeps our procedural pieces for comparison.
+- **The search:** the CC0/CC-BY packs already fetched (shirts 01–03, dresses 01) hold no collared blouse. Their women's tops are peasant, lace-up, tank and crop tops. No new asset was added, so the licence log is unchanged.
+- **Duty belt fixes:**
+  - The 1.4× radius cap now applies only at the sides, where the sleeves hang. A draped shirt stood past it at the front and showed through the band.
+  - Shirt and tie vertices are now sampled 3 cm past the band. The shirt's coarse rows crossed the band unsampled.

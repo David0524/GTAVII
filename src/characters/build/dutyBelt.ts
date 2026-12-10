@@ -32,8 +32,11 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
   for (let v = 0; v < n; v++) if (slot[v] === 2 && Math.abs(pos[v * 3 + 1] - yc) <= H + 0.006) { const r = Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz); if (r < 0.25) rs.push(r); }
   rs.sort((a, b) => a - b); const rMax = (rs[rs.length >> 1] ?? 0.2) * 1.4;
   for (let v = 0; v < n; v++) {
-    if ((slot[v] !== 2 && slot[v] !== 1 && slot[v] !== 5) || Math.abs(pos[v * 3 + 1] - yc) > H + 0.006) continue; // the shirt bloused over the waistband too (under it, the belt was buried)
-    if (Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz) > rMax) continue;
+    if ((slot[v] !== 2 && slot[v] !== 1 && slot[v] !== 5) || Math.abs(pos[v * 3 + 1] - yc) > H + (slot[v] === 2 ? 0.006 : 0.03)) continue; // the shirt bloused over the waistband too (under it, the belt was buried); the shirt's rows are ~4 cm apart, so its
+    // vertices are taken 3 cm past the band: triangles crossing it from just outside showed through as gaps (board 123)
+    // the cap only at the sides, where the sleeves hang: front and back, a draped shirt (women: garmentFit drapeFront) stands
+    // further out than 1.4x the trousers and, skipped, showed through gaps in the band (board 123)
+    { const ddx = Math.abs(pos[v * 3] - cx), ddz = Math.abs(pos[v * 3 + 2] - cz); if (Math.hypot(ddx, ddz) > (ddz > ddx * 1.5 ? 0.25 : rMax)) continue; }
     const dx = pos[v * 3] - cx, dz = pos[v * 3 + 2] - cz, a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA;
     R[a] = Math.max(R[a], Math.hypot(dx, dz));
   }
