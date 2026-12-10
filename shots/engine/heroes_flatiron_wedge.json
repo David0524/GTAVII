@@ -1,0 +1,113 @@
+{
+  "board": "flatiron_wedge",
+  "time": "15:00",
+  "date": "2026-12-10T15:44:03.845Z",
+  "report": [
+    {
+      "tier": "low",
+      "heroes": "0",
+      "avg": 100,
+      "draws": 212,
+      "tris": 1501182,
+      "heroIds": [],
+      "heroStats": null,
+      "marks": [],
+      "errs": []
+    },
+    {
+      "tier": "high",
+      "heroes": "0",
+      "avg": 100,
+      "draws": 368,
+      "tris": 3264268,
+      "heroIds": [],
+      "heroStats": null,
+      "marks": [],
+      "errs": []
+    },
+    {
+      "tier": "ultra",
+      "heroes": "0",
+      "avg": 100,
+      "draws": 684,
+      "tris": 5451749,
+      "heroIds": [],
+      "heroStats": null,
+      "marks": [],
+      "errs": []
+    },
+    {
+      "tier": "low",
+      "heroes": "1",
+      "avg": 100,
+      "draws": 242,
+      "tris": 1533761,
+      "heroIds": [
+        "f200",
+        "flatiron",
+        "wu186"
+      ],
+      "heroStats": {
+        "built": 4,
+        "tris": 18682,
+        "failed": 0
+      },
+      "marks": [
+        "exteriors road dressing: 2600 tris, 2 draws, 23 ms in the worker",
+        "exteriors hero f200: LOD2, 2764 tris, 8 draws, 18 ms in the worker",
+        "exteriors hero flatiron: LOD2, 14498 tris, 9 draws, 73 ms in the worker",
+        "exteriors hero wu186: LOD2, 710 tris, 11 draws, 16 ms in the worker",
+        "exteriors hero wu186: LOD2, 710 tris, 11 draws, 1 ms in the worker"
+      ],
+      "errs": []
+    },
+    {
+      "tier": "high",
+      "heroes": "1",
+      "avg": 100,
+      "draws": 441,
+      "tris": 3670718,
+      "heroIds": [
+        "f200",
+        "flatiron",
+        "wu186"
+      ],
+      "heroStats": {
+        "built": 3,
+        "tris": 82586,
+        "failed": 0
+      },
+      "marks": [
+        "exteriors road dressing: 6684 tris, 3 draws, 90 ms in the worker",
+        "exteriors hero f200: LOD1, 27210 tris, 10 draws, 73 ms in the worker",
+        "exteriors hero flatiron: LOD1, 48612 tris, 13 draws, 93 ms in the worker",
+        "exteriors hero wu186: LOD1, 6764 tris, 13 draws, 39 ms in the worker"
+      ],
+      "errs": []
+    },
+    {
+      "tier": "ultra",
+      "heroes": "1",
+      "avg": 100,
+      "draws": 465,
+      "tris": 4045168,
+      "heroIds": [
+        "f200",
+        "flatiron",
+        "wu186"
+      ],
+      "heroStats": {
+        "built": 3,
+        "tris": 308954,
+        "failed": 0
+      },
+      "marks": [
+        "exteriors road dressing: 6684 tris, 3 draws, 71 ms in the worker",
+        "exteriors hero f200: LOD0, 119644 tris, 13 draws, 174 ms in the worker",
+        "exteriors hero flatiron: LOD0, 166992 tris, 16 draws, 131 ms in the worker",
+        "exteriors hero wu186: LOD0, 22318 tris, 16 draws, 127 ms in the worker"
+      ],
+      "errs": []
+    }
+  ]
+}
