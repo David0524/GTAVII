@@ -34,15 +34,15 @@ export class BoothDial extends Modal {
     this.root.innerHTML = `<div class="bd-card${v.wanted ? ' wanted' : ''}">
       <div class="bd-head"><div><b>${v.where === 'booth' ? 'Payphone' : esc(v.place ?? 'Your phone')}</b><span>${v.where === 'booth' ? `${esc(v.place ?? '')}${v.place ? ' · ' : ''}${dime ? `${Math.round(dime * 100)}¢ a call` : ''}` : 'Free from here'}</span></div><span class="a-num">${money(cash)}</span></div>
       ${this.line ? `<p class="bd-line">${esc(this.line)}</p>` : ''}
-      ${v.wanted ? '' : `<button class="bd-row bd-ch" data-k="ch"><span><b>Call in · ${esc(ch.name)}</b><small>${esc(ch.number)}</small></span><i>${ch.waiting ? `${ch.waiting} waiting` : 'Nothing waiting'}</i></button>
-      <div class="bd-list">${v.contacts.map((c, i) => `<div class="bd-c${this.open1 === c.id ? ' open' : ''}"><button class="bd-row" data-k="c" data-i="${i}"><span><b>${esc(c.name)}</b><small>${esc(c.number)}</small></span><i>${v.late && c.calls.every((x) => x.type !== 'messages') ? 'Late' : ''}</i></button>
+      ${v.wanted || !ch ? '' : `<button class="bd-row bd-ch" data-k="ch"><span><b>Call in · ${esc(ch.name)}</b><small>${esc(ch.number)}</small></span><i>${ch.waiting ? `${ch.waiting} waiting` : 'Nothing waiting'}</i></button>
+      <div class="bd-list">${v.contacts.length ? '' : '<p class="bd-none">No numbers in your book yet.</p>'}${v.contacts.map((c, i) => `<div class="bd-c${this.open1 === c.id ? ' open' : ''}"><button class="bd-row" data-k="c" data-i="${i}"><span><b>${esc(c.name)}</b><small>${esc(c.number)}</small></span><i>${v.late && c.calls.every((x) => x.type !== 'messages') ? 'Late' : ''}</i></button>
         ${this.open1 === c.id ? c.calls.map((x, j) => `<button class="bd-call${x.ready ? '' : ' no'}" data-k="x" data-i="${i}" data-j="${j}"><span>${esc(x.label)}</span><i>${x.ready ? (x.cents - dime * 100 > 0 ? money((x.cents - dime * 100) / 100) : '') : esc(x.note ?? 'Not yet')}</i></button>`).join('') : ''}</div>`).join('')}</div>`}
       <button class="bd-hang">Hang up</button></div>`;
     this.root.classList.toggle('off', off);
     const items: NavItem[] = [];
     if (v.wanted) { this.setNav([{ el: this.root.querySelector('.bd-hang') as HTMLElement, activate: () => this.hide() }]); return; }
-    const chEl = this.root.querySelector<HTMLElement>('.bd-ch')!;
-    items.push({ el: chEl, activate: () => this.dial(`${ch.name}…`, () => { const r = this.host.phone!.callIn(); this.line = r.text ?? (r.slips.length ? '' : 'Nothing for you tonight.'); if (r.slips.length) this.onSlips?.(r.slips); }) });
+    const chEl = this.root.querySelector<HTMLElement>('.bd-ch');
+    if (chEl && ch) items.push({ el: chEl, activate: () => this.dial(`${ch.name}…`, () => { const r = this.host.phone!.callIn(); this.line = r.text ?? (r.slips.length ? '' : 'Nothing for you tonight.'); if (r.slips.length) this.onSlips?.(r.slips); }) });
     this.root.querySelectorAll<HTMLElement>('.bd-row[data-k="c"]').forEach((b) => {
       const c = v.contacts[Number(b.dataset.i)];
       items.push({ el: b, activate: () => { this.open1 = this.open1 === c.id ? null : c.id; this.render(); } });

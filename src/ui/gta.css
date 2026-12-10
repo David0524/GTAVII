@@ -836,3 +836,4 @@ body.touch .u-booth .bd-row, body.touch .u-booth .bd-call, body.touch .u-booth .
 .t74-veil .vl-place { font: 500 max(15px, 2vh) var(--f-ui); }
 .t74-veil .vl-rule { display: block; width: max(120px, 12vw); height: 2px; background: rgba(233,226,208,.14); margin-top: 10px; overflow: hidden; }
 .t74-veil .vl-rule i { display: block; height: 100%; background: var(--gta-yellow, #f2c94c); transform: scaleX(.04); transform-origin: left; transition: transform .4s ease-out; }
+.u-booth .bd-none { margin: 4px 16px 8px; color: rgba(255,255,255,.6); font-style: italic; }
