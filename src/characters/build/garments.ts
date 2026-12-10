@@ -802,7 +802,7 @@ const LOOP_CAP = 0.004;
 const LOOP_CAP_OFF = typeof location !== 'undefined' && location.search.includes('noloopcap');
 /** Which body LOD a character LOD cuts its garments from. LOD 0 took the 15k body (1), whose chest detail (nipples, pectoral
  *  edges) printed through every shirt; the 7k body (2) keeps the silhouette and drops that relief (?glod0= to compare) */
-const GLOD0 = typeof location !== 'undefined' && location.search.includes('glod0=') ? +new URLSearchParams(location.search).get('glod0')! : 1;
+const GLOD0 = typeof location !== 'undefined' && location.search.includes('glod0=') ? +new URLSearchParams(location.search).get('glod0')! : 2;
 export function garmentBodyLod(lod: number) { return lod === 0 ? GLOD0 : Math.min(4, lod + 2); }
 
 /** Emits one clipped piece into the builder; returns the fields used for hiding body skin. */
