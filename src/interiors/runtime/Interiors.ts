@@ -20,7 +20,9 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
   /** engine request 9: light a cell's placed prop models from its irradiance volume (engine render/irradianceVolume.ts
    *  lightPropsByVolume); returns a disposer. When given, those cells get no cellLights point lights. */
-  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void }
+  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void;
+  /** engine Ultra SSR: the materials write the scene pass's 'metalrough' MRT slot (set only when the pass declares it) */
+  ssrMRT?: boolean }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
@@ -72,7 +74,8 @@ export class Interiors {
     // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
     const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
     this.ultra = opts.quality === 'ultra' && !phone;
-    this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra });
+    this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra, ssrMRT: opts.ssrMRT });
+    if (opts.ssrMRT) this.glass = createGlassMaterial({ ssrMRT: true });
     this.object.name = 'interiors';
     this.base = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/') + 'data/';
     this.ready = this.load();

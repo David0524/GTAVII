@@ -286,6 +286,7 @@ export function genProwCigar(c: GenCtx) {
   k.model('postcards', fA[0] + 0.02, 1.4, fA[1] + 1.4, Math.PI / 2);
   { const p = at(bl * 0.4, 0.04); k.artSlot('sign', p.x, 3.3, p.z, 2.6, 0.4, iv[0], iv[1], undefined, undefined, 'int.mad.prow_cigar_sign'); } { const a = k.art[k.art.length - 1]; if (a) a.text = 'UNANIMOUS CIGAR STORES'; }
   { const p = at(caseL * 0.5 + 0.7, 1.0); k.slot('clerk', p.x, 0, p.z, Math.atan2(iv[0], iv[1]), { hours: ['06:00', '23:00'] }); }
+  for (const [al, out] of [[caseL * 0.3 + 0.7, 2.3], [caseL * 0.8 + 0.7, 2.25]] as [number, number][]) { const p = at(al, out); k.slot('customer', p.x, 0, p.z, Math.atan2(-iv[0], -iv[1]), { hours: ['07:00', '22:00'] }); }   // two at the case, facing the clerk
   P.pendant(k, cxm, czm, H, 0.9, 2.0); P.pendant(k, (cxm + tip[0]) / 2, (czm + tip[1]) / 2, H, 0.9, 1.6);
   P.wallClock(k, fA[0] + 0.6, 3.0, fA[1] + 0.32, 0, 1);
 }

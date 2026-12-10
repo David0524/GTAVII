@@ -142,7 +142,12 @@ export async function runInteriorsTest() {
           if (view && view.d > 0.6 && params.get('backdrop') !== 'hazy') {
             const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, hh = 2 * D * Math.tan(Math.PI / 6);
             const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}.jpg`); vt.colorSpace = THREE.SRGBColorSpace;
-            const vc = new THREE.Mesh(new THREE.PlaneGeometry(hh * 16 / 9, hh), new THREE.MeshBasicMaterial({ map: vt, toneMapped: false, fog: false }));
+            // the render sits true to the 60 degree capture in the middle; the card runs on 2.6x wide and 1.8x tall with its
+            // edge pixels clamped, so grazing views out of the side bays never meet the empty sky past it
+            const SX = 2.6, SY = 1.8, vg = new THREE.PlaneGeometry(hh * 16 / 9 * SX, hh * SY), uvA = vg.getAttribute('uv') as THREE.BufferAttribute;
+            for (let q = 0; q < uvA.count; q++) uvA.setXY(q, (uvA.getX(q) - 0.5) * SX + 0.5, (uvA.getY(q) - 0.5) * SY + 0.5);
+            vt.wrapS = vt.wrapT = THREE.ClampToEdgeWrapping;
+            const vc = new THREE.Mesh(vg, new THREE.MeshBasicMaterial({ map: vt, toneMapped: false, fog: false }));
             vc.position.set(cx + nx * D, c.box[1] + 1.5, cz + nz * D); vc.lookAt(cx, c.box[1] + 1.5, cz); holder.add(vc); continue;
           }
           const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
