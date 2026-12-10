@@ -327,6 +327,19 @@ export class Kit {
     if (o.occlude ?? (Math.min(dx, dz) > 0.25 && dy > 0.3 && !o.glass)) this.occluders.push([x0, y0, z0, x1, y1, z1]);
     this.contact(x0, y0, z0, x1, y1, z1, o.glass);
   }
+  /** Sweep a 2D profile along a straight run (trim mouldings: base, crown, chair rail, counter bullnose). The profile is a
+   *  polyline of [out, y] points: `out` metres from the run along (nx, nz), `y` absolute height; each segment becomes one
+   *  quad facing away from the run's wall. Real-scale trim for Ultra (oversight 10 Dec: no box-stack trims). */
+  sweep(ax: number, az: number, bx: number, bz: number, nx: number, nz: number, prof: [number, number][], mat: Mat, raw = false) {
+    const dx = bx - ax, dz = bz - az; if (Math.hypot(dx, dz) < 0.02) return;
+    for (let i = 0; i + 1 < prof.length; i++) {
+      const [o0, y0] = prof[i], [o1, y1] = prof[i + 1], so = o1 - o0, sy = y1 - y0, sl = Math.hypot(so, sy); if (sl < 1e-4) continue;
+      // the segment's normal in the (out, up) plane, turned to face away from the wall (positive out) or up
+      let qo = sy / sl, qy = -so / sl; if (qo < 0 || (Math.abs(qo) < 1e-6 && qy < 0)) { qo = -qo; qy = -qy; }
+      if (raw) this.m.quad([ax + nx * o0, y0, az + nz * o0], [dx, 0, dz], [nx * so, sy, nz * so], [nx * qo, qy, nz * qo], mat, this.tess);   // absolute y (trimEdge)
+      else this.quad([ax + nx * o0, y0, az + nz * o0], [dx, 0, dz], [nx * so, sy, nz * so], [nx * qo, qy, nz * qo], mat);
+    }
+  }
   /** A chamfered box (Ultra): each present face inset by b toward every present neighbour, a 45-degree strip on every edge
    *  between two present faces, a triangle at every corner of three. Face UV orientation matches box(). */
   private bevelBox(mb: MeshB, lo: V3, hi: V3, b: number, f: number, mat: Mat, sh: number, t = 99) {
@@ -646,8 +659,13 @@ export class Kit {
         const segs: [number, number][] = []; for (const [c0, c1] of cut) { if (c1 < r0 || c0 > r1) continue; if (c0 > w0) segs.push([w0, Math.min(c0, r1)]); w0 = Math.max(w0, c1); } if (r1 > w0) segs.push([w0, r1]);
         for (const [q0, q1] of segs) { this.m.quad(P(q0, y0, 0.012), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, dTop, 0], [nx, 0, nz], dado, 99); this.m.quad(P(q0, y0 + dTop, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, 0.045, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + dTop + 0.045, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [-nx * 0.018, 0, -nz * 0.018], [0, 1, 0], wood, 99); }
       }
+      if (this.ultra) {   // Ultra: a real ogee base with a quarter-round shoe at the floor (oversight: no box-stack trims)
+        const a = P(r0, 0, 0), b = P(r1, 0, 0), Y = (v: number) => y0 + v;
+        this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0.034, Y(0)], [0.031, Y(0.008)], [0.025, Y(0.014)], [t, Y(0.017)], [t, Y(bh - 0.045)], [0.017, Y(bh - 0.035)], [0.019, Y(bh - 0.022)], [0.012, Y(bh - 0.01)], [0.005, Y(bh - 0.003)], [0, Y(bh)]], wood, true);
+      } else {
       this.m.quad(P(r0, y0, t), [dx * len, 0, dz * len], [0, bh, 0], [nx, 0, nz], wood, 99);
       this.m.quad(P(r0, y0 + bh, t), [dx * len, 0, dz * len], [-nx * t, 0, -nz * t], [0, 1, 0], wood, 99);
+      }
     }
     // door casings: two jambs and a head, 9 cm wide, proud of the wall
     for (const [d0, d1, dh] of doors) {
@@ -660,10 +678,13 @@ export class Kit {
     if (this.rich) {
       const run = (y: number) => { const out: [number, number][] = []; let w0 = 0; const cut = op.filter((q) => q.y0 - y0 < y + 0.06 && q.y1 - y0 > y - 0.02).map((q) => [q.s0 - 0.1, q.s1 + 0.1]).sort((a, b) => a[0] - b[0]); for (const [c0, c1] of cut) { if (c0 > w0) out.push([w0, c0]); w0 = Math.max(w0, c1); } if (L > w0) out.push([w0, L]); return out.filter(([a, b]) => b - a > 0.15); };
       // chair rail at 0.9 m (skipped where a dado already carries one), broken at doors and low windows
-      if (!dado) for (const [q0, q1] of run(0.9)) { const ln = q1 - q0; this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [0, 0.055, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + 0.935, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, 1, 0], wood, 99); this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, -1, 0], wood, 99); }
+      if (!dado && this.ultra) for (const [q0, q1] of run(0.9)) { const a = P(q0, 0, 0), b = P(q1, 0, 0), Y = (v: number) => y0 + v; this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0, Y(0.875)], [0.012, Y(0.88)], [0.022, Y(0.892)], [0.026, Y(0.905)], [0.022, Y(0.918)], [0.012, Y(0.93)], [0, Y(0.937)]], wood, true); }
+      else if (!dado) for (const [q0, q1] of run(0.9)) { const ln = q1 - q0; this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [0, 0.055, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + 0.935, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, 1, 0], wood, 99); this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, -1, 0], wood, 99); }
       // stepped cornice: a frieze band, a projecting moulding and a top fillet (in the wall's colour, lighter)
       const cm: Mat = { ...wm, c: [Math.min(1, wm.c[0] * 1.12), Math.min(1, wm.c[1] * 1.12), Math.min(1, wm.c[2] * 1.1)], wear: 0.2 } as Mat;
-      for (const [q0, q1] of run(y1 - y0 - 0.12)) { const ln = q1 - q0;
+      if (this.ultra) for (const [q0, q1] of run(y1 - y0 - 0.12)) { const a = P(q0, 0, 0), b = P(q1, 0, 0);   // a stepped crown: frieze fillet, bed moulding, cove, crown fillet
+        this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0, y1 - 0.2], [0.012, y1 - 0.196], [0.015, y1 - 0.11], [0.03, y1 - 0.102], [0.046, y1 - 0.088], [0.06, y1 - 0.065], [0.07, y1 - 0.038], [0.078, y1 - 0.02], [0.084, y1 - 0.008], [0.086, y1]], cm, true); }
+      else for (const [q0, q1] of run(y1 - y0 - 0.12)) { const ln = q1 - q0;
         this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);
         this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [-nx * 0.015, 0, -nz * 0.015], [0, -1, 0], cm, 99);
         this.m.quad(P(q0, y1 - 0.1, 0.06), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);

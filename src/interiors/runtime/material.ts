@@ -142,7 +142,7 @@ const film = Fn(([q, t]: [N, N]) => {
   return vec3(lum).mul(vec3(1.0, 0.96, 0.88)).mul(filmUniforms.play).add(float(1).sub(filmUniforms.play).mul(0.035));   // stopped: a dark screen
 });
 
-function albedoNode() {
+function albedoNode(ultra = false) {
   const base = attribute('color', 'vec3');
   const uvA = attribute('uv', 'vec2');
   const pat = attribute('pat', 'vec4');
@@ -361,7 +361,7 @@ function albedoNode() {
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
-      [5, 'marble_beige', 1.4, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 1.4, 1, () => variant.greaterThan(2.5)],
+      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 2.6, 1, () => variant.greaterThan(2.5)],
       [6, 'wallpaper_base', 1.0, 0, null], [0, 'enamel_paint', 1.5, 0, null], [14, 'vinyl_shiny', 0.3, 0, null],
       [13, 'metal_chrome', 0.6, 0, null], [13, 'metal_brass', 0.6, 0, () => c.r.greaterThan(c.b.mul(1.3))],   // warm-tinted chrome is the kit's brass
     ];
@@ -372,7 +372,13 @@ function albedoNode() {
       layer = select(cond, float(li), layer); tile = select(cond, float(t), tile); mode = select(cond, float(md), mode);
     }
     If(layer.greaterThanEqual(0), () => {
-      const tuv = uvv.div(tile);
+      // Ultra marble (oversight 10 Dec: "pale and low-contrast; check the slabs"): cut into 1.2 x 0.75 m slabs, each sampling
+      // its own region of the scan (no two neighbours repeat their veins), with a fine dark seam between slabs
+      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)) : null;
+      const slab = vec2(1.2, 0.75), slabId = floor(uvv.div(slab)), slabF = fract(uvv.div(slab));
+      const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
+      const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
+      const seam = ultra ? select(isMarble!, float(1).sub(float(1).sub(smoothstep(0.0015, 0.0045, seamD)).mul(0.45)), float(1)) : float(1);
       const a = texture(albedoArray, tuv).depth(layer).rgb;
       const meanS = texture(meanTex, vec2(layer.add(0.5).div(SLOTS.length), 0.5)).rgb;
       const mean = pow(max(meanS, vec3(0.02)), vec3(2.2));
@@ -384,9 +390,9 @@ function albedoNode() {
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
-      const tz = select(variant.greaterThan(1.5), float(1.0), select(variant.greaterThan(0.5), float(0.6), float(1.55)));   // marble variants (Ultra scans) at their own contrast
+      const tz = select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
-      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
+      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -427,7 +433,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const lightAttr = attribute('light', 'vec4'), uv2 = o.lightmap ? attribute('uv2', 'vec2') : null;
   const light = o.lightmap && uv2 ? select(uv2.x.greaterThanEqual(0), texture(o.lightmap, uv2), lightAttr) : lightAttr;
   const pat = attribute('pat', 'vec4');
-  const albedo = albedoNode();
+  const albedo = albedoNode(!!o.ultra);
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'
   const fl = float(1).sub(flick.mul(abs(sin(time.mul(23))).mul(sin(time.mul(3.7)).mul(0.5).add(0.5)).mul(0.5)));
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
@@ -446,7 +452,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   if (o.ultra) {
     const uvU = attribute('uv', 'vec2'), idU = floor(pat.x.add(0.5)), varU = floor(pat.y.add(0.0005)), cU = attribute('color', 'vec3');
     const G: [string, number, number, () => N][] = [   // slot, tile (m), sheen strength, condition
-      ['marble_beige', 1.4, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 1.4, 0.55, () => idU.equal(5).and(varU.greaterThan(2.5))],
+      ['marble_beige', 2.6, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 2.6, 0.55, () => idU.equal(5).and(varU.greaterThan(2.5))],
       ['vinyl_shiny', 0.3, 0.32, () => idU.equal(14)], ['enamel_paint', 1.5, 0.16, () => idU.equal(0)], ['wallpaper_base', 1.0, 0.04, () => idU.equal(6)],
       ['metal_chrome', 0.6, 0.6, () => idU.equal(13)], ['metal_brass', 0.6, 0.6, () => idU.equal(13).and(cU.r.greaterThan(cU.b.mul(1.3)))],
     ];

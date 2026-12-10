@@ -156,6 +156,11 @@ export function counter(k: Kit, f: Frame, len: number, o: { h?: number; d?: numb
   pbox(k, f, 0, 0.12, 0, len, h - 0.04, d, o.front ?? M.formicaRed, { collide: 'cover' });
   pbox(k, f, -0.03, h - 0.04, -oh, len + 0.03, h, d + 0.02, o.top ?? M.formicaCream);
   pbox(k, f, -0.03, h - 0.07, -oh, len + 0.03, h - 0.04, -oh + 0.025, M.chrome, { occlude: false });
+  if (k.ultra) {   // Ultra: a half-round chrome edge banding along the top's front (oversight: real trim profiles)
+    const [ax, az] = toWorld(f, -0.03, -oh), [bx, bz] = toWorld(f, len + 0.03, -oh), [cx, cz] = toWorld(f, 0, -oh - 1), nx = cx - toWorld(f, 0, -oh)[0], nz = cz - toWorld(f, 0, -oh)[1];
+    const r = 0.022, yc = h - 0.03, prof: [number, number][] = []; for (let q = 0; q <= 8; q++) { const t = -Math.PI / 2 + (q / 8) * Math.PI; prof.push([r * Math.cos(t), yc + r * Math.sin(t)]); }
+    k.sweep(ax, az, bx, bz, nx, nz, prof, M.chrome);
+  }
 }
 export function register(k: Kit, f: Frame, y: number) {
   // mechanical cash register: a stepped chrome-and-enamel body with a key bank and pop-up flags
