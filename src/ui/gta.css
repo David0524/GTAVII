@@ -839,3 +839,15 @@ body.touch .u-booth .bd-row, body.touch .u-booth .bd-call, body.touch .u-booth .
 .u-booth .bd-none { margin: 4px 16px 8px; color: rgba(255,255,255,.6); font-style: italic; }
 /* board 17: on a phone the dial ends before the police meter top right (they met at "$63.90 Searching") */
 body.touch .u-booth .bd-card { width: min(440px, 52vw) !important; }
+
+/* ---------------------------------------------------------------- the period minimap (oversight, board 17): a plate cut from a
+   1974 street guide, not a web card. Square corners, a thin printed keyline inside a dark bleed, the health and wind bars
+   in muted inks (a faded green, slate), red only when it's bad, and north as a printed compass tick, not a pill. */
+.u-hud .t74-minimap { border-radius: 0 !important; box-shadow: 0 0 0 1px rgba(12,11,9,.85), 0 2px 10px rgba(0,0,0,.35) !important; }
+.u-hud .t74-minimap::after { content: ''; position: absolute; inset: 3px; border: 1px solid rgba(236,228,208,.55); pointer-events: none; z-index: 3; }
+.u-hud .u-bars { background: rgba(14,13,11,.78) !important; gap: 4px !important; padding: 3px 4px !important; height: 5px !important; }
+.u-hud .u-bars i { background: rgba(236,228,208,.12) !important; box-shadow: none !important; }
+.u-hud .u-bars .hp b { background: #7f9a6a !important; } .u-hud .u-bars .st b { background: #7d8ea0 !important; }
+.u-hud .u-bars.low .hp b { background: #b4483a !important; }
+.u-hud .t74-mm-n { background: none !important; border-radius: 0 !important; padding: 0 !important; color: #ece4d0 !important; font: 800 max(10px, 1.3vh) var(--f-ui) !important; text-shadow: 0 0 2px #000, 0 0 1px #000 !important; }
+.u-hud .t74-mm-n::before { content: ''; display: block; width: 0; height: 0; margin: 0 auto 1px; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-bottom: 6px solid #ece4d0; filter: drop-shadow(0 0 1px #000); }
