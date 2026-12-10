@@ -43,9 +43,9 @@ export class Interiors {
   readonly ready: Promise<void>;
   index!: IndexFile;
   private units = new Map<string, { b: BuildingIdx; u: UnitRec }>();
-  private byChunk = new Map<string, { b: BuildingIdx; u: UnitRec }[]>();
-  private doorCache = new Map<string, DoorRec[]>();
-  private facadeByChunk = new Map<string, BuildingIdx[]>();
+  private byChunk = new Map<number, { b: BuildingIdx; u: UnitRec }[]>();
+  private doorCache = new Map<number, DoorRec[]>();
+  private facadeByChunk = new Map<number, BuildingIdx[]>();
   private live = new Map<string, Live>();
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
@@ -80,11 +80,11 @@ export class Interiors {
     const w = (await (await fetch(this.base + 'interiors/index.json')).json()) as WireIndex;
     this.index = decodeIndex(w, (k) => (KINDS as Record<string, { hours?: [string, string] }>)[k]?.hours);
     try { const cj = (await (await fetch(this.base + 'interiors/collectibles.json')).json()) as { byUnit: Record<string, { id: string; hint: string; near?: string }[]>; tellsByUnit?: Record<string, { tell: string; key: string }[]> }; this.collect = cj.byUnit ?? {}; this.tells = cj.tellsByUnit ?? {}; } catch { this.collect = {}; this.tells = {}; }
-    for (const b of this.index.buildings) if (b.facadeDoors.length) { const fd = b.facadeDoors[0]; const key = `${Math.floor(fd.x / 200)}_${Math.floor(fd.z / 200)}`; (this.facadeByChunk.get(key) ?? this.facadeByChunk.set(key, []).get(key)!).push(b); }
+    for (const b of this.index.buildings) if (b.facadeDoors.length) { const fd = b.facadeDoors[0]; const key = ckey(Math.floor(fd.x / 200), Math.floor(fd.z / 200)); (this.facadeByChunk.get(key) ?? this.facadeByChunk.set(key, []).get(key)!).push(b); }
     for (const b of this.index.buildings) for (const u of b.units) {
       this.units.set(u.id, { b, u });
       const ci = Math.floor((u.ox + u.ux * u.door.t) / 200), cj = Math.floor((u.oz + u.uz * u.door.t) / 200);
-      const key = `${ci}_${cj}`; (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
+      const key = ckey(ci, cj); (this.byChunk.get(key) ?? this.byChunk.set(key, []).get(key)!).push({ b, u });
     }
     const n = Math.max(1, Math.min(this.opts.workers ?? (this.opts.quality === 'low' ? 1 : 2), (navigator.hardwareConcurrency || 4) - 1));
     for (let k = 0; k < n; k++) {
@@ -96,7 +96,7 @@ export class Interiors {
 
   // ------------------------------------------------------------------ contract
   doorsForChunk(i: number, j: number): readonly DoorRec[] {
-    const key = `${i}_${j}`; let d = this.doorCache.get(key);
+    const key = ckey(i, j); let d = this.doorCache.get(key);   // numeric: nearestDoor calls this 9x a query (perf 10 Dec)
     if (!d) {
       d = (this.byChunk.get(key) ?? []).map(({ b, u }) => unitDoor(u, b));
       for (const b of this.facadeByChunk.get(key) ?? []) b.facadeDoors.forEach((fd, k) => d!.push(facadeDoorRec(fd, b, k)));
@@ -129,7 +129,7 @@ export class Interiors {
     // 1. stream: units whose door is within STREAM_IN of the player (nearby chunks only)
     const ci = Math.floor(player.x / 200), cj = Math.floor(player.z / 200);
     const want: { id: string; d: number }[] = [];
-    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.byChunk.get(`${a}_${c}`) ?? []) {
+    for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.byChunk.get(ckey(a, c)) ?? []) {
       const dx = u.ox + u.ux * u.door.t - player.x, dz = u.oz + u.uz * u.door.t - player.z;
       const d = streamRank(u, b, player, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
       if (d < STREAM_IN) want.push({ id: u.id, d });
@@ -357,18 +357,29 @@ export class Interiors {
    * Engine: call once behind the period card, `await interiors.warmup(renderer, camera, scene)`, in place of the
    * ultraInteriorMaterial stand-in. Stand-ins sit 10 km under the street and are removed afterwards.
    */
-  async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
-    const t0 = performance.now(), g = new THREE.BufferGeometry(), a = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
+  /** engine's warm-up framework (render/warmup.ts registerWarmup('interiors', (g) => interiors.warmProvider(g))): one
+   *  cell/door mesh, one glass pane and one sun patch on the shared materials, drawn for real by the title warm pass */
+  warmProvider(group: THREE.Group): () => void {
+    const { grp, dispose } = this.standIns(); group.add(grp);
+    return () => { group.remove(grp); dispose(); };
+  }
+  private standIns() {
+    const g = new THREE.BufferGeometry(), a = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1e4, 0, 1, -1e4, 0, 0, -1e4, 1]), 3));
     for (const [k, n] of [['normal', 3], ['color', 3], ['uv', 2], ['pat', 4], ['light', 4]] as const) g.setAttribute(k, a(n));
     if (this.ultra) g.setAttribute('uv2', a(2));
+    g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    for (const [m, order] of [[this.mat, 0], [this.glass, 2], [(this.sunMat ??= createSunMaterial()), 1]] as [THREE.Material, number][]) {
-      const me = new THREE.Mesh(g, m); me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
+    for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
+      const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
+    return { grp, dispose: () => g.dispose() };
+  }
+  async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
+    const t0 = performance.now(), { grp, dispose } = this.standIns();
     scene.add(grp);
-    try { await renderer.compileAsync(grp, camera, scene); } finally { scene.remove(grp); g.dispose(); }
+    try { await renderer.compileAsync(grp, camera, scene); } finally { scene.remove(grp); dispose(); }
     return performance.now() - t0;
   }
   /** Build any unit on the worker pool (gallery and tools: the main thread never runs the generator or the bake). */
@@ -655,6 +666,8 @@ function releaseOnDraw(mesh: THREE.Mesh, owner: { [k: string]: unknown } | null,
   } as THREE.Object3D['onAfterRender'];
 }
 const EMPTY_F32 = new Float32Array(0), EMPTY_U32 = new Uint32Array(0);
+/** chunk (i, j) as one number for the per-chunk maps (no string per lookup) */
+const ckey = (i: number, j: number) => (i + 512) * 1024 + (j + 512);
 function geom(m: MeshArrays, uv2 = false) {
   const g = new THREE.BufferGeometry();
   if (uv2) g.setAttribute('uv2', new THREE.BufferAttribute(m.uv2 ?? new Float32Array((m.position.length / 3) * 2).fill(-1), 2));

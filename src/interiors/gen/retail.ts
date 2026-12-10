@@ -5,7 +5,14 @@
  */
 import { M, tint } from '../kit/materials';
 import * as P from '../kit/props';
-import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom } from './common';
+import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath } from './common';
+/** A run along side wall `side`, `depth` deep, that should start `along0` from the front: pushed behind the street door's
+ *  path when its band stands in it (doorway rule). Returns [frame along, length] for wallFrame (x1 counts from the back). */
+function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number, len: number): [number, number] {
+  const wx = side === 'x0' ? s.x0 : s.x1; if (!inDoorPath(s, wx, wx + (side === 'x0' ? depth : -depth))) return [along0, len];
+  const front = Math.max(s.z0 + along0, doorPath(s).z), cut = front - (s.z0 + along0);
+  return side === 'x0' ? [front - s.z0, Math.max(0.4, len - cut)] : [along0, Math.max(0.4, len - cut)];
+}
 import { wallFrame } from './food';
 import type { ShopKind } from '../catalog';
 
@@ -120,9 +127,9 @@ export function genTailor(c: GenCtx) {
   const { k, r } = c; const s = shopShell(c, 'tailor'); shopLights(c, s);
   const side = frontCounter(c, s, Math.min(2.4, s.z1 - s.z0 - 3), { front: M.panelingLight });
   const D = s.z1 - s.z0;
-  for (let q = 0; q < r.int(1, 3); q++) P.dressForm(k, (s.x0 + s.x1) / 2 + r.range(-0.5, 0.5), s.z0 + 1.0 + q * 0.6);
+  for (let q = 0; q < r.int(1, 3); q++) { const fx = (s.x0 + s.x1) / 2 + r.range(-0.5, 0.5); P.dressForm(k, fx, (inDoorPath(s, fx - 0.25, fx + 0.25) ? doorPath(s).z + 0.3 : s.z0 + 1.0) + q * 0.6); }
   P.sewingMachine(k, { x: (s.x0 + s.x1) / 2, z: s.z1 - 1.0, yaw: 0 });
-  P.rollingRack(k, wallFrame(s, opp(side), 1.0, 0.35), Math.min(2.5, D - 2), 0.7);
+  { const [ra, rl] = runClear(s, opp(side), 0.65, 1.0, Math.min(2.5, D - 2)); P.rollingRack(k, wallFrame(s, opp(side), ra, 0.35), rl, 0.7); }
   P.mirror(k, wallFrame(s, opp(side), D - 0.8, 0), 0.6, 1.6, 0.3);
   // fitting curtain booth in the corner
   const fx = side === 'x1' ? s.x0 : s.x1 - 1.0;
@@ -138,11 +145,11 @@ export function genNewsstand(c: GenCtx) {
   const D = s.z1 - s.z0;
   const side = frontCounter(c, s, Math.min(2.6, D - 3), { glass: 'candy' });
   // magazine rack (stepped) down the other wall, newspaper piles by the door, soda fountain or cooler at the back
-  const mf = wallFrame(s, opp(side), 1.0, 0.5);
-  for (let t = 0; t < 5; t++) P.pbox(k, mf, 0, 0.5 + t * 0.32, 0.4 - t * 0.08, D - 2, 0.53 + t * 0.32, 0.5 - t * 0.08, M.woodDark, { occlude: false });
-  for (let a = 0.05; a < D - 2.1; a += 0.24) for (let t = 0; t < 5; t++) P.pbox(k, mf, a, 0.53 + t * 0.32, 0.38 - t * 0.08, a + 0.21, 0.53 + t * 0.32 + 0.28, 0.4 - t * 0.08, r.pick([M.newsprint, tint(M.newsprint, '#b2302a'), tint(M.newsprint, '#e3a92a'), tint(M.newsprint, '#3c4a63'), M.sign]), { occlude: false });
-  P.pbox(k, mf, 0, 0, 0, D - 2, 0.5, 0.5, M.woodDark, { collide: 'cover' });
-  for (let q = 0; q < 3; q++) k.box(s.doorX - 0.9 + q * 0.4, 0, s.z0 + 0.4, s.doorX - 0.6 + q * 0.4, 0.2 + r.range(0, 0.25), s.z0 + 0.8, M.newsprint, { collide: q === 0 });
+  const [ma, ml] = runClear(s, opp(side), 0.5, 1.0, D - 2), mf = wallFrame(s, opp(side), ma, 0.5);
+  for (let t = 0; t < 5; t++) P.pbox(k, mf, 0, 0.5 + t * 0.32, 0.4 - t * 0.08, ml, 0.53 + t * 0.32, 0.5 - t * 0.08, M.woodDark, { occlude: false });
+  for (let a = 0.05; a < ml - 0.1; a += 0.24) for (let t = 0; t < 5; t++) P.pbox(k, mf, a, 0.53 + t * 0.32, 0.38 - t * 0.08, a + 0.21, 0.53 + t * 0.32 + 0.28, 0.4 - t * 0.08, r.pick([M.newsprint, tint(M.newsprint, '#b2302a'), tint(M.newsprint, '#e3a92a'), tint(M.newsprint, '#3c4a63'), M.sign]), { occlude: false });
+  P.pbox(k, mf, 0, 0, 0, ml, 0.5, 0.5, M.woodDark, { collide: 'cover' });
+  for (let q = 0; q < 3; q++) k.box(s.doorX - 0.9 + q * 0.4, 0, s.z0 + 0.4, s.doorX - 0.6 + q * 0.4, 0.2 + r.range(0, 0.25), s.z0 + 0.8, M.newsprint, { collide: q === 0 && !inDoorPath(s, s.doorX - 0.9, s.doorX - 0.6) });
   if (D > 6) { P.counter(k, wallFrame(s, 'z1', 0.3, 1.5), Math.min(3, s.x1 - s.x0 - 0.6), { top: M.formicaCream, front: M.formicaRed }); P.stoolsAlong(k, s.x0 + 0.6, s.z1 - 1.9, Math.min(s.x1 - 0.5, s.x0 + 3), 0.6); k.slot('soda_jerk', s.x0 + 1.5, 0, s.z1 - 0.8, Math.PI); }
   backRoom(c, s, 'storage');
 }
@@ -153,11 +160,11 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
   const side: 'x0' | 'x1' = s.doorX < (s.x0 + s.x1) / 2 ? 'x1' : 'x0';
   if (kind !== 'garment_showroom') frontCounter(c, s, 1.8, { glass: kind === 'fur_showroom' ? 'jewelry' : undefined });
   // racks: rows in the middle, folded goods on wall shelves, mirror + fitting room
-  for (let z = s.z0 + 2.4; z < s.z1 - 1.6; z += 1.6) {
+  for (let z = Math.max(s.z0 + 2.4, doorPath(s).z + 0.35); z < s.z1 - 1.6; z += 1.6) {
     const n = Math.max(1, Math.floor((W - 1.8) / 1.8));
     for (let q = 0; q < n; q++) P.rollingRack(k, { x: s.x0 + 0.9 + q * 1.8, z, yaw: 0 }, 1.4, kind === 'fur_showroom' ? 0.6 : 0.85);
   }
-  P.shelves(k, wallFrame(s, opp(side), 1.0, 0.45), D - 2.2, { goods: kind === 'clothing' ? 'folded' : 'folded', h: 2.2, levels: 5, d: 0.42 });
+  { const [sa, sl] = runClear(s, opp(side), 0.45, 1.0, D - 2.2); P.shelves(k, wallFrame(s, opp(side), sa, 0.45), sl, { goods: 'folded', h: 2.2, levels: 5, d: 0.42 }); }
   P.mirror(k, wallFrame(s, 'z1', W / 2 - 0.4, 0), 0.8, 1.7, 0.25);
   if (kind === 'garment_showroom' || kind === 'fur_showroom') {
     // salesman's desk, armchairs for buyers, a dress form

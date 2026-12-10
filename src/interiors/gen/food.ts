@@ -6,7 +6,7 @@
 import { M, tint } from '../kit/materials';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
-import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom } from './common';
+import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath } from './common';
 import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
 
@@ -38,7 +38,8 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
   const counterFrontX = wallX + sx * (backD + aisle + 0.62);
   // stools
   const stoolX = counterFrontX + sx * 0.42;
-  for (let z = zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
+  // stools start behind the street door's path when their row stands in it (doorway rule)
+  for (let z = inDoorPath(s, stoolX - 0.22, stoolX + 0.22) ? Math.max(zStart + 0.45, doorPath(s).z + 0.22) : zStart + 0.45; z < zEnd - 0.3; z += isBar ? 0.66 : 0.6) {
     P.stool(k, stoolX, z, o.seat, isBar ? 0.78 : 0.72);
     if (r.chance(0.35)) k.slot('customer_counter', stoolX, 0, z, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
   }
@@ -245,7 +246,8 @@ export function genBar(c: GenCtx) {
   }
   // pool table in a deep room, cigarette machine and payphone, jukebox
   if (s.z1 - s.z0 > 11 && W > 4.6) { P.poolTable(k, { x: (s.x0 + s.x1) / 2 + inward * 0.4, z: s.z1 - 2.2, yaw: 0 }); P.pendant(k, (s.x0 + s.x1) / 2 + inward * 0.4, s.z1 - 2.2, s.H, 1.2, 1.2, M.enamelGreen); k.slot('pool_player', (s.x0 + s.x1) / 2, 0, s.z1 - 0.9, 0); }
-  P.cigaretteMachine(k, wallFrame(s, side === 'x1' ? 'x0' : 'x1', 0.9, 0.3));
+  { const os = side === 'x1' ? 'x0' : 'x1', wx = os === 'x0' ? s.x0 : s.x1, blocks = inDoorPath(s, wx, wx + (os === 'x0' ? 0.6 : -0.6));   // off the door's path
+    P.cigaretteMachine(k, wallFrame(s, os, os === 'x0' ? (blocks ? doorPath(s).z + 0.4 - s.z0 : 0.9) : 0.9, 0.3)); }
   P.payphone(k, wallFrame(s, 'z1', side === 'x1' ? 0.5 : W - 1.0, 0));
   P.jukebox(k, wallFrame(s, side === 'x1' ? 'x0' : 'x1', (s.z1 - s.z0) * 0.6, 0.32));
   // window neon: generic script and a "BAR" block
