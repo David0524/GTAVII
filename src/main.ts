@@ -36,7 +36,7 @@ import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
-import { createGunplayFx } from './engine/GunplayFx';
+import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { Storefronts } from './world/Storefronts';
 import { HorseViews } from './vehicles/horse/HorseViews';
@@ -279,6 +279,8 @@ async function main() {
   const surfaceAt = (x: number, z: number) => { const top = heightAt(x, z) + 0.75, d = physics.ray(x, top, z, 0, -1, 0, 1.5); return d === null ? heightAt(x, z) + SIDEWALK_H : top - d; };
   let groundItems: ReturnType<typeof createGroundItems> | null = null;
   let gunFx: ReturnType<typeof createGunplayFx> | null = null, lightsOnLevel = 0;
+  // gunplay's flash/fire lights join the scene now, before the first warm pass, so the light set never changes in play
+  const fxLights = gunplayLights(scene, quality.name);
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
@@ -474,7 +476,9 @@ async function main() {
   if (world.interiorCuts) void afterTitle.then(async () => {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
-      lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol) });
+      lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),
+      // glTF props (interiors 07402fea): Medium and up for now; Low stays on the procedural props until PERF's heap gate passes
+      propModels: quality.name !== 'low' && params.get('props') !== '0' });
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
     // and leaves by its street doors; the crowd renderer draws occupants with the street peds
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
@@ -691,6 +695,13 @@ async function main() {
   // innerWidth and no follow-up event, leaving a portrait-width frame on a landscape screen (bug report
   // 2026-11-26, iPhone landscape: 3D covered the left ~45% only).
   const view = renderer.domElement; view.classList.add('t74-view');
+  // a lost GPU context leaves a black world under a live DOM HUD with no page error (UI's period board 2026-12-10, iPhone
+  // SwiftShader): say so in the load marks, the console and __T74.contextLost
+  let contextLost: { at: number; restored?: number; reason?: string } | null = null;
+  view.addEventListener('webglcontextlost', () => { contextLost = { at: performance.now() }; loadReport.mark('webgl-context-lost'); console.error('[T74] WebGL context lost: the world stops drawing'); });
+  view.addEventListener('webglcontextrestored', () => { if (contextLost) contextLost.restored = performance.now(); loadReport.mark('webgl-context-restored'); });
+  const dev = (renderer as unknown as { backend?: { device?: { lost?: Promise<{ reason: string; message: string }> } } }).backend?.device;
+  void dev?.lost?.then((i) => { contextLost = { at: performance.now(), reason: `${i.reason}: ${i.message}` }; loadReport.mark('webgpu-device-lost'); console.error('[T74] WebGPU device lost', i); });
   let lastW = 0, lastH = 0, lastDpr = 0, lastFov = -1;
   const onResize = (force = false) => {
     const w = view.clientWidth || window.innerWidth, h = view.clientHeight || window.innerHeight;
@@ -802,7 +813,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -1550,7 +1561,7 @@ async function main() {
     }
     prof.mark('missions+companions+parked');
     guard.run('combatants', () => combatants?.update(dt));
-    if (!gunFx && gp) { gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
+    if (!gunFx && gp) { gunFx = createGunplayFx({ lights: fxLights, scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('gun fx', () => gunFx?.update(dt));
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());

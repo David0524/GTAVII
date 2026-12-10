@@ -137,7 +137,16 @@ class Decals {
   get count() { return this.items.length; }
 }
 
-export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Camera; gameplay: GameplayFxLike; quality: Quality; ground: (x: number, z: number) => number; daylight: () => number }) {
+/** The FX light pool (Low: none). The engine adds it to the scene at boot, before any warm pass, at intensity 0 and
+ *  never hidden: lights joining later change the scene's light set, and every lit program in view re-keys and relinks
+ *  (vehicles 2026-12-10: 21 links, 17-19 s at the first carjack on High, from these two lights). */
+export function gunplayLights(parent: THREE.Object3D, q: Quality): THREE.PointLight[] {
+  const n = q === 'ultra' || q === 'high' ? 2 : q === 'medium' ? 1 : 0, out: THREE.PointLight[] = [];
+  for (let i = 0; i < n; i++) { const l = new THREE.PointLight(0xffb060, 0, 9, 2); l.castShadow = false; l.name = `gunplay-fx-light-${i}`; parent.add(l); out.push(l); }
+  return out;
+}
+
+export function createGunplayFx(o: { lights?: THREE.PointLight[]; scene: THREE.Scene; camera: () => THREE.Camera; gameplay: GameplayFxLike; quality: Quality; ground: (x: number, z: number) => number; daylight: () => number }) {
   const g = o.gameplay, q = o.quality, low = q === 'low';
   const group = new THREE.Group(); group.name = 'gunplay-fx'; o.scene.add(group);
   /** unlit particles and decals follow the light: full at noon, dim at night (lit FX — flash, sparks, flames — don't) */
@@ -147,8 +156,8 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
 
   // light pool: muzzle flashes take priority, fires use what's idle
   const lights: { l: THREE.PointLight; t: number; peak: number; fire: string | null }[] = [];
-  const nLights = q === 'ultra' || q === 'high' ? 2 : q === 'medium' ? 1 : 0;
-  for (let i = 0; i < nLights; i++) { const l = new THREE.PointLight(0xffb060, 0, 9, 2); l.castShadow = false; group.add(l); lights.push({ l, t: 0, peak: 0, fire: null }); }
+  // the engine's boot pool when given (gunplayLights: in the scene before the first warm pass), else made here
+  for (const l of o.lights ?? gunplayLights(group, q)) lights.push({ l, t: 0, peak: 0, fire: null });
   const flashLight = (at: V3, peak: number) => {
     const s = lights.find((x) => x.t <= 0 && !x.fire) ?? lights.find((x) => x.t <= 0) ?? lights[0];
     if (!s) return;
