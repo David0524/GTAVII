@@ -5,7 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { ensureDamageMorphs, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -266,7 +266,7 @@ export class Vehicle implements Lightable {
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
-    ensureDamageMorphs(asset); // physics cars can be damaged: their panels get the zone morphs (once per asset)
+    holdAsset(asset); // physics cars can be damaged: their panels get the zone morphs (baked once per asset, freed with the last car)
     const save = init.save;
     this.id = save?.id ?? init.id ?? `veh${nextId++}`;
     this.modelId = spec.id;
@@ -1581,10 +1581,12 @@ export class Vehicle implements Lightable {
    */
   setHero(on: boolean): boolean {
     if (on === !!this.hero) return true;
+    const old = this.hero;
     if (on) {
       // never generate on the frame: use the mesh only once the worker has delivered it
       const ready = heroModelIfReady(this.asset.spec, this.variant);
       if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
+      holdHero(ready);
       this.hero = ready;
     } else this.hero = null;
     // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
@@ -1613,6 +1615,7 @@ export class Vehicle implements Lightable {
     this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
     if (!this.dentJobs.length) deforming.delete(this);
     this.refreshDamage(true);
+    if (old) releaseHero(old); // after the swap: our meshes are off it
     return true;
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
@@ -2046,7 +2049,12 @@ export class Vehicle implements Lightable {
     shardsFor(this.scene).release(this);
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
     for (const m of this.streaks) m.removeFromParent();
-    if (keepGpu) { this.physics.dispose(); this.listeners.clear(); return; }
+    // drop three's render objects for every mesh of ours now (a removed mesh's stay until GC, holding its node
+    // graphs and bindings), then let go of the shared asset and hero meshes
+    this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } releaseAsset(this.asset); };
+    if (keepGpu) { releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
@@ -2060,6 +2068,7 @@ export class Vehicle implements Lightable {
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
     this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();
+    releaseShared();
     this.physics.dispose();
     this.listeners.clear();
   }

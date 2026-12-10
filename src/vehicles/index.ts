@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf, setHeroDensity, requestHeroModel } from './assets';
+import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets } from './assets';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -269,8 +269,13 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         // releases a pipeline the moment its last render object goes, and a geometry swap (hero promotion, dent copy,
         // LOD) disposes the old render object before making the new one: an unpinned pipeline was relinked right there.
         if (pipes) for (const [k, pl] of pipes) if (!before.has(k)) { pl.usedTimes++; if (pl.vertexProgram) pl.vertexProgram.usedTimes++; if (pl.fragmentProgram) pl.fragmentProgram.usedTimes++; }
-        for (const c of cars) c.dispose(true);
-        for (const b of bikes) b.dispose(true);
+        // then free it all (the pipelines stay): every car and bike disposed in full, so the per-car geometries,
+        // materials and render objects go, and the shared assets' damage morphs are dropped unless a live car holds
+        // them (releaseAsset); anything left in the room (shard pools, effect sprites) loses its render objects too
+        for (const c of cars) c.dispose();
+        for (const b of bikes) b.dispose();
+        room.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+        releaseIdleAssets();
         room.removeFromParent();
         world.free();
       };

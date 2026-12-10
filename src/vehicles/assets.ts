@@ -124,8 +124,51 @@ export function ensureDamageMorphs(a: ModelAsset) {
   if (morphed.has(a)) return;
   morphed.add(a);
   const l = a.lod0, seed = strHash(a.spec.id) % 97;
-  for (const g of [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null]) if (g) addDamageMorphs(g, l, seed);
+  for (const g of panels(l)) addDamageMorphs(g, l, seed);
 }
+const panels = (l: GeneratedModel) => [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null].filter((g): g is THREE.BufferGeometry => !!g);
+
+// ---- who holds the morphed meshes: an asset's zone morphs (and a hero mesh's GPU copy) live only while a car uses them
+const holds = new Map<object, number>();
+/** A physics car takes the asset: bakes its damage morphs if needed and counts the car. Pair with releaseAsset. */
+export function holdAsset(a: ModelAsset) { idle.delete(a); ensureDamageMorphs(a); holds.set(a, (holds.get(a) ?? 0) + 1); }
+/** Unheld assets whose morphs are kept a while, oldest first: a car demoted to traffic and promoted again (or the next
+ * car of the same trim) does not bake them again (~40-80 ms on Low). ~1.5 MB each. */
+const idle = new Set<ModelAsset>();
+const IDLE_KEEP = 4;
+function stripMorphs(a: ModelAsset) {
+  idle.delete(a);
+  if (!morphed.has(a)) return;
+  morphed.delete(a);
+  for (const g of panels(a.lod0)) { g.morphAttributes = {}; g.dispose(); }
+}
+/**
+ * The car is gone. When no car holds the asset, its zone morphs are dropped (the morph arrays and three's morph
+ * texture) and the panels' GPU copies freed, after the IDLE_KEEP most recent ones: the next car of this trim bakes
+ * them again (Low heap: the warm-up spawns every model, and their morphs alone held ~45 MB).
+ */
+export function releaseAsset(a: ModelAsset) {
+  const n = (holds.get(a) ?? 0) - 1;
+  if (n > 0) { holds.set(a, n); return; }
+  holds.delete(a);
+  if (!morphed.has(a)) return;
+  idle.add(a);
+  if (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
+}
+/** Drop the kept morphs of every asset no car holds now (the warm-up's disposer: its cars are not coming back). */
+export function releaseIdleAssets(keep = 0) { while (idle.size > keep) stripMorphs(idle.values().next().value!); }
+/** A car shows this hero mesh. Pair with releaseHero. */
+export function holdHero(g: GeneratedModel) { holds.set(g, (holds.get(g) ?? 0) + 1); }
+/** No car shows the hero mesh any more: free its GPU copy and three's morph texture (the mesh stays cached for reuse). */
+export function releaseHero(g: GeneratedModel) {
+  const n = (holds.get(g) ?? 0) - 1;
+  if (n > 0) { holds.set(g, n); return; }
+  holds.delete(g);
+  for (const x of panels(g)) x.dispose();
+}
+/** Cars holding the asset (tests and the heap report). */
+export function assetHolds(a: ModelAsset) { return holds.get(a) ?? 0; }
+export function hasDamageMorphs(a: ModelAsset) { return morphed.has(a); }
 
 const heroCache = new Map<string, GeneratedModel>();
 type TrimKey = Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>;
