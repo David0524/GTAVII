@@ -194,7 +194,8 @@ export class GameHud {
     this.combat.update(dt);
     this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
     // GTA keeps the radar up while it prompts you: the map and the place name stay with an interaction prompt
-    if (this.ctx.el.classList.contains('on')) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); this.q('.u-loc').classList.add('show'); } }
+    // …and with a help box up ('Press Use to talk.'), which can show before the person is in reach of the prompt (9.1 check)
+    if (this.ctx.el.classList.contains('on') || (this.teachCards.el.classList.contains('on') && !this.teachCards.el.classList.contains('hush'))) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); this.q('.u-loc').classList.add('show'); } }
     this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;

@@ -262,7 +262,7 @@ export interface UiHost {
   vendorBuy?(vendor: string, good: string): boolean;
   /** After New game / Continue: whether the lead and the speaking cast of the opening have their meshes (engine's gate).
    *  UI holds the black until ready, with a period card if it takes a moment. Absent = ready. */
-  castReady?(): { ready: boolean; progress?: number };
+  castReady?(): { ready: boolean; progress?: number; /** the factory or the spawn failed: go ahead */ failed?: boolean };
   /** The phone (gameplay): absent = no booths yet. */
   phone?: { view(): PhoneView | null; call(contact: string, call: string): PhoneResult; callIn(): { slips: PhoneSlip[]; text?: string }; slips(): PhoneSlip[] };
   newspaper(): NewsIssue | null;
