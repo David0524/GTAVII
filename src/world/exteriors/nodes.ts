@@ -44,6 +44,17 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
 
+  if (def.kind === 'clear') {
+    // clear shop glass over a real interior (interiors' unit): transparent, Fresnel-weighted sky/street sheen, light grime
+    const cm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false });
+    const V: N = normalize(positionWorld.sub(cameraPosition));
+    const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    cm.colorNode = vec3(...(def.color ?? [0.02, 0.022, 0.024])); cm.roughnessNode = float(def.roughness ?? 0.04); cm.metalnessNode = float(0);
+    cm.emissiveNode = sky.mul(F);
+    cm.opacityNode = clamp(F.mul(0.85).add(0.1), 0, 1);
+    return cm;
+  }
   if (def.kind === 'roadgrime') {
     const g = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;

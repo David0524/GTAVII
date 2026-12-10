@@ -242,7 +242,10 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 }
 
 /** The 1974 ground floor: piers at bay lines, bulkheads, recessed plate glass, transom, sign fascia. */
-function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint') {
+/** One shop bay as interiors' slice.ts sees it: a unit behind (clear glass) and/or a door (s = door centre from the face's a end). */
+export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null }
+
+function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
   for (let i = 0; i < edges.length; i++) {
@@ -255,24 +258,53 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       k.wall('shopglass', a, b, 0.0, h - 1.0, 0.0); k.rgb = null; k.uvMap = null; continue;
     }
-    // bulkhead
-    k.grime = 0.6; k.box('shopfront', a, b, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5);
+    // bulkhead (split round a door)
+    const Ed = entries?.[i]?.door ?? null;
+    k.grime = 0.6;
+    if (!Ed) k.box('shopfront', a, b, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5);
+    else { const d0 = Ed.s - Ed.w / 2 - 0.06, d1 = Ed.s + Ed.w / 2 + 0.06; if (d0 > a) k.box('shopfront', a, d0, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5); if (b > d1) k.box('shopfront', d1, b, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5); }
     // reveal sides and soffit
     k.poly('shopfront', [[a, -0.5, 0], [a, -0.5, glassD], [a, h - 1.0, glassD], [a, h - 1.0, 0]], [1, 0, 0], 0.5);
     k.poly('shopfront', [[b, -0.5, glassD], [b, -0.5, 0], [b, h - 1.0, 0], [b, h - 1.0, glassD]], [-1, 0, 0], 0.5);
     k.poly('shopfront', [[a, h - 1.0, 0], [a, h - 1.0, glassD], [b, h - 1.0, glassD], [b, h - 1.0, 0]], [0, -1, 0], 0.4);
     // sidewalk floor of the recess
     k.poly('stone', [[a, 0.0, glassD], [a, 0.0, 0], [b, 0.0, 0], [b, 0.0, glassD]], [0, 1, 0], 0.55);
-    // plate glass + transom (interior-mapped shop behind) ; mullion in wide bays
-    const lit = (i * 7) % 3 === 0, gated = !lit && i % 2 === 1, seed = ((i * 0.618) % 1);
+    // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
+    // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
+    const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
+    const lit = (i * 7) % 3 === 0, gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618) % 1);
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
+    const GM: MatKey = unit && clear ? 'clearglass' : 'shopglass';
     k.rgb = glassRGB(lit, seed, hw, 99); k.uvMap = (s2, y) => [s2 - mid, y - 0.55];
-    k.wall('shopglass', a, b, 0.55, gTop, glassD);
-    k.wall('shopglass', a, b, gTop + 0.08, h - 1.05, glassD);
+    if (door) {
+      const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1);
+      if (d0 - a > 0.25) k.wall(GM, a, d0 - 0.05, 0.55, gTop, glassD);
+      if (b - d1 > 0.25) k.wall(GM, d1 + 0.05, b, 0.55, gTop, glassD);
+      k.wall(GM, d0, d1, dh + 0.08, gTop, glassD); // transom over the door
+      k.rgb = null; k.uvMap = null;
+      // door frame and leaf (or leaves): dark varnished wood with a glazed upper panel, a brass push bar
+      k.grime = 0.6;
+      k.box('sash', d0 - 0.06, d0, 0, dh + 0.08, glassD - 0.04, glassD + 0.06, []); k.box('sash', d1, d1 + 0.06, 0, dh + 0.08, glassD - 0.04, glassD + 0.06, []);
+      k.box('sash', d0 - 0.06, d1 + 0.06, dh, dh + 0.08, glassD - 0.04, glassD + 0.06, []);
+      const leaves = door.w > 1.3 ? 2 : 1, lw = (d1 - d0) / leaves;
+      for (let j = 0; j < leaves; j++) {
+        const l0 = d0 + j * lw, l1 = l0 + lw;
+        k.box('sash', l0 + 0.01, l1 - 0.01, 0, 0.9, glassD - 0.02, glassD + 0.02, []);
+        k.box('sash', l0 + 0.01, l0 + 0.1, 0.9, dh - 0.02, glassD - 0.02, glassD + 0.02, []); k.box('sash', l1 - 0.1, l1 - 0.01, 0.9, dh - 0.02, glassD - 0.02, glassD + 0.02, []);
+        k.box('sash', l0 + 0.01, l1 - 0.01, dh - 0.12, dh - 0.02, glassD - 0.02, glassD + 0.02, []);
+        k.rgb = glassRGB(lit, seed, (l1 - l0) / 2 - 0.1, 99); k.uvMap = (s2, y) => [s2 - (l0 + l1) / 2, y - 0.9];
+        k.wall(GM, l0 + 0.1, l1 - 0.1, 0.9, dh - 0.12, glassD + 0.005); k.rgb = null; k.uvMap = null;
+        k.box('iron', l0 + 0.15, l1 - 0.15, 1.0, 1.04, glassD + 0.02, glassD + 0.06, []); // push bar
+      }
+      k.rgb = glassRGB(lit, seed, hw, 99); k.uvMap = (s2, y) => [s2 - mid, y - 0.55];
+    } else {
+      k.wall(GM, a, b, 0.55, gTop, glassD);
+    }
+    k.wall(GM, a, b, gTop + 0.08, h - 1.05, glassD);
     k.rgb = null; k.uvMap = null;
     k.grime = 0.6;
     k.box('shopfront', a, b, gTop, gTop + 0.08, glassD, glassD + 0.06, ['back']);
-    if (b - a > 2.4) k.box('shopfront', mid - 0.04, mid + 0.04, 0.55, h - 1.05, glassD, glassD + 0.06, ['back']);
+    if (b - a > 2.4 && !door) k.box('shopfront', mid - 0.04, mid + 0.04, 0.55, h - 1.05, glassD, glassD + 0.06, ['back']);
     if (gated) {
       // roll-down steel gate, pulled down for the night, its box under the fascia and side guides
       k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
@@ -303,7 +335,13 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
-export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night?: boolean; seed?: number; lod?: 0 | 1 | 2 } = {}): BuildResult {
+export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
+  night?: boolean; seed?: number; lod?: 0 | 1 | 2;
+  /** interiors' sliceBays(heroId, faceIndex): doors and units per shop bay (engine's hook passes it) */
+  bays?: (face: number) => BayEntry[] | null;
+  /** clear glass on bays with a unit behind (false on boards until interiors' units are in the build) */
+  clearGlass?: boolean;
+} = {}): BuildResult {
   const k = new Kit();
   LOD = opts.lod ?? 0;
   const oy = oy0 + (spec.base ?? 0);
@@ -346,7 +384,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
     for (let fi = 0; fi < spec.floors.length; fi++) {
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
       if (f.kind === 'shop') {
-        shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint');
+        shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', opts.bays?.(spec.faces.indexOf(face)) ?? null, opts.clearGlass ?? true);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edges[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edges[n] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
         continue;

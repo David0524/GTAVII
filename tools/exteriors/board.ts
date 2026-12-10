@@ -37,6 +37,10 @@ const look = (from: number[], to: number[]) => {
 /** Bundle the injector (pure-data builder + three glue) to one IIFE with esbuild (vite's dependency). */
 function bundleInjector(): string {
   const out = path.join(SCRATCH, 'inject.iife.js');
+  // interiors' slice.ts (door bays, units): from their branch if fetched, else a stub (no doors)
+  const slice = path.join(ROOT, 'tools/exteriors/scratch/slice.ts');
+  try { fs.writeFileSync(slice, execFileSync('git', ['show', 'origin/claude/interiors-tenderloin:src/interiors/slice.ts'], { cwd: ROOT })); }
+  catch { fs.writeFileSync(slice, 'export function sliceBays(_h: string, _f: number) { return null; }\n'); }
   const esbuild = path.join(ROOT, 'node_modules/.bin/esbuild');
   const bin = fs.existsSync(esbuild) ? esbuild : 'npx';
   const a = [path.join(ROOT, 'tools/exteriors/inject.ts'), '--bundle', '--format=iife', `--outfile=${out}`, '--log-level=warning'];
