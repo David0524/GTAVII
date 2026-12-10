@@ -16,8 +16,14 @@ import type { MatKey } from '../../src/world/exteriors/kit';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const W = window as any;
 
-function collapseShell(T: any, bbox: number[], topY: number) {
-  const [x0, x1, z0, z1] = bbox, e = 0.06; let maxY = -Infinity, minY = Infinity, collapsed = 0; const ys: number[] = [];
+/** Shell collapse regions: the footprint box, or (collapse: 'faces') thin slabs along each street face, so the shell's
+ *  roof and court walls stay. A slab is the face's AABB grown by `grow` across it and 0.1 m along it. */
+type Rect = [number, number, number, number];
+function faceRects(faces: { a: [number, number]; b: [number, number]; kind: string }[], grow: number): Rect[] {
+  return faces.filter((f) => f.kind === 'street').map((f) => [Math.min(f.a[0], f.b[0]) - grow, Math.max(f.a[0], f.b[0]) + grow, Math.min(f.a[1], f.b[1]) - grow, Math.max(f.a[1], f.b[1]) + grow]);
+}
+function collapseShell(T: any, rects: Rect[], topY: number, detailRects: Rect[]) {
+  const e = 0.06; let maxY = -Infinity, minY = Infinity, collapsed = 0; const ys: number[] = [];
   const v = new T.THREE.Vector3();
   T.world.root.traverse((o: any) => {
     if (!o.isMesh || !['buildings', 'props', 'plugs', 'spill', 'marquee'].includes(o.name)) return;
@@ -27,7 +33,7 @@ function collapseShell(T: any, bbox: number[], topY: number) {
     const inside = new Uint8Array(P.count);
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-      if (v.x > x0 - e && v.x < x1 + e && v.z > z0 - e && v.z < z1 + e && v.y < topY) { inside[i] = 1; if (o.name === 'buildings') { maxY = Math.max(maxY, v.y); minY = Math.min(minY, v.y); if (ys.length < 400) ys.push(+v.y.toFixed(1)); } }
+      if (v.y < topY && rects.some(([x0, x1, z0, z1]) => v.x > x0 - e && v.x < x1 + e && v.z > z0 - e && v.z < z1 + e)) { inside[i] = 1; if (o.name === 'buildings') { maxY = Math.max(maxY, v.y); minY = Math.min(minY, v.y); if (ys.length < 400) ys.push(+v.y.toFixed(1)); } }
     }
     const a = I.array as Uint32Array; let n = 0;
     for (let t = 0; t < a.length; t += 3) if (inside[a[t]] && inside[a[t + 1]] && inside[a[t + 2]]) { a[t + 1] = a[t + 2] = a[t]; n++; }
@@ -40,9 +46,9 @@ function collapseShell(T: any, bbox: number[], topY: number) {
   T.world.root.traverse((o: any) => {
     if (!o.isMesh || o.name !== 'detail') return;
     o.updateMatrixWorld(true);
-    const ox = o.matrixWorld.elements[12], oz = o.matrixWorld.elements[14], m = 1.6;
+    const ox = o.matrixWorld.elements[12], oz = o.matrixWorld.elements[14];
     const p = TSL.positionLocal, wx = p.x.add(ox), wz = p.z.add(oz);
-    const inside = wx.greaterThan(x0 - m).and(wx.lessThan(x1 + m)).and(wz.greaterThan(z0 - m)).and(wz.lessThan(z1 + m));
+    const inside = detailRects.map(([x0, x1, z0, z1]) => wx.greaterThan(x0).and(wx.lessThan(x1)).and(wz.greaterThan(z0)).and(wz.lessThan(z1))).reduce((acc: any, c: any) => acc.or(c));
     const mat = o.material.clone(); mat.positionNode = TSL.select(inside, TSL.vec3(0, -1e4, 0), p); o.material = mat; detailHidden++;
   });
   return { maxY, minY, collapsed, detailHidden, ys: [...new Set(ys)].sort((a, b) => a - b) };
@@ -53,7 +59,10 @@ async function install(id: string) {
   const spec = HERO_BUILDINGS[id]; if (!spec) throw new Error(`no hero building ${id}`);
   const t0 = performance.now();
   const bb = (HERO_GROUPS[id] ?? [id]).map((pid) => HERO_BUILDINGS[pid].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
-  const { maxY, minY, collapsed, ys } = collapseShell(T, bb, 1e4);
+  const byFaces = spec.collapse === 'faces';
+  const rects: Rect[] = byFaces ? faceRects(spec.faces, 0.35) : [bb as Rect];
+  const detailRects: Rect[] = byFaces ? faceRects(spec.faces, 1.6) : [[bb[0] - 1.6, bb[1] + 1.6, bb[2] - 1.6, bb[3] + 1.6]];
+  const { maxY, minY, collapsed, ys } = collapseShell(T, rects, 1e4, detailRects);
   console.log('[ext] shell ys', minY, maxY, JSON.stringify(ys));
   if (!Number.isFinite(maxY)) throw new Error(`${id}: shell not streamed`);
   const oy = maxY - SHELL_HEIGHT[id] + 0.15; // road + sidewalk kerb height

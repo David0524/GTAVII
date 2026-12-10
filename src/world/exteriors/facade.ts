@@ -53,6 +53,9 @@ export interface BuildingSpec {
   base?: number;
   /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
   piers?: { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number };
+  /** 'faces': replace only the street walls (collapse shell triangles within 0.35 m of each street face) and keep the
+   *  shell's roof and court walls; default 'bbox' replaces everything inside the footprint box */
+  collapse?: 'bbox' | 'faces';
   /** oriel projection (m), default 0.55 */
   orielDepth?: number;
 }

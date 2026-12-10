@@ -21,4 +21,11 @@ export const BOARDS: Record<string, Board> = {
     extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this building: period street, signs, grime',
   },
+  /** Board 3: 200 Fifth (Toy Center) from the 23rd St / Fifth Ave crossing. */
+  f200_corner: {
+    title: 'Exteriors board 3: 200 Fifth Ave (Fifth Avenue Building / Toy Center) from 23rd & 5th. HIGH (left) vs ULTRA (right)',
+    building: 'f200', from: [-6, 1.7, -27], to: [-46, 18, -52], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', sim: '0', seed: '1974' },
+    ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this building: period street, signs, grime',
+  },
 };

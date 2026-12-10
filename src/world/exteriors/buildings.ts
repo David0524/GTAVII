@@ -85,10 +85,35 @@ HERO_BUILDINGS.flatiron_ph = {
   roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
   faces: facesFromRing(FLAT_PH, { minStreet: 3, bay: 3.2, margin: 0.6 }),
 };
+/** Fifth Avenue Building (by 1974 the International Toy Center), 200 Fifth Ave, Maynicke & Franke, 1909. Only the
+ *  23rd St and Fifth Ave fronts are hero geometry: the block is a U around a light court, and the shell keeps the roof
+ *  and court walls. Facade grammar is PLAUSIBLE (marked in the plan): a three-storey rusticated limestone base, a smooth
+ *  limestone shaft with surrounds, an arcaded top storey, attic and a deep cornice. Game id 4914 (LiDAR 61 m). */
+HERO_BUILDINGS.f200 = {
+  id: 'f200', name: 'Fifth Avenue Building (Toy Center)', address: '200 Fifth Avenue', gameId: 4914,
+  bbox: [-105.2, -32.4, -87.4, -45.9], collapse: 'faces',
+  floors: [
+    { kind: 'shop', h: 5.5, mat: 'limestone', courseAbove: 0.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.3 },
+    { kind: 'paired', h: 4.1, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone_smooth' },
+    ...Array.from({ length: 10 }, (_, i) => ({ kind: 'paired' as const, h: 3.75, mat: 'limestone_smooth' as const, w: 0.95, sill: 0.75, head: 3.05, ...(i === 9 ? { courseAbove: 0.35 } : {}) })),
+    { kind: 'arched', h: 4.0, mat: 'limestone_smooth', w: 1.35, sill: 0.7, head: 3.5 },
+    { kind: 'single', h: 3.6, mat: 'limestone_smooth', w: 0.85, sill: 0.8, head: 2.7 },
+  ],
+  cornice: { h: 2.0, proj: 1.1, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' },
+  roofH: 60.8, reveal: 0.24,
+  piers: { fromFloor: 3, toFloor: 12, mat: 'limestone_smooth', w: 0.36, proj: 0.08 },
+  faces: [
+    // 23rd St (south) from the west end to the Fifth Ave corner; Fifth Ave (east) from the corner north
+    { a: [-105.13, -45.96], b: [-32.44, -46.01], kind: 'street', bay: 3.7, margin: 0.9, hipB: true },
+    { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 3.7, margin: 0.9, hipA: true },
+  ],
+};
+
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'] };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'] };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5 };
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
