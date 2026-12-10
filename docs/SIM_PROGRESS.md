@@ -1539,6 +1539,16 @@ the BEFORE frame were crossing with food).
 - **vs GTA V / VI / RDR2:** GTA V steps far peds coarsely and fakes the far field with scenario props. This is the
   same idea, and a dense far block still keeps its bodies apart.
 
+## Low heap: AgentGrid in typed arrays
+- perf's Low heap P0. The agent grids (people 4 m, vehicles 8 m, obstacles 4 m) were flat arrays over the whole city
+  box, 1.3M slots per 4 m grid, and they kept every touched cell's JS array.
+- Now each grid is a pending list of (cell, id) in Int32Arrays. The first query after a change counting-sorts it
+  behind an open-addressed cell table. Cell order and insertion order are unchanged, so runs are bit-identical (seed 7
+  state hashes 14b27a7a / 463850e1 before and after).
+- Node, Low pool (90 cars / 240 people), retained after a 60 s drive: 33.8 MB → 9.8 MB. This includes the lane graph.
+- **vs GTA V / VI / RDR2:** console open worlds budget their ped/vehicle spatial structures in fixed pools. This
+  is the same discipline, so a phone tab doesn't pay for a city-sized grid.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

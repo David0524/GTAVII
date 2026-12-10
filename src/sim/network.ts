@@ -126,30 +126,57 @@ export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: n
 
 /** Uniform grid of agent indices rebuilt every step. */
 export class AgentGrid {
-  // a flat array of cells over a fixed box around the city (Map lookups were a hot spot); points outside the box
-  // clamp to its border cells, so queries stay correct (callers filter by distance)
+  // Cells over a fixed box around the city; points outside clamp to its border cells, so queries stay correct (callers
+  // filter by distance). Held in typed arrays (perf, 10 Dec: the old flat array of per-cell JS arrays was 1.3M slots
+  // per 4 m grid, about 12 MB on the Low heap): adds go into a pending list, and the first query after a change sorts
+  // them by cell (counting sort, insertion order kept within a cell) into `ids`, behind an open-addressed cell table.
   private static X0 = -2600; private static Z0 = -3200; private static SPAN = 4600;
   private n: number;
-  private cells: (number[] | undefined)[];
-  private used: number[][] = [];
-  constructor(readonly cs: number) { this.n = Math.ceil(AgentGrid.SPAN / cs); this.cells = new Array(this.n * this.n); }
+  private pk = new Int32Array(256); private pv = new Int32Array(256); private m = 0; private dirty = false;
+  private hk = new Int32Array(0); private mask = -1;
+  /** per table slot: first index into `ids` and how many */
+  readonly start: Int32Array = new Int32Array(0); readonly count: Int32Array = new Int32Array(0);
+  private cur = new Int32Array(0); private slotOf = new Int32Array(256);
+  /** agent ids sorted by cell */
+  ids = new Int32Array(256);
+  constructor(readonly cs: number) { this.n = Math.ceil(AgentGrid.SPAN / cs); }
   private ix(v: number, o: number) { const i = Math.floor((v - o) / this.cs); return i < 0 ? 0 : i >= this.n ? this.n - 1 : i; }
-  clear() { for (const l of this.used) l.length = 0; this.used.length = 0; }
+  clear() { this.m = 0; this.dirty = true; }
   add(x: number, z: number, id: number) {
-    const k = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0);
-    let l = this.cells[k]; if (!l) { l = []; this.cells[k] = l; }
-    if (!l.length) this.used.push(l);
-    l.push(id);
+    if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
+    this.pk[this.m] = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
   }
-  /** The non-empty cells within r of (x, z) into `out` (reused); returns how many. */
-  cellsNear(x: number, z: number, r: number, out: number[][]): number {
-    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n, C = this.cells;
+  private slot(k: number): number { const mask = this.mask, hk = this.hk; let h = Math.imul(k, 0x9e3779b1) >>> 0 & mask; while (hk[h] !== k) { if (hk[h] === -1) return -1; h = (h + 1) & mask; } return h; }
+  private build() {
+    this.dirty = false;
+    const m = this.m; let size = 64; while (size < m * 2) size *= 2;
+    if (size > this.hk.length) { this.hk = new Int32Array(size); (this as any).start = new Int32Array(size); (this as any).count = new Int32Array(size); this.cur = new Int32Array(size); }
+    if (m > this.ids.length) { let c = this.ids.length; while (c < m) c *= 2; this.ids = new Int32Array(c); this.slotOf = new Int32Array(c); }
+    const hk = this.hk, cnt = this.count, st = this.start, cur = this.cur, so = this.slotOf, pk = this.pk;
+    size = hk.length; this.mask = size - 1; hk.fill(-1); cnt.fill(0);
+    for (let i = 0; i < m; i++) {
+      const k = pk[i]; let h = Math.imul(k, 0x9e3779b1) >>> 0 & this.mask;
+      while (hk[h] !== k && hk[h] !== -1) h = (h + 1) & this.mask;
+      hk[h] = k; cnt[h]++; so[i] = h;
+    }
+    let a = 0; for (let h = 0; h < size; h++) { st[h] = a; cur[h] = a; a += cnt[h]; }
+    for (let i = 0; i < m; i++) this.ids[cur[so[i]]++] = this.pv[i];
+  }
+  /** The non-empty cells within r of (x, z), as table slots into `out` (reused); returns how many. Read a slot's
+   *  agents as ids[start[slot] .. start[slot] + count[slot]). */
+  cellsNear(x: number, z: number, r: number, out: number[]): number {
+    if (this.dirty) this.build();
+    if (!this.m) return 0;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
     let c = 0;
-    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const l = C[row + j]; if (l && l.length) out[c++] = l; } }
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h >= 0) out[c++] = h; } }
     return c;
   }
   query(x: number, z: number, r: number, cb: (id: number) => void) {
-    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n, C = this.cells;
-    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const l = C[row + j]; if (l) for (let k = 0; k < l.length; k++) cb(l[k]); } }
+    if (this.dirty) this.build();
+    if (!this.m) return;
+    const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;
+    const st = this.start, cnt = this.count;
+    for (let i = i0; i <= i1; i++) { const row = i * n; for (let j = j0; j <= j1; j++) { const h = this.slot(row + j); if (h < 0) continue; const ids = this.ids; for (let t = st[h], e = t + cnt[h]; t < e; t++) cb(ids[t]); } }
   }
 }

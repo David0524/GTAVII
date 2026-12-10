@@ -13,7 +13,7 @@ import type { ArchetypeRt } from './archetypes';
 import { edgeDistance, EDGE } from '../shared/bounds';
 
 const tmp = [0, 0, 0, 0];
-const cellBuf: number[][] = [];
+const cellBuf: number[] = [];
 const SIDEWALK_Y = 0.15;
 
 function edgePoint(S: SimCore, p: Ped) {
@@ -980,8 +980,9 @@ function walk(S: SimCore, p: Ped, dt: number) {
   // (a plain loop over the grid cells, not a callback: this is the sim's hottest loop)
   let nose = false; // (someone right on my nose: no squeezing through them)
   const nCells = S.pGrid.cellsNear(p.x, p.z, lodCheap ? 1.1 : 2.4, cellBuf); // (LOD 1, far in view: only who's within reach, no looking ahead)
-  for (let ci = 0; ci < nCells; ci++) { const cell = cellBuf[ci]; for (let cj = 0; cj < cell.length; cj++) {
-    const q = S.peds[cell[cj]]; if (q === p || !q.alive) continue;
+  const PG = S.pGrid, gIds = PG.ids, gSt = PG.start, gCnt = PG.count;
+  for (let ci = 0; ci < nCells; ci++) { const h = cellBuf[ci]; for (let cj = gSt[h], ce = cj + gCnt[h]; cj < ce; cj++) {
+    const q = S.peds[gIds[cj]]; if (q === p || !q.alive) continue;
     const pal = q.id === mateId || q.mate === p.id; // walking together: abreast, close
     const rx = q.x - p.x, rz = q.z - p.z, d2 = rx * rx + rz * rz;
     if (d2 > (lodCheap ? 1.21 : 9.2)) continue; // (the grid cells reach further than any test below: 2.4 m ahead x 1.85 m aside)
