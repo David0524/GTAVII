@@ -115,7 +115,16 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
       // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
       // on Albertine's head, board 110d)
-      lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.006], [1.025, 0.017], [0.985, 0.026], [0.9, 0.033], [0.72, 0.038], [0.45, 0.0405], [0, 0.0415]], seg, m, J);
+      // (oversight on board 113: felt breakup, a slight taper, a thin band) blocked felt: a fine mottled nap (tweed at 4 mm
+      // in two close tones), matte with a soft sheen; the crown tapers ~5% to the top; a 6 mm grosgrain band round its base
+      {
+        const pc: V3 = [c[0], c[1] + 0.036, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
+        const mix2 = (a: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(a.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+        const felt = fabricMat({ ...h.fabric, pattern: 'tweed', scale: 0.004, color2: mix2(h.fabric.color, 0.86), rough: 0.92, sheen: 0.12 });
+        const gros = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0012, color: mix2(h.fabric.color, 0.62), color2: mix2(h.fabric.color, 0.52), rough: 0.55, sheen: 0.45 });
+        lathe(mb, pc, prx, prz, [[1.0, -0.004], [1.025, 0.006], [1.01, 0.017], [0.965, 0.026], [0.88, 0.033], [0.7, 0.038], [0.44, 0.0405], [0, 0.0415]], seg, felt, J);
+        lathe(mb, pc, prx, prz, [[1.034, -0.0035], [1.036, 0.0025], [1.03, 0.0035]], seg, gros, J);
+      }
       break;
     case 'bellhopCap': {
       // a bellhop's cap: a small round box cap (~5.5 cm) set square on top of the head, tipped a little to one side, a
