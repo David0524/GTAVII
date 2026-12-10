@@ -10,6 +10,7 @@ import { loadReport } from '../engine/debug/LoadReport';
 import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { createPlugMaterial } from '../render/PlugMaterial';
+import type { ExteriorHeroes } from './ExteriorHeroes';
 import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor } from 'three/tsl';
 
 export interface WorldManifest {
@@ -94,6 +95,8 @@ export class World {
     m.colorNode = vec3(0.06, 0.05, 0.04).add(vertexColor().mul(bulb).mul(on).mul(float(1.4).add(chase.mul(1.2))));
     return m;
   })();
+  /** Exteriors hero-block hook (ExteriorHeroes, set before the first update): chunks cut the heroes' shells out. */
+  heroes: ExteriorHeroes | null = null;
   /** Interiors hookup: cut facades at doors and storefronts (set before the first update). */
   interiorCuts = false;
   readonly plugMat = createPlugMaterial();
@@ -203,6 +206,7 @@ export class World {
         if (c.lod === 0) lod0++; else if (c.lod === 1) lod1++;
       }
     }
+    this.heroes?.update((key) => this.chunks.get(key)?.lod === 0);
     want.sort((a, b) => a.d - b.d);
     for (const w of want) { const c = this.chunks.get(w.key)!; c.status = 'loading'; this.queue.push(w.key); }
     upgrade.sort((a, b) => a.d - b.d);
@@ -244,7 +248,7 @@ export class World {
       const key = this.queue.shift()!;
       this.busy[k]++; this.pendingCount++;
       const c = this.chunks.get(key)!;
-      const req: ChunkRequest = { key, url: new URL(`${this.base}chunks/${key}.bin`, location.href).href, terrainUrl: new URL(`${this.base}terrain.bin`, location.href).href, chunkSize: this.manifest.chunkSize, i: c.info.i, j: c.info.j, interiorsUrl: this.interiorCuts ? new URL(`${this.base}interiors/index.json`, location.href).href : undefined };
+      const req: ChunkRequest = { key, url: new URL(`${this.base}chunks/${key}.bin`, location.href).href, terrainUrl: new URL(`${this.base}terrain.bin`, location.href).href, chunkSize: this.manifest.chunkSize, i: c.info.i, j: c.info.j, interiorsUrl: this.interiorCuts ? new URL(`${this.base}interiors/index.json`, location.href).href : undefined, heroCuts: this.heroes?.cuts };
       this.workers[k].postMessage(req);
     }
   }
@@ -254,7 +258,7 @@ export class World {
     if (!msg.ok) { console.warn('chunk failed', msg.key, msg.error); this.stats.failed++; const c = this.chunks.get(msg.key); if (c?.upgrading) c.upgrading = false; else if (c) c.status = 'idle'; this.pump(); return; }
     this.stats.parseMsTotal += msg.parseMs;
     const t0 = performance.now();
-    this.install(msg.mesh);
+    this.install(msg.mesh, msg.heroes, msg.heroShell);
     loadReport.chunkReady(msg.parseMs, performance.now() - t0);
     this.pump();
   }
@@ -274,7 +278,7 @@ export class World {
     return out;
   }
 
-  private install(m: ChunkMeshes) {
+  private install(m: ChunkMeshes, heroes?: string[], heroShell?: { position: Float32Array; index: Uint32Array } | null) {
     const c = this.chunks.get(m.key);
     if (!c) return;
     const upgrading = !!c.upgrading && c.status === 'ready';
@@ -318,7 +322,11 @@ export class World {
     group.userData = { chunk: m.key, stats: m.stats };
     this.root.add(group);
     if (!upgrading) this.stats.ready++;
-    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts: [b.geometry, g.geometry, pr.geometry] }); // detail props get no colliders (AC units, fire escapes)
+    // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
+    const parts = [b.geometry, g.geometry, pr.geometry];
+    if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
+    if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);
+    for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts }); // detail props get no colliders (AC units, fire escapes)
   }
 
   /**
@@ -399,6 +407,7 @@ export class World {
     Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
+    this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key); // physics drops the chunk's collider source
   }
 
@@ -423,6 +432,7 @@ export class World {
     this.root.remove(c.group);
     Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
     this.stats.ready--;
+    this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
 }
