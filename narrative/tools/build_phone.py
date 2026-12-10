@@ -46,7 +46,7 @@ SERVICES = {
     "svc.bail_bondsman": {"name": "Sol Weintraub, Bail Bonds", "number": "KLondike 5-0176", "book": [D, T],
                           "note": "Across from the courthouse, answers day and night."},
     "svc.varelas_garage": {"name": "Varelas garage, W 30th St", "number": "KLondike 5-0109", "book": [N],
-                           "note": "The night man brings the car round."},
+                           "note": "The night man brings the car around."},
     "svc.cab_dispatch": {"name": "radio cab dispatcher", "number": "KLondike 5-0151", "book": [T, D, N],
                          "note": "A radio cab, the 1974 way to call a ride you don't know."},
 }
@@ -78,7 +78,7 @@ CONTACTS = [
 ]
 SERVICE_CALLS = {
     "svc.bail_bondsman": [C("Post bail", "bail", "bail.post", cost=50, cd=0, note="Only when a contact is in the cage (event); +2 with them")],
-    "svc.varelas_garage": [C("Bring the car round", "car", "vehicle.summon:varelas_car", cd=30)],
+    "svc.varelas_garage": [C("Bring the car around", "car", "vehicle.summon:varelas_car", cd=30)],
     "svc.cab_dispatch": [C("Send a cab", "ride", "ride.cab:any", cd=30, note="A cab in ~5 game min; the meter runs")],
 }
 # Why a call can't be made, as the dial shows it (gameplay CantCall reasons). Diegetic, short, no game words like "act".
