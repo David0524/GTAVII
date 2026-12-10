@@ -257,6 +257,7 @@ const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 /** ?nrmup=: how far the head's neck normals above the stitch band ease toward our neck's (0 = ICT's own) */
+const NRM_DBG = typeof location !== 'undefined' && location.search.includes('nrmdbg') ? { v: 0, f: 0, r: 0, n: 0 } : null;
 const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0.8;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
@@ -404,6 +405,22 @@ export interface HeadMeshOpts {
   collar?: ReturnType<typeof garmentNeckSampler>;
 }
 
+/**
+ * Our neck's outward normal at a point: the ray hit's triangle normal where the sampler has one, else from the profile
+ * (the horizontal direction off the neck axis, tilted by how the radius changes with height). Our neck is trimmed under
+ * the head, so the ray found nothing there and the band blend had no normal to take: ICT's own normals stayed, and its
+ * neck lit as a dark collar (Odessa, ?nrmdbg counted 0 normals).
+ */
+function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, z: number): { r: number; n?: number[] } {
+  const s = neck(x, y, z) as { r: number; cx: number; cz: number; n?: number[] };
+  if (s.n || !(s.r > 0)) return s;
+  const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz) || 1, h = 0.004;
+  const ra = neck(x, y + h, z).r, rb = neck(x, y - h, z).r;
+  const drdy = ra > 0 && rb > 0 ? (ra - rb) / (2 * h) : 0;
+  const nx = dx / d, nz = dz / d, ny = -drdy, l = Math.hypot(nx, ny, nz) || 1;
+  return { r: s.r, n: [nx / l, ny / l, nz / l] };
+}
+
 /** The head as one skinned draw on the character's skeleton. */
 export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const n = h.pos.length / 3;
@@ -428,9 +445,9 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // ICT's neck under the jaw faces down, so it lit as a dark collar over the forward-facing lit skin below it with a
       // step at the dissolve (Odessa at 85 mm, flat grey skin and no head shadow: still there; oversight 'neck patch')
       if (packed && BAND_NRM && w <= 0 && NRM_UP > 0) {
-        if (typeof location !== 'undefined' && location.search.includes('nrmdbg')) (globalThis as any).__nrmup = ((globalThis as any).__nrmup ?? 0) + 1;
+        if (NRM_DBG) NRM_DBG.v++;
         const f = sm(rb + 0.065, rb + 0.01, p[1]) * NRM_UP;
-        if (f > 0) { const s1 = o.neck(p[0], Math.min(p[1], rb + band), p[2]) as { r: number; n?: number[] }; /* our neck under the head is trimmed: its normal at the band's top */ if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+        if (f > 0) { const s1 = neckNrm(o.neck, p[0], Math.min(p[1], rb + band), p[2]); /* our neck under the head is trimmed: its normal at the band's top */ if (NRM_DBG) { NRM_DBG.f++; if (s1.r > 0) NRM_DBG.r++; if (s1.n) NRM_DBG.n++; } if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
@@ -440,7 +457,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
         const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? (o.neck(p[0], y2, p[2]) as { n?: number[] }).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
     // inside a collar: where the head's neck lies outside a garment's inner surface (and less than 6 cm above the ring),
@@ -451,6 +468,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
   }
+  if (NRM_DBG) console.log('CHAR nrmup', JSON.stringify(NRM_DBG), 'packed', !!(h.meta as { packed?: boolean }).packed, 'neck', !!o.neck);
   const fade = new Float32Array(n);
   for (let v = 0; v < n; v++) { const y = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2])[1]; if (h.kind[v]) { fade[v] = 0; continue; } const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]); fade[v] = sm(rb + 0.065, rb + 0.01, y); }
   // the edge fade: a packed head dissolves (alpha-to-coverage) over its bottom 12 mm into our neck under it, rather than
