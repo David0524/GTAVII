@@ -1112,3 +1112,7 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **Gating.** `sunGated` starts at 0. Drive it with `setGate(v)` or `gate: () => v` (your window's direct-sun factor). At 0 the mesh hides itself and costs nothing.
 - **Cost.** One additive draw per shaft, all tiers, no depth texture. It does not yet stop at geometry inside the beam (a pillar in a Grand Central beam won't cut it); that needs the depth texture, which comes with the U1 froxel/volumetric item.
 - **Board:** `shots/engine/light_shaft_box_and_cone_check.jpg` (`tools/dev/lightShaft.html`, headless WebGL; `?gate=0` hides the window beam). Tests: `tests/lightShaft.test.ts`.
+
+## 2026-12-10 (10:40): vehicles 20 and 21
+- **20 (vehicles warm-up provider): SHIPPED.** The registration line has been in `main.ts` since e2f369a4. The new text describes the warm-room free-after-pin from vehicles 3e3c5303 / 389db081, merged in 613e51ce (oversight 9.3). No engine change needed. The warm passes are now sliced at about 12 ms per frame (439b3bfb), and the provider's dispose still runs after the final all-class frame, so the pin still covers every frame the pass drew.
+- **21 (instanced LOD1 for nearby parked/traffic cars): ACCEPTED, after U1** (unchanged). Target: after U1's drop 1 board. API sketch: vehicles supplies `instancedLod1Material(model)` with per-instance paint (vec3) and damage tier (uint). The engine owns one `InstancedMesh` per model in the hero ring's LOD1 band and the per-frame instance writes, with the same culling as the traffic renderer.
