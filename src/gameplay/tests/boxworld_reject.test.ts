@@ -23,8 +23,8 @@ test('ray: same hit, distance, thickness and normal as the pre-perf BoxWorld (30
     assert.equal(got?.id ?? null, want?.id ?? null, `ray ${k} id`);
     if (!want) continue;
     assert.ok(Math.abs(got!.t - want.t) < 1e-9, `ray ${k} t`);
-    assert.ok(Math.abs(got!.thickness - want.thickness) < 1e-9, `ray ${k} thickness`);
-    for (let j = 0; j < 3; j++) assert.ok(Math.abs(got!.normal[j] - want.normal[j]) < 1e-9, `ray ${k} normal`);
+    assert.ok(Math.abs((got!.thickness ?? 0) - (want.thickness ?? 0)) < 1e-9, `ray ${k} thickness`);
+    const gn = got!.normal ?? [0, 0, 0], wn = want.normal ?? [0, 0, 0]; for (let j = 0; j < 3; j++) assert.ok(Math.abs(gn[j] - wn[j]) < 1e-9, `ray ${k} normal`);
   }
   assert.ok(hits > 300, `${hits} box hits`);
 });
