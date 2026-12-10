@@ -172,7 +172,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = a.heightCm / 100;
-    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
+    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {
@@ -218,7 +218,18 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     // the third colour dresses an outer layer the text named without a colour (it fell back to charcoal: every
     // cast cardigan and jacket was the same near-black, board 80)
     if (outfit.outer && outfit.outer.fabric.color === CLOTH.charcoal && pal[2]) outfit.outer.fabric = { ...outfit.outer.fabric, color: pal[2] };
+    // but a colour the wardrobe text names for a garment wins over the palette's order: "a gray print dress" came out
+    // in the palette's second colour, a skin-like beige that read as a bare chest under Albertine's open coat (board 110d)
+    const clauses = (visualText ?? '').toLowerCase().split(/,|;| over | under | with | and /);
+    const named = (re: RegExp) => { for (const c of clauses) if (re.test(c)) return { c: colourIn(c), print: /\bprint|floral|flowered/.test(c) }; return null; };
+    const dn = outfit.dress ? named(/\bdress\b/) : null;
+    if (dn?.c) { outfit.bottom.fabric = { ...outfit.bottom.fabric, color: dn.c, ...(dn.print ? { pattern: 'floral' as const, color2: cloth('#d8d2c4'), scale: 0.012 } : {}) }; outfit.top.fabric = outfit.bottom.fabric; }
+    const on = outfit.outer ? named(/coat|jacket|cardigan|blazer/) : null;
+    if (on?.c && outfit.outer) outfit.outer.fabric = { ...outfit.outer.fabric, color: on.c };
   }
+  // an older woman's dress sits high at the throat (1970s day dresses past 55: a band or jewel neck); the blouse's open
+  // collar dropped 4-8 cm and left a pale V of skin and a jagged cut edge under an open coat
+  if (outfit.dress && female && age >= 55) { outfit.top.collar = 'mock'; outfit.top.open = 0; } // a band collar up the neck (oversight: high-necked, over the neck join)
   if (!first) finishCast(outfit, seed, visualText ?? '');
   // a bag colour named in the sheet's props ('black handbag')
   for (const pr of e.visual?.props ?? []) if (/handbag|purse|pocketbook|\bbag\b/i.test(pr)) { const c = colourIn(pr.toLowerCase()); if (c) outfit.bagColor = c; }
@@ -229,4 +240,21 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
   onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };
+}
+
+/**
+ * Deep sheet tones toward measured skin: saturation capped at 0.50 and value lifted 0.015 below value 0.45. Measured deep
+ * brown skin sits near HSV saturation 0.45-0.5; the sheet's #4E3022 (0.56) rendered at 0.61 mean with a red hue drift
+ * under the warm key and the ACES toe (Odessa at 85 mm read "very dark and saturated", oversight on board 111b). Only
+ * the colour: melanin and ancestry still read the sheet. ?nodeepgrade to compare.
+ */
+export function deepSkinGrade(hex: string): string {
+  if (typeof location !== 'undefined' && location.search.includes('nodeepgrade')) return hex;
+  const n = parseInt(hex.slice(1), 16), r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const v = Math.max(r, g, b), mn = Math.min(r, g, b), s = v > 0 ? (v - mn) / v : 0;
+  if (v >= 0.45 || s <= 0.5) return hex;
+  const v2 = v + 0.015, k = 0.5 / s;
+  // same hue: each channel's distance below the max scaled by k, then the whole lifted to v2
+  const ch = [r, g, b].map((c) => (v - (v - c) * k) * (v2 / v));
+  return '#' + ch.map((c) => Math.round(Math.min(1, c) * 255).toString(16).padStart(2, '0')).join('');
 }

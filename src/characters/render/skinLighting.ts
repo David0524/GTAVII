@@ -23,6 +23,8 @@ export const skinPost = uniform(0);
 /** red channel's share of the geometric normal (0.7 before 2026-12-03: the low-poly lip crease glowed red; the SSS pass softens red properly) */
 const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
+/** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
+const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.3;
 const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
@@ -33,6 +35,22 @@ export const skinMRT = { enabled: false };
 type N = any;
 
 class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
+  // the sky fill's sheen on skin: with no environment map (night streets, the close-up set) skin gets no indirect specular
+  // at all, so deep skin, whose form reads through its sheen, went to black while the clothing next to it stayed lit
+  // (Odessa at 22:30: 1% of Marjorie's face brightness against 16% by day; oversight on board 110c). A Fresnel-weighted
+  // share of the irradiance, toward grazing, weighted to dark albedo like the direct lobes' lift (GTA/RDR night rim); low
+  // light only (eyeLight): by day it doubled Odessa's face and greyed it
+  indirect(builder: any) {
+    super.indirect(builder);
+    const m = builder.material as SkinNodeMaterial;
+    if (!NIGHT_RIM || !m.skinWeightNode) return;
+    const { irradiance, reflectedLight } = builder.context;
+    const sw: N = m.skinWeightNode;
+    const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
+    const fr: N = float(1).sub(nv).pow(3).mul(0.85).add(0.04);
+    const dark: N = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1))));
+    reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(fr).mul(dark.mul(0.75).add(0.25)).mul(sw).mul(RIM_K).mul(float(1).sub(smoothstep(0.15, 0.6, eyeLight))));
+  }
   direct({ lightDirection, lightColor, reflectedLight }: { lightDirection: N; lightColor: N; reflectedLight: N }, builder: any) {
     const m = builder.material as SkinNodeMaterial;
     const sw: N = NO_SKIN_LIGHT ? float(0) : (m.skinWeightNode ?? float(1));
@@ -49,7 +67,11 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     // curvature wrap: red light bleeding past the terminator on the nose, ears and lips. It was 0.32/0.12/0.05, which
     // flooded shadowed creases (under Teddy's lower lip, round the eyes) with red, read as smeared lipstick and an
     // orange cast: the screen-space curvature spikes at the mesh's geometric creases. A third of that, curvature softened.
-    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1));
+    // deep skin: a broader, warm-neutral wrap (light carried past the terminator by subsurface scattering, which deep
+    // skin shows as soft form in the shade rather than a red edge). Without it Odessa's shadow side went flat black
+    // while the lit side was fine (oversight on board 113/114). Weighted to dark albedo: light skin is unchanged
+    const darkW = float(1).sub(smoothstep(0.04, 0.2, diffuseContribution.dot(vec3(0.3, 0.6, 0.1)))).mul(sw);
+    const wrap = c01.mul(c01).mul(vec3(0.12, 0.04, 0.015)).add(vec3(0.05, 0.018, 0.008).mul(sw)).mul(skinPost.mul(-0.6).add(1)).add(vec3(1, 0.8, 0.66).mul(darkW).mul(DEEP_WRAP));
     const pre = ndl.add(wrap).div(wrap.add(1)).clamp(0, 1);
     // keep the lit side's energy (wrapping lightens the whole surface slightly): at N·L = 1 it's 1
     const diffIrr: N = pre.mul(lightColor);
@@ -78,6 +100,14 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
     }
   }
 }
+
+/** The scene's sky-fill level (0..~1), set per frame by rocketbox.updateEyeLight: 1 by day and under the studio set,
+ *  ~0.07 at night. The eye fill and the skin's night sheen scale with it. */
+export const eyeLight = uniform(1);
+/** ?nightrim0: no sky-fill sheen on skin (A/B) */
+const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
+/** strength of the sky-fill sheen (fraction of the irradiance, at grazing, on the darkest skin) */
+const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : 0.35;
 
 export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** 1 = skin (pre-integrated diffuse, dual-lobe specular), 0 = stock physical. */

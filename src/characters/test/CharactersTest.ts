@@ -81,7 +81,7 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'ride') {
@@ -329,6 +329,14 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     await factory.registerCast(all);
     const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
     for (const id of ids) { const c = factory.spawn(world, { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} }); chars.push(c); }
+  } else if (scene === 'occupants') {
+    // interior occupants (sim occupancy roles, npc.occupant.<role>): one of each work role; &bed=1 adds a ward patient in bed
+    const ids = qp.get('roles')?.split(',') ?? ['staff_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_desk_sergeant', 'staff_guard', 'public_patient_bed'];
+    ids.forEach((id, i) => {
+      const c = factory.spawn(world, { seed: num('seed', 7) * 97 + i * 31, archetype: id === 'staff_desk_sergeant' ? 'npc.beat_cop' : `npc.occupant.${id}` });
+      if (id === 'public_patient_bed') void c.animator.play('lie_bed', { loop: true, blendIn: 0.01 }).catch(() => {});
+      chars.push(c);
+    });
   } else if (scene === 'vendors') {
     // street vendors (sim archetypes): one of each, wardrobe presets from src/characters/wardrobe/outfit.ts
     const ids = ['cart_vendor', 'grocer', 'flower_seller', 'news_vendor', 'shoeshine', 'peddler', 'monte_dealer', 'monte_shill', 'monte_lookout'];
@@ -627,6 +635,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
   floor(world, 400, 0x3c3836);
   const n = num('n', 400);
   const cr = factory.createCrowdRenderer(n);
+  { const t0 = performance.now(); void cr.whenReady('street').then(() => { report.crowdStreetReadyMs = Math.round(performance.now() - t0); }); void cr.whenReady('pool').then(() => { report.crowdPoolReadyMs = Math.round(performance.now() - t0); }); }
   world.add(cr.object);
   (cr as any).setCamera(camera);
   // sidewalks: 6 parallel 4 m-wide strips along Z, agents walk both ways; some stand (talk, smoke, wait, hail)
@@ -640,6 +649,12 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     const dir = h(3) < 0.5 ? 1 : -1;
     const archetype = h(4) < 0.06 ? 'beat_cop' : h(4) < 0.16 ? 'worker_handcart' : h(4) < 0.2 ? 'vendor' : h(4) < 0.6 ? 'commuter' : 'shopper';
     agents.push({ id: i + 1, archetype, variant: hash2(i, 99), x: (lane - 2.5) * 9 + (h(5) - 0.5) * 3, y: 0, z: (h(6) - 0.5) * 220, yaw: dir > 0 ? 0 : Math.PI, speed: moving ? 0.8 + h(7) * 1.1 : 0, state });
+  }
+  if (qp.has('occ')) {
+    // &occ=1: interior occupants at mid range (crowd templates per role class; patients in bed: pose 'lie', state 'down')
+    const roles = ['staff_nurse', 'staff_triage_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_cashier', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_guard', 'staff_concession', 'public_patient_bed', 'public_patient_bed', 'public_patient_bed'];
+    roles.forEach((r, k) => Object.assign(agents[k], { archetype: `npc.occupant.${r}`, x: -9 + k * 1.4, z: -2, y: r === 'public_patient_bed' ? 0.55 : 0, yaw: r === 'public_patient_bed' ? Math.PI / 2 : 0, speed: 0, state: r === 'public_patient_bed' ? 'down' : 'idle', pose: r === 'public_patient_bed' ? 'lie' : 'stand' }));
+    report.occAgents = roles.length;
   }
   if (qp.has('vendors')) {
     // &vendors=1: a stall cluster in front of the camera (near ring + baked mid ring): a monte dealer
@@ -673,6 +688,10 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
       await new Promise((r) => setTimeout(r, 50));
       if (i > 20 && (cr as any).pendingBuilds === 0 && (cr as any).stats.near > 0 && !(cr as any).toBuild.length && !(cr as any).tplInFlight) break;
     }
+    // measured again with the template pool full (the numbers above are from the first frames, pool still filling)
+    { const c: number[] = []; for (let i = 0; i < 120; i++) { const t = performance.now(); tick(1 / 60); c.push(performance.now() - t); } c.sort((a, b) => a - b);
+      const tt0 = performance.now(); let nm = 0; const pp = [0, 0, 0]; for (let i = 0; i < 300; i++) { tick(1 / 60); const q = (cr as any).stats; nm += q.nearMs; pp[0] += q.p1Ms; pp[1] += q.p2Ms; pp[2] += q.p3Ms; } const tightMs = +((performance.now() - tt0) / 300).toFixed(3), nearUpdMs = +(nm / 300).toFixed(3);
+      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
     report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {

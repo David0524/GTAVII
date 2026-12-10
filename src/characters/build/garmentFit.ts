@@ -418,6 +418,16 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
+  {
+    // over the shoulders (neck base to 9 cm below, out from the neck): a strap or yoke lies on the acromion, where the
+    // binding's offset is thinnest and the skin came through a sleeveless dress's strap in notches (Odessa, board 111).
+    // 4 mm clear, fading out over the band's edges; never pulls in (?noshoulderease)
+    const J = body.joints, ny = J[JI.neck_01 * 3 + 1], nx = J[JI.neck_01 * 3], y0 = ny - 0.09, y1 = ny + 0.01;
+    if (!(typeof location !== 'undefined' && location.search.includes('noshoulderease'))) {
+      const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1], ax = Math.abs(Q[v * 3] - nx); if (y < y0 || y > y1 || ax < 0.05) return 0; return 0.004 * Math.min(1, (y - y0) / 0.02, (y1 - y) / 0.02, (ax - 0.05) / 0.02); });
+      pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
+    }
+  }
   if (style.drape) { const r = drapeFront(Q, body, style.drape); pushed += r; }
   if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = layerPass(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
   const N = weldedNormals(Q, g.idx, null);

@@ -44,6 +44,8 @@ export const CROWD_SET: { name: string; kind: 'idle' | 'move' | 'action'; speed?
   { name: 'stumble', kind: 'action', action: 'stumble', seconds: 1.1, fps: 15 },
   { name: 'fall', kind: 'action', action: 'fall_down', seconds: 0.9, fps: 15 },
   { name: 'down', kind: 'action', action: 'down', seconds: 3, fps: 6 },
+  // in bed (sim occupancy pose 'lie': ER and ward patients)
+  { name: 'lie_bed', kind: 'action', action: 'lie_bed', seconds: 4, fps: 6 },
   { name: 'get_up', kind: 'action', action: 'get_up', seconds: 2.4, fps: 12 },
   // sim incidents (fender-bender acts) and ambient scenarios (act:<name>), drunk walkers
   { name: 'inspect', kind: 'action', action: 'inspect', seconds: 4, fps: 8 },
@@ -76,7 +78,7 @@ export interface Baked { data: Float32Array; clips: BakeClip[]; frames: number }
 /** Baked for every template: idles, locomotion, talk, cower and the knock-down chain. The other actions are spread over
  * templates (bakeTemplate `subset`): baking every clip for every template needed ~1300 atlas frames each, so 60 templates
  * overflowed the 32k-frame atlas (oversight: 12 templates for 247 peds read as clones). */
-export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up']);
+export const CORE_CLIPS = new Set(['idle', 'idle_heat', 'walk_slow', 'walk', 'walk_brisk', 'run', 'sprint', 'talk', 'cower', 'stumble', 'fall', 'down', 'get_up', 'lie_bed']);
 export function bakeTemplate(lib: AnimLibrary, restJoints: Float32Array, p: Personality, kind = 'general', subset?: { index: number; extra: number }): Baked {
   const optional = CROWD_SET.filter((d) => !d.only && !CORE_CLIPS.has(d.name)).map((d) => d.name);
   const keep = (name: string) => {

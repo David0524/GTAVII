@@ -15,7 +15,7 @@ import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh, scalpCapMesh } from './heads/scalpHair';
+import { scalpHairMesh, scalpCapMesh, hairlineWispsMesh } from './heads/scalpHair';
 import { mhHairFor, mhHairMesh } from './build/mhHair';
 import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
@@ -199,7 +199,7 @@ export class Character {
     if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
-    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : this.rbNeck;
+    const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     const hopts = { neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
@@ -226,7 +226,7 @@ export class Character {
         this.meshes.splice(1, 0, hair);
         if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } const wm = hairlineWispsMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)

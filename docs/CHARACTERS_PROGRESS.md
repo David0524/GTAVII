@@ -2427,3 +2427,80 @@ UI's `content/cast_side.json` is now a test fixture (`src/characters/test/fixtur
   - A hairline row of short wisp cards below the root line, plus a soft scalp gradient instead of the hard cap edge.
   - The Cho set: a pinned bun under the pillbox.
   - Mi-sook's hairline lift.
+
+### Crowd performance (P0 desktop lag; sim's profile of 6f0b73a6) — 1a1a55b7
+Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once the template pool is full (`report.crowdFull`). It runs WebGL2 on SwiftShader, so CPU numbers mean something and GPU numbers don't. The A/B against 160feed7 was run back to back in the same session, with the same bench code in both trees:
+
+| High, 400 agents | before (2 runs) | after (2 runs) | target |
+| --- | --- | --- | --- |
+| crowd draws (instanced + near ring) | 104 | 43 (25 + 18) | ≤ 30 |
+| crowd triangles | 755k | 275k (mid 81k, far 48k, near 147k) | ≤ 350k |
+| shadow-casting crowd draws | 86 | 15 | — |
+| setAgents in frame, median / p95 | 0.5–0.7 / 1.2–1.5 ms | 0.3 / 0.6–0.8 ms | ≤ 0.3 ms |
+| setAgents tight loop (incl. near-character updates 0.12–0.18) | 0.69–0.87 ms | 0.44–0.73 ms | — |
+
+- **Shadows.** Only the near and mid rings cast shadows. A far draw re-ran its skinning for every cascade. `?farshadow` restores far shadows.
+- **setAgents caches.** The work that ran per agent every frame is now done once and reused:
+  - the ready template list and the family/archetype maps, rebuilt only when a template arrives;
+  - the wanted template;
+  - the palette colours (9 hashes before);
+  - the clip, keyed by state, speed band, carry, hold and template (≈15 regexes and several findIndex calls before);
+  - clip offsets and names, as per-template tables;
+  - scratch Vector3/Frustum/Matrix4/Sphere objects, with in-place attribute writes and no array allocations;
+  - frame stamps in place of a Set for the sweep.
+- **Stand-in templates.** Mid-ring people (13–50 m) borrow one of a mid set: 6 general per sex, 2 for each other family and sex (≈16). Far-ring people borrow one of a far set: 2 general per sex, 1 for each other family and sex (≈8). The borrowed template plays the agent's own clip, matched by name at the agent's phase, and keeps the agent's own palette colours. Flags: `?midall` / `?farall` to turn it off, `?midgen=` / `?fargen=` for the set sizes.
+- **Decimation.** meshoptimizer (MIT) rebuilds triangles only, keeping vertices and their attributes. Mid ≈1.8k triangles per person (`?midtris=`), far ≈300 (`?fartris=`).
+- **Far animation LOD.** Two bone influences (renormalised) and the nearest frame: 6 texel fetches per vertex instead of 24. `?farblend` restores the blend.
+- **Draws: 43 against a target of 30.** The instanced crowd is 25 draws. The rest is the near ring, 8–10 full characters at about 2 draws each. Options:
+  1. Merge each near character's body and head into one draw (one material with per-vertex kind, as the leads' head + hair draw already does). That saves ~1 draw per near character.
+  2. One draw per LOD: every template in one vertex buffer, each instance selecting its template by an offset (multi-draw/indirect). That takes the instanced 25 down to about 2.
+  3. Fewer near-ring characters on High.
+
+### Crowd perf follow-ups; neck timebox (oversight on 111a and 110b–d)
+- **Board 111a (65adf0fb).** Herald Sq at 17:30 in the real game: crowd draws 70 → 36, triangles 770k → 295k, no visible loss of variety. Accepted.
+- **Mid-LOD patches.**
+  - Cause: decimating mid LODs across garment seams (Permissive) let inner layers through as dark patches on light clothes.
+  - Fix: mid LODs are now decimated with garment borders locked, to 3,000 triangles (`?midtris=`, `?miderr=`). In-game the crowd is now 332k triangles.
+  - The Herald walker's dark motifs are a different thing: it is a near-ring full character, and those motifs are its outfit's print.
+- **Atlas CPU copy.** Now released in the game (`atlasReleased: true`), checked in-game: the crowd draws as before.
+  - texture.onUpdate never fired for the atlas under WebGL2.
+  - In the engine, setAgents runs far less often than frames are drawn. The release now waits for the pool to be complete, 2 s of wall time, and a crowd draw since the atlas last changed.
+  - `stats.atlasWait` names the condition still holding it back.
+- **Overflow.** A list longer than `max` no longer writes past an LOD's instance buffer; the excess is counted in `stats.overflow`.
+- **Albertine.**
+  - Her "bare chest" was her dress, in the palette's second colour, a skin-like beige. A garment colour named in the wardrobe text ("a gray print dress", "a good navy wool coat") now wins over the palette order.
+  - Dresses on women 55 and over get a low band neck (`dressBand`), from the bodice's cut to past the neck's base. It covers the neck join.
+  - The pillbox is rounded.
+  - Her neck seam and tone tests now pass and are enforced (were known-open). Mi-sook's tone is enforced too.
+- **Mi-sook's collar.** Re-shot: no saw-tooth (the collar tuck applies to every cast member).
+- **Night skin sheen.**
+  - Cause: with no environment map, skin got no indirect specular at night. Odessa's face fell to 1% of Marjorie's brightness against 16% by day, while her blouse stayed lit.
+  - Fix: a Fresnel share of the sky fill, weighted to dark albedo, low light only (`eyeLight`, the scene's sky-fill level).
+  - Odessa's face at 22:30 rises from 0.2 to 3.1 (green, sRGB mean); she now reads by her rim.
+  - Day is unchanged (42.4/22.3/16.1 before and after). `?nightrim0`, `?rimk=`.
+
+## Odessa pass (oversight order after board 112)
+
+- **Glasses** (d77b7414):
+  - Lenses never extend past the temple.
+  - The arms bend back from the hinge, along the side of the head, to the ear.
+  - Arm spread is capped by the eye spacing. Marjorie's and Odessa's arms used to stand about 1.3 head widths wide.
+- **Dress strap** (d9ce2a95): modelled kits now get a 4 mm faded shoulder clearance. Odessa's strap no longer cuts into or z-fights with the shoulder skin. Neck-seam and tone tests still pass (8 pass, 2 todo; Mei-lin's are the open ones).
+- **Skin** (fa590c74): the sheet tone #4E3022 is within the deep end of the ramp, so the albedo itself is in range. The problem is how it renders.
+  - It rendered at mean HSV saturation 0.61, median per pixel 0.81, with the hue drifting toward red under the warm key and the ACES toe.
+  - Measured deep brown skin sits nearer 0.45-0.5 saturation.
+  - Fix: deep sheet tones (value < 0.45) are capped at saturation 0.50 and lifted +0.015 in value. #4E3022 becomes #523629. The grade reaches her own baked head through a wider tint range, so head and body move together. Melanin and ancestry still read the sheet. `?nodeepgrade` compares.
+  - Face at 85 mm, day: mean saturation 0.61 to 0.59, median 0.81 to 0.76, value +8%.
+  - Speculars use a grey F0 and are not orange. Transmission (`?trans0`) changes nothing frontally; the dark-skin specular lift accounts for about 2%.
+- **Neck patch, still open, diagnosed.** The dark collar under Odessa's jaw is lighting, not colour or shadow:
+  - it stays with flat grey skin (`?flatskin`), no head shadow (`?hshadow0`, and the headless WebGL test path has no shadows at all), and no edge fade (`?noedgefade`);
+  - `?hnrmviz` shows the ICT neck facing down all the way to its edge, over our forward-facing body neck. With the head hidden (`?nohead`), our neck is cut in a V at the front under it;
+  - the band stitch never had our neck's normal: the ray finds no body triangles there (`?nrmdbg`: 0 of 3,843).
+  - Two tries, both off by default: profile-derived normals (`?nrmprofile`) and an ease toward them over the lower neck (`?nrmup=`). Both lit a bright crescent at the front V cut, and the jaw's underside. Next: keep more of our neck under the jaw, so the ray has a surface to take normals from.
+- **Night seam line**: the same cause. At 22:30 the head's down-facing neck takes a warm crescent while our neck takes the cool sky fill, and the 12 mm dissolve between them reads as a speckled line.
+- **Neck join, follow-up** (0b1b39b0, 7d8002e5):
+  - assemble now keeps the skin triangles its head cut drops within 10 cm over the ring (`neckCut`, never drawn). The head's neck sampler raycasts them too, so the stitch band takes our real neck surface and normal (3,733 of 3,843 vertices now find one). `?noneckcut` turns it off.
+  - The head's bottom rows were skinned to the jaw and Head bones; only 25 of the 287 band vertices had any neck_01 weight. They are now skinned fully to neck_01 in the band, easing back to ICT's weights 40 mm over the ring. `?neckw0` restores the old weights.
+  - Neither change alters the day render much. Measured down three columns through the neck, the head's neck is within a few grey levels of our own neck at the same spot (head hidden), and our throat is just as dark there. The "patch" reads from the light jagged flaps where the head's neck stands outside ours at the sides, and from the speckled dissolve edge (present with flat grey skin too: geometry and alpha, not texture).
+  - Seam tests: 8 pass, 2 todo. Mei-lin's open tone ΔE went from 7.91 to 8.43 (not enforced).
+  - Next: the side flaps and the dissolve speckle.

@@ -598,6 +598,18 @@ export function authoredClips(): ClipDef[] {
       { t: 1.5, j: { ...LIE, neck_01: [24, 12, 0], spine_02: [2, 0, 0], upperarm_r: [-20, 0, -45], lowerarm_r: [0, 40, 0] }, pelvis: LIE_P },
     ],
   });
+  // in bed (sim occupancy: ER and ward patients, pose 'lie', laid on the mattress top): on the back, head up on a pillow,
+  // arms resting along the body (one hand on the belly), one knee a little raised; slow breathing, a small head turn.
+  // 'down' (winded on the pavement, arms out) read as a fallen body on a hospital bed (sim, ER interiors)
+  const BED = { ...LIE, neck_01: [32, 0, 0] as Euler, spine_02: [4, 0, 0] as Euler, upperarm_l: [8, 0, 8] as Euler, upperarm_r: [30, -10, -12] as Euler, lowerarm_l: [0, -8, 0] as Euler, lowerarm_r: [0, 70, 0] as Euler,
+    thigh_l: [-18, 0, -4] as Euler, calf_l: [30, 0, 0] as Euler, thigh_r: [-3, 0, 4] as Euler, calf_r: [4, 0, 0] as Euler, foot_l: [10, 0, 0] as Euler, foot_r: [25, 0, 0] as Euler };
+  defs.push({
+    name: 'lie_bed', duration: 4, loop: true, base: R,
+    keys: [
+      { t: 0, j: BED, pelvis: LIE_P },
+      { t: 2, j: { ...BED, spine_01: [2, 0, 0], spine_02: [6, 0, 0], neck_01: [30, 10, 0] }, pelvis: [LIE_P[0], LIE_P[1] + 0.004, LIE_P[2]] },
+    ],
+  });
   defs.push({ // getUp: roll up to sitting, a hand down, onto a crouch, stand (non-looping)
     name: 'get_up', duration: 2.4, loop: false, base: R,
     keys: [

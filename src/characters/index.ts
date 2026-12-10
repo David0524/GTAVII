@@ -34,7 +34,7 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 export interface CharacterFactory {
   spawn(scene: THREE.Object3D, desc: CharacterDesc): Character;
-  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void };
+  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void> };
   setGround(fn: GroundFn | null): void;
   /** Narrative archetypes (content/npc_archetypes/*.json): palette, wardrobe and props drive generation. */
   registerArchetypes(defs: ArchetypeDef[]): void;
@@ -182,7 +182,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         if (!id) { castHeads.set(e.id, null); return; }
         castHeadIds.add(id);
         const asset = await heads.load(id).catch(() => null);
-        castHeads.set(e.id, asset ? { asset, tint: own ? [1, 1, 1] : tintFor(asset, app.skin.tone) } : null);
+        castHeads.set(e.id, asset ? { asset, tint: own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
         // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
         const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5) : null;
         const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: opts.renderer }).catch((err) => console.warn('characters: hair', hid, err));

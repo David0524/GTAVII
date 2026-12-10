@@ -15,7 +15,9 @@ export const CROWD_PALETTE = ['#2c3a55', '#5a3e2b', '#a88a62', '#b8902a', '#5b60
   '#b0302a', '#c46a24', '#2a7070', '#5a3a6a'];
 export const PALETTE_ACCENTS = 4;
 
-export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeMaterial {
+/** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
+ *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean } = {}): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const iA = attribute('iA', 'vec4'); // x, y, z, yaw
   const iB = attribute('iB', 'vec4'); // frame0, frame1, t, scale
@@ -33,11 +35,13 @@ export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeM
     const p = vec4(positionLocal, 1);
     const n = normalLocal;
     const outP = vec3(0).toVar(), outN = vec3(0).toVar();
-    for (let i = 0; i < 4; i++) {
-      const j = (cj as any)[['x', 'y', 'z', 'w'][i]], w = (cw as any)[['x', 'y', 'z', 'w'][i]];
-      const r0 = mix(fetchRow(iB.x, j, 0), fetchRow(iB.y, j, 0), iB.z);
-      const r1 = mix(fetchRow(iB.x, j, 1), fetchRow(iB.y, j, 1), iB.z);
-      const r2 = mix(fetchRow(iB.x, j, 2), fetchRow(iB.y, j, 2), iB.z);
+    const nInf = opts.far ? 2 : 4, wSum = opts.far ? cw.x.add(cw.y).max(1e-4) : float(1);
+    for (let i = 0; i < nInf; i++) {
+      const j = (cj as any)[['x', 'y', 'z', 'w'][i]], w = (cw as any)[['x', 'y', 'z', 'w'][i]].div(wSum);
+      // far: the nearer of the two frames, unblended
+      const r0 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 0) : mix(fetchRow(iB.x, j, 0), fetchRow(iB.y, j, 0), iB.z);
+      const r1 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 1) : mix(fetchRow(iB.x, j, 1), fetchRow(iB.y, j, 1), iB.z);
+      const r2 = opts.far ? fetchRow(iB.z.greaterThan(0.5).select(iB.y, iB.x), j, 2) : mix(fetchRow(iB.x, j, 2), fetchRow(iB.y, j, 2), iB.z);
       outP.addAssign(vec3(dot(r0, p), dot(r1, p), dot(r2, p)).mul(w));
       outN.addAssign(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)).mul(w));
     }
@@ -69,6 +73,8 @@ export function crowdMaterial(atlas: THREE.DataTexture): THREE.MeshStandardNodeM
   };
   const { color, roughness } = surfaceNodes(tint);
   m.colorNode = color;
+  // ?slotdbg: the garment slot as colour (0 skin grey, 1 top red, 2 bottom green, 3 outer blue, 4 shoes yellow, 5 acc magenta, 6 hair cyan)
+  if (typeof location !== 'undefined' && location.search.includes('slotdbg')) { const sr = slot.add(0.5).floor(); m.colorNode = sr.equal(1).select(vec3(0.9, 0.1, 0.1), sr.equal(2).select(vec3(0.1, 0.8, 0.1), sr.equal(3).select(vec3(0.1, 0.2, 0.9), sr.equal(4).select(vec3(0.9, 0.9, 0.1), sr.equal(5).select(vec3(0.9, 0.1, 0.9), sr.equal(6).select(vec3(0.1, 0.9, 0.9), vec3(0.5))))))) as any; }
   m.roughnessNode = roughness;
   m.metalnessNode = float(0);
   void uniform;

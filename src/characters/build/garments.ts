@@ -221,7 +221,10 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     const bcol = t.kind === 'workShirt' || t.kind === 'uniformShirt' ? '#2a2622' : '#e8e2d4';
     trims.push((mb) => { mb.slot = 1; if (!closedJacket) frontLine(ctx, mb, t.fabric, 0.11, y.neck - neckFront, topHem + 0.01, topOff + t.fit + 0.0015); buttons(ctx, mb, ys, 0.0, topOff + t.fit + 0.002, bcol, 0.0055); });
   }
-  if (t.collar === 'mock') trims.push((mb) => (mb.slot = 1, neckBand(ctx, mb, t.fabric, topOff + 0.004, 0.05)));
+  // a dress's band neck (older women, cast.ts): low, from the bodice's cut up to just past the neck's base, following the
+  // body at each height (the 5 cm turtleneck band rose to Albertine's jaw and left skin between it and the bodice)
+  if (t.collar === 'mock' && outfit.dress) trims.push((mb) => (mb.slot = 1, dressBand(ctx, mb, t.fabric, topOff + 0.006)));
+  else if (t.collar === 'mock') trims.push((mb) => (mb.slot = 1, neckBand(ctx, mb, t.fabric, topOff + 0.004, 0.05)));
 
   // ---- bottom ------------------------------------------------------------------------------------
   const b = outfit.bottom;
@@ -584,6 +587,14 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
   ribbon(ctx, mb, rows, fabricMat(f), true);
 }
 
+function dressBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number) {
+  const tr = torsoRadius(ctx, true), y = ctx.F.y;
+  const H: [number, number][] = [[0.016, off + 0.004], [0.004, off + 0.003], [-0.02, off + 0.002], [-0.045, off + 0.001], [-0.068, off]];
+  const rows: [number, number, number][][] = [];
+  for (let i = 0; i <= 32; i++) { const a = -Math.PI + (i / 32) * 2 * Math.PI; rows.push(H.map(([dy, o]) => tr.at(y.neck + dy, a, o))); }
+  ribbon(ctx, mb, rows, fabricMat(f), true);
+}
+
 function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, buttonY: number, gorgeY: number, openAngle: (y: number) => number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const m = fabricMat(o.fabric);
@@ -620,10 +631,21 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
   }
 }
 
-function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number }, off: number) {
+function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number; bow?: boolean }, off: number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const y = ctx.F.y;
   const m = fabricMat(t, KIND.cloth);
+  if (t.bow) {
+    // a bow tie at the collar: two wings pinched at a knot (ushers, bellhops), ~10 cm across, 4 cm tall at the tips
+    const yc = y.neck - 0.004, r = 0.16, half = t.width / 2;
+    const cols = 9, rows: [number, number, number][][] = [];
+    for (let i = 0; i <= cols; i++) {
+      const u = i / cols * 2 - 1, au = Math.abs(u), hh = 0.006 + 0.016 * Math.pow(au, 0.8);
+      rows.push([tr.at(yc + hh, (u * half) / r, off + 0.012 - au * 0.004), tr.at(yc - hh, (u * half) / r, off + 0.012 - au * 0.004)]);
+    }
+    ribbon(ctx, mb, rows, m, false, 0.006);
+    return;
+  }
   const top = y.neck + 0.005, bottom = y.waist + 0.03;
   const rows: [number, number, number][][] = [];
   const steps = 14;

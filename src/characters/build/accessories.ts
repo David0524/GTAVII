@@ -107,9 +107,15 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       break;
     }
     // a woman's small felt hat (1960s-70s pillbox): a short round crown perched on top of the set hair, not head-sized
+    // a starched nurse's cap (1970s): a small white folded cap set back on the crown, its brim flared and turned up
+    case 'nurseCap':
+      lathe(mb, [c[0], c[1] + 0.05, c[2] - 0.035], rx * 0.5, rz * 0.42, [[1.0, -0.004], [1.12, 0.012], [1.22, 0.026], [1.18, 0.03], [0.6, 0.032], [0, 0.033]], seg, m, J);
+      break;
     case 'pillbox':
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
-      lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.008], [1.0, 0.03], [0.9, 0.036], [0, 0.038]], seg, m, J);
+      // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
+      // on Albertine's head, board 110d)
+      lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.006], [1.025, 0.017], [0.985, 0.026], [0.9, 0.033], [0.72, 0.038], [0.45, 0.0405], [0, 0.0415]], seg, m, J);
       break;
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
@@ -148,7 +154,10 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   const frameM: MatData = { cA: lin(g.frame), cB: lin(g.frame), m0: [0, 0, g.kind === 'aviator' || g.frame === '#b08a3a' || g.frame === '#9a9a98' ? 0.3 : 0.35, 0.6], m1: [g.kind === 'aviator' ? KIND.metal : KIND.leather, 0, 0, 0] };
   // drawn lenses are opaque (one material): they must read as dark sunglass lenses, not grey discs
   const lensM: MatData = { cA: lin(g.tint > 0.3 ? '#2a2a22' : '#b8c0c0'), cB: [0, 0, 0], m0: [Math.max(g.tint, 0.85), 0, 0.05, 0], m1: [KIND.lens, 0, 0, 0] };
-  const w = 0.026 * g.scale * s, h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
+  // the frame fits the face: the hinge at the temple (~2.05 eye half-distances out), never past it (oversight board 111b:
+  // Marjorie's and Odessa's arms stood ~1.3 head widths wide, floating glasses). Lenses shrink to fit when they would.
+  const eh = Math.abs(ff.eyeL[0] - ff.eyeR[0]) / 2, templeX = eh * 2.05;
+  const w = Math.min(0.026 * g.scale * s, templeX - eh - 0.004), h = (g.kind === 'aviator' ? 0.024 : g.kind === 'catEye' ? 0.018 : 0.021) * g.scale * s;
   const thick = g.kind === 'horn' || g.kind === 'catEye' ? 0.0035 : 0.0016;
   const sh = ctx.subHead;
   const e = sh ? { hx: sh.hx, hz: sh.hz, cz: sh.cz } : headExtents(ctx, ff.eyeL[1]);
@@ -198,11 +207,15 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
     }
     // temple arm back to the ear
     const side = Math.sign(eye[0]);
+    // hinge at the rim's outer edge, then bent back along the side of the head to just above the ear (a straight line from
+    // the rim to the head's widest point stood out from the temple)
+    const mx = ff.headCenter[0] + side * Math.max(Math.abs(cx - ff.headCenter[0]) + w + thick, Math.min(e.hx * 0.96, eh * 2.15));
     const t0: V3 = [cx + side * (w + thick), cy + h * 0.3, zf - 0.006];
-    const t1: V3 = [ff.headCenter[0] + side * (e.hx + 0.004), cy + 0.004, e.cz - e.hz * 0.15];
+    const tm: V3 = [mx, cy + h * 0.25, zf - 0.03];
+    const t1: V3 = [ff.headCenter[0] + side * Math.min(e.hx + 0.003, eh * 2.25), cy + 0.004, e.cz - e.hz * 0.15];
     const tb = mb.count, ti0 = mb.indexCount;
-    for (const p of [t0, t1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - 0.004, p[2]], null, sj, sw, frameM); }
-    mb.tri(tb, tb + 2, tb + 1); mb.tri(tb + 1, tb + 2, tb + 3); mb.tri(tb, tb + 1, tb + 2); mb.tri(tb + 1, tb + 3, tb + 2);
+    for (const p of [t0, tm, t1]) { mb.vertex(p, null, sj, sw, frameM); mb.vertex([p[0], p[1] - 0.004, p[2]], null, sj, sw, frameM); }
+    for (const o of [0, 2]) { const a = tb + o; mb.tri(a, a + 2, a + 1); mb.tri(a + 1, a + 2, a + 3); mb.tri(a, a + 1, a + 2); mb.tri(a + 1, a + 3, a + 2); }
     mb.computeNormals(tb, mb.count, ti0);
   }
   // bridge

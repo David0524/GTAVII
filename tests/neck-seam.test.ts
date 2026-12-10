@@ -29,7 +29,7 @@ function servesThisCheckout(base: string) {
 
 const CAST = ['char.marjorie_kell', 'char.mi_sook_baek', 'char.mei_lin_chow', 'char.albertine_cho', 'char.odessa_pruitt'];
 /** open at this commit (docs/CHARACTERS_PROGRESS.md, board 99) */
-const OPEN = new Set(['char.albertine_cho', 'char.mei_lin_chow']); // a few body edges under the collar (Albertine 2, Mei-lin 4), front cameras; heads 0 everywhere (board 101)
+const OPEN = new Set(['char.mei_lin_chow']); // Albertine closed 2026-12-09 (her dress's band neck covers the join) // a few body edges under the collar (Albertine 2, Mei-lin 4), front cameras; heads 0 everywhere (board 101)
 
 let rows: { hero: string; edges: number; welded: number; visible: number; visibleHead: number; visibleBody: number; perCam: number[] }[] | null = null;
 function run() {
@@ -58,7 +58,7 @@ for (const id of CAST) {
  * 5 and 8 mm either side of it, the CIE76 ΔE between 7×7 px means 5 mm above and below the edge. The median must stay
  * under 4 (about the just-noticeable step on skin) wherever at least 4 such probes exist.
  */
-const TONE_OPEN = new Set(['char.albertine_cho', 'char.mi_sook_baek', 'char.mei_lin_chow']); // measured 7-28 ΔE (board 105)
+const TONE_OPEN = new Set(['char.mei_lin_chow']); // Albertine and Mi-sook pass since 2026-12-09 // measured 7-28 ΔE (board 105)
 let tone: Record<string, { n: number; seamMed: number }[]> | null = null;
 function runTone() {
   if (tone) return tone;
