@@ -33,7 +33,19 @@ function collapseShell(T: any, bbox: number[], topY: number) {
     for (let t = 0; t < a.length; t += 3) if (inside[a[t]] && inside[a[t + 1]] && inside[a[t + 2]]) { a[t + 1] = a[t + 2] = a[t]; n++; }
     if (n) { I.needsUpdate = true; collapsed += n; }
   });
-  return { maxY, minY, collapsed, ys: [...new Set(ys)].sort((a, b) => a - b) };
+  // engine's procedural detail (AC units, its own fire escapes) has released its CPU arrays: hide it inside the
+  // footprint (+1.6 m outward for balconies) on the GPU instead, with a clone of the prop material whose vertices
+  // collapse there (positionNode also runs in the shadow pass, so no ghost shadows)
+  const TSL = T.THREE.TSL; let detailHidden = 0;
+  T.world.root.traverse((o: any) => {
+    if (!o.isMesh || o.name !== 'detail') return;
+    o.updateMatrixWorld(true);
+    const ox = o.matrixWorld.elements[12], oz = o.matrixWorld.elements[14], m = 1.6;
+    const p = TSL.positionLocal, wx = p.x.add(ox), wz = p.z.add(oz);
+    const inside = wx.greaterThan(x0 - m).and(wx.lessThan(x1 + m)).and(wz.greaterThan(z0 - m)).and(wz.lessThan(z1 + m));
+    const mat = o.material.clone(); mat.positionNode = TSL.select(inside, TSL.vec3(0, -1e4, 0), p); o.material = mat; detailHidden++;
+  });
+  return { maxY, minY, collapsed, detailHidden, ys: [...new Set(ys)].sort((a, b) => a - b) };
 }
 
 async function install(id: string) {

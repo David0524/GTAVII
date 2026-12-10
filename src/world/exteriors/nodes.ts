@@ -82,7 +82,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
     const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
-    const Ein: N = warm.mul(float(isShop ? 2.6 : 1.9).div(d2.mul(0.35).add(1))).mul(lit).mul(seed.mul(0.6).add(0.7));
+    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit).mul(seed.mul(0.6).add(0.7));
     const Eamb: N = vec3(0.03, 0.032, 0.04).mul(float(1).sub(ctx.lightsOn.mul(0.85)));
     let interior: N = albedoR.mul(Ein.add(Eamb));
     // blinds (pane plane): pale holland blinds or venetian slats, backlit when the room is lit
