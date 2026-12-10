@@ -220,6 +220,8 @@ export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'contex
 
 export class Gameplay {
   readonly reg: Registry;
+  /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
+  readonly seed: number;
   readonly rng = new Rng(0x1974);
   readonly world: BoxWorld;
   readonly healthSys = new HealthSystem();
@@ -292,7 +294,8 @@ export class Gameplay {
   /** Light provider for witness/cop perception (engine clock). */
   light = (_x: number, _z: number) => 1;
 
-  constructor(opts: { quality: Quality; strict?: boolean; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+  constructor(opts: { quality: Quality; strict?: boolean; seed?: number; content: { items: unknown; shops: unknown; weapons: unknown } & Partial<Record<'outfits' | 'garments' | 'precincts' | 'leads', unknown>> }) {
+    this.seed = (opts.seed ?? 0x1974) >>> 0; this.rng.reseed(this.seed);
     this.strict = opts.strict ?? ((globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_TEST_CONTEXT !== undefined);
     const c = opts.content ?? ({} as any);
     const content: GameplayContent = {
@@ -330,7 +333,7 @@ export class Gameplay {
     this.ownership = new Ownership(this.inv, this.cars);
     // crimes from economy activities go through the same witness system as everything else
     this.arcade = new Arcade((lead, c) => this.inv.spend(lead, c, 'arcade'), () => this.clock.clock.day);
-    this.economy = new Economy({ inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
+    this.economy = new Economy({ seed: opts.seed == null ? undefined : (this.seed ^ 0x5eed) >>> 0 || 1, inv: this.inv, time: this.clock, crime: (kind, o) => { this.crime(kind, o); }, rng: this.rng, flags: (f) => this.flags.has(f) });
     this.clock.on('timeAdvanced', (e) => { this.ownership.advance(e.fromDay, e.fromMinutes, e.toDay, e.toMinutes); this.ownership.restockWeek(Math.floor(e.toDay / 7)); if (e.toDay > e.fromDay) this.chargeRent(); });
     this.port = this.nullPort();
     this.policeSys = new Police(this.reg.precincts, this.world, this.rng);

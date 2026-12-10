@@ -339,3 +339,23 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - "Retry" (`retry()`) clears `declined` and restarts at once, as today.
 - **Talk starts** aren't affected: the giver stays, and the player has to talk again.
 - **Test:** fail M1, choose Carry on, stand still: no restart within 10 s. Walk 35 m away and back: it begins.
+
+## 2026-12-10: 27. One seed per run, and an optional fixed logic step (oversight: every bug report carries its seed)
+
+- **Today:**
+  - Sim spawns use `seed: 1974`, hard-coded in `main.ts`.
+  - Gameplay's shared `Rng(0x1974)` is fixed.
+  - The numbers-game seed comes from `Math.random`.
+  - Logic steps on the real frame time, so two runs with the same seed still diverge (2 fps headless vs 60 fps).
+- **Ask (main.ts, three lines):**
+  - `const seed = Number(params.get('seed') ?? 1974) >>> 0;`
+  - Pass it to `sim.start({ seed, … })` and `new Gameplay({ seed, … })`, which seeds its Rng and the economy.
+  - Expose `window.__T74.seed = seed`.
+- **Optional, `?fixedStep=1`:**
+  - Logic (sim, gameplay, missions) steps at a fixed 1/30 s, accumulated from frame time. Rendering stays per-frame.
+  - Expose `__T74.fixedStep = true`.
+  - Without it, a seed reproduces spawns and rolls but not timing.
+- **Bot:**
+  - `firstHourBot.cjs` already passes `?seed=` (BOT_SEED, default 1974).
+  - It writes `seed=N build=sha step=fixed|real seedHonoured=yes|no` as the first line of steps.md.
+- **Cosmetic `Math.random`** (particles, shards, paint, animator jitter, UI card words) can stay. It doesn't touch logic.
