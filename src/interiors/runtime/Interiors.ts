@@ -9,7 +9,7 @@ import { placeModels, cellLights, setDayLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
 import { KINDS, isOpen } from '../catalog';
-import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
+import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
@@ -17,7 +17,10 @@ import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type In
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
+export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
+  /** engine request 9: light a cell's placed prop models from its irradiance volume (engine render/irradianceVolume.ts
+   *  lightPropsByVolume); returns a disposer. When given, those cells get no cellLights point lights. */
+  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
@@ -47,14 +50,14 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial();
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null;
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
   private base: string;
   camera: THREE.Camera | null = null;
   /** debug / measurement */
-  stats = { live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0 };
+  stats = { live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0, lightmapJobs: 0, lightmapMsAvg: 0, lightmapMsMax: 0 };
   /** true when the camera is inside an interior and no street portal is in view (engine may cull the exterior) */
   exteriorHidden = false;
   readonly onBuilt = new Set<(id: string, b: BuiltInterior) => void>();
@@ -340,7 +343,7 @@ export class Interiors {
       const { b, u } = e;
       const msg: WorkerReq = {
         seq, chunkUrl: new URL(`${this.base}chunks/${b.i}_${b.j}.bin`, location.href).href,
-        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
+        req: { unit: u, building: { id: b.id, use: b.use, style: b.style, year: b.year, floors: b.floors, fh: b.fh, top: b.top, gAvg: b.gAvg, district: b.district, roof: b.roof, address: b.address, cond: b.cond }, quality: this.opts.quality, deferLightmap: this.ultra, street: this.index.streets[u.street] ?? '', ...(this.collect[u.id] ? { collectibles: this.collect[u.id] } : {}), ...(this.tells[u.id] ? { tells: this.tells[u.id] } : {}) },
       };
       this.workers[k].postMessage(msg);
     }
@@ -348,6 +351,26 @@ export class Interiors {
   /** The Ultra interior material (one for every interior; lightmap layer per object), for engine to precompile at startup
    *  (renderer.compileAsync on a stand-in mesh with position/normal/color/uv/pat/light/uv2). Null below Ultra or on phones. */
   ultraInteriorMaterial(): THREE.Material | null { return this.ultra ? this.mat : null; }
+  /**
+   * Compile every shared interior program (the cell/door material, glass, window sun patches) before the first interior
+   * draws (perf 10 Dec: a 1.3-2.1 s link at the first interior, another per interior for the sun patches). All tiers.
+   * Engine: call once behind the period card, `await interiors.warmup(renderer, camera, scene)`, in place of the
+   * ultraInteriorMaterial stand-in. Stand-ins sit 10 km under the street and are removed afterwards.
+   */
+  async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
+    const t0 = performance.now(), g = new THREE.BufferGeometry(), a = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1e4, 0, 1, -1e4, 0, 0, -1e4, 1]), 3));
+    for (const [k, n] of [['normal', 3], ['color', 3], ['uv', 2], ['pat', 4], ['light', 4]] as const) g.setAttribute(k, a(n));
+    if (this.ultra) g.setAttribute('uv2', a(2));
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
+    const grp = new THREE.Group(); grp.name = 'interiors_warmup';
+    for (const [m, order] of [[this.mat, 0], [this.glass, 2], [(this.sunMat ??= createSunMaterial()), 1]] as [THREE.Material, number][]) {
+      const me = new THREE.Mesh(g, m); me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
+    }
+    scene.add(grp);
+    try { await renderer.compileAsync(grp, camera, scene); } finally { scene.remove(grp); g.dispose(); }
+    return performance.now() - t0;
+  }
   /** Build any unit on the worker pool (gallery and tools: the main thread never runs the generator or the bake). */
   buildAsync(b: BuildingIdx, u: UnitRec, quality: Quality = this.opts.quality, extra: { cond?: number; debug?: boolean } = {}): Promise<BuiltInterior> {
     return new Promise((resolve, reject) => {
@@ -359,6 +382,7 @@ export class Interiors {
   }
   private ext = new Map<number, { resolve: (b: BuiltInterior) => void; reject: (e: unknown) => void }>();
   private onWorker(k: number, r: WorkerRes) {
+    if (r.ok && 'lightmapFor' in r) { this.lateLightmap(r.lightmapFor, r.lightmap, r.uv2, r.ms); return; }   // no worker slot: it baked between builds
     { const x = this.ext.get(r.seq); if (x) { this.ext.delete(r.seq); if (r.ok) x.resolve(r.built); else x.reject(r.error); return; } }
     this.busy[k] = 0;
     const id = this.seqToId.get(r.seq); this.seqToId.delete(r.seq);
@@ -378,6 +402,21 @@ export class Interiors {
     this.pump();
   }
 
+  /** The deferred Ultra lightmap of an interior (worker deferLightmap): into a free layer, each cell mesh's uv2 swapped in
+   *  place. If the interior is not live yet the atlas waits for its install; if it was unloaded it is dropped. */
+  private lateLightmap(id: string, lm: NonNullable<BuiltInterior['lightmap']>, uv2: (Float32Array | null)[], ms: number) {
+    this.stats.lightmapJobs++; this.stats.lightmapMsAvg += (ms - this.stats.lightmapMsAvg) / this.stats.lightmapJobs; this.stats.lightmapMsMax = Math.max(this.stats.lightmapMsMax, ms);
+    const L = this.live.get(id);
+    if (!L) { if (this.pending.has(id) || this.queue.includes(id)) this.lateLm.set(id, { lm, uv2 }); return; }
+    const layer = allocLightmap(id, lm); if (layer < 0) return;
+    L.cells.forEach((c, i) => {
+      const u = uv2[i]; if (!u) return;
+      const g = c.opaque.geometry, a = g.getAttribute('uv2') as THREE.BufferAttribute | undefined;
+      if (a && a.count * 2 === u.length) { a.array = u; a.needsUpdate = true; } else g.setAttribute('uv2', new THREE.BufferAttribute(u, 2));
+      c.opaque.userData.lmLayer = layer;
+    });
+  }
+  private lateLm = new Map<string, { lm: NonNullable<BuiltInterior['lightmap']>; uv2: (Float32Array | null)[] }>();
   private install(id: string, built: BuiltInterior, requestedAt: number) {
     const e = this.units.get(id)!; const f = built.frame;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(f.ux, 0, f.uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(f.nx, 0, f.nz)).setPosition(f.ox, f.oy, f.oz);
@@ -385,8 +424,7 @@ export class Interiors {
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: built.haze ?? 0 };
     const scrLook = screenLook(look);   // screen-lit cells: the window channel carries the switched screen spill
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
-    const sunMat = built.cells.some((c) => c.sun) ? createSunMaterial(built.sunBoxes) : null;   // one per interior: its furniture boxes are constants
-    if (sunMat) group.userData.sunMat = sunMat;
+    const sunMat = built.cells.some((c) => c.sun) ? (this.sunMat ??= createSunMaterial()) : null;   // shared: the furniture boxes ride on each sun mesh (userData.sunBoxes)
     // Ultra: the interior's lightmap goes into a free layer of the shared arrays (no per-interior material or compile); every
     // mesh on the Ultra material carries uv2
     const ultraMat = this.ultra, lmLayer = ultraMat && built.lightmap ? allocLightmap(id, built.lightmap) : -1;
@@ -398,7 +436,7 @@ export class Interiors {
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
-      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
+      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
       if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
@@ -412,21 +450,31 @@ export class Interiors {
       return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
     });
     if (this.opts.propModels && built.models?.length) {
-      const meshes = cells.map((c) => c.opaque);
-      group.userData.dayLights = cellLights(built, meshes);
-      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => group.updateMatrixWorld(true)).finally(() => { modelsLoading = false; });
+      const meshes = cells.map((c) => c.opaque), lp = this.opts.lightProps;
+      // the volume of a variant cell is its parent's (variants are lit as the parent)
+      const vol = (i: number) => { const c = built.cells[i]; const p = c.variant ? built.cells.find((q) => q.id === c.variant!.of) : c; return p?.irradiance ?? c.irradiance ?? null; };
+      if (!lp) group.userData.dayLights = cellLights(built, meshes);
+      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => {
+        group.updateMatrixWorld(true);
+        if (lp && this.live.get(id)?.group === group) {
+          const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
+          meshes.forEach((m, i) => { const v = vol(i); if (v && withModels.has(built.cells[i].id)) disp.push(lp(m, v)); });
+          group.userData.lightPropsDispose = disp;
+        }
+      }).finally(() => { modelsLoading = false; });
     }
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
     this.live.set(id, L);
     if (this.world) L.colliders = this.makeColliders(L, this.world);
     for (const cb of this.onBuilt) cb(id, built);
+    { const q = this.lateLm.get(id); if (q) { this.lateLm.delete(id); this.stats.lightmapJobs--; this.lateLightmap(id, q.lm, q.uv2, this.stats.lightmapMsAvg); } }
   }
   private unload(L: Live) {
     if (L.colliders && this.world) for (const c of L.colliders) this.world.removeCollider(c, false);
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
-    (L.group.userData.sunMat as THREE.Material | undefined)?.dispose();
     freeLightmap(L.id);
+    for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     this.object.remove(L.group);
     this.live.delete(L.id);

@@ -10,10 +10,17 @@ import * as THREE from 'three/webgpu';
 import { LM_W, LM_H } from '../bake';
 
 export const LM_LAYERS = 4;
-export const lmLamp = new THREE.DataArrayTexture(new Uint8Array(LM_W * LM_H * 4 * LM_LAYERS), LM_W, LM_H, LM_LAYERS);
-export const lmWin = new THREE.DataArrayTexture(new Uint8Array(LM_W * LM_H * LM_LAYERS), LM_W, LM_H, LM_LAYERS);
-lmWin.format = THREE.RedFormat;
-for (const t of [lmLamp, lmWin]) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; }
+/** The shared arrays, made on first use (the Ultra material or the first Ultra install): Low/High never allocate the
+ *  40 MB (perf memory round, 10 Dec: the arrays were built at import on every tier). */
+let arrays: { lamp: THREE.DataArrayTexture; win: THREE.DataArrayTexture } | null = null;
+export function lmTextures() {
+  if (arrays) return arrays;
+  const lamp = new THREE.DataArrayTexture(new Uint8Array(LM_W * LM_H * 4 * LM_LAYERS), LM_W, LM_H, LM_LAYERS);
+  const win = new THREE.DataArrayTexture(new Uint8Array(LM_W * LM_H * LM_LAYERS), LM_W, LM_H, LM_LAYERS);
+  win.format = THREE.RedFormat;
+  for (const t of [lamp, win]) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; }
+  return (arrays = { lamp, win });
+}
 
 const owner: (string | null)[] = new Array(LM_LAYERS).fill(null);
 
@@ -22,7 +29,7 @@ export function allocLightmap(id: string, lm: { w: number; h: number; rgbm: Uint
   let layer = owner.indexOf(id); if (layer < 0) layer = owner.indexOf(null);
   if (layer < 0 || lm.w > LM_W || lm.h > LM_H) return -1;
   owner[layer] = id;
-  const A = lmLamp.image.data as Uint8Array, B = lmWin.image.data as Uint8Array, base = layer * LM_W * LM_H;
+  const { lamp: lmLamp, win: lmWin } = lmTextures(), A = lmLamp.image.data as Uint8Array, B = lmWin.image.data as Uint8Array, base = layer * LM_W * LM_H;
   for (let y = 0; y < lm.h; y++) {
     A.set(lm.rgbm.subarray(y * lm.w * 4, (y + 1) * lm.w * 4), (base + y * LM_W) * 4);
     B.set(lm.win.subarray(y * lm.w, (y + 1) * lm.w), base + y * LM_W);

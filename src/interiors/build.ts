@@ -6,7 +6,7 @@ import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
 import type { UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
-import { bake, bakeLightmap } from './bake';
+import { bake, bakeLightmap, lightmapSteps, type Lightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
 import { GENERATORS, genGenericShop } from './gen/registry';
 import { dressCells } from './kit/wear';
@@ -25,6 +25,19 @@ export interface BuildRequest {
   tells?: { tell: string; key: string }[];
   /** gallery/validator builds: return prop boxes and typed scale records (validate.ts) */
   debug?: boolean;
+  /** Ultra streaming (perf 10 Dec): bake the vertex light at High cost and leave the lightmap to a follow-up job
+   *  (buildInteriorDeferred), so the interior goes live at High latency and its atlas arrives after */
+  deferLightmap?: boolean;
+}
+/** The deferred Ultra lightmap: run to completion (it yields after every chart), then the atlas and each cell's uv2. */
+export type LightmapJob = Generator<void, { lightmap: Lightmap; uv2: (Float32Array | null)[] } | null, void>;
+let deferred: LightmapJob | null = null;
+/** buildInterior with deferLightmap: the interior now, the lightmap job for later (null below Ultra). */
+export function buildInteriorDeferred(req: BuildRequest): { built: BuiltInterior; job: LightmapJob | null } {
+  deferred = null;
+  const built = buildInterior({ ...req, deferLightmap: req.quality === 'ultra' });
+  const job = deferred; deferred = null;
+  return { built, job };
 }
 
 /** Place each resolved collectible beside the unit's best anchor (counter/register, then service, shop, wait, spawn). */
@@ -63,9 +76,23 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
-  const bst = bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
+  const defer = req.quality === 'ultra' && !!req.deferLightmap;
+  const bst = bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
   // Ultra: the lightmap atlas replaces the vertex bake on every planar quad (cylinders and corners keep their vertex light)
-  const lightmap = req.quality === 'ultra' ? bakeLightmap(cells, bst) : null;
+  const lightmap = req.quality === 'ultra' && !defer ? bakeLightmap(cells, bst) : null;
+  if (defer) {
+    // the job keeps what the atlas needs (cell boxes and lighting fields, the charts, vertex counts) but not the mesh buffers,
+    // which are transferred with the first result; every Ultra mesh is sent with uv2 = -1 (vertex light) until it lands
+    const prox = cells.map((c) => ({ ...c, glass: null, sun: undefined, irradiance: undefined, opaque: { charts: c.opaque?.charts, position: { length: c.opaque?.position.length ?? 0 } } as unknown as MeshArrays }));
+    for (const c of cells) if (c.opaque) c.opaque.uv2 = new Float32Array((c.opaque.position.length / 3) * 2).fill(-1);
+    const lights = k.lights.slice(), portals = k.portals.slice(), occluders = k.occluders, contacts = k.contacts, fills = bst.fills;
+    deferred = (function* () {
+      const st = bake(prox, lights, portals, { quality: 'ultra', occluders, bounds: box, contacts, meshes: false, fills });
+      yield;
+      const lm = yield* lightmapSteps(prox, st);
+      return lm ? { lightmap: lm, uv2: prox.map((p) => p.opaque.uv2 ?? null) } : null;
+    })();
+  }
   for (const c of cells) if (c.opaque) delete c.opaque.charts;
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);

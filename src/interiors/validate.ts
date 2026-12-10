@@ -15,7 +15,7 @@ import type { UnitRec } from './indexFormat';
 import { floorRange } from './runtime/locate';
 
 type Box = [number, number, number, number, number, number];
-export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors' | 'support'; cell: string; at: [number, number, number]; detail: string }
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors' | 'support' | 'doorway'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
 export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
@@ -47,6 +47,30 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   // floors (gameplay, 10 Dec: the home bed read as the ground-floor laundromat): every cell stays within its unit's own
   // floors, so overlapping units in one building resolve by floor (runtime/locate.ts floorRange)
   if (o.unit && o.building) { const [y0, y1] = floorRange(o.unit, o.building); for (const c of b.cells) { if (c.variant || c.outdoor) continue; const a0 = b.frame.oy + c.box[1], a1 = b.frame.oy + c.box[4]; if (a0 < y0 - 0.01 || a1 > y1 + 0.01) out.push({ kind: 'floors', cell: c.name, at: [c.box[0], c.box[1], c.box[2]], detail: `spans ${a0.toFixed(1)}..${a1.toFixed(1)} m, outside the unit's floors ${y0.toFixed(1)}..${y1.toFixed(1)}` }); } }
+  // doorway (gameplay / oversight 10 Dec, M1.3 at the Corwin): a player capsule (r 0.3 m, 0.15-1.8 m) swept along every
+  // street door's centre line from 1 m outside to 0.9 m inside touches no collider; and the points 0.6-2.5 m
+  // inside lie in a cell (inside() must answer as soon as the player is through the leaf)
+  for (const d of b.doors) {
+    if (!d.street) continue;
+    const mx = d.hinge[0] + Math.cos(d.yaw) * d.w / 2, mz = d.hinge[2] - Math.sin(d.yaw) * d.w / 2, y0 = d.hinge[1];
+    let nx = Math.sin(d.yaw), nz = Math.cos(d.yaw); const ca = b.cells[d.cellA];
+    if (ca && ((ca.box[0] + ca.box[3]) / 2 - mx) * nx + ((ca.box[2] + ca.box[5]) / 2 - mz) * nz < 0) { nx = -nx; nz = -nz; }
+    const R = Math.min(0.3, d.w / 2 - 0.12);
+    let blocked: string | null = null, outside = 0;
+    for (let t = -1; t <= 2.5 && !blocked; t += 0.1) {
+      const sweep = t <= 0.9;   // the doorway itself; past 0.9 m the room may ask the player to step round (a vestibule wall, a bench, an aisle end)
+      const x = mx + nx * t, z = mz + nz * t;
+      if (sweep) for (const k of b.colliders) {
+        if (k.pitch) continue;   // ramps and stairs are walked on
+        const top = k.c[1] + k.h[1], bot = k.c[1] - k.h[1]; if (top <= y0 + 0.15 || bot >= y0 + 1.8) continue;
+        const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0), ax = dx * cy - dz * sy, az = dx * sy + dz * cy;
+        if (Math.abs(ax) < k.h[0] + R && Math.abs(az) < k.h[2] + R) { blocked = `collider at (${k.c.map((v) => v.toFixed(2)).join(', ')}) half (${k.h.map((v) => v.toFixed(2)).join(', ')}) ${t.toFixed(1)} m along the door's path`; break; }
+      }
+      if (t >= 0.6 && !b.cells.some((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y0 + 0.9 >= c.box[1] && y0 + 0.9 <= c.box[4])) outside++;
+    }
+    if (blocked) out.push({ kind: 'doorway', cell: ca?.name ?? '-', at: [+mx.toFixed(2), +y0.toFixed(2), +mz.toFixed(2)], detail: `${d.id}: the player capsule is stopped by a ${blocked}` });
+    if (outside) out.push({ kind: 'doorway', cell: ca?.name ?? '-', at: [+mx.toFixed(2), +y0.toFixed(2), +mz.toFixed(2)], detail: `${d.id}: ${outside} points 0.6-2.5 m inside the door are in no cell (inside() answers null there)` });
+  }
   // support (gameplay, 10 Dec: Teddy fell 36 m through the 9th floor): every walkable cell off the ground (local y beyond
   // +-0.3 m; at grade the world's ground holds the player) has a physics floor under it. Five samples per cell (centre and
   // four inset 30%); a sample is held when a collider covering it tops out between y0-0.25 and 1 m under the ceiling (a

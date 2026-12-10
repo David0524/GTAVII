@@ -13,6 +13,7 @@ import { genPennsylvanian } from './pennsylvanian';
 import { genFifthAveTower } from './fifthAveTower';
 import { genBank } from './bank';
 import { genPigeonRoof } from './pigeonRoof';
+import { genGrandCentral } from './grandCentral';
 import { CONTENT_HEROES, genContentHero } from './content';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
@@ -31,6 +32,7 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.arden_lobby': genArden,
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
+  'interior.grand_central_concourse': genGrandCentral,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
 };
 /** Hero placement preferences for the address resolver. */
@@ -49,6 +51,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.bank_branch': { width: 16, prefer: 'any', minFloors: 3, minFront: 16 },   // Ashgrove Trust, 34th St branch (M16 margin_call)
   'interior.carmen_apartment': { width: 10, prefer: 'any', minFloors: 8, minYear: 1955, building: 2445, face: 'W 26th St' },   // a 1962 Penn South-era slab on W 26th St (the 8th Ave corner buildings' plans squeeze the flat)
   'interior.pigeon_roof': { width: 8, prefer: 'lowrise', minFloors: 5, maxFloors: 7, minFront: 8 },   // the Commodore's walk-up roof, W 29th St & 7th Ave
+  'interior.grand_central_concourse': { width: 84, prefer: 'any', minFloors: 1, minFront: 60, building: 3960, face: 'E 42nd St' },   // the head house, 89 E 42nd St (1913): concourse 84 x 37 m behind the waiting-room strip
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };
 // content heroes (side interiors): placement from their widths
