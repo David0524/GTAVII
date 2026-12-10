@@ -17,7 +17,7 @@ def wrap(d, x, y, text, font, width, fill):
 
 
 P = [('1_graphics', 'In play, from the pause hub: what\'s running (Low, pinned by the rig\'s ?quality=low, so "Fixed for this session"), the size it\'s drawn at and WebGL, then the tier plates'),
-     ('2_picked', 'Medium tapped: the plate lights and the engine says it needs a restart, so the header redraws with the red note (iPhone frame after the fix; 1080p before it)'),
+     ('2_picked', 'Medium tapped: the plate lights and the engine says it needs a restart, so the header redraws with the red note; at 1080p the help line is a footer under the rows, never over them'),
      ('3_bench_running', 'Run benchmark, through engine\'s host.benchmark: hold still, step i of 21 and what it changed, a rule that fills; engine\'s own debug strip stays hidden'),
      ('4_bench_done', 'Done (iPhone; at 1080p SwiftShader ran 14 of 21 cases in 15 min): each case\'s frame, worst 5%, what it saves or "costs"; Copy results and Close stay on screen')]
 rowh = hh + 52
