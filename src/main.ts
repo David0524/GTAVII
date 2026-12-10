@@ -49,6 +49,7 @@ import { Driving } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
+import { GpuPasses } from './engine/debug/GpuPasses';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality } from './engine/AutoQuality';
@@ -106,7 +107,7 @@ async function main() {
   // request 27: the run seed (sim + gameplay), carried on every bug report as __T74.seed; ?seed= to replay one
   const runSeed = Number(params.get('seed') ?? 1974) >>> 0;
   const expMul = Number(params.get('exp') ?? 1) || 1; // ?exp=: exposure multiplier for look A/B
-  const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1') && params.get('gpu') !== '0';
+  const trackGpu = (params.get('hud') === '1' || params.get('gpu') === '1' || params.has('bench')) && params.get('gpu') !== '0';
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
@@ -660,6 +661,8 @@ async function main() {
   const adaptive = adaptiveOn ? new AdaptiveResolution(basePr, basePr * 0.8, Math.max(basePr, Math.min(window.devicePixelRatio || 1, 2)), (pr) => {
     renderer.setPixelRatio(pr); onResize(true); // also refreshes the drawing buffer size and the window-LOD pixel angle
   }) : null;
+  // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
+  const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
@@ -690,8 +693,17 @@ async function main() {
     { name: 'no parked cars', apply: () => { const t = parked as { object: THREE.Object3D } | null; if (t) t.object.visible = false; }, revert: () => { const t = parked as { object: THREE.Object3D } | null; if (t) t.object.visible = true; } },
     { name: 'no traffic', apply: () => { const t = traffic as { object: THREE.Object3D } | null; if (t) t.object.visible = false; }, revert: () => { const t = traffic as { object: THREE.Object3D } | null; if (t) t.object.visible = true; } },
     { name: 'sim paused', apply: () => { simPaused = true; }, revert: () => { simPaused = false; } },
+    ...(postfx?.ultra ? [
+      { name: 'no GTAO (ultra)', apply: () => postfx.setUltraPasses({ ao: false }), revert: () => postfx.setUltraPasses({ ao: true }) },
+      { name: 'no TRAA, FXAA (ultra)', apply: () => postfx.setUltraPasses({ traa: false }), revert: () => postfx.setUltraPasses({ traa: true }) },
+    ] : []),
     { name: 'baseline again', apply: () => {}, revert: () => {} },
   ] as BenchCase[]).filter(benchKeep)) : null;
+  // per-pass GPU ms (timestamp queries labelled by render call); the bench keeps the baseline window's table
+  const gpuPasses = trackGpu ? new GpuPasses(renderer, scene, () => camera) : null;
+  let passesAtBaseline = '';
+  if (bench && gpuPasses) bench.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); };
+  const tierLine = `tier: ${quality.name} (${params.has('quality') ? `?quality=${params.get('quality')}` : matchMedia('(pointer: coarse)').matches ? 'touch default' : 'desktop default'}; no auto tier selection yet)${postfx?.ultra ? ' · ultra passes: GTAO, TRAA' : ''} · ${window.innerWidth}x${window.innerHeight} css px @ ${renderer.getPixelRatio().toFixed(2)}`;
   // Per-frame safety net. It only DETECTS a change; the resize itself runs as a separate task, never
   // inside the frame callback (resizing the WebGPU canvas mid-frame broke rendering).
   let resizeQueued = false;
@@ -706,8 +718,6 @@ async function main() {
   if (params.has('timescale')) worldClock.scale = Number(params.get('timescale'));
   const nightOverride = params.has('night') ? Number(params.get('night')) : null;
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
-  // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
-  const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
   // ordered auto-quality (engine/AutoQuality.ts): cadence -> shadow distance -> bloom -> resolution (desktop), remembered
   const csmBaseFar = atmosphere.csm?.maxFar ?? 0;
   let crowdShadows = true, crowdShadowsApplied: boolean | null = null;
@@ -740,12 +750,14 @@ async function main() {
     if (!guard.total) return 'frame errors: none';
     return `frame errors: ${guard.total}\n` + [...guard.errors].map(([n, e]) => `  ${n} ×${e.count} (first ${(e.first / 1000).toFixed(0)} s, last ${(e.last / 1000).toFixed(0)} s): ${e.message}`).join('\n');
   };
-  const report = mountReportButton(() => buildReport({
+  const reportText = () => buildReport({
     renderer, backend, quality: quality.name, frames, world, device: input.activeDevice,
     view: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(0)},${camera.position.z.toFixed(0)} ${mode}`,
-    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', ...(bench ? [bench.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`, guardText()],
-  }));
+    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', tierLine, ...(bench ? [bench.text(), passesAtBaseline || gpuPasses?.text() || ''] : gpuPasses ? [gpuPasses.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`, guardText()],
+  });
+  const report = mountReportButton(reportText);
   report.show(hud.visible);
+  let benchPanel = false;
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
@@ -1435,10 +1447,11 @@ async function main() {
     if (frameCount === 0) loadReport.mark('first-frame');
     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);
+    if (bench?.done && !benchPanel) { benchPanel = true; bench.showPanel(reportText()); }
     if (trackGpu && !benchFlags.noResolve && frameCount % 6 === 0) {
       const be = renderer.backend as unknown as { trackTimestamp?: boolean };
       perfSamples.gpuAvailable = !!be.trackTimestamp;
-      if (be.trackTimestamp) void renderer.resolveTimestampsAsync().then((ms) => { if (typeof ms === 'number' && ms > 0) { perfSamples.gpu.push(ms); lastGpuMs = ms; } }).catch(() => undefined);
+      if (be.trackTimestamp) void renderer.resolveTimestampsAsync().then((ms) => { gpuPasses?.collect(); if (typeof ms === 'number' && ms > 0) { perfSamples.gpu.push(ms); lastGpuMs = ms; } }).catch(() => undefined);
     }
     frameCount++;
 

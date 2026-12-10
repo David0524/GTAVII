@@ -69,6 +69,10 @@ export class PostFX {
   readonly ultra: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private aoNode: any = null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private aoCtx: any = null;
+  /** Ultra passes that are on (the bench turns them off one at a time to price them). */
+  readonly ultraOn = { ao: true, traa: true };
   constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
     this.scenePass = pass(scene, camera);
@@ -82,10 +86,20 @@ export class PostFX {
       this.aoNode.resolutionScale = 0.5; this.aoNode.useTemporalFiltering = true;
       this.aoNode.radius.value = 0.6; this.aoNode.distanceExponent.value = 1.2; this.aoNode.thickness.value = 1.5; this.aoNode.samples.value = 12;
       // the occlusion reaches indirect light only (sky fill, bounce, env), never the sun or the lamps
-      this.scenePass.contextNode = builtinAOContext(this.aoNode.getTextureNode().sample(screenUV).r);
+      this.aoCtx = builtinAOContext(this.aoNode.getTextureNode().sample(screenUV).r);
+      this.scenePass.contextNode = this.aoCtx;
       this.scenePass.setMRT(mrt({ output, velocity }));
     }
     this.build(q.bloom, q.halation);
+  }
+
+  /** Bench/ladder: switch Ultra's GTAO or TRAA. GTAO off drops the pre-pass and the AO pass from the frame; TRAA off
+   *  falls back to FXAA (and the camera jitter goes with the pipeline). Rebuilds the graph. */
+  setUltraPasses(p: { ao?: boolean; traa?: boolean }) {
+    if (!this.ultra) return;
+    if (p.ao !== undefined && p.ao !== this.ultraOn.ao) { this.ultraOn.ao = p.ao; this.scenePass.contextNode = p.ao ? this.aoCtx : null; }
+    if (p.traa !== undefined) this.ultraOn.traa = p.traa;
+    this.build(this.glow.bloom, this.glow.halation);
   }
 
   /** Auto-quality: drop (or restore) bloom and halation. Rebuilds the graph, so it costs one shader compile; the preset's
@@ -102,7 +116,7 @@ export class PostFX {
     this.bloomNode = null;
     let color: any = this.scenePass.getTextureNode('output');
     // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
-    if (this.ultra) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
+    if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
     let hdr: any = vec4(color);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
@@ -146,7 +160,7 @@ export class PostFX {
       const amp = P.grain.mul(float(1).sub(abs(lm.sub(0.45)).mul(1.6)).max(0.25));
       out = vec4(out.rgb.add(n.mul(amp)), out.a);
     }
-    this.post.outputNode = this.ultra ? out : q.taa || q.grade ? fxaa(out) : out; // Ultra's TRAA replaces FXAA
+    this.post.outputNode = this.ultra && this.ultraOn.traa ? out : q.taa || q.grade ? fxaa(out) : out; // Ultra's TRAA replaces FXAA
     this.post.outputColorTransform = false;
     this.post.needsUpdate = true;
   }
