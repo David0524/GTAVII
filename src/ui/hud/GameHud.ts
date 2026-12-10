@@ -27,6 +27,7 @@ const CALLS = Object.values(import.meta.glob<{ lines: CallLine[]; voiceByPasseng
 const CALL_POOL = CALLS?.lines ?? [];
 const VOICES = CALLS?.voiceByPassenger ?? {};
 import { esc, money, blocks, distance } from '../util';
+import { itemName } from '../itemName';
 import { promptStrip, glyph } from '../Prompts';
 import { ContextPrompt } from './ContextPrompt';
 import { speakerColour } from '../speakerColour';
@@ -192,6 +193,8 @@ export class GameHud {
     this.mcard.update(dt); this.mtitle.update(dt);
     this.combat.update(dt);
     this.ctx.update(); this.objT = Math.max(0, this.objT - dt);
+    // GTA keeps the radar up while it prompts you: the map and the place name stay with an interaction prompt
+    if (this.ctx.el.classList.contains('on')) { this.ping('minimap', 2); if (this.loc?.district) { this.shown.set('loc', Math.max(this.shown.get('loc') ?? 0, 1)); this.q('.u-loc').classList.add('show'); } }
     this.teachCards.update(dt); this.ghost.update(dt, true); this.witness.update(); this.pickupMarks.update(); this.hintT = Math.max(0, this.hintT - dt);
     this.flushAdded(dt);
     this.t += dt;
@@ -263,7 +266,7 @@ export class GameHud {
       // GTA VI's readout: the gun itself (engine itemThumb; the drawn icon until it lands), rounds in it / rounds on you
       const art = this.q('.u-weapon .art');
       if (art.dataset.item !== w.id) { art.innerHTML = icon('weapon', 40); hydrateItemArt(this.host, art, w.id); }
-      this.set('.u-weapon .nm', esc(w.name.replace(/\s*["“][^"”]*["”]/, '')));
+      this.set('.u-weapon .nm', esc(itemName(w.name).replace(/\s*["“][^"”]*["”]/, '')));
       this.set('.u-weapon .ld', w.ammo ? String(w.ammo.loaded) : '');
       this.set('.u-weapon .sp', w.ammo ? `/ ${w.ammo.spare}` : '');
       const cs = this.q('.u-conceal'); const lbl = { hidden: 'Hidden', printing: 'Printing', visible: 'In plain sight' }[w.state];

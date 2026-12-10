@@ -15,14 +15,10 @@ import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
 import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
+import { itemName } from '../itemName';
 
-/** "Pie (Royal Cafeteria)" at the Royal Cafeteria reads "Pie": the registry's disambiguating parenthesis is dropped
- *  when the counter you're standing at already says it (any of its words in the shop's name). */
-export function counterName(item: string, shop: string) {
-  const m = /^(.*?)\s*\(([^)]+)\)$/.exec(item); if (!m) return item;
-  const sw = new Set(shop.toLowerCase().match(/[a-z]+/g) ?? []);
-  return (m[2].toLowerCase().match(/[a-z]+/g) ?? []).some((w) => w.length > 3 && sw.has(w)) ? m[1] : item;
-}
+/** At a counter the shop's own name counts as a place word too (itemName.ts). */
+export const counterName = (item: string, shop: string) => itemName(item, shop);
 
 export class ShopCounter extends Modal {
   private shop: ShopView | null = null;
@@ -90,9 +86,9 @@ export class ShopCounter extends Modal {
       for (const it of sellable) {
         const v = Math.round((it.value ?? 10) * (it.hot ? 0.4 : 0.6));
         const b = document.createElement('button'); b.className = `sh-card${it.hot ? ' illegal' : ''}`;
-        b.innerHTML = `<span class="nm"><b>${esc(it.name)}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
+        b.innerHTML = `<span class="nm"><b>${esc(itemName(it.name, s.name))}</b><small>${it.hot ? 'Hot: he pays less for it.' : 'He looks it over.'}</small></span><span class="tags">${it.hot ? '<i class="il">Hot</i>' : ''}</span><span class="price a-num">${money(v, false)}</span>`;
         counter.appendChild(b);
-        const show = () => preview(it.name, it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
+        const show = () => preview(itemName(it.name, s.name), it.hot ? 'Hot: he pays less for it.' : 'He looks it over.', [], money(v, false), it.kind, '', it.id);
         if (!items.some((x) => x.focus)) show();
         items.push({ el: b, focus: show, activate: () => { const r = this.host.act({ kind: 'sell', shop: s.id, item: it.id }); this.msg = r.text ?? ''; this.render(); } });
       }
@@ -175,7 +171,7 @@ export class WeaponSelect extends Modal {
     const w = this.opts[i], inv = this.host.inventory();
     const HIDES: Record<string, string> = { pocket: 'a pocket gun', jacket: 'a jacket gun', longcoat: 'a long gun under the coat', bag: 'what fits in the bag', visible: 'nothing' };
     const state = w ? ({ hidden: 'Drawn, only who\'s looking sees it', printing: 'Printing even holstered', visible: 'Everyone sees it' } as Record<string, string>)[w.state] : 'Nothing showing';
-    this.root.querySelector('.ws-hub')!.innerHTML = `<b class="ws-nm">${w ? esc(w.name.replace(/\s*".*?"/, '')) : 'Bare hands'}</b>
+    this.root.querySelector('.ws-hub')!.innerHTML = `<b class="ws-nm">${w ? esc(itemName(w.name).replace(/\s*".*?"/, '')) : 'Bare hands'}</b>
       ${w?.ammo ? `<span class="ws-ct a-num">${w.ammo.loaded}<small> / ${w.ammo.spare}</small></span>` : ''}
       <span class="ws-st${w?.state === 'visible' ? ' bad' : ''}">${state}</span><span class="ws-coat">${esc(inv.outfit.name)} · hides ${HIDES[inv.outfit.hides]}</span>`;
   }

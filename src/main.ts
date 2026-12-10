@@ -74,7 +74,7 @@ import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
-import { shopDoors, nearestDoor, type ShopDoor } from './engine/ShopDoors';
+import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture } from './vehicles';
 
@@ -552,6 +552,11 @@ async function main() {
       });
       x.g.on('money', (e: { lead: string; delta: number }) => uiEvents.emit('money', { lead: e.lead as never, delta: e.delta / 100, cash: cashOf(e.lead, 0) }));
       x.g.on('notice', (e: { kind: string; vendor?: string; menu?: { kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number }[] } | null }) => { if (e.kind === 'vendorMenu' && e.vendor && e.menu) uiEvents.emit('vendorMenu', { vendor: e.vendor, kind: e.menu.kind, regular: e.menu.regular, refuses: e.menu.refuses, open: e.menu.open, goods: e.menu.goods }); });
+      // the phone (gameplay 01fb4e7a): a booth's 'Phone 10c' opens UI's dial; slips picked up at the desk or under the door
+      x.g.on('notice', (e: { kind: string; where?: 'booth' | 'own'; how?: 'desk' | 'underDoor'; slips?: unknown[] }) => {
+        if (e.kind === 'phoneOpen') { (x.g as unknown as { phoneOpen?(w: string, p?: string): void }).phoneOpen?.(e.where ?? 'booth', loc.crossing || undefined); uiRef.ui?.show('phone'); }
+        if (e.kind === 'slips' && e.slips?.length) uiEvents.emit('slips', { slips: e.slips as never, how: e.how ?? 'desk' });
+      });
       x.g.on('notice', (e: { kind: string; receipt?: unknown }) => { if (e.kind === 'receipt' && e.receipt) uiEvents.emit('receipt', e.receipt as never); });
       if (params.get('tune') === '1') void import('./gameplay/scene/TuningPanel').then((m) => m.mountTuningPanel(x.g, (text) => uiEvents.emit('notify', { kind: 'toast', text })));
       // death and arrest in free roam too (gameplay request 23.1): respawn, the hours pass, the bill or the custody desk
@@ -747,6 +752,7 @@ async function main() {
   const SHOPS_JSON = (Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; biz?: string; at?: string; name?: string }[] } | undefined)?.shops ?? [];
   const BIZ_JSON = Object.values(import.meta.glob('/content/businesses.json', { eager: true, import: 'default' }))[0] as { businesses?: { id: string; name?: string; where?: string }[] } | { id: string; name?: string; where?: string }[] | undefined;
   let shopDoorList: ShopDoor[] | null = null, shopSpot: ShopDoor | null = null;
+  const SHOP_NAME = new Map(SHOPS_JSON.map((s) => [s.id, s.name ?? (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === s.biz)?.name ?? '']).filter(([, n]) => n) as [string, string][]);
   const doorsOfShops = () => {
     if (shopDoorList || !missions) return shopDoorList ?? [];
     const r = shopDoors(SHOPS_JSON, Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? [], (ref) => missions!.resolve(ref));
@@ -760,7 +766,7 @@ async function main() {
     // film controls from the cinema (exposure, bloom/vignette/halation/grain multipliers, grade); DoF and flare not yet
     post: { set: (p) => postfx?.setFilm(p as never), reset: () => postfx?.resetFilm() },
     input, saves, streets, baseUrl: import.meta.env.BASE_URL, heroes: world.manifest.heroes,
-    player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
+    player: () => { const p = mode === 'onfoot' ? body.object.position : camera.position; return { x: p.x, y: p.y, z: p.z, yaw: mode === 'onfoot' ? orbit.yaw : fly.yaw, heading: mode === 'onfoot' ? player.heading : fly.yaw, speed: driving?.car ? driving.car.v.speed : mode === 'onfoot' ? Math.hypot(player.vel.x, player.vel.z) : 0, inVehicle: !!driving?.driving, lead: party.activeId }; },
     clock: () => ({ date: worldClock.date, minutes: worldClock.minutes, weather: worldClock.weather }),
     party: () => [...party.leads.values()].map((l) => ({ id: l.id, name: l.displayName, short: l.displayName, tagline: LEAD_STYLE[l.id]?.tagline ?? '', colour: LEAD_STYLE[l.id]?.colour ?? '#c79a3c', cash: cashOf(l.id, l.money), where: l.id === party.activeId ? loc.crossing : 'Elsewhere in the city', available: true })),
     health: () => gp?.health() ?? { hp: 100, max: 100, injuries: [], stamina: 1, staminaMax: 1, heatExhaustion: 0 },
@@ -817,6 +823,8 @@ async function main() {
     objective: () => objective,
     location: () => loc,
     // a street vendor's cart (gameplay notice vendorMenu → UI VendorCart): buy and eat or pocket it on the spot
+    // the 1974 phone (gameplay 01fb4e7a phoneHost): the booth's dial, the call, the channel read back, kept slips
+    get phone() { return (gp?.g as unknown as { phoneHost?(): UiHost['phone'] } | undefined)?.phoneHost?.(); },
     vendorBuy: (vendor, good) => !!(gp?.g as unknown as { buyFromVendor?(v: string, g: string): boolean } | undefined)?.buyFromVendor?.(vendor, good),
     shop: (id) => {
       const g = gp?.g as unknown as { reg: { shops: Map<string, { id: string; name: string; kind: string; stock: { item: string; qty: number }[]; hours?: [string, string] }>; items: Map<string, { name: string; kind: string }> }; shops: { price(s: string, i: string): number | null }; displayName(id: string, f?: string): string } | undefined;
@@ -901,7 +909,7 @@ async function main() {
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -1235,8 +1243,10 @@ async function main() {
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
-          shopSpot = !elevPrompt && !inCar && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
-          if (shopSpot) elevPrompt = `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
+          // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
+          const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
+          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
         }
         if (elevPrompt) carPrompt = null;
       }

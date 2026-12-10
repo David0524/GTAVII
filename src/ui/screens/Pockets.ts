@@ -9,6 +9,7 @@ import { CONCEAL_ORDER } from '../host/types';
 import type { NavItem } from '../MenuNav';
 import type { Tab } from './PauseHub';
 import { esc, money } from '../util';
+import { itemName } from '../itemName';
 import { icon, type IconName } from '../icons';
 
 const ZONE: Record<Conceal, { label: string; where: string }> = {
@@ -54,7 +55,7 @@ export class Pockets implements Tab {
       for (const it of its) {
         const b = document.createElement('button');
         b.className = `pk-item ${it.state}${it.id === this.sel ? ' sel' : ''}`;
-        b.innerHTML = `${icon(KIND_ICON[it.kind], 20)}<span class="n">${esc(it.name)}${it.qty > 1 ? ` <i>×${it.qty}</i>` : ''}</span>
+        b.innerHTML = `${icon(KIND_ICON[it.kind], 20)}<span class="n">${esc(itemName(it.name))}${it.qty > 1 ? ` <i>×${it.qty}</i>` : ''}</span>
           <span class="tags">${it.equipped ? '<i class="eq">In hand</i>' : ''}${it.hot ? '<i class="hot">Hot</i>' : ''}</span>`;
         zones.appendChild(b);
         items.push({ el: b, activate: () => { this.sel = it.id; this.render(true); } });
@@ -65,7 +66,7 @@ export class Pockets implements Tab {
     const d = this.el.querySelector('.pk-detail') as HTMLElement;
     const fact = (k: string, v: string, cls = '') => `<div class="t74-row btn"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
     if (it) {
-      d.innerHTML = `<div class="pk-hero">${icon(KIND_ICON[it.kind], 56, 'pk-big')}<div><span class="a-label">${ZONE[it.size].label} · ${ZONE[it.size].where}</span><h3 class="a-voice">${esc(it.name)}</h3></div></div>
+      d.innerHTML = `<div class="pk-hero">${icon(KIND_ICON[it.kind], 56, 'pk-big')}<div><span class="a-label">${ZONE[it.size].label} · ${ZONE[it.size].where}</span><h3 class="a-voice">${esc(itemName(it.name))}</h3></div></div>
         <div class="t74-rows">
           ${fact('Witnesses see', STATE[it.state], it.state)}
           ${it.condition !== undefined ? fact('Condition', `${it.condition > 0.8 ? 'Good' : it.condition > 0.5 ? 'Worn' : 'Dirty: may jam'}<i class="bar"><i style="width:${(it.condition * 100).toFixed(0)}%"></i></i>`) : ''}

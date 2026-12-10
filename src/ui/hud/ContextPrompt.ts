@@ -63,6 +63,24 @@ export class ContextPrompt {
     this.el.classList.toggle('touch', touch);
     if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
     else this.el.style.transform = '';
+    // never over the lead (oversight, batch 9): a target behind the lead puts the marker on the lead's body, so the key
+    // and verb step out to the lead's side, the marker staying on the target
+    let beside = false;
+    const me = anchored ? h.player() : null;
+    if (me && me.y !== undefined && !me.inVehicle) {
+      const feet = h.project?.(me.x, me.y, me.z), head = h.project?.(me.x, me.y + 1.9, me.z);
+      if (feet && head) {
+        const hw = Math.max(24, (feet.y - head.y) * 0.32), top = head.y - 18, bot = feet.y, l = feet.x - hw, r = feet.x + hw;
+        const pl = this.plate.offsetWidth || 140;
+        if (p!.x > l - pl - 14 && p!.x < r && p!.y > top && p!.y < bot) {
+          beside = true;
+          const right = r + 16 + pl < W - 16;
+          this.el.style.setProperty('--plx', `${((right ? r + 16 : l - 16 - pl) - p!.x).toFixed(1)}px`);
+          this.el.style.setProperty('--ply', `${(head.y + 8 - p!.y).toFixed(1)}px`);
+        }
+      }
+    }
+    this.el.classList.toggle('beside', beside);
     // holding toward the alt verb: the alt line's keycap fills clockwise (gameplay useHold, 0.45 s)
     const hp = h.useHold?.()?.progress ?? 0;
     this.el.style.setProperty('--hold', String(Math.max(0, Math.min(1, hp))));

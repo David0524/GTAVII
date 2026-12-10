@@ -14,7 +14,10 @@ await withServer(async (base) => {
       const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
       await page.goto(`${base}/uilab.html?screen=hud&bg=frame&cart=${st}${touch ? '&touch=1' : ''}`);
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(2000);
+      // a line of dialogue running under the menu: it must stay readable (oversight, board 16)
+      await page.evaluate(() => (window as any).__UI.host.emit('subtitle', { speaker: 'Mayhew', text: 'Look at you. Same corner. You stood there so long the dogs knew you by name.', seconds: 8 }));
+      await page.waitForTimeout(600);
       await page.screenshot({ path: path.join(OUT, `cart_${st}_${name}.png`) });
       if (st === '1') { // buy the frank (a tap on a phone), then the 'short' row
         const b = page.locator('.vc-row').first();

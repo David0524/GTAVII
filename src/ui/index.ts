@@ -14,7 +14,7 @@ import { GameHud } from './hud/GameHud';
 import { PauseHub, type Tab } from './screens/PauseHub';
 import { MapScreen } from './screens/MapScreen';
 import { applyGlobalUiSettings, uiSettings } from './settings/uiSettings';
-import { el, gameTime, campaignMinutes } from './util';
+import { el, gameTime, campaignMinutes, esc } from './util';
 import { Pocketbook } from './screens/Pocketbook';
 import { Pockets } from './screens/Pockets';
 import { Newspaper } from './screens/Newspaper';
@@ -22,6 +22,7 @@ import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
+import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -128,6 +129,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
   const cart = new VendorCart(input, host);
+  const dial = new BoothDial(input, host), slipView = new SlipView(input, host);
+  dial.onSlips = (s) => { dial.hide(true); slipView.openSlips(s); }; // read back on the line: the slips, then the street
   const clothes = new ClothingStore(input, host);
   const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
@@ -140,7 +143,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -148,6 +151,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
     // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
+    ['phone', () => dial.openDial()],
     ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
     ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
     ['garage', (p) => garage.openGarage(p.car)],
@@ -213,10 +217,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
-      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart;
+      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart && Modal.current !== dial;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
-      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
+      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },
@@ -225,9 +229,31 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
+    let cardT = 0;
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
-      lift: () => { el.classList.remove('on'); },
+      lift: () => { clearTimeout(cardT); el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
+      /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
+       *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
+      async hold(card: { day: string; hour: string; place: () => string }) {
+        const ready = () => host.castReady?.() ?? { ready: true };
+        if (ready().ready) return;
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><i></i></i></div>`;
+        cardT = window.setTimeout(() => el.classList.add('card'), 700); // a quick load never shows it
+        const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
+        const t0 = performance.now(), CEIL = 20_000; // never hang on the card: a gate that never opens is passed after 20 s
+        let r = ready();
+        for (; !r.ready && performance.now() - t0 < CEIL; r = ready()) {
+          if (r.progress !== undefined) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, r.progress)).toFixed(3)})`;
+          // the corner from the HUD's own source, re-read as it settles after the spawn (oversight: the two must agree)
+          const p = card.place(); if (place.textContent !== p) place.textContent = p;
+          await new Promise((res) => setTimeout(res, 120));
+        }
+        if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
+        bar.style.transform = 'scaleX(1)';
+        if (el.classList.contains('card')) await new Promise((res) => setTimeout(res, 350));
+        clearTimeout(cardT); el.classList.remove('card');
+      },
     };
   })();
   if (o.title) {
@@ -239,6 +265,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
+      // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
+      { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
+        const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
+        await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.

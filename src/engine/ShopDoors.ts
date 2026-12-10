@@ -31,3 +31,17 @@ export function nearestDoor(doors: ShopDoor[], x: number, z: number, reach = SHO
   for (const d of doors) { const r = Math.hypot(d.x - x, d.z - z); if (r < bd) { bd = r; best = d; } }
   return best;
 }
+
+/** Interiors' counter markers (type 'shop' / 'service' with a `shop` id, interiors 96a3dd62): the customer's standing
+ *  spot facing the counter, world coordinates as Interiors.markers() gives them. Within `reach` on the same floor. */
+export interface CounterMarker { type: string; x: number; y: number; z: number; shop?: string; name?: string }
+export const COUNTER_REACH = 2;
+export function nearestCounter(markers: readonly CounterMarker[], p: { x: number; y: number; z: number }, reach = COUNTER_REACH) {
+  let best: CounterMarker | null = null, bd = reach * reach;
+  for (const m of markers) {
+    if (!m.shop || (m.type !== 'shop' && m.type !== 'service') || Math.abs(m.y - p.y) > 1.6) continue;
+    const d = (m.x - p.x) ** 2 + (m.z - p.z) ** 2;
+    if (d < bd) { bd = d; best = m; }
+  }
+  return best;
+}
