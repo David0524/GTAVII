@@ -90,6 +90,9 @@ export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | '
 export interface BelowOut { kind: 'subway_stair' | 'cellar'; poly: [number, number][]; open?: [number, number, number, number]; y: number }
 export interface MarkerOut {
   id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
+  /** shop counters: the narrative/gameplay shop id (content/shops.json, e.g. 'shop.krause_hardware'); the marker is the
+   *  customer's standing spot, facing the counter along yaw (UI ShopDoors opens the counter within ~1.5 m) */
+  shop?: string;
   /** payphones: stand-facing heading (slots convention), the handset (ring sound source), and when gameplay may ring it
    *  ([from, to] local time; the 'payphone rings as the lead walks past' activity and scripted calls). Absent = never rings. */
   yaw?: number; src?: [number, number, number]; ring?: [string, string];
@@ -142,6 +145,8 @@ export interface TraversalMark {
 /** A placed prop model (src/interiors/props/manifest.json key), interior-local. The runtime instances the GLB. */
 export interface ModelOut { key: string; x: number; y: number; z: number; yaw: number; s?: number; cell: number }
 export interface BuiltInterior {
+  /** the shop this whole interior is (content/shops.json id): UI puts 'Go in' at the `${unitId}:street` door */
+  shop?: string;
   /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
   sunBoxes?: number[];
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */

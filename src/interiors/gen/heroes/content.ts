@@ -94,7 +94,7 @@ const DRESS: Record<string, Dress> = {
   'interior.krause_hardware': (k, b) => {
     SR.dressKrause(k, b);
     k.bbox(b[0] + 1.0, b[1] + 1.12, b[5] - 1.0, 0.18, 0.12, 0.14, 0, tint(M.paintGrey, '#5a5a6a'), 0.02);
-    k.marker('service', b[0] + 1.0, b[1], b[5] - 1.6, 'key cutting');
+    k.shop = 'shop.krause_hardware'; k.marker('service', b[0] + 1.0, b[1], b[5] - 1.6, 'key cutting', { yaw: 0, shop: 'shop.krause_hardware' });   // the customer's spot, facing the counter
     for (let q = 0; q < 4; q++) { const x = b[3] - 0.5 - q * 0.45; k.cyl(x, b[1], b[2] + 1.2, 0.18, 0.35, tint(M.steel, '#6a6a62'), 10, { collide: true }); }
     k.marker('prop', b[3] - 1.2, b[1] + 0.35, b[2] + 1.2, 'bins of nails');
     k.marker('stash', b[3] - 0.4, b[1] + 1.2, b[5] - 0.4, 'crowbars on the pegboard');
@@ -199,7 +199,7 @@ const DRESS: Record<string, Dress> = {
   'interior.hanyang_house': (k, b) => { k.marker('wait', b[3] - 1.2, b[1] + 0.5, b[5] - 0.8, 'back room (kye meetings)'); },
   // Shamrock Rail (8th Ave bar): the bar kind; Royal Cafeteria: the diner kind (self-service line marker)
   'interior.shamrock_rail': (k, b) => { k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.6, b[5] - 0.05, 1.4, 0.35, 0, -1); },
-  'interior.royal_cafeteria': (k, b) => { k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)'); },
+  'interior.royal_cafeteria': (k, b) => { k.shop = 'shop.royal_cafeteria'; k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 1.5, 'cafeteria line (trays, steam table)', { yaw: 0, shop: 'shop.royal_cafeteria' }); },
 };
 
 /** id -> base generator, placement width and grade. */

@@ -113,7 +113,7 @@ export function genHeraldSquare(c: GenCtx) {
   k.collider({ c: [(x0 + 6.3 + mx1) / 2, ym + 0.6, tz], h: [(mx1 - x0 - 6.3) / 2, 0.6, 0.05], yaw: 0 });
   // newsstand, name tablets, a payphone, litter
   k.at(ym, () => { G.bb(k, { x: mx1 - 1.3, z: mz0 + 2.5, yaw: -Math.PI / 2 }, -1.0, 0, -0.5, 1.0, 1.0, 0.5, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }); G.wallPayphone(k, { x: mx0 + 0.02, z: mz0 + 8.0, yaw: -Math.PI / 2 }, 'station payphone'); });
-  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand');
+  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand', { yaw: Math.PI / 2, shop: 'shop.newsstand_herald' });   // facing the stand (+x)
   for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);

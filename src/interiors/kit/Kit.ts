@@ -749,9 +749,11 @@ export class Kit {
   camMark(name: string, x: number, y: number, z: number, yaw: number, pitch: number) {
     this.markers.push({ id: `${this.id}:camera:${this.markers.filter((s) => s.type === 'camera').length}`, type: 'camera', x, y: y + this.oy, z, name, yaw, pitch });
   }
-  marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
-    this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
+  marker(type: MarkerType, x: number, y: number, z: number, name?: string, o: { yaw?: number; shop?: string } = {}) {
+    this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name, ...(o.yaw !== undefined ? { yaw: o.yaw } : {}), ...(o.shop ? { shop: o.shop } : {}) });
   }
+  /** the shop id this whole interior is (BuiltInterior.shop) */
+  shop?: string;
 
   /**
    * Hinged door leaf. Hinge at (hx, y, hz); closed leaf runs along local direction `yaw` (0 = +x).

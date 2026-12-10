@@ -110,8 +110,8 @@ export function genPennsylvanian(c: GenCtx) {
   for (const z of [WALL_T + 4.2, WALL_T + 8.8]) for (const x of [x0 + W * 0.25, x0 + W * 0.75]) marbleColumn(k, x, z, H);
   // front desk on the left with the key rack and pigeonholes behind it, a bell and the register book
   const dz0 = WALL_T + 3.0, dz1 = zl - 2.0;
-  k.at(0, () => G.bb(k, { x: x0 + 1.8, z: (dz0 + dz1) / 2, yaw: Math.PI / 2 }, -(dz1 - dz0) / 2, 0, -0.35, (dz1 - dz0) / 2, 1.1, 0.35, tint(M.woodDark, '#3a2414'), 0.02, { collide: 'cover' }));
-  k.box(x0 + 1.4, 1.1, dz0, x0 + 2.2, 1.14, dz1, MARBLE_DK, { occlude: false });
+  k.at(0, () => G.bb(k, { x: x0 + 1.8, z: (dz0 + dz1) / 2, yaw: Math.PI / 2 }, -(dz1 - dz0) / 2, 0, -0.35, (dz1 - dz0) / 2, 1.02, 0.35, tint(M.woodDark, '#3a2414'), 0.02, { collide: 'cover' }));   // oversight: a 1.06 m counter (the clerks read sunk behind 1.14)
+  k.box(x0 + 1.4, 1.02, dz0, x0 + 2.2, 1.06, dz1, MARBLE_DK, { occlude: false });
   k.box(x0 + 0.03, 1.0, dz0 + 0.5, x0 + 0.08, 2.6, dz1 - 0.5, tint(M.woodDark, '#3a2414'), { occlude: false });
   // Low: one dark backing with wood dividers instead of 112 separate cubbies (the key draws are kept, so the rolls match)
   if (k.low) { const za = dz0 + 0.6, zb = dz1 - 0.6, cw = (zb - za) / 14, WD = tint(M.woodDark, '#3a2414');
@@ -119,8 +119,8 @@ export function genPennsylvanian(c: GenCtx) {
     for (let row = 1; row < 8; row++) k.box(x0 + 0.08, 1.07 + row * 0.18, za, x0 + 0.11, 1.09 + row * 0.18, zb, WD, { occlude: false });
     for (let col = 1; col < 14; col++) k.box(x0 + 0.08, 1.08, za + col * cw - 0.015, x0 + 0.11, 1.08 + 8 * 0.18, za + col * cw + 0.015, WD, { occlude: false }); }
   for (let row = 0; row < 8; row++) for (let col = 0; col < 14; col++) { const zz = dz0 + 0.6 + col * ((dz1 - dz0 - 1.2) / 14); if (!k.low) k.box(x0 + 0.08, 1.08 + row * 0.18, zz, x0 + 0.1, 1.22 + row * 0.18, zz + (dz1 - dz0 - 1.2) / 14 - 0.03, tint(M.black, '#1a140e'), { occlude: false }); if (r.chance(0.5)) k.box(x0 + 0.1, 1.12 + row * 0.18, zz + 0.04, x0 + 0.105, 1.18 + row * 0.18, zz + 0.08, GILT, { occlude: false }); }
-  k.cyl(x0 + 2.0, 1.14, dz0 + 0.5, 0.05, 0.05, GILT, 8);
-  k.box(x0 + 1.6, 1.14, dz0 + 1.2, x0 + 2.0, 1.17, dz0 + 1.7, tint(M.paper, '#7a2a24'), { occlude: false });
+  k.cyl(x0 + 2.0, 1.06, dz0 + 0.5, 0.05, 0.05, GILT, 8);
+  k.box(x0 + 1.6, 1.06, dz0 + 1.2, x0 + 2.0, 1.09, dz0 + 1.7, tint(M.paper, '#7a2a24'), { occlude: false });
   k.artSlot('sign', x0 + 0.06, 2.95, (dz0 + dz1) / 2, 2.4, 0.35, 1, 0, undefined, undefined, 'int.pennsylvanian_desk_sign');   // FRONT DESK · CASHIER
   k.slot('desk_clerk', x0 + 1.0, 0, (dz0 + dz1) / 2, Math.PI / 2); k.slot('desk_clerk', x0 + 1.0, 0, dz0 + 1.2, Math.PI / 2);
   k.marker('service', x0 + 2.8, 0, (dz0 + dz1) / 2, 'front desk (Hotel Pennsylvania)');
@@ -292,7 +292,7 @@ function hpDress(k: Kit, g: { x0: number; x1: number; W: number; H: number; zl: 
     for (const sx of [x0 + W / 2 - 2.2, x0 + W / 2 + 2.2]) { P.table(k, { x: sx, z: WALL_T + 8.0, yaw: 0 }, 0.5, 0.5, tint(M.woodDark, '#3a2416'), 0.6, tint(M.woodDark, '#3a2416')); DM.tableLamp(k, sx, 0.6, WALL_T + 8.0, BRASS); }
     CV.stanchions(k, [[x0 + 3.0, dz0 + 0.4], [x0 + 3.0, dz0 + 2.0], [x0 + 3.0, dz0 + 3.6]], BRASS, tint(M.fabricRust, '#8a1e1a'));
   });
-  CV.bankersLamp(k, x0 + 1.8, dz1 - 0.6, 1.14, 0.8);
+  CV.bankersLamp(k, x0 + 1.8, dz1 - 0.6, 1.06, 0.8);
   // a brass birdcage luggage cart by the elevators, two cases and a hatbox on it
   k.at(0, () => {
     const lx = x1 - 4.2, lz = zl - 1.0;   // against the back wall, out of the corner camera
