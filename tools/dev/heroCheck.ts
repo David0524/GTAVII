@@ -51,7 +51,7 @@ try {
     });
     await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(st); });
     const file = path.join(OUT, `.heroes_${boardId}_${tier}_${heroes}.jpg`);
-    await page.screenshot({ path: file, type: 'jpeg', quality: 90 });
+    await page.screenshot({ path: file, type: 'jpeg', quality: 90, timeout: 180_000 });
     tiles.push({ file, label: `${tier.toUpperCase()} hook ${heroes === '1' ? 'ON' : 'off'}  ${(s.tris / 1e6).toFixed(2)} M tris  ${s.draws} draws  ${s.avg.toFixed(0)} ms` });
     report.push({ tier, heroes, ...s, errs });
     console.log(tier, `heroes=${heroes}`, JSON.stringify({ draws: s.draws, tris: s.tris, avg: +s.avg.toFixed(1), heroIds: s.heroIds, stats: s.heroStats }), s.marks.join(' | '), errs.length ? `ERRORS: ${errs.slice(0, 5).join(' / ')}` : '');
