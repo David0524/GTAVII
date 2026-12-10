@@ -347,7 +347,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   await handleModals();
   const inPlay = await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await lock();
-  await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}`);
+  // engine f0202f49: where New game -> play spent its time (castReady factory/lead/heads/crowd, ui card/cutscene/play)
+  const loadMarks = await ev(() => { const T = window.__T74; let cr = null; try { cr = T.castReady?.(); } catch {} return { castReady: cr, marks: T.load?.marks ?? null, text: (() => { try { return T.load?.text?.() ?? null; } catch { return null; } })() }; }).catch(() => null);
+  try { fs.writeFileSync(path.join(OUT, 'load_marks.json'), JSON.stringify(loadMarks, null, 1)); } catch {}
+  await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}; load ${JSON.stringify(loadMarks?.marks ?? null).slice(0, 600)}`);
   // the first minute: nobody should be after a man who has done nothing
   await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w');
   const wanted = await ev(() => { const g = window.__T74.gameplay?.g; const v = g?.searchView?.() ?? null; const reps = (g?.policeSys?.reports ?? []).map((r) => `${r.kinds.join('+')} (${r.precinct}, heat ${r.heat.toFixed(1)})`); const cc = g?.concealment?.(); return v && { phase: v.phase, tier: v.tierName, reps, gunShows: cc?.visible ?? [], tempF: g?.pc?.tempF }; });
