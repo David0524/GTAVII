@@ -610,10 +610,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
           // a witness chase (M1 o7b): the bot plays "let him call" and waits for the runtime to resolve it (gameplay request 29; timeout = called)
-          const t0 = Date.now(); let moved = false;
-          while (Date.now() - t0 < (o.witness.timeoutS + 15) * 1000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; }
+          const t0 = Date.now(); let moved = false; const wtrace = [];
+          const wsnap = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const mw = [...(g.missionWits ?? new Map()).entries()].map(([k, m]) => { const q = g.port?.ped?.(m.ped); const w = g.witnesses?.list?.get?.(m.ped); return { k, ped: m.ped, out: m.outcome, t: +m.t.toFixed(1), st: w?.state ?? null, to: w?.target ? [w.target.kind, w.target.id, +w.target.x.toFixed(1), +w.target.z.toFixed(1)] : null, at: q ? [+q.x.toFixed(1), +q.z.toFixed(1)] : null, dLead: q ? +Math.hypot(q.x - P.x, q.z - P.z).toFixed(1) : null }; }); return { points: g.witnesses?.points?.size ?? null, mw }; });
+          while (Date.now() - t0 < (o.witness.timeoutS + 15) * 1000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; if (wtrace.length < 40) wtrace.push(await wsnap().catch(() => null)); }
+          try { fs.writeFileSync(path.join(OUT, 'witness_trace.json'), JSON.stringify(wtrace, null, 1)); } catch {}
           const fl = await ev(() => { const f = window.__T74.missions?.host?.state?.()?.flags ?? {}; return Object.keys(f).filter((k) => /witness/.test(k) && f[k]); });
-          notes = `witness: let him call; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
+          notes = `witness: let him call; first ${JSON.stringify(wtrace[0])}; last ${JSON.stringify(wtrace.at(-1))}; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
         }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
@@ -698,6 +700,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   { let sha = '?'; try { sha = require('child_process').execSync('git rev-parse --short=8 HEAD', { cwd: W }).toString().trim(); } catch {}
     const honoured = await ev(() => { const q = new URLSearchParams(location.search); return { seed: window.__T74?.seed ?? null, fixed: window.__T74?.fixedStep ?? false, q: q.get('seed') }; }).catch(() => ({}));
     md.unshift(`seed=${SEED} build=${sha} step=${honoured?.fixed ? 'fixed' : 'real'} seedHonoured=${honoured?.seed === SEED ? 'yes' : 'no (sim 1974, gameplay 0x1974 hard-coded)'} scenario=${process.env.BOT_SCENARIO ?? 'firstHour'}`, ''); }
+  try { const mw = await ev(() => { const g = window.__T74.gameplay?.g; return g?.missionWitnessInfo ? [...(g.missionWits?.keys?.() ?? [])].map((k) => ({ k, ...g.missionWitnessInfo(k) })) : null; }); md.push('', `Mission witnesses (request 29): ${mw === null ? 'gameplay has no missionWitnessInfo' : mw.length ? mw.map((w) => `${w.k}: ${w.outcome} (${w.why ?? '-'}) after ${w.t} s, started ${w.startDist ?? '?'} m from the lead, ped ${w.ped}`).join('; ') : 'none enlisted'}`); } catch {}
   try { const falls = await ev(() => window.__falls ?? []); md.push('', `Falls over 2.5 m (250 ms samples): ${falls.length}${falls.length ? ' — ' + falls.slice(0, 8).map((f) => `t${f.t} y ${f.from[1]}→${f.to[1]} at (${f.from[0]}, ${f.from[2]}) in ${f.insideAtFrom ?? 'outside'}${f.elevBusy ? ' [elevator busy]' : ''}`).join('; ') : ''}`); } catch {}
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
