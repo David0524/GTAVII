@@ -308,7 +308,7 @@ async function main() {
       if (crowd) scene.add(crowd.object);
       loadReport.mark('characters');
     });
-  }).catch((e) => console.warn('characters', e));
+  }).catch((e) => { charsFailed = true; loadReport.mark('characters-failed'); console.warn('characters', e); });
   const simActors = [{ id: 'player', x: 0, z: 0, vx: 0, vz: 0, radius: 0.4, kind: 'player' as const }];
 
   // ---------------------------------------------------------------- input
@@ -337,10 +337,14 @@ async function main() {
   let chars: CharacterFactory | null = null;
   /** the cast sheets' pool heads are in (Mayhew speaks with his own face, not the generated one) */
   let castHeads = false;
+  /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
+   *  factory failed for good (the gate then opens on the stand-in rather than hold the card forever) */
+  let leadCompiled = false, charsFailed = false;
   /** oversight 2026-12-10: the red stand-in capsule was on screen 30 s into M1 on a slow device. UI holds the new game
    *  under its period card until this says the lead's real body and the cast are in (UI polls; 20 s ceiling there). */
   const castReady = () => {
-    const lead = !!chars && !(body instanceof StandInBody);
+    const lead = !!chars && !(body instanceof StandInBody) && leadCompiled;
+    if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
     // the street crowd (characters 29652644): every ped family has a baked template, and the near ring is built.
     // Without it the crowd draws nothing for a few seconds after the reveal (sim's empty W 22nd frame). No crowd: no wait.
     const cr = (crowd as unknown as { readiness?(): { street: boolean; nearPending: number } } | null)?.readiness?.();
@@ -358,6 +362,19 @@ async function main() {
     const ch = chars.spawn(scene, { seed: 74, hero: party.activeId });
     ch.on('footstep', (e) => audioGlue?.footstep(e));
     body = ch; heldWeapon = null; // the new body equips on the next frame
+    // castReady waits on this: the warm-up race gives up after 15 s on a slow device, so the lead's own pipelines may
+    // still be compiling; the card holds until they are (oversight 2026-12-10, capsule at M1 start on SwiftShader)
+    // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
+    // the body is shown, the gate also wants one real draw of it (onAfterRender on its meshes)
+    leadCompiled = false;
+    let drawn = false; const culled: [THREE.Object3D, boolean][] = [];
+    ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
+    void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)
+      .catch(() => undefined).then(() => {
+        for (const [o, f] of culled) o.frustumCulled = f;
+        const settle = () => { if (body !== ch) return; if (drawn || !ch.object.visible) { leadCompiled = true; loadReport.mark('lead-compiled'); } else requestAnimationFrame(settle); };
+        settle();
+      });
     body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
     old.object.removeFromParent(); old.dispose();
   };

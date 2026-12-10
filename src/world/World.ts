@@ -42,7 +42,6 @@ type ChunkState = {
 };
 
 /** Attributes physics rebuilds chunk colliders from (Physics.build, on every return within its radius) */
-const PHYSICS_KEEP = new Set(['position']);
 
 function toGeometry(m: MeshArrays): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -337,14 +336,15 @@ export class World {
       c.holdCpu = c.holdCpu.filter((m) => {
         const g = m.geometry, attrs = Object.values(g.attributes) as THREE.BufferAttribute[];
         if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) return true; // not drawn yet (lod1 until it's far)
+        // physics builds its compact collision copy from these (Physics.compact, within pump's budget); until it has, the
+        // whole mesh waits here (perf P0 2026-12-10: the kept position + index arrays were 28-39 MB on Low)
+        if (physicsParts.has(g) && !g.userData.physicsCopied) return true;
         if (!g.boundingSphere) g.computeBoundingSphere();
         if (!g.boundingBox) g.computeBoundingBox();
-        const keep = physicsParts.has(g);
-        for (const [name, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {
-          if (keep && PHYSICS_KEEP.has(name)) continue;
+        for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) {
           freed += a.array.byteLength; a.array = new (a.array.constructor as Float32ArrayConstructor)(0);
         }
-        if (g.index && !keep) { freed += g.index.array.byteLength; g.index.array = new (g.index.array.constructor as Uint32ArrayConstructor)(0); }
+        if (g.index) { freed += g.index.array.byteLength; g.index.array = new (g.index.array.constructor as Uint32ArrayConstructor)(0); }
         return false;
       });
     }

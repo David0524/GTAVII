@@ -28,7 +28,15 @@ export class Places {
 
   place(id: string) { return this.places.get(id); }
 
+  /** resolved refs (the data is static: missions re-resolve their places every frame; perf P0 memory 2026-12-10 measured
+   *  770 MB of churn from uncached cross() calls over the Low route). Misses are cached too. Callers must not mutate. */
+  private cache = new Map<string, Resolved | null>();
   resolve(ref: string): Resolved | null {
+    let r = this.cache.get(ref);
+    if (r === undefined) { r = this.resolveUncached(ref); this.cache.set(ref, r); }
+    return r;
+  }
+  private resolveUncached(ref: string): Resolved | null {
     if (ref.startsWith('lm.')) { const l = this.landmarks.get(ref); return l ? { x: l.x, z: l.z, name: l.name } : this.miss(ref); }
     if (ref.startsWith('loc.')) {
       const p = this.places.get(ref); if (!p) return this.miss(ref);

@@ -14,7 +14,42 @@ export type { RAPIER };
 
 export interface ChunkGeometry { key: string; ox: number; oz: number; parts: THREE.BufferGeometry[] }
 
-type ChunkRec = { geo: ChunkGeometry; colliders: RAPIER.Collider[] | null; queued?: boolean };
+/** A trimesh piece, compacted for keeps: welded vertices (world coordinates) and 16-bit indices. */
+export interface PhysicsPiece { v: Float32Array; i: Uint16Array }
+/** `geo` until the chunk's collision is compacted (then the render arrays are free to go: World.releaseUploaded),
+ *  `pieces` after */
+type ChunkRec = { geo: ChunkGeometry | null; ox: number; oz: number; pieces: PhysicsPiece[] | null; colliders: RAPIER.Collider[] | null; queued?: boolean };
+
+/**
+ * Split a part into trimesh pieces of at most `perTris` triangles, welding vertices that share a position (1 cm grid:
+ * the render mesh splits them for normals and uvs, three or four copies per box corner) and dropping triangles the weld
+ * collapses. Positions come out in world coordinates (chunk origin added). Memory (perf P0, 2026-12-10): the render
+ * geometry's position and index arrays were kept for the chunk's lifetime only for this; the pieces are ~35-45 % of them.
+ */
+export function compactPieces(pos: ArrayLike<number>, idx: ArrayLike<number>, ox: number, oz: number, perTris: number): PhysicsPiece[] {
+  const out: PhysicsPiece[] = [], per = perTris * 3;
+  const map = new Map<number, number>(), byIdx = new Map<number, number>();
+  for (let s0 = 0; s0 < idx.length; s0 += per) {
+    const s1 = Math.min(idx.length, s0 + per);
+    map.clear(); byIdx.clear();
+    const vs: number[] = [], ix: number[] = [];
+    const vert = (o: number) => {
+      let n = byIdx.get(o); if (n !== undefined) return n;
+      const x = pos[o * 3], y = pos[o * 3 + 1], z = pos[o * 3 + 2];
+      // 1 cm grid: x, z within +-327 m of the chunk origin (16 bits), y -655..655 m (17 bits); 49 bits in all (exact in a double)
+      const key = (Math.round(x * 100) + 32768) * 8589934592 + (Math.round(y * 100) + 65536) * 65536 + (Math.round(z * 100) + 32768);
+      n = map.get(key);
+      if (n === undefined) { n = vs.length / 3; map.set(key, n); vs.push(x + ox, y, z + oz); }
+      byIdx.set(o, n); return n;
+    };
+    for (let k = s0; k + 2 < s1; k += 3) {
+      const a = vert(idx[k]), b = vert(idx[k + 1]), c = vert(idx[k + 2]);
+      if (a !== b && b !== c && a !== c) ix.push(a, b, c);
+    }
+    if (ix.length) out.push({ v: new Float32Array(vs), i: new Uint16Array(ix) });
+  }
+  return out;
+}
 
 export class Physics {
   static async create(): Promise<Physics> { await RAPIER.init(); return new Physics(); }
@@ -61,9 +96,24 @@ export class Physics {
   /** 0..1 interpolation factor between the last two fixed steps (for smooth rendering). */
   get alpha() { return this.acc / this.step; }
 
-  addChunk(g: ChunkGeometry) { this.chunks.set(g.key, { geo: g, colliders: null }); }
+  addChunk(g: ChunkGeometry) { const c: ChunkRec = { geo: g, ox: g.ox, oz: g.oz, pieces: null, colliders: null }; this.chunks.set(g.key, c); this.compactQ.push(c); }
+  /** chunks whose collision copy is still to be made (pump() works through them inside its budget) */
+  private compactQ: ChunkRec[] = [];
+  /** Make the chunk's compact collision copy and let go of the render geometry (marked physicsCopied for World). */
+  private compact(c: ChunkRec) {
+    if (c.pieces || !c.geo) return;
+    const pieces: PhysicsPiece[] = [];
+    for (const geo of c.geo.parts) {
+      const pos = geo.attributes.position.array, idx = geo.index?.array;
+      if (idx && idx.length >= 3 && pos.length) pieces.push(...compactPieces(pos, idx, c.ox, c.oz, Physics.PIECE_TRIS));
+      geo.userData.physicsCopied = true;
+    }
+    c.pieces = pieces; c.geo = null;
+    const k = this.compactQ.indexOf(c); if (k >= 0) this.compactQ.splice(k, 1);
+  }
   removeChunk(key: string) {
     const c = this.chunks.get(key); if (!c) return;
+    const k = this.compactQ.indexOf(c); if (k >= 0) this.compactQ.splice(k, 1);
     if (c.colliders) this.drop(c.colliders);
     this.unqueue(c);
     this.chunks.delete(key);
@@ -78,11 +128,11 @@ export class Physics {
    *  player can never stand on ground whose collider is still queued. */
   sync(x: number, z: number, chunkSize: number, nowR = 40) {
     const list = [...this.chunks.values()].map((c) => {
-      const dx = Math.max(Math.abs(x - c.geo.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.geo.oz) - chunkSize / 2, 0);
+      const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       return { c, d: Math.hypot(dx, dz) };
     }).sort((a, b) => a.d - b.d);
     for (const { c, d } of list) {
-      if (d <= this.radius && !c.colliders && !c.queued) { this.queue.push({ c, pieces: this.pieces(c.geo), done: [] }); c.queued = true; }
+      if (d <= this.radius && !c.colliders && !c.queued) { this.compact(c); this.queue.push({ c, pieces: this.pieces(c), done: [] }); c.queued = true; }
       else if (d > this.radius + 120) { if (c.colliders) { this.drop(c.colliders); c.colliders = null; } if (c.queued) this.unqueue(c); }
     }
     // nearest first
@@ -95,8 +145,10 @@ export class Physics {
 
   /** Build queued collider pieces until `budgetMs` is spent (at least one piece per call while work remains). */
   pump(budgetMs = 4) {
-    if (!this.queue.length) return;
     const t0 = performance.now();
+    // compact one waiting chunk per call (a few ms on a full chunk) when no collider build is waiting
+    if (!this.queue.length && this.compactQ.length) { this.compact(this.compactQ[0]); return; }
+    if (!this.queue.length) return;
     while (this.queue.length && performance.now() - t0 < budgetMs) this.finish(this.queue[0], budgetMs - (performance.now() - t0));
     const ms = performance.now() - t0; this.stats.buildMs = ms; loadReport.colliders(ms);
     this.count();
@@ -118,41 +170,28 @@ export class Physics {
   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
   readyAround(x: number, z: number, chunkSize: number, r = 60) {
     for (const c of this.chunks.values()) {
-      const dx = Math.max(Math.abs(x - c.geo.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.geo.oz) - chunkSize / 2, 0);
+      const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       if (Math.hypot(dx, dz) <= r && !c.colliders) return false;
     }
     return true;
   }
 
-  /** A chunk's collision as deferred trimesh builds of at most PIECE_TRIS triangles each, with each piece's
-   *  vertices compacted (so a split part doesn't copy its whole vertex array into every piece). */
-  private pieces(g: ChunkGeometry): (() => RAPIER.Collider)[] {
-    const out: (() => RAPIER.Collider)[] = [];
-    for (const geo of g.parts) {
-      const pos = geo.attributes.position.array as Float32Array;
-      const idx = geo.index?.array as Uint32Array | undefined;
-      if (!idx || idx.length < 3) continue;
-      const per = Physics.PIECE_TRIS * 3;
-      for (let s0 = 0; s0 < idx.length; s0 += per) {
-        const s1 = Math.min(idx.length, s0 + per);
-        out.push(() => {
-          const remap = new Map<number, number>(), ix = new Uint32Array(s1 - s0), vs: number[] = [];
-          for (let k = s0; k < s1; k++) {
-            const o = idx[k]; let n = remap.get(o);
-            if (n === undefined) { n = remap.size; remap.set(o, n); vs.push(pos[o * 3] + g.ox, pos[o * 3 + 1], pos[o * 3 + 2] + g.oz); }
-            ix[k - s0] = n;
-          }
-          return this.world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(vs), ix).setFriction(0.8).setCollisionGroups(GROUPS.world));
-        });
-      }
-    }
-    return out;
+  /** A chunk's collision as deferred trimesh builds, one per compact piece (at most PIECE_TRIS triangles each). The
+   *  collider's cached JS shape (it holds the input arrays) is cleared: Rapier rebuilds it from WASM if anyone asks. */
+  private pieces(c: ChunkRec): (() => RAPIER.Collider)[] {
+    return (c.pieces ?? []).map((p) => () => {
+      const col = this.world.createCollider(RAPIER.ColliderDesc.trimesh(p.v, Uint32Array.from(p.i)).setFriction(0.8).setCollisionGroups(GROUPS.world));
+      (col as unknown as { _shape: unknown })._shape = null;
+      return col;
+    });
   }
   private drop(cs: RAPIER.Collider[]) { for (const c of cs) this.world.removeCollider(c, false); }
 
+  private rayObj = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   /** Ray cast against the static city; returns distance or null. */
   ray(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, exclude?: RAPIER.Collider): number | null {
-    const hit = this.world.castRay(new RAPIER.Ray({ x: ox, y: oy, z: oz }, { x: dx, y: dy, z: dz }), max, true, undefined, undefined, exclude);
+    const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = dx; r.dir.y = dy; r.dir.z = dz;   // reused (per-frame rays: perf P0 churn)
+    const hit = this.world.castRay(r, max, true, undefined, undefined, exclude);
     return hit ? hit.timeOfImpact : null;
   }
 }
