@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf, setHeroDensity } from './assets';
+import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets } from './assets';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -24,6 +24,7 @@ export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheel
 export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
 import { shardsFor } from './shards';
+import { PreparedSpawns } from './prepare';
 import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
@@ -113,6 +114,14 @@ export interface VehicleFactory {
    * dispose() frees the warm cars' physics but keeps their materials: three destroys a program with its last material.
    */
   warmup(group: THREE.Object3D, opts?: { scene?: THREE.Object3D; shadows?: boolean }): Promise<() => void>;
+  /**
+   * Prepare the car a spawn is about to ask for (the player's enter candidate: the parked or traffic car they stand
+   * next to). Call once per frame with the same arguments spawn() will get; the car is built at once (body off,
+   * out of view) and its meshes are drawn a batch per call, so the spawn() that follows (same world, scene, model
+   * and variant, no init) returns it already drawn: no first-frame build (0.2-1 s on perf's machine). Prepared
+   * cars nobody asks for again are freed after 8 s; at most 2 are kept. Returns true once fully drawn.
+   */
+  prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant?: number): boolean;
 }
 
 /**
@@ -128,21 +137,34 @@ function pipelineCache(r?: THREE.Renderer): Map<string, PinnablePipeline> | unde
 /** Warm-up objects kept alive so the programs they linked stay linked. */
 /** Models whose hero mesh the warm-up shows (a sedan's cabin set; a cab's partition glass and meter). */
 const HERO_WARM = ['butterfly', 'bancroft_cab'];
+/** The warm-up's variant of the i-th model: metallic and flat paint alternate across the roster. */
+function warmVariant(m: (typeof MODELS)[number], i: number) {
+  for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) return k;
+  return 0;
+}
 const WARM_KEEP: unknown[] = [];
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
+  const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
+    const spec = MODEL_BY_ID.get(modelId);
+    if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
+    const v = variantOf(spec, variant);
+    return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
+  };
+  const prepared = new PreparedSpawns(make);
+  // the warm-up's hero meshes, started now in the worker (the game makes its factory well before the warm passes)
+  if (opts.renderer) MODELS.forEach((m, i) => { if (HERO_WARM.includes(m.id)) void requestHeroModel(m, variantOf(m, warmVariant(m, i))).catch(() => undefined); });
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
     ready: Promise.all([loadDecalFonts(), opts.renderer ? preloadCompressedTextures(opts.renderer, q) : Promise.resolve(false)]).then(() => undefined),
     spawn(world, scene, modelId, pose, variant = 0, init) {
-      const spec = MODEL_BY_ID.get(modelId);
-      if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
-      const v = variantOf(spec, variant);
-      return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
+      if (!init) { const p = prepared.take(world, scene, modelId, pose, variant); if (p) return p; }
+      return make(world, scene, modelId, pose, variant, init);
     },
+    prepare(world, scene, modelId, pose, variant = 0) { return prepared.prepare(world, scene, modelId, pose, variant); },
     restore(world, scene, save) {
       const spec = MODEL_BY_ID.get(save.modelId);
       if (!spec) throw new Error(`unknown vehicle model "${save.modelId}"`);
@@ -176,8 +198,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       const heroes: { c: Vehicle; p: Promise<boolean> }[] = [];
       MODELS.forEach((m, i) => {
         // alternate metallic and flat paint across the roster so both paint programs are covered
-        let vi = 0;
-        for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) { vi = k; break; }
+        const vi = warmVariant(m, i);
         try {
           const c = this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi);
           cars.push(c);
@@ -195,13 +216,6 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         } catch (e) { console.warn('[vehicles] warmup damage', e); }
       }
       shardsFor(room); // the glass-shard and chrome-chip pools
-      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
-      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
-      // their worker meshes land, waiting at most 3 s (engine's provider cap is 6 s).
-      if (heroes.length) {
-        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
-        for (const h of heroes) { try { h.c.setHero(true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
-      }
       // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled
       room.traverse((o) => {
         o.visible = true;
@@ -220,6 +234,16 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
           m.name = `veh-anon${x.map ? '-map' : ''}${x.emissiveMap ? '-em' : ''}${m.transparent ? '-tr' : ''}${m.polygonOffset ? '-po' : ''}${x.colorNode ? '-cn' : ''}${x.normalNode ? '-nn' : ''}${x.emissiveNode ? '-en' : ''}${x.roughnessNode ? '-rn' : ''}${x.positionNode ? '-pn' : ''}${m.blending === 2 ? '-add' : ''}`;
         }
       });
+      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
+      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
+      // their worker meshes land (prefetched when the factory was made), waiting at most 3 s; the rest of the room is
+      // already switched on, so if the engine's 6 s cap draws before this resolves it still gets every LOD0 class.
+      if (heroes.length) {
+        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
+        for (const h of heroes) {
+          try { if (h.c.setHero(true)) h.c.object.traverse((o) => { o.visible = true; o.frustumCulled = false; }); } catch (e) { console.warn('[vehicles] warmup hero', e); }
+        }
+      }
       room.updateMatrixWorld(true);
       // shadow pass: render once under a shadow-casting sun with a cheap colour override
       const r = opts.renderer as (THREE.Renderer & { shadowMap: { enabled: boolean } }) | undefined;
@@ -245,8 +269,13 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         // releases a pipeline the moment its last render object goes, and a geometry swap (hero promotion, dent copy,
         // LOD) disposes the old render object before making the new one: an unpinned pipeline was relinked right there.
         if (pipes) for (const [k, pl] of pipes) if (!before.has(k)) { pl.usedTimes++; if (pl.vertexProgram) pl.vertexProgram.usedTimes++; if (pl.fragmentProgram) pl.fragmentProgram.usedTimes++; }
-        for (const c of cars) c.dispose(true);
-        for (const b of bikes) b.dispose(true);
+        // then free it all (the pipelines stay): every car and bike disposed in full, so the per-car geometries,
+        // materials and render objects go, and the shared assets' damage morphs are dropped unless a live car holds
+        // them (releaseAsset); anything left in the room (shard pools, effect sprites) loses its render objects too
+        for (const c of cars) c.dispose();
+        for (const b of bikes) b.dispose();
+        room.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+        releaseIdleAssets();
         room.removeFromParent();
         world.free();
       };

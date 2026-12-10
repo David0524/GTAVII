@@ -1,0 +1,117 @@
+/**
+ * Prepared spawns: a car about to be taken (the player's enter candidate) is built ahead and drawn out of view a few
+ * meshes per frame, so the spawn that follows costs nothing on its frame.
+ *
+ * Why: car programs are warmed (factory.warmup), but three still builds a node graph per render object the first
+ * time a new material/geometry pair draws: each car's own paint, shut, glass and lamp materials, and every
+ * model x trim asset's morph targets. That cost 0.2-0.3 s (Low) to 0.8-1 s (High) in one frame on perf's
+ * swiftshader machine when a car was carjacked. A prepared car is the real Vehicle, in the real world and scene,
+ * body disabled, parked 400 m below its spot with its meshes switched on in batches; three keeps the render objects,
+ * so when spawn() takes it nothing is built.
+ */
+import type * as THREE from 'three/webgpu';
+import type RAPIER from './rapier';
+import type { Vehicle } from './Vehicle';
+
+type Pose = { x: number; y: number; z: number; yaw: number };
+type Saved = { o: THREE.Object3D; vis: boolean; cull: boolean };
+interface Prep {
+  key: string; world: RAPIER.World; scene: THREE.Object3D; v: Vehicle;
+  queue: THREE.Object3D[]; saved: Saved[]; lods: THREE.LOD[];
+  /** draw ticks left after the last batch (a batch is drawn on the frame after it is switched on) */
+  settle: number; seen: number;
+}
+
+/** Render objects switched on per prepare() call (a multi-material mesh counts one per group). */
+const BUDGET = 10;
+/** Prepared cars kept at once (the enter candidate changes as the player walks). */
+const MAX = 2;
+/** A prepared car nobody asked for again in this long is freed. */
+const STALE_MS = 8000;
+const DEPTH = 400;
+
+const isDrawable = (o: THREE.Object3D) => {
+  const m = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+  return !!(m.isMesh || m.isPoints || m.isLine || m.isSprite) && !!m.material;
+};
+const weight = (o: THREE.Object3D) => Math.max(1, ((o as THREE.Mesh).geometry?.groups?.length ?? 0) || 1);
+
+export class PreparedSpawns {
+  private list: Prep[] = [];
+
+  constructor(private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle) {}
+
+  /** Build (first call) and keep drawing the car for `modelId`/`variant` out of view; call once per frame. */
+  prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant = 0): boolean {
+    const now = performance.now();
+    const key = `${modelId}|${variant}`;
+    let p = this.list.find((x) => x.key === key && x.world === world && x.scene === scene);
+    if (!p) {
+      while (this.list.length >= MAX) this.drop(this.list.shift()!);
+      const b = this.build(world, scene, modelId, pose, variant, key);
+      if (!b) return false;
+      this.list.push(p = b);
+    }
+    p.seen = now;
+    this.tick(p);
+    for (const x of [...this.list]) if (x !== p && now - x.seen > STALE_MS) { this.list.splice(this.list.indexOf(x), 1); this.drop(x); }
+    return p.queue.length === 0 && p.settle <= 0;
+  }
+
+  /** The prepared car for this spawn, moved to `pose` and live; null when none matches. */
+  take(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant = 0): Vehicle | null {
+    const key = `${modelId}|${variant}`;
+    const i = this.list.findIndex((x) => x.key === key && x.world === world && x.scene === scene);
+    if (i < 0) return null;
+    const p = this.list.splice(i, 1)[0];
+    p.v.object.visible = true;
+    this.restore(p);
+    p.v.body.setEnabled(true);
+    p.v.setPose(pose);
+    return p.v;
+  }
+
+  /** Free every prepared car. */
+  clear() { for (const p of this.list) this.drop(p); this.list = []; }
+
+  private build(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number, key: string): Prep | null {
+    let v: Vehicle;
+    try { v = this.make(world, scene, modelId, { x: pose.x, y: pose.y - DEPTH, z: pose.z, yaw: pose.yaw }, variant); } catch (e) { console.warn('[vehicles] prepare', modelId, e); return null; }
+    v.body.setEnabled(false);
+    const saved: Saved[] = [], queue: THREE.Object3D[] = [], lods: THREE.LOD[] = [];
+    v.object.traverse((o) => {
+      if ((o as THREE.LOD).isLOD) { const l = o as THREE.LOD; lods.push(l); l.autoUpdate = false; }
+      if (!isDrawable(o)) return;
+      saved.push({ o, vis: o.visible, cull: o.frustumCulled });
+      o.frustumCulled = false;
+      // what would draw anyway (its own flag on) is built now; hidden damage pieces stay as they are
+      if (o.visible) { queue.push(o); o.visible = false; }
+    });
+    // every LOD level is drawn while staging (the car is near the player when taken: LOD0, and LOD1 as it drives off)
+    for (const l of lods) for (const lv of l.levels) { if (!lv.object.visible) { saved.push({ o: lv.object, vis: false, cull: lv.object.frustumCulled }); lv.object.visible = true; } }
+    return { key, world, scene, v, queue, saved, lods, settle: 4, seen: performance.now() };
+  }
+
+  private tick(p: Prep) {
+    // spawn-time dings first: they swap in dented copies of the body and panels, and the copies are what must be built
+    if (p.v.pendingDents > 0) { for (let k = 0; k < 3 && p.v.stepDents(); k++) { /* a dent is 3 stages */ } return; }
+    if (!p.queue.length) {
+      // drawn: stop drawing it (three keeps its render objects while the car lives)
+      if (--p.settle <= 0) p.v.object.visible = false;
+      return;
+    }
+    let n = 0;
+    while (p.queue.length && n < BUDGET) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
+  }
+
+  private restore(p: Prep) {
+    // whatever was not drawn yet builds on its first frame, as before; every flag goes back as it was
+    p.queue = [];
+    for (const s of p.saved) { s.o.visible = s.vis; s.o.frustumCulled = s.cull; }
+    for (const l of p.lods) l.autoUpdate = true;
+  }
+
+  private drop(p: Prep) {
+    try { p.v.dispose(); } catch (e) { console.warn('[vehicles] prepare dispose', e); }
+  }
+}

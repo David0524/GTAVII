@@ -5,7 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { ensureDamageMorphs, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
+import { holdAsset, holdHero, releaseAsset, releaseHero, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -149,6 +149,18 @@ function scuffMaterial() {
 }
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
+/**
+ * A dentable copy of a shared part: its own position/normal, the shared damage morph targets. Dents never touch the
+ * morph targets, and three keys a mesh's programs (and the shadow pass's node graphs) by the morph attributes' ids and
+ * shares the morph texture when they are equal: cloned targets cost every spawn-time dinged car ~100 shadow node
+ * builds (0.2-0.9 s on its first frame) and a morph texture of its own.
+ */
+function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = g.clone();
+  c.morphAttributes = g.morphAttributes;
+  return c;
+}
+
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
 /**
@@ -254,7 +266,7 @@ export class Vehicle implements Lightable {
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
-    ensureDamageMorphs(asset); // physics cars can be damaged: their panels get the zone morphs (once per asset)
+    holdAsset(asset); // physics cars can be damaged: their panels get the zone morphs (baked once per asset, freed with the last car)
     const save = init.save;
     this.id = save?.id ?? init.id ?? `veh${nextId++}`;
     this.modelId = spec.id;
@@ -1398,16 +1410,16 @@ export class Vehicle implements Lightable {
   private ensureDentGeo() {
     if (!this.dentGeo) {
       const base = this.baseGeo();
-      const body = base.body.clone();
+      const body = dentCopy(base.body);
       this.bodyMesh.geometry = body;
       let hood: THREE.BufferGeometry | null = null;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
+      if (hm && base.hood) { hood = dentCopy(base.hood); hm.geometry = hood; }
       const extra = new Map<string, THREE.BufferGeometry>();
       for (const name of [...this.doors.map((d) => d.name), 'trunk', 'bumperF', 'bumperR']) {
         const p = this.parts[name];
         if (!p) continue;
-        const c = p.mesh.geometry.clone(); p.mesh.geometry = c; extra.set(name, c);
+        const c = dentCopy(p.mesh.geometry); p.mesh.geometry = c; extra.set(name, c);
       }
       this.dentGeo = { body, hood, extra };
     }
@@ -1542,6 +1554,18 @@ export class Vehicle implements Lightable {
     this.dentJobs.shift();
     if (!this.dentJobs.length) deforming.delete(this);
   }
+  /**
+   * Run one stage of the queued dents now, outside the per-frame deform slots (a prepared spawn applies its spawn-time
+   * dings before it is drawn, so the dented copies are what gets built). Returns true while dents remain.
+   */
+  stepDents(): boolean {
+    const j = this.dentJobs[0];
+    if (!j) return false;
+    if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; }
+    else if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; }
+    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) deforming.delete(this); }
+    return this.dentJobs.length > 0;
+  }
   /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */
   static get deformingNow() { return deforming.size; }
   /** Dents waiting to be applied (0 when the car's mesh is up to date). */
@@ -1557,10 +1581,12 @@ export class Vehicle implements Lightable {
    */
   setHero(on: boolean): boolean {
     if (on === !!this.hero) return true;
+    const old = this.hero;
     if (on) {
       // never generate on the frame: use the mesh only once the worker has delivered it
       const ready = heroModelIfReady(this.asset.spec, this.variant);
       if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
+      holdHero(ready);
       this.hero = ready;
     } else this.hero = null;
     // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
@@ -1589,6 +1615,7 @@ export class Vehicle implements Lightable {
     this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
     if (!this.dentJobs.length) deforming.delete(this);
     this.refreshDamage(true);
+    if (old) releaseHero(old); // after the swap: our meshes are off it
     return true;
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
@@ -2022,7 +2049,12 @@ export class Vehicle implements Lightable {
     shardsFor(this.scene).release(this);
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
     for (const m of this.streaks) m.removeFromParent();
-    if (keepGpu) { this.physics.dispose(); this.listeners.clear(); return; }
+    // drop three's render objects for every mesh of ours now (a removed mesh's stay until GC, holding its node
+    // graphs and bindings), then let go of the shared asset and hero meshes
+    this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+    const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } releaseAsset(this.asset); };
+    if (keepGpu) { releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
@@ -2036,6 +2068,7 @@ export class Vehicle implements Lightable {
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
     this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();
+    releaseShared();
     this.physics.dispose();
     this.listeners.clear();
   }
