@@ -344,17 +344,17 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   if (o.trim?.buttons === 'double' && ctx.lod <= 2) {
     // (on the jacket's surface: it stands up to ~1 cm off at the waist, so at the stock button offset they were inside it)
     const ys = [buttonY + 0.17, buttonY + 0.11, buttonY + 0.05, buttonY - 0.01].filter((yy) => yy > jacketBottom + 0.015);
-    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.017, o.trim!.color ?? '#d4a94a', 0.009); });
+    trims.push((mb) => { mb.slot = 5; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.017, o.trim!.color ?? '#d4a94a', 0.009, true); });
   }
   if (o.trim?.piping) {
     const pip = { ...o.fabric, color: o.trim.piping, color2: o.trim.piping, pattern: 'solid' as const, rough: 0.35, sheen: 0.5 };
-    trims.push((mb) => { mb.slot = 3; hemBand(ctx, mb, pip, jacketBottom, off + 0.017, 0.01); });
+    trims.push((mb) => { mb.slot = 5; hemBand(ctx, mb, pip, jacketBottom, off + 0.017, 0.01); });
   }
   if (ctx.lod <= 1 && o.open < 0.5 && !o.trim?.buttons && ['suitJacket', 'sportCoat', 'leisureJacket', 'overcoat', 'trench', 'uniformJacket', 'raincoat'].includes(o.kind)) {
     const high = o.kind === 'uniformJacket' && o.lapel === 0; // a closed uniform buttons to the neck; with lapels (ushers) it buttons at the waist
     const n = o.kind === 'overcoat' || o.kind === 'trench' || o.kind === 'raincoat' ? 3 : high ? 4 : 2;
     const ys = Array.from({ length: n }, (_, i) => buttonY - i * 0.1 + (high ? 0.2 : 0));
-    trims.push((mb) => { mb.slot = 3; buttons(ctx, mb, ys, -0.02, off + 0.008, shade(o.fabric.color, 0.5), o.kind === 'overcoat' ? 0.011 : 0.0085); });
+    trims.push((mb) => { mb.slot = 3; buttons(ctx, mb, ys, -0.02, off + 0.008, shade(o.fabric.color, 0.5), o.kind === 'overcoat' ? 0.011 : 0.0085, true); });
   }
 }
 
@@ -570,14 +570,51 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
 }
 
 /** Small domed buttons on the torso front (az ≈ 0), skinned to the spine. */
-function buttons(ctx: GarmentCtx, mb: MeshBuilder, ys: number[], az: number, off: number, color: string, r: number) {
+/** The outermost already-built vertex near (height yy, azimuth a) round (cx, cz): the garment surface itself, for trims that
+ *  sit on an outer layer (a jacket stands up to ~5 cm further out than the draped torso profile at the bust). */
+function builtRadius(mb: MeshBuilder, cx: number, cz: number, yy: number, a: number, maxR = Infinity): { r: number; v: number } {
+  // a horizontal ray from the torso axis at height yy toward azimuth a, against the outer layer's built triangles (slot 3;
+  // its vertices are 2-3 cm apart at close LODs, so a vertex search missed the surface between them): the outermost hit
+  const B = mb as unknown as { pos: { a: Float32Array }; sl: { a: Float32Array }; idx: { a: Uint32Array; n: number } }, P = B.pos.a, SL = B.sl.a, I = B.idx.a;
+  const dx = Math.sin(a), dz = Math.cos(a);
+  let best = 0, bv = -1;
+  for (let i = 0; i < B.idx.n; i += 3) {
+    const i0 = I[i], i1 = I[i + 1], i2 = I[i + 2];
+    if (SL[i0] !== 3 || SL[i1] !== 3 || SL[i2] !== 3) continue;
+    const y0 = P[i0 * 3 + 1], y1 = P[i1 * 3 + 1], y2 = P[i2 * 3 + 1];
+    if (Math.min(y0, y1, y2) > yy || Math.max(y0, y1, y2) < yy) continue;
+    const ax = P[i0 * 3], az0 = P[i0 * 3 + 2];
+    const e1x = P[i1 * 3] - ax, e1y = y1 - y0, e1z = P[i1 * 3 + 2] - az0, e2x = P[i2 * 3] - ax, e2y = y2 - y0, e2z = P[i2 * 3 + 2] - az0;
+    const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
+    if (Math.abs(det) < 1e-12) continue;
+    const inv = 1 / det, sx = cx - ax, sy = yy - y0, sz = cz - az0, u = (sx * px + sy * py + sz * pz) * inv;
+    if (u < 0 || u > 1) continue;
+    const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
+    if (v < 0 || u + v > 1) continue;
+    const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+    if (t > best && t < maxR) { best = t; bv = 1 - u - v >= Math.max(u, v) ? i0 : u >= v ? i1 : i2; }
+  }
+  return { r: best, v: bv };
+}
+/** A built vertex's skin (joints, weights): a trim on a garment moves with that garment, not with the spine at its height. */
+function builtSkin(mb: MeshBuilder, v: number, outJ: number[], outW: number[]) {
+  const B = mb as unknown as { sj: { a: Float32Array }; sw: { a: Float32Array } };
+  for (let q = 0; q < 4; q++) { outJ[q] = B.sj.a[v * 4 + q]; outW[q] = B.sw.a[v * 4 + q]; }
+}
+
+function buttons(ctx: GarmentCtx, mb: MeshBuilder, ys: number[], az: number, off: number, color: string, r: number, onBuilt = false) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape); // on the cloth surface, not the body
   const m = fabricMat({ color, color2: color, pattern: 'solid', scale: 0.02, rough: 0.3, sheen: 0, fade: 0, dirt: 0 } as Fabric, KIND.leather);
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
   const seg = ctx.lod === 0 ? 10 : 6;
   for (const yy of ys) {
-    const c = tr.at(yy, az, off), n = [Math.sin(az), 0, Math.cos(az)], t = [Math.cos(az), 0, -Math.sin(az)];
+    let c = tr.at(yy, az, off);
+    // on an outer layer: on the built garment's own surface (2.5 mm proud), never inside it
+    let hit = -1;
+    if (onBuilt) { const rc = Math.hypot(c[0] - tr.center[0], c[2] - tr.center[1]), b = builtRadius(mb, tr.center[0], tr.center[1], yy, az, rc + 0.08); hit = b.v; if (b.r + 0.0015 > rc) c = [tr.center[0] + Math.sin(az) * (b.r + 0.0015), yy, tr.center[1] + Math.cos(az) * (b.r + 0.0015)]; }
+    const n = [Math.sin(az), 0, Math.cos(az)], t = [Math.cos(az), 0, -Math.sin(az)];
     torsoSkin(ctx, yy, sj, sw);
+    if (hit >= 0) builtSkin(mb, hit, sj, sw);
     const base = mb.count;
     mb.vertex([c[0] + n[0] * 0.0025, c[1], c[2] + n[2] * 0.0025], n, sj, sw, m);
     for (let i = 0; i < seg; i++) {
@@ -617,7 +654,9 @@ const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.incl
 function hemBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, hemY: number, off: number, h: number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const rows: [number, number, number][][] = [];
-  for (let i = 0; i <= 32; i++) { const a = -Math.PI + (i / 32) * 2 * Math.PI; rows.push([tr.at(hemY + h, a, off), tr.at(hemY, a, off + 0.001)]); }
+  const [cx, cz] = tr.center;
+  const on = (yy: number, a: number, o: number): [number, number, number] => { const p = tr.at(yy, a, o), rp = Math.hypot(p[0] - cx, p[2] - cz), rb = builtRadius(mb, cx, cz, yy, a, rp + 0.06).r + 0.0015; return rb > rp ? [cx + Math.sin(a) * rb, yy, cz + Math.cos(a) * rb] : p; };
+  for (let i = 0; i <= 32; i++) { const a = -Math.PI + (i / 32) * 2 * Math.PI; rows.push([on(hemY + h, a, off), on(hemY, a, off + 0.001)]); }
   ribbon(ctx, mb, rows, fabricMat(f), true);
 }
 
