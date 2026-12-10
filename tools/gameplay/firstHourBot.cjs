@@ -451,6 +451,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     let nights = 0, after = null;
     while (nights < 3) {
     nights++;
+    // a player told "not tonight" waits it out (fh12: police searching after Lefkowitz's call); the bot logs the
+    // bed's own reason (restRefusal) and waits up to 5 min for the search to end before asking again
+    { const w0 = Date.now(); let ref = await ev(() => window.__T74.gameplay?.g?.restRefusal?.() ?? (window.__T74.gameplay?.g?.canSleep?.() ? { why: window.__T74.gameplay.g.canSleep(), line: '(no restRefusal on this build)' } : null));
+      if (ref) { notes += `; bed refused: ${ref.why} "${ref.line}"${ref.untilS ? ` (~${ref.untilS} s)` : ''}`; while (ref && ref.why === 'police' && Date.now() - w0 < 300000) { await sleep(5000); ref = await ev(() => { const G = window.__T74.gameplay?.g; return G?.canSleep?.() ? { why: G.canSleep() } : null; }); }
+        notes += ref ? `; still refused after ${Math.round((Date.now() - w0) / 1000)} s (${ref.why})` : `; waited ${Math.round((Date.now() - w0) / 1000)} s, then the bed allowed it`; } }
     await tap('e'); await sleep(1500);
     const menu = await ev(() => !!document.querySelector('.u-sleep .ts-go') || !!document.querySelector('.u-sleep'));
     if (!menu) return { ok: false, target, notes: `${notes}; E opened no sleep menu (screen ${await screen()})`, owner: 'ui+engine (SleepMenu)' };
@@ -468,7 +473,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     await sleep(4500); await handleModals();
     notes += `; sleep() calls ${JSON.stringify(await ev(() => (window.__sleeps ?? []).slice(-1)))}`;
     // fh9: sleep() was never called, so the rest action refused first: which rule, and the police picture
-    notes += `; canSleep ${JSON.stringify(await ev(() => { const G = window.__T74.gameplay?.g; if (!G) return null; const id = G.player?.id; return { why: G.canSleep(), inMission: !!G.clock?.inMission, phase: id ? G.policeSys.phase(id) : null, reports: G.policeSys.reports.map((r) => ({ heat: +r.heat.toFixed(2), kinds: r.kinds, via: r.via ?? null, since: Math.round(r.sinceSighting ?? -1) })), atHome: !!G.pc?.atHome, toast: [...document.querySelectorAll('.u-toast, .toast, [class*=toast]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-2) }; }))}`;
+    notes += `; canSleep ${JSON.stringify(await ev(() => { const G = window.__T74.gameplay?.g; if (!G) return null; const id = G.player?.id; return { why: G.canSleep(), inMission: !!G.clock?.inMission, phase: id ? G.policeSys.phase(id) : null, reports: G.policeSys.reports.map((r) => ({ heat: +r.heat.toFixed(2), kinds: r.kinds, via: r.via ?? null, since: Math.round(r.sinceSighting ?? -1) })), atHome: !!G.pc?.atHome, toast: [...document.querySelectorAll('.u-note, .u-toast, [class*=toast]')].map((e) => e.textContent.trim()).filter(Boolean).slice(-2) }; }))}`;
     after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
     notes += `; night ${nights}: → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}, ${next.id} ${after.active === next.id ? 'active' : after.status}`;
     // the window is dated (M3 from 24 June): another night if the date hasn't come yet
