@@ -361,6 +361,7 @@ export class Character {
     // cutscene props follow the new bones
     for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
+    if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR MESHES', this.meshes.map((m) => `${m.name || '?'}:${m.geometry.attributes.position.count}`).join(' '), 'asm.hair', !!this.asm.hair, 'rb', !!this.desc.overrides?.rbHead);
     // CPU copies (perf: the Low heap budget). Assemble's arrays are duplicates once the meshes are packed (packVertexBuffers
     // copied them into interleaved buffers); after build only lift, joints and stats are read. The hair draws (the strand
     // LOD above all: 49-97 MB retained on Low) drop their own arrays after their first draw: the GPU keeps the data, and
