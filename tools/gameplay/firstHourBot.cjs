@@ -215,13 +215,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
   // out and turn when stuck. Returns like goTo.
   const driveTo = async (target, radius, budgetS) => {
-    const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0;
+    const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     await p.keyboard.down('w');
     try {
       while (Date.now() < until) {
         await sleep(250);
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
-        if (d <= radius) return { ok: true, d, drove: true };
+        if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), secs: Math.round((Date.now() - until) / 1000 + budgetS) };
         const pts = await route().catch(() => null); let aim = target;
         if (Array.isArray(pts) && pts.length > 1) { const nxt = pts.find((q) => Math.hypot(q[0] - x, q[1] - z) > 12); if (nxt) aim = nxt; }
         const vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / 0.25; prev = [x, z];
@@ -233,8 +233,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
         if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
         lastErr = err;
+        if (Date.now() - tLog > 5000) { tLog = Date.now(); trace.push({ x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), err: +err.toFixed(2), flip, key: lastKey, routed: aim !== target }); }
       }
-      return { ok: false, d: best, drove: true, stuck };
+      try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace }, null, 1)); } catch {}
+      return { ok: false, d: best, drove: true, stuck, d0: +d0.toFixed(0), trace: trace.slice(0, 6) };
     } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
   };
   const goTo = async (target, radius, budgetS, label) => {
@@ -678,7 +680,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       }
       case 'wait': { for (let i = 0; i < 20 && (await objective())?.idx === o.idx; i++) { await handleModals(); await tap('Enter'); await sleep(1500); } break; }
       default: {
-        if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
+        if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})${r.drove ? `; drove from ${r.d0} m; trace ${JSON.stringify(r.trace ?? [])}` : ""}`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
           // a witness chase (M1 o7b): the bot plays "let him call" and waits for the runtime to resolve it (gameplay request 29; timeout = called)
           const t0 = Date.now(); let moved = false; const wtrace = [];
