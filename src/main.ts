@@ -50,7 +50,7 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
-import { warmClasses } from './render/warmup';
+import { warmClasses, warmProviders, registerWarmup } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality } from './engine/AutoQuality';
@@ -279,6 +279,9 @@ async function main() {
   let beatPosts = false;
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
+    // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
+    const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
+    if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
     void Promise.resolve(f.registerCast(castEntries() as never)).catch(() => undefined).then(() => { castHeads = true; }); // narrative's cast sheets: supporting cast (Mayhew, Odessa...) built from their sheets, not random peds
     // narrative archetypes (palette, wardrobe, props): mission squads dress as what they are (CombatantBodies)
     void Promise.all(Object.values(import.meta.glob('/content/npc_archetypes/*.json', { import: 'default' })).map((l) => l()))
@@ -756,7 +759,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -777,7 +780,18 @@ async function main() {
   const report = mountReportButton(reportText);
   report.show(hud.visible);
   let benchPanel = false;
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0';
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false;
+  // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
+  const startWarm = (tag: string) => {
+    warmPending = true;
+    const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
+    const ps = [...warmProviders.entries()].map(([id, fn]) => Promise.resolve().then(() => fn(g)).catch((e) => { console.warn('warm provider', id, e); }));
+    const cap = new Promise<undefined>((r) => setTimeout(() => r(undefined), 6000));
+    void Promise.race([Promise.all(ps), cap]).then((ds) => {
+      warm = { set: warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); } };
+      warmPending = false;
+    });
+  };
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
@@ -1228,13 +1242,13 @@ async function main() {
       }
       // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
       // the real post context) behind the menu, so nothing compiles on first sight in play
-      if (near.ready === near.total && shadersReady && !warmedTitle && !warm) { warmedTitle = true; warm = { set: warmClasses(scene), frames: 2, tag: 'title' }; }
-      if (near.ready === near.total && shadersReady && warmedTitle && !warm && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
+      if (near.ready === near.total && shadersReady && !warmedTitle && !warm && !warmPending) { warmedTitle = true; startWarm('title'); }
+      if (near.ready === near.total && shadersReady && warmedTitle && !warm && !warmPending && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     guard.run('ui', () => ui.update(dt));
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
-    if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm) { warmedArrival = true; warm = { set: warmClasses(scene), frames: 2, tag: 'arrival' }; }
+    if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
@@ -1489,7 +1503,7 @@ async function main() {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       const w = warm && warm.frames > 0 ? warm : null; w?.set.apply();
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
-      finally { if (w) { w.set.restore(); if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes`); warm = null; } } }
+      finally { if (w) { w.set.restore(); if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes`); w.done(); warm = null; } } }
     }); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
     prof.mark('render submit'); prof.end();

@@ -43,7 +43,7 @@ export interface MissionGlueDeps {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
     questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
     storyEvent?(kind: 'missionOpen' | 'missionDone' | 'sideFound' | 'placeFound', id: string): unknown;
-    missionWitness?(key: string, o: { ped: string; to?: string; catchDistanceM?: number }): boolean; missionWitnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null;
+    missionWitness?(key: string, o: { ped: string; to?: string; catchDistanceM?: number }): boolean; missionWitnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null; missionWitnessInfo?(key: string): { timeoutS?: number } | null;
   } | null;
   /** audio's voice banks (4b3a5071): load a mission's dialogue scripts as it begins, so its first line isn't late */
   preloadDialogue?: (scriptIds: string[]) => void;
@@ -115,6 +115,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       return g.missionWitness(key, { ped, catchDistanceM: (o as { catchDistanceM?: number }).catchDistanceM });
     },
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
+    witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),

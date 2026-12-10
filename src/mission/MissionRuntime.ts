@@ -102,6 +102,8 @@ export interface MissionHost {
   witnessBegin?(key: string, o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): boolean;
   /** 'stopped' | 'called' once resolved (gameplay.missionWitnessOutcome); 'pending' or null while running. */
   witnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null;
+  /** Gameplay's live witness state; its timeoutS (the walk's eta + 10 s, minimum 40) replaces the content default. */
+  witnessInfo?(key: string): { timeoutS?: number } | null;
   systemBegin?(o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): boolean;
   systemState?(): { done: boolean; failed: string | null } | null;
   systemEnd?(o: Objective): void;
@@ -183,7 +185,9 @@ export class MissionRuntime {
     const w = o.witness!, key = `${a.def.id}.${o.id}`;
     if (!a.witTried) { a.witTried = true; a.witLive = !!this.host.witnessBegin?.(key, o, { from: this.where(w.from) ?? null, to: this.where(w.to) ?? null }); }
     let out = a.witLive ? this.host.witnessOutcome?.(key) ?? null : null;
-    if ((out === null || out === 'pending') && a.t >= (w.timeoutS ?? 40) + (a.witLive ? 5 : 0)) out = 'called';
+    // gameplay's own timeout (it files the report when it expires) wins while its witness is live, so the two agree
+    const gi = a.witLive ? this.host.witnessInfo?.(key) ?? null : null;
+    if ((out === null || out === 'pending') && a.t >= (gi?.timeoutS ?? w.timeoutS ?? 40) + (a.witLive ? 5 : 0)) out = 'called';
     if (out !== 'stopped' && out !== 'called') return false;
     const st = this.host.state();
     for (const f of (out === 'stopped' ? w.onStopped : w.onCalled)?.setFlags ?? []) st.flags[f] = true;

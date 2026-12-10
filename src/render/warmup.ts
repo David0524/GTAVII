@@ -41,3 +41,15 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(): void; res
     restore() { for (const r of reps) { r.o.visible = r.vis; r.o.frustumCulled = r.cull; } },
   };
 }
+
+/**
+ * Warm-up providers (the shared framework): a stream registers a function that fills the engine's warm group with
+ * one instance of each material variant it can show later (characters: ped, cast heads, armed, combatant...), and
+ * returns a dispose function (or a promise of one, for async spawns). Each warm pass (title-ready, arrival) runs
+ * every provider, then draws the scene's class representatives (the provided meshes included) for two frames
+ * with the real sun and cascades, so shadow variants match play, then disposes. Out-of-view placement is fine:
+ * the warm-up draws un-culled.
+ */
+export type WarmProvider = (group: THREE.Group) => (() => void) | void | Promise<(() => void) | void>;
+export const warmProviders = new Map<string, WarmProvider>();
+export function registerWarmup(id: string, provider: WarmProvider) { warmProviders.set(id, provider); }
