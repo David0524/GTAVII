@@ -269,6 +269,12 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       sweat: (k) => (F.part[k] === PART.torso ? sweatMask(k) * 0.4 : 0),
     });
   }
+  // a dress's self-fabric waistband (shirtwaist and nurse's dresses): covers the join of the straight-falling bodice and
+  // the skirt flaring over the hips, which read as a crease with the skirt's top rim on it (the nurse, board 112)
+  if (outfit.dress && b.kind === 'skirt' && WAISTBAND) {
+    const wo = Math.max(topOff + t.fit * 0.5, 0.006 + b.fit) + 0.006;
+    pieces.push({ surface: 'helper-tights', fabric: t.fabric, slot: 1, hem: 0.003, hides: false, fields: [below(y.waist + 0.012), above(y.waist - 0.016), noArms, noLegs], offset: () => wo });
+  }
   // an untucked top hides the belt (drawn, it poked through the shirt's front as dark or beige wedges on the crowd)
   if (b.belt && !outfit.dress && (t.tucked || topHem > waistTop - 0.036)) {
     const bt = waistTop - 0.004, bb = waistTop - 0.036;
@@ -605,6 +611,7 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
 /** A band round the torso at hem height (piping, h tall), on the cloth surface. */
 /** a dress's skirt starts this far over the waist, eased onto the bodice (?dresstop= cm): from 2 cm its top edge stood off the
  *  flat bodice as a crease round the waist (the nurse, board 112) */
+const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
 
 function hemBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, hemY: number, off: number, h: number) {
