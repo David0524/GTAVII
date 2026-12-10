@@ -1649,14 +1649,14 @@ export class Gameplay {
     const w = this.witnesses.enlist(o.ped, s.id, { kinds: o.kinds ?? ['assault'], perp: { ...s.appearance, evasion: this.reg.lead(this.player.lead).evasion, pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]] }, at: [s.pos[0], s.pos[2]], to: o.to });
     if (!w) return false;
     const q0 = this.port.ped(o.ped), P0 = this.player.position(), d0 = q0 ? Math.hypot(q0.x - P0[0], q0.z - P0[2]) : null;
-    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending', why: null, armed: false, startDist: d0 === null ? null : +d0.toFixed(1) });
+    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending', why: null, armed: false, startDist: d0 === null ? null : +d0.toFixed(1), lastD: d0 ?? Infinity, closing: 0, lastP: null });
     this.emit('notice', { kind: 'missionWitness', key, ped: o.ped, state: 'heading', to: w.target?.id ?? null });
     return true;
   }
   missionWitnessOutcome(key: string): 'pending' | 'stopped' | 'called' | null { return this.missionWits.get(key)?.outcome ?? null; }
   /** Why it ended (caught / silenced / dead / filed / timeout / lost) and how far he started from the lead: bot and bug reports. */
   missionWitnessInfo(key: string) { const m = this.missionWits.get(key); return m ? { ped: m.ped, outcome: m.outcome, why: m.why, t: +m.t.toFixed(1), startDist: m.startDist, armed: m.armed } : null; }
-  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called'; why: string | null; armed: boolean; startDist: number | null }>();
+  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called'; why: string | null; armed: boolean; startDist: number | null; lastD: number; closing: number; lastP: [number, number] | null }>();
   private tickMissionWitnesses(dt: number) {
     if (!this.missionWits.size) return;
     const P = this.player?.position();
@@ -1669,10 +1669,17 @@ export class Gameplay {
       // the catch is armed once he has had his head start (more than 2 m past reach): a witness enlisted at the
       // lead's elbow is not "caught" on the first tick (bot fh2: the nearest ped was picked and stopped at t=0)
       if (!m.armed && d > m.catchM + 2) m.armed = true;
+      // a catch is the player running him down: the gap has to be closing because the player moves toward him,
+      // not because his route brushes past a player standing still (bot fh3: "caught" with the bot waiting)
+      if (P && q) {
+        const toward = m.lastP && d > 0.01 ? ((P[0] - m.lastP[0]) * (q.x - P[0]) + (P[2] - m.lastP[1]) * (q.z - P[2])) / d : 0; // m the player moved toward him this tick
+        if (dt > 0) m.closing += (toward / dt - m.closing) * Math.min(1, dt / 0.4); // smoothed speed toward him, m/s (frame- and substep-proof)
+        m.lastP = [P[0], P[2]]; m.lastD = d;
+      }
       if (st === 'silenced') { out = 'stopped'; why = 'silenced'; }
       else if (st === 'dead' || (q && !q.alive)) { out = 'stopped'; why = 'dead'; }
       else if (st === 'filed') { out = 'called'; why = 'filed'; }
-      else if (m.armed && d <= m.catchM && this.witnesses.caught(m.ped)) { out = 'stopped'; why = 'caught'; }
+      else if (m.armed && d <= m.catchM && m.closing > 0.8 && this.witnesses.caught(m.ped)) { out = 'stopped'; why = 'caught'; }
       else if (m.t >= m.timeoutS) { this.witnesses.hurry(m.ped); out = 'called'; why = 'timeout'; }
       else if (st === null || st === 'bystander') { out = 'called'; why = st === null ? 'lost' : 'noBox'; } // never hang
       if (out) { m.outcome = out; m.why = why; this.emit('notice', { kind: 'missionWitness', key, ped: m.ped, state: out, why }); }

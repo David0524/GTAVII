@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { rig } from './harness';
 
 /** M1 o7b: Mr. Lefkowitz walks from the lobby to the call box; the objective must end in exactly one outcome. */
+/** the player runs him down: 4 m/s toward him, 0.1 s steps */
+function runDown(r: ReturnType<typeof rig>, id: string, secs = 6) {
+  for (let t = 0; t < secs; t += 0.1) {
+    const q = r.sim.peds.find((p) => p.id === id)!; const dx = q.x - r.pos[0], dz = q.z - r.pos[2], L = Math.hypot(dx, dz) || 1;
+    if (L > 0.5) { r.pos[0] += dx / L * 0.4; r.pos[2] += dz / L * 0.4; }
+    r.step(0.1);
+    if (r.g.missionWitnessOutcome(id === 'lefko' ? 'm01.o7b' : 'k') !== 'pending') return;
+  }
+}
 function lefkowitz(o: { timeoutS?: number } = {}) {
   const r = rig();
   r.g.addProp('box31', 'call_box', 30, 0, 0);
@@ -22,8 +31,7 @@ test('let him go: he reaches the box, files, the outcome is called and a report 
 test('catch him within 3 m before the box: stopped, no report', () => {
   const r = lefkowitz();
   r.step(0.5);
-  const q = r.sim.peds.find((p) => p.id === 'lefko')!; r.pos[0] = q.x - 1; r.pos[2] = q.z;
-  r.step(0.2);
+  runDown(r, 'lefko');
   assert.equal(r.g.missionWitnessOutcome('m01.o7b'), 'stopped');
   r.step(30);
   assert.equal(r.g.policeSys.reports.length, 0, 'no report after a catch');
@@ -53,7 +61,19 @@ test('a witness enlisted at the lead\'s elbow is not caught on the first tick; o
   assert.equal(r.g.missionWitnessOutcome('k'), 'pending', 'not caught at t=0');
   assert.equal(r.g.missionWitnessInfo('k')!.startDist, 1.5);
   r.until(() => r.g.missionWitnessInfo('k')!.armed, 20);
-  const q = r.sim.peds.find((p) => p.id === 'near')!; r.pos[0] = q.x - 1; r.pos[2] = q.z; r.step(0.2);
+  runDown(r, 'near');
   assert.equal(r.g.missionWitnessOutcome('k'), 'stopped');
   assert.equal(r.g.missionWitnessInfo('k')!.why, 'caught');
+});
+
+test('standing still while his route brushes past is not a catch (bot fh3); no named box: he goes for a street call box clear of the perp', () => {
+  const r = rig();
+  r.g.addReportPoint({ id: 'lobbyPhone', kind: 'payphone', x: 4, z: 0, broken: false }); // the cheap one, right past the player
+  r.g.addProp('boxFar', 'call_box', 0, 0, 30);      // the street box, path clear of the player
+  r.sim.add('w', 8, 0, { nerve: 0.8 });
+  assert.ok(r.g.missionWitness('k', { ped: 'w', catchDistanceM: 3 }));
+  assert.equal((r.g as any).witnesses.list.get('w').target.id, 'boxFar');
+  const q = r.sim.peds.find((p) => p.id === 'w')!; q.x = 2; q.z = 0; // walks right by the player
+  for (let i = 0; i < 20; i++) r.step(0.1);
+  assert.equal(r.g.missionWitnessOutcome('k'), 'pending', 'no catch without chasing');
 });
