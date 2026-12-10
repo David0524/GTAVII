@@ -76,7 +76,7 @@ function body(c: GenCtx) {
   // vestibules into a 60 m hall under a flat coffered ceiling, five big chandeliers, benches in rows (sleepers at night,
   // adults only), tall windows over the street that take engine's sun shafts (BuiltInterior.shafts, lightShaft sunGated)
   const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = WALL_T, WZ1 = 16, WH = 14;
-  const wait = k.cell('gc_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
+  const wait = k.cell('interior.grand_central_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
   k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR_W);
   const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2, VH = 4.6;
   const doorsAt = [cx - 4.2, cx, cx + 4.2];
@@ -387,6 +387,7 @@ function body(c: GenCtx) {
   }
   // the split-flap departures board over the passage: 3 columns x 8 rows (time, destination, track)
   departuresBoard(k, cx, yC + 6.4, Z0, departures(r), text);
+  k.marker('prop', cx, yC + 7.2, Z0 + 0.2, 'tv.gc_board');   // audio anchors the flap clatter here
 
   // ---- the track gates (north wall)
   gates.forEach((x, i) => {
