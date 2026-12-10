@@ -1,0 +1,305 @@
+/**
+ * Hero-block facade grammar (pure data). A building spec lists its street faces and party walls and a stack of floors;
+ * each street face is cut into bays, and every floor dresses its bays with real openings:
+ *   - reveals as geometry (jambs, head or arch soffit, sill) instead of the procedural shader's parallax;
+ *   - sash windows set back in the reveal (frame, meeting rail, glass);
+ *   - stone surrounds, keystones, sills, string courses, carved panels;
+ *   - a corbelled brick cornice with a terracotta frieze and modillions;
+ *   - a slate mansard with gabled dormers;
+ *   - a 1974 ground floor (cast-iron piers, bulkheads, recessed shop glass, transoms, sign fascia).
+ * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
+ */
+import { Kit, frame, type MatKey } from './kit';
+import { fireEscape } from './fireEscape';
+
+export type FloorKind = 'shop' | 'arched' | 'paired' | 'single';
+export interface FloorSpec { kind: FloorKind; h: number; sill?: number; head?: number; w?: number; panels?: boolean; courseAbove?: number }
+export interface FaceSpec {
+  /** wall start and end (world x, z) on the facade line; the outward normal is derived (start → end keeps the street on the left of travel... see frameFor) */
+  a: [number, number]; b: [number, number];
+  kind: 'street' | 'party';
+  /** street faces: bay target width (m) and end margins (m) */
+  bay?: number; margin?: number;
+  /** mansard hips at the start / end corner (street corner) */
+  hipA?: boolean; hipB?: boolean;
+  /** party walls: exposed from this height (the neighbour's roof) */
+  from?: number;
+  fireEscape?: { bays: number[]; fromFloor: number };
+}
+export interface BuildingSpec {
+  id: string; name: string; address: string; gameId: number;
+  /** footprint bbox (world) of the procedural shell this replaces */
+  bbox: [number, number, number, number];
+  floors: FloorSpec[];
+  cornice: { h: number; proj: number };
+  mansard?: { h: number; inset: number; dormers: boolean };
+  roofH: number;
+  faces: FaceSpec[];
+  /** reveal depth (m) */
+  reveal: number;
+}
+
+/** Frame for a face from a to b: s runs a → b, the outward normal is on the right of the viewer facing the wall... we
+ *  pick n so that (s, y, d) is right-handed: t = (nz, -nx) ⇔ n = (-tz, tx). */
+function frameFor(f: FaceSpec, oy: number) {
+  const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], L = Math.hypot(dx, dz), tx = dx / L, tz = dz / L;
+  return { fr: frame(f.a[0], oy, f.a[1], tx, tz, -tz, tx), L };
+}
+
+interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
+
+/** Wall plane with rectangular / round-arched holes, between y0 and y1, s0..s1. Holes must not overlap. */
+function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
+  const hs = holes.filter((h) => h.s1 > s0 && h.s0 < s1).sort((a, b) => a.s0 - b.s0);
+  let s = s0;
+  for (const h of hs) {
+    k.wall(m, s, h.s0, y0, y1, d);
+    k.wall(m, h.s0, h.s1, y0, h.y0, d); // below the sill
+    if (!h.arch) k.wall(m, h.s0, h.s1, h.y1, y1, d);
+    else {
+      const r = (h.s1 - h.s0) / 2, cx = h.s0 + r, N = 10;
+      const arc: [number, number, number][] = [], top: [number, number, number][] = [];
+      for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), d]); top.push([cx + r * Math.cos(t), y1, d]); }
+      k.strip(m, arc, top);
+    }
+    s = h.s1;
+  }
+  k.wall(m, s, s1, y0, y1, d);
+}
+
+/** Reveal (jambs, head/soffit, sill bed) + sash window + glass for one hole, set back `depth`. */
+function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, night: number) {
+  const g0 = k.grime;
+  const inset = depth; // glass plane
+  // jambs: darker toward the back (contact occlusion the GTAO pass refines)
+  k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -inset], [h.s0, h.y1, -inset], [h.s0, h.y1, 0]], [1, 0, 0], [g0, g0 * 0.6, g0 * 0.6, g0]);
+  k.poly(wallMat, [[h.s1, h.y0, -inset], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -inset]], [-1, 0, 0], [g0 * 0.6, g0, g0, g0 * 0.6]);
+  const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
+  if (!h.arch) {
+    k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -inset], [h.s1, h.y1, -inset], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.7, g0 * 0.5, g0 * 0.5, g0 * 0.7]);
+  } else {
+    const N = 10, front: [number, number, number][] = [], back: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); const p = [cx + r * Math.cos(t), h.y1 + r * Math.sin(t)]; front.push([p[0], p[1], 0]); back.push([p[0], p[1], -inset]); }
+    k.grime = g0 * 0.6; k.strip(wallMat, front, back, true); k.grime = g0;
+  }
+  // sill bed (the stone sill sits on top, outside)
+  k.poly('stone', [[h.s0, h.y0, -inset], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -inset]], [0, 1, 0], g0 * 0.8);
+  // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
+  const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
+  const top = h.arch ? h.y1 : h.y1;
+  k.box('sash', h.s0, h.s1, h.y0, h.y0 + ft, fd - fz, fd, []);
+  k.box('sash', h.s0, h.s0 + ft, h.y0, top, fd - fz, fd, []);
+  k.box('sash', h.s1 - ft, h.s1, h.y0, top, fd - fz, fd, []);
+  const mid = h.y0 + (top - h.y0) * 0.52;
+  k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
+  k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
+  // glass (vertex colour = a per-window "lit" flag the material reads as emissive at night: 0 dark, 1 lit)
+  const lit = night;
+  k.grime = lit;
+  k.wall('glass', h.s0 + ft, h.s1 - ft, h.y0 + ft, top - ft, fd - fz - 0.01);
+  if (h.arch) {
+    const N = 10, arc: [number, number, number][] = [], base: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + (r - ft) * Math.cos(t), h.y1 + (r - ft) * Math.sin(t), fd - fz - 0.01]); base.push([cx + (r - ft) * Math.cos(t), h.y1 - ft, fd - fz - 0.01]); }
+    k.strip('glass', base, arc);
+    // fanlight bar
+    k.box('sash', h.s0, h.s1, h.y1 - ft, h.y1, fd - fz, fd, []);
+  }
+  k.grime = g0;
+}
+
+/** Stone surround: jamb strips, lintel (or arch ring with a keystone), projecting sill with ears. */
+function surround(k: Kit, h: Hole, opts: { lintel: number; band: number; proj: number }) {
+  const { band: b, proj: p } = opts;
+  k.box('stone', h.s0 - b, h.s0, h.y0, h.y1, 0, p);
+  k.box('stone', h.s1, h.s1 + b, h.y0, h.y1, 0, p);
+  if (!h.arch) k.box('stone', h.s0 - b - 0.05, h.s1 + b + 0.05, h.y1, h.y1 + opts.lintel, 0, p + 0.015);
+  else {
+    const r = (h.s1 - h.s0) / 2, cx = h.s0 + r, N = 12;
+    const inner: [number, number, number][] = [], outer: [number, number, number][] = [], innerB: [number, number, number][] = [], outerB: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = Math.PI * (1 - i / N), c = Math.cos(t), s = Math.sin(t);
+      inner.push([cx + r * c, h.y1 + r * s, p]); outer.push([cx + (r + b) * c, h.y1 + (r + b) * s, p]);
+      innerB.push([cx + r * c, h.y1 + r * s, 0]); outerB.push([cx + (r + b) * c, h.y1 + (r + b) * s, 0]);
+    }
+    k.strip('stone', inner, outer); // face
+    k.strip('stone', outerB, outer, true); // outer edge
+    k.strip('stone', innerB, inner); // soffit edge
+    // keystone
+    k.box('stone', cx - 0.13, cx + 0.13, h.y1 + r - 0.05, h.y1 + r + b + 0.12, 0, p + 0.03);
+  }
+  // sill with ears, sloped top approximated flat, drip shadow under it
+  k.box('stone', h.s0 - b - 0.08, h.s1 + b + 0.08, h.y0 - 0.12, h.y0, 0, p + 0.07, ['back'], k.grime * 0.95, k.grime * 0.55);
+}
+
+/** Corbelled brick cornice with terracotta frieze, modillions and a stone cap. */
+function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: number, ext0: number, ext1: number) {
+  const a = s0 - ext0, b = s1 + ext1;
+  // terracotta frieze band, 40% of the height
+  const fh = h * 0.4;
+  k.grime = 0.8; k.box('terracotta', a, b, y, y + fh, 0, 0.06, ['back']);
+  // corbel courses: three stepped brick courses
+  const ch = h * 0.3 / 3;
+  for (let i = 0; i < 3; i++) { k.grime = 0.72 + i * 0.04; k.box('brick', a - (i + 1) * 0.02 * Number(ext0 > 0), b + (i + 1) * 0.02 * Number(ext1 > 0), y + fh + i * ch, y + fh + (i + 1) * ch, 0, 0.08 + i * 0.07, ['back']); }
+  // modillions under the cap
+  const yc = y + fh + 3 * ch, mh = h * 0.18;
+  for (let s = a + 0.25; s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box('stone', s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
+  k.grime = 0.8; k.box('stone', a, b, yc, yc + mh, 0, 0.22, ['back']);
+  // cap: the projecting crown
+  k.grime = 0.9; k.box('stone', a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
+  k.grime = 1;
+}
+
+/** Gabled dormer on a mansard: front wall with a sash window, terracotta gable, slate cheeks and roof. */
+function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH: number) {
+  const s0 = cx - w / 2, s1 = cx + w / 2, d0 = -0.15, yW = y0 + wallH, yG = yW + w * 0.55;
+  const hole: Hole = { s0: cx - 0.36, s1: cx + 0.36, y0: y0 + 0.35, y1: y0 + wallH - 0.3, arch: false };
+  // front wall (red brick) with hole, a shallow reveal
+  const f0 = k.f; void f0;
+  k.grime = 0.85;
+  // front at d = d0: shift by drawing with d offset
+  wallWithHoles(k, 'brick', s0, s1, y0, yW, [hole], d0);
+  k.poly('brick', [[hole.s0, hole.y0, d0], [hole.s0, hole.y0, d0 - 0.15], [hole.s0, hole.y1, d0 - 0.15], [hole.s0, hole.y1, d0]], [1, 0, 0], 0.6);
+  k.poly('brick', [[hole.s1, hole.y0, d0 - 0.15], [hole.s1, hole.y0, d0], [hole.s1, hole.y1, d0], [hole.s1, hole.y1, d0 - 0.15]], [-1, 0, 0], 0.6);
+  k.poly('brick', [[hole.s0, hole.y1, d0], [hole.s0, hole.y1, d0 - 0.15], [hole.s1, hole.y1, d0 - 0.15], [hole.s1, hole.y1, d0]], [0, -1, 0], 0.5);
+  k.grime = 0; k.wall('glass', hole.s0, hole.s1, hole.y0, hole.y1, d0 - 0.13);
+  k.box('sash', hole.s0, hole.s1, (hole.y0 + hole.y1) / 2 - 0.03, (hole.y0 + hole.y1) / 2 + 0.03, d0 - 0.13, d0 - 0.09, []);
+  k.grime = 0.85;
+  k.box('stone', hole.s0 - 0.08, hole.s1 + 0.08, hole.y0 - 0.08, hole.y0, d0, d0 + 0.06, ['back']);
+  // gable triangle (terracotta tile face) and its stone coping
+  k.poly('terracotta', [[s0, yW, d0], [s1, yW, d0], [cx, yG, d0]], [0, 0, 1], 0.85);
+  // side cheeks (slate) back into the mansard
+  k.poly('slate', [[s0, y0, d0 - depth], [s0, y0, d0], [s0, yW, d0], [s0, yW, d0 - depth]], [-1, 0, 0], 0.7);
+  k.poly('slate', [[s1, y0, d0], [s1, y0, d0 - depth], [s1, yW, d0 - depth], [s1, yW, d0]], [1, 0, 0], 0.7);
+  // gable roof planes, a small overhang
+  const o = 0.12;
+  k.strip('slate', [[s0 - o, yW - o * 0.55, d0 + o], [cx, yG + 0.04, d0 + o]], [[s0 - o, yW - o * 0.55, d0 - depth], [cx, yG + 0.04, d0 - depth]]);
+  k.strip('slate', [[cx, yG + 0.04, d0 + o], [s1 + o, yW - o * 0.55, d0 + o]], [[cx, yG + 0.04, d0 - depth], [s1 + o, yW - o * 0.55, d0 - depth]]);
+  // coping bars along the gable
+  k.bar('stone', [s0 - o, yW - o * 0.55, d0 + 0.02], [cx, yG + 0.08, d0 + 0.02], 0.1);
+  k.bar('stone', [cx, yG + 0.08, d0 + 0.02], [s1 + o, yW - o * 0.55, d0 + 0.02], 0.1);
+  k.grime = 1;
+}
+
+/** The 1974 ground floor: piers at bay lines, bulkheads, recessed plate glass, transom, sign fascia. */
+function shopFloor(k: Kit, L: number, bays: number[], h: number) {
+  const pier = 0.55, glassD = -0.35;
+  const edges = bays;
+  for (let i = 0; i < edges.length; i++) {
+    const s = edges[i];
+    k.grime = 0.7; k.box('stone', s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.85, 0.55);
+    if (i + 1 >= edges.length) break;
+    const a = s + pier / 2, b = edges[i + 1] - pier / 2;
+    // bulkhead
+    k.grime = 0.6; k.box('shopfront', a, b, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5);
+    // reveal sides and soffit
+    k.poly('shopfront', [[a, -0.5, 0], [a, -0.5, glassD], [a, h - 1.0, glassD], [a, h - 1.0, 0]], [1, 0, 0], 0.5);
+    k.poly('shopfront', [[b, -0.5, glassD], [b, -0.5, 0], [b, h - 1.0, 0], [b, h - 1.0, glassD]], [-1, 0, 0], 0.5);
+    k.poly('shopfront', [[a, h - 1.0, 0], [a, h - 1.0, glassD], [b, h - 1.0, glassD], [b, h - 1.0, 0]], [0, -1, 0], 0.4);
+    // sidewalk floor of the recess
+    k.poly('stone', [[a, 0.0, glassD], [a, 0.0, 0], [b, 0.0, 0], [b, 0.0, glassD]], [0, 1, 0], 0.55);
+    // plate glass + transom bar + transom glass; mullion in wide bays
+    k.grime = (i * 7) % 3 === 0 ? 1 : 0; // some shops lit (night): 0 dark, 1 lit
+    const gTop = h - 1.75, lit = k.grime;
+    k.grime = lit; k.wall('shopglass', a, b, 0.55, gTop, glassD);
+    k.wall('shopglass', a, b, gTop + 0.08, h - 1.05, glassD);
+    k.grime = 0.6;
+    k.box('shopfront', a, b, gTop, gTop + 0.08, glassD, glassD + 0.06, ['back']);
+    if (b - a > 2.4) { const m = (a + b) / 2; k.box('shopfront', m - 0.04, m + 0.04, 0.55, h - 1.05, glassD, glassD + 0.06, ['back']); }
+  }
+  // sign fascia band across the whole front (painted sheet metal over the old lintel), a drip cap on top
+  k.grime = 0.75; k.box('shopfront', edges[0] - pier / 2, edges[edges.length - 1] + pier / 2, h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6);
+  k.box('iron', edges[0] - pier / 2 - 0.02, edges[edges.length - 1] + pier / 2 + 0.02, h - 0.08, h, 0, 0.22, ['back']);
+  k.grime = 1; void L;
+}
+
+export interface BuildResult { kit: Kit; holes: number }
+
+/** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
+export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?: boolean; seed?: number } = {}): BuildResult {
+  const k = new Kit();
+  let rnd = (opts.seed ?? 1) >>> 0;
+  const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
+  const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
+  const yc = floorsTop + spec.cornice.h;
+  let holes = 0;
+  for (const face of spec.faces) {
+    const { fr, L } = frameFor(face, oy); k.f = fr;
+    if (face.kind === 'party') {
+      // plain sooty common brick from the neighbour's roof to ours, a stone coping on top
+      k.grime = 0.9; k.wall('brick_soot', 0, L, (face.from ?? 0) - 0.3, spec.roofH, 0, [0.95, 0.95, 0.75, 0.75]);
+      k.grime = 0.8; k.box('stone', 0, L, spec.roofH, spec.roofH + 0.25, -0.35, 0.04, ['back']);
+      continue;
+    }
+    const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
+    const n = Math.max(1, Math.round((L - 2 * margin) / bayT)), bw = (L - 2 * margin) / n;
+    const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
+    const centers = edges.slice(0, -1).map((e) => e + bw / 2);
+    let y = 0;
+    for (let fi = 0; fi < spec.floors.length; fi++) {
+      const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
+      if (f.kind === 'shop') {
+        shopFloor(k, L, edges, f.h);
+        // brick returns at the face ends beside the outer piers
+        k.grime = 0.8; k.wall('brick', 0, edges[0] - 0.275, -0.5, f.h); k.wall('brick', edges[n] + 0.275, L, -0.5, f.h);
+        continue;
+      }
+      const hs: Hole[] = [];
+      const sill = y0 + (f.sill ?? 0.75), head = y0 + (f.head ?? f.h - 0.7);
+      for (const c of centers) {
+        if (f.kind === 'paired') {
+          const w = f.w ?? 0.92, gap = 0.42;
+          hs.push({ s0: c - gap / 2 - w, s1: c - gap / 2, y0: sill, y1: head, arch: false }, { s0: c + gap / 2, s1: c + gap / 2 + w, y0: sill, y1: head, arch: false });
+        } else if (f.kind === 'arched') {
+          const w = f.w ?? 1.45; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head - w / 2, arch: true });
+        } else {
+          const w = f.w ?? 1.1; hs.push({ s0: c - w / 2, s1: c + w / 2, y0: sill, y1: head, arch: false });
+        }
+      }
+      // grime: darker at the floor's top under the projecting course, lighter mid-wall
+      k.grime = 0.92;
+      wallWithHoles(k, 'brick', 0, L, y0, y1, hs);
+      for (const h of hs) {
+        k.grime = 0.9; opening(k, h, spec.reveal, 'brick', opts.night ? (rand() < 0.14 ? 1 : 0) : 0);
+        surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
+        holes++;
+      }
+      // carved stone panels between the bays (terracotta-like relief blocks)
+      if (f.panels) for (let i = 1; i < edges.length - 1; i++) {
+        k.grime = 0.8; k.box('stone', edges[i] - 0.26, edges[i] + 0.26, sill + 0.15, head - 0.25, 0, 0.05, ['back'], 0.85, 0.6);
+        k.box('stone', edges[i] - 0.18, edges[i] + 0.18, sill + 0.35, head - 0.45, 0.05, 0.075, ['back']);
+      }
+      // string course above this floor (stone), wrapping the corner by its projection
+      if (f.courseAbove) {
+        const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
+        k.grime = 0.85; k.box('stone', -ext0, L + ext1, y1 - ch, y1, 0, 0.08, ['back'], 0.95, 0.6);
+      }
+    }
+    // cornice
+    cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0);
+    // mansard: a sloped slate band from the cornice back by `inset`, hipped at street corners
+    if (spec.mansard) {
+      const { h: mh, inset } = spec.mansard, yt = yc + mh;
+      const a0: [number, number, number] = [0, yc, 0], a1: [number, number, number] = [L, yc, 0];
+      const b0: [number, number, number] = [face.hipA ? inset : 0, yt, -inset], b1: [number, number, number] = [face.hipB ? L - inset : L, yt, -inset];
+      k.grime = 0.85; k.strip('slate', [a0, a1], [b0, b1]);
+      if (spec.mansard.dormers) for (const c of centers) dormer(k, c, yc + 0.15, 1.45, 1.3, 2.3);
+      // metal crest at the top edge
+      k.grime = 0.8; k.box('iron', b0[0], b1[0], yt, yt + 0.12, -inset - 0.05, -inset + 0.05, []);
+    }
+    // fire escape
+    if (face.fireEscape) {
+      const levels: number[] = []; let yy = 0;
+      spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
+      for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h);
+    }
+  }
+  // flat roof (tar) inside the mansard
+  if (spec.mansard) {
+    const [x0, x1, z0, z1] = spec.bbox, ins = spec.mansard.inset, yt = oy + yc + spec.mansard.h;
+    const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
+    const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
+    const X0 = x0, X1 = streetE ? x1 - ins : x1, Z0 = streetN ? z0 + ins : z0, Z1 = z1;
+    k.grime = 0.8; k.worldPoly('roof', [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]);
+  }
+  return { kit: k, holes };
+}

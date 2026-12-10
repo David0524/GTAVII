@@ -1,0 +1,9 @@
+/** Exteriors board cameras (world metres; y is height above the ground: boards pass camrel=1). */
+export interface Board { title: string; building: string; from: number[]; to: number[]; times: string[]; extra?: Record<string, string>; ref?: string }
+export const BOARDS: Record<string, Board> = {
+  /** Board 1: the Western Union Building (186 Fifth Ave, SW corner of 5th & 23rd) from across 23rd St, street level. */
+  wu_facade: {
+    title: 'Exteriors board 1: Western Union Building, 186 Fifth Ave (5th & 23rd), street level. HIGH (left) vs ULTRA (right)',
+    building: 'wu186', from: [-22, 1.7, -33], to: [-44, 8.5, -16.3], times: ['20:50', '23:00'], extra: { camrel: '1' },
+  },
+};

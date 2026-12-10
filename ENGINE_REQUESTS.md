@@ -340,3 +340,23 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 
 ## From vehicles: 19. FYI: city trimesh crashes now register
 - Rapier compat 0.21 reads back zero contact impulses on trimesh pairs, so crashes into the city's collision dealt no damage. `VehiclePhysics.sampleContacts` now falls back to the velocity lost against the contact normal, for wall-like normals only. Test: `tests/vehicles_trimesh.test.ts`. Nothing is needed from the engine.
+
+## From exteriors: 1. Hero-block hook (Ultra only)
+- **What:** at `quality === 'ultra'`, for the building ids in `src/world/exteriors/buildings.ts` (`HERO_BUILDINGS[*].gameId`), call `buildHeroBuilding(spec, sidewalkY)` from `src/world/exteriors/facade.ts` in the chunk worker. It returns one MeshArrays-like buffer per material key (position, normal, uv in metres, colour = grime/lit flag, index). Then drop that building's shell triangles, plugs, spill and procedural `detail` from the chunk. Keep physics on the shell footprint. Materials come from `src/world/exteriors/materials.ts`; see `tools/exteriors/inject.ts` for the reference node setup.
+- **Why:** U3 hero facades (docs/plans/exteriors_slice.md §6). The board injector can collapse shell triangles but not the released `detail` arrays.
+- **Fallback:** board-only runtime injection (`tools/exteriors/inject.ts`). Nothing ships.
+
+## From exteriors: 2. Lamp field on exteriors materials
+- **What:** expose `applyLampLight` (or `lampIrradiance`) on `__T74`, or apply it in the hook.
+- **Fallback:** the injector multiplies its albedo by `world.propMat.emissiveNode` (vertexColor · E / π). It works, but it relies on the prop material's node.
+
+## From exteriors: 3. Wet term, puddle mask, soot/streak masks
+- **What:** a wetness/puddle input on the ground sets for SSR, plus world-space soot streaks under sills and cornices in the facade layer.
+- **Fallback:** vertex grime baked by the kit.
+
+## From exteriors: 4. Texel-density streamer for `public/textures/exteriors/`
+- **What:** load 2K only within about 10 m and 1K beyond; never at High/Medium/Low. Budget ≤ 160 MB GPU (plan §4).
+- **Fallback:** 2K albedo plus 1K normal/ORM, loaded only by the board injector.
+
+## From exteriors: 5. Board capture on real WebGPU
+- **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?

@@ -1,0 +1,107 @@
+/**
+ * Exteriors board rig: the same camera at HIGH and ULTRA, at dusk and night, composed into one JPEG in
+ * shots/exteriors/. Modelled on tools/shots/capture.ts (same preview server, same __T74 handles).
+ *
+ *   npm run build:fast && npx tsx tools/exteriors/board.ts --board wu_facade [--webgl] [--no-hero]
+ *
+ * ULTRA = ?quality=ultra&ultrapost=1 (engine's U1 TRAA + GTAO), plus, until engine's hero-block hook lands, the
+ * exteriors hero facade injected at runtime: tools/exteriors/inject.ts is bundled to an IIFE, added to the page,
+ * and builds the facade from src/world/exteriors/ with the page's own THREE (__T74.THREE). The procedural shell of
+ * the replaced building is collapsed in the chunk mesh (debug only, never shipped). See docs/plans/exteriors_slice.md.
+ */
+import { chromium, type Page } from 'playwright';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import { BOARDS } from './boards';
+
+const args = process.argv.slice(2);
+const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+const boardId = arg('board', 'wu_facade');
+const forceWebGL = args.includes('--webgl');
+const noHero = args.includes('--no-hero');
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const OUT = path.join(ROOT, 'shots/exteriors');
+const SCRATCH = path.join(ROOT, 'tools/exteriors/scratch');
+fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(SCRATCH, { recursive: true });
+const board = BOARDS[boardId];
+if (!board) throw new Error(`unknown board ${boardId}; have ${Object.keys(BOARDS).join(', ')}`);
+
+const look = (from: number[], to: number[]) => {
+  const dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+  const yaw = (Math.atan2(-dx, -dz) * 180) / Math.PI, pitch = (Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI;
+  return `${from.join(',')},${yaw.toFixed(2)},${pitch.toFixed(2)}`;
+};
+
+/** Bundle the injector (pure-data builder + three glue) to one IIFE with esbuild (vite's dependency). */
+function bundleInjector(): string {
+  const out = path.join(SCRATCH, 'inject.iife.js');
+  const esbuild = path.join(ROOT, 'node_modules/.bin/esbuild');
+  const bin = fs.existsSync(esbuild) ? esbuild : 'npx';
+  const a = [path.join(ROOT, 'tools/exteriors/inject.ts'), '--bundle', '--format=iife', `--outfile=${out}`, '--log-level=warning'];
+  execFileSync(bin, bin === 'npx' ? ['-y', 'esbuild@0.25.0', ...a] : a, { stdio: 'inherit', cwd: ROOT });
+  return out;
+}
+
+async function shot(page: Page, port: number, q: Record<string, string>, hero: boolean, injector: string | null, file: string) {
+  await page.goto(`http://localhost:${port}/?${new URLSearchParams(q)}`);
+  await page.waitForFunction(() => (window as any).__T74, null, { timeout: 120_000 });
+  await page.evaluate(() => (window as any).__T74.whenIdle());
+  let heroStats: unknown = null;
+  if (hero && injector) {
+    await page.addScriptTag({ path: injector });
+    heroStats = await page.evaluate((id) => (window as any).__EXT.install(id), board.building);
+    await page.waitForTimeout(1500); // KTX2 transcode + first frames
+  }
+  await page.evaluate(() => (window as any).__T74.frames.reset());
+  await page.waitForTimeout(2500);
+  const stats = await page.evaluate(() => {
+    const t = (window as any).__T74; const s = t.frames.summary(); const i = t.renderer.info.render;
+    return { backend: t.backend, quality: t.quality, avg: s.avg, p95: s.p95, drawCalls: i.drawCalls, triangles: i.triangles, gpuMem: t.renderer.info.memory };
+  });
+  // hide every overlay (subtitles, prompts, minimap canvas): keep only the largest canvas, the 3D view
+  await page.evaluate(() => {
+    const cs = [...document.querySelectorAll('canvas')] as HTMLCanvasElement[];
+    const main = cs.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+    const st = document.createElement('style'); st.textContent = 'body *{visibility:hidden!important} canvas.__main{visibility:visible!important}';
+    main?.classList.add('__main'); document.head.appendChild(st);
+  });
+  await page.screenshot({ path: file, type: 'jpeg', quality: 92 });
+  return { ...stats, hero: heroStats };
+}
+
+let serverPid = 0;
+const stopServer = () => { try { if (serverPid) process.kill(-serverPid, 'SIGTERM'); } catch { /* gone */ } };
+process.on('exit', stopServer);
+async function main() {
+  const injector = noHero ? null : bundleInjector();
+  const port = await new Promise<number>((res) => { const srv = net.createServer(); srv.listen(0, () => { const p = (srv.address() as net.AddressInfo).port; srv.close(() => res(p)); }); });
+  const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
+  serverPid = server.pid!;
+  for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${port}/`)).ok) break; } catch { /* not up */ } await new Promise((r) => setTimeout(r, 500)); }
+  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const logs: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' || m.text().startsWith('[ext]')) logs.push(`[${m.type()}] ${m.text()}`); });
+  page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+  page.setDefaultTimeout(600_000);
+  const cam = look(board.from, board.to);
+  const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
+  for (const time of board.times) for (const tier of ['high', 'ultra'] as const) {
+    const q: Record<string, string> = { quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
+    const file = path.join(SCRATCH, `${boardId}_${tier}_${time.replace(':', '')}.jpg`);
+    const s = await shot(page, port, q, tier === 'ultra', injector, file);
+    report.push({ tier, time, ...s });
+    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
+    console.log(tier, time, s.backend, `avg ${s.avg.toFixed(1)} ms`, `draws ${s.drawCalls}`, `tris ${s.triangles}`, JSON.stringify(s.hero));
+  }
+  await browser.close();
+  try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
+  // compose: rows = times, cols = HIGH | ULTRA
+  const outFile = path.join(OUT, `${boardId}.jpg`);
+  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [board.ref] : [])], { stdio: 'inherit' });
+  fs.writeFileSync(path.join(OUT, `${boardId}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
+  console.log('board →', path.relative(ROOT, outFile));
+}
+main().catch((e) => { console.error(e); stopServer(); process.exit(1); });
