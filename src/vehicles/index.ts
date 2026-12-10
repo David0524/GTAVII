@@ -24,6 +24,7 @@ export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheel
 export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
 import { shardsFor } from './shards';
+import { PreparedSpawns } from './prepare';
 import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
@@ -113,6 +114,14 @@ export interface VehicleFactory {
    * dispose() frees the warm cars' physics but keeps their materials: three destroys a program with its last material.
    */
   warmup(group: THREE.Object3D, opts?: { scene?: THREE.Object3D; shadows?: boolean }): Promise<() => void>;
+  /**
+   * Prepare the car a spawn is about to ask for (the player's enter candidate: the parked or traffic car they stand
+   * next to). Call once per frame with the same arguments spawn() will get; the car is built at once (body off,
+   * out of view) and its meshes are drawn a batch per call, so the spawn() that follows (same world, scene, model
+   * and variant, no init) returns it already drawn: no first-frame build (0.2-1 s on perf's machine). Prepared
+   * cars nobody asks for again are freed after 8 s; at most 2 are kept. Returns true once fully drawn.
+   */
+  prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant?: number): boolean;
 }
 
 /**
@@ -134,15 +143,21 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
+  const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
+    const spec = MODEL_BY_ID.get(modelId);
+    if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
+    const v = variantOf(spec, variant);
+    return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
+  };
+  const prepared = new PreparedSpawns(make);
   return {
     models: [...MODELS.map((m) => ({ id: m.id, class: m.cls as string, displayName: m.displayName })), ...BIKES.map((b) => ({ id: b.id, class: b.cls as string, displayName: b.displayName }))],
     ready: Promise.all([loadDecalFonts(), opts.renderer ? preloadCompressedTextures(opts.renderer, q) : Promise.resolve(false)]).then(() => undefined),
     spawn(world, scene, modelId, pose, variant = 0, init) {
-      const spec = MODEL_BY_ID.get(modelId);
-      if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
-      const v = variantOf(spec, variant);
-      return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
+      if (!init) { const p = prepared.take(world, scene, modelId, pose, variant); if (p) return p; }
+      return make(world, scene, modelId, pose, variant, init);
     },
+    prepare(world, scene, modelId, pose, variant = 0) { return prepared.prepare(world, scene, modelId, pose, variant); },
     restore(world, scene, save) {
       const spec = MODEL_BY_ID.get(save.modelId);
       if (!spec) throw new Error(`unknown vehicle model "${save.modelId}"`);

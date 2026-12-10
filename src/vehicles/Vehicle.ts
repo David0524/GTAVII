@@ -149,6 +149,18 @@ function scuffMaterial() {
 }
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
+/**
+ * A dentable copy of a shared part: its own position/normal, the shared damage morph targets. Dents never touch the
+ * morph targets, and three keys a mesh's programs (and the shadow pass's node graphs) by the morph attributes' ids and
+ * shares the morph texture when they are equal: cloned targets cost every spawn-time dinged car ~100 shadow node
+ * builds (0.2-0.9 s on its first frame) and a morph texture of its own.
+ */
+function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = g.clone();
+  c.morphAttributes = g.morphAttributes;
+  return c;
+}
+
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
 /**
@@ -1398,16 +1410,16 @@ export class Vehicle implements Lightable {
   private ensureDentGeo() {
     if (!this.dentGeo) {
       const base = this.baseGeo();
-      const body = base.body.clone();
+      const body = dentCopy(base.body);
       this.bodyMesh.geometry = body;
       let hood: THREE.BufferGeometry | null = null;
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-      if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
+      if (hm && base.hood) { hood = dentCopy(base.hood); hm.geometry = hood; }
       const extra = new Map<string, THREE.BufferGeometry>();
       for (const name of [...this.doors.map((d) => d.name), 'trunk', 'bumperF', 'bumperR']) {
         const p = this.parts[name];
         if (!p) continue;
-        const c = p.mesh.geometry.clone(); p.mesh.geometry = c; extra.set(name, c);
+        const c = dentCopy(p.mesh.geometry); p.mesh.geometry = c; extra.set(name, c);
       }
       this.dentGeo = { body, hood, extra };
     }
@@ -1541,6 +1553,18 @@ export class Vehicle implements Lightable {
     this.fixDentNormals(j.moved!);
     this.dentJobs.shift();
     if (!this.dentJobs.length) deforming.delete(this);
+  }
+  /**
+   * Run one stage of the queued dents now, outside the per-frame deform slots (a prepared spawn applies its spawn-time
+   * dings before it is drawn, so the dented copies are what gets built). Returns true while dents remain.
+   */
+  stepDents(): boolean {
+    const j = this.dentJobs[0];
+    if (!j) return false;
+    if (j.stage === 0) { this.ensureDentGeo(); j.stage = 1; }
+    else if (j.stage === 1) { j.moved = this.displaceDent(j.op); j.stage = 2; }
+    else { this.fixDentNormals(j.moved!); this.dentJobs.shift(); if (!this.dentJobs.length) deforming.delete(this); }
+    return this.dentJobs.length > 0;
   }
   /** Cars mid-deformation right now (capped by DEFORM_SLOTS). */
   static get deformingNow() { return deforming.size; }
