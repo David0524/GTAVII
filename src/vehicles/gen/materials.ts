@@ -586,12 +586,16 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       u.dents.p.forEach((dp, i) => {
         const D: N = dp as unknown as N, A: N = (u.dents.a[i >> 2] as unknown as N)[(['x', 'y', 'z', 'w'] as const)[i & 3]];
         const f: N = float(1).sub(length(pc.sub(D.xyz)).div(D.w));
-        const rim: N = smoothstep(float(0.08), float(0.3), f).mul(smoothstep(float(0.72), float(0.42), f));
-        const inside: N = smoothstep(float(0.0), float(0.25), f).mul(smoothstep(float(14), float(40), curvD)).mul(0.7);
+        // a narrow band at the rim (the fold line) and the sharpest crumple ridges only; flat areas stay clean
+        const rim: N = smoothstep(float(0.06), float(0.16), f).mul(smoothstep(float(0.34), float(0.2), f));
+        const inside: N = smoothstep(float(0.0), float(0.2), f).mul(smoothstep(float(35), float(80), curvD));
         dm = max(dm, max(rim, inside).mul(smoothstep(float(0.006), float(0.05), A)));
       });
-      const flakeN: N = (mx_worley_noise_float(pc.mul(42)) as N);
-      const chipD: N = dm.mul(smoothstep(float(0.36), float(0.16), flakeN.add((mx_noise_float(pc.mul(9)) as N).mul(0.12))));
+      // few, larger flakes (5-20 mm): Worley cells ~7 cm across, a flake where the cell centre is
+      // close, and only in about half the cells (a coarse noise gate) so they don't tile
+      const flakeN: N = (mx_worley_noise_float(pc.mul(14)) as N);
+      const gate: N = smoothstep(float(-0.05), float(0.2), mx_noise_float(pc.mul(5).add(3.1)) as N);
+      const chipD: N = dm.mul(gate).mul(smoothstep(float(0.24), float(0.12), flakeN.add((mx_noise_float(pc.mul(40)) as N).mul(0.05))));
       rub = max(rub, chipD.mul(near(1.5, 14)));
     }
     const primer: N = mix(color(0x8a8378), color(0x6e6a66), smoothstep(float(0.5), float(0.9), rub)); // grey primer, then dull steel

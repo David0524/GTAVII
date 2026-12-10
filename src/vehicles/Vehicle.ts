@@ -96,6 +96,9 @@ export function obstacleShape(c: RAPIER.Collider | null | undefined): 'pole' | '
     return null;
   }
   if (sh.radius !== undefined && sh.radius < 0.35 && (sh.halfHeight ?? 0) > 0.2) return 'pole';
+  // the city's collision is one trimesh: its building faces and kerbs dent like a wall (the dent
+  // code checks the contact normal is horizontal)
+  if (c.shapeType() === RAPIER.ShapeType.TriMesh) return 'flat';
   return null;
 }
 function poleHalfWidth(c: RAPIER.Collider): number {
@@ -236,7 +239,7 @@ export class Vehicle implements Lightable {
   private cavUnsub: (() => void) | null = null;
   /** Broad-crumple discount per zone from pole hits (see the contact handler). */
   private poleRelief: Record<Zone, number> = { front: 0, rear: 0, left: 0, right: 0 };
-  private pendingDent: { p: THREE.Vector3; amount: number; kind: 'pole' | 'flat' | null; w: number; n: THREE.Vector3 } | null = null;
+  private pendingDent: { p: THREE.Vector3; amount: number; kind: 'pole' | 'flat' | null; w: number; n: THREE.Vector3; axis?: THREE.Vector3 } | null = null;
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
@@ -1023,7 +1026,7 @@ export class Vehicle implements Lightable {
         // local dent at the contact (accumulated over the episode, applied at most every 80 ms)
         const amt = Math.min(0.16, delta * 0.55);
         if (this.pendingDent) { this.pendingDent.amount += amt; this.pendingDent.p.lerp(this.contact.point, 0.3); }
-        else { const k = obstacleShape(this.contact.other); this.pendingDent = { p: this.contact.point.clone(), amount: amt, kind: k, w: k === 'pole' ? poleHalfWidth(this.contact.other!) : 0, n: this.contact.normal.clone() }; }
+        else { const k = obstacleShape(this.contact.other); this.pendingDent = { p: this.contact.point.clone(), amount: amt, kind: k, w: k === 'pole' ? poleHalfWidth(this.contact.other!) : 0, n: this.contact.normal.clone(), axis: k === 'pole' ? (() => { const t = this.contact.other!.translation(); return new THREE.Vector3(t.x, t.y, t.z); })() : undefined }; }
         // the impact event goes out once the episode peaks (the next quiet step), so its severity
         // covers the whole blow; a blow past step 3 goes out at once
         if (!this.episode.emitted && this.episode.dv > 2) {
@@ -1044,8 +1047,18 @@ export class Vehicle implements Lightable {
       if (roof && d.amount > 0.01) { this.roofCrush(lp, Math.min(0.32, d.amount * 2.2)); this.dentCooldown = 0.12; }
       else if (this.quality !== 'low' && d.amount > 0.004) {
         let shape: DentShape | undefined;
-        if (d.kind === 'pole') shape = { pole: d.w };
-        else if (d.kind === 'flat') {
+        if (d.kind === 'pole') {
+          shape = { pole: d.w };
+          // centre the bite on the pole itself: the contact manifold drifts toward the hull's corner
+          // over the episode, so snap the dent to the pole's axis, on its car-facing surface
+          const ax = (d.axis ?? d.p);
+          const r = _v.set(d.p.x - ax.x, 0, d.p.z - ax.z);
+          const toCar = _v2.set(this.object.position.x - ax.x, 0, this.object.position.z - ax.z).normalize();
+          if (r.lengthSq() < 1e-6 || r.normalize().dot(toCar) < 0.3) r.copy(toCar);
+          d.p.set(ax.x + r.x * d.w, d.p.y, ax.z + r.z * d.w);
+          lp.copy(this.object.worldToLocal(d.p.clone()));
+        }
+        else if (d.kind === 'flat' && Math.abs(d.n.y) < 0.5) {
           // inward normal in body space: the wall pushes the struck face back toward the car's core
           const ln = d.n.clone().transformDirection(this.object.matrixWorld.clone().invert()); ln.y = 0; ln.normalize();
           const zc = (this.asset.lod0.minZ + this.asset.lod0.maxZ) / 2;
@@ -1128,7 +1141,9 @@ export class Vehicle implements Lightable {
       const p = ep.ev.point, c = this.object.position;
       const out = _v.set(p.x - c.x, 0, p.z - c.z).normalize();
       const lamps = (ep.ev.zone === 'front' || ep.ev.zone === 'rear');
-      shardsFor(this.scene).burst(_v2.set(p.x, Math.max(p.y, this.groundY + 0.45), p.z), out, this.physics.body.linvel(), this.groundY, severity === 3 ? (lamps ? 60 : 30) : (lamps ? 14 : 6), 0.45, lamps ? 1.8 : 1.2);
+      // a mix: glass crumbs (clear, green-edged), amber/red lens bits off the struck end, a few chrome trim slivers
+      shardsFor(this.scene).burst(_v2.set(p.x, Math.max(p.y, this.groundY + 0.45), p.z), out, this.physics.body.linvel(), this.groundY,
+        severity === 3 ? (lamps ? 90 : 40) : (lamps ? 24 : 8), 0.35, 1, lamps ? { glass: 0.5, lens: 0.4, chrome: 0.1 } : { glass: 0.7, lens: 0.1, chrome: 0.2 });
     }
     ep.ev = null;
   }

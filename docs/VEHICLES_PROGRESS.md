@@ -1882,3 +1882,13 @@ Board: `shots/vehicles/interior_wrinkles_webbing.jpg`
 - **Crease wrinkles:** on hero seats, the vinyl bunches into soft folds along the seat-to-back crease. The folds run across the crease, about 3 cm apart, in noise-driven clusters. They are deepest at the crease (they use the uv crease value the rolls already carry) and 2.2× deeper in the driver's worn spot. They are a bump (up to 6 mm) with light AO in the valleys, with no extra geometry, and fade out beyond 4 m.
 - **Webbing:** lap belts have their own `webbing` slot (appended after `satin`). The colour is the seat colour pulled 68% toward a period tan, so the belt separates from cream and from black vinyl. Up close it shows a 1 mm twill (from uv) with darker woven selvedges, which fade out beyond 1.2 m to avoid aliasing. It is matte, and the cabin fill reaches it. The strap is now 2.5 mm thick.
 - **Still behind:** no stitch-level detail, and the strap lies flat instead of sagging over the roll crowns.
+
+### Damage nits (oversight notes on the follow-ups)
+
+Board: `shots/vehicles/damage_nits_dusk.jpg`. The top row is from the real game build at dusk (19:35).
+
+- **Chips:** only a narrow band at each dent's rim fold (f 0.06–0.34) and on the sharpest crumple ridges (screen curvature above 35). The flakes are 5–20 mm (Worley cells about 7 cm across, about half of them gated out), so flat panels stay clean.
+- **Debris mix:** impacts shed clear and green-edged glass crumbs, amber and red lens bits (40% on lamp hits), and chrome trim slivers (a separate metal instanced mesh, at most 80). Sizes skew small (3–8 mm, with a few up to 20 mm). A third of the pieces drop and clump under the contact; the rest scatter. Shattered panes stay all glass.
+- **Pole V:** the dent snaps to the pole's axis on its car-facing surface. Measured offset from the pole line: 1.5 cm. The gap seen in the earlier board was the camera angle: the undented nose rests against the pole.
+- **City collision:** crashes into the city trimesh registered no damage, because Rapier compat 0.21 reports zero impulse on trimesh pairs. `sampleContacts` now falls back to the velocity lost against wall-like contact normals. City trimesh faces dent like a wall. Kerbs still don't count as crashes. Test: `tests/vehicles_trimesh.test.ts`.
+- **Engine request 18:** lamp posts have no collision, so cars pass through them.
