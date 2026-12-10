@@ -153,11 +153,47 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       lathe(mb, [c[0], c[1] - 0.03, c[2] - 0.005], rx + 0.01, rz + 0.01, [[1.02, -0.02], [1.04, 0.03], [0.95, 0.08], [0.6, 0.12], [0, 0.13]], seg, m, J, (a, _r, y) => [0, Math.cos(a) > 0.6 && y < 0.04 ? 0.04 * (Math.cos(a) - 0.6) : 0, 0]);
       break;
     case 'policeCap': case 'peakedCap': {
-      lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
-      lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
-      visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
-      // plain generic badge plate (no crest)
-      lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+      // 1970s peaked (bell-crown) cap, after oversight on board 125 ("pure black, a mushroom"): a lower crown that flares
+      // only ~10% over the band with a flat top (it flared 20% to a 9 cm dome), a navy wool crown with a little sheen
+      // and a fine twill, a black ribbed mohair band, a patent-leather visor and chin strap with a specular highlight,
+      // and a nickel cap shield above the strap. ?oldcap keeps the old one
+      if (typeof location !== 'undefined' && location.search.includes('oldcap')) {
+        lathe(mb, c, rx, rz, [[1.0, -0.003], [1.0, 0.04]], seg, band, J, tilt);
+        lathe(mb, c, rx, rz, [[1.0, 0.04], [1.18, 0.075], [1.2, 0.082], [0.6, 0.09], [0, 0.09]], seg, m, J);
+        visor(mb, c, rx, rz, 0.055, -0.003, -0.02, fabricMat({ ...h.fabric, color: '#101010', color2: '#101010', rough: 0.25, sheen: 0.5 }, KIND.leather), J);
+        lathe(mb, [c[0], c[1] + 0.045, c[2] + rz * 1.02], 0.012, 0.004, [[1, -0.012], [1, 0.012]], 8, { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3, 0.8], m1: [KIND.metal, 0, 0, 0] }, J);
+        break;
+      }
+      const lift = (hex: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+      const wool = fabricMat({ ...h.fabric, color: lift(h.fabric.color, 1.18), color2: lift(h.fabric.color, 1.0), pattern: 'tweed', scale: 0.0025, rough: 0.78, sheen: 0.22 });
+      const mohair = fabricMat({ ...h.fabric, color: '#141519', color2: '#0c0d10', pattern: 'rib', scale: 0.0018, rough: 0.5, sheen: 0.4 });
+      const patent: MatData = { cA: lin('#0b0b0d'), cB: lin('#0b0b0d'), m0: [0, 0, 0.1, 0.2], m1: [KIND.leather, 0, 0, 0] };
+      const nickel: MatData = { cA: lin('#c9c9c2'), cB: lin('#c9c9c2'), m0: [0, 0, 0.3, 0.6], m1: [KIND.leather, 0, 0, 0] };
+      const BAND = 0.044;
+      // worn low: the band just above the brows and the visor over the eyes (2.8 cm up it sat high, and the crown had to
+      // stretch to clear the skull: a tall drum)
+      const cc: V3 = [c[0], c[1] - 0.014 * s, c[2]];
+      lathe(mb, cc, rx, rz, [[1.0, -0.003], [1.0, BAND]], seg, mohair, J, tilt);
+      // the crown: out ~10% over 3 cm, a soft welt, then a flat top (stretched to clear a tall skull by 12 mm)
+      // (stretched above the band only, to clear a tall skull by 12 mm; and tipped with the band: the band's top edge sits
+      // 6 mm lower at the front, and the untipped crown left a gap there that showed its lit inside as a copper arc)
+      // a bell crown: flares into a wide, shallow top disc (not a dome), its front lifted a little over the visor
+      const prof: [number, number][] = [[1.0, 0], [1.1, 0.007], [1.18, 0.014], [1.23, 0.02], [1.22, 0.025], [1.06, 0.029], [0.5, 0.032], [0, 0.033]];
+      const kTop = Number.isFinite(skullTop) ? Math.max(1, (skullTop + 0.012 + volume * 0.5 - cc[1] - BAND) / 0.033) : 1;
+      const crown = prof.map(([r, y]): [number, number] => [r, BAND + y * kTop]);
+      lathe(mb, cc, rx, rz, crown, seg, wool, J, (a, r, y) => [0, -Math.cos(a) * 0.006 + (y > BAND + 0.015 ? Math.max(0, Math.cos(a)) * 0.009 * Math.min(1, r) : 0), 0]);
+      visor(mb, cc, rx, rz, 0.056, -0.003, -0.022, patent, J);
+      // chin strap: a patent band across the front of the cap band, just above the visor, with a button at each end
+      { const b0 = mb.count, i0 = mb.indexCount, n = 10, sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
+        for (let i = 0; i <= n; i++) { const a = -0.95 + (i / n) * 1.9, x = cc[0] + Math.sin(a) * rx * 1.014, z = cc[2] + Math.cos(a) * rz * 1.014; mb.vertex([x, cc[1] + 0.002, z], null, sj, sw, patent); mb.vertex([x, cc[1] + 0.011, z], null, sj, sw, patent); }
+        for (let i = 0; i < n; i++) { const q = b0 + i * 2; mb.tri(q, q + 2, q + 1); mb.tri(q + 1, q + 2, q + 3); }
+        mb.computeNormals(b0, mb.count, i0); }
+      for (const sd of [-1, 1]) { const a = sd * 0.95; box(mb, [cc[0] + Math.sin(a) * rx * 1.02, cc[1] + 0.0065, cc[2] + Math.cos(a) * rz * 1.02], [Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)], 0.004, 0.004, 0.002, nickel, J); }
+      // the cap shield: a ~3 x 3.5 cm plate on the crown front above the band (generic: no crest or lettering)
+      // (on the band's front above the strap: on the crown the flare covered its top)
+      { const sy = cc[1] + 0.012 + 0.0145 - 0.008, sz = cc[2] + rz * 1.0 + 0.0035, n2: MatData = { ...nickel, cA: lin('#a9a8a0'), cB: lin('#a9a8a0') };
+        box(mb, [cc[0], sy, sz], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.012, 0.0145, 0.0015, nickel, J);
+        box(mb, [cc[0], sy + 0.001, sz + 0.0016], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.0065, 0.0075, 0.0012, n2, J); }
       break;
     }
     case 'hardHat':

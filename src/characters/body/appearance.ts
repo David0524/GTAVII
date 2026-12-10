@@ -96,7 +96,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   // --- body ---
   const ageW = clampAge > 40 ? (clampAge - 40) / 50 : 0;
   const weight = r.body.normal(0.42 + ageW * 0.18, 0.13, 0.05, 0.95);
-  const muscle = r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1;
+  const muscle = Math.min(typeof location !== 'undefined' && location.search.includes('oldbuild') ? 1 : male ? 0.8 : 0.72, r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1);
   const anc = bg.anc.map((a) => Math.max(0.01, a + r.body.normal(0, 0.12))) as [number, number, number];
   const macro = { ...DEFAULT_MACRO, sex, age: clampAge, weight, muscle, height: r.body.normal(0.5, 0.15, 0.1, 0.9), proportions: r.body.normal(0.55, 0.12, 0.3, 0.85), african: anc[0], asian: anc[1], caucasian: anc[2] };
   const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.45, 1.82)) - ageW * 0.03;
@@ -113,6 +113,12 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   for (const k of ['asym/asym-eye-1-l', 'asym/asym-nose-1-r', 'asym/asym-mouth-1-l', 'asym/asym-jaw-1-r', 'asym/asym-brown-1-l']) locals[k] = r.face.range(0, 0.35);
   // build details
   for (const k of ['measure/measure-waist-circ-incr', 'measure/measure-hips-circ-incr', 'measure/measure-shoulder-dist-incr', 'measure/measure-neck-circ-incr', 'measure/measure-upperarm-circ-incr', 'measure/measure-thigh-circ-incr', 'measure/measure-calf-circ-incr', 'torso/torso-vshape-incr']) L(k, 0.25, r.body);
+  // shoulders: narrower on average and a tighter spread (oversight on board 125: at 20 m torsos read as padded blocks and
+  // two of six were much wider; bi-deltoid width ran to 0.28 of stature). The same draws, re-centred and scaled (?oldbuild)
+  if (!(typeof location !== 'undefined' && location.search.includes('oldbuild'))) {
+    locals['measure/measure-shoulder-dist-incr'] = Math.max(-1, Math.min(1, locals['measure/measure-shoulder-dist-incr'] * 0.72 - (male ? 0.08 : 0.18)));
+    locals['torso/torso-vshape-incr'] = Math.max(-1, Math.min(1, locals['torso/torso-vshape-incr'] * 0.72 - (male ? 0 : 0.1)));
+  }
   if (!male) { locals['measure/measure-bust-circ-incr'] = r.body.normal(0, 0.25, -0.8, 0.8); }
   // men: flatten the pectoral shelf and nipple points (the base male mesh at average-plus weight
   // shades as a bust under shirts); heavier men keep a little more chest
