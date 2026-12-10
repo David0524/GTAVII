@@ -1629,3 +1629,41 @@ the BEFORE frame were crossing with food).
 - [ ] Turn-arrow phases where 1974 practice had them; pedestrian countdown is implicit.
 - [ ] Clock-driven schedules once the engine clock exists (`setClock` already honoured).
 - [ ] Spatial-hash spot lookup (spots are sampled randomly, fine at current counts).
+
+## Madison slice interiors: role occupants
+
+Board: `docs/madison_interiors_occupants.jpg` (12:30 weekday, seed 1974, High, real pipeline with the interiors' slice anchors).
+
+- Telegraph office, 186 Fifth: two clerks behind the cage, plus customers at the counter (0–2; half the customer slots fill at lunch, about a third from 09 to 18).
+- Cigar store, 171 Fifth: the proprietor at the register. The 1–2 browsers at the magazine rack are waiting on interiors to add `browser` slots there; the role already fills at 55–75%.
+- Toy Center lobby, 1107 Broadway: a guard at the desk, plus 0–3 buyers (interiors' `commuter` / `buyer` / `visitor` slots).
+- occupancy.ts: `guard`, `commuter`, `browser`, `buyer` and `visitor` are now generic adult roles. The public roles count as non-staff and fill by hour.
+- Known issue, on the renderer side: standing figures are drawn turned 180°. The cigar clerk, the Toy Center guard and the telegraph customer all show it. Sim yaw has forward = (−sin, −cos), while the Animator's heading faces (sin, cos), and CrowdRenderer passes yaw through unconverted. Reported to characters. The slots and the sim are consistent.
+
+**vs GTA V / VI / RDR2:** GTA V's shop interiors hold one clerk and no customers. RDR2's stores keep a clerk plus the occasional browsing customer, scripted by time of day. This slice matches RDR2's shape: staff are always present, and customers come and go by hour, so the telegraph counter is busier at lunch than at 20:00. What it lacks next to RDR2 is the interaction: customers don't yet transact with the clerk (approach, wait, leave).
+
+## Slice regulars: the newsstand, the shoeshine, the 23rd St patrolman
+
+`src/sim/regulars.ts`. These are the same named people every day, each on a routine. `sim.regularViews` gives each one's {id, name, role, pedId, activity, x, z, shift}, and `PedView.regular` tags their bodies. Events: `regularActivity`, `regularGreet`, `regularShift` and `callBox`.
+
+- **Sal Ferrante, newsstand at the 23rd St BMT** (pinned stand). He cuts the twine on the bundles first thing, eats a sandwich at 12:45–13:05 when nobody's buying, and reads the afternoon paper in the 14:30–16:00 lull. He has a word with the patrolman on each lap.
+- **Earl Tibbs, shoeshine at the Flatiron prow, by the cigar store** (a new pin). He calls "Shine, mister?" when idle and shines while serving. Hours are 07–20, and he's closed in rain.
+- **The 23rd St post, three shifts**: Ptl. Stan Wojcik 00–08, Ptl. Dennis Garrity 08–16, Ptl. Ray Ortiz 16–24.
+  - Each has the same face every shift.
+  - The beat runs along the park side from the newsstand to Madison, back along the south side past the prow, then west toward 6th and back.
+  - He rings in at the prow call box (`use_callbox`) about every 4 real minutes, which is 2 game hours at the engine's 0.5 game min a second.
+  - He takes lunch at the stand: 12:30 on days, 20:30 on evenings, 04:30 overnight.
+  - At the change of shift the relief walks up to him wherever he is. They talk for 18 s, the old man goes down the subway, and the relief rings in.
+  - His spawn draws from his own rng, so the street's random stream is unchanged by him. The seed 7 wrong-way chase test caught that it wasn't.
+  - If gameplay hands him a goal, he works it and comes back to the post.
+- Probe at 11:30–21:30, seed 1974: 1 lunch, 1 newsstand chat, 2 rings, a handover at 16:00, 5 nods between regulars. Overnight, seed 7, 03:00–08:50: a ring, lunch, and the 08:00 handover at the prow.
+- Also in this batch:
+  - interiors' `slice_bays.json` loads at load(). `windowShop` now carries `bay` and `unit` (472 of 1,296 stops near the slice have a bay, 435 have an interior behind them).
+  - `trainArriving` carries the station's x/z.
+  - New `dogBark {id, x, z, cause: 'dog' | 'startle', at, leashedTo}` event (cooldown per dog, no rng draws).
+- Known issues:
+  - Overnight door checks rarely fire, because the call-box cut-throughs skip the plain waypoints.
+  - A walker mid-crossing waits behind a vehicle stopped on its own lane across the crosswalk (the cop once waited 2 min behind a service truck). Letting walkers go round it, and letting urgent walkers cross against the light, both broke the seed tests (a bus deadlock, and walkers passing through each other), so both are backed out and need a careful second pass.
+  - The 5th / Broadway crossings at the prow can keep walkers waiting 90–120 s against a 90 s cycle: turning cars that have waited more than 6 s nudge through the walk phase. This is a crossing-tuning follow-up.
+
+**vs GTA V / VI / RDR2:** GTA V's street is anonymous; nobody is the same person tomorrow. RDR2's towns are where named regulars live: the Valentine doctor, the general store clerk, the sheriff's deputies on their rounds, each on a schedule. This brings that to one slice: a newsie who knows the cop's name, a shoeshine who calls out, and a patrolman who rings in, takes lunch at the stand and hands over at the change of shift. What RDR2 has that this lacks: regulars who remember the player (memory.ts can key on `regular` next), and spoken lines, which are audio's and narrative's.

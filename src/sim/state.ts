@@ -49,6 +49,8 @@ export interface Ped {
   id: number; arch: ArchetypeRt; variant: number; alive: boolean;
   /** a scripted cast character placed by spawnPedAt (the renderer draws this hero, not the archetype); its script id */
   castId?: string; scriptId?: string;
+  /** a named slice regular (regulars.ts): kept on the street, never culled as crowd */
+  regular?: string;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
@@ -162,6 +164,8 @@ export interface SimCore {
   gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
   /** storefront spot -> shop bay id (setShopBays) */
   shopBay?: (spot: number) => string | undefined;
+  /** storefront spot -> the interiors unit behind its bay (null bays: none) */
+  shopUnit?: (spot: number) => string | undefined;
   /** park.ts: someone walking in to a bench got there */
   benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */

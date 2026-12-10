@@ -250,7 +250,7 @@ export class Subway {
           this.crowd[st.id][dir] -= board; this.boarded += board; this.arrivals++;
           this.alighted += alight;
           if (near) {
-            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
+            S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, x: st.x, z: st.z, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
             // a handful surface at the entrances 20-40 s after the stop (the platform, the stairs, the turnstiles: audio's
             // train sound is the cue, then the street fills a beat later; the rest go elsewhere underground)
             this.exits.push({ st: st.id, n: Math.min(8, Math.round(alight / 6)), t: S.t });

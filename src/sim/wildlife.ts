@@ -368,6 +368,13 @@ export class Wildlife {
       d.speed = sp; d.state = sp > 0.2 ? 'trot' : 'sniff'; d.y = groundY(d.x, d.z);
       if (sp > 0.2) d.yaw = Math.atan2(-dx, -dz);
     }
+    // barks (audio voices dogBark): two dogs meeting within 6 m have a go at each other, at most once per 12 s each
+    // (no rng: a cooldown per dog, so the stream is unchanged)
+    for (const d of this.dogs) {
+      const bt = ((d as any).barkT ?? 0) - dt; (d as any).barkT = bt;
+      if (bt > 0 || hyp(d.x - f.x, d.z - f.z) > S.ringP[0]) continue;
+      for (const o of this.dogs) if (o !== d && hyp(o.x - d.x, o.z - d.z) < 6) { S.emit('dogBark', { id: d.id, x: d.x, z: d.z, cause: 'dog', at: o.id, leashedTo: d.owner ?? -1 }); (d as any).barkT = 12 + (d.id % 7); break; }
+    }
     const maxDogs = this.maxRats >= 40 ? 3 : 1;
     this.dogs = this.dogs.filter((d) => d.owner !== undefined || hyp(d.x - f.x, d.z - f.z) < S.ringP[1] + 20);
     if (this.dogs.filter((d) => d.owner === undefined).length < maxDogs && S.rng.chance(dt * 0.05)) for (let tries = 0; tries < 12; tries++) {
@@ -385,7 +392,7 @@ export class Wildlife {
       d.px = d.x; d.py = d.y; d.pz = d.z; d.pyaw = d.yaw;
       d.timer -= dt;
       const scared = this.disturbance(d.x, d.z, 3, false);
-      if (scared && d.state !== 'flee') { d.state = 'flee'; d.timer = S.rng.range(3, 6); }
+      if (scared && d.state !== 'flee') { d.state = 'flee'; d.timer = S.rng.range(3, 6); if (((d as any).barkT ?? 0) <= 0) { S.emit('dogBark', { id: d.id, x: d.x, z: d.z, cause: 'startle', at: -1, leashedTo: -1 }); (d as any).barkT = 8; } }
       if (d.state === 'sniff') { d.speed = 0; if (d.timer <= 0) { d.state = 'trot'; d.timer = S.rng.range(5, 20); } }
       else {
         if (d.state === 'flee' && d.timer <= 0) d.state = 'trot';
