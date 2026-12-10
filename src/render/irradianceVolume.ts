@@ -71,8 +71,8 @@ export interface VolumeLitOptions {
   /** the cell's look (interiors: the cell mesh's userData.interior, which follows power, day and brownout) */
   look: () => VolumeLook | undefined;
   /** diffuse scale (default 1: E = pi * L exactly). The probes carry no contact occlusion, so a prop on the floor against
-   *  a wall reads 1.3-1.8x its surroundings (interiors' Dukes' garage A/B); lightPropsByVolume passes 0.75 until the
-   *  probes bake an AO term. */
+   *  a wall read 1.3-1.8x its surroundings (interiors' Dukes' garage A/B) until the probes baked AO (interiors 39aff4ec);
+   *  lightPropsByVolume now passes 1. */
   diffuse?: number;
 }
 
@@ -129,7 +129,7 @@ export function lightPropsByVolume(cellMesh: THREE.Object3D, vol: IrradianceVolu
     const k = m as unknown as { isMeshStandardMaterial?: boolean; isMeshStandardNodeMaterial?: boolean };
     if (!(k.isMeshStandardMaterial || k.isMeshStandardNodeMaterial) || m.userData.volumeLit) return m;
     let c = made.get(m);
-    if (!c) { c = volumeLitMaterial(m, vol, tex, { frame, look, diffuse: o.diffuse ?? 0.75 }); made.set(m, c); }
+    if (!c) { c = volumeLitMaterial(m, vol, tex, { frame, look, diffuse: o.diffuse ?? 1 }); made.set(m, c); }
     return c;
   };
   cellMesh.traverse((x) => {
