@@ -29,6 +29,8 @@ export function buildCavityField(geos: (THREE.BufferGeometry | null | undefined)
 }
 
 /** The same build as a generator: yields every few thousand triangles / blur lines (time slicing). */
+/** Most cells in a field's grid (each Float32 pass: 4 bytes a cell). */
+const MAX_GRID = 1_500_000;
 export function* cavitySteps(geos: (THREE.BufferGeometry | null | undefined)[], opts: { blur?: number; maxCells?: number; minCell?: number } = {}): Generator<void, CavityField | null> {
   const list = geos.filter((g): g is THREE.BufferGeometry => !!g && !!g.index);
   if (!list.length) return null;
@@ -37,7 +39,9 @@ export function* cavitySteps(geos: (THREE.BufferGeometry | null | undefined)[], 
   for (const g of list) { g.computeBoundingBox(); bb.union(g.boundingBox!); }
   bb.expandByScalar(2 * blur + 0.06);
   const size = bb.getSize(new THREE.Vector3());
-  const cell = Math.max(opts.minCell ?? 0.02, Math.max(size.x, size.y, size.z) / (opts.maxCells ?? 300));
+  // cell: 1/300 of the longest side, at least 2 cm, and coarse enough that the grid stays under MAX_GRID cells (a
+  // bus or tanker at 1/300 reached ~6M: each Float32 grid 25 MB, two alive at once mid-blur; PERF High heap)
+  const cell = Math.max(opts.minCell ?? 0.02, Math.max(size.x, size.y, size.z) / (opts.maxCells ?? 300), Math.cbrt((size.x * size.y * size.z) / MAX_GRID));
   const nx = Math.ceil(size.x / cell), ny = Math.ceil(size.y / cell), nz = Math.ceil(size.z / cell);
   const N = nx * ny * nz;
   const flags = new Uint8Array(N); // 1 = solid (not glass), 2 = glass
@@ -156,16 +160,19 @@ function store(key: object, f: CavityField | null, subs: Set<Cb>) {
 function pump() {
   const t0 = now();
   while (now() - t0 < 4) {
+    // a bake nobody waits for any more (its cars despawned or left the hero ring) is abandoned: its grids go
+    if (cur && !cur.subs.size) { cur.it.return(null); cur = null; }
     if (!cur) {
       const next = WAIT.entries().next();
       if (next.done) { pumping = false; return; }
       const [key, job] = next.value;
       WAIT.delete(key);
+      if (!job.subs.size) continue;
       cur = { key, it: cavitySteps(job.geos()), subs: job.subs };
     }
     let r: IteratorResult<void, CavityField | null>;
     try { r = cur.it.next(); } catch { r = { done: true, value: null }; }
-    if (r.done) { const c = cur; cur = null; store(c.key, r.value, c.subs); }
+    if (r.done) { const c = cur; cur = null; store(c.key, r.value, c.subs); } // the generator (and its grids) is dropped here
   }
   setTimeout(pump, 0);
 }
