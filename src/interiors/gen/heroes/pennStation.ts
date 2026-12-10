@@ -285,7 +285,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.box(tbx - 1.0, yC + 1.0, tz + 2.2, tbx + 1.0, yC + 2.3, tz + 2.22, M.glass, { glass: true, occlude: false });
   k.box(tbx - 1.02, yC + 2.3, tz + 0.58, tbx + 1.02, yC + 2.55, tz + 2.24, tint(M.steel, '#4a4a44'), { collide: true });
   k.collider({ c: [tbx, yC + 1.6, tz + 1.4], h: [1.0, 0.7, 0.8], yaw: 0 });
-  k.slot('token_clerk', tbx, yC, tz + 1.4, 0, { booth: true }); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth');
+  k.slot('token_clerk', tbx, yC, tz + 1.4, 0, { booth: true }); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth', { yaw: Math.PI, shop: 'shop.token_booth_penn' });   // facing the booth (-z)
   let lastQ = ix0 + 0.8;
   for (let q = 0; q < 8; q++) {
     const qx = ix0 + 0.8 + q * 1.0; if (qx > tbx - 1.6) break;
