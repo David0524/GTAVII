@@ -20,7 +20,7 @@ const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* g
 process.on('exit', stop);
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'] });
-type Sample = { min: number; heapMB: number; pmMB: number; fullChunks: number; actors: Record<string, number>; actorsTotal: number; peds: number; vehicles: number; sceneObjects: number; geometries: number; textures: number; guardErrors: number; fps: number };
+type Sample = { min: number; heapMB: number; pmMB: number; fullChunks: number; actors: Record<string, number>; actorsTotal: number; peds: number; vehicles: number; sceneObjects: number; geometries: number; textures: number; guardErrors: number; fps: number; audioResidentMB?: number; audioDecodedMB?: number; audioEvicted?: number };
 const samples: Sample[] = [];
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
@@ -88,7 +88,9 @@ try {
       if (reg) for (const a of reg.values()) actors[a.kind] = (actors[a.kind] ?? 0) + 1;
       let objs = 0; T.scene.traverse(() => { objs++; });
       const mem = T.renderer.info.memory ?? {};
-      return { actors, actorsTotal: reg?.size ?? -1, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, sceneObjects: objs, geometries: mem.geometries ?? -1, textures: mem.textures ?? -1, guardErrors: T.frameGuard?.total ?? -1, fps: T.frames?.summary?.().fps ?? -1 };
+      return { actors, actorsTotal: reg?.size ?? -1, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, sceneObjects: objs, geometries: mem.geometries ?? -1, textures: mem.textures ?? -1, guardErrors: T.frameGuard?.total ?? -1, fps: T.frames?.summary?.().fps ?? -1,
+        // audio's bank (resident voice/effects PCM; audio asked for <= 22 MB of voice on the CYCLE soak)
+        ...(() => { const b = T.audio?.bank?.stats; return b ? { audioResidentMB: +(b.residentBytes / 1048576).toFixed(1), audioDecodedMB: +(b.decodedBytes / 1048576).toFixed(1), audioEvicted: b.evicted } : {}; })() };
     });
     // performance.memory counts typed-array backing stores too (what the first-hour bot reads); CDP's heap does not
     const pm = await page.evaluate(() => { const T = (window as any).__T74; return { pm: ((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576, full: T.world?.stats?.full ?? -1 }; });
