@@ -76,7 +76,7 @@ export async function runInteriorsTest() {
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
-    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512 }), glass = createGlassMaterial();
+    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial();
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)

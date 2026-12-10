@@ -8,7 +8,10 @@
  * Old layout (kept in the comment for reference): downsizes to 512x512 JPEG q85 into
  * public/textures/interiors/<slot>/{albedo,normal,rough,ao}.jpg, writes src/interiors/props/textures.json and replaces the
  * section "Interiors: surface textures" in docs/licenses/ASSETS.md.
- *   npx tsx tools/interiors/fetchTextures.ts [--tex 512] [--only slot,slot]
+ *   npx tsx tools/interiors/fetchTextures.ts [--tex 512] [--only slot,slot] [--set ultra]
+ * --set ultra: the Ultra-tier-only photoscanned sets (ULTRA_SLOTS; oversight 10 Dec, photoreal slice). They go to their
+ * own manifest (src/interiors/props/texturesUltra.json) and ledger section, so Low/Medium/High and phones load exactly
+ * the base set as before.
  * Needs ImageMagick `convert` and `unzip`. Downloads go to $TMPDIR/interiors-textures, never into the repo.
  */
 import fs from 'node:fs';
@@ -25,6 +28,7 @@ const ONLY = arg('--only')?.split(',');
 /** --masters DIR: fetch the 2K sources and write 2048 masters (albedo.png, normal.png, orm.png per slot) to DIR for the
  *  engine's KTX2 encoder (tools/textures/ktx2.ts); public/ and the manifest are left alone. */
 const MASTERS = arg('--masters');
+const ULTRA = arg('--set') === 'ultra';
 const RES = MASTERS ? '2K' : '1K';
 
 type Slot = { src: 'acg' | 'ph'; id: string; note: string; mpt: number };
@@ -51,6 +55,19 @@ export const SLOTS: Record<string, Slot> = {
   formica_or_laminate_speckle: { src: 'acg', id: 'Terrazzo001', note: 'STAND-IN: pale blue-flecked speckle surface (no true Formica in CC0 libraries)', mpt: 0.5 },
   leather_worn: { src: 'acg', id: 'Leather033B', note: 'dark brown leather, rubbed through', mpt: 0.4 },
 };
+/** Ultra tier only (photoreal slice, oversight 10 Dec): surfaces the base set lacks. Mapped in the material only when
+ *  the quality is 'ultra'; metal_* slots get metalness 0.8 in the ORM. */
+export const ULTRA_SLOTS: Record<string, Slot> = {
+  marble_veined: { src: 'acg', id: 'Marble012', note: 'grey-veined white marble, polished (lobby wainscot, stall partitions, sills)', mpt: 1.0 },
+  marble_beige: { src: 'acg', id: 'Marble014', note: 'beige marble, smooth (lobby floors and borders, counters)', mpt: 1.0 },
+  wallpaper_base: { src: 'acg', id: 'Wallpaper001A', note: 'woodchip lining paper: the paper body under the procedural print', mpt: 1.0 },
+  metal_brass: { src: 'acg', id: 'Metal048B', note: 'STAND-IN: gold-tone metal with fingerprints for aged brass (directories, kick plates, elevator doors, rails); no CC0 brass scan', mpt: 0.6 },
+  metal_chrome: { src: 'acg', id: 'Metal049A', note: 'clean smooth silver metal (chrome trim, stools, fixtures)', mpt: 0.6 },
+  enamel_paint: { src: 'ph', id: 'beige_wall_001', note: 'smooth painted plaster wall: the brush-and-roller body of enamel-painted walls, radiators, appliances (tinted by the authored colour)', mpt: 1.5 },
+  vinyl_shiny: { src: 'acg', id: 'Leather024', note: 'red shiny smooth leatherette (diner and bar booth vinyl)', mpt: 0.4 },
+  tile_quarry: { src: 'acg', id: 'Tiles139', note: 'cream checkered floor tile, classic (diners, vestibules, bathrooms)', mpt: 0.6 },
+};
+const SET = ULTRA ? ULTRA_SLOTS : SLOTS;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let last = 0;
@@ -102,10 +119,10 @@ async function fromPolyHaven(id: string, dir: string): Promise<{ maps: Maps; mpt
 
 async function main() {
   fs.mkdirSync(TMP, { recursive: true });
-  const mf = path.join(ROOT, 'src/interiors/props/textures.json');
+  const mf = path.join(ROOT, ULTRA ? 'src/interiors/props/texturesUltra.json' : 'src/interiors/props/textures.json');
   const manifest: Record<string, any> = fs.existsSync(mf) && ONLY ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {};
   const today = new Date().toISOString().slice(0, 10);
-  for (const [slot, s] of Object.entries(SLOTS)) {
+  for (const [slot, s] of Object.entries(SET)) {
     if (ONLY && !ONLY.includes(slot)) continue;
     const dir = path.join(TMP, slot); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const r = s.src === 'acg' ? await fromAmbient(s.id, dir) : await fromPolyHaven(s.id, dir);
@@ -136,7 +153,7 @@ async function main() {
     console.log(slot, s.id, files.length, 'maps', `${(bytes / 1024).toFixed(0)} KiB`);
   }
   if (MASTERS) return;
-  const ordered: Record<string, any> = {}; for (const k of Object.keys(SLOTS)) if (manifest[k]) ordered[k] = manifest[k];
+  const ordered: Record<string, any> = {}; for (const k of Object.keys(SET)) if (manifest[k]) ordered[k] = manifest[k];
   fs.mkdirSync(path.dirname(mf), { recursive: true });
   fs.writeFileSync(mf, JSON.stringify(ordered, null, 1));
 
@@ -146,7 +163,7 @@ async function main() {
   });
   const L = path.join(ROOT, 'docs/licenses/ASSETS.md');
   let txt = fs.existsSync(L) ? fs.readFileSync(L, 'utf8') : '# Third-party assets ledger (FREE_ASSETS.md licence gate)\n\nOne section per workstream. Every shipped third-party file is listed with its source, licence, date checked, files and attribution.\n';
-  const head = '## Interiors: surface textures (tools/interiors/fetchTextures.ts)';
+  const head = ULTRA ? '## Interiors: Ultra-tier surface textures (tools/interiors/fetchTextures.ts --set ultra)' : '## Interiors: surface textures (tools/interiors/fetchTextures.ts)';
   const sect = `${head}\n\n| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |\n|---|---|---|---|---|---|---|\n${ledger.join('\n')}\n`;
   const i = txt.indexOf(head);
   if (i >= 0) { const j = txt.indexOf('\n## ', i + head.length); txt = txt.slice(0, i) + sect + (j >= 0 ? txt.slice(j + 1) : ''); } else txt = txt.trimEnd() + '\n\n' + sect;

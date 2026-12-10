@@ -157,3 +157,16 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | metal_brushed | Metal011 | https://ambientcg.com/a/Metal011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/metal_brushed/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | formica_or_laminate_speckle | Terrazzo001 | https://ambientcg.com/a/Terrazzo001 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/formica_or_laminate_speckle/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | leather_worn | Leather033B | https://ambientcg.com/a/Leather033B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/leather_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+
+## Interiors: Ultra-tier surface textures (tools/interiors/fetchTextures.ts --set ultra)
+
+| Key | Asset | Source | Licence | Checked | Files | Authors / attribution |
+|---|---|---|---|---|---|---|
+| marble_veined | Marble012 | https://ambientcg.com/a/Marble012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/marble_veined/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| marble_beige | Marble014 | https://ambientcg.com/a/Marble014 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/marble_beige/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| wallpaper_base | Wallpaper001A | https://ambientcg.com/a/Wallpaper001A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/wallpaper_base/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_brass | Metal048B | https://ambientcg.com/a/Metal048B | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/metal_brass/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| metal_chrome | Metal049A | https://ambientcg.com/a/Metal049A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/metal_chrome/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| enamel_paint | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/textures/interiors/enamel_paint/ | Dimitrios Savva, Rico Cilliers (Poly Haven) (no attribution required) |
+| vinyl_shiny | Leather024 | https://ambientcg.com/a/Leather024 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/vinyl_shiny/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| tile_quarry | Tiles139 | https://ambientcg.com/a/Tiles139 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/tile_quarry/ | ambientCG (Lennart Demes and contributors) (no attribution required) |

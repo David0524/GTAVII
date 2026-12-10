@@ -10,11 +10,15 @@
  * because the interior material is unlit (baked light).
  */
 import * as THREE from 'three/webgpu';
-import manifest from '../props/textures.json';
+import baseManifest from '../props/textures.json';
+import ultraManifest from '../props/texturesUltra.json';
 
-export const SLOTS = Object.keys(manifest as Record<string, unknown>);
+/** Base slots (every tier); useUltraSlots() appends the Ultra-only photoscanned sets (texturesUltra.json) before the
+ *  material is built, so Low/Medium/High and phones keep exactly the base layers. */
+const manifest: Record<string, unknown> = { ...(baseManifest as Record<string, unknown>) };
+export const SLOTS = Object.keys(manifest);
 export const slotIndex = (name: string) => SLOTS.indexOf(name);
-const N = Math.max(1, SLOTS.length); let S = 512;
+let N = Math.max(1, SLOTS.length); let S = 512;
 
 function blank(fill: number[]) { const d = new Uint8Array(S * S * N * 4); for (let i = 0; i < d.length; i += 4) { d[i] = fill[0]; d[i + 1] = fill[1]; d[i + 2] = fill[2]; d[i + 3] = fill[3]; } return d; }
 export const albedoArray = new THREE.DataArrayTexture(blank([128, 128, 128, 255]), S, S, N);
@@ -25,6 +29,12 @@ for (const t of [albedoArray, detailArray]) { t.wrapS = t.wrapT = THREE.RepeatWr
 albedoArray.colorSpace = THREE.SRGBColorSpace; detailArray.colorSpace = THREE.NoColorSpace;
 meanTex.colorSpace = THREE.NoColorSpace; meanTex.needsUpdate = true;
 export let texturesReady = false;
+/** Ultra tier only: add the Ultra sets as extra layers. Call before createInteriorMaterial builds its nodes and before the
+ *  first load (the arrays are re-allocated at the next loadSurfaceTextures). */
+export function useUltraSlots() {
+  for (const [k, v] of Object.entries(ultraManifest as Record<string, unknown>)) if (!(k in manifest)) { manifest[k] = v; SLOTS.push(k); }
+  if (SLOTS.length !== N) { N = SLOTS.length; S = -1; meanTex.image = { data: new Uint8Array(N * 4).fill(128), width: N, height: 1 } as never; meanTex.needsUpdate = true; }
+}
 
 async function pixels(url: string, S: number): Promise<Uint8ClampedArray | null> {
   try {
