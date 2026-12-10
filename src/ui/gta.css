@@ -1029,3 +1029,14 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
   .t74-benchp .bp-btns button { min-height: 48px; font-size: max(14px, 1.7vh); padding: 0 26px; }
 }
 .t74-benchp .bp-table td.cost { color: rgba(236,228,208,.55); font-weight: 400; }
+/* Settings (oversight, graphics_settings_real 1080p): the help line was a sticky footer inside the scrolling list, so it sat
+   on the rows under it. Above phone height the rows scroll on their own and the help line is a footer under them: it
+   pushes, never covers. (On a phone the line already opens right under the row it describes.) */
+@media (min-height: 481px) {
+  .u-settings.st-a { overflow: hidden !important; grid-template-rows: minmax(0, 1fr); }
+  .st-a .st-nav { max-height: 100%; overflow-y: auto; }
+  .st-a .st-main { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+  .st-a .st-main > .st-head { flex: none; }
+  .st-a .st-main > .st-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; grid-auto-rows: max-content; align-content: start; }
+  .st-a .st-main > .st-preview { position: static; flex: none; margin-top: 10px; }
+}

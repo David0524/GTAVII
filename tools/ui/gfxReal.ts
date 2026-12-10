@@ -12,7 +12,7 @@ import { withServer } from './shots';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.join(ROOT, arg('--out', 'shots/gfxreal')); fs.mkdirSync(OUT, { recursive: true });
-const ONLY = arg('--only', '');
+const ONLY = arg('--only', ''), NOBENCH = process.argv.includes('--no-bench'); // --no-bench: the page frames only
 const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const).filter(([n]) => !ONLY || n === ONLY);
 const ev = (p: Page, js: string) => p.evaluate(`(async () => { ${js} })()`).catch((e) => `ERR ${String(e).slice(0, 160)}`);
 
@@ -42,11 +42,13 @@ await withServer(async (base) => {
     // put Auto back before benchmarking
     await ev(page, `const i = document.querySelectorAll('.st-tiers i')[0]; i && i.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));`);
     // 3-4 Run benchmark: the panel while it runs, then the table
+    if (!NOBENCH) {
     await ev(page, `document.querySelector('.st-bench')?.click();`);
     await shot('3_bench_running', 6000, await ev(page, `const s = window.__T74.host.benchmark && window.__T74.host.benchmark.state(); return s ? { running: s.running, i: s.i, n: s.n, step: s.step } : 'no benchmark';`));
     await page.waitForFunction(() => !!(window as any).__T74?.host?.benchmark?.state()?.done, null, { timeout: 900_000, polling: 2000 }).catch(() => log.push('bench did not finish in 15 min'));
     const done = await ev(page, `const s = window.__T74.host.benchmark.state(); return { n: s.n, rows: (s.rows || []).length, report: (s.report || '').slice(0, 1200) };`);
     await shot('4_bench_done', 1500, done);
+    }
     fs.writeFileSync(path.join(OUT, `${name}.log`), log.join('\n') + '\n');
     await ctx.close();
   }
