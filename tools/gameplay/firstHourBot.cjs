@@ -773,6 +773,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   { let sha = '?'; try { sha = require('child_process').execSync('git rev-parse --short=8 HEAD', { cwd: W }).toString().trim(); } catch {}
     const honoured = await ev(() => { const q = new URLSearchParams(location.search); return { seed: window.__T74?.seed ?? null, fixed: window.__T74?.fixedStep ?? false, q: q.get('seed') }; }).catch(() => ({}));
     const lost = await ev(() => window.__T74?.contextLost ?? null).catch(() => null);
+    // oversight: a run whose renderer died is not evidence of what a player sees: it fails, whatever else passed
+    if (lost) { steps.push({ step: 'renderer alive', pass: false, objectivePass: false, t: +el().toFixed(0), shot: null, notes: `__T74.contextLost ${JSON.stringify(lost)}`, issues: [{ owner: 'environment/engine', what: 'renderer lost' }] }); log(`FAIL renderer alive ${JSON.stringify(lost)}`); }
     md.unshift(`renderer: ${BACKEND}${lost ? ` LOST at ${lost.at ?? '?'} (${lost.reason ?? '?'}): logic-only run, frames and draw-gated marks are not evidence` : ' alive for the whole run'}`);
     md.unshift(`seed=${SEED} build=${sha} step=${honoured?.fixed ? 'fixed' : 'real'} seedHonoured=${honoured?.seed === SEED ? 'yes' : 'no (sim 1974, gameplay 0x1974 hard-coded)'} scenario=${process.env.BOT_SCENARIO ?? 'firstHour'}`, ''); }
   try { md.push('', `Context lost (engine a5fd66a9, __T74.contextLost): ${JSON.stringify(await ev(() => window.__T74?.contextLost ?? null))}`); } catch {}
