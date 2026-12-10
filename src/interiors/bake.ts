@@ -170,21 +170,24 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): 
   const [nx, ny, nz] = dims, data = new Float32Array(nx * ny * nz * 4), o = new Float64Array(5);
   const at = (i: number, a: number, n: number) => Math.min(b[a + 3] - 0.05, Math.max(b[a] + 0.05, b[a] + Math.min(i, n - 1) * cell));
   // direct light on every fourth probe (bake cost: the traced lights dominate; perf 10 Dec), trilinear in between
-  const F = 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 4);
+  const F = 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 5);
   for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
-    smp(at(F * i, 0, nx), at(F * j, 1, ny), at(F * k, 2, nz), 0, 0, 0, o, 5);
-    D.set([o[0], o[1], o[2], o[3]], ((k * cy + j) * cx + i) * 4);
+    const px = at(F * i, 0, nx), py = at(F * j, 1, ny), pz = at(F * k, 2, nz);
+    smp(px, py, pz, 0, 0, 0, o, 5); const r0 = o[0], g0 = o[1], b0 = o[2], w0 = o[3];
+    // AO (engine 10 Dec, request 9 option b): the surface AO with an up normal, so a probe by a wall, on the floor or under
+    // a desk darkens as the walls and props round it do (box-face distances, occupancy rays, contact shadows)
+    smp(px, py, pz, 0, 1, 0, o, 2);
+    D.set([r0, g0, b0, w0, o[4]], ((k * cy + j) * cx + i) * 5);
   }
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const fi = Math.min(cx - 1, i / F), fj = Math.min(cy - 1, j / F), fk = Math.min(cz - 1, k / F);
     const i0 = Math.floor(fi), j0 = Math.floor(fj), k0 = Math.floor(fk), i1 = Math.min(cx - 1, i0 + 1), j1 = Math.min(cy - 1, j0 + 1), k1 = Math.min(cz - 1, k0 + 1), u = fi - i0, v = fj - j0, w = fk - k0;
     const y = at(j, 1, ny), fa = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2), q = ((k * ny + j) * nx + i) * 4;
-    for (let c4 = 0; c4 < 4; c4++) {
-      const g = (ii: number, jj: number, kk: number) => D[((kk * cy + jj) * cx + ii) * 4 + c4];
-      const val = ((g(i0, j0, k0) * (1 - u) + g(i1, j0, k0) * u) * (1 - v) + (g(i0, j1, k0) * (1 - u) + g(i1, j1, k0) * u) * v) * (1 - w)
-        + ((g(i0, j0, k1) * (1 - u) + g(i1, j0, k1) * u) * (1 - v) + (g(i0, j1, k1) * (1 - u) + g(i1, j1, k1) * u) * v) * w;
-      data[q + c4] = val + (c4 < 3 ? fill[c4] * fa : 0);
-    }
+    const lerp5 = (c5: number) => { const g = (ii: number, jj: number, kk: number) => D[((kk * cy + jj) * cx + ii) * 5 + c5];
+      return ((g(i0, j0, k0) * (1 - u) + g(i1, j0, k0) * u) * (1 - v) + (g(i0, j1, k0) * (1 - u) + g(i1, j1, k0) * u) * v) * (1 - w)
+        + ((g(i0, j0, k1) * (1 - u) + g(i1, j0, k1) * u) * (1 - v) + (g(i0, j1, k1) * (1 - u) + g(i1, j1, k1) * u) * v) * w; };
+    const ao = lerp5(4), fao = fa * (0.35 + 0.65 * ao);   // as the walls: direct x AO, the bounce fill x height and AO
+    for (let c4 = 0; c4 < 4; c4++) data[q + c4] = lerp5(c4) * ao + (c4 < 3 ? fill[c4] * fao : 0);
   }
   return { origin: [b[0], b[1], b[2]], cell, dims, data };
 }
@@ -192,7 +195,7 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): 
 export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null }
 /** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
  *  light and window sample counts at 0.3 of its facing strength, near the mean over the faces of a prop: probe means
- *  come out 1.3-1.8x the mean vertex light of their cell, which also averages in corners and the undersides of tables) */
+ *  come out 1.3-1.8x the mean vertex light of their cell before the probe AO; with it, 0.8-1.0x) */
 type Sampler = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array, mode?: number) => void;
 
 /** The light at a surface point: out = [lamp r, g, b, window, ao] (direct, before the cell's one-bounce fill). */
