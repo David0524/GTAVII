@@ -113,7 +113,7 @@ export class CreditsTab implements Tab {
       this.setNav(items); return;
     }
     this.el.innerHTML = `<div class="cr-roll"><img class="cr-mark" src="${this.baseUrl}ui/wordmark.svg" alt="Tenderloin ’74">${CREDITS.map((c) => `<section><h3>${esc(c.title)}</h3>${c.lines.map((l) => `<p>${l.role ? `<b>${esc(l.role)}</b>` : ''}${l.href ? `<a href="${l.href}" target="_blank" rel="noopener">${esc(l.text)}</a>` : esc(l.text)}</p>`).join('')}</section>`).join('')}
-      <section><h3>Licences</h3><div class="cr-libs"></div></section><div class="cr-end">THE END<small>of the credits. The city keeps going.</small></div></div>`;
+      <section><h3>Licenses</h3><div class="cr-libs"></div></section><div class="cr-end">THE END<small>of the credits. The city keeps going.</small></div></div>`;
     const libs = this.el.querySelector('.cr-libs')!;
     this.licences!.forEach((l, i) => {
       const b = document.createElement('button'); b.className = 'u-btn'; b.innerHTML = `Read · ${esc(l.name)} <small style="opacity:.7">${esc(l.licence)}</small>`; libs.appendChild(b);
