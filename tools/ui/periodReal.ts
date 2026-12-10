@@ -52,7 +52,8 @@ await withServer(async (base) => {
       return r ? r.id : null;`)));
     await page.waitForTimeout(9000);
     await ev(page, `window.__T74.ui.hud.subtitle('Car 14', 'Car one-four to Central, we\\'ll swing by Broadway. Ten-four.', 'ambient', 20);`);
-    await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`));
+    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a' };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
+    await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`)); await diag('4_police');
     await page.waitForTimeout(20000);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'All cars, hold the corners around Madison Square.', 'ambient', 20);`);
     await shot('5_searching', 1200, await ev(page, `return window.__T74.host.heat().phase;`));
@@ -63,7 +64,7 @@ await withServer(async (base) => {
     await ev(page, `window.__T74.missions.fail('Spotted');`); await shot('6_failed', 1500, mid);
     await closeCards(); await page.waitForTimeout(2500);
     await ev(page, `const M = window.__T74.missions, m = M.missions.get(${JSON.stringify(mid)}); if (m && !M.active) M.begin(m);`); await page.waitForTimeout(6000);
-    await ev(page, `window.__T74.missions.finish(true);`); await shot('7_passed', 2200);
+    await ev(page, `window.__T74.missions.finish(true);`); await shot('7_passed', 2200); await diag('7_passed');
     await page.waitForTimeout(6500);
     // the hospital (inside the job, so Retry) and custody, through gameplay's outcomes
     await ev(page, `const M = window.__T74.missions, m = M.missions.get(${JSON.stringify(mid)}); if (m && !M.active) M.begin(m);`); await page.waitForTimeout(3000);
