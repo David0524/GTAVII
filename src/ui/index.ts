@@ -235,17 +235,21 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       lift: () => { clearTimeout(cardT); el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
-      async hold(card: { day: string; hour: string; place: string }) {
+      async hold(card: { day: string; hour: string; place: () => string }) {
         const ready = () => host.castReady?.() ?? { ready: true };
         if (ready().ready) return;
-        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place)}</span><i class="vl-rule"><i></i></i></div>`;
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><i></i></i></div>`;
         cardT = window.setTimeout(() => el.classList.add('card'), 700); // a quick load never shows it
-        const bar = el.querySelector<HTMLElement>('.vl-rule i')!;
-        const t0 = performance.now();
-        for (let r = ready(); !r.ready && performance.now() - t0 < 60_000; r = ready()) {
+        const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
+        const t0 = performance.now(), CEIL = 20_000; // never hang on the card: a gate that never opens is passed after 20 s
+        let r = ready();
+        for (; !r.ready && performance.now() - t0 < CEIL; r = ready()) {
           if (r.progress !== undefined) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, r.progress)).toFixed(3)})`;
+          // the corner from the HUD's own source, re-read as it settles after the spawn (oversight: the two must agree)
+          const p = card.place(); if (place.textContent !== p) place.textContent = p;
           await new Promise((res) => setTimeout(res, 120));
         }
+        if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
         bar.style.transform = 'scaleX(1)';
         if (el.classList.contains('card')) await new Promise((res) => setTimeout(res, 350));
         clearTimeout(cardT); el.classList.remove('card');
@@ -265,7 +269,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
         await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
-          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: l.crossing || l.district || 'Manhattan' }); }
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: () => { const q = host.location(); return q.crossing || q.district || l.crossing || 'Manhattan'; } }); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.
