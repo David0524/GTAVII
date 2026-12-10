@@ -40,7 +40,7 @@ import { Gun, NEUTRAL_MODS, type ShooterMods, type ShotRay } from './combat/weap
 import { humanoidHitbox, resolveShots, type ActorHitbox, type ShotResult, type TyreShape } from './combat/ballistics';
 import { Witnesses, type ReportPoint } from './police/witnesses';
 import { merge as mergeDesc, match, describeText, observe } from './police/description';
-import { Police, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKind } from './police/police';
+import { Police, SPEC, expectedBribe as expectedBribeOf, type SuspectCtx, type UnitKind } from './police/police';
 import { radiusOf as radiusOfCrime, type Crime, type CrimeKind } from './police/crime';
 import type { Appearance } from './police/description';
 import type { AgentCommand, AgentPort, PedSnapshot } from './police/ports';
@@ -1806,6 +1806,27 @@ export class Gameplay {
   setClock(c: { day?: number; minutes?: number; tempF?: number; heatwave?: boolean; date?: string }) {
     this.clock.setClock(c); if (c.tempF !== undefined) this.pc.tempF = c.tempF;
     this.outcomes.day = this.clock.clock.day; this.shops.clock = () => this.clock.clock.minutes;
+  }
+  /**
+   * Why the bed says no, in the world's words, and roughly how long until it won't (oversight: never a silent no).
+   * The police search is bounded: units stand down after their search time once he's out of sight (SPEC.search,
+   * 45–240 s) or a stake-out's watch ends, so `untilS` is the longest of those still running.
+   */
+  restRefusal(): { why: Exclude<CantSleep, null>; line: string; untilS: number | null } | null {
+    const why = this.canSleep(); if (!why) return null;
+    if (why === 'mission') return { why, line: 'Not now. There\'s work to finish.', untilS: null };
+    if (why === 'notHome') return { why, line: 'This isn\'t your bed.', untilS: null };
+    if (why === 'pursuit') return { why, line: 'Not with the law on your tail.', untilS: null };
+    const P = this.player?.position(), r = this.player ? this.policeSys.reportFor(this.player.id) : null;
+    let near = false, untilS = 0;
+    for (const u of this.policeSys.units.values()) {
+      if (!r || u.report !== r.id || (u.state !== 'search' && u.state !== 'enroute')) continue;
+      if (P && Math.hypot(u.x - P[0], u.z - P[2]) < 60) near = true;
+      const left = u.state === 'search' ? Math.max(0, SPEC[u.kind].search - u.searchFor) : SPEC[u.kind].search + 30;
+      const watch = u.watch ? Math.max(0, u.watch.until - this.policeSys.time) : 0;
+      untilS = Math.max(untilS, left, watch);
+    }
+    return { why, line: near ? 'Cops downstairs asking about you. Not tonight.' : 'They\'re still out looking for you. Lie low a while.', untilS: Math.ceil(untilS) || null };
   }
   canSleep(): CantSleep {
     if (this.clock.inMission) return 'mission';
