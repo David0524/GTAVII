@@ -939,3 +939,19 @@ body:not(.touch) .u-custody h2 { white-space: nowrap; }
 /* the readout's concealment word at a readable size (red when you're in plain sight) */
 body:not(.touch) .u-hud .u-conceal { font-size: max(13px, 1.6vh) !important; font-weight: 600 !important; }
 body:not(.touch) .u-custody .cu-a { grid-template-columns: minmax(360px, 32%) 1fr !important; } body:not(.touch) .u-custody .cu-head h2 { font-size: clamp(40px, 3.6vw, 68px) !important; } /* one line in its column */
+
+/* the date card is laid out by the veil itself, not by a 50%/translate box: it fills the veil and centers by grid, so a
+   resize or DPR change mid-stall can't leave it in a corner (oversight 9.2) */
+.t74-veil { display: grid; place-items: center; }
+.t74-veil .vl-card { position: static; transform: none; }
+
+/* 9.3 · the picture went out (device loss): black, one line in the house voice, one line to act on, the save's state. Over
+   everything, the veil included. iPhone first: the tap target is the whole screen; the type sits in the safe area. */
+.t74-picout { position: fixed; inset: 0; z-index: 9800; background: #000; display: grid; place-items: center; opacity: 0; transition: opacity .5s ease-out; cursor: pointer; -webkit-tap-highlight-color: transparent; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.t74-picout.on { opacity: 1; }
+.t74-picout .po-card { display: grid; justify-items: center; gap: 10px; text-align: center; color: #ece4d0; }
+.t74-picout .po-rule { display: block; width: max(72px, 6vw); height: 2px; background: #ece4d0; margin-bottom: 8px; }
+.t74-picout .po-head { font: 900 max(34px, 7vh)/1 var(--f-voice); letter-spacing: -.02em; white-space: nowrap; }
+.t74-picout .po-line { font: 500 max(16px, 2.5vh) var(--f-ui); opacity: .35; transition: opacity .4s; }
+.t74-picout.ready .po-line { opacity: .92; }
+.t74-picout .po-saved { font: 600 max(12px, 1.5vh) var(--f-ui); letter-spacing: .08em; text-transform: uppercase; font-variant: all-small-caps; color: rgba(236,228,208,.55); margin-top: 6px; }

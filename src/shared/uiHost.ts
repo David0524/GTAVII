@@ -337,6 +337,8 @@ export interface UiHost {
   /** Front-end hooks the engine implements: start a new game / continue the latest save. */
   newGame?(): void | Promise<void>;
   continueGame?(): Promise<boolean>;
+  /** Engine's device-loss hook (lost WebGL context / WebGPU device): the UI shows the 'picture went out' card, saves, reloads. */
+  onGraphicsLost?(cb: (info: { reason?: string }) => void): void;
   /** Context button prompts for the HUD strip: [action, label]. */
   prompts?(): [import('../input/Input').ButtonAction, string][];
   /** What pressing jump would do right now (engine climb/vault detection; MOVEMENT.md), with the edge's world point.

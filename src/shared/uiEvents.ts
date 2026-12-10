@@ -13,6 +13,9 @@ export interface UiEvents {
    *  `mission` marks it as part of that mission, so it may toast during it. Default: silent (user feedback, 2026-11-27). */
   discover: { placeId: string; via: 'tip' | 'overheard' | 'news' | 'call' | 'card' | 'mission' | 'enter'; from?: string; notify?: 'silent' | 'toast'; mission?: string };
   notify: { kind: 'help' | 'toast' | 'saved'; text: string };
+  /** Engine (6965c77b): the WebGL context / WebGPU device is gone; the engine stopped drawing and autosaved if the player
+   *  had control (`saved` is that save's label, or null). The UI shows the 'picture went out' card and reloads on a tap. */
+  graphicsLost: { reason: string; saved: string | null };
   heat: { phase: HeatView['phase']; radio?: string };
   damage: { amount: number; region?: string };
   inventory: { lead: LeadId };

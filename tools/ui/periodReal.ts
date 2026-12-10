@@ -25,9 +25,12 @@ await withServer(async (base) => {
     await ctx.addInitScript('Object.defineProperty(navigator, "gpu", { get: () => undefined }); try { localStorage.setItem("t74.ghost", "true"); } catch {}');
     const page = await ctx.newPage(); const log: string[] = [];
     page.on('pageerror', (e) => log.push(`pageerror ${String(e).slice(0, 200)}`));
-    const shot = async (n: string, wait = 1500, note: unknown = '') => { await page.waitForTimeout(wait); await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
+    const shot = async (n: string, wait = 1500, note: unknown = '') => { await page.waitForTimeout(wait); try { await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`), timeout: 90_000 }); } catch (e) { // a hung page (no frames) is a finding, not a crash
+      const d = await page.evaluate(`(() => { const t = window.__T74; return { contextLost: t?.contextLost ?? null, frameGuard: t?.frameGuard ? [...t.frameGuard.errors] : 'n/a' }; })()`).catch(() => 'evaluate hung');
+      log.push(`${n}: HUNG ${String(e).split('\n')[0]} diag ${JSON.stringify(d)}`); console.log(TAG, name, n, 'HUNG', JSON.stringify(d)); return; }
+      log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     const closeCards = () => ev(page, `for (const b of document.querySelectorAll('.u-mcard .mc-go, .u-reel .rl-go')) { if (b.getBoundingClientRect().width) b.click(); }`);
-    await page.goto(`${base}/?quality=low`);
+    await page.goto(`${base}/?quality=low&webgl=1`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
     await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing, null, { timeout: 300_000, polling: 500 });
@@ -52,7 +55,8 @@ await withServer(async (base) => {
       return r ? r.id : null;`)));
     await page.waitForTimeout(9000);
     await ev(page, `window.__T74.ui.hud.subtitle('Car 14', 'Car one-four to Central, we\\'ll swing by Broadway. Ten-four.', 'ambient', 20);`);
-    await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`));
+    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a' };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
+    await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`)); await diag('4_police');
     await page.waitForTimeout(20000);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'All cars, hold the corners around Madison Square.', 'ambient', 20);`);
     await shot('5_searching', 1200, await ev(page, `return window.__T74.host.heat().phase;`));
@@ -63,7 +67,7 @@ await withServer(async (base) => {
     await ev(page, `window.__T74.missions.fail('Spotted');`); await shot('6_failed', 1500, mid);
     await closeCards(); await page.waitForTimeout(2500);
     await ev(page, `const M = window.__T74.missions, m = M.missions.get(${JSON.stringify(mid)}); if (m && !M.active) M.begin(m);`); await page.waitForTimeout(6000);
-    await ev(page, `window.__T74.missions.finish(true);`); await shot('7_passed', 2200);
+    await ev(page, `window.__T74.missions.finish(true);`); await shot('7_passed', 2200); await diag('7_passed');
     await page.waitForTimeout(6500);
     // the hospital (inside the job, so Retry) and custody, through gameplay's outcomes
     await ev(page, `const M = window.__T74.missions, m = M.missions.get(${JSON.stringify(mid)}); if (m && !M.active) M.begin(m);`); await page.waitForTimeout(3000);
