@@ -54,7 +54,7 @@ export class PlayerController {
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
-    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null;
+    this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
   }
@@ -68,6 +68,17 @@ export class PlayerController {
     this.heading = yaw; this.stats.lunges++;
   }
 
+  /** a guided walk in progress (door "Go in", oversight 9.4): waypoints left, seconds left, best distance so far */
+  private guide: { pts: { x: number; z: number }[]; t: number; best: number; stall: number } | null = null;
+  /** Walk the lead through `pts` (feet x/z) at a brisk walk, through the character controller (walls and bodies still
+   *  stop it). The player's own stick takes over at once; it gives up after `maxT` s or 0.8 s without progress. */
+  guideTo(pts: { x: number; z: number }[], maxT = 3) {
+    if (!pts.length || this.climb) return;
+    this.guide = { pts: pts.slice(), t: maxT, best: Infinity, stall: 0 };
+  }
+  cancelGuide() { this.guide = null; }
+  get guided() { return this.guide !== null; }
+
   /** Fixed-step update. camYaw orients stick/keys relative to the camera. */
   /** sneaking (crouch toggle): slow, quiet; sprint stands up */
   crouched = false;
@@ -80,9 +91,21 @@ export class PlayerController {
     // desired planar velocity
     const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
     let dx = fx * input.move.y + rx * input.move.x, dz = fz * input.move.y + rz * input.move.x;
-    const mag = Math.min(1, Math.hypot(dx, dz));
+    let mag = Math.min(1, Math.hypot(dx, dz));
+    if (this.guide) {
+      const g = this.guide;
+      if (mag > 0.3 || (g.t -= h) <= 0) this.guide = null;
+      else {
+        let p = g.pts[0], d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z);
+        if (d < 0.25) { g.pts.shift(); g.best = Infinity; g.stall = 0; if (!g.pts.length) { this.guide = null; } else { p = g.pts[0]; d = Math.hypot(p.x - this.pos.x, p.z - this.pos.z); } }
+        if (this.guide) {
+          if (d < g.best - 0.02) { g.best = d; g.stall = 0; } else if ((g.stall += h) > 0.8) this.guide = null;
+          if (this.guide) { dx = p.x - this.pos.x; dz = p.z - this.pos.z; mag = Math.min(0.55, d * 1.5 + 0.2); jumpPressed = false; }
+        }
+      }
+    }
     if (mag > 1e-3) { const L = Math.hypot(dx, dz); dx /= L; dz /= L; }
-    const sprint = input.isHeld('sprint') && mag > 0.3;
+    const sprint = !this.guide && input.isHeld('sprint') && mag > 0.3;
     if (sprint) this.crouched = false;
     this.mode = sprint ? 'sprint' : this.crouched ? 'crouch' : mag > 0.6 ? 'run' : 'walk';
     const speed = mag < 1e-3 ? 0 : sprint ? SPEED.sprint : this.crouched ? SPEED.walk * 0.6 * Math.max(0.5, mag) : mag > 0.6 ? SPEED.run : SPEED.walk * Math.max(0.4, mag / 0.6);
