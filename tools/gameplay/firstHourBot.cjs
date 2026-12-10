@@ -211,7 +211,34 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const route = () => ev(() => { const r = window.__T74.ui?.model?.route; return r ? r.pts : null; });
 
   // walk (or drive) to a point: follow the minimap route if there is one, else head straight; unstick by side-stepping
+  // drive (fh6 'Pick up the fare': walking keys in a cab went 91 m short in 300 s): hold W, steer with A/D toward
+  // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
+  // out and turn when stuck. Returns like goTo.
+  const driveTo = async (target, radius, budgetS) => {
+    const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0;
+    await p.keyboard.down('w');
+    try {
+      while (Date.now() < until) {
+        await sleep(250);
+        const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
+        if (d <= radius) return { ok: true, d, drove: true };
+        const pts = await route().catch(() => null); let aim = target;
+        if (Array.isArray(pts) && pts.length > 1) { const nxt = pts.find((q) => Math.hypot(q[0] - x, q[1] - z) > 12); if (nxt) aim = nxt; }
+        const vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / 0.25; prev = [x, z];
+        if (sp < 0.4) { if (++stuck >= 8) { stuck = 0; await p.keyboard.up('w'); await p.keyboard.down('s'); await p.keyboard.down(flip > 0 ? 'a' : 'd'); await sleep(1400); await p.keyboard.up('s'); await p.keyboard.up('a'); await p.keyboard.up('d'); await p.keyboard.down('w'); } continue; }
+        stuck = 0;
+        const err = wrap(Math.atan2(aim[0] - x, aim[1] - z) - Math.atan2(vx, vz));
+        // which key reduces the error: if the last correction made it worse, the mapping is the other way round
+        if (lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
+        await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
+        if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
+        lastErr = err;
+      }
+      return { ok: false, d: best, drove: true, stuck };
+    } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
+  };
   const goTo = async (target, radius, budgetS, label) => {
+    if (await ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle).catch(() => false)) return driveTo(target, Math.max(radius, 6), budgetS);
     const legAt = (await objective())?.leg ?? 0;
     const until = Date.now() + budgetS * 1000;
     let last = await pos(), lastT = Date.now(), stuck = 0, best = Infinity;
