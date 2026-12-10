@@ -201,10 +201,17 @@ export function genChurch(c: GenCtx) {
     k.box(x, 0.47, z + 0.18, x + pewLen, 0.95, z + 0.24, M.woodDark, { occlude: false });
     if (r.chance(0.12)) k.slot('parishioner', x + r.range(0.3, pewLen - 0.3), 0.45, z, Math.PI);
   }
-  k.box(s.x0, 0, s.z1 - 3.6, s.x1, 0.35, s.z1, M.marble, { collide: true });
-  k.box(s.x0 + 0.5, 0.35, s.z1 - 3.6, s.x1 - 0.5, 1.15, s.z1 - 3.5, M.woodDark, { collide: 'cover' });
-  k.box(s.x0 + W / 2 - 1.2, 0.35, s.z1 - 1.8, s.x0 + W / 2 + 1.2, 1.35, s.z1 - 1.0, M.marble, { collide: 'cover' });
-  k.box(s.x0 + W / 2 - 1.3, 1.35, s.z1 - 1.85, s.x0 + W / 2 + 1.3, 1.37, s.z1 - 0.95, M.enamelWhite, { occlude: false });
+  // the sanctuary step and rail stay behind the street door's path (doorway rule: in a shallow storefront church 3.6 m from
+  // the back wall was the front door); too shallow for a sanctuary, the altar table stands on the floor at the back
+  const sd = Math.min(3.6, D - 2.0), ay = sd >= 2.2 ? 0.35 : 0;
+  if (sd >= 2.2) {
+    k.box(s.x0, 0, s.z1 - sd, s.x1, 0.35, s.z1, M.marble, { collide: true });
+    k.box(s.x0 + 0.5, 0.35, s.z1 - sd, s.x1 - 0.5, 1.15, s.z1 - sd + 0.1, M.woodDark, { collide: 'cover' });
+  }
+  if (D >= 3.2) {
+    k.box(s.x0 + W / 2 - 1.2, ay, s.z1 - 1.8, s.x0 + W / 2 + 1.2, ay + 1.0, s.z1 - 1.0, M.marble, { collide: 'cover' });
+    k.box(s.x0 + W / 2 - 1.3, ay + 1.0, s.z1 - 1.85, s.x0 + W / 2 + 1.3, ay + 1.02, s.z1 - 0.95, M.enamelWhite, { occlude: false });
+  }
   for (let z = s.z0 + 3; z < s.z1 - 3; z += 3.2) for (const x of [s.x0 + 0.01, s.x1 - 0.01]) {
     const nx = x < s.x0 + 1 ? 1 : -1;
     k.box(x - 0.005 * nx, H * 0.35, z - 0.6, x + 0.02 * nx, H * 0.8, z + 0.6, r.pick([tint(M.neonBlue, '#6a8ac0', { e: 0.9 }), tint(M.neonRed, '#c05a4a', { e: 0.9 }), tint(M.bulb, '#d0a050', { e: 0.9 })]), { occlude: false });

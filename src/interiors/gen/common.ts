@@ -78,6 +78,11 @@ export function floorMatFor(c: GenCtx, kind: InteriorKind): Mat {
   }
 }
 
+/** The street door's walking path (validator doorway rule, gameplay 10 Dec M1.3): the x band a 0.3 m capsule needs through
+ *  the door and the z dressing must keep behind (0.9 m past the leaf plus the capsule and a margin). */
+export function doorPath(s: { doorX: number; doorZ: number }, dw = 1.0) { return { x0: s.doorX - dw / 2 - 0.35, x1: s.doorX + dw / 2 + 0.35, z: s.doorZ + 1.3 }; }
+/** Does an x span [xa, xb] stand in the street door's path band? */
+export function inDoorPath(s: { doorX: number; doorZ: number }, xa: number, xb: number) { const p = doorPath(s); return Math.max(xa, xb) > p.x0 && Math.min(xa, xb) < p.x1; }
 export interface ShopShell {
   cell: number;
   /** interior usable box (inside the walls) */

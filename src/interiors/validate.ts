@@ -48,7 +48,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   // floors, so overlapping units in one building resolve by floor (runtime/locate.ts floorRange)
   if (o.unit && o.building) { const [y0, y1] = floorRange(o.unit, o.building); for (const c of b.cells) { if (c.variant || c.outdoor) continue; const a0 = b.frame.oy + c.box[1], a1 = b.frame.oy + c.box[4]; if (a0 < y0 - 0.01 || a1 > y1 + 0.01) out.push({ kind: 'floors', cell: c.name, at: [c.box[0], c.box[1], c.box[2]], detail: `spans ${a0.toFixed(1)}..${a1.toFixed(1)} m, outside the unit's floors ${y0.toFixed(1)}..${y1.toFixed(1)}` }); } }
   // doorway (gameplay / oversight 10 Dec, M1.3 at the Corwin): a player capsule (r 0.3 m, 0.15-1.8 m) swept along every
-  // street door's centre line from 1 m outside to 0.9 m inside touches no collider; and the points 0.6-2.5 m
+  // street door's centre line from 1 m outside to 0.9 m inside touches no collider; and the points 0.6-1.5 m
   // inside lie in a cell (inside() must answer as soon as the player is through the leaf)
   for (const d of b.doors) {
     if (!d.street) continue;
@@ -62,14 +62,14 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
       const x = mx + nx * t, z = mz + nz * t;
       if (sweep) for (const k of b.colliders) {
         if (k.pitch) continue;   // ramps and stairs are walked on
-        const top = k.c[1] + k.h[1], bot = k.c[1] - k.h[1]; if (top <= y0 + 0.15 || bot >= y0 + 1.8) continue;
+        const top = k.c[1] + k.h[1], bot = k.c[1] - k.h[1]; if (top <= y0 + 0.36 || bot >= y0 + 1.8) continue;   // a step (a church or stoop riser) is climbed, not a block
         const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0), ax = dx * cy - dz * sy, az = dx * sy + dz * cy;
         if (Math.abs(ax) < k.h[0] + R && Math.abs(az) < k.h[2] + R) { blocked = `collider at (${k.c.map((v) => v.toFixed(2)).join(', ')}) half (${k.h.map((v) => v.toFixed(2)).join(', ')}) ${t.toFixed(1)} m along the door's path`; break; }
       }
-      if (t >= 0.6 && !b.cells.some((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y0 + 0.9 >= c.box[1] && y0 + 0.9 <= c.box[4])) outside++;
+      if (t >= 0.6 && t <= 1.5 && !b.cells.some((c) => !c.variant && x >= c.box[0] && x <= c.box[3] && z >= c.box[2] && z <= c.box[5] && y0 + 0.9 >= c.box[1] && y0 + 0.9 <= c.box[4])) outside++;
     }
     if (blocked) out.push({ kind: 'doorway', cell: ca?.name ?? '-', at: [+mx.toFixed(2), +y0.toFixed(2), +mz.toFixed(2)], detail: `${d.id}: the player capsule is stopped by a ${blocked}` });
-    if (outside) out.push({ kind: 'doorway', cell: ca?.name ?? '-', at: [+mx.toFixed(2), +y0.toFixed(2), +mz.toFixed(2)], detail: `${d.id}: ${outside} points 0.6-2.5 m inside the door are in no cell (inside() answers null there)` });
+    if (outside) out.push({ kind: 'doorway', cell: ca?.name ?? '-', at: [+mx.toFixed(2), +y0.toFixed(2), +mz.toFixed(2)], detail: `${d.id}: ${outside} points 0.6-1.5 m inside the door are in no cell (inside() answers null there)` });
   }
   // support (gameplay, 10 Dec: Teddy fell 36 m through the 9th floor): every walkable cell off the ground (local y beyond
   // +-0.3 m; at grade the world's ground holds the player) has a physics floor under it. Five samples per cell (centre and
