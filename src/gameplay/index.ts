@@ -218,6 +218,16 @@ export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn'
 export const REACH_EYE_H = 1.7;
 export const INTERACT_KEYS = { action: 'use', kbm: 'F', pad: 'Y', touch: 'context button', holdForAltS: 0.45, fallback: { use: { kbm: 'F', pad: 'Y', touch: 'context' }, vehicle: { kbm: 'F', pad: 'Y', touch: 'context' } } } as const;
 
+/** An aim target whose line-of-sight ray runs on first read of `visible` (perf 679474e), then sticks. */
+class LazyAimTarget implements AimTarget {
+  readonly alive = true;
+  private vis: boolean | undefined;
+  constructor(readonly id: string, readonly chest: V3, readonly head: V3, readonly legs: V3, readonly hostile: boolean, readonly threat: number, private readonly ray: () => boolean) {}
+  get visible() { return (this.vis ??= this.ray()); }
+  set visible(v: boolean) { this.vis = v; }
+  toJSON() { return { id: this.id, chest: this.chest, head: this.head, legs: this.legs, hostile: this.hostile, alive: this.alive, visible: this.visible, threat: this.threat }; }
+}
+
 export class Gameplay {
   readonly reg: Registry;
   /** Run seed (?seed=N via the engine, default 0x1974): the shared Rng and the numbers game draw from it, so a bot run's seed reproduces every roll. */
@@ -356,7 +366,9 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ contract: events
   on(type: GameplayEventType, cb: (e: any) => void) { return this.bus.on(type, cb); }
-  private emit(type: GameplayEventType, e: any) { this.bus.emit(type, e); }
+  private emit(type: GameplayEventType, e: any) { this.stateVer++; this.bus.emit(type, e); }
+  /** bumped by every gameplay event and every tick: the per-frame context cache's key (perf 679474e) */
+  private stateVer = 0;
 
   // ------------------------------------------------------------------ contract: bindings
   bindPlayer(p: PlayerBinding) {
@@ -1008,7 +1020,7 @@ export class Gameplay {
       if (w.perp !== p.id || w.state !== 'toReport' || this.witnessCaught.has(w.ped)) continue;
       const q = this.port.ped(w.ped); if (q && Math.hypot(q.x - pos[0], q.z - pos[2]) <= Gameplay.WITNESS_REACH) { this.witnessCaught.add(w.ped); this.witnessBark(w.ped, 'caught'); }
     }
-    const c = this.contextAction();
+    const c = this.contextActionFrame();
     if (c?.kind === 'cover') T.need('cover');
     if ((c as { alt?: unknown } | null)?.alt) T.need('alt_talk');
   }
@@ -2026,6 +2038,19 @@ export class Gameplay {
 
   // ------------------------------------------------------------------ one context button (TOUCH_CONTROLS.md)
   /** What the single context button would do right now, highest priority first. The UI shows `label`. */
+  /**
+   * contextAction for the per-frame readers (nearestInteractable, contextPrompt, the frame's prompt timer, teach):
+   * one evaluation shared while nothing has changed (perf 679474e: four a frame). The key is the tick and event
+   * counter (any gameplay event or tick clears it) plus the player's spot, weapon, car and aim, and the cast size.
+   * Verbs and anything that must see a change at once call contextAction() itself.
+   */
+  private contextActionFrame(): ReturnType<Gameplay['contextAction']> {
+    const P = this.player?.position();
+    const key = `${this.stateVer}|${P ? `${P[0].toFixed(2)},${P[1].toFixed(2)},${P[2].toFixed(2)}` : ''}|${this.pc.weapon}|${this.pc.vehicle ?? ''}|${this.pc.aiming ? 1 : 0}|${this.pc.cover ? 1 : 0}|${this.actors.size}`;
+    if (this.ctxCache?.key === key) return this.ctxCache.v;
+    const v = this.contextAction(); this.ctxCache = { key, v }; return v;
+  }
+  private ctxCache: { key: string; v: ReturnType<Gameplay['contextAction']> } | null = null;
   contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
@@ -2089,7 +2114,7 @@ export class Gameplay {
    * Reads the bound player's position; `playerPos` is accepted for the UI's convenience and ignored.
    */
   nearestInteractable(_playerPos?: readonly number[]): Interactable | null {
-    const c = this.contextAction(); if (!c) return null;
+    const c = this.contextActionFrame(); if (!c) return null;
     const alt = c.alt ? { verb: c.alt.kind as string, label: c.alt.label } : null;
     const action = INTERACT_ACTION[c.kind] ?? 'use';
     return { id: c.target ?? c.kind, verb: c.kind, label: c.label, kind: INTERACT_VERBS[c.kind] ?? 'self', keyAction: action, key: this.keyGlyph(action), alt, worldPos: this.interactPos(c.kind, c.target) };
@@ -2206,7 +2231,10 @@ export class Gameplay {
   touchMode(): 'combat' | 'drive' | 'foot' {
     if (this.pc.vehicle) return 'drive';
     if (this.pc.weapon !== 'weapon.fists' || this.time - this.lastThreatAt < 6) return 'combat';
-    if (this.player) { const p = this.player.position(); if (this.aimTargets().some((t) => t.hostile && t.alive && t.visible && Math.hypot(t.chest[0] - p[0], t.chest[2] - p[2]) < 35)) return 'combat'; }
+    // only combat agents can be hostile: with none awake, skip building every target (perf 679474e: 200 peds a frame)
+    let anyAgent = false; for (const a of this.ai.agents.values()) if (a.alive && a.state !== 'surrender' && a.state !== 'flee') { anyAgent = true; break; }
+    if (!anyAgent) for (const a of this.actors.values()) if (a.team === 'enemy') { anyAgent = true; break; } // an enemy actor counts even without an agent
+    if (anyAgent && this.player) { const p = this.player.position(); if (this.aimTargets().some((t) => t.hostile && t.alive && Math.hypot(t.chest[0] - p[0], t.chest[2] - p[2]) < 35 && t.visible)) return 'combat'; } // cheap tests first: the ray last
     return 'foot';
   }
   /** The player owns a weapon other than fists. */
@@ -2296,7 +2324,7 @@ export class Gameplay {
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
     const T0 = now();
-    this.time += dt;
+    this.time += dt; this.stateVer++;
     const p = this.player;
     // register sim peds as hittable bodies
     for (const q of this.port.peds()) if (q.alive) this.ensurePed(q);
@@ -2348,7 +2376,7 @@ export class Gameplay {
     if (clear && !this.wasClear) this.emit('cleared', { at: this.time });
     this.wasClear = clear;
     // the context button's label changes at most 4×/s; UI listens for 'context' instead of polling
-    if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextAction(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
+    if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextActionFrame(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
     this.timings.totalMs = now() - T0;
   }
 
@@ -2849,7 +2877,12 @@ export class Gameplay {
     }
     return out;
   }
-  aimTargets(): AimTarget[] {
+  /**
+   * Everyone aimable. `visible` is lazy (perf 679474e): the line-of-sight ray runs only for targets a caller
+   * actually asks about, so a crowd of 200 costs object building, not 200 rays against every box.
+   */
+  aimTargets(): AimTarget[] { return this.buildAimTargets(); }
+  private buildAimTargets(): AimTarget[] {
     const out: AimTarget[] = [];
     if (!this.player) return out;
     const eye = this.player.aim().origin;
@@ -2860,10 +2893,10 @@ export class Gameplay {
       const hostile = !ai?.wounded && (a.team === 'enemy' || (a.team === 'police' && (ai?.state !== undefined))) && ai?.state !== 'surrender' && ai?.state !== 'flee';
       const p = a.pos(), crouch = a.stance() === 'crouch' ? 0.66 : 1;
       const chest: V3 = [p[0], p[1] + 1.2 * crouch, p[2]];
-      const vis = (() => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; })();
+      const visRay = () => { const d = [chest[0] - eye[0], chest[1] - eye[1], chest[2] - eye[2]] as V3, L = Math.hypot(...d); const hit = this.world.ray(eye, norm(d), L - 0.4); return !hit || hit.material === 'glass' || hit.material === 'metal_thin'; };
       // legs: the right thigh (0.10 m off centre, as the hitboxes are), never the gap between the legs
       const yw = a.yaw(), rx = Math.cos(yw) * 0.1, rz = -Math.sin(yw) * 0.1;
-      out.push({ id: a.id, chest, head: [p[0], p[1] + 1.66 * crouch, p[2]], legs: [p[0] + rx, p[1] + 0.55 * crouch, p[2] + rz], hostile, alive: true, visible: vis, threat: ai?.firing ? 1 : ai ? 0.5 : 0 });
+      out.push(new LazyAimTarget(a.id, chest, [p[0], p[1] + 1.66 * crouch, p[2]], [p[0] + rx, p[1] + 0.55 * crouch, p[2] + rz], hostile, ai?.firing ? 1 : ai ? 0.5 : 0, visRay));
     }
     return out;
   }
@@ -3654,7 +3687,7 @@ export class Gameplay {
   useHold() { const u = this.useBtn; if (!u.down || u.fired) return null; const c = this.contextAction(); return c?.alt ? { progress: Math.min(1, u.t / Gameplay.HOLD_ALT), main: c.label, alt: c.alt.label } : null; }
   /** The prompt chip: "Say hello · Hold [F] Mouth off" ([Y] on pad); just the label when there's no alternate. */
   contextPrompt(glyph = this.keyGlyph('use')) {
-    const c = this.contextAction(); if (!c) return null;
+    const c = this.contextActionFrame(); if (!c) return null;
     return c.alt ? `${c.label} · Hold [${glyph}] ${c.alt.label}` : c.label;
   }
   /** The alternate on the context button (hold on touch, a second key elsewhere): mouth off instead of hello. */
