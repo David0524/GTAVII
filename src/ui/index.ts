@@ -14,7 +14,7 @@ import { GameHud } from './hud/GameHud';
 import { PauseHub, type Tab } from './screens/PauseHub';
 import { MapScreen } from './screens/MapScreen';
 import { applyGlobalUiSettings, uiSettings } from './settings/uiSettings';
-import { el, gameTime, campaignMinutes } from './util';
+import { el, gameTime, campaignMinutes, esc } from './util';
 import { Pocketbook } from './screens/Pocketbook';
 import { Pockets } from './screens/Pockets';
 import { Newspaper } from './screens/Newspaper';
@@ -229,9 +229,27 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
+    let cardT = 0;
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
-      lift: () => { el.classList.remove('on'); },
+      lift: () => { clearTimeout(cardT); el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
+      /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
+       *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */
+      async hold(card: { day: string; hour: string; place: string }) {
+        const ready = () => host.castReady?.() ?? { ready: true };
+        if (ready().ready) return;
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place)}</span><i class="vl-rule"><i></i></i></div>`;
+        cardT = window.setTimeout(() => el.classList.add('card'), 700); // a quick load never shows it
+        const bar = el.querySelector<HTMLElement>('.vl-rule i')!;
+        const t0 = performance.now();
+        for (let r = ready(); !r.ready && performance.now() - t0 < 60_000; r = ready()) {
+          if (r.progress !== undefined) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, r.progress)).toFixed(3)})`;
+          await new Promise((res) => setTimeout(res, 120));
+        }
+        bar.style.transform = 'scaleX(1)';
+        if (el.classList.contains('card')) await new Promise((res) => setTimeout(res, 350));
+        clearTimeout(cardT); el.classList.remove('card');
+      },
     };
   })();
   if (o.title) {
@@ -243,6 +261,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
+      // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
+      { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
+        const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
+        await veil.hold({ day: d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+          hour: `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'A.M.' : 'P.M.'}`, place: l.crossing || l.district || 'Manhattan' }); }
       savesTab.canSave = true;
       title!.close(); root.state = 'play';
       // New game opens on M1's scene, which blends straight into play on the spawn shot.

@@ -826,3 +826,13 @@ body.touch .u-booth .bd-row, body.touch .u-booth .bd-call, body.touch .u-booth .
 }
 /* the key and verb beside the lead when the target is behind them (the marker stays on the target) */
 .u-hud .u-ctx.beside .pl { left: var(--plx, 14px); top: var(--ply, -14px); }
+
+/* the black between the title and the opening, holding for the cast (engine's gate): a period title card, not a loader.
+   The day in small type, the hour big in the house voice, the corner, and a thin rule that fills as the cast arrives. */
+.t74-veil .vl-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 8px; color: #e9e2d0; opacity: 0; transition: opacity .6s ease-out; text-align: center; }
+.t74-veil.card .vl-card { opacity: 1; }
+.t74-veil .vl-day { font: 500 max(14px, 1.8vh) var(--f-ui); color: rgba(233,226,208,.7); letter-spacing: .02em; }
+.t74-veil .vl-hour { font: 900 max(42px, 7vh)/1 var(--f-voice); letter-spacing: -.02em; }
+.t74-veil .vl-place { font: 500 max(15px, 2vh) var(--f-ui); }
+.t74-veil .vl-rule { display: block; width: max(120px, 12vw); height: 2px; background: rgba(233,226,208,.14); margin-top: 10px; overflow: hidden; }
+.t74-veil .vl-rule i { display: block; height: 100%; background: var(--gta-yellow, #f2c94c); transform: scaleX(.04); transform-origin: left; transition: transform .4s ease-out; }
