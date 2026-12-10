@@ -39,7 +39,9 @@ try {
     await page.evaluate(() => (window as any).__T74.whenIdle());
     if (heroes === '1') await page.waitForFunction(`(() => { const h = window.__T74.world.heroes; return !!h && ${JSON.stringify(want)}.every((id) => h.heroIds.has(id)); })()`, null, { timeout: 300_000, polling: 500 })
       .catch(() => { errs.push(`not every hero installed: ${want.join(', ')}`); failed = true; });
-    await page.waitForTimeout(4000); // textures transcode, first frames
+    // the same settle for both rows (hook-off was measured straight after whenIdle while the boot warm set, exposure and
+    // streaming were still settling: Ultra 1262 draws off vs 452 on in the first board)
+    await page.waitForTimeout(Number(process.env.SETTLE ?? 25000));
     await page.evaluate(() => (window as any).__T74.frames.reset());
     await page.waitForTimeout(2500);
     const s = await page.evaluate(() => {
