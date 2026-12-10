@@ -104,9 +104,12 @@ export interface ModelAsset {
 
 const cache = new Map<string, ModelAsset>();
 
+const assetKey = (spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>) => `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}`;
+/** Whether getAsset would return a cached asset (no generation this frame). */
+export function hasAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>) { return cache.has(assetKey(spec, v)); }
 /** Geometry depends only on the trim options, not on paint, so it is shared across variants. */
 export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>): ModelAsset {
-  const key = `${spec.id}|${v.vinyl}|${v.whitewall ? 1 : 0}|${v.wheelStyle}`;
+  const key = assetKey(spec, v);
   let a = cache.get(key);
   if (a) return a;
   const lod0 = generate(spec, { lod: 0, ...v });

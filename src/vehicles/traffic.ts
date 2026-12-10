@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, type Quality } from './gen/materials';
-import { getAsset, variantOf } from './assets';
+import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { createStaticCar } from './staticCar';
@@ -167,7 +167,13 @@ export class TrafficRenderer {
   lod0Near = 0;
   lod0Radius = 22;
   private lastPromo = -1e9;
-  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[] }>();
+  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+  /**
+   * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
+   * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
+   * resolves, instead of turning its materials on one per frame. Must never reject.
+   */
+  precompile: ((object: THREE.Object3D) => Promise<void>) | null = null;
   lastMs = 0;
 
   constructor(readonly maxInstances: number, private readonly quality: Quality) {
@@ -354,7 +360,7 @@ export class TrafficRenderer {
     // node build, 10-40 ms for the paint on a slow CPU: all twelve in one frame was a 260-340 ms hitch); moved into
     // place a few frames after the last
     for (const p of this.promo.values()) {
-      if (p.live) continue;
+      if (p.live || p.compiling) continue;
       const m = p.hidden.pop();
       if (m) { m.visible = true; continue; }
       if (--p.settle > 0) continue;
@@ -369,17 +375,36 @@ export class TrafficRenderer {
       if (x.d2 > R2 || this.promo.size >= this.lod0Near) break;
       if (this.promo.has(x.key)) continue;
       const r = this.resolved(x.it.vclass, x.it.variant);
-      if (!MODEL_BY_ID.has(r.modelId)) continue; // two-wheelers stay instanced
+      const spec = MODEL_BY_ID.get(r.modelId);
+      if (!spec) continue; // two-wheelers stay instanced
       try {
+        // a trim the instances never drew: its geometry this frame, the car the next (~40 ms + the build otherwise)
+        const v = variantOf(spec, x.it.variant);
+        if (!hasAsset(spec, v)) { getAsset(spec, v); break; }
         const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true });
         const hidden = new Set<THREE.Material>();
         car.object.traverse((o) => {
           o.frustumCulled = false;
+          // the instance under it keeps casting the car's shadow (it only fades its colour out): a second caster
+          // doubled it, and its shadow-pass node builds were a ~60 ms frame when the car went live
+          o.castShadow = false;
           const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
           if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (m.visible && !m.userData.shared) hidden.add(m); // shared ones: other cars show them
         });
-        for (const m of hidden) m.visible = false;
-        this.promo.set(x.key, { car, live: false, settle: 2, hidden: [...hidden] });
+        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false };
+        if (this.precompile) {
+          // the engine compiles it off the frame, hidden from the frames until it resolves. compileAsync gathers what
+          // to compile synchronously, as the call starts, and skips invisible objects: visible only around the call.
+          entry.compiling = true;
+          const done = () => { if (this.promo.get(x.key) !== entry) return; entry.compiling = false; car.object.visible = true; };
+          let pending: Promise<void>;
+          try { pending = this.precompile(car.object); } finally { car.object.visible = false; }
+          pending.then(done, done);
+        } else {
+          for (const m of hidden) m.visible = false;
+          entry.hidden = [...hidden];
+        }
+        this.promo.set(x.key, entry);
         this.lastPromo = performance.now();
       } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
       break;
