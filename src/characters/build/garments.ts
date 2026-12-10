@@ -706,6 +706,12 @@ function dressBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number) {
 
 function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, buttonY: number, gorgeY: number, openAngle: (y: number) => number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
+  // on the coat's built surface (raycast, slot 3), never inside it: on the draped profile a faceted coat front cut through
+  // the lapels and they read as torn (the doctor, board 115)
+  const onCoat = (yy: number, a: number, o: number, gap: number): [number, number, number] => {
+    const p = tr.at(yy, a, o), [cx, cz] = tr.center, rp = Math.hypot(p[0] - cx, p[2] - cz), b = builtRadius(mb, cx, cz, yy, a, rp + 0.06);
+    return b.v >= 0 && b.r + gap > rp ? [cx + Math.sin(a) * (b.r + gap), yy, cz + Math.cos(a) * (b.r + gap)] : p;
+  };
   const lc = o.trim?.lapelColor;
   const m = fabricMat(lc ? { ...o.fabric, color: lc, color2: lc, pattern: 'solid', sheen: 0.6, rough: 0.35 } : o.fabric);
   const y = ctx.F.y;
@@ -719,8 +725,8 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
       // lapel width profile: grows from the button to a peak at ~75%, then the notch
       const w = o.lapel * (u < 0.8 ? Math.pow(u / 0.8, 0.8) : 1 - (u - 0.8) / 0.2 * 0.55);
       const r = 0.15;
-      const inner = tr.at(yy, edge, off + 0.002);
-      const outer = tr.at(yy - w * 0.15, edge + side * (w / r), off + 0.003);
+      const inner = onCoat(yy, edge, off + 0.002, 0.002);
+      const outer = onCoat(yy - w * 0.15, edge + side * (w / r), off + 0.003, 0.003);
       rows.push([outer, [(outer[0] + inner[0]) / 2, (outer[1] + inner[1]) / 2, (outer[2] + inner[2]) / 2], inner]);
     }
     // collar continues around the back
