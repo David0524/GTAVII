@@ -89,7 +89,7 @@ function fillLight(m: MeshArrays, v: number) { for (let i = 0; i < m.light.lengt
 export function transferables(b: BuiltInterior): ArrayBuffer[] {
   const out: ArrayBuffer[] = [];
   const add = (m: MeshArrays | null) => { if (m) out.push(m.position.buffer as ArrayBuffer, m.normal.buffer as ArrayBuffer, m.color.buffer as ArrayBuffer, m.uv.buffer as ArrayBuffer, m.pat.buffer as ArrayBuffer, m.light.buffer as ArrayBuffer, m.index.buffer as ArrayBuffer); if (m?.uv2) out.push(m.uv2.buffer as ArrayBuffer); };
-  for (const c of b.cells) { add(c.opaque); add(c.glass); }
+  for (const c of b.cells) { add(c.opaque); add(c.glass); if (c.irradiance) out.push(c.irradiance.data.buffer as ArrayBuffer); }
   for (const d of b.doors) add(d.mesh);
   for (const m of b.movers) add(m.mesh);
   if (b.lightmap) out.push(b.lightmap.rgbm.buffer as ArrayBuffer, b.lightmap.win.buffer as ArrayBuffer);

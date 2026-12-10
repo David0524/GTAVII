@@ -140,12 +140,49 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     const smp = sampler(c, sources, myWindows, occ, aoRays, hemi, con);
     state.samplers.set(c.id, smp);
     for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) state.fills.set(c.id, f); }
+    if (!c.variant) c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
   }
   return state;
 }
+
+/** Probe cap per cell (engine request 9): past it the spacing doubles (0.25 -> 0.5 -> 1 m) */
+export const IRR_MAX = 65536;
+/**
+ * Irradiance volume per cell (engine request 9: glTF props inside an interior get no city sun, hemi or env, so they
+ * light themselves from this): probes on a regular grid over the cell box, local interior coordinates (the cell box's
+ * frame), RGBA linear = lamp RGB (one-bounce fill included, as on the walls) + window light in A, the same channels and
+ * units as the vertex bake and the lightmap. Edge probes sit 5 cm inside the box so they never sample through a wall.
+ */
+function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): NonNullable<CellOut['irradiance']> {
+  const b = c.box, ext = [b[3] - b[0], b[4] - b[1], b[5] - b[2]];
+  let cell = 0.25, dims: [number, number, number] = [0, 0, 0];
+  for (;;) { dims = ext.map((e) => Math.max(2, Math.ceil(e / cell) + 1)) as [number, number, number]; if (dims[0] * dims[1] * dims[2] <= IRR_MAX || cell >= 4) break; cell *= 2; }
+  const [nx, ny, nz] = dims, data = new Float32Array(nx * ny * nz * 4), o = new Float64Array(5);
+  const at = (i: number, a: number, n: number) => Math.min(b[a + 3] - 0.05, Math.max(b[a] + 0.05, b[a] + Math.min(i, n - 1) * cell));
+  // direct light on every second probe (bake cost: the traced lights dominate), trilinear in between
+  const cx = Math.ceil((nx - 1) / 2) + 1, cy = Math.ceil((ny - 1) / 2) + 1, cz = Math.ceil((nz - 1) / 2) + 1, D = new Float32Array(cx * cy * cz * 4);
+  for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
+    smp(at(2 * i, 0, nx), at(2 * j, 1, ny), at(2 * k, 2, nz), 0, 0, 0, o, 5);
+    D.set([o[0], o[1], o[2], o[3]], ((k * cy + j) * cx + i) * 4);
+  }
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const fi = Math.min(cx - 1, i / 2), fj = Math.min(cy - 1, j / 2), fk = Math.min(cz - 1, k / 2);
+    const i0 = Math.floor(fi), j0 = Math.floor(fj), k0 = Math.floor(fk), i1 = Math.min(cx - 1, i0 + 1), j1 = Math.min(cy - 1, j0 + 1), k1 = Math.min(cz - 1, k0 + 1), u = fi - i0, v = fj - j0, w = fk - k0;
+    const y = at(j, 1, ny), fa = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2), q = ((k * ny + j) * nx + i) * 4;
+    for (let c4 = 0; c4 < 4; c4++) {
+      const g = (ii: number, jj: number, kk: number) => D[((kk * cy + jj) * cx + ii) * 4 + c4];
+      const val = ((g(i0, j0, k0) * (1 - u) + g(i1, j0, k0) * u) * (1 - v) + (g(i0, j1, k0) * (1 - u) + g(i1, j1, k0) * u) * v) * (1 - w)
+        + ((g(i0, j0, k1) * (1 - u) + g(i1, j0, k1) * u) * (1 - v) + (g(i0, j1, k1) * (1 - u) + g(i1, j1, k1) * u) * v) * w;
+      data[q + c4] = val + (c4 < 3 ? fill[c4] * fa : 0);
+    }
+  }
+  return { origin: [b[0], b[1], b[2]], cell, dims, data };
+}
 /** Per-cell light functions and one-bounce fills from the vertex bake, reused by the Ultra lightmap (bakeLightmap). */
 export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]> }
-/** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]) */
+/** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
+ *  light and window sample counts at 0.3 of its facing strength, near the mean over the faces of a prop: probe means
+ *  come out 1.3-1.8x the mean vertex light of their cell, which also averages in corners and the undersides of tables) */
 type Sampler = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array, mode?: number) => void;
 
 /** The light at a surface point: out = [lamp r, g, b, window, ao] (direct, before the cell's one-bounce fill). */
@@ -153,13 +190,13 @@ function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2
   const b = c.box;
   return (x, y, z, nx, ny, nz, out, mode = 3) => {
     const px = x + nx * 0.03, py = y + ny * 0.03, pz = z + nz * 0.03;
-    const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), nb = ax >= ay && ax >= az ? (nx > 0 ? 0 : 1) : ay >= az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5);
+    const omni = mode & 4, ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), nb = omni ? 6 : ax >= ay && ax >= az ? (nx > 0 ? 0 : 1) : ay >= az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5);
     let r = 0, g = 0, bl = 0, scr = 0, sky = 0;
     if (mode & 1) {
     for (const s of sources) {
       const l = s.l, lx = l.x - px, ly = l.y - py, lz = l.z - pz, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
-      let cos = (lx * nx + ly * ny + lz * nz) / d;
-      if (l.kind === 'neon') cos = cos * 0.5 + 0.5; // neon tubes are omnidirectional and close
+      let cos = omni ? 0.3 : (lx * nx + ly * ny + lz * nz) / d;
+      if (l.kind === 'neon' && !omni) cos = cos * 0.5 + 0.5; // neon tubes are omnidirectional and close
       if (cos <= 0) continue;
       if (s.via && !throughPortal([px, py, pz], [l.x, l.y, l.z], s.via.pts)) continue;
       if (s.via2 && !throughPortal([px, py, pz], [l.x, l.y, l.z], s.via2.pts)) continue;
@@ -184,7 +221,7 @@ function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2
         const su = WS[si][0], sv = WS[si][1];
         const sx = a[0] + ex[0] * su + ey[0] * sv, sy = a[1] + ex[1] * su + ey[1] * sv, sz = a[2] + ex[2] * su + ey[2] * sv;
         const lx = sx - px, ly = sy - py, lz = sz - pz, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
-        const cv = (lx * nx + ly * ny + lz * nz) / d; if (cv <= 0) continue;
+        const cv = omni ? 0.3 : (lx * nx + ly * ny + lz * nz) / d; if (cv <= 0) continue;
         const cw = Math.abs((lx * wn[0] + ly * wn[1] + lz * wn[2]) / d);
         // light from a window comes in mostly downward: weight samples on the upper part
         let e = (area / 6) * cv * cw / (Math.PI * (d2 + 0.25)) * (0.6 + sv * 0.6);
