@@ -128,7 +128,11 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       const d = (q[0] - P[k * 3]) * Nb[k * 3] + (q[1] - P[k * 3 + 1]) * Nb[k * 3 + 1] + (q[2] - P[k * 3 + 2]) * Nb[k * 3 + 2];
       // mostly outwards (bridge hollows), but small convex details (nipples, muscle edges) may be
       // shaved by up to 12 mm on the torso: the skin under a shirt is culled, so nothing pokes through
-      const out = Math.max(0, d); // (the male chest is fixed in the body base now; shaving left dimples)
+      // (the male chest is fixed in the body base; shaving everywhere left dimples). At LOD 0 the full-resolution body's
+      // nipples and pectoral edges printed through a shirt (the guard, the nurse: oversight's LOD 0 occupants), so there the
+      // front of the chest may be shaved by up to CHEST_SHAVE: cloth spans them; the skin under it is culled
+      const front = ctx.lod === 0 && F.part[k] === PART.torso && Math.abs(F.az[k]) < 1.1 && P[k * 3 + 1] > y.waist + 0.08 && P[k * 3 + 1] < y.chest + 0.08;
+      const out = front ? Math.max(-CHEST_SHAVE, d) : Math.max(0, d);
       sm.set(k, [P[k * 3] + Nb[k * 3] * out, P[k * 3 + 1] + Nb[k * 3 + 1] * out, P[k * 3 + 2] + Nb[k * 3 + 2] * out]);
     }
     // cloth hangs from the chest apex toward the waist instead of tucking under the pectorals
@@ -180,6 +184,28 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     return sm;
   })() : undefined;
   (ctx as GarmentCtx & { drape?: typeof drape }).drape = drape;
+  // the drape's own normals: offsets along the body's normals re-made what the smoothing removed (they fan out round a
+  // nipple or a pectoral edge, so the shirt printed them: the guard and the nurse at LOD 0). Area-weighted over the drape
+  const drapeN = drape && DRAPE_N ? (() => {
+    const acc = new Map<number, [number, number, number]>(), T = F.tris('body', garmentBodyLod(ctx.lod));
+    const at = (k: number) => drape.get(k) ?? [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]];
+    for (let i = 0; i < T.length; i += 3) {
+      const a = T[i], b = T[i + 1], c = T[i + 2];
+      if (!drape.has(a) && !drape.has(b) && !drape.has(c)) continue;
+      const A = at(a), B = at(b), C = at(c), ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+      const n: [number, number, number] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+      for (const k of [a, b, c]) { if (!drape.has(k)) continue; const q = acc.get(k) ?? [0, 0, 0]; q[0] += n[0]; q[1] += n[1]; q[2] += n[2]; acc.set(k, q); }
+    }
+    const Nb = F.normals.get('body')!;
+    for (const [k, q] of acc) {
+      const l = Math.hypot(q[0], q[1], q[2]);
+      // facing the same way as the body there (a winding flip would turn it inward)
+      if (l < 1e-12) { acc.delete(k); continue; }
+      const sg = q[0] * Nb[k * 3] + q[1] * Nb[k * 3 + 1] + q[2] * Nb[k * 3 + 2] < 0 ? -1 : 1;
+      acc.set(k, [sg * q[0] / l, sg * q[1] / l, sg * q[2] / l]);
+    }
+    return acc;
+  })() : undefined;
 
   // ---- top ---------------------------------------------------------------------------------------
   const t = outfit.top;
@@ -191,7 +217,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   const neckBack = t.collar === 'mock' ? 0.05 : t.collar === 'spread' || t.collar === 'polo' ? 0.025 : 0.0;
   const topOff = 0.005 + t.fit * 0.7;
   pieces.push({
-    surface: 'helper-tights', fabric: t.fabric, hem: 0.004, hides: true, slot: 1, basePos: drape,
+    surface: 'helper-tights', fabric: t.fabric, hem: 0.004, hides: true, slot: 1, basePos: drape, baseNormal: drapeN,
     // under a long-sleeved jacket or coat only the shirt's cuff is kept (none if the shirt sleeve is
     // shorter): the sleeve poked through the coat sleeve's inner elbow as light patches by the hips
     fields: [neckline(neckFront, neckBack), sleeve(t.sleeve), above(topHem), noLegs,
@@ -283,7 +309,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
 
   // ---- outer layer -------------------------------------------------------------------------------
   const o = outfit.outer;
-  if (o) addOuter(ctx, o, pieces, trims, { sleeve, noLegs, above, below, neckline, sweatMask, isArm, topOff: topOff + t.fit * 0.75 + 0.003, drape });
+  if (o) addOuter(ctx, o, pieces, trims, { sleeve, noLegs, above, below, neckline, sweatMask, isArm, topOff: topOff + t.fit * 0.75 + 0.003, drape, drapeN });
 
   // ---- tie ---------------------------------------------------------------------------------------
   if (outfit.tie && !(o && o.open < 0.5 && o.lapel === 0)) trims.push((mb) => (mb.slot = 5, tie(ctx, mb, outfit.tie!, topOff + t.fit + 0.004)));
@@ -293,7 +319,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
 }
 
 function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((mb: MeshBuilder) => void)[], h: {
-  sleeve: (s: number) => Field; noLegs: Field; above: (y: number) => Field; below: (y: number) => Field; neckline: (f: number, b?: number, w?: number) => Field; sweatMask: (k: number) => number; isArm: (k: number) => boolean; topOff: number; drape?: Map<number, [number, number, number]>;
+  sleeve: (s: number) => Field; noLegs: Field; above: (y: number) => Field; below: (y: number) => Field; neckline: (f: number, b?: number, w?: number) => Field; sweatMask: (k: number) => number; isArm: (k: number) => boolean; topOff: number; drape?: Map<number, [number, number, number]>; drapeN?: Map<number, [number, number, number]>;
 }) {
   const { F, shape } = ctx;
   const P = shape.pos, y = F.y;
@@ -320,7 +346,7 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   const sleeveS = Math.min(o.sleeve, 1.94);
   const jacketBottom = Math.max(y.crotch + 0.04, Math.min(hemY, y.waist - 0.04));
   pieces.push({
-    surface: 'helper-tights', fabric: o.fabric, hem: thick, hides: true, slot: 3, basePos: h.drape, kind: o.kind === 'leather' ? KIND.leather : KIND.cloth,
+    surface: 'helper-tights', fabric: o.fabric, hem: thick, hides: true, slot: 3, basePos: h.drape, baseNormal: h.drapeN, kind: o.kind === 'leather' ? KIND.leather : KIND.cloth,
     fields: [h.neckline(0.02, 0.035), h.sleeve(sleeveS), h.above(jacketBottom), h.noLegs, front],
     offset: (k) => off + (h.isArm(k) ? -0.001 + 0.003 * Math.min(1, F.armS[k]) : 0.004 * smooth(y.waist, y.chest, Y(k)) + 0.006 * (1 - smooth(y.waist - 0.1, y.waist + 0.05, Y(k)))),
     sweat: (k) => h.sweatMask(k) * 0.5,
@@ -648,6 +674,10 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
 /** A band round the torso at hem height (piping, h tall), on the cloth surface. */
 /** a dress's skirt starts this far over the waist, eased onto the bodice (?dresstop= cm): from 2 cm its top edge stood off the
  *  flat bodice as a crease round the waist (the nurse, board 112) */
+/** ?chestshave= mm: how far the LOD 0 drape may shave the front of the chest */
+const CHEST_SHAVE = (typeof location !== 'undefined' && location.search.includes('chestshave=') ? +new URLSearchParams(location.search).get('chestshave')! : 6) / 1000;
+/** ?drapen0: offsets along the body's normals (the old way) */
+const DRAPE_N = !(typeof location !== 'undefined' && location.search.includes('drapen0'));
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
 
