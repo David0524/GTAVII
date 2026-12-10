@@ -57,6 +57,8 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   { id: 'npc.monte_lookout', behaviour: 'vendor', palette: ['#2a2a2a', '#7a7a7a'], wardrobe: 'Windbreaker, hands in pockets, watching the corner', density: { day: 0, night: 0 } },
   { id: 'npc.pigeon_feeder', behaviour: 'loiterer', palette: ['#5a5348', '#3c3a36', '#8a8070'], wardrobe: 'Old man, overcoat even in summer, paper bag of bread crumbs', props: ['bread_bag'],
     schedule: [{ from: '08:00', to: '18:00', activity: 'feed pigeons' }], density: { day: 0.03, night: 0 }, barks: 'barks.park', params: { walkSpeed: 0.8, jaywalk: 0.2 } },
+  { id: 'npc.dog_walker', behaviour: 'walker', palette: ['#4a5a6a', '#8a7a5a', '#3a3a3a'], wardrobe: 'Adult in a car coat or cardigan, a leash in one hand', props: ['leash'],
+    density: { day: 0, night: 0 }, barks: 'barks.park', params: { walkSpeed: 1.0, jaywalk: 0.1 } }, // (park.ts spawns them, with a dog on the leash)
   { id: 'npc.mounted_officer', behaviour: 'beat_cop', palette: ['#1f2a44', '#5a3e2b'], wardrobe: 'Generic mounted-patrol uniform and helmet, on a bay horse', props: ['horse'],
     schedule: [{ from: '10:00', to: '22:00', area: 'Times Square' }, { from: '10:00', to: '22:00', area: 'Herald Square' }, { from: '10:00', to: '22:00', area: 'Penn Station' }],
     density: { day: 0.02, night: 0.01 }, barks: 'barks.beat_cop', params: { walkSpeed: 1.25, jaywalk: 0, nerve: 0.95 } },

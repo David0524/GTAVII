@@ -22,8 +22,8 @@ import type { PedView, SimOptions } from './index';
 export interface Port { postMessage(msg: unknown, transfer?: Transferable[]): void; onmessage: ((ev: { data: any }) => void) | null }
 
 const VI = 5, VF = 5; // vehicles: ints id, vclass, lights, variant, state | floats x, y, z, yaw, speed
-const PI_ = 7, PF = 6; // peds: ints id, archetype, state, variant, carry, onRoad, cast | floats x, y, z, yaw, speed, nerve
-const WI = 5, WF = 5; // wildlife: ints id, species, state, variant, banded | floats x, y, z, yaw, speed
+const PI_ = 8, PF = 6; // peds: ints id, archetype, state, variant, carry, onRoad, cast, brace | floats x, y, z, yaw, speed, nerve
+const WI = 6, WF = 5; // wildlife: ints id, species, state, variant, banded, leashedTo (-1 none) | floats x, y, z, yaw, speed
 
 // ------------------------------------------------------------------ host
 /** Serve a Simulation over `port` (call inside the worker with `self`). `make` builds it from the init options. */
@@ -48,9 +48,9 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         const vi = new Int32Array(V.length * VI), vf = new Float32Array(V.length * VF);
         V.forEach((v, k) => { vi.set([v.id, id(v.vclass), v.lights, v.variant, id(v.state)], k * VI); vf.set([v.x, v.y, v.z, v.yaw, v.speed], k * VF); });
         const pi = new Int32Array(P.length * PI_), pf = new Float32Array(P.length * PF);
-        P.forEach((p, k) => { pi.set([p.id, id(p.archetype), id(p.state), p.variant, id(p.carry ?? ''), p.onRoad ? 1 : 0, id(p.cast ?? '')], k * PI_); pf.set([p.x, p.y, p.z, p.yaw, p.speed, p.nerve], k * PF); });
+        P.forEach((p, k) => { pi.set([p.id, id(p.archetype), id(p.state), p.variant, id(p.carry ?? ''), p.onRoad ? 1 : 0, id(p.cast ?? ''), id(p.brace ?? '')], k * PI_); pf.set([p.x, p.y, p.z, p.yaw, p.speed, p.nerve], k * PF); });
         const wi = new Int32Array(W.length * WI), wf = new Float32Array(W.length * WF);
-        W.forEach((w, k) => { wi.set([w.id, id(w.species), id(w.state), w.variant, w.banded ? 1 : 0], k * WI); wf.set([w.x, w.y, w.z, w.yaw, w.speed], k * WF); });
+        W.forEach((w, k) => { wi.set([w.id, id(w.species), id(w.state), w.variant, w.banded ? 1 : 0, w.leashedTo ?? -1], k * WI); wf.set([w.x, w.y, w.z, w.yaw, w.speed], k * WF); });
         const sig: Uint8Array = sim.signalStates();
         const sigCopy = new Uint8Array(sig);
         const msg = {
@@ -151,11 +151,11 @@ export class RemoteSimulation {
     const pn = m.pi.length / PI_; const P = this.peds as PedView[];
     while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     P.length = pn;
-    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = m.pi[a + 5] === 1; o.cast = T[m.pi[a + 6]]; o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; }
+    for (let k = 0; k < pn; k++) { const o = P[k], a = k * PI_, b = k * PF; o.id = m.pi[a]; o.archetype = T[m.pi[a + 1]]; o.state = T[m.pi[a + 2]]; o.variant = m.pi[a + 3]; o.carry = T[m.pi[a + 4]]; o.onRoad = m.pi[a + 5] === 1; o.cast = T[m.pi[a + 6]]; { const br = T[m.pi[a + 7]] as PedView['brace']; if (br || o.brace) o.brace = br; } if (o.state === 'bench') { o.pose = 'sit'; o.seat = 0.45; } else if (o.pose) { o.pose = undefined; o.seat = undefined; } o.x = m.pf[b]; o.y = m.pf[b + 1]; o.z = m.pf[b + 2]; o.yaw = m.pf[b + 3]; o.speed = m.pf[b + 4]; o.nerve = m.pf[b + 5]; }
     const wn = m.wi.length / WI; const W = this.wildlife as WildlifeView[];
     while (W.length < wn) W.push({ id: 0, species: 'pigeon', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     W.length = wn;
-    for (let k = 0; k < wn; k++) { const o = W[k], a = k * WI, b = k * WF; o.id = m.wi[a]; o.species = T[m.wi[a + 1]] as WildlifeView['species']; o.state = T[m.wi[a + 2]]; o.variant = m.wi[a + 3]; o.banded = m.wi[a + 4] === 1 || undefined; o.x = m.wf[b]; o.y = m.wf[b + 1]; o.z = m.wf[b + 2]; o.yaw = m.wf[b + 3]; o.speed = m.wf[b + 4]; }
+    for (let k = 0; k < wn; k++) { const o = W[k], a = k * WI, b = k * WF; o.id = m.wi[a]; o.species = T[m.wi[a + 1]] as WildlifeView['species']; o.state = T[m.wi[a + 2]]; o.variant = m.wi[a + 3]; o.banded = m.wi[a + 4] === 1 || undefined; o.leashedTo = m.wi[a + 5] >= 0 ? m.wi[a + 5] : undefined; o.x = m.wf[b]; o.y = m.wf[b + 1]; o.z = m.wf[b + 2]; o.yaw = m.wf[b + 3]; o.speed = m.wf[b + 4]; }
     this.signals = m.sig; this.police = m.police; this.vendorViews = m.vendors; this.scenarioViews = m.scenarios ?? []; this.occupants = m.occupants ?? [];
     for (const e of m.events) this.emitLocal((e as any).type, e);
   }

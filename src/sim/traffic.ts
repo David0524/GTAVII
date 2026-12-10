@@ -1063,6 +1063,11 @@ export function stepVehicles(S: SimCore, dt0: number) {
     if (Math.abs(v.latTarget) < Math.abs(v.lat) && Math.abs(v.lat) > 0.3) {
       for (const w of S.occ[v.link]) if (w !== v && Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 1 && Math.sign(w.lat - v.lat) === Math.sign(v.latTarget - v.lat)) { holdLat = true; break; }
     }
+    // a wrong-way unit alongside (contraflow / PIT runs are off the occupancy lists): nobody pulls out or across into it
+    if (!holdLat && v.latTarget !== v.lat) for (const a of S.contraActors) {
+      const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), rx = a.x - v.x, rz = a.z - v.z;
+      if (Math.abs(rx * fx + rz * fz) < v.len / 2 + a.radius + 0.5 && Math.abs(rx * fz - rz * fx) < v.wid / 2 + a.radius + 1.2) { holdLat = true; break; }
+    }
     if (holdLat && L.kind === LinkKind.Lane && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.3) v.v = Math.min(v.v, 0.3);
     // physically: where cars are parked alongside, nobody's body reaches into the parking lane
     if (L.kind === LinkKind.Lane && S.parked && Math.abs(v.lat) + v.wid / 2 > L.width / 2 + 0.2) {

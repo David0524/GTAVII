@@ -21,6 +21,10 @@ import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { despawnPed, spawnPedNear } from './peds';
 
+/** vendors that are always at one place (oversight's Madison Square slice): nearest spot of that kind within r m */
+const PINS: { x: number; z: number; r: number; spot: SpotKind; kind: VendorKind }[] = [
+  { x: 25, z: -32, r: 45, spot: SpotKind.Subway, kind: 'newsstand' }, // 23rd St BMT, Broadway / 5th Ave / 23rd
+];
 export type VendorKind = 'coffee_van' | 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte';
 
 interface KindDef {
@@ -111,6 +115,7 @@ export class Vendors {
   private obsDirty = false;
   sales = 0; scatters = 0; movedOn = 0; calls = 0;
 
+  private pins: Map<number, VendorKind> | null = null;
   constructor(private S: SimCore, private dayOf: () => number) {}
 
   private kindFor(spot: number): VendorKind | null {
@@ -119,6 +124,9 @@ export class Vendors {
     if (this.plan.has(spot)) return this.plan.get(spot)!;
     const S = this.S, sp = S.net.g.spots[spot];
     let pick: VendorKind | null = null;
+    // pinned (the Madison Square slice): the newsstand at the 23rd St BMT stairs by Broadway, every day
+    if (!this.pins) { this.pins = new Map(); for (const pin of PINS) { let best = -1, bd = pin.r; S.net.g.spots.forEach((q, i) => { if (q.kind !== pin.spot) return; const d = Math.hypot(q.x - pin.x, q.z - pin.z); if (d < bd) { bd = d; best = i; } }); if (best >= 0) this.pins.set(best, pin.kind); } }
+    if (this.pins.has(spot)) { this.plan.set(spot, this.pins.get(spot)!); return this.pins.get(spot)!; }
     const r = (hash(spot * 31 + day, 977) % 100000) / 100000;
     let acc = 0;
     for (const k of KIND_LIST) {

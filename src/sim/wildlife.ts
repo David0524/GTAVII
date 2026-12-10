@@ -28,6 +28,8 @@ export interface WildlifeView {
   state: string; variant: number;
   /** pigeon wearing a bright leg band (side quest "pigeon bands" foreshadow: W 29th-38th St; photo mode highlights it) */
   banded?: boolean;
+  /** dog on a leash: the ped id walking it (draw the leash from their hand to the collar) */
+  leashedTo?: number;
 }
 
 /** Where banded pigeons turn up (content/foreshadow.json mission.side_pigeon_bands): the West Side between 29th and 38th. */
@@ -52,7 +54,7 @@ interface Group {
 }
 
 /** A stray dog trotting the sidewalk graph. */
-interface Dog extends Animal { edge: number; s: number; dir: number; lat: number }
+interface Dog extends Animal { edge: number; s: number; dir: number; lat: number; owner?: number }
 
 const PIGEON_R = 110, RAT_R = 55, COOP_R = 320; // (a coop flock wheeling 15-20 m up shows over the roofs from far off)
 const groundY = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
@@ -339,11 +341,36 @@ export class Wildlife {
 
   // ---------------------------------------------------------------- tick + views
   private dogs: Dog[] = [];
+  /** a dog on a leash beside person `pedId` (park.ts dog walkers): trots at their heel, stops to sniff when they stop */
+  leash(pedId: number) {
+    const p = this.S.pedById.get(pedId); if (!p) return;
+    const a = this.newAnimal({ spot: 0, kind: WildKind.RatTrash } as Group, 0);
+    this.dogs.push({ ...a, edge: p.edge, s: p.s, dir: 1, lat: 0, state: 'trot', hidden: false, owner: pedId, x: p.x, z: p.z, px: p.x, pz: p.z, y: groundY(p.x, p.z), py: groundY(p.x, p.z) });
+  }
   private stepDogs(dt: number) {
     const S = this.S, net = S.net, f = S.focus;
+    // leashed: at the owner's heel (1.2 m back, in their track: never out over the kerb), gone with them
+    this.dogs = this.dogs.filter((d) => d.owner === undefined || !!S.pedById.get(d.owner)?.alive);
+    for (const d of this.dogs) {
+      if (d.owner === undefined) continue;
+      const p = S.pedById.get(d.owner)!;
+      d.px = d.x; d.py = d.y; d.pz = d.z; d.pyaw = d.yaw;
+      // the owner's own track: a point 1.2 m back along where they walked (turning on the spot, queueing at a cart,
+      // they don't swing the dog out over the kerb)
+      const tr = ((d as any).trail ??= [p.x, p.z]) as number[];
+      if (hyp(p.x - tr[tr.length - 2], p.z - tr[tr.length - 1]) > 0.3) { tr.push(p.x, p.z); if (tr.length > 16) tr.splice(0, 2); }
+      let tx = tr[0], tz = tr[1];
+      for (let k = tr.length - 2; k >= 0; k -= 2) { tx = tr[k]; tz = tr[k + 1]; if (hyp(p.x - tx, p.z - tz) >= 1.2) break; }
+      const dx = tx - d.x, dz = tz - d.z, dd = hyp(dx, dz);
+      const sp = Math.min(dd / dt, Math.max(0, p.v) + dd * 1.5, 3);
+      if (dd > 0.05) { d.x += (dx / dd) * sp * dt; d.z += (dz / dd) * sp * dt; }
+      if (dd > 6) { d.x = tx; d.z = tz; } // (the owner turned a corner: the leash pulls)
+      d.speed = sp; d.state = sp > 0.2 ? 'trot' : 'sniff'; d.y = groundY(d.x, d.z);
+      if (sp > 0.2) d.yaw = Math.atan2(-dx, -dz);
+    }
     const maxDogs = this.maxRats >= 40 ? 3 : 1;
-    this.dogs = this.dogs.filter((d) => hyp(d.x - f.x, d.z - f.z) < S.ringP[1] + 20);
-    if (this.dogs.length < maxDogs && S.rng.chance(dt * 0.05)) for (let tries = 0; tries < 12; tries++) {
+    this.dogs = this.dogs.filter((d) => d.owner !== undefined || hyp(d.x - f.x, d.z - f.z) < S.ringP[1] + 20);
+    if (this.dogs.filter((d) => d.owner === undefined).length < maxDogs && S.rng.chance(dt * 0.05)) for (let tries = 0; tries < 12; tries++) {
       const e = net.sidewalkIds[S.rng.int(net.sidewalkIds.length)];
       const E = net.g.walkEdges[e]; sampleAt(E.pts, net.walkCum[e], net.walkLen[e] / 2, tmp4);
       const dd = hyp(tmp4[0] - f.x, tmp4[1] - f.z);
@@ -354,6 +381,7 @@ export class Wildlife {
       }
     }
     for (const d of this.dogs) {
+      if (d.owner !== undefined) continue;
       d.px = d.x; d.py = d.y; d.pz = d.z; d.pyaw = d.yaw;
       d.timer -= dt;
       const scared = this.disturbance(d.x, d.z, 3, false);
@@ -404,7 +432,7 @@ export class Wildlife {
     }
     for (const d of this.dogs) {
       const o = out[n] ?? (out[n] = { id: 0, species: 'dog', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
-      o.id = d.id; o.species = 'dog'; o.variant = d.variant; o.state = d.state; o.speed = d.speed;
+      o.id = d.id; o.species = 'dog'; o.variant = d.variant; o.state = d.state; o.speed = d.speed; o.leashedTo = d.owner;
       o.x = d.px + (d.x - d.px) * alpha; o.y = d.py + (d.y - d.py) * alpha; o.z = d.pz + (d.z - d.pz) * alpha; o.yaw = d.yaw;
       n++;
     }

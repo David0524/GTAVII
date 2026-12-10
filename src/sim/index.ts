@@ -42,6 +42,7 @@ export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 export type { WildlifeView } from './wildlife';
+import { ParkLife } from './park';
 import { despawnVehicle, honk, rebuildOcc, spawnVehicles, stepVehicles, vehicleContacts } from './traffic';
 
 export type { ArchetypeDef } from './archetypes';
@@ -60,6 +61,10 @@ export interface PedView {
   carry: string;
   /** cast character id for a scripted agent (spawnPedAt): draw this hero instead of the archetype ('' for everyone else) */
   cast: string;
+  /** seated on a park bench (state 'bench'): pose 'sit', seat height above y (y stays the ground, as interior occupants) */
+  pose?: 'sit'; seat?: number;
+  /** in the Flatiron's corner wind: holding a hat on / clutching a coat shut (while a gust blows; '' or absent otherwise) */
+  brace?: '' | 'hat' | 'coat';
   id: number; archetype: string;
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
 }
@@ -140,6 +145,11 @@ export class Simulation {
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
     this.init(readLaneGraph(buf));
+    // park benches (parks.json [x, z, yaw]): park.ts seats people on them. Optional
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('parks.json') : await fetch(base + 'parks.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.setBenches(JSON.parse(new TextDecoder().decode(ab)).benches ?? []);
+    } catch { /* no parks data: empty benches */ }
     // hero interiors' street doors (interiors' index): their kerb is kept clear of parked cars. Optional: the sim
     // runs without it (setHeroDoors can also feed them)
     try {
@@ -152,6 +162,17 @@ export class Simulation {
   setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]): void { // (id: a hotel's lobby door gets a cab rank)
     this.parked.setHeroDoors(doors); }
 
+  /** Shopfront bays (exteriors / interiors ids, world x, z of the window): each storefront spot takes the nearest bay
+   *  within 4 m, and `windowShop` events then carry `bay` (the Madison Square slice's ground-floor shops). */
+  setShopBays(bays: { id: string; x: number; z: number }[]): void {
+    const S = this.core, m = new Map<number, string>();
+    S.net.g.spots.forEach((q, i) => { if (q.kind !== 0) return; let best = '', bd = 4; for (const b of bays) { const d = Math.hypot(b.x - q.x, b.z - q.z); if (d < bd) { bd = d; best = b.id; } } if (best) m.set(i, best); });
+    S.shopBay = (i) => m.get(i);
+  }
+  /** Park benches ([x, z, yaw] each, parks.json): loaded at load(); call to replace. */
+  setBenches(list: number[][]): void { this.pendingBenches = list; this.park?.setBenches(list); }
+  private pendingBenches: number[][] | null = null;
+  park!: ParkLife;
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
     const net = (this.net = new Network(g));
@@ -204,6 +225,9 @@ export class Simulation {
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
+    this.park = new ParkLife(core, (id) => this.wild.leash(id));
+    core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
+    if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
       if (l.kind !== LinkKind.Lane || !net.isSignal(l.endJ)) return;
       const o = [0, 0, 0, 0]; sampleAt(l.pts, net.cum[i], net.len[i], o);
@@ -273,6 +297,7 @@ export class Simulation {
     vehicleContacts(S, this.contactCd);
     lap('contacts');
     this.wild.step(h);
+    this.park.step(h); this.park.stepWind(h);
     lap('wildlife');
     this.horses.step(h);
     lap('horses');
@@ -369,6 +394,8 @@ export class Simulation {
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
+      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? `act:${p.actName}` : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
     });
   }

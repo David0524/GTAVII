@@ -89,7 +89,7 @@ function onSidewalk(S: SimCore, x: number, z: number): [number, number] {
   const o = Math.max(Math.min(bLo, 0), Math.min(Math.max(bHi, 0), off));
   return [clampTmp[0] + nx * o, clampTmp[1] + nz * o];
 }
-const FIXED = new Set(['vendor', 'dead', 'external', 'act', 'hold', 'stumble', 'down', 'getUp', 'angry']);
+const FIXED = new Set(['vendor', 'dead', 'external', 'act', 'hold', 'bench', 'stumble', 'down', 'getUp', 'angry']);
 export function separatePeds(S: SimCore, parity = -1) {
   const net = S.net;
   const nudge = (p: Ped, mx: number, mz: number) => {
@@ -107,6 +107,7 @@ export function separatePeds(S: SimCore, parity = -1) {
       p.lat = Math.max(bLo, Math.min(bHi, p.lat + dr));
       if (p.state === 'waitCross') { p.slotS = p.s; p.slotLat = p.lat; }
       placeOnEdge(S, p);
+    } else if (p.state === 'free' && (p.then === 'bench' || p.then === 'feed')) { p.x += mx; p.z += mz; // (crossing the park's lawn to a bench: not pulled back onto a sidewalk)
     } else {
       const [x, z] = onSidewalk(S, p.x + mx, p.z + mz);
       if (Number.isNaN(x)) return;
@@ -778,6 +779,7 @@ function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 | 4 {
  * people with somewhere to be (goals, rush hour) don't.
  */
 const shopSpots = new WeakMap<object, Map<number, number[]>>();
+const sliceBox = new WeakMap<object, { minX: number; maxX: number; minZ: number; maxZ: number } | null>();
 function windowShop(S: SimCore, p: Ped) {
   if (p.goal || p.onRoad || p.cop || p.cop2 || p.castId || p.vendor || p.carry || p.mate !== undefined || p.mates || p.jaywalking) return;
   const h = S.minute / 60; if (h < 10 || h >= 20 || (h >= 16.5 && h < 18 && p.arch.behaviour === 'commuter')) return;
@@ -787,10 +789,12 @@ function windowShop(S: SimCore, p: Ped) {
   for (const i of list) {
     const q = g.spots[i];
     if (q.s < 5 || q.s > S.net.walkLen[p.edge] - 5 || Math.abs(q.s - p.s) > 1.5 || hyp(q.x - p.x, q.z - p.z) > 2.4 || (S.spotOwner[i] ?? -1) >= 0) continue;
-    if (!S.rng.chance(h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.08 : 0.05)) return; // (about one person in 15 on a shopping block at 15:00)
+    let A = sliceBox.get(S); if (A === undefined) { A = S.reg.areas.resolve('madison square') ?? null; sliceBox.set(S, A); }
+    const slice = !!A && q.x >= A.minX && q.x <= A.maxX && q.z >= A.minZ && q.z <= A.maxZ; // (the Madison Square slice's shopfronts: Ladies' Mile browsing)
+    if (!S.rng.chance((h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.08 : 0.05) * (slice ? 1.8 : 1))) return; // (about one person in 15 on a shopping block at 15:00)
     p.state = 'act'; p.actName = 'windowShop'; p.actPrev = 'walk'; p.timer = S.rng.range(4, 11); p.v = 0;
     p.yaw = p.pyaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); // (facing the glass)
-    S.emit('windowShop', { id: p.id, x: p.x, z: p.z, spot: i });
+    S.emit('windowShop', { id: p.id, x: p.x, z: p.z, spot: i, bay: S.shopBay?.(i) ?? '' }); // (bay: exteriors' / interiors' shopfront id, when they've given the table)
     return;
   }
 }
@@ -835,6 +839,10 @@ export function stepPeds(S: SimCore, dt0: number) {
         if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (replanHere(S, p) === true && goalSpeed(S, p) > 0.05) { p.state = 'walk'; } } // (same block: walk back along it to them; the path is empty then)
         break;
       }
+      case 'bench': // on a park bench (park.ts): sits until the timer runs out, then walks back to the sidewalk
+        p.timer -= dt; p.v = 0;
+        if (p.timer <= 0) { const e = g.walkEdges[p.edge]; sampleAt(e.pts, net.walkCum[p.edge], p.s, tmp); p.toEdge = p.edge; p.toS = p.s; goFree(p, tmp[0], tmp[1], 'attach'); S.emit('benchLeave', { id: p.id, x: p.x, z: p.z }); }
+        break;
       case 'feed': // pigeon feeder on his bench spot; walks back to the sidewalk when done
         p.timer -= dt; p.v = 0;
         if (p.timer <= 0) { const e = g.walkEdges[p.edge]; sampleAt(e.pts, net.walkCum[p.edge], p.s, tmp); p.toEdge = p.edge; p.toS = p.s; goFree(p, tmp[0], tmp[1], 'attach'); }
@@ -894,6 +902,7 @@ export function stepPeds(S: SimCore, dt0: number) {
           else if (then === 'vanish') { despawnPed(S, p); S.stats.despawnedP++; S.emit('subwayEnter', { id: p.id, x: p.x, z: p.z }); }
           else if (then === 'loiter') { p.state = 'loiter'; p.timer = S.rng.range(20, 120) * (S.minute > 20 * 60 || S.minute < 5 * 60 ? 2 : 1); if (p.spot >= 0) p.yaw = g.spots[p.spot].heading; }
           else if (then === 'feed') { p.state = 'feed'; p.timer = S.rng.range(240, 600); }
+          else if (then === 'bench') S.benchArrived?.(p);
           else if (then === 'queue' || then === 'watch') { p.state = then; p.timer = then === 'queue' ? S.rng.range(60, 150) : S.rng.range(25, 80); } // at a street vendor (vendors.ts)
           else if (then === 'waitBus') { p.state = 'waitBus'; p.timer = S.rng.range(60, 240); p.yaw = g.spots[p.spot].heading; }
           else if (then === 'hail') {
@@ -934,6 +943,7 @@ function walk(S: SimCore, p: Ped, dt: number) {
   // local frame
   sampleAt(E.pts, net.walkCum[p.edge], p.s, tmp);
   const fx = tmp[2] * p.dir, fz = tmp[3] * p.dir;
+  if (S.gust && !flee && !p.goal) { const gx = p.x - S.gust.x, gz = p.z - S.gust.z; if (gx * gx + gz * gz < S.gust.r * S.gust.r) want *= 1 + S.gust.k * (fx * S.gust.dx + fz * S.gust.dz) * 0.3; } // (the Flatiron's corner wind: leaning into it, or blown along)
   // a few metres before the corner: which way from it (people line up for the crosswalk, or go on round the corner)
   if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk) {
     const node = p.dir > 0 ? E.b : E.a, toEnd = p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s;

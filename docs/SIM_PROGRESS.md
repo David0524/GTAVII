@@ -1549,6 +1549,58 @@ the BEFORE frame were crossing with food).
 - **vs GTA V / VI / RDR2:** console open worlds budget their ped/vehicle spatial structures in fixed pools. This
   is the same discipline, so a phone tab doesn't pay for a city-sized grid.
 
+## Madison Square slice: park benches, dog walkers, the Flatiron's wind, the 23rd St crossing
+![heatmap](madison_slice_heatmap.png)
+![15:00](madison_slice_1500.jpg) ![20:50](madison_slice_2050.jpg)
+
+- **Park benches** (`park.ts`):
+  - Benches come from parks.json (480 benches). 21 that lie on a carriageway, such as Broadway through the Flatiron
+    triangle, are dropped.
+  - Benches within 110 m of the focus fill toward a share of seats by hour:
+
+    | Time | Seats taken |
+    |---|---|
+    | 07–10 | 15% |
+    | 10–12 | 30% |
+    | Lunch | 45% |
+    | 14–17 | 30% |
+    | Dusk to 20:30 | 45% |
+    | To 22:30 | 35% |
+    | Then | 8% |
+    | After midnight | 4% (lone `npc.loiterer`s) |
+
+  - Sitters stay 3–15 min, ×1.6 in the evening. At night nobody shares a bench with a stranger.
+  - A bench out of view is filled by seating someone directly. A bench in view gets a walk-in from a sidewalk point
+    with a clear straight path, never across a road.
+  - State `bench`; PedView `pose: 'sit'`, `seat: 0.45` (y stays the ground, as for interior occupants). Events
+    `benchSit` and `benchLeave`.
+  - 23rd St edge of the park: 28 seated at 13:00 and 19:00, 22 at 21:30, 5 at 23:00, 2 at 01:00. Over 20 min at
+    22:20 there were 42 sits and 24 leaves.
+- **Dog walkers:**
+  - `npc.dog_walker` (adult) on the park-side sidewalks: 3 in the morning and evening, 1 at midday, none 01:00–06:00.
+  - The dog is on a leash and treads the owner's own track 1.2 m behind, so it never swings out over the kerb.
+    WildlifeView `leashedTo` gives the owner's ped id.
+- **Flatiron prow wind:**
+  - Gusts every 15–40 s, lasting 3–6 s, blowing south off 23rd St with a swirl, within 70 m of the prow (3, −25).
+  - Walkers into the gust slow by up to 30%; walkers with it hurry.
+  - PedView `brace` is 'hat' for 1 in 5 and 'coat' for 2 in 5 while a gust blows. It is packed over the worker too.
+  - Event `windGust {x, z, strength, seconds}` for audio.
+- **The 23rd St crossing:**
+  - Crosswalk platoons come from the signal cycle: about 40 waiting in frame at 15:00.
+  - The newsstand is pinned at the 23rd St BMT stairs by Broadway every day.
+  - Riders now surface 20–40 s after a train stops, not 8 s, so they come up after audio's train sound.
+- **Storefront dwell:** window-shopping in the Madison Square area is 1.8× the street rate. `sim.setShopBays([{id, x, z}])`
+  maps storefront spots to exteriors / interiors bay ids, and `windowShop` events then carry `bay`.
+- **Fixes found on the way:**
+  - A contraflow unit now checks its curving path 2–10 m ahead, not just straight ahead of the bonnet.
+  - Cars don't pull out from the kerb sideways into a wrong-way unit alongside.
+  - Leashed dogs are exempt from the animal-on-road check while within 3 m of their owner.
+- **vs GTA V / VI / RDR2:**
+  - GTA V's park benches are scenario points, filled the same way by hour.
+  - RDR2's Saint Denis has dog walkers and leans into weather. The Flatiron's corner wind, with hats held on and pace
+    changed by the gust, is the kind of local, place-specific behaviour RDR2 is praised for.
+  - Train-timed surfacing ties sound to crowd, which GTA V doesn't do: its subway exits are a flat trickle.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

@@ -251,7 +251,8 @@ export class Subway {
           this.alighted += alight;
           if (near) {
             S.emit('trainArriving', { station: st.id, name: st.name, line: st.line, dir: dir === 0 ? 'uptown' : 'downtown', train: id, boarded: Math.round(board), alighting: alight, riders: Math.round(load), leftBehind: Math.round(left) });
-            // a handful surface at the entrances over the next 25 s (the rest go elsewhere underground)
+            // a handful surface at the entrances 20-40 s after the stop (the platform, the stairs, the turnstiles: audio's
+            // train sound is the cue, then the street fills a beat later; the rest go elsewhere underground)
             this.exits.push({ st: st.id, n: Math.min(8, Math.round(alight / 6)), t: S.t });
           }
         }
@@ -260,12 +261,12 @@ export class Subway {
     }
     // riders coming up the stairs
     for (const ex of this.exits) {
-      if (ex.n <= 0 || S.t - ex.t < 8) continue;
-      if (S.rng.chance(dt * 0.6) && S.peds.length < S.maxPeds) {
+      if (ex.n <= 0 || S.t - ex.t < 20) continue;
+      if (S.rng.chance(dt * Math.max(0.6, ex.n / Math.max(4, 40 - (S.t - ex.t)))) && S.peds.length < S.maxPeds) {
         const st = this.stations[ex.st], e = st.entrances[S.rng.int(st.entrances.length)];
         // the top of the stairs is packed: they wait below a moment (no pile-up at the corner)
         let near = 0; S.pGrid.query(e.x, e.z, 3, (i) => { const q = S.peds[i]; if (q && q.alive && (q.x - e.x) ** 2 + (q.z - e.z) ** 2 < 9) near++; });
-        if (near >= 5) { ex.t = Math.max(ex.t, S.t - 52); continue; } // (keeps the batch alive a few more seconds)
+        if (near >= 5) { ex.t = Math.max(ex.t, S.t - 36); continue; } // (keeps the batch alive a few more seconds)
         S.spawnPedAt(e.x, e.z, 'subwayExit'); ex.n--;
       }
     }

@@ -158,6 +158,12 @@ export interface SimCore {
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
+  gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
+  /** storefront spot -> shop bay id (setShopBays) */
+  shopBay?: (spot: number) => string | undefined;
+  /** park.ts: someone walking in to a bench got there */
+  benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
