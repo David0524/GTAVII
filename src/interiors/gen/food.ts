@@ -11,6 +11,8 @@ import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
 
 export type Side = 'x0' | 'x1' | 'z1';
+/** where counterRun put a diner's griddle (world x, z), for the grease dressing */
+const grillAt = new WeakMap<ShopShell, [number, number]>();
 /** Frame on a wall: frame x runs along the wall, frame z points into the wall; `depth` from the wall. */
 export function wallFrame(s: ShopShell, side: Side, along: number, depth: number): Frame {
   if (side === 'z1') return { x: s.x0 + along, z: s.z1 - depth, yaw: 0 };
@@ -59,7 +61,7 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.5, 0.55, M.glass, { glass: true }); for (const y of [0.05, 0.27]) for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.15 + q * 0.3, topY + y, 0.3, 0.12, 0.05, tint(M.paper, r.pick(['#c99a5a', '#b04a3a', '#e0c9a0'])), 10); }, 0.9);
     place((f) => { P.pbox(k, f, 0, topY, 0.15, 0.3, topY + 0.45, 0.45, M.chrome); for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.05 + q * 0.1, topY + 0.15, 0.08, 0.035, 0.18, M.steel, 6); }, 0.3);
     place((f) => { P.pbox(k, f, 0, topY, 0.15, 0.35, topY + 0.2, 0.4, M.chrome); }, 0.35);
-    place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.04, 0.55, M.black); P.pbox(k, f, 0, topY + 0.04, 0.05, 0.9, topY + 0.06, 0.55, M.steel); }, 0.9);
+    place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.04, 0.55, M.black); P.pbox(k, f, 0, topY + 0.04, 0.05, 0.9, topY + 0.06, 0.55, M.steel); grillAt.set(s, P.toWorld(f, 0.45, 0.3)); }, 0.9);   // the griddle (dinerDress puts its grease here)
     // menu board with changeable letters
     const mf = wallFrame(s, side, along0 + len * 0.15, 0.04);
     { const [ax, az] = P.toWorld(mf, len * 0.35, -0.01); k.artSlot('menu', ax, 2.1, az, len * 0.7, 0.7, side === 'x1' ? -1 : 1, 0); }
@@ -93,14 +95,14 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
 
 export function genDiner(c: GenCtx, coffee = false) {
   const { k, r } = c;
-  const s = shopShell(c, coffee ? 'coffee_shop' : 'diner');
+  const s = shopShell(c, coffee ? 'coffee_shop' : 'diner', { ceil: c.era === 'modern' ? M.acoustic : M.tin });   // oversight 10 Dec: a diner of the era wants pressed tin (acoustic tile if modernised)
   shopLights(c, s, { kind: c.era === 'original' ? 'globe' : undefined });
   const W = s.x1 - s.x0;
   const doorLeft = s.doorX < (s.x0 + s.x1) / 2;
   const side: 'x0' | 'x1' = doorLeft ? 'x1' : 'x0';
   const zStart = s.z0 + 1.5, zEnd = s.z1 - (s.backCell === null ? 1.4 : 0.6);
   const seat = r.pick([M.vinylRed, M.vinylGreen, M.vinylBrown, M.vinylOrange]);
-  const formica = r.pick([M.formicaCream, M.formicaTeal, tint(M.formicaCream, '#c9c2b0')]), top = c.k.grade >= 3 ? M.enamelWhite /* linen (kept/pristine: Stouffer's, Schrafft's references) */ : formica;
+  const formica = r.pick([M.formicaCream, M.formicaTeal, tint(M.formicaCream, '#c9c2b0')]), top = c.k.grade >= 3 ? tint(M.formicaCream, '#e6dcc4', { p: 0 }) /* pale boomerang Formica (kept/pristine; oversight 10 Dec: plain white read as no material) */ : formica;
   const front = r.pick([M.formicaRed, M.steel, tint(M.formicaRed, '#7a4a2a'), M.subway]);
   counterRun(c, s, side, zStart, zEnd, { seat, top, front, backBar: 'diner' });
   dinerDress(c, s, side, zStart, zEnd);
@@ -155,14 +157,17 @@ function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
     else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray
   }
+  // elbows: worn, dulled patches on the counter top in front of each stool
+  for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) k.quad([cfx + sx * 0.18 - (sx > 0 ? 0.32 : 0), topY + 0.0015, z - 0.18], [0.32, 0, 0], [0, 0, 0.36], [0, 1, 0], { c: [1, 1, 1], pat: 30, p: 0.16, wear: 0, e: 0.32 } as never, { glass: true, tess: 99, uv0: [0, -0.18] });
   // a folded newspaper left on a stool
   { const i = Math.floor(h(9, 3) * Math.max(1, (zEnd - zStart - 0.75) / 0.6)), z = zStart + 0.45 + i * 0.6, sxs = cfx + sx * 0.42;
     k.box(sxs - 0.14, 0.725, z - 0.1, sxs + 0.14, 0.745, z + 0.1, tint(M.newsprint, '#d8d2c0'), { occlude: false }); }
   // the kick plate along the counter base is scuffed by a decade of shoes: a dull band where the chrome is kicked
   smokeStain(k, cfx, zEnd - 0.1, cfx, zStart + 0.1, sx, 0, 0.0, 0.3);
   // the grill wall: grease climbs the wall behind the grill (back bar) and glosses the floor in front of it
-  { const gz = zStart + (zEnd - zStart) * 0.62, bx = wallX + sx * 0.002;
+  { const g = grillAt.get(s), gz = g ? g[1] : zStart + (zEnd - zStart) * 0.62, bx = wallX + sx * 0.002;
     smokeStain(k, bx, gz - 0.9, bx, gz + 0.9, sx, 0, 0.95, 2.6);
+    { const H = s.H - 0.004, w = 1.6; k.quad([bx + sx * w, H, gz - 1.1], [0, 0, 2.2], [-sx * w, 0, 0], [0, -1, 0], { c: [1, 1, 1], pat: 32, p: w, wear: 0, e: 2.2 } as never, { glass: true, tess: 99 }); }   // grease film on the ceiling over the grill, heaviest at the wall
     k.quad([wallX + sx * (backD + 0.08), 0.0012, gz - 0.6], [sx * 0.6, 0, 0], [0, 0, 1.2], [0, 1, 0], { c: [1, 1, 1], pat: 31, p: 0.5, wear: 0, e: 0 } as never, { glass: true, tess: 99, uv0: [-0.3, -0.6] });   // greasy sheen on the tile
   }
   // a worn path down the customer aisle (stools to booths) and in from the door
