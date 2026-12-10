@@ -35,6 +35,7 @@ import { stationsFromNarrative } from './radio/narrative';
 import { DialogueSystem, runAudioSleepers, type Script } from './dialogue/dialogue';
 import { VoiceLibrary } from './dialogue/voiceLibrary';
 import { GrandCentral } from './world/grandCentral';
+import { Dogs } from './world/dogs';
 import { Rng } from './worklets/dsp';
 import { readChunk, type ChunkData } from '../shared/chunkFormat';
 import { REGION } from '../shared/geo';
@@ -92,6 +93,7 @@ export class AudioSystem {
   private useContent = true;
   private voiceLib: VoiceLibrary | null = null;
   private grandCentral: GrandCentral | null = null;
+  private dogs: Dogs | null = null;
   /** Which rendered speech set plays (eSpeak by default; Kokoro behind the flag until the user approves it). */
   readonly voiceSet: 'espeak' | 'kokoro';
   private ready: Promise<void>;
@@ -201,13 +203,14 @@ export class AudioSystem {
     await this.bank.init();
     await Promise.all(RESIDENT_GROUPS.map((g) => this.bank.loadGroup(g)));
     this.ambience = new Ambience(this.env, REGION, this.radio.system);
+    this.dogs = new Dogs(this.env, () => this.insideA >= 0.5);
     this.footsteps = new Footsteps(this.env, this.ambience.subway.gratings);
     this.gunfire = new Gunfire(this.env, (db) => this.mixer.hdr(db));
     if (this.gpBound) this.gunfire.bindGameplay(this.gpBound); // bound before load: combat events start now
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
     this.ambience.start(); this.vehicles.start();
-    if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); }
+    if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); this.dogs?.bindSim(this.sim as never); }
     this.loaded = true;
     this.loadStats.loadMs = performance.now() - t0;
   }
@@ -244,7 +247,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.dogs?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -433,7 +436,7 @@ export class AudioSystem {
   }
 
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
-  bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); } }
+  bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); this.dogs?.bindSim(sim as never); } }
 
   /**
    * Street vendor (docs/briefs/STREET_VENDORS.md): type from content/vendors.json ('hot_dog', 'nut_roaster',
@@ -580,7 +583,7 @@ export class AudioSystem {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
-      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
+      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, dogs: this.dogs ? { ...this.dogs.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
   }

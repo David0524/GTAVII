@@ -1328,6 +1328,14 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
   - interiors: name the waiting-room cell `interior.grand_central_waiting_room`. Today it's `gc_waiting_room`, so the engine passes the concourse id there.
   - narrative: PA copy (done, b7f65615).
 
+## Dogs on the leash (sim's dog walkers, oversight 2026-12-10)
+`src/audio/world/dogs.ts` reads sim's wildlife views (species `dog`, `leashedTo` its walker).
+- **Recordings:** CC0 only, each page's licence read: five barks from four dogs (`rec.dog.bark`) and a collar shaken twice (`rec.dog.tags`). Rows are in `docs/licenses/ASSETS.md`; licence-check passes. Built with the new `field-recordings.ts --build <dir> --only rec.dog`, which leaves the other families alone. 374 audio files.
+- **Tags:** jingle every 0.6–1.2 s from a walking dog within 12 m.
+- **Barks:** about one per dog per 90 s within 60 m, now and then a double. One bark at a time, at least 8 s apart. Each dog keeps one voice. Sim's `dogBark` replaces the guess when it's sent (requested).
+- **Never indoors.** The 'dogs' group loads when the first dog is within 80 m.
+- **`tools/audio/dog-check.ts`:** recordings load. A dog circling at 6 m: 57 jingles in 54 s. 1 guessed bark. The 100 m dog is ignored. Sim barks are voiced; none indoors.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

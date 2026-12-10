@@ -1302,5 +1302,148 @@
     "note": "distant traffic over a quiet city at night"
    }
   ]
+ },
+ "rec.dog.bark": {
+  "group": "dogs",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.dog.bark.0.webm",
+    "aac": "audio/rec/rec.dog.bark.0.m4a",
+    "bytesOpus": 6866,
+    "bytesAac": 9124,
+    "seconds": 0.51
+   },
+   {
+    "opus": "audio/rec/rec.dog.bark.1.webm",
+    "aac": "audio/rec/rec.dog.bark.1.m4a",
+    "bytesOpus": 6947,
+    "bytesAac": 9072,
+    "seconds": 0.51
+   },
+   {
+    "opus": "audio/rec/rec.dog.bark.2.webm",
+    "aac": "audio/rec/rec.dog.bark.2.m4a",
+    "bytesOpus": 6974,
+    "bytesAac": 9108,
+    "seconds": 0.51
+   },
+   {
+    "opus": "audio/rec/rec.dog.bark.3.webm",
+    "aac": "audio/rec/rec.dog.bark.3.m4a",
+    "bytesOpus": 7059,
+    "bytesAac": 9077,
+    "seconds": 0.51
+   },
+   {
+    "opus": "audio/rec/rec.dog.bark.4.webm",
+    "aac": "audio/rec/rec.dog.bark.4.m4a",
+    "bytesOpus": 7237,
+    "bytesAac": 9087,
+    "seconds": 0.51
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 698345,
+    "url": "https://freesound.org/people/Globofonia/sounds/698345/",
+    "author": "Globofonia",
+    "title": "Street Dog Barking",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      1.89,
+      2.4
+     ]
+    ],
+    "note": "one bark, medium dog"
+   },
+   {
+    "freesound": 772715,
+    "url": "https://freesound.org/people/SpinOpel/sounds/772715/",
+    "author": "SpinOpel",
+    "title": "Street dog barking",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      1.15,
+      1.66
+     ]
+    ],
+    "note": "one bark"
+   },
+   {
+    "freesound": 344955,
+    "url": "https://freesound.org/people/darranambler/sounds/344955/",
+    "author": "darranambler",
+    "title": "Dogs Barking",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      4.29,
+      4.8
+     ]
+    ],
+    "note": "one bark, a bigger dog"
+   },
+   {
+    "freesound": 638003,
+    "url": "https://freesound.org/people/Wax_vibe/sounds/638003/",
+    "author": "Wax_vibe",
+    "title": "Dog barking in the street.wav",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      0.41,
+      0.92
+     ],
+     [
+      2.36,
+      2.87
+     ]
+    ],
+    "note": "two barks, a small dog"
+   }
+  ]
+ },
+ "rec.dog.tags": {
+  "group": "dogs",
+  "kind": "oneshot",
+  "variants": [
+   {
+    "opus": "audio/rec/rec.dog.tags.0.webm",
+    "aac": "audio/rec/rec.dog.tags.0.m4a",
+    "bytesOpus": 7831,
+    "bytesAac": 8662,
+    "seconds": 0.47
+   },
+   {
+    "opus": "audio/rec/rec.dog.tags.1.webm",
+    "aac": "audio/rec/rec.dog.tags.1.m4a",
+    "bytesOpus": 7551,
+    "bytesAac": 8666,
+    "seconds": 0.47
+   }
+  ],
+  "sources": [
+   {
+    "freesound": 611827,
+    "url": "https://freesound.org/people/AKFeniks/sounds/611827/",
+    "author": "AKFeniks",
+    "title": "Dog Collar Jingling.mp3",
+    "licence": "CC0 1.0",
+    "excerpts": [
+     [
+      3.33,
+      3.8
+     ],
+     [
+      12.39,
+      12.86
+     ]
+    ],
+    "note": "a collar and tags, two shakes"
+   }
+  ]
  }
 }
