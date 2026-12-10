@@ -38,6 +38,7 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
+import { artCardTexture } from '../runtime/artCards';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -379,15 +380,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   const fit = (txt: string, maxW: number, px: number, face: string) => { g.font = `${face.replace('PX', String(Math.round(px)))}`; const w = g.measureText(txt).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
   g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'top';
   const lines = t.lines ?? [];
-  if (t.kind === 'letterboard') {   // grooved black felt, white push-in letters a hair crooked, the odd letter missing
-    g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let y = 0; y < H; y += H / 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    const rows = [t.title, '', ...lines], lh = H / (rows.length + 1), px = Math.min(lh * 0.62, (W * 0.9) / Math.max(...rows.map((r) => r.length)) / 0.62);
-    g.font = `bold ${Math.round(px)}px "Helvetica Neue", Helvetica, Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    let hsh = 48271 * 977; const rnd = () => { hsh = (hsh * 16807) % 2147483647; return hsh / 2147483647; }; for (let q = 0; q < 8; q++) rnd();   // warmed up: the first draws of a small seed sit near 0
-    rows.forEach((row, ri) => { const y = lh * (ri + 1), x0 = ri === 0 ? (W - g.measureText(row).width) / 2 : W * 0.05; let x = x0;
-      for (const ch of row) { const w = g.measureText(ch).width; if (ch !== ' ' && (ri === 0 || x === x0 || rnd() > 0.006)) { g.save(); g.translate(x + w / 2, y + (rnd() - 0.5) * px * 0.08); g.rotate((rnd() - 0.5) * 0.08); g.fillStyle = '#eceae2'; g.fillText(ch, -w / 2, 0); g.restore(); } x += w * 1.02; } });
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
-  }
+  if (t.kind === 'letterboard') return artCardTexture(Object.keys(ART_TEXT).find((k) => ART_TEXT[k] === t)!, aspect)!;   // the runtime renderer (runtime/artCards.ts): the gallery shows exactly what the game draws
   if (t.kind === 'wanted') {
     fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
     const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
