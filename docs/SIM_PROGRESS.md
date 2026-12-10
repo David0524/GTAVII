@@ -1021,6 +1021,73 @@ RDR2's Saint Denis adds window-shopping stops and conversations that form betwee
 not the stops yet. GTA VI's crowds are denser, with more cross-traffic in and out of doorways. Doors here already
 take people in and out (doors.ts), but rarely on a plain block like W 22nd.
 
+## W 22nd St at 15:00: the empty frame, measured at the board's camera
+
+Oversight's frame at W 22nd and 5th Ave (cam −116.3, 47.2, yaw −96°, Friday in June, 15:00) showed nobody at t and
+three people at t+6 s, with no moving cars. That was three separate problems, each measured at this camera.
+
+**1. People: simulated, but not drawn yet.** In the browser build (High, 400 people), after 4 min at this view:
+- 200–203 sim people are inside the camera frustum. Within 60 m: 36, of which 24–26 are in the frustum (14–20 within 30 m).
+- The crowd renderer drew **0** instances for the first seconds after load: the mid/far stand-in templates are still
+  baking, and until then only the near ring of 8–10 full Characters is visible. Ten seconds later it draws 198–200
+  instances in 42–44 meshes. There is no cap or pool limit below the sim count.
+- The empty "t" frame was taken in that window. The new capture polls `crowdInstancesDrawn` before shooting. In the game,
+  the first seconds after a load or teleport can show only the near ring (characters: bake before reveal).
+
+**2. Density against the hour profile.** 15:00 is 0.85 of the peak hour profile, so the pool target is 340 of 400,
+and the sim holds 340. At this camera, 120–240 s after arrival:
+- 0.29 people per sidewalk metre within 60 m (about 33 people) and 0.24 within 120 m.
+- The design fill is 0.45 × 0.85 = 0.38, so the 150 m field holds 63–76% of it: pool-limited, not empty.
+- About one person every 3.5 m of sidewalk is a plausible figure for a Ladies' Mile side street in 1974. By then the
+  district's shopping had moved uptown, and a Fifth Avenue peak runs about 0.8 per metre.
+- Weighting spawns harder toward the view (cone 1.4 → 1.8) did not raise the near count: walkers never spawn in view
+  inside the fade distance, so the near field fills only by walking in. Reverted.
+- **Found:** the walk graph has **no north sidewalk on W 22nd** between 6th Ave and Broadway (286 m). Both corner nodes
+  on that side sit inside the cross streets' roadway raster, at skewed junctions, so the validator drops the whole edge.
+  Moving bad corners up to 4 m did not reach good ground and destabilised door traffic, so that change is reverted.
+  It is the next pipeline item. In this framing the far side is mostly hidden behind parked trucks anyway.
+
+**3. No cars: the lane graph pruned the block.** `tools/pipeline/lanes.ts` keeps only the strongly connected road
+network. The cluster at the southern playable edge (W 22nd east of 6th Ave, 5th Ave below 23rd, E 22nd, Broadway near
+23rd) drains out of the map and has no way back in, so the prune treated it as a sink and deleted it. That left no lane,
+and so no kerb for parked cars, within 40 m of this camera.
+- **Fix:** any lane group ending within 60 m of the playable edge and reachable from the kept network is now an
+  **exit**, as the annex edge already was. Groups feeding those exits are revived too.
+- Result: 873 lanes (was 841), 20 exit lanes, 39 dropped (was 71).
+- At this camera now: 7.9 cars on average on W 22nd's lane in view, 21 different cars in 4 min, and 68 parked
+  cars within 150 m (24 in the frustum).
+- The sim already drives a car straight past the end of an exit lane and removes it at the edge. The headless
+  off-lane check now measures from the extended last segment there.
+
+**Tests touched by the new graph, fixed rather than loosened:**
+- **The test's scripted car ran every red light.** Its loop now crosses the reconnected junctions, so it collected
+  near-miss honks: 13–15 a minute against a cap of 12. It now stops at red and yellow like a driver, and horns are at
+  9.7–9.9.
+- **The PIT test passed on one lucky contact in 6 chases.** The target ran every light and went 0 → 11 m/s in a frame,
+  so the unit was never 8–22 m behind a fast target.
+  - The target now stops at lights and pulls away at 3 m/s². PIT chases run in light traffic (20 cars), so they test
+    the manoeuvre rather than the queues.
+  - In the sim, a ram may now start from 5 m behind, not 8: a unit right on his bumper goes for the quarter too.
+  - The closing speed scales with distance, 3–7 m/s, so a try from 22 m lands inside its 4 s window. Before, it timed
+    out at 3 m/s.
+- **A walker rounding a corner snapped 2.4 m sideways onto the standing player.** This was found by the corner test
+  on seed 7, at 0.21 m against a floor of 0.3.
+  - Cause: the player's body push reads the people grid from before the step, so the push missed the walker.
+  - It now queries 3 m wider, for the player only, and also moves people stepping off a crosswalk onto his corner.
+
+**Re-shot board:** `docs/w22_1500_reshot_0.jpg` and `docs/w22_1500_reshot_1.jpg`, 6 s apart. They show taxis, a
+moving box truck and parked cars along both kerbs. On the near sidewalk there are 12–15 people at 2–60 m, including
+two passing the camera, with more figures toward 5th Ave.
+
+**vs GTA V / VI / RDR2.**
+- **GTA V's road network** has no dead blocks at the map edge: every street is driven, because traffic paths are
+  authored, not derived. Ours is derived from OSM, so the edge needed an explicit exit rule. It now matches.
+- **Crowd reveal:** GTA V hides LOD swaps behind distance and never shows an empty street after a load, because the
+  population is streamed in before the fade-in. Ours must bake crowd templates before the reveal (characters).
+- **Density:** GTA VI's trailer streets look like about 0.4–0.6 people per metre, and ours is 0.29. RDR2's Saint Denis
+  runs about 0.2–0.3 and feels busy because people stop, talk and shop. Windows, groups and the missing north sidewalk
+  are the next levers.
+
 ## Street-crowd lag: measured at peak, then LOD
 
 Oversight asked for numbers rather than guesses: sim, traffic and crowd cost per frame at the busiest hour and spot,

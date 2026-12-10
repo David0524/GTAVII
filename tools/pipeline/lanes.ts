@@ -593,6 +593,8 @@ for (const s of sideEdge) { s[0] = -1; s[1] = -1; }
 walkEdges.forEach((e, i) => { if (e.kind === WalkKind.Sidewalk) sideEdge[e.owner][e.side === 1 ? 0 : 1] = i; });
 for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b; walkEdges[b].opposite = a; }
 
+/** how near the playable edge an exit lane may end (the sim removes a car driving on past it) */
+const EDGE_EXIT = 60;
 // ------------------------------------------------------------------ 9. SCC pruning of the traffic graph
 // Pruned at lane-GROUP level (vehicles can change lanes within a group), then every lane in a
 // surviving group gets at least one exit into a surviving group (copied from a sibling lane).
@@ -644,14 +646,26 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
     if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
     gAlive[g] = true; entries++;
   }
-  for (let rep = 0; rep < 3; rep++) for (let g = 0; g < G; g++) {
-    if (gAlive[g]) continue;
-    const pts = links[groupLanes[g][0]].pts, ex = pts[pts.length - 2], ez = pts[pts.length - 1];
-    if (!annex(ex, ez) || edgeDistance(ex, ez) > 45) continue;
-    // reached from the kept network
-    if (!links.some((c, ci) => c.kind !== LinkKind.Lane && tgtGroup(ci) === g && gAlive[links[srcOf.get(ci)!].group])) continue;
-    gAlive[g] = true; exitGroup.add(g); exitsN++;
+  // exits off the playable edge anywhere (not only the annex): the blocks along the edge would otherwise all be pruned
+  // as a sink (W 22nd St between 6th and 5th Ave, 5th Ave below 23rd, E 22nd: the street in front of the Madison Sq
+  // spawn had no traffic at all); then the groups that feed them, reached from the kept network
+  const reached = (g: number) => links.some((c, ci) => c.kind !== LinkKind.Lane && tgtGroup(ci) === g && gAlive[links[srcOf.get(ci)!].group]);
+  let feeders = 0;
+  for (let rep = 0; rep < 4; rep++) {
+    for (let g = 0; g < G; g++) {
+      if (gAlive[g]) continue;
+      const pts = links[groupLanes[g][0]].pts, ex = pts[pts.length - 2], ez = pts[pts.length - 1];
+      if (edgeDistance(ex, ez) > (annex(ex, ez) ? 45 : EDGE_EXIT)) continue;
+      if (!reached(g)) continue;
+      gAlive[g] = true; exitGroup.add(g); exitsN++;
+    }
+    for (let g = 0; g < G; g++) {
+      if (gAlive[g] || !reached(g)) continue;
+      if (!groupLanes[g].some((l) => links[l].next.some((c) => gAlive[tgtGroup(c)]))) continue;
+      gAlive[g] = true; feeders++;
+    }
   }
+  if (outer === 0) log(`edge exits feeders revived: ${feeders}`);
   if (outer === 0) log(`edge entries revived: ${entries}; annex exits: ${exitsN}`);
   // exits for every lane of a surviving group; a group where some lane can't get one is dropped and we re-prune
   let killed = 0;
@@ -683,7 +697,7 @@ for (const [a, b] of sideEdge) if (a >= 0 && b >= 0) { walkEdges[a].opposite = b
   log(`SCC prune: ${links.length} -> ${kept.length} links (${kept.filter((l) => l.kind === LinkKind.Lane).length} lanes; ${added} exits added)`);
   links = kept;
   const deadEnds = links.filter((l) => l.kind === LinkKind.Lane && !l.next.length);
-  const bad = deadEnds.filter((l) => { const p = l.pts, x = p[p.length - 2], z = p[p.length - 1]; return !annex(x, z) || edgeDistance(x, z) > 45; });
+  const bad = deadEnds.filter((l) => { const p = l.pts, x = p[p.length - 2], z = p[p.length - 1]; return edgeDistance(x, z) > (annex(x, z) ? 45 : EDGE_EXIT); });
   if (bad.length) throw new Error(`${bad.length} lanes without exits after pruning`);
   if (deadEnds.length) log(`exit lanes (off the annex edge): ${deadEnds.length}`);
 }

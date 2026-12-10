@@ -134,9 +134,11 @@ export function separatePeds(S: SimCore, parity = -1) {
   for (const a of S.actors) {
     if (a.kind !== 'player') continue;
     const R = a.radius + 0.3;
-    S.pGrid.query(a.x, a.z, R + 0.5, (i) => {
+    S.pGrid.query(a.x, a.z, R + 3, (i) => { // (the grid is from before this step's moves: wide enough for a walker who rounded a corner onto him)
       const p = S.peds[i];
-      if (!p || !p.alive || FIXED.has(p.state) || p.cop2 || p.onRoad) return;
+      if (!p || !p.alive || FIXED.has(p.state) || p.cop2) return;
+      // (in the road, not pushed about; except stepping up off a crosswalk onto the corner he stands on)
+      if (p.onRoad && !(net.g.walkEdges[p.edge]?.kind === WalkKind.Crosswalk && Math.min(p.s, net.walkLen[p.edge] - p.s) < 1.2)) return;
       let dx = p.x - a.x, dz = p.z - a.z, d = hyp(dx, dz);
       if (d >= R) return;
       if (d < 1e-4) { const t = (p.id * 2.399) % (Math.PI * 2); dx = Math.cos(t); dz = Math.sin(t); d = 1e-4; } else { dx /= d; dz /= d; }

@@ -167,9 +167,9 @@ function sampleLane(pts: ArrayLike<number>, cum: ArrayLike<number>, s: number, o
 
 // ------------------------------------------------------------------ PIT ("ram" goal)
 /**
- * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 8-22 m ahead on roughly the same line,
+ * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 5-22 m ahead on roughly the same line,
  * and nothing else is between, it leaves its lane and drives for the target's rear quarter (state `ramming`),
- * closing >= 3 m/s, angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
+ * closing 3-7 m/s (by distance), angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
  * (gameplay classifies pit / tbone / shunt; the spin is physics); then it rejoins the nearest lane. Gives up after
  * 4 s, or if anything else gets in the way. One try per 10 s.
  */
@@ -181,7 +181,7 @@ export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
   const tx = a.vx / sp, tz = a.vz / sp, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   if (tx * fx + tz * fz < 0.75) return false; // same way
   const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = rx * fz - rz * fx;
-  if (ahead < 8 || ahead > 22 || Math.abs(side) > 4) return false;
+  if (ahead < 5 || ahead > 22 || Math.abs(side) > 4) return false; // (from 5 m: a unit right on his bumper goes for the quarter too)
   if (blocked(S, v, a.x, a.z, target)) { c.ramCd = S.t + 2; return false; }
   c.ramCd = S.t + 10;
   occRemoveV(S, v);
@@ -237,7 +237,8 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
   let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
   v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-  v.v = Math.min(sp + 5, Math.max(v.v, sp + 3));
+  const close = Math.max(3, Math.min(7, d / 3)); // (closing 3-7 m/s by distance: from 22 m back it lands inside the 4 s try)
+  v.v = Math.min(sp + close + 2, Math.max(v.v, sp + close));
   // anything else in the way: abort
   if (blocked(S, v, v.x + fx * 6, v.z + fz * 6, R.target)) return end('blocked');
   v.x += fx * v.v * dt; v.z += fz * v.v * dt;
