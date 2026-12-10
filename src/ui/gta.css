@@ -800,3 +800,15 @@ body:not(.touch) .u-slips .sl-hand { font-size: max(24px, 3vh); } body:not(.touc
 body:not(.touch) .u-slips dd { font-size: max(21px, 2.5vh); } body:not(.touch) .u-slips .sl-type { font-size: max(18px, 2.1vh); } body:not(.touch) .u-slips .sl-print { font-size: max(13px, 1.5vh); }
 .u-slips .sl-service .sl-print { padding-right: 110px; } .u-slips .sl-stamp { top: 10px; right: 14px; }
 body:not(.touch) .u-slips .sl-foot { font-size: max(15px, 1.8vh); } body:not(.touch) .u-slips .sl-foot .u-btn { font-size: max(15px, 1.8vh); min-height: max(40px, 4.4vh); padding: 0 20px; }
+/* the slips as paper (oversight): a fibre grain over each sheet, ink that sits in the paper (a hair of bleed), the pink
+   pad's carbon showing a fraction off its line, and the service stamp inked unevenly. No chrome on the paper itself. */
+.u-slips .sl-paper { position: relative; }
+.u-slips .sl-paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .34  0 0 0 .22 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+    radial-gradient(120% 90% at 30% 20%, transparent 55%, rgba(90,70,40,.12)); }
+.u-slips .sl-hand, .u-slips dd { text-shadow: 0 0 .6px rgba(29,42,85,.55); }
+.u-slips .sl-desk .sl-hand, .u-slips .sl-desk dd { text-shadow: 0 0 .6px rgba(29,42,85,.55), .8px 1.2px 0 rgba(29,42,85,.16); } /* the carbon under the top sheet */
+.u-slips .sl-type { text-shadow: 0 0 .5px rgba(0,0,0,.6), .4px 0 0 rgba(0,0,0,.2); letter-spacing: .01em; }
+.u-slips .sl-stamp { background: none; -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0,0,0,.55) 80%), linear-gradient(90deg, #000 70%, rgba(0,0,0,.6)); mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0,0,0,.55) 80%); }
+.u-slips .sl-underDoor { box-shadow: 0 10px 26px rgba(0,0,0,.5); background: linear-gradient(170deg, #efe9da, #e2d9c3); }
+.u-slips .sl-underDoor .sl-hand { color: #1b1b1b; text-shadow: 0 0 .8px rgba(0,0,0,.5); }

@@ -18,11 +18,12 @@ await withServer(async (base) => {
       await steps(page); await page.waitForTimeout(500);
       await page.screenshot({ path: path.join(OUT, `${n}_${name}.png`) }); await ctx.close();
     };
-    const tap = async (p: import('playwright').Page, sel: string) => { const l = p.locator(sel).first(); if (touch) await l.tap(); else await l.click(); };
+    const tap = async (p: import('playwright').Page, sel: string) => { const l = sel.includes('nth=') ? p.locator(sel) : p.locator(sel).first(); if (touch) await l.tap(); else await l.click(); };
     await run('1_booth', 'booth=1');
     await run('2_contact', 'booth=1', async (p) => tap(p, '.bd-row[data-k="c"]'));
     await run('3_ringing', 'booth=1', async (p) => { await tap(p, '.bd-row[data-k="c"]'); await tap(p, '.bd-call'); await p.waitForTimeout(300); });
     await run('4_answered', 'booth=1', async (p) => { await tap(p, '.bd-row[data-k="c"]'); await tap(p, '.bd-call'); await p.waitForTimeout(2200); });
+    await run('4b_rangout', 'booth=1', async (p) => { await tap(p, '.bd-row[data-k="c"] >> nth=1'); await p.locator('.bd-call').first().click(); await p.waitForTimeout(2200); });
     await run('5_callin', 'booth=1', async (p) => { await tap(p, '.bd-ch'); await p.waitForTimeout(2200); });
     await run('6_wanted', 'booth=wanted');
     for (const s of ['desk', 'service', 'office', 'underDoor']) await run(`7_slip_${s}`, `slip=${s}`);
