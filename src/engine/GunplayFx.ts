@@ -226,8 +226,20 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
   // dropped guns are drawn by GroundItems (with every other pickup)
 
   let emitT = 0, t = 0;
+  /** shared warm-up (render/warmup.ts; perf 2026-12-10: fx-decals linked in 451 ms on first sight in the Low intro): one
+   *  proxy per FX material, same geometry, material and object type as the live meshes, so the pipelines are built
+   *  under the veil. Returns the disposer. */
+  const warmup = (wg: THREE.Group) => {
+    const made: THREE.Object3D[] = [];
+    for (const m of [dust.mesh, glow.mesh, decals.mesh]) { const p = new THREE.InstancedMesh(m.geometry, m.material, 1); p.frustumCulled = false; p.renderOrder = m.renderOrder; made.push(p); }
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0]), 3));
+    const ln = new THREE.LineSegments(lg, trMat); ln.frustumCulled = false; made.push(ln);
+    wg.add(...made);
+    return () => { for (const o of made) o.removeFromParent(); lg.dispose(); };
+  };
   return {
     object: group,
+    warmup,
     get counts() { return { dust: dust.count, glow: glow.count, decals: decals.count, geysers: geysers.size, fires: g.fire?.fires.size ?? 0 }; },
     update(dt: number) {
       t += dt;

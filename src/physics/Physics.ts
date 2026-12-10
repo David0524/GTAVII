@@ -59,7 +59,7 @@ export class Physics {
   private acc = 0;
   private chunks = new Map<string, ChunkRec>();
   /** Collider builds waiting for pump(): one entry per chunk, consumed piece by piece (perf baseline #5). */
-  private queue: { c: ChunkRec; pieces: (() => RAPIER.Collider)[]; done: RAPIER.Collider[] }[] = [];
+  private queue: { c: ChunkRec; pieces: (() => RAPIER.Collider)[] | null; done: RAPIER.Collider[] }[] = [];
   /** Triangles per trimesh piece: small enough that one Rapier BVH build stays well under the frame budget. */
   static PIECE_TRIS = 6000;
   /** recent piece build times (ms), for the perf report */
@@ -125,20 +125,21 @@ export class Physics {
 
   /** Queue colliders for chunks in range (nearest first) and drop far ones. Call a few times per second; the builds
    *  themselves run in pump(). Chunks within `nowR` of the focus are built at once, whatever the budget, so the
-   *  player can never stand on ground whose collider is still queued. */
+   *  player can never stand on ground whose collider is still queued (nowR 0: nothing at once; the caller's readyAround
+   *  gate holds the player instead, as while a spawn waits). */
   sync(x: number, z: number, chunkSize: number, nowR = 40) {
     const list = [...this.chunks.values()].map((c) => {
       const dx = Math.max(Math.abs(x - c.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.oz) - chunkSize / 2, 0);
       return { c, d: Math.hypot(dx, dz) };
     }).sort((a, b) => a.d - b.d);
     for (const { c, d } of list) {
-      if (d <= this.radius && !c.colliders && !c.queued) { this.compact(c); this.queue.push({ c, pieces: this.pieces(c), done: [] }); c.queued = true; }
+      if (d <= this.radius && !c.colliders && !c.queued) { this.queue.push({ c, pieces: null, done: [] }); c.queued = true; }   // compacted and split in finish(), inside the budget
       else if (d > this.radius + 120) { if (c.colliders) { this.drop(c.colliders); c.colliders = null; } if (c.queued) this.unqueue(c); }
     }
     // nearest first
     const dist = new Map(list.map((e) => [e.c, e.d]));
     this.queue.sort((a, b) => (dist.get(a.c) ?? 1e9) - (dist.get(b.c) ?? 1e9));
-    for (const j of [...this.queue]) if ((dist.get(j.c) ?? 1e9) <= nowR) this.finish(j, Infinity);
+    if (nowR > 0) for (const j of [...this.queue]) if ((dist.get(j.c) ?? 1e9) <= nowR) this.finish(j, Infinity);
     this.syncPosts(x, z);
     this.count();
   }
@@ -154,10 +155,11 @@ export class Physics {
     this.count();
   }
   /** Work through one queued chunk for up to `ms`; installs its colliders when the last piece is built. */
-  private finish(j: { c: ChunkRec; pieces: (() => RAPIER.Collider)[]; done: RAPIER.Collider[] }, ms: number) {
+  private finish(j: { c: ChunkRec; pieces: (() => RAPIER.Collider)[] | null; done: RAPIER.Collider[] }, ms: number) {
     const t0 = performance.now();
-    do { const f = j.pieces.shift(); if (f) { const p0 = performance.now(); j.done.push(f()); const pm = performance.now() - p0; this.stats.maxPieceMs = Math.max(this.stats.maxPieceMs, pm); this.pieceMs.push(pm); if (this.pieceMs.length > 400) this.pieceMs.shift(); } } while (j.pieces.length && performance.now() - t0 < ms);
-    if (j.pieces.length) return;
+    if (!j.pieces) { this.compact(j.c); j.pieces = this.pieces(j.c); if (performance.now() - t0 >= ms && j.pieces.length) return; }
+    do { const f = j.pieces!.shift(); if (f) { const p0 = performance.now(); j.done.push(f()); const pm = performance.now() - p0; this.stats.maxPieceMs = Math.max(this.stats.maxPieceMs, pm); this.pieceMs.push(pm); if (this.pieceMs.length > 400) this.pieceMs.shift(); } } while (j.pieces!.length && performance.now() - t0 < ms);
+    if (j.pieces!.length) return;
     j.c.colliders = j.done; j.c.queued = false;
     const i = this.queue.indexOf(j); if (i >= 0) this.queue.splice(i, 1);
   }

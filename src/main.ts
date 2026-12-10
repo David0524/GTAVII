@@ -1316,9 +1316,12 @@ async function main() {
     prof.mark('atmosphere+env');
 
     // physics colliders stream around the player; the player waits until the ground under it exists
-    if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize); syncT = 0.2; }
-    // collider builds in slices (perf baseline #5): 4 ms a frame in play, more while the spawn waits on them
-    physics.pump(player.active ? 4 : 24);
+    // collider builds in slices (perf baseline #5, remeasure 2026-12-10): 4 ms a frame in play and in a car (the car
+    // parks player.active, which had it pumping 24 ms a frame for the whole drive), 8 ms while a spawn waits on them.
+    // While it waits, the readyAround gate holds the player, so sync builds nothing at once (nowR 0): no 110 ms task
+    const spawnWait = !player.active && !driving?.driving;
+    if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize, spawnWait ? 0 : 40); syncT = 0.2; }
+    physics.pump(spawnWait ? 8 : 4);
     if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
     if (player.active && ui.state === 'play') loadReport.mark('playable'); // first frame with control (after any intro cutscene)
 
@@ -1518,7 +1521,7 @@ async function main() {
     }
     prof.mark('missions+companions+parked');
     guard.run('combatants', () => combatants?.update(dt));
-    if (!gunFx && gp) gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel });
+    if (!gunFx && gp) { gunFx = createGunplayFx({ scene, camera: () => camera, gameplay: gp.g as never, quality: quality.name, ground: surfaceAt, daylight: () => 1 - lightsOnLevel }); const fx = gunFx; registerWarmup('gunplay-fx', (g) => fx.warmup(g)); }
     guard.run('gun fx', () => gunFx?.update(dt));
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());

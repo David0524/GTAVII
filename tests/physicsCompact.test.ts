@@ -22,3 +22,19 @@ test('pieces split at the triangle budget with 16-bit indices, and collapsed tri
   const r = compactPieces(pos, [0, 1, 2, 0, 1, 3], 0, 0, 6000);
   assert.equal(r[0].i.length, 3);
 });
+
+test('sync with nowR 0 builds nothing at once; pump compacts, builds, and frees the render parts for World', async () => {
+  const { Physics } = await import('../src/physics/Physics');
+  const p = await Physics.create();
+  const g = new THREE.BoxGeometry(20, 2, 20).translate(0, -1, 0);
+  p.addChunk({ key: '0_0', ox: 0, oz: 0, parts: [g] });
+  p.sync(0, 0, 200, 0);
+  assert.equal(p.stats.colliders, 0); assert.equal(p.readyAround(0, 0, 200), false);
+  for (let k = 0; k < 20 && !p.readyAround(0, 0, 200); k++) p.pump(8);
+  assert.equal(p.readyAround(0, 0, 200), true);
+  assert.equal(g.userData.physicsCopied, true);
+  p.world.step();   // Rapier's query structure updates on a step
+  assert.ok(Math.abs(p.ray(0, 5, 0, 0, -1, 0, 10)! - 5) < 1e-3);   // the reused ray, against a collider whose JS shape was cleared
+  p.sync(0, 0, 200, 40);   // default path: nothing left to build, the ray still hits
+  assert.ok(Math.abs(p.ray(3, 5, 3, 0, -1, 0, 10)! - 5) < 1e-3);
+});
