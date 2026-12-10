@@ -55,7 +55,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   let heroStats: unknown = null;
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
-    heroStats = await page.evaluate((id) => (window as any).__EXT.install(id), board.building);
+    heroStats = await page.evaluate(`window.__EXT.install(${JSON.stringify(board.building)}, ${q.quality === 'ultra' ? 0 : q.quality === 'high' ? 1 : 2})`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());
@@ -92,10 +92,10 @@ async function main() {
   page.setDefaultTimeout(600_000);
   const cam = look(board.from, board.to);
   const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
-  for (const time of board.times) for (const tier of ['high', 'ultra'] as const) {
+  for (const time of board.times) for (const tier of ['low', 'high', 'ultra'] as const) {
     const q: Record<string, string> = { quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
     const file = path.join(SCRATCH, `${boardId}_${tier}_${time.replace(':', '')}.jpg`);
-    const s = await shot(page, port, q, tier === 'ultra', injector, file, board.weather?.[time]);
+    const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
     report.push({ tier, time, ...s });
     tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
     console.log(tier, time, s.backend, `avg ${s.avg.toFixed(1)} ms`, `draws ${s.drawCalls}`, `tris ${s.triangles}`, JSON.stringify(s.hero));
@@ -104,7 +104,7 @@ async function main() {
   try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
   // compose: rows = times, cols = HIGH | ULTRA
   const outFile = path.join(OUT, `${boardId}.jpg`);
-  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit' });
+  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
   fs.writeFileSync(path.join(OUT, `${boardId}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
   console.log('board →', path.relative(ROOT, outFile));
 }

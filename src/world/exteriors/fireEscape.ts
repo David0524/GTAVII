@@ -9,7 +9,7 @@
  */
 import type { Kit } from './kit';
 
-export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number) {
+export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, simple = false) {
   const D = 1.05, s0 = cx - width / 2, s1 = cx + width / 2, railH = 0.92, bal = 0.14;
   const t = 0.022; // baluster section
   k.grime = 0.85;
@@ -20,7 +20,7 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
     k.box('iron', s0, s1, y - 0.07, y, 0.02, 0.07, []);
     k.box('iron', s0, s0 + 0.05, y - 0.07, y, 0.02, D, []);
     k.box('iron', s1 - 0.05, s1, y - 0.07, y, 0.02, D, []);
-    for (let s = s0 + 0.08; s < s1 - 0.06; s += 0.065) k.box('iron', s, s + 0.012, y - 0.04, y, 0.07, D - 0.05, ['back', 'bottom']);
+    if (!simple) for (let s = s0 + 0.08; s < s1 - 0.06; s += 0.065) k.box('iron', s, s + 0.012, y - 0.04, y, 0.07, D - 0.05, ['back', 'bottom']);
     // brackets: diagonal struts from the wall below to the platform's front edge
     for (const s of [s0 + 0.15, s1 - 0.15]) k.bar('iron', [s, y - 0.75, 0.0], [s, y - 0.06, D - 0.1], 0.04);
     // railing: posts, top and mid rails on the three open sides
@@ -28,7 +28,7 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
       k.bar('iron', [a[0], y + railH, a[1]], [b[0], y + railH, b[1]], 0.035);
       k.bar('iron', [a[0], y + 0.15, a[1]], [b[0], y + 0.15, b[1]], 0.025);
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / bal));
-      for (let j = 0; j <= n; j++) { const u = j / n; const p: [number, number] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; k.bar('iron', [p[0], y, p[1]], [p[0], y + railH, p[1]], j === 0 || j === n ? 0.045 : t); }
+      for (let j = 0; j <= n; j += simple ? Math.max(1, n) : 1) { const u = j / n; const p: [number, number] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; k.bar('iron', [p[0], y, p[1]], [p[0], y + railH, p[1]], j === 0 || j === n ? 0.045 : t); }
     };
     rail([s0, D], [s1, D]); rail([s0, 0.05], [s0, D]); rail([s1, D], [s1, 0.05]);
     // stair up to the next platform, alternating direction, through a hatch near one end
@@ -40,7 +40,7 @@ export function fireEscape(k: Kit, cx: number, width: number, levels: number[], 
       k.bar('iron', [sA, yA, dIn], [sB, yB, dIn], 0.05);
       k.bar('iron', [sA, yA, dOut], [sB, yB, dOut], 0.05);
       const steps = Math.max(6, Math.round((yB - yA) / 0.22));
-      for (let j = 1; j < steps; j++) {
+      for (let j = 1; j < steps; j += simple ? 2 : 1) {
         const u = j / steps, s = sA + (sB - sA) * u, yy = yA + (yB - yA) * u;
         k.box('iron', Math.min(s, s + 0.16 * dir), Math.max(s, s + 0.16 * dir), yy - 0.02, yy, dIn, dOut, []);
       }

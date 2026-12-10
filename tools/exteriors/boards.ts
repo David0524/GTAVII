@@ -3,29 +3,37 @@ export interface Board { title: string; building: string; from: number[]; to: nu
 export const BOARDS: Record<string, Board> = {
   /** Board 1: the Western Union Building (186 Fifth Ave, SW corner of 5th & 23rd) from across 23rd St, street level. */
   wu_facade: {
-    title: 'Exteriors board 1: Western Union Building, 186 Fifth Ave (5th & 23rd), street level. HIGH (left) vs ULTRA (right)',
+    title: 'Exteriors board 1: Western Union Building, 186 Fifth Ave (5th & 23rd), street level. LOW | HIGH | ULTRA',
     building: 'wu186', from: [-22, 1.7, -33], to: [-44, 8.5, -16.3], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this corner: period loft facades, AC units, signs, grime', // sim=0: no crowd or traffic, so HIGH and ULTRA compare like for like
   },
   /** Board 1b: close at street level on the 23rd St face (window interiors, streaks, AC units, shopfront). */
   wu_close: {
-    title: 'Exteriors board 1b: Western Union Building, 23rd St face, close (8 m). HIGH (left) vs ULTRA (right)',
+    title: 'Exteriors board 1b: Western Union Building, 23rd St face, close (8 m). LOW | HIGH | ULTRA',
     building: 'wu186', from: [-41, 1.7, -27], to: [-47, 9.5, -16.3], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this corner: period loft facades, AC units, signs, grime',
   },
   /** Board 2: the Flatiron prow from the north, across 23rd St (engine's U3 "Flatiron prow close" camera). */
   flatiron_prow: {
-    title: 'Exteriors board 2: Flatiron Building prow from 23rd St (~40 m). HIGH (left) vs ULTRA (right)',
+    title: 'Exteriors board 2: Flatiron Building prow from 23rd St (~40 m). LOW | HIGH | ULTRA',
     building: 'flatiron', from: [9, 1.7, -52], to: [3, 26, 0], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this building: period street, signs, grime',
   },
   /** Board 3: 200 Fifth (Toy Center) from the 23rd St / Fifth Ave crossing. */
   f200_corner: {
-    title: 'Exteriors board 3: 200 Fifth Ave (Fifth Avenue Building / Toy Center) from 23rd & 5th. HIGH (left) vs ULTRA (right)',
+    title: 'Exteriors board 3: 200 Fifth Ave (Fifth Avenue Building / Toy Center) from 23rd & 5th. LOW | HIGH | ULTRA',
     building: 'f200', from: [-6, 1.7, -27], to: [-46, 18, -52], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this building: period street, signs, grime',
+  },
+  /** Board 2b: the canonical wedge. On the bisector of the Fifth Ave and Broadway fronts, ~70 m north of the nose
+   *  (Fifth Ave roadway near 25th St), so the 2 m prow faces the camera and both fronts recede. */
+  flatiron_wedge: {
+    title: 'Exteriors board 2b: Flatiron, the canonical wedge from the north (~70 m). LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [-16, 1.7, -84], to: [1, 32, 8], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', sim: '0', seed: '1974' },
+    ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, Aug 1973 (NARA). Not this building',
   },
 };

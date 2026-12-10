@@ -54,7 +54,7 @@ function collapseShell(T: any, rects: Rect[], topY: number, detailRects: Rect[])
   return { maxY, minY, collapsed, detailHidden, ys: [...new Set(ys)].sort((a, b) => a - b) };
 }
 
-async function install(id: string) {
+async function install(id: string, lod: 0 | 1 | 2 = 0) {
   const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL;
   const spec = HERO_BUILDINGS[id]; if (!spec) throw new Error(`no hero building ${id}`);
   const t0 = performance.now();
@@ -67,7 +67,7 @@ async function install(id: string) {
   if (!Number.isFinite(maxY)) throw new Error(`${id}: shell not streamed`);
   const oy = maxY - SHELL_HEIGHT[id] + 0.15; // road + sidewalk kerb height
   // a group (e.g. the Flatiron tower + its prow shop) shares the collapse and the base height; meshes are merged per material
-  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7 }));
+  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod }));
   const holes = parts.reduce((a, p) => a + p.holes, 0);
   const st = parts.reduce((a, p) => { const s2 = p.kit.stats(); return { tris: a.tris + s2.tris, verts: a.verts + s2.verts, materials: Math.max(a.materials, s2.materials) }; }, { tris: 0, verts: 0, materials: 0 });
   const arrays: Record<string, any> = {};
@@ -96,12 +96,12 @@ async function install(id: string) {
     g.setIndex(new THREE.BufferAttribute(a.index, 1));
     g.computeBoundingSphere();
     const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
-    const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn });
+    const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn, simpleGlass: lod === 2 });
     const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak', 'lettering'].includes(key); if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
     group.add(mesh);
   }
   T.scene.add(group);
-  const out = { id, oy: +oy.toFixed(2), shellTrisCollapsed: collapsed, holes, ...st, draws: group.children.length, texMB: +(Object.values(texBytes).reduce((a, b) => a + b, 0) / 1048576).toFixed(1), ms: Math.round(performance.now() - t0) };
+  const out = { id, lod, oy: +oy.toFixed(2), shellTrisCollapsed: collapsed, holes, ...st, draws: group.children.length, texMB: +(Object.values(texBytes).reduce((a, b) => a + b, 0) / 1048576).toFixed(1), ms: Math.round(performance.now() - t0) };
   console.log('[ext] installed', JSON.stringify(out));
   return out;
 }

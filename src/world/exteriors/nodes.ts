@@ -20,7 +20,7 @@ import type { ExtMat } from './materials';
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
-export interface ExtCtx { lampE: N; lightsOn: N }
+export interface ExtCtx { lampE: N; lightsOn: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx) {
   const T = THREE.TSL;
@@ -46,6 +46,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
 
   const m = new THREE.MeshStandardNodeMaterial({ side });
 
+  if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
+    const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49);
+    const V: N = normalize(positionWorld.sub(cameraPosition));
+    const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4])).mul(seed.mul(0.6).add(0.6));
+    m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
+    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(0.7).add(vec3(0.02, 0.02, 0.022)), sky, F);
+    return m;
+  }
   if (def.kind === 'window' || def.kind === 'shop') {
     const room = def.room!;
     const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49), halfW: N = vc.g, blindY: N = vc.b.mul(3);
@@ -92,8 +102,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
-    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
-    const Eamb: N = vec3(0.1, 0.105, 0.115).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
+    const Ein: N = warm.mul(float(isShop ? 1.6 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
+    const Eamb: N = vec3(0.05, 0.052, 0.058).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (!isShop) {
       // a table lamp's shade against the back wall in some lit rooms (bright, warm)

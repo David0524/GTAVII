@@ -69,6 +69,11 @@ function frameFor(f: FaceSpec, oy: number) {
 
 interface Hole { s0: number; s1: number; y0: number; y1: number; arch: boolean }
 
+/** Level of detail for the current build (set by buildHeroBuilding):
+ *  0 Ultra: everything; 1 High: reveals + glass, piers, oriels, courses, cornice without modillions, no sashes / AC /
+ *  carved panels / balusters; 2 Low (iPhone): massing only, glass flush on solid walls, no decals. */
+let LOD: 0 | 1 | 2 = 0;
+
 /** Wall plane with rectangular / round-arched holes, between y0 and y1, s0..s1. Holes must not overlap. */
 function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1: number, holes: Hole[], d = 0) {
   const hs = holes.filter((h) => h.s1 > s0 && h.s0 < s1).sort((a, b) => a.s0 - b.s0);
@@ -98,6 +103,14 @@ const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number
 /** Reveal (jambs, head/soffit, sill bed) + sash window + interior-mapped glass for one hole, set back `depth`. */
 function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress, floorY0: number) {
   const g0 = k.grime;
+  if (LOD === 2) {
+    // flush glass on the solid wall: the window grid, no reveal
+    const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
+    k.rgb = glassRGB(win.lit, win.seed, r2, 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
+    k.wall('glass', h.s0, h.s1, h.y0, h.y1, 0.015);
+    if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
+    k.rgb = null; k.uvMap = null; return;
+  }
   const inset = depth; // glass plane
   // jambs: darker toward the back (contact occlusion the GTAO pass refines)
   k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -inset], [h.s0, h.y1, -inset], [h.s0, h.y1, 0]], [1, 0, 0], [g0, g0 * 0.6, g0 * 0.6, g0]);
@@ -115,14 +128,14 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
   const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
   const top = h.y1;
-  const ac = win.ac && !h.arch && h.s1 - h.s0 > 0.8;
-  k.box('sash', h.s0, h.s1, h.y0, h.y0 + ft, fd - fz, fd, []);
-  k.box('sash', h.s0, h.s0 + ft, h.y0, top, fd - fz, fd, []);
-  k.box('sash', h.s1 - ft, h.s1, h.y0, top, fd - fz, fd, []);
+  const ac = LOD === 0 && win.ac && !h.arch && h.s1 - h.s0 > 0.8;
+  if (LOD === 0) k.box('sash', h.s0, h.s1, h.y0, h.y0 + ft, fd - fz, fd, []);
+  if (LOD === 0) k.box('sash', h.s0, h.s0 + ft, h.y0, top, fd - fz, fd, []);
+  if (LOD === 0) k.box('sash', h.s1 - ft, h.s1, h.y0, top, fd - fz, fd, []);
   // an AC unit props the lower sash up onto its top
   const mid = ac ? h.y0 + 0.5 : h.y0 + (top - h.y0) * 0.52;
-  k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
-  k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
+  if (LOD === 0) k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
+  if (LOD === 0) k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
   // glass: interior-mapped room behind (uv = metres from the pane's bottom centre; colour packs lit/seed, half width, blind)
   const halfW = r - ft, gy0 = ac ? mid + 0.035 : h.y0 + ft;
   const blindBottom = win.blind > 0 ? (top - ft - gy0) * (1 - win.blind) : 99;
@@ -134,7 +147,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
-  if (h.arch) k.box('sash', h.s0, h.s1, h.y1 - ft, h.y1, fd - fz, fd, []); // fanlight bar
+  if (h.arch && LOD === 0) k.box('sash', h.s0, h.s1, h.y1 - ft, h.y1, fd - fz, fd, []); // fanlight bar
   if (ac) {
     // window AC unit (1974: everywhere): cabinet through the opening, out past the wall face, a louvred front, side curtains
     const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.04;
@@ -144,7 +157,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
   }
   // soot streak below the sill: a decal just proud of the wall, down toward the floor below (never onto the shop fascia)
-  if (win.streak > 0) {
+  if (win.streak > 0 && LOD < 2) {
     const ys = h.y0 - 0.13, L = Math.min(ys - floorY0 - 0.05, 0.9 + win.streak * 1.8), w0 = h.s0 - 0.22, w1 = h.s1 + 0.22;
     if (L > 0.2) { k.rgb = [win.streak, w1 - w0, win.seed]; k.uvMap = (s, y) => [(s - w0) / (w1 - w0), (ys - y) / L]; k.wall('streak', w0, w1, ys - L, ys, 0.006); k.rgb = null; k.uvMap = null; }
   }
@@ -154,6 +167,8 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
 /** Stone surround: jamb strips, lintel (or arch ring with a keystone), projecting sill with ears. */
 function surround(k: Kit, h: Hole, opts: { lintel: number; band: number; proj: number }) {
   const { band: b, proj: p } = opts;
+  if (LOD === 2) return;
+  if (LOD === 1) { k.box('stone', h.s0 - b - 0.08, h.s1 + b + 0.08, h.y0 - 0.12, h.y0, 0, p + 0.07, ['back'], k.grime * 0.95, k.grime * 0.55); return; }
   k.box('stone', h.s0 - b, h.s0, h.y0, h.y1, 0, p);
   k.box('stone', h.s1, h.s1 + b, h.y0, h.y1, 0, p);
   if (!h.arch) k.box('stone', h.s0 - b - 0.05, h.s1 + b + 0.05, h.y1, h.y1 + opts.lintel, 0, p + 0.015);
@@ -184,10 +199,10 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
   k.grime = 0.8; k.box(FR, a, b, y, y + fh, 0, 0.06, ['back']);
   // corbel courses: three stepped brick courses
   const ch = h * 0.3 / 3;
-  for (let i = 0; i < 3; i++) { k.grime = 0.72 + i * 0.04; k.box(CO, a - (i + 1) * 0.02 * Number(ext0 > 0), b + (i + 1) * 0.02 * Number(ext1 > 0), y + fh + i * ch, y + fh + (i + 1) * ch, 0, 0.08 + i * 0.07, ['back']); }
+  for (let i = 0; i < 3 && LOD < 2; i++) { k.grime = 0.72 + i * 0.04; k.box(CO, a - (i + 1) * 0.02 * Number(ext0 > 0), b + (i + 1) * 0.02 * Number(ext1 > 0), y + fh + i * ch, y + fh + (i + 1) * ch, 0, 0.08 + i * 0.07, ['back']); }
   // modillions under the cap
   const yc = y + fh + 3 * ch, mh = h * 0.18;
-  for (let s = a + 0.25; s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
+  for (let s = a + 0.25; LOD === 0 && s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
   k.grime = 0.8; k.box(CA, a, b, yc, yc + mh, 0, 0.22, ['back']);
   // cap: the projecting crown
   k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
@@ -196,6 +211,7 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
 
 /** Gabled dormer on a mansard: front wall with a sash window, terracotta gable, slate cheeks and roof. */
 function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH: number) {
+  if (LOD === 2) return;
   const s0 = cx - w / 2, s1 = cx + w / 2, d0 = -0.15, yW = y0 + wallH, yG = yW + w * 0.55;
   const hole: Hole = { s0: cx - 0.36, s1: cx + 0.36, y0: y0 + 0.35, y1: y0 + wallH - 0.3, arch: false };
   // front wall (red brick) with hole, a shallow reveal
@@ -234,6 +250,11 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.8, 0.45); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
+    if (LOD === 2) {
+      const lit2 = (i * 7) % 3 === 0;
+      k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
+      k.wall('shopglass', a, b, 0.0, h - 1.0, 0.0); k.rgb = null; k.uvMap = null; continue;
+    }
     // bulkhead
     k.grime = 0.6; k.box('shopfront', a, b, -0.5, 0.55, glassD - 0.05, glassD + 0.08, ['back'], 0.8, 0.5);
     // reveal sides and soffit
@@ -257,7 +278,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
-    } else if (i % 3 !== 2) {
+    } else if (i % 3 !== 2 && LOD === 0) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       const row = i % 4, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
       k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
@@ -282,8 +303,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
-export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night?: boolean; seed?: number } = {}): BuildResult {
+export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night?: boolean; seed?: number; lod?: 0 | 1 | 2 } = {}): BuildResult {
   const k = new Kit();
+  LOD = opts.lod ?? 0;
   const oy = oy0 + (spec.base ?? 0);
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
@@ -346,7 +368,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
       const mainHoles = hs.filter((h) => !inOriel(h));
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
-      wallWithHoles(k, WM, 0, L, y0, y1, mainHoles);
+      wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : mainHoles);
       for (const h of mainHoles) {
         k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
         if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
@@ -363,12 +385,12 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
         if (!nextO) { k.poly(WM, [[o0, y1, od], [o1, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
         k.f = { ...base, ox: base.ox + base.nx * od, oz: base.oz + base.nz * od };
         const oh = hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
-        wallWithHoles(k, WM, o0, o1, y0, y1, oh);
+        wallWithHoles(k, WM, o0, o1, y0, y1, LOD === 2 ? [] : oh);
         for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0); holes++; }
         k.f = base;
       }
       // carved stone panels between the bays (terracotta-like relief blocks)
-      if (f.panels) for (let i = 1; i < edges.length - 1; i++) {
+      if (f.panels && LOD === 0) for (let i = 1; i < edges.length - 1; i++) {
         k.grime = 0.8; k.box('stone', edges[i] - 0.26, edges[i] + 0.26, sill + 0.15, head - 0.25, 0, 0.05, ['back'], 0.85, 0.6);
         k.box('stone', edges[i] - 0.18, edges[i] + 0.18, sill + 0.35, head - 0.45, 0.05, 0.075, ['back']);
       }
@@ -384,11 +406,11 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
       const gaps: [number, number][] = []; let s0 = 0;
       for (const h of [...topHoles].sort((p, q) => p.s0 - q.s0)) { if (h.s0 - 0.2 > s0 + 0.05) gaps.push([s0, h.s0 - 0.2]); s0 = Math.max(s0, h.s1 + 0.2); }
       if (L > s0 + 0.05) gaps.push([s0, L]);
-      for (const [g0, g1] of gaps) { k.rgb = [0.75, g1 - g0, (g0 * 0.37) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (floorsTop - y) / 2.2]; k.wall('streak', g0, g1, floorsTop - 2.2, floorsTop, 0.004); }
+      for (const [g0, g1] of LOD < 2 ? gaps : []) { k.rgb = [0.75, g1 - g0, (g0 * 0.37) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (floorsTop - y) / 2.2]; k.wall('streak', g0, g1, floorsTop - 2.2, floorsTop, 0.004); }
       k.rgb = null; k.uvMap = null;
     }
     // long soot runs down the piers from the cornice to the shop fascia (bay edges: the piers clear of openings)
-    for (let i = 0; i < edges.length; i++) {
+    for (let i = 0; i < edges.length && LOD < 2; i++) {
       const c = edges[i], w0 = c - (i === 0 ? 0.35 : 0.5), w1 = c + (i === edges.length - 1 ? 0.35 : 0.5), yTop = floorsTop - 0.05, yBot = spec.floors[0].h + 0.3, Ls = yTop - yBot;
       k.rgb = [0.6, w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
       k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
@@ -418,7 +440,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
     if (face.fireEscape) {
       const levels: number[] = []; let yy = 0;
       spec.floors.forEach((f, i) => { if (i >= face.fireEscape!.fromFloor) levels.push(yy); yy += f.h; });
-      for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h);
+      if (LOD < 2) for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h, LOD === 1);
     }
   }
   k.heightGrime = null;
