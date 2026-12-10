@@ -800,7 +800,10 @@ const SHIRT_BACK = typeof location !== 'undefined' && location.search.includes('
 /** the most a cut-loop vertex may move when its loop is relaxed (m) */
 const LOOP_CAP = 0.004;
 const LOOP_CAP_OFF = typeof location !== 'undefined' && location.search.includes('noloopcap');
-export function garmentBodyLod(lod: number) { return lod === 0 ? 1 : Math.min(4, lod + 2); }
+/** Which body LOD a character LOD cuts its garments from. LOD 0 took the 15k body (1), whose chest detail (nipples, pectoral
+ *  edges) printed through every shirt; the 7k body (2) keeps the silhouette and drops that relief (?glod0= to compare) */
+const GLOD0 = typeof location !== 'undefined' && location.search.includes('glod0=') ? +new URLSearchParams(location.search).get('glod0')! : 1;
+export function garmentBodyLod(lod: number) { return lod === 0 ? GLOD0 : Math.min(4, lod + 2); }
 
 /** Emits one clipped piece into the builder; returns the fields used for hiding body skin. */
 export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {
