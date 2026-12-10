@@ -2518,3 +2518,20 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Seam tests: 8 pass, 2 todo. `?clothback0` compares.
 - **Side flaps (minor, left)**: at the sides the stitched band follows our neck into the trapezius, so it faces up and catches more light. With the 8 mm dissolve they read mostly through their dithered outline.
 - **Odessa's nape**: the hair shell ends in a light blunt strip at the nape. Goes to the layered-card hair pass with Mei-lin's dark hair blob.
+
+## Wardrobe-shape pass (board 115)
+
+- **Bellhop vs usher.**
+  - Bellhop: waist-length jacket, double row of brass buttons, gold piping at the hem, and his own box cap with a gold band on the skull top. The woman's pillbox placement sank into a pool head's curls, which is why board 112 showed no cap.
+  - Usher: a longer jacket with dark satin lapels open over the shirt, and a larger bow tie (`OuterDesc.trim`).
+- **Trims on outer garments.** Buttons and hem piping now raycast the jacket's own built triangles (slot 3) and take the skin of the nearest vertex of the hit.
+  - Placed on the draped torso profile, they lay 4-6 cm inside a jacket's front at the bust and never showed, for every jacket's buttons, not only the new trim.
+- **Trousers.** Uniform and work trousers are straight-legged (flare capped at 3 mm). Civilians keep the existing distribution: about 1 in 4 under 35 in flares.
+- **Doctor and patient.**
+  - The doctor's coat is buttoned; the lapels' V shows shirt and tie.
+  - The ward patient's gown follows the thighs. A skirt hangs as if standing, so on a lying patient it stood up as a sheet.
+- **Nurse waist.** A self-fabric waistband now covers the bodice/skirt join. Raising the skirt's top had no effect, because the skirt helper ends at the waist.
+- **Still open.**
+  - Faceting of the nurse's bodice and the doctor's coat at the bust: occupants build at LOD 1, a coarse garment mesh.
+  - The doctor's lapel edge is jagged.
+  - The way to soft modelled uniforms is the CC0 kit path, as for the cast.
