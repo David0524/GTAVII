@@ -144,6 +144,7 @@ export function genHospitalER(c: GenCtx) {
   k.marker('service', (tx0 + tx1) / 2, 0, zWait - 0.9, 'triage (treatment for cash; the bill comes in an envelope)');
   k.marker('register', tx1 - 0.4, 1.05, zWait - 0.35, 'cashier window');
   k.artSlot('notice', (tx0 + tx1) / 2, 2.3, zWait - 0.06, 1.0, 0.3, 0, -1, undefined, undefined, 'int.er_triage_sign');
+  k.box(tx1 + 0.17, 1.33, zWait - 0.012, tx1 + 0.53, 1.62, zWait - 0.008, tint(M.paper, '#ece6d4'), { occlude: false }); k.artSlot('notice', tx1 + 0.35, 1.475, zWait - 0.014, 0.34, 0.27, 0, -1, undefined, undefined, 'int.pennington_triage_notice');   // ALL PATIENTS MUST REGISTER AT THE WINDOW (taped beside it)
   k.at(0, () => G.wallPayphone(k, { x: wx1 - 0.02, z: WALL_T + 1.2, yaw: Math.PI / 2 }, 'ER payphone'));
   k.marker('spawn', wx0 + W * 0.3, 0, WALL_T + 1.0, 'respawn after death (Pennington General)');
   k.marker('wait', wx0 + 0.9, 0.45, WALL_T + 1.2, 'waiting-room seats');
