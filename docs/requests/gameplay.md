@@ -377,3 +377,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - When a `chase` with `o.witness` begins, spawn `o.target` at `o.witness.from` and call `missionWitness(\`${mission}.${o.id}\`, { ped, to: <the call box's report-point id>, catchDistanceM: o.catchDistanceM })`.
   - Each tick, read the outcome. On `stopped`, set `o.witness.onStopped.setFlags`; on `called`, set `onCalled.setFlags`. Either way the objective is done.
   - Heat and the report come from the filing itself, so don't apply `onCalled.heat` a second time.
+
+## 2026-12-10: 30. The bed always says why (oversight: never a silent no)
+
+- `g.restRefusal()` returns `{ why, line, untilS } | null`:
+  - **Police near:** "Cops downstairs asking about you. Not tonight."
+  - **Police elsewhere:** "They're still out looking for you. Lie low a while."
+  - **Pursuit:** "Not with the law on your tail."
+  - **Job:** "Not now. There's work to finish."
+  - **Not home:** "This isn't your bed."
+  - `untilS` estimates how long a police search still blocks: a unit's remaining search time, or a stake-out's watch.
+- **Ask (engine, Rest action):** when `canSleep()` refuses, show `restRefusal().line` as the bed's toast instead of the generic CANT_REST text. Add "(give it a few minutes)" when `untilS` is set.
+- **Searches end on their own:** units stand down after SPEC.search (45–240 s) once he's out of sight, and a stake-out's watch ends. Staying at the scene can still get him found first, which then reads as a pursuit. Tested in `rest_refusal.test.ts`.
