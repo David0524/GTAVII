@@ -225,7 +225,8 @@ export class Witnesses extends Emitter<WitnessEvents> {
     }
     if (pt && !pt.broken) {
       w.target = { kind: pt.kind, id: pt.id, x: pt.x, z: pt.z }; w.state = 'toReport';
-      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk' });
+      // slippers: he can't run, but he won't wait for the light either (fh15: stood at the curb 14 m from the box until the timeout)
+      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk', urgent: true });
       this.emit('heading', { ped, to: pt.kind, id: pt.id, x: pt.x, z: pt.z });
     } else this.route(w, p);
     return w;

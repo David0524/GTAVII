@@ -96,7 +96,7 @@ export function simAgentPort(sim: SimLike): AgentPort {
     command: (id, c: AgentCommand) => {
       const n = pedId(id);
       switch (c.type) {
-        case 'goto': sim.setGoal(n, { kind: 'goto', x: c.x, z: c.z, speed: c.pace === 'run' ? 4.6 : 1.5, urgent: c.pace === 'run' }); break;
+        case 'goto': sim.setGoal(n, { kind: 'goto', x: c.x, z: c.z, speed: c.pace === 'run' ? 4.6 : 1.5, urgent: c.urgent ?? c.pace === 'run' }); break;
         case 'flee': sim.setGoal(n, { kind: 'flee', x: c.fromX, z: c.fromZ }); break;
         case 'cower': sim.setGoal(n, { kind: 'act', name: 'cower' }); break;
         case 'anim': if (c.name === 'die') { if (sim.kill) sim.kill(n); else sim.setGoal(n, { kind: 'act', name: 'die' }); } else if (c.name === 'flag_down') sim.setGoal(n, { kind: 'flagDownCar' }); else sim.setGoal(n, { kind: 'act', name: c.name }); break;

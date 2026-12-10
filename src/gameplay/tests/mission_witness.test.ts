@@ -101,3 +101,14 @@ test('a near box whose path passes the perp beats a far clear one (bot fh7: 39 m
   assert.ok(r.g.missionWitness('k', { ped: 'w' }));
   assert.equal((r.g as any).witnesses.list.get('w').target.id, 'nearPastPerp');
 });
+
+test('the mission witness hurries: his walk to the box is urgent (crosses on a red when traffic is clear)', () => {
+  const r = rig();
+  r.g.addProp('box', 'call_box', 30, 0, 0);
+  r.sim.add('w', 10, 0, {});
+  const cmds: any[] = []; const port = (r.g as any).port, orig = port.command.bind(port);
+  port.command = (id: string, c: any) => { cmds.push(c); return orig(id, c); };
+  r.g.missionWitness('k', { ped: 'w', to: 'box' });
+  const go = cmds.find((c) => c.type === 'goto');
+  assert.ok(go, 'a goto was issued'); assert.equal(go.pace, 'walk'); assert.equal(go.urgent, true);
+});
