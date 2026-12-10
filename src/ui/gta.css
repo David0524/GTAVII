@@ -874,3 +874,30 @@ body.touch .u-booth .bd-card { width: min(440px, 52vw) !important; }
 .u-weapons .ws-ct { border-top: 1px solid rgba(236,228,208,.35); border-bottom: 1px solid rgba(236,228,208,.35); padding: 2px 10px; }
 /* touch: the gun chip steps down under the route call-out when one is up (they overlapped under the minimap) */
 body.touch .u-hud:has(.u-turn:not(.off)) .u-weapon { top: calc(var(--mm-touch-bottom, 116px) + 8px + 30px + var(--safe-t)) !important; }
+
+/* ---------------------------------------------------------------- the period HUD, item 2 (oversight): the outcome cards
+   (passed, failed, the hospital, custody, out of the precinct) on one printed system with the minimap and the wheel. A slug
+   rule over the head, the figures as a ruled ledger, the choices as square plates: cream ink on black, a cream keyline, the
+   one that leads filled cream (no amber, no outlined pills, no key-cap chips on the card itself); failure in a muted ink red. */
+:root { --ink-cream: #ece4d0; --ink-rule: rgba(236,228,208,.34); --ink-red: #c8574a; }
+.u-mcard .in::before, .u-reel .rl-in::before, .u-custody .cu-head::before { content: ''; display: block; width: max(64px, 6vw); height: 2px; background: var(--ink-cream); margin-bottom: max(10px, 1.4vh); }
+.u-mcard.fail .lbl, .u-reel .a-job, .u-custody .a-job, .u-custody .cu-head .a-label { color: var(--ink-red) !important; }
+.u-mcard h2, .u-reel h2, .u-custody h2 { color: var(--ink-cream) !important; }
+/* the ledger: every figure on a hairline, label left, figure right, tabular */
+.u-mcard .rows { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(max(120px, 9vw), max-content)); gap: 0 max(28px, 3vw) !important; border-top: 1px solid var(--ink-rule); padding-top: max(8px, 1vh); }
+.u-mcard .row b, .u-reel .rl-rows dd, .u-custody .cu-facts dd { font-variant-numeric: tabular-nums; color: var(--ink-cream) !important; }
+.u-mcard .row.money b { color: #9fb98a !important; }
+.u-reel .rl-rows div, .u-custody .cu-facts div { border-top-color: var(--ink-rule) !important; }
+/* the choices: square plates */
+.u-mcard .mc-btns .u-btn, .u-reel .rl-btns .u-btn, .u-custody .cu-row { border-radius: 0 !important; }
+.u-mcard .mc-btns .u-btn, .u-reel .rl-btns .u-btn { background: rgba(14,13,11,.7) !important; color: var(--ink-cream) !important; box-shadow: inset 0 0 0 1px var(--ink-rule) !important; border: 0 !important; font: 600 max(15px, 1.9vh) var(--f-ui) !important; letter-spacing: 0 !important; text-transform: none !important; }
+.u-mcard .mc-btns .u-btn.primary, .u-reel .rl-btns .u-btn.primary { background: var(--ink-cream) !important; color: #14110e !important; box-shadow: none !important; }
+.u-mcard .mc-btns .u-btn:hover, .u-mcard .mc-btns .u-btn.is-focus, .u-reel .rl-btns .u-btn:hover, .u-reel .rl-btns .u-btn.is-focus { box-shadow: inset 0 0 0 2px var(--ink-cream) !important; }
+.u-mcard .mc-btns .t74-key, .u-mcard .mc-btns .t74-face, .u-mcard .mc-btns .t74-pill { display: none !important; }
+/* custody's ways out: matte rows in a keyline, the one in focus in cream */
+.u-custody .cu-list { border-top: 1px solid var(--ink-rule) !important; }
+.u-custody .cu-row { border-bottom: 1px solid var(--ink-rule) !important; }
+.u-custody .cu-row:hover, .u-custody .cu-row.is-focus { background: var(--ink-cream) !important; box-shadow: none !important; }
+.u-custody .cu-row:hover *, .u-custody .cu-row.is-focus * { color: #14110e !important; }
+.u-custody .cu-tags i { border-radius: 0 !important; }
+.u-mcard .mc-btns .u-btn, .u-reel .rl-btns .u-btn { min-height: max(44px, 4.6vh) !important; padding: 0 max(20px, 1.6vw) !important; }
