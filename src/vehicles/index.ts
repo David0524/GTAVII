@@ -12,8 +12,8 @@
  * Input ranges: throttle 0..1 (negative = reverse request), brake 0..1, steer -1 (left) .. 1 (right).
  * Holding brake at a standstill engages reverse automatically, as in most driving games.
  */
-import type RAPIER from './rapier';
-import type * as THREE from 'three/webgpu';
+import RAPIER from './rapier';
+import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
 import { getAsset, variantOf, setHeroDensity } from './assets';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
@@ -165,8 +165,9 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       if (wo.scene) addFireLight(wo.scene);
       const pipes = pipelineCache(opts.renderer);
       const before = new Set(pipes?.keys() ?? []);
-      const THREE_ = await import('three/webgpu');
-      const R = (await import('./rapier')).default;
+      // static modules only: a dynamic import() here waited 12 s behind the arrival pass's long tasks in perf's High
+      // run, past the engine's 6 s provider cap, so none of the car classes were drawn
+      const THREE_ = THREE, R = RAPIER;
       const world = new R.World({ x: 0, y: -9.81, z: 0 });
       const cars: Vehicle[] = [], bikes: TwoWheeler[] = [];
       const room = new THREE_.Group(); room.name = 'vehicle-warmup'; group.add(room);
@@ -224,7 +225,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         WARM_KEEP.push(ws, rt, sun);
         ws.remove(room); group.add(room);
       }
-      return () => {
+      const dispose = () => {
         // Pin every pipeline linked since the warm-up began (ours and the engine's compileAsync of `group`). three
         // releases a pipeline the moment its last render object goes, and a geometry swap (hero promotion, dent copy,
         // LOD) disposes the old render object before making the new one: an unpinned pipeline was relinked right there.
@@ -234,6 +235,9 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         room.removeFromParent();
         world.free();
       };
+      // the engine gave up on this provider (its cap) and already took the warm group away: free now, nothing to pin
+      if (!group.parent) { dispose(); return () => undefined; }
+      return dispose;
     },
     preload(ids) {
       for (const id of ids ?? MODELS.map((m) => m.id)) {
