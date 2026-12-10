@@ -1,3 +1,4 @@
+import { dropObject } from './dropObject';
 import * as THREE from 'three/webgpu';
 import type { Gameplay } from '../index';
 import { describeText } from '../police/description';
@@ -67,7 +68,7 @@ export class Overlays {
       mat.color.setHex(hot ? 0xff3b2f : u.state === 'suspicious' ? 0xff8a2a : 0xe3a92a);
       mat.opacity = hot ? 0.22 : u.state === 'suspicious' ? 0.16 + u.recog * 0.15 : 0.1;
     }
-    for (const [id, m] of this.cones) if (!seen.has(id)) { this.root.remove(m); m.geometry.dispose(); this.cones.delete(id); }
+    for (const [id, m] of this.cones) if (!seen.has(id)) { dropObject(m, { ownGeometry: true }); this.cones.delete(id); }
     // search circles
     const rs = new Set<number>();
     for (const r of g.policeSys.reports) {
@@ -77,7 +78,7 @@ export class Overlays {
       const rad = searchRadius(r.sinceSighting);
       c.scale.setScalar(rad); c.position.set(r.lastKnown[0], g.world.ground(r.lastKnown[0], r.lastKnown[1]) + 0.25, r.lastKnown[1]);
     }
-    for (const [id, c] of this.circles) if (!rs.has(id)) { this.root.remove(c); this.circles.delete(id); }
+    for (const [id, c] of this.circles) if (!rs.has(id)) { dropObject(c); this.circles.delete(id); }
     // lines: witness sightlines + runs, AI aim
     let n = 0;
     const line = (a: number[], b: number[], col: number) => {
