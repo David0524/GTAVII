@@ -258,7 +258,9 @@ const RING_CAP = typeof location !== 'undefined' && location.search.includes('ri
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 /** ?nrmup=: how far the head's neck normals above the stitch band ease toward our neck's (0 = ICT's own) */
 const NRM_DBG = typeof location !== 'undefined' && location.search.includes('nrmdbg') ? { v: 0, f: 0, r: 0, n: 0 } : null;
-const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0.8;
+/** ?nrmprofile: our neck's normal from the profile where the ray finds no triangle (off: it lit a bright crescent at the front V cut) */
+const NRM_PROFILE = typeof location !== 'undefined' && location.search.includes('nrmprofile');
+const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -413,7 +415,7 @@ export interface HeadMeshOpts {
  */
 function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, z: number): { r: number; n?: number[] } {
   const s = neck(x, y, z) as { r: number; cx: number; cz: number; n?: number[] };
-  if (s.n || !(s.r > 0)) return s;
+  if (s.n || !(s.r > 0) || !NRM_PROFILE) return s;
   const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz) || 1, h = 0.004;
   const ra = neck(x, y + h, z).r, rb = neck(x, y - h, z).r;
   const drdy = ra > 0 && rb > 0 ? (ra - rb) / (2 * h) : 0;
