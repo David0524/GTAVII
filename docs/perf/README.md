@@ -2,6 +2,7 @@
 
 - [BUDGETS.md](BUDGETS.md): per-tier frame budgets and the `npm run perf` gate. The gate's numbers are in [budgets.json](budgets.json).
 - [baseline.md](baseline.md): the baseline at engine `6dc224ab`, with the top 5 hitch and frame-cost sources and their owners.
+- [remeasure-d1510c26.md](remeasure-d1510c26.md): before/after, baseline against engine 3b5f0aa0 / d1510c26, with memory.
 - [remeasure-3aff1d9a.md](remeasure-3aff1d9a.md): before/after at engine 3aff1d9a (engine request 5, gameplay, UI, interiors, sim).
 - [memory.md](memory.md): the Low-tier heap (iPhone P0), with the top 5 holders and churn sources.
 - `runs/<sha>-<tier>/`: `report.md` and `summary.json` of each recorded run.
