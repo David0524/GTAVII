@@ -2632,3 +2632,9 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Band:** a 4.4 cm black ribbed mohair band.
 - **Crown:** navy wool with a fine twill and a little sheen. It flares early to about 1.2× into a shallow flat top with the front lifted. It is stretched above the band only to clear the skull, and tipped with the band. The untipped crown had left a gap at the front that showed its lit inside as a copper arc.
 - **Trim:** patent visor and chin strap (roughness 0.1), nickel buttons, and a nickel cap shield on the band.
+
+## Silhouettes at 20 m and a perf note (board 129)
+
+- **Build ranges:** shoulder-distance and V-shape targets are re-centred narrower (men −0.08, women −0.18) at 0.72× the spread. Muscle is capped at 0.8 for men and 0.72 for women. `?oldbuild` compares.
+- **Measured:** shoulder width over height went from 0.231–0.297 to 0.228–0.294 (3 seeds × 6 figures). The widest figures are heavy builds from the weight tail, and that range is kept. The kit adds about 4% width.
+- **Perf (software rendering, 36 hatless buzz officers at about 20 m):** with hair shadows off, the buzz look costs nothing measurable. Hair receiving shadows adds about 3 ms in software, most likely per-vertex. A GPU measurement is needed.
