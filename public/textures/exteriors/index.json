@@ -54,14 +54,14 @@
    "id": "limestone_ashlar",
    "src": "ambientcg:Concrete034",
    "tile": 1.5,
-   "stage": "u3",
+   "stage": "flatiron",
    "base": "textures/exteriors/limestone_ashlar"
   },
   {
    "id": "terracotta_glazed_buff",
    "src": "ambientcg:GlazedTerracotta003",
    "tile": 0.9,
-   "stage": "u3",
+   "stage": "flatiron",
    "base": "textures/exteriors/terracotta_glazed_buff"
   },
   {

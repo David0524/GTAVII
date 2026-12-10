@@ -14,4 +14,11 @@ export const BOARDS: Record<string, Board> = {
     extra: { camrel: '1', sim: '0', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this corner: period loft facades, AC units, signs, grime',
   },
+  /** Board 2: the Flatiron prow from the north, across 23rd St (engine's U3 "Flatiron prow close" camera). */
+  flatiron_prow: {
+    title: 'Exteriors board 2: Flatiron Building prow from 23rd St (~40 m). HIGH (left) vs ULTRA (right)',
+    building: 'flatiron', from: [9, 1.7, -52], to: [3, 26, 0], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', sim: '0', seed: '1974' },
+    ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, 6th Ave & 32nd St, Aug 1973 (NARA). Not this building: period street, signs, grime',
+  },
 };

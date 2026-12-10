@@ -14,7 +14,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'streak' | 'awning' | 'gate' | 'lettering';
+  kind?: 'window' | 'shop' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic';
   /** a plain RGBA image (atlas) instead of a KTX2 set */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -36,5 +36,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.35, metalness: 0.6, kind: 'lettering' },
+  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.78, 0.74, 0.66], roughMul: 1.0, kind: 'rustic' },
+  terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, tint: [0.78, 0.72, 0.6], roughness: 0.55 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

@@ -8,7 +8,7 @@
  * (vertexColor · E / π), multiplied by the albedo, so hero surfaces take the same analytic lamps as the city.
  */
 import { buildHeroBuilding } from '../../src/world/exteriors/facade';
-import { HERO_BUILDINGS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
+import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
 import type { MatKey } from '../../src/world/exteriors/kit';
@@ -52,12 +52,22 @@ async function install(id: string) {
   const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL;
   const spec = HERO_BUILDINGS[id]; if (!spec) throw new Error(`no hero building ${id}`);
   const t0 = performance.now();
-  const { maxY, minY, collapsed, ys } = collapseShell(T, spec.bbox, 1e4);
+  const bb = (HERO_GROUPS[id] ?? [id]).map((pid) => HERO_BUILDINGS[pid].bbox).reduce((u, b) => [Math.min(u[0], b[0]), Math.max(u[1], b[1]), Math.min(u[2], b[2]), Math.max(u[3], b[3])]);
+  const { maxY, minY, collapsed, ys } = collapseShell(T, bb, 1e4);
   console.log('[ext] shell ys', minY, maxY, JSON.stringify(ys));
   if (!Number.isFinite(maxY)) throw new Error(`${id}: shell not streamed`);
   const oy = maxY - SHELL_HEIGHT[id] + 0.15; // road + sidewalk kerb height
-  const { kit, holes } = buildHeroBuilding(spec, oy, { night: true, seed: 7 });
-  const arrays = kit.finish(), st = kit.stats();
+  // a group (e.g. the Flatiron tower + its prow shop) shares the collapse and the base height; meshes are merged per material
+  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7 }));
+  const holes = parts.reduce((a, p) => a + p.holes, 0);
+  const st = parts.reduce((a, p) => { const s2 = p.kit.stats(); return { tris: a.tris + s2.tris, verts: a.verts + s2.verts, materials: Math.max(a.materials, s2.materials) }; }, { tris: 0, verts: 0, materials: 0 });
+  const arrays: Record<string, any> = {};
+  for (const p of parts) for (const [key, a] of Object.entries(p.kit.finish()) as [string, any][]) {
+    const b = arrays[key]; if (!b) { arrays[key] = a; continue; }
+    const vc = b.position.length / 3, cat = (x: Float32Array, y: Float32Array) => { const o = new Float32Array(x.length + y.length); o.set(x); o.set(y, x.length); return o; };
+    const idx = new Uint32Array(b.index.length + a.index.length); idx.set(b.index); for (let i = 0; i < a.index.length; i++) idx[b.index.length + i] = a.index[i] + vc;
+    arrays[key] = { position: cat(b.position, a.position), normal: cat(b.normal, a.normal), uv: cat(b.uv, a.uv), color: cat(b.color, a.color), index: idx };
+  }
   const group = new THREE.Group(); group.name = `exteriors_${id}`;
   const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0); // vertexColor · E / π (lampLight.applyLampLight on the prop material)
   const lightsOn = T.lampUniforms.on;

@@ -159,6 +159,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     let alb: N = texture(maps.albedo, uvT).rgb.mul(vec3(...tint));
     const orm: N = texture(maps.orm, uvT);
     let rough: N = def.roughness !== undefined ? float(def.roughness) : clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
+    if (def.kind === 'rustic') {
+      // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
+      const v: N = uv().y, cv: N = fract(v.div(0.55)), course: N = floor(v.div(0.55));
+      const hj: N = step(cv, 0.07);
+      const vj: N = step(fract(uv().x.div(1.2).add(fract(course.mul(0.5)))), 0.02);
+      alb = alb.mul(float(1).sub(max(hj.mul(0.6), vj.mul(0.35))));
+    }
     if (def.kind === 'gate') {
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
       alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));

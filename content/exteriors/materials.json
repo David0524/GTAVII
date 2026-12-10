@@ -94,7 +94,7 @@
     0.86,
     0.78
    ],
-   "stage": "u3",
+   "stage": "flatiron",
    "use": "limestone (200 Fifth, Flatiron base): joints as geometry, not texture"
   },
   {
@@ -106,7 +106,7 @@
     0.86,
     0.74
    ],
-   "stage": "u3",
+   "stage": "flatiron",
    "use": "Flatiron's buff glazed terracotta above the limestone base"
   },
   {

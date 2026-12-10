@@ -13,11 +13,19 @@ import { Kit, frame, type MatKey } from './kit';
 import { fireEscape } from './fireEscape';
 
 export type FloorKind = 'shop' | 'arched' | 'paired' | 'single';
-export interface FloorSpec { kind: FloorKind; h: number; sill?: number; head?: number; w?: number; panels?: boolean; courseAbove?: number }
+export interface FloorSpec {
+  kind: FloorKind; h: number; sill?: number; head?: number; w?: number; panels?: boolean; courseAbove?: number;
+  /** wall material of this storey (default brick); trim and courses stay stone unless `trim` says otherwise */
+  mat?: MatKey; trim?: MatKey;
+  /** false: no applied stone surround (terracotta-clad shafts) */
+  surround?: boolean;
+  /** this storey carries the face's oriel bays (FaceSpec.oriels) */
+  oriel?: boolean;
+}
 export interface FaceSpec {
   /** wall start and end (world x, z) on the facade line; the outward normal is derived (start → end keeps the street on the left of travel... see frameFor) */
   a: [number, number]; b: [number, number];
-  kind: 'street' | 'party';
+  kind: 'street' | 'party' | 'corner';
   /** street faces: bay target width (m) and end margins (m) */
   bay?: number; margin?: number;
   /** mansard hips at the start / end corner (street corner) */
@@ -25,13 +33,17 @@ export interface FaceSpec {
   /** party walls: exposed from this height (the neighbour's roof) */
   from?: number;
   fireEscape?: { bays: number[]; fromFloor: number };
+  /** bay indices that project as shallow oriels on storeys marked `oriel` */
+  oriels?: number[];
 }
 export interface BuildingSpec {
   id: string; name: string; address: string; gameId: number;
   /** footprint bbox (world) of the procedural shell this replaces */
   bbox: [number, number, number, number];
   floors: FloorSpec[];
-  cornice: { h: number; proj: number };
+  cornice: { h: number; proj: number; frieze?: MatKey; corbel?: MatKey; cap?: MatKey };
+  /** flat roof polygon (world x, z; convex) at the cornice top, when there is no mansard */
+  roof?: [number, number][];
   mansard?: { h: number; inset: number; dormers: boolean };
   roofH: number;
   faces: FaceSpec[];
@@ -155,20 +167,21 @@ function surround(k: Kit, h: Hole, opts: { lintel: number; band: number; proj: n
 }
 
 /** Corbelled brick cornice with terracotta frieze, modillions and a stone cap. */
-function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: number, ext0: number, ext1: number) {
+function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: number, ext0: number, ext1: number, mats: { frieze?: MatKey; corbel?: MatKey; cap?: MatKey } = {}) {
+  const FR = mats.frieze ?? 'terracotta', CO = mats.corbel ?? 'brick', CA = mats.cap ?? 'stone';
   const a = s0 - ext0, b = s1 + ext1;
   // terracotta frieze band, 40% of the height
   const fh = h * 0.4;
-  k.grime = 0.8; k.box('terracotta', a, b, y, y + fh, 0, 0.06, ['back']);
+  k.grime = 0.8; k.box(FR, a, b, y, y + fh, 0, 0.06, ['back']);
   // corbel courses: three stepped brick courses
   const ch = h * 0.3 / 3;
-  for (let i = 0; i < 3; i++) { k.grime = 0.72 + i * 0.04; k.box('brick', a - (i + 1) * 0.02 * Number(ext0 > 0), b + (i + 1) * 0.02 * Number(ext1 > 0), y + fh + i * ch, y + fh + (i + 1) * ch, 0, 0.08 + i * 0.07, ['back']); }
+  for (let i = 0; i < 3; i++) { k.grime = 0.72 + i * 0.04; k.box(CO, a - (i + 1) * 0.02 * Number(ext0 > 0), b + (i + 1) * 0.02 * Number(ext1 > 0), y + fh + i * ch, y + fh + (i + 1) * ch, 0, 0.08 + i * 0.07, ['back']); }
   // modillions under the cap
   const yc = y + fh + 3 * ch, mh = h * 0.18;
-  for (let s = a + 0.25; s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box('stone', s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
-  k.grime = 0.8; k.box('stone', a, b, yc, yc + mh, 0, 0.22, ['back']);
+  for (let s = a + 0.25; s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
+  k.grime = 0.8; k.box(CA, a, b, yc, yc + mh, 0, 0.22, ['back']);
   // cap: the projecting crown
-  k.grime = 0.9; k.box('stone', a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
+  k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
   k.grime = 1;
 }
 
@@ -204,12 +217,12 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 }
 
 /** The 1974 ground floor: piers at bay lines, bulkheads, recessed plate glass, transom, sign fascia. */
-function shopFloor(k: Kit, L: number, bays: number[], h: number) {
+function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint') {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
   for (let i = 0; i < edges.length; i++) {
     const s = edges[i];
-    k.grime = 0.7; k.box('brick_paint', s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.8, 0.45); // painted-over piers, dirtiest at kick height
+    k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.8, 0.45); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
     // bulkhead
@@ -278,6 +291,17 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       k.grime = 0.8; k.box('stone', 0, L, spec.roofH, spec.roofH + 0.25, -0.35, 0.04, ['back']);
       continue;
     }
+    if (face.kind === 'corner') {
+      // short (rounded-corner) segments: solid storeys in each storey's material, courses and cornice wrap round
+      let yy = 0;
+      for (const f of spec.floors) {
+        k.grime = 0.85; k.wall(f.kind === 'shop' ? 'brick_paint' : (f.mat ?? 'brick'), 0, L, yy - (yy === 0 ? 0.5 : 0), yy + f.h);
+        if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
+        yy += f.h;
+      }
+      cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, 0.03, 0.03, spec.cornice);
+      continue;
+    }
     const margin = face.margin ?? 0.8, bayT = face.bay ?? 3.7;
     const n = Math.max(1, Math.round((L - 2 * margin) / bayT)), bw = (L - 2 * margin) / n;
     const edges = Array.from({ length: n + 1 }, (_, i) => margin + i * bw);
@@ -286,7 +310,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
     for (let fi = 0; fi < spec.floors.length; fi++) {
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
       if (f.kind === 'shop') {
-        shopFloor(k, L, edges, f.h);
+        shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint');
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edges[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edges[n] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
         continue;
@@ -304,13 +328,34 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
         }
       }
       topHoles = hs;
+      const WM: MatKey = f.mat ?? 'brick';
+      const dress = (): WinDress => ({ lit: rand() < 0.16, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.22, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0 });
+      // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
+      const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];
+      const inOriel = (h: Hole) => orielBays.some((b) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
+      const mainHoles = hs.filter((h) => !inOriel(h));
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
-      wallWithHoles(k, 'brick', 0, L, y0, y1, hs);
-      for (const h of hs) {
-        k.grime = 0.9; opening(k, h, spec.reveal, 'brick', { lit: rand() < 0.16, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.22, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0 }, y0);
-        surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
+      wallWithHoles(k, WM, 0, L, y0, y1, mainHoles);
+      for (const h of mainHoles) {
+        k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
+        if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
         holes++;
+      }
+      for (const b of orielBays) {
+        const od = 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
+        // sides (solid, in the oriel's material), then shift the frame out by od for the front and its openings
+        k.grime = 0.85;
+        k.poly(WM, [[o0, y0, 0], [o0, y0, od], [o0, y1, od], [o0, y1, 0]], [-1, 0, 0]);
+        k.poly(WM, [[o1, y0, od], [o1, y0, 0], [o1, y1, 0], [o1, y1, od]], [1, 0, 0]);
+        const prevO = fi > 0 && spec.floors[fi - 1].oriel, nextO = fi + 1 < spec.floors.length && spec.floors[fi + 1].oriel;
+        if (!prevO) k.poly(WM, [[o0, y0, 0], [o1, y0, 0], [o1, y0, od], [o0, y0, od]], [0, -1, 0], 0.6); // soffit
+        if (!nextO) { k.poly(WM, [[o0, y1, od], [o1, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
+        k.f = { ...base, ox: base.ox + base.nx * od, oz: base.oz + base.nz * od };
+        const oh = hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
+        wallWithHoles(k, WM, o0, o1, y0, y1, oh);
+        for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal * 0.7, WM, dress(), y0); holes++; }
+        k.f = base;
       }
       // carved stone panels between the bays (terracotta-like relief blocks)
       if (f.panels) for (let i = 1; i < edges.length - 1; i++) {
@@ -320,7 +365,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       // string course above this floor (stone), wrapping the corner by its projection
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
-        k.grime = 0.85; k.box('stone', -ext0, L + ext1, y1 - ch, y1, 0, 0.08, ['back'], 0.95, 0.6);
+        k.grime = 0.85; k.box(f.trim ?? 'stone', -ext0, L + ext1, y1 - ch, y1, 0, 0.08, ['back'], 0.95, 0.6);
       }
     }
     // rain wash under the cornice: a broad soot band down the top floor
@@ -339,7 +384,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
     }
     // cornice
-    cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0);
+    cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, face.hipA ? spec.cornice.proj : 0, face.hipB ? spec.cornice.proj : 0, spec.cornice);
     // mansard: a sloped slate band from the cornice back by `inset`, hipped at street corners
     if (spec.mansard) {
       const { h: mh, inset } = spec.mansard, yt = yc + mh;
@@ -366,7 +411,35 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
     const X0 = x0, X1 = streetE ? x1 - ins : x1, Z0 = streetN ? z0 + ins : z0, Z1 = z1;
     k.grime = 0.8; k.worldPoly('roof', [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]);
   }
+  if (spec.roof) {
+    const yt = oy + yc, r = spec.roof;
+    k.grime = 0.8; k.worldPoly('roof', r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]);
+  }
   return { kit: k, holes };
+}
+
+/** Faces from a footprint ring (world x, z, ordered so that n = (-tz, tx) points outward): nearly collinear runs are
+ *  merged; runs shorter than `minStreet` become 'corner' faces (rounded corners, the prow). */
+export function facesFromRing(ring: [number, number][], o: { minStreet?: number; bay?: number; margin?: number; mergeDeg?: number; oriels?: (len: number) => number[] } = {}): FaceSpec[] {
+  const minStreet = o.minStreet ?? 3, cosT = Math.cos(((o.mergeDeg ?? 4) * Math.PI) / 180);
+  const pts = ring.slice(); const out: FaceSpec[] = [];
+  const dir = (a: [number, number], b: [number, number]) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+  // start at a corner: the vertex whose incoming and outgoing directions differ most
+  let start = 0, worst = 2;
+  for (let i = 0; i < pts.length; i++) { const p = pts[(i - 1 + pts.length) % pts.length], c = pts[i], nx = pts[(i + 1) % pts.length]; const d0 = dir(p, c), d1 = dir(c, nx), dt = d0[0] * d1[0] + d0[1] * d1[1]; if (dt < worst) { worst = dt; start = i; } }
+  const R = [...pts.slice(start), ...pts.slice(0, start)];
+  let a = R[0], prev = R[0], d = dir(R[0], R[1]);
+  const flush = (b: [number, number]) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) return;
+    out.push(L >= minStreet ? { a, b, kind: 'street', bay: o.bay, margin: o.margin, oriels: o.oriels?.(L) } : { a, b, kind: 'corner' });
+  };
+  for (let i = 1; i <= R.length; i++) {
+    const c = R[i % R.length], nd = dir(prev, c);
+    if (nd[0] * d[0] + nd[1] * d[1] < cosT) { flush(prev); a = prev; d = nd; }
+    prev = c;
+  }
+  flush(prev);
+  return out;
 }
 
 /** Sign slots for engine's Storefronts inside a hero footprint: one per shop bay, centred on the fascia band, so signs
