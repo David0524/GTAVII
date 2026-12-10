@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
+import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialColor, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
@@ -154,6 +154,8 @@ const tri = (k: TexKey, scale: number): N => {
 };
 
 /** Fades high-frequency detail out with distance (it would only shimmer further away). */
+/** Electroplated chromium, linear reflectance at normal incidence (Ultra uses it as the chrome base colour). */
+const CHROME_F0 = new THREE.Color().setRGB(0.549, 0.556, 0.554, THREE.LinearSRGBColorSpace);
 const near = (d0: number, d1: number): N => smoothstep(float(d1), float(d0), length(positionView));
 
 /**
@@ -272,7 +274,7 @@ function meterFace(): THREE.Texture | null {
  * circumferential grooves. Sidewall: fine moulding rings and dust; with per-car `ext` also the
  * raised lettering band, kerb scuffs on the shoulder, and road dust that follows the car's dirt.
  */
-function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel: N }) {
+function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel: N; age?: N }) {
   const p: N = positionLocal;
   const side: N = abs(normalLocal.x);
   const crown: N = float(1).sub(smoothstep(float(0.35), float(0.75), side));
@@ -306,6 +308,20 @@ function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel
     sideCol = mix(mix(mix(sideCol, color(0x3f3a33), dustM.mul(0.55)), color(0x55504a), scuff.mul(0.8)), color(0x47443f), letters.mul(0.75));
     sideH = sideH.add(letters.mul(0.0008)).sub(scuff.mul(0.0004));
     sideR = mix(mix(float(0.82), float(0.95), max(dustM, scuff)), float(0.7), letters.mul(0.6));
+    if (ext.age) {
+      // Ultra: an aged tyre blooms (the antiozonant wax works out as a brown-grey haze, patchy and
+      // heaviest on the upper sidewall away from the road spray) and crazes in fine ozone cracks
+      // that run round the tyre in the flex zone just above the rim
+      const A: N = ext.age;
+      const bloomN: N = (mx_fractal_noise_float(vec3(ang.mul(2.5), rad.mul(12), p.x.mul(4)), 2) as N).mul(0.5).add(0.5);
+      const bloom: N = clamp(A.mul(1.2).sub(0.1), 0, 1).mul(smoothstep(float(0.35), float(0.75), bloomN)).mul(sw).mul(float(1).sub(letters));
+      const flex: N = smoothstep(W.y.add(0.01), W.y.add(0.035), rad).mul(smoothstep(W.x.sub(0.03), W.x.sub(0.06), rad));
+      const craze: N = (smoothstep(float(0.035), float(0.0), abs(mx_noise_float(vec3(ang.mul(70), rad.mul(900), p.x)) as N)) as N)
+        .mul(flex).mul(sw).mul(clamp(A.mul(1.5).sub(0.35), 0, 1)).mul(near(0.3, 2.5));
+      sideCol = mix(mix(sideCol, color(0x5b4c3d), bloom.mul(0.45)), color(0x0a0a0a), craze.mul(0.8));
+      sideR = mix(sideR, float(0.97), bloom.mul(0.6));
+      sideH = sideH.sub(craze.mul(0.00025));
+    }
   }
   tyre.normalNode = bumpMap(mix(sideH, treadH.mul(0.006), crown).add(rub.mul(0.0007)).mul(near(1, 9)));
   tyre.colorNode = mix(sideCol, mix(color(0x0b0b0b), color(0x181818), treadH), crown);
@@ -363,6 +379,7 @@ function sharedMats(q: Quality) {
     const chrome = shared.chrome as THREE.MeshStandardNodeMaterial;
     chrome.roughnessNode = float(0.11).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12));
     chrome.normalNode = bumpMap(smoothstep(float(0.78), float(0.9), pit).mul(0.00025).mul(near(0.8, 4)));
+    if (q === 'ultra') chrome.color.copy(CHROME_F0);
     // grille: egg-crate bars (raised, catching light at the edges)
     const grille = shared.grille as THREE.MeshStandardNodeMaterial;
     const gx: N = abs(fract(p.x.mul(1 / 0.034)).sub(0.5)), gy: N = abs(fract(p.y.mul(1 / 0.028)).sub(0.5));
@@ -448,7 +465,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const beltU = uniform(sh?.belt ?? 0.9);
   const screenU = uniform(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
   const wheelU = uniform(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
-  const physical = q !== 'low';
+  const physical = q !== 'low', ultra = q === 'ultra';
   const owned: THREE.Material[] = [];
   // cavity field (gaps, recesses): a neutral placeholder until the car's field is built
   const cavTex = texture3D(NEUTRAL_CAV ??= neutralCavity());
@@ -645,6 +662,25 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).mul(near(1, 6)) : float(0);
       pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
+      if (ultra) {
+        // Ultra: a layered finish. Orange peel is a property of the lacquer, so it moves to the
+        // clearcoat normal (two scales: the ~8 mm peel and a finer spray texture) and the water beads
+        // sit on top of it; the base coat underneath gets the metallic flakes as tilted facets that
+        // glint individually under a streetlight. Solid colours keep a flat base.
+        const peelU: N = (mx_fractal_noise_float(pl.mul(48), 2) as N).mul(0.00016).add((mx_noise_float(pl.mul(210)) as N).mul(0.00003)).mul(near(1.5, 14));
+        pm.clearcoatNormalNode = bumpMap(peelU.add(bead.mul(0.0012).mul(near(1, 8))));
+        const facet: N = metallic ? (mx_noise_float(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)) : float(0);
+        pm.normalNode = bumpMap(facet.add(bubbles));
+        // dust: a dry film on the up-facing panels of cars that stand outside (age, dirt), blotchy,
+        // washed off where it's wet; dulls the clearcoat and greys the colour
+        const dN: N = (mx_fractal_noise_float(pl.mul(9), 3) as N).mul(0.5).add(0.5);
+        const dust: N = clamp((u.age as N).mul(0.35).add((u.dirt as N).mul(0.55)), 0, 0.7).mul(smoothstep(float(0.6), float(0.97), normalWorld.y))
+          .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
+        p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
+        p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
+        pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.75)));
+        pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.45), dust);
+      }
     }
     withLodMask(p); reflective(p);
     (p as unknown as { userData: { base: typeof base } }).userData.base = base;
@@ -714,7 +750,16 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     }
     if (physical) glass.normalNode = bumpMap(crazed.mul(0.0005));
     const wet: N = u.wet, burnt: N = u.burnt, br: N = broken;
-    const lit: N = (mix(mix(color(0x0b0e10), color(0x5c6266), streak.mul(wet).mul(0.5)), color(0xa8aeb0), crazed.mul(0.75)) as N).mul(float(1).sub(burnt.mul(0.6)));
+    // Ultra: period green-tinted safety glass, and dried water spots (mineral rings left by rain
+    // that evaporated) on dirty cars, thicker low on the pane; wet glass hides them
+    const tintC: N = ultra ? color(0x09110d) : color(0x0b0e10);
+    if (ultra) {
+      const wsp: N = mx_worley_noise_float(p.mul(34)) as N;
+      const ring: N = (smoothstep(float(0.2), float(0.16), wsp) as N).mul(smoothstep(float(0.08), float(0.15), wsp));
+      const gate: N = smoothstep(float(0.0), float(0.35), mx_noise_float(p.mul(4.5).add(1.7)) as N);
+      film = film.add(ring.mul(gate).mul(clamp((u.dirt as N).mul(1.2).add(0.1), 0, 1)).mul(0.35).mul(float(1).sub(wet)).mul(near(0.5, 5)));
+    }
+    const lit: N = (mix(mix(tintC, color(0x5c6266), streak.mul(wet).mul(0.5)), color(0xa8aeb0), crazed.mul(0.75)) as N).mul(float(1).sub(burnt.mul(0.6)));
     glass.colorNode = mix(mix(lit, color(0x6a6356), clamp(film.mul(0.85), 0, 0.8)), color(0x050404), br);
     glass.roughnessNode = mix(mix(float(0.05), float(0.5), crazed.add(burnt).add(film.mul(0.6))), float(1), br);
     glass.clearcoatNode = float(1).sub(br).mul(physical ? 1 : 0);
@@ -835,13 +880,44 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   // see-through up close so the reflector and bulb read, opaque further out (LOD1 has no reflector)
   headlamp.metalness = 0; headlamp.roughness = 0.04; reflective(headlamp, 0.6);
   if (physical) {
+    // Clear glass over the chrome bowl (body.ts: reflector + bulb). Unlit, the lens is a dark, glossy
+    // pane with block prisms in its normal, so it reads as glass over a chrome bowl, not white paint.
+    // Up close it is mostly see-through; further out (LOD1 has no bowl) it turns into a silvery
+    // stand-in for the bowl behind. Lit, the emission peaks at the lens centre (the dome's normal
+    // faces straight out there) and falls off to the rim, broken up by the prisms. A smashed lamp
+    // (Vehicle sets the base colour dark) goes dull and loses the see-through.
     const pp: N = positionLocal;
     const prism: N = (sin(pp.x.mul((2 * Math.PI) / 0.009)) as N).mul(sin(pp.y.mul((2 * Math.PI) / 0.022)) as N).mul(0.5).add(0.5); // tall block prisms
     headlamp.normalNode = bumpMap(prism.mul(0.0016).mul(near(0.5, 6)));
-    // the prisms catch light facet by facet: brighter crests, greyer troughs
-    headlamp.colorNode = mix(color(0xc4c8ca), color(0xf2f0e8), smoothstep(float(0.3), float(0.95), prism));
+    const intact: N = smoothstep(float(0.1), float(0.3), (materialColor as N).r);
+    const far: N = float(1).sub(near(4, 14));
+    const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
+    let lensCol: N = mix(mix(color(0x5a5e61), color(0x9a9ea0), crest), color(0x8e9294), far); // the silvered bowl seen through the glass
+    const emis: N = materialEmissive as N;
+    const lit: N = clamp(emis.dot(vec3(0.3, 0.55, 0.15)), 0, 1);
+    const core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
+    let opac: N = mix(float(0.55), float(0.9), far);
+    let rough: N = float(0.04);
+    if (ultra) {
+      // Ultra: a fake of refraction through the lens. The reflector's facets sit ~25 mm behind the
+      // glass, so they are sampled with view-direction parallax and bent by the prism slope; where a
+      // reflector facet and a prism crest line up the lens sparkles. The rim goes mirror-like at
+      // grazing angles (Fresnel).
+      const vd: N = positionViewDirection;
+      const bend: N = prism.sub(0.5).mul(0.006);
+      const behind: N = pp.add(vec3(vd.x.mul(0.025).add(bend), vd.y.mul(0.025).add(bend), 0));
+      const refl: N = (sin(length(behind.xy).mul(2 * Math.PI / 0.012)) as N).mul(0.5).add(0.5);
+      const spark: N = smoothstep(float(0.75), float(1), refl.mul(prism)).mul(near(0.4, 5));
+      const fres: N = float(1).sub(abs(normalView.z)).pow(3);
+      lensCol = lensCol.add(spark.mul(0.25));
+      rough = mix(float(0.04), float(0.015), fres);
+      opac = mix(opac, float(0.95), fres);
+    }
+    headlamp.colorNode = mix(color(0x141312), lensCol, intact);
+    headlamp.roughnessNode = mix(float(0.6), rough, intact);
+    headlamp.emissiveNode = emis.mul(float(0.18).add(core.mul(core).mul(2.2))).mul(float(0.7).add(prism.mul(0.6)));
     headlamp.transparent = true; headlamp.depthWrite = false;
-    headlamp.opacityNode = mix(float(0.92), float(0.42), near(4, 14));
+    headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.95));
   } // glassy lens over a silvered reflector
   const taillamp = lamp(0x5a0806, 0xff1a0a);
   const indicator = lamp(0x8a4a08, 0xff8a10);
@@ -869,8 +945,12 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const lowC: N = smoothstep(float(0.62), float(0.18), pc.y);
     const freck: N = (smoothstep(float(0.8), float(0.92), (mx_noise_float(pc.mul(90)) as N).mul(0.5).add(0.5)) as N).mul(clamp((u.age as N).mul(1.4).sub(0.2), 0, 1));
     const dirtC: N = clamp((u.dirt as N).mul(smudge.mul(0.5).add(lowC.mul(0.6))), 0, 0.8);
-    c.colorNode = mix(mix(color(0xd6d4cf), color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7));
-    c.roughnessNode = float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5));
+    // Ultra: measured chromium reflectance, and polish marks (fine buffing arcs that catch the light as a
+    // soft streak along the bumper) in the roughness
+    const chromeBase: N = ultra ? vec3(CHROME_F0.r, CHROME_F0.g, CHROME_F0.b) : color(0xd6d4cf);
+    const buff: N = ultra ? (smoothstep(float(0.6), float(0.95), (mx_noise_float(vec3(pc.x.mul(3), pc.y.mul(120), pc.z.mul(3))) as N).mul(0.5).add(0.5)) as N).mul(near(0.5, 4)) : float(0);
+    c.colorNode = mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7));
+    c.roughnessNode = float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06));
     c.normalNode = bumpMap(smoothstep(float(0.78), float(0.9), pit).mul(0.00025).mul(near(0.8, 4)).add(freck.mul(0.0004).mul(near(0.8, 5))));
     reflective(c); owned.push(c); chrome = c;
     // wheels: brake dust and road grime on the covers and steel wheels (wheel space: radius from
@@ -890,7 +970,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     };
     wheelChrome = dustWheel(c, 1, 0.12, 0xd6d4cf);
     wheelTrim = dustWheel(s.trim as THREE.MeshStandardNodeMaterial, 0.2, 0.55, 0x1c1d1e);
-    if (sh?.wheel) { const t = withLodMask(new THREE.MeshStandardNodeMaterial({ color: 0x161616, metalness: 0, roughness: 0.9 })); tyreDetail(t, { dirt: u.dirt, wheel: wheelU }); owned.push(t); tyre = t; }
+    if (sh?.wheel) { const t = withLodMask(new THREE.MeshStandardNodeMaterial({ color: 0x161616, metalness: 0, roughness: 0.9 })); tyreDetail(t, { dirt: u.dirt, wheel: wheelU, age: ultra ? u.age : undefined }); owned.push(t); tyre = t; }
   }
   // shut faces: the car's own paint, darkened as if in the gap's shadow (follows resprays)
   const shut = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.6 }));

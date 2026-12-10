@@ -1892,3 +1892,30 @@ Board: `shots/vehicles/damage_nits_dusk.jpg`. The top row is from the real game 
 - **Pole V:** the dent snaps to the pole's axis on its car-facing surface. Measured offset from the pole line: 1.5 cm. The gap seen in the earlier board was the camera angle: the undented nose rests against the pole.
 - **City collision:** crashes into the city trimesh registered no damage, because Rapier compat 0.21 reports zero impulse on trimesh pairs. `sampleContacts` now falls back to the velocity lost against wall-like contact normals. City trimesh faces dent like a wall. Kerbs still don't count as crashes. Test: `tests/vehicles_trimesh.test.ts`.
 - **Engine request 18:** lamp posts have no collision, so cars pass through them.
+
+### Ultra car materials (oversight: the Ultra tier)
+
+Board: `shots/vehicles/ultra_vs_high_dusk_wet.jpg`. It shows the Bancroft sedan at dusk under a sodium street lamp on the test lot (wet, plus one dry close-up), High against Ultra. The plan for engine (memory, LOD ladder, hero count for the Madison Square slice) is in `docs/plans/ultra_vehicles.md`.
+
+Everything here is gated on `quality === 'ultra'`. High, Medium and Low are unchanged, so the iPhone tiers don't move. It needs no new texture files: everything is procedural or comes from the existing CC0 2K maps.
+
+- **Paint:** a layered finish.
+  - Orange peel is now in the clearcoat normal, at two scales: an 8 mm peel and a finer spray texture. The water beads sit on the lacquer.
+  - The base coat of metallic colours gets flake facets: per-fleck normal tilt that glints under a point light, faded out by 2.5 m.
+  - Up-facing panels gather a light dry dust veil with age and dirt. It greys the colour a little, dulls the clearcoat, and washes off in the wet.
+- **Chrome:** the base colour is chromium's measured reflectance (linear F0 0.549 / 0.556 / 0.554), not an sRGB grey. Buffing arcs run along the bumpers in the roughness.
+- **Glass:** a period green tint, and dried water-spot rings on dirty cars. The rings are hidden when the glass is wet.
+- **Tyres:** an aged tyre blooms with a brown-grey antiozonant haze on the upper sidewall, patchy and away from the lettering. It also crazes with fine ozone cracks in the flex zone above the rim.
+- **Headlamp lens:** a fake of refraction. The reflector facets sit 25 mm behind the lens and are sampled with view-direction parallax, bent by the prism slope, so the lens sparkles where the facets and the prisms line up. The rim turns mirror-like at grazing angles (Fresnel).
+- **Test lot:** `addStreetLamp(x, z, intensity)` adds an 8.4 m cobra-head lamp with a shadowed sodium spot, for night boards.
+- **Still to do:** the same board in the real game at W 22nd needs the engine's WebGPU Ultra path. This container only renders the WebGL2 fallback, on SwiftShader.
+
+### Headlamp lens fix (oversight: flat white discs on both tiers)
+
+Board: `shots/vehicles/headlamp_lens_fix.jpg` (fender close-up and front at dusk, lit and unlit, High against Ultra).
+
+- **Before:** the lens was a near-white surface at 92% opacity with a flat emissive. Lit, it read as a blown white disc; unlit, as white paint.
+- **Unlit:** silvered glass at 55% opacity up close, so the chrome bowl and bulb show through under block prisms. It goes to 90% far away, where LOD1 has no bowl.
+- **Lit:** the emission is weighted to the centre (from the dome's normal), so it falls off to the rim, and the prism crests modulate it by ×0.7–1.3.
+- **Smashed lamp:** goes dull and opaque.
+- Applies to every physical tier (Low is unchanged). Ultra keeps its parallax and Fresnel on top.

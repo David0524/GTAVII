@@ -615,6 +615,21 @@ export async function runTestLot() {
       world.createCollider(RAPIER.ColliderDesc.cylinder(h / 2, 0.065).setTranslation(x, y0 + h / 2, z));
       return y0;
     },
+    /** Test dressing: a 1970s cobra-head street lamp (8.4 m, arm toward +x) with a warm sodium spot, for night boards. */
+    addStreetLamp(x: number, z: number, intensity = 900, hex = 0xffb070) {
+      const y0 = this.addPole(x, z, 8.4);
+      const mat = new THREE.MeshStandardNodeMaterial({ color: 0x3a4a3a, roughness: 0.6, metalness: 0.4 });
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 8), mat);
+      arm.rotation.z = Math.PI / 2; arm.position.set(x + 1.2, y0 + 8.3, z); scene.add(arm);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.32), mat); head.position.set(x + 2.45, y0 + 8.3, z); scene.add(head);
+      const lens = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.02, 0.24), new THREE.MeshBasicNodeMaterial({ color: hex }));
+      lens.position.set(x + 2.45, y0 + 8.21, z); scene.add(lens);
+      const sp = new THREE.SpotLight(hex, intensity, 30, 1.05, 0.6, 2);
+      sp.position.set(x + 2.45, y0 + 8.2, z); sp.target.position.set(x + 2.45, y0, z);
+      sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0005;
+      scene.add(sp, sp.target);
+      return sp;
+    },
     /** Test dressing: a brick facade (w x h, facing +z) with window openings' sills and a hoist beam out of the top. */
     addFacade(x: number, z: number, w = 8, h = 12) {
       const brick = new THREE.MeshStandardNodeMaterial({ color: 0x7a3e2c, roughness: 0.9 });
