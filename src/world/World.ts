@@ -335,6 +335,7 @@ export class World {
   gpu?: { upload(a: THREE.BufferAttribute, index: boolean): void; destroy(a: THREE.BufferAttribute): void };
   private disposeGeo(g: THREE.BufferGeometry) {
     if (this.gpu) { for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) this.gpu.destroy(a); if (g.index) this.gpu.destroy(g.index); }
+    g.userData.disposedByWorld = true; // heapSnap MESHQ: tells a disposed chunk geometry from one never disposed
     g.dispose();
   }
 

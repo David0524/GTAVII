@@ -177,6 +177,25 @@ try {
     const pm = await page.evaluate(() => { const m = (performance as any).memory; return m ? { used: m.usedJSHeapSize, total: m.totalJSHeapSize } : null; });
     log(`\n${label}: CDP JSHeapUsedSize ${MB(g('JSHeapUsedSize'))} MB, JSHeapTotalSize ${MB(g('JSHeapTotalSize'))} MB; performance.memory used ${pm ? MB(pm.used) : '?'} / total ${pm ? MB(pm.total) : '?'} MB`);
   };
+  // MESHQ=1: every live world-chunk mesh by name, attached to the scene or detached, and whether its geometry still holds
+  // its CPU arrays (PERF 9.3: detached "ground" and "plugs" meshes kept by three's RenderObjects). Detached ones are left
+  // on window.__detached for a retainer look in the snapshot that follows.
+  if (process.env.MESHQ === '1') {
+    await page.evaluate(() => (globalThis as any).gc?.());
+    const proto = await cdp.send('Runtime.evaluate', { expression: '__T74.THREE.Mesh.prototype' });
+    const q = await cdp.send('Runtime.queryObjects', { prototypeObjectId: proto.result.objectId!, objectGroup: 'meshq' });
+    const r = await cdp.send('Runtime.callFunctionOn', { objectId: q.objects.objectId!, returnByValue: true, functionDeclaration: `function () {
+      const top = (o) => { while (o.parent) o = o.parent; return o; }, out = {}, det = [];
+      for (const m of this) {
+        if (!/^(ground|plugs|buildings|props|lod1|detail|spill|marquee)$/.test(m.name)) continue;
+        const t = top(m), g = m.geometry, arr = g && g.attributes.position ? g.attributes.position.array.length : -1;
+        const k = m.name + (t.isScene ? ' attached' : ' detached (top ' + (t.name || t.type) + ')') + (arr > 0 ? ' +cpu' : '') + (g && g.userData.disposedByWorld ? ' disposed' : '');
+        out[k] = (out[k] || 0) + 1; if (!t.isScene) det.push(m);
+      }
+      window.__detached = det; return out; }` });
+    log('\nWorld chunk meshes alive (MESHQ):'); for (const [k, n] of Object.entries(r.result.value as Record<string, number>).sort()) log(`  ${String(n).padStart(5)}×  ${k}`);
+    await cdp.send('Runtime.releaseObjectGroup', { objectGroup: 'meshq' });
+  }
   if (!Number.isFinite(BASE)) { await totals(`minute ${MIN} on Low`); analyse(await snapshot(cdp), `minute ${MIN} on Low`); }
   if (INTERIORS) {
     await page.evaluate(async () => {

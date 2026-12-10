@@ -828,10 +828,11 @@ async function main() {
   const gpuPasses = trackGpu ? new GpuPasses(renderer, scene, () => camera) : null;
   let passesAtBaseline = '';
   if (bench && gpuPasses) bench.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); };
+  let benchScale = 1;
   const tierBench = { state: (tier.bench ? 'run' : 'off') as 'off' | 'run' | 'done' | 'aborted', samples: [] as number[], skip: 0, ms: NaN, ms1080: NaN, verdict: tier.verdict ?? null as string | null, note: '' };
   const applyVerdict = (v: string | null, why: string) => {
     if (v === 'high') autoq?.atLeast(ULTRA_RUNGS.high, why);
-    else if (v === 'ultra-scaled') autoq?.setResBase(SCALED_RES);
+    else if (v === 'ultra-scaled') { benchScale = SCALED_RES; applyResCeiling(); }
   };
   const finishTierBench = () => {
     const px = renderer.domElement.width * renderer.domElement.height;
@@ -895,7 +896,15 @@ async function main() {
       tierRung = u.ao === 'full' && u.traa && u.shadowMap === 1 ? '' : `GTAO ${u.ao}, ${u.traa ? 'TRAA' : 'FXAA'}, maps ${n}`;
     },
   }, { touch: coarse, key: autoqKey(), pinned: autoqParam && autoqParam !== '1' ? Number(autoqParam) : null, ultra: !!postfx?.ultra });
+  // Settings > Graphics > resolution scale (desktop): the player's scale times the benchmark's (0.77 in the 11-14 ms band)
+  // is the ceiling; AutoQuality's resolution rungs step below it. Phones keep AdaptiveResolution.
+  function applyResCeiling() {
+    const r = Math.max(0.5, Math.min(1, Number(settings.get('resolutionScale')) || 1)) * benchScale;
+    if (autoq) autoq.setResBase(r); else if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * r); onResize(true); }
+  }
   applyVerdict(tier.verdict ?? null, 'cached benchmark');
+  if (benchScale === 1 && Number(settings.get('resolutionScale') ?? 1) !== 1) applyResCeiling();
+  settings.subscribe((_s, k) => { if (k === 'resolutionScale') applyResCeiling(); });
   const frames = new FrameStats();
   const clock = new THREE.Timer();
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
@@ -1106,6 +1115,20 @@ async function main() {
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
+    // Settings > Graphics (UI 1f805ef2): what is running, where AutoQuality stands, and the keys the engine honours
+    graphics: () => {
+      const L = autoq?.levels[autoq.level];
+      return {
+        tier: quality.name, auto: presetSetting === 'auto' && !params.get('quality'),
+        autoStep: autoq && L ? { level: autoq.level, of: autoq.levels.length - 1, name: L.name } : undefined,
+        width: renderer.domElement.width, height: renderer.domElement.height,
+        scale: +(renderer.domElement.width / Math.max(1, Math.round(view.clientWidth * (window.devicePixelRatio || 1)))).toFixed(3),
+        backend: backend === 'webgpu' ? 'webgpu' : 'webgl', adapter: facts?.info,
+        // the tier is chosen at boot (shadow cascades and the post graph are built for it)
+        restartToApply: String(settings.get('qualityPreset') ?? 'auto') !== presetSetting,
+        applies: ['qualityPreset', ...(input.isTouch ? [] : ['resolutionScale'])],
+      };
+    },
     onGraphicsLost: (cb) => { graphicsLostCbs.push(cb); if (gpuLostSent && contextLost) cb({ reason: contextLost.reason ?? 'graphics lost' }); },
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';

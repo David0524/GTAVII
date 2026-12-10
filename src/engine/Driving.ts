@@ -95,6 +95,40 @@ export class Driving {
     return best;
   }
 
+  /** The model and pose tryEnter spawns a traffic or parked candidate with (shared with prepareNext, so a prepared car
+   *  matches exactly and factory.spawn hands it back). */
+  private spawnPlan(c: { kind: 'traffic'; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef }) {
+    const src = c.kind === 'traffic' ? c : c.p;
+    const { modelId } = this.d.factory.resolve(src.vclass as VehicleClass, src.variant);
+    const pose = { x: src.x, y: heightAt(src.x, src.z) + 0.25, z: src.z, yaw: src.yaw };
+    // parked spots sit tight to the kerb: clear the chassis off the kerb face, or it drags on the static
+    // world (vehicles' diagnose(): fixed chassisContacts, rear wheels spinning, ~0.4 m/s²)
+    if (c.kind === 'parked') {
+      const rx = Math.cos(src.yaw), rz = -Math.sin(src.yaw), y0 = heightAt(src.x, src.z) + 0.06; // car's right
+      for (const side of [1, -1]) {
+        const hit = this.d.physics.ray(pose.x, y0, pose.z, rx * side, 0, rz * side, 2.0);
+        if (hit !== null && hit < 1.35) { const push = 1.35 - hit; pose.x -= rx * side * push; pose.z -= rz * side * push; }
+      }
+    }
+    return { modelId, pose, variant: src.variant };
+  }
+
+  /** Vehicles request 22: build the car tryEnter would take before the player presses use (vf.prepare stages it over a
+   *  few frames, 400 m below its spot; factory.spawn then returns it). On foot only, once a frame; the parked kerb ray
+   *  runs at most every 0.25 s per candidate. */
+  private prepT = 0; private prepKey = ''; private prepPlan: ReturnType<Driving['spawnPlan']> | null = null;
+  private prepareNext(dt: number) {
+    const f = this.d.factory as unknown as { prepare?: (w: unknown, s: unknown, m: string, p: unknown, v?: number) => boolean };
+    if (!f.prepare) return;
+    const c = this.candidate(); if (!c || c.kind === 'own') { this.prepKey = ''; this.prepPlan = null; return; }
+    const key = c.kind === 'traffic' ? `t${c.id}` : `p${c.p.id}`;
+    // the plan (model, kerb-cleared pose) is refreshed when the candidate changes or every 0.25 s (a stopped traffic car
+    // can creep); prepare() itself runs every frame, since each call stages the next batch
+    if (key !== this.prepKey || (this.prepT -= dt) <= 0 || !this.prepPlan) { this.prepKey = key; this.prepT = 0.25; this.prepPlan = this.spawnPlan(c); }
+    const { modelId, pose, variant } = this.prepPlan;
+    f.prepare(this.d.physics.world, this.d.scene, modelId, pose, variant);
+  }
+
   /** `use` on foot: try to get into the nearest car. Returns true if the player is now driving. */
   tryEnter(): boolean {
     const c = this.candidate(); if (!c) return false;
@@ -107,17 +141,7 @@ export class Driving {
         const took = this.d.sim?.takeVehicle(c.id); if (!took) return false;
         driver = took.ownerPedId >= 0 ? `ped:${took.ownerPedId}` : 'npc';
       } else this.takenParked.add(c.p.id);
-      const { modelId } = this.d.factory.resolve(vclass as VehicleClass, src.variant);
-      const pose = { x: src.x, y: heightAt(src.x, src.z) + 0.25, z: src.z, yaw: src.yaw };
-      // parked spots sit tight to the kerb: clear the chassis off the kerb face, or it drags on the static
-      // world (vehicles' diagnose(): fixed chassisContacts, rear wheels spinning, ~0.4 m/s²)
-      if (c.kind === 'parked') {
-        const rx = Math.cos(src.yaw), rz = -Math.sin(src.yaw), y0 = heightAt(src.x, src.z) + 0.06; // car's right
-        for (const side of [1, -1]) {
-          const hit = this.d.physics.ray(pose.x, y0, pose.z, rx * side, 0, rz * side, 2.0);
-          if (hit !== null && hit < 1.35) { const push = 1.35 - hit; pose.x -= rx * side * push; pose.z -= rz * side * push; }
-        }
-      }
+      const { modelId, pose } = this.spawnPlan(c);
       const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, src.variant);
       owned = { v, vclass }; this.cars.push(owned); id = v.id; this.wire(v);
       owned.detachAudio = this.d.attachAudio?.(v, vclass);
@@ -195,7 +219,7 @@ export class Driving {
       const g = this.d.gameplay();
       g?.setContext({ vehicle: { id: o.v.id, vclass: o.vclass, colour: `#${((o.v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}` }, speed: o.v.speed, vehicleYaw: o.v.object.rotation.y });
       this.chase(dt, cam);
-    }
+    } else if (this.d.player.active) this.prepareNext(dt);
     updateHeroRing(this.cars.map((c) => c.v), cam.position, HERO_RING[this.d.quality]);
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
