@@ -327,7 +327,11 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
       // short (rounded-corner) segments: solid storeys in each storey's material, courses and cornice wrap round
       let yy = 0;
       for (const f of spec.floors) {
-        k.grime = 0.85; k.wall(f.kind === 'shop' ? 'brick_paint' : (f.mat ?? 'brick'), 0, L, yy - (yy === 0 ? 0.5 : 0), yy + f.h);
+        if (f.kind === 'shop') {
+          // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
+          k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
+          k.rgb = glassRGB(true, 0.4, Math.max(0.2, L / 2), 99); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('shopglass', 0, L, 0.55, f.h - 1.0, -0.05); k.rgb = null; k.uvMap = null;
+        } else { k.grime = 0.85; k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h); }
         if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
         yy += f.h;
       }
@@ -398,6 +402,16 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
         k.grime = 0.85; k.box(f.trim ?? 'stone', -ext0, L + ext1, y1 - ch, y1, 0, 0.08, ['back'], 0.95, 0.6);
+        // baked occlusion under the course (reads under overcast, no sun needed): a soft dark band on the wall below,
+        // on the piers only so it never films glass
+        if (LOD < 2) {
+          const yb = y1 - ch, hb = Math.min(0.55, Math.max(0.15, yb - (head + 0.05)));
+          const gaps: [number, number][] = []; let s0 = 0;
+          for (const h of [...hs].sort((p, q) => p.s0 - q.s0)) { if (h.s0 - 0.2 > s0 + 0.05) gaps.push([s0, h.s0 - 0.2]); s0 = Math.max(s0, h.s1 + 0.2); }
+          if (L > s0 + 0.05) gaps.push([s0, L]);
+          for (const [g0, g1] of gaps) { k.rgb = [0.9, 60, (g0 * 0.13) % 1]; k.uvMap = (s2, y) => [(s2 - g0) / (g1 - g0), (yb - y) / hb]; k.wall('streak', g0, g1, yb - hb, yb, 0.004); }
+          k.rgb = null; k.uvMap = null;
+        }
       }
     }
     // rain wash under the cornice: a broad soot band down the top floor

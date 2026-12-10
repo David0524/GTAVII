@@ -11,6 +11,8 @@ import { buildHeroBuilding } from '../../src/world/exteriors/facade';
 import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
+import { buildRoadDressing, type Street } from '../../src/world/exteriors/road';
+import { loadTerrain, heightAt } from '../../src/shared/terrain';
 import type { MatKey } from '../../src/world/exteriors/kit';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -106,4 +108,27 @@ async function install(id: string, lod: 0 | 1 | 2 = 0) {
   return out;
 }
 
-W.__EXT = { install };
+/** Road dressing over the slice (gutters, patches, trenches, Broadway tram scars, manholes), every tier. */
+async function installRoad(lod: 0 | 1 | 2 = 0) {
+  const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL, t0 = performance.now();
+  await loadTerrain('data/terrain.bin');
+  const streets = (await (await fetch('data/streets.json')).json()) as Street[];
+  const kit = buildRoadDressing(streets, heightAt, [-130, 175, -135, 75]);
+  const arrays = kit.finish(), st = kit.stats();
+  const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
+  const group = new THREE.Group(); group.name = 'exteriors_road';
+  for (const [key, a] of Object.entries(arrays) as [MatKey, any][]) {
+    if (lod === 2 && key === 'roadgrime') continue;
+    const g = new THREE.BufferGeometry();
+    for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
+    g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
+    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, EXT_MATS[key], null, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
+    group.add(mesh);
+  }
+  T.scene.add(group);
+  const out = { road: true, ...st, draws: group.children.length, ms: Math.round(performance.now() - t0) };
+  console.log('[ext] road', JSON.stringify(out));
+  return out;
+}
+
+W.__EXT = { install, installRoad };

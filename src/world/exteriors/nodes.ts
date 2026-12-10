@@ -44,6 +44,39 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
 
+  if (def.kind === 'roadgrime') {
+    const g = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;
+    const across: N = clamp(uv().y, 0, 1), along: N = uv().x;
+    const blot: N = hash(floor(along.mul(1.7))).mul(0.5).add(0.5).mul(hash(floor(along.mul(6.3)).add(floor(across.mul(5)).mul(11.1))).mul(0.35).add(0.65));
+    g.colorNode = vec3(...(def.color ?? [0.025, 0.022, 0.02]));
+    g.opacityNode = clamp(vc.r.mul(pow(float(1).sub(across), 1.6)).mul(blot).mul(0.6), 0, 0.8);
+    return g;
+  }
+  if (def.kind === 'roadpatch') {
+    const pm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false });
+    pm.polygonOffset = true; pm.polygonOffsetFactor = -2; pm.polygonOffsetUnits = -2;
+    const across: N = clamp(uv().y, 0, 1), along: N = uv().x, seed: N = vc.g, tram: N = vc.b;
+    const n1: N = hash(floor(along.mul(3)).add(seed.mul(91)));
+    const edge: N = smoothstep(0, float(0.08).add(n1.mul(0.12)), across).mul(smoothstep(1, float(0.92).sub(n1.mul(0.12)), across));
+    const grain: N = hash(floor(along.mul(18)).add(floor(across.mul(9)).mul(7.7)).add(seed.mul(13))).mul(0.25).add(0.85);
+    const alb: N = vec3(...(def.color ?? [0.1, 0.098, 0.095])).mul(vc.r).mul(grain);
+    pm.colorNode = alb; pm.roughnessNode = float(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
+    pm.opacityNode = edge.mul(float(0.92));
+    pm.emissiveNode = alb.mul(ctx.lampE);
+    return pm;
+  }
+  if (def.kind === 'manhole') {
+    const mm = new THREE.MeshStandardNodeMaterial();
+    mm.polygonOffset = true; mm.polygonOffsetFactor = -4; mm.polygonOffsetUnits = -4;
+    const p2: N = uv(), r: N = p2.length();
+    const waffle: N = step(0.5, fract(p2.x.mul(5))).add(step(0.5, fract(p2.y.mul(5)))).mod(2);
+    const rim: N = smoothstep(0.82, 0.88, r);
+    const alb: N = vec3(...(def.color ?? [0.07, 0.065, 0.06])).mul(float(0.75).add(waffle.mul(0.35)).mul(float(1).sub(rim.mul(0.4)))).mul(vc.r.mul(0.5).add(0.6));
+    mm.colorNode = alb; mm.roughnessNode = float(0.35).add(waffle.mul(0.3)); mm.metalnessNode = float(def.metalness ?? 0.55);
+    mm.emissiveNode = alb.mul(ctx.lampE);
+    return mm;
+  }
   const m = new THREE.MeshStandardNodeMaterial({ side });
 
   if ((def.kind === 'window' || def.kind === 'shop') && ctx.simpleGlass) {
@@ -141,7 +174,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.colorNode = vec3(0.02, 0.02, 0.02);
     m.roughnessNode = float(def.roughness ?? 0.08);
     m.metalnessNode = float(0);
-    m.emissiveNode = mix(mix(interior, refl, F), vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt);
+    // cavity: the pane darkens toward the sash (occlusion in the reveal, reads without sun)
+    const cav: N = smoothstep(0, 0.14, min(halfW.sub(abs(px)), py)).mul(0.45).add(0.55);
+    m.emissiveNode = mix(mix(interior, refl, F), vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt).mul(cav);
     return m;
   }
 

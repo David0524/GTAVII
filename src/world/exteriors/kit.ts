@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -102,7 +102,7 @@ export class Kit {
   /** Polygons in WORLD space (roofs that span faces): pts are world [x, y, z], normal world. */
   worldPoly(m: MatKey, pts: V3[], n: V3) {
     const b = this.buf(m), v0 = b.vc;
-    for (const p of pts) { b.p.push(...p); b.n.push(...n); b.uv.push(p[0], p[2]); b.c.push(this.grime, this.grime, this.grime); }
+    for (const p of pts) { b.p.push(...p); b.n.push(...n); b.uv.push(p[0], p[2]); if (this.rgb) b.c.push(...this.rgb); else b.c.push(this.grime, this.grime, this.grime); }
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
   finish(): Partial<Record<MatKey, Arrays>> {
