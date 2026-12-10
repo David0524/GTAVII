@@ -1909,3 +1909,13 @@ Everything here is gated on `quality === 'ultra'`. High, Medium and Low are unch
 - **Headlamp lens:** a fake of refraction. The reflector facets sit 25 mm behind the lens and are sampled with view-direction parallax, bent by the prism slope, so the lens sparkles where the facets and the prisms line up. The rim turns mirror-like at grazing angles (Fresnel).
 - **Test lot:** `addStreetLamp(x, z, intensity)` adds an 8.4 m cobra-head lamp with a shadowed sodium spot, for night boards.
 - **Still to do:** the same board in the real game at W 22nd needs the engine's WebGPU Ultra path. This container only renders the WebGL2 fallback, on SwiftShader.
+
+### Headlamp lens fix (oversight: flat white discs on both tiers)
+
+Board: `shots/vehicles/headlamp_lens_fix.jpg` (fender close-up and front at dusk, lit and unlit, High against Ultra).
+
+- **Before:** the lens was a near-white surface at 92% opacity with a flat emissive. Lit, it read as a blown white disc; unlit, as white paint.
+- **Unlit:** silvered glass at 55% opacity up close, so the chrome bowl and bulb show through under block prisms. It goes to 90% far away, where LOD1 has no bowl.
+- **Lit:** the emission is weighted to the centre (from the dome's normal), so it falls off to the rim, and the prism crests modulate it by ×0.7–1.3.
+- **Smashed lamp:** goes dull and opaque.
+- Applies to every physical tier (Low is unchanged). Ultra keeps its parallax and Fresnel on top.

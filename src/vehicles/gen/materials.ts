@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
+import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialColor, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
@@ -880,28 +880,44 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   // see-through up close so the reflector and bulb read, opaque further out (LOD1 has no reflector)
   headlamp.metalness = 0; headlamp.roughness = 0.04; reflective(headlamp, 0.6);
   if (physical) {
+    // Clear glass over the chrome bowl (body.ts: reflector + bulb). Unlit, the lens is a dark, glossy
+    // pane with block prisms in its normal, so it reads as glass over a chrome bowl, not white paint.
+    // Up close it is mostly see-through; further out (LOD1 has no bowl) it turns into a silvery
+    // stand-in for the bowl behind. Lit, the emission peaks at the lens centre (the dome's normal
+    // faces straight out there) and falls off to the rim, broken up by the prisms. A smashed lamp
+    // (Vehicle sets the base colour dark) goes dull and loses the see-through.
     const pp: N = positionLocal;
     const prism: N = (sin(pp.x.mul((2 * Math.PI) / 0.009)) as N).mul(sin(pp.y.mul((2 * Math.PI) / 0.022)) as N).mul(0.5).add(0.5); // tall block prisms
     headlamp.normalNode = bumpMap(prism.mul(0.0016).mul(near(0.5, 6)));
-    // the prisms catch light facet by facet: brighter crests, greyer troughs
-    headlamp.colorNode = mix(color(0xc4c8ca), color(0xf2f0e8), smoothstep(float(0.3), float(0.95), prism));
+    const intact: N = smoothstep(float(0.1), float(0.3), (materialColor as N).r);
+    const far: N = float(1).sub(near(4, 14));
+    const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
+    let lensCol: N = mix(mix(color(0x5a5e61), color(0x9a9ea0), crest), color(0x8e9294), far); // the silvered bowl seen through the glass
+    const emis: N = materialEmissive as N;
+    const lit: N = clamp(emis.dot(vec3(0.3, 0.55, 0.15)), 0, 1);
+    const core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
+    let opac: N = mix(float(0.55), float(0.9), far);
+    let rough: N = float(0.04);
     if (ultra) {
-      // Ultra: a fake of refraction through the lens. The silvered reflector's facets sit ~25 mm behind
-      // the glass, so they are sampled at a point shifted by the view direction (parallax) and bent by
-      // the prism slope; where a reflector facet and a prism crest line up the lens sparkles. The
-      // lens edge goes mirror-like at grazing angles (Fresnel).
+      // Ultra: a fake of refraction through the lens. The reflector's facets sit ~25 mm behind the
+      // glass, so they are sampled with view-direction parallax and bent by the prism slope; where a
+      // reflector facet and a prism crest line up the lens sparkles. The rim goes mirror-like at
+      // grazing angles (Fresnel).
       const vd: N = positionViewDirection;
       const bend: N = prism.sub(0.5).mul(0.006);
       const behind: N = pp.add(vec3(vd.x.mul(0.025).add(bend), vd.y.mul(0.025).add(bend), 0));
       const refl: N = (sin(length(behind.xy).mul(2 * Math.PI / 0.012)) as N).mul(0.5).add(0.5);
       const spark: N = smoothstep(float(0.75), float(1), refl.mul(prism)).mul(near(0.4, 5));
       const fres: N = float(1).sub(abs(normalView.z)).pow(3);
-      headlamp.colorNode = mix(mix(color(0xa9adb0), color(0xf4f2ea), smoothstep(float(0.25), float(0.95), prism.mul(0.6).add(refl.mul(0.4)))), color(0xffffff), spark.mul(0.6));
-      headlamp.roughnessNode = mix(float(0.04), float(0.015), fres);
-      headlamp.opacityNode = mix(mix(float(0.88), float(0.42), near(4, 14)), float(0.97), fres);
+      lensCol = lensCol.add(spark.mul(0.25));
+      rough = mix(float(0.04), float(0.015), fres);
+      opac = mix(opac, float(0.95), fres);
     }
+    headlamp.colorNode = mix(color(0x141312), lensCol, intact);
+    headlamp.roughnessNode = mix(float(0.6), rough, intact);
+    headlamp.emissiveNode = emis.mul(float(0.18).add(core.mul(core).mul(2.2))).mul(float(0.7).add(prism.mul(0.6)));
     headlamp.transparent = true; headlamp.depthWrite = false;
-    if (!ultra) headlamp.opacityNode = mix(float(0.92), float(0.42), near(4, 14));
+    headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.95));
   } // glassy lens over a silvered reflector
   const taillamp = lamp(0x5a0806, 0xff1a0a);
   const indicator = lamp(0x8a4a08, 0xff8a10);
