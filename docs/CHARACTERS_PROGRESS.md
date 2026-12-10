@@ -2612,3 +2612,8 @@ Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz s
 - **Shadows:** hair shells now receive shadows, so the cap's brim shadows the hair (`?hairnorecv` turns it off).
 - **Flags:** `?oldbuzzlook` compares with the old look. `?forcehair=<style>` puts every generated person in one style, for look checks.
 - **Cost:** triangle counts are unchanged. TSL's `select` evaluates both branches, so the buzz noise (one 3D noise plus a hash) runs on every hair-shell pixel.
+
+## Patrol collar and knot (board 126)
+
+- **Knot:** it was centred on the single highest tie vertex, which sat to one side, so it landed beside the kit's own knot as a dark block. It is now centred on the mean x of the tie's top 2 cm.
+- **Collar points:** they take the outfit colour ×1.1 to match the kit shirt's shading lift. They sit 5.5 mm off the shirt, using the highest of their corner and mid-edge samples. At 3.5 mm the shirt poked through each point as a V.
