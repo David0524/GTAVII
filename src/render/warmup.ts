@@ -1,0 +1,43 @@
+import type * as THREE from 'three/webgpu';
+
+/**
+ * Shader warm-up by drawing (perf baseline #5). `compileAsync(scene, camera)` only compiles what is in view, for the
+ * default render context: out-of-view classes, shadow-pass variants and the post pass's MRT context all compiled on
+ * first sight in play (High intro: lod1 1.58 s, props 0.74 s; Ultra arrival: 103 links, 14.5 s).
+ *
+ * Instead, for a few title frames, one representative mesh per class is drawn for real: made visible and
+ * un-culled just for that render, through the actual post graph and shadow passes, then restored. The title menu
+ * covers the frame and the hitch lands on the title, where it is free.
+ *
+ * Class key: object type + name with numbers stripped (world/chunk_-4_-4/lod1 → world/chunk_#_#/lod#) + material
+ * type/name + the geometry's attribute set + shadow flags. Objects under an invisible ancestor are skipped: a hidden
+ * group is hidden on purpose (interiors not entered, debug views).
+ */
+type Rep = { o: THREE.Object3D; vis: boolean; cull: boolean };
+
+export function warmClasses(scene: THREE.Scene, max = 400): { apply(): void; restore(): void; count: number; classes: string[] } {
+  const seen = new Map<string, THREE.Object3D>();
+  const visit = (o: THREE.Object3D, ancestorsVisible: boolean) => {
+    const m = o as THREE.Mesh & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+    if ((m.isMesh || m.isPoints || m.isLine || m.isSprite) && m.material && ancestorsVisible) {
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      const g = m.geometry as THREE.BufferGeometry | undefined;
+      if (g?.attributes?.position && (g.index ? g.index.count : g.attributes.position.count) > 0) {
+        const key = [o.type, (o.name || '').replace(/-?\d+(\.\d+)?/g, '#'), mats.map((x) => `${x.type}:${x.name}`).join(','),
+          Object.keys(g.attributes).sort().join('+'), (o as { isInstancedMesh?: boolean }).isInstancedMesh ? 'inst' : '', o.castShadow ? 'cs' : '', o.receiveShadow ? 'rs' : ''].join('|');
+        if (!seen.has(key) && seen.size < max) seen.set(key, o);
+      }
+    }
+    // a child of an invisible node is skipped, but the node itself may be the class representative (its own
+    // visibility is often per-frame culling, which apply() overrides)
+    for (const c of o.children) visit(c, ancestorsVisible && o.visible);
+  };
+  for (const c of scene.children) visit(c, true);
+  const reps: Rep[] = [...seen.values()].map((o) => ({ o, vis: o.visible, cull: o.frustumCulled }));
+  return {
+    count: reps.length,
+    classes: [...seen.keys()],
+    apply() { for (const r of reps) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } },
+    restore() { for (const r of reps) { r.o.visible = r.vis; r.o.frustumCulled = r.cull; } },
+  };
+}

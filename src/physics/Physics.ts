@@ -14,15 +14,23 @@ export type { RAPIER };
 
 export interface ChunkGeometry { key: string; ox: number; oz: number; parts: THREE.BufferGeometry[] }
 
+type ChunkRec = { geo: ChunkGeometry; colliders: RAPIER.Collider[] | null; queued?: boolean };
+
 export class Physics {
   static async create(): Promise<Physics> { await RAPIER.init(); return new Physics(); }
 
   readonly world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   readonly step = 1 / 60;
   private acc = 0;
-  private chunks = new Map<string, { geo: ChunkGeometry; colliders: RAPIER.Collider[] | null }>();
+  private chunks = new Map<string, ChunkRec>();
+  /** Collider builds waiting for pump(): one entry per chunk, consumed piece by piece (perf baseline #5). */
+  private queue: { c: ChunkRec; pieces: (() => RAPIER.Collider)[]; done: RAPIER.Collider[] }[] = [];
+  /** Triangles per trimesh piece: small enough that one Rapier BVH build stays well under the frame budget. */
+  static PIECE_TRIS = 6000;
+  /** recent piece build times (ms), for the perf report */
+  readonly pieceMs: number[] = [];
   radius = 320;
-  stats = { colliders: 0, chunksWithColliders: 0, buildMs: 0 };
+  stats = { colliders: 0, chunksWithColliders: 0, buildMs: 0, queued: 0, maxPieceMs: 0 };
 
   private constructor() { this.world.timestep = this.step; }
 
@@ -54,25 +62,57 @@ export class Physics {
   get alpha() { return this.acc / this.step; }
 
   addChunk(g: ChunkGeometry) { this.chunks.set(g.key, { geo: g, colliders: null }); }
-  removeChunk(key: string) { const c = this.chunks.get(key); if (c?.colliders) this.drop(c.colliders); this.chunks.delete(key); }
+  removeChunk(key: string) {
+    const c = this.chunks.get(key); if (!c) return;
+    if (c.colliders) this.drop(c.colliders);
+    this.unqueue(c);
+    this.chunks.delete(key);
+  }
+  private unqueue(c: ChunkRec) {
+    const i = this.queue.findIndex((j) => j.c === c); if (i < 0) return;
+    this.drop(this.queue[i].done); this.queue.splice(i, 1); c.queued = false;
+  }
 
-  /** Create/destroy chunk colliders around the focus. Call a few times per second. */
-  sync(x: number, z: number, chunkSize: number) {
-    let built = 0; const t0 = performance.now();
-    // nearest first: the chunk under the player gets its colliders before anything else in range
+  /** Queue colliders for chunks in range (nearest first) and drop far ones. Call a few times per second; the builds
+   *  themselves run in pump(). Chunks within `nowR` of the focus are built at once, whatever the budget, so the
+   *  player can never stand on ground whose collider is still queued. */
+  sync(x: number, z: number, chunkSize: number, nowR = 40) {
     const list = [...this.chunks.values()].map((c) => {
       const dx = Math.max(Math.abs(x - c.geo.ox) - chunkSize / 2, 0), dz = Math.max(Math.abs(z - c.geo.oz) - chunkSize / 2, 0);
       return { c, d: Math.hypot(dx, dz) };
     }).sort((a, b) => a.d - b.d);
     for (const { c, d } of list) {
-      if (d <= this.radius && !c.colliders && built < 2) { c.colliders = this.build(c.geo); built++; }
-      else if (d > this.radius + 120 && c.colliders) { this.drop(c.colliders); c.colliders = null; }
+      if (d <= this.radius && !c.colliders && !c.queued) { this.queue.push({ c, pieces: this.pieces(c.geo), done: [] }); c.queued = true; }
+      else if (d > this.radius + 120) { if (c.colliders) { this.drop(c.colliders); c.colliders = null; } if (c.queued) this.unqueue(c); }
     }
-    if (built) { this.stats.buildMs = performance.now() - t0; loadReport.colliders(this.stats.buildMs); }
+    // nearest first
+    const dist = new Map(list.map((e) => [e.c, e.d]));
+    this.queue.sort((a, b) => (dist.get(a.c) ?? 1e9) - (dist.get(b.c) ?? 1e9));
+    for (const j of [...this.queue]) if ((dist.get(j.c) ?? 1e9) <= nowR) this.finish(j, Infinity);
     this.syncPosts(x, z);
+    this.count();
+  }
+
+  /** Build queued collider pieces until `budgetMs` is spent (at least one piece per call while work remains). */
+  pump(budgetMs = 4) {
+    if (!this.queue.length) return;
+    const t0 = performance.now();
+    while (this.queue.length && performance.now() - t0 < budgetMs) this.finish(this.queue[0], budgetMs - (performance.now() - t0));
+    const ms = performance.now() - t0; this.stats.buildMs = ms; loadReport.colliders(ms);
+    this.count();
+  }
+  /** Work through one queued chunk for up to `ms`; installs its colliders when the last piece is built. */
+  private finish(j: { c: ChunkRec; pieces: (() => RAPIER.Collider)[]; done: RAPIER.Collider[] }, ms: number) {
+    const t0 = performance.now();
+    do { const f = j.pieces.shift(); if (f) { const p0 = performance.now(); j.done.push(f()); const pm = performance.now() - p0; this.stats.maxPieceMs = Math.max(this.stats.maxPieceMs, pm); this.pieceMs.push(pm); if (this.pieceMs.length > 400) this.pieceMs.shift(); } } while (j.pieces.length && performance.now() - t0 < ms);
+    if (j.pieces.length) return;
+    j.c.colliders = j.done; j.c.queued = false;
+    const i = this.queue.indexOf(j); if (i >= 0) this.queue.splice(i, 1);
+  }
+  private count() {
     let n = 0, k = 0; for (const c of this.chunks.values()) if (c.colliders) { n += c.colliders.length; k++; }
     for (const c of this.postCells.values()) if (c.colliders) n += c.colliders.length;
-    this.stats.colliders = n; this.stats.chunksWithColliders = k;
+    this.stats.colliders = n; this.stats.chunksWithColliders = k; this.stats.queued = this.queue.length;
   }
 
   /** True when every chunk within `r` of (x,z) has colliders (e.g. before dropping the player in). */
@@ -84,16 +124,27 @@ export class Physics {
     return true;
   }
 
-  private build(g: ChunkGeometry): RAPIER.Collider[] {
-    const out: RAPIER.Collider[] = [];
+  /** A chunk's collision as deferred trimesh builds of at most PIECE_TRIS triangles each, with each piece's
+   *  vertices compacted (so a split part doesn't copy its whole vertex array into every piece). */
+  private pieces(g: ChunkGeometry): (() => RAPIER.Collider)[] {
+    const out: (() => RAPIER.Collider)[] = [];
     for (const geo of g.parts) {
       const pos = geo.attributes.position.array as Float32Array;
       const idx = geo.index?.array as Uint32Array | undefined;
       if (!idx || idx.length < 3) continue;
-      const v = new Float32Array(pos.length);
-      for (let i = 0; i < pos.length; i += 3) { v[i] = pos[i] + g.ox; v[i + 1] = pos[i + 1]; v[i + 2] = pos[i + 2] + g.oz; }
-      const desc = RAPIER.ColliderDesc.trimesh(v, new Uint32Array(idx)).setFriction(0.8).setCollisionGroups(GROUPS.world);
-      out.push(this.world.createCollider(desc));
+      const per = Physics.PIECE_TRIS * 3;
+      for (let s0 = 0; s0 < idx.length; s0 += per) {
+        const s1 = Math.min(idx.length, s0 + per);
+        out.push(() => {
+          const remap = new Map<number, number>(), ix = new Uint32Array(s1 - s0), vs: number[] = [];
+          for (let k = s0; k < s1; k++) {
+            const o = idx[k]; let n = remap.get(o);
+            if (n === undefined) { n = remap.size; remap.set(o, n); vs.push(pos[o * 3] + g.ox, pos[o * 3 + 1], pos[o * 3 + 2] + g.oz); }
+            ix[k - s0] = n;
+          }
+          return this.world.createCollider(RAPIER.ColliderDesc.trimesh(new Float32Array(vs), ix).setFriction(0.8).setCollisionGroups(GROUPS.world));
+        });
+      }
     }
     return out;
   }

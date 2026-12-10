@@ -50,6 +50,7 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
+import { warmClasses } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality } from './engine/AutoQuality';
@@ -719,8 +720,14 @@ async function main() {
   // Per-frame safety net. It only DETECTS a change; the resize itself runs as a separate task, never
   // inside the frame callback (resizing the WebGPU canvas mid-frame broke rendering).
   let resizeQueued = false;
+  // perf baseline #5: the per-frame clientWidth read forced layout (17 ms of long tasks in the Low intro). Per frame it
+  // now checks only the DPR (no layout); sizes come from the ResizeObserver and window events, plus a layout read
+  // every 2 s outside the frame callback as the safety net for anything they miss.
+  let sizeProbeT = 0;
   const checkSize = () => {
-    if (resizeQueued || (view.clientWidth === lastW && view.clientHeight === lastH && (window.devicePixelRatio || 1) === lastDpr)) return;
+    const now = performance.now();
+    if (!resizeQueued && now - sizeProbeT > 2000) { sizeProbeT = now; setTimeout(() => { if (view.clientWidth !== lastW || view.clientHeight !== lastH) onResize(); }, 0); }
+    if (resizeQueued || (window.devicePixelRatio || 1) === lastDpr) return; // sizes: the observer + window events + the 2 s probe
     resizeQueued = true; setTimeout(() => { resizeQueued = false; onResize(); }, 0);
   };
   settings.subscribe((_s, k) => { if (k === 'fov') onResize(true); });
@@ -770,6 +777,7 @@ async function main() {
   const report = mountReportButton(reportText);
   report.show(hud.visible);
   let benchPanel = false;
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0';
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
@@ -1218,16 +1226,21 @@ async function main() {
           .catch(() => undefined).then(() => { shadersReady = true; loadReport.mark('shaders'); });
         setTimeout(() => { shadersReady = true; }, 8000); // never block the menu on a slow/failed warm-up
       }
-      if (near.ready === near.total && shadersReady && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
+      // perf baseline #5: once the first view is in, draw every mesh class once (all materials, shadow variants,
+      // the real post context) behind the menu, so nothing compiles on first sight in play
+      if (near.ready === near.total && shadersReady && !warmedTitle && !warm) { warmedTitle = true; warm = { set: warmClasses(scene), frames: 2, tag: 'title' }; }
+      if (near.ready === near.total && shadersReady && warmedTitle && !warm && frameCount > 3 && !titleReady) { titleReady = true; loadReport.mark('title-ready'); releaseAfterTitle(); console.info('[T74 load]\n' + loadReport.text()); void saves.latest().then((l) => ui.titleReady(l ? l.label : null)); }
     }
     guard.run('ui', () => ui.update(dt));
     prof.mark('input+ui');
+    // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
+    if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm) { warmedArrival = true; warm = { set: warmClasses(scene), frames: 2, tag: 'arrival' }; }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
-    if (!standInSeen && ui.state === 'play' && mode !== 'photo' && body instanceof StandInBody && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
+    if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
     if (playing && input.pressed('perf')) { hud.toggle(); report.show(hud.visible); } // F9 (dev); the 'hud' key belongs to UI (hold to show the HUD)
     if (playing && devTools && input.pressed('photo')) setMode(mode === 'onfoot' ? 'photo' : 'onfoot');
@@ -1254,6 +1267,8 @@ async function main() {
 
     // physics colliders stream around the player; the player waits until the ground under it exists
     if ((syncT -= dt) <= 0) { physics.sync(player.pos.x, player.pos.z, world.manifest.chunkSize); syncT = 0.2; }
+    // collider builds in slices (perf baseline #5): 4 ms a frame in play, more while the spawn waits on them
+    physics.pump(player.active ? 4 : 24);
     if (!player.active && physics.readyAround(player.pos.x, player.pos.z, world.manifest.chunkSize)) { player.active = true; }
     if (player.active && ui.state === 'play') loadReport.mark('playable'); // first frame with control (after any intro cutscene)
 
@@ -1460,7 +1475,7 @@ async function main() {
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
     if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; const all = sim.occupants.length ? [...sim.peds, ...sim.occupants] : sim.peds; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
-    checkSize(); // cheap: two clientWidth reads; catches every size change the events miss
+    checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
     // city behind it: same picture, a fraction of the GPU and battery (and the canvas keeps its last
     // presented frame). Render again on any resize, which clears the drawing buffer.
@@ -1470,7 +1485,12 @@ async function main() {
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
-    if (!capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }); lastRenderT = t; }
+    if (!capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
+      // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
+      const w = warm && warm.frames > 0 ? warm : null; w?.set.apply();
+      try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
+      finally { if (w) { w.set.restore(); if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes`); warm = null; } } }
+    }); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
     prof.mark('render submit'); prof.end();
     if (frameCount === 0) loadReport.mark('first-frame');
