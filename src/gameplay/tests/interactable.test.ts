@@ -27,13 +27,14 @@ test('the key on the prompt is the one the engine has bound (E interact, F car a
 test('nearestInteractable: a gun on the ground, a car, the cart fire; anchored where they are', () => {
   const r = rig(); assert.equal(r.g.nearestInteractable(), null);
   r.g.droppedGuns.push({ id: 'drop.t', weapon: r.g.reg.weapons.keys().next().value!, x: 1, z: 0, faction: 'street' as never });
+  r.step(1 / 60); // the per-frame prompt is shared within a tick (perf 679474e): a change made outside update() shows next frame
   const gun = r.g.nearestInteractable()!;
   assert.equal(gun.verb, 'pickUp'); assert.equal(gun.kind, 'item'); assert.equal(gun.keyAction, 'use'); assert.match(gun.label, /^Pick up/);
   assert.deepEqual([gun.worldPos![0], gun.worldPos![2]], [1, 0]);
   // a car alongside too: the gun on the ground still wins (priority), then the car once the gun is gone
-  r.g.cars.add({ id: 'sedan1', vclass: 'sedan', colour: 'green', locked: false, keysIn: false, x: 2, z: 0 });
+  r.g.cars.add({ id: 'sedan1', vclass: 'sedan', colour: 'green', locked: false, keysIn: false, x: 2, z: 0 }); r.step(1 / 60);
   assert.equal(r.g.nearestInteractable()!.verb, 'pickUp');
-  r.g.droppedGuns.length = 0;
+  r.g.droppedGuns.length = 0; r.step(1 / 60);
   const car = r.g.nearestInteractable()!; assert.equal(car.kind, 'vehicle'); assert.equal(car.id, 'sedan1'); assert.equal(car.worldPos![0], 2);
   const q = rig(); q.g.giveItem('char.teddy_arce', 'item.fire_extinguisher', 1); q.g.startCartFire([0, -2]);
   const f = q.g.nearestInteractable()!; assert.equal(f.verb, 'douse'); assert.equal(f.kind, 'fire'); assert.ok(f.worldPos);

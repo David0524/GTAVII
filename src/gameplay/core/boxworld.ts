@@ -22,6 +22,12 @@ export class BoxWorld implements WorldQuery {
     let best: RayHit | null = null;
     for (const b of this.boxes) {
       if (b.enabled === false || b.id === ignore) continue;
+      // bounding-sphere reject (perf 679474e: ray was 18-27% of on-foot JS): skip the slab test, and its
+      // cos/sin, for every box whose sphere the segment [0, max] cannot reach
+      { const r = Math.hypot(b.h[0], b.h[1], b.h[2]), cx = b.c[0] - o[0], cy = b.c[1] - o[1], cz = b.c[2] - o[2];
+        const tc = Math.max(0, Math.min(max, cx * d[0] + cy * d[1] + cz * d[2]));
+        const ex = cx - d[0] * tc, ey = cy - d[1] * tc, ez = cz - d[2] * tc;
+        if (ex * ex + ey * ey + ez * ez > r * r) continue; }
       const span = slabs(o, d, b);
       if (!span) continue;
       const [tin, tout, nin, nout] = span;
@@ -54,7 +60,8 @@ export class BoxWorld implements WorldQuery {
   }
 }
 
-function slabs(o: V3, d: V3, b: Box): [number, number, V3, V3] | null {
+/** exported for the reject test only */
+export function slabs(o: V3, d: V3, b: Box): [number, number, V3, V3] | null {
   const cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
   const px = o[0] - b.c[0], py = o[1] - b.c[1], pz = o[2] - b.c[2];
   const lp = [px * cs - pz * sn, py, px * sn + pz * cs];

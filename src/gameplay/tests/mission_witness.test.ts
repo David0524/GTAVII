@@ -77,3 +77,27 @@ test('standing still while his route brushes past is not a catch (bot fh3); no n
   for (let i = 0; i < 20; i++) r.step(0.1);
   assert.equal(r.g.missionWitnessOutcome('k'), 'pending', 'no catch without chasing');
 });
+
+test('he picks a box he can walk to (≤ 55 m) over a farther one, and the timeout covers his walk', () => {
+  const r = rig();
+  r.g.addProp('far', 'call_box', 0, 0, -120);
+  r.g.addProp('walkable', 'call_box', 40, 0, 20);
+  r.sim.add('w', 10, 0, { nerve: 0.8 });
+  assert.ok(r.g.missionWitness('k', { ped: 'w', catchDistanceM: 3 }));
+  assert.equal((r.g as any).witnesses.list.get('w').target.id, 'walkable');
+  const i = r.g.missionWitnessInfo('k')!;
+  assert.ok(i.etaS! > 20 && i.etaS! < 30, `eta ${i.etaS}`);
+  assert.ok(i.timeoutS >= 40);
+  const r2 = rig(); r2.g.addProp('far', 'call_box', 0, 0, -120); r2.sim.add('w', 10, 0, {});
+  r2.g.missionWitness('k', { ped: 'w' });
+  assert.ok(r2.g.missionWitnessInfo('k')!.timeoutS >= Math.ceil(r2.g.missionWitnessInfo('k')!.etaS! + 10), 'a long walk gets a long timeout');
+});
+
+test('a near box whose path passes the perp beats a far clear one (bot fh7: 39 m box skipped for a 90 m one)', () => {
+  const r = rig();
+  r.g.addProp('nearPastPerp', 'call_box', -30, 0, 0); // straight through the player at the origin
+  r.g.addProp('farClear', 'call_box', 10, 0, 120);
+  r.sim.add('w', 10, 0, {});
+  assert.ok(r.g.missionWitness('k', { ped: 'w' }));
+  assert.equal((r.g as any).witnesses.list.get('w').target.id, 'nearPastPerp');
+});
