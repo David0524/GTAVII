@@ -34,6 +34,7 @@ import type { StationDef } from './radio/stations';
 import { stationsFromNarrative } from './radio/narrative';
 import { DialogueSystem, runAudioSleepers, type Script } from './dialogue/dialogue';
 import { VoiceLibrary } from './dialogue/voiceLibrary';
+import { GrandCentral } from './world/grandCentral';
 import { Rng } from './worklets/dsp';
 import { readChunk, type ChunkData } from '../shared/chunkFormat';
 import { REGION } from '../shared/geo';
@@ -90,6 +91,7 @@ export class AudioSystem {
   private customStations = false;
   private useContent = true;
   private voiceLib: VoiceLibrary | null = null;
+  private grandCentral: GrandCentral | null = null;
   /** Which rendered speech set plays (eSpeak by default; Kokoro behind the flag until the user approves it). */
   readonly voiceSet: 'espeak' | 'kokoro';
   private ready: Promise<void>;
@@ -133,6 +135,7 @@ export class AudioSystem {
     this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
+    this.grandCentral = new GrandCentral(env, (text, at, far) => dlg.bark(text, at, 'pa.grand_central', false, 'neutral', null, far ? 'pa_far' : 'pa'));
     this.vehicles.lineHold = () => dlg.sceneHold(0.5);
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl, undefined, undefined, this.voiceSet === 'kokoro' ? 'audio/voice_kokoro/' : 'audio/voice/'); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
@@ -240,7 +243,7 @@ export class AudioSystem {
     this.radio.system.update(dt); lap('radio');
     this.ambience?.update(dt); lap('ambience');
     this.vehicles.update(dt); lap('vehicles');
-    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
+    this.footsteps?.update(dt, this.sim ? this.sim.peds : null); this.roomTone?.update(dt); this.grandCentral?.update(dt); this.vendors.update(dt); this.dispatch.update(); this.foreshadow.update(dt); lap('footsteps');
     this.vm.update(listener, dt); lap('voices');
     const ms = performance.now() - t0;
     this.timing.updateMs = ms; this.timing.updateMaxMs = Math.max(this.timing.updateMaxMs, ms); this.timing.frames++; this.timing.sumMs += ms;
@@ -313,7 +316,7 @@ export class AudioSystem {
     const outdoor = !!kind && OUTDOOR_KINDS.has(kind);
     env.interior = kind && blend >= 0.5 && !outdoor ? kind : null;
     this.insideA = outdoor ? 0 : blend; this.applyInside();
-    this.roomTone?.set(kind, blend, opts.id ?? null);
+    this.roomTone?.set(kind, blend, opts.id ?? null); this.grandCentral?.set(kind && blend >= 0.5 ? opts.id ?? null : null); this.applyInside();
     if (kind) void this.bank.loadGroup('interior');
     this.canyonT = 0; // re-blend the reverb now
   }
@@ -423,8 +426,9 @@ export class AudioSystem {
   /** Outside sounds through walls (setInterior) or a car body (setCabin): whichever encloses the listener more. */
   private applyInside() {
     const a = Math.max(this.insideA, this.cabinA);
-    this.mixer.setExterior(a);
-    this.vm.insideGain = 1 - 0.7 * a; this.vm.insideLp = 20000 * Math.pow(700 / 20000, a);
+    const deep = this.grandCentral?.room ? 1 : 0; // deep inside the block: the street barely reaches the concourse
+    this.mixer.setExterior(a, deep);
+    this.vm.insideGain = (1 - 0.7 * a) * (deep ? 0.2 : 1); this.vm.insideLp = 20000 * Math.pow(700 / 20000, a) * (deep ? 0.5 : 1);
   }
 
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
@@ -575,7 +579,7 @@ export class AudioSystem {
     return {
       state: this.runtime.state, voices: { ...this.vm?.stats }, mixer: { ...this.mixer?.stats }, bank: { ...this.bank?.stats, budget: this.bank?.budgetBytes, noiseBytes: this.noise ? noiseBytes(this.noise) : 0 }, engineGrains: this.engineGrains ? { ...this.engineGrains.stats } : null,
       canyon: this.canyon?.state, hooves: this.hoofCount, mix: this.ambience?.mix, ambience: this.ambience?.stats, ambienceProf: this.ambience ? { ...this.ambience.prof } : null, district: this.ambience ? { ...this.ambience.mixState } : null, vehicles: this.vehicles?.stats, route: { ...this.routeStats }, footsteps: this.footsteps?.stats, vendors: { ...this.vendors?.stats }, dispatch: this.dispatch ? { ...this.dispatch.stats } : null, foreshadow: this.foreshadow ? { ...this.foreshadow.stats } : null, crowd: { ...this.crowd?.stats }, gunfire: this.gunfire ? { ...this.gunfire.stats } : null,
-      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
+      dialogue: this.dialogue?.system.stats, speech: this.voiceLib?.stats, grandCentral: this.grandCentral ? { room: this.grandCentral.room, ...this.grandCentral.stats } : null, radioFeeds: this.radio?.system.activeFeeds, geo: this.geo.stats, timing: { ...this.timing, samples: undefined }, load: this.loadStats,
       emitters: this.ambience?.emitterCounts(), outputLatency: (this.runtime.ctx as AudioContext).outputLatency ?? 0, baseLatency: (this.runtime.ctx as AudioContext).baseLatency ?? 0,
     };
   }
@@ -588,7 +592,7 @@ export class AudioSystem {
   /** Release every node and listener. After this the instance is dead. */
   dispose(closeContext = true) {
     this.loaded = false;
-    this.ambience?.dispose(); this.roomTone?.dispose(); this.vendors?.dispose(); this.vehicles?.dispose(); this.radio?.system.dispose(); this.dialogue?.system.dispose();
+    this.ambience?.dispose(); this.roomTone?.dispose(); this.grandCentral?.dispose(); this.vendors?.dispose(); this.vehicles?.dispose(); this.radio?.system.dispose(); this.dialogue?.system.dispose();
     this.vm?.disposeAll(); this.mixer?.dispose(); this.bank?.dispose();
     clearAudioTimers(this.runtime.ctx);
     if (closeContext) this.runtime.dispose();

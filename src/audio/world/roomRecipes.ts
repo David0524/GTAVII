@@ -81,7 +81,10 @@ export const HEROES: Record<string, Recipe> = {
   'interior.varelas_office': { ...RECIPES.office, note: "Nick's office over the cutting floor", layers: [...RECIPES.office.layers, { t: 'tex', noise: 'white', f: 2400, q: 2.5, am: 21, depth: 0.85, gain: 0.04 }] },
   'interior.herald_lunch_counter': { ...RECIPES.diner, note: "Lacy's lunch counter: the store's bustle around it", layers: [...RECIPES.diner.layers, { t: 'walla', talkers: 6, density: 0.6, gain: 0.3 }] },
   'interior.penn_station_concourse': { ...RECIPES.concourse, note: 'Penn concourse (the 1960s one: lower, busier)' },
-  'interior.grand_central_concourse': { ...RECIPES.concourse, note: 'Grand Central main concourse (E17 annex)' },
+  // Grand Central (interiors Phase 2): the crowd, footsteps, board and PA come from world/grandCentral.ts; the recipe is
+  // the room's air (the vault's slow draught, the ventilation) and its acoustics.
+  'interior.grand_central_concourse': { note: 'Grand Central Main Concourse: air and ventilation; crowd, steps, board, PA in grandCentral.ts', reverb: 'gc_concourse', layers: [{ t: 'wind', seed: 41, gain: 0.22 }, { t: 'tex', noise: 'pink', f: 220, q: 0.8, am: 0.1, depth: 0.1, gain: 0.05 }] },
+  'interior.grand_central_waiting_room': { note: 'Grand Central main waiting room: a quieter hall off the concourse', reverb: 'gc_waiting', layers: [{ t: 'tex', noise: 'pink', f: 260, q: 0.8, am: 0.1, depth: 0.1, gain: 0.035 }, { t: 'hum', gain: 0.25 }], events: [['paper.crumple', 14, 0.12, 0.9, 1.1], ['foley.cloth', 11, 0.1, 0.9, 1.1]] },
   'interior.garden_lobby': { ...RECIPES.concourse, reverb: 'office_lobby', note: 'the Garden lobby: crowd and doors', events: [DOOR] },
   'interior.teletrack': { note: 'OTB parlor: a tense crowd, the results board, pencils', layers: [{ t: 'walla', talkers: 6, density: 0.6, excite: 0.5, gain: 0.5 }, { t: 'hum', gain: 0.7 }], events: [['flap.clack', 40, 0.35, 1.05, 1.15], ['paper.crumple', 7, 0.25, 0.9, 1.1]] },
   'interior.ticker_bureau': { ...RECIPES.office, note: 'the night photo desk: the wire machine, the scanner, typewriters', events: [TYPING, ['teleprinter', 14, 0.35, 0.95, 1.05], PHONE] },

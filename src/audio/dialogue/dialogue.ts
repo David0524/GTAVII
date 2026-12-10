@@ -64,7 +64,7 @@ export class DialogueSystem {
   }
 
   /** Build the voice for one line. Returns the voice, its duration and a way to cut it. */
-  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
+  private speak(line: Line, o: { at?: Vec3 | (() => Vec3); unkeyed: boolean; filter?: 'phone' | 'radio' | 'pa' | 'pa_far'; gain?: number; onDone: () => void }, buf: AudioBuffer | null = null) {
     const speaker = line.speaker ?? 'unknown'; const sv = speakerVoice(speaker, this.speakers);
     const ph = syllableScript(line.text ?? '', line.emotion, sv); const script = ph.script;
     const duration = buf ? buf.duration : ph.duration;
@@ -101,8 +101,9 @@ export class DialogueSystem {
   /** Scene dialogue. Resolves when the line is done and has been on screen long enough to read. */
   async play(scriptId: string, lineId: string, at?: Vec3, opts: { filter?: 'phone' | 'radio'; channel?: Channel } = {}): Promise<void> {
     // Registered from the first moment, so a cut() while the script or the bank is still loading cancels this line too.
-    let cancelled = false; const early = () => { cancelled = true; }; this.loadingLines.add(early); this.sceneStarted();
-    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled); } finally { this.loadingLines.delete(early); this.sceneMaybeEnded(); }
+    // A cut while the script or the bank is loading settles at once: the loads race this (they finish in the background).
+    let cancelled = false, wake = () => {}; const cut = new Promise<null>((r) => { wake = () => r(null); }); const early = () => { cancelled = true; wake(); }; this.loadingLines.add(early); this.sceneStarted();
+    try { return await this.playLine(scriptId, lineId, at, opts, () => cancelled, cut); } finally { this.loadingLines.delete(early); this.sceneMaybeEnded(); }
   }
   /** A scene or phone line is playing or loading (overheard conversations hold their next line). */
   private sceneBusy() { return this.pending.size + this.loadingLines.size > 0; }
@@ -117,8 +118,8 @@ export class DialogueSystem {
   /** The scene went quiet: ducked overheard lines come back up. */
   private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
   private loadingLines = new Set<() => void>();
-  private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean): Promise<void> {
-    const s = await this.script(scriptId); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
+  private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean, cut: Promise<null> = new Promise(() => {})): Promise<void> {
+    const s = await Promise.race([this.script(scriptId), cut]); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     const line = s?.lines.find((l) => l.id === lineId) ?? { id: lineId, speaker: 'unknown', text: `[missing line ${scriptId}/${lineId}]` };
     if (!line.text) return;
     this.stats.lines++;
@@ -133,7 +134,7 @@ export class DialogueSystem {
         this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
       });
     }
-    const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1) : null; // tier 1: a scene's bank outranks barks
+    const buf = this.lib ? await Promise.race([this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1), cut]) : null; // tier 1: a scene's bank outranks barks
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
     // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
@@ -228,9 +229,9 @@ export class DialogueSystem {
   }
 
   /** NPC bark: short positional line (archetype barks come from the narrative's barks files). */
-  bark(text: string, at: Vec3 | (() => Vec3), speaker = 'npc', subtitle = false, emotion = 'neutral', buf: AudioBuffer | null = null) {
+  bark(text: string, at: Vec3 | (() => Vec3), speaker = 'npc', subtitle = false, emotion = 'neutral', buf: AudioBuffer | null = null, filter?: 'pa' | 'pa_far') {
     const line: Line = { id: `bark${++lineSerial}`, speaker, text, emotion };
-    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, onDone: () => {} }, buf);
+    const { duration } = this.speak(line, { at, unkeyed: true, gain: 0.9, filter, onDone: () => {} }, buf);
     if (subtitle) this.fire('subtitle', { id: line.id, speaker, text, duration: Math.max(duration, readingTime(text)), channel: 'ambient', overheard: true, at: typeof at === 'function' ? at() : at });
   }
 
@@ -256,9 +257,12 @@ const waiters: { until: number; res: () => void; ctx: BaseAudioContext }[] = [];
 export function runAudioSleepers(ctx: BaseAudioContext) { for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].ctx === ctx && ctx.currentTime >= waiters[i].until) { const w = waiters[i]; waiters.splice(i, 1); w.res(); } }
 
 /** Speaker treatment: none, a 1974 telephone (carbon mic, 300-3400 Hz, grit) or a radio speaker. */
-function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | undefined, nodes: AudioNode[]): AudioNode[] {
+function speakerChain(ctx: BaseAudioContext, filter: 'phone' | 'radio' | 'pa' | 'pa_far' | undefined, nodes: AudioNode[]): AudioNode[] {
   if (!filter) return [];
   const f = (type: BiquadFilterType, hz: number, q = 0.7, g = 0) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.Q.value = q; b.gain.value = g; nodes.push(b); return b; };
   const sh = ctx.createWaveShaper(); const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 3) / Math.tanh(3); } sh.curve = c; nodes.push(sh);
+  // 'pa': a 1970s re-entrant horn loudspeaker high in a hall (narrow band, a 2 kHz horn peak, driven a little hard);
+  // 'pa_far': the same heard through a passage from the next room.
+  if (filter === 'pa' || filter === 'pa_far') return [f('highpass', 380, 0.9), f('lowpass', filter === 'pa' ? 4200 : 1600, 0.9), f('peaking', 2100, 1.6, 6), sh];
   return filter === 'phone' ? [f('highpass', 320, 0.9), f('lowpass', 3300, 1.1), f('peaking', 1800, 1.4, 7), sh] : [f('highpass', 180), f('lowpass', 4500), f('peaking', 1200, 1, 4), sh];
 }

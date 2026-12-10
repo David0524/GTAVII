@@ -122,6 +122,13 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   laundromat: { rt60: 0.6, damp: 0.35, size: 0.5, predelay: 0.006, wet: 0.24, walls: 3.5, flutter: 0.3 },
   /** Grand Central's main concourse / Penn's: the biggest rooms in the city, long and bright. */
   concourse: { rt60: 4.5, damp: 0.25, size: 2.4, predelay: 0.05, wet: 0.55, walls: 30, flutter: 0 },
+  /** Grand Central's Main Concourse (84 x 37 m, vault to 38 m, marble and stone, the soot-dark ceiling): the longest
+   *  tail in the city with a crowd in it; first reflections late (the walls are 18 m off from mid-floor). The FDN's
+   *  rt60 is a control value: measured mid-band T20 5.9 s (tools/audio/grand-central-check.ts A). */
+  gc_concourse: { rt60: 8, damp: 0.3, size: 2.5, predelay: 0.09, wet: 0.65, walls: 18, flutter: 0 },
+  /** Its main waiting room (60 x 15.7 m under a 14 m coffered ceiling, marble wainscot, oak benches): the coffers and
+   *  benches break it up; a long hall's slow flutter between the side walls. Measured mid-band T20 2.8 s. */
+  gc_waiting: { rt60: 4.8, damp: 0.38, size: 1.7, predelay: 0.035, wet: 0.5, walls: 8, flutter: 0.15 },
   /** Not an interior acoustically: open air above the canyons (no muffling; see OUTDOOR_KINDS). */
   rooftop: { rt60: 0.6, damp: 0.5, size: 1.8, predelay: 0.05, wet: 0.08, walls: 30, flutter: 0 },
 };

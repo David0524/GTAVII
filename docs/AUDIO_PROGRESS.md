@@ -1303,6 +1303,27 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 3. **At most 3 families load at once**, so decode and bake transients don't pile up while warming a district. Warm-up went from +112 to +58 MB of renderer, together with 1 and 2. Decoding recordings straight at their kept rate was tried and reverted: it saved about 11 MB but moved the puddle recording 1.8 dB off its synthesis match (realism-check H).
 4. **Sample rates stay as they are.** HF=1 shows 62 families at ≥ 32 kHz. Only 0.8 MB of them have nothing above 12 kHz (< −45 dB): guns, steps, glass, UI and paper all use the band.
 
+## Grand Central: the Main Concourse and the main waiting room (interiors Phase 2 c546f410, 2026-12-10)
+`src/audio/world/grandCentral.ts` runs while the interior id is the concourse or the waiting room.
+- **Crowd by the terminal's day.** The walla follows the rushes:
+  - crowd bed −37.1 dB at 8:30 a.m., −39.9 at noon, −36.6 at 5:40 p.m., −47.4 at 11:30 p.m.;
+  - silent while the terminal is closed, 1:30–5:30 a.m. (content hours).
+- **Footsteps on marble.** Heels and soles from 3–30 m all round, at a rate set by the crowd: 355 in 40 s at the evening rush, 95 late.
+- **The split-flap departures board.** Cascades when it turns over, every 45–120 s (more at the rush), with single rows between. It sounds from one place high over the passage, anchored as you walk in.
+- **The PA.** The chime, then an announcement through a horn-loudspeaker chain (new `pa` speaker filter) high in the vault. Never subtitled, never information.
+  - The words are generic placeholders through the placeholder voice until narrative writes the copy (requested, invented train names). The 1974 concourse PA was famously hard to make out anyway.
+- **The waiting room** is 5.1 dB under the concourse at the same hour: fewer steps, a smaller crowd, papers and coats. The concourse's PA and board come through the passage, low-passed (`pa_far`).
+- **Acoustics: new reverb profiles**, calibrated by measurement because the FDN's rt60 is a control value. Measured mid-band T20 (500 Hz–2 kHz, Schroeder, a marble step 10 m off):
+  - `gc_concourse`: 5.9 s;
+  - `gc_waiting`: 2.8 s;
+  - the street outside: 0.3 s.
+- **Deep interior.** While in Grand Central the street is another 14 dB down, with the exterior low-pass halved (`setExterior(amount, deep)`).
+- **`tools/audio/grand-central-check.ts`** (A tails, B the day, C the waiting room) writes `shots/audio/grand_central.ogg`: the concourse at the rush, the waiting room, the concourse late.
+- **Found on the way: `cutDialogue()` during loading** waited for the line's voice bank to finish, 0.76–0.85 s against a 0.8 s limit. Script and bank loads now race the cut: 0.30 s.
+- **Needs from other teams:**
+  - interiors: name the waiting-room cell `interior.grand_central_waiting_room`. Today it's `gc_waiting_room`, so the engine passes the concourse id there.
+  - narrative: PA copy.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).
