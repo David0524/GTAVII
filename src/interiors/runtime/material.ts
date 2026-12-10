@@ -376,6 +376,10 @@ function albedoNode(ultra = false) {
     const FEAT: [number, number][] = [[2, 0.026], [3, 0.012], [4, 0.017], [5, 0.02], [6, 0.03], [7, 0.008], [9, 0.03], [10, 0.012], [11, 0.01], [12, 0.008], [14, 0.04], [15, 0.02], [18, 0.012], [21, 0.012], [22, 0.012], [24, 0.008]];
     let feat: N = float(0.05);
     for (const [k, v] of FEAT) feat = select(id.equal(k), float(v), feat);
+    // marble (5, variant 2+) and ashlar (10, variant 2) have big features (veins, slabs, 1.2 m blocks): fade them as such, not as
+    // terrazzo chips or brick mortar (oversight v2b: the wainscot and ashlar read flat beige on High at room distance)
+    feat = select(id.equal(5).and(variant.greaterThan(1.5)), float(0.09), feat);
+    feat = select(id.equal(10).and(variant.greaterThan(1.5)), float(0.07), feat);
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // CC0 surface textures (surfaceTextures.ts): pattern -> slot, tile size (m), mode (1 replace: texture structure tinted
