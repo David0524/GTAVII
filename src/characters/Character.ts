@@ -12,7 +12,7 @@ import { generateAppearance, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
-import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
+import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
@@ -123,6 +123,8 @@ export class Character {
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
+    // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
+    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
     const toneOv = desc.overrides?.skinTone as string | undefined;
     if (toneOv) { const t = toneOv; const l = ['1', '3', '5'].map((i) => parseInt(t.slice(+i, +i + 2), 16) / 255); const lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; this.appearance = { ...this.appearance, skin: { ...this.appearance.skin, tone: t, melanin: Math.min(1, Math.max(0, 1 - lum * 1.6)) } }; }
