@@ -389,7 +389,7 @@ function sharedMats(q: Quality) {
     grille.normalNode = bumpMap(bars.mul(0.004).mul(near(1, 10)));
     tyreDetail(shared.tyre as THREE.MeshStandardNodeMaterial);
   }
-  for (const k of Object.keys(shared)) if (k !== '_q') withLodMask(shared[k as Slot] as THREE.Material);
+  for (const k of Object.keys(shared)) if (k !== '_q') { const m = withLodMask(shared[k as Slot] as THREE.Material); m.userData.shared = true; }
   reflective(shared.chrome!);
   // Woodgrain: long streaks along the body with knots, framed lighter edges come from geometry.
   const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.5, metalness: 0 });
@@ -415,6 +415,7 @@ function vinylMat(hex: number, scanned: boolean) {
       v.roughnessNode = mix(float(0.62), float(0.86), tri('leatherR', 6));
     }
     VINYL_CACHE.set(key, (m = withLodMask(v)));
+    m.userData.shared = true; // one per colour, across cars
   }
   return m;
 }

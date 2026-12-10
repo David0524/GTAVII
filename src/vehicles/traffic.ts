@@ -167,7 +167,7 @@ export class TrafficRenderer {
   lod0Near = 0;
   lod0Radius = 22;
   private lastPromo = -1e9;
-  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number }>();
+  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[] }>();
   lastMs = 0;
 
   constructor(readonly maxInstances: number, private readonly quality: Quality) {
@@ -350,15 +350,21 @@ export class TrafficRenderer {
       const r = rank.get(key);
       if (r === undefined || r >= this.lod0Near + 2) { p.car.dispose(); this.promo.delete(key); }
     }
-    // stage: built 400 m down and drawn there for a few frames (render objects made), then moved into place
+    // stage: built 400 m down with every material hidden, then one material turned on per frame (each costs a
+    // node build, 10-40 ms for the paint on a slow CPU: all twelve in one frame was a 260-340 ms hitch); moved into
+    // place a few frames after the last
     for (const p of this.promo.values()) {
-      if (p.live || --p.settle > 0) continue;
+      if (p.live) continue;
+      const m = p.hidden.pop();
+      if (m) { m.visible = true; continue; }
+      if (--p.settle > 0) continue;
       p.car.object.position.y += STAGE_DEPTH;
       p.car.object.traverse((o) => { o.frustumCulled = true; });
       p.live = true;
     }
-    // add: one new car at a time, nearest first, at least PROMO_GAP_MS apart (each one builds its render objects)
+    // add: one new car at a time (none while one is staging), nearest first, at least PROMO_GAP_MS apart
     if (this.promo.size >= this.lod0Near || performance.now() - this.lastPromo < PROMO_GAP_MS) return;
+    for (const p of this.promo.values()) if (!p.live) return;
     for (const x of near) {
       if (x.d2 > R2 || this.promo.size >= this.lod0Near) break;
       if (this.promo.has(x.key)) continue;
@@ -366,8 +372,14 @@ export class TrafficRenderer {
       if (!MODEL_BY_ID.has(r.modelId)) continue; // two-wheelers stay instanced
       try {
         const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true });
-        car.object.traverse((o) => { o.frustumCulled = false; });
-        this.promo.set(x.key, { car, live: false, settle: 3 });
+        const hidden = new Set<THREE.Material>();
+        car.object.traverse((o) => {
+          o.frustumCulled = false;
+          const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+          if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (m.visible && !m.userData.shared) hidden.add(m); // shared ones: other cars show them
+        });
+        for (const m of hidden) m.visible = false;
+        this.promo.set(x.key, { car, live: false, settle: 2, hidden: [...hidden] });
         this.lastPromo = performance.now();
       } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
       break;
