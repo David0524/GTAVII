@@ -22,6 +22,10 @@ export class Bench {
     this.el.className = 't74-bench';
     document.body.appendChild(this.el);
   }
+  /** for a host view (UI's benchmark panel): the case in progress (0-based), how many, its name */
+  get index() { return Math.max(0, Math.min(this.i, this.cases.length - 1)); }
+  get count() { return this.cases.length; }
+  get step() { return this.cases[this.index]?.name; }
   /** Call every frame once the view is settled. intervalMs: real rAF interval; jsMs: our callback time; gpuMs: latest GPU sample or null. */
   update(dt: number, intervalMs: number, jsMs: number, gpuMs: number | null) {
     if (this.done) return;

@@ -1,0 +1,53 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readChunk } from '../src/shared/chunkFormat';
+import { buildChunk } from '../src/world/meshBuilder';
+import { applyHeroCuts, cutMesh } from '../src/world/heroCut';
+import { heroCuts } from '../src/world/ExteriorHeroes';
+import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../src/world/exteriors/buildings';
+import { setTerrainData, heightAt } from '../src/shared/terrain';
+
+// Exteriors hero-block hook (oversight 9.4): the chunk worker cuts each hero's procedural shell, props, plugs and
+// detail out of the drawn chunk meshes, and hands the cut shell triangles back for physics.
+setTerrainData(fs.readFileSync('public/data/terrain.bin').buffer as ArrayBuffer);
+const world = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8'));
+const S = world.chunkSize as number;
+const chunkAt = (x: number, z: number) => {
+  const i = Math.floor(x / S), j = Math.floor(z / S), key = `${i}_${j}`;
+  const data = readChunk(fs.readFileSync(`public/data/chunks/${key}.bin`).buffer as ArrayBuffer);
+  const ox = (i + 0.5) * S, oz = (j + 0.5) * S;
+  return { data, ox, oz, mesh: () => buildChunk(data, S, (x2, z2) => heightAt(ox + x2, oz + z2), ox, { oz }) };
+};
+const tris = (m: { index: Uint32Array }) => m.index.length / 3;
+
+test('cutMesh drops only triangles with every corner inside a rect', () => {
+  const m = { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 0, 1, 5, 0, 5]), normal: new Float32Array(12), color: new Float32Array(12), index: new Uint32Array([0, 1, 2, 1, 3, 2]) };
+  const r = cutMesh(m, [[-0.5, 1.5, -0.5, 1.5]]);
+  assert.deepEqual([...r.m.index], [1, 3, 2]);
+  assert.deepEqual(r.removed, [0, 1, 2]);
+});
+
+for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut from the drawn chunk and kept for physics; its base sits on the shell's ground`, () => {
+  const spec = HERO_BUILDINGS[HERO_GROUPS[id][0]], cut = heroCuts().find((c) => c.id === id)!;
+  const [x0, x1, z0, z1] = spec.bbox, { data, ox, oz, mesh } = chunkAt((x0 + x1) / 2, (z0 + z1) / 2);
+  const rec = data.buildings.find((b) => b.id === spec.gameId);
+  assert.ok(rec, `game id ${spec.gameId} is in chunk ${data.i}_${data.j}`);
+  const plain = mesh(), m = mesh();
+  const r = applyHeroCuts(m, [cut], ox, oz);
+  assert.deepEqual(r.heroes, [id]);
+  assert.ok(r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 4 : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only
+  assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
+  assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
+  // nothing of the cut shell is left inside the rects (all three corners inside)
+  const again = applyHeroCuts(m, [cut], ox, oz);
+  assert.equal(again.shell, null, `${id}: a second cut finds nothing left`);
+  // base: the worker's mean ground over the hero footprint + kerb, against the shell's own mean ground under its ring
+  // (meshBuilder: roof = mean ground + height) and exteriors' board rule (shell top - LiDAR height + 0.15)
+  const ring = rec!.rings[0]; let g = 0; for (let k = 0; k < ring.length; k += 2) g += heightAt(ox + ring[k], oz + ring[k + 1]); g /= ring.length / 2;
+  const pts: [number, number][] = spec.roof ? [...spec.roof] : spec.faces.flatMap((f) => [f.a, f.b]);
+  const oy = pts.reduce((a, p) => a + heightAt(p[0], p[1]), 0) / pts.length + 0.15;
+  const board = g + rec!.height - SHELL_HEIGHT[id] + 0.15;
+  assert.ok(Math.abs(oy - (g + 0.15)) < 0.15, `${id}: base ${oy.toFixed(2)} vs shell ground ${(g + 0.15).toFixed(2)}`);
+  console.log(`# ${id}: cut ${tris(r.shell!)} shell tris; base ${oy.toFixed(2)} m, shell ground + kerb ${(g + 0.15).toFixed(2)}, board rule ${board.toFixed(2)} (rec height ${rec!.height.toFixed(1)}, LiDAR ${SHELL_HEIGHT[id]})`);
+});

@@ -34,11 +34,13 @@ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json',
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
+import { ExteriorHeroes } from './world/ExteriorHeroes';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
+import { doorWalk, findDoor } from './engine/DoorSteer';
 import { thumbQueue } from './render/thumbQueue';
 import { Storefronts } from './world/Storefronts';
 import { HorseViews } from './vehicles/horse/HorseViews';
@@ -183,6 +185,14 @@ async function main() {
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
+  // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
+  // tier's LOD (Ultra 0, High/Medium 1, Low 2), plus the slice's road dressing; ?heroes=0 keeps the plain shells
+  if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
+    lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
+    loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
+    lampE: world.propMat.emissiveNode, lightsOn: lampUniforms.on, parent: world.root, base,
+  });
+  if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
   await parks.load(base + 'parks.json').catch((e) => console.warn('parks', e));
   scene.add(parks.root);
@@ -713,7 +723,13 @@ async function main() {
       bindDispatch();
       // audio 13: gunfire through audio (travel time, canyon echoes) and to the sim (peds/vendors react)
       if (audioGlue) x.bindAudio(audioGlue.audio as never, () => insideKind !== null);
-      const bindDoors = () => interiors ? x.g.bindDoors({ doorsForChunk: (i, j) => interiors!.doorsForChunk(i, j) as never, chunkSize: 200, open: (id) => { interiors?.openDoor(id); } }) /* gameplay's "Go in" (interiors db81bd5e) */ : setTimeout(bindDoors, 1000);
+      const bindDoors = () => interiors ? x.g.bindDoors({ doorsForChunk: (i, j) => interiors!.doorsForChunk(i, j) as never, chunkSize: 200, open: (id) => {
+        if (!interiors?.openDoor(id) || mode !== 'onfoot' || !player.active) return;
+        // oversight 9.4: walk the lead through the opening (the stick takes over at once)
+        const d = findDoor((i, j) => interiors!.doorsForChunk(i, j), id, player.pos.x, player.pos.z);
+        const pts = d && !d.locked ? doorWalk(d, player.pos) : null;
+        if (pts) player.guideTo(pts, 3);
+      } }) /* gameplay's "Go in" (interiors db81bd5e) */ : setTimeout(bindDoors, 1000);
       bindDoors();
     }).catch((e) => console.warn('gameplay', e)));
   // the free camera is a developer tool (photo rig): its toggle and key hints only with ?debug=1 (oversight 2026-11-27)
@@ -804,8 +820,10 @@ async function main() {
   const hideObj = (o: THREE.Object3D) => ({ apply: () => { o.visible = false; }, revert: () => { o.visible = true; } });
   // ?bench=lamps: only the baseline and the lamp cases (streetlight round 2)
   // ?bench=ultra: only the baseline and the Ultra pass cases (a short run for the per-pass table)
-  const benchSel = params.get('bench'), benchKeep = (c: { name: string }) => benchSel === 'lamps' ? /baseline|lamp|street lights/.test(c.name) : benchSel === 'ultra' ? /baseline|ultra/.test(c.name) : true;
-  const bench = benchSel === '1' || benchSel === 'lamps' || benchSel === 'ultra' ? new Bench(([
+  // UI's Settings > Graphics > Run benchmark (host.benchmark) builds one at runtime with the full case list
+  const benchSel = params.get('bench');
+  const makeBench = (sel: string | null) => { const benchKeep = (c: { name: string }) => sel === 'lamps' ? /baseline|lamp|street lights/.test(c.name) : sel === 'ultra' ? /baseline|ultra/.test(c.name) : true;
+  return sel === '1' || sel === 'lamps' || sel === 'ultra' ? new Bench(([
     { name: 'baseline', apply: () => {}, revert: () => {} },
     { name: 'post stack off', apply: () => { benchFlags.noPost = true; }, revert: () => { benchFlags.noPost = false; } },
     { name: 'DOM overlays hidden', apply: () => { benchFlags.noDom = true; document.head.appendChild(domHide); }, revert: () => { benchFlags.noDom = false; domHide.remove(); } },
@@ -831,11 +849,13 @@ async function main() {
       { name: 'no TRAA, FXAA (ultra)', apply: () => postfx.setUltraPasses({ traa: false }), revert: () => postfx.setUltraPasses({ traa: true }) },
     ] : []),
     { name: 'baseline again', apply: () => {}, revert: () => {} },
-  ] as BenchCase[]).filter(benchKeep)) : null;
+  ] as BenchCase[]).filter(benchKeep)) : null; };
+  let bench = makeBench(benchSel), benchFromUi = false;
   // per-pass GPU ms (timestamp queries labelled by render call); the bench keeps the baseline window's table
   const gpuPasses = trackGpu ? new GpuPasses(renderer, scene, () => camera) : null;
   let passesAtBaseline = '';
-  if (bench && gpuPasses) bench.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); };
+  const benchMeasure = (b: Bench) => { if (gpuPasses) b.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); }; };
+  if (bench) benchMeasure(bench);
   let benchScale = 1;
   const tierBench = { state: (tier.bench ? 'run' : 'off') as 'off' | 'run' | 'done' | 'aborted', samples: [] as number[], skip: 0, ms: NaN, ms1080: NaN, verdict: tier.verdict ?? null as string | null, note: '' };
   const applyVerdict = (v: string | null, why: string) => {
@@ -1149,6 +1169,17 @@ async function main() {
         restartToApply: String(settings.get('qualityPreset') ?? 'auto') !== presetSetting,
         applies: ['qualityPreset', ...(input.isTouch ? [] : ['resolutionScale'])],
       };
+    },
+    // Settings > Graphics > Run benchmark (UI's BenchPanel): the ?bench=1 run started at runtime; the bench measures in
+    // play (world idle, player active) at whatever view the player holds, and UI draws its progress and the table
+    benchmark: {
+      start: () => {
+        if (bench && !bench.done) return;
+        bench = makeBench('1'); if (!bench) return;
+        benchFromUi = true; benchPanel = false; passesAtBaseline = ''; benchMeasure(bench);
+        loadReport.mark('benchmark started from Settings');
+      },
+      state: () => bench ? { running: !bench.done, done: bench.done, i: bench.index, n: bench.count, step: bench.step, report: bench.done ? reportText() : undefined, rows: bench.rows.map((r) => ({ name: r.name, p50: r.p50, p95: r.p95 })) } : { running: false, done: false, i: 0, n: 0 },
     },
     onGraphicsLost: (cb) => { graphicsLostCbs.push(cb); if (gpuLostSent && contextLost) cb({ reason: contextLost.reason ?? 'graphics lost' }); },
     sleepInfo: () => {
@@ -1741,7 +1772,7 @@ async function main() {
     if (frameCount === 0) loadReport.mark('first-frame');
     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);
-    if (bench?.done && !benchPanel) { benchPanel = true; bench.showPanel(reportText()); }
+    if (bench?.done && !benchPanel && !benchFromUi) { benchPanel = true; bench.showPanel(reportText()); } // UI draws its own panel
     // title benchmark (engine/tier.ts): GPU ms of the real title frame with the full Ultra pass list, every 2nd frame
     // once the title is settled; 60 samples, median at 1080p -> keep Ultra, Ultra at 0.77, or step down to High's passes
     if (tierBench.state === 'run') {

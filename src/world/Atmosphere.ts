@@ -94,6 +94,9 @@ export class Atmosphere {
   private analyticMean = [0, 0, 0];
   private meanAge = 1e9;
   private lastFrame = 0;
+  /** 0 clear .. 1 overcast/rain, eased (update) */
+  overcast = 0;
+  private weatherT = 0;
   /** the analytic sky + twilight dome, cosine-weighted over the upper hemisphere (what the photographs are levelled to) */
   private measureAnalytic() {
     const s = this.sunDir, p = { turbidity: this.sky.turbidity.value as number, rayleigh: this.sky.rayleigh.value as number, mieCoefficient: this.sky.mieCoefficient.value as number, mieDirectionalG: this.sky.mieDirectionalG.value as number };
@@ -191,6 +194,20 @@ export class Atmosphere {
     this.twilight.sunDir.value.copy(this.sunDir);
     this.state.sunElevation = el; this.state.night = night * late; this.state.lightsOn = smooth(6, -1, el);
     this.state.exposure = 0.6 + 0.5 * golden + 0.6 * night;
+    // weather (oversight 9.4, exteriors' High boards: an overcast sky with a hard sun disc and its glare): under
+    // overcast or rain the cloud deck takes the direct sun. The sun light and its street bounce drop to a quarter,
+    // the sky fill rises by a third (the deck is a big, even light), and the analytic sun disc goes; the photographed
+    // sky's own disc follows below. Eased over ~3 s so a weather change is not a light switch. Every tier.
+    const wNow = performance.now(), oTarget = worldClock.weather === 'clear' ? 0 : 1;
+    if (!this.weatherT) this.overcast = oTarget; // the boot weather (?weather=, a save) applies at once
+    else this.overcast += (oTarget - this.overcast) * Math.min(1, Math.min(0.25, (wNow - this.weatherT) / 1000) / 3);
+    this.weatherT = wNow;
+    if (Math.abs(oTarget - this.overcast) < 1e-3) this.overcast = oTarget;
+    const oc = this.overcast * (moonUp > 0.5 ? 0 : 1);
+    this.sun.intensity *= 1 - 0.75 * oc;
+    this.bounce.intensity *= 1 - 0.75 * oc;
+    this.hemi.intensity *= 1 + 0.33 * oc * day;
+    this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {
       const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
       this.lastFrame = now;
@@ -200,6 +217,7 @@ export class Atmosphere {
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
       this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure, this.sun.color, dt);
+      this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
       this.twilight.amount.value = (this.twilight.amount.value as number) * (1 - k);
