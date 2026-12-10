@@ -74,7 +74,7 @@ const WS = [[0.25, 0.3], [0.75, 0.3], [0.25, 0.8], [0.75, 0.8], [0.5, 0.55], [0.
 export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occluders: Box[]; bounds: Box; contacts?: Box[];
   /** false: build the per-cell samplers only (the deferred Ultra lightmap pass; the meshes were baked and sent already), with
    *  the one-bounce fills from the first pass */
-  meshes?: boolean; fills?: Map<number, [number, number, number]> }
+  meshes?: boolean; fills?: Map<number, [number, number, number]>; tints?: BakeState['tints'] }
 
 /**
  * Contact shadows (art pass v3, oversight: "everything floats"): every prop's AABB darkens the up-facing surfaces under
@@ -109,7 +109,7 @@ class Contacts {
 }
 
 export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts): BakeState {
-  const state: BakeState = { samplers: new Map(), fills: o.fills ?? new Map(), occ: null };
+  const state: BakeState = { samplers: new Map(), fills: o.fills ?? new Map(), occ: null, tints: o.tints ?? new Map() };
   // v4 (oversight: "props throw real shadows, not only contact shadows"): solid props of at least 25 cm in plan and
   // 10 cm tall also block lamp light in the occupancy grid, so desks, counters, gurneys and seat rows cast shadows
   const solid = (o.contacts ?? []).filter((b) => Math.min(b[3] - b[0], b[5] - b[2]) >= 0.25 && b[4] - b[1] >= 0.1);
@@ -149,7 +149,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     const smp = sampler(c, sources, myWindows, occ, aoRays, hemi, con);
     state.samplers.set(c.id, smp);
     if (o.meshes === false) continue;
-    for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) state.fills.set(c.id, f); }
+    for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) { state.fills.set(c.id, f); state.tints.set(c.id, albedoTints(mesh)); } }
     if (!c.variant && o.quality !== 'low') c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
   }
   return state;
@@ -191,8 +191,17 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): 
   }
   return { origin: [b[0], b[1], b[2]], cell, dims, data };
 }
+/** The mean albedo of a cell's floor (up-facing) and walls (vertical), clamped to a plausible range. */
+function albedoTints(m: MeshArrays): { floor: [number, number, number]; wall: [number, number, number] } {
+  const C = m.color, N = m.normal, f = [0, 0, 0, 0], w = [0, 0, 0, 0];
+  for (let v = 0; v < N.length / 3; v++) { const ny = N[3 * v + 1], t = ny > 0.7 ? f : Math.abs(ny) < 0.3 ? w : null; if (!t) continue; t[0] += C[3 * v]; t[1] += C[3 * v + 1]; t[2] += C[3 * v + 2]; t[3]++; }
+  const mean = (t: number[]): [number, number, number] => t[3] ? [0, 1, 2].map((i) => Math.min(0.85, Math.max(0.08, t[i] / t[3]))) as [number, number, number] : [0.4, 0.38, 0.35];
+  return { floor: mean(f), wall: mean(w) };
+}
 /** Per-cell light functions and one-bounce fills from the vertex bake, reused by the Ultra lightmap (bakeLightmap). */
-export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null }
+export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null;
+  /** per cell: the mean albedo of its floor and of its walls (the Ultra lightmap's colour bleed) */
+  tints: Map<number, { floor: [number, number, number]; wall: [number, number, number] }> }
 /** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
  *  light and window sample counts at 0.3 of its facing strength, near the mean over the faces of a prop: probe means
  *  come out 1.3-1.8x the mean vertex light of their cell before the probe AO; with it, 0.8-1.0x) */
@@ -333,7 +342,11 @@ export function* lightmapSteps(cells: CellOut[], st: BakeState, texel0 = 0.05, m
   for (const q of charts) {
     if (q.c.id !== lastCell) { if (lastCell >= 0) st.occ?.clearCache(); lastCell = q.c.id; }   // charts come grouped by cell
     yield;
-    const ch = q.m.charts!, k = q.k, smp = st.samplers.get(q.c.id)!, fill = st.fills.get(q.c.id) ?? [0, 0, 0], b = q.c.box;
+    const ch = q.m.charts!, k = q.k, smp = st.samplers.get(q.c.id)!, fill0 = st.fills.get(q.c.id) ?? [0, 0, 0], b = q.c.box;
+    // colour bleed (oversight mad_v2: "Ultra should show the bounce from the warm floor and walls"): the one-bounce fill,
+    // stronger on Ultra, tinted by the floor's albedo on faces that look down or sideways near the floor and by the walls'
+    // everywhere; so a terrazzo floor warms the lower walls and the counter fronts, a cream room lifts its ceiling
+    const tn = st.tints.get(q.c.id), nq = [ch[k + 9], ch[k + 10], ch[k + 11]];
     const p = [ch[k], ch[k + 1], ch[k + 2]], a = [ch[k + 3], ch[k + 4], ch[k + 5]], bv = [ch[k + 6], ch[k + 7], ch[k + 8]], n = [ch[k + 9], ch[k + 10], ch[k + 11]];
     const v0 = ch[k + 12], na = ch[k + 13], nb = ch[k + 14];
     // direct light (traced lamps and windows) on a 2-texel stride, bilinear between; AO and contact per texel
@@ -349,8 +362,10 @@ export function* lightmapSteps(cells: CellOut[], st: BakeState, texel0 = 0.05, m
       smp(x, y, z, n[0], n[1], n[2], o, 2);
       const fi = Math.min(gw - 1, i / 2), fj = Math.min(gh - 1, j / 2), i0 = Math.floor(fi), j0 = Math.floor(fj), i1 = Math.min(gw - 1, i0 + 1), j1 = Math.min(gh - 1, j0 + 1), u = fi - i0, w = fj - j0;
       for (let ch4 = 0; ch4 < 4; ch4++) o[ch4] = (D[(j0 * gw + i0) * 4 + ch4] * (1 - u) + D[(j0 * gw + i1) * 4 + ch4] * u) * (1 - w) + (D[(j1 * gw + i0) * 4 + ch4] * (1 - u) + D[(j1 * gw + i1) * 4 + ch4] * u) * w;
-      const ao = o[4], fa = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * ao), idx = ((q.y + j) * W + q.x + i) * 4;
-      F[idx] = o[0] * ao + fill[0] * fa; F[idx + 1] = o[1] * ao + fill[1] * fa; F[idx + 2] = o[2] * ao + fill[2] * fa; F[idx + 3] = o[3] * ao;
+      const wf = tn ? Math.max(0, 0.5 - 0.5 * nq[1]) * Math.exp(-(y - b[1]) / 1.6) : 0, fill = tn ? [0, 1, 2].map((c2) => fill0[c2] * 3.0 * (0.3 + 1.8 * (wf * tn.floor[c2] + 0.5 * tn.wall[c2]))) : fill0;
+      // Ultra balance: direct a little lower, the bounce higher and AO deeper (contact shadows under desks and cases read)
+      const ao = o[4] * o[4] * (2 - o[4]) * 0.5 + o[4] * 0.5, fa = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.2 + 0.8 * ao), dk = tn ? 0.82 : 1, idx = ((q.y + j) * W + q.x + i) * 4;
+      F[idx] = o[0] * ao * dk + fill[0] * fa; F[idx + 1] = o[1] * ao * dk + fill[1] * fa; F[idx + 2] = o[2] * ao * dk + fill[2] * fa; F[idx + 3] = o[3] * ao;
     }
     // pad: copy the chart's edge texels one texel outward (rows, then columns incl. corners)
     for (let i = -1; i <= q.tw; i++) for (const [jd, js] of [[-1, 0], [q.th, q.th - 1]]) { const si = Math.min(q.tw - 1, Math.max(0, i)); for (let ch4 = 0; ch4 < 4; ch4++) F[((q.y + jd) * W + q.x + i) * 4 + ch4] = F[((q.y + js) * W + q.x + si) * 4 + ch4]; }

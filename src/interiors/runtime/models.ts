@@ -60,6 +60,9 @@ async function readGlb(url: string): Promise<THREE.Object3D> {
     if (pbr.metallicRoughnessTexture) mat.metalnessMap = mat.roughnessMap = await texture(pbr.metallicRoughnessTexture.index, false);
     if (m.normalTexture) { mat.normalMap = await texture(m.normalTexture.index, false); if (m.normalTexture.scale) mat.normalScale.setScalar(m.normalTexture.scale); }
     if (m.occlusionTexture) mat.aoMap = await texture(m.occlusionTexture.index, false);
+    // indoors the scene environment is the outdoor sky (a warm dusk dome in the gallery and the city): metal props mirrored it
+    // and read hot pink (oversight mad_v2). Keep a trace of it for sheen; the room's light comes from the bake/probes
+    mat.envMapIntensity = 0.12;
     mat.side = m.doubleSided ? THREE.DoubleSide : THREE.FrontSide;
     if (m.alphaMode === 'MASK') { mat.alphaTest = m.alphaCutoff ?? 0.5; } else if (m.alphaMode === 'BLEND') mat.transparent = true;
     mat.name = m.name ?? ''; return mat;

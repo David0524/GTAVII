@@ -143,3 +143,40 @@ export function toyBox(k: Kit, f: Frame, w: number, h: number, d: number, col: s
   pbox(k, f, w * 0.1, h * 0.2, -0.002, w * 0.9, h * 0.75, 0, tint(M.paper, '#f0e6cc'), { occlude: false });
   if (!k.low) pbox(k, f, w * 0.12, h * 0.8, -0.002, w * 0.88, h * 0.9, 0, tint(M.paper, '#f8e080'), { occlude: false });
 }
+
+/** A wooden spinning top, a yo-yo, a toy soldier, an alphabet block: small turned and printed toys for showcases. */
+export function spinTop(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.002, 0.03, tint(M.wood, '#6a4428'), 8, { r1: 0.035 }); k.cyl(x, y + 0.03, z, 0.035, 0.012, tint(M.paintRed, col), 10, { r1: 0.02 }); k.cyl(x, y + 0.042, z, 0.006, 0.03, tint(M.wood, '#6a4428'), 6); }
+export function yoyo(k: Kit, x: number, y: number, z: number, col: string) { k.tube([x - 0.012, y + 0.028, z], [x + 0.012, y + 0.028, z], 0.028, tint(M.paintRed, col), 10); }
+export function toySoldier(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.01, 0.004, tint(M.paintDarkGreen, '#2a3a2a'), 6); k.cyl(x, y + 0.004, z, 0.007, 0.035, tint(M.paintRed, col), 6); k.cyl(x, y + 0.039, z, 0.006, 0.01, tint(M.paper, '#e0c0a0'), 6); k.cyl(x, y + 0.049, z, 0.007, 0.012, tint(M.black, '#121212'), 6); }
+export function alphaBlock(k: Kit, x: number, y: number, z: number, col: string) { k.box(x - 0.02, y, z - 0.02, x + 0.02, y + 0.04, z + 0.02, tint(M.paper, '#efe2c0'), { occlude: false }); k.box(x - 0.014, y + 0.008, z - 0.0205, x + 0.014, y + 0.032, z - 0.02, tint(M.paintRed, col), { occlude: false }); }
+const TOY_COLS = ['#c03020', '#2a5ab0', '#d8a020', '#2a8a4a', '#d06a20', '#7a3aa0', '#a0a8b0', '#e0e0d0'];
+/** A full showcase assortment (oversight mad_v2: 15-25 period toys on risers, with price cards): three felt risers across
+ *  [x0, x0 + len] x [z0, z0 + depth] from floor y; robots and friction cars, boxed sets, tops, yo-yos, soldiers in a
+ *  line, alphabet blocks, the CC0 duck, elephant, ukulele and balls; a red-ruled price card in front of every other one. */
+export function toyAssortment(k: Kit, x0: number, y: number, z0: number, len: number, depth: number, seed: number) {
+  const felt = tint(M.fabricBrown, '#5a1e1a'), rows = 3, rd = depth / rows;
+  for (let r = 1; r < rows; r++) k.box(x0, y, z0 + r * rd, x0 + len, y + r * 0.1, z0 + depth, felt, { occlude: false });
+  k.box(x0, y, z0, x0 + len, y + 0.004, z0 + rd, felt, { occlude: false });
+  if (k.low) return 0;
+  const col = (i: number) => TOY_COLS[(i + seed) % TOY_COLS.length];
+  const kinds = ['robot', 'car', 'box', 'tops', 'yoyo', 'soldiers', 'blocks', 'model'];
+  const models = seed % 2 ? ['toy_duck', 'ukulele', 'baseball'] : ['toy_elephant', 'football', 'baseball'];
+  let n = 0, mi = 0;
+  for (let r = 0; r < rows; r++) {
+    const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, per = Math.max(3, Math.floor(len / 0.3));
+    for (let q = 0; q < per; q++) {
+      const x = x0 + (q + 0.5) * (len / per), kd = kinds[(q * 3 + r * 5 + seed) % kinds.length], c = col(q + r * 3);
+      if (kd === 'robot') tinRobot(k, x, yy, zc, (q - per / 2) * 0.12, c, 1.3);
+      else if (kd === 'car') tinCar(k, x, yy, zc - 0.02, 0.4 - q * 0.2, c);
+      else if (kd === 'box') toyBox(k, { x: x - 0.11, z: zc - 0.04, yaw: 0 }, 0.22, 0.16 + (q % 2) * 0.06, 0.1, c);
+      else if (kd === 'tops') { spinTop(k, x - 0.05, yy, zc, c); spinTop(k, x + 0.05, yy, zc + 0.03, col(q + 4)); }
+      else if (kd === 'yoyo') { yoyo(k, x - 0.04, yy, zc, c); yoyo(k, x + 0.04, yy, zc, col(q + 2)); }
+      else if (kd === 'soldiers') for (let s2 = 0; s2 < 5; s2++) toySoldier(k, x - 0.08 + s2 * 0.04, yy, zc, c);
+      else if (kd === 'blocks') { alphaBlock(k, x - 0.03, yy, zc, c); alphaBlock(k, x + 0.025, yy, zc, col(q + 1)); alphaBlock(k, x, yy + 0.04, zc, col(q + 5)); }
+      else { const key = models[mi++ % models.length], s = key === 'toy_duck' ? 0.4 : key === 'football' ? 0.6 : key === 'toy_elephant' ? 1.4 : 1; k.model(key, x, yy + (key === 'baseball' ? 0.038 : key === 'football' ? 0.08 : 0), zc, 0.3, s); }
+      n++;
+      if ((q + r) % 2 === 0) { k.artSlot('sign', x, yy + 0.025, zc - rd * 0.42, 0.075, 0.045, 0, -1, undefined, undefined, 'int.mad.price'); const a = k.art[k.art.length - 1]; if (a) a.text = `$${[1.29, 1.98, 2.49, 2.98, 3.98, 4.95, 0.79, 5.98][(q + r * 2 + seed) % 8].toFixed(2)}`; }
+    }
+  }
+  return n;
+}

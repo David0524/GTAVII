@@ -13,7 +13,7 @@ import { sunPosition } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
-import { pass, min, vec4 } from 'three/tsl';
+import { pass, min, vec4, lights } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -163,7 +163,15 @@ export async function runInteriorsTest() {
       const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
-      if (!params.has('noModels') && built.models.length) { setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
+      if (!params.has('noModels') && built.models.length) {
+        setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes);
+        // gallery stand-in for engine's lightProps hook: props see only the room's lamps and a warm fill, not the outdoor sky light
+        // (it lit every Poly Haven prop hot pink: oversight mad_v2)
+        const pts: THREE.Light[] = []; holder.traverse((o) => { if ((o as THREE.PointLight).isPointLight) pts.push(o as THREE.Light); });
+        const amb = new THREE.AmbientLight(new THREE.Color(1.0, 0.93, 0.82), 0.25 + 0.5 * day); holder.add(amb); pts.push(amb);
+        const ln = lights(pts);
+        holder.traverse((o) => { if (!o.name.startsWith('props_')) return; o.traverse((q) => { const me = q as THREE.Mesh; if (me.isMesh) for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardNodeMaterial[]) { m.lightsNode = ln; m.needsUpdate = true; } }); });
+      }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use

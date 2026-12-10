@@ -5,6 +5,7 @@
  */
 import { ART_ASPECT } from '../artAspect';
 import { type Mat, M, tint } from './materials';
+import propManifest from '../props/manifest.json';
 import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, SlotOpts, StealthOut, VariantWhen, BelowOut, ShaftOut } from '../spec';
 
 export type V3 = [number, number, number];
@@ -185,7 +186,17 @@ export class Kit {
     this.movers.push({ id: `${this.id}:${id}`, x, z, stops: stops.map((s) => s + this.oy), w, d, yaw: o.yaw ?? 0, labels: o.labels, deadWhen: o.deadWhen, deadStop: o.deadStop, ...(o.deadY !== undefined ? { deadY: o.deadY + this.oy } : {}), mesh });
   }
   /** Place a free prop model (CC0 GLB). Callers keep emitting the box version as the fallback/collision unless `replace`. */
-  model(key: string, x: number, y: number, z: number, yaw: number, s?: number) { this.countProp(); this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur }); }
+  model(key: string, x: number, y: number, z: number, yaw: number, s?: number) {
+    this.countProp(); this.models.push({ key, x, y: y + this.oy, z, yaw, s, cell: this.cur });
+    // the model's footprint joins the bake's contact shadows and lamp occlusion (oversight mad_v2: model desks cast nothing)
+    const bb = (propManifest as Record<string, { bounds?: number[] }>)[key]?.bounds; if (!bb) return;
+    const sc = s ?? 1, c = Math.cos(yaw), sn = Math.sin(yaw), xs: number[] = [], zs: number[] = [];
+    for (const lx of [bb[0], bb[3]]) for (const lz of [bb[2], bb[5]]) { xs.push(x + (lx * c + lz * sn) * sc); zs.push(z + (-lx * sn + lz * c) * sc); }
+    const box: [number, number, number, number, number, number] = [Math.min(...xs), y + this.oy + bb[1] * sc, Math.min(...zs), Math.max(...xs), y + this.oy + bb[4] * sc, Math.max(...zs)];
+    if (box[4] - box[1] > 0.04 && Math.max(box[3] - box[0], box[5] - box[2]) > 0.08) this.modelBoxes.push(box);
+  }
+  /** model footprints for the bake only (contact shadows, lamp occlusion): not validated as props */
+  readonly modelBoxes: [number, number, number, number, number, number][] = [];
   /** occluder boxes for baking shadows/AO (local AABBs) */
   readonly occluders: [number, number, number, number, number, number][] = [];
   /** v4: chair rails, stepped cornices, outlets, vents and riser pipes on every room() wall (heroes) */

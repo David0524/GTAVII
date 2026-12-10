@@ -94,6 +94,28 @@ export function genTelegraph(c: GenCtx) {
   for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
   ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });
   k.artSlot('sign', W / 2, 3.35, D0 - 0.02, 3.6, 0.5, 0, -1, undefined, undefined, 'int.mad.telegraph_sign'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'WESTERN REUNION · TELEGRAMS · MONEY ORDERS'; }
+  // posted on the grille between the windows: the rate card and a notice (oversight mad_v2), the night sign on the wall
+  const posted: [number, string, number, number][] = [
+    [(wins[0] + wins[1]) / 2, "TELEGRAM RATES|Full-rate, 15 words .... $2.85|Each add'l word ........ .12|Night letter, 50 words . $3.15|Money order, to $50 .... $3.50|Cablegram, per word ..... .29|Singing telegram ...... $6.00", 0.62, 0.78],
+    [(wins[1] + wins[2]) / 2, 'NOTICE|Money orders paid only on|presentation of identification.|Messages accepted for all|points in the U.S., Canada|and overseas.', 0.5, 0.6],
+  ];
+  for (const [px, t, pw, ph] of posted) { k.box(px - pw / 2 - 0.02, 1.5 - ph / 2 - 0.02, cz + 0.068, px + pw / 2 + 0.02, 1.5 + ph / 2 + 0.02, cz + 0.078, tint(M.woodDark, '#3a2414'), { occlude: false }); k.artSlot('sign', px, 1.5, cz + 0.067, pw, ph, 0, -1, undefined, undefined, 'int.mad.ratecard'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  k.artSlot('sign', x1 - 0.015, 2.05, 5.5, 0.45, 0.6, -1, 0, undefined, undefined, 'int.mad.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OPEN 24 HOURS|Night clerk on duty.|Ring bell at window.|Western Reunion'; }
+  // the cage's back: a clerk's stool at each window, pigeonholes let into the counter's back, a rack of rubber stamps, an
+  // inkwell, a date stamp and the night bell
+  for (const w of wins) {
+    P.stool(k, w + 0.1, cz + 1.05, tint(M.vinylBrown, '#3a2a1e'), 0.78);
+    k.box(w - 0.4, 0.15, cz + 0.68, w + 0.4, 0.95, cz + 0.7, tint(OAK, '#4a3018'), { occlude: false });
+    if (!k.low) for (let q = 0; q < 4; q++) for (let rr = 0; rr < 3; rr++) { k.box(w - 0.38 + q * 0.19, 0.2 + rr * 0.24, cz + 0.6, w - 0.38 + q * 0.19 + 0.012, 0.42 + rr * 0.24, cz + 0.68, tint(OAK, '#3a2410'), { occlude: false }); if ((q + rr) % 2 === 0) k.box(w - 0.36 + q * 0.19, 0.2 + rr * 0.24, cz + 0.62, w - 0.21 + q * 0.19, 0.27 + rr * 0.24, cz + 0.67, tint(M.paper, '#e8dcbc'), { occlude: false }); }
+  }
+  if (!k.low) {
+    const sx = wins[1] + 0.35, sz = cz + 0.5;
+    k.cyl(sx, 1.05, sz, 0.09, 0.02, tint(M.woodDark, '#3a2414'), 12); k.cyl(sx, 1.07, sz, 0.012, 0.16, BRASS, 6);
+    for (let q = 0; q < 6; q++) { const a = (q / 6) * Math.PI * 2; k.cyl(sx + Math.cos(a) * 0.065, 1.07, sz + Math.sin(a) * 0.065, 0.012, 0.07, tint(M.woodDark, '#2a1a10'), 6); k.cyl(sx + Math.cos(a) * 0.065, 1.14, sz + Math.sin(a) * 0.065, 0.016, 0.02, tint(M.wood, '#8a5a32'), 8); }   // stamp carousel
+    k.box(wins[0] + 0.25, 1.05, cz + 0.45, wins[0] + 0.33, 1.1, cz + 0.53, M.glass, { glass: true, occlude: false }); k.cyl(wins[0] + 0.29, 1.1, cz + 0.49, 0.012, 0.015, M.black, 6);   // inkwell
+    k.box(wins[2] - 0.35, 1.05, cz + 0.45, wins[2] - 0.25, 1.13, cz + 0.52, tint(M.steel, '#3a3e36'), { occlude: false });   // date stamp
+    k.cyl(wins[2] + 0.3, 1.05, cz + 0.2, 0.04, 0.01, tint(M.black, '#121212'), 10); k.cyl(wins[2] + 0.3, 1.06, cz + 0.2, 0.035, 0.03, tint(M.chrome, '#c0c0b8'), 12, { r1: 0.012 });   // the bell
+  }
   // behind the counter: two steel desks (typewriter, forms, stapler, an ashtray), the teleprinters in a row on their stands
   // with the day's traffic rising off the platens, the clerk's coat on the rack in the corner
   for (let q = 0; q < 2; q++) {
@@ -115,7 +137,7 @@ export function genTelegraph(c: GenCtx) {
   k.model('cash_register', wins[1] - 0.1, 1.05, cz + 0.42, Math.PI);
   if (!k.low) { SL.ashtray(k, wins[0] + 0.3, 1.05, cz - 0.05); k.model('notepads', wins[0] - 0.2, 1.05, cz - 0.08, 0.1, 0.2); k.model('notepads', wins[2] - 0.2, 1.05, cz - 0.08, -0.1, 0.2); }
   P.bench(k, { x: 0.45, z: 3.6, yaw: Math.PI / 2 }, 2.0, OAK);
-  if (!k.low) D.paperStacks(k, 0.45, 0.47, 4.2, 1);   // a left newspaper
+  if (!k.low) D.paperStacks(k, 0.45, 0.47, 2.5, 1);   // a left newspaper (the bench runs from z 3.6 back to 1.6)
   k.artSlot('poster', x1 - 0.02, 2.2, 3.4, 2.2, 1.4, -1, 0, undefined, undefined, 'int.mad.telegraph_map'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAMS · CABLEGRAMS · MONEY ORDERS'; }
   k.model('wall_clock', x1 - 0.01, 3.65, 3.4, -Math.PI / 2, 1.7);   // over the map
   // the building's lobby at the back corner: a door to the office stair and an elevator with its dial, a directory
@@ -131,7 +153,7 @@ export function genTelegraph(c: GenCtx) {
 }
 
 // ------------------------------------------------------------------------------------------------ the Toy Center lobby
-const MARB = tint(M.marble, '#cbbfa8'), MARB_DK = tint(M.marble, '#6e6252', { p: 3 }), BRONZE = tint(M.chrome, '#7a6038');
+const MARB = tint(M.ashlar, '#cbbfa6'), MARB_DK = tint(M.marble, '#6e6252', { p: 3 }), BRONZE = tint(M.chrome, '#7a6038');
 export function genToyCenter(c: GenCtx) {
   const { k, unit: u, r } = c;
   const W = u.w, D0 = Math.min(u.d, 18), H = 5.0, x0 = 0.12, x1 = W - 0.12;
@@ -165,16 +187,7 @@ export function genToyCenter(c: GenCtx) {
     k.box(vx, 0, z, vx + 2.2, 0.8, z + 0.9, BRONZE, { collide: 'cover' });
     k.box(vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, M.glass, { glass: true, occlude: false });
     k.box(vx, 1.7, z, vx + 2.2, 1.74, z + 0.9, BRONZE, { occlude: false });
-    // the season's samples on two glass steps: tin robots and friction cars, boxed sets, a duck, a carved elephant, a ukulele
-    k.box(vx + 0.1, 0.8, z + 0.5, vx + 2.1, 1.0, z + 0.82, tint(M.paper, '#e8dcc0'), { occlude: false });   // the back step (a felt riser)
-    const second = z > 5;
-    if (!k.low) {
-      SL.tinRobot(k, vx + 0.3, 1.0, z + 0.66, 0.2, second ? '#c03020' : '#8a9aa8', 1.4); SL.tinRobot(k, vx + 0.55, 1.0, z + 0.64, -0.15, second ? '#3a6ab0' : '#c8a030', 1.2);
-      SL.tinCar(k, vx + 0.55, 0.8, z + 0.25, 0.3, second ? '#2a8a5a' : '#b02a2a'); SL.tinCar(k, vx + 1.25, 0.8, z + 0.22, -0.4, second ? '#d0a020' : '#2a5ab0');
-      SL.toyBox(k, { x: vx + 1.0, z: z + 0.56, yaw: 0 }, 0.34, 0.24, 0.12, second ? '#2a4a8a' : '#b02a20'); SL.toyBox(k, { x: vx + 1.45, z: z + 0.6, yaw: 0.15 }, 0.26, 0.18, 0.08, second ? '#e0a020' : '#3a7a3a');
-      if (second) { k.model('ukulele', vx + 1.9, 1.0, z + 0.7, 0.4); k.model('toy_elephant', vx + 0.95, 0.8, z + 0.25, 0.6, 1.4); k.model('baseball', vx + 1.7, 0.84, z + 0.25, 0); k.model('baseball', vx + 1.8, 0.84, z + 0.3, 1); }
-      else { k.model('toy_duck', vx + 1.85, 1.0, z + 0.66, -0.4, 0.45); k.model('football', vx + 1.75, 0.88, z + 0.25, 0.5, 0.6); }
-    }
+    SL.toyAssortment(k, vx + 0.08, 0.8, z + 0.06, 2.04, 0.78, z > 5 ? 3 : 0);   // the season's samples on felt risers, priced
   }
   // a tall bronze-and-glass wall case of sporting toys by the doors: bats racked upright, footballs, boxed sets on the shelves
   { const wx = x1 - 0.5, z0 = WALL_T + 1.0;
@@ -254,7 +267,11 @@ export function genProwCigar(c: GenCtx) {
   for (const y of [0.5, 0.95, 1.4]) { k.box(tip[0] - 1.06, y, tip[1] + 0.2, tip[0] - 0.54, y + 0.02, tip[1] + 0.25, MAHOG, { occlude: false }); if (!k.low) for (let q = 0; q < 2; q++) { const [lab, fld] = SL.CIGAR_LABELS[(q + y * 10) % SL.CIGAR_LABELS.length | 0]; SL.cigarBox(k, { x: tip[0] - 1.04 + q * 0.25 + 0.22, z: tip[1] + 0.22, yaw: Math.PI }, q === 1, lab, fld, y + 0.02); } }
   const rack = { x: fB[0] - 0.4, z: 0.6, yaw: Math.PI };
   P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', fill: 0, mat: tint(M.steel, '#5a5a52') });
-  if (!k.low) for (let l = 0; l < 4; l++) { const y = 0.12 + (l * (1.6 - 0.25)) / 4; for (let q = 0; q < 5; q++) { const [wx, wz] = [rack.x - 0.12 - q * 0.27, rack.z - 0.2]; k.box(wx - 0.11, y, wz - 0.01, wx + 0.11, y + 0.29, wz + 0.005, tint(M.paper, ['#b02a20', '#e0d8c0', '#2a4a7a', '#d8a020', '#3a6a3a', '#7a2a5a'][(q + l * 2) % 6]), { occlude: false }); k.box(wx - 0.09, y + 0.2, wz - 0.012, wx + 0.09, y + 0.26, wz - 0.01, tint(M.paper, '#f0e8d0'), { occlude: false }); } }   // magazines, covers out
+  { const MAGS = ['SATURDAY COURIER|Fall Fashion Issue|Inside the Garden', 'WORKBENCH WEEKLY|Build a Hi-Fi|The 1975 Cars', "SCREEN WHISPERS|Hollywood's New Faces", 'TELE-WEEK|Fall Season Preview', 'CASEBOOK DETECTIVE|The Bowery Ripper', 'ROD & CREEL|Stripers in the Sound', 'MOTOR SPORT MONTHLY|Watkins Glen Report', 'GOTHAM NIGHTS|Where to Dance Now', 'HOME & HEARTH|Thanksgiving Menus', 'SPORT PAGES|Knicks Repeat?', 'THE WEEKLY LEDGER|Gas Lines Ahead', 'STARGAZER|Your 1975 Stars', 'PICTURE WEEK|The Moon, Five Years On', 'COUNTRY & TOWN|Autumn in Vermont'];
+    for (let l = 0; l < 4; l++) { const y = 0.12 + (l * (1.6 - 0.25)) / 4; for (let q = 0; q < 5; q++) { if (k.low && q % 2) continue; const wx = rack.x - 0.12 - q * 0.27, wz = rack.z - 0.2;
+      k.box(wx - 0.105, y, wz - 0.008, wx + 0.105, y + 0.28, wz + 0.006, tint(M.paper, '#e8e0cc'), { occlude: false });   // the magazine on its shelf
+      k.artSlot('sign', wx, y + 0.14, wz + 0.0065, 0.2, 0.27, 0, 1, undefined, undefined, 'int.mad.mag'); const a = k.art[k.art.length - 1]; if (a) a.text = MAGS[(q + l * 5) % MAGS.length]; } }
+    if (!k.low) for (let l = 0; l < 4; l++) k.box(rack.x - 1.4, 0.12 + (l * 1.35) / 4 + 0.16, rack.z - 0.24, rack.x, 0.12 + (l * 1.35) / 4 + 0.175, rack.z - 0.225, tint(M.chrome, '#8a8a80'), { occlude: false }); }   // the wire rails
   if (!k.low) D.paperStacks(k, rack.x - 0.7, 0.0, rack.z - 0.15, 2);   // the evening papers on the floor by the rack
   // on the counter: the register, a table lighter and a cutter for the customers, a dish of matchbooks, packs in a dispenser
   { const r1 = at(caseL * 0.82 + 0.7, 1.32), l1 = at(0.95, 1.55), c1 = at(1.25, 1.55);
