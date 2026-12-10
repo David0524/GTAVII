@@ -1,7 +1,7 @@
 {
   "board": "wu_close",
   "cam": "-41,1.7,-27,150.72,32.45",
-  "date": "2026-12-10T08:50:51.949Z",
+  "date": "2026-12-10T08:52:52.971Z",
   "forceWebGL": true,
   "views": [
     {
@@ -11,14 +11,14 @@
       "quality": "high",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 303,
-      "triangles": 3860981,
+      "drawCalls": 412,
+      "triangles": 5096936,
       "gpuMem": {
-        "attributes": 675,
-        "attributesSize": 38239956,
-        "geometries": 178,
-        "indexAttributes": 160,
-        "indexAttributesSize": 6311124,
+        "attributes": 765,
+        "attributesSize": 43210956,
+        "geometries": 200,
+        "indexAttributes": 182,
+        "indexAttributesSize": 7121340,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 89,
@@ -28,11 +28,11 @@
         "renderTargets": 27,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 51,
-        "texturesSize": 397096767,
-        "uniformBuffers": 339,
-        "uniformBuffersSize": 65280,
-        "total": 443262021
+        "textures": 54,
+        "texturesSize": 397096791,
+        "uniformBuffers": 435,
+        "uniformBuffersSize": 76800,
+        "total": 449054781
       },
       "hero": null
     },
@@ -60,11 +60,11 @@
         "renderTargets": 33,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 121,
-        "texturesSize": 483830271,
-        "uniformBuffers": 1540,
-        "uniformBuffersSize": 577392,
-        "total": 579489691
+        "textures": 118,
+        "texturesSize": 483830247,
+        "uniformBuffers": 1532,
+        "uniformBuffersSize": 578672,
+        "total": 579490947
       },
       "hero": {
         "id": "wu186",
@@ -76,7 +76,7 @@
         "materials": 17,
         "draws": 17,
         "texMB": 48,
-        "ms": 149146
+        "ms": 150416
       }
     },
     {
@@ -86,14 +86,14 @@
       "quality": "high",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 235,
-      "triangles": 2761229,
+      "drawCalls": 225,
+      "triangles": 2728501,
       "gpuMem": {
-        "attributes": 642,
-        "attributesSize": 34889172,
-        "geometries": 161,
-        "indexAttributes": 143,
-        "indexAttributesSize": 5358420,
+        "attributes": 630,
+        "attributesSize": 34580592,
+        "geometries": 157,
+        "indexAttributes": 139,
+        "indexAttributesSize": 5233104,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 89,
@@ -105,9 +105,9 @@
         "storageAttributesSize": 0,
         "textures": 52,
         "texturesSize": 401291071,
-        "uniformBuffers": 283,
-        "uniformBuffersSize": 59456,
-        "total": 443147013
+        "uniformBuffers": 273,
+        "uniformBuffersSize": 58272,
+        "total": 442711933
       },
       "hero": null
     },
@@ -137,9 +137,9 @@
         "storageAttributesSize": 0,
         "textures": 97,
         "texturesSize": 449008127,
-        "uniformBuffers": 1188,
-        "uniformBuffersSize": 539984,
-        "total": 533376604
+        "uniformBuffers": 1287,
+        "uniformBuffersSize": 569360,
+        "total": 533405980
       },
       "hero": {
         "id": "wu186",
@@ -151,7 +151,7 @@
         "materials": 17,
         "draws": 17,
         "texMB": 48,
-        "ms": 114776
+        "ms": 119232
       }
     },
     {
@@ -161,14 +161,14 @@
       "quality": "high",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 216,
-      "triangles": 2688849,
+      "drawCalls": 207,
+      "triangles": 2642839,
       "gpuMem": {
-        "attributes": 615,
-        "attributesSize": 33765492,
-        "geometries": 150,
-        "indexAttributes": 132,
-        "indexAttributesSize": 4901964,
+        "attributes": 602,
+        "attributesSize": 32656908,
+        "geometries": 145,
+        "indexAttributes": 127,
+        "indexAttributesSize": 4614396,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 89,
@@ -180,9 +180,9 @@
         "storageAttributesSize": 0,
         "textures": 54,
         "texturesSize": 397096791,
-        "uniformBuffers": 264,
-        "uniformBuffersSize": 57264,
-        "total": 437370370
+        "uniformBuffers": 255,
+        "uniformBuffersSize": 56256,
+        "total": 435973210
       },
       "hero": null
     },
@@ -226,28 +226,27 @@
         "materials": 17,
         "draws": 17,
         "texMB": 48,
-        "ms": 106816
+        "ms": 110025
       }
     }
   ],
   "logs": [
-    "[warning] [.WebGL-0x2d9c003ba800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x3704003b7400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
-    "[warning] [.WebGL-0x2d9c003ba800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x2d9c003ba800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x2d9c003ba800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[warning] [.WebGL-0x3704003b7400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x3704003b7400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x3704003b7400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[log] [ext] shell ys -1.1605199575424194 31.42573356628418 [-1.2,-1.1,-1,-0.2,-0.1,0.2,0.4,0.7,2,2.1,2.2,2.7,2.8,20.5,30.8,31.4]",
-    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":149146}",
+    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":150416}",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] dialogue line dlg.m01_prow#l1 ended by cap (voice never settled)",
     "[warning] dialogue line dlg.m01_prow#l2 ended by cap (voice never settled)",
     "[warning] dialogue line dlg.m01_prow#l3 ended by cap (voice never settled)",
     "[warning] dialogue line dlg.m01_prow#l4 ended by cap (voice never settled)",
-    "[warning] dialogue line dlg.m01_prow#l5 ended by cap (voice never settled)",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] dialogue line dlg.m01_prow#l1 ended by cap (voice never settled)",
@@ -256,12 +255,12 @@
     "[warning] dialogue line dlg.m01_prow#l4 ended by cap (voice never settled)",
     "[log] [ext] shell ys -1.1605199575424194 31.42573356628418 [-1.2,-1.1,-1,-0.2,-0.1,0.2,0.4,0.7,2,2.1,2.2,2.7,2.8,20.5,30.8,31.4]",
     "[warning] dialogue line dlg.m01_prow#l5 ended by cap (voice never settled)",
-    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":114776}",
+    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":119232}",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[log] [ext] shell ys -1.1605199575424194 31.42573356628418 [-1.2,-1.1,-1,-0.2,-0.1,0.2,0.4,0.7,2,2.1,2.2,2.7,2.8,20.5,30.8,31.4]",
-    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":106816}"
+    "[log] [ext] installed {\"id\":\"wu186\",\"oy\":0.48,\"shellTrisCollapsed\":132,\"holes\":80,\"tris\":21888,\"verts\":43786,\"materials\":17,\"draws\":17,\"texMB\":48,\"ms\":110025}"
   ]
 }
