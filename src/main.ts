@@ -356,27 +356,39 @@ async function main() {
   };
   let standInSeen = false;
   let lastUiState: string | null = null;
+  /** spawnAsync (characters a66c3eba): the build runs in stages, each its own task, instead of one ~190 ms frame; the
+   *  character joins the scene only when complete. Older factories: the sync spawn. Aborting disposes a build in flight. */
+  type Spawned = Awaited<ReturnType<CharacterFactory['spawnAsync']>>;
+  const spawnStaged = (desc: Parameters<CharacterFactory['spawn']>[1], signal: AbortSignal): Promise<Spawned> => {
+    const f = chars! as CharacterFactory & { spawnAsync?: CharacterFactory['spawnAsync'] };
+    return f.spawnAsync ? f.spawnAsync(scene, desc, { signal }) : Promise.resolve(f.spawn(scene, desc) as Spawned);
+  };
+  let leadBuild: AbortController | null = null;
   const spawnLeadBody = () => {
     if (!chars) return;
-    const old = body, vis = old.object.visible;
-    const ch = chars.spawn(scene, { seed: 74, hero: party.activeId });
-    ch.on('footstep', (e) => audioGlue?.footstep(e));
-    body = ch; heldWeapon = null; // the new body equips on the next frame
-    // castReady waits on this: the warm-up race gives up after 15 s on a slow device, so the lead's own pipelines may
-    // still be compiling; the card holds until they are (oversight 2026-12-10, capsule at M1 start on SwiftShader)
-    // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
-    // the body is shown, the gate also wants one real draw of it (onAfterRender on its meshes)
+    leadBuild?.abort(); const ac = leadBuild = new AbortController();
+    // castReady waits on this: the card holds until the new lead is built, compiled and (if shown) drawn once
+    // (oversight 2026-12-10, capsule at M1 start on SwiftShader). The old body stays meanwhile.
     leadCompiled = false;
-    let drawn = false; const culled: [THREE.Object3D, boolean][] = [];
-    ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
-    void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)
-      .catch(() => undefined).then(() => {
-        for (const [o, f] of culled) o.frustumCulled = f;
-        const settle = () => { if (body !== ch) return; if (drawn || !ch.object.visible) { leadCompiled = true; loadReport.mark('lead-compiled'); } else requestAnimationFrame(settle); };
-        settle();
-      });
-    body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
-    old.object.removeFromParent(); old.dispose();
+    spawnStaged({ seed: 74, hero: party.activeId }, ac.signal).then((ch) => {
+      if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
+      leadBuild = null;
+      const old = body, vis = old.object.visible;
+      ch.on('footstep', (e) => audioGlue?.footstep(e));
+      body = ch; heldWeapon = null; // the new body equips on the next frame
+      // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
+      // the body is shown, the gate also wants one real draw of it (onAfterRender on its meshes)
+      let drawn = false; const culled: [THREE.Object3D, boolean][] = [];
+      ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
+      void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)
+        .catch(() => undefined).then(() => {
+          for (const [o, f] of culled) o.frustumCulled = f;
+          const settle = () => { if (body !== ch) return; if (drawn || !ch.object.visible) { leadCompiled = true; loadReport.mark('lead-compiled'); } else requestAnimationFrame(settle); };
+          settle();
+        });
+      body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
+      old.object.removeFromParent(); old.dispose();
+    }).catch((e) => { if ((e as Error)?.name !== 'AbortError') { console.warn('[characters] lead spawn', e); charsFailed = true; } });
   };
   // Gameplay cameras write into director.gameplay; the director owns the real camera (cutscene hand-off).
   const director = new CameraDirector(camera);
@@ -1162,18 +1174,25 @@ async function main() {
       companion: (castId) => {
         companionCast.unshift(castId);
         if (!chars) return null;
-        const ch = chars.spawn(scene, { seed: 11, hero: castId });
-        // spawn AT the follow slot (1.6 m off the right shoulder, the loop's own formula), so they're in frame from frame 0
-        const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
-        const c = { ch, vx: 0, vz: 0 }; companions.push(c);
+        // staged build (spawnAsync); placed AT the follow slot when it lands (1.6 m off the right shoulder, the loop's own
+        // formula), so they're in frame from their first frame
+        const ac = new AbortController(); let c: { ch: Spawned; vx: number; vz: number } | null = null;
+        spawnStaged({ seed: 11, hero: castId }, ac.signal).then((ch) => {
+          if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
+          const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
+          c = { ch, vx: 0, vz: 0 }; companions.push(c);
+        }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] companion', e); });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); leaving.push({ ch, t: 0 }); };
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
-        const ch = chars.spawn(scene, { seed: 7, hero: castId }); ch.object.position.set(x, y, z);
-        const tick = setInterval(() => ch.update(0.1), 100);
-        return () => { clearInterval(tick); ch.object.removeFromParent(); ch.dispose(); };
+        const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
+        spawnStaged({ seed: 7, hero: castId }, ac.signal).then((c) => {
+          if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
+          ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
+        }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
+        return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
     loadReport.mark('missions');
