@@ -454,6 +454,17 @@ async function main() {
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
+    // Ultra: compile the shared interior material now, on a 1-triangle stand-in with its attribute layout
+    // (interiors 99783920), so the first Ultra interior that streams in doesn't hitch on a shader compile
+    const um = (it as unknown as { ultraInteriorMaterial?(): THREE.Material | null }).ultraInteriorMaterial?.();
+    if (um) {
+      const g = new THREE.BufferGeometry(), a = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1e4, 0, 1, -1e4, 0, 0, -1e4, 1]), 3));
+      for (const [k, n] of [['normal', 3], ['color', 3], ['uv', 2], ['pat', 4], ['light', 4], ['uv2', 2]] as const) g.setAttribute(k, a(n));
+      const stand = new THREE.Mesh(g, um); stand.userData.lmLayer = -1; stand.frustumCulled = false;
+      const t0 = performance.now();
+      void renderer.compileAsync(stand, camera, scene).then(() => loadReport.mark(`interior-ultra-precompile ${(performance.now() - t0).toFixed(0)}ms`)).catch((e) => console.warn('interior precompile', e)).finally(() => g.dispose());
+    }
   }).catch((e) => console.warn('interiors', e));
   void afterTitle.then(() => createGameplay({ quality: quality.name, seed: runSeed, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {

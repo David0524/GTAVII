@@ -74,7 +74,7 @@ export class GpuPasses {
 
   text(): string {
     if (!this.available) return 'gpu passes: timestamp queries unavailable (needs WebGPU "timestamp-query" or WebGL EXT_disjoint_timer_query_webgl2)';
-    const t = this.table(); if (!t.length) return 'gpu passes: no samples yet';
+    const t = this.table(); if (!t.length) return 'gpu passes: no samples (timestamps were requested but none resolved: this browser/driver likely lacks timer queries, e.g. WebGL without EXT_disjoint_timer_query_webgl2)';
     const total = t.reduce((s, r) => s + r.ms, 0);
     return ['gpu passes (median ms per frame, timestamp queries):', ...t.map((r) => `  ${r.label.padEnd(20)} ${r.ms.toFixed(2).padStart(6)} ms  (${r.n} frames)`), `  ${'sum of medians'.padEnd(20)} ${total.toFixed(2).padStart(6)} ms`].join('\n');
   }
