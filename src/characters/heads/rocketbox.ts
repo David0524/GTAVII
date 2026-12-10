@@ -258,7 +258,7 @@ const RING_CAP = typeof location !== 'undefined' && location.search.includes('ri
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
 /** ?nrmup=: how far the head's neck normals above the stitch band ease toward our neck's (0 = ICT's own) */
 const NRM_DBG = typeof location !== 'undefined' && location.search.includes('nrmdbg') ? { v: 0, f: 0, r: 0, n: 0 } : null;
-const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0;
+const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0.8;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -417,7 +417,7 @@ function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, 
   const dx = x - s.cx, dz = z - s.cz, d = Math.hypot(dx, dz) || 1, h = 0.004;
   const ra = neck(x, y + h, z).r, rb = neck(x, y - h, z).r;
   const drdy = ra > 0 && rb > 0 ? (ra - rb) / (2 * h) : 0;
-  const nx = dx / d, nz = dz / d, ny = -drdy, l = Math.hypot(nx, ny, nz) || 1;
+  const nx = dx / d, nz = dz / d, ny = Math.max(-0.3, Math.min(0.3, -drdy)), l = Math.hypot(nx, ny, nz) || 1;
   return { r: s.r, n: [nx / l, ny / l, nz / l] };
 }
 
@@ -446,7 +446,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // step at the dissolve (Odessa at 85 mm, flat grey skin and no head shadow: still there; oversight 'neck patch')
       if (packed && BAND_NRM && w <= 0 && NRM_UP > 0) {
         if (NRM_DBG) NRM_DBG.v++;
-        const f = sm(rb + 0.065, rb + 0.01, p[1]) * NRM_UP;
+        const f = sm(rb + 0.045, rb + 0.012, p[1]) * NRM_UP; // the lower neck only: the jaw's underside (higher) stays in its shade
         if (f > 0) { const s1 = neckNrm(o.neck, p[0], Math.min(p[1], rb + band), p[2]); /* our neck under the head is trimmed: its normal at the band's top */ if (NRM_DBG) { NRM_DBG.f++; if (s1.r > 0) NRM_DBG.r++; if (s1.n) NRM_DBG.n++; } if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
       if (w > 0) {
