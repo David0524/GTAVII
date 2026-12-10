@@ -2,7 +2,8 @@
  * Grand Central Terminal, Main Concourse, 1974 (content/interiors.json interior.grand_central_concourse; Phase 1 of
  * docs/interiors/GRAND_CENTRAL_PLAN.md). Built inside the terminal's head house (building 3960, 89 E 42nd St: 91 x 87 m
  * and 46 m tall in the data), entered from the E 42nd St doors. Local frame: x = s along E 42nd St, z = d inward (north).
- *   42nd St vestibule (three pairs of doors) -> the passage, ramping down 1.4 m under coffered plaster (tv.gc_ramp) ->
+ *   42nd St doors -> oak-and-bronze vestibules -> the main waiting room (Phase 2: 60 m under a coffered ceiling, five
+ *   chandeliers, benches, tall street windows with engine sun shafts) -> the passage, ramping down 1.4 m (tv.gc_ramp) ->
  *   the Main Concourse, 84 x 37 m with an elliptical barrel vault to 38 m: soot-dark sky ceiling (cleaned only in 1996-98)
  *   with gilt stars, bare bulbs along the cornices, three great windows at each end with their catwalks, three more
  *   over the waiting room on the south side.
@@ -67,11 +68,59 @@ function body(c: GenCtx) {
   const yC = -1.4, Z0 = 24, Z1 = 61, ZC = (Z0 + Z1) / 2, SPR = yC + 21, RISE = 17.5, HALF = (Z1 - Z0) / 2, APEX = SPR + RISE;
   k.haze = Math.max(k.haze, 0.012);   // tobacco smoke in a 38 m hall (1974)
 
-  // ------------------------------------------------ 42nd St vestibule
-  const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2;
-  const vest = k.cell('gc_42nd_vestibule', [vx0, 0, vz0, vx1, 6, vz1], 0);
+  // ------------------------------------------------ the main waiting room (Phase 2): 42nd St doors through bronze-and-oak
+  // vestibules into a 60 m hall under a flat coffered ceiling, five big chandeliers, benches in rows (sleepers at night,
+  // adults only), tall windows over the street that take engine's sun shafts (BuiltInterior.shafts, lightShaft sunGated)
+  const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = WALL_T, WZ1 = 16, WH = 14;
+  const wait = k.cell('gc_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
+  k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR);
+  const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2, VH = 4.6;
   const doorsAt = [cx - 4.2, cx, cx + 4.2];
-  k.room(vx0, vz0, vx1, vz1, 0, 6, { floor: FLOOR, wall: MARBLE_W, ceiling: COFFER }, { z0: doorsAt.map((d) => ({ s0: d - 1.5 - vx0, s1: d + 1.5 - vx0, y0: 0, y1: 3.6 })), z1: [{ s0: 1.5, s1: 11.5, y0: 0, y1: 5.2 }] }, { collide: true });
+  const winW = [cx - 24, cx - 12, cx + 12, cx + 24], wy0 = 6.2, wy1 = 12.6, ww = 6;
+  const opsWS: Opening[] = [...winW.map((x) => ({ s0: x - ww / 2 - WX0, s1: x + ww / 2 - WX0, y0: wy0, y1: wy1, depth: 1.0 })), { s0: cx - 4 - WX0, s1: cx + 4 - WX0, y0: VH + 1.4, y1: wy1, depth: 1.0 }];
+  // the walls: marble wainscot to 3.6 m, stone above; the street wall leaves the vestibule's mouth open below
+  const wband = (ax: number, az: number, bx: number, bz: number, ops: Opening[]) => { k.wall(ax, az, bx, bz, 0, 3.6, MARBLE_W, 1, ops, { collide: true }); k.wall(ax, az, bx, bz, 3.6, WH, STONE, 1, ops, { collide: true }); };
+  wband(WX0, WZ0, WX1, WZ0, [...opsWS, { s0: vx0 - WX0, s1: vx1 - WX0, y0: 0, y1: VH, depth: 0.3 }]);
+  wband(WX1, WZ1, WX0, WZ1, [{ s0: WX1 - (cx + 5), s1: WX1 - (cx - 5), y0: 0, y1: 5.5, depth: 0.6 }]);
+  wband(WX1, WZ0, WX1, WZ1, []); wband(WX0, WZ1, WX0, WZ0, []);
+  for (const [ax, az, bx, bz, nx, nz] of [[WX0, WZ0, WX1, WZ0, 0, 1], [WX1, WZ1, WX0, WZ1, 0, -1], [WX1, WZ0, WX1, WZ1, -1, 0], [WX0, WZ1, WX0, WZ0, 1, 0]] as number[][]) {
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, 3.55], [0.06, 3.58], [0.06, 3.68], [0, 3.72]], MARBLE_W);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, WH - 1.1], [0.2, WH - 0.95], [0.2, WH - 0.7], [0.55, WH - 0.4], [0.7, WH - 0.15], [0.7, WH], [0, WH]], STONE);
+  }
+  // coffered ceiling: a gilt-edged grid of beams every 4 m
+  k.ceiling(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, WH, COFFER);
+  for (let x = WX0 + 4; x < WX1 - 0.5; x += 4) k.box(x - 0.25, WH - 0.6, WZ0, x + 0.25, WH - 0.15, WZ1, COFFER, { occlude: false });
+  for (let z = WZ0 + 4; z < WZ1 - 0.5; z += 4) k.box(WX0, WH - 0.6, z - 0.25, WX1, WH - 0.15, z + 0.25, COFFER, { occlude: false });
+  // the street windows: glass, iron mullions, a deep stone reveal; a window portal each and a sun shaft each
+  for (const x of winW) {
+    k.portal(wait, -1, [[x + ww / 2, wy0, WZ0], [x - ww / 2, wy0, WZ0], [x - ww / 2, wy1, WZ0], [x + ww / 2, wy1, WZ0]]);
+    k.box(x - ww / 2, wy0, WZ0 - 0.99, x + ww / 2, wy1, WZ0 - 0.97, M.glass, { glass: true, occlude: false });
+    for (let q = 1; q < 5; q++) k.box(x - ww / 2 + q * (ww / 5) - 0.05, wy0, WZ0 - 1.0, x - ww / 2 + q * (ww / 5) + 0.05, wy1, WZ0 - 0.92, IRON, { occlude: false });
+    for (let y = wy0 + 1.6; y < wy1; y += 1.6) k.box(x - ww / 2, y - 0.05, WZ0 - 1.0, x + ww / 2, y + 0.05, WZ0 - 0.92, IRON, { occlude: false });
+    k.box(x - ww / 2 - 0.3, wy0 - 0.3, WZ0, x + ww / 2 + 0.3, wy0, WZ0 + 0.35, STONE, { occlude: false });   // sill
+    const sl = Math.cos(35 * Math.PI / 180), sd = -Math.sin(35 * Math.PI / 180);
+    k.shafts.push({ cell: wait, from: [x, (wy0 + wy1) / 2, WZ0], normal: [0, 0, 1], dir: [0, sd, sl], length: 16, box: [ww, wy1 - wy0], color: [1.0, 0.9, 0.74], density: 0.045, sunGated: true });
+  }
+  // five chandeliers down the middle (brass rings of bare bulbs on long rods)
+  for (let q = 0; q < 5; q++) bigChandelier(k, cx - 24 + q * 12, (WZ0 + WZ1) / 2 + 0.5, WH);
+  // benches: back-to-back double rows either side of the centre aisle (the M24 waiting beat; sleepers after midnight)
+  for (const [x0, x1] of [[WX0 + 2.5, cx - 3.0], [cx + 3.0, WX1 - 2.5]]) for (const z of [7.2, 10.4, 13.2]) {
+    for (let x = x0; x + 5.6 <= x1; x += 6.4) {
+      k.at(0, () => { P.bench(k, { x: x + 5.6, z: z - 0.3, yaw: Math.PI }, 5.6, tint(M.wood, '#5a3e26')); P.bench(k, { x, z: z + 0.3, yaw: 0 }, 5.6, tint(M.wood, '#5a3e26')); });   // a bench spans +x of its frame: the turned one starts at the far end
+      k.box(x, 0, z - 0.04, x + 5.6, 1.05, z + 0.04, tint(M.wood, '#4a3220'), { collide: true });   // the shared high back, down to the floor
+      k.at(0, () => { k.benchSlots('commuter', { x: x + 5.6, z: z - 0.3, yaw: Math.PI }, 5.6, { hours: ['06:00', '23:00'] }); k.benchSlots('commuter', { x, z: z + 0.3, yaw: 0 }, 5.6, { hours: ['06:00', '23:00'] }); });
+      if (r.chance(0.35)) k.slot('sleeper', x + 2.8, 0.47, z + 0.3, Math.PI / 2, { pose: 'lie', hours: ['00:30', '05:30'] });   // on the seat (root = its top)
+    }
+  }
+  // the vestibule: an oak-and-bronze box inside the street wall, its mouth to the hall
+  const vest = k.cell('gc_42nd_vestibule', [vx0, 0, vz0, vx1, VH, vz1], 0);
+  const OAK = tint(M.woodDark, '#5a3a22');
+  k.room(vx0, vz0, vx1, vz1, 0, VH, { floor: null, wall: OAK, ceiling: COFFER }, { z0: doorsAt.map((d) => ({ s0: d - 1.5 - vx0, s1: d + 1.5 - vx0, y0: 0, y1: 3.6 })), z1: [{ s0: 1.5, s1: 11.5, y0: 0, y1: 3.8 }] }, { collide: true });
+  for (const x of [vx0, vx1]) k.box(x - 0.12, 0, vz0, x + 0.12, VH + 0.3, vz1 + 0.12, OAK, { collide: true });   // its sides, seen from the hall
+  k.box(vx0 - 0.12, 3.8, vz1, vx1 + 0.12, VH + 0.3, vz1 + 0.12, OAK, { occlude: false }); k.box(vx0 - 0.12, VH, vz0, vx1 + 0.12, VH + 0.3, vz1 + 0.12, OAK, { occlude: false });
+  for (const x of [vx0 + 1.5 - 0.12, vx1 - 1.5]) k.box(x, 0, vz1, x + 0.12, 3.8, vz1 + 0.12, OAK, { collide: true });
+  k.box(vx0 + 1.5, 3.62, vz1 + 0.12, vx1 - 1.5, 3.8, vz1 + 0.16, BRONZE, { occlude: false });
+  k.portalRect(vest, wait, vx0 + 1.5, vz1, vx1 - 1.5, vz1, 0, 3.8);
   doorsAt.forEach((d, i) => {
     k.portalRect(vest, -1, d - 1.5, vz0, d + 1.5, vz0, 0, 2.5);
     k.door(`${u.id}:street${i ? `_${i}` : ''}`, d - 1.5, 0, vz0 + 0.05, 1.5, 2.5, 0, -1, { street: i === 1, glazed: true, cellA: vest, cellB: -1, mat: BRONZE });
@@ -80,28 +129,29 @@ function body(c: GenCtx) {
     k.box(d - 1.5, 2.62, vz0 + 0.05, d + 1.5, 3.6, vz0 + 0.07, M.glass, { glass: true, occlude: false });
     for (let q = 1; q < 6; q++) k.box(d - 1.5 + q * 0.5 - 0.02, 2.62, vz0, d - 1.5 + q * 0.5 + 0.02, 3.6, vz0 + 0.12, BRONZE, { occlude: false });   // transom grille
   });
-  for (const x of [cx - 3, cx + 3]) P.globeLight(k, x, 2.1, 6, 2.2);
+  k.use(vest); for (const x of [cx - 3, cx + 3]) P.globeLight(k, x, 2.1, VH, 2.0); k.use(wait);
+  k.marker('prop', cx, 0, (WZ0 + WZ1) / 2, 'the main waiting room');
 
   // ------------------------------------------------ the passage and its ramp (42nd St level down to the concourse)
-  const px0 = cx - 5, px1 = cx + 5, pz0 = vz1, pz1 = Z0, rz0 = 8, rz1 = 20, PH = 6.5;
+  const px0 = cx - 5, px1 = cx + 5, pz0 = WZ1, pz1 = Z0, rz0 = 16.6, rz1 = 23.4, PH = 6.5;
   const pas = k.cell('gc_42nd_passage', [px0, yC, pz0, px1, PH, pz1], 0);
-  k.portalRect(vest, pas, px0 + 0.1, vz1, px1 - 0.1, vz1, 0, 5.2);
+  k.portalRect(wait, pas, px0, WZ1, px1, WZ1, 0, 5.5);
   k.floor(px0, pz0, px1, rz0, 0, FLOOR); k.floor(px0, rz1, px1, pz1, yC, FLOOR);
   rampFloor(k, px0, px1, rz0, rz1, 0, yC, FLOOR);
   for (const [wx, side] of [[px0, -1], [px1, 1]] as [number, 1 | -1][]) {
     k.wall(wx, pz0, wx, pz1, yC, yC + 3.2, MARBLE_W, side, [], { collide: true });
     k.wall(wx, pz0, wx, pz1, yC + 3.2, PH, STONE, side);
     k.box(wx - 0.08, yC + 3.15, pz0, wx + 0.08, yC + 3.3, pz1, MARBLE_W, { occlude: false });   // wainscot cap
-    for (let z = rz0; z <= rz1; z += 6) k.box(wx - 0.05, 0.85 + (yC * (z - rz0)) / (rz1 - rz0), z - 3, wx + 0.05, 0.9 + (yC * (z - rz0)) / (rz1 - rz0), z + 3, BRASS, { occlude: false });   // handrail along the ramp
+    for (const [z0r, z1r] of [[rz0, rz1]]) { const L = z1r - z0r, n = 3; for (let q = 0; q < n; q++) { const za = z0r + (q / n) * L, zb = z0r + ((q + 1) / n) * L, ya = 0.88 + (yC * (za - rz0)) / (rz1 - rz0), yb = 0.88 + (yC * (zb - rz0)) / (rz1 - rz0); k.tube([wx - side * 0.06, ya, za], [wx - side * 0.06, yb, zb], 0.025, BRASS, 8); } }   // handrail down the ramp
   }
-  // coffered ceiling: beams every 2.5 m
   k.ceiling(px0, pz0, px1, pz1, PH, COFFER);
   for (let z = pz0 + 2.5; z < pz1 - 2.6; z += 2.5) k.box(px0, PH - 0.35, z - 0.15, px1, PH, z + 0.15, COFFER, { occlude: false });
   for (let x = px0 + 2.5; x < px1; x += 2.5) k.box(x - 0.15, PH - 0.35, pz0, x + 0.15, PH, pz1, COFFER, { occlude: false });
   k.wall(px1, Z0 - 0.3, px0, Z0 - 0.3, yC + 5.5, PH, STONE, 1);   // the passage's end above the concourse arch (30 cm off the concourse wall's back)
   k.box(px0, yC + 5.3, Z0 - 0.4, px1, yC + 5.5, Z0, STONE, { occlude: false });   // the arch's soffit band
-  for (const z of [7, 12, 17, 21.2]) P.chandelier(k, cx, z, PH, 3.2);
-  k.marker('prop', cx, (yC) / 2, (rz0 + rz1) / 2, 'tv.gc_ramp');
+  k.wall(px0, WZ1, px1, WZ1, 5.5, PH, STONE, 1);   // above the hall's mouth, seen from the passage
+  for (const z of [18.2, 21.2]) P.chandelier(k, cx, z, PH, 3.2);
+  k.marker('prop', cx, yC / 2, (rz0 + rz1) / 2, 'tv.gc_ramp');
 
   // ------------------------------------------------ the Main Concourse
   const main = k.cell('interior.grand_central_concourse', [0, yC, Z0, W, APEX + 0.5, Z1], 0); k.fillOf(main, 0.4, 0.9);
@@ -377,6 +427,22 @@ function body(c: GenCtx) {
   k.patrol('gc_transit_cop', [['booth', cx, ZC - 5], ['gates', cx, Z1 - 3], ['east stair', ex(22), ZC], ['tickets', cx - 12, Z0 + 3], ['west stair', ex(W - 22), ZC]]);
   // cell-level light balance: the hall reads by its lamps and the windows' dusk; no flat fill washes the vault
   k.lampDayOf(main, 0.7);
+}
+
+/** A waiting-room chandelier: a long rod, two brass rings of bare bulbs and a bowl, about 2.6 m across. */
+function bigChandelier(k: Kit, x: number, z: number, ceil: number) {
+  const drop = 3.2, y = ceil - drop, segs = k.low ? 12 : 24;
+  k.cyl(x, ceil - 0.08, z, 0.25, 0.08, BRASS, 12);
+  k.cyl(x, y + 0.4, z, 0.03, drop - 0.48, BRASS, 6, { top: false });
+  k.cyl(x, y - 0.2, z, 0.28, 0.6, BRASS, 12, { r1: 0.12 });
+  for (const [rr, yy, n] of [[1.3, y, segs], [0.8, y + 0.35, Math.round(segs * 0.6)]] as number[][]) {
+    const ring: [number, number, number][][] = [];
+    for (let a = 0; a <= 1; a++) ring.push(Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * Math.PI * 2; return [x + Math.cos(t) * (rr + a * 0.04), yy + a * 0.05, z + Math.sin(t) * (rr + a * 0.04)] as [number, number, number]; }));
+    k.loft(ring, BRASS);
+    for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; k.cyl(x + Math.cos(t) * rr, yy + 0.05, z + Math.sin(t) * rr, 0.035, 0.09, M.bulb, 6); }
+    for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI * 2 + 0.4; k.tube([x, y + 0.2, z], [x + Math.cos(t) * rr, yy + 0.02, z + Math.sin(t) * rr], 0.012, BRASS, 4); }
+  }
+  k.light(x, y, z, [1.0, 0.82, 0.58], 9, 'bulb');
 }
 
 /** A sloped floor quad from (x0..x1, za) at height ya to (.., zb) at yb, with one pitched collider slab. */

@@ -103,6 +103,7 @@ export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
 /** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
  *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
+export interface ShaftOut { cell: number; from: [number, number, number]; normal: [number, number, number]; dir: [number, number, number]; length: number; box: [number, number]; color: [number, number, number]; density: number; sunGated: boolean }
 export interface BelowOut { kind: 'subway_stair' | 'cellar'; poly: [number, number][]; open?: [number, number, number, number]; y: number }
 export interface MarkerOut {
   id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
@@ -186,6 +187,10 @@ export interface BuiltInterior {
   traversal: TraversalMark[];
   /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
   below?: BelowOut[];
+  /** volumetric sun shafts through windows (engine render/lightShaft.ts lightShaft(), sunGated): local frame like every point
+   *  here. from = the window's centre, normal = into the room, box = the window's [width, height], dir = a default slant
+   *  (into the room and down 35 degrees) for when the sun gate is off; engine re-aims by the sun through the window */
+  shafts?: ShaftOut[];
   models: ModelOut[];
   stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */

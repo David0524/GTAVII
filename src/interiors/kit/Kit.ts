@@ -5,7 +5,7 @@
  */
 import { ART_ASPECT } from '../artAspect';
 import { type Mat, M, tint } from './materials';
-import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, SlotOpts, StealthOut, VariantWhen, BelowOut } from '../spec';
+import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, SlotOpts, StealthOut, VariantWhen, BelowOut, ShaftOut } from '../spec';
 
 export type V3 = [number, number, number];
 
@@ -110,6 +110,7 @@ export class Kit {
   readonly art: ArtSlotOut[] = [];
   readonly traversal: TraversalMark[] = [];
   readonly below: BelowOut[] = [];
+  readonly shafts: ShaftOut[] = [];
   /** prop primitives per cell (box/cyl/tube/loft/obox/model outside room/wall/trim): the density metric (art pass) */
   readonly props: number[] = [];
   private arch = 0;
