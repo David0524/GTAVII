@@ -120,8 +120,12 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
 
   // ---- scalp / hair shells on the hair helper --------------------------------------------------
   if (app.hair.style !== 'bald' || app.hair.thinning < 0.95) {
-    const cap = F.tris('helper-hair', Math.min(lod, 2));
-    const Nh = F.normals.get('helper-hair')!;
+    // a buzz cut grows from the head itself: the body's own head triangles and normals, cut at the hairline and the hat band.
+    // On MakeHuman's hair helper (a bowl off the skull, ~200 vertices at this LOD) it stood off the head and showed below a
+    // police cap's band at the back as a flap (board 120; oversight: hair off the skull is the floating-heads class). ?oldbuzz
+    const buzzScalp = app.hair.style === 'buzz' && !(typeof location !== 'undefined' && location.search.includes('oldbuzz'));
+    const cap = buzzScalp ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
+    const Nh = buzzScalp ? F.normals.get('body')! : F.normals.get('helper-hair')!;
     const front = (k: number) => Math.max(0, (P[k * 3 + 2] - hc[2]) / (ff.headRadius * 0.9));
     const up = (k: number) => Math.min(1, Math.max(0, (P[k * 3 + 1] - eyeY) / (ff.headRadius * 1.2)));
     const side = (k: number) => Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
@@ -260,8 +264,15 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           for (let c = 0; c < 3; c++) { pos[c] += (P[k * 3 + c] + dir[c] * o) * w; nrm[c] += Nh[k * 3 + c] * w; }
           for (let c = 0; c < 4; c++) { const ww = model.skinW[k * 4 + c]; if (ww) { js.push(model.skinJ[k * 4 + c]); ws.push((ww / 255) * w); } }
           // strand coordinates: around the head (u) and down from the crown (v), in metres
-          u += Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2]) * ff.headRadius * w;
-          vv += (hc[1] + ff.headRadius - P[k * 3 + 1]) * w;
+          if (buzzScalp) {
+            // on the body's closed head the atan2 seam at the back is inside the hair: triangles across it interpolated the
+            // whole circle (a strip down the back). Around the x axis the wrap points down into the neck, where no hair is
+            u += (P[k * 3] - hc[0]) * w;
+            vv += (Math.PI / 2 + Math.atan2(hc[2] - P[k * 3 + 2], P[k * 3 + 1] - hc[1])) * ff.headRadius * w;
+          } else {
+            u += Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2]) * ff.headRadius * w;
+            vv += (hc[1] + ff.headRadius - P[k * 3 + 1]) * w;
+          }
         }
         mergeSkin(js, ws, sj, sw);
         const nl = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;

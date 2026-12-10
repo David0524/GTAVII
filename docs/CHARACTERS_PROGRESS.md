@@ -2572,3 +2572,10 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - The default 9-character lineup building at once: about 640 slices; p50 3.1, p95 6.5, p99 12, max 24–47 ms. The max moves run to run and looks like GC pauses with 9 builds and the worker going.
 - **Render check.** Sync spawn equals spawnAsync across the whole lineup (max pixel diff 1).
 - **Tests:** npm test 32 pass, 0 fail, 2 todo.
+
+## Buzz cut on the body's own scalp (board 121)
+
+- **What changed:** the buzz shell is now built from the body's head-part triangles and normals. Before, it used MakeHuman's hair helper, a bowl that stood off the skull and showed below a police cap's band at the back as a flap (board 120). It is still cut at the hairline field and flattened above the hat band. `?oldbuzz` restores the old shell.
+- **Strand coordinates:** they run around the head's x axis, so the atan2 wrap points down into the neck. With the old around-y mapping, triangles that crossed the wrap at the back interpolated the whole circle and showed as a strip.
+- **Cost:** Low is flat. On the crowd bench (n=400, quality=low) paired runs gave identical tris (94,220 and 93,922) and a CPU median of 0.3–0.4 ms either way. On High the mid ring is +3.0k tris (+0.9% of the frame).
+- **Open:** seen from the front, the top of a grey buzz still reads as flat grey. The solid root layer plus the grazing fade of the outer layers cause it, and the old shell did the same.
