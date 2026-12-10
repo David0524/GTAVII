@@ -26,7 +26,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 
-interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
+interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
   id: string; unit: UnitRec; b: BuildingIdx; built: BuiltInterior;
   group: THREE.Group; matrix: THREE.Matrix4; inv: THREE.Matrix4;
@@ -306,6 +306,13 @@ export class Interiors {
   /** Ensure an interior is built (missions, previews); resolves when resident. */
   /** Build (or return) an interior by unit id; a child id (HERO_CHILDREN: the IND platform, the Corwin basement) builds its
    *  parent and resolves with it; the child is the parent's cell named with the child id. */
+  /** Debug (gameplay M1.3, 10 Dec): a door's live state: open 0..1, target, locked, whether its leaf collider exists, and
+   *  whether the player was within reach on the last update. id: a full door id or a unit id (its street door). */
+  doorState(id: string) {
+    const want = id.includes(':') ? id : `${id}:street`;
+    for (const L of this.live.values()) for (const d of L.doors) if (d.out.id === want) return { interior: L.id, open: d.open, target: d.target, locked: d.locked, collider: !!d.collider, near: !!d.near, forcedMs: Math.max(0, (d.forced ?? 0) - performance.now()) };
+    return { interior: null, live: false, pending: this.pendingOpen.has(want) };
+  }
   private ensured = new Map<string, number>();
   ensure(id: string): Promise<BuiltInterior> {
     id = HERO_CHILDREN[id] ?? id;
@@ -547,15 +554,18 @@ export class Interiors {
     for (const d of L.doors) {
       d.locked = d.out.locked || (d.out.street && shop && !open);
       const hx = d.out.hinge[0] + Math.cos(d.out.yaw) * d.out.w / 2, hz = d.out.hinge[2] - Math.sin(d.out.yaw) * d.out.w / 2;
-      const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && Math.abs(pl.y - d.out.hinge[1]) < 1.5;
+      // near: within 1.7 m of the leaf in plan, and the player's y (feet, capsule centre or eye) within 2.5 m of the sill
+      const near = Math.hypot(pl.x - hx, pl.z - hz) < 1.7 && pl.y > d.out.hinge[1] - 1.0 && pl.y < d.out.hinge[1] + 2.5;
       const po = this.pendingOpen.get(d.out.id); if (po !== undefined) { d.forced = po; this.pendingOpen.delete(d.out.id); }
+      d.near = near;
       d.target = (near || (d.forced ?? 0) > performance.now()) && !d.locked ? 1 : 0;
       const prev = d.open;
       d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 2.4);
       if (d.open !== prev) d.obj.rotation.y = d.out.yaw + d.out.swing * easeDoor(d.open) * 1.7;
       // collider only while (nearly) closed
       if (this.world) {
-        const shut = d.open < 0.08;
+        // a door the player is opening (target 1) loses its collider at once, not after the first 8% of the swing
+        const shut = d.open < 0.08 && d.target === 0;
         if (shut && !d.collider) {
           const c: [number, number, number] = [hx, d.out.hinge[1] + d.out.h / 2, hz];
           const { pos, quat } = this.worldBox(L, c, d.out.yaw, 0);
