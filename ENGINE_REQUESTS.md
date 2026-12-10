@@ -198,7 +198,9 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
   | car-enter | Hitches | 2 | 7 |
 
   The extra car-enter hitches are the staging frames: `make` 50–120 ms, plus 60–160 ms of node building on swiftshader.
-- **The carjack frame itself (please look):** with the car fully staged, that frame still costs about 340 ms.
+- **The carjack frame itself:** with the car fully staged, that frame still costs about 340 ms.
   - The car is 58 ms of it.
-  - 278 ms is one `renderObject` call for the post pass's full-screen quad (`RTT` / `Render Pipeline`, orthographic camera), which costs 10–15 ms on every other frame.
-  - So something at the carjack seems to rebuild the post node graph, for example a post effect switched on for driving or a camera-mode change. Could it be built ahead of time, or kept constant?
+  - 271 ms is one `renderObject` call for the post pass's `RTT` quad. On that frame the canvas, pixel ratio, render-target sizes and quad material versions are unchanged, and the harness already runs with `autoq=0`.
+  - Most likely cause: swiftshader defers the scene pass's GPU work. The staged car was never rasterized (it sat 400 m down), and swiftshader compiles fragment routines on first rasterization, so the first draw that samples the scene texture waits for it.
+  - If so, this is mostly an artifact of perf's software renderer, not something to change in engine. It needs checking on a hardware GPU.
+- **Done:** engine landed `prepareNext` at 8067ff0a.
