@@ -251,7 +251,7 @@ function faceOf(pos: Float32Array, kind: Float32Array, lm: Record<string, number
  * under (?icttrim=). Trimming more (+12 mm) opened gaps under the jaw (Mayhew); the flange is the ICT neck stitch, open. */
 const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('icttrim=') ? +new URLSearchParams(location.search).get('icttrim')! : -0.002;
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
-const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 4) / 1000;
+const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
