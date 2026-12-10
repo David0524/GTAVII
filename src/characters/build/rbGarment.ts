@@ -106,10 +106,10 @@ export function garmentMaterial(g: GarmentAsset) {
       // where neighbouring vertices belong to different fold sites (or none) the interpolated axis/offset is
       // meaningless and ringC swings by decimetres across a pixel: no folds there (true cloth: ~1-2 mm per pixel)
       const foldOk = smoothstep(0.012, 0.004, fwidth(ringC));
-      const foldK = cr.x.mul(mask).mul(foldOk).mul(8).mul(3).mul(ring.mul(ring)).mul(cos(phase).mul(0.5).mul(freq)); // d(8·s·m·ring³)/d(ringC)
+      const foldK = (typeof location !== 'undefined' && location.search.includes('nofolds') ? float(0) : cr.x).mul(mask).mul(foldOk).mul(8).mul(3).mul(ring.mul(ring)).mul(cos(phase).mul(0.5).mul(freq)); // d(8·s·m·ring³)/d(ringC)
       // the weave only where a pixel is finer than the weave (else the screen-space bump aliases into sparkle)
       const px = length(fwidth(p)), weaveFade = smoothstep(0.004, 0.0015, px), wv = weave.mul(0.22).mul(weaveFade);
-      const base = g.maps.n ? normalMap(texture(g.maps.n, uvNode())) : normalView;
+      const base = g.maps.n && !(typeof location !== 'undefined' && location.search.includes('kitnon')) ? normalMap(texture(g.maps.n, uvNode())) : normalView;
       const dpx = dFdx(positionView), dpy = dFdy(positionView);
       const hx = dFdx(wv).add(foldK.mul(dFdx(ringC))).mul(0.0009), hy = dFdy(wv).add(foldK.mul(dFdy(ringC))).mul(0.0009);
       const r1 = cross(dpy, base), r2 = cross(base, dpx), det = dot(dpx, r1);
@@ -206,7 +206,7 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
       const c = cache.get(k);
       if (c) {
         // low-frequency shading from the kit's own colours (folds, seams, pockets; 256 px box-sampled offline)
-        const L = g.vcol ? (0.2126 * g.vcol[v * 3] + 0.7152 * g.vcol[v * 3 + 1] + 0.0722 * g.vcol[v * 3 + 2]) / 255 : 0, m = g.meta.slotLum?.[k] ?? 0.5;
+        const L = g.vcol && !(typeof location !== 'undefined' && location.search.includes('novcol')) ? (0.2126 * g.vcol[v * 3] + 0.7152 * g.vcol[v * 3 + 1] + 0.0722 * g.vcol[v * 3 + 2]) / 255 : 0, m = g.meta.slotLum?.[k] ?? 0.5;
         const r0 = g.vcol ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
         const rr = r * lapelShade[v];
         gc[v * 4] = c[0] * rr; gc[v * 4 + 1] = c[1] * rr; gc[v * 4 + 2] = c[2] * rr; gc[v * 4 + 3] = 1;
