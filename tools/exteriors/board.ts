@@ -48,7 +48,10 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   await page.goto(`http://localhost:${port}/?${new URLSearchParams(q)}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 120_000 });
   await page.evaluate(() => (window as any).__T74.whenIdle());
-  if (weather) { await page.evaluate((w) => { (window as any).__T74.worldClock.weather = w; }, weather); await page.waitForTimeout(4000); }
+  // deterministic weather per board row: pin it every 50 ms (mission/clock code may reset it) on HIGH and ULTRA alike,
+  // then give the HDRI blend time to settle
+  await page.evaluate((w) => { const T = (window as any).__T74; const set = () => { T.worldClock.weather = w; }; set(); setInterval(set, 50); }, weather ?? 'clear');
+  await page.waitForTimeout(6000);
   let heroStats: unknown = null;
   if (hero && injector) {
     await page.addScriptTag({ path: injector });

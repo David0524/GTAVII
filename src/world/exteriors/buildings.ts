@@ -37,7 +37,20 @@ export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
 /** Flatiron footprint from the game's chunk data (id 436), split into the tower and the one-storey 1902 "cowcatcher"
  *  shop at the north tip. Reversed from the chunk order so face normals point out. */
 const FLAT_RAW: [number, number][] = [[-3.02,-8.58],[-2.8,-8.8],[-3.05,-15.8],[-2.95,-16.01],[-2.8,-16.19],[-2.61,-16.32],[-2.39,-16.39],[-2.15,-16.4],[-1.92,-16.35],[-1.72,-16.23],[-1.56,-16.06],[0.95,-9.84],[1.12,-9.81],[1.6,-9.64],[2.05,-9.42],[3.42,-7.92],[3.62,-7.46],[24.84,42.41],[24.88,42.82],[24.86,43.24],[24.77,43.65],[24.63,44.04],[24.42,44.41],[24.17,44.74],[23.86,45.04],[23.52,45.28],[23.17,45.45],[22.74,45.6],[22.33,45.67],[21.91,45.68],[21.15,45.68],[-0.91,45.57],[-1.39,45.46],[-1.84,45.3],[-2.27,45.07],[-2.67,44.79],[-3.02,44.45],[-3.33,44.08],[-3.59,43.66],[-3.78,43.22],[-3.92,42.75],[-3.99,42.27],[-4,41.78],[-3.93,-6.8],[-3.79,-7.29],[-3.59,-7.75],[-3.33,-8.18]];
-const FLAT_TOWER = [...FLAT_RAW.slice(16), FLAT_RAW[0]].reverse() as [number, number][];
+/** Hero footprint override: the game footprint's tower ends in a 6.7 m flat north face (the shell is extruded over the
+ *  one-storey prow shop too). The real prow is about 2 m wide and rounded: carry the Fifth Ave and Broadway fronts
+ *  north to a 1 m-radius nose over the tip of the lot. Original order, reversed below. */
+const FLAT_NOSE: [number, number][] = (() => {
+  const C: [number, number] = [-2.3, -15.2], r = 1.0, arc: [number, number][] = [];
+  for (let i = 0; i <= 8; i++) { const a = Math.PI + (Math.PI * i) / 8; arc.push([+(C[0] + r * Math.cos(a)).toFixed(3), +(C[1] + r * Math.sin(a)).toFixed(3)]); }
+  return [[-3.95, -10.0], ...arc, [2.54, -10.0]];
+})();
+const FLAT_TOWER = [...FLAT_RAW.slice(16, 44), ...FLAT_NOSE].reverse() as [number, number][];
+/** the 1905 penthouse: the tower ring pulled toward its centroid (~1.6 m in on the long fronts), on the roof */
+const FLAT_PH = (() => {
+  const c = FLAT_TOWER.reduce((a, p) => [a[0] + p[0] / FLAT_TOWER.length, a[1] + p[1] / FLAT_TOWER.length], [0, 0]);
+  return FLAT_TOWER.map(([x, z]) => [+(c[0] + (x - c[0]) * 0.8).toFixed(3), +(c[1] + (z - c[1]) * 0.86).toFixed(3)] as [number, number]);
+})();
 const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
 
 /** Flatiron Building, 175 Fifth Ave (D. H. Burnham & Co., 1902): rusticated limestone base (ground + 3), a buff glazed
@@ -51,28 +64,31 @@ HERO_BUILDINGS.flatiron = {
     { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
     { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
     { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3, courseAbove: 0.45, trim: 'limestone' },
-    ...Array.from({ length: 12 }, () => ({ kind: 'paired' as const, h: 3.85, mat: 'terracotta_buff' as const, surround: false, oriel: true, w: 0.95, sill: 0.75, head: 3.1 })),
+    ...Array.from({ length: 12 }, () => ({ kind: 'paired' as const, h: 3.85, mat: 'terracotta_buff' as const, surround: false, oriel: true, w: 0.95, sill: 0.75, head: 3.1, courseAbove: 0.12, trim: 'terracotta_buff' as const })),
     { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.3, trim: 'terracotta_buff' },
     { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5 },
     { kind: 'arched', h: 4.0, mat: 'terracotta_buff', surround: false, w: 1.3, sill: 0.7, head: 3.5, courseAbove: 0.35, trim: 'terracotta_buff' },
     { kind: 'single', h: 3.4, mat: 'terracotta_buff', surround: false, w: 0.8, sill: 0.8, head: 2.6 },
   ],
   cornice: { h: 2.6, proj: 1.3, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
-  roofH: 81.7, reveal: 0.2,
+  roofH: 81.7, reveal: 0.22, orielDepth: 0.85,
+  piers: { fromFloor: 4, toFloor: 15, mat: 'terracotta_buff', w: 0.42, proj: 0.14 },
   roof: FLAT_TOWER,
   faces: facesFromRing(FLAT_TOWER, { minStreet: 3, bay: 3.6, margin: 0.6, oriels: (len) => (len > 30 ? Array.from({ length: 20 }, (_, i) => i).filter((i) => i % 3 === 1) : []) }),
 };
-/** The 1902 one-storey shop at the prow ("the cowcatcher"): cast iron and plate glass. */
-HERO_BUILDINGS.flatiron_cc = {
-  id: 'flatiron_cc', name: 'Flatiron prow shop', address: '175 Fifth Avenue (prow)', gameId: 436,
-  bbox: [-3.1, 3.7, -16.45, -7.4],
-  floors: [{ kind: 'shop', h: 4.6, mat: 'limestone' }],
-  cornice: { h: 0.7, proj: 0.3, frieze: 'iron', corbel: 'iron', cap: 'iron' },
-  roofH: 5.3, reveal: 0.2, roof: FLAT_CC,
-  faces: facesFromRing(FLAT_CC, { minStreet: 2.5, bay: 2.6, margin: 0.4 }),
+/** The 1905 penthouse (22nd storey), set back on the roof. */
+HERO_BUILDINGS.flatiron_ph = {
+  id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
+  bbox: [-4.05, 24.95, -16.45, 45.75], base: 81.7,
+  floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
+  cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
+  roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
+  faces: facesFromRing(FLAT_PH, { minStreet: 3, bay: 3.2, margin: 0.6 }),
 };
-/** Buildings installed together (one shell collapse, one base height). */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_cc'] };
+/** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
+ *  footprint pass: with the nose override the tower now covers the lot's tip. */
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'] };
+void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
 export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5 };

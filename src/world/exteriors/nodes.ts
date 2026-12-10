@@ -140,7 +140,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
     lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = float(def.roughness ?? 0.35); lm.metalnessNode = float(def.metalness ?? 0.6);
-    lm.emissiveNode = t.rgb.mul(ctx.lampE);
+    // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
+    lm.emissiveNode = t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
     return lm;
   }
 

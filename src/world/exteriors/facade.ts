@@ -49,6 +49,12 @@ export interface BuildingSpec {
   faces: FaceSpec[];
   /** reveal depth (m) */
   reveal: number;
+  /** height of this part's base above the sidewalk (a penthouse on the roof) */
+  base?: number;
+  /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
+  piers?: { fromFloor: number; toFloor: number; mat: MatKey; w: number; proj: number };
+  /** oriel projection (m), default 0.55 */
+  orielDepth?: number;
 }
 
 /** Frame for a face from a to b: s runs a → b, the outward normal is on the right of the viewer facing the wall... we
@@ -273,8 +279,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
 export interface BuildResult { kit: Kit; holes: number }
 
 /** Build a hero building. `oy` is the sidewalk height at the facade (world y); `seed` varies lit windows. */
-export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?: boolean; seed?: number } = {}): BuildResult {
+export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: { night?: boolean; seed?: number } = {}): BuildResult {
   const k = new Kit();
+  const oy = oy0 + (spec.base ?? 0);
   let rnd = (opts.seed ?? 1) >>> 0;
   const rand = () => { rnd = (Math.imul(rnd ^ (rnd >>> 15), 0x2c1b3c6d) + 0x9e3779b9) >>> 0; return rnd / 4294967296; };
   const floorsTop = spec.floors.reduce((a, f) => a + f.h, 0);
@@ -343,18 +350,18 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
         holes++;
       }
       for (const b of orielBays) {
-        const od = 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
+        const od = spec.orielDepth ?? 0.55, o0 = edges[b] + 0.25, o1 = edges[b + 1] - 0.25, base = k.f;
         // sides (solid, in the oriel's material), then shift the frame out by od for the front and its openings
         k.grime = 0.85;
         k.poly(WM, [[o0, y0, 0], [o0, y0, od], [o0, y1, od], [o0, y1, 0]], [-1, 0, 0]);
         k.poly(WM, [[o1, y0, od], [o1, y0, 0], [o1, y1, 0], [o1, y1, od]], [1, 0, 0]);
         const prevO = fi > 0 && spec.floors[fi - 1].oriel, nextO = fi + 1 < spec.floors.length && spec.floors[fi + 1].oriel;
-        if (!prevO) k.poly(WM, [[o0, y0, 0], [o1, y0, 0], [o1, y0, od], [o0, y0, od]], [0, -1, 0], 0.6); // soffit
+        if (!prevO) k.poly(WM, [[o0, y0, 0], [o1, y0, 0], [o1, y0, od], [o0, y0, od]], [0, -1, 0], 0.3); // soffit, in shadow
         if (!nextO) { k.poly(WM, [[o0, y1, od], [o1, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
         k.f = { ...base, ox: base.ox + base.nx * od, oz: base.oz + base.nz * od };
         const oh = hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
         wallWithHoles(k, WM, o0, o1, y0, y1, oh);
-        for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal * 0.7, WM, dress(), y0); holes++; }
+        for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0); holes++; }
         k.f = base;
       }
       // carved stone panels between the bays (terracotta-like relief blocks)
@@ -394,6 +401,15 @@ export function buildHeroBuilding(spec: BuildingSpec, oy: number, opts: { night?
       if (spec.mansard.dormers) for (const c of centers) dormer(k, c, yc + 0.15, 1.45, 1.3, 2.3);
       // metal crest at the top edge
       k.grime = 0.8; k.box('iron', b0[0], b1[0], yt, yt + 0.12, -inset - 0.05, -inset + 0.05, []);
+    }
+    // vertical piers on the bay lines (Flatiron: terracotta piers run the height of the shaft)
+    if (spec.piers) {
+      let ya = 0, yb = 0; spec.floors.forEach((f, i) => { if (i < spec.piers!.fromFloor) ya += f.h; if (i <= spec.piers!.toFloor) yb += f.h; });
+      const P = spec.piers;
+      for (let i = 0; i < edges.length; i++) {
+        const ob = (face.oriels ?? []).some((b) => b === i || b === i - 1); // an oriel beside: the pier stands proud of the oriel side
+        k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
+      }
     }
     // fire escape
     if (face.fireEscape) {
