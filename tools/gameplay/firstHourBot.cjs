@@ -378,6 +378,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const loadMarks = await ev(() => { const T = window.__T74; let cr = null; try { cr = T.castReady?.(); } catch {} return { castReady: cr, marks: T.load?.marks ?? null, text: (() => { try { return T.load?.text?.() ?? null; } catch { return null; } })() }; }).catch(() => null);
   try { fs.writeFileSync(path.join(OUT, 'load_marks.json'), JSON.stringify(loadMarks, null, 1)); } catch {}
   await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}; load ${JSON.stringify(loadMarks?.marks ?? null).slice(0, 600)}`);
+  // BOT_SCENARIO=drive: straight to Delroy's cab job ('Pick up the fare': the driving objectives), by debug
+  if (process.env.BOT_SCENARIO === 'drive') {
+    const r = await ev(() => { const m = window.__T74.missions, d = m.missions.get('mission.hack'); if (!d) return { ok: false, why: 'no mission.hack' };
+      const ref = d.start?.marker ?? d.start?.at ?? null; let at = null; try { at = ref ? m.resolve?.(ref) ?? m.where?.(ref) : null; } catch {}
+      if (at) window.__T74.player.teleport(at.x, (at.y ?? 0) + 0.5, at.z, window.__T74.player.heading ?? 0);
+      m.begin(d, 0); return { ok: true, ref, at: at ? [Math.round(at.x), Math.round(at.z)] : null, active: m.active?.def.id ?? null }; });
+    await sleep(3000);
+    await step('drive scenario: mission.hack begun by debug', !!r?.ok, `${JSON.stringify(r)} (bot fallback, not a player action)`, { owner: 'bot fallback' });
+  }
   // the first minute: nobody should be after a man who has done nothing
   await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w');
   const wanted = await ev(() => { const g = window.__T74.gameplay?.g; const v = g?.searchView?.() ?? null; const reps = (g?.policeSys?.reports ?? []).map((r) => `${r.kinds.join('+')} (${r.precinct}, heat ${r.heat.toFixed(1)})`); const cc = g?.concealment?.(); return v && { phase: v.phase, tier: v.tierName, reps, gunShows: cc?.visible ?? [], tempF: g?.pc?.tempF }; });
