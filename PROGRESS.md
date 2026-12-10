@@ -838,3 +838,13 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Fix: `Atmosphere.bounce`, a shadowless DirectionalLight from the anti-sun azimuth, slightly from below, warm, at `bounceK` 0.45 × the sun (× (0.55 + 0.45 cos el)). Faces toward the sun get nothing from it. 0 under moonlight; eased to 0 indoors (`bounceScale`, driven by the interior state). `?bounce=0` for A/B.
 - After: shaded facade 0.0016 → 0.0045 (15:00), 0.0024 (12:30), 0.0037 (18:45); shaded road 0.015 → 0.021; sunlit facade, sunlit walk and sky unchanged (0.090/0.124/0.396). Brick courses and windows on the shade side now read. Shot: `shots/engine/batch9_w22_1500_bounce_before_after.jpg`.
 - Critique: still darker than a photograph of the block: about 20:1 against the pale sunlit facade, part of which is honest albedo (sooty brick against pale stone). The ACES toe at day exposure 0.6 is the rest; I left the tone curve alone, because it is a global look decision. One more lit-material light: expect a small per-pixel cost, not yet timed on the iPhone.
+
+## 2026-12-10: batch 9b (request 28 runner, Mayhew, seed, cast gate, M1 opening framing)
+- Merged UI 92eb85e1 (phone, shop counters, cast-gate veil), gameplay 621eb221 (movers keep their floor, new-game grace, phone host, seed), interiors 96a3dd62 (inside() best cell, streaming rank, keyed counters).
+- Request 28 (batch 9 gate): gameplay's 5ed04b4e cherry-picked with narrative's 7a183638/b1f00592. runDialogue honours line goto and `!`/`&&` ifs; witness chases always resolve. Hooks for 21b5a0c9 (missionWitness) wait for that push; until then the 40 s timeout counts as called.
+- MissionRuntime.fail() releases the companion (Mayhew walked on after the fail card); test fails without the fix.
+- Request 27: ?seed= (default 1974) into sim and gameplay, __T74.seed. Not done: ?fixedStep (a frame-loop change; asked separately).
+- host.castReady(): lead's real body + cast heads. __T74.standInSeen, and wireSmoke FAILs if the stand-in capsule is drawn in play.
+- M1 opening: a building corner over the left 22% of the first frame. Two causes. (1) The framing check's 1 s window ran out under the opening cutscene; it is re-armed when play begins. (2) The rig framed against director.gameplay, which had three's default 50° at aspect 1, so its edge probes aimed ~25° inside the real frame edge. The gameplay camera now takes the real lens on resize, and the probe sits at 0.75 of the screen half-width. Shot: shots/engine/batch9_m1_opening_corner_before_after.jpg.
+- Found, not fixed: the rig's sprint FOV offset is written to director.gameplay, but the director copies only position/rotation, so the sprint FOV never reaches the screen.
+- Tests 254: 249 pass, 0 fail, 5 neck-seam TODOs.
