@@ -443,8 +443,14 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   // world position wrapped before hashing: the sin hash (h21) breaks down at |p| ~ 1e2..1e3 in float32 and turned
   // the dirt into per-pixel noise on storefront glass (engine, 2026-11-27). 23 m wrap: seams never show on a pane
   const dirt = (Fn(() => fbm(mod(positionWorld.xy.add(positionWorld.zy), float(23)).mul(3)))());
-  const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(light.w.mul(0.8)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5)));
-  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)), 0, 0.8);
+  // glassware catching the light (oversight): a tight highlight where the reflected view ray points up toward the room's
+  // lamps, scaled by the baked lamp light here, so glasses, bottles and the cut-glass bowls sparkle on curved faces while
+  // flat panes (one normal) only flash at one angle; world-space reflection (see the chrome note)
+  const gRv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld));
+  const gLum = dot(light.xyz, vec3(0.3, 0.59, 0.11)).mul(lampPower);
+  const gSpec = pow(max(gRv.y, float(0)), float(10)).mul(clamp(gLum, 0, 1.5)).mul(1.5);
+  const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(light.w.mul(0.8)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5))).add(vec3(1.0, 0.92, 0.78).mul(gSpec));
+  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
   const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');
