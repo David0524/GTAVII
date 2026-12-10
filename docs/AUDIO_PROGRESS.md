@@ -1186,6 +1186,27 @@ Recorded as scope additions to plan for; the brief's "done means" came first.
 - **Music cost:** one station feed renders at 7–10× realtime in headless Chromium (about 10–14 % of one
   core, CPU-only). Fine on desktop; heavy on phones, so Low should cap world radios to one feed.
 
+## Voice bank memory (engine heap diff, oversight batch 9 gate, 2026-12-10)
+Engine's heap diff showed `voiceLib.bankCache` growing 16 → 24 MB over a 7-minute soak. It was the existing 32 MB LRU filling
+toward its cap, not unbounded growth, but the cap is now a **16 MB byte budget**: least-recently-used banks are evicted;
+the newest bank and any bank a slice is reading are never evicted. Slices are copies, so evicted PCM is released.
+- Decodes run in a 16 kHz OfflineAudioContext. The transient per 360 s bank is 23 MB of float instead of 69 MB at 48 kHz,
+  and there's no separate resample render.
+- **Found while measuring:** every bank load blocked the main thread for about 100 ms (marker search and float→Int16 over
+  5.8 M samples), a visible hitch. That work now runs in `dialogue/bankWorker.ts`. The main thread copies 64k-sample chunks
+  into recycled buffers and yields every 0.5 ms. Over a 305-load soak: 3,288 slices, 21 over 1 ms, longest 3.6 ms.
+- `tools/audio/voice-cache-check.ts`, both voice sets:
+  - A: resident ≤ 16 MB after each of 10 large bank loads.
+  - B: an evicted line reloads sample-identical.
+  - C: a pinned bank survives loads past the budget, then evicts on release.
+  - D: 300 random lines, peak 13.4 / 15.5 MB, line cache ≤ 6 MB, 0 failures.
+  - E (report only): bank loads in a simulated 10-minute taxi shift of 70 lines were 45 / 43 / 41 at 16 / 24 / 32 MB.
+    The budget hardly matters. Reloads come from barks and dispatch being spread over many 360 s banks; possible
+    follow-ups are bank-aware variant choice or banks grouped by speaker.
+- `voiced: false` scripts or lines (narrative's phone calls) are not rendered (`voices.ts`). At runtime they are
+  subtitle-only: shown for their reading time on the wall clock, with no voice, not even the placeholder.
+  `voice-settle-check` cases 13–13c cover this.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

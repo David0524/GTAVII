@@ -120,10 +120,11 @@ const add = (speaker: string, emotion: string | undefined, text: string, ref: st
 };
 for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'dialogue', f), 'utf8'));
+  if (d.voiced === false) continue; // subtitle-only scripts (narrative: phone calls, call_*.json): no render, no files
   // Overheard exchanges (channel 'ambient', narrative 0eac1126) between two of the same archetype: consecutive lines by
   // the same npc.* speaker are two people taking turns (A, B, A...), so the B lines get that archetype's second voice.
   // The key stays speaker|emotion|text, so the runtime finds them unchanged; only the casting differs.
-  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker);
+  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker && l.voiced !== false);
   const pair = d.channel === 'ambient' && ls.some((l: any, i: number) => i > 0 && l.speaker.startsWith('npc.') && l.speaker === ls[i - 1].speaker);
   let prev = '', turn = 0;
   // Explicit tags win (voice man/woman, age young/adult/older, part a/b); the alternation rule is the fallback.

@@ -23,8 +23,9 @@ import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './
 import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
 
-export interface Line { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: unknown[] }
-export interface Script { id: string; lines: Line[] }
+/** `voiced: false` (a script or one line): subtitle only, by design (narrative's phone calls): no voice, not even the placeholder. */
+export interface Line { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: unknown[]; voiced?: boolean }
+export interface Script { id: string; lines: Line[]; voiced?: boolean }
 export type Channel = 'scene' | 'ambient' | 'radio' | 'phone';
 export interface SubtitleEvent { id: string; speaker: string; text: string; duration: number; channel: Channel; overheard?: boolean; at?: Vec3 }
 export interface SubtitleEndEvent { id: string; cut: boolean; text?: string }
@@ -36,7 +37,7 @@ export class DialogueSystem {
   private handlers: { subtitle: ((e: SubtitleEvent) => void)[]; subtitleEnd: ((e: SubtitleEndEvent) => void)[] } = { subtitle: [], subtitleEnd: [] };
   private overheard: { at: Vec3; radius: number; cancel: () => void; voice: Voice | null; cutReq: boolean; ducked: boolean }[] = [];
   speakers: Record<string, Partial<SpeakerVoice>> = {};
-  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
+  stats = { lines: 0, cut: 0, placeholder: 0, rendered: 0, subtitleOnly: 0, barks: 0, settledBy: {} as Record<string, number>, overheardHeld: 0, overheardDucked: 0, overheardCut: 0 };
   /** Rendered speech; null = placeholder voice only. */
   lib: VoiceLibrary | null = null;
   /** false = never fetch content/ (hermetic tests); registered scripts still work. */
@@ -116,6 +117,16 @@ export class DialogueSystem {
     if (!line.text) return;
     this.stats.lines++;
     const id = `${scriptId}/${lineId}#${++lineSerial}`;
+    if (s?.voiced === false || line.voiced === false) {
+      // Subtitle only: held for its reading time on the wall clock; cut() ends it like any other line.
+      this.stats.subtitleOnly++;
+      return new Promise((resolve) => {
+        let settled = false; const hold = readingTime(line.text!);
+        const finish = (cut: boolean, why: string) => { if (settled) return; settled = true; clearTimeout(t); this.pending.delete(finish); this.sceneMaybeEnded(); if (why !== 'ended') this.stats.settledBy[why] = (this.stats.settledBy[why] ?? 0) + 1; this.fire('subtitleEnd', { id, cut }); resolve(); };
+        const t = setTimeout(() => finish(false, 'ended'), hold * 1000); this.pending.add(finish);
+        this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
+      });
+    }
     const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2) : null;
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
