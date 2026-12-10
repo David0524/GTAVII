@@ -41,7 +41,9 @@ export function genOfficeLobby(c: GenCtx) {
   const dirf = { x: s.x0 + 0.02, z: s.z0 + Math.min(3, D * 0.3), yaw: -Math.PI / 2 };
   P.pbox(k, dirf, -0.6, 1.0, -0.03, 0.6, 2.2, 0.0, M.black, { occlude: false });
   P.pbox(k, dirf, -0.55, 1.05, -0.035, 0.55, 2.15, -0.03, tint(M.newsprint, '#2a2622', { p: 2 }), { occlude: false });
-  P.pbox(k, { x: (s.x0 + s.x1) / 2, z: s.z1 - 2.6, yaw: Math.PI }, -0.4, 0, -0.25, 0.4, 1.1, 0.25, M.woodDark, { collide: 'cover' });
+  // the starter's podium: off the line from the street door (doorway rule: in short lobbies z1 - 2.6 stood in the doorway)
+  { const side = c.unit.door.t + 1.35 + 0.45 < s.x1 ? 1.35 : -1.35, px = Math.max(s.x0 + 0.5, Math.min(s.x1 - 0.5, c.unit.door.t + side)), pz = Math.max(s.z0 + 2.0, s.z1 - 2.6);
+    P.pbox(k, { x: px, z: pz, yaw: Math.PI }, -0.4, 0, -0.25, 0.4, 1.1, 0.25, M.woodDark, { collide: 'cover' }); }
   k.slot('starter', (s.x0 + s.x1) / 2, 0, s.z1 - 2.1, 0);
   if (W > 4.5) { P.displayCase(k, { x: s.x1 - 0.7, z: s.z0 + 0.8, yaw: Math.PI / 2 }, 2.0, { goods: 'cigars' }); k.slot('cigar_stand', s.x1 - 0.35, 0, s.z0 + 1.8, Math.PI / 2); k.marker('shop', s.x1 - 1.5, 0, s.z0 + 1.8, 'cigar stand'); }
   k.box(s.x0 + 0.02, 0.9, s.z1 - 0.35, s.x0 + 0.1, 3.2, s.z1 - 0.2, tint(M.chrome, '#b08a4a'), { occlude: false });

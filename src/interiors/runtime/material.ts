@@ -16,7 +16,7 @@ import {
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
-import { lmLamp, lmWin } from './lightmaps';
+import { lmTextures } from './lightmaps';
 import { LM_RANGE, LM_WIN } from '../bake';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
@@ -453,6 +453,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   let light: N = lightAttr;
   if (o.ultra) {
     const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
+    const { lamp: lmLamp, win: lmWin } = lmTextures();
     const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wn = texture(lmWin, uv2).depth(max(lay, float(0))).r;
     const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
     light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
@@ -638,7 +639,7 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
  * distance), unless one of the interior's furniture boxes (built.sunBoxes, at most 12, unrolled slab tests) is in the
  * way. Warm at a low sun (~3500 K), near neutral at noon. A faint bounce lifts the floor around the patch.
  * Encoding per vertex as kit/sun.ts writes it: uv = (s, d), normal = the wall's inward normal, pat.y = half-width,
- * pat.w = floor(top * 100) * 10 + sill. One material per interior (its boxes are constants).
+ * pat.w = floor(top * 100) * 10 + sill. One material for every interior: the furniture boxes come per object (userData.sunBoxes).
  */
 export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
@@ -657,8 +658,14 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
   // furniture shadow: the ray P + t * sun for 0 < t < tW against each box
   const P = positionLocal, inv = vec3(float(1).div(select(abs(sDir.x).greaterThan(1e-4), sDir.x, float(1e-4))), float(1).div(max(sDir.y, float(1e-4))), float(1).div(select(abs(sDir.z).greaterThan(1e-4), sDir.z, float(1e-4))));
   let open: N = float(1);
-  for (let q = 0; q + 5 < boxes.length && q < 72; q += 6) {
-    const bmin = vec3(boxes[q], boxes[q + 1], boxes[q + 2]), bmax = vec3(boxes[q + 3], boxes[q + 4], boxes[q + 5]);
+  // perf (10 Dec): the boxes are per-object uniforms (object.userData.sunBoxes, at most 12), so every interior shares one
+  // compiled program; an unused slot is an empty box (min > max) that never shadows
+  const boxU = (q: number, hi: boolean) => { const v = new THREE.Vector3(); return uniform(v).onObjectUpdate(({ object }) => {   // each uniform owns its vector
+    const bx = (object?.userData.sunBoxes as number[] | undefined) ?? boxes, o = q * 6 + (hi ? 3 : 0);
+    return bx.length >= q * 6 + 6 ? v.set(bx[o], bx[o + 1], bx[o + 2]) : hi ? v.set(-1e4, -1e4, -1e4) : v.set(1e4, 1e4, 1e4);
+  }); };
+  for (let q = 0; q < 12; q++) {
+    const bmin = boxU(q, false), bmax = boxU(q, true);
     const t0 = bmin.sub(P).mul(inv), t1 = bmax.sub(P).mul(inv), tn = min(t0, t1), tf = max(t0, t1);
     const tmin = max(max(tn.x, tn.y), tn.z), tmax = min(min(tf.x, tf.y), tf.z);
     open = open.mul(float(1).sub(step(max(tmin, float(0.01)), tmax).mul(step(tmin, tW))));

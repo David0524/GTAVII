@@ -18,7 +18,7 @@ import ultraManifest from '../props/texturesUltra.json';
 const manifest: Record<string, unknown> = { ...(baseManifest as Record<string, unknown>) };
 export const SLOTS = Object.keys(manifest);
 export const slotIndex = (name: string) => SLOTS.indexOf(name);
-let N = Math.max(1, SLOTS.length); let S = 512;
+let N = Math.max(1, SLOTS.length); let S = 4;   // 4 x 4 grey stand-ins until loadSurfaceTextures sizes the arrays (was 512: ~70 MB at import)
 
 function blank(fill: number[]) { const d = new Uint8Array(S * S * N * 4); for (let i = 0; i < d.length; i += 4) { d[i] = fill[0]; d[i + 1] = fill[1]; d[i + 2] = fill[2]; d[i + 3] = fill[3]; } return d; }
 export const albedoArray = new THREE.DataArrayTexture(blank([128, 128, 128, 255]), S, S, N);
@@ -74,6 +74,8 @@ export function loadSurfaceTextures(base: string, size: 256 | 512 | 1024 = 512):
       const n = S * S; Mn[layer * 4] = Math.round(r / n); Mn[layer * 4 + 1] = Math.round(g / n); Mn[layer * 4 + 2] = Math.round(b / n); Mn[layer * 4 + 3] = 255;
     }));
     albedoArray.needsUpdate = true; detailArray.needsUpdate = true; meanTex.needsUpdate = true; texturesReady = true;
+    // perf memory round (10 Dec): drop the CPU copy once the GPU has it; nothing re-uploads these arrays after the load
+    for (const t of [albedoArray, detailArray]) t.onUpdate = () => { (t.image as { data: Uint8Array | null }).data = null; t.onUpdate = null; };
   })();
   return loading;
 }

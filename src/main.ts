@@ -34,6 +34,7 @@ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, typ
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { materialLibrary } from './render/MaterialLibrary';
+import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
@@ -452,7 +453,9 @@ async function main() {
   let insideWhere: { ids: string[]; units: string[] } | undefined;
   const unitsByBuild = new Map<string, string[]>();
   if (world.interiorCuts) void afterTitle.then(async () => {
-    const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null } });
+    const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
+      // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
+      lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol) });
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
     // and leaves by its street doors; the crowd renderer draws occupants with the street peds
     sim?.setInteriorTier(quality.name === 'low' ? 'low' : quality.name === 'medium' ? 'medium' : 'high');
@@ -487,17 +490,9 @@ async function main() {
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
-    // Ultra: compile the shared interior material now, on a 1-triangle stand-in with its attribute layout
-    // (interiors 99783920), so the first Ultra interior that streams in doesn't hitch on a shader compile
-    const um = (it as unknown as { ultraInteriorMaterial?(): THREE.Material | null }).ultraInteriorMaterial?.();
-    if (um) {
-      const g = new THREE.BufferGeometry(), a = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
-      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1e4, 0, 1, -1e4, 0, 0, -1e4, 1]), 3));
-      for (const [k, n] of [['normal', 3], ['color', 3], ['uv', 2], ['pat', 4], ['light', 4], ['uv2', 2]] as const) g.setAttribute(k, a(n));
-      const stand = new THREE.Mesh(g, um); stand.userData.lmLayer = -1; stand.frustumCulled = false;
-      const t0 = performance.now();
-      void renderer.compileAsync(stand, camera, scene).then(() => loadReport.mark(`interior-ultra-precompile ${(performance.now() - t0).toFixed(0)}ms`)).catch((e) => console.warn('interior precompile', e)).finally(() => g.dispose());
-    }
+    // compile every shared interior program (cell/door, glass, sun patches; all tiers) before the first interior draws
+    // (interiors 7a11eedc; perf 10 Dec: 1.3-2.1 s link at the first interior)
+    void it.warmup(renderer as never, camera, scene).then((ms) => loadReport.mark(`interior-warmup ${ms.toFixed(0)}ms`)).catch((e) => console.warn('interior warmup', e));
   }).catch((e) => console.warn('interiors', e));
   void afterTitle.then(() => createGameplay({ quality: quality.name, seed: runSeed, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
