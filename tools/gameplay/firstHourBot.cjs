@@ -462,8 +462,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       await sleep(150);
     }
     notes += `; menu set to ${shown}`;
+    // what gameplay's sleep() was asked and answered (fh8: 'sleep to 9:00 PM' moved the clock 17 min)
+    await ev(() => { const G = window.__T74.gameplay?.g; if (G && !G.__sleepW) { G.__sleepW = true; const f = G.sleep.bind(G); window.__sleeps = []; G.sleep = (h, o) => { const before = { g: G.clock.clock.minutes, day: G.clock.clock.day, w: window.__T74.missions?.host?.clock?.()?.minutes }; const r = f(h, o); window.__sleeps.push({ h, before, r, after: { g: G.clock.clock.minutes, day: G.clock.clock.day, w: window.__T74.missions?.host?.clock?.()?.minutes }, why: G.canSleep?.() }); return r; }; } });
     await ev(() => document.querySelector('.u-sleep .ts-go')?.click());
     await sleep(4500); await handleModals();
+    notes += `; sleep() calls ${JSON.stringify(await ev(() => (window.__sleeps ?? []).slice(-1)))}`;
     after = await ev((id) => { const T = window.__T74, m = T.missions, c = m.host.clock(); return { date: c.date, minutes: c.minutes, status: m.status(id), active: m.active?.def.id ?? null }; }, next.id);
     notes += `; night ${nights}: → ${after.date} ${Math.floor(after.minutes / 60)}:${String(Math.floor(after.minutes % 60)).padStart(2, '0')}, ${next.id} ${after.active === next.id ? 'active' : after.status}`;
     // the window is dated (M3 from 24 June): another night if the date hasn't come yet
