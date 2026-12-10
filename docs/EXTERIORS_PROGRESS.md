@@ -73,3 +73,35 @@ Both are HIGH vs ULTRA at 20:50 and 23:00, plus the reference row. One building 
 - engine's signs (Storefronts) clip my piers until the hook skips them;
 - the shopfront fascia texture is blotchy;
 - glass reflections are a sky/street gradient, not real probes (engine U2).
+
+## Milestone 2 queue done, and the Flatiron started (2026-12-10, later)
+
+Oversight's queue:
+1. **15:00 overcast frame** on every board (`weather: overcast` set via `__T74.worldClock` in the rig).
+   - Gap: the HIGH day tiles still show a hazy sun while ULTRA is overcast. The weather switch doesn't apply the same way on both runs; to fix in the rig.
+2. **Varied lit windows:**
+   - per-window brightness;
+   - incandescent (~2700 K), fluorescent (~4000 K), TV-blue flicker;
+   - a table-lamp shade on the back wall, a picture rail, an occasional silhouette mid-room.
+   - By day, room lights drop to ~12% and rooms take daylight.
+3. **Signs within bays:** agreed with engine. `heroSignSlots(spec, sidewalkY)` in facade.ts gives one slot per shop bay; engine snaps Storefronts signs to the nearest free slot once the hero hook lands. Signature frozen.
+4. **Painted ground-floor brick:**
+   - piers and returns in PH painted_worn_brick (dark green) — done;
+   - hand-painted gold-leaf window lettering — done. It uses a generated atlas of generic trades (LUNCHEONETTE, SHOE REPAIR · HATS CLEANED, CUT RATE DRUGS, TAILOR · ALTERATIONS) in DejaVu Serif Bold, so no brands.
+5. **Grime that reads at 20–30 m:**
+   - building-scale soot by height (dark under the cornice, fading over 7 m; a dirty ground storey);
+   - long soot runs down every pier, from the cornice to the fascia.
+
+**Flatiron (board 2, `shots/exteriors/flatiron_prow.jpg`).** `facesFromRing` turns the game's footprint (id 436) into faces; the rounded corners become short 'corner' faces. The spec:
+- rusticated limestone base (ground + 3), with procedural channel joints;
+- buff glazed terracotta shaft (12 storeys) with shallow oriel bays every third bay on the long fronts;
+- arcaded capital (3 storeys), attic, a 2.6 m terracotta cornice;
+- the 1902 one-storey "cowcatcher" prow shop as a separate part.
+
+Measured: 150.5 k triangles, 301 k vertices, 1,224 openings, 15 draws, 34.7 MB GPU textures (two new CC0 sets: aCG Concrete034 limestone, GlazedTerracotta003 buff terracotta).
+
+**Flatiron gaps:**
+- the shaft reads too plain and too uniform: the real terracotta is richly moulded, with vertical piers between bays, and the oriels barely read at 40 m;
+- the prow is a 6.7 m flat face from the game footprint, where the real one is rounded to ~2 m;
+- no 1905 penthouse (the roof stops at ~82 m against LiDAR's 91.5 m);
+- no copper-green cornice patina.
