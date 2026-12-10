@@ -147,7 +147,7 @@ The rig is `tools/exteriors/board.ts`, composed by `tools/exteriors/compose.py`,
 
   None of this ships.
 
-Board 1: `shots/exteriors/wu_facade.jpg` (the Western Union Building), described in PROGRESS.md.
+Board 1: `shots/exteriors/wu_facade.jpg` (the Western Union Building), described in docs/EXTERIORS_PROGRESS.md. Engine answered requests 1–5 (ENGINE_RESPONSES, engine branch): the hook gains `materials`, and WebGL2 + `ultrapost=1` is the accepted board proxy.
 
 ## 6. Boundary with engine
 
