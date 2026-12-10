@@ -788,7 +788,7 @@ export class Gameplay {
     const r = this.phoneCall(contact, call, { ownPhone: this.phoneWhere.where === 'own' }) as any;
     if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night ?? whyNotText(this.phoneDir.content, 'night') : whyNotText(this.phoneDir.content, r.reason, this.phoneDir.contacts.get(contact)?.calls.find((q) => q.label === call)?.cooldownMin) || undefined) };
     const res = r.result ?? {};
-    const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought round.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
+    const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought around.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
     return { answered: res.answered !== false, ok: true, text };
   }
   /** UI's callIn(): the lead's channel read back */
