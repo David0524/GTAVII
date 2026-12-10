@@ -66,7 +66,7 @@ await withServer(async (base) => {
     await tap('.u-slips .sl-next'); await shot('4b_slip_desk2', 900);
     await tap('.u-slips .sl-done'); await page.waitForTimeout(800);
     // 5. a call from the book (open the first contact, its first ready call): answered or rung out
-    if (!(await ev(page, `return !!document.querySelector('.u-booth .bd-card')`))) { log.push('reopen ' + await press()); await page.waitForTimeout(1500); }
+    if (!(await page.locator('.u-booth .bd-card >> visible=true').count())) { await page.waitForTimeout(1200); log.push('reopen ' + await press()); await page.waitForTimeout(1800); }
     await tap('.u-booth .bd-row[data-k="c"]'); await shot('5_contact', 700, await state());
     await tap('.u-booth .bd-call:not(.no)'); await shot('6_call', 2600, await state());
     await tap('.u-booth .bd-hang'); await page.waitForTimeout(800);

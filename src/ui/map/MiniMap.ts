@@ -22,6 +22,8 @@ import { loadAerial, drawAerial, onAerialTile, type AerialManifest } from './aer
 import { PAPER, PAPER_SHADE, INK, TABLE } from './ink';
 
 const TILE_M = 256;
+/** the closest the card zooms (on foot, m from centre to edge): the tiles' fixed scale */
+const ZOOM_CLOSEST = 140;
 const MARGIN = 60; // printed margin beyond the playable edge
 
 /** Meaning-only blip colour (DESIGN_A §5). */
@@ -97,7 +99,10 @@ export class MiniMap {
 
   /** Tile scale follows zoom in steps so tiles are reused while zooming slightly. */
   private ensureScale() {
-    const want = (this.h / 2 / this.rangeM) * this.dpr; // device px per metre
+    // PERF (61 ms spikes): the tiles used to follow the zoom in half-octave steps, and every step (on foot → car, the
+    // speed zoom) cleared the cache and re-rendered nine tiles inside a frame. Now they are drawn once at the closest
+    // zoom (on foot, 140 m) and the CSS transform scales them down when the card zooms out; only a resize redraws.
+    const want = (this.h / 2 / ZOOM_CLOSEST) * this.dpr; // device px per metre at the closest zoom
     const q = Math.pow(2, Math.round(Math.log2(want) * 2) / 2);
     if (q !== this.pxPerM) { this.pxPerM = q; this.tilePx = Math.ceil(TILE_M * q); this.tiles.clear(); this.tileOrder = []; this.winKey = ''; }
   }
@@ -159,7 +164,7 @@ export class MiniMap {
     const t0 = performance.now();
     this.fit();
     if (!this.w) return;
-    this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : 140;
+    this.zoomTarget = f.inVehicle ? 230 + Math.min(120, f.speed * 4) : f.heat.phase === 'pursuit' ? 190 : ZOOM_CLOSEST;
     this.rangeM += (this.zoomTarget - this.rangeM) * Math.min(1, dt * 1.5);
     this.ensureScale();
     if ((this.streetT -= dt) <= 0) {
@@ -178,7 +183,12 @@ export class MiniMap {
       this.winKey = wk; this.overlayKey = '';
       if (this.win.width !== tp * 3) { this.win.width = this.win.height = tp * 3; this.canvas.width = this.canvas.height = tp * 3; }
       const wg = this.win.getContext('2d')!;
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) wg.drawImage(this.tile(ci + i, cj + j), (i + 1) * tp, (j + 1) * tp);
+      // a tile not yet rendered is the table colour for a beat and renders in idle time (never inside a frame)
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const t = this.tiles.get(`${ci + i},${cj + j}`);
+        if (t) wg.drawImage(t, (i + 1) * tp, (j + 1) * tp);
+        else { wg.fillStyle = TABLE; wg.fillRect((i + 1) * tp, (j + 1) * tp, tp, tp); this.queueTile(ci + i, cj + j); }
+      }
     }
     this.prefetch(ci, cj);
     const ox0 = (ci - 1) * TILE_M, oz0 = (cj - 1) * TILE_M, scale = k / s;
@@ -188,7 +198,7 @@ export class MiniMap {
     // ---- world overlay: redraw on change (route, waypoint, heat), heat at most 10 Hz
     const m = this.model, heat = f.heat;
     const heatKey = heat.phase === 'none' ? '' : `${heat.phase}|${heat.cones.map((c) => `${c.x | 0},${c.z | 0},${c.dir.toFixed(1)},${+c.seeing}`).join(';')}|${heat.units.map((u) => `${u.x | 0},${u.z | 0}`).join(';')}|${heat.searchArea?.r ?? ''}`;
-    const okey = `${wk}|${m.version}|${heatKey}|${(s / k).toFixed(1)}`;
+    const okey = `${wk}|${m.version}|${heatKey}|${Math.round(Math.log2(s / k) * 3)}`;
     this.overlayT -= dt;
     if (okey !== this.overlayKey && (this.overlayT <= 0 || !heatKey)) {
       this.overlayKey = okey; this.overlayT = 0.1; this.drawWorldOverlay(ox0, oz0, heat, s / k);
@@ -231,6 +241,15 @@ export class MiniMap {
     this.cost.draw = this.cost.draw ? this.cost.draw * 0.95 + ms * 0.05 : ms; this.cost.drawn++;
   }
 
+  private queued = new Set<string>();
+  /** Render one tile in idle time, then re-blit the window (it showed the table colour meanwhile). */
+  private queueTile(i: number, j: number) {
+    const key = `${i},${j}`; if (this.queued.has(key)) return; this.queued.add(key);
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 16));
+    ric(() => { this.queued.delete(key); this.tile(i, j); this.winKey = ''; }, { timeout: 120 });
+  }
+
+  private fog: { key: string; c: HTMLCanvasElement } | null = null;
   private prefetching = false;
   /** Render the 5x5 ring of tiles around the player in idle time, one tile per idle slice, so crossing
    *  a tile boundary never renders vector streets inside a frame. */
@@ -255,11 +274,16 @@ export class MiniMap {
     // fog of war: unexplored ground hazed (same treatment as the pause map)
     const ex = m.explored;
     if (ex) {
-      const mk = ex.mask(ox0, oz0, ox0 + lim, oz0 + lim, 8);
-      const fc = document.createElement('canvas'); fc.width = mk.w; fc.height = mk.h;
-      const fg = fc.getContext('2d')!, id = fg.createImageData(mk.w, mk.h);
-      for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * 0.82); }
-      fg.putImageData(id, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(fc, 0, 0, lim * s, lim * s);
+      // the haze mask is rebuilt only when the window moves or more of the city is explored (it was rebuilt on every redraw)
+      const fk = `${ox0},${oz0},${ex.version}`;
+      if (this.fog?.key !== fk) {
+        const mk = ex.mask(ox0, oz0, ox0 + lim, oz0 + lim, 8);
+        const fc = this.fog?.c ?? document.createElement('canvas'); fc.width = mk.w; fc.height = mk.h;
+        const fg = fc.getContext('2d')!, id = fg.createImageData(mk.w, mk.h);
+        for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * 0.82); }
+        fg.putImageData(id, 0, 0); this.fog = { key: fk, c: fc };
+      }
+      g.imageSmoothingQuality = 'high'; g.drawImage(this.fog.c, 0, 0, lim * s, lim * s);
     }
     if (heat.searchArea) {
       g.save(); g.setLineDash([5 * d, 5 * d]); g.strokeStyle = 'rgba(158,42,36,.75)'; g.lineWidth = 2.2 * d;
