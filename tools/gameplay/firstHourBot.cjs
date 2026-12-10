@@ -149,6 +149,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     out.heat = g?.searchView?.().tierName ?? null; out.phase = g?.searchView?.().phase ?? null;
     return out;
   });
+  let nanProbed = false;
   const step = async (name, pass, notes = '', extra = {}) => {
     try { if (typeof wrapLines === 'function') { await wrapLines(); await drainLines(); await drainFails(); } } catch {}
     const s = await snap(name); const c = await checks();
@@ -156,6 +157,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     { const held = await ev(() => { const o = window.__sayOpen; return o ? { s: +(performance.now() / 1000 - o.t).toFixed(0), who: o.speaker, text: (o.text || '').slice(0, 50), id: `${o.scriptId}/${o.lineId}` } : null; }); if (held && held.s > 40) issues.push({ owner: 'engine/audio (dialogue)', what: `the same line for ${held.s} s: ${held.id} "${held.who}: ${held.text}" (say() never returned)` }); }
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
+    // fh17: 'computeBoundingBox(): ... NaN' from 'in play' on: name the geometries with NaN positions, once per run
+    if (e.some((x) => /NaN/.test(x)) && !nanProbed) { nanProbed = true; const bad = await ev(() => { const T = window.__T74, out = []; T.scene.traverse((o) => { const pa = o.geometry?.attributes?.position; if (!pa) return; const a = pa.array; for (let i = 0; i < a.length; i++) if (Number.isNaN(a[i])) { let n = o, path = []; while (n && path.length < 5) { path.push(n.name || n.type); n = n.parent; } out.push({ name: o.name || o.type, path: path.join(' < '), verts: pa.count, firstNaN: i }); break; } }); return out.slice(0, 12); }).catch((x) => String(x).slice(0, 80));
+      issues.push({ owner: 'engine', what: `NaN geometry: ${JSON.stringify(bad)}` }); try { fs.writeFileSync(path.join(OUT, 'nan_geometry.json'), JSON.stringify(bad, null, 1)); } catch {} }
     const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
     // oversight: a step whose only problems are the frame checks (black view / lead framing) in a logic pass is not a gameplay fail
