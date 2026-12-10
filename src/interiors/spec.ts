@@ -45,6 +45,11 @@ export interface CellOut {
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;
+  /** irradiance volume (engine request 9) for glTF props in this cell: probe (i, j, k) sits at origin + (i, j, k) * cell
+   *  in local interior coordinates (apply `frame` like any other local point), 5 cm inside the box at its faces;
+   *  data is RGBA float, x fastest then y then z: lamp RGB (bounce fill included) + window light in A, linear, the
+   *  same channels as MeshArrays.light. Spacing 0.25 m, doubled until a cell has at most 65,536 probes. */
+  irradiance?: { origin: [number, number, number]; cell: number; dims: [number, number, number]; data: Float32Array };
   /** window sun patches (kit/sun.ts): floor decals drawn with the multiplicative sun material */
   sun?: MeshArrays;
   /** story-state decor (content/foreshadow.json): drawn only while the parent cell `of` is visible and `when` holds */
