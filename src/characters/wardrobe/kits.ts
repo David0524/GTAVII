@@ -29,7 +29,10 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
   // the patrol kit (mh_uniform_patrol: Elvaerwyn's shirt with tie, CC-BY, + Toigo's suit trousers, CC0): collar, breast
   // pockets, tie, tucked; tinted per slot (shirt, trousers, tie). Women keep our pieces until a collared blouse kit exists
   const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('uniformkit') : null;
-  return sex >= 0.5 ? { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } } : null;
+  // women take the same patrol kit (MakeHuman clothes follow the body's shape targets), with the front drape so the shirt
+  // bridges from the bust down instead of clinging (the reason women kept our boxy pieces; board 123). ?nouniformkitw
+  if (sex < 0.5) return typeof location !== 'undefined' && location.search.includes('nouniformkitw') ? null : { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003, drape: 1 } };
+  return { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } };
 }
 
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {

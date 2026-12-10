@@ -435,6 +435,12 @@ export class CrowdRenderer {
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
     mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; this.realDrawn = true; };
+    // the per-vertex data is static once drawn (uploaded): its interleaved CPU copy goes (perf: 27 MB on the High route); the
+    // per-instance attributes are rewritten every frame and stay. ?keepcpu keeps all
+    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) mesh.onAfterRender = () => {
+      mesh.onAfterRender = () => {};
+      for (const at of Object.values(geo.attributes)) { const ia = at as THREE.InterleavedBufferAttribute; if (ia.isInterleavedBufferAttribute && ia.data.array.length) (ia.data as { array: ArrayLike<number> }).array = new Float32Array(0); }
+    };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }

@@ -68,6 +68,8 @@ const STYLES: Record<HairStyle, StyleShape> = {
   pressedCurl: { length: -0.04, thick: (u, _f, s) => 0.016 + 0.014 * u + 0.006 * s, fringe: 0.04, density: 1.4, freq: 240, layers: 6 },
 };
 
+/** ?oldbuzzlook: the grey buzz as the solid shell cap of board 121 */
+const OLD_BUZZ_LOOK = typeof location !== 'undefined' && location.search.includes('oldbuzzlook');
 export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
@@ -120,12 +122,20 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
 
   // ---- scalp / hair shells on the hair helper --------------------------------------------------
   if (app.hair.style !== 'bald' || app.hair.thinning < 0.95) {
-    const cap = F.tris('helper-hair', Math.min(lod, 2));
-    const Nh = F.normals.get('helper-hair')!;
+    // a buzz cut grows from the head itself: the body's own head triangles and normals, cut at the hairline and the hat band.
+    // On MakeHuman's hair helper (a bowl off the skull, ~200 vertices at this LOD) it stood off the head and showed below a
+    // police cap's band at the back as a flap (board 120; oversight: hair off the skull is the floating-heads class). ?oldbuzz
+    const buzzScalp = app.hair.style === 'buzz' && !(typeof location !== 'undefined' && location.search.includes('oldbuzz'));
+    const cap = buzzScalp ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
+    const Nh = buzzScalp ? F.normals.get('body')! : F.normals.get('helper-hair')!;
+    // buzz look (m1.w = 5, render/materials.ts): salt-and-pepper stubble dots over the skin, not a painted cap (oversight,
+    // board 121)
+    const buzzLook = buzzScalp && !cards && !OLD_BUZZ_LOOK;
     const front = (k: number) => Math.max(0, (P[k * 3 + 2] - hc[2]) / (ff.headRadius * 0.9));
     const up = (k: number) => Math.min(1, Math.max(0, (P[k * 3 + 1] - eyeY) / (ff.headRadius * 1.2)));
     const side = (k: number) => Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
-    const rec = app.hair.recession;
+    // a buzz cut shows its natural temple recession (no fringe hides it; oversight on board 121)
+    const rec = app.hair.style === 'buzz' && !OLD_BUZZ_LOOK ? Math.max(app.hair.recession, 0.3) : app.hair.recession;
     const hatLine = hat && hat.kind !== 'pillbox' && hat.kind !== 'bellhopCap' ? ff.browY + 0.03 * s : Infinity;
     // hairline: forehead (front), temples (recession), around the ears, the nape/length cut
     const hairline: Field = cardHL ? (k) => P[k * 3 + 1] - cardHL(Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2])) : (k) => {
@@ -224,7 +234,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const vol = app.hair.volume;
     // on a baked head the scalp cap (heads/scalpHair.ts scalpCapMesh) replaces the root shell under cards and strands
     for (let L = 0; L < (cards && (ctx.capped || (ctx.strands && NO_ROOT_SHELL && !ctx.rootShell)) ? 0 : layerCount); L++) {
-      const h = cards ? 0 : layerCount === 1 ? 0.5 : L / (layerCount - 1);
+      // (buzz with one layer, LOD 1+: that layer is the stubble root over the scalp, render/materials.ts)
+      const h = cards ? 0 : layerCount === 1 ? (buzzLook ? 0 : 0.5) : L / (layerCount - 1);
       const base = mb.count, i0 = mb.indexCount;
       const map = res.verts.map((v) => {
         const pos = [0, 0, 0], nrm = [0, 0, 0];
@@ -256,12 +267,21 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
             th *= 0.12 + 0.88 * sm(0, 0.045, hairline(k));
             const dl = Math.hypot(d[0], d[1], d[2]) || 1; dir = [d[0] / dl, d[1] / dl, d[2] / dl];
           }
-          const o = th * (0.15 + 0.85 * h) * (cards ? 0.6 : 1);
+          // (buzz on the body's own scalp: the root layer at 15% of ~2.5 mm sat ~0.4 mm off the skin and lost the depth test to it,
+          // so the stubble dots never showed; 1.2 mm floor)
+          const o = buzzScalp ? 0.0012 + th * 0.85 * h : th * (0.15 + 0.85 * h) * (cards ? 0.6 : 1);
           for (let c = 0; c < 3; c++) { pos[c] += (P[k * 3 + c] + dir[c] * o) * w; nrm[c] += Nh[k * 3 + c] * w; }
           for (let c = 0; c < 4; c++) { const ww = model.skinW[k * 4 + c]; if (ww) { js.push(model.skinJ[k * 4 + c]); ws.push((ww / 255) * w); } }
           // strand coordinates: around the head (u) and down from the crown (v), in metres
-          u += Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2]) * ff.headRadius * w;
-          vv += (hc[1] + ff.headRadius - P[k * 3 + 1]) * w;
+          if (buzzScalp) {
+            // on the body's closed head the atan2 seam at the back is inside the hair: triangles across it interpolated the
+            // whole circle (a strip down the back). Around the x axis the wrap points down into the neck, where no hair is
+            u += (P[k * 3] - hc[0]) * w;
+            vv += (Math.PI / 2 + Math.atan2(hc[2] - P[k * 3 + 2], P[k * 3 + 1] - hc[1])) * ff.headRadius * w;
+          } else {
+            u += Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2]) * ff.headRadius * w;
+            vv += (hc[1] + ff.headRadius - P[k * 3 + 1]) * w;
+          }
         }
         mergeSkin(js, ws, sj, sw);
         const nl = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
@@ -273,6 +293,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         }
         // under cards the scalp shell fades in over the first 12 mm inside the hairline (no hard edge)
         let soft = 1;
+        // buzz: density fades over the last 12.5 mm inside the hairline (a soft edge, not a painted line)
+        if (buzzLook) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = sm(0, 0.0125, fy); }
         if (cardHL) { let fy = 0; for (let i = 0; i < v.ids.length; i++) fy += hairline(v.ids[i]) * v.w[i]; soft = ctx.strands ? sm(0.004, 0.03, fy) : 0.35 + 0.65 * sm(0, 0.012, fy); } // under strands: gone at the hairline (its edge read as a dark band)
         // under strands the shell is the opaque cap: the hair's own colour in shadow (inside the mass), so no scalp shows
         // and a light grey shell no longer reads as a lit white sheet between strands (Odessa, oversight board 89)
@@ -282,7 +304,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
           m0: [h, soft * st.density * (cardHL ? 3 : 1) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
-          m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
+          m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, buzzLook ? 5 : app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);
       });
       for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
