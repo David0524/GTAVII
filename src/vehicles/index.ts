@@ -247,7 +247,10 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       }
       [...staticIds].forEach((id, i) => {
         const m = MODEL_BY_ID.get(id); if (!m) return;
-        try { statics.push(createStaticCar(room, id, { x: 50 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: warmVariant(m, i), quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+        const k = warmVariant(m, i);
+        for (const [j, v] of [k, otherPaint(m, k)].entries()) {
+          try { statics.push(createStaticCar(room, id, { x: 50 + (i % 4) * 7 + j * 3.5, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+        }
       });
       BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
       await breath(); if (aborted()) return () => undefined;
