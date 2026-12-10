@@ -111,3 +111,17 @@ test("UI's host.phone: view (book, dime, late, channel waiting), call -> {answer
   assert.equal(host.slips().length, 1, 'kept for the Pocketbook page');
   r.g.clock.clock.minutes = 2 * 60; assert.equal(host.view().late, true);
 });
+
+test('nobody answers, the dime drops back: a ring-out refunds it and clinks (notice coinReturn); an answer keeps it', () => {
+  const r = setup(); know(r, 'char.carl_mayhew'); know(r, 'char.carmen_arce');
+  const clinks: any[] = []; r.g.on('notice', (e: any) => { if (e.kind === 'coinReturn') clinks.push(e); });
+  r.g.phoneOpen('booth');
+  const res = r.g.phoneHost().call('ph.carl_mayhew', 'Ask for Sgt. Mayhew');
+  assert.equal(res.answered, false); assert.equal(r.g.inv.ensure('char.teddy_arce').money, 500, 'dime back');
+  assert.equal(clinks.length, 1);
+  r.g.phoneHost().call('ph.carmen_arce', 'Just checking in, Ma');
+  assert.equal(r.g.inv.ensure('char.teddy_arce').money, 490, 'answered: the dime stays in');
+  r.g.clock.clock.minutes = 3 * 60; know(r, 'char.tina_mercado');
+  assert.equal(r.g.phoneHost().call('ph.tina_mercado', 'You okay?').answered, false);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').money, 490, 'a late ring-out never takes it'); assert.equal(clinks.length, 2);
+});

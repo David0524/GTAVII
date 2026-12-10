@@ -690,12 +690,19 @@ export class Gameplay {
     // bail with nobody in the cage: the bondsman says so, nothing is charged or stamped
     { const k = this.phoneDir.contacts.get(contactId), c = k?.calls.find((q) => q.label === label); if (c?.effect === 'bail.post' && !this.cage.size) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: 'nobodyInCage', line: 'Nobody of yours in there tonight.' }); return { ok: false as const, reason: 'nobodyInCage' as CantCall, line: 'Nobody of yours in there tonight.' }; } }
     const r = this.phoneDir.call(contactId, label, x);
-    if (!r.ok) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: r.reason, line: r.line }); return r; }
+    if (!r.ok) { if (r.reason === 'night' && !o.ownPhone) this.emit('notice', { kind: 'coinReturn', cents: 0 }); this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: r.reason, line: r.line }); return r; }
     if (r.cents && !this.inv.spend(x.lead, r.cents, 'phone')) return { ok: false as const, reason: 'noDime' as CantCall };
     const e = r.effect, who = r.contact.character ?? r.contact.id, out: Record<string, unknown> = { kind: e.kind };
     const rel = (delta: number, reason: string) => { if (delta) this.emit('relationship', { a: x.lead, b: who, delta, reason }); };
     switch (e.kind) {
-      case 'relationship': rel(e.delta, 'phone'); if (!e.delta) out.line = this.phoneDir.content.noAnswer?.default; break;
+      case 'relationship':
+        rel(e.delta, 'phone');
+        if (!e.delta) {
+          // nobody picks up (rel+0: Carl's 'out', Lisle 'calls back'): in 1974 the dime drops back (oversight via UI)
+          out.line = this.phoneDir.content.noAnswer?.default; out.answered = false;
+          if (r.cents) { this.inv.addMoney(x.lead, r.cents, 'phone refund'); this.emit('notice', { kind: 'coinReturn', cents: r.cents }); (r as { cents: number }).cents = 0; }
+        }
+        break;
       case 'activity': this.emit('notice', { kind: 'activityOffer', activity: e.activity, arg: e.arg ?? null, from: who }); out.activity = e.activity; break;
       case 'cab': out.called = e.driver === 'any' ? this.hailCab() : (this.hailCab() || true); this.emit('notice', { kind: 'cabCalled', driver: e.driver, etaMin: e.etaMin }); break;
       case 'vehicle': this.emit('notice', { kind: 'vehicleSummon', vehicle: e.vehicle, etaMin: e.etaMin, by: who }); break;
@@ -766,7 +773,7 @@ export class Gameplay {
     if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night : r.reason === 'noDime' ? 'No dime.' : r.reason === 'cooldown' ? 'Called already.' : undefined) };
     const res = r.result ?? {};
     const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought round.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
-    return { answered: !(res.kind === 'relationship' && res.line), ok: true, text };
+    return { answered: res.answered !== false, ok: true, text };
   }
   /** UI's callIn(): the lead's channel read back */
   phoneCallIn() { const r = this.phoneChannel({ ownPhone: this.phoneWhere.where === 'own' }) as any; return r.ok ? { slips: r.slips.map((s: Slip) => this.slipView(s)), text: r.slips.length ? undefined : 'No messages.' } : { slips: [], text: r.reason === 'wanted' ? 'Not now.' : 'No dime.' }; }
