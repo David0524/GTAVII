@@ -241,7 +241,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(card.day)}</span><b class="vl-hour">${esc(card.hour)}</b><span class="vl-place">${esc(card.place())}</span><i class="vl-rule"><i></i></i></div>`;
         cardT = window.setTimeout(() => el.classList.add('card'), 700); // a quick load never shows it
         const bar = el.querySelector<HTMLElement>('.vl-rule i')!, place = el.querySelector<HTMLElement>('.vl-place')!;
-        const t0 = performance.now(), CEIL = 20_000; // never hang on the card: a gate that never opens is passed after 20 s
+        // the card holds until the lead is really drawn (oversight 9.1: a 20 s ceiling let the stand-in capsule play the opening
+        // on a slow device); engine's castReady says ready, or ready+failed if the factory or spawn fails. 5 min is a last resort.
+        const t0 = performance.now(), CEIL = 300_000;
         let r = ready();
         for (; !r.ready && performance.now() - t0 < CEIL; r = ready()) {
           if (r.progress !== undefined) bar.style.transform = `scaleX(${Math.max(0.04, Math.min(1, r.progress)).toFixed(3)})`;
@@ -250,6 +252,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
           await new Promise((res) => setTimeout(res, 120));
         }
         if (!r.ready) console.warn(`castReady did not resolve in ${CEIL / 1000} s; the opening goes ahead`, r);
+        else if (r.failed) console.warn('castReady: the cast failed to build; the opening goes ahead', r);
         bar.style.transform = 'scaleX(1)';
         if (el.classList.contains('card')) await new Promise((res) => setTimeout(res, 350));
         clearTimeout(cardT); el.classList.remove('card');
