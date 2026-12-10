@@ -220,6 +220,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // drive (fh6 'Pick up the fare': walking keys in a cab went 91 m short in 300 s): hold W, steer with A/D toward
   // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
   // out and turn when stuck. Returns like goTo.
+  const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
   const driveTo = async (target, radius, budgetS) => {
     const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     await p.keyboard.down('w');
@@ -426,7 +427,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // in through the nearest door first, as a player would, then look for the elevator
     { const out = await ev(() => { const T = window.__T74, P = T.player.pos; try { return !T.interiors?.inside?.(P.x, P.y + 1, P.z); } catch { return false; } });
       if (out) { const near = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; let best = null, bd = 40; for (let i = Math.floor(P.x / S) - 1; i <= Math.floor(P.x / S) + 1; i++) for (let j = Math.floor(P.z / S) - 1; j <= Math.floor(P.z / S) + 1; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) { const k = Math.hypot(d.x - P.x, d.z - P.z); if (k < bd && /^interior\./.test(d.id)) { bd = k; best = d.id; } } return best; });
-        if (near) await walkInThrough(near); } }
+        if (near) { const w = await walkInThrough(near); log(`  (elevator step: outside, in through ${near}: ${w})`); } else log('  (elevator step: outside, no interior door within 40 m)'); } }
+    // retrace the way he came from the elevator, if he is on that floor (the corridors defeat a straight line)
+    { const py = await ev(() => window.__T74.player.pos.y); if (floorCrumbs.length > 1 && Math.abs(floorCrumbs[0][2] - py) < 1.5) { for (let i = floorCrumbs.length - 1; i >= 0; i--) await goTo([floorCrumbs[i][0], floorCrumbs[i][1]], 0.8, 20, null); floorCrumbs.length = 0; } }
     // no bank where he stands (inside() is null in parts of the lobby): walk to the nearest live shaft's doors first
     if (!(await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length))) {
       const shaft = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; let best = null; for (const id of (I?.live?.keys?.() ?? [])) for (const m of (I.movers?.(id) ?? [])) { const fx = -Math.sin(m.yaw ?? 0), fz = -Math.cos(m.yaw ?? 0), r = (m.d ?? 2) / 2 + 0.7, sx = m.x + fx * r, sz = m.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z); if (!best || d < best.d) best = { id, stand: [sx, sz], d }; } return best; });
@@ -502,7 +505,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const ride = await rideElevatorTo(b[1]);
       how = ride.notes;
       if (ride.ok) {
+        // breadcrumbs from the elevator to the bed (fh19: the walk back to the elevator went 12.6 m short in 9F's corridors)
+        const crumbT = setInterval(async () => { try { const [x, z] = await pos(); const y = await ev(() => window.__T74.player.pos.y); const l = floorCrumbs.at(-1); if (!l || Math.hypot(l[0] - x, l[1] - z) > 1.5) floorCrumbs.push([x, z, y]); } catch {} }, 700);
+        floorCrumbs.length = 0; { const [x, z] = await pos(); floorCrumbs.push([x, z, await ev(() => window.__T74.player.pos.y)]); }
         const r0 = await goTo([b[0], b[2]], 0.9, 90, null);
+        clearInterval(crumbT);
         // last metre in short taps (at ~2 fps a held W stops short or overshoots; fh15 stopped 2.4 m away)
         for (let k = 0; k < 16; k++) { const [x, z] = await pos(); const dd = Math.hypot(b[0] - x, b[2] - z); if (dd <= 0.8) break; const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.08) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(Math.min(600, 150 + dd * 150)); await p.keyboard.up('w'); await sleep(400); }
         const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else if (Math.hypot(b[0] - x, b[2] - z) > 1.0) { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } else if (Math.hypot(b[0] - x, b[2] - z) < 0.5) { /* on top of the bed: step back off it, as a player stands beside it */ await p.keyboard.down('s'); await sleep(300); await p.keyboard.up('s'); } }
