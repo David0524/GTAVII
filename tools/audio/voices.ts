@@ -22,9 +22,9 @@ import { createHash } from 'node:crypto';
 import ffmpegPath from 'ffmpeg-static';
 import EspeakModule from '@echogarden/espeak-ng-emscripten';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
 import { voiceKey, castVoice, type VoiceCast } from '../../src/audio/dialogue/voiceKey';
-import { measure } from './loudness';
+import { measure, truePeak } from './loudness';
 import { dispatchVocab, templateFragments } from '../../src/audio/dialogue/dispatchText';
 
 const args = process.argv.slice(2);
@@ -48,7 +48,7 @@ const FFMPEG = ffmpegPath as unknown as string;
 if (!FFMPEG || !existsSync(FFMPEG)) bail('ffmpeg-static has no binary for this platform');
 const SR_TTS: number = espeak.get_samplerate();
 /** Voice banks: sample rate, the longest bank (s) and the silence between lines (s). */
-const BANK_SR = 16000, BANK_MAX = ENGINE === 'kokoro' ? 360 : 240, BANK_GAP = 0.15; // Kokoro banks longer: both sets together stay < 400 files
+const BANK_SR = 16000, BANK_MAX = 360, BANK_GAP = 0.15; // 360 s for both sets (oversight: keep headroom under 400 files with both shipping)
 import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
 const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
 if (!existsSync(CONTENT)) bail(`no narrative content at ${CONTENT}`);
@@ -120,10 +120,11 @@ const add = (speaker: string, emotion: string | undefined, text: string, ref: st
 };
 for (const f of readdirSync(join(CONTENT, 'dialogue')).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(join(CONTENT, 'dialogue', f), 'utf8'));
+  if (d.voiced === false) continue; // subtitle-only scripts (narrative: phone calls, call_*.json): no render, no files
   // Overheard exchanges (channel 'ambient', narrative 0eac1126) between two of the same archetype: consecutive lines by
   // the same npc.* speaker are two people taking turns (A, B, A...), so the B lines get that archetype's second voice.
   // The key stays speaker|emotion|text, so the runtime finds them unchanged; only the casting differs.
-  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker);
+  const ls = (d.lines ?? []).filter((l: any) => l.text && l.speaker && l.voiced !== false);
   const pair = d.channel === 'ambient' && ls.some((l: any, i: number) => i > 0 && l.speaker.startsWith('npc.') && l.speaker === ls[i - 1].speaker);
   let prev = '', turn = 0;
   // Explicit tags win (voice man/woman, age young/adult/older, part a/b); the alternation rule is the fallback.
@@ -360,22 +361,38 @@ if (ENGINE === 'kokoro') {
 }
 let kNext = 0;
 /** True-peak limiter: lookahead gain reduction so the line's true peak is <= ceil dBTP (checked by measure()). */
-function tpLimit(x: Float32Array, sr: number, ceilDb = -1): Float32Array {
-  for (let it = 0; it < 4; it++) {
-    const m = measure(resampleTo48(x, sr), resampleTo48(x, sr), 48000); if (m.truePeak <= ceilDb) break;
+function tpLimit(x: Float32Array, sr: number, ceilDb = -1, tp = (v: Float32Array) => measure(resampleTo48(v, sr), resampleTo48(v, sr), 48000).truePeak): Float32Array {
+  for (let it = 0; it < 6; it++) {
+    if (tp(x) <= ceilDb) break;
     const c = 10 ** ((ceilDb - 0.5 - it * 0.5) / 20), la = Math.round(0.003 * sr), rel = Math.exp(-1 / (0.06 * sr)), need = new Float32Array(x.length);
     for (let i = 0; i < x.length; i++) need[i] = Math.min(1, c / Math.max(1e-9, Math.abs(x[i])));
     let env = 1; for (let i = 0; i < x.length; i++) { let g = 1; for (let k = i; k < Math.min(x.length, i + la); k++) if (need[k] < g) g = need[k]; env = g < env ? g : env + (g - env) * (1 - rel); x[i] *= env; }
   }
   return x;
 }
+/** True peak at the rate that ships: the 16 kHz/16-bit FLAC is re-read and limited there (-1.5 dBTP target; the check
+ *  measures through ffmpeg's resampler, which finds inter-sample peaks the 24 kHz pass can't see). kokoro-check found
+ *  -0.74 dBTP after the +2 dB loud-emotion level. Returns true if the file changed. */
+async function peak16(flac: string): Promise<boolean> {
+  const f = join(tmpdir(), `t74k-pk-${basename(flac)}.f32`); await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', flac, '-f', 'f32le', '-ac', '1', '-ar', String(BANK_SR), f]);
+  const b = readFileSync(f); rmSync(f); const x = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4).slice();
+  const tp16 = (v: Float32Array) => 20 * Math.log10(truePeak(v) + 1e-12); // 4x sinc on the 16 kHz samples themselves
+  if (tp16(x) <= -1.5) return false;
+  const y = tpLimit(x, BANK_SR, -1.5, tp16), tmp = join(tmpdir(), `t74k-pk-${basename(flac)}.wav`); writeWav(tmp, y, BANK_SR);
+  await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp); return true;
+}
+let peakFixed = 0;
 async function renderKokoro(j: Job) {
   const flac = join(CACHE, `${j.key}.flac`), c = kokoroCast(j), emo = KCAST.emotion[j.emotion] ?? {}, film = FILM_1949.has(aliases[j.speaker] ?? j.speaker);
-  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? 0;
+  // Level per emotion as eSpeak has it (soft -3, loud +2: voice-level-check found tired +3 dB, panicked/gruff -2 dB vs
+  // eSpeak), unless the Kokoro emotion table sets its own.
+  const speed = +(c.speed * (emo.speed ?? 1)).toFixed(3), st = +(c.pitch + (emo.st ?? 0)).toFixed(2), db = emo.db ?? (VOL_DB[EMO[j.emotion]?.[2] ?? 'medium'] ?? 0);
   const voiceStr = `kokoro ${c.voice} s${speed} p${st} g${db}${emo.dry ? ' dry' : ''}${film ? ' +film1949' : ''} lex${kh(readFileSync('tools/audio/kokoro/lexicon.json', 'utf8')).toString(16)} v1`;
   // Resumable: a sidecar next to each finished line records what it was rendered with (a killed run loses no work).
   const side = join(CACHE, `${j.key}.json`); const prev = old.files[j.key] ?? (existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : null);
-  if (prev?.voice === voiceStr && existsSync(flac)) { files[j.key] = { dur: prev.dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; skipped++; return; }
+  if (prev?.voice === voiceStr && existsSync(flac)) {
+    const sd = existsSync(side) ? JSON.parse(readFileSync(side, 'utf8')) : { ...prev }; if (!sd.tp16) { if (await peak16(flac)) peakFixed++; sd.tp16 = true; writeFileSync(side, JSON.stringify(sd)); }
+    files[j.key] = { dur: prev.dur, speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; skipped++; return; }
   const raw = join(tmpdir(), `t74k-${j.key}.f32`); const w = kWorkers[kNext++ % kWorkers.length];
   const res = await w.send({ id: j.key, text: j.text, voice: c.voice, speed, out: raw }); if (!res.ok) throw new Error(`kokoro: ${res.error}`);
   const rb = readFileSync(raw); rmSync(raw); let y: Float32Array = new Float32Array(rb.buffer, rb.byteOffset, rb.byteLength / 4).slice(); let sr = res.sampleRate as number;
@@ -388,7 +405,8 @@ async function renderKokoro(j: Job) {
   y = tpLimit(y, sr, -1);
   const tmp = join(tmpdir(), `t74k-${j.key}.wav`); writeWav(tmp, y, sr);
   await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-ar', String(BANK_SR), '-c:a', 'flac', '-sample_fmt', 's16', '-map_metadata', '-1', flac]); rmSync(tmp);
-  files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; writeFileSync(side, JSON.stringify(files[j.key]));
+  if (await peak16(flac)) peakFixed++;
+  files[j.key] = { dur: +(y.length / sr).toFixed(3), speaker: j.speaker, emotion: j.emotion, voice: voiceStr, ...(emo.dry ? { dry: true } : {}) } as any; writeFileSync(side, JSON.stringify({ ...files[j.key], tp16: true }));
   kStats.n++; if (res.lexiconHits?.length) kStats.lex += 1;
   if (++done % 50 === 0) console.log(`${done} rendered, ${skipped} unchanged (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
@@ -425,7 +443,7 @@ const bankCache: typeof banksOld = {};
   }
   let built = 0;
   for (const b of plan) {
-    const name = `${b.id}-${fnv('m1|' + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
+    const name = `${b.id}-${fnv('m1|' + (ENGINE === 'kokoro' ? 'tp16|' : '') /* Kokoro lines re-limited at 16 kHz (peak16) */ + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
     let meta = banksOld[name];
     if (!meta || !existsSync(webm) || !existsSync(m4a)) {
       const parts = await Promise.all(b.jobs.map((j) => decodeF32(join(CACHE, `${j.key}.flac`)))); const gap = Math.round(BANK_GAP * BANK_SR);
@@ -456,6 +474,7 @@ const castTable: Record<string, VoiceCast & { from: string }> = {};
 for (const j of jobs.values()) if (ENGINE === 'kokoro') { const k = kokoroCast(j); if (!k.from.startsWith('crowd') && !castTable[j.speaker]) (castTable as any)[j.speaker] = k; } else if (!castTable[j.speaker]) castTable[j.speaker] = { ...castOf(j.speaker), from: overrides[j.speaker] ? 'override' : mixed.has(aliases[j.speaker] ?? j.speaker) ? 'mixed crowd (pronouns field): six voices, one per line by text' : cast.get(j.speaker)?.pron ? `cast pronouns (${cast.get(j.speaker)!.pron}), age ${cast.get(j.speaker)!.age ?? '?'}` : 'neutral spread (no cast entry)' };
 const totals = { dur: Object.values(files).reduce((s2, f) => s2 + f.dur, 0), opus: Object.values(banks).reduce((s2, b) => s2 + b.bytesOpus, 0), aac: Object.values(banks).reduce((s2, b) => s2 + b.bytesAac, 0), banks: Object.keys(banks).length };
 writeFileSync(manifestPath, JSON.stringify({ engine: ENGINE === 'kokoro' ? KOKORO_ENGINE : 'eSpeak NG (Emscripten/WASM build @echogarden/espeak-ng-emscripten 0.3.5, formant synthesis), rendered at build time by tools/audio/voices.ts', targetLufs: TARGET_LUFS, totals, cast: castTable, banks, files }, null, 1) + '\n');
+if (peakFixed) console.log(`${peakFixed} Kokoro lines limited again at 16 kHz (true peak > -1.5 dBTP there)`);
 console.log(`${jobs.size} lines in ${totals.banks} banks (${done} rendered, ${skipped} from cache, ${failed} failed): ${(totals.dur / 60).toFixed(1)} min, opus ${(totals.opus / 1048576).toFixed(1)} MB, aac ${(totals.aac / 1048576).toFixed(1)} MB`);
 
 // Per-file provenance table (docs/AUDIO_SOURCES_VOICES.md), regenerated with the renders: only by the audio stream's own
