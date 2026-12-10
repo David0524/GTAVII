@@ -172,7 +172,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
     if (a.heightCm) appearance.stature = a.heightCm / 100;
-    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; }
+    if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
     {
@@ -240,4 +240,21 @@ export function castBuild(e0: CastEntry): CharacterBuild {
   for (const k of Object.keys(sets)) { const f = sets[k]; sets[k] = (s: number) => onKit(f(s)); }
   onKit(outfit);
   return { appearance, outfit, wardrobeSets: sets };
+}
+
+/**
+ * Deep sheet tones toward measured skin: saturation capped at 0.50 and value lifted 0.015 below value 0.45. Measured deep
+ * brown skin sits near HSV saturation 0.45-0.5; the sheet's #4E3022 (0.56) rendered at 0.61 mean with a red hue drift
+ * under the warm key and the ACES toe (Odessa at 85 mm read "very dark and saturated", oversight on board 111b). Only
+ * the colour: melanin and ancestry still read the sheet. ?nodeepgrade to compare.
+ */
+export function deepSkinGrade(hex: string): string {
+  if (typeof location !== 'undefined' && location.search.includes('nodeepgrade')) return hex;
+  const n = parseInt(hex.slice(1), 16), r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const v = Math.max(r, g, b), mn = Math.min(r, g, b), s = v > 0 ? (v - mn) / v : 0;
+  if (v >= 0.45 || s <= 0.5) return hex;
+  const v2 = v + 0.015, k = 0.5 / s;
+  // same hue: each channel's distance below the max scaled by k, then the whole lifted to v2
+  const ch = [r, g, b].map((c) => (v - (v - c) * k) * (v2 / v));
+  return '#' + ch.map((c) => Math.round(Math.min(1, c) * 255).toString(16).padStart(2, '0')).join('');
 }

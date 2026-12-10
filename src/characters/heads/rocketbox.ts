@@ -256,6 +256,8 @@ const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
+/** ?nrmup=: how far the head's neck normals above the stitch band ease toward our neck's (0 = ICT's own) */
+const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0.8;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -422,6 +424,14 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
       const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
       bandW[v] = w;
+      // above the band, up the colour fade (hfade, 10-65 mm over the ring), the head's normals ease toward our neck's too:
+      // ICT's neck under the jaw faces down, so it lit as a dark collar over the forward-facing lit skin below it with a
+      // step at the dissolve (Odessa at 85 mm, flat grey skin and no head shadow: still there; oversight 'neck patch')
+      if (packed && BAND_NRM && w <= 0 && NRM_UP > 0) {
+        if (typeof location !== 'undefined' && location.search.includes('nrmdbg')) (globalThis as any).__nrmup = ((globalThis as any).__nrmup ?? 0) + 1;
+        const f = sm(rb + 0.065, rb + 0.01, p[1]) * NRM_UP;
+        if (f > 0) { const s1 = o.neck(p[0], Math.min(p[1], rb + band), p[2]) as { r: number; n?: number[] }; // our neck under the head is trimmed: its normal at the band's top if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+      }
       if (w > 0) {
         const { r, cx, cz } = o.neck(p[0], p[1], p[2]);
         // ICT: the last few mm dive inside our neck surface, so the edge passes behind a garment collar instead of standing
@@ -575,7 +585,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
-  m.thicknessScaleNode = isCard.select(float(0), float(0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
+  m.thicknessScaleNode = isCard.select(float(0), float(typeof location !== 'undefined' && location.search.includes('trans0') ? 0 : 0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
@@ -590,10 +600,11 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   return m;
 }
 
-/** Linear-space tint that moves a head's measured skin colour onto a target (clamped ±25%). */
-export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string): [number, number, number] {
+/** Linear-space tint that moves a head's measured skin colour onto a target (clamped ±25%; a lead's own baked head, made
+ *  for that tone, takes a wider range so a render-side grade of the sheet tone reaches it as it reaches the body). */
+export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string, lo = 0.8, hi = 1.25): [number, number, number] {
   const src = ('meta' in h ? h.meta.skinRGB : h.skinRGB).map(toLin), dst = hexRGB(targetHex).map(toLin);
-  return [0, 1, 2].map((i) => Math.min(1.25, Math.max(0.8, (dst[i] + 0.005) / (src[i] + 0.005)))) as [number, number, number];
+  return [0, 1, 2].map((i) => Math.min(hi, Math.max(lo, (dst[i] + 0.005) / (src[i] + 0.005)))) as [number, number, number];
 }
 
 /**
