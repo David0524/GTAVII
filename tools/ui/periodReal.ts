@@ -25,7 +25,10 @@ await withServer(async (base) => {
     await ctx.addInitScript('Object.defineProperty(navigator, "gpu", { get: () => undefined }); try { localStorage.setItem("t74.ghost", "true"); } catch {}');
     const page = await ctx.newPage(); const log: string[] = [];
     page.on('pageerror', (e) => log.push(`pageerror ${String(e).slice(0, 200)}`));
-    const shot = async (n: string, wait = 1500, note: unknown = '') => { await page.waitForTimeout(wait); await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`) }); log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
+    const shot = async (n: string, wait = 1500, note: unknown = '') => { await page.waitForTimeout(wait); try { await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`), timeout: 90_000 }); } catch (e) { // a hung page (no frames) is a finding, not a crash
+      const d = await page.evaluate(`(() => { const t = window.__T74; return { contextLost: t?.contextLost ?? null, frameGuard: t?.frameGuard ? [...t.frameGuard.errors] : 'n/a' }; })()`).catch(() => 'evaluate hung');
+      log.push(`${n}: HUNG ${String(e).split('\n')[0]} diag ${JSON.stringify(d)}`); console.log(TAG, name, n, 'HUNG', JSON.stringify(d)); return; }
+      log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     const closeCards = () => ev(page, `for (const b of document.querySelectorAll('.u-mcard .mc-go, .u-reel .rl-go')) { if (b.getBoundingClientRect().width) b.click(); }`);
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
