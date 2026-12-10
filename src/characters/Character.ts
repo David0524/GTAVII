@@ -126,6 +126,8 @@ export class Character {
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
+    if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
+    if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
     if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
@@ -152,12 +154,15 @@ export class Character {
   private deferredPrebuilt: Assembled | undefined;
   /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
    *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
+  /** the strand hair LOD only for heroes and cast (a substituted head): a generic NPC rarely gets the close-up that draws it,
+   *  and undrawn it never freed (perf: 74 MB on the High route) */
+  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead); }
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
     const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
-    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg,
+    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, noStrands: this.noStrands },
       head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
   }
   private heat0 = 0.6;
@@ -224,7 +229,7 @@ export class Character {
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg } : mg);
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
@@ -338,11 +343,14 @@ export class Character {
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
+      let uniformTrims: THREE.SkinnedMesh | null = null;
+      // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
+      // the collar points; before the kit's mesh, which takes the tucked tie
+      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
-      // a duty belt on the uniform kits (build/dutyBelt.ts): police with holster and cuff case, guards the plain belt
-      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]]); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; this.meshes.push(bm); } }
+      if (uniformTrims) this.meshes.push(uniformTrims);
       this.asm.stats.tris += ga.idx.length / 3;
     }
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
@@ -357,6 +365,7 @@ export class Character {
     // cutscene props follow the new bones
     for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
+    if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR MESHES', this.meshes.map((m) => `${m.name || '?'}:${m.geometry.attributes.position.count}`).join(' '), 'asm.hair', !!this.asm.hair, 'rb', !!this.desc.overrides?.rbHead);
     // CPU copies (perf: the Low heap budget). Assemble's arrays are duplicates once the meshes are packed (packVertexBuffers
     // copied them into interleaved buffers); after build only lift, joints and stats are read. The hair draws (the strand
     // LOD above all: 49-97 MB retained on Low) drop their own arrays after their first draw: the GPU keeps the data, and

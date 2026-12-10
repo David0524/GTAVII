@@ -47,7 +47,10 @@ export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead
   // straight short styles lie on the scalp (slicked back, side part): a slim shell, no afro volume
   if (!coily && /slick|sidePart|short|combOver/.test(app.hair.style)) specs.forEach((sp) => { if (sp.brow) return; const t = app.hair.style === 'slick' ? 0.007 : 0.012; sp.thick = (up, w) => (t * (0.7 + 0.3 * up)) * w; });
   // close crops (and bald: the head's weights hold only a fringe, see ict_tex.py 'horseshoe')
-  if (app.hair.style === 'buzz' || app.hair.style === 'bald') specs.forEach((sp) => { sp.thick = (_u, w) => 0.004 * w; sp.layers = Math.min(sp.layers, 3); });
+  // A buzz cut is stubble: the fine strand noise, near-full cover, even on coily hair. In the coily clump mode, centimetre
+  // holes showed the scalp, and grey stubble on a dark scalp read as a black-and-white leopard pattern under every police cap
+  // (board 119, oversight P1)
+  if (app.hair.style === 'buzz' || app.hair.style === 'bald') specs.forEach((sp) => { sp.thick = (_u, w) => 0.004 * w; sp.layers = Math.min(sp.layers, 3); if (app.hair.style === 'buzz' && !sp.brow) { sp.clump = 0; sp.freq = 2400; sp.density = (w) => Math.min(1, 1.25 * w ** 1.1); } });
   // brows: ~1 mm of short straight strands
   // (both: triangles touching the mask are kept, density tapers to 0 at its edge: no hard cut) lying along the arc (LOD 0-1 only)
   if (h.brow && lod <= 1) specs.push({ w: h.brow, layers: 2, thick: (_u, w) => 0.0012 * w, density: (w) => w ** 1.5 * 0.85, freq: 5200, clump: 0, brow: true });

@@ -188,7 +188,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(kind.equal(KIND.cloth), () => { r.assign(mix(m0.z, 0.5, m0.w.mul(0.6)).add(m1.z.mul(0.1))); });
     If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
     If(kind.equal(KIND.eye), () => { r.assign(0.06); });
-    If(kind.equal(KIND.teeth), () => { r.assign(0.3); });
+    If(kind.equal(KIND.teeth), () => { r.assign(0.8); }); // (0.3: the sky's reflection off the teeth between resting lips read as a bared white line: board 119)
     If(kind.equal(KIND.lens), () => { r.assign(0.04); });
     return clamp(r.sub(charUniforms.wetness.mul(0.35)), 0.03, 1);
   });
@@ -354,10 +354,18 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const cardAlpha = aRaw.sub(mix(float(0.4), float(0.5), lightK)).div(max(fwidth(aRaw), 1e-4)).mul(0.5).add(0.5).clamp(0, 1).mul(smoothstep(0.0, 0.04, cv).mul(0.5).add(0.5)).mul(smoothstep(float(1.0), mix(float(0.78), float(0.55), lightK), cv))
     .mul(mix(float(1), aRaw.mul(1.6).clamp(0, 1), smoothstep(1.0, 2.5, mip)));
   // grey strands: per strand on cards, fine salt-and-pepper on shells (independent of the shell's clump size)
-  const greyShell = mix(step(0.5, mx_noise_float(vec3(uvA.mul(900), 3)).add(0.5)), float(0.5), smoothstep(0.35, 1.0, length(fwidth(uvA)).mul(900)));
+  // shells: grey varies around the mean in soft clumps, not on/off per cell. As a hard step (each cell all grey or all base
+  // colour) grey hair over a dark base read as black-and-white static at close range: every grey-haired head under a hat
+  // (board 119; oversight P1). ?greystep keeps the old step
+  const GREY_STEP = typeof location !== 'undefined' && location.search.includes('greystep');
+  const gN = mx_noise_float(vec3(uvA.mul(900), 3)).add(0.5);
+  const greyShell = mix(GREY_STEP ? step(0.5, gN) : mix(float(0.62), float(1.38), smoothstep(0.25, 0.75, gN)).mul(0.5), float(0.5), smoothstep(0.35, 1.0, length(fwidth(uvA)).mul(900)));
   const greyCard = mix(step(0.5, mx_noise_float(vec3(cu.mul(11).add(seed.mul(5.3)), seed, 7)).add(0.5)), float(0.5), smoothstep(0.7, 1.8, footK));
   const greyStr = step(float(1).sub(m1.z), fract(sHash.mul(17.31)));
-  const grey = m1.z.mul(sub.equal(4).select(isStr.select(greyStr.div(max(m1.z, 1e-3)), greyCard), greyShell)).clamp(0, 1);
+  // (the root shell, the solid innermost layer under a shell stack, takes the full grey: it shows through the outer layers'
+  // gaps, and dark there a grey buzz cut read as a leopard pattern of black holes: board 119, oversight P1)
+  const rootSh = sub.equal(0).and(h.lessThan(0.02));
+  const grey = m1.z.mul(sub.equal(4).select(isStr.select(greyStr.div(max(m1.z, 1e-3)), greyCard), rootSh.select(float(GREY_STEP ? 0.5 : 0.85), greyShell))).clamp(0, 1);
   const across = abs(cu.mul(2).sub(1));
   const strAlpha = smoothstep(1.0, 0.25, across).mul(smoothstep(1.0, 0.7, cv)).mul(0.6).add(smoothstep(0.85, 0.6, across).mul(0.5)).clamp(0, 1).mul(smoothstep(1.0, 0.82, cv).mul(0.6).add(0.4));
   m.opacityNode = sub.equal(4).select(isStr.select(strAlpha, cardAlpha), alpha());
@@ -378,7 +386,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // shadow: darker and nearly without a highlight. Lit as a light-grey glossy surface it read as a helmet under
   // white card hair (Nick, Odessa)
   const rootShell = OLD_HAIR ? float(0) : sub.equal(0).and(h.lessThan(0.02)).select(float(1), float(0));
-  m.colorNode = (m.colorNode as any).mul(rootShell.mul(-0.45).add(1));
+  // (less of that self-shadow as the hair greys: grey roots under grey hair are not black)
+  m.colorNode = (m.colorNode as any).mul(rootShell.mul(GREY_STEP ? -0.45 : m1.z.mul(0.3).sub(0.45)).add(1));
   if (!rb && typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = sub.equal(4).select(isStr.select(vec3(0.1, 0.8, 0.1), vec3(0.1, 0.3, 0.9)), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)));
   // Marschner-lite inputs (render/hairLighting.ts). Strand direction: on cards, dP/dv from screen derivatives
   // (the inverse uv Jacobian: v runs root → tip); on shells, the combed-down direction on the volume surface.
