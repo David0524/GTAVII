@@ -2478,3 +2478,23 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Fix: a Fresnel share of the sky fill, weighted to dark albedo, low light only (`eyeLight`, the scene's sky-fill level).
   - Odessa's face at 22:30 rises from 0.2 to 3.1 (green, sRGB mean); she now reads by her rim.
   - Day is unchanged (42.4/22.3/16.1 before and after). `?nightrim0`, `?rimk=`.
+
+## Odessa pass (oversight order after board 112)
+
+- **Glasses** (d77b7414):
+  - Lenses never extend past the temple.
+  - The arms bend back from the hinge, along the side of the head, to the ear.
+  - Arm spread is capped by the eye spacing. Marjorie's and Odessa's arms used to stand about 1.3 head widths wide.
+- **Dress strap** (d9ce2a95): modelled kits now get a 4 mm faded shoulder clearance. Odessa's strap no longer cuts into or z-fights with the shoulder skin. Neck-seam and tone tests still pass (8 pass, 2 todo; Mei-lin's are the open ones).
+- **Skin** (fa590c74): the sheet tone #4E3022 is within the deep end of the ramp, so the albedo itself is in range. The problem is how it renders.
+  - It rendered at mean HSV saturation 0.61, median per pixel 0.81, with the hue drifting toward red under the warm key and the ACES toe.
+  - Measured deep brown skin sits nearer 0.45-0.5 saturation.
+  - Fix: deep sheet tones (value < 0.45) are capped at saturation 0.50 and lifted +0.015 in value. #4E3022 becomes #523629. The grade reaches her own baked head through a wider tint range, so head and body move together. Melanin and ancestry still read the sheet. `?nodeepgrade` compares.
+  - Face at 85 mm, day: mean saturation 0.61 to 0.59, median 0.81 to 0.76, value +8%.
+  - Speculars use a grey F0 and are not orange. Transmission (`?trans0`) changes nothing frontally; the dark-skin specular lift accounts for about 2%.
+- **Neck patch, still open, diagnosed.** The dark collar under Odessa's jaw is lighting, not colour or shadow:
+  - it stays with flat grey skin (`?flatskin`), no head shadow (`?hshadow0`, and the headless WebGL test path has no shadows at all), and no edge fade (`?noedgefade`);
+  - `?hnrmviz` shows the ICT neck facing down all the way to its edge, over our forward-facing body neck. With the head hidden (`?nohead`), our neck is cut in a V at the front under it;
+  - the band stitch never had our neck's normal: the ray finds no body triangles there (`?nrmdbg`: 0 of 3,843).
+  - Two tries, both off by default: profile-derived normals (`?nrmprofile`) and an ease toward them over the lower neck (`?nrmup=`). Both lit a bright crescent at the front V cut, and the jaw's underside. Next: keep more of our neck under the jaw, so the ray has a surface to take normals from.
+- **Night seam line**: the same cause. At 22:30 the head's down-facing neck takes a warm crescent while our neck takes the cool sky fill, and the 12 mm dissolve between them reads as a speckled line.
