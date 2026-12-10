@@ -635,6 +635,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
   floor(world, 400, 0x3c3836);
   const n = num('n', 400);
   const cr = factory.createCrowdRenderer(n);
+  { const t0 = performance.now(); void cr.whenReady('street').then(() => { report.crowdStreetReadyMs = Math.round(performance.now() - t0); }); void cr.whenReady('pool').then(() => { report.crowdPoolReadyMs = Math.round(performance.now() - t0); }); }
   world.add(cr.object);
   (cr as any).setCamera(camera);
   // sidewalks: 6 parallel 4 m-wide strips along Z, agents walk both ways; some stand (talk, smoke, wait, hail)

@@ -154,6 +154,7 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
   { kind: 'vendor', archetype: 'vendor', share: 0.06 },
   { kind: 'general', share: 0.74 },
 ];
+const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) ? 'worker' : 'general');
 
@@ -194,12 +195,30 @@ export class CrowdRenderer {
   setCamera(cam: THREE.Camera) { this.camera = cam; this.cameraSet = true; }
   private cameraSet = false;
   /** Pending near-ring builds (tests wait for 0). */
+  /**
+   * Template bake readiness, for the engine's scene reveal (castReady): 'street' once every family has a template (every
+   * ped then draws as its own kind of person; before the first template arrives the crowd draws nothing: sim's empty
+   * W 22nd frame), 'pool' once the whole plan is baked. Templates don't depend on where the player is, so a teleport
+   * needs no new bake; only the near ring's full Characters build (pendingBuilds).
+   */
+  readiness() {
+    const fams = new Set<string>(); for (const t of this.templates) if (t) fams.add(t.kind);
+    const planned = this.plan.length, have = this.stats.templatesReady;
+    return { templates: have, planned, families: fams.size, familiesPlanned: FAM_KINDS, street: fams.size >= FAM_KINDS, pool: have >= planned, nearPending: this.pendingBuilds };
+  }
+  /** Resolves when readiness()[level] is true (polled on template arrival; resolves at once if already so). */
+  whenReady(level: 'street' | 'pool' = 'street'): Promise<void> {
+    if (this.readiness()[level]) return Promise.resolve();
+    return new Promise((res) => this.readyWaiters.push({ level, res }));
+  }
+  private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
+  private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
   readonly stats = { atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
-    this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; // read by tools/characters/game_shot.ts
+    this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
     this.registry = opts.archetypes ?? null;
@@ -221,7 +240,9 @@ export class CrowdRenderer {
     // borrows a ready one meanwhile — built family by family, the opening street was all police
     const order: number[] = [];
     for (let k = 0; order.length < n; k++) for (const ids of [...byFam].sort((a, b) => b.length - a.length)) { const per = Math.max(1, Math.round(ids.length / Math.min(...byFam.map((x) => x.length)))); for (let r = 0; r < per; r++) { const id = ids[k * per + r]; if (id !== undefined) order.push(id); } }
-    this.toBuild.push(...order);
+    // each family's first template leads, so readiness 'street' (every family drawable) comes after ~4 bakes, not ~12
+    const firsts = byFam.map((ids) => ids[0]).filter((x) => x !== undefined);
+    this.toBuild.push(...firsts, ...order.filter((i) => !firsts.includes(i)));
     this.plan = [];
     for (const f of FAMILIES) for (let i = 0; i < Math.max(1, Math.round(this.q.templates * f.share)); i++) this.plan.push(f);
     // interior occupants (sim occupancy, npc.occupant.<role>): their work dress per class (nurses' whites, tellers' office
@@ -330,6 +351,7 @@ export class CrowdRenderer {
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
     this.stats.templatesReady = this.templates.filter(Boolean).length;
     this.poolDoneAt = -1;
+    this.flushReady();
   }
 
   private writeAtlas(data: Float32Array, frameBase: number, frames: number) {
