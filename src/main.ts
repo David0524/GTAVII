@@ -633,6 +633,9 @@ async function main() {
     // Keep the horizontal field of view sane on very wide phone screens (19.5:9 landscape).
     camera.fov = fov - (camera.aspect > 2 ? 8 : 0);
     camera.updateProjectionMatrix();
+    // the rig frames against director.gameplay: it must see the real lens (it had three's default 50° at aspect 1, so the
+    // first-second framing check aimed its edge probes ~25° in from the real frame edge and never saw the M1 corner)
+    director.gameplay.aspect = camera.aspect; director.gameplay.fov = camera.fov; director.gameplay.updateProjectionMatrix();
     renderer.setSize(w, h, false); // CSS owns the element size; this sets the drawing buffer + viewport
     facadeUniforms.pixelAngle.value = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, h * renderer.getPixelRatio());
   };
