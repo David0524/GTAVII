@@ -207,6 +207,9 @@ function albedoNode(ultra = false) {
         const cloud = fbm(uvv.mul(0.55).add(1.7)).mul(0.1).add(0.95);
         const vk = select(bold, float(0.85), float(0.5));
         col.assign(mix(c.mul(vec3(1.03, 1.0, 0.95)).mul(cloud), c.mul(vec3(0.5, 0.49, 0.47)), clamp(vein.mul(vk).add(vein2.mul(vk.mul(0.35))), 0, 0.75)));
+        // bold wainscot slabs (oversight v2b: the marble read flat beige on High at room distance): 1.2 x 0.75 m slabs, each a
+        // shade apart, with dark seams: structure that survives the distance fade the veins don't
+        If(bold, () => { const sq = uvv.div(vec2(1.2, 0.75)), seam = lines(fract(sq), float(0.012)), tone = h21(floor(sq)).mul(0.14).add(0.92); col.assign(mix(c.mul(0.55), col.mul(tone), seam)); });
         If(bold, () => { const rv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld)); col.addAssign(vec3(1.0, 0.72, 0.42).mul(smoothstep(0.15, 0.7, rv.y)).mul(0.09)); });
       }).Else(() => {
         const chip = step(0.72, noise2(uvv.mul(55))); const chip2 = step(0.8, noise2(uvv.mul(35).add(7)));
@@ -246,13 +249,18 @@ function albedoNode(ultra = false) {
       const relief = float(1).add(bead.mul(side).mul(0.22)).add(ros.mul(0.14)).sub(rosEdge.mul(0.18)).add(sin(r.mul(52)).mul(0.05)).sub(smoothstep(0.3, 0.42, m2).mul(0.06));
       col.assign(c.mul(ultra ? relief : emb));
     });
-    // 10 brick running bond (variant 1: painted)
+    // 10 brick running bond (variant 1: painted; variant 2: ashlar, dressed stone blocks 1.2 x 0.6 m with fine light joints)
     If(id.equal(10), () => {
-      const q = uvv.div(vec2(0.205, 0.068)); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
-      const g = lines(fract(qq), float(0.05)); const t = h21(floor(qq));
+      const ash = variant.greaterThan(1.5);
+      const q = uvv.div(select(ash, vec2(1.2, 0.6), vec2(0.205, 0.068))); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
+      const g = lines(fract(qq), select(ash, float(0.007), float(0.05))); const t = h21(floor(qq)), t2 = h21(floor(qq).add(vec2(3.7, 8.1)));
       const paint = variant.greaterThan(0.5);
-      const bc = select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75)));
-      col.assign(mix(select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)), bc, g).mul(fbm(uvv.mul(0.9)).mul(0.25).add(0.8)));
+      // ashlar (oversight v2b polish: "large tan bricks"): thin joints a touch lighter than the stone (lime pointing), each
+      // block a shade and a hair of hue apart, the whole at about a third of the old contrast
+      const ashC = c.mul(t.mul(0.09).add(0.955)).mul(mix(vec3(1.015, 1.0, 0.975), vec3(0.985, 1.0, 1.02), t2));
+      const bc = select(ash, ashC, select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75))));
+      const joint = select(ash, c.mul(vec3(1.07, 1.06, 1.04)), select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)));
+      col.assign(mix(joint, bc, g).mul(fbm(uvv.mul(select(ash, float(0.35), float(0.9)))).mul(select(ash, float(0.1), float(0.25))).add(select(ash, float(0.93), float(0.8)))));
     });
     // 11 paneling: vertical boards with V grooves and grain
     If(id.equal(11), () => {
@@ -371,6 +379,10 @@ function albedoNode(ultra = false) {
     const FEAT: [number, number][] = [[2, 0.026], [3, 0.012], [4, 0.017], [5, 0.02], [6, 0.03], [7, 0.008], [9, 0.03], [10, 0.012], [11, 0.01], [12, 0.008], [14, 0.04], [15, 0.02], [18, 0.012], [21, 0.012], [22, 0.012], [24, 0.008]];
     let feat: N = float(0.05);
     for (const [k, v] of FEAT) feat = select(id.equal(k), float(v), feat);
+    // marble (5, variant 2+) and ashlar (10, variant 2) have big features (veins, slabs, 1.2 m blocks): fade them as such, not as
+    // terrazzo chips or brick mortar (oversight v2b: the wainscot and ashlar read flat beige on High at room distance)
+    feat = select(id.equal(5).and(variant.greaterThan(1.5)), float(0.09), feat);
+    feat = select(id.equal(10).and(variant.greaterThan(1.5)), float(0.07), feat);
     const fade = float(1).sub(smoothstep(feat.mul(0.3), feat.mul(1.1), fw));
     col.assign(mix(c.mul(0.84), col, fade));
     // CC0 surface textures (surfaceTextures.ts): pattern -> slot, tile size (m), mode (1 replace: texture structure tinted
@@ -378,13 +390,13 @@ function albedoNode(ultra = false) {
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
       [2, 'tile_hex_mosaic', 0.7, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
-      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, () => variant.lessThan(1.5)], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
-      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 2.6, 1, () => variant.greaterThan(2.5)],
+      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5)],
       [6, 'wallpaper_base', 1.0, 0, null], [0, 'enamel_paint', 1.5, 0, null], [14, 'vinyl_shiny', 0.3, 0, null],
       [13, 'metal_chrome', 0.6, 0, null], [13, 'metal_brass', 0.6, 0, () => c.r.greaterThan(c.b.mul(1.3))],   // warm-tinted chrome is the kit's brass
     ];
@@ -413,7 +425,7 @@ function albedoNode(ultra = false) {
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
-      const tz = select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)));   // marble variants (Ultra scans) at their own contrast
+      const tz = select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55))));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
     });
@@ -478,7 +490,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   if (o.ultra) {
     const uvU = attribute('uv', 'vec2'), idU = floor(pat.x.add(0.5)), varU = floor(pat.y.add(0.0005)), cU = attribute('color', 'vec3');
     const G: [string, number, number, () => N][] = [   // slot, tile (m), sheen strength, condition
-      ['marble_beige', 2.6, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 2.6, 0.55, () => idU.equal(5).and(varU.greaterThan(2.5))],
+      ['marble_beige', 2.6, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 5.2, 0.9, () => idU.equal(5).and(varU.greaterThan(2.5))],
       ['vinyl_shiny', 0.3, 0.32, () => idU.equal(14)], ['enamel_paint', 1.5, 0.16, () => idU.equal(0)], ['wallpaper_base', 1.0, 0.04, () => idU.equal(6)],
       ['formica_or_laminate_speckle', 0.6, 0.3, () => idU.equal(15)], ['metal_chrome', 0.6, 0.6, () => idU.equal(13)], ['metal_brass', 0.6, 0.6, () => idU.equal(13).and(cU.r.greaterThan(cU.b.mul(1.3)))],
     ];
@@ -527,7 +539,8 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const gRv = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorld));
   const gLum = dot(light.xyz, vec3(0.3, 0.59, 0.11)).mul(lampPower);
   const gSpec = pow(max(gRv.y, float(0)), float(10)).mul(clamp(gLum, 0, 1.5)).mul(1.5);
-  const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(light.w.mul(0.8)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5))).add(vec3(1.0, 0.92, 0.78).mul(gSpec));
+  // the window light term is capped (oversight mad_v1: a pane seen close up clipped to a white sheet): a period haze, not a blow-out
+  const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(min(light.w, float(1.1)).mul(0.42)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5))).add(vec3(1.0, 0.92, 0.78).mul(gSpec));
   const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
@@ -625,8 +638,15 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const nwPulse = sin(time.mul(1.7)).mul(0.5).add(0.5).mul(0.35).add(sin(time.mul(0.43).add(1.1)).mul(0.5).add(0.5).mul(0.15)).add(0.5);
   const neonOp = exp(dot(nwQ, nwQ).mul(-2.2)).mul(nwNight).mul(nwPulse).mul(0.13);
   const neonCol = vec3(1.0, 0.16, 0.1);
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol))))))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp))))))));
+  // 37 halo (oversight v2b polish: "a faint halo" round bare lamps): a smooth shell round a ring or cluster of bulbs; opaque
+  // where it is seen face-on and fading to nothing at its silhouette, so from any side it reads as a soft glow; tint in c,
+  // strength in pat.y; scaled by the lamp level (dark when the power is off)
+  const isHalo = floor(patG.x.add(0.5)).equal(37);
+  const hNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
+  const haloOp = pow(hNV, float(4)).mul(patG.y).mul(min(lampPower, float(1)));
+  const haloCol = attribute('color', 'vec3').mul(lampPower.mul(1.3));
+  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol)))))))));
+  mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

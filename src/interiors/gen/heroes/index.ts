@@ -14,6 +14,7 @@ import { genFifthAveTower } from './fifthAveTower';
 import { genBank } from './bank';
 import { genPigeonRoof } from './pigeonRoof';
 import { genGrandCentral } from './grandCentral';
+import { genTelegraph, genToyCenter, genProwCigar } from './madison';
 import { CONTENT_HEROES, genContentHero } from './content';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
@@ -33,6 +34,9 @@ export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.varelas_office': genVarelasCo,
   'interior.herald_sq_station': genHeraldSquare,
   'interior.grand_central_concourse': genGrandCentral,
+  'interior.mad_telegraph': genTelegraph,
+  'interior.mad_toy_center': genToyCenter,
+  'interior.mad_prow_cigar': genProwCigar,
   ...Object.fromEntries(Object.keys(CONTENT_HEROES).map((id) => [id, genContentHero])),
 };
 /** Hero placement preferences for the address resolver. */

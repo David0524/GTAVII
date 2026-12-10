@@ -171,6 +171,24 @@ Period photographs in `references/` are reference only (shape and colour) and ar
 | calathea | Calathea Orbifolia 01 | https://polyhaven.com/a/calathea_orbifolia_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/calathea.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
 | fern | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
 | fern_small | Fern 02 | https://polyhaven.com/a/fern_02 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-03 | public/models/interiors/fern_small.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| cash_register | Cash Register 01 | https://polyhaven.com/a/CashRegister_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/cash_register.glb | Joe Seabuhr (no attribution required) |
+| wall_clock | Wall Clock | https://polyhaven.com/a/wall_clock | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/wall_clock.glb | PierreB3D (no attribution required) |
+| lighter | Vintage Lighter | https://polyhaven.com/a/vintage_lighter | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/lighter.glb | Slinc (no attribution required) |
+| notepads | Office Notepads | https://polyhaven.com/a/office_notepads | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/notepads.glb | Ulan Cabanilla (no attribution required) |
+| stationery | Stationery Supplies | https://polyhaven.com/a/stationery_supplies | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/stationery.glb | Mateusz Sadek (no attribution required) |
+| stapler | Vintage Stapler | https://polyhaven.com/a/vintage_stapler | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/stapler.glb | Mateusz Sadek (no attribution required) |
+| display_shelves | Wooden Display Shelves 01 | https://polyhaven.com/a/wooden_display_shelves_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/display_shelves.glb | James Ray Cock (no attribution required) |
+| wooden_drawer | Vintage Wooden Drawer 01 | https://polyhaven.com/a/vintage_wooden_drawer_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/wooden_drawer.glb | James Ray Cock (no attribution required) |
+| toy_duck | Rubber Duck Toy | https://polyhaven.com/a/rubber_duck_toy | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/toy_duck.glb | Plat251 (no attribution required) |
+| toy_elephant | Carved Wooden Elephant | https://polyhaven.com/a/carved_wooden_elephant | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/toy_elephant.glb | Greg Zaal (no attribution required) |
+| baseball | Baseball 01 | https://polyhaven.com/a/baseball_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/baseball.glb | Rico Cilliers (no attribution required) |
+| baseball_bat | Baseball Bat | https://polyhaven.com/a/baseball_bat | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/baseball_bat.glb | Enrique Martín (no attribution required) |
+| football | American Football | https://polyhaven.com/a/american_football | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/football.glb | Riley Queen (no attribution required) |
+| ukulele | Ukulele 01 | https://polyhaven.com/a/Ukulele_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/ukulele.glb | Joseph Burgan (no attribution required) |
+| picture_frame | Fancy Picture Frame 01 | https://polyhaven.com/a/fancy_picture_frame_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/picture_frame.glb | Rob Tuytel, Rico Cilliers (no attribution required) |
+| magnifier | Magnifying Glass 01 | https://polyhaven.com/a/magnifying_glass_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/magnifier.glb | Nazar Borodavka (no attribution required) |
+| clipboard | Clipboard | https://polyhaven.com/a/clipboard | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/clipboard.glb | ProgrammerOnCoffee (no attribution required) |
+| postcards | Postcard Set 01 | https://polyhaven.com/a/postcard_set_01 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/models/interiors/postcards.glb | James Ray Cock, Jurita Burger (no attribution required) |
 ## Characters (claude/characters-74)
 Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source research is in `docs/research/HEAD_SOURCES.md`.
 

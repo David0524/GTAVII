@@ -603,5 +603,367 @@
   ],
   "note": "small fern crown (0.8k tris) for sills and desks",
   "bytes": 266076
+ },
+ "cash_register": {
+  "file": "models/interiors/cash_register.glb",
+  "source": "https://polyhaven.com/a/CashRegister_01",
+  "name": "Cash Register 01",
+  "tris": 9927,
+  "bounds": [
+   -0.225,
+   0.002,
+   -0.173,
+   0.375,
+   0.624,
+   0.451
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Joe Seabuhr"
+  ],
+  "note": "brass-and-steel cash register (cigar store, telegraph office)",
+  "bytes": 582192
+ },
+ "wall_clock": {
+  "file": "models/interiors/wall_clock.glb",
+  "source": "https://polyhaven.com/a/wall_clock",
+  "name": "Wall Clock",
+  "tris": 3658,
+  "bounds": [
+   -0.16,
+   -0.16,
+   0,
+   0.16,
+   0.16,
+   0.047
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "PierreB3D"
+  ],
+  "note": "round office wall clock",
+  "bytes": 269292
+ },
+ "lighter": {
+  "file": "models/interiors/lighter.glb",
+  "source": "https://polyhaven.com/a/vintage_lighter",
+  "name": "Vintage Lighter",
+  "tris": 3366,
+  "bounds": [
+   -0.062,
+   -0.029,
+   -0.007,
+   0.02,
+   0.038,
+   0.007
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Slinc"
+  ],
+  "note": "table lighter on the cigar counter",
+  "bytes": 311648
+ },
+ "notepads": {
+  "file": "models/interiors/notepads.glb",
+  "source": "https://polyhaven.com/a/office_notepads",
+  "name": "Office Notepads",
+  "tris": 666,
+  "bounds": [
+   -0.555,
+   0,
+   -0.331,
+   0.548,
+   0.022,
+   0.329
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "note": "pads of blank forms (telegram blanks)",
+  "bytes": 96028
+ },
+ "stationery": {
+  "file": "models/interiors/stationery.glb",
+  "source": "https://polyhaven.com/a/stationery_supplies",
+  "name": "Stationery Supplies",
+  "tris": 4412,
+  "bounds": [
+   -0.163,
+   -0.074,
+   -0.042,
+   0.139,
+   0.091,
+   0.042
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "note": "pens, clips and pads on a clerk desk",
+  "bytes": 276252
+ },
+ "stapler": {
+  "file": "models/interiors/stapler.glb",
+  "source": "https://polyhaven.com/a/vintage_stapler",
+  "name": "Vintage Stapler",
+  "tris": 4370,
+  "bounds": [
+   -0.098,
+   -0.013,
+   -0.024,
+   0.11,
+   0.082,
+   0.024
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Mateusz Sadek"
+  ],
+  "note": "desk stapler",
+  "bytes": 330372
+ },
+ "display_shelves": {
+  "file": "models/interiors/display_shelves.glb",
+  "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+  "name": "Wooden Display Shelves 01",
+  "tris": 3174,
+  "bounds": [
+   -0.186,
+   0,
+   -0.539,
+   0.186,
+   1.557,
+   0.539
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "wooden display shelving (showroom, shop)",
+  "bytes": 213496
+ },
+ "wooden_drawer": {
+  "file": "models/interiors/wooden_drawer.glb",
+  "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "name": "Vintage Wooden Drawer 01",
+  "tris": 5184,
+  "bounds": [
+   -0.858,
+   -0.001,
+   -0.44,
+   0.858,
+   1.09,
+   0.567
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "note": "small chest of drawers (form cabinet)",
+  "bytes": 369936
+ },
+ "toy_duck": {
+  "file": "models/interiors/toy_duck.glb",
+  "source": "https://polyhaven.com/a/rubber_duck_toy",
+  "name": "Rubber Duck Toy",
+  "tris": 4288,
+  "bounds": [
+   -0.107,
+   0,
+   -0.146,
+   0.107,
+   0.285,
+   0.154
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Plat251"
+  ],
+  "note": "rubber duck (toy showroom)",
+  "bytes": 161920
+ },
+ "toy_elephant": {
+  "file": "models/interiors/toy_elephant.glb",
+  "source": "https://polyhaven.com/a/carved_wooden_elephant",
+  "name": "Carved Wooden Elephant",
+  "tris": 2752,
+  "bounds": [
+   -0.062,
+   -0.001,
+   -0.025,
+   0.048,
+   0.096,
+   0.033
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Greg Zaal"
+  ],
+  "note": "carved wooden elephant (toy showroom)",
+  "bytes": 211056
+ },
+ "baseball": {
+  "file": "models/interiors/baseball.glb",
+  "source": "https://polyhaven.com/a/baseball_01",
+  "name": "Baseball 01",
+  "tris": 2712,
+  "bounds": [
+   -0.037,
+   -0.038,
+   -0.038,
+   0.037,
+   0.038,
+   0.038
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "note": "baseball (sporting toys)",
+  "bytes": 501652
+ },
+ "baseball_bat": {
+  "file": "models/interiors/baseball_bat.glb",
+  "source": "https://polyhaven.com/a/baseball_bat",
+  "name": "Baseball Bat",
+  "tris": 2672,
+  "bounds": [
+   -0.032,
+   -0.254,
+   -0.032,
+   0.032,
+   0.659,
+   0.031
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Enrique Martín"
+  ],
+  "note": "baseball bat (sporting toys)",
+  "bytes": 187168
+ },
+ "football": {
+  "file": "models/interiors/football.glb",
+  "source": "https://polyhaven.com/a/american_football",
+  "name": "American Football",
+  "tris": 4480,
+  "bounds": [
+   -0.226,
+   -0.129,
+   -0.13,
+   0.227,
+   0.126,
+   0.126
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Riley Queen"
+  ],
+  "note": "football (sporting toys)",
+  "bytes": 334624
+ },
+ "ukulele": {
+  "file": "models/interiors/ukulele.glb",
+  "source": "https://polyhaven.com/a/Ukulele_01",
+  "name": "Ukulele 01",
+  "tris": 8912,
+  "bounds": [
+   -0.089,
+   0,
+   -0.022,
+   0.089,
+   0.527,
+   0.029
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Joseph Burgan"
+  ],
+  "note": "ukulele (toy and novelty showroom)",
+  "bytes": 469140
+ },
+ "picture_frame": {
+  "file": "models/interiors/picture_frame.glb",
+  "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+  "name": "Fancy Picture Frame 01",
+  "tris": 938,
+  "bounds": [
+   -0.302,
+   -0.232,
+   0.002,
+   0.302,
+   0.232,
+   0.022
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "note": "gilt picture frame",
+  "bytes": 212828
+ },
+ "magnifier": {
+  "file": "models/interiors/magnifier.glb",
+  "source": "https://polyhaven.com/a/magnifying_glass_01",
+  "name": "Magnifying Glass 01",
+  "tris": 7240,
+  "bounds": [
+   -0.066,
+   0,
+   -0.013,
+   0.066,
+   0.272,
+   0.013
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "Nazar Borodavka"
+  ],
+  "note": "magnifying glass on a desk",
+  "bytes": 269180
+ },
+ "clipboard": {
+  "file": "models/interiors/clipboard.glb",
+  "source": "https://polyhaven.com/a/clipboard",
+  "name": "Clipboard",
+  "tris": 6176,
+  "bounds": [
+   -0.114,
+   -0.003,
+   -0.178,
+   0.114,
+   0.039,
+   0.159
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "ProgrammerOnCoffee"
+  ],
+  "note": "clipboard with papers",
+  "bytes": 293484
+ },
+ "postcards": {
+  "file": "models/interiors/postcards.glb",
+  "source": "https://polyhaven.com/a/postcard_set_01",
+  "name": "Postcard Set 01",
+  "tris": 2720,
+  "bounds": [
+   -0.083,
+   -0.272,
+   0.22,
+   0.593,
+   0.273,
+   0.22
+  ],
+  "licence": "CC0-1.0",
+  "authors": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "note": "postcards in a rack (newsstand, cigar store)",
+  "bytes": 209420
  }
 }

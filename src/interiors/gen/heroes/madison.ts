@@ -1,0 +1,271 @@
+/**
+ * Madison Square slice heroes (docs/plans/exteriors_slice.md; src/interiors/slice.ts lays them on the exteriors team's
+ * shop bays, so the glass and doors of their hero facades open onto these rooms):
+ *  - interior.mad_telegraph: the telegraph office on the ground floor of 186 Fifth Ave (1884), the corner room under the
+ *    Western Union Building, which is also the building's lobby (the office stair and elevator at the back). A public
+ *    counter with brass grilles, slant-top writing stands with blank forms, a wall map, teleprinters behind the counter,
+ *    fluorescent tubes added in the 1960s under the old plaster ceiling.
+ *  - interior.mad_toy_center: the lobby of 200 Fifth Ave, by 1974 the International Toy Center: marble and bronze,
+ *    a lit directory of showrooms, two elevator banks, vitrines of the season's toys, a guard's desk.
+ *  - interior.mad_prow_cigar: the cigar store in the Flatiron's prow: a wedge of a room, glass cases of cigars round
+ *    the walls, cigarette racks, a magazine rack, a tin ceiling.
+ * Sign names from narrative (content/brands.json): Western Reunion, International Toy Center, Unanimous Cigar Stores.
+ */
+import { M, tint, type Mat } from '../../kit/materials';
+import type { Kit } from '../../kit/Kit';
+import * as P from '../../kit/props';
+import * as D from '../../kit/dress';
+import * as C from '../../kit/civic';
+import { type GenCtx, WALL_T } from '../common';
+import { facadeOpenings } from '../../facade';
+import { streetWindows } from '../vertical';
+import { sliceUnit, bayEdges, SLICE } from '../../slice';
+import { wornLane } from './pennDress';
+import * as SL from '../../kit/slice';
+import { pbox as pbox2 } from '../../kit/props';
+
+type V2 = [number, number];
+/** The street front of a slice unit: the bay openings, glazing, transom, the street door and its portal. */
+function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat) {
+  const { k, unit: u } = c;
+  const fo = facadeOpenings(u, c.b.year, c.b.fh);
+  k.wall(0, WALL_T, u.w, WALL_T, 0, H, wall, 1, fo.map((q) => ({ s0: q.s0, s1: q.s1, y0: q.y0, y1: Math.min(q.y1, H - 0.05) })));
+  for (const q of fo) if (q.y0 > 0.2) { k.box(q.s0, q.y0 - 0.06, 0, q.s1, q.y0, WALL_T + 0.08, tint(M.marble, '#8a7a66'), { occlude: false }); }   // sills
+  const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
+  if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
+  streetWindows(k, cell, fo, H);
+  k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
+  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
+  return fo;
+}
+/** World -> unit-local (x along the frontage, z inward). */
+function local(c: GenCtx, p: V2): V2 { const u = c.unit, dx = p[0] - u.ox, dz = p[1] - u.oz; return [dx * u.ux + dz * u.uz, dx * u.nx + dz * u.nz]; }
+/** The side glass of a corner slice unit (its `sees` bays on another hero face): per bay, the clear span in unit-local
+ *  coordinates [a, b] along that face line, plus the face line's ends clipped to the room. */
+function seesBays(c: GenCtx): { a: V2; b: V2 }[] {
+  const sl = sliceUnit(c.unit); if (!sl) return [];
+  const h = SLICE[sl.hero], out: { a: V2; b: V2 }[] = [];
+  for (const s of sl.def.sees ?? []) {
+    const f = h.faces[s.face], e = bayEdges(f), L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L;
+    for (let i = s.from; i <= s.to; i++) { const s0 = e[i] + 0.275, s1 = e[i + 1] - 0.275; out.push({ a: local(c, [f.a[0] + tx * s0, f.a[1] + tz * s0]), b: local(c, [f.a[0] + tx * s1, f.a[1] + tz * s1]) }); }
+  }
+  return out;
+}
+/** A glazed wall along one side of a room with street portals in it (the side windows of a corner shop). */
+function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays: { a: V2; b: V2 }[], top: number) {
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L;
+  const sOf = (p: V2) => (p[0] - A[0]) * tx + (p[1] - A[1]) * tz;
+  const ops = bays.map((q) => { const s0 = Math.min(sOf(q.a), sOf(q.b)), s1 = Math.max(sOf(q.a), sOf(q.b)); return { s0: Math.max(0.05, s0), s1: Math.min(L - 0.05, s1), y0: 0.55, y1: top }; }).filter((q) => q.s1 - q.s0 > 0.4);
+  k.wall(A[0], A[1], B[0], B[1], 0, H, mat, 1, ops, { collide: true });
+  for (const q of ops) {
+    const P0: V2 = [A[0] + tx * q.s0, A[1] + tz * q.s0], P1: V2 = [A[0] + tx * q.s1, A[1] + tz * q.s1];
+    k.portal(cell, -1, [[P0[0], q.y0, P0[1]], [P1[0], q.y0, P1[1]], [P1[0], q.y1, P1[1]], [P0[0], q.y1, P0[1]]]);
+    k.quad([P0[0], q.y0, P0[1]], [P1[0] - P0[0], 0, P1[1] - P0[1]], [0, q.y1 - q.y0, 0], [-tz, 0, tx], M.glass, { glass: true });
+    k.obox((P0[0] + P1[0]) / 2 - tz * 0.06, q.y0 - 0.025, (P0[1] + P1[1]) / 2 + tx * 0.06, (q.s1 - q.s0) / 2 + 0.02, 0.025, 0.08, Math.atan2(-tz, tx), tint(M.marble, '#8a7a66'), { occlude: false });   // the sill, along the wall
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ the telegraph office
+const OAK = tint(M.wood, '#7a5230'), BRASS = tint(M.chrome, '#a8884a'), CREAM = tint(M.plasterCream, '#d8ccb0');
+export function genTelegraph(c: GenCtx) {
+  const { k, unit: u, r } = c;
+  const W = u.w, D0 = Math.min(u.d, 11.66), H = 4.4, x1 = W - 0.12;
+  const cell = k.cell('interior.mad_telegraph', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.5, 0.9);
+  const FLOOR = { ...tint(M.terrazzo, '#8e8270'), wear: 0.55 } as Mat;
+  k.floor(0, WALL_T, W, D0, 0, FLOOR); k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#cfc3a8'));
+  sliceFront(c, cell, H, CREAM, BRASS);
+  // the 23rd St side: the corner room's side windows (exteriors' bays 0-2 on 23rd, clear glass)
+  const sb = seesBays(c);
+  sideGlass(k, cell, [0.05, D0], [0.05, WALL_T], H, CREAM, sb.map((q) => ({ a: q.a, b: q.b })), Math.min(H - 0.3, 3.6));
+  k.wall(x1, WALL_T, x1, D0, 0, H, CREAM, 1, [], { collide: true });
+  k.wall(x1, D0, 0.05, D0, 0, H, CREAM, 1, [{ s0: 0.6, s1: 2.0, y0: 0, y1: 2.3 }], { collide: true });
+  // a dark oak dado all round, a picture rail, a plaster cornice
+  for (const [ax, az, bx, bz, nx, nz] of [[x1, WALL_T, x1, D0, -1, 0], [x1, D0, 0.05, D0, 0, -1]] as number[][]) {
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, 0], [0.03, 0], [0.03, 1.1], [0.05, 1.12], [0.05, 1.16], [0, 1.18]], OAK);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, H - 0.4], [0.12, H - 0.3], [0.2, H - 0.12], [0.2, H], [0, H]], CREAM);
+  }
+  // the public counter across the room: oak front in fielded panels, a marble top, brass grilles with three windows
+  const cz = 6.2, cx0 = 1.2, cx1 = W - 0.6, cl = cx1 - cx0;
+  P.counter(k, { x: cx0, z: cz, yaw: 0 }, cl, { h: 1.05, d: 0.7, top: tint(M.marble, '#b8ab94'), front: OAK, kick: tint(M.black, '#1a1612') });
+  for (let x = cx0 + 0.1; x < cx1 - 0.1; x += 0.6) k.box(x, 0.2, cz - 0.015, x + 0.4, 0.85, cz, tint(OAK, '#6a4428'), { occlude: false });   // panels
+  const wins = [cx0 + cl * 0.2, cx0 + cl * 0.5, cx0 + cl * 0.8];
+  for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.42 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4); k.box(x - 0.008, inWin ? 1.85 : 1.05, cz + 0.08, x + 0.008, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // grille bars
+  k.box(cx0, 2.3, cz + 0.05, cx1, 2.42, cz + 0.12, BRASS, { occlude: false });
+  for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
+  ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });
+  k.artSlot('sign', W / 2, 3.35, D0 - 0.02, 3.6, 0.5, 0, -1, undefined, undefined, 'int.mad.telegraph_sign'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'WESTERN REUNION · TELEGRAMS · MONEY ORDERS'; }
+  // behind the counter: two steel desks (typewriter, forms, stapler, an ashtray), the teleprinters in a row on their stands
+  // with the day's traffic rising off the platens, the clerk's coat on the rack in the corner
+  for (let q = 0; q < 2; q++) {
+    const x = cx0 + cl * (0.27 + q * 0.46), z = cz + 1.75;
+    k.model('steel_desk', x, 0, z, Math.PI); k.collider({ c: [x, 0.4, z], h: [1.0, 0.4, 0.47], yaw: 0, cover: true });
+    k.glassContacts.push([x - 1.0, 0, z - 0.47, x + 1.0, 0.79, z + 0.47]);   // the model's top carries the desk things (validator support)
+    D.typewriter(k, x - 0.35, 0.79, z - 0.05, Math.PI);
+    if (!k.low) { k.model('stationery', x + 0.45, 0.79, z + 0.1, Math.PI + 0.3); k.model('stapler', x + 0.75, 0.79, z - 0.15, Math.PI - 0.5); k.model('clipboard', x + 0.2, 0.79, z - 0.2, Math.PI + 0.2); SL.ashtray(k, x - 0.8, 0.79, z + 0.15); D.paperStacks(k, x + 0.55, 0.79, z - 0.15, 2); }
+    P.chair(k, { x: x - 0.2, z: z + 0.75, yaw: Math.PI }, tint(M.steel, '#5a6058'), M.vinylBrown);
+    k.slot('clerk', x + 0.2, 0, z - 0.85, Math.PI, { hours: ['08:00', '22:00'] });
+  }
+  for (let q = 0; q < 3; q++) SL.teleprinter(k, { x: cx0 + 0.9 + q * 1.5, z: cz + 3.85, yaw: 0 });
+  P.coatRack(k, x1 - 0.5, D0 - 1.5); D.hangingCoat(k, x1 - 0.38, 1.6, D0 - 1.5, Math.PI / 2, { mat: tint(M.fabricCamel, '#6a5a44') });
+  k.box(x1 - 0.42, 0.9, cz + 1.2, x1 - 0.02, 2.4, cz + 3.0, tint(OAK, '#5a3a20'), { collide: true });   // pigeonholes
+  if (!k.low) for (let y = 1.05; y < 2.3; y += 0.18) k.box(x1 - 0.43, y, cz + 1.2, x1 - 0.42, y + 0.012, cz + 3.0, tint(OAK, '#3a2410'), { occlude: false });
+  // the customers' side: slant-top writing stands with blank forms and a chained pen, a bench, the wall map, a clock
+  for (const sx of [0.9, 3.7]) SL.writingStand(k, { x: sx, z: 2.75, yaw: 0 }, 1.8, OAK);
+  SL.standAshtray(k, 3.25, 3.0); SL.standAshtray(k, 0.55, 5.9);
+  k.model('cash_register', wins[1] - 0.1, 1.05, cz + 0.42, Math.PI);
+  if (!k.low) { SL.ashtray(k, wins[0] + 0.3, 1.05, cz - 0.05); k.model('notepads', wins[0] - 0.2, 1.05, cz - 0.08, 0.1, 0.2); k.model('notepads', wins[2] - 0.2, 1.05, cz - 0.08, -0.1, 0.2); }
+  P.bench(k, { x: 0.45, z: 3.6, yaw: Math.PI / 2 }, 2.0, OAK);
+  if (!k.low) D.paperStacks(k, 0.45, 0.47, 4.2, 1);   // a left newspaper
+  k.artSlot('poster', x1 - 0.02, 2.2, 3.4, 2.2, 1.4, -1, 0, undefined, undefined, 'int.mad.telegraph_map'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAMS · CABLEGRAMS · MONEY ORDERS'; }
+  k.model('wall_clock', x1 - 0.01, 3.65, 3.4, -Math.PI / 2, 1.7);   // over the map
+  // the building's lobby at the back corner: a door to the office stair and an elevator with its dial, a directory
+  P.elevatorDoors(k, { x: 1.3, z: D0 - 0.02, yaw: Math.PI }, 1.1, 2.2, BRASS);
+  SL.elevatorDial(k, 1.3, 2.62, D0 - 0.02, 0, -1, 4, 7);
+  D.letterBoard(k, { x: 3.2, z: D0 - 0.03, yaw: Math.PI }, 0.9, 1.2, 1.5);
+  // light: two rows of fluorescent tubes on the old ceiling, the counter's green-shaded lamps
+  for (let z = 2.0; z < D0 - 0.8; z += 2.4) for (const x of [W * 0.3, W * 0.7]) P.fluorescent(k, x, z, H, 1.22, 2.2, Math.PI / 2, r.chance(0.12) ? 1 : 0);
+  if (!k.low) for (const w of wins) C.bankersLamp(k, w + 0.3, cz + 0.5, 1.05, 0.6);
+  P.trashCan(k, 2.95, 2.2);
+  if (!k.low) { wornLane(k, W / 2 + 0.6, WALL_T + 0.3, W / 2, cz - 0.6, 1.6, 0); wornLane(k, 1.0, cz - 0.6, W - 1.0, cz - 0.6, 1.0, 0); }
+  for (const x of [1.4, 3.9, 6.4]) k.slot('customer', x, 0, cz - 0.7, 0, { hours: ['08:00', '22:00'] });
+}
+
+// ------------------------------------------------------------------------------------------------ the Toy Center lobby
+const MARB = tint(M.marble, '#cbbfa8'), MARB_DK = tint(M.marble, '#6e6252', { p: 3 }), BRONZE = tint(M.chrome, '#7a6038');
+export function genToyCenter(c: GenCtx) {
+  const { k, unit: u, r } = c;
+  const W = u.w, D0 = Math.min(u.d, 18), H = 5.0, x0 = 0.12, x1 = W - 0.12;
+  const cell = k.cell('interior.mad_toy_center', [x0, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.5, 0.9);
+  k.floor(0, WALL_T, W, D0, 0, { ...tint(M.terrazzo, '#a49884'), wear: 0.4 } as Mat);
+  k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#d8ccb4'));
+  sliceFront(c, cell, H, MARB, BRONZE);
+  k.room(x0, WALL_T, x1, D0, 0, H, { floor: null, wall: MARB, ceiling: null }, {}, { collide: true, skip: ['z0'] });
+  // dark marble base and a bronze band, pilasters, a coffered ceiling
+  for (const [ax, az, bx, bz, nx, nz] of [[x0, D0, x0, WALL_T, 1, 0], [x1, WALL_T, x1, D0, -1, 0], [x1, D0, x0, D0, 0, -1]] as number[][]) {
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, 0], [0.04, 0], [0.04, 1.0], [0, 1.02]], MARB_DK);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, 2.9], [0.03, 2.9], [0.03, 2.98], [0, 2.98]], BRONZE);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, H - 0.5], [0.15, H - 0.38], [0.25, H - 0.15], [0.25, H], [0, H]], tint(M.plasterCream, '#e0d4bc'));
+  }
+  for (let x = x0 + 2; x < x1 - 1; x += 2.4) for (let z = WALL_T + 2; z < D0 - 1; z += 2.4) k.box(x - 0.12, H - 0.35, WALL_T + 0.6, x + 0.12, H, D0 - 0.6, tint(M.plasterCream, '#d0c4ac'), { occlude: false });
+  // the elevator banks: three cars a side in bronze frames, call buttons, floor dials
+  for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) {
+    const z = 7.0 + q * 2.4;
+    P.elevatorDoors(k, { x: sx, z, yaw: nx > 0 ? -Math.PI / 2 : Math.PI / 2 }, 1.1, 2.3, BRONZE);
+  }
+  // the directory of showrooms at the back, lit, on a bronze stand; the guard's desk; the bridge sign
+  k.box(W / 2 - 1.3, 0, D0 - 0.25, W / 2 + 1.3, 3.0, D0 - 0.05, BRONZE, { collide: true });
+  k.artSlot('sign', W / 2, 1.75, D0 - 0.26, 2.3, 2.3, 0, -1, undefined, undefined, 'int.mad.toy_directory'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'INTERNATIONAL TOY CENTER · 200 FIFTH AVENUE'; }
+  k.light(W / 2, 2.0, D0 - 0.8, [1.0, 0.92, 0.78], 1.2, 'bulb');
+  k.artSlot('sign', W / 2, 3.6, D0 - 0.03, 4.8, 0.45, 0, -1, undefined, undefined, 'int.mad.toy_lobby_letters'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'INTERNATIONAL TOY CENTER'; }
+  C.pedestalDesk(k, { x: W / 2 + 2.6, z: 4.6, yaw: 0 }, 1.6, 0.7, tint(M.woodDark, '#4a3020'), { phone: true, lamp: true });
+  k.slot('guard', W / 2 + 2.6, 0, 5.3, Math.PI, { hours: ['07:00', '20:00'] });
+  // vitrines down the middle: the season's toys on stepped shelves under glass (tin robots, a train set, dolls, bears)
+  for (const z of [4.4, 9.4]) {
+    const vx = W / 2 - 1.1;
+    k.box(vx, 0, z, vx + 2.2, 0.8, z + 0.9, BRONZE, { collide: 'cover' });
+    k.box(vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, M.glass, { glass: true, occlude: false });
+    k.box(vx, 1.7, z, vx + 2.2, 1.74, z + 0.9, BRONZE, { occlude: false });
+    // the season's samples on two glass steps: tin robots and friction cars, boxed sets, a duck, a carved elephant, a ukulele
+    k.box(vx + 0.1, 0.8, z + 0.5, vx + 2.1, 1.0, z + 0.82, tint(M.paper, '#e8dcc0'), { occlude: false });   // the back step (a felt riser)
+    const second = z > 5;
+    if (!k.low) {
+      SL.tinRobot(k, vx + 0.3, 1.0, z + 0.66, 0.2, second ? '#c03020' : '#8a9aa8', 1.4); SL.tinRobot(k, vx + 0.55, 1.0, z + 0.64, -0.15, second ? '#3a6ab0' : '#c8a030', 1.2);
+      SL.tinCar(k, vx + 0.55, 0.8, z + 0.25, 0.3, second ? '#2a8a5a' : '#b02a2a'); SL.tinCar(k, vx + 1.25, 0.8, z + 0.22, -0.4, second ? '#d0a020' : '#2a5ab0');
+      SL.toyBox(k, { x: vx + 1.0, z: z + 0.56, yaw: 0 }, 0.34, 0.24, 0.12, second ? '#2a4a8a' : '#b02a20'); SL.toyBox(k, { x: vx + 1.45, z: z + 0.6, yaw: 0.15 }, 0.26, 0.18, 0.08, second ? '#e0a020' : '#3a7a3a');
+      if (second) { k.model('ukulele', vx + 1.9, 1.0, z + 0.7, 0.4); k.model('toy_elephant', vx + 0.95, 0.8, z + 0.25, 0.6, 1.4); k.model('baseball', vx + 1.7, 0.84, z + 0.25, 0); k.model('baseball', vx + 1.8, 0.84, z + 0.3, 1); }
+      else { k.model('toy_duck', vx + 1.85, 1.0, z + 0.66, -0.4, 0.45); k.model('football', vx + 1.75, 0.88, z + 0.25, 0.5, 0.6); }
+    }
+  }
+  // a tall bronze-and-glass wall case of sporting toys by the doors: bats racked upright, footballs, boxed sets on the shelves
+  { const wx = x1 - 0.5, z0 = WALL_T + 1.0;
+    k.box(wx, 0, z0, x1, 2.4, z0 + 1.6, BRONZE, { collide: true, faces: undefined });
+    k.box(wx - 0.01, 0.3, z0 + 0.05, wx, 2.3, z0 + 1.55, M.glass, { glass: true, occlude: false });
+    for (const y of [0.3, 1.05, 1.7]) k.box(wx + 0.02, y - 0.02, z0 + 0.05, x1 - 0.02, y, z0 + 1.55, tint(M.glass, '#c8d4d0'), { occlude: false });
+    if (!k.low) {
+      for (let q = 0; q < 4; q++) k.model('baseball_bat', wx + 0.22, 0.3 + 0.254, z0 + 0.2 + q * 0.1, 0.3 * q);
+      k.model('football', wx + 0.25, 1.05 + 0.13, z0 + 0.95, Math.PI / 2, 0.6); k.model('baseball', wx + 0.25, 1.09, z0 + 1.3, 0);
+      for (let q = 0; q < 3; q++) SL.toyBox(k, { x: x1 - 0.06, z: z0 + 0.25 + q * 0.42, yaw: -Math.PI / 2 }, 0.36, 0.26, 0.3, ['#8a2a20', '#2a5a8a', '#c89020'][q]);
+      SL.tinRobot(k, wx + 0.25, 1.7, z0 + 0.6, Math.PI / 2, '#a0a8b0', 1.6); SL.tinRobot(k, wx + 0.25, 1.7, z0 + 1.0, Math.PI / 2, '#c04030', 1.6);
+    } }
+  // life: the mail chute by the directory, floor dials over the cars, an ashtray stand by each bank, the guard's paper
+  SL.mailChute(k, W / 2 + 1.75, D0 - 0.02, 0, -1, H);
+  for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) SL.elevatorDial(k, sx, 2.66, 7.0 + q * 2.4, nx, 0, (q * 5 + 2) % 15, 15);
+  SL.standAshtray(k, x0 + 0.6, 12.5); SL.standAshtray(k, x1 - 0.6, 5.6);
+  if (!k.low) { D.paperStacks(k, W / 2 + 2.9, 0.774, 4.95, 1); SL.ashtray(k, W / 2 + 2.15, 0.774, 4.85); }
+  // bronze pendants, a rug runner from the doors, potted palms either side of the directory
+  for (let z = 3.0; z < D0 - 1.5; z += 4.0) C.globePendant(k, W / 2, z, H, 1.1, BRONZE, 1.6);
+  for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
+  if (!k.low) wornLane(k, W / 2, WALL_T + 0.3, W / 2, D0 - 1.0, 2.2, 0);
+  for (let q = 0; q < 4; q++) k.slot('commuter', r.range(1.5, W - 1.5), 0, r.range(3.0, D0 - 3.0), r.range(0, 6.28), { hours: ['08:00', '19:00'] });
+}
+
+// ------------------------------------------------------------------------------------------------ the prow cigar store
+const MAHOG = tint(M.woodDark, '#5a2e1c');
+export function genProwCigar(c: GenCtx) {
+  const { k } = c;
+  const H = 5.2;   // the tower's shop storey (exteriors: the nose reaches the tip; no cowcatcher)
+  // the wedge in unit-local coordinates: the Fifth Ave flank (the front, x 0..w), the rounded nose, the Broadway flank,
+  // and the back wall on the line where the tower's shops begin (world z = -10)
+  const P8 = SLICE.flatiron.faces[8], P33 = SLICE.flatiron.faces[33];
+  const nose: V2[] = []; for (let i = 1; i < 8; i++) { const a = Math.PI + (Math.PI * i) / 8; nose.push(local(c, [-2.3 + Math.cos(a), -15.2 + Math.sin(a)])); }
+  const fA = local(c, P8.b), fB = local(c, P8.a), bA = local(c, P33.b), bB = local(c, P33.a);   // front: fA (x 0) .. fB (tip side); Broadway: bA (tip) .. bB (back)
+  const ring: V2[] = [fA, fB, ...nose, bA, bB];
+  const flat: number[] = []; for (const p of ring) flat.push(p[0], p[1]);
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  const cell = k.cell('interior.mad_prow_cigar', [Math.min(...xs), 0, Math.min(...zs), Math.max(...xs), H, Math.max(...zs)], 0); k.fillOf(cell, 0.5, 0.9);
+  k.polyFloor(flat, 0, { ...tint(M.hexWhite, '#cfc6b0'), wear: 0.6 } as Mat);
+  // the tin ceiling: a fan from the ring to its centroid, facing down
+  const cxm = xs.reduce((a, b) => a + b, 0) / xs.length, czm = zs.reduce((a, b) => a + b, 0) / zs.length;
+  k.loft([ring.map((p) => [p[0], H, p[1]] as [number, number, number]), ring.map((p) => [cxm + (p[0] - cxm) * 0.01, H, czm + (p[1] - czm) * 0.01] as [number, number, number])], tint(M.tin, '#c8bca0'), { flip: true });
+  const WALLM = tint(M.plasterCream, '#cbbd9a');
+  sliceFront(c, cell, H, WALLM, MAHOG);
+  // the nose: solid masonry with a mahogany dado; the Broadway flank: the bay's clear glass (exteriors face 33)
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; if (i === 0 || i === ring.length - 2) continue; if (i >= 1 && i < 1 + nose.length) k.wall(a[0], a[1], b[0], b[1], 0, H, WALLM, 1, [], { collide: true }); }
+  sideGlass(k, cell, bA, bB, H, WALLM, seesBays(c), Math.min(H - 0.3, 3.4));
+  k.wall(bB[0], bB[1], fA[0], fA[1], 0, H, WALLM, 1, [], { collide: true });
+  // glass cases of cigars along the back wall and round the nose, the clerk behind them; cigarettes in a rack overhead
+  // the back wall (bB -> fA, the line where the tower's shops begin): a run of glass cigar cases a metre and a half out,
+  // facing the room, the clerk behind them and the cigarette and pipe-tobacco racks on the wall
+  const bl = Math.hypot(fA[0] - bB[0], fA[1] - bB[1]), dir: V2 = [(fA[0] - bB[0]) / bl, (fA[1] - bB[1]) / bl], inw: V2 = [-dir[1], dir[0]];
+  const inR = (inw[0] * (fB[0] - fA[0]) + inw[1] * (fB[1] - fA[1])) > 0 ? 1 : -1, iv: V2 = [inw[0] * inR, inw[1] * inR];
+  const fyaw = Math.atan2(dir[1], -dir[0]);   // local +x along fA -> bB, local +z toward the back wall (the room lies on inw: inR = 1)
+  const at = (along: number, out: number) => ({ x: fA[0] - dir[0] * along + iv[0] * out, z: fA[1] - dir[1] * along + iv[1] * out, yaw: fyaw });
+  const caseL = bl * 0.55;
+  P.displayCase(k, at(0.7, 1.7), caseL, { base: MAHOG });
+  // in the case: two rows of boxes on the paper, the front row open with lids swung up (labels to the customer)
+  { const n = Math.floor((caseL - 0.1) / 0.26);
+    for (let q = 0; q < n; q++) for (const [row, out] of [[0, 1.62], [1, 1.36]] as [number, number][]) {
+      if (k.low && (q + row) % 2) continue;
+      const [lab, fld] = SL.CIGAR_LABELS[(q * 2 + row) % SL.CIGAR_LABELS.length];
+      SL.cigarBox(k, at(0.75 + q * 0.26, out), row === 0 && q % 3 !== 2, lab, fld, 0.58);
+    } }
+  // the wall racks: boxes stacked on every shelf, a few standing open at eye level
+  P.shelves(k, at(0.95, 0.33), bl * 0.62, { h: 2.4, d: 0.3, levels: 6, goods: 'boxes', fill: 0, mat: MAHOG });
+  { const n = Math.floor((bl * 0.62 - 0.1) / 0.25);
+    for (let l = 1; l < 6; l++) { const y = 0.12 + (l * (2.4 - 0.25)) / 6; for (let q = 0; q < n; q++) {
+      if (k.low && q % 2) continue;
+      const [lab, fld] = SL.CIGAR_LABELS[(q + l * 3) % SL.CIGAR_LABELS.length], open = l === 3 && q % 3 === 1, stack = open ? 1 : 1 + ((q * 7 + l) % 3);
+      for (let h = 0; h < stack; h++) SL.cigarBox(k, at(1.0 + q * 0.25, 0.29), open && h === stack - 1, lab, fld, y + h * 0.059);
+    } } }
+  // the humidor in the nose: a mahogany cabinet glazed toward the room, boxes on its shelves; a magazine rack by the door
+  const tip = nose[3];
+  k.box(tip[0] - 1.1, 0, tip[1] - 0.25, tip[0] - 0.5, 2.1, tip[1] + 0.25, MAHOG, { collide: true });
+  k.box(tip[0] - 1.08, 0.5, tip[1] + 0.25, tip[0] - 0.52, 1.95, tip[1] + 0.26, M.glass, { glass: true, occlude: false });
+  for (const y of [0.5, 0.95, 1.4]) { k.box(tip[0] - 1.06, y, tip[1] + 0.2, tip[0] - 0.54, y + 0.02, tip[1] + 0.25, MAHOG, { occlude: false }); if (!k.low) for (let q = 0; q < 2; q++) { const [lab, fld] = SL.CIGAR_LABELS[(q + y * 10) % SL.CIGAR_LABELS.length | 0]; SL.cigarBox(k, { x: tip[0] - 1.04 + q * 0.25 + 0.22, z: tip[1] + 0.22, yaw: Math.PI }, q === 1, lab, fld, y + 0.02); } }
+  const rack = { x: fB[0] - 0.4, z: 0.6, yaw: Math.PI };
+  P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', fill: 0, mat: tint(M.steel, '#5a5a52') });
+  if (!k.low) for (let l = 0; l < 4; l++) { const y = 0.12 + (l * (1.6 - 0.25)) / 4; for (let q = 0; q < 5; q++) { const [wx, wz] = [rack.x - 0.12 - q * 0.27, rack.z - 0.2]; k.box(wx - 0.11, y, wz - 0.01, wx + 0.11, y + 0.29, wz + 0.005, tint(M.paper, ['#b02a20', '#e0d8c0', '#2a4a7a', '#d8a020', '#3a6a3a', '#7a2a5a'][(q + l * 2) % 6]), { occlude: false }); k.box(wx - 0.09, y + 0.2, wz - 0.012, wx + 0.09, y + 0.26, wz - 0.01, tint(M.paper, '#f0e8d0'), { occlude: false }); } }   // magazines, covers out
+  if (!k.low) D.paperStacks(k, rack.x - 0.7, 0.0, rack.z - 0.15, 2);   // the evening papers on the floor by the rack
+  // on the counter: the register, a table lighter and a cutter for the customers, a dish of matchbooks, packs in a dispenser
+  { const r1 = at(caseL * 0.82 + 0.7, 1.32), l1 = at(0.95, 1.55), c1 = at(1.25, 1.55);
+    k.model('cash_register', r1.x, 1.0, r1.z, fyaw + Math.PI);
+    k.model('lighter', l1.x, 1.0, l1.z, fyaw + 0.5, 1.6);
+    pbox2(k, c1, 0, 1.0, 0, 0.07, 1.06, 0.05, M.chrome);
+    if (!k.low) for (let q = 0; q < 5; q++) { const p2 = at(1.6 + q * 0.09, 1.6); pbox2(k, p2, -0.028, 1.0, -0.011, 0.028, 1.088, 0.011, tint(M.paper, ['#b02a20', '#f0e8d8', '#2a6a3a', '#d8b040', '#1a3a7a'][q]), { occlude: false }); pbox2(k, p2, -0.029, 1.06, -0.012, 0.029, 1.075, 0.012, tint(M.paper, '#f4ecd8'), { occlude: false }); }   // packs (no real brands: plain liveries)
+    SL.ashtray(k, at(2.1, 1.55).x, 1.0, at(2.1, 1.55).z); }
+  k.model('postcards', fA[0] + 0.02, 1.4, fA[1] + 1.4, Math.PI / 2);
+  { const p = at(bl * 0.4, 0.04); k.artSlot('sign', p.x, 3.3, p.z, 2.6, 0.4, iv[0], iv[1], undefined, undefined, 'int.mad.prow_cigar_sign'); } { const a = k.art[k.art.length - 1]; if (a) a.text = 'UNANIMOUS CIGAR STORES'; }
+  { const p = at(caseL * 0.5 + 0.7, 1.0); k.slot('clerk', p.x, 0, p.z, Math.atan2(iv[0], iv[1]), { hours: ['06:00', '23:00'] }); }
+  P.pendant(k, cxm, czm, H, 0.9, 2.0); P.pendant(k, (cxm + tip[0]) / 2, (czm + tip[1]) / 2, H, 0.9, 1.6);
+  P.wallClock(k, fA[0] + 0.6, 3.0, fA[1] + 0.32, 0, 1);
+}
