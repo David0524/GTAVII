@@ -71,7 +71,7 @@ import { PostFX, postUniforms } from './render/PostFX';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
-import { shopDoors, nearestDoor, type ShopDoor } from './engine/ShopDoors';
+import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
 import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture } from './vehicles';
 
@@ -707,6 +707,7 @@ async function main() {
   const SHOPS_JSON = (Object.values(import.meta.glob('/content/shops.json', { eager: true, import: 'default' }))[0] as { shops?: { id: string; biz?: string; at?: string; name?: string }[] } | undefined)?.shops ?? [];
   const BIZ_JSON = Object.values(import.meta.glob('/content/businesses.json', { eager: true, import: 'default' }))[0] as { businesses?: { id: string; name?: string; where?: string }[] } | { id: string; name?: string; where?: string }[] | undefined;
   let shopDoorList: ShopDoor[] | null = null, shopSpot: ShopDoor | null = null;
+  const SHOP_NAME = new Map(SHOPS_JSON.map((s) => [s.id, s.name ?? (Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? []).find((b) => b.id === s.biz)?.name ?? '']).filter(([, n]) => n) as [string, string][]);
   const doorsOfShops = () => {
     if (shopDoorList || !missions) return shopDoorList ?? [];
     const r = shopDoors(SHOPS_JSON, Array.isArray(BIZ_JSON) ? BIZ_JSON : BIZ_JSON?.businesses ?? [], (ref) => missions!.resolve(ref));
@@ -863,7 +864,7 @@ async function main() {
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
@@ -1193,8 +1194,10 @@ async function main() {
           if (home !== restAtHome) { restAtHome = home; gp?.g.setContext({ atHome: home }); }
           if (!elevPrompt && ins && !restBusy) { restSpot = nearestRest(mk, player.pos, home); if (restSpot) elevPrompt = restSpot.kind === 'bed' ? 'Sleep' : 'Wait'; }
           // a shop's door on foot, out of a job's way (board 16): "Go in" opens its counter (shops.json, all 11)
-          shopSpot = !elevPrompt && !inCar && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
-          if (shopSpot) elevPrompt = `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
+          // inside: interiors' keyed counter (96a3dd62) at 2 m opens it ("Shop"); outside, the door from the address
+          const ctr = !elevPrompt && !inCar && !missions?.active && ins ? nearestCounter(mk as never, player.pos) : null;
+          shopSpot = ctr?.shop ? { id: ctr.shop, name: SHOP_NAME.get(ctr.shop) ?? ctr.name ?? 'Counter', x: ctr.x, z: ctr.z } : !elevPrompt && !inCar && !ins && !missions?.active ? nearestDoor(doorsOfShops(), player.pos.x, player.pos.z) : null;
+          if (shopSpot) elevPrompt = ctr ? 'Shop' : `Go in · ${shopSpot.name.replace(/ \(.*\)$/, '')}`;
         }
         if (elevPrompt) carPrompt = null;
       }

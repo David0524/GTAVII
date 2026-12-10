@@ -23,3 +23,16 @@ test('shop doors: every shop in narrative\'s shops.json has an address to resolv
   assert.deepEqual(missing, [], `shops with no address: ${missing.join(', ')}`);
   assert.equal(doors.length, shops.length);
 });
+
+test('shop counters: the nearest keyed counter marker within 2 m on the same floor; unkeyed and other markers ignored', async () => {
+  const { nearestCounter } = await import('../src/engine/ShopDoors');
+  const mk = [
+    { type: 'shop', x: 0, y: 0, z: 0, shop: 'shop.penn_coffee', name: 'concourse coffee shop' },
+    { type: 'shop', x: 1, y: 0, z: 0, name: 'counter' }, // a generic counter with no shop id yet
+    { type: 'bed', x: 0.5, y: 0, z: 0, shop: 'nope' },
+    { type: 'service', x: 0, y: 4, z: 0, shop: 'shop.upstairs' },
+  ];
+  assert.equal(nearestCounter(mk, { x: 0.9, y: 0, z: 0 })?.shop, 'shop.penn_coffee');
+  assert.equal(nearestCounter(mk, { x: 0, y: 4, z: 0.5 })?.shop, 'shop.upstairs');
+  assert.equal(nearestCounter(mk, { x: 5, y: 0, z: 0 }), null);
+});
