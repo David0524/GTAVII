@@ -227,7 +227,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     },
     loadAmbientClips() {
       ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
-        .then((buf) => { const before = new Set(anims.byName.keys()); anims.addContainer(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
+        .then(async (buf) => { const before = new Set(anims.byName.keys()); await anims.addContainerAsync(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
       return ambientP;
     },
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },
