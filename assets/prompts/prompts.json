@@ -21,7 +21,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -42,7 +42,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -63,7 +63,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -84,7 +84,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -105,7 +105,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -126,7 +126,7 @@
         "1974-plausible materials only"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -146,7 +146,7 @@
         "1974 materials"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -167,7 +167,7 @@
         "banner fills the frame"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -187,7 +187,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -198,7 +198,7 @@
       "aspect": "1:1",
       "size": "1024×1024",
       "sizeFinal": true,
-      "prompt": "Create a flat emblem: a red starburst sale tag (eight short blunt points, like a 1970s price ticket) with a small white circle at its centre, printed on cream card. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
+      "prompt": "Create a flat emblem: a red department-store price ticket, a plain rectangle with one end cut into a blunt arrow point and a small round punched hole near that point, a thin cream border inside the edge, printed on cream card. No rays, no points around a centre, nothing radial. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
       "text": null,
       "textPolicy": "none",
       "accept": [
@@ -231,7 +231,7 @@
         "transparent or flat pure-white background"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -253,7 +253,7 @@
         "transparent or flat pure-white background"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -274,7 +274,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -296,7 +296,7 @@
         "clean black background"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -317,7 +317,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -338,7 +338,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -359,7 +359,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -380,7 +380,7 @@
         "frontal and evenly lit"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -402,7 +402,7 @@
         "clean black background"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -424,7 +424,7 @@
         "letter rows empty"
       ],
       "priority": 1,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -444,7 +444,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -464,7 +464,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -485,7 +485,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -506,7 +506,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -527,7 +527,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -548,7 +548,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -569,7 +569,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -590,7 +590,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -611,7 +611,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -632,7 +632,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -653,7 +653,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -674,7 +674,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -695,7 +695,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -716,7 +716,7 @@
         "no real brand or logo",
         "1974-plausible materials only"
       ],
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -737,7 +737,7 @@
         "no real brand or logo",
         "1974-plausible materials only"
       ],
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -758,7 +758,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -779,7 +779,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -800,7 +800,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -821,7 +821,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -842,7 +842,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -863,7 +863,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -884,7 +884,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -905,7 +905,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -926,7 +926,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -947,7 +947,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -968,7 +968,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -989,7 +989,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1010,7 +1010,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1031,7 +1031,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1052,7 +1052,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1073,7 +1073,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1093,7 +1093,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1113,7 +1113,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1133,7 +1133,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1153,7 +1153,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1172,7 +1172,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1193,7 +1193,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1213,7 +1213,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1232,7 +1232,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1251,7 +1251,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1271,7 +1271,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1290,7 +1290,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1309,7 +1309,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1328,7 +1328,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1347,7 +1347,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1366,7 +1366,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1385,7 +1385,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1404,7 +1404,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1423,7 +1423,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1443,7 +1443,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1463,7 +1463,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1483,7 +1483,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1502,7 +1502,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1521,7 +1521,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1540,7 +1540,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1559,7 +1559,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1578,7 +1578,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1597,7 +1597,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1619,7 +1619,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1640,7 +1640,7 @@
         "no real brand or logo"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1682,7 +1682,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1703,7 +1703,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1723,7 +1723,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1743,7 +1743,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1765,7 +1765,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1785,7 +1785,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1805,7 +1805,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1825,7 +1825,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1846,7 +1846,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1866,7 +1866,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1886,7 +1886,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1906,7 +1906,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1926,7 +1926,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1946,7 +1946,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1967,7 +1967,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -1987,7 +1987,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2008,7 +2008,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2028,7 +2028,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2069,7 +2069,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2090,7 +2090,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2111,7 +2111,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2132,7 +2132,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2153,7 +2153,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2174,7 +2174,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2195,7 +2195,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2216,7 +2216,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2237,7 +2237,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2258,7 +2258,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2279,7 +2279,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2300,7 +2300,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2321,7 +2321,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2342,7 +2342,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2363,7 +2363,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2384,7 +2384,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2404,7 +2404,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2426,7 +2426,7 @@
         "the person reads as an invented adult, front-on, against a height chart"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2448,7 +2448,7 @@
         "the person reads as an invented adult, front-on, against a height chart"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2470,7 +2470,7 @@
         "the person reads as an invented adult, front-on, against a height chart"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2492,7 +2492,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2513,7 +2513,7 @@
         "1974-plausible materials only"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2524,7 +2524,7 @@
       "aspect": "1:1",
       "size": "1024×1024",
       "sizeFinal": true,
-      "prompt": "Create a flat airline emblem: a globe drawn as crossed curved meridian bands with a single swept wing crossing it diagonally, deep sky blue and white, 1970s jet-age style. It must not look like any real airline's logo (not a plain banded sphere). Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
+      "prompt": "Create a flat airline emblem: a single thick open ring in deep teal, the inside of the ring left empty and black, with one swept cream-colored wing rising diagonally through the ring from lower left to upper right, its tip breaking out past the ring; a small orange four-point star at the wingtip. 1970s jet-age style. It must not look like any real airline's logo: no globe, no sphere, no filled blue circle, no latitude or meridian lines. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
       "text": null,
       "textPolicy": "none",
       "accept": [
@@ -2557,7 +2557,7 @@
         "clean black background"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2580,7 +2580,7 @@
         "night version matches the day version's layout exactly"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2599,7 +2599,7 @@
         "no real logo or brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2619,7 +2619,7 @@
         "no real logo or brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2640,7 +2640,7 @@
         "letter rows empty (the game sets the fight card)"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2662,7 +2662,7 @@
         "night version matches the day version's layout exactly"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2683,7 +2683,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2705,7 +2705,7 @@
         "letter rows empty"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2727,7 +2727,7 @@
         "letter rows empty"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2749,7 +2749,7 @@
         "transparent or flat pure-white background"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2771,7 +2771,7 @@
         "letter rows empty"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2793,7 +2793,7 @@
         "transparent or flat pure-white background"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2814,7 +2814,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2835,7 +2835,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2856,7 +2856,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2878,7 +2878,7 @@
         "letter rows empty"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2899,7 +2899,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2920,7 +2920,7 @@
         "frontal and evenly lit"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2940,7 +2940,7 @@
         "frontal"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2961,7 +2961,7 @@
         "no real brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -2981,7 +2981,7 @@
         "frontal"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3002,7 +3002,7 @@
         "no real brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3022,7 +3022,7 @@
         "frontal"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3042,7 +3042,7 @@
         "frontal"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3063,7 +3063,7 @@
         "no real brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3083,7 +3083,7 @@
         "frontal"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3104,7 +3104,7 @@
         "no real brand"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3123,7 +3123,7 @@
         "rows empty"
       ],
       "priority": 2,
-      "status": "todo",
+      "status": "accepted",
       "ready": true
     },
     {
@@ -3550,7 +3550,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Ardito Novelty Co. (Novelties), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Bright yellow board with blue circus-style letters, peeling; a cheap novelty shop. EXACT TEXT: \"ARDITO NOVELTY CO.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Ardito Novelty Co. (Novelties), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Bright yellow board with blue circus-style letters, peeling; a cheap novelty shop. EXACT TEXT: \"ARDITO NOVELTY CO.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "ARDITO NOVELTY CO.",
       "textPolicy": "exact",
       "accept": [
@@ -3571,7 +3571,7 @@
       "aspect": "4.8:1",
       "size": "1536×320",
       "sizeFinal": true,
-      "prompt": "Create the front valance of a canvas shop awning, flat and frontal, filling the frame for Bodega La Esquina (Bodega), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Red canvas awning valance with white letters, worn and patched; a corner-store awning. EXACT TEXT: \"BODEGA LA ESQUINA\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.8:1.",
+      "prompt": "Create the front valance of a canvas shop awning, flat and frontal, filling the frame for Bodega La Esquina (Bodega), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Red canvas awning valance with white letters, worn and patched; a corner-store awning. EXACT TEXT: \"BODEGA LA ESQUINA\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 4.8:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 4.8:1; nothing else in the black.",
       "text": "BODEGA LA ESQUINA",
       "textPolicy": "exact",
       "accept": [
@@ -3614,7 +3614,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Dorfman Dye Works (Dye house), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Industrial painted brick-wall sign (ghost-sign style) in faded white on soot-dark red brick. EXACT TEXT: \"DORFMAN DYE WORKS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Dorfman Dye Works (Dye house), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Industrial painted brick-wall sign (ghost-sign style) in faded white on soot-dark red brick. EXACT TEXT: \"DORFMAN DYE WORKS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "DORFMAN DYE WORKS",
       "textPolicy": "exact",
       "accept": [
@@ -3657,7 +3657,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Kaplowitz Hangers (Hanger supply), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Grey board with black condensed letters and a painted wire hanger icon; utilitarian. EXACT TEXT: \"KAPLOWITZ HANGERS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Kaplowitz Hangers (Hanger supply), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Grey board with black condensed letters and a painted wire hanger icon; utilitarian. EXACT TEXT: \"KAPLOWITZ HANGERS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "KAPLOWITZ HANGERS",
       "textPolicy": "exact",
       "accept": [
@@ -3678,7 +3678,7 @@
       "aspect": "1:4",
       "size": "384×1536",
       "sizeFinal": true,
-      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for Ludwick Opticians (Optician), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. A projecting optician's sign shaped like a pair of round spectacles, black frame with frosted lenses; no text. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:4.",
+      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for Ludwick Opticians (Optician), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. A projecting optician's sign shaped like a pair of round spectacles, black frame with frosted lenses; no text. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:4. Frame it as a tall, narrow strip running the full height down the middle of a 1:3 image, with plain flat black on both sides, so it can be cropped to 1:4; nothing else in the black.",
       "text": null,
       "textPolicy": "none",
       "accept": [
@@ -3700,7 +3700,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Marlowe Import House (Importer), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Navy board with gilt serif letters and a thin brass border; slightly grand for the block. EXACT TEXT: \"MARLOWE IMPORT HOUSE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Marlowe Import House (Importer), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Navy board with gilt serif letters and a thin brass border; slightly grand for the block. EXACT TEXT: \"MARLOWE IMPORT HOUSE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "MARLOWE IMPORT HOUSE",
       "textPolicy": "exact",
       "accept": [
@@ -3721,7 +3721,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Mr. Lucky's Lunch (Lunch counter), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Orange and yellow plastic lightbox, a painted hot dog with a smiling face (generic, cartoonish), chips and cracks in the plastic. EXACT TEXT: \"MR. LUCKY'S LUNCH\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Mr. Lucky's Lunch (Lunch counter), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Orange and yellow plastic lightbox, a painted hot dog with a smiling face (generic, cartoonish), chips and cracks in the plastic. EXACT TEXT: \"MR. LUCKY'S LUNCH\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "MR. LUCKY'S LUNCH",
       "textPolicy": "exact",
       "accept": [
@@ -3742,7 +3742,7 @@
       "aspect": "1:4",
       "size": "384×1536",
       "sizeFinal": true,
-      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for The Orbit Lounge (Bar), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Neon Saturn with a tilted ring in pink and teal tubes above the word in script; space-age 1960s lounge sign, a bit tired. EXACT TEXT: \"ORBIT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4.",
+      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for The Orbit Lounge (Bar), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Neon Saturn with a tilted ring in pink and teal tubes above the word in script; space-age 1960s lounge sign, a bit tired. EXACT TEXT: \"ORBIT\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 1:4. Frame it as a tall, narrow strip running the full height down the middle of a 1:3 image, with plain flat black on both sides, so it can be cropped to 1:4; nothing else in the black.",
       "text": "ORBIT",
       "textPolicy": "exact",
       "accept": [
@@ -3764,7 +3764,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Papadakis Pelts (Fur skins dealer), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Brown board with cream serif letters, fur-district style, a little greasy. EXACT TEXT: \"PAPADAKIS PELTS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Papadakis Pelts (Fur skins dealer), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Brown board with cream serif letters, fur-district style, a little greasy. EXACT TEXT: \"PAPADAKIS PELTS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "PAPADAKIS PELTS",
       "textPolicy": "exact",
       "accept": [
@@ -3785,7 +3785,7 @@
       "aspect": "1:4",
       "size": "384×1536",
       "sizeFinal": true,
-      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for Eighth Avenue Loan Office (Pawnshop), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. A projecting pawnshop sign: three gilt balls hanging from a bracket, isolated on black; no text. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:4.",
+      "prompt": "Create a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background for Eighth Avenue Loan Office (Pawnshop), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. A projecting pawnshop sign: three gilt balls hanging from a bracket, isolated on black; no text. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:4. Frame it as a tall, narrow strip running the full height down the middle of a 1:3 image, with plain flat black on both sides, so it can be cropped to 1:4; nothing else in the black.",
       "text": null,
       "textPolicy": "none",
       "accept": [
@@ -3807,7 +3807,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for The Penny Lantern Diner (Diner), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Stainless steel diner fascia with red enamel letters and a small painted lantern; streamline bands. EXACT TEXT: \"PENNY LANTERN DINER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for The Penny Lantern Diner (Diner), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Stainless steel diner fascia with red enamel letters and a small painted lantern; streamline bands. EXACT TEXT: \"PENNY LANTERN DINER\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "PENNY LANTERN DINER",
       "textPolicy": "exact",
       "accept": [
@@ -3828,7 +3828,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Pinsky Bros. Notions (Notions wholesaler), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Black board, white hand-painted block capitals, a wholesale front; faded. EXACT TEXT: \"PINSKY BROS.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Pinsky Bros. Notions (Notions wholesaler), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Black board, white hand-painted block capitals, a wholesale front; faded. EXACT TEXT: \"PINSKY BROS.\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "PINSKY BROS.",
       "textPolicy": "exact",
       "accept": [
@@ -3849,7 +3849,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Rivkin Buttons & Trims (Trimmings), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Dark green board, cream letters, a row of painted buttons along the bottom. EXACT TEXT: \"RIVKIN BUTTONS & TRIMS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Rivkin Buttons & Trims (Trimmings), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Dark green board, cream letters, a row of painted buttons along the bottom. EXACT TEXT: \"RIVKIN BUTTONS & TRIMS\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "RIVKIN BUTTONS & TRIMS",
       "textPolicy": "exact",
       "accept": [
@@ -3870,7 +3870,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Silverglass Luggage (Luggage wholesaler), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Brushed aluminium letters on a maroon board, a painted trunk silhouette at one end. EXACT TEXT: \"SILVERGLASS LUGGAGE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Silverglass Luggage (Luggage wholesaler), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Brushed aluminium letters on a maroon board, a painted trunk silhouette at one end. EXACT TEXT: \"SILVERGLASS LUGGAGE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "SILVERGLASS LUGGAGE",
       "textPolicy": "exact",
       "accept": [
@@ -3891,7 +3891,7 @@
       "aspect": "6:1",
       "size": "1536×256",
       "sizeFinal": true,
-      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Zissis Cold Storage (Fur storage), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Pale blue enamel panel with white block letters and a painted snowflake; a heavy steel door frame suggested at the edges. EXACT TEXT: \"ZISSIS COLD STORAGE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1.",
+      "prompt": "Create a flat, frontal storefront fascia sign board, filling the frame edge to edge for Zissis Cold Storage (Fur storage), Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color. Pale blue enamel panel with white block letters and a painted snowflake; a heavy steel door frame suggested at the edges. EXACT TEXT: \"ZISSIS COLD STORAGE\". Render these characters only, spelled exactly, with no other words or numbers anywhere. Aspect ratio 6:1. Frame it as a long, thin strip running the full width across the middle of a 3:1 image, with plain flat black above and below it, so it can be cropped to 6:1; nothing else in the black.",
       "text": "ZISSIS COLD STORAGE",
       "textPolicy": "exact",
       "accept": [

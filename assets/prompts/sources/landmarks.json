@@ -26,7 +26,7 @@
     "aspect": "1:1",
     "size": "1024×1024",
     "sizeFinal": true,
-    "prompt": "Create a flat emblem: a red starburst sale tag (eight short blunt points, like a 1970s price ticket) with a small white circle at its centre, printed on cream card. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
+    "prompt": "Create a flat emblem: a red department-store price ticket, a plain rectangle with one end cut into a blunt arrow point and a small round punched hole near that point, a thin cream border inside the edge, printed on cream card. No rays, no points around a centre, nothing radial. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
     "text": null,
     "textPolicy": "none",
     "accept": [
