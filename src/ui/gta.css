@@ -901,3 +901,13 @@ body.touch .u-hud:has(.u-turn:not(.off)) .u-weapon { top: calc(var(--mm-touch-bo
 .u-custody .cu-row:hover *, .u-custody .cu-row.is-focus * { color: #14110e !important; }
 .u-custody .cu-tags i { border-radius: 0 !important; }
 .u-mcard .mc-btns .u-btn, .u-reel .rl-btns .u-btn { min-height: max(44px, 4.6vh) !important; padding: 0 max(20px, 1.6vw) !important; }
+
+/* ---------------------------------------------------------------- the period HUD, item 3 (oversight): the police. The
+   dispatch caption's speaker as a call sign stamped on a log (a cream keyline tag, no color), the meter as printed bars
+   (cream keylines; ink red when they're on you, slate while they search), the cooling ring in cream ink. */
+.u-hud .u-sub.radio .who, .cine-sub.radio .who { display: inline-block; color: #ece4d0 !important; box-shadow: inset 0 0 0 1px rgba(236,228,208,.6); padding: 0 .4em; margin-right: .35em; font-size: .86em; line-height: 1.35; text-shadow: none !important; background: rgba(14,13,11,.55); }
+.u-hud .u-stars .mtr i { background: transparent !important; box-shadow: inset 0 0 0 1px rgba(236,228,208,.7), 0 0 0 1px rgba(0,0,0,.35) !important; }
+.u-hud .u-stars .mtr i.on { background: #c8574a !important; box-shadow: inset 0 0 0 1px #c8574a, 0 0 0 1px rgba(0,0,0,.35) !important; }
+.u-hud .u-stars.lost .mtr i.on { background: #8d98a3 !important; box-shadow: inset 0 0 0 1px #8d98a3, 0 0 0 1px rgba(0,0,0,.35) !important; }
+.u-hud .u-stars .wd { color: #ece4d0 !important; }
+.u-hud .u-stars .cool circle { stroke: #ece4d0 !important; }
