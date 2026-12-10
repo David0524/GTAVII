@@ -11,6 +11,10 @@ export interface MeshArrays {
   pat: Float32Array;
   /** rgb baked lamp irradiance, a baked window (sky/street) light */
   light: Float32Array;
+  /** Ultra: lightmap atlas uv per vertex (texel centres), (-1,-1) where the vertex keeps its baked light (cylinders, corners) */
+  uv2?: Float32Array;
+  /** Ultra, worker-internal: the planar quads to chart (15 floats each: p, a, b, n, first vertex, na, nb); dropped before transfer */
+  charts?: number[];
   index: Uint32Array;
 }
 export interface CellOut {
@@ -34,6 +38,10 @@ export interface CellOut {
   /** lamp level at full daylight, as a fraction of the night level (1 or absent = lamps the same all day). A home whose
    *  lamps are off by day (Teddy's 9F: the airshaft light only at 07:00, the fringed lamp at 23:00) */
   lampDay?: number;
+  /** day look of such a cell (oversight 10 Dec: 07:00 read darker than 23:00): the window light's colour multiplier
+   *  (a cool airshaft) and a flat ambient fill added in proportion to daylight (soft, poolless morning light) */
+  winTint?: [number, number, number];
+  dayAmb?: number;
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;
@@ -152,6 +160,9 @@ export interface BuiltInterior {
   shop?: string;
   /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
   sunBoxes?: number[];
+  /** Ultra: the baked lightmap atlas, w x h texels at the origin of a LM_W x LM_H layer (uv2 is normalised to the layer):
+   *  lamp light RGBM8 (range LM_RANGE) and window light R8 (sqrt-encoded, range LM_WIN) */
+  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;

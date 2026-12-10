@@ -15,7 +15,9 @@ import {
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy,
 } from 'three/tsl';
-import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
+import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
+import { lmLamp, lmWin } from './lightmaps';
+import { LM_RANGE, LM_WIN } from '../bake';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
@@ -75,8 +77,13 @@ export function screenLook(base: InteriorLook): InteriorLook {
 }
 /** The look of a cell whose lamps are switched off by day (CellOut.lampDay): lamp power scales from 1 at night to lampDay
  *  at full daylight. Chains onto any look (screenLook included). */
-export function dayLampLook(base: InteriorLook, lampDay: number): InteriorLook {
-  return Object.create(base, { lampPower: { get: () => base.lampPower * (1 + (lampDay - 1) * Math.max(0, Math.min(1, base.day ?? 0))), enumerable: true } }) as InteriorLook;
+export function dayLampLook(base: InteriorLook, lampDay: number, o: { winTint?: [number, number, number]; dayAmb?: number } = {}): InteriorLook {
+  const d = () => Math.max(0, Math.min(1, base.day ?? 0)), w = new THREE.Color(), t = o.winTint;
+  return Object.create(base, {
+    lampPower: { get: () => base.lampPower * (1 + (lampDay - 1) * d()), enumerable: true },
+    ...(t ? { window: { get: () => w.copy(base.window).multiply(new THREE.Color(1 + (t[0] - 1) * d(), 1 + (t[1] - 1) * d(), 1 + (t[2] - 1) * d())), enumerable: true } } : {}),
+    ...(o.dayAmb ? { ambient: { get: () => base.ambient + o.dayAmb! * d(), enumerable: true } } : {}),
+  }) as InteriorLook;
 }
 /** House lights for screen-lit cells: 1 = the show (dim), HOUSE_UP when the house lights are up. */
 export const HOUSE_UP = 3.4;
@@ -137,7 +144,7 @@ const film = Fn(([q, t]: [N, N]) => {
   return vec3(lum).mul(vec3(1.0, 0.96, 0.88)).mul(filmUniforms.play).add(float(1).sub(filmUniforms.play).mul(0.035));   // stopped: a dark screen
 });
 
-function albedoNode() {
+function albedoNode(ultra = false) {
   const base = attribute('color', 'vec3');
   const uvA = attribute('uv', 'vec2');
   const pat = attribute('pat', 'vec4');
@@ -355,6 +362,10 @@ function albedoNode() {
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
+      // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
+      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 2.6, 1, () => variant.greaterThan(2.5)],
+      [6, 'wallpaper_base', 1.0, 0, null], [0, 'enamel_paint', 1.5, 0, null], [14, 'vinyl_shiny', 0.3, 0, null],
+      [13, 'metal_chrome', 0.6, 0, null], [13, 'metal_brass', 0.6, 0, () => c.r.greaterThan(c.b.mul(1.3))],   // warm-tinted chrome is the kit's brass
     ];
     let layer: N = float(-1), tile: N = float(1), mode: N = float(0);
     for (const [pid, slot, t, md, extra] of MAP) {
@@ -363,7 +374,13 @@ function albedoNode() {
       layer = select(cond, float(li), layer); tile = select(cond, float(t), tile); mode = select(cond, float(md), mode);
     }
     If(layer.greaterThanEqual(0), () => {
-      const tuv = uvv.div(tile);
+      // Ultra marble (oversight 10 Dec: "pale and low-contrast; check the slabs"): cut into 1.2 x 0.75 m slabs, each sampling
+      // its own region of the scan (no two neighbours repeat their veins), with a fine dark seam between slabs
+      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)) : null;
+      const slab = vec2(1.2, 0.75), slabId = floor(uvv.div(slab)), slabF = fract(uvv.div(slab));
+      const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
+      const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
+      const seam = ultra ? select(isMarble!, float(1).sub(float(1).sub(smoothstep(0.0015, 0.0045, seamD)).mul(0.45)), float(1)) : float(1);
       const a = texture(albedoArray, tuv).depth(layer).rgb;
       const meanS = texture(meanTex, vec2(layer.add(0.5).div(SLOTS.length), 0.5)).rgb;
       const mean = pow(max(meanS, vec3(0.02)), vec3(2.2));
@@ -375,9 +392,9 @@ function albedoNode() {
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
-      const tz = select(variant.greaterThan(0.5), float(0.6), float(1.55));
+      const tz = select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
-      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity));
+      col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -399,7 +416,8 @@ function albedoNode() {
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean } = {}): THREE.MeshBasicNodeMaterial {
+  if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
   const lampPower = uniform(1).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampPower ?? 1);
@@ -407,9 +425,19 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
   const lampTint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampTint ?? new THREE.Color(1, 1, 1));
   const win = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
   const amb = uniform(0.02).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.ambient ?? 0.02);
-  const light = attribute('light', 'vec4');
+  // Ultra: the interior's lightmap layer (shared arrays, runtime/lightmaps.ts; the layer is a per-object uniform) where a vertex
+  // is on a chart (uv2 >= 0), its baked vertex light elsewhere or when the interior got no layer (-1). Every Ultra mesh
+  // carries uv2 (-1 when it has none)
+  const lightAttr = attribute('light', 'vec4');
+  let light: N = lightAttr;
+  if (o.ultra) {
+    const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
+    const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wn = texture(lmWin, uv2).depth(max(lay, float(0))).r;
+    const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
+    light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
+  }
   const pat = attribute('pat', 'vec4');
-  const albedo = albedoNode();
+  const albedo = albedoNode(!!o.ultra);
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'
   const fl = float(1).sub(flick.mul(abs(sin(time.mul(23))).mul(sin(time.mul(3.7)).mul(0.5).add(0.5)).mul(0.5)));
   const lamp = light.xyz.mul(lampTint).mul(lampPower.mul(fl));
@@ -421,7 +449,30 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024 } = {}): 
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
   const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55))), float(0));   // marble (variant 2) polished higher
   const mirrorAdd = select(floor(pat.x.add(0.5)).equal(17), albedo.mul(lampPower.mul(0.16).add(0.04)), vec3(0));   // antiqued mirrors carry the room's light
-  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd);
+  // Ultra (photoreal slice): a gloss term from the scans' own roughness and normals, so polished marble, vinyl, chrome,
+  // brass and enamel catch the room's light at grazing angles (a fresnel sheen on the baked lamp + window light; metals
+  // tint it by their albedo). Compiled only on Ultra: the other tiers' shaders are unchanged
+  let ultraSheen: N = vec3(0);
+  if (o.ultra) {
+    const uvU = attribute('uv', 'vec2'), idU = floor(pat.x.add(0.5)), varU = floor(pat.y.add(0.0005)), cU = attribute('color', 'vec3');
+    const G: [string, number, number, () => N][] = [   // slot, tile (m), sheen strength, condition
+      ['marble_beige', 2.6, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 2.6, 0.55, () => idU.equal(5).and(varU.greaterThan(2.5))],
+      ['vinyl_shiny', 0.3, 0.32, () => idU.equal(14)], ['enamel_paint', 1.5, 0.16, () => idU.equal(0)], ['wallpaper_base', 1.0, 0.04, () => idU.equal(6)],
+      ['metal_chrome', 0.6, 0.6, () => idU.equal(13)], ['metal_brass', 0.6, 0.6, () => idU.equal(13).and(cU.r.greaterThan(cU.b.mul(1.3)))],
+    ];
+    let lay: N = float(-1), tl: N = float(1), str: N = float(0);
+    for (const [slot, t, k, cond] of G) { const li = slotIndex(slot); if (li < 0) continue; const cc = cond(); lay = select(cc, float(li), lay); tl = select(cc, float(t), tl); str = select(cc, float(k), str); }
+    const det = texture(detailArray, uvU.div(tl)).depth(max(lay, float(0)));
+    const nxU = det.r.mul(2).sub(1), nyU = det.g.mul(2).sub(1);
+    const nU = normalize(normalWorld.add(vec3(nxU, nyU, nxU.negate()).mul(0.35)));   // the scan's relief tilts the sheen
+    const nv = abs(dot(nU, normalize(cameraPosition.sub(positionWorld))));
+    const gloss = float(1).sub(det.a).pow(2);
+    const fresU = float(1).sub(nv).pow(4).mul(0.85).add(0.06);
+    const metalU = idU.equal(13);
+    const specCol = select(metalU, albedo.mul(1.6), vec3(0.95, 0.93, 0.9));
+    ultraSheen = select(lay.greaterThanEqual(0), lamp.add(win.mul(light.w)).mul(specCol).mul(fresU.mul(gloss).mul(str)).mul(float(1).sub(pat.z.mul(0.6))), vec3(0));
+  }
+  const lit = lit0.add(lamp.add(win.mul(light.w)).mul(polish).mul(vec3(0.95, 0.92, 0.86))).add(mirrorAdd).add(ultraSheen);
   const emissive = attribute('color', 'vec3').mul(pat.w).mul(lampPower.mul(fl));
   const haze = uniform(0).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.haze ?? 0);
   // smoke haze: exponential fog by view distance toward a warm, lamp-lit grey (scattering by the room's lamps)

@@ -11,10 +11,10 @@ import type { CellOut, LightOut, PortalOut, MeshArrays } from './spec';
 type Box = [number, number, number, number, number, number];
 
 class Occupancy {
-  readonly vs = 0.2;
+  readonly vs: number;
   private nx: number; private ny: number; private nz: number; private bits: Uint8Array; private o: [number, number, number];
-  constructor(bounds: Box, boxes: Box[]) {
-    const vs = this.vs; this.o = [bounds[0] - vs, bounds[1] - vs, bounds[2] - vs];
+  constructor(bounds: Box, boxes: Box[], vs = 0.2, private keyScale = 8) {
+    this.vs = vs; this.o = [bounds[0] - vs, bounds[1] - vs, bounds[2] - vs];
     this.nx = Math.ceil((bounds[3] - bounds[0]) / vs) + 2; this.ny = Math.ceil((bounds[4] - bounds[1]) / vs) + 2; this.nz = Math.ceil((bounds[5] - bounds[2]) / vs) + 2;
     this.bits = new Uint8Array(this.nx * this.ny * this.nz);
     for (const b of boxes) {
@@ -36,7 +36,7 @@ class Occupancy {
     // key: source, a 0.125 m cell of the start point and the surface's dominant normal direction (0..5). Without the
     // normal, faces on opposite sides of a thin wall or jamb shared one result and baked a blocky dark grid
     // (engine board storefronts_cut_noon: door surrounds and jambs).
-    const key = `${src}:${Math.floor(x0 * 8)}:${Math.floor(y0 * 8)}:${Math.floor(z0 * 8)}:${nb}`;
+    const ks = this.keyScale, key = `${src}:${Math.floor(x0 * ks)}:${Math.floor(y0 * ks)}:${Math.floor(z0 * ks)}:${nb}`;
     let v = this.cache.get(key);
     if (v === undefined) { v = this.trace(x0, y0, z0, x1, y1, z1); this.cache.set(key, v); }
     return v;
@@ -44,8 +44,10 @@ class Occupancy {
   /** Fraction of light transmitted along a segment (0 blocked .. 1 clear), soft near the ends. */
   trace(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
     const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz);
-    const n = Math.min(60, Math.floor(L / (this.vs * 0.9)));
-    for (let s = 2; s < n - 1; s++) { const t = s / n; if (this.at(x0 + dx * t, y0 + dy * t, z0 + dz * t)) return 0.12; }
+    const n = Math.min(this.vs < 0.2 ? 120 : 60, Math.floor(L / (this.vs * 0.9)));
+    // the fine (Ultra) grid resolves a lamp's own fixture around it: stop 35 cm short of the source so a lamp never shadows itself
+    const end = this.vs < 0.2 ? n - Math.ceil(0.35 / (this.vs * 0.9)) : n - 1;
+    for (let s = 2; s < end; s++) { const t = s / n; if (this.at(x0 + dx * t, y0 + dy * t, z0 + dz * t)) return 0.12; }
     return 1;
   }
 }
@@ -99,11 +101,12 @@ class Contacts {
   }
 }
 
-export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts) {
+export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts): BakeState {
+  const state: BakeState = { samplers: new Map(), fills: new Map() };
   // v4 (oversight: "props throw real shadows, not only contact shadows"): solid props of at least 25 cm in plan and
   // 10 cm tall also block lamp light in the occupancy grid, so desks, counters, gurneys and seat rows cast shadows
   const solid = (o.contacts ?? []).filter((b) => Math.min(b[3] - b[0], b[5] - b[2]) >= 0.25 && b[4] - b[1] >= 0.1);
-  const occ = o.quality === 'low' ? null : new Occupancy(o.bounds, o.occluders.concat(solid));
+  const occ = o.quality === 'low' ? null : o.quality === 'ultra' ? new Occupancy(o.bounds, o.occluders.concat(solid), 0.1, 20) : new Occupancy(o.bounds, o.occluders.concat(solid));
   const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null;
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
@@ -134,19 +137,25 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
       for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const ny = mesh.normal[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny); }
       continue;
     }
-    for (const mesh of [c.opaque, c.glass]) if (mesh) bakeMesh(mesh, c, sources, myWindows, occ, aoRays, hemi, con);
+    const smp = sampler(c, sources, myWindows, occ, aoRays, hemi, con);
+    state.samplers.set(c.id, smp);
+    for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) state.fills.set(c.id, f); }
   }
+  return state;
 }
+/** Per-cell light functions and one-bounce fills from the vertex bake, reused by the Ultra lightmap (bakeLightmap). */
+export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]> }
+/** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]) */
+type Sampler = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: Float64Array, mode?: number) => void;
 
-function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[], wins: PortalOut[], occ: Occupancy | null, aoRays: number, hemi: number[][], con: Contacts | null) {
-  const P = m.position, N = m.normal, L = m.light, nv = P.length / 3, b = c.box;
-  const AO = new Float32Array(nv);
-  let sumR = 0, sumG = 0, sumB = 0;
-  for (let v = 0; v < nv; v++) {
-    const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], nx = N[3 * v], ny = N[3 * v + 1], nz = N[3 * v + 2];
+/** The light at a surface point: out = [lamp r, g, b, window, ao] (direct, before the cell's one-bounce fill). */
+function sampler(c: CellOut, sources: { l: LightOut; via: PortalOut | null; via2?: PortalOut; id: number }[], wins: PortalOut[], occ: Occupancy | null, aoRays: number, hemi: number[][], con: Contacts | null): Sampler {
+  const b = c.box;
+  return (x, y, z, nx, ny, nz, out, mode = 3) => {
     const px = x + nx * 0.03, py = y + ny * 0.03, pz = z + nz * 0.03;
     const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz), nb = ax >= ay && ax >= az ? (nx > 0 ? 0 : 1) : ay >= az ? (ny > 0 ? 2 : 3) : (nz > 0 ? 4 : 5);
-    let r = 0, g = 0, bl = 0, scr = 0;
+    let r = 0, g = 0, bl = 0, scr = 0, sky = 0;
+    if (mode & 1) {
     for (const s of sources) {
       const l = s.l, lx = l.x - px, ly = l.y - py, lz = l.z - pz, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
       let cos = (lx * nx + ly * ny + lz * nz) / d;
@@ -157,7 +166,7 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       // bulbs in shades throw more down than up
       let down = l.kind === 'bulb' ? (ly > 0 ? 1 : 0.3) : 1; // shaded fixtures pool light below, ceilings stay darker
       if (l.kind === 'shade') { // enamel or steel shade: a hard cone pool below (cut-off ~45 deg, full ~23 deg), near-dark outside it
-        const c = ly / d; const t = Math.min(1, Math.max(0, (c - 0.7) / 0.22)); down = ly > 0 ? 0.03 + 2.0 * t * t * (3 - 2 * t) : 0.02;
+        const cc = ly / d; const t = Math.min(1, Math.max(0, (cc - 0.7) / 0.22)); down = ly > 0 ? 0.03 + 2.0 * t * t * (3 - 2 * t) : 0.02;
       }
       let e = (l.intensity * 1.25 * cos * down) / (d2 + 0.3); // near inverse-square: pools under fixtures, fall-off into corners
       if (occ && e > 0.004) e *= occ.traceCached(s.id, px, py, pz, l.x, l.y, l.z, nb);
@@ -165,7 +174,6 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       r += e * l.color[0]; g += e * l.color[1]; bl += e * l.color[2];
     }
     // window light: sample each glazed street opening at 6 points (rough form factor)
-    let sky = 0;
     for (let wi = 0; wi < wins.length; wi++) {
       const w = wins[wi];
       const [a, bb, , dd] = w.pts;
@@ -184,6 +192,9 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
         sky += e;
       }
     }
+    out[0] = r; out[1] = g; out[2] = bl; out[3] = sky * (c.win ?? 1) + scr;
+    }
+    if (!(mode & 2)) return;
     // corner AO from the cell box (distance to faces the vertex is not on)
     let ao = 1;
     const dists = [x - b[0], b[3] - x, y - b[1], b[4] - y, z - b[2], b[5] - z];
@@ -203,9 +214,19 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
       ao *= 1 - 0.7 * (hit / aoRays); // contact shadows under furniture, at wall bases and around columns
     }
     if (con && ny > 0.5) ao *= con.at(x, y, z);
-    AO[v] = ao;
-    L[4 * v] = r * ao; L[4 * v + 1] = g * ao; L[4 * v + 2] = bl * ao; L[4 * v + 3] = (sky * (c.win ?? 1) + scr) * ao;
-    sumR += r; sumG += g; sumB += bl;
+    out[4] = ao;
+  };
+}
+
+function bakeMesh(m: MeshArrays, c: CellOut, smp: Sampler): [number, number, number] {
+  const P = m.position, N = m.normal, L = m.light, nv = P.length / 3, b = c.box;
+  const AO = new Float32Array(nv), o = new Float64Array(5);
+  let sumR = 0, sumG = 0, sumB = 0;
+  for (let v = 0; v < nv; v++) {
+    smp(P[3 * v], P[3 * v + 1], P[3 * v + 2], N[3 * v], N[3 * v + 1], N[3 * v + 2], o);
+    const ao = o[4]; AO[v] = ao;
+    L[4 * v] = o[0] * ao; L[4 * v + 1] = o[1] * ao; L[4 * v + 2] = o[2] * ao; L[4 * v + 3] = o[3] * ao;
+    sumR += o[0]; sumG += o[1]; sumB += o[2];
   }
   // one-bounce fill: a fraction of the mean direct light, everywhere in the cell (AO-weighted)
   // art pass (oversight 3 Dec, GTA VI bar: nothing reads black in a screenshot): a stronger bounce plus an absolute warm
@@ -219,4 +240,78 @@ function bakeMesh(m: MeshArrays, c: CellOut, sources: { l: LightOut; via: Portal
     const y = P[3 * v + 1], ao = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * AO[v]);
     L[4 * v] += fr * ao; L[4 * v + 1] += fg * ao; L[4 * v + 2] += fb * ao;
   }
+  return [fr, fg, fb];
+}
+
+/**
+ * Ultra lightmap atlas (oversight 10 Dec, photoreal slice): every planar quad the kit recorded (MeshB.charts) gets a
+ * chart of texels at `texel` metres, shelf-packed into one atlas per interior; each texel is lit by its cell's sampler
+ * (the same lights, portals, shadows, window light and AO as the vertex bake, on a finer occupancy grid) plus the cell's
+ * one-bounce fill. Charts are padded by one texel of edge colour so bilinear sampling never bleeds. Writes mesh.uv2
+ * (texel centres; -1 where a vertex is not on a chart and keeps its vertex light) and returns RGBA half floats.
+ */
+/** Lightmap layer size and encoding ranges (runtime/lightmaps.ts shares them): one interior's atlas fits a layer */
+export const LM_W = 2048, LM_H = 1024, LM_RANGE = 8, LM_WIN = 4;
+export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number } | null {
+  type Ch = { c: CellOut; m: MeshArrays; k: number; tw: number; th: number; x: number; y: number };
+  const all: Omit<Ch, 'tw' | 'th' | 'x' | 'y'>[] = [];
+  for (const c of cells) { const m = c.opaque; if (!m?.charts || c.outdoor || !st.samplers.has(c.id)) continue; for (let k = 0; k < m.charts.length; k += 15) all.push({ c, m, k }); }
+  if (!all.length) return null;
+  let texel = texel0, W = 0, H = 0, charts: Ch[] = [];
+  for (let attempt = 0; attempt < 20; attempt++, texel *= 1.1) {
+    charts = all.map((q) => {
+      const ch = q.m.charts!, la = Math.hypot(ch[q.k + 3], ch[q.k + 4], ch[q.k + 5]), lb = Math.hypot(ch[q.k + 6], ch[q.k + 7], ch[q.k + 8]);
+      return { ...q, tw: Math.min(512, Math.max(2, Math.ceil(la / texel) + 1)), th: Math.min(512, Math.max(2, Math.ceil(lb / texel) + 1)), x: 0, y: 0 };
+    });
+    const order = charts.slice().sort((p, q) => q.th - p.th);
+    let x = 0, y = 0, row = 0; W = maxW;
+    for (const q of order) { const pw = q.tw + 2, ph = q.th + 2; if (x + pw > W) { x = 0; y += row; row = 0; } q.x = x + 1; q.y = y + 1; x += pw; row = Math.max(row, ph); }
+    H = y + row; if (H <= maxH) break;
+  }
+  if (H > maxH) return null;   // budget (engine, 10 Dec): at most 2048 x 1024 RGBA16F = 16 MB per interior; big ones coarsen the texel instead
+  H = Math.ceil(H / 4) * 4;
+  // shrink the width to what the shelves use (rounded to 4)
+  const used = Math.ceil(Math.max(...charts.map((q) => q.x + q.tw + 1)) / 4) * 4; W = Math.min(W, used);
+  const F = new Float32Array(W * H * 4), o = new Float64Array(5);
+  for (const c of cells) if (c.opaque?.charts) { const uv2 = new Float32Array((c.opaque.position.length / 3) * 2).fill(-1); c.opaque.uv2 = uv2; }
+  for (const q of charts) {
+    const ch = q.m.charts!, k = q.k, smp = st.samplers.get(q.c.id)!, fill = st.fills.get(q.c.id) ?? [0, 0, 0], b = q.c.box;
+    const p = [ch[k], ch[k + 1], ch[k + 2]], a = [ch[k + 3], ch[k + 4], ch[k + 5]], bv = [ch[k + 6], ch[k + 7], ch[k + 8]], n = [ch[k + 9], ch[k + 10], ch[k + 11]];
+    const v0 = ch[k + 12], na = ch[k + 13], nb = ch[k + 14];
+    // direct light (traced lamps and windows) on a 2-texel stride, bilinear between; AO and contact per texel
+    const gw = Math.ceil((q.tw - 1) / 2) + 1, gh = Math.ceil((q.th - 1) / 2) + 1, D = new Float64Array(gw * gh * 4);
+    const pos = (s: number, t: number) => [p[0] + a[0] * s + bv[0] * t, p[1] + a[1] * s + bv[1] * t, p[2] + a[2] * s + bv[2] * t];
+    for (let gj = 0; gj < gh; gj++) for (let gi = 0; gi < gw; gi++) {
+      const [x, y, z] = pos(Math.min(1, (gi * 2) / (q.tw - 1)), Math.min(1, (gj * 2) / (q.th - 1)));
+      smp(x, y, z, n[0], n[1], n[2], o, 1); D.set([o[0], o[1], o[2], o[3]], (gj * gw + gi) * 4);
+    }
+    for (let j = 0; j < q.th; j++) for (let i = 0; i < q.tw; i++) {
+      const s = i / (q.tw - 1), t = j / (q.th - 1);
+      const [x, y, z] = pos(s, t);
+      smp(x, y, z, n[0], n[1], n[2], o, 2);
+      const fi = Math.min(gw - 1, i / 2), fj = Math.min(gh - 1, j / 2), i0 = Math.floor(fi), j0 = Math.floor(fj), i1 = Math.min(gw - 1, i0 + 1), j1 = Math.min(gh - 1, j0 + 1), u = fi - i0, w = fj - j0;
+      for (let ch4 = 0; ch4 < 4; ch4++) o[ch4] = (D[(j0 * gw + i0) * 4 + ch4] * (1 - u) + D[(j0 * gw + i1) * 4 + ch4] * u) * (1 - w) + (D[(j1 * gw + i0) * 4 + ch4] * (1 - u) + D[(j1 * gw + i1) * 4 + ch4] * u) * w;
+      const ao = o[4], fa = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * ao), idx = ((q.y + j) * W + q.x + i) * 4;
+      F[idx] = o[0] * ao + fill[0] * fa; F[idx + 1] = o[1] * ao + fill[1] * fa; F[idx + 2] = o[2] * ao + fill[2] * fa; F[idx + 3] = o[3] * ao;
+    }
+    // pad: copy the chart's edge texels one texel outward (rows, then columns incl. corners)
+    for (let i = -1; i <= q.tw; i++) for (const [jd, js] of [[-1, 0], [q.th, q.th - 1]]) { const si = Math.min(q.tw - 1, Math.max(0, i)); for (let ch4 = 0; ch4 < 4; ch4++) F[((q.y + jd) * W + q.x + i) * 4 + ch4] = F[((q.y + js) * W + q.x + si) * 4 + ch4]; }
+    for (let j = 0; j < q.th; j++) for (const [id, is] of [[-1, 0], [q.tw, q.tw - 1]]) for (let ch4 = 0; ch4 < 4; ch4++) F[((q.y + j) * W + q.x + id) * 4 + ch4] = F[((q.y + j) * W + q.x + is) * 4 + ch4];
+    // uv2: the chart's vertex grid maps linearly onto its texel centres
+    const uv2 = q.m.uv2!;
+    for (let jj = 0; jj <= nb; jj++) for (let ii = 0; ii <= na; ii++) {
+      const v = v0 + jj * (na + 1) + ii;
+      uv2[2 * v] = (q.x + 0.5 + (ii / na) * (q.tw - 1)) / LM_W; uv2[2 * v + 1] = (q.y + 0.5 + (jj / nb) * (q.th - 1)) / LM_H;   // normalised to the shared layer
+    }
+  }
+  for (const c of cells) if (c.opaque) delete c.opaque.charts;
+  // RGBM8 lamp (m in alpha, range LM_RANGE) + R8 window (sqrt, range LM_WIN): 5 bytes a texel (engine, 10 Dec)
+  const n = W * H, rgbm = new Uint8Array(n * 4), win = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = F[4 * i] / LM_RANGE, g = F[4 * i + 1] / LM_RANGE, bb = F[4 * i + 2] / LM_RANGE;
+    let m = Math.min(1, Math.max(r, g, bb, 1e-6)); m = Math.ceil(m * 255) / 255;
+    rgbm[4 * i] = Math.round(Math.min(1, r / m) * 255); rgbm[4 * i + 1] = Math.round(Math.min(1, g / m) * 255); rgbm[4 * i + 2] = Math.round(Math.min(1, bb / m) * 255); rgbm[4 * i + 3] = Math.round(m * 255);
+    win[i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, F[4 * i + 3] / LM_WIN))) * 255);
+  }
+  return { w: W, h: H, rgbm, win, texel: +texel.toFixed(4) };
 }

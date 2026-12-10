@@ -37,6 +37,7 @@ import { validateBuilt } from '../validate';
 import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
+import { allocLightmap } from '../runtime/lightmaps';
 import type { MeshArrays } from '../spec';
 import { hm } from '../catalog';
 
@@ -76,7 +77,7 @@ export async function runInteriorsTest() {
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
-    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512 }), glass = createGlassMaterial();
+    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial();
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
@@ -102,7 +103,9 @@ export async function runInteriorsTest() {
       const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? pick.b.j : pick.b.i) + 0.5) * 200) : null;
       const t0 = performance.now();
       // built in the unit's local frame; rendered at the origin (frame ignored)
-      const built = buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '', debug: params.has('validate') });
+      // built on the worker pool, as in game (perf P0, 10 Dec: the gallery's main-thread build read as a 3 s stall); ?mainBuild=1 for the old path
+      const built = params.has('mainBuild') ? buildInterior({ unit: pick.u, building: { ...pick.b, ...(cond !== undefined ? { cond } : {}) }, quality: quality.name, ring, street: interiors.index.streets[pick.u.street] ?? '', debug: params.has('validate') }) : await interiors.buildAsync(pick.b, pick.u, quality.name, { cond, debug: params.has('validate') });
+      const tI0 = performance.now();   // main-thread install starts here (the build ran on the worker)
       { // the sun for window patches: the game date at the gallery's clock, into the unit's frame (?sun=0 turns it off)
         const sp = sunPosition('1974-06-21', minutes), w = compassToWorld(sp.azimuth, sp.elevation), f = built.frame;
         const lx = w.x * f.ux + w.z * f.uz, lz = w.x * f.nx + w.z * f.nz, ln = Math.hypot(lx, w.y, lz) || 1;
@@ -150,9 +153,12 @@ export async function runInteriorsTest() {
         }
       }
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)
-      for (const c of built.cells) for (const [m, mt] of [[c.opaque, mat], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m), mt); me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === mat) cellMeshes.push(me); }
+      // Ultra: the interior's lightmap atlas through its own material instance (?lm=0 shows the vertex bake for comparison)
+      const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
+      for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
+      debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
       if (!params.has('noModels') && built.models.length) { setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
-      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh), mat); me.userData.interior = look; g.add(me); holder.add(g); }
+      for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
@@ -179,7 +185,7 @@ export async function runInteriorsTest() {
       } else if (view === 'cam' && cp) fset(cp[0], cp[1], cp[2], THREE.MathUtils.degToRad(cp[3]), THREE.MathUtils.degToRad(cp[4] ?? 0));
       else if (view === 'back') fset(Math.min(pick.u.w - 0.6, Math.max(0.6, pick.u.w * 0.75)), 1.65, pick.u.d - 1.0, 0.25 * (pick.u.w > 3 ? 1 : 0), -0.1);
       else fset(pick.u.door.t, 1.6, Math.min(1.8, pick.u.d * 0.18), Math.PI, -0.12);
-      label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (main thread, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]${vIssues ? `\nvalidator: floating ${vIssues.filter((i) => i.kind === 'floating').length}  scale ${vIssues.filter((i) => i.kind === 'scale').length}  camera ${vIssues.filter((i) => i.kind === 'camera').length}` : ''}`;
+      label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (${params.has('mainBuild') ? 'main thread' : 'worker'}, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]${vIssues ? `\nvalidator: floating ${vIssues.filter((i) => i.kind === 'floating').length}  scale ${vIssues.filter((i) => i.kind === 'scale').length}  camera ${vIssues.filter((i) => i.kind === 'camera').length}` : ''}`;
       debug.gallery = { label, stats: built.stats, ms, slots: built.slots.length, markers: built.markers.length, colliders: built.colliders.length, building: pick.b.id, unit: pick.u.id };
       return debug.gallery;
     };
@@ -318,8 +324,9 @@ export async function runInteriorsTest() {
   });
 }
 
-function geom(m: MeshArrays) {
+function geom(m: MeshArrays, uv2 = false) {
   const g = new THREE.BufferGeometry();
+  if (uv2) g.setAttribute('uv2', new THREE.BufferAttribute(m.uv2 ?? new Float32Array((m.position.length / 3) * 2).fill(-1), 2));
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
   g.setAttribute('color', new THREE.BufferAttribute(m.color, 3)); g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
   g.setAttribute('pat', new THREE.BufferAttribute(m.pat, 4)); g.setAttribute('light', new THREE.BufferAttribute(m.light, 4));

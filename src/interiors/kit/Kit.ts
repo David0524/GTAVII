@@ -54,6 +54,8 @@ export class MeshB {
     this.pat.push(m.pat, m.p ?? 0, Math.min(1, (m.wear ?? 0.35) * g.wear), m.e ?? 0);
   }
   tri(a: number, b: number, c: number) { this.idx.push(a, b, c); }
+  /** Ultra: record every planar quad as a lightmap chart (set to [] to enable) */
+  charts: number[] | null = null;
   /**
    * Tessellated parallelogram p + a*s + b*t (s,t in 0..1), facing n. UVs in metres (u along a, v along b),
    * offset by uv0. Winding is fixed so the face is front-facing from n.
@@ -65,6 +67,7 @@ export class MeshB {
     const cx = a[1] * b[2] - a[2] * b[1], cy = a[2] * b[0] - a[0] * b[2], cz = a[0] * b[1] - a[1] * b[0];
     const flip = cx * n[0] + cy * n[1] + cz * n[2] < 0;
     const v0 = this.vcount;
+    if (this.charts) this.charts.push(p[0], p[1], p[2], a[0], a[1], a[2], b[0], b[1], b[2], n[0], n[1], n[2], v0, na, nb);
     for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) {
       const s = i / na, t = j / nb;
       this.v(p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t, p[2] + a[2] * s + b[2] * t, n[0], n[1], n[2], uv0[0] + s * la, uv0[1] + t * lb, m, shade);
@@ -79,6 +82,7 @@ export class MeshB {
     return {
       position: new Float32Array(this.p), normal: new Float32Array(this.n), color: new Float32Array(this.c), uv: new Float32Array(this.uv),
       pat: new Float32Array(this.pat), light: new Float32Array(nv * 4), index: new Uint32Array(this.idx),
+      ...(this.charts ? { charts: this.charts } : {}),
     };
   }
 }
@@ -88,7 +92,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number; winTint?: [number, number, number]; dayAmb?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -212,17 +216,19 @@ export class Kit {
   tess: number;
   /** mobile Low: props simplify (fewer cylinder segments, goods as blocks) */
   readonly low: boolean;
+  /** Ultra (photoreal slice): small boxes get chamfered edges (bevelBox) */
+  readonly ultra: boolean;
   constructor(seed: number, public readonly id: string, quality: 'low' | 'medium' | 'high' | 'ultra') {
     this.rng = new Rng(seed);
     this.wr = new Rng((seed ^ 0x5bd1e995) >>> 0);
     this.tess = quality === 'low' ? 1.1 : quality === 'medium' ? 0.8 : 0.6;
-    this.low = quality === 'low';
+    this.low = quality === 'low'; this.ultra = quality === 'ultra';
   }
 
   // ------------------------------------------------------------ cells
   cell(name: string, box: CellOut['box'], level = 0, outdoor = false): number {
     const id = this.cells.length;
-    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade;
+    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
     this.cells.push({ id, name, level, box, opaque, glass, outdoor });
     this.cur = id; return id;
   }
@@ -244,7 +250,7 @@ export class Kit {
   }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
   /** lamps of cell c at full daylight = v x their night level (see CellOut.lampDay) */
-  lampDayOf(c: number, v: number) { if (this.cells[c]) this.cells[c].lampDay = v; return this; }
+  lampDayOf(c: number, v: number, day?: { tint?: [number, number, number]; amb?: number }) { const q = this.cells[c]; if (q) { q.lampDay = v; if (day?.tint) q.winTint = day.tint; if (day?.amb !== undefined) q.dayAmb = day.amb; } return this; }
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
   /**
@@ -253,7 +259,7 @@ export class Kit {
    */
   variant(id: string, when: VariantWhen, fn: () => void) {
     const parent = this.cur, pc = this.cells[parent];
-    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade;
+    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
     this.cells.push({ id: vid, name: `variant:${id}`, level: pc.level, box: pc.box, opaque, glass, variant: { id, of: parent, when } });
     this.cur = vid; this.noCollide = true;
     try { fn(); } finally { this.cur = parent; this.noCollide = false; }
@@ -306,15 +312,71 @@ export class Kit {
     }
     const big = Math.max(dx, dy, dz) > this.tess * 1.5;
     const t = big ? this.tess : 99, sh = o.shade ?? 1;
+    // Ultra: no razor edges (oversight 10 Dec). Every opaque box under 12 m is chamfered: 12 mm on furniture-sized boxes,
+    // down to 3 mm on trim, never more than 12% of the thinnest side; big ones keep their bake tessellation
+    if (this.ultra && !o.glass && Math.min(dx, dy, dz) >= 0.025 && Math.max(dx, dy, dz) < 12) this.bevelBox(mb, [x0, y0, z0], [x1, y1, z1], Math.max(0.003, Math.min(0.012, Math.min(dx, dy, dz) * 0.12)), f, mat, sh, t);
+    else {
     if (f & F.NX) mb.quad([x0, y0, z1], [0, 0, -dz], [0, dy, 0], [-1, 0, 0], mat, t, [z0, y0], sh);
     if (f & F.PX) mb.quad([x1, y0, z0], [0, 0, dz], [0, dy, 0], [1, 0, 0], mat, t, [z0, y0], sh);
     if (f & F.NY) mb.quad([x0, y0, z0], [dx, 0, 0], [0, 0, dz], [0, -1, 0], mat, t, [x0, z0], sh);
     if (f & F.PY) mb.quad([x0, y1, z0], [dx, 0, 0], [0, 0, dz], [0, 1, 0], mat, t, [x0, z0], sh);
     if (f & F.NZ) mb.quad([x0, y0, z0], [dx, 0, 0], [0, dy, 0], [0, 0, -1], mat, t, [x0, y0], sh);
     if (f & F.PZ) mb.quad([x1, y0, z1], [-dx, 0, 0], [0, dy, 0], [0, 0, 1], mat, t, [x0, y0], sh);
+    }
     if (o.collide) this.addCol({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [dx / 2, dy / 2, dz / 2], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude ?? (Math.min(dx, dz) > 0.25 && dy > 0.3 && !o.glass)) this.occluders.push([x0, y0, z0, x1, y1, z1]);
     this.contact(x0, y0, z0, x1, y1, z1, o.glass);
+  }
+  /** Sweep a 2D profile along a straight run (trim mouldings: base, crown, chair rail, counter bullnose). The profile is a
+   *  polyline of [out, y] points: `out` metres from the run along (nx, nz), `y` absolute height; each segment becomes one
+   *  quad facing away from the run's wall. Real-scale trim for Ultra (oversight 10 Dec: no box-stack trims). */
+  sweep(ax: number, az: number, bx: number, bz: number, nx: number, nz: number, prof: [number, number][], mat: Mat, raw = false) {
+    const dx = bx - ax, dz = bz - az; if (Math.hypot(dx, dz) < 0.02) return;
+    for (let i = 0; i + 1 < prof.length; i++) {
+      const [o0, y0] = prof[i], [o1, y1] = prof[i + 1], so = o1 - o0, sy = y1 - y0, sl = Math.hypot(so, sy); if (sl < 1e-4) continue;
+      // the segment's normal in the (out, up) plane, turned to face away from the wall (positive out) or up
+      let qo = sy / sl, qy = -so / sl; if (qo < 0 || (Math.abs(qo) < 1e-6 && qy < 0)) { qo = -qo; qy = -qy; }
+      if (raw) this.m.quad([ax + nx * o0, y0, az + nz * o0], [dx, 0, dz], [nx * so, sy, nz * so], [nx * qo, qy, nz * qo], mat, this.tess);   // absolute y (trimEdge)
+      else this.quad([ax + nx * o0, y0, az + nz * o0], [dx, 0, dz], [nx * so, sy, nz * so], [nx * qo, qy, nz * qo], mat);
+    }
+  }
+  /** A chamfered box (Ultra): each present face inset by b toward every present neighbour, a 45-degree strip on every edge
+   *  between two present faces, a triangle at every corner of three. Face UV orientation matches box(). */
+  private bevelBox(mb: MeshB, lo: V3, hi: V3, b: number, f: number, mat: Mat, sh: number, t = 99) {
+    const has = (ax: number, sg: number) => (f & (1 << (ax * 2 + (sg > 0 ? 1 : 0)))) !== 0;
+    const UV: [number, number][] = [[2, 1], [0, 2], [0, 1]];   // per face axis: the axes box() runs its quad's a and b along
+    const pt = (c: number[]): V3 => [c[0], c[1], c[2]];
+    for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) {
+      if (!has(ax, sg)) continue;
+      const [ua, va] = UV[ax];
+      const u0 = lo[ua] + (has(ua, -1) ? b : 0), u1 = hi[ua] - (has(ua, 1) ? b : 0), v0 = lo[va] + (has(va, -1) ? b : 0), v1 = hi[va] - (has(va, 1) ? b : 0);
+      const p = [0, 0, 0]; p[ax] = sg > 0 ? hi[ax] : lo[ax]; p[ua] = u0; p[va] = v0;
+      const A = [0, 0, 0]; A[ua] = u1 - u0; const B = [0, 0, 0]; B[va] = v1 - v0; const n = [0, 0, 0]; n[ax] = sg;
+      mb.quad(pt(p), pt(A), pt(B), pt(n), mat, t, [u0, v0], sh);
+    }
+    for (let e = 0; e < 3; e++) {
+      const pa = (e + 1) % 3, qa = (e + 2) % 3;
+      for (const sp of [-1, 1]) for (const sq of [-1, 1]) {
+        if (!has(pa, sp) || !has(qa, sq)) continue;
+        const e0 = lo[e] + (has(e, -1) ? b : 0), e1 = hi[e] - (has(e, 1) ? b : 0);
+        const pc = sp > 0 ? hi[pa] : lo[pa], qc = sq > 0 ? hi[qa] : lo[qa];
+        const P0 = [0, 0, 0]; P0[e] = e0; P0[pa] = pc; P0[qa] = qc - sq * b;   // on the pa face's edge
+        const A = [0, 0, 0]; A[e] = e1 - e0;
+        const B = [0, 0, 0]; B[pa] = -sp * b; B[qa] = sq * b;                  // across to the qa face's edge
+        const n = [0, 0, 0]; n[pa] = sp * Math.SQRT1_2; n[qa] = sq * Math.SQRT1_2;
+        mb.quad(pt(P0), pt(A), pt(B), pt(n), mat, t, [e0, 0], sh);
+      }
+    }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      if (!has(0, sx) || !has(1, sy) || !has(2, sz)) continue;
+      const cx = sx > 0 ? hi[0] : lo[0], cy = sy > 0 ? hi[1] : lo[1], cz = sz > 0 ? hi[2] : lo[2], k3 = 1 / Math.sqrt(3);
+      const a: V3 = [cx, cy - sy * b, cz - sz * b], bb: V3 = [cx - sx * b, cy, cz - sz * b], cc: V3 = [cx - sx * b, cy - sy * b, cz];
+      const n: V3 = [sx * k3, sy * k3, sz * k3];
+      const ux = bb[0] - a[0], uy = bb[1] - a[1], uz = bb[2] - a[2], vx = cc[0] - a[0], vy = cc[1] - a[1], vz = cc[2] - a[2];
+      const flip = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0;
+      const i0 = mb.vcount; for (const q of [a, bb, cc]) mb.v(q[0], q[1], q[2], n[0], n[1], n[2], 0, 0, mat, sh);
+      if (flip) mb.tri(i0, i0 + 2, i0 + 1); else mb.tri(i0, i0 + 1, i0 + 2);
+    }
   }
   /** Box rotated by yaw about its centre (props). Not tessellated. */
   obox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, o: BoxOpts = {}) {
@@ -464,7 +526,7 @@ export class Kit {
   cyl(cx: number, y0: number, cz: number, r: number, h: number, mat: Mat, seg = 10, o: BoxOpts & { top?: boolean; r1?: number } = {}) {
     this.countProp();
     y0 += this.oy;
-    if (this.low) seg = Math.max(4, Math.round(seg * 0.5));
+    if (this.low) seg = Math.max(4, Math.round(seg * 0.5)); else if (this.ultra && r > 0.02) seg = Math.min(48, Math.max(seg * 2, Math.round(r * 120)));   // Ultra: round things read round (stools, urns, posts)
     const mb = o.glass ? this.g : this.m, r1 = o.r1 ?? r, v0 = mb.vcount, sh = o.shade ?? 1;
     for (let k = 0; k <= seg; k++) {
       const a = (k / seg) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
@@ -597,8 +659,13 @@ export class Kit {
         const segs: [number, number][] = []; for (const [c0, c1] of cut) { if (c1 < r0 || c0 > r1) continue; if (c0 > w0) segs.push([w0, Math.min(c0, r1)]); w0 = Math.max(w0, c1); } if (r1 > w0) segs.push([w0, r1]);
         for (const [q0, q1] of segs) { this.m.quad(P(q0, y0, 0.012), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, dTop, 0], [nx, 0, nz], dado, 99); this.m.quad(P(q0, y0 + dTop, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [0, 0.045, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + dTop + 0.045, 0.03), [dx * (q1 - q0), 0, dz * (q1 - q0)], [-nx * 0.018, 0, -nz * 0.018], [0, 1, 0], wood, 99); }
       }
+      if (this.ultra) {   // Ultra: a real ogee base with a quarter-round shoe at the floor (oversight: no box-stack trims)
+        const a = P(r0, 0, 0), b = P(r1, 0, 0), Y = (v: number) => y0 + v;
+        this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0.034, Y(0)], [0.031, Y(0.008)], [0.025, Y(0.014)], [t, Y(0.017)], [t, Y(bh - 0.045)], [0.017, Y(bh - 0.035)], [0.019, Y(bh - 0.022)], [0.012, Y(bh - 0.01)], [0.005, Y(bh - 0.003)], [0, Y(bh)]], wood, true);
+      } else {
       this.m.quad(P(r0, y0, t), [dx * len, 0, dz * len], [0, bh, 0], [nx, 0, nz], wood, 99);
       this.m.quad(P(r0, y0 + bh, t), [dx * len, 0, dz * len], [-nx * t, 0, -nz * t], [0, 1, 0], wood, 99);
+      }
     }
     // door casings: two jambs and a head, 9 cm wide, proud of the wall
     for (const [d0, d1, dh] of doors) {
@@ -611,10 +678,13 @@ export class Kit {
     if (this.rich) {
       const run = (y: number) => { const out: [number, number][] = []; let w0 = 0; const cut = op.filter((q) => q.y0 - y0 < y + 0.06 && q.y1 - y0 > y - 0.02).map((q) => [q.s0 - 0.1, q.s1 + 0.1]).sort((a, b) => a[0] - b[0]); for (const [c0, c1] of cut) { if (c0 > w0) out.push([w0, c0]); w0 = Math.max(w0, c1); } if (L > w0) out.push([w0, L]); return out.filter(([a, b]) => b - a > 0.15); };
       // chair rail at 0.9 m (skipped where a dado already carries one), broken at doors and low windows
-      if (!dado) for (const [q0, q1] of run(0.9)) { const ln = q1 - q0; this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [0, 0.055, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + 0.935, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, 1, 0], wood, 99); this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, -1, 0], wood, 99); }
+      if (!dado && this.ultra) for (const [q0, q1] of run(0.9)) { const a = P(q0, 0, 0), b = P(q1, 0, 0), Y = (v: number) => y0 + v; this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0, Y(0.875)], [0.012, Y(0.88)], [0.022, Y(0.892)], [0.026, Y(0.905)], [0.022, Y(0.918)], [0.012, Y(0.93)], [0, Y(0.937)]], wood, true); }
+      else if (!dado) for (const [q0, q1] of run(0.9)) { const ln = q1 - q0; this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [0, 0.055, 0], [nx, 0, nz], wood, 99); this.m.quad(P(q0, y0 + 0.935, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, 1, 0], wood, 99); this.m.quad(P(q0, y0 + 0.88, 0.026), [dx * ln, 0, dz * ln], [-nx * 0.026, 0, -nz * 0.026], [0, -1, 0], wood, 99); }
       // stepped cornice: a frieze band, a projecting moulding and a top fillet (in the wall's colour, lighter)
       const cm: Mat = { ...wm, c: [Math.min(1, wm.c[0] * 1.12), Math.min(1, wm.c[1] * 1.12), Math.min(1, wm.c[2] * 1.1)], wear: 0.2 } as Mat;
-      for (const [q0, q1] of run(y1 - y0 - 0.12)) { const ln = q1 - q0;
+      if (this.ultra) for (const [q0, q1] of run(y1 - y0 - 0.12)) { const a = P(q0, 0, 0), b = P(q1, 0, 0);   // a stepped crown: frieze fillet, bed moulding, cove, crown fillet
+        this.sweep(a[0], a[2], b[0], b[2], nx, nz, [[0, y1 - 0.2], [0.012, y1 - 0.196], [0.015, y1 - 0.11], [0.03, y1 - 0.102], [0.046, y1 - 0.088], [0.06, y1 - 0.065], [0.07, y1 - 0.038], [0.078, y1 - 0.02], [0.084, y1 - 0.008], [0.086, y1]], cm, true); }
+      else for (const [q0, q1] of run(y1 - y0 - 0.12)) { const ln = q1 - q0;
         this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);
         this.m.quad(P(q0, y1 - 0.2, 0.015), [dx * ln, 0, dz * ln], [-nx * 0.015, 0, -nz * 0.015], [0, -1, 0], cm, 99);
         this.m.quad(P(q0, y1 - 0.1, 0.06), [dx * ln, 0, dz * ln], [0, 0.1, 0], [nx, 0, nz], cm, 99);
@@ -806,7 +876,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.winTint ? { winTint: c.winTint } : {}), ...(c.dayAmb !== undefined ? { dayAmb: c.dayAmb } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

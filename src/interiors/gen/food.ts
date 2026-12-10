@@ -7,6 +7,8 @@ import { M, tint } from '../kit/materials';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom } from './common';
+import { smokeStain } from '../kit/wear';
+import { wornLane } from './heroes/pennDress';
 
 export type Side = 'x0' | 'x1' | 'z1';
 /** Frame on a wall: frame x runs along the wall, frame z points into the wall; `depth` from the wall. */
@@ -101,6 +103,7 @@ export function genDiner(c: GenCtx, coffee = false) {
   const formica = r.pick([M.formicaCream, M.formicaTeal, tint(M.formicaCream, '#c9c2b0')]), top = c.k.grade >= 3 ? M.enamelWhite /* linen (kept/pristine: Stouffer's, Schrafft's references) */ : formica;
   const front = r.pick([M.formicaRed, M.steel, tint(M.formicaRed, '#7a4a2a'), M.subway]);
   counterRun(c, s, side, zStart, zEnd, { seat, top, front, backBar: 'diner' });
+  dinerDress(c, s, side, zStart, zEnd);
   const counterSpan = 0.62 + 0.85 + 0.62 + 0.42 + 0.45; // back bar + aisle + counter + stools reach
   const freeW = W - counterSpan;
   const bx = side === 'x1' ? s.x0 : s.x1;
@@ -123,6 +126,61 @@ export function genDiner(c: GenCtx, coffee = false) {
   backRoom(c, s, s.backCell !== null ? 'kitchen' : 'storage');
   c.k.slot('waitress', (s.x0 + s.x1) / 2, 0, (s.z0 + s.z1) / 2, 0);
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 0.5, 'restroom');
+}
+
+/**
+ * Photoreal-slice dressing for the diner (oversight 10 Dec: "photoreal rooms are never clean"): counter condiments and
+ * cups, a newspaper on a stool, a coat rack by the door, a worn path in the tile, scuffed kick plate, grease on the wall
+ * behind the grill, odd replacement tiles, dust along the wall bases. Placement uses its own position hash, never the
+ * generator's rng, so every later roll (and Low/High parity) is untouched. Counter geometry follows counterRun.
+ */
+function dinerDress(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number) {
+  const { k } = c; if (zEnd - zStart < 2) return;
+  const h = (a: number, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + s.x0 * 17.3 + s.z1 * 7.7) * 43758.5453; return v - Math.floor(v); };
+  const sx = side === 'x1' ? -1 : 1, wallX = side === 'x1' ? s.x1 : s.x0, backD = 0.62, aisle = 0.85;
+  const cfx = wallX + sx * (backD + aisle + 0.62), topY = 1.0, ex = cfx + sx * 0.02;   // counter front plane; items just inside the overhang
+  const CHROME = M.chrome, KETCH = tint(M.paintRed, '#a01a10'), MUST = tint(M.paintRed, '#c8a020'), CUP = M.porcelain;
+  // condiment stations every ~1.8 m along the counter: napkin dispenser, sugar pourer, ketchup and mustard, salt and pepper
+  for (let z = zStart + 0.75, i = 0; z < zEnd - 0.4; z += 1.8, i++) {
+    k.box(ex - 0.06, topY, z - 0.07, ex + 0.06, topY + 0.13, z + 0.07, CHROME);
+    k.box(ex - 0.055, topY + 0.02, z - 0.071, ex + 0.055, topY + 0.11, z - 0.07, tint(M.paper, '#f0ece0'), { occlude: false });   // the napkins showing
+    k.cyl(ex + sx * 0.0, topY, z + 0.16, 0.035, 0.11, M.glass, 8, { glass: true }); k.cyl(ex, topY + 0.11, z + 0.16, 0.036, 0.035, CHROME, 8, { r1: 0.012 });   // sugar pourer
+    k.cyl(ex - sx * 0.08, topY, z + 0.26, 0.028, 0.17, KETCH, 8, { r1: 0.012 }); if (h(i, 1) > 0.4) k.cyl(ex - sx * 0.14, topY, z + 0.27, 0.026, 0.15, MUST, 8, { r1: 0.012 });
+    for (const dz of [-0.2, -0.26]) k.cyl(ex, topY, z + dz, 0.016, 0.07, dz < -0.22 ? tint(M.glass, '#6a6a6a') : M.glass, 6, { glass: true });
+  }
+  // cups and saucers, a plate with a fork, ashtrays: at about half the stools, set back from the edge
+  for (let z = zStart + 0.45, i = 0; z < zEnd - 0.3; z += 0.6, i++) {
+    const q = h(i, 2), px = cfx - sx * 0.12;
+    if (q < 0.45) { k.cyl(px, topY, z, 0.075, 0.008, CUP, 12); k.cyl(px, topY + 0.008, z, 0.042, 0.075, CUP, 10, { r1: 0.036, top: false }); k.cyl(px, topY + 0.07, z, 0.036, 0.004, tint(M.paper, '#3a2214'), 10); }   // coffee
+    else if (q < 0.6 && !k.low) { k.cyl(px - sx * 0.05, topY, z, 0.11, 0.012, CUP, 14); k.box(px - sx * 0.08 - 0.008, topY + 0.012, z - 0.09, px - sx * 0.08 + 0.008, topY + 0.016, z + 0.06, CHROME, { occlude: false }); }   // a plate, a fork
+    else if (q < 0.72) k.cyl(px, topY, z, 0.055, 0.02, tint(M.glass, '#5a4a3a'), 10, { glass: true });   // glass ashtray
+  }
+  // a folded newspaper left on a stool
+  { const i = Math.floor(h(9, 3) * Math.max(1, (zEnd - zStart - 0.75) / 0.6)), z = zStart + 0.45 + i * 0.6, sxs = cfx + sx * 0.42;
+    k.box(sxs - 0.14, 0.725, z - 0.1, sxs + 0.14, 0.745, z + 0.1, tint(M.newsprint, '#d8d2c0'), { occlude: false }); }
+  // the kick plate along the counter base is scuffed by a decade of shoes: a dull band where the chrome is kicked
+  smokeStain(k, cfx, zEnd - 0.1, cfx, zStart + 0.1, sx, 0, 0.0, 0.3);
+  // the grill wall: grease climbs the wall behind the grill (back bar) and glosses the floor in front of it
+  { const gz = zStart + (zEnd - zStart) * 0.62, bx = wallX + sx * 0.002;
+    smokeStain(k, bx, gz - 0.9, bx, gz + 0.9, sx, 0, 0.95, 2.6);
+    k.quad([wallX + sx * (backD + 0.08), 0.0012, gz - 0.6], [sx * 0.6, 0, 0], [0, 0, 1.2], [0, 1, 0], { c: [1, 1, 1], pat: 31, p: 0.5, wear: 0, e: 0 } as never, { glass: true, tess: 99, uv0: [-0.3, -0.6] });   // greasy sheen on the tile
+  }
+  // a worn path down the customer aisle (stools to booths) and in from the door
+  { const ax = cfx + sx * 1.0; wornLane(k, ax, s.z0 + 0.6, ax, s.z1 - 1.2, 0.42, 0.0015); wornLane(k, s.doorX, s.z0 + 0.2, ax, s.z0 + 2.4, 0.35, 0.0015); }
+  // odd tiles: a few replacement squares a shade off, one cracked (the floor was re-laid piecemeal)
+  for (let i = 0; i < (k.low ? 4 : 10); i++) {
+    const tx = s.x0 + 0.3 + Math.floor(h(i, 4) * ((s.x1 - s.x0 - 0.6) / 0.3)) * 0.3, tz = s.z0 + 0.3 + Math.floor(h(i, 5) * ((s.z1 - s.z0 - 0.6) / 0.3)) * 0.3;
+    k.quad([tx, 0.0008, tz], [0.3, 0, 0], [0, 0, 0.3], [0, 1, 0], tint(M.enamelCream, h(i, 6) > 0.5 ? '#d8cfb8' : '#2a2a28'), { tess: 99 });
+    if (i === 3 && !k.low) k.quad([tx + 0.04, 0.001, tz + 0.15], [0.22, 0, 0.03], [0, 0, 0.004], [0, 1, 0], M.black, { tess: 99 });   // the crack
+  }
+  // dust and mop-line grime along the wall bases
+  for (const [ax, az, bx, bz, nx, nz] of [[s.x0, s.z0, s.x0, s.z1, 1, 0], [s.x1, s.z1, s.x1, s.z0, -1, 0], [s.x1, s.z1, s.x0, s.z1, 0, -1]] as [number, number, number, number, number, number][]) smokeStain(k, ax, az, bx, bz, nx, nz, 0.0, 0.14);
+  // a coat rack by the door: a wall rail with hooks, one raincoat and a hat
+  { const wz = s.z0 + 0.02, rx = s.doorX + (s.doorX < (s.x0 + s.x1) / 2 ? 1.2 : -1.8);
+    k.box(rx, 1.7, wz, rx + 0.6, 1.76, wz + 0.03, M.woodDark, { occlude: false });
+    for (let q = 0; q < 4; q++) k.box(rx + 0.07 + q * 0.15, 1.66, wz + 0.03, rx + 0.09 + q * 0.15, 1.72, wz + 0.09, CHROME, { occlude: false });
+    k.box(rx + 0.1, 0.75, wz + 0.04, rx + 0.34, 1.68, wz + 0.16, tint(M.fabricBrown, '#7a6a4a'), { occlude: false });   // the raincoat
+    k.cyl(rx + 0.52, 1.72, wz + 0.12, 0.13, 0.02, tint(M.fabricBrown, '#3a3028'), 10); k.cyl(rx + 0.52, 1.74, wz + 0.12, 0.08, 0.09, tint(M.fabricBrown, '#3a3028'), 10); }
 }
 
 export function genBar(c: GenCtx) {
