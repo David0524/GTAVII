@@ -459,7 +459,7 @@ export class Interiors {
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
-      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
+      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; (group.userData.sunMeshes ??= []).push(sm); sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
       if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
@@ -549,6 +549,7 @@ export class Interiors {
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
       (L.look.sun ??= new THREE.Vector4()).set(w.x, w.y, w.z, Math.max(0, Math.min(1, sp.elevation / 8))); }
+    { const on = (L.look.sun?.w ?? 0) > 0; for (const sm of (L.group.userData.sunMeshes as THREE.Object3D[] | undefined) ?? []) sm.visible = on; }   // no sun: no patch draws
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
     const pl = this.tmpPl.set(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {
