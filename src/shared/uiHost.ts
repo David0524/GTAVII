@@ -45,11 +45,11 @@ export interface ItemView {
  *  with a number, what each call does (gameplay owns the effects), and the slips waiting at the lead's channel. */
 export type SlipChannel = 'desk' | 'underDoor' | 'service' | 'office';
 export interface PhoneSlip { id: string; channel: SlipChannel; from?: string; text: string; /** "2:15 PM" */ time: string; read?: boolean }
-export interface PhoneCall { id: string; label: string; type: string; /** cents beyond the dime */ cents: number; ready: boolean; /** why not, when not ready ("Tomorrow", "Only when someone's in the cage") */ note?: string }
+export interface PhoneCall { id: string; label: string; type: string; /** cents, the dime included */ cents: number; ready: boolean; /** why not, when not ready ("Tomorrow", "Only when someone's in the cage") */ note?: string }
 export interface PhoneContact { id: string; name: string; number: string; calls: PhoneCall[] }
 export interface PhoneView {
   /** a booth (a dime a call) or the lead's own phone (free) */
-  where: 'booth' | 'own'; place?: string; dime: number;
+  where: 'booth' | 'own'; place?: string; /** cents (10), 0 at the lead's own phone */ dime: number;
   /** wanted: the booth is a glass box; "Not now." */ wanted: boolean; /** after 01:00: most don't answer */ late: boolean;
   channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number };
   contacts: PhoneContact[];

@@ -303,14 +303,14 @@ export class MockHost implements UiHost {
     { id: 's2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." },
   ];
   phone = {
-    view: () => ({ where: 'booth' as const, place: 'W 38th St & 8th Ave', dime: 0.1, wanted: this.phoneWanted, late: this.phoneLate,
+    view: () => ({ where: 'booth' as const, place: 'W 38th St & 8th Ave', dime: 10, wanted: this.phoneWanted, late: this.phoneLate,
       channel: { id: 'desk' as const, name: 'Corwin desk', number: 'KLondike 5-0131', waiting: this.deskSlips.length },
       contacts: [
-        { id: 'ph.carmen_arce', name: 'Ma', number: 'KLondike 5-0114', calls: [{ id: 'c1', label: 'Just checking in, Ma', type: 'chat', cents: 0, ready: true }, { id: 'c2', label: 'Need anything?', type: 'errand', cents: 0, ready: false, note: 'Tomorrow' }] },
-        { id: 'ph.delroy_tate', name: 'Delroy Tate', number: 'KLondike 5-0127', calls: [{ id: 'c1', label: 'Pick me up', type: 'ride', cents: 0, ready: true }, { id: 'c2', label: 'Got a shift for me?', type: 'job', cents: 0, ready: true }] },
-        { id: 'ph.luis_navarro', name: 'Luis Navarro', number: 'KLondike 5-0100', calls: [{ id: 'c1', label: 'Run a plate for me', type: 'favor', cents: 0, ready: true }, { id: 'c2', label: "Who's in the cage tonight?", type: 'favor', cents: 0, ready: false, note: '0 left this act' }] },
-        { id: 'ph.bail_bondsman', name: 'Bail bondsman', number: 'KLondike 5-0176', calls: [{ id: 'c1', label: 'Post bail', type: 'bail', cents: 5000, ready: false, note: "Only when someone's in the cage" }] },
-        { id: 'ph.cab_dispatch', name: 'Radio cab', number: 'KLondike 5-0151', calls: [{ id: 'c1', label: 'Send a cab', type: 'ride', cents: 0, ready: true }] },
+        { id: 'ph.carmen_arce', name: 'Ma', number: 'KLondike 5-0114', calls: [{ id: 'c1', label: 'Just checking in, Ma', type: 'chat', cents: 10, ready: true }, { id: 'c2', label: 'Need anything?', type: 'errand', cents: 10, ready: false, note: 'Tomorrow' }] },
+        { id: 'ph.delroy_tate', name: 'Delroy Tate', number: 'KLondike 5-0127', calls: [{ id: 'c1', label: 'Pick me up', type: 'ride', cents: 10, ready: true }, { id: 'c2', label: 'Got a shift for me?', type: 'job', cents: 10, ready: true }] },
+        { id: 'ph.luis_navarro', name: 'Luis Navarro', number: 'KLondike 5-0100', calls: [{ id: 'c1', label: 'Run a plate for me', type: 'favor', cents: 10, ready: true }, { id: 'c2', label: "Who's in the cage tonight?", type: 'favor', cents: 0, ready: false, note: '0 left this act' }] },
+        { id: 'ph.bail_bondsman', name: 'Bail bondsman', number: 'KLondike 5-0176', calls: [{ id: 'c1', label: 'Post bail', type: 'bail', cents: 5010, ready: false, note: "Nobody's in the cage." }] },
+        { id: 'ph.cab_dispatch', name: 'Radio cab', number: 'KLondike 5-0151', calls: [{ id: 'c1', label: 'Send a cab', type: 'ride', cents: 10, ready: true }] },
       ] }),
     call: (contact: string) => {
       this.cash[this.lead] = +(this.cash[this.lead] - 0.1).toFixed(2); this.emit('money', { lead: this.lead, delta: -0.1, cash: this.cash[this.lead], reason: 'payphone' });

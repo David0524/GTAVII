@@ -15,6 +15,8 @@ import { Modal } from './Modal';
 import { esc, money } from '../util';
 
 const RING_S = 1.6;
+/** the dime in dollars (gameplay sends cents: 10; the lab sends 0.1) */
+const dimeDollars = (d: number) => (d >= 1 ? d / 100 : d);
 
 export class BoothDial extends Modal {
   private v: PhoneView | null = null;
@@ -26,7 +28,7 @@ export class BoothDial extends Modal {
   openDial() { this.v = this.host.phone?.view() ?? null; if (!this.v) return; this.open1 = null; this.line = this.v.wanted ? 'Not now.' : ''; this.show(); this.render(); }
 
   private render() {
-    const v = this.v!, cash = this.host.inventory().cash, dime = v.where === 'booth' ? v.dime : 0;
+    const v = this.v!, cash = this.host.inventory().cash, dime = v.where === 'booth' ? dimeDollars(v.dime) : 0;
     const off = v.wanted || !!this.ringing;
     const ch = v.channel;
     this.root.innerHTML = `<div class="bd-card${v.wanted ? ' wanted' : ''}">
@@ -34,7 +36,7 @@ export class BoothDial extends Modal {
       ${this.line ? `<p class="bd-line">${esc(this.line)}</p>` : ''}
       ${v.wanted ? '' : `<button class="bd-row bd-ch" data-k="ch"><span><b>Call in · ${esc(ch.name)}</b><small>${esc(ch.number)}</small></span><i>${ch.waiting ? `${ch.waiting} waiting` : 'Nothing waiting'}</i></button>
       <div class="bd-list">${v.contacts.map((c, i) => `<div class="bd-c${this.open1 === c.id ? ' open' : ''}"><button class="bd-row" data-k="c" data-i="${i}"><span><b>${esc(c.name)}</b><small>${esc(c.number)}</small></span><i>${v.late && c.calls.every((x) => x.type !== 'messages') ? 'Late' : ''}</i></button>
-        ${this.open1 === c.id ? c.calls.map((x, j) => `<button class="bd-call${x.ready ? '' : ' no'}" data-k="x" data-i="${i}" data-j="${j}"><span>${esc(x.label)}</span><i>${x.ready ? (x.cents ? money(x.cents / 100) : '') : esc(x.note ?? 'Not yet')}</i></button>`).join('') : ''}</div>`).join('')}</div>`}
+        ${this.open1 === c.id ? c.calls.map((x, j) => `<button class="bd-call${x.ready ? '' : ' no'}" data-k="x" data-i="${i}" data-j="${j}"><span>${esc(x.label)}</span><i>${x.ready ? (x.cents - dime * 100 > 0 ? money((x.cents - dime * 100) / 100) : '') : esc(x.note ?? 'Not yet')}</i></button>`).join('') : ''}</div>`).join('')}</div>`}
       <button class="bd-hang">Hang up</button></div>`;
     this.root.classList.toggle('off', off);
     const items: NavItem[] = [];
@@ -58,7 +60,7 @@ export class BoothDial extends Modal {
   /** the dime drops, it rings (a beat), then the answer */
   private dial(what: string, then: () => void) {
     if (this.ringing || this.v?.wanted) return;
-    const cash = this.host.inventory().cash, dime = this.v!.where === 'booth' ? this.v!.dime : 0;
+    const cash = this.host.inventory().cash, dime = this.v!.where === 'booth' ? dimeDollars(this.v!.dime) : 0;
     if (cash < dime) { this.line = 'Not even a dime.'; this.render(); return; }
     this.line = `Ringing ${what}`; this.ringing = then; this.ringT = 0; this.render();
   }
