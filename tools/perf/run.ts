@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -26,7 +26,7 @@ import zlib from 'node:zlib';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
-const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974');
+const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
 const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
 const PHASES = arg('phases', ALL.join(',')).split(',');
@@ -115,7 +115,7 @@ try {
   // ------------------------------------------------------------ boot
   // without the intro phases the route starts in play (?title=0), for quick partial runs
   const skipTitle = !PHASES.includes('intro') && !PHASES.includes('dialogue');
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:30&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:30&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   if (skipTitle) { await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 }); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 120_000))])); }
   else await page.waitForFunction(() => ((window as any).__T74?.load.marks ?? []).some(([m]: [string]) => m === 'title-ready'), undefined, { timeout: 300_000 });
   prog('title ready');
@@ -198,20 +198,30 @@ try {
     await phase('car-enter');
     await groundTeleport(-2.15, -19.4, 0.2588);
     await wait(3000);
-    const r = await ev(() => {
-      const T = (window as any).__T74, D = T.driving, P = T.player.pos;
-      if (!D) return 'no driving';
-      // the nearest stopped traffic car or parked car within 200 m: stand by it
-      // the same kind of car every run where the street allows: sedans first, lowest variant, then nearest (the model
-      // decides how many materials compile at first sight, so a random model makes car-enter/drive noisy)
+    // pick the car (the same kind every run where the street allows: sedans first, lowest variant, then nearest; the
+    // model decides how many materials are new at first sight), stand 8 m off it for a 4 s walk-up (a player walking
+    // up gives vehicles' vf.prepare frames to stage the car), then step to the door and carjack
+    const pick = await ev(() => {
+      const T = (window as any).__T74, P = T.player.pos;
+      if (!T.driving) return null;
       const rank = (v: any) => (v.vclass === 'sedan' ? 0 : 1000) + (v.variant ?? 0) * 100 + Math.hypot(v.x - P.x, v.z - P.z) / 10;
-      const vs = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && Math.hypot(v.x - P.x, v.z - P.z) < 250).map((v: any) => ({ v, d: rank(v) })).sort((a: any, b: any) => a.d - b.d);
-      for (const { v } of vs.slice(0, 20)) {
+      const vs = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && (v.speed ?? 0) < 1 && Math.hypot(v.x - P.x, v.z - P.z) < 250).sort((a: any, b: any) => rank(a) - rank(b));
+      const v = vs[0]; if (!v) return null;
+      const ax = v.x + 8 * Math.cos(v.yaw), az = v.z - 8 * Math.sin(v.yaw);
+      const R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x: ax, y: 60, z: az }, { x: 0, y: -1, z: 0 }), 120, true);
+      T.player.teleport(ax, 60 - (hit?.timeOfImpact ?? 60) + 0.1, az, v.yaw);
+      return { id: v.id, ids: vs.slice(0, 20).map((u: any) => u.id) };
+    });
+    await wait(4000);
+    const r = !pick ? 'no driving or no stopped car' : await ev((ids: number[]) => {
+      const T = (window as any).__T74, D = T.driving, P = T.player.pos;
+      for (const id of ids) {
+        const v = (T.sim?.vehicles ?? []).find((u: any) => u.id === id); if (!v) continue;
         T.player.teleport(v.x + 1.5 * Math.cos(v.yaw), P.y + 0.5, v.z - 1.5 * Math.sin(v.yaw), v.yaw);
-        if (D.tryEnter()) return `entered ${v.vclass} v${v.variant} (${D.car?.v?.object?.name ?? '?'}) at ${v.x.toFixed(0)},${v.z.toFixed(0)} via ${D.lastEnter}`;
+        if (D.tryEnter()) return `entered ${v.vclass} v${v.variant} (${D.car?.v?.object?.name ?? '?'}) at ${v.x.toFixed(0)},${v.z.toFixed(0)} via ${D.lastEnter}, after a 4 s walk-up at 8 m${id === ids[0] ? '' : ' (first pick gone)'}`;
       }
       return 'no car entered';
-    });
+    }, pick.ids);
     notes.drive = r;
     await wait(1000);
     await phase('drive');
@@ -278,7 +288,7 @@ try {
 
 // ------------------------------------------------------------ collect
 const data = await ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; });
-const meta = { sha, quality: QUALITY, seed: SEED, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), phases: PHASES };
+const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';
 if (TRACE) {
