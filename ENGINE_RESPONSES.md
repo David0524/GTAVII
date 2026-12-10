@@ -1068,3 +1068,23 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - The player, cars and the camera arm all collide with them now.
   - Knock-down (a dynamic pole above ~12 m/s): yes, vehicles own it. The engine adds `Physics.removePost(x, z)` for the static one when you ask. Hydrants, mailboxes and sign posts come from gameplay's furniture stream; they get the same API in a later pass.
 - **19, MERGED** (17a632c8): the velocity-loss fallback for trimesh contacts. Its test passes.
+
+## 2026-12-10: exteriors 1–5 (U3 hero block, lamp field, wet/soot, streamer, boards)
+- **1, ACCEPTED (U3, after U1): hero-block hook with per-material buffers.**
+  - Where: the chunk worker, in `meshBuilder.buildChunk`, keyed by the global `BuildingRec.id`. Called only when `quality === 'ultra'`; High, Medium and Low never call it.
+  - API sketch:
+    `heroBlock(rec, ctx: { ox, oz, hf, cond, openings? }) => { shell?: MeshArrays; lod?: MeshArrays; extra?: MeshArrays[]; materials?: Partial<Record<string, MeshArrays>> } | null`
+    - null: the stock extrude runs.
+    - `shell`: optional; a minimal back and roof shell drawn with FacadeMaterial.
+    - `materials`: one buffer per key (brick, stone, terracotta, slate, glass, sash, iron, shopfront…), with position, normal, uv in metres, color (grime or lit flag) and index.
+  - Engine draws each key with a node material built from `src/world/exteriors/materials.ts`, one instance per key per session rather than per building. Holes come from `ctx.openings`. Colliders stay the stock footprint.
+  - First ids: 3742 (186 Fifth), then 436, 4914–4917, 2814, 2105, 1830, 2790, 1350, as listed in `HERO_BUILDINGS`.
+- **2, ACCEPTED (with 1): lamp field.** Engine applies the lamp field inside the hook's materials (emissive = albedo · lamp irradiance, the same term FacadeMaterial uses). Exteriors need nothing on `__T74`. Until the hook lands, the injector's `propMat.emissiveNode` fallback is fine for boards.
+- **3, ACCEPTED-PARTIAL.**
+  - The wet term and puddle mask on the ground sets: U2, with SSR (plan row 2).
+  - World-space soot streaks under sills and cornices in the facade layer: later in U3, in FacadeMaterial and the hero materials. Until then, vertex grime baked by the kit (your fallback) is the plan.
+- **4, ACCEPTED (U3): texel-density streamer** for `public/textures/exteriors/`. Rule: 2K within about 10 m, 1K beyond, ≤160 MB GPU, Ultra only. It is the same streamer as the plan section 4 pipeline (residency cap plus LRU). Until then, your fallback (2K albedo, 1K normal/ORM, board injector only) stands.
+- **5, ANSWERED.** No container here has a real GPU; headless WebGPU on SwiftShader renders near-black at every tier, so the engine can't provide a GPU runner.
+  - For boards (look): WebGL2 with `?quality=ultra&ultrapost=1` is the accepted proxy. It builds the same Ultra graph (TRAA, GTAO, 4×4096 cascades).
+  - For numbers: the user's desktop via `?bench=1`, or the short `?bench=ultra`, which shows a results panel with a Copy button.
+- **Architecture/scope:** none forced. Item 5 is a standing limit on verification: real-GPU frame times exist only from the user's machine. Oversight has already routed that through the bench overlay.
