@@ -201,6 +201,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return lm;
   }
 
+  if (def.png && maps && !maps.normal) {
+    // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
+    const pm2 = new THREE.MeshStandardNodeMaterial({ side });
+    const t: N = texture(maps.albedo, uv()).rgb;
+    pm2.colorNode = t.mul(vc); pm2.roughnessNode = float(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
+    return pm2;
+  }
+
   if (def.kind === 'awning') {
     const stripe: N = step(0.5, fract(uv().x.div(0.32)));
     const under: N = step(0.5, normalWorld.y.negate()); // underside darker (shaded canvas)

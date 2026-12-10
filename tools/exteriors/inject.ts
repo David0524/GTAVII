@@ -12,6 +12,7 @@ import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exter
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
 import { buildRoadDressing, type Street } from '../../src/world/exteriors/road';
+import { buildSliceProps } from '../../src/world/exteriors/props';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 // interiors' slice.ts (src/interiors/slice.ts on their branch): board.ts copies it here (or a stub) before bundling
 // @ts-ignore: generated, gitignored
@@ -134,4 +135,36 @@ async function installRoad(lod: 0 | 1 | 2 = 0) {
   return out;
 }
 
-W.__EXT = { install, installRoad };
+/** Slice street props (newsstand kiosks, hydrants, wire baskets, mailboxes) at their furniture.json positions; engine's
+ *  simple instanced boxes of those types are zero-scaled inside the slice every frame (board only). */
+async function installProps(lod: 0 | 1 | 2 = 0) {
+  const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL, t0 = performance.now();
+  await loadTerrain('data/terrain.bin');
+  const items = (await (await fetch('data/furniture.json')).json()).items as [string, number, number, number][];
+  const bbox: [number, number, number, number] = [-130, 175, -135, 75];
+  const { kit, count } = buildSliceProps(items, heightAt, bbox, lod);
+  const arrays = kit.finish(), st = kit.stats();
+  const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
+  const group = new THREE.Group(); group.name = 'exteriors_props';
+  const tex = (base: string) => T.loadTexture(base);
+  for (const [key, a] of Object.entries(arrays) as [MatKey, any][]) {
+    const def = EXT_MATS[key];
+    const g = new THREE.BufferGeometry();
+    for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
+    g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
+    const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? { albedo: await tex(`${def.set}/albedo`), normal: await tex(`${def.set}/normal`), orm: await tex(`${def.set}/orm`) } : null;
+    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, def, maps, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.castShadow = true; mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  T.scene.add(group);
+  const types = new Set(['newsstand', 'hydrant', 'trash', 'mailbox']), zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
+  T.scene.traverse((o: any) => {
+    if (!o.isInstancedMesh || !types.has(o.name)) return;
+    o.onBeforeRender = () => { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); if (p.x > bbox[0] && p.x < bbox[1] && p.z > bbox[2] && p.z < bbox[3]) o.setMatrixAt(i, zero); } o.instanceMatrix.needsUpdate = true; };
+  });
+  const out = { props: count, ...st, draws: group.children.length, ms: Math.round(performance.now() - t0) };
+  console.log('[ext] props', JSON.stringify(out));
+  return out;
+}
+
+W.__EXT = { install, installRoad, installProps };

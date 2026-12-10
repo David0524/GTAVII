@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -98,6 +98,15 @@ export class Kit {
       const l = Math.hypot(...n); if (l < 1e-9) continue; n = [n[0] / l, n[1] / l, n[2] / l];
       this.poly(m, q, n);
     }
+  }
+  /** Vertical cylinder (or frustum r0→r1) in the face frame, centre (s, d), y0..y1; caps optional. uv: (angle·r, y). */
+  cyl(m: MatKey, cs: number, cd: number, y0: number, y1: number, r0: number, r1 = r0, seg = 12, caps: [boolean, boolean] = [false, true]) {
+    const ring = (y: number, r: number) => Array.from({ length: seg + 1 }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [cs + Math.cos(a) * r, y, cd + Math.sin(a) * r] as V3; });
+    const A = ring(y0, r0), B = ring(y1, r1);
+    // walls: normal from geometry (strip), outward with this winding
+    this.strip(m, A, B, true);
+    if (caps[1]) this.poly(m, B.slice(0, seg).reverse(), [0, 1, 0]);
+    if (caps[0]) this.poly(m, A.slice(0, seg), [0, -1, 0]);
   }
   /** Polygons in WORLD space (roofs that span faces): pts are world [x, y, z], normal world. */
   worldPoly(m: MatKey, pts: V3[], n: V3) {
