@@ -16,6 +16,8 @@ import {
   texture, sqrt, pow, exp, positionView, dFdx, dFdy,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
+import { lmLamp, lmWin } from './lightmaps';
+import { LM_RANGE, LM_WIN } from '../bake';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
 export interface InteriorLook { /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
@@ -414,13 +416,7 @@ function albedoNode(ultra = false) {
   })();
 }
 
-/** The Ultra lightmap atlas of a built interior as a texture (RGBA half floats: lamp rgb, window a), for createInteriorMaterial. */
-export function lightmapTexture(lm: { w: number; h: number; data: Uint16Array }) {
-  const t = new THREE.DataTexture(lm.data, lm.w, lm.h, THREE.RGBAFormat, THREE.HalfFloatType);
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
-  return t;
-}
-export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; lightmap?: THREE.Texture } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
@@ -429,9 +425,17 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const lampTint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampTint ?? new THREE.Color(1, 1, 1));
   const win = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
   const amb = uniform(0.02).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.ambient ?? 0.02);
-  // Ultra: texels of the interior's lightmap atlas where a vertex is on a chart (uv2 >= 0), its baked vertex light elsewhere
-  const lightAttr = attribute('light', 'vec4'), uv2 = o.lightmap ? attribute('uv2', 'vec2') : null;
-  const light = o.lightmap && uv2 ? select(uv2.x.greaterThanEqual(0), texture(o.lightmap, uv2), lightAttr) : lightAttr;
+  // Ultra: the interior's lightmap layer (shared arrays, runtime/lightmaps.ts; the layer is a per-object uniform) where a vertex
+  // is on a chart (uv2 >= 0), its baked vertex light elsewhere or when the interior got no layer (-1). Every Ultra mesh
+  // carries uv2 (-1 when it has none)
+  const lightAttr = attribute('light', 'vec4');
+  let light: N = lightAttr;
+  if (o.ultra) {
+    const uv2 = attribute('uv2', 'vec2'), lay = uniform(-1).onObjectUpdate(({ object }) => (object?.userData.lmLayer as number | undefined) ?? -1);
+    const L = texture(lmLamp, uv2).depth(max(lay, float(0))), Wn = texture(lmWin, uv2).depth(max(lay, float(0))).r;
+    const lm = vec4(L.rgb.mul(L.a).mul(LM_RANGE), Wn.mul(Wn).mul(LM_WIN));
+    light = select(lay.greaterThanEqual(0).and(uv2.x.greaterThanEqual(0)), lm, lightAttr);
+  }
   const pat = attribute('pat', 'vec4');
   const albedo = albedoNode(!!o.ultra);
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'

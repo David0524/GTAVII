@@ -160,8 +160,9 @@ export interface BuiltInterior {
   shop?: string;
   /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
   sunBoxes?: number[];
-  /** Ultra: the baked lightmap atlas (RGBA half floats: lamp rgb, window a), sampled through MeshArrays.uv2 */
-  lightmap?: { w: number; h: number; data: Uint16Array; texel: number };
+  /** Ultra: the baked lightmap atlas, w x h texels at the origin of a LM_W x LM_H layer (uv2 is normalised to the layer):
+   *  lamp light RGBM8 (range LM_RANGE) and window light R8 (sqrt-encoded, range LM_WIN) */
+  lightmap?: { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;

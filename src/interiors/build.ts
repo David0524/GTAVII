@@ -92,6 +92,6 @@ export function transferables(b: BuiltInterior): ArrayBuffer[] {
   for (const c of b.cells) { add(c.opaque); add(c.glass); }
   for (const d of b.doors) add(d.mesh);
   for (const m of b.movers) add(m.mesh);
-  if (b.lightmap) out.push(b.lightmap.data.buffer as ArrayBuffer);
+  if (b.lightmap) out.push(b.lightmap.rgbm.buffer as ArrayBuffer, b.lightmap.win.buffer as ArrayBuffer);
   return out;
 }

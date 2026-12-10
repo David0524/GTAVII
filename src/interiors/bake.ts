@@ -250,7 +250,9 @@ function bakeMesh(m: MeshArrays, c: CellOut, smp: Sampler): [number, number, num
  * one-bounce fill. Charts are padded by one texel of edge colour so bilinear sampling never bleeds. Writes mesh.uv2
  * (texel centres; -1 where a vertex is not on a chart and keeps its vertex light) and returns RGBA half floats.
  */
-export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = 2048, maxH = 1024): { w: number; h: number; data: Uint16Array; texel: number } | null {
+/** Lightmap layer size and encoding ranges (runtime/lightmaps.ts shares them): one interior's atlas fits a layer */
+export const LM_W = 2048, LM_H = 1024, LM_RANGE = 8, LM_WIN = 4;
+export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number } | null {
   type Ch = { c: CellOut; m: MeshArrays; k: number; tw: number; th: number; x: number; y: number };
   const all: Omit<Ch, 'tw' | 'th' | 'x' | 'y'>[] = [];
   for (const c of cells) { const m = c.opaque; if (!m?.charts || c.outdoor || !st.samplers.has(c.id)) continue; for (let k = 0; k < m.charts.length; k += 15) all.push({ c, m, k }); }
@@ -299,17 +301,17 @@ export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, max
     const uv2 = q.m.uv2!;
     for (let jj = 0; jj <= nb; jj++) for (let ii = 0; ii <= na; ii++) {
       const v = v0 + jj * (na + 1) + ii;
-      uv2[2 * v] = (q.x + 0.5 + (ii / na) * (q.tw - 1)) / W; uv2[2 * v + 1] = (q.y + 0.5 + (jj / nb) * (q.th - 1)) / H;
+      uv2[2 * v] = (q.x + 0.5 + (ii / na) * (q.tw - 1)) / LM_W; uv2[2 * v + 1] = (q.y + 0.5 + (jj / nb) * (q.th - 1)) / LM_H;   // normalised to the shared layer
     }
   }
   for (const c of cells) if (c.opaque) delete c.opaque.charts;
-  const data = new Uint16Array(F.length); for (let i = 0; i < F.length; i++) data[i] = toHalf(F[i]);
-  return { w: W, h: H, data, texel: +texel.toFixed(4) };
-}
-const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
-function toHalf(v: number) {
-  f32[0] = v; const x = u32[0], sgn = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 112, m = x & 0x7fffff;
-  if (e <= 0) return sgn;   // tiny -> 0
-  if (e >= 31) return sgn | 0x7bff;   // clamp to max finite
-  return sgn | (e << 10) | (m >>> 13);
+  // RGBM8 lamp (m in alpha, range LM_RANGE) + R8 window (sqrt, range LM_WIN): 5 bytes a texel (engine, 10 Dec)
+  const n = W * H, rgbm = new Uint8Array(n * 4), win = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = F[4 * i] / LM_RANGE, g = F[4 * i + 1] / LM_RANGE, bb = F[4 * i + 2] / LM_RANGE;
+    let m = Math.min(1, Math.max(r, g, bb, 1e-6)); m = Math.ceil(m * 255) / 255;
+    rgbm[4 * i] = Math.round(Math.min(1, r / m) * 255); rgbm[4 * i + 1] = Math.round(Math.min(1, g / m) * 255); rgbm[4 * i + 2] = Math.round(Math.min(1, bb / m) * 255); rgbm[4 * i + 3] = Math.round(m * 255);
+    win[i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, F[4 * i + 3] / LM_WIN))) * 255);
+  }
+  return { w: W, h: H, rgbm, win, texel: +texel.toFixed(4) };
 }
