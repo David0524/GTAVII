@@ -369,7 +369,7 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
 }
 
 /** Light summer wind through the canyons: slow gusts of filtered noise. */
-export interface WindHandle extends SourceGraph { set(gust: number, whistle: number): void }
+export interface WindHandle extends SourceGraph { set(gust: number, whistle: number, buffet?: number): void }
 /**
  * Wind in the canyons: broadband rush whose level and brightness follow the gust (0..~2, driven by the ambience),
  * and a narrow whistle off building corners and window frames that sings only in strong gusts (pitch rises with speed).
@@ -381,7 +381,10 @@ export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): W
   const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
   const f0 = wb.frequency.value;
   const h = g as unknown as WindHandle;
-  h.set = (gust, whistle) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
+  // Buffeting: the low, irregular pressure thump of a downdraft wrapping a corner (felt as much as heard); only where
+  // the ambience says so (the Flatiron's prow). Pink noise under 140 Hz, gated by the gust.
+  const bn = g.loop(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
+  h.set = (gust, whistle, buffet = 0) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bg.gain.setTargetAtTime(0.45 * buffet * Math.max(0, x - 0.7) ** 1.5, t, 0.08); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
   return h;
 }
 

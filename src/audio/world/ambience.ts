@@ -30,8 +30,10 @@ import { RAIN_SURFACES, RAIN_SHARE, CLOTH_K, recRainGain } from './rainRec';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
 
+/** The Flatiron Building's north tip (world origin: src/shared/geo.ts). */
+const FLATIRON = [0, 0] as const;
 type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio' | 'downspout' | 'drain' | 'hydrant';
-interface Emitter { h?: FlowHandle | null; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
+interface Emitter { h?: FlowHandle | null; /** part of the Madison Square slice (off on the A side) */ slice?: boolean; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
 /** Event kinds that draw from rng2. */
 /** Share of the city roar's power given to the recorded distant-traffic wash, and its level match (realism-check). */
 const WASH_SHARE = 0.45, WASH_K = 1.87;
@@ -68,6 +70,8 @@ export class Ambience {
   blend: RecBlend;
   /** Gust state: an Ornstein-Uhlenbeck process (mean 1, ~4 s memory); deeper between tall, close facades. */
   gust = 1; whistle = 0;
+  /** Madison Square slice (oversight 2026-12-10): the Flatiron corner wind, summer-evening benches. false = the A side of the A/B. */
+  slice = true;
   /** Tests: one rain surface alone ('puddle' | 'pavement' | 'metal' | 'canvas' | 'leaves' | 'roof'). */
   rainSolo: string | null = null;
   /** Hydrants opened by the game (audio.hydrant), on top of the summer-afternoon ones. */
@@ -75,7 +79,7 @@ export class Ambience {
   private lastPower: string = 'on';
   private signalPhase: { x: number; z: number; off: number }[] = [];
   private parkCentroids: { x: number; z: number }[] = [];
-  stats = { emitters: 0, activeEmitters: 0, events: {} as Record<string, number>, walla: { n: 0, maxF0: 0, maxScale: 0 } };
+  stats = { emitters: 0, activeEmitters: 0, subwayStops: 0, events: {} as Record<string, number>, walla: { n: 0, maxF0: 0, maxScale: 0 } };
 
   constructor(private env: Env, region: { minZ: number; maxZ: number }, private radio: RadioSystem | null) {
     this.blend = new RecBlend(env);
@@ -89,6 +93,8 @@ export class Ambience {
     for (const g of this.subway.gratings) this.addEmitter({ kind: 'grating', x: g.x, y: 0.05, z: g.z, seed: g.seed, ref: g });
     // Steam: a few utility steam vents in avenue roadways (deterministic picks of intersections).
     geo.intersections.forEach((it, k) => { if (/Avenue|Broadway/.test(it.a + it.b) && k % 9 === 4) this.addEmitter({ kind: 'steam', x: it.x + 5, y: 0.1, z: it.z + 4, seed: k }); });
+    // Con Ed steam at Madison Square: a manhole in 23rd St off the Flatiron's prow, one on Fifth at 25th.
+    for (const [x, z, seed] of [[7, -24, 2301], [-14, -186, 2502]] as const) this.addEmitter({ kind: 'steam', x, y: 0.1, z, seed, slice: true });
     // Window AC units on residential and hotel facades that face a street.
     for (let bi = 0; bi < geo.buildings.length; bi++) {
       const b = geo.buildings[bi];
@@ -175,11 +181,16 @@ export class Ambience {
   private bird(fam: string, o: Parameters<Env['oneShot']>[1] = {}) { const p = this.blend.pick(fam); return this.env.oneShot(p.fam, { ...o, gain: (o?.gain ?? 1) * p.gain }); }
 
   private dist2Park() { const [x, , z] = this.env.vm.listener.position, p = this.nearestPark(); return Math.hypot(p.x - x, p.z - z); }
-  private nearestPark() {
-    const [x, , z] = this.env.vm.listener.position; let best = { x: x + 300, z }, bd = Infinity;
+  /** Memoised per listener position (PERF: called from several per-frame position callbacks, it allocated ~30 MB a
+   *  route); no park at all: a scratch point 300 m east, reused. */
+  private nearestPark(): { x: number; z: number } {
+    const [x, , z] = this.env.vm.listener.position; if (x === this.npX && z === this.npZ && this.npBest) return this.npBest;
+    let best: { x: number; z: number } | null = null, bd = Infinity;
     for (const p of this.parkCentroids) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
-    return best;
+    if (!best) { this.npNone.x = x + 300; this.npNone.z = z; best = this.npNone; }
+    this.npX = x; this.npZ = z; this.npBest = best; return best;
   }
+  private npX = NaN; private npZ = NaN; private npBest: { x: number; z: number } | null = null; private npNone = { x: 0, z: 0 };
 
   /**
    * District signature beds (block by block, by the clock), each a looped self-made bake placed in the canyon:
@@ -285,6 +296,7 @@ export class Ambience {
     for (let i = k0x; i <= k1x; i++) for (let j = k0z; j <= k1z; j++) {
       const a = this.grid.get(i * 100003 + j); if (!a) continue;
       for (const e of a) {
+        if (e.slice && !this.slice) continue;
         const d = Math.hypot(e.x - lx, e.y - ly, e.z - lz); const r = KIND_RADIUS[e.kind] * (this.active.has(e) ? 1.15 : 1);
         if (d > r || !this.enabled(e)) continue;
         let l = want.get(e.kind); if (!l) want.set(e.kind, (l = [])); l.push({ e, d });
@@ -521,7 +533,7 @@ export class Ambience {
       this.lastPower = power;
       for (const e of [...this.active]) { e.voice?.stop(0.3); e.voice = undefined; this.active.delete(e); } // respawn with new power state
     }
-    this.subway.update(dt, env.clock.hour, power !== 'off');
+    this.subway.update(dt, env.clock.hour, power !== 'off'); this.stats.subwayStops = this.subway.stats.stops;
     tp = this.lap('power+subway', tp);
     if ((this.fieldT -= dt) <= 0) { this.fieldT = 0.5; this.updateField(); }
     tp = this.lap('field', tp);
@@ -542,14 +554,17 @@ export class Ambience {
     const roarV = this.beds.roar.v; roarV.setGain(1); const washK = this.recBeds(roarLvl, inside);
     if (roarV.src) (roarV.src as RoarHandle).set(roarLvl * washK, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
-    this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure)) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
+    this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure) + (this.slice ? 0.25 * Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / 70) : 0)) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
     // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
     // strongest ones the building corners whistle.
-    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw, tau = 4;
-      this.gust += (1 - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
-      this.gust = Math.max(0.15, Math.min(2.6, this.gust));
-      const wantWhistle = hw > 1 && this.gust > 1.6 ? Math.min(1, (this.gust - 1.6) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
-      this.windH?.set(this.gust, this.whistle); }
+    // The Flatiron's prow (world origin): Fifth and Broadway open into Madison Square and the wind comes down the
+    // building's face and wraps its 6.5 m-wide nose: faster, deeper gusts, buffeting, and a whistle at lower speeds.
+    const corner = this.slice ? Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / 70) : 0;
+    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw + 0.55 * corner, tau = 4 - 1.5 * corner, mean = 1 + 0.6 * corner;
+      this.gust += (mean - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
+      this.gust = Math.max(0.15, Math.min(2.6 + corner, this.gust));
+      const wt = 1.6 - 0.4 * corner, wantWhistle = (hw > 1 || corner > 0.3) && this.gust > wt ? Math.min(1, (this.gust - wt) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
+      this.windH?.set(this.gust, this.whistle, corner); this.mixState.corner = +corner.toFixed(2); }
     // Crowds: sim pedestrian count near the listener, else the clock curve by district.
     const peds = env.peds.fromSim ? env.peds.near : curve(CURVE.peds, h) * (0.35 + 0.5 * m.avenue + 0.6 * m.herald + 0.3 * m.garment * curve(CURVE.garment, h) + 0.7 * (m.eighth + m.deuce) * m.night);
     const rainK = 1 - 0.75 * env.weather.rain;
@@ -561,7 +576,10 @@ export class Ambience {
     // Adult park life by day: chess players and lunch crowds at the tables, someone talking on a bench; they drift in
     // through the morning and out in the evening (by the clock) and go under cover when it rains (eased over ~20 s).
     this.parkDry += ((env.weather.kind === 'rain' ? 0 : 1) - this.parkDry) * Math.min(1, dt / 20);
-    const parkDay = curve([[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]], h) * this.parkDry;
+    // Summer evenings: benches stay taken after the chess players go, thinning as it gets dark (Madison Square at 8:30 p.m.
+    // in June is people on benches, not an empty park); a winter evening is already dark, so the tail goes with it.
+    const parkEve = this.slice ? curve([[0, 0], [17.9, 0], [18, 0.8], [20.5, 0.55], [22, 0.15], [23.5, 0], [24, 0]], h) * (1 - 0.6 * m.night) : 0;
+    const parkDay = Math.max(curve([[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]], h), parkEve) * this.parkDry;
     this.beds.parkTalk.v.setGain(parkDay * 0.55); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
     this.beds.bench.v.setGain(parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
     // Rain and its surfaces; after the rain, drips off fire escapes and AC units for minutes.
