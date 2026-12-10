@@ -27,7 +27,11 @@ const walk = (n: N, ourFrame: string | null) => {
 };
 walk(prof.head, null);
 const MB = (b: number) => (b / 1048576).toFixed(1);
-const L = [`# Allocations (sampled, incl. collected): ${path.basename(run)}`, '', `Total sampled ${MB(total)} MB from the first play phase to the end of the route.`, '', '## By nearest src/ frame', '',
+// per stream: the src/ directory of the nearest src/ frame
+const STREAM: [RegExp, string][] = [[/src\/(world|engine|render|physics|camera|input|player|settings|save|shared|mission)\/|src\/main\.ts/, 'engine'], [/src\/characters\//, 'characters'], [/src\/vehicles\//, 'vehicles'], [/src\/audio\//, 'audio'], [/src\/sim\//, 'sim'], [/src\/interiors\//, 'interiors'], [/src\/gameplay\//, 'gameplay'], [/src\/(ui|cinematics)\//, 'ui']];
+const streams = new Map<string, number>();
+for (const [k, v] of owner) { const st = STREAM.find(([r]) => r.test(k))?.[1] ?? '(no src/ frame)'; streams.set(st, (streams.get(st) ?? 0) + v); }
+const L = [`# Allocations (sampled, incl. collected): ${path.basename(run)}`, '', `Total sampled ${MB(total)} MB from the first play phase to the end of the route.`, '', '## By stream (nearest src/ frame; src/mission counted as engine)', '', ...[...streams].sort((a, b) => b[1] - a[1]).map(([k, v]) => `- ${k}: ${MB(v)} MB`), '', '## By nearest src/ frame', '',
   ...[...owner].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `- ${MB(v)} MB  ${k}`), '', '## By allocating function', '',
   ...[...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `- ${MB(v)} MB  ${k}`)];
 fs.writeFileSync(path.join(run, 'alloc.md'), L.join('\n') + '\n');
