@@ -37,3 +37,28 @@ test('M1: Mayhew is in the world from begin() and is carried, not respawned, int
   }
   assert.equal(spawns, 1, 'one character from the opening through the hand-off (no pop)');
 });
+
+test('M1: a fail mid-escort releases Mayhew (UI board 16: he walked on with the lead after the fail card)', async () => {
+  const who = m1.start.who!;
+  const st: NarrativeState = { act: m1.act ?? 1, flags: {}, missions: {}, relationships: {} };
+  const p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: null as string | null };
+  const live = new Set<string>(); let target: { x: number; z: number } | undefined;
+  const host: MissionHost = {
+    player: () => p, clock: () => ({ minutes: 20 * 60 + 15, date: '1974-06-21' }), state: () => st, waitTo: () => {},
+    loadDialogue: async () => null, say: async () => {}, choose: async () => '0',
+    objective: (o) => { target = o?.target; }, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {},
+    companion: (c) => { live.add(c); return () => { live.delete(c); }; },
+  };
+  const rt = new MissionRuntime(host, places, new Map([[m1.id, m1]]), interiors, placeRecs);
+  rt.begin(m1);
+  const firstEscort = m1.objectives.findIndex((o) => o.type === 'escort' || o.type === 'follow');
+  for (let k = 0; k < 400 && rt.active && rt.active.idx < firstEscort; k++) {
+    if (target) { p.x = target.x; p.z = target.z; }
+    await new Promise((r) => setTimeout(r, 0)); rt.update(1);
+  }
+  assert.equal(rt.active?.idx, firstEscort, 'reached the escort');
+  assert.ok(live.has(who), 'walking with the lead before the fail');
+  rt.fail('test');
+  assert.ok(!live.has(who), 'released by fail()');
+  assert.equal(st.missions[m1.id], 'available');
+});

@@ -68,8 +68,8 @@ const SWING = { below: 1.8, angles: [0.4, -0.4, 0.8, -0.8, 1.2, -1.2], better: 0
 const CEIL = { from: 1.3, gap: 0.06, minAbove: 1.2 };
 /** A handoff (snap: mission start, cutscene end, respawn) must not open on a post or pillar filling a frame edge
  *  (UI board 15: M1 opened with a pillar over the left fifth). For `after` s, probes from the lens towards both frame
- *  edges (`edge` of the half FOV); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
-const LENS = { after: 1.0, edge: 0.6, near: 2.5, turn: 0.35, radius: 0.12 };
+ *  edges (`edge` of the half-width on screen: 0.75 catches an occluder over the outer 12% of the frame); if exactly one side is blocked within `near` m, the camera turns away (`turn` rad). */
+const LENS = { after: 1.0, edge: 0.75, near: 2.5, turn: 0.35, radius: 0.12 };
 const GAIT = { walk: 5.2, jog: 5.6, sprint: 6.4, sprintFov: 6, rate: 1.5 };
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2); // ease-in-out
@@ -126,6 +126,9 @@ export class ThirdPersonCamera {
 
   constructor(public camera: THREE.PerspectiveCamera, private input: Input | null, private physics: Physics, private exclude?: RAPIER.Collider) {}
 
+  /** Re-run the first-second framing check (a placement made under a cutscene or the title runs it out unseen:
+   *  oversight's M1 opening had a building corner over the left fifth). The host calls it when play begins. */
+  armLens() { this.lensT = LENS.after; }
   snap(feet: { x: number; y: number; z: number }, yaw: number) {
     this.yaw = yaw; this.target.set(feet.x, feet.y + 1.5, feet.z); this.armLen = this.distance;
     this.behind = this.aim = this.climb = this.fall = this.ladder = this.dip = 0; this.air = 0; this.dropHold = 0; this.wasGrounded = true;
@@ -301,7 +304,7 @@ export class ThirdPersonCamera {
     if (this.lensT > 0) {
       this.lensT -= dt;
       if (this.swing === 0 && !this.tight && this.armLen > 2.5 && this.lookedT >= 1 && this.tune.swing !== false) { // open framing only: tight spots have the swing
-        const hf = Math.atan(Math.tan(this.camera.fov * DEG / 2) * this.camera.aspect) * LENS.edge, ball = this.lensBall;
+        const hf = Math.atan(Math.tan(this.camera.fov * DEG / 2) * this.camera.aspect * LENS.edge), ball = this.lensBall;
         const side = (sgn: number) => { const y = yaw + sgn * hf; return ph.world.castShape(pos, this.rot, { x: -Math.sin(y), y: 0, z: -Math.cos(y) }, ball, 0, LENS.near, true, undefined, this.filter, this.exclude) !== null; };
         const left = side(1), right = side(-1); // yaw + is a turn to the left (forward is -sin/-cos)
         if (left !== right) { this.swing = left ? -LENS.turn : LENS.turn; this.debug.lensTurns++; }

@@ -58,6 +58,7 @@ try {
     return { over: [...new Set(over)], guardPacked: T.vbGuard?.packed ?? null, people: [...bySkel.values()].sort((x, y) => x.d - y.d).slice(0, 12) };
   });
   console.log('chars', JSON.stringify(chars));
+  if (await page.evaluate(() => (window as any).__T74.standInSeen)) { console.log('FAIL: the stand-in capsule was drawn in play (castReady should hold the card)'); process.exitCode = 1; }
   if (chars.over.length) { console.log('FAIL: meshes over 8 vertex buffers (not drawn on WebGPU):', chars.over.join(', ')); process.exitCode = 1; }
   if (process.env.PROBE) console.log('probe', await page.evaluate(process.env.PROBE)); // ad-hoc page expression
   // HOLD=KeyW:8000 holds a key (ms) after the probe, then PROBE2 runs (e.g. driving a car for a while)

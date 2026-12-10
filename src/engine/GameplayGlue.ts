@@ -56,12 +56,12 @@ export function prefetchGameplayContent() {
   return contentP ??= import('../gameplay/scene/narrativeContent').then((m) => { loadReport.mark('gameplay-imported'); return m.loadNarrativeContent(); }).catch((e) => { console.warn('gameplay content', e); return null; });
 }
 
-export async function createGameplay(o: { quality: Quality; physics: Physics; player: PlayerController; lead: () => string; camera: THREE.Camera; sim: Simulation | null; saves: SaveManager }): Promise<GameplayGlue> {
+export async function createGameplay(o: { quality: Quality; seed?: number; physics: Physics; player: PlayerController; lead: () => string; camera: THREE.Camera; sim: Simulation | null; saves: SaveManager }): Promise<GameplayGlue> {
   loadReport.mark('gameplay-start');
   const narrative = await prefetchGameplayContent();
   loadReport.mark('gameplay-content');
   if (narrative?.warnings.length) console.info(`[gameplay] content from ${narrative.source}: ${narrative.warnings.length} warnings`);
-  const g = new Gameplay({ quality: o.quality, content: narrative ? (narrative.content as never) : { items: null, shops: null, weapons: null } });
+  const g = new Gameplay({ quality: o.quality, seed: o.seed, content: narrative ? (narrative.content as never) : { items: null, shops: null, weapons: null } });
   loadReport.mark('gameplay-core');
   if (narrative?.content.vendors) g.loadVendorContent(narrative.content.vendors);
   const rq = new RapierWorldQuery(o.physics);
