@@ -337,6 +337,11 @@ export interface UiHost {
   /** Front-end hooks the engine implements: start a new game / continue the latest save. */
   newGame?(): void | Promise<void>;
   continueGame?(): Promise<boolean>;
+  /** The Graphics page (oversight 9.3, engine's tier ladder): what is running right now. Settings keys the engine reads:
+   *  qualityPreset ('auto' | tier), resolutionScale (0.5-1), motionBlur (bool), filmGrain (0 | 1), fpsCap, brightness. */
+  graphics?(): GraphicsView;
+  /** The on-device bench (engine/debug/Bench.ts) as a run the player starts from Settings; the UI draws the panel. */
+  benchmark?: { start(): void; state(): BenchView | null };
   /** Engine's device-loss hook (lost WebGL context / WebGPU device): the UI shows the 'picture went out' card, saves, reloads. */
   onGraphicsLost?(cb: (info: { reason?: string }) => void): void;
   /** Context button prompts for the HUD strip: [action, label]. */
@@ -416,3 +421,23 @@ export interface TouchHost {
   configure?(c: { fireMode: 'auto' | 'tap' | 'button'; aimAssist: 'off' | 'low' | 'standard' | 'strong'; gyro: 'off' | 'aim' | 'always';
     steerAssist: boolean; steerAssistStrength: number; autoAccelerate: boolean }): void;
 }
+
+/** What the renderer is doing now, for the Graphics page header. */
+export interface GraphicsView {
+  /** the tier running ('auto' resolved) */
+  tier: 'low' | 'medium' | 'high' | 'ultra';
+  /** the player left it on Automatic; `autoStep` is where AutoQuality's ladder stands (0 = the tier as chosen) */
+  auto: boolean;
+  autoStep?: { level: number; of: number; name: string };
+  /** render resolution: the drawing buffer and its scale against the screen */
+  width: number; height: number; scale: number;
+  backend: 'webgpu' | 'webgl';
+  adapter?: string;
+  /** a change made on this page that only takes hold after a restart (e.g. the tier on WebGPU) */
+  restartToApply?: boolean;
+  /** the settings keys the engine honors today (the rest say "Takes effect in a later update") */
+  applies: string[];
+}
+/** A bench run: `step` "post stack off" etc, i of n; `report` is the text to paste back once done. */
+export interface BenchView { running: boolean; done: boolean; i: number; n: number; step?: string; report?: string;
+  rows?: { name: string; p50: number; p95: number }[] }

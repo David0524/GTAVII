@@ -101,6 +101,22 @@ export class MockHost implements UiHost {
     g.fillStyle = '#000'; g.font = '20px sans-serif'; g.fillText(id.slice(0, 18), 20, 40);
     return new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
   } : undefined;
+  /** Lab: the Graphics page's header (?tier=high&autolevel=2 to vary it) and a simulated bench (12 steps, 0.5 s each). */
+  graphics = () => { const q = new URLSearchParams(location.search), pr = Math.min(devicePixelRatio || 1, 2), lv = Number(q.get('autolevel') ?? 0);
+    const scale = Number(q.get('scale') ?? (matchMedia('(pointer: coarse)').matches ? 0.8 : 0.75));
+    return { tier: (q.get('tier') ?? 'high') as 'high', auto: q.get('auto') !== '0', autoStep: { level: lv, of: 9, name: ['the level as chosen', 'effects refresh less often', 'shadow distance 60%', 'shadow distance 40%', 'bloom and halation off', 'resolution 90%'][lv] ?? 'resolution 80%' },
+      width: Math.round(innerWidth * pr * scale), height: Math.round(innerHeight * pr * scale), scale, backend: 'webgl' as const, adapter: q.get('adapter') ?? undefined, applies: ['qualityPreset', 'resolutionScale', 'filmGrain'] }; };
+  private benchT0 = 0;
+  private static BENCH = ['baseline', 'post stack off', 'DOM overlays hidden', 'shadows off', 'crowd hidden', 'street lights off', 'window lights off', 'fog off', 'bloom off', 'resolution 75%', 'traffic hidden', 'sky probe frozen'];
+  benchmark = {
+    start: () => { this.benchT0 = performance.now(); },
+    state: () => {
+      if (!this.benchT0) return null;
+      const n = MockHost.BENCH.length, done = new URLSearchParams(location.search).get('benchdone') === '1', i = done ? n : Math.min(n, Math.floor((performance.now() - this.benchT0) / 500));
+      const rows = MockHost.BENCH.slice(0, i).map((name, k) => ({ name, p50: k === 0 ? 33.4 : +(33.4 - [0, 6.1, 2.2, 4.8, 3.9, 1.2, 0.8, 0.6, 1.9, 7.4, 2.6, 0.4][k]).toFixed(1), p95: k === 0 ? 48.2 : +(48.2 - k * 1.3).toFixed(1) }));
+      return { running: i < n, done: i >= n, i: Math.min(i, n - 1), n, step: MockHost.BENCH[Math.min(i, n - 1)], rows, report: `bench (real frame interval at a fixed view):\n${rows.map((r) => `  ${r.name.padEnd(22)} p50 ${r.p50.toFixed(1)} ms  p95 ${r.p95.toFixed(1)} ms`).join('\n')}` };
+    },
+  };
   /** Lab: __UI.host.loseGraphics() plays the device-loss card (engine emits graphicsLost). */
   loseGraphics(reason = 'lab', saved: string | null = 'W 34th St & 8th Ave · Fri 8:15 P.M.') { this.emit('graphicsLost', { reason, saved }); }
   private ev = new Emitter<UiEvents>();
