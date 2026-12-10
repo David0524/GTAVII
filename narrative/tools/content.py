@@ -206,6 +206,17 @@ def main():
                         E(f"{did}.{t}: branch falls through into sibling branch {cur['id']} (add a goto)"); break
                     if "choices" in cur and i != idx[t]: break
                     i = idx[cur["goto"]] if cur.get("goto") in idx else i + 1
+        # reachability from the first line (choices fan out; gotos jump; `if` lines may be skipped but stay reachable)
+        if d.get("pick") != "one" and d["lines"]:
+            seen, stack = set(), [0]
+            while stack:
+                i = stack.pop()
+                if i in seen or i >= len(d["lines"]): continue
+                seen.add(i); cur = d["lines"][i]
+                nxt = [idx.get(c.get("goto"), i + 1) for c in cur["choices"]] if "choices" in cur else [idx.get(cur.get("goto"), i + 1)]
+                stack += nxt
+            for i, l in enumerate(d["lines"]):
+                if i not in seen: E(f"{did}.{l['id']}: unreachable line (no path from the first line)")
 
     # triggers
     for tid, t in triggers.items():
