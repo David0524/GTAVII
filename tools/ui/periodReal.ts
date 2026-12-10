@@ -30,7 +30,7 @@ await withServer(async (base) => {
       log.push(`${n}: HUNG ${String(e).split('\n')[0]} diag ${JSON.stringify(d)}`); console.log(TAG, name, n, 'HUNG', JSON.stringify(d)); return; }
       log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     const closeCards = () => ev(page, `for (const b of document.querySelectorAll('.u-mcard .mc-go, .u-reel .rl-go')) { if (b.getBoundingClientRect().width) b.click(); }`);
-    await page.goto(`${base}/?quality=low`);
+    await page.goto(`${base}/?quality=low&webgl=1`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
     await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing, null, { timeout: 300_000, polling: 500 });
