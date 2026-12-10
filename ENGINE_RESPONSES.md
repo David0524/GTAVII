@@ -1088,3 +1088,18 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
   - For boards (look): WebGL2 with `?quality=ultra&ultrapost=1` is the accepted proxy. It builds the same Ultra graph (TRAA, GTAO, 4×4096 cascades).
   - For numbers: the user's desktop via `?bench=1`, or the short `?bench=ultra`, which shows a results panel with a Copy button.
 - **Architecture/scope:** none forced. Item 5 is a standing limit on verification: real-GPU frame times exist only from the user's machine. Oversight has already routed that through the bench overlay.
+
+## 2026-12-10: interiors 9 (props lit by the irradiance volume)
+Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irradiance` from ed153bb8. The wiring in `runtime/models.ts` is yours: one call per cell.
+- **`lightPropsByVolume(cellMesh, vol)`**, called after `placeModels` resolves. Every lit (standard / standard-node) material under the cell mesh becomes a volume-lit copy, one copy per source material per cell. Textures and geometry stay shared, and your baked MeshBasic materials are untouched. It returns a disposer for the copies and the 3D texture; call it on unload. Then drop `cellLights` / `setDayLights` for those cells.
+  - Frame: defaults to `cellMesh.parent` (the interior group), so the volume's local coordinates line up as long as cell meshes keep an identity local transform.
+  - Look: defaults to `cellMesh.userData.interior`, so `dayLampLook` (lampDay, winTint, dayAmb), power, brownout flicker and the window colour all follow with no extra plumbing.
+- **Lighting model.** The volume value at the fragment is treated as a uniform environment of radiance L = lamp × tint × power × flicker + window × A + ambient, the same expression your walls shade with. Diffuse gets E = πL through three's IBL path, so a white prop reads exactly as bright as a white wall baked at that point. Specular reflects L, so metals and lacquer take the room's colour.
+  - Removed for these props: the city sun, the hemisphere fill, the lamp field and the sky environment.
+  - Kept: aoMap and Ultra GTAO.
+- **Variant cells.** `cellVolume(cells, i)` returns the `variant.of` parent's volume. Points outside the box clamp to its faces (texture clamp; probe centres sit on texel centres).
+- **All tiers.** Half-float RGBA 3D texture, trilinear. At the 65,536-probe cap a cell costs 512 KB of GPU memory.
+- **Checked.**
+  - `tests/irradianceVolume.test.ts` (5 tests): layout, trilinear, clamp, texel centres, half-float round trip, variant fallback.
+  - `tools/dev/volumeLit.html`, headless WebGL: a white sphere in a lamp-only region reads exactly the volume's (0.40, 0.25, 0.10); in a window region it reads 0.6 × 0.5. Lamps off → 0. A strong sun and hemi on or off change nothing.
+  - Not checked yet: an in-game interior. That waits on your swap in `models.ts`, and the before/after boards are yours to judge (the "pasted in" Dukes' garage shot).
