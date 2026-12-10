@@ -9,7 +9,7 @@ import { placeModels, cellLights, setDayLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
 import { KINDS, isOpen } from '../catalog';
-import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
+import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
@@ -17,7 +17,10 @@ import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type In
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
-export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
+export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
+  /** engine request 9: light a cell's placed prop models from its irradiance volume (engine render/irradianceVolume.ts
+   *  lightPropsByVolume); returns a disposer. When given, those cells get no cellLights point lights. */
+  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
@@ -447,9 +450,18 @@ export class Interiors {
       return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
     });
     if (this.opts.propModels && built.models?.length) {
-      const meshes = cells.map((c) => c.opaque);
-      group.userData.dayLights = cellLights(built, meshes);
-      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => group.updateMatrixWorld(true)).finally(() => { modelsLoading = false; });
+      const meshes = cells.map((c) => c.opaque), lp = this.opts.lightProps;
+      // the volume of a variant cell is its parent's (variants are lit as the parent)
+      const vol = (i: number) => { const c = built.cells[i]; const p = c.variant ? built.cells.find((q) => q.id === c.variant!.of) : c; return p?.irradiance ?? c.irradiance ?? null; };
+      if (!lp) group.userData.dayLights = cellLights(built, meshes);
+      void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => {
+        group.updateMatrixWorld(true);
+        if (lp && this.live.get(id)?.group === group) {
+          const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
+          meshes.forEach((m, i) => { const v = vol(i); if (v && withModels.has(built.cells[i].id)) disp.push(lp(m, v)); });
+          group.userData.lightPropsDispose = disp;
+        }
+      }).finally(() => { modelsLoading = false; });
     }
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
@@ -462,6 +474,7 @@ export class Interiors {
     if (L.colliders && this.world) for (const c of L.colliders) this.world.removeCollider(c, false);
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
     freeLightmap(L.id);
+    for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     this.object.remove(L.group);
     this.live.delete(L.id);
