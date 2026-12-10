@@ -499,3 +499,14 @@ export function heroSignSlots(spec: BuildingSpec, oy: number) {
   });
   return out;
 }
+
+/** Bay layout per face for interiors (src/interiors/slice.ts keys units and doors by hero id + face index + bay):
+ *  pier-centre positions in world x/z, the outward normal, and the shop-storey height. Pure; same formula as the build. */
+export function heroBays(spec: BuildingSpec, oy: number) {
+  return spec.faces.map((face, fi) => {
+    if (face.kind !== 'street') return { face: fi, kind: face.kind, piers: [] as [number, number][], normal: [0, 0] as [number, number], shopH: 0, y: oy };
+    const { fr, L } = frameFor(face, oy), margin = face.margin ?? 0.8, n = Math.max(1, Math.round((L - 2 * margin) / (face.bay ?? 3.7))), bw = (L - 2 * margin) / n;
+    const piers = Array.from({ length: n + 1 }, (_, i) => { const s = margin + i * bw; return [+(fr.ox + fr.tx * s).toFixed(3), +(fr.oz + fr.tz * s).toFixed(3)] as [number, number]; });
+    return { face: fi, kind: face.kind, piers, normal: [fr.nx, fr.nz] as [number, number], shopH: spec.floors[0].kind === 'shop' ? spec.floors[0].h : 0, y: oy + (spec.base ?? 0) };
+  });
+}
