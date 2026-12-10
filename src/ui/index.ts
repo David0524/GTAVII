@@ -33,6 +33,7 @@ import { SettingsTab } from './screens/SettingsTab';
 import { SavesTab, CreditsTab } from './screens/FrontTabs';
 import { TitleScreen, type TitleChoice } from './TitleScreen';
 import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
+import { BenchPanel } from './screens/BenchPanel';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
 import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
@@ -119,6 +120,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   hub.add(new RecordTab(host, o.model));
   const savesTab = new SavesTab(host.saves); savesTab.onToast = toast; hub.add(savesTab);
   const settingsTab = new SettingsTab(input); settingsTab.onToast = toast; hub.add(settingsTab);
+  // Graphics (oversight 9.3): the live header from engine's host.graphics, and the benchmark as a period panel. Without
+  // engine's benchmark hook the button reloads into ?bench=1 (engine's own strip), so it still works for a playtester.
+  const benchPanel = new BenchPanel(host, toast);
+  settingsTab.graphics = () => host.graphics?.() ?? null;
+  settingsTab.onBenchmark = () => { if (benchPanel.start()) { hub.hide(); return; } const u = new URL(location.href); u.searchParams.set('bench', '1'); u.searchParams.set('hud', '1'); location.href = u.toString(); };
   // touch controls (TOUCH_CONTROLS.md): built on touch devices; the settings tab opens the layout editor
   const touch = input.isTouch ? new TouchLayout(host) : null;
   if (touch) touch.onWheel = () => root.show('weapons');

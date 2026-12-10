@@ -68,7 +68,7 @@ await withServer(async (base) => {
     await ev(page, `const g = window.__T74.gameplay.g, lead = window.__T74.ui.cinema.host.player().lead; try { g.policeSys.clear && g.policeSys.clear(g.player.id); } catch (e) {}`);
     const mid = await ev(page, `const M = window.__T74.missions; let id = M.active && M.active.def.id; if (!id) { const m = M.missions.get('mission.dusk_on_broadway'); if (m) { M.begin(m); id = m.id; } } return id;`);
     await page.waitForTimeout(2500);
-    await ev(page, `window.__T74.missions.fail('Spotted');`); await shot('6_failed', 1500, mid);
+    await ev(page, `window.__T74.missions.fail('Spotted');`); await shot('6_failed', 1500, mid); await diag('6_failed');
     await closeCards(); await page.waitForTimeout(2500);
     await ev(page, `const M = window.__T74.missions, m = M.missions.get(${JSON.stringify(mid)}); if (m && !M.active) M.begin(m);`); await page.waitForTimeout(6000);
     await ev(page, `window.__T74.missions.finish(true);`); await shot('7_passed', 2200); await diag('7_passed');

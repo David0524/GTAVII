@@ -961,3 +961,70 @@ body:not(.touch) .u-custody .cu-a { grid-template-columns: minmax(360px, 32%) 1f
 .u-weapons .ws-slot .art { position: relative; }
 .u-weapons .ws-slot .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .u-weapons .ws-slot .wn { z-index: 1; }
+
+/* ---- Settings → Graphics (oversight 9.3): one plate saying what's running, the tier as five printed plates with Auto
+   first (and what it chose under it), then the ordinary rows, and the benchmark as a period panel. iPhone first. */
+.st-a .st-gfx { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 2px 0 10px; border: 1px solid var(--ink-rule, rgba(236,228,208,.34)); }
+.st-a .st-gfx > div { display: grid; gap: 3px; padding: 12px 16px 13px; }
+.st-a .st-gfx > div + div { border-left: 1px solid var(--ink-rule, rgba(236,228,208,.34)); }
+.st-a .st-gfx .a-label { font: 600 max(11px, 1.3vh) var(--f-ui); font-variant: all-small-caps; letter-spacing: .08em; color: rgba(236,228,208,.62); }
+.st-a .st-gfx b { font: 900 max(24px, 3.2vh)/1 var(--f-voice); color: #ece4d0; letter-spacing: -.01em; }
+.st-a .st-gfx .sg-res b { font: 700 max(19px, 2.4vh)/1.1 var(--f-ui); font-variant-numeric: tabular-nums; }
+.st-a .st-gfx small { font: 400 max(12px, 1.4vh)/1.35 var(--f-ui); color: rgba(236,228,208,.66); }
+.st-a .st-gfx .sg-note { grid-column: 1 / -1; margin: 0; padding: 8px 16px; border-top: 1px solid var(--ink-rule, rgba(236,228,208,.34)); font: 600 13px var(--f-ui); color: #c8574a; }
+/* the tier: no ‹ › around plates you can tap */
+.st-a .t74-row .v:has(.st-tiers)::before, .st-a .t74-row .v:has(.st-tiers)::after { content: none; }
+.st-a .st-tiers { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, auto); gap: 0; border: 1px solid var(--ink-rule, rgba(236,228,208,.34)); }
+.st-a .st-tiers i { display: grid; place-items: center; align-content: center; gap: 1px; min-height: 40px; padding: 4px 12px; font: 600 13.5px var(--f-ui); font-style: normal; color: rgba(236,228,208,.78); cursor: pointer; }
+.st-a .st-tiers i + i { border-left: 1px solid var(--ink-rule, rgba(236,228,208,.34)); }
+.st-a .st-tiers i.on { background: #ece4d0; color: #14110e; }
+.st-a .st-tiers i small { font: 600 10.5px var(--f-ui); font-variant: all-small-caps; letter-spacing: .06em; opacity: .75; }
+.st-a .t74-row.is-focus .st-tiers { border-color: #ece4d0; }
+.st-a .st-bench .k { font-weight: 600; }
+/* iPhone: the row's label on top and the plates full width under it; the header plate's halves stay side by side */
+@media (max-height: 480px) {
+  .st-a .t74-row:has(.st-tiers) { grid-template-columns: 1fr; row-gap: 8px; }
+  .st-a .t74-row:has(.st-tiers) .v { justify-content: stretch; min-width: 0; }
+  .st-a .st-tiers { display: grid; width: 100%; grid-auto-columns: 1fr; }
+  .st-a .st-tiers i { min-height: 44px; padding: 4px 4px; }
+  .st-a .st-gfx > div { padding: 9px 12px 10px; }
+}
+
+/* the benchmark panel: black plate with a cream keyline, the step, a rule that fills; then the table and Copy */
+.t74-benchp { position: fixed; inset: 0; z-index: 9400; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+body.benchp-on .t74-bench { display: none !important; } /* engine's developer strip: our panel says the same thing */
+.t74-benchp .bp-card { position: relative; width: min(720px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 10px; padding: 22px 26px 22px; background: #0e0d0c; box-shadow: inset 0 0 0 1px rgba(236,228,208,.34); color: #ece4d0; }
+.t74-benchp .bp-key { display: block; width: 56px; height: 2px; background: #ece4d0; }
+.t74-benchp .a-label { font: 600 12px var(--f-ui); font-variant: all-small-caps; letter-spacing: .08em; color: rgba(236,228,208,.62); }
+.t74-benchp h3 { margin: 0; font: 900 max(30px, 4.2vh)/1 var(--f-voice); letter-spacing: -.01em; }
+.t74-benchp .bp-line { margin: 0; font: 400 15px/1.4 var(--f-ui); color: rgba(236,228,208,.86); }
+.t74-benchp .bp-step { margin: 6px 0 0; font: 600 15px var(--f-ui); }
+.t74-benchp .bp-step b { font: 900 22px var(--f-voice); }
+.t74-benchp .bp-rule { display: block; height: 2px; background: rgba(236,228,208,.16); overflow: hidden; }
+.t74-benchp .bp-rule i { display: block; height: 100%; background: #ece4d0; transform-origin: left; transition: transform .3s ease-out; }
+.t74-benchp .bp-table { width: 100%; border-collapse: collapse; font: 400 14px var(--f-ui); }
+.t74-benchp .bp-table th { text-align: right; font: 600 12px var(--f-ui); font-variant: all-small-caps; letter-spacing: .06em; color: rgba(236,228,208,.62); padding: 6px 8px; border-bottom: 1px solid rgba(236,228,208,.34); }
+.t74-benchp .bp-table th:first-child, .t74-benchp .bp-table td:first-child { text-align: left; padding-left: 0; }
+.t74-benchp .bp-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid rgba(236,228,208,.12); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t74-benchp .bp-table tr.base td { font-weight: 700; }
+.t74-benchp .bp-btns { display: flex; gap: 10px; margin-top: 6px; }
+.t74-benchp .bp-btns button { min-height: 44px; padding: 0 20px; border: 1px solid #ece4d0; background: #ece4d0; color: #14110e; font: 700 14px var(--f-ui); border-radius: 0; cursor: pointer; }
+.t74-benchp .bp-btns button.ghost { background: none; color: #ece4d0; border-color: rgba(236,228,208,.5); }
+@media (max-height: 480px) {
+  .t74-benchp .bp-card { padding: 14px 18px; gap: 6px; }
+  .t74-benchp h3 { font-size: 26px; }
+  .t74-benchp .bp-table { font-size: 12.5px; } .t74-benchp .bp-table td, .t74-benchp .bp-table th { padding: 3px 6px; }
+}
+/* bench panel: Copy stays on screen under a long table (iPhone); the type scales with a tall screen (1080p+) */
+.t74-benchp .bp-btns { position: sticky; bottom: -22px; margin: 6px -26px -22px; padding: 12px 26px 16px; background: #0e0d0c; box-shadow: 0 -1px 0 rgba(236,228,208,.18); }
+@media (max-height: 480px) { .t74-benchp .bp-btns { bottom: -14px; margin: 4px -18px -14px; padding: 8px 18px 10px; } }
+@media (min-height: 800px) {
+  .t74-benchp .bp-card { width: min(960px, 100%); padding: 30px 36px 28px; gap: 14px; }
+  .t74-benchp .a-label { font-size: max(12px, 1.4vh); }
+  .t74-benchp h3 { font-size: max(30px, 5vh); }
+  .t74-benchp .bp-line, .t74-benchp .bp-step { font-size: max(15px, 1.9vh); }
+  .t74-benchp .bp-step b { font-size: max(22px, 2.8vh); }
+  .t74-benchp .bp-table { font-size: max(14px, 1.7vh); } .t74-benchp .bp-table th { font-size: max(12px, 1.4vh); }
+  .t74-benchp .bp-btns { bottom: -28px; margin: 8px -36px -28px; padding: 14px 36px 20px; }
+  .t74-benchp .bp-btns button { min-height: 48px; font-size: max(14px, 1.7vh); padding: 0 26px; }
+}
