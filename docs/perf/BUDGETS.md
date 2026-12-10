@@ -116,6 +116,10 @@ The container can't time a GPU or the WebGPU path. These numbers come from the u
    - count of frames over 50 ms;
    - the first-sight stalls: the first car entered and the first interior entered.
 5. **Memory:** `performance.memory` used and total at the end (Chrome only), and on iPhone whether the tab reloaded (jetsam).
+6. **Owner A/Bs that only a GPU can answer**, each as two bench rows at a fixed view:
+   - characters 257db2bd: about 40 hatless officers at portrait-to-mid range, default against `?oldbuzzlook`, and default against `?hairnorecv`;
+   - the High render-submit rise seen since 5067736e: dialogue at the Madison Sq. start, GPU ms.
+7. **Card time on High and Ultra:** from New game to `ui:cutscene`, and whether the load marks show `warm-arrival … classes` (complete) or `held` / `dropped`.
 
 The gate's `--hw` budgets above (worst frame, CPU p95, GPU ms per tier) are checked against items 2–4. Perf turns each report into a row in `docs/perf/hw/<date>-<device>.md`.
 

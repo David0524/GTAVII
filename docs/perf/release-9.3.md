@@ -117,3 +117,32 @@ On High the card waits a long time in SwiftShader. lead-drawn → ready is 166�
 | High car-enter links / hitches | 5 / 3 | **2 / 2** |
 | High opening: links after `ui:cutscene`, worst frame | 0 ms, 344 ms | **0 ms, 336 ms** |
 | crowd/Mesh links after the card lifts | 0 ms | **0 ms** |
+
+## 9.3 gate, round 2: candidate 09932958 (fallback ea506fa5)
+
+SwiftShader, same route. Since round 1 the harness has a 4 s walk-up before the carjack, and the cutscene cap counts from `ui:cutscene`.
+
+**Interim head 9b065413 (High P0, fixed in ea506fa5).** The arrival warm pass never completed, and its group stayed in the scene. Play draw calls were about 7,500 instead of about 600, and loop CPU p50 was 4–8× in every play phase. Low was unaffected: live after GC 263–265 MB, sim retained 5.3 MB, detached geometry 2.6 MB.
+
+| check | budget | 09932958 | ea506fa5 |
+|---|---|---|---|
+| High draw calls in play | ~550–650 | 486–622 PASS | 479–704 PASS |
+| High opening (after `ui:cutscene`) | no frame > 2 s | worst 348 ms PASS (126 ms of links) | worst 176 ms PASS (0 links) |
+| High car-enter links | 0 | 53 / 32.2 s FAIL | 63 / 48.0 s FAIL |
+| High live after GC / play peak | ≤ 1000 / ≤ 1350 MB | 639 / 878 PASS | 711 / 946 PASS |
+| High `?peds=650` crowd worst× | ≤ 1.5 to keep 650 | 2.82 FAIL, so stay at 500 (500 gives 1.36) | — |
+| Medium cast/kit frames (dialogue, walk, crowd) | ≤ 3× | 1.6–2.1×, 0 links PASS | — |
+| Medium car-enter links | 0 | 60 / 26.4 s FAIL | — |
+| Medium live after GC / peak | (proposed = High) | 562 / 732 PASS | — |
+| Low live after GC | < 600 (target 300) | 289 PASS | — |
+| Low opening | no frame > 2 s, 0 links | 84 ms, 0 links PASS | — |
+| Low drive | no hitches | 53 ms, 0 hitches PASS | — |
+| Low walk worst× | ≤ 4 | 5.1 (one 104 ms frame) FAIL (narrow) | — |
+| Low car-enter links | 0 | 16 / 1.2 s FAIL | — |
+| Low in-play heap peaks | ≤ 400 MB | 392–505 MB in 4 phases FAIL | — |
+
+**Causes:**
+
+- **Car-enter on every tier and both builds: vehicles 8b1ea442.** The warm provider is aborted at the engine's 6 s cap on every run (mark `warm-arrival capped at 6 s: vehicles still working (aborted)`), so cars aren't warmed.
+- **High and Medium: the arrival pass outlasts the UI's 300 s castReady ceiling in SwiftShader.** Marks: `held at slice 125|202|267/400: waiting for the veil`, then `dropped … no veil in 60 s`. The undrawn slices link in play. On hardware the pass should finish well inside 300 s; only a real-GPU run can confirm.
+- **Sim:** High stays at 500 peds.
