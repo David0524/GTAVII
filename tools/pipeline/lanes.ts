@@ -499,6 +499,32 @@ log(`lanes ${nLanesTotal}, connectors ${links.length - nLanesTotal} (${badConnec
 // ------------------------------------------------------------------ 7. walk graph
 const walkNodes: WalkNode[] = [];
 const cornerNode: number[][] = corners.map((cs, j) => cs.map(([x, z]) => { walkNodes.push({ x, z, kind: jArms[j].length === 1 ? 1 : 0, junction: j }); return walkNodes.length - 1; }));
+const slidAlong = new Map<number, number>(); // slid corner node -> the arm it slid along (its crosswalk over the other arm would cut across the junction)
+// straight-through corners (the open side of a T, ~180 deg between the arms) that land in a roadway: at the playable
+// edge the cross street's polygon runs on past the cut, so the kerb-line corner sits in it and the whole block of
+// sidewalk was dropped (W 22nd's south side, 6th Ave to 5th Ave, 286 m). Slide the corner out along the nearer arm's
+// kerb line to the first point on sidewalk; the other arm's sidewalk then fails validation as it did before.
+{
+  const okQ = (x: number, z: number) => { const qx = Math.round(x * 10) / 10, qz = Math.round(z * 10) / 10; return !inBuilding.has(qx, qz) && !onRoad.has(qx, qz) && !inBuilding.has(x, z) && !onRoad.has(x, z); };
+  let slid = 0; const CLR = +(process.env.CLR ?? 0.9);
+  const clear = (x: number, z: number) => { if (!okQ(x, z)) return false; for (let a = 0; a < 12; a++) if (!okQ(x + Math.cos(a * Math.PI / 6) * CLR, z + Math.sin(a * Math.PI / 6) * CLR)) return false; return true; }; // (room for a corner crowd to stand)
+  for (let j = 0; j < jArms.length; j++) {
+    const arms = jArms[j], n = arms.length; if (n < 2) continue;
+    for (let k = 0; k < n; k++) {
+      const node = walkNodes[cornerNode[j][k]]; if (okQ(node.x, node.z)) continue;
+      const A = arms[k], B = arms[(k + 1) % n];
+      let delta = B.theta - A.theta; if (delta <= 0) delta += 2 * Math.PI;
+      const deg = delta * 180 / Math.PI; if (deg < 160 || deg > 200) continue;
+      let best: [number, number] | null = null, bt = Infinity, along = -1;
+      for (const [arm, sg, ai] of [[A, -1, k], [B, 1, (k + 1) % n]] as const) { // the corner is on A's right (normal (-dz, dx)) and B's left
+        const off = offOf(arm.road), nx = sg < 0 ? -arm.dz : arm.dz, nz = sg < 0 ? arm.dx : -arm.dx;
+        for (let t = 0.5; t <= 20 && t < bt; t += 0.5) { const x = arm.ox + nx * off + arm.dx * t, z = arm.oz + nz * off + arm.dz * t; if (clear(x, z)) { best = [x, z]; bt = t; along = ai; break; } }
+      }
+      if (best) { node.x = best[0]; node.z = best[1]; slid++; slidAlong.set(cornerNode[j][k], along); }
+    }
+  }
+  log(`straight-through corners slid out of a cross street's roadway: ${slid}`);
+}
 let walkEdges: WalkEdge[] = [];
 const sideEdge: [number, number][] = roads.map(() => [-1, -1]); // [right(+1), left(-1)]
 roads.forEach((rd, r) => {
@@ -524,8 +550,10 @@ for (let j = 0; j < jArms.length; j++) {
     if (roads[jArms[j][k].road].flags & RoadFlag.Link) continue;
     const a = cornerNode[j][cornerLeft(j, k)], b = cornerNode[j][cornerRight(j, k)];
     if (a === b) continue;
+    if ((slidAlong.has(a) && slidAlong.get(a) !== k) || (slidAlong.has(b) && slidAlong.get(b) !== k)) continue;
     const A = walkNodes[a], B = walkNodes[b];
-    walkEdges.push({ a, b, kind: WalkKind.Crosswalk, owner: j, arm: k, opposite: -1, side: 0, half: 1.2, pts: new Float32Array([A.x, A.z, B.x, B.z]) });
+    walkEdges.push({ a, b, kind: WalkKind.Crosswalk, owner: j, arm: k, opposite: -1, side: 0, half: slidAlong.has(a) || slidAlong.has(b) ? 0.6 : 1.2, // (a slid corner has ~0.9 m of sidewalk round it)
+      pts: new Float32Array([A.x, A.z, B.x, B.z]) });
   }
 }
 // quantize to the stored precision (int16 dm) so validation sees what the runtime sees

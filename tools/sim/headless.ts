@@ -431,7 +431,7 @@ async function main() {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
-    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk');
+    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0 && sim.network.walkLen[p.edge] >= 30); // (on a sidewalk: the player waits along the same one)
     if (ref) {
       const pose = { x: ref.x, z: ref.z, yaw: 1.2 };
       const id = sim.handOff({ id: 'test', cast: 'npc.commuter', ...pose, after: 'companion' });
@@ -459,9 +459,9 @@ async function main() {
       const [sx, sz] = starts[run % starts.length];
       let carL = -1, bd = Infinity;
       for (const l of net.laneIds) { const L = g.links[l]; if (net.len[l] < 90) continue; const d = Math.hypot(L.pts[0] - sx, L.pts[1] - sz); if (d < bd) { bd = d; carL = l; } }
-      let carS = 50, turn = run * 7919, tv = 11; const o = [0, 0, 0, 0];
+      let carS = 50, turn = run * 7919, tv = goalKind === 'ram' ? 0 : 11; const o = [0, 0, 0, 0]; // (PIT: he pulls away from a standstill with the unit right behind, as off a light)
       for (let k = 0; k < 8 / SIM_DT; k++) { sampleAt(g.links[carL].pts, net.cum[carL], carS, o); sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: 0, vz: 0, radius: 1.2, kind: 'vehicle' }]); sim.update(SIM_DT, { x: o[0], z: o[1] }); }
-      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - 35, b);
+      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - (goalKind === 'ram' ? 14 : 35), b);
       const id = sim.spawnPolice({ kind: 'car', x: b[0], z: b[1], siren: true }); if (id < 0) return null;
       sim.setPoliceGoal(id, { kind: goalKind, target: 'player' });
       let sum = 0, n = 0, runs = 0, overlaps = 0, rams = 0, ramTries = 0;

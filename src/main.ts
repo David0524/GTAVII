@@ -122,7 +122,7 @@ async function main() {
   // stream's own debug view (which runs its own Simulation), so the game's one is off there.
   const simOn = params.get('sim') !== '0' && params.get('sim') !== '1';
   const sim = simOn ? new Simulation({
-    seed: 1974, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: quality.name === 'low' ? 240 : 400, // sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
+    seed: 1974, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: quality.name === 'low' ? 240 : 650, // (High 650: oversight + characters' crowd perf, 1a1a55b7) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
     baseUrl: base, archetypes: Object.values(import.meta.glob('/content/npc_archetypes/*.json', { eager: true, import: 'default' }) as Record<string, ArchetypeDef>),
   }) : null;
   // Everything that brings new materials (signals, traffic, bodies, crowd) waits for the title: their shader
@@ -198,7 +198,7 @@ async function main() {
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
-    if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 : 400); warm.add(crowd.object); }
+    if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 : 650); warm.add(crowd.object); }
     let disposeWarm: (() => void) | null = null;
     return Promise.race([
       (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())

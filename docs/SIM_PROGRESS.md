@@ -1021,6 +1021,56 @@ RDR2's Saint Denis adds window-shopping stops and conversations that form betwee
 not the stops yet. GTA VI's crowds are denser, with more cross-traffic in and out of doorways. Doors here already
 take people in and out (doors.ts), but rarely on a plain block like W 22nd.
 
+## W 22nd St at 15:00, part 2: the second sidewalk, a fuller near street, High at 650
+
+**The missing sidewalk.** W 22nd's far-side sidewalk from 6th Ave to Broadway is back: 289 m, a walk edge of its own.
+- Both of its corners sit on the open side of a T-junction where the avenue is cut at the playable edge. The avenue's
+  road polygon runs on past the cut, so the kerb-line corner fell inside it, and the validator dropped the whole block.
+- **Pipeline fix:** a straight-through corner (about 180° between the arms) that lands in a roadway now slides out along
+  its arm's kerb line to the first point with 0.9 m of sidewalk all round. 33 corners moved.
+- A crosswalk over the arm the corner did not slide along is dropped; it would cut across the junction. Crosswalks
+  that touch a slid corner are ±0.6 m wide, not ±1.2.
+- Walk graph: 1,024 edges, was 975.
+
+**The near street.** At this camera, inside the cone, the 30 m bands held 9, 13, 97 and 133 people: a sevenfold jump at
+60 m, the fade distance, since no one appears in view nearer than that.
+- **Shop doors:** walkers the behind-camera cull removes (about 60% of them, within 120 m) come back out of a shop in
+  view instead, at the building line and 15 m or more from the camera. The pool size is unchanged; people move from
+  where nobody looks to the street the camera sees. GTA V feeds a street from its doorways the same way.
+- **Doors:** a door exit with the pool full takes the place of a plain walker out of sight. At peak the pool sits at
+  its cap, and door exits had stopped.
+
+**High pool 400 → 650** (main.ts, sim and crowd renderer), on characters' crowd perf work (1a1a55b7 / 02f39288).
+- The ped field is now sized for 400 and fills denser as the pool grows (0.45 per metre × pool / 400), not wider.
+  Before, 650 just pushed the field out to 165 m.
+- Sim cost at this camera: 2.1 ms a step at 650, against 1.1 ms at 400.
+
+| W 22nd, 15:00, in-cone within 60 m | 400 pool, before | 400, now | 650, now |
+|---|---|---|---|
+| people (headless, mean of 120 s) | 22.3 (14.6 with one sidewalk) | 29.2 | 34.8 |
+| sim people in frustum within 60 m (browser) | 15–26 | – | 32 |
+
+**Re-shot board:** `docs/w22_1500_reshot2_0.jpg` and `_1.jpg`. The crowd renderer draws 293 instances. Frame 0 shows
+about 16 people (8 within about 20 m, then down the block and on the far sidewalk); frame 1 about 13.
+
+**Also fixed on the way, each surfaced by the new walk graph:**
+- An exit lane that runs on past the playable edge (E 23rd, 23 m beyond) now drops its cars at the edge, not at the
+  lane's end.
+- A follower in `hold` whose target was on the same block never walked back to them. It now walks.
+- A wrong-way police run met a truck head-on and stopped inside it.
+  - The unit now counts the oncoming car's closing speed in its gap and looks 20 m further ahead.
+  - Ordinary traffic sees a closing wrong-way unit 2.5 s ahead.
+- Test harness only:
+  - The PIT chase starts with the target pulling away from a standstill and the unit 14 m behind, so it tests the
+    manoeuvre, not where the RNG put them.
+  - The hand-off test now picks its reference walker on a sidewalk, not a crosswalk.
+
+**vs GTA V / VI / RDR2.** GTA V spawns peds into view at doorways and alley mouths, and never mid-pavement; ours now
+does the doorway half. Its density at a Vinewood side street reads at about 0.3 people per metre; this block is now at
+0.28–0.31 within 60 m (about 0.52 within 120 m at 650). GTA VI's trailer streets are denser still, which is the
+Herald / 34th St district profile still to come. RDR2 adds the stop-and-look-in-the-window beat; that is the next
+crowd item with groups.
+
 ## W 22nd St at 15:00: the empty frame, measured at the board's camera
 
 Oversight's frame at W 22nd and 5th Ave (cam −116.3, 47.2, yaw −96°, Friday in June, 15:00) showed nobody at t and

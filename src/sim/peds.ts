@@ -234,7 +234,7 @@ function goFree(p: Ped, x: number, z: number, then: string) { p.state = 'free'; 
  * metre of sidewalk band around the focus, so the disc shrinks with the budget instead of the crowd
  * thinning, and spawns go into under-filled 15 m bands at the rim or out of the camera's view.
  */
-const FILL_P = 0.45, BAND_P = 15; // peds per sidewalk-band metre at full density (rush-hour Midtown: one every ~2 m each side)
+const FILL_P = 0.45, BAND_P = 15, POOL_BASE = 400; // peds per sidewalk-band metre at full density (rush-hour Midtown: one every ~2 m each side)
 interface PField { x: number; z: number; R: number; edges: number[]; walkM: Float32Array; max: number; net: unknown }
 let pfield: PField | null = null;
 function pedField(S: SimCore): PField {
@@ -250,7 +250,9 @@ function pedField(S: SimCore): PField {
     }
   }
   let cum = 0, R = RMAX;
-  for (let b = 0; b < nb; b++) { cum += walkM[b]; if (cum * FILL_P >= S.maxPeds) { R = (b + 1) * BAND_P; break; } }
+  // (the field is sized for a pool of up to POOL_BASE; a bigger pool (High: 650) makes the same field denser rather
+  //  than wider, since nobody sees people 170 m off: oversight wanted the street fuller, not the radius longer)
+  for (let b = 0; b < nb; b++) { cum += walkM[b]; if (cum * FILL_P >= Math.min(S.maxPeds, POOL_BASE)) { R = (b + 1) * BAND_P; break; } }
   R = Math.max(75, Math.min(RMAX, R));
   return (pfield = { x: f.x, z: f.z, R, edges, walkM, max: S.maxPeds, net });
 }
@@ -315,7 +317,9 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   // away from the camera comes from here; despawning them left one direction on screen)
   if ((-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.3 && !p.onRoad && pedOutOfView(S, p.x, p.z)) { p.dir = -p.dir; p.yaw += Math.PI; p.pyaw = p.yaw; pairUp(S, p); return; }
   despawnPed(S, p); S.stats.despawnedP++;
+  if (hyp(dx, dz) < 120 && S.rng.chance(0.6)) shopDebt.set(S, Math.min(12, (shopDebt.get(S) ?? 0) + 1)); // (back out of a shop in view: spawnPeds)
 }
+const shopDebt = new WeakMap<SimCore, number>();
 
 export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   const net = S.net, g = net.g;
@@ -327,18 +331,25 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   if (n >= target || !F.edges.length) return;
   const nb = F.walkM.length, occ = new Float32Array(nb);
   for (const p of S.peds) { const b = Math.floor(hyp(p.x - S.focus.x, p.z - S.focus.z) / BAND_P); if (b < nb) occ[b]++; }
-  const rho = FILL_P * dens;
+  const rho = FILL_P * dens * Math.max(1, S.maxPeds / POOL_BASE);
   const batch: number[] = [];
+  // walkers the behind-view cull took (shopDebt) come back out of a shop in view: the pool stays the same size and the
+  // people move from where nobody looks to the near street the camera does see
+  const near = S.view && shopDebt.get(S) ? F.edges.filter((e) => { const p = g.walkEdges[e].pts; for (let k = 0; k < p.length; k += 2) if (hyp(p[k] - S.view!.x, p[k + 1] - S.view!.z) < S.view!.fade + 40) return true; return false; }) : [];
   for (let tries = 0; n < target && tries < budget * 6 && budget > 0; tries++) {
-    const edge = F.edges[S.rng.int(F.edges.length)];
+    const debt = near.length && (shopDebt.get(S) ?? 0) > 0 && (tries & 1) === 0;
+    const edge = debt ? near[S.rng.int(near.length)] : F.edges[S.rng.int(F.edges.length)];
     const len = net.walkLen[edge];
     if (len < 4) continue;
     const s = S.rng.range(1, len - 1);
     sampleAt(g.walkEdges[edge].pts, net.walkCum[edge], s, tmp);
     const d = hyp(tmp[0] - S.focus.x, tmp[1] - S.focus.z);
     if (d > R) continue;
-    if (!full && d < R * 0.6 && !pedOutOfView(S, tmp[0], tmp[1])) continue;
-    if (!full && S.view && !pedOutOfView(S, tmp[0], tmp[1]) && d < S.view.fade) continue; // in view: never inside the fade distance
+    // in view inside the fade distance: only stepping out of a shop (at the building line, 15 m or more off), the way
+    // GTA V feeds a street the camera stands in from its doorways. Without it the first 60 m in view fill only by walking
+    // in, and the cone held 9 + 13 people at 0-30 / 30-60 m against 97 at 60-90 (W 22nd at 15:00)
+    let shopDoor = false;
+    if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3))) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
     if (occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
     occ[band]++;
@@ -349,6 +360,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     const arch = S.reg.pick((a) => a.behaviour !== 'driver' && a.behaviour !== 'critter' && a.behaviour !== 'vendor', tmp[0], tmp[1], S.minute, S.rng.next()); // vendors: vendors.ts
     if (!arch) continue;
     const p = newPed(S, arch, edge, s);
+    if (shopDoor) { bandAt(S, edge, s); p.lat = (g.walkEdges[edge].side > 0 ? bHi : bLo) * 0.95; }
     // out of sight behind the camera: mostly walking the way it looks (into view). The camera's own long block is fed
     // from both ends this way; new walkers never appear in view inside the fade, so otherwise everyone it sees walks
     // toward it in one file (oversight board 110b: W 22nd St at 15:00 was 100% one way within 60 m)
@@ -792,7 +804,7 @@ export function stepPeds(S: SimCore, dt0: number) {
       case 'hold': { // scripted goal reached / escort waiting: stand, face the target, resume when told
         p.v = 0;
         if (p.goal?.kind === 'escort' || p.goal?.kind === 'follow') { const sp = goalSpeed(S, p); if (sp > 0.05 && p.path.length) { const E = g.walkEdges[p.edge]; enterEdge(S, p, p.path.shift()!, p.dir > 0 ? E.b : E.a); p.state = 'walk'; } }
-        if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; replanHere(S, p); }
+        if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (replanHere(S, p) === true && goalSpeed(S, p) > 0.05) { p.state = 'walk'; } } // (same block: walk back along it to them; the path is empty then)
         break;
       }
       case 'feed': // pigeon feeder on his bench spot; walks back to the sidewalk when done
@@ -1210,7 +1222,7 @@ function goalTarget(S: SimCore, p: Ped): { x: number; z: number; vx: number; vz:
  * turn toward a target on this same block) instead of carrying on the way the ped happened to face.
  * Crosswalks keep their direction (nobody turns back mid-crossing).
  */
-function replanHere(S: SimCore, p: Ped) {
+function replanHere(S: SimCore, p: Ped): boolean | void {
   const net = S.net, E = net.g.walkEdges[p.edge], G = p.goal;
   if (!G || E.kind !== WalkKind.Sidewalk || (G.kind !== 'follow' && G.kind !== 'escort' && G.kind !== 'goto')) { replan(S, p, p.dir > 0 ? E.b : E.a); return; }
   let tx = G.x ?? p.x, tz = G.z ?? p.z;
@@ -1218,7 +1230,7 @@ function replanHere(S: SimCore, p: Ped) {
   if (G.kind === 'follow') { const t = goalTarget(S, p); if (t) { tx = t.x; tz = t.z; } }
   if (G.kind === 'goto' && G.edge === p.edge && G.s !== undefined) { p.dir = G.s >= p.s ? 1 : -1; p.path = []; return; }
   const pr = projectOnPoly(E.pts, tx, tz);
-  if (G.kind !== 'goto' && pr.d < 8) { p.dir = pr.s >= p.s ? 1 : -1; p.path = []; return; } // same block: just walk to them
+  if (G.kind !== 'goto' && pr.d < 8) { p.dir = pr.s >= p.s ? 1 : -1; p.path = []; return true; } // same block: just walk to them
   const len = net.walkLen[p.edge], tn = nearestNode(S, tx, tz);
   const pa = walkPath(S, E.a, tn), pb = walkPath(S, E.b, tn);
   const cost = (path: number[]) => path.reduce((a, e) => a + net.walkLen[e], 0);

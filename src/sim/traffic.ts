@@ -711,8 +711,8 @@ export function lookAhead(S: SimCore, v: Vehicle, t: number, out: Obs) {
   }
   for (const a of S.contraActors.length ? [...S.actors, ...S.contraActors] : S.actors) {
     const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-    if (ahead > 0 && ahead < front + corr + 6 && side < v.wid / 2 + a.radius + 0.4) {
-      const avl = a.vx * fx + a.vz * fz;
+    const avl = a.vx * fx + a.vz * fz;
+    if (ahead > 0 && ahead < front + corr + 6 + Math.max(0, -avl) * 2.5 && side < v.wid / 2 + a.radius + 0.4) { // (head-on: a wrong-way unit closing fast is seen further off)
       consider(ahead - front - a.radius - 1.0, Math.max(0, avl), a.kind === 'player' ? 'player' : 'actor');
     }
   }
@@ -1153,6 +1153,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
 
     // advance through links
     let guard = 0, gone = false;
+    { const cl = net.g.links[v.link]; if (cl.kind === LinkKind.Lane && !cl.next.length && v.s > 2 && edgeDistance(v.x, v.z) < 2) { despawnVehicle(S, v); continue; } } // (an exit lane that runs on past the edge: leave at the edge, not at its end)
     while (v.s >= net.len[v.link] && guard++ < 4) {
       const cur = net.g.links[v.link];
       if (cur.kind === LinkKind.Lane && !cur.next.length) {

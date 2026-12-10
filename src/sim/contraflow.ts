@@ -124,10 +124,10 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   // what's on the path ahead (cars, people in the road, the player): gap to the nearest
   let gap = Infinity;
   const latTol = (C.stuck > 3 ? 0.1 : 0.6);
-  S.vGrid.query(v.x + fx * 12, v.z + fz * 12, 16, (i) => {
+  S.vGrid.query(v.x + fx * 16, v.z + fz * 16, 20, (i) => {
     const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
     const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) gap = Math.min(gap, ahead - (w.len + v.len) / 2);
+    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) { const cl = Math.max(0, -(-Math.sin(w.yaw) * fx - Math.cos(w.yaw) * fz) * w.v); gap = Math.min(gap, ahead - (w.len + v.len) / 2 - cl * 1.2); } // (oncoming: its closing speed eats the gap)
   });
   S.pGrid.query(v.x + fx * 8, v.z + fz * 8, 10, (i) => {
     const p = S.peds[i]; if (!p || !p.onRoad) return;
