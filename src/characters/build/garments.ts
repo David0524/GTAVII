@@ -600,7 +600,7 @@ function shirtCollar(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, point: number,
 /** Small domed buttons on the torso front (az ≈ 0), skinned to the spine. */
 /** The outermost already-built vertex near (height yy, azimuth a) round (cx, cz): the garment surface itself, for trims that
  *  sit on an outer layer (a jacket stands up to ~5 cm further out than the draped torso profile at the bust). */
-function builtRadius(mb: MeshBuilder, cx: number, cz: number, yy: number, a: number, maxR = Infinity): { r: number; v: number } {
+function builtRadius(mb: MeshBuilder, cx: number, cz: number, yy: number, a: number, maxR = Infinity, slot = 3): { r: number; v: number } {
   // a horizontal ray from the torso axis at height yy toward azimuth a, against the outer layer's built triangles (slot 3;
   // its vertices are 2-3 cm apart at close LODs, so a vertex search missed the surface between them): the outermost hit
   const B = mb as unknown as { pos: { a: Float32Array }; sl: { a: Float32Array }; idx: { a: Uint32Array; n: number } }, P = B.pos.a, SL = B.sl.a, I = B.idx.a;
@@ -608,7 +608,7 @@ function builtRadius(mb: MeshBuilder, cx: number, cz: number, yy: number, a: num
   let best = 0, bv = -1;
   for (let i = 0; i < B.idx.n; i += 3) {
     const i0 = I[i], i1 = I[i + 1], i2 = I[i + 2];
-    if (SL[i0] !== 3 || SL[i1] !== 3 || SL[i2] !== 3) continue;
+    if (SL[i0] !== slot || SL[i1] !== slot || SL[i2] !== slot) continue;
     const y0 = P[i0 * 3 + 1], y1 = P[i1 * 3 + 1], y2 = P[i2 * 3 + 1];
     if (Math.min(y0, y1, y2) > yy || Math.max(y0, y1, y2) < yy) continue;
     const ax = P[i0 * 3], az0 = P[i0 * 3 + 2];
@@ -742,6 +742,13 @@ function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, but
 }
 
 function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number; bow?: boolean }, off: number) {
+  // the long tie lies on the built shirt (slot 1) where a ray finds it: on the draped profile it stood clear of a faceted
+  // shirt front and read as floating (the guard, board 115)
+  const trS = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
+  const onShirt = (yy: number, a: number, o: number, gap: number): [number, number, number] => {
+    const p = trS.at(yy, a, o), [cx, cz] = trS.center, b = builtRadius(mb, cx, cz, yy, a, Math.hypot(p[0] - cx, p[2] - cz) + 0.05, 1);
+    return b.v >= 0 ? [cx + Math.sin(a) * (b.r + gap), yy, cz + Math.cos(a) * (b.r + gap)] : p;
+  };
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const y = ctx.F.y;
   const m = fabricMat(t, KIND.cloth);
@@ -764,8 +771,8 @@ function tie(ctx: GarmentCtx, mb: MeshBuilder, t: Fabric & { width: number; bow?
     const yy = top + (bottom - top) * u;
     const w = (u < 0.05 ? 0.035 : 0.03 + (t.width - 0.03) * Math.pow(u, 0.7)) / 2;
     const r = 0.16;
-    if (i === steps) { rows.push([tr.at(yy - w * 0.9, 0, off + 0.006), tr.at(yy - w * 0.9, 0, off + 0.006)]); continue; }
-    rows.push([tr.at(yy, -w / r, off + 0.004 + u * 0.004), tr.at(yy, w / r, off + 0.004 + u * 0.004)]);
+    if (i === steps) { rows.push([onShirt(yy - w * 0.9, 0, off + 0.006, 0.006), onShirt(yy - w * 0.9, 0, off + 0.006, 0.006)]); continue; }
+    rows.push([onShirt(yy, -w / r, off + 0.004 + u * 0.004, 0.004 + u * 0.003), onShirt(yy, w / r, off + 0.004 + u * 0.004, 0.004 + u * 0.003)]);
   }
   ribbon(ctx, mb, rows, m, false, ctx.lod <= 1 ? 0.005 : 0);
   // the knot: a tapered four-in-hand block under the collar points, proud of the blade
