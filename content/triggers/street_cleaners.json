@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_cleaners",
+  "volume": {
+    "at": "5th Ave & W 34th St",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "22:00",
+      "04:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_cleaners",
+      "at": "5th Ave & W 34th St",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

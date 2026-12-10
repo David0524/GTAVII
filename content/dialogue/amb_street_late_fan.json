@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_fan",
+  "context": "An SRO resident on a milk crate, a watchman on his round.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "tired",
+      "text": "Can't sleep. Room's ninety degrees and the fan sounds like the subway.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "kind",
+      "text": "Sit out here, then. The street don't charge rent.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}

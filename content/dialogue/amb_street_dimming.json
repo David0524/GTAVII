@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_dimming",
+  "context": "A stoop on a hot night, every window lit by a fan's hum.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "uneasy",
+      "text": "Lights dimmed three times tonight. Confused Edison's holding its breath.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.stoop_husband",
+      "emotion": "tired",
+      "text": "Everybody's running a fan. City's one big fan with a bad plug.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

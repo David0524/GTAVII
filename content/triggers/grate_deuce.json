@@ -15,7 +15,7 @@
     ]
   },
   "once": false,
-  "cooldownMin": 240,
+  "cooldownMin": 720,
   "do": [
     {
       "type": "overhear",

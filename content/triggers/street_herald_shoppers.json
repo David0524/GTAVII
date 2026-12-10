@@ -1,0 +1,29 @@
+{
+  "id": "trigger.street_herald_shoppers",
+  "volume": {
+    "at": "W 34th St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_herald_shoppers",
+      "at": "W 34th St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

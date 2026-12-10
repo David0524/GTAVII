@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_rain_deuce",
+  "context": "A grindhouse lobby door, wet coats crowding in.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.deuce_crowd",
+      "emotion": "wry",
+      "text": "Rain's good for business. Everybody's suddenly a film lover.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.strip_worker",
+      "emotion": "dry",
+      "text": "Film lovers. They don't even take their hats off.",
+      "voice": "woman",
+      "age": "young",
+      "part": "b"
+    }
+  ]
+}

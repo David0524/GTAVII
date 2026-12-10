@@ -26,7 +26,10 @@ HANDS = {
 }
 
 # Fictional 1974 exchange: KLondike 5 (= 555), numbers in the 01xx block reserved for fiction.
-PHONE = {"char.carmen_arce": "KLondike 5-0114", "char.delroy_tate": "KLondike 5-0127",
+PHONE = {"char.carl_mayhew": "KLondike 5-0100", "char.luis_navarro": "KLondike 5-0100", "char.pat_kearney": "KLondike 5-0100",
+         "char.howard_lisle": "KLondike 5-0122", "char.marjorie_kell": "KLondike 5-0122", "char.augie_lomax": "KLondike 5-0133",
+         "char.claudette_bijou": "KLondike 5-0168", "char.manny_soto": "KLondike 5-0131", "char.odessa_pruitt": "KLondike 5-0131",
+         "char.carmen_arce": "KLondike 5-0114", "char.delroy_tate": "KLondike 5-0127",
          "char.tina_mercado": "KLondike 5-0139", "char.eleni_varelas": "KLondike 5-0142",
          "char.bernard_ostrow": "KLondike 5-0156", "char.rita_haines": "KLondike 5-0161",
          "char.nora_finch": "KLondike 5-0173", "char.ruth_calloway": "KLondike 5-0188",

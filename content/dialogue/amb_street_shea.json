@@ -1,0 +1,35 @@
+{
+  "id": "dlg.amb_street_shea",
+  "context": "Two commuters with transistor radios walking to Penn.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "disgusted",
+      "text": "Yankees playing in Queens. At Shea. Like houseguests.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "wry",
+      "text": "Stadium's being fixed. Two years, they say.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    },
+    {
+      "id": "l3",
+      "speaker": "npc.evening_commuter",
+      "emotion": "dry",
+      "text": "They said that about the Second Avenue subway.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    }
+  ]
+}

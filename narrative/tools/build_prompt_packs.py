@@ -9,17 +9,16 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "prompts"
 BIZ = {b["id"]: b for b in json.loads((ROOT / "content" / "businesses.json").read_text())["businesses"]}
 
-# Provisional slot classes: aspect and pixel size the engine will likely want; flagged as provisional in the pack.
+# Sign slot classes, agreed with engine 2026-12-09 (ENGINE_RESPONSES.md): generate at 1536×1024 or 1024×1536, crop, ship native (no upscale).
 SLOTS = {
-    "fascia":  ("6:1", "3072×512", "a flat, frontal storefront fascia sign board, filling the frame edge to edge"),
-    "blade":   ("1:4", "512×2048", "a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background"),
+    "fascia":  ("6:1", "1536×256", "a flat, frontal storefront fascia sign board, filling the frame edge to edge"),
+    "blade":   ("1:4", "384×1536", "a vertical projecting blade sign, seen dead-on from the front, isolated on a flat black background"),
     "window":  ("3:2", "1536×1024", "lettering painted on a shop window, seen straight on, on a fully transparent background (lettering only, no glass reflections)"),
-    "awning":  ("5:1", "2560×512", "the front valance of a canvas shop awning, flat and frontal, filling the frame"),
-    "roof":    ("8:1", "4096×512", "a run of giant rooftop sign letters on a steel frame, frontal, isolated on a flat black background"),
-    "marquee": ("4:1", "3072×768", "a cinema marquee front, flat and frontal, with three EMPTY changeable-letter rows (white boards with black rails, no letters on them)"),
+    "awning":  ("4.8:1", "1536×320", "the front valance of a canvas shop awning, flat and frontal, filling the frame"),
+    "marquee": ("4:1", "1536×384", "a cinema marquee front, flat and frontal, with three EMPTY changeable-letter rows (white boards with black rails, no letters on them)"),
 }
 RULES = ("Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. "
-         "No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour.")
+         "No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s color.")
 
 # (biz id, slot, exact text or None, visual direction)
 STOREFRONTS = [
@@ -38,7 +37,6 @@ STOREFRONTS = [
  ("biz.seoul_star", "fascia", "SEOUL STAR IMPORTS", "Plain white plastic-faced lightbox with red block letters and a small red star; a little yellowed."),
  ("biz.hanyang_house", "window", None, "Window decal frame for a small Korean restaurant: a painted red border and a simple bowl motif; leave the centre empty (renderer sets Hangul and English)."),
  ("biz.ashgrove_trust", "fascia", "ASHGROVE TRUST COMPANY", "Cast bronze letters on polished grey granite, Roman capitals, a bank front; dignified, slightly tarnished."),
- ("biz.baxter_lowe", "roof", "MERCY'S", "Giant red rooftop letters on a black steel lattice frame, each letter outlined with incandescent bulbs; a department store crown sign. Not any real store's logo or lettering style: plain bold slab-serif capitals."),
  ("biz.pinsky", "fascia", "PINSKY BROS.", "Black board, white hand-painted block capitals, a wholesale front; faded."),
  ("biz.silverglass", "fascia", "SILVERGLASS LUGGAGE", "Brushed aluminium letters on a maroon board, a painted trunk silhouette at one end."),
  ("biz.ardito", "fascia", "ARDITO NOVELTY CO.", "Bright yellow board with blue circus-style letters, peeling; a cheap novelty shop."),
@@ -70,7 +68,7 @@ MARQUEES = [
 
 
 SOURCES = OUT / "sources"   # other chats' requests, transcribed by narrative: sources/<owner>.json = [{id,file,owner,use,aspect,size,prompt,text,accept,priority}]
-FINAL = False               # flip to True only when the engine has published Phase 3 sign slots and all sizes are frozen
+FINAL = True                # all slot sizes agreed (engine signs, vehicles carts, UI portraits), 2026-12-09
 SLICE_IDS = {"biz.hotel_corwin", "biz.hotel_arden", "biz.shamrock_rail", "biz.fifth_ave_luncheonette", "biz.baxter_lowe",
              "biz.royal_cafeteria", "biz.lucky_quarter", "biz.earls_shine", "biz.velvet_moon", "biz.varelas", "biz.moretti", "biz.krause"}
 
@@ -80,13 +78,13 @@ def sign_entry(bid, slot, text, look):
     tp = f'EXACT TEXT: "{text}". Render these characters only, spelled exactly, with no other words or numbers anywhere.' if text else "NO TEXT AT ALL: no letters, numbers or symbols that read as writing."
     prompt = f"Create {form} for {b['name']} ({b['trade']}), {RULES} {look} {tp} Aspect ratio {asp}."
     acc = ["text letter-perfect" if text else "no legible text anywhere", "no real logo or brand", "no people or vehicles", "frontal and evenly lit"]
-    if slot in ("blade", "roof"): acc.append("clean black background")
+    if slot == "blade": acc.append("clean black background")
     if slot == "window": acc.append("transparent or flat pure-white background")
     if slot == "marquee": acc.append("letter rows empty")
     key = bid.split(".", 1)[1]
     pri = 1 if bid in SLICE_IDS else (2 if b.get("story") or slot == "marquee" else 3)
     return {"id": f"sign.{key}.{slot}", "file": f"sign_{key}_{slot}.png", "owner": "narrative", "use": f"{b['name']} · {b['where']}",
-            "aspect": asp, "size": px, "sizeFinal": False, "prompt": prompt, "text": text or None,
+            "aspect": asp, "size": px, "sizeFinal": True, "prompt": prompt, "text": text or None,
             "textPolicy": "exact" if text else "none", "accept": acc, "priority": pri}
 
 
@@ -100,21 +98,36 @@ def gather():
     pj = OUT / "prompts.json"
     if pj.exists():
         old = {e["id"]: e for e in json.loads(pj.read_text()).get("queue", [])}
+    done = {i for i, o in old.items() if o.get("status") in ("generated", "accepted")}
+    for e in E:   # ChatGPT's widest canvas is 3:1 (and 1:3): frame thinner slots as a strip on plain black to crop
+        if e["id"] in done:
+            continue
+        a, b = (float(x) for x in e["aspect"].split(":"))
+        if a / b > 3.4:
+            e["prompt"] += (f" Frame it as a long, thin strip running the full width across the middle of a 3:1 image, "
+                            f"with plain flat black above and below it, so it can be cropped to {e['aspect']}; nothing else in the black.")
+        elif a / b < 0.29:
+            e["prompt"] += (f" Frame it as a tall, narrow strip running the full height down the middle of a 1:3 image, "
+                            f"with plain flat black on both sides, so it can be cropped to {e['aspect']}; nothing else in the black.")
     for e in E:   # status is run state: keep it across regenerations unless the prompt changed
         o = old.get(e["id"])
         e["status"] = o["status"] if o and o.get("prompt") == e["prompt"] else "todo"
-    E.sort(key=lambda e: (e["priority"], e["owner"], e["id"]))
+    for e in E:   # READY: the size is fixed by a real slot (sizeFinal); WAITING: a provisional size waits on engine/UI slots
+        e["ready"] = bool(e.get("sizeFinal"))
+    E.sort(key=lambda e: (not e["ready"], e["priority"], e["owner"], e["id"]))
     return E
 
 
 RUNBOOK = """## Runbook (for a browser agent: Claude in Chrome driving ChatGPT's image tool)
 
-**Run only when the line below says RUNNABLE.** Status: **{state}**
+Status: **{state}**
+
+**Run only entries marked READY.** They come first in the queue. Stop at the first entry marked WAITING: its size is provisional and it will be resized later.
 
 Follow these steps exactly. Do not reword, improve or combine prompts.
 
 1. Open https://chatgpt.com and start a **new chat**. Make sure image generation is available.
-2. Take the entries in this file **from top to bottom** whose `status` is `todo`. For each one:
+2. Take the entries in this file **from top to bottom** that are marked **READY** and whose `status` is `todo`. For each one:
    a. Paste the entry's **prompt** text exactly, as the whole message, and nothing else. Send one prompt per turn. Start a new chat every 10 entries.
    b. Wait for the image. Check it against the entry's **accept** list:
       - If **text policy** is `exact`, compare the lettering letter by letter with the **text** field. Any extra, missing or wrong character is a fail.
@@ -124,21 +137,23 @@ Follow these steps exactly. Do not reword, improve or combine prompts.
    d. On a pass, download the image and save it **with the exact `file` name and extension** (lowercase).
 3. Upload in batches of up to 20 files. On github.com, go to the repository's branch `claude/sharp-maxwell-jnb6hr`, open the folder `assets/incoming/` (one flat folder, no subfolders), choose **Add file → Upload files**, drop the batch in, and commit with the message `incoming: images <first id> … <last id>`. Commit directly to `claude/sharp-maxwell-jnb6hr`.
 4. Append one line per entry to `assets/prompts/RUN_LOG.md` (edit it on github.com in the same branch): `id | attempts | generated / failed | note`. Do not edit this file or prompts.json; the narrative chat updates statuses from the log.
-5. Stop when no `todo` entries remain, or if ChatGPT refuses or rate-limits three times in a row. Log where you stopped.
+5. Stop at the first WAITING entry, when no READY `todo` entries remain, or if ChatGPT refuses or rate-limits three times in a row. Log where you stopped.
 """
 
 
 def write_all(E):
     OUT.mkdir(parents=True, exist_ok=True)
-    state = "RUNNABLE" if FINAL else "NOT YET RUNNABLE: sizes are provisional until the engine defines sign slots"
+    nr = sum(e["ready"] for e in E)
+    state = ("RUNNABLE: all entries" if FINAL or nr == len(E) else
+             f"READY SET RUNNABLE NOW: {nr} READY entries (fixed sizes) can be generated; {len(E) - nr} WAITING entries (street signs and UI portraits with provisional sizes) wait for the engine's sign slots")
     (OUT / "prompts.json").write_text(json.dumps({"_note": "Master image-prompt queue (generated by narrative/tools/build_prompt_packs.py; don't edit by hand). Status values: todo, generated, accepted, failed.",
-        "runnable": FINAL, "uploadTo": "assets/incoming/ on branch claude/sharp-maxwell-jnb6hr", "queue": E}, ensure_ascii=False, indent=2) + "\n")
+        "runnable": "all" if FINAL else "ready-only", "uploadTo": "assets/incoming/ on branch claude/sharp-maxwell-jnb6hr", "queue": E}, ensure_ascii=False, indent=2) + "\n")
     L = ["# ALL_PROMPTS: the single image-prompt queue", "",
          "> Generated by `narrative/tools/build_prompt_packs.py` from `content/businesses.json` and `assets/prompts/sources/*.json`. Don't edit by hand.",
          "> Every chat's image requests come through the narrative chat. Machine-readable copy: `assets/prompts/prompts.json`.",
-         f"> {len(E)} entries; {sum(e['status']=='todo' for e in E)} todo. Sorted by priority (1 = vertical slice, 2 = story, 3 = ambient, 4 = placeholder or low).", "", RUNBOOK.format(state=state), "## Queue", ""]
+         f"> {len(E)} entries; {sum(e['status']=='todo' for e in E)} todo; {sum(e['ready'] for e in E)} READY, {sum(not e['ready'] for e in E)} WAITING. READY first, then by priority (1 = vertical slice, 2 = story, 3 = ambient, 4 = placeholder or low).", "", RUNBOOK.format(state=state), "## Queue", ""]
     for i, e in enumerate(E, 1):
-        L += [f"### {i:03d}. `{e['id']}` · priority {e['priority']} · status: **{e['status']}**",
+        L += [f"### {i:03d}. {'READY' if e['ready'] else 'WAITING'} · `{e['id']}` · priority {e['priority']} · status: **{e['status']}**",
               f"- **file:** `{e['file']}` · **size:** {e['size']} ({e['aspect']}{'' if e.get('sizeFinal') else ', provisional'}) · **owner:** {e['owner']}",
               f"- **use:** {e['use']}",
               f"- **text policy:** {e['textPolicy']}" + (f" · **text:** `{e['text']}`" if e.get('text') else ""),

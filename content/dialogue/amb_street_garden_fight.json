@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_garden_fight",
+  "context": "Outside Madison Square Garden before a fight card.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.evening_commuter",
+      "emotion": "sour",
+      "text": "Fight at the Garden tonight. Twenty bucks for a seat behind a pillar.",
+      "voice": "man",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.evening_commuter",
+      "emotion": "dry",
+      "text": "For twenty bucks I'll punch you myself. Front row.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

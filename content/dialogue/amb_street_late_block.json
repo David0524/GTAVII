@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_late_block",
+  "context": "An office cleaner on her way to the subway meets a watchman.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.office_cleaner",
+      "emotion": "teasing",
+      "text": "Still walking the same block? How many years, same block?",
+      "voice": "woman",
+      "age": "adult",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.night_watchman",
+      "emotion": "calm",
+      "text": "Block's still here. So am I. That's the job.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
