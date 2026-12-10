@@ -177,6 +177,8 @@ export class CrowdRenderer {
   private poolDoneAt = -1;
   /** a crowd mesh has been drawn since the atlas last changed (its upload happens in that draw) */
   private atlasDrawn = false;
+  /** a real template mesh has drawn: the warm stand-ins go then (not at the first template's arrival: perf) */
+  private realDrawn = false;
   private atlasFrames = 0;
   private material: THREE.MeshStandardNodeMaterial;
   private materialFar: THREE.MeshStandardNodeMaterial;
@@ -250,7 +252,10 @@ export class CrowdRenderer {
       for (const n of ['iA', 'iB', 'iC', 'iD']) geo.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
       geo.instanceCount = 1;
       const m = new THREE.Mesh(geo, far ? this.materialFar : this.material);
-      m.frustumCulled = false; m.castShadow = !far; m.name = far ? 'crowdWarmFar' : 'crowdWarm';
+      // the template meshes' exact flags too: they cast and receive shadows (mid and far alike), and receiveShadow is part of
+      // the program key: without it the warm pass linked a different program and the real one linked late (perf: 2.6-3.7 s
+      // crowd/Mesh links on High and Ultra after the arrival pass)
+      m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.name = far ? 'crowdWarmFar' : 'crowdWarm';
       this.warmMeshes.push(m); this.object.add(m);
     }
     // template plan: families by share, varied sex/age, adults only
@@ -372,7 +377,6 @@ export class CrowdRenderer {
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
     this.stats.templatesReady = this.templates.filter(Boolean).length;
     this.poolDoneAt = -1;
-    if (this.warmMeshes.length) { for (const m of this.warmMeshes) { this.object.remove(m); m.geometry.dispose(); } this.warmMeshes = []; }
     this.flushReady();
   }
 
@@ -430,7 +434,7 @@ export class CrowdRenderer {
     const attrs = ['iA', 'iB', 'iC', 'iD'].map((n) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; });
     geo.instanceCount = 0;
     const mesh = new THREE.Mesh(geo, targetTris > 0 && targetTris === FAR_TRIS ? this.materialFar : this.material);
-    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; };
+    mesh.onBeforeRender = (_r, _s, cam) => { if (!this.cameraSet) this.camera = cam; this.atlasDrawn = true; this.realDrawn = true; };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     return { mesh, geo, attrs, count: 0, tris: g.index.length / 3 };
   }
@@ -563,6 +567,7 @@ export class CrowdRenderer {
 
   setAgents(list: readonly AgentView[]) {
     const t0 = performance.now();
+    if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) { this.object.remove(m); m.geometry.dispose(); } this.warmMeshes = []; }
     const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
