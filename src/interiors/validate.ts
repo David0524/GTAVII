@@ -62,7 +62,7 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
       const x = mx + nx * t, z = mz + nz * t;
       if (sweep) for (const k of b.colliders) {
         if (k.pitch) continue;   // ramps and stairs are walked on
-        const top = k.c[1] + k.h[1], bot = k.c[1] - k.h[1]; if (top <= y0 + 0.15 || bot >= y0 + 1.8) continue;
+        const top = k.c[1] + k.h[1], bot = k.c[1] - k.h[1]; if (top <= y0 + 0.36 || bot >= y0 + 1.8) continue;   // a step (a church or stoop riser) is climbed, not a block
         const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0), ax = dx * cy - dz * sy, az = dx * sy + dz * cy;
         if (Math.abs(ax) < k.h[0] + R && Math.abs(az) < k.h[2] + R) { blocked = `collider at (${k.c.map((v) => v.toFixed(2)).join(', ')}) half (${k.h.map((v) => v.toFixed(2)).join(', ')}) ${t.toFixed(1)} m along the door's path`; break; }
       }
