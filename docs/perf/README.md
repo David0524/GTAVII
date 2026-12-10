@@ -2,6 +2,7 @@
 
 - [BUDGETS.md](BUDGETS.md): per-tier frame budgets and the `npm run perf` gate. The gate's numbers are in [budgets.json](budgets.json).
 - [baseline.md](baseline.md): the baseline at engine `6dc224ab`, with the top 5 hitch and frame-cost sources and their owners.
+- [memory.md](memory.md): the Low-tier heap (iPhone P0), with the top 5 holders and churn sources.
 - `runs/<sha>-<tier>/`: `report.md` and `summary.json` of each recorded run.
 - Tools, all in `tools/perf/`:
   - `run.ts`: the fixed route, Playwright plus `__T74`.
@@ -10,3 +11,5 @@
   - `check.ts`: the gate.
   - `callers.ts`: who calls a hot function.
   - `share.ts`: a function's share of main-thread JS time.
+  - `heap.ts`: heap snapshot by owner (dominator tree).
+  - `alloc.ts`: allocation sampling by `src/` frame (`run.ts --heap` writes both inputs).

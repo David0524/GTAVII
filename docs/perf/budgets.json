@@ -50,6 +50,11 @@
           "hitches": 6,
           "worstX": 12
         }
+      },
+      "heapMB": {
+        "max": 720,
+        "target": 400,
+        "_note": "JS heap (performance.memory used) max over the play phases; 6dc224ab peak 662 MB. iPhone P0 (oversight 2026-12-10)."
       }
     },
     "high": {
@@ -96,6 +101,11 @@
           "hitches": 1,
           "worstX": 3
         }
+      },
+      "heapMB": {
+        "max": 1350,
+        "target": 1024,
+        "_note": "6dc224ab peak 1267 MB (drive)."
       }
     },
     "ultra": {

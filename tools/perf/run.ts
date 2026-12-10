@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -27,7 +27,7 @@ import zlib from 'node:zlib';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974');
-const TRACE = !process.argv.includes('--no-trace');
+const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
 const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
 const PHASES = arg('phases', ALL.join(',')).split(',');
 const sha = arg('sha', '') || (() => { try { return execSync('git rev-parse --short=8 HEAD', { cwd: ROOT }).toString().trim(); } catch { return 'unknown'; } })();
@@ -74,7 +74,15 @@ const profSwitch = async (name: string) => {
 };
 await profSwitch('boot');
 const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A) => page.evaluate(fn as never, a as never) as Promise<T>;
-const phase = async (name: string) => { prog(`phase ${name}`); await profSwitch(name); return ev((n: string) => (window as any).__perf.setPhase(n), name); };
+let allocOn = false;
+const phase = async (name: string) => {
+  prog(`phase ${name}`); await profSwitch(name);
+  // --heap: sample every allocation from the first play phase to the end, including objects the GC already collected
+  // (what drives the peak), for tools/perf/alloc.ts
+  if (HEAP && !allocOn && name !== 'boot' && name !== 'intro') { allocOn = true; await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true } as never); }
+  if (HEAP && allocOn && name === 'end') { const r = await cdp.send('HeapProfiler.stopSampling'); fs.writeFileSync(path.join(OUT, 'alloc.json'), JSON.stringify(r.profile)); allocOn = false; }
+  return ev((n: string) => (window as any).__perf.setPhase(n), name);
+};
 const wait = (ms: number) => page.waitForTimeout(ms);
 const notes: Record<string, string> = {};
 
@@ -233,6 +241,28 @@ try {
   }
   await phase('end');
   await wait(500);
+  // --heap: after a forced GC, the heap at the end of the route (performance.memory, CDP metrics, and a snapshot that
+  // tools/perf/heap.ts charges to owners)
+  if (HEAP) {
+    await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage');
+    const pm = await ev(() => { const m = (performance as any).memory; return { usedMB: +(m.usedJSHeapSize / 1048576).toFixed(1), totalMB: +(m.totalJSHeapSize / 1048576).toFixed(1) }; });
+    const mt = await cdp.send('Performance.getMetrics').catch(() => null) as { metrics: { name: string; value: number }[] } | null;
+    // workers' isolates (chunk, interiors, crowd build, ...) are not in performance.memory: sum them over CDP
+    const workers: Record<string, number> = {};
+    for (const wk of page.workers()) {
+      const mb = await wk.evaluate(() => { const m = (performance as any).memory; return m ? m.usedJSHeapSize / 1048576 : -1; }).catch(() => -1);
+      const k = wk.url().split('/').pop()!.replace(/-[\w-]{8}\.js$/, ''); workers[k] = +((workers[k] ?? 0) + mb).toFixed(1);
+    }
+    notes.workerHeapsMB = JSON.stringify(workers);
+    notes.heapEnd = JSON.stringify({ ...pm, cdpUsedMB: mt ? +((mt.metrics.find((x) => x.name === 'JSHeapUsedSize')?.value ?? 0) / 1048576).toFixed(1) : null });
+    const ws = fs.createWriteStream(path.join(OUT, 'heap.heapsnapshot'));
+    const on = (e: { chunk: string }) => { ws.write(e.chunk); };
+    cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+    await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+    cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+    await new Promise<void>((r) => ws.end(() => r()));
+    prog(`heap snapshot ${notes.heapEnd}`);
+  }
 } catch (e) {
   notes.error = String(e);
   prog(`ERROR ${e}`);

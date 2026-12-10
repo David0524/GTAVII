@@ -32,12 +32,15 @@ These are the shares each stream plans against. They add up to 4 ms, leaving hea
 
 Work that can't fit a frame goes to a worker or is sliced across frames, at most 4 ms per slice. Shaders are compiled before first sight (`renderer.compileAsync` behind a load or period card, or while out of view), never in the first draw.
 
-### Memory
+### Memory (gated)
 
-- Low (iPhone): JS heap ≤ 400 MB in play. At 6dc224ab it peaked at 662 MB.
-- Desktop: ≤ 1 GB in play. At 6dc224ab High peaked at 1.27 GB.
+The JS heap is `performance.memory.usedJSHeapSize`, sampled each second; the gate takes its max over the play phases. ArrayBuffer backing stores (geometry, audio, textures held on the CPU) also count toward what the OS sees. `tools/perf/heap.ts` charges both to owners.
 
-These are not gated yet; that waits for the soak tool (`tools/dev/soak.ts`) to fold in.
+| tier | budget (target) | gate allowance now | at 6dc224ab |
+|---|---|---|---|
+| Low (iPhone, Safari jetsam) | **≤ 400 MB** | 720 MB, ratcheting down | 662 MB peak (crowd) |
+| High (desktop) | **≤ 1 GB** | 1350 MB, ratcheting down | 1267 MB peak (drive) |
+| Ultra (desktop) | ≤ 1.25 GB | not gated (partial route) | 1.17–1.35 GB (interiors phases) |
 
 ## The gate: `npm run perf`
 
@@ -53,6 +56,7 @@ It runs `tools/perf/run.ts` (the fixed route, see `baseline.md`), then `tools/pe
 1. **More long tasks** than the phase allows: main-thread tasks over 50 ms, minus SwiftShader's compositor readback. A new long task fails the build.
 2. **A worst frame over budget.** In the container the check is relative: worst loop CPU ÷ median loop CPU (`worstX`). With `--hw` (a real GPU) the absolute "worst frame" and "CPU p95" columns above also apply.
 3. **More hitches** than allowed: frames whose loop CPU is over 3× the median and over 16.7 ms.
+4. **A JS heap peak over the tier's allowance** (`heapMB.max`; see Memory).
 
 ### Why relative numbers in CI
 
@@ -82,7 +86,32 @@ npx tsx tools/perf/run.ts --quality=ultra --out=perf-out/<name>
 - For an iPhone, use Safari Web Inspector timelines on the same route. The `__T74` hooks and `?seed=` are the same.
 - The Ultra GPU budget (≈ 11 ms) can only be checked there: SwiftShader has no WebGPU here, and the harness forces WebGL2 (`?webgl=1`).
 
+### What the user's real-GPU report needs to contain (`?bench=1`)
+
+The container can't time a GPU or the WebGPU path. These numbers come from the user's desktop or iPhone, through engine's `?bench=1` overlay (`src/engine/debug/Bench.ts`, with the perf report's copy button). Perf needs every item below in one pasted report.
+
+1. **The setup:**
+   - tier (`?quality=`) and backend (WebGPU or WebGL2);
+   - browser and version, OS, GPU model;
+   - canvas size × DPR (the drawing-buffer pixels);
+   - SHA (`__T74` / the report header).
+2. **The baseline row at the Madison Square start (E 23rd & 5th, `?seed=1974&time=12:30`):**
+   - real frame interval p50 and p95;
+   - JS (loop CPU) p50;
+   - GPU ms p50 from timestamp queries, required for Ultra's ≈ 11 ms budget.
+3. **Every bench case row**, with its saving against the baseline. This gives the GPU cost per system: post stack, shadows, lamp field, crowd, traffic, far shells and so on.
+4. **A 60 s walk and drive** (if engine's overlay offers it), on the route in `baseline.md`, with:
+   - worst frame;
+   - count of frames over 3× median;
+   - count of frames over 50 ms;
+   - the first-sight stalls: the first car entered and the first interior entered.
+5. **Memory:** `performance.memory` used and total at the end (Chrome only), and on iPhone whether the tab reloaded (jetsam).
+
+The gate's `--hw` budgets above (worst frame, CPU p95, GPU ms per tier) are checked against items 2–4. Perf turns each report into a row in `docs/perf/hw/<date>-<device>.md`.
+
 ## Change log
+
+- 2026-12-10: memory gated (oversight). Low ≤ 400 MB target (allowance 720 MB from the 662 MB baseline), High ≤ 1 GB target (allowance 1350 MB). Added the `?bench=1` report spec.
 
 - 2026-12-10: first budgets and gate, seeded from baseline `6dc224ab` (Low and High; Ultra is interiors-only and not gated).
 - 2026-12-10: Low allowances widened to the worse of two runs: the baseline and the first gate run at `ad5a1c5c` (`docs/perf/runs/ad5a1c5c-low-gate`). The changes were corwin worst× 14→19, car-enter long tasks 10→15, drive long tasks 8→12, drive worst× 22→160. The cause is that car-enter and drive vary with the carjacked model (shader compiles on first sight; baseline #1). The harness now prefers the same car (sedan, lowest variant). Drive returns to ≤ 22× once vehicles warm their shaders.

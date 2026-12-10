@@ -8,7 +8,8 @@
  *     without a note in docs/perf/BUDGETS.md), or
  *   - the worst frame's loop CPU exceeds `worstX` x the phase's median loop CPU (SwiftShader: relative), or, on real
  *     hardware (--hw), the tier's absolute worst-frame and CPU p95 budgets in ms, or
- *   - hitches (frames > 3x median) exceed the allowance.
+ *   - hitches (frames > 3x median) exceed the allowance, or
+ *   - the JS heap (max over the play phases) exceeds the tier's `heapMB.max`.
  */
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -41,6 +42,13 @@ for (const [name, g] of Object.entries<any>(tier.phases)) {
   ];
   if (hw) checks.push(['worst ms', p.interval.worst <= tier.hw.worstFrameMs, `${p.interval.worst} ms (allow ${tier.hw.worstFrameMs})`], ['CPU p95 ms', p.cpu.p95 <= tier.hw.cpuP95Ms, `${p.cpu.p95} ms (allow ${tier.hw.cpuP95Ms})`]);
   for (const [k, ok, v] of checks) { rows.push(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(9)} ${k.padEnd(13)} ${v}`); if (!ok) fails.push(`${name} ${k}: ${v}`); }
+}
+// JS heap ceiling over the play phases (ratchet `max`, end state `target`)
+if (tier.heapMB) {
+  const peak = Math.max(0, ...Object.entries<any>(S.phases).filter(([n]) => n !== 'boot').map(([, p]) => p.heapMB?.max ?? 0));
+  const ok = peak <= tier.heapMB.max;
+  rows.push(`${ok ? 'ok  ' : 'FAIL'} ${'play'.padEnd(9)} ${'heap MB max'.padEnd(13)} ${peak} (allow ${tier.heapMB.max}, target ${tier.heapMB.target})`);
+  if (!ok) fails.push(`heap: ${peak} MB (allow ${tier.heapMB.max})`);
 }
 console.log(`perf gate · ${S.meta.sha} · ${S.quality} · ${S.backend}\n` + rows.join('\n'));
 if (fails.length) { console.error(`\nperf gate FAILED (${fails.length}):\n- ` + fails.join('\n- ')); process.exit(1); }
