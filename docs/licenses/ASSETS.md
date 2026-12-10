@@ -188,3 +188,18 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | enamel_paint | beige_wall_001 | https://polyhaven.com/a/beige_wall_001 | CC0 1.0 (https://polyhaven.com/license) | 2026-12-10 | public/textures/interiors/enamel_paint/ | Dimitrios Savva, Rico Cilliers (Poly Haven) (no attribution required) |
 | vinyl_shiny | Leather024 | https://ambientcg.com/a/Leather024 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/vinyl_shiny/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | tile_quarry | Tiles139 | https://ambientcg.com/a/Tiles139 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/tile_quarry/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+
+## Interiors: magazine cover photographs (public/textures/interiors/covers)
+
+Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped and downsized for the cigar store magazine covers (artCards paper cards). Checked 2026-12-10. No attribution required.
+
+| File | Source |
+|---|---|
+| c0.jpg | https://polyhaven.com/a/aarfontein_sunrise |
+| c1.jpg | https://polyhaven.com/a/autumn_field |
+| c2.jpg | https://polyhaven.com/a/approaching_storm |
+| c3.jpg | https://polyhaven.com/a/autumn_forest_04 |
+| c4.jpg | https://polyhaven.com/a/aristea_wreck |
+| c5.jpg | https://polyhaven.com/a/arboretum |
+| c6.jpg | https://polyhaven.com/a/aviation_museum |
+| c7.jpg | https://polyhaven.com/a/aarfontein_dusk |

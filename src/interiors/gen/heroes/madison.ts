@@ -184,7 +184,7 @@ export function genToyCenter(c: GenCtx) {
   // vitrines down the middle: the season's toys on stepped shelves under glass (tin robots, a train set, dolls, bears)
   for (const z of [4.4, 9.4]) {
     const vx = W / 2 - 1.1;
-    k.box(vx, 0, z, vx + 2.2, 0.8, z + 0.9, BRONZE, { collide: 'cover' });
+    SL.showcaseBase(k, vx, z, vx + 2.2, z + 0.9, 0.8, tint(M.woodDark, '#4a2c18'), BRONZE);
     k.box(vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, M.glass, { glass: true, occlude: false });
     k.box(vx, 1.7, z, vx + 2.2, 1.74, z + 0.9, BRONZE, { occlude: false });
     SL.toyAssortment(k, vx + 0.08, 0.8, z + 0.06, 2.04, 0.78, z > 5 ? 3 : 0);   // the season's samples on felt risers, priced
@@ -258,13 +258,16 @@ export function genProwCigar(c: GenCtx) {
     for (let l = 1; l < 6; l++) { const y = 0.12 + (l * (2.4 - 0.25)) / 6; for (let q = 0; q < n; q++) {
       if (k.low && q % 2) continue;
       const [lab, fld] = SL.CIGAR_LABELS[(q + l * 3) % SL.CIGAR_LABELS.length], open = l === 3 && q % 3 === 1, stack = open ? 1 : 1 + ((q * 7 + l) % 3);
-      for (let h = 0; h < stack; h++) SL.cigarBox(k, at(1.0 + q * 0.25, 0.29), open && h === stack - 1, lab, fld, y + h * 0.059);
+      const kind = (q * 7 + l * 3) % 6;
+      if (kind === 4) { const p = at(1.0 + q * 0.25 + 0.06, 0.2), p2 = at(1.0 + q * 0.25 + 0.17, 0.2); SL.tobaccoTin(k, p.x, y, p.z, fld); SL.tobaccoTin(k, p2.x, y, p2.z, lab); }
+      else if (kind === 5) { SL.cigCarton(k, at(1.0 + q * 0.25 - 0.02, 0.27), y, fld); SL.cigCarton(k, at(1.0 + q * 0.25 - 0.02, 0.27), y + 0.056, lab); }
+      else for (let h = 0; h < stack; h++) SL.cigarBox(k, at(1.0 + q * 0.25, 0.29), open && h === stack - 1, lab, fld, y + h * 0.059);
     } } }
   // the humidor in the nose: a mahogany cabinet glazed toward the room, boxes on its shelves; a magazine rack by the door
   const tip = nose[3];
-  k.box(tip[0] - 1.1, 0, tip[1] - 0.25, tip[0] - 0.5, 2.1, tip[1] + 0.25, MAHOG, { collide: true });
-  k.box(tip[0] - 1.08, 0.5, tip[1] + 0.25, tip[0] - 0.52, 1.95, tip[1] + 0.26, M.glass, { glass: true, occlude: false });
-  for (const y of [0.5, 0.95, 1.4]) { k.box(tip[0] - 1.06, y, tip[1] + 0.2, tip[0] - 0.54, y + 0.02, tip[1] + 0.25, MAHOG, { occlude: false }); if (!k.low) for (let q = 0; q < 2; q++) { const [lab, fld] = SL.CIGAR_LABELS[(q + y * 10) % SL.CIGAR_LABELS.length | 0]; SL.cigarBox(k, { x: tip[0] - 1.04 + q * 0.25 + 0.22, z: tip[1] + 0.22, yaw: Math.PI }, q === 1, lab, fld, y + 0.02); } }
+  { const C: V2 = [tip[0] - 0.85, tip[1] + 0.05], dx = cxm - C[0], dz = czm - C[1], yaw = Math.atan2(-dx, -dz), hw = 0.38, hd = 0.22;
+    const X: V2 = [Math.cos(yaw), -Math.sin(yaw)], Z: V2 = [Math.sin(yaw), Math.cos(yaw)];
+    SL.humidor(k, { x: C[0] - X[0] * hw - Z[0] * hd, z: C[1] - X[1] * hw - Z[1] * hd, yaw }, hw * 2, hd * 2, 2.0, MAHOG); }
   const rack = { x: fB[0] - 0.4, z: 0.6, yaw: Math.PI };
   P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', fill: 0, mat: tint(M.steel, '#5a5a52') });
   { const MAGS = ['SATURDAY COURIER|Fall Fashion Issue|Inside the Garden', 'WORKBENCH WEEKLY|Build a Hi-Fi|The 1975 Cars', "SCREEN WHISPERS|Hollywood's New Faces", 'TELE-WEEK|Fall Season Preview', 'CASEBOOK DETECTIVE|The Bowery Ripper', 'ROD & CREEL|Stripers in the Sound', 'MOTOR SPORT MONTHLY|Watkins Glen Report', 'GOTHAM NIGHTS|Where to Dance Now', 'HOME & HEARTH|Thanksgiving Menus', 'SPORT PAGES|Knicks Repeat?', 'THE WEEKLY LEDGER|Gas Lines Ahead', 'STARGAZER|Your 1975 Stars', 'PICTURE WEEK|The Moon, Five Years On', 'COUNTRY & TOWN|Autumn in Vermont'];

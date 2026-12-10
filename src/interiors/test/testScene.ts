@@ -136,6 +136,15 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
+          // a rendered view of the real street from this facade (engine city, captured from just outside it), when there is one
+          const u0 = pick.u, wnx = nx * u0.ux + nz * u0.nx, wnz = nx * u0.uz + nz * u0.nz;
+          const view = STREET_VIEWS.filter((v) => v.unit === u0.id).map((v) => ({ v, d: v.n[0] * wnx + v.n[1] * wnz })).sort((p2, q2) => q2.d - p2.d)[0];
+          if (view && view.d > 0.6 && params.get('backdrop') !== 'hazy') {
+            const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, hh = 2 * D * Math.tan(Math.PI / 6);
+            const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}.jpg`); vt.colorSpace = THREE.SRGBColorSpace;
+            const vc = new THREE.Mesh(new THREE.PlaneGeometry(hh * 16 / 9, hh), new THREE.MeshBasicMaterial({ map: vt, toneMapped: false, fog: false }));
+            vc.position.set(cx + nx * D, c.box[1] + 1.5, cz + nz * D); vc.lookAt(cx, c.box[1] + 1.5, cz); holder.add(vc); continue;
+          }
           const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
@@ -439,6 +448,14 @@ let facadeTex: THREE.Texture | null = null;
  *  shaded, a few open), fire escapes, a shopfront row at street level. */
 /** The facing block blurred and washed out (oversight 10 Dec, Grand Central v2): from a tall period hall the street reads as
  *  an overexposed day glare behind the glass, not a crisp card (in game the city itself is there). */
+/** Gallery window views (oversight mad_v3: "a photoreal room needs a view out"): the engine's own city rendered from just
+ *  outside each Madison Sq slice facade (eye 1.5 m, 60 degree FOV, day / dusk / night), public/textures/interiors/views.
+ *  In game the window is a street portal and the live city shows; these stand in for it on the boards. n: outward world normal. */
+const STREET_VIEWS: { name: string; unit: string; n: [number, number] }[] = [
+  { name: 'tel_fifth', unit: 'interior.mad_telegraph', n: [1, 0] }, { name: 'tel_23rd', unit: 'interior.mad_telegraph', n: [0, -1] },
+  { name: 'toy_fifth', unit: 'interior.mad_toy_center', n: [1, 0] },
+  { name: 'cig_fifth', unit: 'interior.mad_prow_cigar', n: [-0.992, -0.124] }, { name: 'cig_bway', unit: 'interior.mad_prow_cigar', n: [0.805, -0.594] },
+];
 let hazyTex: THREE.Texture | null = null;
 function hazyFacade(): THREE.Texture {
   if (hazyTex) return hazyTex;
