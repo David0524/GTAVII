@@ -95,7 +95,7 @@ export function genHeraldSquare(c: GenCtx) {
   for (let x = tbx - 1.0; x <= tbx + 1.0; x += 0.12) k.tube([x, ym + 1.0, tbz - 0.86], [x, ym + 2.3, tbz - 0.86], 0.006, M.steel, 4);
   k.collider({ c: [tbx, ym + 1.6, tbz], h: [1.1, 0.7, 0.9], yaw: 0 });
   k.slot('token_clerk', tbx, ym, tbz, Math.PI, { booth: true, prio: 1 });
-  k.marker('shop', tbx, ym, tbz - 1.5, 'token booth (tokens 35¢ in 1974)');
+  k.marker('shop', tbx, ym, tbz - 1.5, 'token booth (tokens 35¢ in 1974)', { yaw: 0, shop: 'shop.token_booth_herald' });   // facing the booth (+z)
   k.light(tbx, ym + 2.1, tbz, [1.0, 0.86, 0.6], 1.6, 'bulb');   // v3: a warm lit booth
   k.box(tbx - 0.9, ym + 2.27, tbz - 0.6, tbx + 0.9, ym + 2.3, tbz + 0.6, tint(M.bulb, '#fff0d0', { e: 1.1 }), { occlude: false });   // its ceiling light, seen through the glass
   k.box(tbx - 0.5, ym + 1.0, tbz - 0.3, tbx + 0.5, ym + 1.03, tbz + 0.2, tint(M.paper, '#e8dcc0'), { occlude: false });   // the counter's tray and ledger
@@ -113,7 +113,7 @@ export function genHeraldSquare(c: GenCtx) {
   k.collider({ c: [(x0 + 6.3 + mx1) / 2, ym + 0.6, tz], h: [(mx1 - x0 - 6.3) / 2, 0.6, 0.05], yaw: 0 });
   // newsstand, name tablets, a payphone, litter
   k.at(ym, () => { G.bb(k, { x: mx1 - 1.3, z: mz0 + 2.5, yaw: -Math.PI / 2 }, -1.0, 0, -0.5, 1.0, 1.0, 0.5, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }); G.wallPayphone(k, { x: mx0 + 0.02, z: mz0 + 8.0, yaw: -Math.PI / 2 }, 'station payphone'); });
-  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand', { yaw: Math.PI / 2, shop: 'shop.newsstand_herald' });   // facing the stand (+x)
+  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand', { yaw: Math.PI / 2, shop: 'shop.newsstand_herald_mezz' });   // facing the stand (+x)
   for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);

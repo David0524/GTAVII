@@ -65,7 +65,7 @@ export function genVelvetMoon(c: GenCtx) {
   const ccx = x1 - 1.6, cz0 = WALL_T + 1.9, cz1 = WALL_T + 4.9;
   P.displayCase(k, { x: ccx, z: cz1, yaw: Math.PI / 2 }, cz1 - cz0, { goods: 'candy', d: 0.7 });
   P.fluorescent(k, ccx + 0.35, WALL_T + 3.4, H, 1.22, 1.8, Math.PI / 2);   // v3: the concession's own light
-  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession');
+  k.slot('staff_concession', x1 - 0.55, 0, WALL_T + 3.4, Math.PI / 2, { prio: 2 }); k.marker('shop', ccx - 0.5, 0, WALL_T + 3.4, 'concession', { yaw: Math.PI / 2, shop: 'shop.velvet_moon_concession' });
   const SHEETS = ['int.velvet_moon_onesheet_hot_asphalt', 'int.velvet_moon_onesheet_brass_fist', 'int.velvet_moon_onesheet_blood_moon', 'int.velvet_moon_onesheet_switchyard'];
   for (let z = WALL_T + 2.4, q = 0; z < zl - 1.2; z += 1.4, q++) { k.box(x0 + 0.01, 1.0, z, x0 + 0.05, 2.4, z + 0.9, tint(M.bulb, '#fff0d4', { e: 0.9 }), { occlude: false }); k.light(x0 + 0.5, 1.9, z + 0.45, [1.0, 0.9, 0.72], 0.55, 'bulb'); k.artSlot('poster', x0 + 0.06, 1.7, z + 0.45, 0.8, 1.2, 1, 0, undefined, undefined, SHEETS[q % SHEETS.length]); }   // one-sheets 2:3
   FS.fsFilmCan(k, (x0 + x1) / 2 + 0.9, 0, WALL_T + 2.6);

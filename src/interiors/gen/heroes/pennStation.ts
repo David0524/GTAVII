@@ -74,7 +74,7 @@ function genPennStationBody(c: GenCtx) {
   k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
   k.at(0, () => G.bb(k, { x: vx1 - 1.0, z: (vz0 + vz1) / 2, yaw: Math.PI / 2 }, -0.9, 0, -0.4, 0.9, 1.1, 0.4, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }));
   k.artSlot('packaging', vx1 - 1.0, 1.25, (vz0 + vz1) / 2 + 0.41, 0.8, 0.3, 0, 1, undefined, 'brand.ny_tomes');
-  k.marker('shop', vx1 - 2.1, 0, (vz0 + vz1) / 2, 'newsstand at the 8th Ave doors');
+  k.marker('shop', vx1 - 2.1, 0, (vz0 + vz1) / 2, 'newsstand at the 8th Ave doors', { yaw: Math.PI / 2, shop: 'shop.penn_8th_news' });   // facing the stand (+x)
   P.fluorescent(k, 3, (vz0 + vz1) / 2, 3.2, 1.22, 1.8, 0); P.fluorescent(k, 8, (vz0 + vz1) / 2, 3.2, 1.22, 1.6, 0);
   // the stair runs along -x inside the strip: 0 -> -2.5 (landing) -> -5.0, then the junction landing
   const sw = 2.1, sz = (vz0 + vz1) / 2, run = 0.27;
@@ -162,7 +162,7 @@ function genPennStationBody(c: GenCtx) {
   k.box(hx + 0.6, yC, hz - 2.4, mx1 - 0.02, yC + 2.6, hz + 2.4, tint(M.enamelWhite, '#e8dcc0'), { collide: true });
   k.artSlot('sign', hx - 0.05, yC + 2.95, hz, 3.0, 0.5, -1, 0, undefined, 'brand.nadines');
   k.light(hx - 0.4, yC + 2.4, hz, [1.0, 0.85, 0.6], 1.4, 'tube');
-  k.slot('counterman', hx + 0.3, yC, hz, -Math.PI / 2, { booth: true }); k.marker('shop', hx - 1.4, yC, hz, "Nadine's Infamous hot dogs");
+  k.slot('counterman', hx + 0.3, yC, hz, -Math.PI / 2, { booth: true }); k.marker('shop', hx - 1.4, yC, hz, "Nadine's Infamous hot dogs", { yaw: Math.PI / 2, shop: 'shop.penn_nadine_franks' });
   const shx = mx1 - 1.2, shz = mz0 + 26;
   k.at(yC, () => { k.box(shx - 0.8, 0, shz - 1.4, shx + 0.8, 0.45, shz + 1.4, tint(M.wood, '#5a3a24'), { collide: 'cover' }); for (const dz of [-0.8, 0, 0.8]) { k.at(yC + 0.45, () => P.chair(k, { x: shx + 0.2, z: shz + dz, yaw: -Math.PI / 2 }, tint(M.woodDark, '#3a2616'), tint(M.vinylBrown, '#6a2a1a'))); } });
   k.slot('shoeshine', shx - 1.1, yC, shz, Math.PI / 2); k.marker('shop', shx - 1.3, yC, shz, 'shoeshine stand (loc.poole_shine)');
@@ -204,7 +204,7 @@ function genPennStationBody(c: GenCtx) {
       k.at(yC, () => { for (let w = 0; w < 4; w++) G.bb(k, { x: sx - 1.6 + w * 1.0, z: z - nz * 0.6, yaw: 0 }, -0.35, 0.9, -0.2, 0.35, 1.0, 0.2, tint(M.formicaCream, '#d8c8a0'), 0.01); });   // counters seen through the glass
     }
   }
-  k.marker('shop', (ix0 + ix1) / 2, yC, iz0 - 0.8, 'concourse coffee shop (shuttered at night)');
+  k.marker('shop', (ix0 + ix1) / 2, yC, iz0 - 0.8, 'concourse coffee shop (shuttered at night)', { yaw: 0, shop: 'shop.penn_coffee' });
   k.marker('hide', ix1 + 0.5, yC, iz1 - 0.6, 'the corner of the retail island');
   for (const [ax, az, bx2, bz2] of [[mx0, mz0, mx1, mz0 + 1.3], [mx0, mz1 - 1.3, mx1, mz1], [mx0, mz0, mx0 + 1.3, mz1], [mx1 - 1.3, mz0, mx1, mz1]] as number[][]) k.box(ax, yC + 2.9, az, bx2, yC + HC, bz2, PLASTER, { occlude: false });
   k.marker('spawn', bx, yC, mz0 + 4, 'Penn Station concourse');

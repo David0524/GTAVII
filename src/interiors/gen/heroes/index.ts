@@ -44,7 +44,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.herald_sq_station': { width: 10, prefer: 'any', minFloors: 1, minFront: 10 },  // street entrance in the corner building; station below grade (engine request 12)
   'interior.arden_lobby': { width: 9, prefer: 'any', minFloors: 5, minFront: 9 },          // Hotel Arden, 8th & W 39th NE corner, door on 39th
   'interior.penn_station_concourse': { width: 12, prefer: 'any', minFloors: 1, minFront: 12, building: 1137, face: '8th Ave' },   // the Garden (1968), east side of 8th Ave between W 31st and W 33rd   // 8th Ave doors of the 1968 station under the Garden; concourse below grade
-  'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvanian, 401 7th Ave (1919): lobby and the Café Rouge ballroom
+  'interior.pennsylvania_ballroom': { width: 24, prefer: 'any', minFloors: 15, minFront: 24 },   // Hotel Pennsylvania, 401 7th Ave (1919): lobby and the Café Rouge ballroom
   'interior.fifth_ave_tower': { width: 9, prefer: 'tallest_prewar', minFloors: 12, minFront: 9 },   // side.stuck_elevator: lobby, stair tower, roof machine room
   'interior.bank_branch': { width: 16, prefer: 'any', minFloors: 3, minFront: 16 },   // Ashgrove Trust, 34th St branch (M16 margin_call)
   'interior.carmen_apartment': { width: 10, prefer: 'any', minFloors: 8, minYear: 1955, building: 2445, face: 'W 26th St' },   // a 1962 Penn South-era slab on W 26th St (the 8th Ave corner buildings' plans squeeze the flat)

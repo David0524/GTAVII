@@ -147,7 +147,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   });
   k.artSlot('sign', nx, yC + 2.62, nz - 1.11, 2.8, 0.3, 0, -1, undefined, 'brand.ny_tomes');
   k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 1.5, 'tube');   // v4: a focal point among the dead troffer runs
-  k.slot('counterman', nx, yC, nz + 0.2, Math.PI, { booth: true }); k.marker('shop', nx, yC, nz - 1.6, 'concourse newsstand');
+  k.slot('counterman', nx, yC, nz + 0.2, Math.PI, { booth: true }); k.marker('shop', nx, yC, nz - 1.6, 'concourse newsstand', { yaw: 0, shop: 'shop.penn_concourse_news' });
   litterAt(k, nx - 2.2, nz - 2.2, nx + 2.2, nz + 2.2, yC, 0.3);
 
   // ------------------------------------------------ the 7th Ave passage

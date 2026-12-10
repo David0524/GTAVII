@@ -65,7 +65,7 @@ export function genArden(c: GenCtx) {
     P.coatRack(k, u.door.t - 1.0, WALL_T + 0.45);
   });
   D.litter(k, x0 + 0.3, WALL_T + 0.3, u.w - PARTY - 0.3, zl - 0.3, 0, 22);
-  k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar");
+  k.marker('shop', barX + 1.0, 0, (bz0 + bz1) / 2, "Rita's lobby bar", { yaw: -Math.PI / 2, shop: 'shop.arden_lobby_bar' });   // facing the bar (-x)
   k.marker('wait', barX + 0.55, 0.76, bz0 + 1.15, 'bar stool');
   for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) k.slot('public_bar', barX + 0.55, 0.76 - 0.47, z, -Math.PI / 2, { pose: 'sit', seat: 0.47, tag: 'drinking' });   // on a stool: the root raised so the seated hips land on the 0.76 m seat (feet on the rail)
   P.neonSign(k, x0 + 0.04, 2.6, (bz0 + bz1) / 2, 1.4, M.neonRed, 1);
