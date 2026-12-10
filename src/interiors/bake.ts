@@ -150,7 +150,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     state.samplers.set(c.id, smp);
     if (o.meshes === false) continue;
     for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) state.fills.set(c.id, f); }
-    if (!c.variant) c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
+    if (!c.variant && o.quality !== 'low') c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
   }
   return state;
 }
