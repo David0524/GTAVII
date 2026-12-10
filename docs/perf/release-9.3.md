@@ -1,0 +1,91 @@
+# 9.3 candidate: engine 1df99393
+
+Perf stream, 2026-12-10. Same harness, seed and fixed route, WebGL2/SwiftShader. Relative numbers only. Tool for the opening: `tools/perf/opening.ts`.
+
+## Oversight's 9.3 gates
+
+| gate | Low | High |
+|---|---|---|
+| reaches play | yes | **yes**: 282 s / 346 s in SwiftShader (8cee19a2 timed out; f0202f49 did not reach play) |
+| no frame over 2 s in the opening (after `ui:cutscene`) | **0** (worst 119 ms) | **0** (worst 344 ms, over the first 60 s of the cutscene: 82 frames) |
+| shader links after `ui:cutscene` | **0 ms** (15.9 s behind the card) | **0 ms** (107–116 s behind the card) |
+| Low live after GC < 600 MB | **528.7 MB** | — (High: 891–1157 MB; provisional allowance 1000) |
+
+## Opening details
+
+## 1df99393 · low
+- reached play: yes
+- marks (s from page start): castReady:lead-drawn 24.8 s · castReady:ready 57.6 s · ui:cutscene 58.2 s · ui:play 103.8 s · ui:play − lead-drawn 79.0 s
+- warm marks: warm-title 41 classes @ 6.7 s · warm-arrival 193 classes @ 57.3 s · castReady:arrival-warm @ 57.6 s
+- intro shader links: behind the card 15915 ms · after ui:cutscene 0 ms
+- opening (after ui:cutscene): 193 frames · loop CPU p50 11.8 · worst 119 ms (10.1× median) · frames > 2 s: 0 · worst rAF interval 500 ms
+- heap live after GC at end of route: 528.7 MB
+
+## 1df99393 · high
+- reached play: yes
+- marks (s from page start): castReady:lead-drawn 113.1 s · castReady:ready 283.2 s · ui:cutscene 285.3 s · ui:play 346.1 s · ui:play − lead-drawn 233.0 s
+- warm marks: warm-title 41 classes @ 13.6 s · warm-arrival 205 classes @ 281.1 s · castReady:arrival-warm @ 283.2 s
+- intro shader links: behind the card 115661 ms · after ui:cutscene 0 ms
+- opening (after ui:cutscene): 82 frames · loop CPU p50 18.5 · worst 344 ms (18.6× median) · frames > 2 s: 0 · worst rAF interval 1700 ms
+- heap live after GC at end of route: 891.1 MB
+
+## 1df99393 · high
+- reached play: yes
+- marks (s from page start): castReady:lead-drawn 106.9 s · castReady:ready 272.4 s · ui:cutscene 274.3 s · ui:play 282.2 s · ui:play − lead-drawn 175.2 s
+- warm marks: warm-title 41 classes @ 13.6 s · warm-arrival 204 classes @ 270.1 s · castReady:arrival-warm @ 272.4 s
+- intro shader links: behind the card 107584 ms · after ui:cutscene 0 ms
+- opening (after ui:cutscene): 10 frames · loop CPU p50 57.2 · worst 403 ms (7.1× median) · frames > 2 s: 0 · worst rAF interval 1817 ms
+- heap live after GC at end of route: 1157.1 MB
+
+**Caveat:** in the `1df99393-high` run the old harness capped the cutscene at 90 s counted from New game. With the card up for 274 s, it skipped the cutscene after about 8 s. `1df99393-high-opening` is the re-run with the cap counted from `ui:cutscene` (60 s of real cutscene).
+
+On High the card waits a long time in SwiftShader. lead-drawn → ready is 166–170 s, almost all of it the single arrival warm frame (204–205 classes, 183 links). On hardware links are far faster, but it is still one frozen frame, so engine was asked to slice it across frames.
+
+## In play against the baseline
+
+### Low (6dc224ab → 1df99393)
+
+### 6dc224ab → 1df99393 · low · webgl2
+
+| phase | worst loop CPU ms | worst× (worst/p50) | p95 loop CPU ms | hitches | long tasks | shader links n | shader link ms | GC worst ms | heap max MB | draw calls p50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| boot | 2757 → 1700.1 ✓ | 12.8 → 28.8 ✗ | 2757 → 1094.3 ✓ | 3 → 3 | 10 → 12 ✗ | 43 → 37 ✓ | 4050.2 → 1897.8 ✓ | 53 → 16.4 ✓ | 288.6 → 304.4 ✗ | – → 79 ✗ |
+| intro | 1272.6 → 12669.7 ✗ | 126 → 1005.5 ✗ | 32 → 78.7 ✗ | 20 → 27 ✗ | 13 → 25 ✗ | 3 → 71 ✗ | 64.7 → 15914.7 ✗ | 18.3 → 105.1 ✗ | 477.8 → 819.3 ✗ | – → 202 ✗ |
+| dialogue | 135.2 → 42.8 ✓ | 5.2 → 2.5 ✓ | 49.8 → 31.4 ✓ | 1 → 0 ✓ | 5 → 1 ✓ | 0 → 0 | 0 → 0 | 13.5 → 10.9 ✓ | 332.9 → 494.1 ✗ | – → 264 ✗ |
+| walk | 90.4 → 56.7 ✓ | 3.2 → 2.7 ✓ | 47.5 → 33.5 ✓ | 1 → 0 ✓ | 5 → 3 ✓ | 0 → 1 ✗ | 0 → 4.5 ✗ | 4.9 → 13.9 ✗ | 353.9 → 453.4 ✗ | – → 281 ✗ |
+| diner | 1455.7 → 63.4 ✓ | 59.2 → 2.1 ✓ | 45.8 → 53 ✗ | 1 → 0 ✓ | 8 → 9 ✗ | 8 → 0 ✓ | 1242.3 → 0 ✓ | 11.1 → 9.7 ✓ | 371.3 → 480.9 ✗ | – → 287 ✗ |
+| corwin | 264.2 → 208.3 ✓ | 10.3 → 8.5 ✓ | 95.9 → 51 ✓ | 4 → 2 ✓ | 10 → 6 ✓ | 7 → 0 ✓ | 33.2 → 0 ✓ | 27.3 → 18.5 ✓ | 412.4 → 602.6 ✗ | – → 296 ✗ |
+| car-enter | 5699.4 → 437.7 ✓ | 135.4 → 12.2 ✓ | 186.4 → 310.3 ✗ | 2 → 3 ✗ | 7 → 9 ✗ | 30 → 0 ✓ | 5254.4 → 0 ✓ | 29.5 → 25.1 ✓ | 480.5 → 608.9 ✗ | – → 329 ✗ |
+| drive | 340.7 → 384.9 ✗ | 17.1 → 13.5 ✓ | 39 → 45.8 ✗ | 2 → 2 | 5 → 6 ✗ | 5 → 0 ✓ | 142.4 → 0 ✓ | 14.9 → 23.7 ✗ | 621.6 → 650.1 ✗ | – → 334 ✗ |
+| crowd | 283.4 → 37.6 ✓ | 8.7 → 1.7 ✓ | 100.9 → 32.3 ✓ | 4 → 0 ✓ | 14 → 1 ✓ | 6 → 0 ✓ | 66.2 → 0 ✓ | 28.5 → 4.5 ✓ | 662.1 → 687 ✗ | – → 359 ✗ |
+
+### High (6dc224ab → 1df99393)
+
+### 6dc224ab → 1df99393 · high · webgl2
+
+| phase | worst loop CPU ms | worst× (worst/p50) | p95 loop CPU ms | hitches | long tasks | shader links n | shader link ms | GC worst ms | heap max MB | draw calls p50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| boot | 4189.2 → 3138.2 ✓ | 6.1 → 85.3 ✗ | 4189.2 → 1526.9 ✓ | 2 → 5 ✗ | 11 → 14 ✗ | 63 → 47 ✓ | 6994.4 → 4056.7 ✓ | 40.3 → 25 ✓ | 544.9 → 684.2 ✗ | – → 168 ✗ |
+| intro | 8982.9 → 113656.1 ✗ | 304.5 → 1987 ✗ | 174.5 → 2048.9 ✗ | 12 → 7 ✓ | 38 → 65 ✗ | 49 → 183 ✗ | 13911.8 → 107583.7 ✗ | 39 → 51.9 ✗ | 1054.7 → 1155.7 ✗ | – → 508 ✗ |
+| dialogue | 178.6 → 76.8 ✓ | 3.5 → 2 ✓ | 113.7 → 55.7 ✓ | 1 → 0 ✓ | 14 → 4 ✓ | 0 → 0 | 0 → 0 | 3.7 → 2.9 ✓ | 907.1 → 1060.5 ✗ | – → 541 ✗ |
+| walk | 93.7 → 124.5 ✗ | 2.1 → 3 ✗ | 72.2 → 71.2 ✓ | 0 → 1 ✗ | 11 → 8 ✓ | 0 → 1 ✗ | 0 → 3.3 ✗ | 3.2 → 3.4 ✗ | 912.3 → 1069.7 ✗ | – → 583 ✗ |
+| diner | 1965.2 → 192.4 ✓ | 44.2 → 4 ✓ | 103.6 → 151.6 ✗ | 1 → 2 ✗ | 30 → 17 ✓ | 7 → 7 | 1580.3 → 124.6 ✓ | 17.8 → 17.2 ✓ | 1028.8 → 1231.7 ✗ | – → 483 ✗ |
+| corwin | 952.9 → 427.8 ✓ | 15.5 → 9.4 ✓ | 552.2 → 175.9 ✓ | 3 → 3 | 19 → 13 ✓ | 11 → 2 ✓ | 654.8 → 34.8 ✓ | 46.5 → 20.6 ✓ | 1072.2 → 1454.6 ✗ | – → 485 ✗ |
+| car-enter | 66942.1 → 2213.8 ✓ | 284.4 → 7 ✓ | 66942.1 → 2213.8 ✓ | 1 → 3 ✗ | 8 → 9 ✗ | 89 → 5 ✓ | 64585.3 → 76.7 ✓ | 22.9 → 60.8 ✗ | 1059 → 1498.4 ✗ | – → 1058 ✗ |
+| drive | 11609.6 → 234.6 ✓ | 223.3 → 3.6 ✓ | 3413.9 → 159.2 ✓ | 2 → 1 ✓ | 17 → 29 ✗ | 25 → 1 ✓ | 10870.6 → 6.3 ✓ | 31.4 → 55.2 ✗ | 1266.7 → 1437.1 ✗ | – → 645 ✗ |
+| crowd | 71.9 → 75.1 ✗ | 1.6 → 1.4 ✓ | 59.8 → 75 ✗ | 0 → 0 | 9 → 18 ✗ | 0 → 0 | 0 → 0 | 2.8 → 6.1 ✗ | 1079.9 → 1295.9 ✗ | – → 633 ✗ |
+
+## Gate (`npm run perf` budgets)
+
+- **Low:** every frame-time check passes. It fails only the in-play heap peak (819 MB, allowed 720). Live after GC (529 MB) passes.
+- **High fails:**
+  - car-enter hitches 3 (allowed 2): three's node building for new car material instances, plus the lazy morph bake on the main thread (sent to vehicles);
+  - drive and crowd long tasks: sim's pool of 650 (open with sim);
+  - walk worst× 3.0 (borderline);
+  - heap: peak 1498 MB (allowed 1350), live after GC 1157 MB (allowed 1000, provisional, first measurement).
+
+## Open items
+
+- **High render-submit rise (from 5067736e) at the same draw count:** waits for the user's real-GPU `?bench=1` run.
+- **Retention:** 5294 RenderObjects of objects removed from the scene hold 55.6 MB of geometry: vehicles ~40 MB, engine chunk meshes 6.6 MB, characters 1.8 MB.
+- **Sim pool 650 (High):** long tasks in drive and crowd.

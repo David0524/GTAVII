@@ -2,6 +2,7 @@
 
 - [BUDGETS.md](BUDGETS.md): per-tier frame budgets and the `npm run perf` gate. The gate's numbers are in [budgets.json](budgets.json).
 - [baseline.md](baseline.md): the baseline at engine `6dc224ab`, with the top 5 hitch and frame-cost sources and their owners.
+- [release-9.3.md](release-9.3.md): the 9.3 candidate (engine 1df99393) against oversight's gates: opening, reach-play, Low live-after-GC.
 - [top5-before-after.md](top5-before-after.md): the top 5 hitch sources before/after (6dc224ab → f0202f49), plus the intro warm-up regression and memory.
 - [remeasure-5067736e.md](remeasure-5067736e.md): interiors round 2 (first-draw stall fixed), at engine 5067736e.
 - [remeasure-d1510c26.md](remeasure-d1510c26.md): before/after, baseline against engine 3b5f0aa0 / d1510c26, with memory.

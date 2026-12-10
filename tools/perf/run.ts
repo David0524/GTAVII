@@ -126,9 +126,12 @@ try {
     await page.mouse.click(5, 5);
     await ev(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
     const tIntro = Date.now();
-    // real time, capped: a cutscene that runs past 120 s is skipped to its end (noted)
-    while ((await ev(() => (window as any).__T74.screen)) !== 'play') {
-      if (Date.now() - tIntro > 90_000) { notes.intro = 'intro capped at 90 s, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
+    // real time, capped: the cutscene plays for up to 60 s from its first frame (the card before it is not capped: the
+    // warm-up runs there), then is skipped to its end (noted); the whole intro gives up at 600 s
+    let tCut = 0;
+    for (let scr = ''; (scr = await ev(() => (window as any).__T74.screen)) !== 'play';) {
+      if (scr === 'cutscene' && !tCut) tCut = Date.now();
+      if (tCut && Date.now() - tCut > 60_000) { notes.intro = 'cutscene capped at 60 s of real time, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
       if (Date.now() - tIntro > 600_000) throw new Error('never reached play (600 s)');
       await wait(500);
     }
