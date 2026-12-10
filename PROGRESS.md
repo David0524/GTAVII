@@ -862,3 +862,12 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Mayhew release: he walks away from the lead and is removed once > 25 m off and out of frame (30 s cap). No collision on that walk.
 - castReady also waits for the crowd's street templates and an empty near ring (characters 29652644, merged with the characters head).
 - Tests 255: 253 pass, 0 fail, 2 TODO.
+
+## U1 step 1: TRAA + GTAO on Ultra (2026-12-10)
+- Ultra post graph (src/render/PostFX.ts): GTAO at half resolution, temporally filtered, fed into indirect light only via `builtinAOContext`; scene pass MRT (output + velocity) into TRAA; FXAA dropped on Ultra. Ultra pixelRatio 1.5 → 1, since the supersampling only stood in for AA.
+- Gate: `quality=ultra` on the WebGPU backend only (plan section 2). `?ultrapost=1` forces it on WebGL2 for testing; Low/Medium/High never enter the branch.
+- Headless WebGPU (SwiftShader) in this container now renders near-black even with `post=0` (17 popErrorScope device errors, luma 11.6 vs 36 on WebGL), so the WebGPU path could not be verified here; WebGL2 + `ultrapost=1` builds and renders with no page errors.
+- Shot: shots/engine/u1_step1_traa_gtao_dusk_before_after.jpg (top: old Ultra, bottom: TRAA+GTAO). Edges cleaner (posts, bus); frame slightly softer; GTAO barely visible at dusk because it only touches indirect light.
+- Honest gaps: per-pass ms needs real-GPU timestamp queries (SwiftShader numbers mean nothing); skinned velocity ghosting unchecked; tier benchmark/ladder, filmic toe+LUT and 4×4096 cascades still to come.
+- Fixes along the way: `__T74.postfx` exposed; the stand-in capsule smoke check no longer fires in photo-camera (`cam=`) runs, which skip the cast gate by design.
+- Tests: 258, 256 pass, 0 fail, 2 TODO.

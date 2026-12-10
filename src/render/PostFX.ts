@@ -15,8 +15,10 @@
 import * as THREE from 'three/webgpu';
 import {
   pass, renderOutput, uniform, vec3, vec4, float, luminance, mix, smoothstep, clamp, screenUV, screenSize, hash,
-  length, sub, vec2, Fn, max, min, abs,
+  length, sub, vec2, Fn, max, min, abs, mrt, output, normalView, velocity, builtinAOContext,
 } from 'three/tsl';
+import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
@@ -63,10 +65,26 @@ export class PostFX {
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
 
-  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera, q: QualitySettings) {
+  /** Ultra (U1 "the frame"): GTAO on indirect light only (a normal/depth pre-pass) and TRAA in place of FXAA */
+  readonly ultra: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private aoNode: any = null;
+  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, private camera: THREE.Camera, q: QualitySettings, forceUltra = false) {
     this.post = new THREE.PostProcessing(renderer);
     this.scenePass = pass(scene, camera);
     this.q = q;
+    // Ultra is WebGPU-first (docs/plans/ultra_tier.md section 2); forceUltra (?ultrapost=1) builds it on WebGL2 for testing only
+    this.ultra = q.name === 'ultra' && (forceUltra || !!(renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend);
+    if (this.ultra) {
+      // pre-pass: view normals + depth for GTAO (half resolution, temporally filtered under TRAA)
+      const pre = pass(scene, camera); pre.setMRT(mrt({ output: normalView }));
+      this.aoNode = ao(pre.getTextureNode('depth'), pre.getTextureNode(), camera);
+      this.aoNode.resolutionScale = 0.5; this.aoNode.useTemporalFiltering = true;
+      this.aoNode.radius.value = 0.6; this.aoNode.distanceExponent.value = 1.2; this.aoNode.thickness.value = 1.5; this.aoNode.samples.value = 12;
+      // the occlusion reaches indirect light only (sky fill, bounce, env), never the sun or the lamps
+      this.scenePass.contextNode = builtinAOContext(this.aoNode.getTextureNode().sample(screenUV).r);
+      this.scenePass.setMRT(mrt({ output, velocity }));
+    }
     this.build(q.bloom, q.halation);
   }
 
@@ -82,7 +100,9 @@ export class PostFX {
     const P = postUniforms, q = this.q;
     this.glow.bloom = withBloom; this.glow.halation = withHalation;
     this.bloomNode = null;
-    const color = this.scenePass.getTextureNode('output');
+    let color: any = this.scenePass.getTextureNode('output');
+    // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
+    if (this.ultra) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
     let hdr: any = vec4(color);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
@@ -126,7 +146,7 @@ export class PostFX {
       const amp = P.grain.mul(float(1).sub(abs(lm.sub(0.45)).mul(1.6)).max(0.25));
       out = vec4(out.rgb.add(n.mul(amp)), out.a);
     }
-    this.post.outputNode = q.taa || q.grade ? fxaa(out) : out;
+    this.post.outputNode = this.ultra ? out : q.taa || q.grade ? fxaa(out) : out; // Ultra's TRAA replaces FXAA
     this.post.outputColorTransform = false;
     this.post.needsUpdate = true;
   }
