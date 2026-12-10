@@ -600,6 +600,21 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           // why not inside: is the interior streamed in (live), and does inside() hit 2 m past the door line?
           if (!ok) notes += `; interiors ${JSON.stringify(await ev(([d, ref]) => { const T = window.__T74, I = T.interiors, P = T.player.pos; if (!I) return { interiors: null }; const L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1, x = d[0] + (d[0] - P.x) / L * 2, z = d[1] + (d[1] - P.z) / L * 2; const live = [...(I.live?.keys?.() ?? [])]; return { live: live.length, refLive: live.some((k) => k === ref || k.includes(String(ref).replace(/^interior\./, ''))), at2m: I.inside?.(x, P.y, z)?.interiorId ?? null, liveIds: live.slice(0, 6) }; }, [door, o.ref]))}`;
           if (!ok) {
+            // interiors 7a11eedc asks: where exactly he stops, what is in front of him, and whether it's a frame stall
+            const stall = await (async () => {
+              const track = [];
+              await p.keyboard.down('w');
+              for (let k = 0; k < 10; k++) { await sleep(250); track.push(await ev(() => { const T = window.__T74, P = T.player.pos; return [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2), Math.round(performance.now())]; })); }
+              await p.keyboard.up('w');
+              const ahead = await ev((d) => { const T = window.__T74, P = T.player.pos, g = T.gameplay?.g; const dx = d[0] - P.x, dz = d[1] - P.z, L = Math.hypot(dx, dz) || 1; const dir = [dx / L, 0, dz / L];
+                const hits = [0.3, 1.0, 1.7].map((h) => { const r = g?.world?.ray?.([P.x, P.y + h, P.z], dir, 2.5); return r ? { h, t: +r.t.toFixed(2), id: r.id, material: r.material } : { h, t: null }; });
+                const rap = T.physics?.castRay ? (() => { try { return T.physics.castRay([P.x, P.y + 1, P.z], dir, 2.5); } catch (e) { return String(e).slice(0, 60); } })() : 'no physics ray on __T74';
+                return { at: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], door: d, toDoorM: +L.toFixed(2), gameplayRay: hits, physicsRay: rap }; }, door);
+              const moved = track.length > 1 ? +Math.hypot(track.at(-1)[0] - track[0][0], track.at(-1)[2] - track[0][2]).toFixed(2) : null;
+              return { ...ahead, pushedForwardFor: '2.5 s', movedM: moved, track };
+            })();
+            notes += `; stall ${JSON.stringify(stall)}`;
+            try { fs.writeFileSync(path.join(OUT, `door_stall_${o.idx}.json`), JSON.stringify(stall, null, 1)); } catch {}
             // blocked at the threshold (no door-open in the binding, 2026-12-09): FAIL logged by this step; carry on 1 m inside by debug
             await step(`${o.mission} door blocked`, false, `${notes}; walked into the doorway and stopped short`, { owner: 'interiors+engine (door cannot be opened)' });
             await ev((d) => { const T = window.__T74, P = T.player.pos, L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1; T.player.teleport(d[0] + (d[0] - P.x) / L * 1.0, P.y, d[1] + (d[1] - P.z) / L * 1.0, T.player.heading ?? 0); }, door);
