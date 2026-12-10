@@ -91,8 +91,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
     const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
-    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit);
-    const Eamb: N = vec3(0.03, 0.032, 0.04).mul(float(1).sub(ctx.lightsOn.mul(0.85)));
+    // by day the room lights read weak against the street (and most are off): scale with the lights wave
+    const Ein: N = warm.mul(float(isShop ? 1.5 : 0.95).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
+    const Eamb: N = vec3(0.1, 0.105, 0.115).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (!isShop) {
       // a table lamp's shade against the back wall in some lit rooms (bright, warm)
