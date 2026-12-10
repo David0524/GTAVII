@@ -210,13 +210,14 @@ export class Witnesses extends Emitter<WitnessEvents> {
     // nearest one whose straight path keeps 6 m clear of the perp, so the chase is a run and not a walk past him
     if (!pt) {
       // a box he can walk to in about the content's 25 s (55 m at a fast walk); wider only when there is none
-      for (const maxD of [55, 250]) {
+      // passes: near and clear of the perp, near even if he must pass him (still a chase), then far and clear
+      for (const [maxD, clear] of [[55, true], [55, false], [250, true], [250, false]] as const) {
         let best: ReportPoint | undefined, bestD = Infinity;
         for (const r of this.points.values()) {
           if (r.broken || r.kind !== 'callbox') continue;
           const dd = Math.hypot(r.x - p.x, r.z - p.z);
           if (dd < 6 || dd > maxD) continue;
-          if (segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
+          if (clear && segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
           if (dd < bestD) { bestD = dd; best = r; }
         }
         if (best) { pt = best; break; }

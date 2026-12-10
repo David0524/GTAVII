@@ -92,3 +92,12 @@ test('he picks a box he can walk to (≤ 55 m) over a farther one, and the timeo
   r2.g.missionWitness('k', { ped: 'w' });
   assert.ok(r2.g.missionWitnessInfo('k')!.timeoutS >= Math.ceil(r2.g.missionWitnessInfo('k')!.etaS! + 10), 'a long walk gets a long timeout');
 });
+
+test('a near box whose path passes the perp beats a far clear one (bot fh7: 39 m box skipped for a 90 m one)', () => {
+  const r = rig();
+  r.g.addProp('nearPastPerp', 'call_box', -30, 0, 0); // straight through the player at the origin
+  r.g.addProp('farClear', 'call_box', 10, 0, 120);
+  r.sim.add('w', 10, 0, {});
+  assert.ok(r.g.missionWitness('k', { ped: 'w' }));
+  assert.equal((r.g as any).witnesses.list.get('w').target.id, 'nearPastPerp');
+});
