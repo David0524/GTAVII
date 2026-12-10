@@ -122,6 +122,22 @@
         "gpuMs": 11
       },
       "phases": {}
+    },
+    "medium": {
+      "hw": {
+        "device": "desktop, low/mid GPU",
+        "fps": 60,
+        "worstFrameMs": 33,
+        "cpuP95Ms": 6
+      },
+      "heapMB": {
+        "max": 1350,
+        "target": 1024,
+        "afterGc": 1000,
+        "afterGcTarget": 700,
+        "_note": "Medium shares High's memory budgets (oversight 2026-12-10). 09932958: live after GC 562 MB, play peak 732 MB."
+      },
+      "phases": {}
     }
   }
 }

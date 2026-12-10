@@ -50,7 +50,8 @@ The gate checks two numbers:
 | tier | live-after-GC target | allowance now | history |
 |---|---|---|---|
 | Low | **≤ 300 MB** (so the 400 MB in-play budget has room for churn) | 600 MB, ratcheting | 6dc224ab 356–445, 3aff1d9a 505, d1510c26 570, 5067736e 535 |
-| High | ≤ 700 MB | 1000 MB (provisional, not yet measured) | — |
+| High | ≤ 700 MB | 1000 MB | 1df99393 1123–1157, 09932958 697 |
+| Medium | ≤ 700 MB (shares High's) | 1000 MB; play peak ≤ 1350 | 09932958 562 (peak 732) |
 
 ## The gate: `npm run perf`
 
@@ -124,6 +125,8 @@ The container can't time a GPU or the WebGPU path. These numbers come from the u
 The gate's `--hw` budgets above (worst frame, CPU p95, GPU ms per tier) are checked against items 2–4. Perf turns each report into a row in `docs/perf/hw/<date>-<device>.md`.
 
 ## Change log
+
+- 2026-12-10: Medium shares High's memory budgets: ≤ 1000 MB live after GC, ≤ 1350 MB play peak (oversight). Frame-time phase allowances for Medium are not gated yet.
 
 - 2026-12-10: ratchet after 5067736e (interiors 7a11eedc landed). Low diner: long tasks 11→9, hitches 3→2, worst× 75→6. Low corwin: long tasks 16→12, worst× 19→11.
 
