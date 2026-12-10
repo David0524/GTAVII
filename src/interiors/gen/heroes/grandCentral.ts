@@ -21,15 +21,19 @@
  * vs RDR2 (Saint Denis station): a walk-in landmark hall with no load at the door, at true scale; the bar for density
  * is RDR2's station, for light GTA VI's interiors. Sun shafts and volumetrics are engine work (ENGINE_REQUESTS 11).
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
 import type { Kit, Opening } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { phoneBooth } from '../../kit/dress';
+import { wornLane } from './pennDress';
 import { type GenCtx, WALL_T } from '../common';
 
 const FLOOR = tint(M.marble, '#b8ab96');          // Tennessee marble, grubby
 const MARBLE_W = tint(M.marble, '#c8b896');       // Botticino wainscot
+const FLOOR_W = tint(M.marble, '#a8987f', { wear: 0.12 });   // the waiting room's floor: waxed, the wear is in the lanes
+const BULB27 = tint(M.bulb, '#ffb36a', { e: 4.5 });   // bare 2700K lamps: over the bloom threshold, so they flare and halo
+const GLOBE = tint(M.enamelWhite, '#fbe8c8', { e: 1.3 });   // frosted opal globes, lit from inside
 const STONE = tint(M.plasterCream, '#b4a284');    // Caen stone (cast) above, smoke-browned
 const VAULT = tint(M.plasterBlue, '#32463f');     // the sky ceiling under fifty years of tar
 const GILT = tint(M.chrome, '#a8884a');
@@ -73,7 +77,7 @@ function body(c: GenCtx) {
   // adults only), tall windows over the street that take engine's sun shafts (BuiltInterior.shafts, lightShaft sunGated)
   const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = WALL_T, WZ1 = 16, WH = 14;
   const wait = k.cell('gc_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
-  k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR);
+  k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR_W);
   const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2, VH = 4.6;
   const doorsAt = [cx - 4.2, cx, cx + 4.2];
   // v2b (oversight 10 Dec, against period photos of the 42nd St waiting room): five bays between pilasters, each a tall arched
@@ -111,8 +115,7 @@ function body(c: GenCtx) {
     k.sweep(m1 + 1.1, zf - 0.02, m0 - 1.1, zf - 0.02, 0, -1, [[0, 6.4], [0.1, 6.46], [0.1, 6.55], [0.36, 6.72], [0.36, 6.8], [0, 6.8]], SURR);
     k.box(m0 - 0.1, 5.32, zf - 0.04, m1 + 0.1, 5.5, zf, GILT, { occlude: false });
     k.box(cx - 0.75, 6.8, zf - 0.12, cx + 0.75, 8.3, WZ1, GILT, { occlude: false });                         // the clock's gilt case, on the wall
-    k.box(cx - 0.6, 6.95, zf - 0.13, cx + 0.6, 8.15, zf - 0.12, tint(M.enamelWhite, '#f0e8d2', { e: 0.3 }), { occlude: false });   // its opal face
-    if (!k.low) for (const [ang, len] of [[((9 + 30 / 60) / 12) * Math.PI * 2, 0.3], [(30 / 60) * Math.PI * 2, 0.45]] as number[][]) { const steps = 5; for (let q = 0; q < steps; q++) { const t = (q + 0.5) / steps * len; k.box(cx + Math.sin(ang) * t - 0.02, 7.55 + Math.cos(ang) * t - 0.02, zf - 0.14, cx + Math.sin(ang) * t + 0.02, 7.55 + Math.cos(ang) * t + 0.02, zf - 0.13, DARK, { occlude: false }); } } }
+    wallClock(k, cx, 7.55, zf - 0.12, 0.6); }
   for (const z of [WZ0 + 4.0, WZ1 - 4.0]) { pilaster(WX0, z, 1, 0); pilaster(WX1, z, -1, 0); }
   // coffered ceiling: a gilt-edged grid of beams every 4 m
   k.ceiling(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, WH, COFFER);
@@ -137,6 +140,17 @@ function body(c: GenCtx) {
   }
   // five chandeliers down the middle: three tiers of gilt rings of bare bulbs, about 6.5 m across, hung low
   for (let q = 0; q < 5; q++) bigChandelier(k, cx - 24 + q * 12, (WZ0 + WZ1) / 2 + 0.5, WH);
+  // the floor (oversight v2b polish: "clean, uniform cream"): waxed marble with a soft reflection of each chandelier, worn
+  // matte lanes from the street doors up the centre aisle to the passage, along the aisles between the bench rows, and
+  // scuffed patches where feet rest in front of the seats (shader decals in the glass pass: no hard edges)
+  if (!k.low) for (let q = 0; q < 5; q++) { const gx = cx - 24 + q * 12, gz = (WZ0 + WZ1) / 2 + 0.5, R = 3.0; k.quad([gx - R, 0.009, gz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+  for (const d of doorsAt) wornLane(k, d, WZ0 + 0.3, cx + (d - cx) * 0.35, vz1 + 1.2, 1.5, 0);
+  wornLane(k, cx, vz1 + 0.6, cx, WZ1 - 0.4, k.low ? 2.6 : 3.0, 0);
+  for (const z of k.low ? [8.8, 11.8] : [5.6, 8.8, 11.8, 14.9]) for (const [xa, xb] of [[WX0 + 1.8, cx - 2.6], [cx + 2.6, WX1 - 1.8]]) wornLane(k, xa, z, xb, z, z === 8.8 ? 1.4 : 1.15, 0);
+  if (!k.low) for (let q = 0; q < 30; q++) {   // scuffs at the seat fronts
+    const side = r.chance(0.5) ? -1 : 1, row = [7.2, 10.4, 13.2][r.int(0, 2)], x = r.chance(0.5) ? r.range(WX0 + 3, cx - 4) : r.range(cx + 4, WX1 - 3), z = row + side * 0.82, L = r.range(1.0, 2.4);
+    wornLane(k, x - L / 2, z, x + L / 2, z + r.range(-0.15, 0.15), r.range(0.6, 0.9), 0);
+  }
   // benches: slatted oak, back to back, bronze arm dividers, bronze lamp standards at the row ends (sleepers after midnight)
   for (const [x0, x1] of [[WX0 + 2.5, cx - 3.0], [cx + 3.0, WX1 - 2.5]]) for (const z of [7.2, 10.4, 13.2]) {
     for (let x = x0; x + 5.6 <= x1; x += 6.4) {
@@ -512,8 +526,10 @@ const DBR = tint(M.chrome, '#3e3020');
 function lampStandard(k: Kit, x: number, z: number) {
   k.cyl(x, 0, z, 0.22, 0.12, DBR, 12, { collide: true }); k.cyl(x, 0.12, z, 0.14, 0.1, DBR, 12);
   k.cyl(x, 0.22, z, 0.055, 2.2, DBR, 10, { r1: 0.04 });
-  for (let q = 0; q < (k.low ? 0 : 3); q++) { const a = (q / 3) * Math.PI * 2; k.tube([x, 2.3, z], [x + Math.cos(a) * 0.3, 2.42, z + Math.sin(a) * 0.3], 0.015, DBR, 4); k.cyl(x + Math.cos(a) * 0.3, 2.42, z + Math.sin(a) * 0.3, 0.11, 0.2, tint(M.enamelWhite, '#f2ead6', { e: 0.6 }), 10); }
-  k.cyl(x, 2.42, z, 0.12, 0.24, tint(M.enamelWhite, '#f2ead6', { e: 0.6 }), 10);
+  // oversight v2b polish: round frosted globes (not drums), each on a short bronze collar
+  for (let q = 0; q < (k.low ? 0 : 3); q++) { const a = (q / 3) * Math.PI * 2, gx = x + Math.cos(a) * 0.32, gz = z + Math.sin(a) * 0.32; k.tube([x, 2.3, z], [gx, 2.42, gz], 0.015, DBR, 4); k.cyl(gx, 2.42, gz, 0.045, 0.06, DBR, 8); globe(k, gx, 2.6, gz, 0.13, GLOBE, 12, 6); }
+  { const rows = k.low ? 3 : 6, gy = 2.64, bot = gy - 0.15 * Math.cos(Math.PI / rows); k.cyl(x, 2.42, z, 0.05, bot - 2.42 + 0.01, DBR, k.low ? 6 : 8); globe(k, x, gy, z, 0.15, GLOBE, k.low ? 6 : 12, rows); }
+  if (!k.low) globe(k, x, 2.6, z, 0.6, HALO(0.1), 14, 7, true);   // the cluster's glow
   k.light(x, 2.5, z, [1, 0.86, 0.62], 1.6, 'bulb');
 }
 /** A waiting-room chandelier: a long rod, two brass rings of bare bulbs and a bowl, about 2.6 m across. */
@@ -529,10 +545,58 @@ function bigChandelier(k: Kit, x: number, z: number, ceil: number) {
     const rs = k.low ? 12 : 24;
     for (let a = 0; a <= 1; a++) ring.push(Array.from({ length: rs }, (_, i) => { const t = (i / rs) * Math.PI * 2; return [x + Math.cos(t) * (rr + a * 0.08), yy + a * 0.1, z + Math.sin(t) * (rr + a * 0.08)] as [number, number, number]; }));
     k.loft(ring, GILT);
-    for (let i = 0; i < nn; i++) { const t = (i / nn) * Math.PI * 2; k.cyl(x + Math.cos(t) * rr, yy + 0.1, z + Math.sin(t) * rr, 0.05, 0.13, M.bulb, 6); }
+    for (let i = 0; i < nn; i++) { const t = (i / nn) * Math.PI * 2; k.cyl(x + Math.cos(t) * rr, yy + 0.1, z + Math.sin(t) * rr, 0.06, 0.14, BULB27, 6); }
+    if (!k.low) halo(k, (t) => [x + Math.cos(t) * rr, yy + 0.17, z + Math.sin(t) * rr], 0.24, 28, 6, 0.13);   // the ring's glow (Low: on its tri cap, none)
     for (let i = 0; i < (k.low ? 3 : 6); i++) { const t = (i / (k.low ? 3 : 6)) * Math.PI * 2 + 0.3; k.tube([x, y + 0.6, z], [x + Math.cos(t) * rr, yy + 0.04, z + Math.sin(t) * rr], 0.025, GILT, 4); }
   }
-  k.light(x, y + 0.3, z, [1.0, 0.82, 0.58], 22, 'bulb');
+  k.light(x, y + 0.3, z, [1.0, 0.76, 0.48], 22, 'bulb');
+  k.light(x, y + 1.4, z, [1.0, 0.74, 0.46], 7, 'bulb');   // the top tier washes the coffers above it (oversight v2b polish)
+}
+/** A lathed sphere (frosted globes): seg around, rows from pole to pole. */
+function globe(k: Kit, x: number, y: number, z: number, r: number, mat: Mat, seg: number, rows: number, glass = false) {
+  const rings: [number, number, number][][] = [];
+  for (let i = 1; i < rows; i++) { const ph = -Math.PI / 2 + (i / rows) * Math.PI, rr = Math.cos(ph) * r, yy = y + Math.sin(ph) * r; rings.push(Array.from({ length: seg }, (_, j) => { const a = (j / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr] as [number, number, number]; })); }
+  k.loft(rings, mat, { capStart: true, capEnd: true, glass });
+}
+/** A warm 2700K glow (Pat.Halo, glass pass) of the given strength. */
+const HALO = (k0: number): Mat => ({ c: [1.0, 0.78, 0.55], pat: Pat.Halo, p: k0, wear: 0 });
+/** A halo tube along a closed path (a ring of bulbs): radius r, seg along, sides round. */
+function halo(k: Kit, at: (t: number) => [number, number, number], r: number, seg: number, sides: number, k0: number) {
+  const rings: [number, number, number][][] = [];
+  for (let i = 0; i < sides; i++) { const ph = (i / sides) * Math.PI * 2, ox = Math.cos(ph) * r, oy = Math.sin(ph) * r;
+    rings.push(Array.from({ length: seg }, (_, j) => { const t = (j / seg) * Math.PI * 2, [px, py, pz] = at(t), [cx0, , cz0] = at(t + Math.PI), dx = px - cx0, dz = pz - cz0, l = Math.hypot(dx, dz) || 1; return [px + (dx / l) * ox, py + oy, pz + (dz / l) * ox] as [number, number, number]; })); }
+  rings.push(rings[0]);
+  k.loft(rings, HALO(k0), { glass: true });
+}
+/** A wall clock facing -z in the plane z: a round gilt bezel, an opal dial with Roman numerals and minute ticks, two hands at 5:52. */
+function wallClock(k: Kit, x: number, y: number, z: number, R: number) {
+  const seg = k.low ? 16 : 40, ring = (r: number, zz: number) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r, zz] as [number, number, number]; });
+  if (!k.low) k.loft([ring(R + 0.1, z), ring(R + 0.1, z - 0.04), ring(R + 0.04, z - 0.07), ring(R, z - 0.04)], GILT, { flip: true });   // the bezel, a rounded gilt ring
+  k.loft(k.low ? [ring(0.002, z - 0.03), ring(R, z - 0.03), ring(R, z)] : [ring(0.002, z - 0.03), ring(R, z - 0.03)], tint(M.enamelWhite, '#f2ead6', { e: 0.35 }));   // the opal dial (Low: its rim runs back to the case)
+  const zi = z - 0.032, stroke = (ax: number, ay: number, bx: number, by: number, w: number, zz = zi, mat: Mat = DARK) => {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); if (L < 1e-4) return; const nx = (-dy / L) * w, ny = (dx / L) * w;
+    k.quad([ax - nx / 2, ay - ny / 2, zz], [dx, dy, 0], [nx, ny, 0], [0, 0, -1], mat);
+  };
+  // the dial is seen from -z: its clockwise runs toward -x at the top, so a dial angle a maps to (x - sin a, y + cos a)
+  const at = (a: number, r: number) => [x - Math.sin(a) * r, y + Math.cos(a) * r] as [number, number];
+  if (!k.low) for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; const a = (m / 60) * Math.PI * 2, [ax, ay] = at(a, R * 0.86), [bx, by] = at(a, R * 0.92); stroke(ax, ay, bx, by, 0.008); }
+  const GL: Record<string, [number, [number, number, number, number][]]> = {   // glyph width, strokes in a unit-height box
+    I: [0.22, [[0.11, 0, 0.11, 1]]], V: [0.62, [[0, 1, 0.31, 0], [0.31, 0, 0.62, 1]]], X: [0.62, [[0, 0, 0.62, 1], [0, 1, 0.62, 0]]],
+  };
+  const NUM = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'], h = R * 0.15;
+  for (let n = 0; n < 12; n++) {
+    const a = (n / 12) * Math.PI * 2, [px, py] = at(a, R * 0.72), txt = NUM[n];
+    const wsum = [...txt].reduce((s2, ch) => s2 + GL[ch][0], 0) * h + (txt.length - 1) * h * 0.08;
+    // upright numerals; the -x side of the world is the dial's right as it is read, so glyphs advance toward -x
+    let ox = px + wsum / 2;
+    if (!k.low) for (const ch of txt) { const [gw, ss] = GL[ch]; for (const [u0, v0, u1, v1] of ss) stroke(ox - u0 * h, py - h / 2 + v0 * h, ox - u1 * h, py - h / 2 + v1 * h, h * 0.13); ox -= gw * h + h * 0.08; }
+    const [ax, ay] = at(a, R * 0.86), [bx, by] = at(a, R * 0.95); stroke(ax, ay, bx, by, 0.02);   // hour bar
+  }
+  // the hands, tapered (a wide root, a narrow tip) and dark bronze, the minute hand proud of the hour hand
+  const hand = (a: number, len: number, w: number, zz: number) => { const [tx, ty] = at(a, len), [bx, by] = at(a + Math.PI, len * 0.18); stroke(bx, by, x + (tx - x) * 0.6, y + (ty - y) * 0.6, w, zz); stroke(x + (tx - x) * 0.55, y + (ty - y) * 0.55, tx, ty, w * 0.45, zz); };
+  hand(((5 + 52 / 60) / 12) * Math.PI * 2, R * 0.52, 0.045, z - 0.036);
+  hand((52 / 60) * Math.PI * 2, R * 0.8, 0.03, z - 0.04);
+  stroke(x - 0.03, y, x + 0.03, y, 0.06, z - 0.042, GILT);   // the centre boss
 }
 
 /** A sloped floor quad from (x0..x1, za) at height ya to (.., zb) at yb, with one pitched collider slab. */

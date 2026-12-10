@@ -13,6 +13,8 @@ import { sunPosition } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
+import { pass, min, vec4 } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
 import { qualityFromUrl } from '../../engine/quality';
@@ -192,7 +194,14 @@ export async function runInteriorsTest() {
     };
     debug.show = show;
     await show(galleryKind, +(params.get('n') ?? 0), params.has('cam') ? 'cam' : (params.get('view') as 'door' | 'back') ?? 'door');
-    renderer.setAnimationLoop(() => { fly.update(1 / 60); renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}`; frames.push(16); });
+    // ?bloom=1: the engine's bloom (PostFX: lamps over the 1.2 threshold flare, strength 0.38), so a board shows bulbs as they read in game
+    let post: THREE.PostProcessing | null = null;
+    if (params.get('bloom') === '1') {
+      post = new THREE.PostProcessing(renderer);
+      const col = pass(scene, camera).getTextureNode('output');
+      post.outputNode = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? 0.38)));
+    }
+    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}`; frames.push(16); });
     debug.ready = true;
     return;
   }
