@@ -23,6 +23,7 @@ import { buildingCondition } from '../../src/shared/condition';
 import { floorHeight } from '../../src/shared/facade';
 import { normaliseStreet } from '../../src/interiors/grid';
 import { HERO_PLACEMENT } from '../../src/interiors/gen/heroes';
+import { SLICE, SLICE_BUILDINGS, unitSpan, sliceUnit } from '../../src/interiors/slice';
 import { encodeIndex, isCoreKind, type BuildingIdx, type IndexFile, type UnitRec } from '../../src/interiors/indexFormat';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -266,6 +267,7 @@ function rearDoor(b: B): FacadeDoor {
 
 // ---------------------------------------------------------------- main pass
 const out: BuildingIdx[] = [];
+const heroLogEarly: string[] = [];
 const cov = { rearBlocked: 0, withDoor: 0, facadeOnlyBuildings: 0, rearOnly: 0, buildingsPlayable: 0, groundBuildings: 0, enterableBuildings: 0, roofBuildings: 0, commercialFrontageM: 0, enterableCommercialFrontageM: 0, allFrontageM: 0, enterableFrontageM: 0, units: 0, shopUnits: 0, cores: 0 } as Record<string, number>;
 const kindCount: Record<string, number> = {};
 const lost: Record<string, number> = {};
@@ -381,8 +383,41 @@ for (const b of blds) {
     const nd = fitDepth(b, { ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w }, md, others);
     if (nd > q.d) { q.d = nd; const u = units.find((x) => Math.abs(x.ox - q.ox) < 0.01 && Math.abs(x.oz - q.oz) < 0.01 && Math.abs(x.w - q.w) < 0.02); if (u) u.d = +nd.toFixed(2); }
   }
+  // the Madison Square slice (src/interiors/slice.ts): on the exteriors team's hero faces the units are laid out on their
+  // shop bays (pier centre to pier centre, the door centred in its bay); the generated units on those faces go
+  const sliceHero = SLICE_BUILDINGS.get(b.id), sliceIds = new Map<UnitRec, string>();
+  if (sliceHero) {
+    const h = SLICE[sliceHero], faces = Object.values(h.faces);
+    const onFace = (q: UnitRec) => faces.some((f) => { const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L, dx = q.ox - f.a[0], dz = q.oz - f.a[1], sq = dx * tx + dz * tz; return Math.abs(dx * tz - dz * tx) < 0.8 && sq > -1 && sq < L + 1; });
+    const keep = units.filter((q) => !onFace(q) && !(sliceHero === 'wu186' && q.kind === 'apartment_lobby'));   // 186 Fifth: the telegraph office is the building's lobby
+    units.length = 0; units.push(...keep); taken.length = 0; wantD.clear();
+    for (const q of keep) taken.push({ ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w, d: q.d });
+    let si = 500;
+    for (const def of h.units) {
+      const f = h.faces[def.face], [s0, s1] = unitSpan(f, def), L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), tx = (f.b[0] - f.a[0]) / L, tz = (f.b[1] - f.a[1]) / L;
+      const sIdx = streetNames.indexOf(f.street), ox = f.a[0] + tx * s1, oz = f.a[1] + tz * s1, w = s1 - s0, sl = sliceUnit({ id: def.id, ox: 0, oz: 0, w: 0 })!;
+      const e: Edge = { ax: ox, az: oz, bx: ox - tx * w, bz: oz - tz * w, L: w, ux: -tx, uz: -tz, nx: tz, nz: -tx, street: sIdx, avenue: /avenue|broadway/i.test(f.street) };
+      const dx = ox - tx * sl.doorS, dz = oz - tz * sl.doorS, y = +(heightAt(dx - e.nx * 1.0, dz - e.nz * 1.0) + SIDEWALK_H).toFixed(3);
+      let q: UnitRec | null;
+      if (def.kind === 'hero') {
+        q = { id: def.id, kind: 'hero', hero: def.hero, ox: +ox.toFixed(3), oz: +oz.toFixed(3), ux: +e.ux.toFixed(5), uz: +e.uz.toFixed(5), nx: +e.nx.toFixed(5), nz: +e.nz.toFixed(5), w: +w.toFixed(2), d: def.depth ?? 12, door: { t: sl.doorS, w: sl.doorW, recess: 0 }, y, street: sIdx, avenue: e.avenue, locked: false, seed: b.id * 7 + si } as UnitRec;
+        taken.push({ ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w, d: q.d });
+      } else {
+        q = mkUnit(e, 0, w, def.kind as InteriorKind, si, def.depth ?? (def.kind === 'diner' || def.kind === 'bar' || def.kind === 'laundromat' ? 18 : 15));
+        if (q) { q.door = { t: sl.doorS, w: sl.doorW, recess: 0 }; q.y = y; }
+      }
+      si++;
+      if (!q) { heroLogEarly.push(`slice ${def.id}: no room (${def.kind}, w ${w.toFixed(1)})`); continue; }
+      units.push(q); sliceIds.set(q, def.id);
+    }
+    // deepen the generic slice units into what the others leave (mkUnit claims a shallow strip first)
+    for (const q of units) { if (!sliceIds.has(q) || q.kind === 'hero') continue; const def = h.units.find((d) => d.id === sliceIds.get(q))!, md = def.depth ?? (q.kind === 'diner' || q.kind === 'bar' || q.kind === 'laundromat' ? 18 : 15);
+      const others = taken.filter((t) => !(Math.abs(t.ox - q.ox) < 0.01 && Math.abs(t.oz - q.oz) < 0.01 && Math.abs(t.w - q.w) < 0.02));
+      const nd = fitDepth(b, { ox: q.ox, oz: q.oz, ux: q.ux, uz: q.uz, nx: q.nx, nz: q.nz, w: q.w }, md, others);
+      if (nd > q.d) { q.d = +nd.toFixed(2); const t = taken.find((t2) => Math.abs(t2.ox - q.ox) < 0.01 && Math.abs(t2.oz - q.oz) < 0.01); if (t) t.d = nd; } }
+  }
   if (!units.length) { pushFacadeOnly(); continue; }
-  units.forEach((u, k) => { u.id = k === 0 && isCoreKind(u.kind) ? `b${b.id}` : `b${b.id}u${k}`; });
+  units.forEach((u, k) => { u.id = sliceIds.get(u) ?? (k === 0 && isCoreKind(u.kind) ? `b${b.id}` : `b${b.id}u${k}`); });
   // ring position of each unit origin (facade shader's u runs along the outer ring from vertex 0)
   for (const u of units) {
     let acc = 0, best = Infinity; const r = b.ring, n = r.length / 2;
@@ -528,6 +563,7 @@ for (const h of heroContent) {
   heroLog.push(`${h.id} -> building ${b.id} (${b.address ?? 'no address'}, ${b.year}, ${b.floors} fl) w ${w.toFixed(1)}`);
 }
 console.log('heroes:', heroLog);
+if (heroLogEarly.length) console.log('slice:', heroLogEarly);
 
 // ---------------------------------------------------------------- traversal markup (MOVEMENT.md, ENGINE_REQUESTS 10)
 // Fire-escape placement and roof-to-roof gaps. The engine builds the fire-escape meshes from these marks (oversight ruling),

@@ -377,17 +377,32 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - If so, this is mostly an artifact of perf's software renderer, not something to change in engine. It needs checking on a hardware GPU.
 - **Done:** engine landed `prepareNext` at 8067ff0a.
 
-## From vehicles: 23. Parked cars near the player at LOD0 (one line)
-- **Ask:** after `const pr = vf.createTrafficRenderer(...)` in main.ts, add
-  `pr.lod0Near = quality.name === 'low' ? 3 : quality.name === 'medium' ? 4 : 8;`
-  (This is the parked renderer only. Its cars must not move; leave moving traffic at 0.)
-- **What it does:**
-  - The nearest `lod0Near` parked cars within 22 m are drawn as LOD0 static cars, one mesh for the panels and one for the wheels, each grouped by material: about 12 draw calls per car instead of ~25.
-  - At most one new car every 250 ms. Each is staged 400 m down for 3 frames, then replaces its instance; the instance keeps drawing only its contact shadow.
-  - Hysteresis: a car leaves the ring past 22 × 1.14 m or two places out.
-  - The vehicles warm-up now includes a merged static car per parked-class model, so promotions link 0 programs.
-- **Measured** (test lot, High, swiftshader, 10 parked cars, 6 promoted):
-  - 0 links.
-  - Three promotion frames of about 265–344 ms (three builds node graphs for each car's own materials); later promotions cost 12–33 ms.
-  - Steady frame 12–15 ms vs 8 ms with promotion off.
-- **Not measured yet:** the in-game cost on Low. Please run PERF's walk phase with it on before shipping Low at 3.
+## From vehicles: 23. Parked cars at LOD0, plus an async precompile hook (target 9.4, not 9.3)
+- **(a) Merge 8b1ea442 and 50c63106** (with 0911336d already merged, `lod0Near` stays 0 until (b) and PERF's run).
+  - 8b1ea442, the warm provider: zero-morph stand-in panels instead of live morph-baked cars; honours `ctx.signal` after every await; the disposer no longer keeps the cars alive. Test lot, Low: provider 1.2 s, 0 links for new cars after it, heap after dispose 22.7 MB (was 35.7).
+  - 50c63106, parked promotions: a promoted car is built 400 m down with its own materials hidden and turns on one material per frame (one node build each). Only one car stages at a time; shared materials are never hidden. Parked-class static cars are warmed in both paints.
+  - **Measured** (test lot, High, swiftshader, this container's CPU): promotion frames went from 264–344 ms to 10–54 ms, mostly 20–35 ms; 0 links. The worst frame is a single paint material's node build (~40 ms here).
+  - The same branch fixes `src/vehicles/thumbnail.ts` (the itemThumb bug, fb6a9888): the renderer is back on its own target before any await, and thumbnails are serialised. Browser check with 5 concurrent thumbnails: target restored at every frame, all 5 images drawn. The old code left the renderer on a disposed thumbnail target, and 538 game frames rendered into thumbnail targets during the readbacks.
+- **(b) Async precompile hook for parked promotions, in render/warmup.ts.** One paint node build can't be split from vehicles' side. three's `compileAsync` builds node graphs in 8 ms slices, but it has to run in the real render context (your pass, render target and MRT), or its NodeBuilderState cache key won't match the frame's.
+  - Suggested shape: `precompile(object: THREE.Object3D): Promise<void>`, handed to the traffic renderer (`pr.precompile = ...`). It compiles `object` in the game scene's context, and the promotion waits for it before showing the car.
+  - Once that's in, the promotion frames should fall to the ~10 ms steady frame. Then turn on `pr.lod0Near` per tier (Low 3, Medium 4, High+ 8) after PERF's walk and drive runs with it on are clean.
+
+## From exteriors: 1. Hero-block hook (Ultra only)
+- **What:** at `quality === 'ultra'`, for the building ids in `src/world/exteriors/buildings.ts` (`HERO_BUILDINGS[*].gameId`), call `buildHeroBuilding(spec, sidewalkY)` from `src/world/exteriors/facade.ts` in the chunk worker. It returns one MeshArrays-like buffer per material key (position, normal, uv in metres, colour = grime/lit flag, index). Then drop that building's shell triangles, plugs, spill and procedural `detail` from the chunk. Keep physics on the shell footprint. Materials come from `src/world/exteriors/materials.ts`; see `tools/exteriors/inject.ts` for the reference node setup.
+- **Why:** U3 hero facades (docs/plans/exteriors_slice.md §6). The board injector can collapse shell triangles but not the released `detail` arrays.
+- **Fallback:** board-only runtime injection (`tools/exteriors/inject.ts`). Nothing ships.
+
+## From exteriors: 2. Lamp field on exteriors materials
+- **What:** expose `applyLampLight` (or `lampIrradiance`) on `__T74`, or apply it in the hook.
+- **Fallback:** the injector multiplies its albedo by `world.propMat.emissiveNode` (vertexColor · E / π). It works, but it relies on the prop material's node.
+
+## From exteriors: 3. Wet term, puddle mask, soot/streak masks
+- **What:** a wetness/puddle input on the ground sets for SSR, plus world-space soot streaks under sills and cornices in the facade layer.
+- **Fallback:** vertex grime baked by the kit.
+
+## From exteriors: 4. Texel-density streamer for `public/textures/exteriors/`
+- **What:** load 2K only within about 10 m and 1K beyond; never at High/Medium/Low. Budget ≤ 160 MB GPU (plan §4).
+- **Fallback:** 2K albedo plus 1K normal/ORM, loaded only by the board injector.
+
+## From exteriors: 5. Board capture on real WebGPU
+- **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?

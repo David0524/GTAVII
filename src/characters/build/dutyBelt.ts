@@ -17,7 +17,9 @@ const brass: MatData = { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3,
 export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: number, police: boolean, pelvis: [number, number], colours?: { shirt: string; tie: string | null }, joints?: Float32Array): GeoArrays | null {
   const n = pos.length / 3;
   // the trousers' waistband: the top of the slot-2 vertices (98th percentile, not the max: a stray belt loop)
-  const ys: number[] = []; for (let v = 0; v < n; v++) if (slot[v] === 2) ys.push(pos[v * 3 + 1]);
+  // front and back sectors only: the suit's kept UV rects carry a sleeve fragment at the sides (in the shirt sleeve) whose
+  // height lifted the percentile and the belt with it, above the waistband on a heavier man (shirt below the belt, seed 12)
+  const ys: number[] = []; for (let v = 0; v < n; v++) if (slot[v] === 2 && Math.abs(pos[v * 3 + 2] - pelvis[1]) > Math.abs(pos[v * 3] - pelvis[0]) * 1.2) ys.push(pos[v * 3 + 1]);
   if (ys.length < 50) return null;
   ys.sort((a, b) => a - b);
   const yc = ys[Math.floor(ys.length * 0.98)] - 0.022, H = 0.0275;
@@ -32,15 +34,18 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
   for (let v = 0; v < n; v++) if (slot[v] === 2 && Math.abs(pos[v * 3 + 1] - yc) <= H + 0.006) { const r = Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz); if (r < 0.25) rs.push(r); }
   rs.sort((a, b) => a - b); const rMax = (rs[rs.length >> 1] ?? 0.2) * 1.4;
   for (let v = 0; v < n; v++) {
-    if ((slot[v] !== 2 && slot[v] !== 1 && slot[v] !== 5) || Math.abs(pos[v * 3 + 1] - yc) > H + 0.006) continue; // the shirt bloused over the waistband too (under it, the belt was buried)
-    if (Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz) > rMax) continue;
+    if ((slot[v] !== 2 && slot[v] !== 1 && slot[v] !== 5) || Math.abs(pos[v * 3 + 1] - yc) > H + (slot[v] === 2 ? 0.006 : 0.03)) continue; // the shirt bloused over the waistband too (under it, the belt was buried); the shirt's rows are ~4 cm apart, so its
+    // vertices are taken 3 cm past the band: triangles crossing it from just outside showed through as gaps (board 123)
+    // the cap only at the sides, where the sleeves hang: front and back, a draped shirt (women: garmentFit drapeFront) stands
+    // further out than 1.4x the trousers and, skipped, showed through gaps in the band (board 123)
+    { const ddx = Math.abs(pos[v * 3] - cx), ddz = Math.abs(pos[v * 3 + 2] - cz); if (Math.hypot(ddx, ddz) > (ddz > ddx * 1.5 ? 0.25 : rMax)) continue; }
     const dx = pos[v * 3] - cx, dz = pos[v * 3 + 2] - cz, a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA;
     R[a] = Math.max(R[a], Math.hypot(dx, dz));
   }
   for (let it = 0; it < NA; it++) for (let a = 0; a < NA; a++) if (!R[a]) R[a] = R[(a + 1) % NA] || R[(a + NA - 1) % NA];
   // smoothed (a belt is stiff: it bridges the cloth's folds)
   const Rs = Float32Array.from(R, (_r, a) => Math.max(R[a], (R[(a + 1) % NA] + R[(a + NA - 1) % NA] + R[a] * 2) / 4) + 0.003);
-  if (typeof location !== 'undefined' && location.search.includes('beltdbg')) console.log('CHAR BELT', cx.toFixed(3), cz.toFixed(3), yc.toFixed(3), rMax.toFixed(3), Array.from(Rs, (x) => x.toFixed(2)).join(' '));
+  if (typeof location !== 'undefined' && location.search.includes('beltdbg')) console.log('CHAR BELT', ys.length, cx.toFixed(3), cz.toFixed(3), yc.toFixed(3), rMax.toFixed(3), Array.from(Rs, (x) => x.toFixed(2)).join(' '));
   const at = (a: number, dr: number, y: number): V3 => { const t = (a / NA) * 2 * Math.PI - Math.PI, r = Rs[((a % NA) + NA) % NA] + dr; return [cx + Math.sin(t) * r, y + lift, cz + Math.cos(t) * r]; };
   const mb = new MeshBuilder(); mb.slot = 5;
   const sj = [JI.pelvis, 0, 0, 0], sw = [1, 0, 0, 0], L = leather('#141210', 0.45);
@@ -61,6 +66,28 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
     { const [p, o, u, s] = frame(hr); box(mb, [p[0] + o[0] * 0.022, p[1] - 0.07, p[2] + o[2] * 0.022], s, u, o, 0.03, 0.085, 0.018, leather('#141210', 0.5), JI.pelvis); }
     const cr = Math.round(NA * 0.85); // left, toward the back
     { const [p, o, u, s] = frame(cr); box(mb, [p[0] + o[0] * 0.014, p[1] - 0.012, p[2] + o[2] * 0.014], s, u, o, 0.032, 0.034, 0.012, leather('#141210', 0.5), JI.pelvis); }
+  }
+  // the shirt tucks in: below the band its torso vertices sit just inside the trousers (a sliver of shirt showed under the
+  // buckle: board 120). Front and back sectors only (the sleeves hang at the sides); trousers radius per angle at that height
+  if (!(typeof location !== 'undefined' && location.search.includes('notuck'))) {
+    // per angle and per 1 cm of height (the hips widen below the waist: one radius per angle over the band left the shirt
+    // inside the hip but outside the waist, seed 12)
+    const yb = yc - H, HB = 17, y0 = yb - 0.15, Rt = new Float32Array(NA * HB);
+    const ang = (dx: number, dz: number) => Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA;
+    const hb = (y: number) => Math.max(0, Math.min(HB - 1, Math.floor((y - y0) / 0.01)));
+    for (let v = 0; v < n; v++) if (slot[v] === 2 && pos[v * 3 + 1] < y0 + HB * 0.01 && pos[v * 3 + 1] > y0) { const dx = pos[v * 3] - cx, dz = pos[v * 3 + 2] - cz, r = Math.hypot(dx, dz); if (r < rMax) { const c = hb(pos[v * 3 + 1]) * NA + ang(dx, dz); Rt[c] = Math.max(Rt[c], r); } }
+    for (let h = 0; h < HB; h++) for (let it = 0; it < NA; it++) for (let a = 0; a < NA; a++) { const c = h * NA + a; if (!Rt[c]) Rt[c] = Rt[h * NA + (a + 1) % NA] || Rt[h * NA + (a + NA - 1) % NA]; }
+    for (let h = 1; h < HB; h++) for (let a = 0; a < NA; a++) if (!Rt[h * NA + a]) Rt[h * NA + a] = Rt[(h - 1) * NA + a];
+    for (let h = HB - 2; h >= 0; h--) for (let a = 0; a < NA; a++) if (!Rt[h * NA + a]) Rt[h * NA + a] = Rt[(h + 1) * NA + a];
+    for (let v = 0; v < n; v++) {
+      if (slot[v] !== 1 || pos[v * 3 + 1] > yb + 0.004 || pos[v * 3 + 1] < y0) continue;
+      const dx = pos[v * 3] - cx, dz = pos[v * 3 + 2] - cz; if (Math.abs(dz) < Math.abs(dx) * 1.2) continue;
+      const a = ang(dx, dz), h = hb(pos[v * 3 + 1]), r = Math.hypot(dx, dz);
+      // the narrowest trousers radius at this angle from here up to the band (a sliver above stays hidden too)
+      let rt = Infinity; for (let hh = h; hh < HB; hh++) if (Rt[hh * NA + a]) rt = Math.min(rt, Rt[hh * NA + a]);
+      if (!Number.isFinite(rt) || r > rt + 0.08) continue; // (a heavier man's shirt stands up to ~6 cm proud of the trousers under the buckle)
+      const target = rt - 0.006; if (r > target) { const k = target / r; pos[v * 3] = cx + dx * k; pos[v * 3 + 2] = cz + dz * k; }
+    }
   }
   // the tie ends at the belt (1974 patrol: tucked or clipped at the waist; it ran on through the belt, oversight): its
   // vertices below the belt's top are pulled up behind it, so the tip sits hidden under the band (pos is the kit's fit,

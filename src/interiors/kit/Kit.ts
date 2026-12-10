@@ -451,11 +451,11 @@ export class Kit {
    * averaged per vertex from the neighbouring faces, so turned and moulded shapes (tub, bowl, globe) shade smoothly.
    * capEnd closes the last ring with a fan (flat). Winding: rings counter-clockwise seen from +y give outward faces.
    */
-  loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean } = {}) {
+  loft(rings: V3[][], mat: Mat, o: { capEnd?: boolean; capStart?: boolean; flip?: boolean; glass?: boolean } = {}) {
     this.countProp();
     if (this.oy) rings = rings.map((rg) => rg.map((p) => [p[0], p[1] + this.oy, p[2]] as V3));
     { const f = rings.flat(); this.contact(Math.min(...f.map((p) => p[0])), Math.min(...f.map((p) => p[1])), Math.min(...f.map((p) => p[2])), Math.max(...f.map((p) => p[0])), Math.max(...f.map((p) => p[1])), Math.max(...f.map((p) => p[2]))); }
-    const mb = this.m, R = rings.length, S = rings[0].length;
+    const mb = o.glass ? this.g : this.m, R = rings.length, S = rings[0].length;
     const nrm: V3[][] = rings.map((ring) => ring.map(() => [0, 0, 0] as V3));
     const add = (i: number, j: number, n: V3) => { const q = nrm[i][j]; q[0] += n[0]; q[1] += n[1]; q[2] += n[2]; };
     for (let i = 0; i < R - 1; i++) for (let j = 0; j < S; j++) {

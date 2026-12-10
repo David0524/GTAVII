@@ -155,8 +155,14 @@ export function garmentMaterial(g: GarmentAsset) {
         const pm = pid.lessThan(1.5).select(float(0), pid.lessThan(2.5).select(hound, pid.lessThan(3.5).select(plaid, pid.lessThan(4.5).select(chk, pid.lessThan(5.5).select(pin, pid.lessThan(6.5).select(flower, geo))))));
         // fine patterns fade to their average where a pixel spans a repeat (no moiré at distance)
         const aa = smoothstep(0.35, 1.0, length(fwidth(vec3(U, V, 0))));
-        const pmA = mix(pm, pid.lessThan(4.5).select(float(0.5), float(0.3)), aa);
+        // (a solid fades to nothing: with 0.5 for every id < 4.5, solid cloth took half the pattern's second colour wherever
+        // the side switch (x <-> z by normal.x) made U/V jump across a pixel: dark stripes along every sleeve and trouser
+        // seam, board 120 items 6-7)
+        const pmA = mix(pm, pid.lessThan(1.5).select(float(0), pid.lessThan(4.5).select(float(0.5), float(0.3))), aa);
         mm.colorNode = gc.w.greaterThan(0.5).select(mix(gc.xyz, g2, pmA), texture(g.maps.c, uvNode()).rgb);
+        // polyester/satin sheen takes the cloth's own colour: an untinted 0.3 outweighed a dark tie's albedo (~0.03 linear)
+        // ten to one and the guard's charcoal tie read as pale silver-blue (board 120). ?sheenwhite keeps the old
+        if (!(typeof location !== 'undefined' && location.search.includes('sheenwhite'))) mm.sheenNode = vec3(sel(5).mul(0.3)).mul(gc.w.greaterThan(0.5).select(gc.xyz.mul(2.5).add(0.04).min(vec3(1)), vec3(1))).add(vec3(sel(0).mul(0.08)));
       }
       if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(folds, fract(ringC.mul(10)).mul(foldOk), cr.x);
     }
@@ -208,7 +214,9 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
       if (c) {
         // low-frequency shading from the kit's own colours (folds, seams, pockets; 256 px box-sampled offline)
         const L = g.vcol && !(typeof location !== 'undefined' && location.search.includes('novcol')) ? (0.2126 * g.vcol[v * 3] + 0.7152 * g.vcol[v * 3 + 1] + 0.0722 * g.vcol[v * 3 + 2]) / 255 : 0, m = g.meta.slotLum?.[k] ?? 0.5;
-        const r0 = g.vcol ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
+        // (not on the tie, slot 5: its UV box is mostly the atlas background, so its mean said nothing about the tie's own
+        // texels and the ratio lifted the guard's charcoal tie up to 1.8x, pale against a darker shirt: board 120)
+        const r0 = g.vcol && k !== 5 ? L / Math.max(0.02, m) : 1, r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)) ** 2.2;
         const rr = r * lapelShade[v];
         gc[v * 4] = c[0] * rr; gc[v * 4 + 1] = c[1] * rr; gc[v * 4 + 2] = c[2] * rr; gc[v * 4 + 3] = 1;
         if (!pcache.has(k)) pcache.set(k, pattern ? pattern(k) : null);

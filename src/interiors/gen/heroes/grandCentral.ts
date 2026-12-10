@@ -21,15 +21,19 @@
  * vs RDR2 (Saint Denis station): a walk-in landmark hall with no load at the door, at true scale; the bar for density
  * is RDR2's station, for light GTA VI's interiors. Sun shafts and volumetrics are engine work (ENGINE_REQUESTS 11).
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
 import type { Kit, Opening } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as G from '../../kit/propsGap';
 import { phoneBooth } from '../../kit/dress';
+import { wornLane } from './pennDress';
 import { type GenCtx, WALL_T } from '../common';
 
 const FLOOR = tint(M.marble, '#b8ab96');          // Tennessee marble, grubby
 const MARBLE_W = tint(M.marble, '#c8b896');       // Botticino wainscot
+const FLOOR_W = tint(M.marble, '#a8987f', { wear: 0.12 });   // the waiting room's floor: waxed, the wear is in the lanes
+const BULB27 = tint(M.bulb, '#ffb36a', { e: 4.5 });   // bare 2700K lamps: over the bloom threshold, so they flare and halo
+const GLOBE = tint(M.enamelWhite, '#fbe8c8', { e: 1.3 });   // frosted opal globes, lit from inside
 const STONE = tint(M.plasterCream, '#b4a284');    // Caen stone (cast) above, smoke-browned
 const VAULT = tint(M.plasterBlue, '#32463f');     // the sky ceiling under fifty years of tar
 const GILT = tint(M.chrome, '#a8884a');
@@ -72,45 +76,89 @@ function body(c: GenCtx) {
   // vestibules into a 60 m hall under a flat coffered ceiling, five big chandeliers, benches in rows (sleepers at night,
   // adults only), tall windows over the street that take engine's sun shafts (BuiltInterior.shafts, lightShaft sunGated)
   const WX0 = Math.max(4, cx - 30), WX1 = Math.min(W - 4, cx + 30), WZ0 = WALL_T, WZ1 = 16, WH = 14;
-  const wait = k.cell('gc_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
-  k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR);
+  const wait = k.cell('interior.grand_central_waiting_room', [WX0, 0, WZ0, WX1, WH, WZ1], 0); k.fillOf(wait, 0.45, 0.9);
+  k.floor(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, 0, FLOOR_W);
   const vx0 = cx - 6.5, vx1 = cx + 6.5, vz0 = WALL_T, vz1 = 4.2, VH = 4.6;
   const doorsAt = [cx - 4.2, cx, cx + 4.2];
-  const winW = [cx - 24, cx - 12, cx + 12, cx + 24], wy0 = 6.2, wy1 = 12.6, ww = 6;
-  const opsWS: Opening[] = [...winW.map((x) => ({ s0: x - ww / 2 - WX0, s1: x + ww / 2 - WX0, y0: wy0, y1: wy1, depth: 1.0 })), { s0: cx - 4 - WX0, s1: cx + 4 - WX0, y0: VH + 1.4, y1: wy1, depth: 1.0 }];
-  // the walls: marble wainscot to 3.6 m, stone above; the street wall leaves the vestibule's mouth open below
-  const wband = (ax: number, az: number, bx: number, bz: number, ops: Opening[]) => { k.wall(ax, az, bx, bz, 0, 3.6, MARBLE_W, 1, ops, { collide: true }); k.wall(ax, az, bx, bz, 3.6, WH, STONE, 1, ops, { collide: true }); };
+  // v2b (oversight 10 Dec, against period photos of the 42nd St waiting room): five bays between pilasters, each a tall arched
+  // window in a deep reveal with thin dark-bronze tracery; ashlar above a bold marble wainscot; a heavy entablature under the
+  // coffers; big gilt chandeliers hung low; an eared stone surround on the vestibule mouth; slatted oak benches with lamps
+  const ASH = tint(M.ashlar, '#b8a486'), MARB = tint(M.marble, '#c8b896', { p: 3 }), DBRONZE = tint(M.chrome, '#3e3020');
+  const EB = WH - 1.4;                                               // entablature bottom
+  const bayX = [cx - 24, cx - 12, cx, cx + 12, cx + 24], pilX = [cx - 30, cx - 18, cx - 6, cx + 6, cx + 18, cx + 30];
+  const winR = 3.1, winTop = EB - 0.2, winSpring = winTop - winR, sillOf = (x: number) => (Math.abs(x - cx) < 1 ? VH + 1.4 : 3.9);
+  const opsWS: Opening[] = bayX.map((x) => ({ s0: x - winR - WX0, s1: x + winR - WX0, y0: sillOf(x), y1: winTop, depth: 1.2, revealMat: ASH }));
+  const wband = (ax: number, az: number, bx: number, bz: number, ops: Opening[]) => { k.wall(ax, az, bx, bz, 0, 3.6, MARB, 1, ops, { collide: true }); k.wall(ax, az, bx, bz, 3.6, WH, ASH, 1, ops, { collide: true }); };
   wband(WX0, WZ0, WX1, WZ0, [...opsWS, { s0: vx0 - WX0, s1: vx1 - WX0, y0: 0, y1: VH, depth: 0.3 }]);
-  wband(WX1, WZ1, WX0, WZ1, [{ s0: WX1 - (cx + 5), s1: WX1 - (cx - 5), y0: 0, y1: 5.5, depth: 0.6 }]);
+  wband(WX1, WZ1, WX0, WZ1, [{ s0: WX1 - (cx + 5), s1: WX1 - (cx - 5), y0: 0, y1: 5.5, depth: 0.6, revealMat: ASH }]);
   wband(WX1, WZ0, WX1, WZ1, []); wband(WX0, WZ1, WX0, WZ0, []);
   for (const [ax, az, bx, bz, nx, nz] of [[WX0, WZ0, WX1, WZ0, 0, 1], [WX1, WZ1, WX0, WZ1, 0, -1], [WX1, WZ0, WX1, WZ1, -1, 0], [WX0, WZ1, WX0, WZ0, 1, 0]] as number[][]) {
-    k.sweep(ax, az, bx, bz, nx, nz, [[0, 3.55], [0.06, 3.58], [0.06, 3.68], [0, 3.72]], MARBLE_W);
-    k.sweep(ax, az, bx, bz, nx, nz, [[0, WH - 1.1], [0.2, WH - 0.95], [0.2, WH - 0.7], [0.55, WH - 0.4], [0.7, WH - 0.15], [0.7, WH], [0, WH]], STONE);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, 3.5], [0.08, 3.54], [0.08, 3.66], [0.03, 3.7], [0, 3.72]], MARB);   // wainscot cap
+    // the entablature: architrave in two fasciae, a plain frieze, a dentil band and a cornice on its bed mould
+    k.sweep(ax, az, bx, bz, nx, nz, [[0, EB], [0.12, EB], [0.12, EB + 0.25], [0.2, EB + 0.28], [0.2, EB + 0.5], [0.14, EB + 0.55], [0.14, EB + 0.95], [0.3, EB + 1.0], [0.3, EB + 1.08], [0.75, EB + 1.2], [0.85, EB + 1.3], [0.85, WH], [0, WH]], ASH);
+    k.sweep(ax, az, bx, bz, nx, nz, [[0.13, EB + 0.72], [0.17, EB + 0.72], [0.17, EB + 0.74], [0.13, EB + 0.74]], GILT);   // a gilt fillet in the frieze
   }
+  // pilasters: on the long walls at the bay lines, and on the end walls; a base, a fluted shaft, a gilt capital
+  const pilaster = (x: number, z: number, nx: number, nz: number) => {
+    const ax = Math.abs(nz) > 0.5 ? 0.55 : 0.2, az = Math.abs(nz) > 0.5 ? 0.2 : 0.55, ox = nx * 0.2, oz = nz * 0.2;
+    k.box(x + ox - ax - 0.06, 3.6, z + oz - az - 0.06, x + ox + ax + 0.06, 4.1, z + oz + az + 0.06, MARB, { occlude: false });
+    k.box(x + ox - ax, 4.1, z + oz - az, x + ox + ax, EB - 0.55, z + oz + az, ASH, { occlude: false });
+    if (!k.low) for (const f of [-0.3, -0.1, 0.1, 0.3]) { const fx = Math.abs(nz) > 0.5 ? f : 0, fz = Math.abs(nz) > 0.5 ? 0 : f; k.box(x + ox + fx - (Math.abs(nz) > 0.5 ? 0.025 : 0) + nx * 0.2, 4.3, z + oz + fz - (Math.abs(nz) > 0.5 ? 0 : 0.025) + nz * 0.2, x + ox + fx + (Math.abs(nz) > 0.5 ? 0.025 : 0.005) + nx * 0.205, EB - 0.75, z + oz + fz + (Math.abs(nz) > 0.5 ? 0.005 : 0.025) + nz * 0.205, tint(ASH, '#9a8a6e'), { occlude: false }); }   // flutes
+    k.box(x + ox - ax - 0.1, EB - 0.55, z + oz - az - 0.1, x + ox + ax + 0.1, EB, z + oz + az + 0.1, GILT, { occlude: false });
+  };
+  for (const x of pilX.slice(1, -1)) { pilaster(x, WZ0, 0, 1); if (Math.abs(x - cx) > 5.5) pilaster(x, WZ1, 0, -1); }
+  // the passage mouth on the north wall: an eared marble surround with a cornice and a gilt clock above (v2b)
+  { const zf = WZ1 - 0.24, m0 = cx - 5, m1 = cx + 5, SURR = tint(M.marble, '#d0c2a4', { p: 3 });
+    for (const [xa, xb] of [[m0 - 0.6, m0], [m1, m1 + 0.6]]) k.box(xa, 0, zf, xb, 5.5, WZ1, SURR, { collide: true });
+    k.box(m0 - 0.95, 5.5, zf - 0.02, m1 + 0.95, 6.4, WZ1, SURR, { occlude: false });
+    for (const [xa, xb] of [[m0 - 0.95, m0 - 0.6], [m1 + 0.6, m1 + 0.95]]) k.box(xa, 5.1, zf - 0.02, xb, 5.5, WZ1, SURR, { occlude: false });
+    k.sweep(m1 + 1.1, zf - 0.02, m0 - 1.1, zf - 0.02, 0, -1, [[0, 6.4], [0.1, 6.46], [0.1, 6.55], [0.36, 6.72], [0.36, 6.8], [0, 6.8]], SURR);
+    k.box(m0 - 0.1, 5.32, zf - 0.04, m1 + 0.1, 5.5, zf, GILT, { occlude: false });
+    k.box(cx - 0.75, 6.8, zf - 0.12, cx + 0.75, 8.3, WZ1, GILT, { occlude: false });                         // the clock's gilt case, on the wall
+    wallClock(k, cx, 7.55, zf - 0.12, 0.6); }
+  for (const z of [WZ0 + 4.0, WZ1 - 4.0]) { pilaster(WX0, z, 1, 0); pilaster(WX1, z, -1, 0); }
   // coffered ceiling: a gilt-edged grid of beams every 4 m
   k.ceiling(WX0 - 0.06, WZ0 - 0.06, WX1 + 0.06, WZ1 + 0.06, WH, COFFER);
-  for (let x = WX0 + 4; x < WX1 - 0.5; x += 4) k.box(x - 0.25, WH - 0.6, WZ0, x + 0.25, WH - 0.15, WZ1, COFFER, { occlude: false });
-  for (let z = WZ0 + 4; z < WZ1 - 0.5; z += 4) k.box(WX0, WH - 0.6, z - 0.25, WX1, WH - 0.15, z + 0.25, COFFER, { occlude: false });
-  // the street windows: glass, iron mullions, a deep stone reveal; a window portal each and a sun shaft each
-  for (const x of winW) {
-    k.portal(wait, -1, [[x + ww / 2, wy0, WZ0], [x - ww / 2, wy0, WZ0], [x - ww / 2, wy1, WZ0], [x + ww / 2, wy1, WZ0]]);
-    k.box(x - ww / 2, wy0, WZ0 - 0.99, x + ww / 2, wy1, WZ0 - 0.97, M.glass, { glass: true, occlude: false });
-    for (let q = 1; q < 5; q++) k.box(x - ww / 2 + q * (ww / 5) - 0.05, wy0, WZ0 - 1.0, x - ww / 2 + q * (ww / 5) + 0.05, wy1, WZ0 - 0.92, IRON, { occlude: false });
-    for (let y = wy0 + 1.6; y < wy1; y += 1.6) k.box(x - ww / 2, y - 0.05, WZ0 - 1.0, x + ww / 2, y + 0.05, WZ0 - 0.92, IRON, { occlude: false });
-    k.box(x - ww / 2 - 0.3, wy0 - 0.3, WZ0, x + ww / 2 + 0.3, wy0, WZ0 + 0.35, STONE, { occlude: false });   // sill
+  for (let x = WX0 + 4; x < WX1 - 0.5; x += 4) k.box(x - 0.25, WH - 0.6, WZ0 + 0.85, x + 0.25, WH, WZ1 - 0.85, COFFER, { occlude: false });
+  for (let z = WZ0 + 4; z < WZ1 - 0.5; z += 4) k.box(WX0 + 0.85, WH - 0.6, z - 0.25, WX1 - 0.85, WH, z + 0.25, COFFER, { occlude: false });
+  // the street windows: tall arched openings, stone spandrels over the arch, a curved soffit, dark-bronze tracery
+  const SEG = k.low ? 8 : 16, gz = WZ0 - 1.0;
+  for (const x of bayX) {
+    const y0 = sillOf(x);
+    k.portal(wait, -1, [[x + winR, y0, WZ0], [x - winR, y0, WZ0], [x - winR, winTop, WZ0], [x + winR, winTop, WZ0]]);
+    k.box(x - winR, y0, gz - 0.01, x + winR, winTop, gz + 0.01, M.glass, { glass: true, occlude: false });
+    archInfill(k, x, winSpring, winR, WZ0, gz, SEG, ASH);
+    const arcY = (dx: number) => winSpring + Math.sqrt(Math.max(0, winR * winR - dx * dx));
+    for (const f of [-0.5, 0, 0.5]) { const dx = f * winR; k.box(x + dx - 0.04, y0, gz + 0.02, x + dx + 0.04, arcY(dx) - 0.02, gz + 0.1, DBRONZE, { occlude: false }); }   // mullions
+    for (let y = y0 + 1.5; y < winSpring - 0.2; y += 1.5) k.box(x - winR, y - 0.03, gz + 0.02, x + winR, y + 0.03, gz + 0.09, DBRONZE, { occlude: false });
+    k.box(x - winR, winSpring - 0.06, gz + 0.02, x + winR, winSpring + 0.06, gz + 0.11, DBRONZE, { occlude: false });   // the transom at the spring
+    for (let q = 0; q < SEG; q++) { const a0 = Math.PI * (q / SEG), a1 = Math.PI * ((q + 1) / SEG); k.tube([x + Math.cos(a0) * (winR - 0.06), winSpring + Math.sin(a0) * (winR - 0.06), gz + 0.06], [x + Math.cos(a1) * (winR - 0.06), winSpring + Math.sin(a1) * (winR - 0.06), gz + 0.06], 0.04, DBRONZE, 4); }   // the arch rim
+    if (!k.low) for (const a of [0.2, 0.4, 0.6, 0.8]) { const t = Math.PI * a; k.tube([x, winSpring, gz + 0.06], [x + Math.cos(t) * (winR - 0.08), winSpring + Math.sin(t) * (winR - 0.08), gz + 0.06], 0.025, DBRONZE, 4); }   // the fan
+    k.box(x - winR - 0.35, y0 - 0.35, WZ0, x + winR + 0.35, y0, WZ0 + 0.4, MARB, { occlude: false });   // sill
     const sl = Math.cos(35 * Math.PI / 180), sd = -Math.sin(35 * Math.PI / 180);
-    k.shafts.push({ cell: wait, from: [x, (wy0 + wy1) / 2, WZ0], normal: [0, 0, 1], dir: [0, sd, sl], length: 16, box: [ww, wy1 - wy0], color: [1.0, 0.9, 0.74], density: 0.045, sunGated: true });
+    k.shafts.push({ cell: wait, from: [x, (y0 + winTop) / 2, WZ0], normal: [0, 0, 1], dir: [0, sd, sl], length: 18, box: [winR * 2, winTop - y0], color: [1.0, 0.9, 0.74], density: 0.045, sunGated: true });
   }
-  // five chandeliers down the middle (brass rings of bare bulbs on long rods)
+  // five chandeliers down the middle: three tiers of gilt rings of bare bulbs, about 6.5 m across, hung low
   for (let q = 0; q < 5; q++) bigChandelier(k, cx - 24 + q * 12, (WZ0 + WZ1) / 2 + 0.5, WH);
-  // benches: back-to-back double rows either side of the centre aisle (the M24 waiting beat; sleepers after midnight)
+  // the floor (oversight v2b polish: "clean, uniform cream"): waxed marble with a soft reflection of each chandelier, worn
+  // matte lanes from the street doors up the centre aisle to the passage, along the aisles between the bench rows, and
+  // scuffed patches where feet rest in front of the seats (shader decals in the glass pass: no hard edges)
+  if (!k.low) for (let q = 0; q < 5; q++) { const gx = cx - 24 + q * 12, gz = (WZ0 + WZ1) / 2 + 0.5, R = 3.0; k.quad([gx - R, 0.009, gz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.1 }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+  for (const d of doorsAt) wornLane(k, d, WZ0 + 0.3, cx + (d - cx) * 0.35, vz1 + 1.2, 1.5, 0);
+  wornLane(k, cx, vz1 + 0.6, cx, WZ1 - 0.4, k.low ? 2.6 : 3.0, 0);
+  for (const z of k.low ? [8.8, 11.8] : [5.6, 8.8, 11.8, 14.9]) for (const [xa, xb] of [[WX0 + 1.8, cx - 2.6], [cx + 2.6, WX1 - 1.8]]) wornLane(k, xa, z, xb, z, z === 8.8 ? 1.4 : 1.15, 0);
+  if (!k.low) for (let q = 0; q < 30; q++) {   // scuffs at the seat fronts
+    const side = r.chance(0.5) ? -1 : 1, row = [7.2, 10.4, 13.2][r.int(0, 2)], x = r.chance(0.5) ? r.range(WX0 + 3, cx - 4) : r.range(cx + 4, WX1 - 3), z = row + side * 0.82, L = r.range(1.0, 2.4);
+    wornLane(k, x - L / 2, z, x + L / 2, z + r.range(-0.15, 0.15), r.range(0.6, 0.9), 0);
+  }
+  // benches: slatted oak, back to back, bronze arm dividers, bronze lamp standards at the row ends (sleepers after midnight)
   for (const [x0, x1] of [[WX0 + 2.5, cx - 3.0], [cx + 3.0, WX1 - 2.5]]) for (const z of [7.2, 10.4, 13.2]) {
     for (let x = x0; x + 5.6 <= x1; x += 6.4) {
-      k.at(0, () => { P.bench(k, { x: x + 5.6, z: z - 0.3, yaw: Math.PI }, 5.6, tint(M.wood, '#5a3e26')); P.bench(k, { x, z: z + 0.3, yaw: 0 }, 5.6, tint(M.wood, '#5a3e26')); });   // a bench spans +x of its frame: the turned one starts at the far end
-      k.box(x, 0, z - 0.04, x + 5.6, 1.05, z + 0.04, tint(M.wood, '#4a3220'), { collide: true });   // the shared high back, down to the floor
-      k.at(0, () => { k.benchSlots('commuter', { x: x + 5.6, z: z - 0.3, yaw: Math.PI }, 5.6, { hours: ['06:00', '23:00'] }); k.benchSlots('commuter', { x, z: z + 0.3, yaw: 0 }, 5.6, { hours: ['06:00', '23:00'] }); });
-      if (r.chance(0.35)) k.slot('sleeper', x + 2.8, 0.47, z + 0.3, Math.PI / 2, { pose: 'lie', hours: ['00:30', '05:30'] });   // on the seat (root = its top)
+      hallBench(k, x, x + 5.6, z);
+      k.at(0, () => { k.benchSlots('commuter', { x: x + 5.6, z: z - 0.32, yaw: Math.PI }, 5.6, { hours: ['06:00', '23:00'] }); k.benchSlots('commuter', { x, z: z + 0.32, yaw: 0 }, 5.6, { hours: ['06:00', '23:00'] }); });
+      if (r.chance(0.35)) k.slot('sleeper', x + 2.8, 0.47, z + 0.32, Math.PI / 2, { pose: 'lie', hours: ['00:30', '05:30'] });   // on the seat (root = its top)
     }
+    for (const lx of k.low ? [x0 < cx ? x0 - 0.5 : x1 + 0.5] : [x0 - 0.5, x1 + 0.5]) lampStandard(k, lx, z);   // Low: the outer ends only
   }
   // the vestibule: an oak-and-bronze box inside the street wall, its mouth to the hall
   const vest = k.cell('gc_42nd_vestibule', [vx0, 0, vz0, vx1, VH, vz1], 0);
@@ -120,6 +168,13 @@ function body(c: GenCtx) {
   k.box(vx0 - 0.12, 3.8, vz1, vx1 + 0.12, VH + 0.3, vz1 + 0.12, OAK, { occlude: false }); k.box(vx0 - 0.12, VH, vz0, vx1 + 0.12, VH + 0.3, vz1 + 0.12, OAK, { occlude: false });
   for (const x of [vx0 + 1.5 - 0.12, vx1 - 1.5]) k.box(x, 0, vz1, x + 0.12, 3.8, vz1 + 0.12, OAK, { collide: true });
   k.box(vx0 + 1.5, 3.62, vz1 + 0.12, vx1 - 1.5, 3.8, vz1 + 0.16, BRONZE, { occlude: false });
+  // the mouth's eared stone surround: jambs, a lintel whose ears run past them, a cornice on top (v2b)
+  { const zf = vz1 + 0.12, m0 = vx0 + 1.5, m1 = vx1 - 1.5, SURR = tint(M.marble, '#d0c2a4', { p: 3 });
+    for (const [xa, xb] of [[m0 - 0.55, m0], [m1, m1 + 0.55]]) k.box(xa, 0, zf, xb, 3.8, zf + 0.22, SURR, { collide: true });
+    k.box(m0 - 0.85, 3.8, zf, m1 + 0.85, 4.55, zf + 0.24, SURR, { occlude: false });                     // lintel with ears
+    for (const [xa, xb] of [[m0 - 0.85, m0 - 0.55], [m1 + 0.55, m1 + 0.85]]) k.box(xa, 3.45, zf, xb, 3.8, zf + 0.24, SURR, { occlude: false });   // the ears' drop
+    k.sweep(m0 - 1.0, zf + 0.24, m1 + 1.0, zf + 0.24, 0, 1, [[0, 4.55], [0.1, 4.6], [0.1, 4.68], [0.32, 4.82], [0.32, 4.9], [0, 4.9]], SURR);
+    k.box(m0 - 0.1, 3.65, zf + 0.22, m1 + 0.1, 3.8, zf + 0.26, GILT, { occlude: false }); }
   k.portalRect(vest, wait, vx0 + 1.5, vz1, vx1 - 1.5, vz1, 0, 3.8);
   doorsAt.forEach((d, i) => {
     k.portalRect(vest, -1, d - 1.5, vz0, d + 1.5, vz0, 0, 2.5);
@@ -146,7 +201,7 @@ function body(c: GenCtx) {
   }
   k.ceiling(px0, pz0, px1, pz1, PH, COFFER);
   for (let z = pz0 + 2.5; z < pz1 - 2.6; z += 2.5) k.box(px0, PH - 0.35, z - 0.15, px1, PH, z + 0.15, COFFER, { occlude: false });
-  for (let x = px0 + 2.5; x < px1; x += 2.5) k.box(x - 0.15, PH - 0.35, pz0 + 0.3, x + 0.15, PH, pz1 - 0.3, COFFER, { occlude: false });   // stop short of the end walls (their ends showed through the hall's wall)
+  for (let x = px0 + 2.5; x < px1; x += 2.5) k.box(x - 0.15, PH - 0.35, pz0 + 1.0, x + 0.15, PH, pz1 - 0.3, COFFER, { occlude: false });   // stop short of the end walls (their ends showed through the hall's wall)
   k.wall(px1, Z0 - 0.3, px0, Z0 - 0.3, yC + 5.5, PH, STONE, 1);   // the passage's end above the concourse arch (30 cm off the concourse wall's back)
   k.box(px0, yC + 5.3, Z0 - 0.4, px1, yC + 5.5, Z0, STONE, { occlude: false });   // the arch's soffit band
   k.wall(px0, WZ1, px1, WZ1, 5.5, PH, STONE, 1);   // above the hall's mouth, seen from the passage
@@ -212,7 +267,7 @@ function body(c: GenCtx) {
   const bulbStep = k.low ? 2.4 : 1.2;
   for (const [z, nz] of [[Z0, 1], [Z1, -1]] as number[][]) {
     k.box(0, SPR - 0.2, Math.min(z, z + nz * 0.95), W, SPR, Math.max(z, z + nz * 0.95), STONE, { occlude: false });
-    for (let x = 2; x < W - 1; x += bulbStep) k.cyl(x, SPR, z + nz * 0.8, 0.06, 0.12, M.bulb, 6);
+    if (!k.low) for (let x = 2; x < W - 1; x += bulbStep) k.cyl(x, SPR, z + nz * 0.8, 0.06, 0.12, M.bulb, 6);   // Low: the lamps' light stays, the 140 bulb meshes go
     for (let x = 5; x < W; x += 9.5) k.light(x, SPR - 0.6, z + nz * 4.0, [1.0, 0.82, 0.58], 14, 'bulb');
     for (let x = 6; x < W; x += 12) k.light(x, SPR + 0.6, z + nz * 1.2, [0.95, 0.85, 0.66], 60, 'tube');   // the cornice floods: up into the vault (oversight v1: it read as a void; the soot stays)
   }
@@ -223,7 +278,7 @@ function body(c: GenCtx) {
     k.box(x - 1.05, SPR - 2.2, nz > 0 ? z : z - 0.65, x + 1.05, SPR - 1.4, nz > 0 ? z + 0.65 : z, GILT, { occlude: false });
   }
   // ---- the vault: an elliptical barrel from the spring line to the apex, dark, with gilt stars
-  const NS = k.low ? 12 : k.ultra ? 36 : 22;
+  const NS = k.low ? 11 : k.ultra ? 36 : 22;
   const arc = (t: number): [number, number] => { const a = Math.PI * (1 - t); return [ZC + HALF * Math.cos(a), SPR + RISE * Math.sin(a)]; };
   for (let i = 0; i < NS; i++) {
     const [za, ya] = arc(i / NS), [zb, yb] = arc((i + 1) / NS), [zm, ym] = arc((i + 0.5) / NS);
@@ -232,7 +287,7 @@ function body(c: GenCtx) {
   }
   k.collider({ c: [cx, APEX + 0.3, ZC], h: [W / 2, 0.3, HALF], yaw: 0 });
   // the zodiac band and stars: small gilt squares (Low: the bright ones only)
-  const nStars = k.low ? 40 : 140;
+  const nStars = k.low ? 20 : 140;
   for (let i = 0; i < nStars; i++) {
     const t = 0.12 + 0.76 * r.next(), x = 4 + (W - 8) * r.next(), [z, y] = arc(t), s = 0.12 + 0.18 * r.next();
     const a = Math.PI * (1 - t), nz = -Math.cos(a) / HALF, ny = -Math.sin(a) / RISE, nl = Math.hypot(nz, ny), Nz = nz / nl, Ny = ny / nl;
@@ -281,7 +336,8 @@ function body(c: GenCtx) {
     for (const [za, zb] of [[Z0, sz0], [sz1, Z1]]) {
       k.box(edge - 0.2, BY, za, edge + 0.2, BY + 0.15, zb, MARBLE_W, { collide: true });
       k.box(edge - 0.25, BY + 0.95, za, edge + 0.25, BY + 1.1, zb, MARBLE_W, { collide: true });
-      for (let z = za + 0.3; z < zb - 0.1; z += k.low ? 0.9 : 0.3) k.cyl(edge, BY + 0.15, z, 0.07, 0.8, MARBLE_W, 8, { r1: 0.05 });
+      if (!k.low) for (let z = za + 0.3; z < zb - 0.1; z += 0.3) k.cyl(edge, BY + 0.15, z, 0.07, 0.8, MARBLE_W, 8, { r1: 0.05 });
+      else k.box(edge - 0.12, BY + 0.15, za, edge + 0.12, BY + 0.95, zb, MARBLE_W, { occlude: false });   // Low: a solid balustrade
     }
     // the grand stair, from the concourse floor up to the balcony edge
     const n = Math.round(6.5 / 0.19), run = 0.3, L = n * run;
@@ -320,7 +376,7 @@ function body(c: GenCtx) {
     k.box(t0 - 0.3, yC + 2.3, z, t1 + 0.3, yC + 2.9, z + 0.25, BRONZE, { occlude: false });          // grille cornice
     for (const x of winX(t0, t1)) {
       const card = cards[wn % cards.length];
-      for (let q = 0; q <= (k.low ? 4 : 10); q++) k.box(x - 0.55 + q * (1.1 / (k.low ? 4 : 10)) - 0.008, yC + 1.1, z + 0.12, x - 0.55 + q * (1.1 / (k.low ? 4 : 10)) + 0.008, yC + 2.3, z + 0.14, BRONZE, { occlude: false });
+      for (let q = 0; q <= (k.low ? 2 : 10); q++) k.box(x - 0.55 + q * (1.1 / (k.low ? 2 : 10)) - 0.008, yC + 1.1, z + 0.12, x - 0.55 + q * (1.1 / (k.low ? 2 : 10)) + 0.008, yC + 2.3, z + 0.14, BRONZE, { occlude: false });
       k.box(x - 0.6, yC + 1.1, z + 0.1, x - 0.55, yC + 2.3, z + 0.2, BRONZE, { occlude: false }); k.box(x + 0.55, yC + 1.1, z + 0.1, x + 0.6, yC + 2.3, z + 0.2, BRONZE, { occlude: false });
       k.artSlot('notice', x, yC + 1.45, z + 0.15, 0.35, 0.2, 0, 1, undefined, undefined, card);
       if (card !== 'int.gc.window_closed') { k.use(offices[t0 < cx ? 0 : 1]); k.slot('ticket_clerk', x, yC, z - 0.6, 0, { hours: ['05:30', '01:30'], serves: `gc_window_${wn}` }); k.use(main); k.at(yC, () => k.queueSlots('commuter', `gc_window_${wn}`, x, z + 1.2, 0, 1, 3)); }
@@ -331,6 +387,7 @@ function body(c: GenCtx) {
   }
   // the split-flap departures board over the passage: 3 columns x 8 rows (time, destination, track)
   departuresBoard(k, cx, yC + 6.4, Z0, departures(r), text);
+  k.marker('prop', cx, yC + 7.2, Z0 + 0.2, 'tv.gc_board');   // audio anchors the flap clatter here
 
   // ---- the track gates (north wall)
   gates.forEach((x, i) => {
@@ -429,20 +486,118 @@ function body(c: GenCtx) {
   k.lampDayOf(main, 0.7);
 }
 
+/** Stone over a semicircular arch in a rectangular wall opening (spring height ys, radius R, centre x): the two
+ *  spandrels as triangle fans on the wall plane z (facing +z) and the curved soffit back to the glass plane zg. */
+function archInfill(k: Kit, x: number, ys: number, R: number, z: number, zg: number, seg: number, mat: Mat) {
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], top = ys + R;
+  const v = (px: number, py: number, pz: number, nx: number, ny: number, nz: number) => { pos.push(px, py, pz); nor.push(nx, ny, nz); col.push(mat.c[0], mat.c[1], mat.c[2]); return pos.length / 3 - 1; };
+  for (const side of [-1, 1]) {
+    const corner = v(x + side * R, top, z + 0.002, 0, 0, 1);
+    for (let q = 0; q < seg / 2; q++) {
+      const a0 = side < 0 ? Math.PI - (q / seg) * Math.PI : (q / seg) * Math.PI, a1 = side < 0 ? Math.PI - ((q + 1) / seg) * Math.PI : ((q + 1) / seg) * Math.PI;
+      const p0 = v(x + Math.cos(a0) * R, ys + Math.sin(a0) * R, z + 0.002, 0, 0, 1), p1 = v(x + Math.cos(a1) * R, ys + Math.sin(a1) * R, z + 0.002, 0, 0, 1);
+      if (side < 0) idx.push(corner, p1, p0); else idx.push(corner, p0, p1);
+    }
+  }
+  k.rawMesh({ positions: pos, normals: nor, colors: col, indices: idx }, 0, 0, 0, 0, 1, mat.pat);
+  for (let q = 0; q < seg; q++) {   // the soffit: quads between consecutive arch points, from the wall plane back to the glass
+    const a0 = Math.PI * (q / seg), a1 = Math.PI * ((q + 1) / seg), am = (a0 + a1) / 2;
+    k.quad([x + Math.cos(a0) * R, ys + Math.sin(a0) * R, z], [Math.cos(a1) * R - Math.cos(a0) * R, Math.sin(a1) * R - Math.sin(a0) * R, 0], [0, 0, zg - z], [-Math.cos(am), -Math.sin(am), 0], mat);
+  }
+}
+/** A waiting-room bench pair: slatted oak seats back to back on cast legs, a panelled high back, bronze arm dividers. */
+function hallBench(k: Kit, x0: number, x1: number, z: number) {
+  const OAKB = tint(M.wood, '#8a5a32'), OAKD = tint(M.wood, '#6a4224'), L = x1 - x0;
+  for (const s of [-1, 1]) {
+    const zs = z + s * 0.32;
+    if (k.low) k.box(x0, 0.42, zs - 0.21, x1, 0.47, zs + 0.21, OAKB, { collide: true });
+    else { for (let q = 0; q < 5; q++) { const za = zs - 0.21 + q * 0.086; k.box(x0, 0.42, za, x1, 0.47, za + 0.07, q % 2 ? OAKB : tint(OAKB, '#93623a'), { occlude: false }); } k.collider({ c: [(x0 + x1) / 2, 0.445, zs], h: [L / 2, 0.025, 0.21], yaw: 0 }); }
+    if (!k.low) { k.box(x0, 0.39, zs - 0.21, x1, 0.42, zs - 0.17, OAKD, { occlude: false }); k.box(x0, 0.39, zs + 0.17, x1, 0.42, zs + 0.21, OAKD, { occlude: false }); }   // rails under the slats
+    const nd = k.low ? 1 : Math.round(L / 1.4);   // Low: legs and dividers at the ends only
+    for (let q = 0; q <= nd; q++) { const ax = x0 + (q / nd) * L;
+      k.box(ax - 0.04, 0, zs - 0.18, ax + 0.04, 0.42, zs + 0.18, tint(M.black, '#1e1a16'), { occlude: false });   // cast leg
+      k.box(ax - 0.03, 0.47, zs - 0.2, ax + 0.03, 0.72, zs + 0.18, DBR, { occlude: false }); k.box(ax - 0.04, 0.72, zs - 0.22, ax + 0.04, 0.75, zs + 0.2, DBR, { occlude: false }); }   // bronze arm dividers
+  }
+  k.box(x0, 0, z - 0.06, x1, 1.1, z + 0.06, OAKD, { collide: true });   // the shared back, a panel down to the floor
+  if (!k.low) for (const s of [-1, 1]) for (let y = 0.6; y < 1.08; y += 0.12) k.box(x0, y, z + s * 0.06, x1, y + 0.08, z + s * 0.075, OAKB, { occlude: false });   // back slats
+  k.box(x0 - 0.04, 1.1, z - 0.09, x1 + 0.04, 1.15, z + 0.09, OAKB, { occlude: false });   // the top rail
+}
+const DBR = tint(M.chrome, '#3e3020');
+/** A bronze lamp standard: a fluted post on a stepped base with a cluster of three globes, lit. */
+function lampStandard(k: Kit, x: number, z: number) {
+  k.cyl(x, 0, z, 0.22, 0.12, DBR, 12, { collide: true }); k.cyl(x, 0.12, z, 0.14, 0.1, DBR, 12);
+  k.cyl(x, 0.22, z, 0.055, 2.2, DBR, 10, { r1: 0.04 });
+  // oversight v2b polish: round frosted globes (not drums), each on a short bronze collar
+  for (let q = 0; q < (k.low ? 0 : 3); q++) { const a = (q / 3) * Math.PI * 2, gx = x + Math.cos(a) * 0.32, gz = z + Math.sin(a) * 0.32; k.tube([x, 2.3, z], [gx, 2.42, gz], 0.015, DBR, 4); k.cyl(gx, 2.42, gz, 0.045, 0.06, DBR, 8); globe(k, gx, 2.6, gz, 0.13, GLOBE, 12, 6); }
+  { const rows = k.low ? 3 : 6, gy = 2.64, bot = gy - 0.15 * Math.cos(Math.PI / rows); k.cyl(x, 2.42, z, 0.05, bot - 2.42 + 0.01, DBR, k.low ? 6 : 8); globe(k, x, gy, z, 0.15, GLOBE, k.low ? 6 : 12, rows); }
+  if (!k.low) globe(k, x, 2.6, z, 0.6, HALO(0.1), 14, 7, true);   // the cluster's glow
+  k.light(x, 2.5, z, [1, 0.86, 0.62], 1.6, 'bulb');
+}
 /** A waiting-room chandelier: a long rod, two brass rings of bare bulbs and a bowl, about 2.6 m across. */
 function bigChandelier(k: Kit, x: number, z: number, ceil: number) {
-  const drop = 3.2, y = ceil - drop, segs = k.low ? 12 : 24;
-  k.cyl(x, ceil - 0.08, z, 0.25, 0.08, BRASS, 12);
-  k.cyl(x, y + 0.4, z, 0.03, drop - 0.48, BRASS, 6, { top: false });
-  k.cyl(x, y - 0.2, z, 0.28, 0.6, BRASS, 12, { r1: 0.12 });
-  for (const [rr, yy, n] of [[1.3, y, segs], [0.8, y + 0.35, Math.round(segs * 0.6)]] as number[][]) {
+  // v2b (oversight: "they read tiny"): about 2.5x, three tiers of gilt rings of bare bulbs, the bottom tier ~5.5 m under the coffers
+  const drop = 5.6, y = ceil - drop, segs = k.low ? 10 : 32;
+  k.cyl(x, ceil - 0.12, z, 0.5, 0.12, GILT, 16);
+  k.cyl(x, y + 1.3, z, 0.05, drop - 1.42, GILT, 8, { top: false });
+  k.cyl(x, y - 0.5, z, 0.55, 1.8, GILT, 16, { r1: 0.18 });   // the central bowl and stem
+  k.cyl(x, y - 0.8, z, 0.12, 0.3, GILT, 10, { r1: 0.5 });
+  for (const [rr, yy, nn] of [[3.2, y, segs], [2.2, y + 0.55, Math.round(segs * 0.75)], [1.2, y + 1.05, Math.round(segs * 0.5)]] as number[][]) {
     const ring: [number, number, number][][] = [];
-    for (let a = 0; a <= 1; a++) ring.push(Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * Math.PI * 2; return [x + Math.cos(t) * (rr + a * 0.04), yy + a * 0.05, z + Math.sin(t) * (rr + a * 0.04)] as [number, number, number]; }));
-    k.loft(ring, BRASS);
-    for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; k.cyl(x + Math.cos(t) * rr, yy + 0.05, z + Math.sin(t) * rr, 0.035, 0.09, M.bulb, 6); }
-    for (let i = 0; i < 4; i++) { const t = (i / 4) * Math.PI * 2 + 0.4; k.tube([x, y + 0.2, z], [x + Math.cos(t) * rr, yy + 0.02, z + Math.sin(t) * rr], 0.012, BRASS, 4); }
+    const rs = k.low ? 12 : 24;
+    for (let a = 0; a <= 1; a++) ring.push(Array.from({ length: rs }, (_, i) => { const t = (i / rs) * Math.PI * 2; return [x + Math.cos(t) * (rr + a * 0.08), yy + a * 0.1, z + Math.sin(t) * (rr + a * 0.08)] as [number, number, number]; }));
+    k.loft(ring, GILT);
+    for (let i = 0; i < nn; i++) { const t = (i / nn) * Math.PI * 2; k.cyl(x + Math.cos(t) * rr, yy + 0.1, z + Math.sin(t) * rr, 0.06, 0.14, BULB27, 6); }
+    if (!k.low) halo(k, (t) => [x + Math.cos(t) * rr, yy + 0.17, z + Math.sin(t) * rr], 0.24, 28, 6, 0.13);   // the ring's glow (Low: on its tri cap, none)
+    for (let i = 0; i < (k.low ? 3 : 6); i++) { const t = (i / (k.low ? 3 : 6)) * Math.PI * 2 + 0.3; k.tube([x, y + 0.6, z], [x + Math.cos(t) * rr, yy + 0.04, z + Math.sin(t) * rr], 0.025, GILT, 4); }
   }
-  k.light(x, y, z, [1.0, 0.82, 0.58], 9, 'bulb');
+  k.light(x, y + 0.3, z, [1.0, 0.76, 0.48], 22, 'bulb');
+  k.light(x, y + 1.4, z, [1.0, 0.74, 0.46], 7, 'bulb');   // the top tier washes the coffers above it (oversight v2b polish)
+}
+/** A lathed sphere (frosted globes): seg around, rows from pole to pole. */
+function globe(k: Kit, x: number, y: number, z: number, r: number, mat: Mat, seg: number, rows: number, glass = false) {
+  const rings: [number, number, number][][] = [];
+  for (let i = 1; i < rows; i++) { const ph = -Math.PI / 2 + (i / rows) * Math.PI, rr = Math.cos(ph) * r, yy = y + Math.sin(ph) * r; rings.push(Array.from({ length: seg }, (_, j) => { const a = (j / seg) * Math.PI * 2; return [x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr] as [number, number, number]; })); }
+  k.loft(rings, mat, { capStart: true, capEnd: true, glass });
+}
+/** A warm 2700K glow (Pat.Halo, glass pass) of the given strength. */
+const HALO = (k0: number): Mat => ({ c: [1.0, 0.78, 0.55], pat: Pat.Halo, p: k0, wear: 0 });
+/** A halo tube along a closed path (a ring of bulbs): radius r, seg along, sides round. */
+function halo(k: Kit, at: (t: number) => [number, number, number], r: number, seg: number, sides: number, k0: number) {
+  const rings: [number, number, number][][] = [];
+  for (let i = 0; i < sides; i++) { const ph = (i / sides) * Math.PI * 2, ox = Math.cos(ph) * r, oy = Math.sin(ph) * r;
+    rings.push(Array.from({ length: seg }, (_, j) => { const t = (j / seg) * Math.PI * 2, [px, py, pz] = at(t), [cx0, , cz0] = at(t + Math.PI), dx = px - cx0, dz = pz - cz0, l = Math.hypot(dx, dz) || 1; return [px + (dx / l) * ox, py + oy, pz + (dz / l) * ox] as [number, number, number]; })); }
+  rings.push(rings[0]);
+  k.loft(rings, HALO(k0), { glass: true });
+}
+/** A wall clock facing -z in the plane z: a round gilt bezel, an opal dial with Roman numerals and minute ticks, two hands at 5:52. */
+function wallClock(k: Kit, x: number, y: number, z: number, R: number) {
+  const seg = k.low ? 16 : 40, ring = (r: number, zz: number) => Array.from({ length: seg }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [x + Math.cos(a) * r, y + Math.sin(a) * r, zz] as [number, number, number]; });
+  if (!k.low) k.loft([ring(R + 0.1, z), ring(R + 0.1, z - 0.04), ring(R + 0.04, z - 0.07), ring(R, z - 0.04)], GILT, { flip: true });   // the bezel, a rounded gilt ring
+  k.loft(k.low ? [ring(0.002, z - 0.03), ring(R, z - 0.03), ring(R, z)] : [ring(0.002, z - 0.03), ring(R, z - 0.03)], tint(M.enamelWhite, '#f2ead6', { e: 0.35 }));   // the opal dial (Low: its rim runs back to the case)
+  const zi = z - 0.032, stroke = (ax: number, ay: number, bx: number, by: number, w: number, zz = zi, mat: Mat = DARK) => {
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); if (L < 1e-4) return; const nx = (-dy / L) * w, ny = (dx / L) * w;
+    k.quad([ax - nx / 2, ay - ny / 2, zz], [dx, dy, 0], [nx, ny, 0], [0, 0, -1], mat);
+  };
+  // the dial is seen from -z: its clockwise runs toward -x at the top, so a dial angle a maps to (x - sin a, y + cos a)
+  const at = (a: number, r: number) => [x - Math.sin(a) * r, y + Math.cos(a) * r] as [number, number];
+  if (!k.low) for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; const a = (m / 60) * Math.PI * 2, [ax, ay] = at(a, R * 0.86), [bx, by] = at(a, R * 0.92); stroke(ax, ay, bx, by, 0.008); }
+  const GL: Record<string, [number, [number, number, number, number][]]> = {   // glyph width, strokes in a unit-height box
+    I: [0.22, [[0.11, 0, 0.11, 1]]], V: [0.62, [[0, 1, 0.31, 0], [0.31, 0, 0.62, 1]]], X: [0.62, [[0, 0, 0.62, 1], [0, 1, 0.62, 0]]],
+  };
+  const NUM = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'], h = R * 0.15;
+  for (let n = 0; n < 12; n++) {
+    const a = (n / 12) * Math.PI * 2, [px, py] = at(a, R * 0.72), txt = NUM[n];
+    const wsum = [...txt].reduce((s2, ch) => s2 + GL[ch][0], 0) * h + (txt.length - 1) * h * 0.08;
+    // upright numerals; the -x side of the world is the dial's right as it is read, so glyphs advance toward -x
+    let ox = px + wsum / 2;
+    if (!k.low) for (const ch of txt) { const [gw, ss] = GL[ch]; for (const [u0, v0, u1, v1] of ss) stroke(ox - u0 * h, py - h / 2 + v0 * h, ox - u1 * h, py - h / 2 + v1 * h, h * 0.13); ox -= gw * h + h * 0.08; }
+    const [ax, ay] = at(a, R * 0.86), [bx, by] = at(a, R * 0.95); stroke(ax, ay, bx, by, 0.02);   // hour bar
+  }
+  // the hands, tapered (a wide root, a narrow tip) and dark bronze, the minute hand proud of the hour hand
+  const hand = (a: number, len: number, w: number, zz: number) => { const [tx, ty] = at(a, len), [bx, by] = at(a + Math.PI, len * 0.18); stroke(bx, by, x + (tx - x) * 0.6, y + (ty - y) * 0.6, w, zz); stroke(x + (tx - x) * 0.55, y + (ty - y) * 0.55, tx, ty, w * 0.45, zz); };
+  hand(((5 + 52 / 60) / 12) * Math.PI * 2, R * 0.52, 0.045, z - 0.036);
+  hand((52 / 60) * Math.PI * 2, R * 0.8, 0.03, z - 0.04);
+  stroke(x - 0.03, y, x + 0.03, y, 0.06, z - 0.042, GILT);   // the centre boss
 }
 
 /** A sloped floor quad from (x0..x1, za) at height ya to (.., zb) at yb, with one pitched collider slab. */

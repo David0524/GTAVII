@@ -52,6 +52,25 @@ export const PROPS: Record<string, { ph: string; note: string; node?: string }> 
   ladder: { ph: 'wooden_ladder_02', note: 'wooden step ladder (hardware)' },
   oil_tin: { ph: 'oil_tin', note: 'oil tin (hardware, garage)' },
   wooden_crate: { ph: 'wooden_crate_01', note: 'slatted wooden crate (docks, transit)' },
+  // Madison Square slice heroes (oversight mad_v1: modelled props, not boxes)
+  cash_register: { ph: 'CashRegister_01', note: 'brass-and-steel cash register (cigar store, telegraph office)' },
+  wall_clock: { ph: 'wall_clock', note: 'round office wall clock' },
+  lighter: { ph: 'vintage_lighter', note: 'table lighter on the cigar counter' },
+  notepads: { ph: 'office_notepads', note: 'pads of blank forms (telegram blanks)' },
+  stationery: { ph: 'stationery_supplies', note: 'pens, clips and pads on a clerk desk' },
+  stapler: { ph: 'vintage_stapler', note: 'desk stapler' },
+  display_shelves: { ph: 'wooden_display_shelves_01', note: 'wooden display shelving (showroom, shop)' },
+  wooden_drawer: { ph: 'vintage_wooden_drawer_01', note: 'small chest of drawers (form cabinet)' },
+  toy_duck: { ph: 'rubber_duck_toy', note: 'rubber duck (toy showroom)' },
+  toy_elephant: { ph: 'carved_wooden_elephant', note: 'carved wooden elephant (toy showroom)' },
+  baseball: { ph: 'baseball_01', note: 'baseball (sporting toys)' },
+  baseball_bat: { ph: 'baseball_bat', note: 'baseball bat (sporting toys)' },
+  football: { ph: 'american_football', note: 'football (sporting toys)' },
+  ukulele: { ph: 'Ukulele_01', note: 'ukulele (toy and novelty showroom)' },
+  picture_frame: { ph: 'fancy_picture_frame_01', note: 'gilt picture frame' },
+  magnifier: { ph: 'magnifying_glass_01', note: 'magnifying glass on a desk' },
+  clipboard: { ph: 'clipboard', note: 'clipboard with papers' },
+  postcards: { ph: 'postcard_set_01', note: 'postcards in a rack (newsstand, cigar store)' },
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -2572,3 +2572,43 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - The default 9-character lineup building at once: about 640 slices; p50 3.1, p95 6.5, p99 12, max 24–47 ms. The max moves run to run and looks like GC pauses with 9 builds and the worker going.
 - **Render check.** Sync spawn equals spawnAsync across the whole lineup (max pixel diff 1).
 - **Tests:** npm test 32 pass, 0 fail, 2 todo.
+
+## Buzz cut on the body's own scalp (board 121)
+
+- **What changed:** the buzz shell is now built from the body's head-part triangles and normals. Before, it used MakeHuman's hair helper, a bowl that stood off the skull and showed below a police cap's band at the back as a flap (board 120). It is still cut at the hairline field and flattened above the hat band. `?oldbuzz` restores the old shell.
+- **Strand coordinates:** they run around the head's x axis, so the atan2 wrap points down into the neck. With the old around-y mapping, triangles that crossed the wrap at the back interpolated the whole circle and showed as a strip.
+- **Cost:** Low is flat. On the crowd bench (n=400, quality=low) paired runs gave identical tris (94,220 and 93,922) and a CPU median of 0.3–0.4 ms either way. On High the mid ring is +3.0k tris (+0.9% of the frame).
+- **Open:** seen from the front, the top of a grey buzz still reads as flat grey. The solid root layer plus the grazing fade of the outer layers cause it, and the old shell did the same.
+
+## Kit stripes, the guard's tie, trouser seams (board 122)
+
+- **Sleeve, shoulder and trouser-seam stripes:** the cause was the pattern anti-aliasing in `garmentMaterial`. It faded every pattern id below 4.5 toward 0.5, solid cloth (id 1) included. The pattern coordinates switch from x to z by normal.x, so on sleeves and side seams they jump across a pixel. There a solid garment took half the pattern's second colour, which is black for a solid. Now a solid fades to 0. This affected every kit garment, not just the uniform.
+- **The guard's tie:** the kit's low-frequency vertex shading divides by the slot's mean luminance. The tie's UV box is mostly atlas background, so the ratio lifted the charcoal tie up to 1.8×. Slot 5 now takes no kit shading.
+- **Polyester sheen:** it now takes the cloth's own colour (`?sheenwhite` restores the old untinted sheen).
+- **Ruled out on the way:** shadows (studio light A/B), back faces (front-side render), the bump and normal path, the kit's colour, normal and roughness maps, and vcol.
+
+## Women police and guards on the patrol kit (board 123)
+
+- **What changed:** `uniformKit` now gives women the same `mh_uniform_patrol` kit, with `drape: 1`. MakeHuman clothes follow the body's shape targets, and the front drape makes the shirt hang from the bust instead of shrink-wrapping it. `?nouniformkitw` keeps our procedural pieces for comparison.
+- **The search:** the CC0/CC-BY packs already fetched (shirts 01–03, dresses 01) hold no collared blouse. Their women's tops are peasant, lace-up, tank and crop tops. No new asset was added, so the licence log is unchanged.
+- **Duty belt fixes:**
+  - The 1.4× radius cap now applies only at the sides, where the sleeves hang. A draped shirt stood past it at the front and showed through the band.
+  - Shirt and tie vertices are now sampled 3 cm past the band. The shirt's coarse rows crossed the band unsampled.
+
+## Shirt tucked under the duty belt (board 124)
+
+- **The tuck:** below the band, the shirt's torso vertices now sit 6 mm inside the trousers. The trousers' radius is taken per angle and per 1 cm of height, and the narrowest value from that height up to the band is used. This applies in the front and back sectors only, because the sleeves hang at the sides. `?notuck` compares.
+- **Band height:** it now comes from the trousers' front and back sectors. The suit's kept sleeve fragment at the sides had lifted the 98th percentile, which put the belt about 3 cm above a heavier man's waistband.
+- **Open:** a small chip of shirt at the band's top edge on the heavier man.
+
+## Buzz cut as stubble over the scalp (board 125)
+
+Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz shells now use their own mode (m1.w = 5):
+- **Dots:** stubble dots with skin between them, placed in rest-pose 3D position. The strand uv had no usable u on the sides of the head, so dots placed in uv smeared into streaks. Dot frequency is capped so a dot is never under about 1.4 px. Sub-pixel dots had averaged back into a flat cap.
+- **Tone per dot:** about 20% base colour, 50% mid grey (0.16 linear), 30% near-white (0.45 linear), weighted toward the base colour as the grey amount drops.
+- **Layers:** outer layers draw about 45% of the dots at any height. The generic threshold rises with h and left none at h = 1.
+- **Root layer:** it sits at a 1.2 mm floor. At 15% of the thickness it was 0.4 mm off the skin's own triangles, lost the depth test, and never drew. With one layer (LOD 1+) that layer is now the root; before, LOD 1 had no root at all.
+- **Hairline:** density fades over the last 12.5 mm inside the hairline. Temple recession is at least 0.3.
+- **Shadows:** hair shells now receive shadows, so the cap's brim shadows the hair (`?hairnorecv` turns it off).
+- **Flags:** `?oldbuzzlook` compares with the old look. `?forcehair=<style>` puts every generated person in one style, for look checks.
+- **Cost:** triangle counts are unchanged. TSL's `select` evaluates both branches, so the buzz noise (one 3D noise plus a hash) runs on every hair-shell pixel.

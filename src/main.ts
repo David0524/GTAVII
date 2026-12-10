@@ -39,6 +39,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
+import { thumbQueue } from './render/thumbQueue';
 import { Storefronts } from './world/Storefronts';
 import { HorseViews } from './vehicles/horse/HorseViews';
 import M1_JSON from '../content/missions/dusk_on_broadway.json';
@@ -940,7 +941,7 @@ async function main() {
   let benchPanel = false;
   // a pass draws its representatives in slices sized to ~12 ms of CPU a frame (9.3: one 205-class frame froze the card
   // for seconds on High), then one frame with all of them (cheap once linked; catches variants made on second sight)
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number; group: THREE.Group; heldAt?: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
   // oversight 9.3: no warm pass draws on a visible frame after the title. A pass starts, and slices, only behind the
   // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
@@ -949,7 +950,9 @@ async function main() {
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
-    const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
+    // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
+    // veil (or providers still building) left it in the scene, drawn on every play frame (7-12k draw calls in play)
+    const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); g.visible = false; scene.add(g);
     const ac = new AbortController(), ids = [...warmProviders.keys()].filter((id) => !pick || pick.has(id)), pend = new Set(ids);
     loadReport.mark(`warm-${tag} start (${ids.join(', ') || 'no providers'})`);
     const ps = ids.map((id) => Promise.resolve().then(() => warmProviders.get(id)!(g, { signal: ac.signal, tag })).catch((e) => { console.warn('warm provider', id, e); }).finally(() => pend.delete(id)));
@@ -961,7 +964,10 @@ async function main() {
       if (!ds) { capped = true; loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted)`); }
       ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
-      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
+      g.visible = true; // the class walk skips hidden subtrees
+      const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene);
+      g.visible = false;
+      warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };
@@ -1280,7 +1286,7 @@ async function main() {
     itemThumb: (itemId: string, angle = 0) => itemThumb(renderer, itemId, angle),
     /** UI (HANDOFF_WIRING, queued with vehicles e046440): the real car for the Cars screen, lot and Switch */
     carThumb: (model: { id: string; paint?: number | null; variant?: number }, angle: 'side' | 'three-quarter') =>
-      renderThumbnailBlob(renderer, model.id, model.paint ?? null, angle, { variant: model.variant, quality: quality.name as never }),
+      thumbQueue(() => renderThumbnailBlob(renderer, model.id, model.paint ?? null, angle, { variant: model.variant, quality: quality.name as never })), // the queue itemThumb uses
     cutsceneProps(list: CineProp[]) {
       for (const p of list) {
         const [x, z] = Array.isArray(p.at) ? p.at : [p.at.x, p.at.z];
@@ -1712,13 +1718,17 @@ async function main() {
     if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       const w = warm && warm.frames > 0 && warmHidden() ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
-      if (w) { if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
-      // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once
-      if (warm && warm.frames > 0 && !w && !(warm as { held?: boolean }).held) { (warm as { held?: boolean }).held = true; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil`); }
+      if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
+      // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
+      // A pass held 60 s with no veil is dropped (its group freed; the classes it did not reach link when first seen)
+      if (warm && warm.frames > 0 && !w) {
+        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil`); }
+        else if (t - warm.heldAt > 60_000) { /* t: rAF ms */ loadReport.mark(`warm-${warm.tag} dropped at slice ${warm.slices}/${warm.set.count}: no veil in 60 s`); warm.done(); warm = null; }
+      } else if (warm && w) warm.heldAt = undefined;
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
       finally {
         if (w) {
-          w.set.restore();
+          w.set.restore(); w.group.visible = false;
           if (slice) {
             const ms = performance.now() - r0; w.next += w.n; w.slices++;
             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
