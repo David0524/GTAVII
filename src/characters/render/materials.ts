@@ -335,13 +335,17 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // Mipmapped, so coverage averages at distance; the mip-level boost keeps far hair from thinning
   // out, and the fwidth sharpening keeps strand edges crisp under alpha-to-coverage
   const variant = floor(fract(seed.mul(0.618)).mul(4));
-  const uvT = vec2(variant.add(cu.mul(0.96).add(0.02)).div(4), float(1).sub(cv.clamp(0.005, 0.995)));
+  // coarse cards (m1.w = 4, build/shellCards.ts): a third of a variant's width across the card (~12 strands, each a few px
+  // at portrait distance); the full width's ~35 strands mip-averaged into a solid quad there, and the cards read as blocks
+  const coarse = m1.w.greaterThan(3.5);
+  const cuT = coarse.select(cu.mul(0.34).add(fract(seed.mul(0.371)).mul(0.62)), cu);
+  const uvT = vec2(variant.add(cuT.mul(0.96).add(0.02)).div(4), float(1).sub(cv.clamp(0.005, 0.995)));
   const st = tex2D(hairStrands(), uvT);
   const mip = max(float(0), log2(max(fwidth(uvT.x), fwidth(uvT.y)).mul(512)));
   const aRaw = st.a.mul(mip.mul(0.3).add(1));
   // strand LOD (hairCards.ts strands, m1.w = 3): one ribbon is one strand: a soft round profile across, a
   // tapering, thinning tip; tone per strand instead of the card texture
-  const isStr = m1.w.greaterThan(2.5);
+  const isStr = m1.w.greaterThan(2.5).and(m1.w.lessThan(3.5));
   const sHash = fract(sin(seed.mul(78.233).add(1.3)).mul(43758.5453));
   const strand = isStr.select(sHash.mul(0.7).add(0.15), st.r);
   // tips fade over the last fifth of the card (staggered card ends stair-stepped)

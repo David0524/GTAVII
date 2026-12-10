@@ -87,9 +87,11 @@ export function* shellCardsSteps(shell: THREE.BufferGeometry, app: Appearance, s
   let s = (o.seed ?? 1974) >>> 0;
   const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   const pick = () => { const r = rnd() * area; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; } return tri[lo]; };
-  const DENS = o.density ?? 26000, W0 = o.width ?? 0.009, LEN = o.len ?? [0.035, 0.09], LIFT = o.lift ?? 0.004;
+  const QP = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null, qn = (k: string, d: number) => (QP?.has(k) ? +QP.get(k)! : d);
+  const DENS = qn('scdens', o.density ?? 26000), W0 = qn('scw', o.width ?? 0.009), LEN = o.len ?? [0.035, 0.09], LIFT = qn('sclift', 1) * (o.lift ?? 0.004);
   const count = Math.min(2600, Math.round(area * DENS));
-  const hairC = lin(app.hair.color), grey = app.hair.grey;
+  const hairC = lin(app.hair.color), grey = QP?.has('scgrey') ? +QP.get('scgrey')! : app.hair.grey;
+  if (QP?.has('scdbg')) console.log('CHAR SCDBG grey', app.hair.grey, 'colour', app.hair.color);
   const root: V3 = [hairC[0] * 0.8, hairC[1] * 0.8, hairC[2] * 0.8], tip: V3 = [Math.min(1, hairC[0] * 1.15), Math.min(1, hairC[1] * 1.15), Math.min(1, hairC[2] * 1.15)];
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
   const SEG = 7, STEP = 0.006;
@@ -146,8 +148,8 @@ export function* shellCardsSteps(shell: THREE.BufferGeometry, app: Appearance, s
         out.UV.push(id + side + 0.5, tt);
         for (let q = 0; q < 4; q++) { out.SJ.push(SJ[v * 4 + q]); out.SW.push(SW[v * 4 + q]); }
         out.CA.push(root[0], root[1], root[2]); out.CB.push(tip[0], tip[1], tip[2]);
-        // m0: layer (inner darker), density, strand frequency, texture; m1: hair, card path (4), grey amount, card texture
-        out.M0.push((L + 1) / 3, 1, 1, app.hair.texture); out.M1.push(KIND.hair, 4, grey, 0);
+        // m0: layer (inner darker), density, strand frequency, texture; m1: hair, card path (4), grey amount, coarse card
+        out.M0.push((L + 1) / 3, 1, 1, app.hair.texture); out.M1.push(KIND.hair, 4, grey, 4); // (m1.w 4: coarse card, a third of the strand texture's width: materials.ts)
       }
       if (i) { const r0i = base + (i - 1) * 2, r1i = base + i * 2; out.I.push(r0i, r1i, r1i + 1, r0i, r1i + 1, r0i + 1); }
     }
