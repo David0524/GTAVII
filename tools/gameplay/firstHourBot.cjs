@@ -610,10 +610,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
           // a witness chase (M1 o7b): the bot plays "let him call" and waits for the runtime to resolve it (gameplay request 29; timeout = called)
-          const t0 = Date.now(); let moved = false;
-          while (Date.now() - t0 < (o.witness.timeoutS + 15) * 1000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; }
+          const t0 = Date.now(); let moved = false; const wtrace = [];
+          const wsnap = () => ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g) return null; const mw = [...(g.missionWits ?? new Map()).entries()].map(([k, m]) => { const q = g.port?.ped?.(m.ped); const w = g.witnesses?.list?.get?.(m.ped); return { k, ped: m.ped, out: m.outcome, t: +m.t.toFixed(1), st: w?.state ?? null, to: w?.target ? [w.target.kind, w.target.id, +w.target.x.toFixed(1), +w.target.z.toFixed(1)] : null, at: q ? [+q.x.toFixed(1), +q.z.toFixed(1)] : null, dLead: q ? +Math.hypot(q.x - P.x, q.z - P.z).toFixed(1) : null }; }); return { points: g.witnesses?.points?.size ?? null, mw }; });
+          while (Date.now() - t0 < (o.witness.timeoutS + 15) * 1000 && !moved) { await sleep(2000); moved = (await objective())?.idx !== o.idx; if (wtrace.length < 40) wtrace.push(await wsnap().catch(() => null)); }
+          try { fs.writeFileSync(path.join(OUT, 'witness_trace.json'), JSON.stringify(wtrace, null, 1)); } catch {}
           const fl = await ev(() => { const f = window.__T74.missions?.host?.state?.()?.flags ?? {}; return Object.keys(f).filter((k) => /witness/.test(k) && f[k]); });
-          notes = `witness: let him call; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
+          notes = `witness: let him call; first ${JSON.stringify(wtrace[0])}; last ${JSON.stringify(wtrace.at(-1))}; ${moved ? `resolved in ${((Date.now() - t0) / 1000).toFixed(0)} s` : 'did not resolve'}; flags ${fl.join(',') || 'none'}`; ok = moved;
         }
         else { await sleep(4000); notes = 'no target: waited'; }
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
