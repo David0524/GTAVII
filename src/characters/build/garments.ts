@@ -133,6 +133,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       // front of the chest may be shaved by up to CHEST_SHAVE: cloth spans them; the skin under it is culled
       const front = ctx.lod === 0 && F.part[k] === PART.torso && Math.abs(F.az[k]) < 1.1 && P[k * 3 + 1] > y.waist + 0.08 && P[k * 3 + 1] < y.chest + 0.08;
       const out = front ? Math.max(-CHEST_SHAVE, d) : Math.max(0, d);
+      if (DRAPE_DBG) { DRAPE_DBG.n++; if (front) { DRAPE_DBG.f++; DRAPE_DBG.minD = Math.min(DRAPE_DBG.minD, d); } }
       sm.set(k, [P[k * 3] + Nb[k * 3] * out, P[k * 3 + 1] + Nb[k * 3 + 1] * out, P[k * 3 + 2] + Nb[k * 3 + 2] * out]);
     }
     // cloth hangs from the chest apex toward the waist instead of tucking under the pectorals
@@ -181,6 +182,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       const need = apexR[b] + (waistR[b] - apexR[b]) * Math.pow(t, 1.6), r = Math.hypot(q[0] - cx, q[2] - cz);
       if (r < need && r > 1e-4) { const f = need / r; sm.set(k, [cx + (q[0] - cx) * f, q[1], cz + (q[2] - cz) * f]); }
     }
+    if (DRAPE_DBG) console.log('CHAR drape', ctx.lod, JSON.stringify(DRAPE_DBG), y.waist.toFixed(3), y.chest.toFixed(3));
     return sm;
   })() : undefined;
   (ctx as GarmentCtx & { drape?: typeof drape }).drape = drape;
@@ -681,6 +683,7 @@ const DRAPE_N = !(typeof location !== 'undefined' && location.search.includes('d
 /** Taubin passes for the LOD 0 drape (?drapeit=): the full-resolution body needs ~3x LOD 1's to smooth the same physical
  *  size away (at 40 a nipple survived under a shirt) */
 const DRAPE_IT0 = typeof location !== 'undefined' && location.search.includes('drapeit=') ? +new URLSearchParams(location.search).get('drapeit')! : 120;
+const DRAPE_DBG = typeof location !== 'undefined' && location.search.includes('drapedbg') ? { n: 0, f: 0, minD: 0 } : null;
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
 
