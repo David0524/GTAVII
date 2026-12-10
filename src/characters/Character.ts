@@ -342,7 +342,7 @@ export class Character {
       let uniformTrims: THREE.SkinnedMesh | null = null;
       // uniform kits (build/dutyBelt.ts): the duty belt (police with holster and cuff case), the tie ended at the belt, its knot and
       // the collar points; before the kit's mesh, which takes the tucked tie
-      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
+      if ((this.outfit.uniform === 'police' || this.outfit.uniform === 'guard') && ga.slot) { tag('duty belt'); const b = dutyBelt(fit.pos, ga.slot, this.asm.lift, this.outfit.uniform === 'police', [fb.joints[JI.pelvis * 3], fb.joints[JI.pelvis * 3 + 2]], { shirt: this.outfit.top.fabric.color, tie: this.outfit.tie?.color ?? null }, fb.joints); if (b) { const bm = new THREE.SkinnedMesh(toGeometry(b), characterMaterial()); bm.bind(skeleton, main.bindMatrix); bm.frustumCulled = false; bm.castShadow = true; bm.name = 'dutyBelt'; uniformTrims = bm; } }
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
