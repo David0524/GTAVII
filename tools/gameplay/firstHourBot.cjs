@@ -416,6 +416,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
   // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
   const rideElevatorTo = async (y, label = null) => {
+    // outside every building (fh16 M2.2: Night Desk's marker is on the street, then 'Check on Mr. Hollis, 11th floor'):
+    // in through the nearest door first, as a player would, then look for the elevator
+    { const out = await ev(() => { const T = window.__T74, P = T.player.pos; try { return !T.interiors?.inside?.(P.x, P.y + 1, P.z); } catch { return false; } });
+      if (out) { const near = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; let best = null, bd = 40; for (let i = Math.floor(P.x / S) - 1; i <= Math.floor(P.x / S) + 1; i++) for (let j = Math.floor(P.z / S) - 1; j <= Math.floor(P.z / S) + 1; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) { const k = Math.hypot(d.x - P.x, d.z - P.z); if (k < bd && /^interior\./.test(d.id)) { bd = k; best = d.id; } } return best; });
+        if (near) await walkInThrough(near); } }
     // no bank where he stands (inside() is null in parts of the lobby): walk to the nearest live shaft's doors first
     if (!(await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length))) {
       const shaft = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; let best = null; for (const id of (I?.live?.keys?.() ?? [])) for (const m of (I.movers?.(id) ?? [])) { const fx = -Math.sin(m.yaw ?? 0), fz = -Math.cos(m.yaw ?? 0), r = (m.d ?? 2) / 2 + 0.7, sx = m.x + fx * r, sz = m.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z); if (!best || d < best.d) best = { id, stand: [sx, sz], d }; } return best; });
