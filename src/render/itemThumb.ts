@@ -12,15 +12,15 @@
 import * as THREE from 'three/webgpu';
 import { itemModel } from './itemModels';
 
+import { thumbQueue } from './thumbQueue';
+
 const cache = new Map<string, Promise<Blob>>();
-let queue: Promise<unknown> = Promise.resolve();
 
 export function itemThumb(renderer: THREE.WebGPURenderer, id: string, angle = 0, size = 512): Promise<Blob> {
   const key = `${id}|${angle.toFixed(3)}|${size}`;
   let p = cache.get(key);
   if (!p) {
-    const next: Promise<Blob> = queue.catch(() => undefined).then(() => render(renderer, id, angle, size)); // one at a time
-    queue = next; p = next;
+    p = thumbQueue(() => render(renderer, id, angle, size)); // one at a time, shared with the car thumbnails
     cache.set(key, p);
     p.catch(() => cache.delete(key));
   }
