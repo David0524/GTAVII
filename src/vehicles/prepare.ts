@@ -31,6 +31,8 @@ const MAX = 2;
 /** A prepared car nobody asked for again in this long is freed. */
 const STALE_MS = 8000;
 const DEPTH = 400;
+/** Damage-morph bake time per prepare() call before the car is built. */
+const BAKE_MS = 6;
 
 const isDrawable = (o: THREE.Object3D) => {
   const m = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -41,13 +43,35 @@ const weight = (o: THREE.Object3D) => Math.max(1, ((o as THREE.Mesh).geometry?.g
 export class PreparedSpawns {
   private list: Prep[] = [];
 
-  constructor(private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle) {}
+  /** Damage-morph bakes stepped ahead of make(), per car key (a zone per step; the build follows once it is done). */
+  private bakes = new Map<string, { it: Iterator<void, void>; seen: number }>();
+
+  constructor(
+    private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle,
+    /** The asset's damage-morph bake for this car, as steps (null: nothing to bake). */
+    private readonly bake?: (modelId: string, variant: number) => Iterator<void, void> | null,
+  ) {}
 
   /** Build (first call) and keep drawing the car for `modelId`/`variant` out of view; call once per frame. */
   prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant = 0): boolean {
     const now = performance.now();
     const key = `${modelId}|${variant}`;
     let p = this.list.find((x) => x.key === key && x.world === world && x.scene === scene);
+    if (!p && this.bake) {
+      // bake the damage morphs first, BAKE_MS a call: make() then finds them done (was 40-90 ms in its frame on Low)
+      let b = this.bakes.get(key);
+      if (!b) { const it = this.bake(modelId, variant); if (it) this.bakes.set(key, b = { it, seen: now }); }
+      if (b) {
+        b.seen = now;
+        const t0 = performance.now();
+        let done = false;
+        try { while (!(done = !!b.it.next().done) && performance.now() - t0 < BAKE_MS) { /* next zone */ } } catch (e) { console.warn('[vehicles] prepare bake', e); done = true; }
+        for (const [k, x] of this.bakes) if (x !== b && now - x.seen > STALE_MS) this.bakes.delete(k); // left half done: a spawn finishes it
+        if (!done) return false;
+        this.bakes.delete(key);
+        return false; // the build goes in the next frame, not on top of the last bake step
+      }
+    }
     if (!p) {
       while (this.list.length >= MAX) this.drop(this.list.shift()!);
       const b = this.build(world, scene, modelId, pose, variant, key);

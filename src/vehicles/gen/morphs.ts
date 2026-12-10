@@ -76,6 +76,11 @@ export function padForSharedMorphs(g: THREE.BufferGeometry, min = MORPH_MIN_VERT
 
 /** Bake the four zone morph targets (relative positions + normals) into a geometry. */
 export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: number) {
+  const it = damageMorphSteps(g, e, seed);
+  while (!it.next().done) { /* all zones now */ }
+}
+/** addDamageMorphs one zone per step (a few ms each): the morphs are set on the geometry only after the last. */
+export function* damageMorphSteps(g: THREE.BufferGeometry, e: Extents, seed: number): Generator<void, void> {
   padForSharedMorphs(g);
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const nrm = g.getAttribute('normal') as THREE.BufferAttribute;
@@ -99,6 +104,7 @@ export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: numbe
     for (let i = 0; i < pos.count * 3; i++) dn[i] = (tn.array as Float32Array)[i] - (nrm.array as Float32Array)[i];
     morphPos.push(new THREE.BufferAttribute(dp, 3));
     morphNrm.push(new THREE.BufferAttribute(dn, 3));
+    if (z !== ZONES[ZONES.length - 1]) yield;
   }
   g.morphAttributes.position = morphPos;
   g.morphAttributes.normal = morphNrm;

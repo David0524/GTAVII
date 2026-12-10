@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
-import { addDamageMorphs } from './gen/morphs';
+import { addDamageMorphs, damageMorphSteps } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
 import { unpackModel, type PackedModel } from './geoTransfer';
@@ -121,10 +121,27 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
 const morphed = new WeakSet<ModelAsset>();
 /** Bake the four damage-zone morphs into the asset's LOD0 panels (once per asset; physics cars only). */
 export function ensureDamageMorphs(a: ModelAsset) {
-  if (morphed.has(a)) return;
-  morphed.add(a);
-  const l = a.lod0, seed = strHash(a.spec.id) % 97;
-  for (const g of panels(l)) addDamageMorphs(g, l, seed);
+  const it = damageMorphBake(a);
+  while (!it.next().done) { /* the rest of the bake now */ }
+}
+const baking = new Map<ModelAsset, Generator<void, void>>();
+/**
+ * The same bake a zone at a time (a few ms a step), for prepared spawns: step it over frames before the car is made,
+ * and the spawn finds the morphs done. A bake already under way is shared (ensureDamageMorphs finishes it).
+ */
+export function damageMorphBake(a: ModelAsset): Generator<void, void> {
+  const cur = baking.get(a);
+  if (cur) return cur;
+  const it = (function* () {
+    try {
+      if (morphed.has(a)) return;
+      const l = a.lod0, seed = strHash(a.spec.id) % 97;
+      for (const g of panels(l)) yield* damageMorphSteps(g, l, seed);
+      morphed.add(a);
+    } finally { baking.delete(a); }
+  })();
+  baking.set(a, it);
+  return it;
 }
 const panels = (l: GeneratedModel) => [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null].filter((g): g is THREE.BufferGeometry => !!g);
 
