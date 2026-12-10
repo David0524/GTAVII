@@ -43,8 +43,12 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
   indirect(builder: any) {
     super.indirect(builder);
     const m = builder.material as SkinNodeMaterial;
-    if (!NIGHT_RIM || !m.skinWeightNode) return;
     const { irradiance, reflectedLight } = builder.context;
+    // the eye's catch-light: the sky's reflection in the wet cornea, sized as a soft window (eyeCatchNode: 0..1 where the
+    // mirror direction meets it). From the irradiance, so it dims with the sky at night; with no environment map the
+    // cornea's clearcoat reflected nothing and the eyes read as black dots (oversight on board 127)
+    if (m.eyeCatchNode) reflectedLight.indirectSpecular.addAssign(vec3(irradiance).mul(m.eyeCatchNode).mul(EYE_CATCH_K));
+    if (!NIGHT_RIM || !m.skinWeightNode) return;
     const sw: N = m.skinWeightNode;
     const nv: N = normalView.dot(positionViewDirection).clamp(0, 1);
     const fr: N = float(1).sub(nv).pow(3).mul(0.85).add(0.04);
@@ -106,12 +110,16 @@ class SkinLightingModel extends (THREE as any).PhysicalLightingModel {
 export const eyeLight = uniform(1);
 /** ?nightrim0: no sky-fill sheen on skin (A/B) */
 const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes('nightrim0'));
+/** catch-light strength over the irradiance (?eyecatch=k; 0 = off) */
+const EYE_CATCH_K = typeof location !== 'undefined' && new URLSearchParams(location.search).has('eyecatch') ? +new URLSearchParams(location.search).get('eyecatch')! : 2.2;
 /** strength of the sky-fill sheen (fraction of the irradiance, at grazing, on the darkest skin) */
 const RIM_K = typeof location !== 'undefined' && location.search.includes('rimk=') ? +new URLSearchParams(location.search).get('rimk')! : 0.35;
 
 export class SkinNodeMaterial extends THREE.MeshSSSNodeMaterial {
   /** 1 = skin (pre-integrated diffuse, dual-lobe specular), 0 = stock physical. */
   skinWeightNode: N = null;
+  /** the eye's catch-light mask (render/materials.ts), added as sky reflection in the indirect pass */
+  eyeCatchNode: N = null;
   /** flags skin pixels for the SSS pass (an `sss` MRT output; ignored when the pass has no such target) */
   setup(builder: any) {
     if (skinMRT.enabled && this.skinWeightNode && !(this as any).mrtNode) (this as any).mrtNode = mrt({ output, sss: vec4(this.skinWeightNode, 0, 0, 1) });

@@ -2639,3 +2639,12 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Measured:** shoulder width over height went from 0.231–0.297 to 0.228–0.294 (3 seeds × 6 figures). The widest figures are heavy builds from the weight tail, and that range is kept. The kit adds about 4% width.
 - **Perf (software rendering, 36 hatless buzz officers at about 20 m):** with hair shadows off, the buzz look costs nothing measurable. Hair receiving shadows adds about 3 ms in software, most likely per-vertex. A GPU measurement is needed.
 - **Duty fitness:** police and guards have their weight capped at the draw's 90th percentile for their age (`dutyFit`, `?oldbuild` turns it off). The cap fires on 10.5% of 2,000 seeds. It is applied in Character, the build worker and crowd templates. In the 3 × 6 line-ups at 20 m none of the figures was over the cap.
+
+## Eyes (board 130)
+
+- **Iris:** fibres at two scales, a warm collarette, crypts and a limbal ring, all in a brighter base.
+- **Sclera:** veins and pink toward the corners, with the caruncle at the inner corner. The visible opening spans only about ±0.2 in height and r up to about 1.35, which the shading is now calibrated to.
+- **Lid contact shadow:** across the top of the eye, and lightly under the lower lid.
+- **Catch-light:** `SkinNodeMaterial.eyeCatchNode` adds a soft window in the mirror direction, scaled by irradiance, so it dims at night. `?eyecatch=k` sets the strength and `?oldeye` compares.
+- **Eye data:** the eye builder passes up and toward-the-nose in m1.y/m1.z.
+- **Peaked cap:** it now sits 0.4 cm lower rather than 1.4 cm; at 1.4 cm the visor hid a low-browed face's eyes at eye level. Hair under a peaked cap is rooted up to 2 cm above the brow.

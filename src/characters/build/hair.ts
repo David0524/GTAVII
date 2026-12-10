@@ -136,7 +136,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const side = (k: number) => Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
     // a buzz cut shows its natural temple recession (no fringe hides it; oversight on board 121)
     const rec = app.hair.style === 'buzz' && !OLD_BUZZ_LOOK ? Math.max(app.hair.recession, 0.3) : app.hair.recession;
-    const hatLine = hat && hat.kind !== 'pillbox' && hat.kind !== 'bellhopCap' ? ff.browY + 0.03 * s : Infinity;
+    const hatLine = hat && hat.kind !== 'pillbox' && hat.kind !== 'bellhopCap' ? ff.browY + (hat.kind === 'policeCap' || hat.kind === 'peakedCap' ? 0.02 : 0.03) * s : Infinity; // (a peaked cap sits low: accessories.ts)
     // hairline: forehead (front), temples (recession), around the ears, the nape/length cut
     const hairline: Field = cardHL ? (k) => P[k * 3 + 1] - cardHL(Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2])) : (k) => {
       const yy = P[k * 3 + 1], fr = front(k), sd = side(k);

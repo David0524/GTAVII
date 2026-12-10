@@ -15,7 +15,7 @@ import { eyeIsland, eyeColour } from '../heads/eyeUV';
 import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
-  dFdx, dFdy, positionView, cameraViewMatrix, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
+  dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -26,6 +26,8 @@ export const charUniforms = {
 };
 
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
+/** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
+const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
 
 function luminance(c: any) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -164,11 +166,34 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(kind.equal(KIND.eye), () => {
       const ang = m0.x, iris = m0.y, pupil = m0.z;
       const r = ang.div(iris);
-      const streak = mx_noise_float(vec3(atan(p.x.mul(1000), p.y.mul(1000)).mul(6), r.mul(4), 0));
-      const irisCol = cA.mul(mix(0.55, 1.25, streak)).mul(mix(1.0, 0.6, smoothstep(0.75, 1.0, r)));
-      // the sclera darkens toward the corners and under the lids (no lid AO otherwise)
-      const sclera = cB.mul(mix(1.0, 0.62, smoothstep(1.25, 2.3, r)));
-      c.assign(mix(mix(vec3(0.01), irisCol, smoothstep(pupil.mul(0.95), pupil.mul(1.05), ang)), sclera, smoothstep(iris.mul(0.95), iris.mul(1.05), ang)));
+      if (OLD_EYE) {
+        const streak = mx_noise_float(vec3(atan(p.x.mul(1000), p.y.mul(1000)).mul(6), r.mul(4), 0));
+        const irisCol = cA.mul(mix(0.55, 1.25, streak)).mul(mix(1.0, 0.6, smoothstep(0.75, 1.0, r)));
+        const sclera = cB.mul(mix(1.0, 0.62, smoothstep(1.25, 2.3, r)));
+        c.assign(mix(mix(vec3(0.01), irisCol, smoothstep(pupil.mul(0.95), pupil.mul(1.05), ang)), sclera, smoothstep(iris.mul(0.95), iris.mul(1.05), ang)));
+      } else {
+        // (oversight on board 127: the eyes read as black dots.) m1.y: up (-1..1), m1.z: toward the nose, at rest (assemble.ts eyes)
+        const vy = m1.y, hn = m1.z, az = atan(vy, hn.add(1e-4));
+        const ca = cos(az), sa = sin(az);
+        // iris: radial fibres, a lighter warm collarette ring round the pupil, small dark crypts, a dark limbal ring
+        const fib = mx_noise_float(vec3(ca.mul(9), sa.mul(9), r.mul(2.5))).mul(0.5).add(0.5);
+        const fib2 = mx_noise_float(vec3(ca.mul(22), sa.mul(22), r.mul(6).add(3))).mul(0.5).add(0.5);
+        const crypt = smoothstep(0.62, 0.72, mx_noise_float(vec3(ca.mul(14), sa.mul(14), r.mul(9).add(7))).mul(0.5).add(0.5));
+        const collar = smoothstep(0.32, 0.42, r).mul(smoothstep(0.62, 0.5, r));
+        const warm = cA.mul(1.5).add(vec3(0.05, 0.03, 0.008));
+        const irisCol = mix(cA.mul(1.25), warm, collar.mul(0.55)).mul(mix(0.6, 1.3, fib)).mul(mix(0.85, 1.12, fib2)).mul(float(1).sub(crypt.mul(0.35)))
+          .mul(mix(1.0, 0.32, smoothstep(0.8, 1.0, r)));
+        // sclera: off-white, pinker and veined toward the corners, the caruncle's redness at the inner corner
+        const vein = smoothstep(0.55, 0.75, mx_noise_float(vec3(ca.mul(5), sa.mul(5), r.mul(3))).mul(0.5).add(0.5)).mul(smoothstep(1.08, 1.35, r));
+        const pink = cB.mul(vec3(1.0, 0.78, 0.74));
+        const corner = smoothstep(0.3, 0.55, abs(hn)).mul(smoothstep(1.1, 1.4, r));
+        let sclera = mix(cB, pink, vein.mul(0.5).add(corner.mul(0.5)).add(smoothstep(0.4, 0.6, hn).mul(0.45)).clamp(0, 1));
+        // lid contact shadow: the upper lid's shadow across the top of the eye (and over the iris), a lighter one under the lower lid
+        const lid = float(1).sub(smoothstep(0.02, 0.2, vy).mul(0.5)).sub(smoothstep(-0.1, -0.22, vy).mul(0.2));
+        sclera = sclera.mul(mix(0.92, 0.66, smoothstep(1.05, 1.4, r)));
+        const eyeC = mix(mix(vec3(0.008), irisCol, smoothstep(pupil.mul(0.92), pupil.mul(1.08), ang)), sclera, smoothstep(iris.mul(0.97), iris.mul(1.04), ang));
+        c.assign(eyeC.mul(lid));
+      }
     });
     If(kind.equal(KIND.lens), () => { c.assign(mix(vec3(0.55, 0.6, 0.6), vec3(0.02, 0.02, 0.015), m0.x)); });
     If(kind.equal(KIND.paper), () => { // newsprint: text columns on light paper
@@ -258,6 +283,11 @@ export function characterMaterial(): SkinNodeMaterial {
   m.sheenRoughnessNode = float(0.45);
   m.clearcoatNode = kind.equal(KIND.eye).or(kind.equal(KIND.lens)).select(float(1), float(0));
   m.clearcoatRoughnessNode = float(0.03);
+  // the catch-light (skinLighting.ts eyeCatchNode): where the cornea's mirror direction meets a soft window up and to one side
+  if (!OLD_EYE) {
+    const Rv = reflect(positionViewDirection.negate(), normalView), Lc = normalize(vec3(-0.16, 0.11, 0.98)); // (within the lids' opening: they hide all but +-0.2 of the eye's height)
+    m.eyeCatchNode = kind.equal(KIND.eye).select(smoothstep(0.988, 0.9965, dot(Rv, Lc)).mul(smoothstep(m0.y.mul(1.35), m0.y.mul(1.1), m0.x)), float(0));
+  }
   // subsurface (skin only): warm red transmission through thin parts (ears, nose, fingers)
   const isSkin = kind.equal(KIND.skin).or(kind.equal(KIND.hosiery));
   m.skinWeightNode = kind.equal(KIND.skin).select(float(1), float(0));

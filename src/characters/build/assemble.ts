@@ -300,7 +300,7 @@ function eyes(model: BodyModel, shape: BodyShape, app: Appearance, lod: number, 
         // corneal bulge over the iris
         const bulge = th < 0.45 ? 0.08 * r * Math.cos((th / 0.45) * Math.PI / 2) : 0;
         mb.vertex([c[0] + d[0] * (r + bulge), c[1] + d[1] * (r + bulge), c[2] + d[2] * (r + bulge)], d, [joint, 0, 0, 0], [1, 0, 0, 0],
-          { cA: iris, cB: sclera, m0: [th, 0.42, 0.15, 0.05], m1: [KIND.eye, 0, 0, 0] });
+          { cA: iris, cB: sclera, m0: [th, 0.42, 0.15, 0.05], m1: [KIND.eye, d[1], -d[0] * (Math.sign(c[0] - (J[JI.eye_l * 3] + J[JI.eye_r * 3]) / 2) || 1), 0] }); // m1.y up, m1.z toward the nose (render/materials.ts)
       }
     }
     const w = seg + 1;
