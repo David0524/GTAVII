@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets } from './assets';
+import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -154,7 +154,10 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     const v = variantOf(spec, variant);
     return new Vehicle(world, scene, getAsset(spec, v), v, pose, q, init);
   };
-  const prepared = new PreparedSpawns(make);
+  const prepared = new PreparedSpawns(make, (modelId, variant) => {
+    const spec = MODEL_BY_ID.get(modelId);
+    return spec ? damageMorphBake(getAsset(spec, variantOf(spec, variant))) : null;
+  });
   // the warm-up's hero meshes, started now in the worker (the game makes its factory well before the warm passes)
   if (opts.renderer) MODELS.forEach((m, i) => { if (HERO_WARM.includes(m.id)) void requestHeroModel(m, variantOf(m, warmVariant(m, i))).catch(() => undefined); });
   return {
