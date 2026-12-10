@@ -331,7 +331,13 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default, ...((d: unknown) => (Array.isArray(d) ? d : (d as { characters: unknown[] }).characters))((await import('./fixtures/cast_side.json')).default)] as CastEntry[];
     await factory.registerCast(all);
     const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
-    for (const id of ids) { const c = factory.spawn(world, { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} }); chars.push(c); }
+    // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
+    for (const id of ids) {
+      const d = { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
+      chars.push(c);
+      if (qp.has('async')) (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs;
+    }
   } else if (scene === 'warmup') {
     // the factory's warm-up, as the engine runs it at title: report how long warmup(), and compileAsync take
     const g = new THREE.Group(); world.add(g);

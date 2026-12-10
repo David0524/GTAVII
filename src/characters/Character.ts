@@ -116,7 +116,7 @@ export class Character {
   private prebuiltHead: { joints: Float32Array; neck: NeckData } | null = null;
   readonly stats = { tris: 0, hairTris: 0, draws: 0, buildMs: 0 };
 
-  constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData } }) {
+  constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
@@ -133,15 +133,45 @@ export class Character {
     this.wardrobeSets = opts.build?.wardrobeSets;
     this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
     this.prebuiltHead = opts.prebuiltHead ?? null;
+    this.heat0 = opts.heat ?? 0.6;
+    // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
+    if (opts.deferBuild) { this.deferred = this.buildSteps(opts.prebuilt); return; }
     this.build(opts.prebuilt);
+    this.afterBuild();
+  }
+
+  private deferred: Generator<void> | null = null;
+  private heat0 = 0.6;
+  /**
+   * Runs a deferred build in stages with a yield to the event loop between them (assemble; skeleton and body meshes;
+   * the head; its hair; the garment kit), then finishes construction. Resolves false if `signal` aborted first (the
+   * character is then disposed). perf: a cast spawn was one ~190 ms task.
+   */
+  async buildAsync(signal?: AbortSignal): Promise<boolean> {
+    const it = this.deferred; if (!it) return true;
+    this.deferred = null;
+    const stages: number[] = [];
+    for (let t = performance.now(), r = it.next(); !r.done; t = performance.now(), r = it.next()) {
+      stages.push(+(performance.now() - t).toFixed(1));
+      await new Promise((res) => setTimeout(res, 0));
+      if (signal?.aborted) { this.dispose(); return false; }
+    }
+    const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
+    (this.stats as { stagesMs?: number[] }).stagesMs = stages;
+    return true;
+  }
+
+  private afterBuild() {
     const formal = !!this.outfit.outer && (this.outfit.outer.kind === 'suitJacket' || this.outfit.outer.kind === 'sportCoat') || !!this.outfit.tie;
-    this.animator = new Animator(lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: opts.heat ?? 0.6, formal, girth: armGirth(this.appearance) });
+    this.animator = new Animator(this.lib, this.restPelvis, { stride: this.appearance.gait.stride, swing: this.appearance.gait.swing, bounce: this.appearance.gait.bounce, slump: this.appearance.slump, age: this.appearance.age, heat: this.heat0, formal, girth: armGirth(this.appearance) });
     // idle_pockets / idle_hands_behind need a hand-placement pass before they're used by default
     this.animator.setRestJoints(this.asm.joints);
     this.applyHands();
   }
 
-  private build(prebuilt?: Assembled) {
+  private build(prebuilt?: Assembled) { for (const _ of this.buildSteps(prebuilt)) void _; }
+
+  private *buildSteps(prebuilt?: Assembled): Generator<void> {
     const t0 = performance.now();
     if (prebuilt) {
       this.asm = prebuilt;
@@ -165,6 +195,7 @@ export class Character {
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg } : mg);
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
+    yield; // (assemble done)
     for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
@@ -197,6 +228,7 @@ export class Character {
     }
     if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
+    yield; // (skeleton and body meshes)
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
@@ -206,6 +238,7 @@ export class Character {
     else if (rb && this.rbFit) {
       const hm = headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
       this.meshes.push(hm);
+      yield; // (the head)
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
         hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
@@ -250,6 +283,7 @@ export class Character {
     }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
     if (rb && this.rbFit && !merge && !sepHair && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    yield; // (hair)
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
