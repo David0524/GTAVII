@@ -10,7 +10,9 @@ import type * as THREE from 'three/webgpu';
  * covers the frame and the hitch lands on the title, where it is free.
  *
  * Class key: object type + name with numbers stripped (world/chunk_-4_-4/lod1 → world/chunk_#_#/lod#) + material
- * type/name + the geometry's attribute set + shadow flags. Objects under an invisible ancestor are skipped: a hidden
+ * type/name (an unnamed material: its id; two unnamed node materials can be different programs, perf 2026-12-10: gunplay's
+ * dust, glow and decal proxies collapsed into one class and the decal program linked in the intro) + the geometry's
+ * attribute set + shadow flags. Objects under an invisible ancestor are skipped: a hidden
  * group is hidden on purpose (interiors not entered, debug views).
  */
 type Rep = { o: THREE.Object3D; vis: boolean; cull: boolean };
@@ -23,7 +25,7 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(): void; res
       const mats = Array.isArray(m.material) ? m.material : [m.material];
       const g = m.geometry as THREE.BufferGeometry | undefined;
       if (g?.attributes?.position && (g.index ? g.index.count : g.attributes.position.count) > 0) {
-        const key = [o.type, (o.name || '').replace(/-?\d+(\.\d+)?/g, '#'), mats.map((x) => `${x.type}:${x.name}`).join(','),
+        const key = [o.type, (o.name || '').replace(/-?\d+(\.\d+)?/g, '#'), mats.map((x) => `${x.type}:${x.name || `#${x.id}`}`).join(','),
           Object.keys(g.attributes).sort().join('+'), (o as { isInstancedMesh?: boolean }).isInstancedMesh ? 'inst' : '', o.castShadow ? 'cs' : '', o.receiveShadow ? 'rs' : ''].join('|');
         if (!seen.has(key) && seen.size < max) seen.set(key, o);
       }

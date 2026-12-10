@@ -358,13 +358,17 @@ async function main() {
     const cr = (crowd as unknown as { readiness?(): { street: boolean; nearPending: number } } | null)?.readiness?.();
     castMark('crowd', !crowd || !cr || (cr.street && cr.nearPending === 0));   // logged only: the crowd does not hold the card
     if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
-    const ready = lead && castHeads;
+    // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
+    // first shot); the card lifts when it has drawn
+    if (lead && castHeads && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    castMark('arrival-warm', arrivalWarmed);
+    const ready = lead && castHeads && arrivalWarmed;
     const now = performance.now();
     if (!castPollT0) castPollT0 = now;
     if (ready) castMark('ready', true);
     else if (now - castLogT > 5000) {
       castLogT = now;
-      console.info(`[castReady] held ${((now - castPollT0) / 1000).toFixed(1)} s: factory ${!!chars} lead-built ${built} lead-drawn ${lead} cast-heads ${castHeads} crowd ${cr ? JSON.stringify(cr) : 'n/a'}`);
+      console.info(`[castReady] held ${((now - castPollT0) / 1000).toFixed(1)} s: factory ${!!chars} lead-built ${built} lead-drawn ${lead} cast-heads ${castHeads} arrival-warm ${arrivalWarmed} crowd ${cr ? JSON.stringify(cr) : 'n/a'}`);
     }
     const marks = new Set(loadReport.marks.map(([n]) => n));
     const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0);
@@ -819,16 +823,20 @@ async function main() {
   const report = mountReportButton(reportText);
   report.show(hud.visible);
   let benchPanel = false;
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false;
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
     const ps = [...warmProviders.entries()].filter(([id]) => !pick || pick.has(id)).map(([id, fn]) => Promise.resolve().then(() => fn(g)).catch((e) => { console.warn('warm provider', id, e); }));
     const cap = new Promise<undefined>((r) => setTimeout(() => r(undefined), 6000));
+    // a provider past the cap is disposed as soon as it does resolve (vehicles 4f631dbd: a late build never leaks)
+    let capped = false;
+    for (const p of ps) void p.then((d) => { if (capped) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } });
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
+      if (!ds) capped = true;
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
-      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); } };
+      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };

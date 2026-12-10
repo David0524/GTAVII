@@ -231,7 +231,7 @@ export function createGunplayFx(o: { scene: THREE.Scene; camera: () => THREE.Cam
    *  under the veil. Returns the disposer. */
   const warmup = (wg: THREE.Group) => {
     const made: THREE.Object3D[] = [];
-    for (const m of [dust.mesh, glow.mesh, decals.mesh]) { const p = new THREE.InstancedMesh(m.geometry, m.material, 1); p.frustumCulled = false; p.renderOrder = m.renderOrder; made.push(p); }
+    for (const m of [dust.mesh, glow.mesh, decals.mesh]) { const p = new THREE.InstancedMesh(m.geometry, m.material, 1); p.name = `${m.name || 'fx'}-warm`; p.frustumCulled = false; p.renderOrder = m.renderOrder; made.push(p); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0, 1, 0]), 3));
     const ln = new THREE.LineSegments(lg, trMat); ln.frustumCulled = false; made.push(ln);
     wg.add(...made);
