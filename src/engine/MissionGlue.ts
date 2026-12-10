@@ -43,6 +43,7 @@ export interface MissionGlueDeps {
     missionBegin(id: string): void; missionLines(): { label: string; value: string }[];
     questState?(id: string, s: 'discovered' | 'after'): void; beginStealth?(o: unknown): void; endStealth?(): void;
     storyEvent?(kind: 'missionOpen' | 'missionDone' | 'sideFound' | 'placeFound', id: string): unknown;
+    missionWitness?(key: string, o: { ped: string; to?: string; catchDistanceM?: number }): boolean; missionWitnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null;
   } | null;
   /** audio's voice banks (4b3a5071): load a mission's dialogue scripts as it begins, so its first line isn't late */
   preloadDialogue?: (scriptIds: string[]) => void;
@@ -50,6 +51,8 @@ export interface MissionGlueDeps {
   interiorStealth?: () => Parameters<typeof interiorWatcher>[0];
   /** sim handOff: a cast character as the player's companion; returns a release */
   companion?: (castId: string) => (() => void) | null;
+  /** request 29: a live sim ped near (x, z) to play a mission witness (the sim has no scripted spawn yet), by id */
+  witnessPed?: (x: number, z: number) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
   spawnCast?: (castId: string, x: number, y: number, z: number) => (() => void) | null;
 }
@@ -104,6 +107,14 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     addMoney: d.addMoney, waitTo: d.waitTo,
     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
     missionLines: () => d.gameplay()?.missionLines() ?? [],
+    // request 29 (M1 o7b): the witness walks to the nearest call box (gameplay routes when no box id is given);
+    // gameplay's outcome latches stopped/called. No ped or no gameplay: the runtime's 40 s timeout counts as called.
+    witnessBegin: (key, o, pl) => {
+      const g = d.gameplay(); if (!g?.missionWitness || !pl.from || !d.witnessPed) return false;
+      const ped = d.witnessPed(pl.from.x, pl.from.z); if (!ped) return false;
+      return g.missionWitness(key, { ped, catchDistanceM: (o as { catchDistanceM?: number }).catchDistanceM });
+    },
+    witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),

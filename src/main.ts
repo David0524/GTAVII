@@ -1061,6 +1061,11 @@ async function main() {
       lineSettled: (e) => { lineLog.push({ t: +(performance.now() / 1000).toFixed(1), ...e }); if (lineLog.length > 200) lineLog.shift(); if (e.how === 'cap' || e.how === 'error') console.warn(`dialogue line ${e.script}#${e.line} ended by ${e.how} (voice never settled)`); },
       preloadDialogue: (ids) => { void (audioGlue?.audio as unknown as { preloadDialogue?(i: string[]): Promise<void> } | undefined)?.preloadDialogue?.(ids); },
       gameplay: () => (gp?.g ?? null) as never,
+      witnessPed: (x, z) => { // nearest walking sim ped within 60 m (sim request: a scripted spawnPedAt for cast witnesses)
+        if (!sim) return null; let best: string | null = null, bd = 60 * 60;
+        for (const p of sim.peds as readonly { id: number; x: number; z: number; alive?: boolean; inVehicle?: unknown }[]) { if (p.alive === false || p.inVehicle) continue; const d2 = (p.x - x) ** 2 + (p.z - z) ** 2; if (d2 < bd) { bd = d2; best = `${p.id}`; } }
+        return best;
+      },
       interiorStealth: () => { const ins = interiors?.inside(player.pos.x, player.pos.y + 1, player.pos.z); return ins ? ((interiors as unknown as { stealth?(id: string): never }).stealth?.(ins.interiorId) ?? null) : null; },
       // escort/follow: the real cast character (characters factory) walks at the player's shoulder; the sim's
       // registry has no cast archetypes, so handOff would have sent a random walker
