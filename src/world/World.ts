@@ -40,6 +40,8 @@ type ChunkState = {
   full?: boolean;
   /** a ready shell chunk re-requested from the worker to become full */
   upgrading?: boolean;
+  /** exteriors heroes cut out of this chunk's lod0: it draws its (uncut) lod1 shell until they are installed */
+  heroCut?: string[];
 };
 
 /** Attributes physics rebuilds chunk colliders from (Physics.build, on every return within its radius) */
@@ -194,7 +196,10 @@ export class World {
         if (target === -1 && d > lod1Radius * 1.25) { this.unload(c); continue; }
         if (!c.full && !c.upgrading && d <= fullR + World.FULL_HYST / 2) { c.upgrading = true; upgrade.push({ key: c.key, d }); }
         else if (c.full && d > fullR + World.FULL_HYST) this.toShell(c);
-        this.setLod(c, c.full ? target : target === 0 ? 1 : target);
+        // a chunk whose lod0 has heroes cut out keeps its lod1 shell (the building whole) until they are installed: no hole
+        // while a hero's textures load (25-60 s at boot on the flatiron board), none at all if one fails
+        const heroWait = target === 0 && !!c.heroCut?.length && !!this.heroes && c.heroCut.some((id) => !this.heroes!.heroIds.has(id));
+        this.setLod(c, c.full ? (heroWait ? 1 : target) : target === 0 ? 1 : target);
         if (c.props) c.props.visible = d <= this.quality.propsRadius;
         if (c.detail) for (let q = 0; q < 4; q++) { // quadrant boxes: 100 m, centred +-50 m from the chunk centre
           const qx = c.cx + (q & 1 ? 50 : -50), qz = c.cz + (q & 2 ? 50 : -50);
@@ -325,6 +330,7 @@ export class World {
     // exteriors heroes: their shells were cut from the drawn meshes; physics keeps colliding with them (never drawn)
     const parts = [b.geometry, g.geometry, pr.geometry];
     if (heroShell?.index.length) { const hs = new THREE.BufferGeometry(); hs.setAttribute('position', new THREE.BufferAttribute(heroShell.position, 3)); hs.setIndex(new THREE.BufferAttribute(heroShell.index, 1)); parts.push(hs); }
+    c.heroCut = heroes?.length && this.heroes ? heroes.slice() : undefined;
     if (heroes?.length) this.heroes?.chunkFull(m.key, heroes);
     for (const cb of this.onChunkReady) cb({ key: m.key, ox: c.cx, oz: c.cz, parts }); // detail props get no colliders (AC units, fire escapes)
   }
@@ -404,7 +410,7 @@ export class World {
     c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
-    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
+    Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1, heroCut: undefined });
     if (c.holdCpu) c.holdCpu = c.holdCpu.filter((m) => m === c.lod1);
     this.stats.downgrades++;
     this.heroes?.chunkGone(c.key);
@@ -430,7 +436,7 @@ export class World {
     if (!c.group) return;
     c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeMesh(o as THREE.Mesh); });
     this.root.remove(c.group);
-    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
+    Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined, heroCut: undefined });
     this.stats.ready--;
     this.heroes?.chunkGone(c.key);
     for (const cb of this.onChunkUnload) cb(c.key);

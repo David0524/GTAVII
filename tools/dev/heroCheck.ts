@@ -33,7 +33,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' || /exteriors hero/.test(m.text())) errs.push(m.text().slice(0, 240)); });
-    const q = new URLSearchParams({ quality: tier, webgl: '1', fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam: look(board.from, board.to), camrel: '1', seed: '1974', heroes, ...(tier === 'ultra' ? { ultrapost: '1' } : {}) });
+    const q = new URLSearchParams({ quality: tier, webgl: '1', fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam: look(board.from, board.to), camrel: '1', seed: '1974', heroes, ...((board as { weather?: Record<string, string> }).weather?.[time] ? { weather: (board as { weather?: Record<string, string> }).weather![time] } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}) });
     await page.goto(`http://localhost:${PORT}/?${q}`);
     await page.waitForFunction(() => (window as any).__T74, null, { timeout: 600_000 });
     await page.evaluate(() => (window as any).__T74.whenIdle());

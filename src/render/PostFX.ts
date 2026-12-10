@@ -99,13 +99,14 @@ export class PostFX {
    *  renderer restored in one synchronous block (nothing is held across an await: the itemThumb lesson, 9.3). */
   compileForFrame(renderer: THREE.WebGPURenderer, object: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene): Promise<void> {
     const sp = this.scenePass, r = renderer as unknown as { contextNode: unknown; getMRT(): unknown; setMRT(m: unknown): void; compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> };
-    const rt = renderer.getRenderTarget(), m = r.getMRT(), ctx = r.contextNode;
+    const rt = renderer.getRenderTarget(), m = r.getMRT(), ctx = r.contextNode, vis = object.visible;
     let p: Promise<void>;
     try {
+      object.visible = true;   // compileAsync gathers synchronously and skips invisible roots (vehicles ca1015db)
       renderer.setRenderTarget(sp.renderTarget); r.setMRT(sp._mrt ?? null);
       if (sp.contextNode) r.contextNode = sp._getContextNode ? sp._getContextNode(renderer) : sp.contextNode;
       p = r.compileAsync(object, camera, scene);
-    } finally { renderer.setRenderTarget(rt); r.setMRT(m); r.contextNode = ctx; }
+    } finally { renderer.setRenderTarget(rt); r.setMRT(m); r.contextNode = ctx; object.visible = vis; }
     return p.catch(() => undefined);
   }
 
