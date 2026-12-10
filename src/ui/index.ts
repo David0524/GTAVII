@@ -31,7 +31,8 @@ import { Modal } from './screens/Modal';
 import { TouchLayout } from './touch/TouchLayout';
 import { SettingsTab } from './screens/SettingsTab';
 import { SavesTab, CreditsTab } from './screens/FrontTabs';
-import { TitleScreen } from './TitleScreen';
+import { TitleScreen, type TitleChoice } from './TitleScreen';
+import { pictureOut, resumeAfterGraphicsLost } from './screens/PictureOut';
 import { PROMPT_CSS } from './Prompts';
 import { uiSectionProvider } from './save/uiSection';
 import { PlayerNews, type NewsTemplates } from './news/PlayerNews';
@@ -259,10 +260,11 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       },
     };
   })();
+  pictureOut(host); // engine calls host.onGraphicsLost; the lab mock exposes a trigger
   let starting = false;
   if (o.title) {
     savesTab.canSave = false;
-    title = new TitleScreen(input, async (c) => {
+    const start = async (c: TitleChoice) => {
       if (c.kind === 'settings' || c.kind === 'credits' || c.kind === 'load') { hub.show(c.kind === 'load' ? 'saves' : c.kind, ['saves', 'settings', 'credits']); return; }
       // GTA's hand-off: the title fades to black, the game is set up under the black, and the picture fades up on the
       // first shot that is really playing (never a bare gameplay frame between the menu and the opening)
@@ -287,7 +289,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();
       } finally { starting = false; }
-    }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
+    };
+    title = new TitleScreen(input, start, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
+    // back from the 'picture went out' card: straight on into the save it wrote (oversight 9.3)
+    if (resumeAfterGraphicsLost()) setTimeout(() => void start({ kind: 'continue' }), 0);
     root.title = title;
   }
   hub.onClose = () => { if (root.state === 'paused') root.state = 'play'; };
