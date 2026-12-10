@@ -41,7 +41,9 @@ export function faceFrame(shape: BodyShape, F: Fields): FaceFrame {
 
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** Per-vertex face masks: [lips, brows, beard area, forehead lines, moustache, sideburn, crow's feet + nasolabial]. */
+/** Per-vertex face masks: [lips, brows, beard area, forehead lines, moustache, sideburn, crow's feet + nasolabial, T-zone, eyelids]
+ *  (the last two only when `out` has room for them). */
+const dy0 = (dy: number) => (dy > 0 ? 0.014 : 0.008); // eyelid band half-height above / below the eye centre (m)
 export function faceMasks(k: number, P: Float32Array, F: Fields, ff: FaceFrame, out: number[]) {
   out.fill(0);
   const part = F.part[k];
@@ -67,6 +69,16 @@ export function faceMasks(k: number, P: Float32Array, F: Fields, ff: FaceFrame, 
   for (const e of [ff.eyeL, ff.eyeR]) { const dx = Math.abs(x) - (Math.abs(e[0]) + 0.026 * s), dy = y - e[1]; crow = Math.max(crow, 1 - sm(0.004, 0.014 * s, Math.hypot(dx, dy))); }
   const nl = (() => { const t = (ff.noseTip[1] - y) / Math.max(1e-3, ff.noseTip[1] - ff.mouth[1]); if (t < 0 || t > 1.1) return 0; const lineX = (0.018 + 0.012 * t) * s; return 1 - sm(0.002, 0.007 * s, Math.abs(Math.abs(x) - lineX)); })() * (front > 0.04 * s ? 1 : 0);
   out[3] = forehead; out[6] = Math.max(crow, nl);
+  // T-zone (out[7], an oilier, shinier band): the forehead's centre and the nose's bridge, tip and wings
+  if (out.length > 7) {
+    const fh = sm(ff.browY - 0.004 * s, ff.browY + 0.012 * s, y) * (1 - sm(ff.browY + 0.055 * s, ff.browY + 0.075 * s, y)) * (1 - sm(0.025 * s, 0.045 * s, Math.abs(x)));
+    const nose = sm(ff.noseTip[1] - 0.012 * s, ff.noseTip[1] - 0.004 * s, y) * (1 - sm(ff.eyeL[1] + 0.004 * s, ff.eyeL[1] + 0.014 * s, y)) * (1 - sm(0.012 * s, 0.024 * s, Math.abs(x)));
+    out[7] = front > 0.035 * s ? Math.max(fh, nose) : 0;
+    // eyelids (out[8]): a band round each eye opening, upper lid fuller (a little pinker and darker than the cheek)
+    let lid = 0;
+    for (const e of [ff.eyeL, ff.eyeR]) { const dx = (x - e[0]) / (0.017 * s), dy = (y - e[1]) / (dy0(y - e[1]) * s); lid = Math.max(lid, 1 - sm(0.9, 1.4, Math.hypot(dx, dy))); }
+    out[8] = front > 0.03 * s ? lid : 0;
+  }
   // moustache: between nose base and upper lip
   const mx = x / (0.028 * s), my = (y - (ff.mouth[1] + 0.014 * s)) / (0.009 * s);
   out[4] = front > 0.035 * s ? (1 - sm(0.7, 1.1, Math.hypot(mx, my))) * (1 - out[0]) : 0;

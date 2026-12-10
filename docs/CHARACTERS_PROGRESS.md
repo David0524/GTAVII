@@ -2648,3 +2648,12 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Catch-light:** `SkinNodeMaterial.eyeCatchNode` adds a soft window in the mirror direction, scaled by irradiance, so it dims at night. `?eyecatch=k` sets the strength and `?oldeye` compares.
 - **Eye data:** the eye builder passes up and toward-the-nose in m1.y/m1.z.
 - **Peaked cap:** it now sits 0.4 cm lower rather than 1.4 cm; at 1.4 cm the visor hid a low-browed face's eyes at eye level. Hair under a peaked cap is rooted up to 2 cm above the brow.
+
+## Skin shading (board 131)
+
+- **Pores:** cellular pits over a fine grain. The old noise bumps read as orange peel up close.
+- **Forehead lines:** uneven, phase-warped, broken grooves at 60% strength. The old even sine read as painted stripes.
+- **T-zone:** roughness down to 0.44 there. Its mask is carried as the skin-detail coordinate's fraction (×0.9), which is continuous and interpolates.
+- **Eyelids:** a pink, darker tint, from skin's free 4th m0 value.
+- **Encoding lesson:** two masks packed into one fraction decoded wrong between vertices and drew triangular patches.
+- `?oldskin` compares.

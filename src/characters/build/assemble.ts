@@ -100,7 +100,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   // --- skin ---
   const skinBase = lin(app.skin.tone);
-  const masks = [0, 0, 0, 0, 0, 0, 0];
+  const masks = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const bodyIdx = model.indices('body', Math.min(4, lod + (ultraSkin ? 0 : 1)));
   const used = new Int32Array(model.numSplit).fill(-1);
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
@@ -148,7 +148,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const sc = Math.min(1, Math.max(0, scalp(k) / 0.012)) * (1 - app.hair.thinning * 0.6);
       // toward the hair's colour, but never lighter than the skin: white hair over dark skin painted a pale patch at the temples (Odessa)
       const tone = sc > 0 ? skinBase.map((c, i) => c + (Math.min(hairLin[i] * 0.7, c * 1.05) - c) * sc * 0.85) as [number, number, number] : skinBase;
-      m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[5]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
+      m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[8]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
     }
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;
     let px = P[k * 3], pz = P[k * 3 + 2];
@@ -171,7 +171,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
         const nd = Math.max(d * 0.6, d - depth); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
       }
     }
-    v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1] : undefined); // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
+    v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1 + masks[7] * 0.9] : undefined); // (the fraction: the T-zone mask, continuous so it interpolates; render/materials.ts) // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;
   };

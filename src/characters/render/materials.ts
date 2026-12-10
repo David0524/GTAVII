@@ -28,6 +28,8 @@ export const charUniforms = {
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
 /** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
 const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
+/** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
+const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
 
 function luminance(c: any) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -65,7 +67,10 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const u1 = attribute('uv1', 'vec3');
   // tiles are stacked top to bottom; Low's 6 tiles are ancestry-averaged (layer / 3)
   const L = skinMaps.layers;
-  const layer = (L < 18 ? floor(u1.z.sub(1).div(3)) : u1.z.sub(1)).max(0);
+  const layer = (L < 18 ? floor(u1.z.sub(1).div(3)) : floor(u1.z.sub(1))).max(0);
+  // u1.z's fraction: the T-zone mask x 0.9 (build/assemble.ts, face.ts faceMasks); skin's m0.w: the eyelid mask. (Two masks
+  // packed in one fraction decoded wrong between vertices: triangular patches on the forehead)
+  const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w;
   // keep a 1-texel margin inside each tile so mips/filtering don't bleed between neighbours
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
   const skinTex = texture(skinMaps.strip, vec2(u1.x, layer.add(tv).div(L))).rgb.mul(2);
@@ -143,6 +148,8 @@ export function surfaceNodes(tint?: (col: any) => any) {
       base.assign(mix(base, base.mul(vec3(0.72, 0.56, 0.42)), freck));
       const spots = cB.z.mul(smoothstep(0.66, 0.75, mx_noise_float(p.mul(55))));
       base.assign(mix(base, base.mul(vec3(0.75, 0.62, 0.5)), spots.mul(0.6)));
+      // eyelids: a little pinker and darker than the cheek (thin skin over vessels), less pink on deep skin
+      if (!OLD_SKIN) base.assign(mix(base, base.mul(mix(vec3(0.9, 0.8, 0.8), vec3(0.86, 0.8, 0.8), melanin)), lidM.mul(0.7)));
       c.assign(base);
     });
     If(kind.equal(KIND.hosiery), () => {
@@ -209,6 +216,8 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const oily = m1.w.mul(charUniforms.heat).mul(0.25);
       // never below 0.52: at 0.4 with the heat's sheen dark skin read as oiled plastic (Odessa, board 101)
       r.assign(mix(0.64, 0.54, m0.x).sub(oily.mul(0.5)).add(nHi.mul(0.06)).max(0.52));
+      // the T-zone (forehead centre, nose) oilier and shinier; down to 0.44 there only
+      if (!OLD_SKIN) r.assign(r.sub(tZone.mul(0.11)).max(mix(0.52, 0.44, tZone)));
     });
     If(kind.equal(KIND.cloth), () => { r.assign(mix(m0.z, 0.5, m0.w.mul(0.6)).add(m1.z.mul(0.1))); });
     If(kind.equal(KIND.leather), () => { r.assign(m0.z.add(m1.z.mul(smoothstep(0.4, 0.8, nMid)).mul(0.35))); });
@@ -236,8 +245,17 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fp = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
       // 1100/m (≈0.9 mm) and gone before a pixel covers ~0.3 mm a side: at 1600/m with the old fade the pores aliased into
       // grain on the neck and chest at 85 mm (Albertine's throat, board 104)
-      const pores = mx_noise_float(p.mul(1100)).mul(0.25).mul(smoothstep(0.0009, 0.0003, fp));
-      const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(sin(p.y.mul(900)).mul(0.5).add(0.5));
+      // pores: small pits (cellular) over a fine grain, not the noise bumps that read as orange peel up close (oversight
+      // on board 127); larger and deeper on the T-zone
+      const poreF = mix(float(1300), float(1000), tZone);
+      const pit = float(1).sub(smoothstep(0.0, 0.22, mx_worley_noise_float(p.mul(poreF))));
+      const pores = OLD_SKIN ? mx_noise_float(p.mul(1100)).mul(0.25).mul(smoothstep(0.0009, 0.0003, fp))
+        : pit.mul(-0.32).mul(mix(0.7, 1.2, tZone)).add(mx_noise_float(p.mul(2600)).mul(0.05)).mul(smoothstep(0.0009, 0.0003, fp));
+      // forehead lines: a few uneven grooves, the phase warped and each line broken along its length (the even sine read as
+      // painted horizontal stripes)
+      const fWarp = mx_noise_float(vec3(p.x.mul(30), p.y.mul(12), 3)).mul(2.2);
+      const fLine = OLD_SKIN ? sin(p.y.mul(900)).mul(0.5).add(0.5) : pow(abs(sin(p.y.mul(620).add(fWarp))), float(5)).mul(smoothstep(0.35, 0.7, mx_noise_float(vec3(p.x.mul(22), p.y.mul(60), 9)).mul(0.5).add(0.5))).mul(-1).add(1);
+      const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(fLine).mul(OLD_SKIN ? 1 : 0.6);
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
       h.assign(pores.add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
     });
