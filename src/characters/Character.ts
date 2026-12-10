@@ -4,6 +4,7 @@
  * Position is owned by the engine (Rapier controller): set `object.position` each frame and
  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
  */
+import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from './body/BodyModel';
@@ -285,6 +286,8 @@ export class Character {
           yield; // (mh hair conform)
           tag('hair mesh');
           hair = yield* mhHairMeshSteps(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
+          // layered strand cards over the shell (build/shellCards.ts; ?shellcards while it's compared)
+          if (typeof location !== 'undefined' && location.search.includes('shellcards')) { tag('shell cards'); const sc = yield* shellCardsSteps(hair.geometry, this.appearance, skeleton, main.bindMatrix, { hat: !!this.outfit.hat }); if (sc) this.meshes.push(sc); }
           this.asm.hairNear = null;
           yield; // (mh hair mesh)
         } else {
