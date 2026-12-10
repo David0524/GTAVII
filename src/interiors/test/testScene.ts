@@ -131,7 +131,7 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.835 * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: built.shafts?.length ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
       }
@@ -417,6 +417,15 @@ const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART
 let facadeTex: THREE.Texture | null = null;
 /** The facing block across the street (gallery backdrop): sky band, cornice, brick, rows of sash windows (some lit, some
  *  shaded, a few open), fire escapes, a shopfront row at street level. */
+/** The facing block blurred and washed out (oversight 10 Dec, Grand Central v2): from a tall period hall the street reads as
+ *  an overexposed day glare behind the glass, not a crisp card (in game the city itself is there). */
+let hazyTex: THREE.Texture | null = null;
+function hazyFacade(): THREE.Texture {
+  if (hazyTex) return hazyTex;
+  const src = facingFacade().image as HTMLCanvasElement, cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+  const g = cv.getContext('2d')!; g.filter = 'blur(10px) brightness(1.45) saturate(0.55) contrast(0.7)'; g.drawImage(src, 0, 0);
+  hazyTex = new THREE.CanvasTexture(cv); hazyTex.colorSpace = THREE.SRGBColorSpace; return hazyTex;
+}
 function facingFacade(): THREE.Texture {
   if (facadeTex) return facadeTex;
   const W = 1024, H = 580, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;

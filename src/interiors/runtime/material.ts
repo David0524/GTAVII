@@ -246,13 +246,15 @@ function albedoNode(ultra = false) {
       const relief = float(1).add(bead.mul(side).mul(0.22)).add(ros.mul(0.14)).sub(rosEdge.mul(0.18)).add(sin(r.mul(52)).mul(0.05)).sub(smoothstep(0.3, 0.42, m2).mul(0.06));
       col.assign(c.mul(ultra ? relief : emb));
     });
-    // 10 brick running bond (variant 1: painted)
+    // 10 brick running bond (variant 1: painted; variant 2: ashlar, dressed stone blocks 1.2 x 0.6 m with fine light joints)
     If(id.equal(10), () => {
-      const q = uvv.div(vec2(0.205, 0.068)); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
-      const g = lines(fract(qq), float(0.05)); const t = h21(floor(qq));
+      const ash = variant.greaterThan(1.5);
+      const q = uvv.div(select(ash, vec2(1.2, 0.6), vec2(0.205, 0.068))); const row = floor(q.y); const qq = vec2(q.x.add(mod(row, 2).mul(0.5)), q.y);
+      const g = lines(fract(qq), select(ash, float(0.012), float(0.05))); const t = h21(floor(qq));
       const paint = variant.greaterThan(0.5);
-      const bc = select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75)));
-      col.assign(mix(select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)), bc, g).mul(fbm(uvv.mul(0.9)).mul(0.25).add(0.8)));
+      const bc = select(ash, c.mul(t.mul(0.1).add(0.93)), select(paint, c.mul(t.mul(0.06).add(0.95)), c.mul(t.mul(0.4).add(0.75))));
+      const joint = select(ash, c.mul(0.72), select(paint, c.mul(0.8), vec3(0.22, 0.2, 0.18)));
+      col.assign(mix(joint, bc, g).mul(fbm(uvv.mul(select(ash, float(0.35), float(0.9)))).mul(0.25).add(0.8)));
     });
     // 11 paneling: vertical boards with V grooves and grain
     If(id.equal(11), () => {
@@ -378,7 +380,7 @@ function albedoNode(ultra = false) {
     const MAP: [number, string, number, number, (() => N) | null][] = [
       [0, 'plaster_painted', 1.2, 0, null], [6, 'plaster_painted', 1.2, 0, null], [8, 'plaster_painted', 1.2, 0, null], [12, 'plaster_painted', 1.0, 0, null],
       [2, 'tile_hex_mosaic', 0.7, 1, null], [4, 'linoleum', 2.0, 1, null], [7, 'tile_subway_white', 0.6, 1, null],
-      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, null], [11, 'wood_paneling', 1.0, 0, null],
+      [5, 'terrazzo', 0.5, 1, () => variant.lessThan(0.5)], [5, 'terrazzo', 0.32, 1, () => variant.greaterThan(0.5).and(variant.lessThan(1.5))], [10, 'brick_painted', 1.2, 1, () => variant.lessThan(1.5)], [10, 'plaster_painted', 1.2, 0, () => variant.greaterThan(1.5)], [11, 'wood_paneling', 1.0, 0, null],
       [14, 'leather_worn', 0.2, 0, null], [22, 'carpet_patterned_or_plain', 0.6, 0, null], [23, 'concrete_floor_grimy', 2.0, 1, null],
       [24, 'fabric_upholstery', 0.3, 0, () => variant.lessThan(1.5)], [24, 'fur_or_fleece', 0.34, 0, () => variant.greaterThan(1.5)],
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],

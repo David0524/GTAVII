@@ -43,6 +43,7 @@ export const M = {
   subway: m('#e0d9c8', Pat.SubwayTile, 0, 0.45),
   brick: m('#7a3b2c', Pat.Brick, 0, 0.5),
   brickPainted: m('#b9ab8c', Pat.Brick, 1, 0.5),
+  ashlar: m('#b8a688', Pat.Brick, 2, 0.4),   // dressed stone blocks 1.2 x 0.6 m (Grand Central's cast Caen stone)
   paneling: m('#5b3e26', Pat.Paneling, 0, 0.3),
   panelingLight: m('#8a6a44', Pat.Paneling, 1, 0.3),
   marble: m('#cfc3ad', Pat.Terrazzo, 2, 0.25),
