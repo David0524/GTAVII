@@ -236,6 +236,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number) {
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
     } else if (i % 3 !== 2) {
+      // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
+      const row = i % 4, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
+      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
+      k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null;
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       const pal: [number, number, number][] = [[0.32, 0.07, 0.05], [0.08, 0.2, 0.12], [0.09, 0.1, 0.2], [0.35, 0.22, 0.05]];

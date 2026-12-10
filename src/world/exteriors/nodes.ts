@@ -135,6 +135,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
 
+  if (def.kind === 'lettering' && maps) {
+    const t: N = texture(maps.albedo, uv());
+    const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
+    lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
+    lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = float(def.roughness ?? 0.35); lm.metalnessNode = float(def.metalness ?? 0.6);
+    lm.emissiveNode = t.rgb.mul(ctx.lampE);
+    return lm;
+  }
+
   if (def.kind === 'awning') {
     const stripe: N = step(0.5, fract(uv().x.div(0.32)));
     const under: N = step(0.5, normalWorld.y.negate()); // underside darker (shaded canvas)

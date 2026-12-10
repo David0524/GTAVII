@@ -76,9 +76,9 @@ async function install(id: string) {
     g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
     g.setIndex(new THREE.BufferAttribute(a.index, 1));
     g.computeBoundingSphere();
-    const maps = def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
+    const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
     const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn });
-    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak'].includes(key); if (key === 'streak') mesh.renderOrder = 3; mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak', 'lettering'].includes(key); if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
     group.add(mesh);
   }
   T.scene.add(group);
