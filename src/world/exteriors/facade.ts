@@ -559,6 +559,17 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const X0 = x0, X1 = streetE ? x1 - ins : x1, Z0 = streetN ? z0 + ins : z0, Z1 = z1;
     k.grime = 0.8; k.worldPoly('roof', [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]);
   }
+  // shadow proxy (engine casts from this instead of the detailed meshes): each face as one wall quad up to the cornice
+  // top, the cornice as one slab with its projection, the mansard as a sloped quad; a few tris per face
+  for (const face of spec.faces) {
+    const { fr, L } = frameFor(face, oy); k.f = fr;
+    const top = face.kind === 'party' ? spec.roofH : yc;
+    k.grime = 1; k.wall('shadow', 0, L, face.kind === 'party' ? (face.from ?? 0) : -0.5, top, -0.05);
+    if (face.kind !== 'party') {
+      k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, -0.05, spec.cornice.proj, ['back', 'left', 'right']);
+      if (spec.mansard) k.strip('shadow', [[0, yc, 0], [L, yc, 0]], [[face.hipA ? spec.mansard.inset : 0, yc + spec.mansard.h, -spec.mansard.inset], [face.hipB ? L - spec.mansard.inset : L, yc + spec.mansard.h, -spec.mansard.inset]]);
+    }
+  }
   if (spec.roof) {
     const yt = oy + yc, r = spec.roof;
     k.grime = 0.8; k.worldPoly('roof', r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]);

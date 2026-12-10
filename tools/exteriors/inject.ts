@@ -103,7 +103,8 @@ async function install(id: string, lod: 0 | 1 | 2 = 0, clearGlass = false) {
     g.computeBoundingSphere();
     const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
     const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn, simpleGlass: lod === 2 });
-    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak', 'lettering'].includes(key); if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
+    if (key === 'shadow') { (m as any).colorWrite = false; (m as any).depthWrite = false; }
+    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = key === 'shadow' || key === 'iron'; // the proxy casts for the masonry; fire-escape ironwork keeps its own shadow if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
     group.add(mesh);
   }
   T.scene.add(group);
