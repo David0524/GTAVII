@@ -347,11 +347,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Gameplay's shared `Rng(0x1974)` is fixed.
   - The numbers-game seed comes from `Math.random`.
   - Logic steps on the real frame time, so two runs with the same seed still diverge (2 fps headless vs 60 fps).
-- **Ask (main.ts, three lines):**
+- **Ask (main.ts, three lines; approved by oversight 2026-12-10, low priority behind the Mayhew reset and the Kokoro run):**
   - `const seed = Number(params.get('seed') ?? 1974) >>> 0;`
   - Pass it to `sim.start({ seed, … })` and `new Gameplay({ seed, … })`, which seeds its Rng and the economy.
   - Expose `window.__T74.seed = seed`.
-- **Optional, `?fixedStep=1`:**
+- **Optional, `?fixedStep=1` (bot and test runs only; real play stays on frame time, per oversight):**
   - Logic (sim, gameplay, missions) steps at a fixed 1/30 s, accumulated from frame time. Rendering stays per-frame.
   - Expose `__T74.fixedStep = true`.
   - Without it, a seed reproduces spawns and rolls but not timing.
