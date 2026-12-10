@@ -15,6 +15,7 @@ import type { Appearance } from '../body/appearance';
 
 const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 
+const CAP_NAPE = typeof location !== 'undefined' && location.search.includes('capnape');
 const OLD_CAP = typeof location !== 'undefined' && location.search.includes('oldcap');
 interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: number) => number; density: (w: number) => number; freq: number; clump: 0 | 2; brow: boolean }
 
@@ -47,7 +48,12 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   // strand noise breaks that ramp up: a soft, ragged hairline instead of a drawn line (oversight, board 111b) (?oldcap)
   if (cap) specs.splice(0, specs.length, { w: h.hair, layers: 1, thick: () => 0.0024, density: OLD_CAP ? (w) => Math.min(1.2, w * 3) : (w) => 1.15 * Math.min(1, Math.max(0, (w - 0.08) / 0.85)) ** 1.4, freq: 1800, clump: 0, brow: false });
   const grey0 = [0.72, 0.7, 0.67].map((c) => c ** 2.2 / 0.72 ** 1.2);
-  const col = cap ? lin(app.hair.color).map((c, i) => (c + (grey0[i] - c) * app.hair.grey) * (OLD_CAP ? 0.45 : 0.8)) : lin(app.hair.color), tip = cap ? col : col.map((c) => Math.min(1, c * 1.25 + 0.02));
+  // the cap in the hair's apparent colour: dark hair reads lighter than its albedo through the cards' sheen, and the matte cap
+  // in its shadow colour showed through card gaps as black blotches (Mei-lin's crown: cap 5 against hair 26 sRGB median,
+  // board 114). x4 for near-black hair easing to x0.8 for brown (?oldcap: x0.45)
+  const hl0 = lin(app.hair.color), hlum = (hl0[0] * 0.2126 + hl0[1] * 0.7152 + hl0[2] * 0.0722) * (1 - app.hair.grey) + 0.4 * app.hair.grey;
+  const capK = OLD_CAP ? 0.45 : 0.8 + 3.2 * (1 - Math.min(1, Math.max(0, (hlum - 0.003) / 0.027)));
+  const col = cap ? hl0.map((c, i) => (c + (grey0[i] - c) * app.hair.grey) * capK) : hl0, tip = cap ? col : col.map((c) => Math.min(1, c * 1.25 + 0.02));
   const hc = lm.Head;
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
   for (const sp of specs) {
@@ -74,7 +80,10 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
         else out.UV.push(Math.atan2(x - hc[0], z - hc[2]) * 0.09 * fit.s, (hc[1] + 0.09 - y) * fit.s);
         // the cap at layer 0.03: out of the root-shell darkening (another ×0.55: at 0.45 × 0.55 the cap was a dark helmet
         // band under grey hair, and showed as dark blotches through the gaps of the hair on top)
-        out.M0.push(cap ? (OLD_CAP ? 0 : 0.03) : hl, sp.density(w), sp.freq, sp.brow ? 0.1 : app.hair.texture);
+        // the cap stops above the nape: below the ears at the back it showed under the hair shell's edge as a blunt strip
+        // (Odessa's white nape, board 114); the shell and the scalp carry the hairline there (?capnape to keep it)
+        const napeF = cap && !CAP_NAPE && z < hc[2] - 0.01 ? Math.min(1, Math.max(0, (y - (eyeY - 0.075)) / 0.045)) : 1;
+        out.M0.push(cap ? (OLD_CAP ? 0 : 0.03) : hl, sp.density(w) * napeF, sp.freq, sp.brow ? 0.1 : app.hair.texture);
         out.M1.push(KIND.hair, 0, cap ? 0 : app.hair.grey, sp.clump);
       }
       for (const k of tri) out.I.push(base + at.get(k)!);
