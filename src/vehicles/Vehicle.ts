@@ -74,6 +74,11 @@ export interface VehicleInit {
   save?: VehicleSave;
   /** Start with the engine running (default true; parked traffic should pass false). */
   running?: boolean;
+  /**
+   * Shader warm-up only: the asset's damage morphs are not baked (nor held); call useMorphProxies() so the panels
+   * draw with the morphed programs anyway. Never drive or damage such a car.
+   */
+  warm?: boolean;
 }
 
 /** LOD switch distances (m) per quality. */
@@ -266,7 +271,8 @@ export class Vehicle implements Lightable {
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
-    holdAsset(asset); // physics cars can be damaged: their panels get the zone morphs (baked once per asset, freed with the last car)
+    this.holdsAsset = !init.warm;
+    if (this.holdsAsset) holdAsset(asset); // physics cars can be damaged: their panels get the zone morphs (baked once per asset, freed with the last car)
     const save = init.save;
     this.id = save?.id ?? init.id ?? `veh${nextId++}`;
     this.modelId = spec.id;
@@ -978,9 +984,10 @@ export class Vehicle implements Lightable {
   }
 
   private refreshDamage(silent = false) {
-    const infl = this.bodyMesh.morphTargetInfluences!;
+    // (a warm-up car's panels have no morphs until useMorphProxies)
+    const infl = this.bodyMesh.morphTargetInfluences;
     const look = (z: Zone) => Math.max(0, this.zones[z] - this.poleRelief[z]);
-    ZONES.forEach((z, i) => { infl[i] = look(z); });
+    if (infl) ZONES.forEach((z, i) => { infl[i] = look(z); });
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
     if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = look(z); });
     for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = look(z); }); }
@@ -1625,6 +1632,14 @@ export class Vehicle implements Lightable {
   private hornBadge: { tex: THREE.Texture; mat: THREE.Material; geo: THREE.BufferGeometry } | null = null;
 
   // ============================================================ detachable parts (hood, bumpers)
+  private holdsAsset = false;
+  /** Warm-up only (VehicleInit.warm): every damage-morphed panel drawn with a stand-in of its layout (morphProxy). */
+  useMorphProxies(proxy: (g: THREE.BufferGeometry) => THREE.BufferGeometry) {
+    // every mesh drawing one of the asset's morphed panels (body, hood, bumpers, doors, deck lid), wherever it hangs
+    const l = this.asset.lod0;
+    const panels = new Set([l.body, l.hood, l.bumperF, l.bumperR, l.trunkLid?.geo, ...l.doors.map((d) => d.geo)].filter(Boolean));
+    this.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && panels.has(m.geometry)) { m.geometry = proxy(m.geometry); m.updateMorphTargets(); } });
+  }
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
   private doors: { name: string; side: 1 | -1; z0: number; z1: number; pivot: THREE.Group; angle: number; vel: number; target: number }[] = [];
@@ -2053,7 +2068,7 @@ export class Vehicle implements Lightable {
     // graphs and bindings), then let go of the shared asset and hero meshes
     this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
     this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
-    const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } releaseAsset(this.asset); };
+    const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } if (this.holdsAsset) { this.holdsAsset = false; releaseAsset(this.asset); } };
     if (keepGpu) { releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();

@@ -74,6 +74,31 @@ export function padForSharedMorphs(g: THREE.BufferGeometry, min = MORPH_MIN_VERT
   }
 }
 
+const proxies = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
+/**
+ * A stand-in for a morphed panel, for shader warm-up: the panel's own attributes, index and groups (shared, not
+ * copied; padded to MORPH_MIN_VERTS as the bake pads) with four zero morph targets (relative positions and normals).
+ * It draws with exactly the baked panel's programs without the bake's maths. One per source geometry.
+ */
+export function morphProxy(src: THREE.BufferGeometry): THREE.BufferGeometry {
+  let g = proxies.get(src);
+  if (g) return g;
+  g = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(src.attributes)) g.setAttribute(n, a);
+  g.setIndex(src.index);
+  for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
+  padForSharedMorphs(g); // replaces short attributes with padded copies; the source keeps its own
+  const N = (g.getAttribute('position') as THREE.BufferAttribute).count;
+  const zero = () => Array.from(ZONES, () => new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  g.morphAttributes.position = zero(); g.morphAttributes.normal = zero(); g.morphTargetsRelative = true;
+  if (src.boundingSphere) g.boundingSphere = src.boundingSphere.clone();
+  if (src.boundingBox) g.boundingBox = src.boundingBox.clone();
+  proxies.set(src, g);
+  return g;
+}
+/** Free the warm-up's stand-ins (their GPU copies and zero morphs). */
+export function disposeMorphProxies() { for (const g of proxies.values()) g.dispose(); proxies.clear(); }
+
 /** Bake the four zone morph targets (relative positions + normals) into a geometry. */
 export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: number) {
   const it = damageMorphSteps(g, e, seed);

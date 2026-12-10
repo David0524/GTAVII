@@ -16,6 +16,7 @@ import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
 import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
+import { morphProxy, disposeMorphProxies } from './gen/morphs';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -111,9 +112,13 @@ export interface VehicleFactory {
    *   Call after every other light that stays (CarLightPool) is in the scene.
    * - With the factory's renderer, also renders the cars once into a 4x4 target under a shadow-casting sun (cheap
    *   colour override), which links the shadow-pass programs compileAsync does not reach.
-   * dispose() frees the warm cars' physics but keeps their materials: three destroys a program with its last material.
+   * dispose() pins the pipelines linked since it began, then frees everything it built.
+   * - No damage morphs are baked: the warm cars draw their panels with shared zero-morph stand-ins of the same layout
+   *   (morphProxy), so the programs are the morphed ones at no bake cost.
+   * - `signal` (the engine's provider ctx.signal): checked between steps; once aborted (the pass drew or gave up on
+   *   us) the room is freed at once and nothing else runs.
    */
-  warmup(group: THREE.Object3D, opts?: { scene?: THREE.Object3D; shadows?: boolean }): Promise<() => void>;
+  warmup(group: THREE.Object3D, opts?: { scene?: THREE.Object3D; shadows?: boolean; signal?: AbortSignal }): Promise<() => void>;
   /**
    * Prepare the car a spawn is about to ask for (the player's enter candidate: the parked or traffic car they stand
    * next to). Call once per frame with the same arguments spawn() will get; the car is built at once (body off,
@@ -138,11 +143,19 @@ function pipelineCache(r?: THREE.Renderer): Map<string, PinnablePipeline> | unde
 /** Models whose hero mesh the warm-up shows (a sedan's cabin set; a cab's partition glass and meter). */
 const HERO_WARM = ['butterfly', 'bancroft_cab'];
 /** The warm-up's variant of the i-th model: metallic and flat paint alternate across the roster. */
-function warmVariant(m: (typeof MODELS)[number], i: number) {
-  for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) return k;
+function warmVariant(m: (typeof MODELS)[number], i: number, metallic = i % 2 === 0) {
+  for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === metallic) return k;
   return 0;
 }
+/** A variant of the other paint on the same geometry (one asset: a second asset would stay cached, ~0.7 MB). */
+function otherPaint(m: (typeof MODELS)[number], k0: number) {
+  const a = variantOf(m, k0);
+  for (let k = 0; k < 48; k++) { const v = variantOf(m, k); if (v.metallic !== a.metallic && v.vinyl === a.vinyl && v.whitewall === a.whitewall && v.wheelStyle === a.wheelStyle) return k; }
+  for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic !== a.metallic) return k;
+  return k0;
+}
 const WARM_KEEP: unknown[] = [];
+const PASSENGER = new Set<string>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   const q = opts.quality;
@@ -196,22 +209,39 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       // run, past the engine's 6 s provider cap, so none of the car classes were drawn
       const THREE_ = THREE, R = RAPIER;
       const world = new R.World({ x: 0, y: -9.81, z: 0 });
-      const cars: Vehicle[] = [], bikes: TwoWheeler[] = [];
+      const cars: Vehicle[] = [], bikes: TwoWheeler[] = [], statics: ReturnType<typeof createStaticCar>[] = [];
       const room = new THREE_.Group(); room.name = 'vehicle-warmup'; group.add(room);
-      const heroes: { c: Vehicle; p: Promise<boolean> }[] = [];
-      MODELS.forEach((m, i) => {
+      let freed = false;
+      const free = () => {
+        if (freed) return; freed = true;
+        for (const c of cars) c.dispose();
+        for (const b of bikes) b.dispose();
+        for (const sc of statics) sc.dispose();
+        room.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
+        room.removeFromParent();
+        disposeMorphProxies();
+        releaseIdleAssets();
+        world.free();
+        // the disposer may outlive the pass (whoever called warmup keeps it): it must not keep the cars
+        cars.length = 0; bikes.length = 0; statics.length = 0;
+      };
+      // the engine's pass drew or gave up on us: stop here, free what was built (PERF Low: the rest ran in play)
+      const aborted = () => { if (!wo.signal?.aborted) return false; free(); return true; };
+      const breath = () => new Promise<void>((r) => setTimeout(r, 0));
+      if (aborted()) return () => undefined;
+      for (const [i, m] of MODELS.entries()) {
         // alternate metallic and flat paint across the roster so both paint programs are covered
-        const vi = warmVariant(m, i);
         try {
-          const c = this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi);
-          cars.push(c);
-          // start its hero mesh in the worker now; it builds while the rest of the room spawns
-          if (HERO_WARM.includes(m.id)) heroes.push({ c, p: c.prefetchHero().then(() => true, () => false) });
+          cars.push(make(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, warmVariant(m, i), { warm: true }));
+          // passenger cars (the cabin material set: most of the street) get the other paint too, so flake and solid
+          // are both linked whichever model shows first
+          if (PASSENGER.has(m.cls)) cars.push(make(world, room, m.id, { x: (i % 6) * 7 + 3.5, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, otherPaint(m, warmVariant(m, i)), { warm: true }));
         } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
-      });
+        if (i % 4 === 3) { await breath(); if (aborted()) return () => undefined; }
+      }
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
       // targets, see-through glass); one per model the parked classes resolve to, both paints
-      const statics: ReturnType<typeof createStaticCar>[] = [], staticIds = new Set<string>();
+      const staticIds = new Set<string>();
       for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
         try { staticIds.add(this.resolve(vc, k).modelId); } catch { /* class not on this roster */ }
       }
@@ -220,6 +250,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         try { statics.push(createStaticCar(room, id, { x: 50 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: warmVariant(m, i), quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
       });
       BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
+      await breath(); if (aborted()) return () => undefined;
       // one car with every damage look on (smashed glass, lamps, shards, scuffs, holes, smoke)
       const hurt = cars[0];
       if (hurt) {
@@ -228,6 +259,11 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
           for (let k = 0; k < 3; k++) hurt.applyHit({ point: hurt.object.localToWorld(new THREE_.Vector3(0.8, 0.9, -1 + k)), normal: new THREE_.Vector3(1, 0, 0), type: 'bullet', source: 'warmup' });
         } catch (e) { console.warn('[vehicles] warmup damage', e); }
       }
+      // hero detail where the worker already has it (prefetched when the factory was made; never waited for here):
+      // the hero body carries the cabin parts on the morphed mesh, other programs than LOD0's cabin
+      for (const c of cars) if (HERO_WARM.includes(c.modelId)) { try { c.setHero(true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
+      // panels: zero-morph stand-ins (after the damage and hero swaps, which set their own geometries)
+      for (const c of cars) if (!c.isHero) c.useMorphProxies(morphProxy);
       shardsFor(room); // the glass-shard and chrome-chip pools
       // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled
       room.traverse((o) => {
@@ -247,16 +283,6 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
           m.name = `veh-anon${x.map ? '-map' : ''}${x.emissiveMap ? '-em' : ''}${m.transparent ? '-tr' : ''}${m.polygonOffset ? '-po' : ''}${x.colorNode ? '-cn' : ''}${x.normalNode ? '-nn' : ''}${x.emissiveNode ? '-en' : ''}${x.roughnessNode ? '-rn' : ''}${x.positionNode ? '-pn' : ''}${m.blending === 2 ? '-add' : ''}`;
         }
       });
-      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
-      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
-      // their worker meshes land (prefetched when the factory was made), waiting at most 3 s; the rest of the room is
-      // already switched on, so if the engine's 6 s cap draws before this resolves it still gets every LOD0 class.
-      if (heroes.length) {
-        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
-        for (const h of heroes) {
-          try { if (h.c.setHero(true)) h.c.object.traverse((o) => { o.visible = true; o.frustumCulled = false; }); } catch (e) { console.warn('[vehicles] warmup hero', e); }
-        }
-      }
       room.updateMatrixWorld(true);
       // shadow pass: render once under a shadow-casting sun with a cheap colour override
       const r = opts.renderer as (THREE.Renderer & { shadowMap: { enabled: boolean } }) | undefined;
@@ -276,25 +302,21 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         // kept, not disposed: freeing the shadow map or the target also freed the shadow programs just linked (~0.3 MB)
         WARM_KEEP.push(ws, rt, sun);
         ws.remove(room); group.add(room);
+        // once more with the room gone: the kept scene's render lists (and its shadow pass's) pointed at every warm
+        // object, which kept all the warm cars alive after dispose (~1 MB each on Low)
+        try { r.setRenderTarget(rt); r.render(ws, cam); } catch { /* the lists only */ }
+        r.setRenderTarget(prev);
       }
+      if (aborted()) return () => undefined;
       const dispose = () => {
         // Pin every pipeline linked since the warm-up began (ours and the engine's compileAsync of `group`). three
         // releases a pipeline the moment its last render object goes, and a geometry swap (hero promotion, dent copy,
         // LOD) disposes the old render object before making the new one: an unpinned pipeline was relinked right there.
         if (pipes) for (const [k, pl] of pipes) if (!before.has(k)) { pl.usedTimes++; if (pl.vertexProgram) pl.vertexProgram.usedTimes++; if (pl.fragmentProgram) pl.fragmentProgram.usedTimes++; }
-        // then free it all (the pipelines stay): every car and bike disposed in full, so the per-car geometries,
-        // materials and render objects go, and the shared assets' damage morphs are dropped unless a live car holds
-        // them (releaseAsset); anything left in the room (shard pools, effect sprites) loses its render objects too
-        for (const c of cars) c.dispose();
-        for (const b of bikes) b.dispose();
-        for (const sc of statics) sc.dispose();
-        room.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
-        releaseIdleAssets();
-        room.removeFromParent();
-        world.free();
+        free();
       };
       // the engine gave up on this provider (its cap) and already took the warm group away: free now, nothing to pin
-      if (!group.parent) { dispose(); return () => undefined; }
+      if (!group.parent) { free(); return () => undefined; }
       return dispose;
     },
     preload(ids) {
