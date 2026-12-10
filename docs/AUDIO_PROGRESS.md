@@ -1345,7 +1345,8 @@ Hero recipes keyed by the cell ids interiors uses; the engine passes them.
 - **`interior.mad_toy_center`, the lobby of 200 Fifth.** Terrazzo heels that ring, both elevator banks' chimes and doors, a guard's murmur, the door. Reverb `toy_lobby` (terrazzo, marble, bronze).
 - **`interior.mad_prow_cigar`, the cigar store in the Flatiron's prow.** The fan, one voice at the counter, the register, the bell on the door, magazines. Reverb `cigar_store` (a narrow wedge lined with cases and stock: dead).
 - **`tools/audio/slice-rooms-check.ts`:**
-  - Mid-band T30 of a key tick in the room: cigar store 0.12 s, telegraph office 0.69 s, Toy Center lobby 1.85 s.
+  - Mid-band T30 of a key tick in the room: cigar store 0.45 s, telegraph office 1.09 s, Toy Center lobby 2.32 s.
+  - Retuned after interiors gave the real rooms. A first pass at 0.12 / 0.69 / 1.85 s was drier than Sabine allows for these volumes and materials, even furnished. Targets and estimates are in `canyon.ts`.
   - The teleprinter prints 172 characters in 2 messages per minute.
   - Writes `shots/audio/madison_interiors.ogg`.
 - **New offline-harness event `room:<family>`:** a one-shot in the listener's room, the way room tone plays them. Harness one-shots are otherwise treated as outdoor sources heard from inside, so they don't measure a room.

@@ -1,8 +1,8 @@
 /**
  * The Madison Square slice interiors (interiors' gen/heroes/madison.ts), measured in the offline harness:
  *  A. Tails: one typewriter-key tick 3 m off in the room (a few ms: the tail is the room's), rendered alone; mid-band
- *     T30 (500 Hz-2 kHz, Schroeder -15..-45 dB x2, past the tick's direct sound). The prow cigar store is dead (< 0.6 s), the telegraph office a
- *     tall plaster room (0.6-1.6 s), the Toy Center's terrazzo lobby rings longest (> 1.4 s and > the telegraph office).
+ *     T30 (500 Hz-2 kHz, Schroeder -15..-45 dB x2, past the tick's direct sound), against Sabine estimates of interiors'
+ *     real rooms, furnished: the cigar store 0.3-0.7 s, the telegraph office 0.8-1.6 s, the Toy Center lobby 1.8-3 s.
  *  B. The telegraph office's teleprinter in 60 s: it prints (>= 100 characters), in messages, with carriage returns.
  *  C. Each room's signature, counted in 60 s: the counter bell / elevator chime / register and door bell.
  * Writes shots/audio/madison_interiors.ogg (+ key): 14 s of each room at 3 p.m.
@@ -43,8 +43,9 @@ async function main() {
   console.log('A. the rooms\' tails (a key tick 3 m off in the room, alone)');
   const T: Record<string, number> = {};
   for (const [name, id, kind] of ROOMS) { const r = await render({ interior: kind, interiorId: id, only: '^ui', events: [{ t: 2, play: 'room:ui.move', offset: [3, 0], params: {} }] }, 6); T[name] = t30(r.L, r.R, r.sr, 2.02); console.log(`  ${name.padEnd(18)} T30 ${T[name].toFixed(2)} s`); }
-  if (!(T['prow cigar store'] < 0.5)) fail('the cigar store is not dead (< 0.5 s)'); if (!(T['telegraph office'] >= 0.6 && T['telegraph office'] <= 1.6)) fail('telegraph office tail out of 0.6-1.6 s');
-  if (!(T['Toy Center lobby'] >= 1.3 && T['Toy Center lobby'] > T['telegraph office'] && T['telegraph office'] > T['prow cigar store'])) fail('tails out of order (Toy Center >= 1.3 s > telegraph > cigar)');
+  // Targets from interiors' real rooms by Sabine, furnished (see canyon.ts): cigar 0.3-0.7, telegraph 0.8-1.6, Toy Center 1.8-3 s.
+  if (!(T['prow cigar store'] >= 0.3 && T['prow cigar store'] <= 0.7)) fail('cigar store tail out of 0.3-0.7 s'); if (!(T['telegraph office'] >= 0.8 && T['telegraph office'] <= 1.6)) fail('telegraph office tail out of 0.8-1.6 s');
+  if (!(T['Toy Center lobby'] >= 1.8 && T['Toy Center lobby'] <= 3 && T['Toy Center lobby'] > T['telegraph office'] && T['telegraph office'] > T['prow cigar store'])) fail('tails out of order or range (Toy Center 1.8-3 s > telegraph > cigar)');
   console.log('B. the teleprinter (60 s in the telegraph office)');
   { const r = await render({ interior: 'office', interiorId: 'interior.mad_telegraph' }, 60); const s = r.stats.roomTone ?? {}; console.log(`  ${s.tpChars} characters, ${s.tpReturns} carriage returns, ${s.tpMessages} message ends`);
     if (!(s.tpChars >= 100 && s.tpReturns >= 1 && s.tpMessages >= 1)) fail('the teleprinter does not print in messages'); }

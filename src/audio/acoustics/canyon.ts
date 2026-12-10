@@ -112,12 +112,15 @@ export const INTERIORS: Record<string, { rt60: number; damp: number; size: numbe
   tenement: { rt60: 0.9, damp: 0.35, size: 0.5, predelay: 0.005, wet: 0.3, walls: 2.5, flutter: 0.4 },
   office: { rt60: 0.6, damp: 0.5, size: 0.6, predelay: 0.008, wet: 0.22, walls: 4, flutter: 0.1 },
   office_lobby: { rt60: 1.6, damp: 0.2, size: 1.0, predelay: 0.014, wet: 0.42, walls: 7, flutter: 0.3 }, // marble
-  /** 186 Fifth's telegraph office: a tall 1884 room, plaster ceiling, a counter and grilles across it. */
-  telegraph: { rt60: 1.0, damp: 0.4, size: 0.8, predelay: 0.01, wet: 0.3, walls: 5, flutter: 0.15 },
-  /** 200 Fifth's lobby (the Toy Center): terrazzo floor, marble walls, bronze: a hall where heels ring. */
-  toy_lobby: { rt60: 2.2, damp: 0.18, size: 1.2, predelay: 0.018, wet: 0.46, walls: 8, flutter: 0.35 },
-  /** The prow cigar store: a narrow wedge lined with glass cases and stock, people at the counter: barely any tail. */
-  cigar_store: { rt60: 0.3, damp: 0.65, size: 0.35, predelay: 0.003, wet: 0.14, walls: 2, flutter: 0.05 },
+  /** 186 Fifth's telegraph office (interiors: 8.7 x 11.7 x 4.4 m; terrazzo, plaster over an oak dado, the counter, plate
+   *  glass on two sides). Sabine ~2-3 s empty; furnished and peopled, measured mid-band T30 1.1 s (slice-rooms-check). */
+  telegraph: { rt60: 1.6, damp: 0.4, size: 0.8, predelay: 0.01, wet: 0.3, walls: 5, flutter: 0.15 },
+  /** 200 Fifth's lobby, the Toy Center (10.8 x 18 x 5 m; terrazzo, limestone over a marble base, bronze, a glass front):
+   *  Sabine 3 s+ empty, a hall where heels ring; measured T30 2.3 s. */
+  toy_lobby: { rt60: 2.75, damp: 0.18, size: 1.2, predelay: 0.018, wet: 0.46, walls: 8, flutter: 0.35 },
+  /** The prow cigar store (a 6.5 m wedge, 5.2 m to 2 m wide, 5.2 m tin ceiling, hex tile, glass flanks; the walls racked
+   *  with boxes, which soak it up): Sabine ~0.5-0.7 s; measured T30 0.45 s. */
+  cigar_store: { rt60: 0.8, damp: 0.55, size: 0.45, predelay: 0.003, wet: 0.14, walls: 2, flutter: 0.05 },
   hotel_lobby: { rt60: 1.2, damp: 0.35, size: 0.9, predelay: 0.012, wet: 0.34, walls: 6, flutter: 0.2 },
   apartment_lobby: { rt60: 1.1, damp: 0.3, size: 0.6, predelay: 0.008, wet: 0.36, walls: 3.5, flutter: 0.35 },
   church: { rt60: 3.2, damp: 0.3, size: 2.0, predelay: 0.035, wet: 0.5, walls: 14, flutter: 0.05 },
