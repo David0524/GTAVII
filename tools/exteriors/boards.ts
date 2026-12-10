@@ -1,5 +1,6 @@
 /** Exteriors board cameras (world metres; y is height above the ground: boards pass camrel=1). */
-export interface Board { title: string; building: string; from: number[]; to: number[]; times: string[]; extra?: Record<string, string>; ref?: string; refCaption?: string; weather?: Record<string, string>; /** other hero groups in view, installed too */ alsoInstall?: string[] }
+export interface Board { title: string; building: string; from: number[]; to: number[]; times: string[]; extra?: Record<string, string>; ref?: string; refCaption?: string; weather?: Record<string, string>; /** other hero groups in view, installed too */ alsoInstall?: string[];
+  /** clear glass over interiors' units (only meaningful in a build that has interiors' slice units) */ clearGlass?: boolean }
 export const BOARDS: Record<string, Board> = {
   /** Board 1: the Western Union Building (186 Fifth Ave, SW corner of 5th & 23rd) from across 23rd St, street level. */
   wu_facade: {
@@ -35,5 +36,12 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [-13, 1.7, -190], to: [0, 34, -12], alsoInstall: ['wu186', 'f200'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, Aug 1973 (NARA). Not this building',
+  },
+  /** Board 1c (with interiors): the telegraph office through the Fifth Ave door bay, clear glass. Shoot it from a build
+   *  that has interiors' slice units (their branch merged locally); on this branch alone the glass shows an empty shell. */
+  wu_telegraph: {
+    title: 'Board 1c: 186 Fifth, the telegraph office through the Fifth Ave front (with interiors). LOW | HIGH | ULTRA',
+    building: 'wu186', from: [-23.5, 1.6, -25.5], to: [-33.5, 2.6, -13.5], times: ['15:00', '22:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
   },
 };

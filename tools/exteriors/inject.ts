@@ -59,7 +59,7 @@ function collapseShell(T: any, rects: Rect[], topY: number, detailRects: Rect[])
   return { maxY, minY, collapsed, detailHidden, ys: [...new Set(ys)].sort((a, b) => a - b) };
 }
 
-async function install(id: string, lod: 0 | 1 | 2 = 0) {
+async function install(id: string, lod: 0 | 1 | 2 = 0, clearGlass = false) {
   const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL;
   const spec = HERO_BUILDINGS[id]; if (!spec) throw new Error(`no hero building ${id}`);
   const t0 = performance.now();
@@ -72,7 +72,7 @@ async function install(id: string, lod: 0 | 1 | 2 = 0) {
   if (!Number.isFinite(maxY)) throw new Error(`${id}: shell not streamed`);
   const oy = maxY - SHELL_HEIGHT[id] + 0.15; // road + sidewalk kerb height
   // a group (e.g. the Flatiron tower + its prow shop) shares the collapse and the base height; meshes are merged per material
-  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod, bays: (f: number) => { try { return (sliceBays as (h: string, f: number) => any)(pid, f) ?? null; } catch { return null; } }, clearGlass: false }));
+  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod, bays: (f: number) => { try { return (sliceBays as (h: string, f: number) => any)(pid, f) ?? null; } catch { return null; } }, clearGlass }));
   const holes = parts.reduce((a, p) => a + p.holes, 0);
   const st = parts.reduce((a, p) => { const s2 = p.kit.stats(); return { tris: a.tris + s2.tris, verts: a.verts + s2.verts, materials: Math.max(a.materials, s2.materials) }; }, { tris: 0, verts: 0, materials: 0 });
   const arrays: Record<string, any> = {};

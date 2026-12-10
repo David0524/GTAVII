@@ -64,7 +64,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
     const lodN = q.quality === 'ultra' ? 0 : q.quality === 'high' ? 1 : 2;
-    heroStats = await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); return { ...r, road }; })()`);
+    heroStats = await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); return { ...r, road }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());
