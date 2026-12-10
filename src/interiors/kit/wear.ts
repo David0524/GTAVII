@@ -167,6 +167,8 @@ function floorSpot(k: Kit, cell: number, b: Box6, w: number, d: number, tries = 
     if (b[3] - b[0] < w + 0.6 || b[5] - b[2] < d + 0.6) return null;
     const x = r.range(b[0] + w / 2 + 0.3, b[3] - w / 2 - 0.3), z = r.range(b[2] + d / 2 + 0.3, b[5] - d / 2 - 0.3);
     const q = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 };
+    const rr = Math.hypot(w, d) / 2;   // never in a street door's path (doorway rule): the footprint's circle against the leaf's corridor
+    if (k.doors.some((dd) => { if (!dd.street) return false; const ux = Math.cos(dd.yaw), uz = -Math.sin(dd.yaw), mx = dd.hinge[0] + ux * dd.w / 2, mz = dd.hinge[2] + uz * dd.w / 2, dx = x - mx, dz = z - mz; return Math.abs(dx * ux + dz * uz) < dd.w / 2 + 0.35 + rr && Math.abs(-dx * uz + dz * ux) < 1.3 + rr; })) continue;
     if (free(k, cell, fy, q, 0.6)) { k.occluders.push([q.x0, fy, q.z0, q.x1, fy + 0.2, q.z1]); return { x, z, yaw: r.range(0, Math.PI * 2) }; }
   }
   return null;
