@@ -1,0 +1,1449 @@
+{
+ "totalMB": 744,
+ "arrayBuffersMB": 605.7,
+ "unattributedMB": 626.6,
+ "streams": {
+  "scene": 61.50000000000001,
+  "engine": 15.599999999999998,
+  "characters": 17.900000000000002,
+  "interiors": 5.7,
+  "audio": 6.8,
+  "sim": 6.3,
+  "ui": 1.5000000000000002,
+  "gameplay": 1.1,
+  "vehicles": 0.2,
+  "narrative": 0
+ },
+ "owners": [
+  {
+   "owner": "scene · (concatenated string)",
+   "mb": 23.5,
+   "arrayBuffersMB": 22.7
+  },
+  {
+   "owner": "scene · hairNear",
+   "mb": 22.1,
+   "arrayBuffersMB": 22.1
+  },
+  {
+   "owner": "engine · Physics (src/physics/Physics.ts)",
+   "mb": 9.1,
+   "arrayBuffersMB": 8.8
+  },
+  {
+   "owner": "characters · AnimLibrary (src/characters/anim/AnimLibrary.ts)",
+   "mb": 7.1,
+   "arrayBuffersMB": 7
+  },
+  {
+   "owner": "characters · BodyModel (src/characters/body/BodyModel.ts)",
+   "mb": 6.6,
+   "arrayBuffersMB": 6.5
+  },
+  {
+   "owner": "interiors · Interiors (src/interiors/runtime/Interiors.ts)",
+   "mb": 5.7,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · crowd/(concatenated string)",
+   "mb": 5.7,
+   "arrayBuffersMB": 5.6
+  },
+  {
+   "owner": "audio · AcousticGeometry (src/audio/acoustics/geometry.ts)",
+   "mb": 4.2,
+   "arrayBuffersMB": 2.6
+  },
+  {
+   "owner": "scene · vehicle-traffic",
+   "mb": 3,
+   "arrayBuffersMB": 2.4
+  },
+  {
+   "owner": "characters · HeadLibrary (src/characters/heads/rocketbox.ts)",
+   "mb": 2.9,
+   "arrayBuffersMB": 2.8
+  },
+  {
+   "owner": "sim · Network (src/sim/network.ts)",
+   "mb": 2.9,
+   "arrayBuffersMB": 0.1
+  },
+  {
+   "owner": "engine · World (src/world/World.ts)",
+   "mb": 2.8,
+   "arrayBuffersMB": 2.2
+  },
+  {
+   "owner": "engine · Storefronts (src/world/Storefronts.ts)",
+   "mb": 2.5,
+   "arrayBuffersMB": 0.3
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_back",
+   "mb": 2,
+   "arrayBuffersMB": 1.9
+  },
+  {
+   "owner": "sim · Simulation (src/sim/index.ts)",
+   "mb": 1.9,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · world/chunk#",
+   "mb": 1.5,
+   "arrayBuffersMB": 0.3
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_gym",
+   "mb": 1.4,
+   "arrayBuffersMB": 1.3
+  },
+  {
+   "owner": "ui · RouteGraph (src/ui/map/Route.ts)",
+   "mb": 1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Ambience (src/audio/world/ambience.ts)",
+   "mb": 1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · AssetBank (src/audio/assets/bank.ts)",
+   "mb": 0.9,
+   "arrayBuffersMB": 0.8
+  },
+  {
+   "owner": "engine · StreetFurniture (src/world/StreetFurniture.ts)",
+   "mb": 0.9,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/(concatenated string)",
+   "mb": 0.8,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · warmup/(concatenated string)",
+   "mb": 0.8,
+   "arrayBuffersMB": 0.7
+  },
+  {
+   "owner": "characters · CrowdRenderer (src/characters/crowd/CrowdRenderer.ts)",
+   "mb": 0.7,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · FurnitureStream (src/gameplay/props/furniture.ts)",
+   "mb": 0.6,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Memory (src/sim/memory.ts)",
+   "mb": 0.6,
+   "arrayBuffersMB": 0.6
+  },
+  {
+   "owner": "audio · Dispatch (src/audio/world/dispatch.ts)",
+   "mb": 0.5,
+   "arrayBuffersMB": 0.5
+  },
+  {
+   "owner": "sim · AgentGrid (src/sim/network.ts)",
+   "mb": 0.4,
+   "arrayBuffersMB": 0.4
+  },
+  {
+   "owner": "sim · ParkedCars (src/sim/parked.ts)",
+   "mb": 0.3,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · SkinNodeMaterial (src/characters/render/skinLighting.ts)",
+   "mb": 0.3,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Gameplay (src/gameplay/index.ts)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · TrafficRenderer (src/vehicles/traffic.ts)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Parks (src/world/Parks.ts)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · crowd",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MiniMap (src/ui/map/MiniMap.ts)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Wildlife (src/sim/wildlife.ts)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · interiors/(concatenated string)",
+   "mb": 0.2,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · LoadingSkyline (src/ui/LoadingSkyline.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · Character (src/characters/Character.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · CoverSystem (src/gameplay/combat/cover.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MapModel (src/ui/map/MapModel.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · AerialMap (src/ui/map/AerialMap.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · MeleeSystem (src/gameplay/combat/melee.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · HealthSystem (src/gameplay/health/Health.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · vehicle-traffic/traffic-paint",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · hair",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · Pose (src/characters/anim/AnimLibrary.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0.1
+  },
+  {
+   "owner": "audio · Graph (src/audio/synth/live.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Footsteps (src/audio/world/footsteps.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · SkirtBones (src/characters/anim/SkirtBones.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0.1
+  },
+  {
+   "owner": "engine · SignalHeads (src/world/SignalHeads.ts)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · groundItems/(concatenated string)",
+   "mb": 0.1,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · VoiceManager (src/audio/core/voices.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "narrative · Places (src/mission/places.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · GameHud (src/ui/hud/GameHud.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Phones (src/gameplay/items/phone.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Landmarks (src/ui/map/landmarks.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/signPoles",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Cars (src/gameplay/cars/theft.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · HdriSky (src/render/HdriSky.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Closet (src/gameplay/items/clothing.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · VoiceLibrary (src/audio/dialogue/voiceLibrary.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · CinematicPlayer (src/cinematics/CinematicPlayer.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "narrative · MissionRuntime (src/mission/MissionRuntime.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Props (src/gameplay/props/props.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Voice (src/audio/core/voices.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · RadioSystem (src/audio/radio/radio.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/osmSignals",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · CachedCSM (src/render/CachedCSM.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · DialogueSystem (src/audio/dialogue/dialogue.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Shops (src/gameplay/items/shop.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Emitter (src/shared/uiEvents.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · CarLightPool (src/vehicles/lighting.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · AudioRuntime (src/audio/core/runtime.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · warmup/interiors_warmup",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · PauseHub (src/ui/screens/PauseHub.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Ownership (src/gameplay/cars/ownership.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Foreshadow (src/audio/world/foreshadow.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Arcade (src/gameplay/arcade/index.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · SettingsTab (src/ui/screens/SettingsTab.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · AudioSystem (src/audio/index.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · Vehicle (src/vehicles/Vehicle.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Outcomes (src/gameplay/outcomes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Police (src/gameplay/police/police.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · gunplay-fx/fx-glow",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MyCarsTab (src/ui/screens/CarScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Discovery (src/ui/map/Discovery.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Notebook (src/gameplay/meta/notebook.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/pedHousings",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/pedPoles",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · gunplay-fx/fx-tracers",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · ShuffleBags (src/audio/dialogue/shuffleBag.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · FireSystem (src/gameplay/props/fire.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · cinematics-actors",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/signalHousings",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/signBlades",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · lamp-spots",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · SessionRecorder (src/gameplay/tuning.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · gunplay-fx/fx-decals",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · vehicle-lights",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetLights",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · gunplay-fx/fx-dust",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · SettingsStore (src/settings/Settings.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · DriverAssist (src/vehicles/assist.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · HairNodeMaterial (src/characters/render/hairLighting.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · combatants/(concatenated string)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Driving (src/engine/Driving.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Input (src/input/Input.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · VehiclePhysics (src/vehicles/physics.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · Animator (src/characters/anim/Animator.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · BoxWorld (src/gameplay/core/boxworld.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · ArchetypeRegistry (src/characters/archetypes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · RecBlend (src/audio/world/recBlend.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MissionTitle (src/ui/hud/MissionTitle.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · garment.mh_delphine_dress",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_shop",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Witnesses (src/gameplay/police/witnesses.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Vendors (src/audio/world/vendors.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Explored (src/ui/map/Explored.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · TeachCards (src/ui/hud/Onboarding.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · VehicleAudio (src/audio/vehicles/vehicles.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · AreaResolver (src/sim/archetypes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_room_9F",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Atmosphere (src/world/Atmosphere.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · PlayerController (src/player/PlayerController.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · SaveManager (src/save/SaveManager.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_lobby",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_roof",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · ThirdPersonCamera (src/camera/ThirdPersonCamera.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Party (src/player/Party.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Registry (src/gameplay/items/registry.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · TimeKeeper (src/gameplay/time.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Teach (src/gameplay/meta/teach.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · CombatAI (src/gameplay/combat/ai.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/signalLens",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · garment.mh_teddy_shirtsleeves",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_ladder2",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Performance (src/cinematics/performance.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Timeline (src/cinematics/Timeline.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · combatants",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · warmup",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/callbox",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/mailbox",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/trash",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/payphone",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/newsstand",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/meter",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/hydrant",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · streetFurniture/busstop",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Scenarios (src/sim/scenarios.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · world",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · skyline",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · parks",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · storefronts",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · gunplay-fx",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · groundItems",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · interiors",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · vehicle-ground",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · vehicle-fire",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · glass-shards",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · chrome-slivers",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · plate",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MissionCard (src/ui/hud/MissionCard.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · CombatFeedback (src/ui/hud/CombatFeedback.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ContextPrompt (src/ui/hud/ContextPrompt.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · GhostThumbs (src/ui/hud/Onboarding.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · WitnessMarks (src/ui/hud/Onboarding.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · PickupMarks (src/ui/hud/Onboarding.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · PostFX (src/render/PostFX.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Incidents (src/sim/incidents.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · FrameProfile (src/engine/debug/FrameProfile.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Aim (src/gameplay/combat/aim.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Stats (src/gameplay/meta/stats.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Bodies (src/gameplay/police/bodies.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · RandomEvents (src/gameplay/meta/randomEvents.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Pocketbook (src/ui/screens/Pocketbook.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · PhoneDirectory (src/gameplay/meta/phoneDirectory.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · SlipBox (src/gameplay/meta/phoneDirectory.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · CallLines (src/gameplay/meta/phoneDirectory.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Collectibles (src/gameplay/meta/collectibles.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Brands (src/gameplay/data/brands.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · RetryState (src/gameplay/missions/runtime.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Stealth (src/gameplay/stealth/stealth.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Tells (src/gameplay/economy/tells.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Book (src/gameplay/economy/book.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/signalPoles",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · signalHeads/pedPanel",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Economy (src/gameplay/economy/index.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · CarryOnGuard (src/gameplay/integration/carryOn.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Parking (src/sim/parking.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Inventory (src/gameplay/items/inventory.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor6",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor7",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor2",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor3",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor4",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor5",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · VendorCart (src/ui/screens/VendorCart.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · BoothDial (src/ui/screens/Phone.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · WeaponSelect (src/ui/screens/Overlays.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · CustodyScreen (src/ui/screens/Outcomes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ReelCard (src/ui/screens/Outcomes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/contactShadow",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · CityMap (src/audio/world/cityMap.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · CanyonAnalyzer (src/audio/acoustics/canyon.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MapScreen (src/ui/screens/MapScreen.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · SavesTab (src/ui/screens/FrontTabs.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ShopCounter (src/ui/screens/Overlays.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · SlipView (src/ui/screens/Phone.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ClothingStore (src/ui/screens/ClothingStore.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Garage (src/ui/screens/Garage.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · LeadPicker (src/ui/screens/Overlays.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Choices (src/ui/screens/Overlays.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · WaitPrompt (src/ui/screens/TimeScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · SleepMenu (src/ui/screens/TimeScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · CarLot (src/ui/screens/CarScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · HomeUpgrades (src/ui/screens/HomeScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · TitleScreen (src/ui/TitleScreen.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ElevatorDial (src/ui/hud/ElevatorDial.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · MenuNav (src/ui/MenuNav.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · PlayerNews (src/ui/news/PlayerNews.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Pockets (src/ui/screens/Pockets.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Newspaper (src/ui/screens/Newspaper.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Business (src/ui/screens/Business.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Record (src/ui/screens/Record.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · CreditsTab (src/ui/screens/FrontTabs.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · FoldingMap (src/ui/map/FoldingMap.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · Modal (src/ui/screens/Modal.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · NoticeCard (src/ui/screens/CarScreens.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "ui · ReceiptSlip (src/ui/screens/Outcomes.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · world/terrainBase",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · storefronts/storefrontSigns",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · LampSpots (src/render/lampSpots.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · HorseViews (src/vehicles/horse/HorseViews.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Mixer (src/audio/core/mixer.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · InteriorOccupancy (src/sim/occupancy.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · FlyCamera (src/camera/FlyCamera.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · garment.mh_teddy_suit",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "characters · WeaponRig (src/characters/weaponRig.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · EngineGrains (src/audio/vehicles/engineGrains.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · vehicle-ground/contact-shadow",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Subway (src/audio/world/subway.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Doors (src/sim/doors.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · dutyBelt",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · garment.mh_uniform_patrol",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/garment.mh_teddy_shirtsleeves",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · PoliceMirror (src/gameplay/integration/simAdapter.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Wardrobe (src/gameplay/items/wardrobe.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · FrameGuard (src/engine/FrameGuard.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · CrowdReactions (src/audio/world/crowdReactions.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · crowdWarm",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · crowdWarmFar",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · warmup/fx-glow-warm",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · warmup/fx-dust-warm",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · EngineSystems (src/vehicles/state.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · FadeLOD (src/vehicles/fadeLod.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · decals",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · GamepadState (src/input/Gamepad.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Locator (src/world/Districts.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor0",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "vehicles · ShardSystem (src/vehicles/shards.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · CameraDirector (src/camera/CameraDirector.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · FrameStats (src/engine/debug/DebugHud.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Decals (src/engine/GunplayFx.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Quads (src/engine/GunplayFx.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_floor1",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · RoomTone (src/audio/world/roomTone.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_stair",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · RapierWorldQuery (src/gameplay/scene/RapierWorldQuery.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Supplies (src/gameplay/economy/activities.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Fences (src/gameplay/economy/fences.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · ChopShop (src/gameplay/economy/chop.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Registers (src/gameplay/economy/registers.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Property (src/gameplay/economy/property.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "gameplay · Loans (src/gameplay/economy/loans.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · Elevators (src/engine/Elevators.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · DebugHud (src/engine/debug/DebugHud.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "audio · Gunfire (src/audio/world/gunfire.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "sim · Horses (src/sim/horse.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_ladder1",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_ladder3",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "engine · IdbSaveStore (src/save/IdbSaveStore.ts)",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_ladder5",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  },
+  {
+   "owner": "scene · (concatenated string)/cell_ladder4",
+   "mb": 0,
+   "arrayBuffersMB": 0
+  }
+ ]
+}

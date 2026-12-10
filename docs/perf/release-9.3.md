@@ -146,3 +146,14 @@ SwiftShader, same route. Since round 1 the harness has a 4 s walk-up before the 
 - **Car-enter on every tier and both builds: vehicles 8b1ea442.** The warm provider is aborted at the engine's 6 s cap on every run (mark `warm-arrival capped at 6 s: vehicles still working (aborted)`), so cars aren't warmed.
 - **High and Medium: the arrival pass outlasts the UI's 300 s castReady ceiling in SwiftShader.** Marks: `held at slice 125|202|267/400: waiting for the veil`, then `dropped … no veil in 60 s`. The undrawn slices link in play. On hardware the pass should finish well inside 300 s; only a real-GPU run can confirm.
 - **Sim:** High stays at 500 peds.
+
+**Memory, after GC, 09932958:**
+
+- **Low:** live after GC 272.7 MB, snapshot 320 MB. The in-play peaks of 392–505 MB are churn:
+  - engine 696 MB per route: Physics.update 244, PostFX.render 229 (doubled from 114), compactPieces 111;
+  - sim 446 MB.
+- **High:** live after GC 696.7 MB, snapshot 744 MB. Holders:
+  - characters: hairNear 22 MB (was 74), plus the crowd templates' interleaved positions 27.6 MB;
+  - about 25 MB of KTX2 mips held through nested `onUpdate` closures (likely characters' mip-drop hook chaining);
+  - about 35 MB of KTX2 albedo/normal/orm mips in a cached material library (likely engine PBR);
+  - 30.7 MB of `CompressedArrayTexture` mips reachable from RenderObjects (owner unclear).
