@@ -81,6 +81,11 @@ SERVICE_CALLS = {
     "svc.varelas_garage": [C("Bring the car round", "car", "vehicle.summon:varelas_car", cd=30)],
     "svc.cab_dispatch": [C("Send a cab", "ride", "ride.cab:any", cd=30, note="A cab in ~5 game min; the meter runs")],
 }
+# Why a call can't be made, as the dial shows it (gameplay CantCall reasons). Diegetic, short, no game words like "act".
+WHY_NOT = {"wanted": "Not now.", "night": "Too late. Nobody's up.", "cooldownLong": "Tomorrow.",
+           "cooldownShort": "Give it an hour.", "uses": "Luis has done enough for now.", "noDime": "No dime.",
+           "nobodyInCage": "Nobody of yours in the cage tonight.", "notThisLead": "", "notInBook": "", "unknown": ""}
+WHY_NOT_NOTE = "cooldownLong when the call's cooldownMin is 720 or more, else cooldownShort; uses is only Luis's favors today."
 NO_ANSWER = {"default": "It rings out. Nobody's home.", "precinct": "Midtown Central. He's out. Want to leave a name?",
              "night": "Twelve rings. Even the phone's asleep."}
 
@@ -144,14 +149,14 @@ def main():
         chk(t, 90, m)
         if not (ROOT / "content" / "missions" / f"{m.split('.', 1)[1]}.json").exists(): errs.append(f"{m}: no such mission")
     strings = [t for v in POOLS.values() for t in v] + [h[2] for h in HOOKS.values()] + \
-              [c["label"] for x in contacts for c in x["calls"]] + list(NO_ANSWER.values())
+              [c["label"] for x in contacts for c in x["calls"]] + list(NO_ANSWER.values()) + list(WHY_NOT.values())
     for s in strings:
         if usspell.RX.search(s): errs.append(f"British spelling: {s}")
     if errs:
         print("\n".join(errs)); sys.exit(1)
     out = {"_note": ("The 1974 phone (narrative, 9 Dec 2026). No cell, car phones or pagers. UI builds the screens from this; "
                      "gameplay applies call effects. Numbers are fictional (KLondike 5-01xx); contacts gate on the lead's Pocketbook."),
-           "rules": RULES, "channels": CHANNELS, "contacts": contacts, "noAnswer": NO_ANSWER, "messagePools": POOLS,
+           "rules": RULES, "channels": CHANNELS, "contacts": contacts, "noAnswer": NO_ANSWER, "whyNot": WHY_NOT, "whyNotNote": WHY_NOT_NOTE, "messagePools": POOLS,
            "missionHooks": [{"mission": m, "channel": ch, "from": who, "text": t} for m, (ch, who, t) in HOOKS.items()]}
     (ROOT / "content" / "ui" / "phone.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
     print(f"phone: {len(contacts)} contacts, {sum(len(v) for v in POOLS.values())} pool messages, {len(HOOKS)} mission hooks")

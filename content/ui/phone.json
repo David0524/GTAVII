@@ -529,6 +529,19 @@
     "precinct": "Midtown Central. He's out. Want to leave a name?",
     "night": "Twelve rings. Even the phone's asleep."
   },
+  "whyNot": {
+    "wanted": "Not now.",
+    "night": "Too late. Nobody's up.",
+    "cooldownLong": "Tomorrow.",
+    "cooldownShort": "Give it an hour.",
+    "uses": "Luis has done enough for now.",
+    "noDime": "No dime.",
+    "nobodyInCage": "Nobody of yours in the cage tonight.",
+    "notThisLead": "",
+    "notInBook": "",
+    "unknown": ""
+  },
+  "whyNotNote": "cooldownLong when the call's cooldownMin is 720 or more, else cooldownShort; uses is only Luis's favors today.",
   "messagePools": {
     "desk": [
       "{who} called. {time}. Wouldn't say what about. — M.",
