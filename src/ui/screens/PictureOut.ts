@@ -11,7 +11,7 @@ export const RESUME_KEY = 't74.resumeAfterGraphicsLost';
 
 export function pictureOut(host: UiHost, toastSaved: (label: string) => void = () => {}) {
   let shown = false;
-  const show = async (info?: { reason?: string }) => {
+  const show = async (info?: { reason?: string; saved?: string | null }) => {
     if (shown) return; shown = true;
     const el = document.createElement('div'); el.className = 't74-picout'; el.setAttribute('role', 'alertdialog');
     el.innerHTML = `<div class="po-card"><i class="po-rule"></i><b class="po-head">The picture went out.</b>`
@@ -20,9 +20,10 @@ export function pictureOut(host: UiHost, toastSaved: (label: string) => void = (
     requestAnimationFrame(() => el.classList.add('on'));
     const saved = el.querySelector<HTMLElement>('.po-saved')!;
     let ok = false;
-    try { const m = await host.saves?.autosave(`graphics-lost${info?.reason ? `: ${info.reason}` : ''}`); ok = !!m; if (m) toastSaved(m.label); }
+    if (info && 'saved' in info) ok = !!info.saved; // engine's event: it already saved (or the player had no control)
+    else try { const m = await host.saves?.autosave(`graphics-lost${info?.reason ? `: ${info.reason}` : ''}`); ok = !!m; if (m) toastSaved(m.label); }
     catch (e) { console.warn('graphics lost: the save failed', e); }
-    saved.textContent = ok ? 'Saved.' : 'Couldn’t save. You’ll start from your last save.';
+    saved.textContent = ok ? 'Saved.' : 'You’ll pick up from your last save.';
     el.classList.add('ready');
     const go = () => { try { sessionStorage.setItem(RESUME_KEY, '1'); } catch { /* private mode: the title still offers Continue */ } location.reload(); };
     el.addEventListener('pointerup', go, { once: true });
@@ -30,7 +31,8 @@ export function pictureOut(host: UiHost, toastSaved: (label: string) => void = (
     const pad = () => { if ([...(navigator.getGamepads?.() ?? [])].some((g) => g?.buttons.some((b) => b.pressed))) go(); else requestAnimationFrame(pad); };
     requestAnimationFrame(pad);
   };
-  host.onGraphicsLost?.((info) => void show(info));
+  host.on('graphicsLost', (e) => void show(e)); // engine 6965c77b
+  host.onGraphicsLost?.((info) => void show(info)); // the hook form, if a host offers it
   return { show };
 }
 

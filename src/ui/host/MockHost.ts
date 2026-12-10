@@ -92,10 +92,8 @@ const HOME_UPGRADES = (owned: string[]): HomeView['upgrades'] => [
 
 export class MockHost implements UiHost {
   readonly saves: SaveManager | null = null;
-  /** Lab: __UI.host.loseGraphics() plays the device-loss card (engine calls the real hook). */
-  private gfxLost: ((info: { reason?: string }) => void)[] = [];
-  onGraphicsLost(cb: (info: { reason?: string }) => void) { this.gfxLost.push(cb); }
-  loseGraphics(reason = 'lab') { for (const cb of this.gfxLost) cb({ reason }); }
+  /** Lab: __UI.host.loseGraphics() plays the device-loss card (engine emits graphicsLost). */
+  loseGraphics(reason = 'lab', saved: string | null = 'W 34th St & 8th Ave · Fri 8:15 P.M.') { this.emit('graphicsLost', { reason, saved }); }
   private ev = new Emitter<UiEvents>();
   lead: LeadId = 'char.teddy_arce';
   pos = { x: -2, z: -19, yaw: 0 };
