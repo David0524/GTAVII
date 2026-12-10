@@ -1,0 +1,20 @@
+{
+  "id": "barks.pa_grand_central",
+  "core": false,
+  "note": "Grand Central concourse PA (audio 74b69880): horn-speaker chain into the vault, never subtitled, never carries information. Invented train names only; destinations and tracks (15-42 upper level) match content/grand_central.json. Evening 5:02-7:40 plus late night (the station closes 1:30). 1974 commuter cars still had smoking cars, so only the platforms are no-smoking.",
+  "speaker": "pa.grand_central",
+  "lines": [
+    { "context": "boarding", "emotion": "flat", "text": "Now boarding on Track 27, the Westchester Dart, for Scarsdale and White Plains." },
+    { "context": "boarding", "emotion": "flat", "text": "The five-fifty-two to Stamford, Track 34. All aboard, please." },
+    { "context": "boarding", "emotion": "flat", "text": "The Greenwich Clipper, Track 19, leaving in two minutes. Rye, Greenwich and Stamford." },
+    { "context": "boarding", "emotion": "flat", "text": "Attention, please. The six-ten for Brewster now leaves from Track 23. Track 23." },
+    { "context": "boarding", "emotion": "flat", "text": "Last call for the seven-forty to Croton-Harmon, Track 31. Last call." },
+    { "context": "boarding", "emotion": "flat", "text": "Passengers are reminded: no smoking on the train platforms." },
+    { "context": "late", "emotion": "flat", "text": "The six-forty-two for New Haven is delayed fifteen minutes. We regret the delay." },
+    { "context": "late", "emotion": "flat", "text": "The six-ten from Poughkeepsie is running late. It will arrive on Track 40." },
+    { "context": "late", "emotion": "flat", "text": "Will the party meeting the Peekskill train please come to the information booth." },
+    { "context": "night", "emotion": "flat", "text": "The Stamford Owl, making all local stops, now boarding on Track 18." },
+    { "context": "night", "emotion": "flat", "text": "The one-ten to North White Plains, Track 42. That is the last train tonight." },
+    { "context": "night", "emotion": "flat", "text": "The station closes at one-thirty. The waiting room is now closed." }
+  ]
+}
