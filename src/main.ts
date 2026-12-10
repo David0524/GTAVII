@@ -946,7 +946,9 @@ async function main() {
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
-            if (carPrompt && !elevPrompt) { driving?.tryEnter(); return; }
+            // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
+            // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
+            if (carPrompt && !elevPrompt && !base.context()) { driving?.tryEnter(); return; }
             if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,

@@ -52,7 +52,8 @@ export interface PhoneView {
   /** a booth (a dime a call) or the lead's own phone (free) */
   where: 'booth' | 'own'; place?: string; /** cents (10), 0 at the lead's own phone */ dime: number;
   /** wanted: the booth is a glass box; "Not now." */ wanted: boolean; /** after 01:00: most don't answer */ late: boolean;
-  channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number };
+  /** null when the lead has no channel (content not loaded, or none written) */
+  channel: { id: 'desk' | 'service' | 'office'; name: string; number: string; waiting: number } | null;
   contacts: PhoneContact[];
 }
 export interface PhoneResult { answered: boolean; text: string; ok: boolean }
