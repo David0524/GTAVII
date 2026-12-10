@@ -61,7 +61,7 @@ export class BenchPanel {
     clearInterval(this.timer);
     const rows = s.rows ?? [], base = rows[0]?.p50 ?? 0;
     const table = rows.length ? `<table class="bp-table"><thead><tr><th>What changed</th><th>Frame</th><th>Worst 5%</th><th>Saves</th></tr></thead><tbody>${rows.map((r, i) => {
-      const save = i === 0 ? '' : base - r.p50;
+      const d = base - r.p50, save = i === 0 ? '' : Math.abs(d) < 0.05 ? 0 : d; // under a twentieth of a ms is no change, not "costs 0.0"
       return `<tr${i === 0 ? ' class="base"' : ''}><td>${esc(i === 0 ? 'As you play' : r.name[0].toUpperCase() + r.name.slice(1))}</td><td class="a-num">${r.p50.toFixed(1)} ms</td><td class="a-num">${r.p95.toFixed(1)} ms</td><td class="a-num${save !== '' && save < 0 ? ' cost' : ''}">${save === '' ? '' : save >= 0 ? `${save.toFixed(1)} ms` : `costs ${Math.abs(save).toFixed(1)} ms`}</td></tr>`;
     }).join('')}</tbody></table>` : '';
     const body = `<p class="bp-line">Done. Copy the results and paste them back to us.</p>${table}
