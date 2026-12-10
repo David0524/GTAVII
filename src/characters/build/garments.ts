@@ -122,7 +122,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // Smoothing may only move cloth outwards (bridge hollows); convex shapes stay, so the shell
   // never sinks inside the body and skin can't show through.
   const drape = ctx.lod <= 2 ? (() => {
-    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck, ctx.lod === 0 ? 40 : 12, (k) => F.part[k] === PART.neck);
+    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck, ctx.lod === 0 ? DRAPE_IT0 : 12, (k) => F.part[k] === PART.neck);
     const Nb = F.normals.get('body')!;
     for (const [k, q] of sm) {
       const d = (q[0] - P[k * 3]) * Nb[k * 3] + (q[1] - P[k * 3 + 1]) * Nb[k * 3 + 1] + (q[2] - P[k * 3 + 2]) * Nb[k * 3 + 2];
@@ -678,6 +678,9 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
 const CHEST_SHAVE = (typeof location !== 'undefined' && location.search.includes('chestshave=') ? +new URLSearchParams(location.search).get('chestshave')! : 6) / 1000;
 /** ?drapen0: offsets along the body's normals (the old way) */
 const DRAPE_N = !(typeof location !== 'undefined' && location.search.includes('drapen0'));
+/** Taubin passes for the LOD 0 drape (?drapeit=): the full-resolution body needs ~3x LOD 1's to smooth the same physical
+ *  size away (at 40 a nipple survived under a shirt) */
+const DRAPE_IT0 = typeof location !== 'undefined' && location.search.includes('drapeit=') ? +new URLSearchParams(location.search).get('drapeit')! : 120;
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
 

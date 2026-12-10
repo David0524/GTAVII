@@ -158,7 +158,7 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
 /** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most OCC_LOD0_MAX at once (?occlod0max=, 0 = off) */
 const qn = (k: string, d: number) => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null; return v !== null ? +v : d; };
-const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', 6);
+const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', 0); // off by default: at LOD 0 the body's chest (nipples, pectoral edges) prints through shirts and uniforms (cause not yet found: not the drape's smoothing or normals)
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) ? 'worker' : 'general');
 
