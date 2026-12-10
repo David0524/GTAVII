@@ -1311,7 +1311,7 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 - **Footsteps on marble.** Heels and soles from 3–30 m all round, at a rate set by the crowd: 355 in 40 s at the evening rush, 95 late.
 - **The split-flap departures board.** Cascades when it turns over, every 45–120 s (more at the rush), with single rows between. It sounds from one place high over the passage, anchored as you walk in.
 - **The PA.** The chime, then an announcement through a horn-loudspeaker chain (new `pa` speaker filter) high in the vault. Never subtitled, never information.
-  - The words are narrative's copy (`content/barks/pa_grand_central.json`, b7f65615): 12 lines in contexts boarding, late and night, chosen by the hour, with invented train names (the Westchester Dart, the Greenwich Clipper, the Stamford Owl).
+  - The words are narrative's copy (`content/barks/pa_grand_central.json`, b7f65615 + b792e7f0): 14 lines in contexts boarding, late and night, chosen by the hour, with invented train names (the Westchester Dart, the Greenwich Clipper, the Stamford Owl).
   - Rendered in both voice sets as speaker `pa.grand_central`. Kokoro: one announcer, am_puck at −3 st and ×0.95 (cast.json). eSpeak's hash-cast voice is en-us+f4.
   - The renderer now honours a pool-level `"speaker"`.
   - grand-central-check D: announcements play rendered, none on the placeholder voice.
