@@ -16,6 +16,7 @@ import { settings } from '../../settings/Settings';
 import { icon, type IconName } from '../icons';
 import { esc, money } from '../util';
 import { itemName } from '../itemName';
+import { weaponGlyph, weaponClass, weaponShort } from '../weaponGlyphs';
 
 /** At a counter the shop's own name counts as a place word too (itemName.ts). */
 export const counterName = (item: string, shop: string) => itemName(item, shop);
@@ -213,7 +214,8 @@ export class WeaponSelect extends Modal {
       const b = document.createElement('button');
       b.className = `ws-slot${w && w.equipped || (!w && !weapons.some((x) => x.equipped)) ? ' eq' : ''}`;
       b.style.setProperty('--x', `${(Math.sin(a) * rm).toFixed(1)}px`); b.style.setProperty('--y', `${(-Math.cos(a) * rm).toFixed(1)}px`);
-      b.innerHTML = `<span class="art">${w ? icon('weapon', 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
+      // each class its own printed silhouette and its short name under it (oversight: three slots read as the same pistol)
+      b.innerHTML = `<span class="art">${w ? weaponGlyph(weaponClass(w.id, w.name), 64) : `${icon('fist', 64)}<span class="hands">Hands</span>`}</span>${w ? `<span class="wn">${esc(weaponShort(itemName(w.name), w.id))}</span>` : ''}${w?.ammo ? `<span class="n a-num">${w.ammo.loaded + w.ammo.spare}</span>` : ''}`;
       b.setAttribute('aria-label', w ? w.name : 'Bare hands');
       if (w) hydrateItemArt(this.host, b.querySelector<HTMLElement>('.art')!, w.id);
       wheel.appendChild(b);
