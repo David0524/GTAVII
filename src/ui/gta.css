@@ -812,3 +812,17 @@ body:not(.touch) .u-slips .sl-foot { font-size: max(15px, 1.8vh); } body:not(.to
 .u-slips .sl-stamp { background: none; -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0,0,0,.55) 80%), linear-gradient(90deg, #000 70%, rgba(0,0,0,.6)); mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0,0,0,.55) 80%); }
 .u-slips .sl-underDoor { box-shadow: 0 10px 26px rgba(0,0,0,.5); background: linear-gradient(170deg, #efe9da, #e2d9c3); }
 .u-slips .sl-underDoor .sl-hand { color: #1b1b1b; text-shadow: 0 0 .8px rgba(0,0,0,.5); }
+/* oversight (phone lab): iPhone floors as the rest of the phone HUD (13 pt body, 11 pt secondary; the dial scrolls, it
+   never shrinks), the slips up to ~60% of the width, "Not now." at the 1080p weight */
+body.touch .u-booth .bd-card { font-size: 15px; }
+body.touch .u-booth .bd-head b { font-size: 17px; } body.touch .u-booth .bd-head span, body.touch .u-booth .bd-row small, body.touch .u-booth .bd-row i, body.touch .u-booth .bd-call i { font-size: 13px; }
+body.touch .u-booth .bd-row, body.touch .u-booth .bd-call, body.touch .u-booth .bd-hang { min-height: 46px; }
+.u-booth .bd-card.wanted .bd-line { font-size: 1.3em; font-weight: 700; margin-top: 4px; }
+@media (max-height: 480px) {
+  .u-slips .sl-paper { width: min(60vw, 520px) !important; } .u-slips .sl-underDoor { width: min(50vw, 420px) !important; } .u-slips .sl-foot { width: min(60vw, 520px); }
+  .u-slips .sl-hand { font-size: 20px !important; } .u-slips .sl-service .sl-hand { font-size: 24px !important; } .u-slips .sl-underDoor .sl-hand { font-size: 26px !important; }
+  .u-slips dd { font-size: 16px !important; } .u-slips dt { font-size: 11px; } .u-slips .sl-type { font-size: 14px !important; } .u-slips .sl-print { font-size: 11px; }
+  .u-slips .sl-foot, .u-slips .sl-foot .u-btn { font-size: 14px; }
+}
+/* the key and verb beside the lead when the target is behind them (the marker stays on the target) */
+.u-hud .u-ctx.beside .pl { left: var(--plx, 14px); top: var(--ply, -14px); }

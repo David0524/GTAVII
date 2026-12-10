@@ -18,6 +18,7 @@ export type LeadId = string; // char.*
 export interface PlayerView {
   /** yaw = the CAMERA's yaw (map orientation); heading = which way the body faces (the arrow). Same convention: 0 faces -Z. */
   x: number; z: number; yaw: number; heading?: number; speed: number; inVehicle: boolean; lead: LeadId; interior?: string;
+  /** feet height (the context prompt keeps off the lead's body) */ y?: number;
   /** Who rides with the player (cast id), or the driver when the player is the passenger: picks the route-call voice. */
   companion?: string;
   /** Active side quest id, for quest-specific voices (route_calls.json voiceByPassenger, e.g. side.baby_cab). */

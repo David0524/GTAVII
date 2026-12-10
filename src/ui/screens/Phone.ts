@@ -51,7 +51,7 @@ export class BoothDial extends Modal {
       const c = v.contacts[Number(b.dataset.i)], x = c.calls[Number(b.dataset.j)];
       items.push({ el: b, activate: () => {
         if (!x.ready) { this.line = x.note ?? 'Not yet.'; this.render(); return; }
-        this.dial(`${c.number}…`, () => { const r = this.host.phone!.call(c.id, x.id); this.line = r.text; });
+        this.dial(`${c.number}…`, () => { const r = this.host.phone!.call(c.id, x.id); this.line = r.answered || this.v?.where !== 'booth' ? r.text : `${r.text} The dime drops back.`; });
       } });
     });
     items.push({ el: this.root.querySelector('.bd-hang') as HTMLElement, activate: () => this.hide() });

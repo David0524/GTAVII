@@ -313,7 +313,8 @@ export class MockHost implements UiHost {
         { id: 'ph.cab_dispatch', name: 'Radio cab', number: 'KLondike 5-0151', calls: [{ id: 'c1', label: 'Send a cab', type: 'ride', cents: 10, ready: true }] },
       ] }),
     call: (contact: string) => {
-      this.cash[this.lead] = +(this.cash[this.lead] - 0.1).toFixed(2); this.emit('money', { lead: this.lead, delta: -0.1, cash: this.cash[this.lead], reason: 'payphone' });
+      // the dime only goes when someone picks up (a ring-out gives it back, 1974)
+      if (contact === 'ph.carmen_arce') { this.cash[this.lead] = +(this.cash[this.lead] - 0.1).toFixed(2); this.emit('money', { lead: this.lead, delta: -0.1, cash: this.cash[this.lead], reason: 'payphone' }); }
       return contact === 'ph.carmen_arce' ? { answered: true, ok: true, text: 'Ma: "You eat today? Sunday. Don\'t be late."' } : { answered: false, ok: false, text: "It rings out. Nobody's home." };
     },
     callIn: () => { const s = this.deskSlips; this.deskSlips = []; return { slips: s }; },
