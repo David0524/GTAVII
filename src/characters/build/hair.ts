@@ -107,7 +107,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const st = STYLES[app.hair.style];
   const hat = ctx.outfit.hat;
   // hero/near LODs draw strand cards over a single scalp shell; crowds keep the shell stack
-  const cards = lod <= 1 && CARD_STYLES.has(app.hair.style);
+  const cards = lod <= 1 && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
   // under cards: a solid scalp, a mid and an outer volume shell (the cards carry the strands)
   // under cards a single scalp shell: stacked mid/outer shells showed as horizontal scan lines at
   // grazing angles (their layer edges); the cards carry the volume

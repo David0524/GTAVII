@@ -2657,3 +2657,13 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Eyelids:** a pink, darker tint, from skin's free 4th m0 value.
 - **Encoding lesson:** two masks packed into one fraction decoded wrong between vertices and drew triangular patches.
 - `?oldskin` compares.
+
+## Hair options and scanned-head coverage (board 132)
+
+- **Hair modes at about 1 m on a shag:**
+  - Cards read as sheets.
+  - Shells only (`?nocards`) read as a streaked wig.
+  - Strands on NPCs (`?npcstrands`) read best, but the 6-character scene heap went from 242 to 497 MB and the build from 1.1 to 2.1 s. Not shipped.
+  - The proposal is MakeHuman CC0 hair meshes on near NPCs, waiting on oversight.
+- **Scanned heads:** 23 of 52 supporting cast get one (5 baked ICT identities, 18 Rocketbox pool faces); 29 fall back to the generated head. In the near ring, 5 of 8 on High and 6 of 10 on Ultra get one.
+- **Tooling:** `shot.ts --logs N` prints more than 30 log lines. The first count was cut off at 30.

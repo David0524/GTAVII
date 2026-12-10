@@ -56,7 +56,7 @@ try {
     const report = await page.evaluate(() => (window as any).__CHAR?.report ?? null);
     if (report) fs.writeFileSync(out.replace(/\.(png|jpe?g)$/, '.json'), JSON.stringify(report, null, 2));
     console.log('shot', out, report ? JSON.stringify(report).slice(0, 400) : '');
-    for (const l of logs.filter((l) => !/\[(debug|log)\]/.test(l) || /CHAR/.test(l)).slice(0, 30)) console.log('  ', l);
+    for (const l of logs.filter((l) => !/\[(debug|log)\]/.test(l) || /CHAR/.test(l)).slice(0, +arg('logs', '30'))) console.log('  ', l);
     await page.close();
   }
 } finally {

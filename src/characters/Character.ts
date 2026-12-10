@@ -157,7 +157,7 @@ export class Character {
    *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
   /** the strand hair LOD only for heroes and cast (a substituted head): a generic NPC rarely gets the close-up that draws it,
    *  and undrawn it never freed (perf: 74 MB on the High route) */
-  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead); }
+  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead || (typeof location !== 'undefined' && location.search.includes('npcstrands'))); }
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
