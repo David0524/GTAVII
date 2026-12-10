@@ -229,7 +229,8 @@
     {
       "id": "shop.penn_8th_news",
       "name": "Penn Station Eighth Avenue newsstand",
-      "at": "interior.penn_ind_platform",
+      "at": "interior.penn_station_concourse",
+      "cell": "penn_8th_ave_entrance",
       "type": "newsstand",
       "sells": [
         "item.newspaper",
@@ -239,6 +240,19 @@
       "check": "generic/descriptive; low risk",
       "keeper": "Benny",
       "greeting": "Paper? Candy? Last chance before the A train."
+    },
+    {
+      "id": "shop.token_booth_penn",
+      "name": "Penn Station IND token booth",
+      "at": "interior.penn_station_concourse",
+      "type": "token_booth",
+      "sells": [
+        "item.subway_token"
+      ],
+      "check": "generic/descriptive; low risk",
+      "note": "On the IND mezzanine above the platform; tokens only, 35¢.",
+      "keeper": "the token clerk",
+      "greeting": "One token or two? Thirty-five each, no bills over five."
     },
     {
       "id": "shop.penn_coffee",
