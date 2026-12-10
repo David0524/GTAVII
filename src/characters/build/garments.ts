@@ -231,11 +231,14 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   const waistTop = y.waist + b.rise + (outfit.dress ? 0.01 : 0);
   if (b.kind === 'skirt') {
     const hemY = y.knee - b.length;
-    const top = outfit.dress ? y.waist + 0.02 : waistTop;
+    const top = outfit.dress ? y.waist + DRESS_SKIRT_TOP : waistTop;
     pieces.push({
       surface: 'helper-skirt', fabric: outfit.dress ? t.fabric : b.fabric, hem: 0.004, hides: false, slot: outfit.dress ? 1 : 2,
       fields: [below(top), above(hemY)],
-      offset: (k) => 0.006 + b.fit + b.flare * Math.pow(Math.max(0, (y.hip - Y(k)) / Math.max(0.2, y.hip - hemY)), 1.3),
+      // a dress: the skirt's top eased out over the bodice it overlaps at the waist (the bodice sat further off the body
+      // there, so its hem showed as a shelf round the waist: the nurse's waist crease, board 112)
+      offset: (k) => 0.006 + b.fit + b.flare * Math.pow(Math.max(0, (y.hip - Y(k)) / Math.max(0.2, y.hip - hemY)), 1.3)
+        + (outfit.dress ? Math.max(0, topOff + t.fit * (0.5 + 0.5 * smooth(y.waist, y.chest, Y(k))) + 0.0015 - 0.006 - b.fit) * smooth(y.hip, y.waist - 0.02, Y(k)) : 0),
       dust: (k) => smooth(hemY + 0.15, hemY, Y(k)) * 0.4,
     });
   } else {
@@ -600,6 +603,10 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
 }
 
 /** A band round the torso at hem height (piping, h tall), on the cloth surface. */
+/** a dress's skirt starts this far over the waist, eased onto the bodice (?dresstop= cm): from 2 cm its top edge stood off the
+ *  flat bodice as a crease round the waist (the nurse, board 112) */
+const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
+
 function hemBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, hemY: number, off: number, h: number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
   const rows: [number, number, number][][] = [];

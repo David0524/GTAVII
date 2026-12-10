@@ -464,7 +464,8 @@ function occupantPreset(role: string): Preset | null {
   if (/doctor|physician|intern|resident_doc/.test(role)) return (rng, male, age) => {
     const o = male ? officeMan(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.charcoal, CLOTH.navy])) : officeWoman(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.navy]));
     // the white coat to the knee, open, over the shirt and tie
-    o.outer = { kind: 'smock', length: 0.62, lapel: 0.06, open: 1, sleeve: 1.97, belted: false, fabric: white(rng) };
+    // buttoned, the lapels' V showing the shirt and tie (open, its two panels hung flat with a gap down the chest: board 112)
+    o.outer = { kind: 'smock', length: 0.6, lapel: 0.06, open: 0, sleeve: 1.97, belted: false, fabric: white(rng) };
     o.uniform = 'doctor'; return o;
   };
   if (/orderly|porter|attendant/.test(role)) return (rng, male, age) => {
@@ -508,7 +509,9 @@ function occupantPreset(role: string): Preset | null {
     const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
     const f = fabric(rng, rng.pick(['#b9c8d4', '#d8dcd8']), { pattern: rng.chance(0.5) ? 'check' : 'solid', scale: 0.01, color2: '#9fb0bf', rough: 0.85 });
     o.top = { ...o.top, kind: 'blouse', sleeve: 0.35, collar: 'crew', open: 0, tucked: true, fabric: f };
-    o.bottom = { ...o.bottom, kind: 'skirt', length: 0.08, flare: 0.04, fabric: f }; o.dress = true;
+    // the gown's lower half follows the thighs (a shorts cut to the knee): a skirt hangs in the standing rest pose, so on a
+    // patient lying in bed it stood up off the legs as a flat sheet with a jagged edge (board 112)
+    o.bottom = { ...o.bottom, kind: 'shorts', length: 0.85, flare: 0.012, rise: 0, fit: 0.012, fabric: f, belt: null }; o.dress = false;
     o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.hosiery = 0; o.socks = null; o.props = []; o.uniform = 'patient';
     o.shoes = { kind: 'slipOn', color: '#d8d4cc', color2: '#c8c4bc', sole: 0.008, heel: 0.01, wear: 0.2 };
     return o;
