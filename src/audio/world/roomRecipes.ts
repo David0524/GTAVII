@@ -20,7 +20,8 @@ export type Layer = { season?: Season } & (
   | { t: 'film'; gain: number; lp: number });
 /** [family, mean interval s, gain, rate lo, rate hi, season?] */
 export type Ev = [string, number, number, number, number, Season?];
-export interface Recipe { layers: Layer[]; events?: Ev[]; reverb?: string; note: string }
+/** `machine`: a scheduled machine the room runs (roomTone.ts): 'teleprinter' = message bursts at ~10 characters a second. */
+export interface Recipe { layers: Layer[]; events?: Ev[]; reverb?: string; note: string; machine?: 'teleprinter' }
 
 const FRIDGE: Layer = { t: 'tex', noise: 'brown', f: 120, q: 1, am: 0.15, depth: 0.25, gain: 0.08 };
 const FAN: Layer = { t: 'tex', noise: 'pink', f: 500, q: 0.9, am: 7, depth: 0.25, gain: 0.08 };
@@ -83,6 +84,19 @@ export const HEROES: Record<string, Recipe> = {
   'interior.penn_station_concourse': { ...RECIPES.concourse, note: 'Penn concourse (the 1960s one: lower, busier)' },
   // Grand Central (interiors Phase 2): the crowd, footsteps, board and PA come from world/grandCentral.ts; the recipe is
   // the room's air (the vault's slow draught, the ventilation) and its acoustics.
+  // The Madison Square slice heroes (interiors' gen/heroes/madison.ts):
+  // 186 Fifth: a public telegraph counter under an old plaster ceiling, teleprinters running behind the brass grilles.
+  'interior.mad_telegraph': { note: 'telegraph office: teleprinters behind the counter, fluorescents, the counter bell, forms', reverb: 'telegraph', machine: 'teleprinter',
+    layers: [{ t: 'hum', gain: 0.8 }, { t: 'tex', noise: 'brown', f: 62, q: 1.2, am: 0.2, depth: 0.15, gain: 0.07 }, { t: 'walla', talkers: 2, density: 0.25, gain: 0.18 }],
+    events: [['vendor.bell', 45, 0.22, 1.6, 1.7], ['paper.crumple', 16, 0.14, 1.0, 1.25], DOOR] },
+  // 200 Fifth, the International Toy Center: a terrazzo and marble lobby, two elevator banks, a guard's desk.
+  'interior.mad_toy_center': { note: 'Toy Center lobby: terrazzo heels that ring, the elevator banks, a guard\'s murmur', reverb: 'toy_lobby',
+    layers: [{ t: 'hum', gain: 0.45 }, { t: 'walla', talkers: 3, density: 0.2, gain: 0.16 }],
+    events: [['step.granite', 1.6, 0.22, 0.95, 1.2], ['elevator.ding', 28, 0.35, 1, 1], ['elevator.doors', 34, 0.25, 0.95, 1.05], DOOR] },
+  // The cigar store in the Flatiron's prow: a wedge of a room lined with glass cases and stock: small and dead.
+  'interior.mad_prow_cigar': { note: 'prow cigar store: a small dead room, the fan, the register, the bell on the door, magazines', reverb: 'cigar_store',
+    layers: [FAN, { t: 'walla', talkers: 1, density: 0.3, gain: 0.22 }],
+    events: [REGISTER, ['vendor.bell', 50, 0.2, 2.0, 2.2], ['paper.crumple', 22, 0.16, 1.1, 1.35]] },
   'interior.grand_central_concourse': { note: 'Grand Central Main Concourse: air and ventilation; crowd, steps, board, PA in grandCentral.ts', reverb: 'gc_concourse', layers: [{ t: 'wind', seed: 41, gain: 0.22 }, { t: 'tex', noise: 'pink', f: 220, q: 0.8, am: 0.1, depth: 0.1, gain: 0.05 }] },
   'interior.grand_central_waiting_room': { note: 'Grand Central main waiting room: a quieter hall off the concourse', reverb: 'gc_waiting', layers: [{ t: 'tex', noise: 'pink', f: 260, q: 0.8, am: 0.1, depth: 0.1, gain: 0.035 }, { t: 'hum', gain: 0.25 }], events: [['paper.crumple', 14, 0.12, 0.9, 1.1], ['foley.cloth', 11, 0.1, 0.9, 1.1]] },
   'interior.garden_lobby': { ...RECIPES.concourse, reverb: 'office_lobby', note: 'the Garden lobby: crowd and doors', events: [DOOR] },

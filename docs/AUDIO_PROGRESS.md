@@ -1336,6 +1336,20 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 - **Never indoors.** The 'dogs' group loads when the first dog is within 80 m.
 - **`tools/audio/dog-check.ts`:** recordings load. A dog circling at 6 m: 57 jingles in 54 s. 1 guessed bark. The 100 m dog is ignored. Sim barks are voiced; none indoors.
 
+## Madison Square slice interiors (interiors' gen/heroes/madison.ts, 2026-12-10)
+Hero recipes keyed by the cell ids interiors uses; the engine passes them.
+- **`interior.mad_telegraph`, the telegraph office at 186 Fifth.**
+  - A teleprinter behind the counter, a machine rather than a typist: messages of 5–25 s at about 10 characters a second, a carriage-return thump about every 7 s of printing, and its small bell at a message's end.
+  - Also: fluorescent hum, the motor's low drone, two voices, the counter bell, forms, the door.
+  - Reverb `telegraph` (tall plaster room).
+- **`interior.mad_toy_center`, the lobby of 200 Fifth.** Terrazzo heels that ring, both elevator banks' chimes and doors, a guard's murmur, the door. Reverb `toy_lobby` (terrazzo, marble, bronze).
+- **`interior.mad_prow_cigar`, the cigar store in the Flatiron's prow.** The fan, one voice at the counter, the register, the bell on the door, magazines. Reverb `cigar_store` (a narrow wedge lined with cases and stock: dead).
+- **`tools/audio/slice-rooms-check.ts`:**
+  - Mid-band T30 of a key tick in the room: cigar store 0.12 s, telegraph office 0.69 s, Toy Center lobby 1.85 s.
+  - The teleprinter prints 172 characters in 2 messages per minute.
+  - Writes `shots/audio/madison_interiors.ogg`.
+- **New offline-harness event `room:<family>`:** a one-shot in the listener's room, the way room tone plays them. Harness one-shots are otherwise treated as outdoor sources heard from inside, so they don't measure a room.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

@@ -1,0 +1,5 @@
+Madison Square slice interiors, 3 p.m. Full mix, home theatre, High.
+
+  0.0 s  telegraph office (interior.mad_telegraph)
+ 14.8 s  Toy Center lobby (interior.mad_toy_center)
+ 29.6 s  prow cigar store (interior.mad_prow_cigar)
