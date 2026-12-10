@@ -44,8 +44,10 @@ class Occupancy {
   /** Fraction of light transmitted along a segment (0 blocked .. 1 clear), soft near the ends. */
   trace(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) {
     const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz);
-    const n = Math.min(60, Math.floor(L / (this.vs * 0.9)));
-    for (let s = 2; s < n - 1; s++) { const t = s / n; if (this.at(x0 + dx * t, y0 + dy * t, z0 + dz * t)) return 0.12; }
+    const n = Math.min(this.vs < 0.2 ? 120 : 60, Math.floor(L / (this.vs * 0.9)));
+    // the fine (Ultra) grid resolves a lamp's own fixture around it: stop 35 cm short of the source so a lamp never shadows itself
+    const end = this.vs < 0.2 ? n - Math.ceil(0.35 / (this.vs * 0.9)) : n - 1;
+    for (let s = 2; s < end; s++) { const t = s / n; if (this.at(x0 + dx * t, y0 + dy * t, z0 + dz * t)) return 0.12; }
     return 1;
   }
 }

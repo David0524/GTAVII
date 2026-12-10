@@ -8,6 +8,8 @@ import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from './common';
 import { coreFacade, stairTower } from './vertical';
 import { coreLayout, towerLayout } from '../layout';
 import { facadeOpenings } from '../facade';
+import { smokeStain } from '../kit/wear';
+import { wornLane } from './heroes/pennDress';
 
 function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }) {
   const { k, unit: u } = c;
@@ -22,7 +24,11 @@ function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat;
 
 export function genOfficeLobby(c: GenCtx) {
   const { k, r } = c; const H = Math.min(5.2, Math.max(3.8, c.b.fh * 1.25));
-  const s = bigRoom(c, 'lobby', H, { floor: r.pick([M.terrazzo, M.marble, tint(M.terrazzo, '#9a8e7a')]), wall: r.pick([M.marble, tint(M.marble, '#b8a98a'), M.panelingLight]), ceiling: c.b.year < 1935 ? M.tin : M.acoustic, frame: tint(M.chrome, '#b08a4a'), door: tint(M.chrome, '#a8a49a') });
+  // v5 (oversight 10 Dec, photoreal slice): a marble lobby is a marble WAINSCOT to 1.45 m with plaster above, not marble to
+  // the ceiling (the same rolls as before, so every later pick is unchanged)
+  const floorM = r.pick([M.terrazzo, M.marble, tint(M.terrazzo, '#9a8e7a')]), wallPick = r.pick([M.marble, tint(M.marble, '#b8a98a'), M.panelingLight]);
+  const marbleWalls = wallPick !== M.panelingLight, wallM = marbleWalls ? tint(M.plasterCream, '#ddd2bc') : wallPick;
+  const s = bigRoom(c, 'lobby', H, { floor: floorM, wall: wallM, ceiling: c.b.year < 1935 ? M.tin : M.acoustic, frame: tint(M.chrome, '#b08a4a'), door: tint(M.chrome, '#a8a49a') });
   const tower = c.b.roof ? towerLayout(c.unit, c.b) : null;
   if (tower) stairTower(c, tower, s.cell);
   const W = s.x1 - s.x0 - (tower ? 2.9 : 0), D = s.z1 - s.z0;
@@ -43,8 +49,58 @@ export function genOfficeLobby(c: GenCtx) {
     if (c.era === 'modern' || c.b.year > 1945) P.fluorescent(k, x, z, H, 1.22, 2.6, Math.PI / 2); else P.globeLight(k, x, z, H, 2.6);
   }
   P.payphone(k, { x: s.x0 + 0.02, z: s.z1 - 1.5, yaw: -Math.PI / 2 }, 'lobby payphone');
+  officeLobbyDress(c, s, { W, D, cars, marble: marbleWalls ? wallPick : null, terrazzo: floorM !== M.marble, dirf, tower: !!tower });
   k.marker('hide', s.x1 - 0.5, 0, s.z1 - 0.5, 'fire stair');
   k.slot('guard', s.x0 + 1, 0, s.z1 - 3.5, -Math.PI / 2);
+}
+
+/**
+ * Office lobby, v5 art pass (oversight 10 Dec: the 1097 Broadway lobby was sparse): marble wainscot with a brass cap, a
+ * terrazzo border with brass divider strips, a brass-framed directory with its header plate, brass floor dials and call
+ * plates at the elevators, the mailbox under the chute, and the wear of a working lobby (a lane from the street door to the
+ * cars, heel marks at the doors, butts at the urns, dust at the bases, a dropped newspaper). Position-hashed: the
+ * generator's rng and Low/High parity are untouched.
+ */
+function officeLobbyDress(c: GenCtx, s: { x0: number; x1: number; z0: number; z1: number; H: number }, o: { W: number; D: number; cars: number; marble: Mat | null; terrazzo: boolean; dirf: P.Frame; tower: boolean }) {
+  const { k, unit: u } = c, BRASS = tint(M.chrome, '#b08a4a'), h = (a: number, b = 0) => { const v = Math.sin(a * 91.7 + b * 47.3 + u.ox * 3.1 + u.oz * 1.7) * 43758.5453; return v - Math.floor(v); };
+  const xR = s.x0 + o.W;   // the room's usable right edge (the stair tower takes the rest)
+  // marble wainscot and its brass cap on the side and back walls (doors and cars sit proud of it)
+  if (o.marble) {
+    const WH = 1.45;
+    for (const [ax, az, bx, bz, nx, nz] of [[s.x0, s.z0, s.x0, s.z1, 1, 0], [xR, s.z1, xR, s.z0, -1, 0], [s.x0, s.z1, xR, s.z1, 0, -1]] as [number, number, number, number, number, number][]) {
+      const off = 0.012;
+      k.quad([ax + nx * off, 0.15, az + nz * off], [bx - ax, 0, bz - az], [0, WH - 0.15, 0], [nx, 0, nz], o.marble);
+      k.box(Math.min(ax, bx) + (nx > 0 ? 0 : nx < 0 ? -0.03 : 0), WH, Math.min(az, bz) + (nz < 0 ? -0.03 : 0), Math.max(ax, bx) + (nx > 0 ? 0.03 : 0), WH + 0.035, Math.max(az, bz) + (nz < 0 ? 0 : 0), BRASS, { occlude: false });
+    }
+  }
+  // terrazzo border: a darker band along the walls with brass divider strips (the field keeps its own terrazzo)
+  if (o.terrazzo) {
+    const bw = 0.34, BORDER = tint(M.terrazzo, '#6a5e4a'), up: [number, number, number] = [0, 1, 0];
+    for (const [x, z, w, d] of [[s.x0, s.z0, o.W, bw], [s.x0, s.z1 - bw, o.W, bw], [s.x0, s.z0 + bw, bw, o.D - 2 * bw], [xR - bw, s.z0 + bw, bw, o.D - 2 * bw]] as [number, number, number, number][]) k.quad([x, 0.0015, z], [w, 0, 0], [0, 0, d], up, BORDER);
+    for (const [x, z, w, d] of [[s.x0 + bw, s.z0 + bw, o.W - 2 * bw, 0.006], [s.x0 + bw, s.z1 - bw, o.W - 2 * bw, 0.006], [s.x0 + bw, s.z0 + bw, 0.006, o.D - 2 * bw], [xR - bw, s.z0 + bw, 0.006, o.D - 2 * bw]] as [number, number, number, number][]) k.quad([x, 0.0025, z], [w, 0, 0], [0, 0, d], up, BRASS, { tess: 99 });
+  }
+  // the directory: a brass frame and a header plate around the felt letter board
+  P.pbox(k, o.dirf, -0.64, 0.96, -0.045, 0.64, 1.0, 0.0, BRASS, { occlude: false }); P.pbox(k, o.dirf, -0.64, 2.2, -0.045, 0.64, 2.24, 0.0, BRASS, { occlude: false });
+  for (const sx of [-1, 1]) P.pbox(k, o.dirf, sx * 0.62 - 0.02, 1.0, -0.045, sx * 0.62 + 0.02, 2.2, 0.0, BRASS, { occlude: false });
+  P.pbox(k, o.dirf, -0.4, 2.27, -0.04, 0.4, 2.4, 0.0, BRASS, { occlude: false }); P.pbox(k, o.dirf, -0.34, 2.3, -0.042, 0.34, 2.37, -0.04, tint(M.black, '#1a1410'), { occlude: false });   // DIRECTORY
+  // elevator floor dials (a brass half-moon plate, a dark face, the needle) and the call plate beside each car
+  for (let q = 0; q < o.cars; q++) {
+    const x = s.x0 + (o.W / o.cars) * (q + 0.5), z = s.z1 - 0.03;
+    k.box(x - 0.26, 2.42, z - 0.025, x + 0.26, 2.66, z, BRASS, { occlude: false });
+    k.box(x - 0.21, 2.46, z - 0.028, x + 0.21, 2.62, z - 0.025, tint(M.paper, '#e8dcc0'), { occlude: false });
+    const ang = (h(q, 1) - 0.5) * 2.2, nl = 0.13; k.obox(x + Math.sin(ang) * nl / 2, 2.47, z - 0.03, 0.006, 0.006, 0.004, 0, M.black, { occlude: false }); k.box(x - 0.004 + Math.sin(ang) * nl * 0.5, 2.47, z - 0.031, x + 0.004 + Math.sin(ang) * nl * 0.5, 2.47 + Math.cos(ang) * nl, z - 0.029, M.black, { occlude: false });
+    const bx = x + 0.78; k.box(bx - 0.05, 1.0, z - 0.015, bx + 0.05, 1.25, z, BRASS, { occlude: false }); for (const by of [1.07, 1.17]) k.cyl(bx, by, z - 0.02, 0.016, 0.012, tint(M.paper, '#f0e8d0'), 8);
+    for (let m = 0; m < 3; m++) k.quad([x - 0.5 + h(q, 10 + m) * 1.0, 0.003, s.z1 - 0.9 - h(q, 20 + m) * 0.6], [0.05, 0, 0.012], [0.008, 0, -0.03], [0, 1, 0], tint(M.black, '#14100c'), { tess: 99 });   // heel marks
+  }
+  // the mailbox at the foot of the chute
+  k.box(s.x0 + 0.02, 0.85, s.z1 - 0.45, s.x0 + 0.2, 1.4, s.z1 - 0.1, BRASS, { occlude: false });
+  k.box(s.x0 + 0.2, 1.22, s.z1 - 0.38, s.x0 + 0.205, 1.25, s.z1 - 0.17, M.black, { occlude: false });
+  // wear: the lane from the street door to the cars, dust at the wall bases, butts by the urns, a dropped newspaper
+  const dx = u.door.t; wornLane(k, dx, s.z0 + 0.4, (s.x0 + xR) / 2, s.z1 - 1.2, 0.9, 0.0035);
+  for (const [ax, az, bx, bz, nx, nz] of [[s.x0, s.z0, s.x0, s.z1, 1, 0], [xR, s.z1, xR, s.z0, -1, 0], [s.x0, s.z1, xR, s.z1, 0, -1]] as [number, number, number, number, number, number][]) smokeStain(k, ax, az, bx, bz, nx, nz, 0.0, 0.12);
+  for (let z = s.z0 + 2, i = 0; z < s.z1 - 2; z += 4, i++) for (let m = 0; m < 3; m++) k.cyl(s.x0 + 0.62 + h(i, 30 + m) * 0.3, 0.001, z - 0.2 + h(i, 40 + m) * 0.4, 0.004, 0.006, tint(M.paper, '#e8e0d0'), 5);
+  k.box(dx - 0.6 + h(5, 5) * 1.2, 0.002, s.z0 + 1.6 + h(6, 6), dx - 0.32 + h(5, 5) * 1.2, 0.012, s.z0 + 1.82 + h(6, 6), tint(M.newsprint, '#d8d2c0'), { occlude: false });
+  void o.tower;
 }
 
 export function genHotelLobby(c: GenCtx) {
