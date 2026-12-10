@@ -2504,3 +2504,11 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Neither change alters the day render much. Measured down three columns through the neck, the head's neck is within a few grey levels of our own neck at the same spot (head hidden), and our throat is just as dark there. The "patch" reads from the light jagged flaps where the head's neck stands outside ours at the sides, and from the speckled dissolve edge (present with flat grey skin too: geometry and alpha, not texture).
   - Seam tests: 8 pass, 2 todo. Mei-lin's open tone ΔE went from 7.91 to 8.43 (not enforced).
   - Next: the side flaps and the dissolve speckle.
+- **Edge dissolve** (c6694b48): the head's edge now dissolves over 8 mm instead of 4. The speckled necklace at the front is gone. 12 mm read best but took Mei-lin's open seam ΔE to 10.2; 8 mm holds it at 8.96, under oversight's limit of 9.
+- **Deep-skin form** (e3c7792c; default 0.5 in the next commit): a broader, warm-neutral wrap (1, 0.8, 0.66) weighted to dark albedo. Light is carried past the shadow line on deep skin, as subsurface scattering does, so Odessa's shade side keeps soft form instead of going flat.
+  - Light skin: Marjorie at 3/4 differs in only 116 pixels by more than 4 levels (noise round the brows and hair).
+  - Seam tests unchanged: 8 pass, 2 todo, Mei-lin ΔE 8.96. `?deepwrap=` compares (0 = off).
+- **Orange night faces**: not the skin sheen. With `?nightrim0`, Mei-lin's face at 22:30 goes from (38.1, 22.9, 15.6) to (37.2, 22.1, 14.7). The orange is the atmosphere's warm night key, which fits 1974 sodium street lamps.
+- **Crowd readiness** (d7436aed, 29652644): `readiness()` / `whenReady('street' | 'pool')` on the crowd renderer (also `object.userData.crowdReady`), so engine can gate the scene reveal.
+  - Before its first templates bake, the crowd drew nothing: sim's empty W 22nd frame.
+  - Each family's first template now leads the bake.

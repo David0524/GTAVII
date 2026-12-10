@@ -24,7 +24,7 @@ export const skinPost = uniform(0);
 const SKIN_NR = 0.1;
 /** ?darkspec0: no dark-skin specular lift (A/B) */
 /** ?deepwrap=: the deep-skin wrap's strength (0 = off) */
-const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.3;
+const DEEP_WRAP = typeof location !== 'undefined' && location.search.includes('deepwrap=') ? +new URLSearchParams(location.search).get('deepwrap')! : 0.5;
 const DARK_SPEC = typeof location !== 'undefined' && location.search.includes('darkspec0') ? 0 : 0.25; // 0.6 read as oiled plastic on Odessa (board 101)
 const NO_SKIN_LIGHT = typeof location !== 'undefined' && location.search.includes('noskinlight');
 /** Set before the first frame when the frame is drawn through a pass with an `sss` MRT target (skinSSS.ts): skin
