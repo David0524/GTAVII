@@ -875,3 +875,12 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Bench overlay (b9e9f03e, 25e7fc6c, this commit): `?bench=1` (full A/B) or `?bench=ultra` (baseline, no GTAO, no TRAA, baseline again) turns on timestamp queries, labels each render call (scene, normals pre-pass, shadows, AO, TRAA, Bloom...) for per-pass GPU ms, and ends with a results panel (full perf report, tier line, per-pass table) with a Copy button. Verified headless (WebGL, SwiftShader): panel, tier line, adapter and all four cases present, 0 page errors; the per-pass table is empty there because SwiftShader's WebGL has no timer queries. Real numbers need the user's desktop.
 - Interiors' Ultra material is precompiled at startup on Ultra (1-triangle stand-in, compileAsync); verified it resolves without errors.
 - Merged: audio d12f0124 (horn deferral, 9.1 gate), gameplay 443857e6, interiors 08e25639 + 99783920, narrative c422ac6e, UI 7bafbf3b. Tests 258: 256 pass, 0 fail, 2 TODO.
+
+### 2026-12-10 engine: request 9 (props lit by the irradiance volume), sprint FOV, audio 32aab3a4
+- **Interiors request 9.** Engine side is done: `src/render/irradianceVolume.ts`.
+  - Lit props sample their cell's baked volume as a uniform environment: E = πL diffuse, L specular. They see no sun, hemi, lamp field or sky env, and they follow power, lampDay, flicker and the window light.
+  - `lightPropsByVolume(cellMesh, vol)` is the one-call consumer. The swap in `models.ts` is interiors'.
+  - Headless WebGL check is exact to the volume: (0.40, 0.25, 0.10) lamp side, 0.6 × 0.5 window side, 0 with lamps off. The sun has no effect.
+  - Honest gap: not yet seen in a real interior. That waits on interiors' swap.
+- **Sprint FOV fixed** (found 2026-12-0x, above). The director copied only the pose. It now also copies the gameplay lens, so the rig's sprint kick and aim zoom reach the screen. A hand-back from cinematics blends to the live gameplay lens rather than the one at acquire. `tests/cameraDirector.test.ts` covers it.
+- **Merged audio 32aab3a4** (voice bank reloads halved). The 20-min CYCLE soak is running.
