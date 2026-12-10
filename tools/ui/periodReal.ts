@@ -13,7 +13,7 @@ import { withServer } from './shots';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.join(ROOT, arg('--out', 'shots/period')); fs.mkdirSync(OUT, { recursive: true });
-const TAG = arg('--tag', 'real'), ONLY = arg('--only', '');
+const TAG = arg('--tag', 'real'), ONLY = arg('--only', ''), Q = arg('--q', ''); // --q 'post=0' etc: extra URL params (engine flags)
 const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const).filter(([n]) => !ONLY || n === ONLY);
 // page-side scripts are plain JS (no TypeScript casts inside these strings)
 const ev = (p: Page, js: string) => p.evaluate(`(async () => { ${js} })()`).catch((e) => `ERR ${String(e).slice(0, 160)}`);
@@ -30,7 +30,7 @@ await withServer(async (base) => {
       log.push(`${n}: HUNG ${String(e).split('\n')[0]} diag ${JSON.stringify(d)}`); console.log(TAG, name, n, 'HUNG', JSON.stringify(d)); return; }
       log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     const closeCards = () => ev(page, `for (const b of document.querySelectorAll('.u-mcard .mc-go, .u-reel .rl-go')) { if (b.getBoundingClientRect().width) b.click(); }`);
-    await page.goto(`${base}/?quality=low&webgl=1`);
+    await page.goto(`${base}/?quality=low&webgl=1${Q ? `&${Q}` : ''}`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
     await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing, null, { timeout: 300_000, polling: 500 });
@@ -55,11 +55,15 @@ await withServer(async (base) => {
       return r ? r.id : null;`)));
     await page.waitForTimeout(9000);
     await ev(page, `window.__T74.ui.hud.subtitle('Car 14', 'Car one-four to Central, we\\'ll swing by Broadway. Ten-four.', 'ambient', 20);`);
-    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a' };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
+    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; const c = document.querySelector('#app canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a', canvas: c ? [c.width, c.height, c.clientWidth, c.clientHeight] : null, buffer: gl ? [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.isContextLost()] : null, cam: t.camera ? [t.camera.position.x, t.camera.position.y, t.camera.position.z].map((v) => Math.round(v)) : null };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
     await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`)); await diag('4_police');
     await page.waitForTimeout(20000);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'All cars, hold the corners around Madison Square.', 'ambient', 20);`);
     await shot('5_searching', 1200, await ev(page, `return window.__T74.host.heat().phase;`));
+    // the bare canvas: everything but #app hidden (oversight 9.3: is the black from post or the scene?)
+    await diag('5_searching');
+    await ev(page, `const st = document.createElement('style'); st.id = 'nohud'; st.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(st);`);
+    await shot('5b_canvas', 600); await ev(page, `document.getElementById('nohud')?.remove();`);
     // the job's ends: failed (Retry / Carry on) and passed, through the mission runtime
     await ev(page, `const g = window.__T74.gameplay.g, lead = window.__T74.ui.cinema.host.player().lead; try { g.policeSys.clear && g.policeSys.clear(g.player.id); } catch (e) {}`);
     const mid = await ev(page, `const M = window.__T74.missions; let id = M.active && M.active.def.id; if (!id) { const m = M.missions.get('mission.dusk_on_broadway'); if (m) { M.begin(m); id = m.id; } } return id;`);
