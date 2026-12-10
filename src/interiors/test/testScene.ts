@@ -491,9 +491,17 @@ function giveawayCalendar(brand: string, fallback: string, aspect: number, old =
   for (let d = 1; d <= days; d++) { const c = (d + 5) % 7, row = Math.floor((d + 5) / 7); const x = gx0 + c * cw, y = gy0 + H * 0.035 + row * ch; g.strokeRect(x, y, cw, ch); g.fillStyle = c === 0 || (old && d === 25) ? '#a01a14' : '#2a2420'; g.fillText(String(d), x + cw / 2, y + ch * 0.2); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; artCache.set(key, tex); return tex;
 }
+/** ?realArt=1 (boards): swap in the ingested image (narrative's art/interiors/, served under public/art/interiors/ for the
+ *  shot) when it exists; the placeholder card stays otherwise. int.gc.x -> gc/x. */
+function realArt(t: THREE.Texture, art: string) {
+  const name = art.replace(/^int\./, '').replace(/^gc\./, 'gc/');
+  const tryExt = (exts: string[]) => { if (!exts.length) return; const img = new Image(); img.onload = () => { const cv = t.image as HTMLCanvasElement; const g = cv.getContext?.('2d'); if (g) { g.drawImage(img, 0, 0, cv.width, cv.height); t.needsUpdate = true; } }; /* drawn into the card's own canvas: the texture keeps its size */ img.onerror = () => tryExt(exts.slice(1)); img.src = `${import.meta.env.BASE_URL ?? '/'}art/interiors/${name}.${exts[0]}`; };
+  tryExt(['jpg', 'png']);
+}
 function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
   const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
-  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); return t; }
+  if (art && !ART_TEXT[art] && new URLSearchParams(location.search).has('realArt')) { const t = placeholderArt(use, title, aspect); realArt(t, art); artCache.set(key, t); return t; }
+  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); if (new URLSearchParams(location.search).has('realArt')) realArt(t, art); return t; }
   const H = 256, W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
