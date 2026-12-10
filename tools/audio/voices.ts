@@ -51,6 +51,8 @@ const SR_TTS: number = espeak.get_samplerate();
 const BANK_SR = 16000, BANK_MAX = 360, BANK_GAP = 0.15; // 360 s for both sets (oversight: keep headroom under 400 files with both shipping)
 import { BANK_MARK_AT, BANK_LEAD, bankMarker } from '../../src/audio/dialogue/bankMarker';
 const VOL_DB: Record<string, number> = { soft: -3, medium: 0, loud: 2 };
+/** Dispatch fragment order inside a register (0 template words, then 1 one-word fills, then 2 the rest). */
+const DISPATCH_RANK = new Map<string, number>();
 if (!existsSync(CONTENT)) bail(`no narrative content at ${CONTENT}`);
 mkdirSync(OUT, { recursive: true }); mkdirSync(CACHE, { recursive: true });
 
@@ -204,6 +206,9 @@ if (existsSync(join(CONTENT, 'side'))) for (const f of readdirSync(join(CONTENT,
     for (const v of Object.values(d.audio?.slots ?? {})) if (Array.isArray(v)) slots.push(...(v as string[]));
   }
   const vocab = dispatchVocab({ streets, precincts, templates, slots });
+  // Bank packing (voice-reload-check: a call's fragments spanned ~2 of a speaker's 5 banks): what the call templates say
+  // themselves first, then one-word fills (numbers, the phonetic alphabet), then the rest (streets, precincts).
+  { const tf = templateFragments(templates); for (const f of [...tf, ...tf.flatMap((x) => x.split(' '))]) if (f && f !== ',') DISPATCH_RANK.set(f, 0); }
   // Four registers: Central calm/urgent, the cars calm/urgent (urgent also serves 'breathless' foot pursuits).
   for (const v of vocab) for (const [sp, em] of [['dispatch.central', 'flat'], ['dispatch.central', 'urgent'], ['dispatch.car', 'flat'], ['dispatch.car', 'urgent']]) add(sp, em, v, 'dispatch');
   // The sergeant (narrative's `voice: sergeant`, older and slower) only says his own lines: render just their fragments and words.
@@ -423,6 +428,7 @@ await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length
 // order, the other scenes, bark pools in order, each dispatch register, the route callers, the rest. The runtime loads a
 // bank on demand and slices lines out (src/audio/dialogue/voiceLibrary.ts). Each bank records the onset of its first
 // line, so the runtime can measure each decoder's lead-in (AAC priming) and align offsets to it.
+const dispatchRank = (j: Job) => DISPATCH_RANK.get(j.text) ?? (/\s/.test(j.text) ? 2 : 1);
 const familyOf = (j: Job) => { const r = j.refs[0] ?? ''; if (j.speaker.startsWith('dispatch.')) return `dispatch.${j.speaker.split('.')[1]}`; if (r.startsWith('route')) return 'route'; if (r.startsWith('barks.')) return 'barks'; if (/^dlg\.m\d/.test(r)) return 'mission'; if (r.startsWith('dlg.')) return 'scenes'; return 'misc'; };
 const fnv = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, '0'); };
 function decodeF32(path: string): Promise<Float32Array> {
@@ -436,14 +442,17 @@ const bankCache: typeof banksOld = {};
   const fam = new Map<string, Job[]>(); for (const j of jobs.values()) if (files[j.key]) { const f = familyOf(j); if (!fam.has(f)) fam.set(f, []); fam.get(f)!.push(j); }
   const plan: { id: string; jobs: Job[] }[] = [];
   for (const [f, js] of [...fam].sort((a, b) => a[0].localeCompare(b[0]))) {
-    js.sort((a, b) => (a.refs[0] ?? '').localeCompare(b.refs[0] ?? '') || a.key.localeCompare(b.key));
+    // Dispatch: one register (Central/car x calm/urgent) per run of banks, its most-used fragments first, so a call (one
+    // register) mostly needs one bank. Everything else: by script/pool, so a scene's or a pool's lines share a bank.
+    if (f.startsWith('dispatch.')) js.sort((a, b) => a.emotion.localeCompare(b.emotion) || dispatchRank(a) - dispatchRank(b) || a.key.localeCompare(b.key));
+    else js.sort((a, b) => (a.refs[0] ?? '').localeCompare(b.refs[0] ?? '') || a.key.localeCompare(b.key));
     let cur: Job[] = [], acc = 0, n = 0;
     for (const j of js) { const d = files[j.key].dur + BANK_GAP; if (cur.length && acc + d > BANK_MAX) { plan.push({ id: `${f}.${n++}`, jobs: cur }); cur = []; acc = 0; } cur.push(j); acc += d; }
     if (cur.length) plan.push({ id: `${f}.${n++}`, jobs: cur });
   }
   let built = 0;
   for (const b of plan) {
-    const name = `${b.id}-${fnv('m1|' + (ENGINE === 'kokoro' ? 'tp16|' : '') /* Kokoro lines re-limited at 16 kHz (peak16) */ + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
+    const name = `${b.id}-${fnv('m1|' + (ENGINE === 'kokoro' ? 'tp16|' : '') + (b.id.startsWith('dispatch.') ? 'rank1|' : '') /* Kokoro lines re-limited at 16 kHz (peak16) */ + b.jobs.map((j) => `${j.key}:${files[j.key].voice}`).join('|'))}`, webm = join(OUT, `${name}.webm`), m4a = join(OUT, `${name}.m4a`);
     let meta = banksOld[name];
     if (!meta || !existsSync(webm) || !existsSync(m4a)) {
       const parts = await Promise.all(b.jobs.map((j) => decodeF32(join(CACHE, `${j.key}.flac`)))); const gap = Math.round(BANK_GAP * BANK_SR);

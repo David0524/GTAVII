@@ -1241,6 +1241,29 @@ Gameplay's batch 8 capture had 11 of 62 lines overlapping a horn (107 horns in 3
   - D: between lines, resident ≤ 16 MB; while a slice is being copied, the budget plus the one bank being read.
   - The soak also caught an `evict()` crash on a key evicted earlier in the same pass. It counted as a load failure and switched the codec to AAC. Fixed.
 
+## Fewer voice bank reloads (oversight: bank-aware variant choice, 2026-12-10)
+`tools/audio/voice-reload-check.ts` measures a seeded 10-minute taxi shift through the real code paths, on both voice sets:
+- 30 barks from 4 street pools (`barkFrom`, the real shuffle bags);
+- a police-radio call every minute (`sayPool` + `transmit`, fragments stitched from the dispatch banks);
+- the M1 offer scene.
+
+| | eSpeak loads | Kokoro loads |
+|---|---|---|
+| before | 52 | 49 |
+| + harvest | 38 | 39 |
+| + dispatch packing | 26 | 31 |
+| + 16-bit line cache | **24 (−54%)** | **26 (−47%)** |
+
+No bark fell back to the placeholder voice, and every dispatch fragment was voiced. Memory budgets are unchanged (banks 16 MB, lines 6 MB).
+
+**A selector alone couldn't halve reloads.** A bark pool's variants already share a bank, so reloads come from switching *between* pools, and the NPC picks the pool. One dispatch call's fragments spanned about 2 banks whichever template was chosen. What worked instead:
+- **Harvest.** While a bank is loaded anyway, the line cache takes:
+  - the pool's next shuffle-bag picks: 3 in this context and 1 each in idle/greet/player_running/collision/horn, for both voices of the archetype. `ShuffleBags.peek` keeps the no-repeat order intact.
+  - up to 40 lines from that bank requested twice or more (dispatch fragments, numbers, sign-offs).
+- **Dispatch packing.** Each register (Central/car × calm/urgent) gets its own run of banks: the call templates' own words first, then one-word fills (numbers, the phonetic alphabet), then streets. This took dispatch from 22 to 10 loads.
+- **Line cache stored as 16-bit.** That's twice the capacity in the same 6 MB (~196 s of speech). Playback builds the float buffer. A 10 MB float cache measured the same 23/25, so the line cache was the limit.
+- `voice-cache-check` part E (random keys) is kept for the budget comparison. It doesn't model selection.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

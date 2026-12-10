@@ -23,6 +23,8 @@ import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './
 import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
 
+/** A street pool's contexts heard most (the harvest takes the next pick of each while the pool's bank is loaded). */
+const HARVEST_CONTEXTS = ['idle', 'greet', 'player_running', 'collision', 'horn'];
 /** `voiced: false` (a script or one line): subtitle only, by design (narrative's phone calls): no voice, not even the placeholder. */
 export interface Line { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: unknown[]; voiced?: boolean }
 export interface Script { id: string; lines: Line[]; voiced?: boolean }
@@ -213,8 +215,14 @@ export class DialogueSystem {
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
-    const l = lines[this.bags.draw(`${pool}|${context}|${emotions?.join(',') ?? ''}`, lines.length, lines.map((x) => x.text).join('\u0001'), this.env.rng)];
-    const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8) : null; // a bark that comes late is worse than a placeholder
+    const bagKey = (c: string) => `${pool}|${c}|${emotions?.join(',') ?? ''}`, sigOf = (ls: typeof lines) => ls.map((x) => x.text).join('\u0001');
+    const l = lines[this.bags.draw(bagKey(context), lines.length, sigOf(lines), this.env.rng)];
+    // While this bark's bank is loaded: the next picks this pool will make (this context's next 3; the next of its other
+    // common contexts), both voices of the archetype, go into the line cache, so they don't load the bank again.
+    const also: { speaker: string; emotion?: string; text?: string }[] = []; const base = speaker.replace(/\.b$/, '');
+    const take = (c: string, k: number) => { const ls = p!.lines.filter((x) => x.context === c && (!emotions || emotions.includes(x.emotion ?? ''))); if (!ls.length) return; for (const i of this.bags.peek(bagKey(c), ls.length, sigOf(ls), this.env.rng, k)) for (const sp of [base, `${base}.b`]) also.push({ speaker: sp, emotion: ls[i].emotion, text: ls[i].text }); };
+    if (this.lib) { take(context, 3); for (const c of HARVEST_CONTEXTS) if (c !== context) take(c, 1); }
+    const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8, 0, also) : null; // a bark that comes late is worse than a placeholder
     this.bark(l.text, at, speaker, subtitle, l.emotion, buf); this.stats.barks++;
     return true;
   }
