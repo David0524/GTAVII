@@ -55,7 +55,10 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
  * with the real sun and cascades, so shadow variants match play, then disposes. Out-of-view placement is fine:
  * the warm-up draws un-culled.
  */
-export type WarmProvider = (group: THREE.Group) => (() => void) | void | Promise<(() => void) | void>;
+/** `signal` aborts when the pass stops waiting (its 6 s cap) or is drawn: a provider still working then must stop
+ *  (no more builds, no compiles) and clean up; its work would otherwise land on play frames (PERF 2026-12-10: the
+ *  vehicles provider's continuation, 0.5 s long tasks in the walk). */
+export type WarmProvider = (group: THREE.Group, ctx: { signal: AbortSignal; tag: string }) => (() => void) | void | Promise<(() => void) | void>;
 export const warmProviders = new Map<string, WarmProvider>();
 /** providers registered after a warm pass already ran (vehicles waits on afterTitle and its factory): the next pass
  *  runs only these, so a late provider still gets warmed (vehicles e2f369a4) */

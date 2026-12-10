@@ -942,13 +942,16 @@ async function main() {
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
-    const ps = [...warmProviders.entries()].filter(([id]) => !pick || pick.has(id)).map(([id, fn]) => Promise.resolve().then(() => fn(g)).catch((e) => { console.warn('warm provider', id, e); }));
+    const ac = new AbortController(), ids = [...warmProviders.keys()].filter((id) => !pick || pick.has(id)), pend = new Set(ids);
+    loadReport.mark(`warm-${tag} start (${ids.join(', ') || 'no providers'})`);
+    const ps = ids.map((id) => Promise.resolve().then(() => warmProviders.get(id)!(g, { signal: ac.signal, tag })).catch((e) => { console.warn('warm provider', id, e); }).finally(() => pend.delete(id)));
     const cap = new Promise<undefined>((r) => setTimeout(() => r(undefined), 6000));
     // a provider past the cap is disposed as soon as it does resolve (vehicles 4f631dbd: a late build never leaks)
     let capped = false;
     for (const p of ps) void p.then((d) => { if (capped) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } });
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
-      if (!ds) capped = true;
+      if (!ds) { capped = true; loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted)`); }
+      ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
@@ -1702,6 +1705,8 @@ async function main() {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       const w = warm && warm.frames > 0 ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w) { if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
+      // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once
+      if (w && ui.state === 'play' && !ui.paused && !(w as { inPlay?: boolean }).inPlay) { (w as { inPlay?: boolean }).inPlay = true; loadReport.mark(`warm-${w.tag} drew on a play frame (slice ${w.slices})`); }
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
       finally {
         if (w) {
