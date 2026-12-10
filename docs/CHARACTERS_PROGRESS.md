@@ -2535,3 +2535,17 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Faceting of the nurse's bodice and the doctor's coat at the bust: occupants build at LOD 1, a coarse garment mesh.
   - The doctor's lapel edge is jagged.
   - The way to soft modelled uniforms is the CC0 kit path, as for the cast.
+
+## spawnAsync v2 and the seam's skin weights (December)
+
+- **Assemble in the worker** (7e57a45d). Odessa headless main-thread stages: 0.1 / 5.9 / 74 / 171 / 1.1 ms, from 685 / 9 / 82 / 167 / 1.4.
+- **Finer stages.** Head and hair are split into neck samplers, head, MakeHuman hair fit, its conform, its mesh, the cap, and the wisps.
+- **Our card hair is no longer built and thrown away.** It was conformed and then discarded whenever MakeHuman hair replaced it: −70 ms.
+- **Odessa now:** 0.3 / 7.7 / 3.8 / 88 / 45 / 25 / 17 / 25 / 22 / 1.2 ms. That is 6 stages still over 8 ms (head 88, hair fit 45), so the next step is the worker.
+- **Strand texture race.** `hairStrandsReady()` is now awaited by the factory load. Before, a sync spawn drew the hairline wisps and Rocketbox strands before the texture had loaded: untextured on its first frames, a pop-in. The boards since 111 show the wisps that way. Sync and async renders are now identical (max diff 1).
+- **Seed-dependent open edges.** The idle phase comes from Math.random, seeded in tests (&rseed=). Skipping our hair shifted it, and an Odessa head edge opened.
+  - On the committed code, before this change: 2 of 5 seeds (full cast), 3 of 6 (Odessa alone).
+  - Cause: the band's bottom edge was skinned to neck_01 alone, over our skin weighted neck_01/spine.
+  - Fix: the band now eases to our skin's own weights at the hit point (barycentric; on the cut neck, the nearest skin vertex). ?nobodyskin gives the old behaviour.
+  - Now 1 of 5 and 1 of 6 (seed 5: one 10 mm edge from 1 of 8 cameras).
+- **Neck-seam suite:** 8 pass, 0 fail, 2 todo. Mei-lin's ΔE moved 8.96 → 9.87; still a todo.

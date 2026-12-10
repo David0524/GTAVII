@@ -44,6 +44,9 @@ test('uniform presets keep their colours under an archetype palette (beat_cop tr
     const pal = generateOutfit(s, { ...a, archetype: 'npc.beat_cop', palette: ['#1C2541', '#FFFFFF', '#000000'] } as never);
     assert.equal(pal.uniform, 'police');
     assert.equal(pal.bottom.fabric.color, plain.bottom.fabric.color);
-    assert.equal(pal.bottom.flare, 0.015);
+    // the palette leaves the preset's cut alone; uniform trousers are straight-legged (outfit.ts caps them at 3 mm since
+    // the wardrobe pass, board 115: the preset's 0.015 had read as boutique flares)
+    assert.equal(pal.bottom.flare, plain.bottom.flare);
+    assert.equal(pal.bottom.flare, 0.003);
   }
 });

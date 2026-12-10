@@ -136,20 +136,41 @@ export class Character {
     this.prebuiltHead = opts.prebuiltHead ?? null;
     this.heat0 = opts.heat ?? 0.6;
     // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
-    if (opts.deferBuild) { this.deferred = this.buildSteps(opts.prebuilt); return; }
+    if (opts.deferBuild) { this.deferredPrebuilt = opts.prebuilt; this.deferred = opts.prebuilt ? this.buildSteps(opts.prebuilt) : null; this.deferredPending = true; return; }
     this.build(opts.prebuilt);
     this.afterBuild();
   }
 
   private deferred: Generator<void> | null = null;
+  private deferredPending = false;
+  private deferredPrebuilt: Assembled | undefined;
+  /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
+   *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
+  assembleRequest() {
+    const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
+    const gar = this.garmentAsset();
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
+    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg,
+      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
+  }
   private heat0 = 0.6;
   /**
    * Runs a deferred build in stages with a yield to the event loop between them (assemble; skeleton and body meshes;
    * the head; its hair; the garment kit), then finishes construction. Resolves false if `signal` aborted first (the
    * character is then disposed). perf: a cast spawn was one ~190 ms task.
    */
-  async buildAsync(signal?: AbortSignal): Promise<boolean> {
-    const it = this.deferred; if (!it) return true;
+  async buildAsync(signal?: AbortSignal, remote?: (req: ReturnType<Character['assembleRequest']>) => Promise<{ asm: Assembled; head: { joints: Float32Array; neck: NeckData | null } | null }>): Promise<boolean> {
+    if (!this.deferredPending) return true;
+    this.deferredPending = false;
+    // the body and garments assembled in the build worker (factory.spawnAsync): the heaviest stage leaves the main thread
+    if (!this.deferred && remote) {
+      const r = await remote(this.assembleRequest());
+      if (signal?.aborted) { this.dispose(); return false; }
+      this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null;
+      this.deferred = this.buildSteps(r.asm);
+    }
+    const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
     this.deferred = null;
     const stages: number[] = [];
     for (let t = performance.now(), r = it.next(); !r.done; t = performance.now(), r = it.next()) {
@@ -233,6 +254,7 @@ export class Character {
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
+    yield; // (neck samplers)
     const hopts = { neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { const hh = headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
@@ -242,24 +264,29 @@ export class Character {
       yield; // (the head)
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
-        hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
-        hair.name = 'hair';
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
-        // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours)
+        // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours), so ours
+        // is only conformed without it (it was built and thrown away: ~70 ms of the hair stage)
         const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5));
         const mg2 = mhId && !(typeof location !== 'undefined' && /ourcards|[?&]locks/.test(location.search)) ? readyGarment(mhId) : undefined;
         if (mg2 && this.asm.fitBody) {
           const fit = fitGarment(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+          yield; // (mh hair fit)
           const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
           const conf = conformHairTo({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT).position; // a few mm proud: the forehead poked through the hairline
-          hair.geometry.dispose();
+          yield; // (mh hair conform)
           hair = mhHairMesh(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
           this.asm.hairNear = null;
+          yield; // (mh hair mesh)
+        } else {
+          hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
+          hair.name = 'hair';
+          yield; // (hair conform)
         }
         this.meshes.splice(1, 0, hair);
-        if (this.asm.hairNear) this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight);
+        if (this.asm.hairNear) { this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } const wm = hairlineWispsMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ const wm = hairlineWispsMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)

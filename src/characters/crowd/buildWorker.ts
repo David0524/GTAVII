@@ -53,6 +53,20 @@ self.onmessage = async (e: MessageEvent) => {
     (self as unknown as Worker).postMessage({ type: 'template', spec: m.spec, result, ms: performance.now() - t0 }, transfer);
     return;
   }
+  // a cast/hero body for factory.spawnAsync: the same assemble Character.build runs (its final appearance and outfit, its
+  // head fit and garment-kit options), off the main thread; the main thread finishes with { prebuilt, prebuiltHead }
+  if (m.type === 'assemble') {
+    while (!model) await new Promise((r) => setTimeout(r, 20));
+    const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
+    const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
+    const ict = !!m.head?.packed;
+    const asm = assemble(model, shape, m.appearance, m.outfit, m.lod, false, fit ? { headCutY: fit.cutY, headRing: fit.ringY, ...(ict ? { headBand: m.ictBand } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), keepHair: !!m.keepHair, headFace: headFaceExtents({ meta: m.head }, fit), ...(ict && m.keepHair ? { keepShape: true } : {}), ...m.mg } : m.mg);
+    const head = fit ? { joints: Float32Array.from(shape.joints), neck: ict ? neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) : null } : null;
+    const transfer: Transferable[] = [];
+    for (const g of [asm.main, asm.hair, asm.hairNear]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
+    (self as unknown as Worker).postMessage({ type: 'assembled', id: m.id, asm, head }, transfer);
+    return;
+  }
   if (m.type === 'build' && model) {
     const appearance = generateAppearance(m.seed);
     const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, archetype: m.archetype });
