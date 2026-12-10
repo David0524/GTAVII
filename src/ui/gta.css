@@ -918,3 +918,24 @@ body.touch .u-hud:has(.u-turn:not(.off)) .u-weapon { top: calc(var(--mm-touch-bo
 .u-weapons .ws-slot .wn { position: absolute; left: 6%; right: 6%; bottom: 12%; text-align: center; font: 600 max(11px, calc(var(--R) * .055)) var(--f-ui); font-variant: small-caps; letter-spacing: .04em; color: rgba(236,228,208,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .u-weapons .ws-slot.is-focus .wn { color: #14110e; }
 .u-weapons .ws-slot .n { bottom: auto !important; top: 10%; }
+
+/* oversight's period_real fixes ---------------------------------------------------------------------------------------- */
+/* the wheel on a short screen: it sets from the top and ends above the caption band (it sat on the subtitles) */
+.u-weapons .ws-wheel.short { top: calc(var(--R) + 6px); }
+/* a slot: the gun (render or silhouette) up top, its label under it, the ammo count inside the wedge (top wedges clipped it) */
+.u-weapons .ws-slot .art { height: 56% !important; margin-top: -10%; }
+.u-weapons .ws-slot .art img { max-height: 100%; }
+.u-weapons .ws-slot .wn { bottom: 8% !important; }
+.u-weapons .ws-slot .n { top: 16% !important; right: 16% !important; }
+/* the hub on a phone: one line of state, no flavor line */
+@media (max-height: 480px) { .u-weapons .ws-coat { display: none !important; } .u-weapons .ws-st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } }
+/* custody: a way out you can't cover is muted and never the bright plate; the chips at label size; the title on one line */
+.u-custody .cu-row.no, .u-custody .cu-row.no.is-focus, .u-custody .cu-row.no:hover { background: none !important; opacity: .45; }
+.u-custody .cu-row.no.is-focus { box-shadow: inset 2px 0 0 rgba(236,228,208,.5) !important; }
+.u-custody .cu-row.no.is-focus *, .u-custody .cu-row.no:hover * { color: inherit !important; }
+.u-custody .cu-tags i { font: 600 max(12px, 1.5vh) var(--f-ui) !important; font-variant: small-caps; letter-spacing: .04em !important; text-transform: none !important; padding: 2px 7px !important; }
+body:not(.touch) .u-custody h2 { white-space: nowrap; }
+@media (max-height: 480px) { .u-custody .cu-facts .cu-held { grid-column: 1 / -1; } .u-custody .cu-facts .cu-held dd { max-width: none; text-align: left; } }
+/* the readout's concealment word at a readable size (red when you're in plain sight) */
+body:not(.touch) .u-hud .u-conceal { font-size: max(13px, 1.6vh) !important; font-weight: 600 !important; }
+body:not(.touch) .u-custody .cu-a { grid-template-columns: minmax(360px, 32%) 1fr !important; } body:not(.touch) .u-custody .cu-head h2 { font-size: clamp(40px, 3.6vw, 68px) !important; } /* one line in its column */

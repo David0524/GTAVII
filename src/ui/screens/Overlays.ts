@@ -191,7 +191,9 @@ export class WeaponSelect extends Modal {
     this.opts = [null, ...weapons];
     // the ring always shows its slots (GTA: an empty wheel is still a wheel), so bare hands alone is one lit slot of six
     const n = Math.max(this.opts.length, MIN_SLOTS), small = Math.min(innerWidth, innerHeight);
-    const R = Math.round(Math.min(250, small * 0.42)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
+    // never over the caption band (oversight: on a phone the wheel sat on Teddy's line): at most (height - 80) / 2, and on a
+    // short screen it sets from the top (CSS .ws-wheel.short) so it ends above the subtitles
+    const R = Math.round(Math.min(250, small * 0.42, (innerHeight - 80) / 2)), r0 = this.r0 = Math.round(R * 0.54), gap = n > 1 ? 0.035 : 0;
     const P = (r: number, a: number) => `${(R + Math.sin(a) * r).toFixed(1)} ${(R - Math.cos(a) * r).toFixed(1)}`;
     const seg = (i: number) => {
       const a0 = ((i - 0.5) / n) * Math.PI * 2 + gap, a1 = ((i + 0.5) / n) * Math.PI * 2 - gap, big = a1 - a0 > Math.PI ? 1 : 0;
@@ -199,7 +201,7 @@ export class WeaponSelect extends Modal {
       return n === 1 ? `M ${P(R - 2, 0)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, Math.PI)} A ${R - 2} ${R - 2} 0 1 1 ${P(R - 2, 0)} Z M ${P(r0, 0)} A ${r0} ${r0} 0 1 0 ${P(r0, Math.PI)} A ${r0} ${r0} 0 1 0 ${P(r0, 0)} Z`
         : `M ${P(r0, a0)} L ${P(R - 2, a0)} A ${R - 2} ${R - 2} 0 ${big} 1 ${P(R - 2, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
     };
-    this.root.innerHTML = `<div class="ws-wheel" style="--R:${R}px;--r0:${r0}px">
+    this.root.innerHTML = `<div class="ws-wheel${innerHeight < 560 ? ' short' : ''}" style="--R:${R}px;--r0:${r0}px">
       <svg class="ws-svg" width="${R * 2}" height="${R * 2}" viewBox="0 0 ${R * 2} ${R * 2}">
         <defs><linearGradient id="wsChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#8d8a84"/><stop offset=".55" stop-color="#c9c6c0"/><stop offset="1" stop-color="#5e5b56"/></linearGradient>
           <radialGradient id="wsEnamel" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#1b1714"/><stop offset="1" stop-color="#0d0b0a"/></radialGradient></defs>
