@@ -30,7 +30,7 @@ import { type GenCtx, WALL_T } from '../common';
 const FLOOR = tint(M.marble, '#b8ab96');          // Tennessee marble, grubby
 const MARBLE_W = tint(M.marble, '#c8b896');       // Botticino wainscot
 const STONE = tint(M.plasterCream, '#b4a284');    // Caen stone (cast) above, smoke-browned
-const VAULT = tint(M.plasterBlue, '#2a3c3a');     // the sky ceiling under fifty years of tar
+const VAULT = tint(M.plasterBlue, '#32463f');     // the sky ceiling under fifty years of tar
 const GILT = tint(M.chrome, '#a8884a');
 const BRONZE = tint(M.chrome, '#6a5634');
 const BRASS = tint(M.chrome, '#b08a4a');
@@ -164,7 +164,7 @@ function body(c: GenCtx) {
     k.box(0, SPR - 0.2, Math.min(z, z + nz * 0.95), W, SPR, Math.max(z, z + nz * 0.95), STONE, { occlude: false });
     for (let x = 2; x < W - 1; x += bulbStep) k.cyl(x, SPR, z + nz * 0.8, 0.06, 0.12, M.bulb, 6);
     for (let x = 5; x < W; x += 9.5) k.light(x, SPR - 0.6, z + nz * 4.0, [1.0, 0.82, 0.58], 14, 'bulb');
-    for (let x = 10; x < W; x += 16) k.light(x, SPR + 0.6, z + nz * 1.2, [0.95, 0.85, 0.66], 30, 'tube');   // the cornice floods: up into the vault
+    for (let x = 6; x < W; x += 12) k.light(x, SPR + 0.6, z + nz * 1.2, [0.95, 0.85, 0.66], 60, 'tube');   // the cornice floods: up into the vault (oversight v1: it read as a void; the soot stays)
   }
   // pilasters between the bays (stone, gilt capitals)
   for (const [z, nz] of [[Z0, 1], [Z1, -1]] as number[][]) for (const x of [cx - 30, cx - 10, cx + 10, cx + 30]) {
@@ -388,38 +388,39 @@ function rampFloor(k: Kit, x0: number, x1: number, za: number, zb: number, ya: n
 
 /** The octagonal information booth (marble base, bronze grilles, gilt cornice) and the four-faced clock on its top. */
 function infoBooth(k: Kit, x: number, z: number, y0: number) {
-  const R = 3.0, seg = 8, ring = (r: number, y: number) => Array.from({ length: seg }, (_, i) => { const a = (i + 0.5) * (Math.PI * 2 / seg); return [x + Math.cos(a) * r, y, z + Math.sin(a) * r] as [number, number, number]; });
+  // oversight 10 Dec (v1 board): 10% larger so it reads from 18 m across the hall
+  const S = 1.1, R = 3.3, seg = 8, ring = (r: number, y: number) => Array.from({ length: seg }, (_, i) => { const a = (i + 0.5) * (Math.PI * 2 / seg); return [x + Math.cos(a) * r, y, z + Math.sin(a) * r] as [number, number, number]; });
   // base, window band, cornice, cap (lofted octagons: the faces stay flat)
-  k.loft([ring(R + 0.05, y0), ring(R + 0.05, y0 + 0.15), ring(R, y0 + 0.15), ring(R, y0 + 1.05), ring(R + 0.08, y0 + 1.05), ring(R + 0.08, y0 + 1.12)], MARBLE_W);
-  k.loft([ring(R - 0.15, y0 + 1.12), ring(R - 0.15, y0 + 2.35)], tint(M.paper, '#5a4a30'));   // the clerks' lit interior seen through the grilles
-  k.loft([ring(R + 0.1, y0 + 2.35), ring(R + 0.22, y0 + 2.55), ring(R + 0.22, y0 + 2.9), ring(R + 0.05, y0 + 3.0), ring(R - 0.05, y0 + 3.05)], GILT, { capEnd: true });
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.cyl(x + Math.cos(a) * (R - 0.25), y0 + 3.05, z + Math.sin(a) * (R - 0.25), 0.025, 0.3, BRASS, 6); }   // the rail round the top
-  k.loft([ring(R - 0.22, y0 + 3.33), ring(R - 0.28, y0 + 3.37)], BRASS);
+  k.loft([ring(R + 0.05, y0), ring(R + 0.05, y0 + 0.15 * S), ring(R, y0 + 0.15 * S), ring(R, y0 + 1.05 * S), ring(R + 0.08, y0 + 1.05 * S), ring(R + 0.08, y0 + 1.12 * S)], MARBLE_W);
+  k.loft([ring(R - 0.15, y0 + 1.12 * S), ring(R - 0.15, y0 + 2.35 * S)], tint(M.paper, '#5a4a30'));   // the clerks' lit interior seen through the grilles
+  k.loft([ring(R + 0.1, y0 + 2.35 * S), ring(R + 0.22, y0 + 2.55 * S), ring(R + 0.22, y0 + 2.9 * S), ring(R + 0.05, y0 + 3.0 * S), ring(R - 0.05, y0 + 3.05 * S)], GILT, { capEnd: true });
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; k.cyl(x + Math.cos(a) * (R - 0.25), y0 + 3.05 * S, z + Math.sin(a) * (R - 0.25), 0.025, 0.3 * S + 0.01, BRASS, 6); }   // the rail round the top
+  k.loft([ring(R - 0.22, y0 + 3.33 * S), ring(R - 0.28, y0 + 3.37 * S)], BRASS);
   for (let i = 0; i < seg; i++) {
     const a = i * (Math.PI * 2 / seg), cx = x + Math.cos(a) * R * 0.94, cz = z + Math.sin(a) * R * 0.94;
-    k.obox(cx, y0 + 1.75, cz, 0.06, 0.62, 0.06, -a, BRONZE);   // posts at the corners... (between faces)
+    k.obox(cx, y0 + 1.75 * S, cz, 0.06, 0.62 * S, 0.06, -a, BRONZE);   // posts at the corners... (between faces)
     const fa = a + Math.PI / seg, fx = x + Math.cos(fa) * (R * Math.cos(Math.PI / seg) + 0.02), fz = z + Math.sin(fa) * (R * Math.cos(Math.PI / seg) + 0.02);
-    for (let q = -4; q <= 4; q++) { const t = q * 0.2; k.obox(fx - Math.sin(fa) * t, y0 + 1.75, fz + Math.cos(fa) * t, 0.008, 0.6, 0.008, -fa, BRONZE); }
+    for (let q = -4; q <= 4; q++) { const t = q * 0.2; k.obox(fx - Math.sin(fa) * t, y0 + 1.75 * S, fz + Math.cos(fa) * t, 0.008, 0.6 * S, 0.008, -fa, BRONZE); }
     if (i % 2 === 0) { // the fascia: INFORMATION · TIMETABLES on four faces
       const ax = x + Math.cos(fa) * (R + 0.23), az = z + Math.sin(fa) * (R + 0.23);
-      k.artSlot('sign', ax, y0 + 2.72, az, 2.0, 0.3, Math.cos(fa), Math.sin(fa), undefined, undefined, 'int.gc.booth_fascia');
+      k.artSlot('sign', ax, y0 + 2.72 * S, az, 2.0, 0.3, Math.cos(fa), Math.sin(fa), undefined, undefined, 'int.gc.booth_fascia');
     }
     k.slot('info_clerk', x + Math.cos(fa) * (R - 0.7), y0, z + Math.sin(fa) * (R - 0.7), Math.atan2(-Math.cos(fa), -Math.sin(fa)), { hours: ['05:30', '01:30'] });
   }
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; k.light(x + Math.cos(a) * 1.6, y0 + 2.2, z + Math.sin(a) * 1.6, [1, 0.86, 0.62], 2.2, 'bulb'); }
-  for (let i = 0; i < seg; i++) { const fa = (i + 0.5) * (Math.PI * 2 / seg) + Math.PI / seg - Math.PI / seg, fr = R * Math.cos(Math.PI / seg); k.collider({ c: [x + Math.cos(fa) * fr, y0 + 1.5, z + Math.sin(fa) * fr], h: [R * Math.sin(Math.PI / seg) + 0.05, 1.5, 0.12], yaw: -fa - Math.PI / 2 }); }
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; k.light(x + Math.cos(a) * 1.6, y0 + 2.2 * S, z + Math.sin(a) * 1.6, [1, 0.86, 0.62], 2.2, 'bulb'); }
+  for (let i = 0; i < seg; i++) { const fa = (i + 0.5) * (Math.PI * 2 / seg) + Math.PI / seg - Math.PI / seg, fr = R * Math.cos(Math.PI / seg); k.collider({ c: [x + Math.cos(fa) * fr, y0 + 1.5 * S, z + Math.sin(fa) * fr], h: [R * Math.sin(Math.PI / seg) + 0.05, 1.5, 0.12], yaw: -fa - Math.PI / 2 }); }
   // the clock: a brass drum on a pedestal, four opal dials 0.6 m across, a gilt acorn finial
-  const cy = y0 + 4.35, seg2 = k.low ? 10 : 20;
-  k.cyl(x, y0 + 3.05, z, 0.5, 0.15, BRASS, 16, { r1: 0.36 }); k.cyl(x, y0 + 3.2, z, 0.16, 0.7, BRASS, 12, { r1: 0.1 });
-  const lathe: [number, number][] = [[0.12, -0.45], [0.36, -0.42], [0.42, -0.3], [0.44, 0], [0.42, 0.3], [0.36, 0.42], [0.14, 0.48], [0.06, 0.7]];
+  const cy = y0 + 4.35 * S, seg2 = k.low ? 10 : 20;
+  k.cyl(x, y0 + 3.05 * S, z, 0.5 * S, 0.15 * S, BRASS, 16, { r1: 0.36 * S }); k.cyl(x, y0 + 3.2 * S, z, 0.16 * S, 0.7 * S, BRASS, 12, { r1: 0.1 * S });
+  const lathe: [number, number][] = [[0.12, -0.45], [0.36, -0.42], [0.42, -0.3], [0.44, 0], [0.42, 0.3], [0.36, 0.42], [0.14, 0.48], [0.06, 0.7]].map(([r, dy]) => [r * S, dy * S] as [number, number]);
   k.loft(lathe.map(([rr, dy]) => Array.from({ length: seg2 }, (_, i) => { const a = (i / seg2) * Math.PI * 2; return [x + Math.cos(a) * rr, cy + dy, z + Math.sin(a) * rr] as [number, number, number]; })), BRASS, { capEnd: true });
-  k.cyl(x, cy + 0.7, z, 0.09, 0.22, GILT, 10, { r1: 0.02 });
+  k.cyl(x, cy + 0.7 * S, z, 0.09 * S, 0.22 * S, GILT, 10, { r1: 0.02 });
   for (let i = 0; i < 4; i++) {
-    const nx = [1, 0, -1, 0][i], nz = [0, 1, 0, -1][i], dx = x + nx * 0.43, dz = z + nz * 0.43;
+    const nx = [1, 0, -1, 0][i], nz = [0, 1, 0, -1][i], dx = x + nx * 0.475, dz = z + nz * 0.475;   // on the 10%-larger drum (0.484)
     k.box(Math.min(dx, dx + nx * 0.02) - Math.abs(nz) * 0.31, cy - 0.31, Math.min(dz, dz + nz * 0.02) - Math.abs(nx) * 0.31, Math.max(dx, dx + nx * 0.02) + Math.abs(nz) * 0.31, cy + 0.31, Math.max(dz, dz + nz * 0.02) + Math.abs(nx) * 0.31, BRASS, { occlude: false });   // bezel
     k.artSlot('sign', dx + nx * 0.025, cy, dz + nz * 0.025, 0.6, 0.6, nx, nz, undefined, undefined, 'int.gc.clock_dial');
     // hands at 5:52 (hour just short of 6, minute at 52), drawn just proud of the dial
-    const hx = dx + nx * 0.04, hz = dz + nz * 0.04, tx = -nz, tz = nx;   // tx,tz: the dial's right-hand direction seen from outside
+    const hx = dx + nx * 0.03, hz = dz + nz * 0.03, tx = -nz, tz = nx;   // tx,tz: the dial's right-hand direction seen from outside
     const mAng = (52 / 60) * Math.PI * 2, hAng = ((5 + 52 / 60) / 12) * Math.PI * 2;
     for (const [ang, len, w] of [[hAng, 0.16, 0.012], [mAng, 0.25, 0.008]] as number[][]) {
       const steps = 6;
