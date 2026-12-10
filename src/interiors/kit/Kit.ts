@@ -718,6 +718,8 @@ export class Kit {
   slot(role: string, x: number, y: number, z: number, yaw: number, o?: [string, string] | SlotOpts): string {
     const id = `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`;
     const opts: SlotOpts = Array.isArray(o) ? { hours: o } : (o ?? {});
+    // occupant contract (oversight P0): a seated occupant's root is the FLOOR at the seat, with the seat height in `seat`;
+    // a lying occupant's root is the mattress top (validate.ts checks both)
     this.slots.push({ id, role, x, y: y + this.oy, z, yaw, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) });
     return id;
   }
@@ -725,7 +727,7 @@ export class Kit {
    *  with flip: a bench with its back on the +z side). */
   benchSlots(role: string, f: { x: number; z: number; yaw: number }, len: number, o: SlotOpts = {}, seatY = 0.47, pitch = 0.62, flip = false): string[] {
     const ids: string[] = [], n = Math.max(1, Math.floor(len / pitch)), c = Math.cos(f.yaw), s = Math.sin(f.yaw);
-    for (let i = 0; i < n; i++) { const lx = (len - (n - 1) * pitch) / 2 + i * pitch; ids.push(this.slot(role, f.x + lx * c, seatY, f.z - lx * s, f.yaw + (flip ? Math.PI : 0), { pose: 'sit', ...o })); }
+    for (let i = 0; i < n; i++) { const lx = (len - (n - 1) * pitch) / 2 + i * pitch; ids.push(this.slot(role, f.x + lx * c, 0, f.z - lx * s, f.yaw + (flip ? Math.PI : 0), { pose: 'sit', seat: seatY, ...o })); }
     return ids;
   }
   /** A queue line of n places from the head (x, z) back along (dx, dz), 0.7 m apart, everyone facing the server. */

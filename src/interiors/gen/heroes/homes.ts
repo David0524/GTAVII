@@ -371,7 +371,7 @@ function residentSlots(k: Kit, p: HomePlan, who: string) {
     const [x0, , z0, x1, , z1] = sofa.box, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = x1 - x0 > z1 - z0;
     const lcx = (p.living[0] + p.living[2]) / 2, lcz = (p.living[1] + p.living[3]) / 2;
     const yaw = alongX ? (lcz > cz ? 0 : Math.PI) : (lcx > cx ? Math.PI / 2 : -Math.PI / 2);   // facing into the room
-    k.slot(role, cx, p.y0 + 0.45, cz, yaw, { pose: 'sit', hours: ['18:00', '23:00'], tag: 'tv' });
+    k.slot(role, cx, p.y0, cz, yaw, { pose: 'sit', seat: 0.45, hours: ['18:00', '23:00'], tag: 'tv' });   // root on the floor at the sofa
   }
   const bed = recs.find((q) => q.type === 'bed' && inR(p.bed, (q.box[0] + q.box[3]) / 2, (q.box[2] + q.box[5]) / 2));
   if (bed) {

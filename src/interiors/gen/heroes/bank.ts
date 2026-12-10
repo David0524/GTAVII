@@ -153,8 +153,8 @@ export function genBank(c: GenCtx) {
     P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.0, yaw: -Math.PI / 2 }); P.fileCabinet(k, { x: x0 + 0.3, z: z1 - 1.6, yaw: -Math.PI / 2 });
     P.coatRack(k, px1 - 0.5, z1 - 0.5); P.trashCan(k, x0 + 2.3, pz0 + 2.4); P.trashCan(k, x0 + 2.3, pz0 + 5.0);
   });
-  k.slot('staff_manager', x0 + 1.4, 0.15 + 0.46, pz0 + 2.8, Math.PI, { pose: 'sit', hours: ['09:00', '17:00'], tag: 'writing' }); k.slot('staff_secretary', x0 + 1.4, 0.15 + 0.46, pz0 + 5.4, Math.PI, { pose: 'sit', hours: ['09:00', '17:00'], tag: 'typing' });
-  k.slot('public_customer_desk', x0 + 2.5, 0.15 + 0.46, pz0 + 2.0, -Math.PI / 2, { pose: 'sit', hours: ['09:00', '15:00'] });   // the client chair across from the manager
+  k.slot('staff_manager', x0 + 1.4, 0.15, pz0 + 2.8, Math.PI, { seat: 0.46, pose: 'sit', hours: ['09:00', '17:00'], tag: 'writing' }); k.slot('staff_secretary', x0 + 1.4, 0.15, pz0 + 5.4, Math.PI, { seat: 0.46, pose: 'sit', hours: ['09:00', '17:00'], tag: 'typing' });
+  k.slot('public_customer_desk', x0 + 2.5, 0.15, pz0 + 2.0, -Math.PI / 2, { seat: 0.46, pose: 'sit', hours: ['09:00', '15:00'] });   // the client chair across from the manager
   // the vault at the back right: the round door standing open on its hinge, the day gate closed, the light inside
   const vx = x0 + W * 0.72, vz = z1 - 0.05;
   k.box(vx - 1.5, 0, vz - 0.6, vx + 1.5, 3.2, vz - 0.05, tint(M.steel, '#5a5a52'), { occlude: false });

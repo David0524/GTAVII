@@ -108,10 +108,34 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
       if (!b.slots.some((s) => s.serves === l)) out.push({ kind: 'slot', cell: '-', at: [0, 0, 0], detail: `queue ${l} has no server (serves: '${l}')` });
     }
     for (const s of b.slots) for (const w of s.walk ?? []) if (!ids.has(w)) out.push({ kind: 'slot', cell: '-', at: at0(s), detail: `${s.id} walks to unknown slot ${w}` });
+    // occupant anchors (oversight P0, 'floating heads and seated busts'), the characters' contract: a seated occupant's root is
+    // the FLOOR at the seat (hips land 0.4-0.7 m up, 6-14 cm back), so a seat surface must be there 0.33-0.65 m above the
+    // root within 0.35 m, and the torso must not stand in a collider; a lying occupant's root is the mattress top, so a
+    // support at least 0.7 m long must top out within -8/+6 cm of it under the root
+    const tops = (x: number, z: number, r: number) => C.filter((c) => x > c[0] - r && x < c[3] + r && z > c[2] - r && z < c[5] + r);
+    // the floor under a root: the cell floor or the highest broad surface (both sides >= 0.7 m: a tier step, a stage, a
+    // platform; not a chair or bench seat) topping out at or just below it
+    const floorAt = (x: number, y: number, z: number, cellY: number) => Math.max(cellY, ...tops(x, z, 0).filter((c) => Math.min(c[3] - c[0], c[5] - c[2]) >= 0.7 && c[4] <= y + 0.06 && c[4] >= y - 0.7).map((c) => c[4]));
+    for (const s of b.slots) {
+      if (s.pose === 'sit') {
+        const sc = cellOf(s.x, s.y + 0.1, s.z), fy = floorAt(s.x, s.y, s.z, sc ? sc.box[1] : s.y);
+        const onSeat = tops(s.x, s.z, 0.12).find((c) => c[4] > s.y - 0.1 && c[4] < s.y + 0.1 && c[4] > fy + 0.25 && c[1] > fy + 0.05 - 1);
+        if (onSeat && s.y > fy + 0.25) { out.push({ kind: 'slot', cell: sc?.name ?? '-', at: at0(s), detail: `${s.role} (sit) root at seat height ${(s.y - fy).toFixed(2)} m: it must be the floor at the seat` }); continue; }
+        const seat = tops(s.x, s.z, 0.35).find((c) => c[4] >= s.y + 0.33 && c[4] <= s.y + 0.65)
+          ?? dbg.records.find((q) => /sofa|chair|bench|stool|seat/.test(q.type) && s.x > q.box[0] - 0.2 && s.x < q.box[3] + 0.2 && s.z > q.box[2] - 0.2 && s.z < q.box[5] + 0.2 && Math.abs(q.box[1] - s.y) < 0.15)?.box;   // CC0 model furniture: a record, no contact boxes
+        if (!seat) { const hi = s.y > fy + 0.2 ? 1 : 0; out.push({ kind: 'slot', cell: cellOf(s.x, s.y + 0.1, s.z)?.name ?? '-', at: at0(s), detail: `${s.role} (sit) has no seat 0.33-0.65 m above its root${hi ? ' (the root is at seat height: it must be the floor)' : ''}` }); continue; }
+        const bx = s.x - Math.sin(s.yaw) * 0.1, bz = s.z - Math.cos(s.yaw) * 0.1;
+        for (const py of [s.y + 0.85, s.y + 1.15]) { const hit = b.colliders.find((c) => { if (c.cover) return false; const dx = bx - c.c[0], dz = bz - c.c[2], cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; return Math.abs(lx) < c.h[0] - 0.04 && Math.abs(lz) < c.h[2] - 0.04 && Math.abs(py - c.c[1]) < c.h[1] - 0.02; }); if (hit) { out.push({ kind: 'slot', cell: cellOf(s.x, s.y + 0.1, s.z)?.name ?? '-', at: at0(s), detail: `${s.role} (sit) torso inside a collider` }); break; } }
+      } else if (s.pose === 'lie') {
+        const bed = tops(s.x, s.z, 0.15).find((c) => c[4] >= s.y - 0.08 && c[4] <= s.y + 0.06 && Math.max(c[3] - c[0], c[5] - c[2]) >= 0.7);
+        if (!bed) out.push({ kind: 'slot', cell: cellOf(s.x, s.y + 0.1, s.z)?.name ?? '-', at: at0(s), detail: `${s.role} (lie) has no mattress top within -8/+6 cm of its root` });
+      }
+    }
     for (const s of b.slots) {
       if (s.pose === 'sit' || s.pose === 'lie' || s.booth || s.z < 0) continue;   // seated, lying, or out on the street side of the facade (the ambulance kerb)
       const cell = cellOf(s.x, s.y + 0.1, s.z);
       if (!cell) { out.push({ kind: 'slot', cell: '-', at: at0(s), detail: `${s.role} stands outside every cell` }); continue; }
+      { const fy = floorAt(s.x, s.y, s.z, cell.box[1]); if (!cell.outdoor && s.y > fy + 0.06) out.push({ kind: 'slot', cell: cell.name, at: at0(s), detail: `${s.role} (${s.pose ?? 'stand'}) floats ${(s.y - fy).toFixed(2)} m above the floor (no surface under it)` }); }
       const py = s.y + 0.9;
       const hit = b.colliders.find((c) => { const dx = s.x - c.c[0], dz = s.z - c.c[2], cs = Math.cos(c.yaw), sn = Math.sin(c.yaw); const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; return Math.abs(lx) < c.h[0] - 0.05 && Math.abs(lz) < c.h[2] - 0.05 && Math.abs(py - c.c[1]) < c.h[1] && !c.pitch; });
       if (hit) out.push({ kind: 'slot', cell: cell.name, at: at0(s), detail: `${s.role} (${s.pose ?? 'stand'}) stands inside a collider ${hit.h.map((v) => (v * 2).toFixed(2)).join(' x ')} m` });

@@ -90,7 +90,7 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
   const nb = k.tess <= 0.6 ? 5 : 3;   // High/Ultra tessellate at 0.6
-  if (slotRole) for (const x of xs) k.slot(slotRole, x, y + 0.45, z + 0.2, 0, { pose: 'sit', prio: 3 });   // NPC occupancy: one sitter per seat, facing the screen (+z)
+  if (slotRole) for (const x of xs) k.slot(slotRole, x, y, z + 0.2, 0, { pose: 'sit', prio: 3, seat: 0.45 });   // the root on the row's floor, the seat 0.45 up   // NPC occupancy: one sitter per seat, facing the screen (+z)
   const dk = (m: Mat, f: number): Mat => ({ ...m, c: m.c.map((v) => v * f) as Mat['c'] });
   const sat = dk(plush, 0.8), worn = dk(plush, 0.72), brass = tint(wood, '#b08a4a');
   const standard = (sx: number, end: boolean) => {

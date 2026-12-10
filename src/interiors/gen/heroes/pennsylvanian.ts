@@ -173,7 +173,7 @@ export function genPennsylvanian(c: GenCtx) {
       if (!k.low) { const bx = px + nx * 0.01; k.box(Math.min(bx, bx + nx * 0.03), 2.15, sz - 0.08, Math.max(bx, bx + nx * 0.03), 2.55, sz + 0.08, GILT, { occlude: false });
         for (const sd of [-1, 1]) { k.tube([bx + nx * 0.03, 2.3, sz], [bx + nx * 0.2, 2.42, sz + sd * 0.16], 0.008, GILT, 4); k.cyl(bx + nx * 0.2, 2.42, sz + sd * 0.16, 0.025, 0.03, GILT, 6); k.cyl(bx + nx * 0.2, 2.45, sz + sd * 0.16, 0.012, 0.08, tint(M.bulb, '#ffd8a0', { e: 1.1 }), 5); k.cyl(bx + nx * 0.2, 2.47, sz + sd * 0.16, 0.06, 0.09, tint(M.glass, '#f4e4c4', { e: 0.5 }), 8, { r1: 0.035, top: false }); }
         for (let q = 0; q < 5; q++) k.box(bx + nx * 0.03, 2.08 - q * 0.01, sz - 0.1 + q * 0.05 - 0.005, bx + nx * 0.035, 2.14 - q * 0.01, sz - 0.1 + q * 0.05 + 0.005, tint(M.bulb, '#fff4e0', { e: 0.6 }), { occlude: false }); }   // crystal drops
-      k.light(px + nx * 0.14, 2.5, sz, [1.0, 0.78, 0.5], 0.85, 'bulb');   // touch-up: close to the wall and brighter, a warm falloff on the damask
+      k.light(px + nx * 0.3, 2.5, sz, [1.0, 0.78, 0.5], 1.05, 'bulb');   // 0.3 m out: the same peak on the wall, a pool ~1.5x wider and soft   // touch-up: close to the wall and brighter, a warm falloff on the damask
     }
   }
   for (const [bx, nx] of [[x0, 1], [xb1, -1]] as [number, number][]) for (let z = bz0 + 0.6; z < bz1 - 5; z += 3.5) {
@@ -218,7 +218,7 @@ export function genPennsylvanian(c: GenCtx) {
     tables.push([tx, tz]);
   }
   k.at(0, () => { for (const [tx, tz] of tables.slice(0, 12)) roundTable(k, tx, tz, () => r.next()); });
-  tables.slice(0, 12).forEach(([tx, tz], q) => { if (q % 3 === 0) k.slot('banquet_guest', tx + 1.15, 0.45, tz, -Math.PI / 2); k.marker('wait', tx - 1.15, 0.45, tz, `table ${q + 1}`); });
+  tables.slice(0, 12).forEach(([tx, tz], q) => { if (q % 3 === 0) { const a = 0.2; k.slot('banquet_guest', tx + Math.cos(a) * 1.15, 0, tz + Math.sin(a) * 1.15, Math.atan2(-Math.cos(a), -Math.sin(a)), { pose: 'sit', seat: 0.45 }); } k.marker('wait', tx - 1.15, 0.45, tz, `table ${q + 1}`); });
   for (const cz of [bz0 + (bz1 - bz0) * 0.25, bz0 + (bz1 - bz0) * 0.55, bz0 + (bz1 - bz0) * 0.85]) (k.low ? P.chandelier : crystalChandelier)(k, bsx, cz, Hb, cz > bz0 + (bz1 - bz0) * 0.8 ? 1.3 : 2.8);   // the far one has dead arm; v4: crystal on Highs
   // the champagne station by the service doors: a draped table, ice buckets, a coupe tower (side.buyers_banquet o4)
   const csx = xb1 - 2.0, csz = svc.z0 - 1.6;

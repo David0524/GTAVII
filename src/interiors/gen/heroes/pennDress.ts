@@ -171,7 +171,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
     if (n % 3 === 1) newspapers(k, pass.x0 + 1, z - 4, pass.x1 - 1, z + 4, y, 2);
   }
   // two sleepers' alcoves against the wall (one each level)
-  for (const [z, y] of [[pz0 + 40, yC], [pzS1 + 12, yU]] as [number, number][]) { k.at(y, () => sleeperKit(k, pass.x0 + 0.45, z, 'z')); k.slot('sleeper', pass.x0 + 0.5, y + 0.05, z, Math.PI / 2); }
+  for (const [z, y] of [[pz0 + 40, yC], [pzS1 + 12, yU]] as [number, number][]) { k.at(y, () => sleeperKit(k, pass.x0 + 0.45, z, 'z')); k.slot('sleeper', pass.x0 + 0.5, y + 0.05, z, Math.PI / 2, { pose: 'lie' }); }
 
   // ------------------------------------------------ the IND platform and mezzanine
   k.use(g.plat);
@@ -265,7 +265,7 @@ export function dressStationHall(k: Kit, cell: number, y: number, box: [number, 
     k.quad([ax - px / 2, y + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
   }
   for (const [px, pz, R] of o.puddles ?? []) k.quad([px - R, y + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
-  if (o.sleeper) { const [sx, sz, al] = o.sleeper; k.at(y, () => sleeperKit(k, sx, sz, al)); k.slot('sleeper', sx, y + 0.05, sz, 0); }
+  if (o.sleeper) { const [sx, sz, al] = o.sleeper; k.at(y, () => sleeperKit(k, sx, sz, al)); k.slot('sleeper', sx, y + 0.05, sz, 0, { pose: 'lie' }); }
   k.use(pv);
 }
 

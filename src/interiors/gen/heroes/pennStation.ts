@@ -133,7 +133,7 @@ function genPennStationBody(c: GenCtx) {
   // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
   k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
   k.marker('wait', bx - 3.0, yC + 0.45, bz + 3.0, 'waiting-room bench under the board (catch your breath)');
-  k.slot('sleeper', bx + 3.0, yC + 0.45, bz + 5.2, Math.PI / 2); k.slot('sleeper', bx - 3.0, yC + 0.45, bz + 7.4, -Math.PI / 2);
+  k.slot('sleeper', bx + 3.0, yC + 0.45, bz + 5.2, Math.PI / 2, { pose: 'lie' }); k.slot('sleeper', bx - 3.0, yC + 0.45, bz + 7.4, -Math.PI / 2, { pose: 'lie' });   // stretched out on the benches (root = the seat top)
   // track gates on the far wall: stair heads down to the platforms, closed off by folding gates at night
   for (let q = 0; q < 3; q++) {
     const gx = mx0 + 4 + q * 9, gz = mz1 - 3.4;

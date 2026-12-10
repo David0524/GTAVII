@@ -77,7 +77,10 @@ export interface DoorOut {
 export interface SlotOut { id: string; role: string; x: number; y: number; z: number; yaw: number; hours?: [string, string];
   pose?: 'stand' | 'sit' | 'lie' | 'lean' | 'queue'; line?: string; order?: number; serves?: string; prio?: 1 | 2 | 3; tag?: string; walk?: string[];
   /** the occupant stands inside an enclosed kiosk (token booth, information booth, newsstand) whose collider covers it: spawn without collision */
-  booth?: boolean }
+  booth?: boolean;
+  /** sit: the seat top above the root (the root, x/y/z, is the FLOOR at the seat: the characters' seated clips put the hips
+   *  0.4-0.7 m above it, 6-14 cm back toward a seat back 0.25 m behind; lie: the root is the mattress top) */
+  seat?: number }
 export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 /** Gameplay/economy/time hooks. register/safe = robbery; burglary = apartment/office loot; stash = hidden storage;
  *  bed/wait = sleep or pass time; tv = playback surface; service = barber/tailor service point; deposit_box = bank. */

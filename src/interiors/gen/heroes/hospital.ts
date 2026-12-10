@@ -128,7 +128,7 @@ export function genHospitalER(c: GenCtx) {
   for (const [ax, az, bx, bz, nx, nz] of [[wx0, WALL_T, wx0, zWait, 1, 0], [wx1, zWait, wx1, WALL_T, -1, 0]] as number[][]) k.quad([ax + nx * 0.004, 0, az], [bx - ax, 0, bz - az], [0, 1.4, 0], [nx, 0, nz], TILE);
   // rows of bolted chrome-and-plastic seats facing the triage window, a TV on a wall bracket
   k.at(0, () => {
-    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')])); k.slot('public_patient_waiting', x, 0.46, z, 0, { pose: 'sit' }); }   // facing the triage window
+    for (let z = WALL_T + 1.2; z < zWait - 1.6; z += 1.1) for (let x = wx0 + 0.6; x < wx0 + W * 0.5; x += 0.55) { G.dinetteChair(k, { x, z, yaw: Math.PI }, r.pick([M.vinylOrange, M.vinylGreen, tint(M.vinylOrange, '#c8902a')])); k.slot('public_patient_waiting', x, 0, z, 0, { pose: 'sit', seat: 0.46 }); }   // facing the triage window
   });
   k.box(wx0 + 0.05, 2.2, zWait - 1.6, wx0 + 0.45, 2.25, zWait - 1.2, M.steel, { occlude: false });
   k.at(2.25, () => P.consoleTV(k, { x: wx0 + 0.3, z: zWait - 1.4, yaw: -Math.PI / 2 }, true));
