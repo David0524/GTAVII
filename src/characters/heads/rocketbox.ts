@@ -429,6 +429,24 @@ function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, 
   return { r: s.r, n: [nx / l, ny / l, nz / l] };
 }
 
+function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float32Array, skeleton: THREE.Skeleton, n: number) {
+  const neck = skeleton.bones.findIndex((b) => b.name === 'neck_01');
+  if (neck < 0 || !(h.meta as { packed?: boolean }).packed || (typeof location !== 'undefined' && location.search.includes('neckw0'))) return { sj: h.sj, sw: h.sw };
+  const sj = Uint16Array.from(h.sj as ArrayLike<number>), sw = Float32Array.from(h.sw as ArrayLike<number>);
+  for (let v = 0; v < n; v++) {
+    if (h.kind[v]) continue;
+    const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]);
+    const k = Math.max(bandW[v], sm(rb + 0.04, rb + 0.004, p[1]));
+    if (!(k > 0)) continue;
+    const m = new Map<number, number>();
+    for (let c = 0; c < 4; c++) if (sw[v * 4 + c] > 0) m.set(sj[v * 4 + c], (m.get(sj[v * 4 + c]) ?? 0) + sw[v * 4 + c] * (1 - k));
+    m.set(neck, (m.get(neck) ?? 0) + k);
+    const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), tot = top.reduce((t, e) => t + e[1], 0) || 1;
+    for (let c = 0; c < 4; c++) { sj[v * 4 + c] = top[c]?.[0] ?? 0; sw[v * 4 + c] = (top[c]?.[1] ?? 0) / tot; }
+  }
+  return { sj, sw };
+}
+
 /** The head as one skinned draw on the character's skeleton. */
 export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
   const n = h.pos.length / 3;
@@ -476,6 +494,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     }
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
   }
+  if (NRM_DBG) { const hist: Record<string, number> = {}; for (let v = 0; v < n; v++) { if (h.kind[v] || !(bandW[v] > 0)) continue; let bi = 0; for (let c = 1; c < 4; c++) if (h.sw[v * 4 + c] > h.sw[v * 4 + bi]) bi = c; const key = `${skeleton.bones[h.sj[v * 4 + bi]]?.name}:${(h.sw[v * 4 + bi]).toFixed(1)}`; hist[key] = (hist[key] ?? 0) + 1; } console.log('CHAR bandw', JSON.stringify(hist)); }
   if (NRM_DBG) console.log('CHAR nrmup', JSON.stringify(NRM_DBG), 'packed', !!(h.meta as { packed?: boolean }).packed, 'neck', !!o.neck);
   const fade = new Float32Array(n);
   for (let v = 0; v < n; v++) { const y = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2])[1]; if (h.kind[v]) { fade[v] = 0; continue; } const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]); fade[v] = sm(rb + 0.065, rb + 0.01, y); }
@@ -495,8 +514,13 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(nrmOut, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(h.uv, 2));
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(h.sj, 4));
-  geo.setAttribute('skinWeight', new THREE.BufferAttribute(h.sw, 4));
+  // the head's neck follows our neck bone: ICT's bottom rows were skinned to the jaw and Head (Odessa's band: 67 verts
+  // jaw 1.0, the rest Head 0.5-0.9, a few neck_01 0.5), so as the pose pitched the head the stitched band left our neck
+  // and its normals turned down with the head: the dark collar and the night seam line (board 113). Full neck_01 in the
+  // band, easing back to ICT's weights 40 mm over the ring (?neckw0 keeps ICT's)
+  const { sj, sw } = neckWeights(h, fit, bandW, skeleton, n);
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(sj, 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
   // lead heads (close-ups) drop the Rocketbox hair cards: on Teddy's short crop they stood up as a grey shard on the crown
   // at 85 mm; the painted hair reads cleanly on its own
