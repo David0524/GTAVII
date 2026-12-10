@@ -1305,6 +1305,7 @@ async function main() {
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
+    if (ui.state !== lastUiState) loadReport.mark(`ui:${ui.state}`); // phase timeline (oversight: title → card → opening → control)
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
     if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
