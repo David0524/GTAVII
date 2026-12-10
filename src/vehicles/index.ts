@@ -126,6 +126,8 @@ function pipelineCache(r?: THREE.Renderer): Map<string, PinnablePipeline> | unde
   return c instanceof Map ? (c as Map<string, PinnablePipeline>) : undefined;
 }
 /** Warm-up objects kept alive so the programs they linked stay linked. */
+/** Models whose hero mesh the warm-up shows (a sedan's cabin set; a cab's partition glass and meter). */
+const HERO_WARM = ['butterfly', 'bancroft_cab'];
 const WARM_KEEP: unknown[] = [];
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
@@ -171,11 +173,17 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       const world = new R.World({ x: 0, y: -9.81, z: 0 });
       const cars: Vehicle[] = [], bikes: TwoWheeler[] = [];
       const room = new THREE_.Group(); room.name = 'vehicle-warmup'; group.add(room);
+      const heroes: { c: Vehicle; p: Promise<boolean> }[] = [];
       MODELS.forEach((m, i) => {
         // alternate metallic and flat paint across the roster so both paint programs are covered
         let vi = 0;
         for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) { vi = k; break; }
-        try { cars.push(this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi)); } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
+        try {
+          const c = this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi);
+          cars.push(c);
+          // start its hero mesh in the worker now; it builds while the rest of the room spawns
+          if (HERO_WARM.includes(m.id)) heroes.push({ c, p: c.prefetchHero().then(() => true, () => false) });
+        } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
       });
       BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
       // one car with every damage look on (smashed glass, lamps, shards, scuffs, holes, smoke)
@@ -187,6 +195,13 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         } catch (e) { console.warn('[vehicles] warmup damage', e); }
       }
       shardsFor(room); // the glass-shard and chrome-chip pools
+      // hero detail: the hero body carries the cabin parts (wood, gauges, dome, belts; a cab's partition glass and
+      // meter) on the morphed mesh, other programs than LOD0's separate cabin mesh. Promote a sedan and a cab once
+      // their worker meshes land, waiting at most 3 s (engine's provider cap is 6 s).
+      if (heroes.length) {
+        await Promise.race([Promise.all(heroes.map((h) => h.p)), new Promise((r) => setTimeout(r, 3000))]);
+        for (const h of heroes) { try { h.c.setHero(true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
+      }
       // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled
       room.traverse((o) => {
         o.visible = true;
