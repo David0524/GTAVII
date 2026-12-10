@@ -37,7 +37,9 @@ interface StyleShape {
 }
 const STYLES: Record<HairStyle, StyleShape> = {
   bald: { length: 0.0, thick: () => 0.002, fringe: 0.08, density: 0.25, freq: 900, layers: 1 },
-  buzz: { length: -0.01, thick: () => 0.003, fringe: 0.045, density: 0.9, freq: 700, layers: 2 },
+  // (freq 700, density 0.9: centimetre gaps showed the scalp, and grey stubble on a dark scalp read as a black-and-white leopard
+  // pattern under every police cap: board 119, oversight P1. Stubble is fine and close: ~3x the frequency, fuller cover)
+  buzz: { length: -0.01, thick: () => 0.003, fringe: 0.045, density: 1.12, freq: 2200, layers: 2 },
   short: { length: -0.035, thick: (u) => 0.006 + 0.008 * u, fringe: 0.045, density: 1, freq: 420, layers: 5 },
   sidePart: { length: -0.03, thick: (u, f) => 0.007 + 0.012 * u + 0.006 * f * u, fringe: 0.05, density: 1, freq: 380, layers: 6 },
   slick: { length: -0.04, thick: (u) => 0.005 + 0.007 * u, fringe: 0.06, density: 1, freq: 520, layers: 4 },
