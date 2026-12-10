@@ -85,7 +85,7 @@ async function main() {
     if (outcome === 'receipt') host.emit('receipt', { shop: 'shop.chock_nerves', shopName: 'Chock Full o\' Nerves', lines: [{ name: 'Coffee, regular', qty: 1, cents: 20 }, { name: 'Cruller', qty: 2, cents: 30 }, { name: 'Evening Dispatch', qty: 1, cents: 15 }], total: 65, day: 1, minutes: 8 * 60 + 14 });
     else if (outcome === 'custody') {
       host.custodyState = { lead, precinct: 'pct.midtown_south', fine: 5000, priors: 1, options: [
-        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: true, chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
+        { how: 'desk', cents: 7500, hours: 1, propertyBack: true, affordable: q.get('desk') !== '0', chance: 0.55, note: 'An envelope for the desk sergeant. If he won\'t take it, you keep the money.' },
         { how: 'lawyer', cents: 20000, hours: 4, propertyBack: true, affordable: false, note: 'A lawyer from the payphone: the fee and the fine. Your property comes back with you.' },
         { how: 'bail', cents: 5000, hours: 3, propertyBack: false, affordable: true, by: ['char.delphine_moore'], note: 'Someone comes down with the bail. The property clerk keeps what he took.' },
         { how: 'night', cents: 3820, hours: 9, propertyBack: false, affordable: true, note: 'A night in the tank, out at 7 AM. The judge takes the fine from your pockets.' },

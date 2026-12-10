@@ -92,6 +92,15 @@ const HOME_UPGRADES = (owned: string[]): HomeView['upgrades'] => [
 
 export class MockHost implements UiHost {
   readonly saves: SaveManager | null = null;
+  /** Lab ?thumbs=1: a stand-in for engine itemThumb, a 512 px square with a long dark shape low and to the right, as the
+   *  real renders frame a revolver, on a faint plate (what SwiftShader's readback gives), so the wheel is tested at real size. */
+  itemThumb = new URLSearchParams(location.search).get('thumbs') === '1' ? (id: string) => {
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d')!;
+    g.fillStyle = 'rgba(240,236,226,.5)'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#fff'; g.fillRect(0, 0, 6, 512);
+    g.save(); g.translate(300, 330); g.rotate(-0.5); g.fillStyle = '#1c1c1c'; g.fillRect(-170, -16, 220, 32); g.fillStyle = '#6b4a30'; g.fillRect(40, -10, 80, 70); g.restore();
+    g.fillStyle = '#000'; g.font = '20px sans-serif'; g.fillText(id.slice(0, 18), 20, 40);
+    return new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
+  } : undefined;
   /** Lab: __UI.host.loseGraphics() plays the device-loss card (engine emits graphicsLost). */
   loseGraphics(reason = 'lab', saved: string | null = 'W 34th St & 8th Ave · Fri 8:15 P.M.') { this.emit('graphicsLost', { reason, saved }); }
   private ev = new Emitter<UiEvents>();
