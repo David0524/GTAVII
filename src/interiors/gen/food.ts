@@ -6,7 +6,7 @@
 import { M, tint } from '../kit/materials';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
-import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath } from './common';
+import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath, clearOfDoor } from './common';
 import { smokeStain } from '../kit/wear';
 import { wornLane } from './heroes/pennDress';
 
@@ -22,7 +22,9 @@ export function wallFrame(s: ShopShell, side: Side, along: number, depth: number
 
 /** Counter run along a side wall: back bar against the wall, staff aisle, counter, stools. */
 function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, zEnd: number, o: { seat: typeof M.vinylRed; top: typeof M.formicaCream; front: typeof M.formicaRed; backBar: 'diner' | 'bar' | 'deli'; aisle?: number }) {
-  const { k, r } = c; const len = zEnd - zStart; if (len < 2) return;
+  const { k, r } = c;
+  { const wx = side === 'x1' ? s.x1 : s.x0, reach = (o.backBar === 'bar' ? 0.5 : 0.62) + (o.aisle ?? 0.85) + 0.62 + 0.25; if (inDoorPath(s, wx, wx + (side === 'x1' ? -reach : reach))) zStart = Math.max(zStart, doorPath(s).z); }   // the run starts behind the door's path
+  const len = zEnd - zStart; if (len < 2) return;
   const aisle = o.aisle ?? 0.85, backD = o.backBar === 'bar' ? 0.5 : 0.62;
   const along0 = side === 'x1' ? s.z1 - zEnd : zStart - s.z0;
   // back bar / back counter against the wall
@@ -249,7 +251,7 @@ export function genBar(c: GenCtx) {
   { const os = side === 'x1' ? 'x0' : 'x1', wx = os === 'x0' ? s.x0 : s.x1, blocks = inDoorPath(s, wx, wx + (os === 'x0' ? 0.6 : -0.6));   // off the door's path
     P.cigaretteMachine(k, wallFrame(s, os, os === 'x0' ? (blocks ? doorPath(s).z + 0.4 - s.z0 : 0.9) : 0.9, 0.3)); }
   P.payphone(k, wallFrame(s, 'z1', side === 'x1' ? 0.5 : W - 1.0, 0));
-  P.jukebox(k, wallFrame(s, side === 'x1' ? 'x0' : 'x1', (s.z1 - s.z0) * 0.6, 0.32));
+  { const os = side === 'x1' ? 'x0' : 'x1'; let jf = wallFrame(s, os, (s.z1 - s.z0) * 0.6, 0.32); if (!clearOfDoor(s, jf.x - 0.45, jf.x + 0.45, jf.z - 0.45)) jf = wallFrame(s, os, os === 'x1' ? 0.9 : s.z1 - s.z0 - 0.9, 0.32); P.jukebox(k, jf); }   // the jukebox stays out of the door's path
   // window neon: generic script and a "BAR" block
   for (const [w0, w1] of s.windows) P.neonSign(k, (w0 + w1) / 2, 2.0, 0.35, Math.min(1.6, w1 - w0 - 0.2), r.pick([M.neonRed, M.neonBlue, M.neonPink]));
   backRoom(c, s, 'office');
