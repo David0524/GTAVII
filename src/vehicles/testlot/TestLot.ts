@@ -242,7 +242,7 @@ export async function runTestLot() {
 
   // ------------------------------------------------------------------ vehicles
   const qname = quality.name;
-  const factory = createVehicleFactory({ quality: qname });
+  const factory = createVehicleFactory({ quality: qname, renderer });
   await Promise.race([factory.ready, new Promise((r) => setTimeout(r, 1500))]);
   const skids = new SkidMarks();
   scene.add(skids.mesh);

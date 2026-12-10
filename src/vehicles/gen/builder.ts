@@ -328,6 +328,9 @@ const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
  * neighbours' widths: alternating normals along the belt line read as vertical shading bands.
  * Angle weighting is independent of spacing and of the quad diagonal.
  */
+/** Corner angle between two edges (module level: a closure per triangle was ~28 MB of churn per street fill). */
+const ang = (dx: number, dy: number, dz: number, ex: number, ey: number, ez: number, la: number, lb: number) =>
+  Math.acos(Math.max(-1, Math.min(1, (dx * ex + dy * ey + dz * ez) / (la * lb || 1))));
 export function angleWeightedNormals(g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const idx = g.index;
@@ -343,8 +346,6 @@ export function angleWeightedNormals(g: THREE.BufferGeometry) {
     if (fl < 1e-12) return;
     fx /= fl; fy /= fl; fz /= fl;
     const l0 = Math.hypot(e0x, e0y, e0z), l1 = Math.hypot(e1x, e1y, e1z), l2 = Math.hypot(e2x, e2y, e2z);
-    const ang = (dx: number, dy: number, dz: number, ex: number, ey: number, ez: number, la: number, lb: number) =>
-      Math.acos(Math.max(-1, Math.min(1, (dx * ex + dy * ey + dz * ez) / (la * lb || 1))));
     const wa = ang(e0x, e0y, e0z, e1x, e1y, e1z, l0, l1);
     const wb = ang(-e0x, -e0y, -e0z, e2x, e2y, e2z, l0, l2);
     const wc = Math.PI - wa - wb;
@@ -383,13 +384,13 @@ export function extractRegions(g: THREE.BufferGeometry, tests: ((cx: number, cy:
     }
   }
   const make = (bk: Map<number, number[]>) => {
-    const remap = new Map<number, number>();
+    const remap = new Int32Array(pos.count).fill(-1); // typed remap: a Map here was ~18 MB of churn per street fill
     const order: number[] = [];
     const ix: number[] = [];
     const ng = new THREE.BufferGeometry();
     for (const slot of [...bk.keys()].sort((x, y) => x - y)) {
       const start = ix.length;
-      for (const v of bk.get(slot)!) { let r = remap.get(v); if (r === undefined) { r = order.length; remap.set(v, r); order.push(v); } ix.push(r); }
+      for (const v of bk.get(slot)!) { let r = remap[v]; if (r < 0) { r = order.length; remap[v] = r; order.push(v); } ix.push(r); }
       ng.addGroup(start, ix.length - start, slot);
     }
     for (const [name, attr] of Object.entries(g.attributes)) {
@@ -464,46 +465,61 @@ export function withInnerSkin(g: THREE.BufferGeometry, slot: Slot, offset = 0.00
  * so that a region boundary (a door seam) never drags a long triangle across it.
  */
 export function splitAtPlanes(g: THREE.BufferGeometry, planes: { axis: 0 | 1 | 2; v: number }[]): THREE.BufferGeometry {
+  // typed, growable buffers and an allocation-free path for the triangles that cross no plane (nearly all): the old
+  // version copied every attribute into plain arrays and built arrays per triangle (Low heap P0: 87 MB of churn)
   const names = Object.keys(g.attributes);
   const attrs = names.map((n) => g.getAttribute(n) as THREE.BufferAttribute);
-  const pos = g.getAttribute('position');
-  const data = attrs.map((a) => Array.from(a.array as ArrayLike<number>));
-  let count = pos.count;
-  const vert = (i: number) => attrs.map((a, k) => data[k].slice(i * a.itemSize, i * a.itemSize + a.itemSize));
-  const coord = (i: number, axis: number) => data[0 + names.indexOf('position')][i * 3 + axis];
+  const sizes = attrs.map((a) => a.itemSize);
+  const pk = names.indexOf('position');
+  let count = (g.getAttribute('position') as THREE.BufferAttribute).count;
+  let cap = Math.max(16, Math.ceil(count * 1.2));
+  let data = attrs.map((a, k) => { const d = new Float64Array(cap * sizes[k]); d.set(a.array as ArrayLike<number>); return d; }); // doubles until the end, as before (same output bit for bit)
   const addLerp = (i: number, j: number, t: number) => {
-    const vi = vert(i), vj = vert(j);
-    vi.forEach((x, k) => { for (let c = 0; c < x.length; c++) data[k].push(x[c] + (vj[k][c] - x[c]) * t); });
+    if (count >= cap) { cap *= 2; data = data.map((d, k) => { const n = new Float64Array(cap * sizes[k]); n.set(d); return n; }); }
+    for (let k = 0; k < data.length; k++) {
+      const D = data[k], sz = sizes[k];
+      for (let c = 0; c < sz; c++) { const x = D[i * sz + c]; D[count * sz + c] = x + (D[j * sz + c] - x) * t; }
+    }
     return count++;
   };
   const idx = g.index!;
+  const I = idx.array as ArrayLike<number>;
+  let ix = new Uint32Array(Math.max(16, Math.ceil(idx.count * 1.2))), n = 0;
+  const push = (v: number) => { if (n >= ix.length) { const m = new Uint32Array(ix.length * 2); m.set(ix); ix = m; } ix[n++] = v; };
   const out = new THREE.BufferGeometry();
-  const ix: number[] = [];
   for (const grp of g.groups) {
-    const start = ix.length;
+    const start = n;
     for (let k = grp.start; k < grp.start + grp.count; k += 3) {
-      let polys: number[][] = [[idx.getX(k), idx.getX(k + 1), idx.getX(k + 2)]];
+      const i0 = I[k], i1 = I[k + 1], i2 = I[k + 2];
+      let crosses = false;
+      for (const pl of planes) {
+        const P = data[pk], a0 = pl.axis;
+        const d0 = P[i0 * 3 + a0] - pl.v, d1 = P[i1 * 3 + a0] - pl.v, d2 = P[i2 * 3 + a0] - pl.v;
+        if (!((d0 >= -1e-6 && d1 >= -1e-6 && d2 >= -1e-6) || (d0 <= 1e-6 && d1 <= 1e-6 && d2 <= 1e-6))) { crosses = true; break; }
+      }
+      if (!crosses) { push(i0); push(i1); push(i2); continue; }
+      let polys: number[][] = [[i0, i1, i2]];
       for (const pl of planes) {
         const next: number[][] = [];
         for (const poly of polys) {
-          const d = poly.map((i) => coord(i, pl.axis) - pl.v);
+          const d = poly.map((i) => data[pk][i * 3 + pl.axis] - pl.v);
           if (d.every((x) => x >= -1e-6) || d.every((x) => x <= 1e-6)) { next.push(poly); continue; }
           const a: number[] = [], b: number[] = [];
           for (let e = 0; e < poly.length; e++) {
             const i = poly[e], j = poly[(e + 1) % poly.length], di = d[e], dj = d[(e + 1) % poly.length];
             if (di >= 0) a.push(i); if (di <= 0) b.push(i);
-            if ((di > 0 && dj < 0) || (di < 0 && dj > 0)) { const n = addLerp(i, j, di / (di - dj)); a.push(n); b.push(n); }
+            if ((di > 0 && dj < 0) || (di < 0 && dj > 0)) { const v = addLerp(i, j, di / (di - dj)); a.push(v); b.push(v); }
           }
           if (a.length >= 3) next.push(a); if (b.length >= 3) next.push(b);
         }
         polys = next;
       }
-      for (const p of polys) for (let t = 1; t + 1 < p.length; t++) ix.push(p[0], p[t], p[t + 1]);
+      for (const p of polys) for (let t = 1; t + 1 < p.length; t++) { push(p[0]); push(p[t]); push(p[t + 1]); }
     }
-    out.addGroup(start, ix.length - start, grp.materialIndex);
+    out.addGroup(start, n - start, grp.materialIndex);
   }
-  names.forEach((n, k) => out.setAttribute(n, new THREE.BufferAttribute(new Float32Array(data[k]), attrs[k].itemSize)));
-  out.setIndex(ix);
+  names.forEach((nm, k) => out.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(data[k].subarray(0, count * sizes[k])), sizes[k])));
+  out.setIndex(new THREE.BufferAttribute(count > 65535 ? ix.slice(0, n) : new Uint16Array(ix.subarray(0, n)), 1));
   out.computeBoundingBox(); out.computeBoundingSphere();
   return out;
 }

@@ -110,13 +110,21 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
   let a = cache.get(key);
   if (a) return a;
   const lod0 = generate(spec, { lod: 0, ...v });
-  addDamageMorphs(lod0.body, lod0, strHash(spec.id) % 97);
-  if (lod0.hood) addDamageMorphs(lod0.hood, lod0, strHash(spec.id) % 97);
-  for (const bg of [lod0.bumperF, lod0.bumperR, ...lod0.doors.map((d) => d.geo), lod0.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, lod0, strHash(spec.id) % 97);
+  // no damage morphs here: most assets only feed the instanced traffic and parked renderers (Low heap P0: morphs for
+  // every asset held ~40 MB). A physics Vehicle bakes them once per asset (ensureDamageMorphs).
   const lod1 = generate(spec, { lod: 1, ...v }); // keeps the whitewalls: LOD1 must read like LOD0 across the crossfade
   a = { spec, lod0, lod1, lod2: impostor(spec, lod0) };
   cache.set(key, a);
   return a;
+}
+
+const morphed = new WeakSet<ModelAsset>();
+/** Bake the four damage-zone morphs into the asset's LOD0 panels (once per asset; physics cars only). */
+export function ensureDamageMorphs(a: ModelAsset) {
+  if (morphed.has(a)) return;
+  morphed.add(a);
+  const l = a.lod0, seed = strHash(a.spec.id) % 97;
+  for (const g of [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null]) if (g) addDamageMorphs(g, l, seed);
 }
 
 const heroCache = new Map<string, GeneratedModel>();

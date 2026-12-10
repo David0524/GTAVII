@@ -53,8 +53,30 @@ export function zoneDisplacement(zone: Zone, p: THREE.Vector3, e: Extents, seed:
   return out;
 }
 
+/**
+ * three's node morphs bake the morph texture's width, min(vertices x 2, 4096), into the vertex shader as a constant,
+ * so every morphed mesh under 2048 vertices compiled its own program in every pass (colour, shadow): ~70 links for one
+ * new car. Pad such geometries to 2048 vertices (copies of vertex 0, never indexed) and every car part shares one
+ * width, hence one vertex program per material. Costs <= ~0.4 MB per small part, once per cached asset.
+ */
+export const MORPH_MIN_VERTS = 2048;
+export function padForSharedMorphs(g: THREE.BufferGeometry, min = MORPH_MIN_VERTS) {
+  const n = (g.getAttribute('position') as THREE.BufferAttribute).count;
+  if (n >= min || !g.index) return;
+  for (const [name, a0] of Object.entries(g.attributes)) {
+    const a = a0 as THREE.BufferAttribute;
+    if ((a as unknown as { isInterleavedBufferAttribute?: boolean }).isInterleavedBufferAttribute) return;
+    const Ctor = (a.array as Float32Array).constructor as new (n: number) => Float32Array;
+    const arr = new Ctor(min * a.itemSize);
+    arr.set(a.array as Float32Array);
+    for (let i = n; i < min; i++) for (let c = 0; c < a.itemSize; c++) arr[i * a.itemSize + c] = (a.array as Float32Array)[c];
+    g.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize, a.normalized));
+  }
+}
+
 /** Bake the four zone morph targets (relative positions + normals) into a geometry. */
 export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: number) {
+  padForSharedMorphs(g);
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const nrm = g.getAttribute('normal') as THREE.BufferAttribute;
   const p = new THREE.Vector3(), d = new THREE.Vector3();

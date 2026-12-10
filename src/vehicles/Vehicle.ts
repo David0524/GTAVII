@@ -5,7 +5,7 @@ import { handlingScale, handlingVersion } from './handlingClasses';
 import * as THREE from 'three/webgpu';
 import RAPIER from './rapier';
 import { G, groups } from '../shared/physicsGroups';
-import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
+import { ensureDamageMorphs, heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
 import { createMaterialSet, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
@@ -121,6 +121,17 @@ const MAX_HOLES = 48;
 const MAX_SCUFFS = 64;
 let scuffMat: THREE.MeshStandardNodeMaterial | null = null;
 /** Scuffs: grey-white scratch streaks and a dark rubber smear, drawn once on a canvas (shared). */
+/** One fire light per scene, in it from the start (intensity 0): the nearest burning car borrows it. */
+const FIRE_HOSTS = new WeakMap<THREE.Object3D, { light: THREE.PointLight; owner: Vehicle | null }>();
+const _fireP = new THREE.Vector3();
+export function addFireLight(scene: THREE.Object3D) {
+  if (FIRE_HOSTS.has(scene)) return;
+  const light = new THREE.PointLight(0xff7a2a, 0, 12, 2);
+  light.name = 'vehicle-fire-light';
+  scene.add(light);
+  FIRE_HOSTS.set(scene, { light, owner: null });
+}
+
 function scuffMaterial() {
   if (scuffMat) return scuffMat;
   const c = document.createElement('canvas'); c.width = 256; c.height = 96;
@@ -139,7 +150,7 @@ function scuffMaterial() {
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
-export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 3 };
+export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
 /**
  * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
  * 30 m, with hysteresis (a car leaves the ring past 38 m or when it drops two places).
@@ -243,6 +254,7 @@ export class Vehicle implements Lightable {
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
+    ensureDamageMorphs(asset); // physics cars can be damaged: their panels get the zone morphs (once per asset)
     const save = init.save;
     this.id = save?.id ?? init.id ?? `veh${nextId++}`;
     this.modelId = spec.id;
@@ -1921,9 +1933,18 @@ export class Vehicle implements Lightable {
     const burning = this.stage === 'burning';
     this.fire.update(dt, bay, burning ? 28 : 0, vel);
     if (burning) {
-      if (!this.fireLight) { this.fireLight = new THREE.PointLight(0xff7a2a, 0, 12, 2); this.object.add(this.fireLight); }
-      this.fireLight.position.set(0, g.height * 0.7, g.minZ + 0.9);
-      this.fireLight.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      // the scene's shared fire light (warm-up adds it, so no light joins the scene mid-game: that relinks every
+      // material in view); without one, the car's own light as before
+      const host = FIRE_HOSTS.get(this.scene);
+      if (host && (!host.owner || host.owner === this || host.owner.disposed || host.owner.stage !== 'burning')) host.owner = this;
+      if (host?.owner === this) {
+        host.light.position.copy(this.object.localToWorld(_fireP.set(0, g.height * 0.7, g.minZ + 0.9)));
+        host.light.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      } else if (!host) {
+        if (!this.fireLight) { this.fireLight = new THREE.PointLight(0xff7a2a, 0, 12, 2); this.object.add(this.fireLight); }
+        this.fireLight.position.set(0, g.height * 0.7, g.minZ + 0.9);
+        this.fireLight.intensity = 30 + Math.sin(this.t * 31) * 8 + Math.sin(this.t * 13) * 6;
+      }
       this.burnT += dt;
       this.mats.u.burnt.value = Math.min(1, this.burnT / 10);
       this.engine.running = false;
@@ -1932,7 +1953,11 @@ export class Vehicle implements Lightable {
         this.emit('destroyed', { vehicleId: this.id, modelId: this.modelId, position: this.object.position.clone(), source: this.lastSource });
         this.emit('damage', { damage: this.damage, stage: this.stage, zones: { ...this.zones }, source: this.lastSource } satisfies DamageEvent);
       }
-    } else if (this.fireLight) { this.fireLight.removeFromParent(); this.fireLight.dispose(); this.fireLight = null; }
+    } else {
+      const host = FIRE_HOSTS.get(this.scene);
+      if (host?.owner === this) { host.owner = null; host.light.intensity = 0; }
+      if (this.fireLight) { this.fireLight.removeFromParent(); this.fireLight.dispose(); this.fireLight = null; }
+    }
   }
 
   /** Teleport (tests / respawn). */
@@ -1981,8 +2006,14 @@ export class Vehicle implements Lightable {
     b.setRotation({ x: s.pose.qx, y: s.pose.qy, z: s.pose.qz, w: s.pose.qw }, true);
   }
 
-  dispose() {
+  /**
+   * keepGpu: detach and free the physics but keep materials and geometry alive. three destroys a shader program
+   * when its last material goes, so the factory's warm-up cars keep theirs and later cars find the programs linked.
+   */
+  dispose(keepGpu = false) {
     this.disposed = true;
+    const fire = FIRE_HOSTS.get(this.scene);
+    if (fire?.owner === this) { fire.owner = null; fire.light.intensity = 0; }
     this.cavUnsub?.(); this.cavUnsub = null;
     deforming.delete(this);
     for (const c of this.physics.colliders) OWNER.delete(c.handle);
@@ -1990,6 +2021,8 @@ export class Vehicle implements Lightable {
     this.ground.removeFromParent();
     shardsFor(this.scene).release(this);
     for (const d of this.partDebris) { this.physics.world.removeRigidBody(d.body); d.mesh.removeFromParent(); }
+    for (const m of this.streaks) m.removeFromParent();
+    if (keepGpu) { this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
@@ -2000,7 +2033,6 @@ export class Vehicle implements Lightable {
     if (this.hornBadge) { this.hornBadge.tex.dispose(); this.hornBadge.mat.dispose(); this.hornBadge.geo.dispose(); }
     this.scuffs.geometry.dispose();
     this.setCbWhip(false);
-    for (const m of this.streaks) m.removeFromParent();
     this.plateTex?.dispose();
     for (const p of this.plateMeshes) p.geometry.dispose();
     this.holes.geometry.dispose(); (this.holes.material as THREE.Material).dispose();
