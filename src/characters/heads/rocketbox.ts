@@ -8,13 +8,15 @@
  * One draw per head (face skin and hair/lash cards share one material), so a character is
  * 2 draws: main (body, clothes) + head.
  */
+import { fastTangentsSteps } from '../render/tangents';
+import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
 import { frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { hairMaterial, hairStrands } from '../render/materials';
-import { strandTangents } from '../render/meshes';
+import { strandTangentsSteps } from '../render/meshes';
 import { eyeIsland, eyeColour } from './eyeUV';
 import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
@@ -331,6 +333,13 @@ export function neckSampler(d: NeckData) {
  * the neck axis, so a baked head's bottom edge can be laid on it (a weld, not an edge floating beside our neck: oversight
  * board 97, test/seamCheck.ts). Falls back to the shape profile where no skin is hit (under a collar cut).
  */
+/** Triangles (9 floats each) bucketed into 4 mm height slices: a horizontal ray at y can only hit those whose height range holds y. */
+function ySlices(T: number[], y0: number, y1: number) {
+  const H = 0.004, N = Math.max(1, Math.ceil((y1 - y0) / H) + 2), sl: number[][] = Array.from({ length: N }, () => []);
+  const at = (y: number) => Math.min(N - 1, Math.max(0, Math.floor((y - y0) / H) + 1));
+  for (let i = 0; i < T.length; i += 9) { const lo = at(Math.min(T[i + 1], T[i + 4], T[i + 7]) - 1e-6), hi = at(Math.max(T[i + 1], T[i + 4], T[i + 7]) + 1e-6); for (let k = lo; k <= hi; k++) sl[k].push(i); }
+  return (y: number) => sl[at(y)];
+}
 export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array; skinIndex?: Uint16Array; skinWeight?: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
   const P = g.position, I = g.index, T: number[] = [], TV: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
@@ -348,13 +357,14 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
     TV.push(-1, -1, -1); // (positions only: no skin to sample)
   }
   const SJ = g.skinIndex, SW = g.skinWeight;
+  const slice = ySlices(T, y0, y1);
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
     let best = -1, bn: [number, number, number] | undefined, bt = -1, bu = 0, bv = 0;
     // and, toward a shoulder, the ray's hit no further out than that profile + HIT_SLACK (the outermost hit within 12 cm
     // could be the trapezius). ?hitslack= mm
     const tMax = s.r > 0 && RING_CAP > 0 && Math.abs(dx) > 0.6 ? Math.min(0.12, s.r + HIT_SLACK) : 0.12;
-    for (let i = 0; i < T.length; i += 9) {
+    for (const i of slice(y)) {
       // ray (cx, y, cz) + t (dx, 0, dz) against the triangle (Möller–Trumbore)
       const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
       const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
@@ -399,10 +409,11 @@ export function garmentNeckSampler(g: { position: Float32Array; index: Uint32Arr
     if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
     T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
   }
+  const slice = ySlices(T, y0, y1);
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
     let best = Infinity;
-    for (let i = 0; i < T.length; i += 9) {
+    for (const i of slice(y)) {
       const e1x = T[i + 3] - T[i], e1y = T[i + 4] - T[i + 1], e1z = T[i + 5] - T[i + 2], e2x = T[i + 6] - T[i], e2y = T[i + 7] - T[i + 1], e2z = T[i + 8] - T[i + 2];
       const px = -dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y, det = e1x * px + e1y * py + e1z * pz;
       if (Math.abs(det) < 1e-14) continue;
@@ -449,13 +460,15 @@ function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, 
 
 // ?nobodyskin: the band's bottom takes neck_01 alone (as before), not our skin's own weights where it lies on them
 const NO_BODYSKIN = typeof location !== 'undefined' && location.search.includes('nobodyskin');
-function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float32Array, skeleton: THREE.Skeleton, n: number, bodySk?: (Map<number, number> | undefined)[]) {
+function* neckWeights(h: HeadAsset, MP: Float64Array, RB: Float64Array, bandW: Float32Array, skeleton: THREE.Skeleton, n: number, bodySk?: (Map<number, number> | undefined)[]): Generator<void, { sj: Uint16Array; sw: Float32Array }> {
+  let t0 = performance.now();
   const neck = skeleton.bones.findIndex((b) => b.name === 'neck_01');
   if (neck < 0 || !(h.meta as { packed?: boolean }).packed || (typeof location !== 'undefined' && location.search.includes('neckw0'))) return { sj: h.sj, sw: h.sw };
   const sj = Uint16Array.from(h.sj as ArrayLike<number>), sw = Float32Array.from(h.sw as ArrayLike<number>);
   for (let v = 0; v < n; v++) {
+    if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     if (h.kind[v]) continue;
-    const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]);
+    const p = [MP[v * 3], MP[v * 3 + 1], MP[v * 3 + 2]], rb = RB[v];
     const k = Math.max(bandW[v], sm(rb + 0.04, rb + 0.004, p[1]));
     if (!(k > 0)) continue;
     const m = new Map<number, number>();
@@ -472,7 +485,16 @@ function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float
 
 /** The head as one skinned draw on the character's skeleton. */
 export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
+  return runToEnd(headMeshSteps(h, fit, skeleton, bindMatrix, o));
+}
+/** headMesh as a generator, sliced for the staged build (slice.ts). */
+export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts): Generator<void, THREE.SkinnedMesh> {
   const n = h.pos.length / 3;
+  let t0 = performance.now();
+  // each vertex fitted and its ring height, once (the loops below called fit.map ~5 times per vertex: ~30 ms on 20k)
+  const MP = new Float64Array(n * 3), RB = new Float64Array(n);
+  for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const q = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); MP[v * 3] = q[0]; MP[v * 3 + 1] = q[1]; MP[v * 3 + 2] = q[2]; RB[v] = fit.ringY(q[0], q[2]); }
+  const mp = (v: number) => [MP[v * 3], MP[v * 3 + 1], MP[v * 3 + 2]];
   const pos = new Float32Array(n * 3);
   // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
   // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
@@ -480,13 +502,14 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   const bodySk: (Map<number, number> | undefined)[] = new Array(n);
   const nrmOut = Float32Array.from(h.nrm), BAND_NRM = !(typeof location !== 'undefined' && location.search.includes('bandnrm0'));
   for (let v = 0; v < n; v++) {
-    let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
+    if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } // (band vertices ray-cast our neck: check often)
+    let p = mp(v);
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
     if (o.neck && !h.kind[v]) {
       // band: 25 mm (ICT heads: 35 mm, matching assemble's lower trim of our neck, headBand)
       // (ICT: 14 mm, with the thin-window profile; our neck's teeth above it are tucked in by assemble)
       const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : 0.014) : 0.025;
-      const rb = fit.ringY(p[0], p[2]), w = sm(rb + band, rb, p[1]);
+      const rb = RB[v], w = sm(rb + band, rb, p[1]);
       // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
       const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
@@ -520,8 +543,9 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   }
   if (NRM_DBG) { const hist: Record<string, number> = {}; for (let v = 0; v < n; v++) { if (h.kind[v] || !(bandW[v] > 0)) continue; let bi = 0; for (let c = 1; c < 4; c++) if (h.sw[v * 4 + c] > h.sw[v * 4 + bi]) bi = c; const key = `${skeleton.bones[h.sj[v * 4 + bi]]?.name}:${(h.sw[v * 4 + bi]).toFixed(1)}`; hist[key] = (hist[key] ?? 0) + 1; } console.log('CHAR bandw', JSON.stringify(hist)); }
   if (NRM_DBG) console.log('CHAR nrmup', JSON.stringify(NRM_DBG), 'packed', !!(h.meta as { packed?: boolean }).packed, 'neck', !!o.neck);
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const fade = new Float32Array(n);
-  for (let v = 0; v < n; v++) { const y = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2])[1]; if (h.kind[v]) { fade[v] = 0; continue; } const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]), rb = fit.ringY(p[0], p[2]); fade[v] = sm(rb + 0.065, rb + 0.01, y); }
+  for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) { fade[v] = 0; continue; } const y = MP[v * 3 + 1], rb = RB[v]; fade[v] = sm(rb + 0.065, rb + 0.01, y); }
   // the edge fade: a packed head dissolves (alpha-to-coverage) over its bottom 12 mm into our neck under it, rather than
   // ending on a hard horizontal line (Mi-sook's open collar read it as a flesh patch; the tone metric's seam step)
   const edge = new Float32Array(n).fill(1);
@@ -529,8 +553,8 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
     const NB = 48, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;
-    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
-    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
@@ -542,7 +566,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   // jaw 1.0, the rest Head 0.5-0.9, a few neck_01 0.5), so as the pose pitched the head the stitched band left our neck
   // and its normals turned down with the head: the dark collar and the night seam line (board 113). Full neck_01 in the
   // band, easing back to ICT's weights 40 mm over the ring (?neckw0 keeps ICT's)
-  const { sj, sw } = neckWeights(h, fit, bandW, skeleton, n, bodySk);
+  const { sj, sw } = yield* neckWeights(h, MP, RB, bandW, skeleton, n, bodySk);
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
@@ -550,18 +574,21 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   // at 85 mm; the painted hair reads cleanly on its own
   // packed (ICT) heads with our hair: their neck below the seam ring stood out past garment collars as a flat skin plate
   // (cast identities, board 89); our neck (tucked under theirs) carries on there. ?keepneckrim keeps it.
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   let idx0 = o.noCards || h.meta.lead || (typeof location !== 'undefined' && location.search.includes('rbnocards')) ? h.idx.slice(0, h.meta.skinIdx) : h.idx;
   if ((h.meta as { packed?: boolean }).packed && o.noCards && !(typeof location !== 'undefined' && location.search.includes('keepneckrim'))) {
     const below = new Uint8Array(n);
-    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); below[v] = p[1] < fit.ringY(p[0], p[2]) + ICT_TRIM ? 1 : 0; }
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; below[v] = MP[v * 3 + 1] < RB[v] + ICT_TRIM ? 1 : 0; }
     const keep: number[] = [];
     for (let i = 0; i < idx0.length; i += 3) { const a = idx0[i], b = idx0[i + 1], c = idx0[i + 2]; if (below[a] && below[b] && below[c]) continue; keep.push(a, b, c); }
     idx0 = (idx0 instanceof Uint32Array ? Uint32Array : Uint16Array).from(keep) as typeof idx0;
   }
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   geo.setIndex(new THREE.BufferAttribute(idx0, 1));
   // packed (ICT) heads: tangents for the iris parallax (and a stable tangent frame for the normal map)
-  if ((h.meta as { packed?: boolean }).packed) geo.computeTangents();
+  if ((h.meta as { packed?: boolean }).packed) yield* fastTangentsSteps(geo);
   geo.computeBoundingSphere();
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) : null;
   const m = new THREE.SkinnedMesh(geo, headMaterial(h, o.tint ?? [1, 1, 1], bt as [number, number, number] | null));
   m.bind(skeleton, bindMatrix);
@@ -696,9 +723,15 @@ export function tintFor(h: HeadAsset | HeadIndexEntry, targetHex: string, lo = 0
 /** Our hair (GeoArrays) conformed to a substituted head drawn on its own (packed ICT heads with the sheet's hair:
  * the cast's own identities). headPos: the head mesh's bind-space positions. */
 export function conformHairTo<T extends { position: Float32Array; vertexCount: number }>(hair: T, headPos: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): T {
-  return { ...hair, position: conformHair(hair.position, hair.vertexCount, headPos, h, fit, lift, tight).pos };
+  return runToEnd(conformHairToSteps(hair, headPos, h, fit, lift, tight));
 }
-function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): { pos: Float32Array; cov: Float32Array } {
+/** conformHairTo sliced for the staged build (slice.ts) */
+export function* conformHairToSteps<T extends { position: Float32Array; vertexCount: number }>(hair: T, headPos: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0): Generator<void, T> {
+  // (without the scalp coverage: only the leads' merged head + hair draw paints it)
+  return { ...hair, position: (yield* conformHairSteps(hair.position, hair.vertexCount, headPos, h, fit, lift, tight, false)).pos };
+}
+function* conformHairSteps(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsset, fit: ReturnType<typeof fitHead>, lift: number, tight = 0, wantCov = true): Generator<void, { pos: Float32Array; cov: Float32Array }> {
+  let t0 = performance.now();
   const lm = h.meta.landmarks.Head, c0 = fit.map(lm[0], lm[1], lm[2]), c = [c0[0], c0[1] + lift - 0.02, c0[2]];
   const NA = 24, NE = 14, E0 = -0.75, E1 = Math.PI / 2;
   const bin = (x: number, y: number, z: number) => {
@@ -708,10 +741,11 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
     return { b: e * NA + a, r };
   };
   const ours = new Float32Array(NA * NE).fill(Infinity), theirs = new Float32Array(NA * NE).fill(0);
-  for (let v = 0; v < hn; v++) { const { b, r } = bin(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); if (b >= 0) ours[b] = Math.min(ours[b], r); }
+  for (let v = 0; v < hn; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const { b, r } = bin(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); if (b >= 0) ours[b] = Math.min(ours[b], r); }
   // theirs: a high percentile, not the max (the ears sit in the side bins and would push the hair out)
   const lists: number[][] = Array.from({ length: NA * NE }, () => []);
-  for (let v = 0; v < P.length / 3; v++) { if (h.kind[v]) continue; const { b, r } = bin(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); if (b >= 0) lists[b].push(r); }
+  for (let v = 0; v < P.length / 3; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const { b, r } = bin(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); if (b >= 0) lists[b].push(r); }
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   lists.forEach((l, i) => { if (l.length) { l.sort((x, y) => x - y); theirs[i] = l[Math.min(l.length - 1, Math.floor(l.length * 0.7))]; } });
   // delta per bin (where both are known), filled and smoothed over neighbours
   let d = new Float32Array(NA * NE), known = new Uint8Array(NA * NE);
@@ -730,10 +764,12 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
     const m = (f: (i: number) => number) => +(ks.reduce((t, i) => t + f(i), 0) / (ks.length || 1)).toFixed(4);
     ((globalThis as any).__conform ??= []).push({ bins: ks.length, ours: m((i) => ours[i]), theirs: m((i) => theirs[i]), d: m((i) => d[i]) });
   }
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const leB = h.meta.landmarks.LEye, reB = h.meta.landmarks.REye;
   const browLine = (fit.map(leB[0], leB[1], leB[2])[1] + fit.map(reB[0], reB[1], reB[2])[1]) / 2 + lift + 0.022;
   const out = Float32Array.from(pos);
   for (let v = 0; v < hn; v++) {
+    if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
     const dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
     // bilinear over the bins (no steps between neighbouring bins); below the head's range: the edge row
@@ -752,7 +788,8 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
   { const gb = new Float32Array(NA * NE); for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let t = 0, w = 0; for (const [de, da] of [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const wt = de || da ? 1 : 2; t += g[ee * NA + ((a + da + NA) % NA)] * wt; w += wt; } gb[e * NA + a] = t / w; } g = gb; }
   const le = h.meta.landmarks.LEye, re = h.meta.landmarks.REye, eyeY = (fit.map(le[0], le[1], le[2])[1] + fit.map(re[0], re[1], re[2])[1]) / 2 + lift;
   const cov = new Float32Array(P.length / 3);
-  for (let v = 0; v < cov.length; v++) {
+  if (wantCov) for (let v = 0; v < cov.length; v++) {
+    if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     if (h.kind[v]) continue;
     const x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2], dx = x - c[0], dy = y - c[1], dz = z - c[2], r = Math.hypot(dx, dy, dz) || 1;
     const el = Math.asin(dy / r); if (el < E0) continue;
@@ -772,32 +809,41 @@ function conformHair(pos: Float32Array, hn: number, P: Float32Array, h: HeadAsse
   return { pos: out, cov };
 }
 
-export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) {
-  const tmp = headMesh(h, fit, skeleton, bindMatrix, { ...o, noCards: true });
+export function headWithHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts) { return runToEnd(headWithHairMeshSteps(h, fit, hair, skeleton, bindMatrix, o)); }
+/** headWithHairMesh sliced for the staged build (slice.ts) */
+export function* headWithHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, hair: GeoArrays, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, o: HeadMeshOpts): Generator<void, THREE.SkinnedMesh> {
+  const tmp = yield* headMeshSteps(h, fit, skeleton, bindMatrix, { ...o, noCards: true });
+  let t0 = performance.now();
   const hg = tmp.geometry;
   const P = hg.attributes.position.array as Float32Array, N = hg.attributes.normal.array as Float32Array, U = hg.attributes.uv.array as Float32Array;
   const F = hg.attributes.hfade.array as Float32Array, idx = hg.index!.array;
   const n = P.length / 3, hn = hair.vertexCount;
-  const conf = conformHair(hair.position as Float32Array, hn, P, h, fit, o.lift, o.hairTight ?? 0);
+  const conf = yield* conformHairSteps(hair.position as Float32Array, hn, P, h, fit, o.lift, o.hairTight ?? 0, true);
+  t0 = performance.now();
   hair = { ...hair, position: conf.pos };
   // the hair's own base colour and grey amount, for the painted scalp under it
   const avg = (a: ArrayLike<number>, k: number, c: number) => { let t = 0; for (let v = 0; v < hn; v++) t += a[v * k + c]; return t / Math.max(1, hn); };
   const hairCA = [0, 1, 2].map((c) => avg(hair.cA, 3, c)), hairGrey = avg(hair.m1, 4, 2);
   const cat = (a: ArrayLike<number>, k: number, extra: (v: number, c: number) => number, Ctor: any = Float32Array) => { const out = new Ctor((hn + n) * k); out.set(a as any); for (let v = 0; v < n; v++) for (let c = 0; c < k; c++) out[(hn + v) * k + c] = extra(v, c); return out; };
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(cat(hair.position, 3, (v, c) => P[v * 3 + c]), 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(cat(hair.normal, 3, (v, c) => N[v * 3 + c]), 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(cat(hair.uv, 2, (v, c) => U[v * 2 + c]), 2));
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(cat(hair.skinIndex, 4, (v, c) => h.sj[v * 4 + c], Uint16Array), 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(cat(hair.skinWeight, 4, (v, c) => h.sw[v * 4 + c]), 4));
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   geo.setAttribute('cA', new THREE.BufferAttribute(cat(hair.cA, 3, (_v, c) => hairCA[c]), 3));
   geo.setAttribute('cB', new THREE.BufferAttribute(cat(hair.cB, 3, () => 0), 3));
   geo.setAttribute('m0', new THREE.BufferAttribute(cat(hair.m0, 4, (v, c) => (c === 0 ? F[v] : c === 2 ? conf.cov[v] : 1)), 4));
   geo.setAttribute('m1', new THREE.BufferAttribute(cat(hair.m1, 4, (_v, c) => (c === 0 ? 7 : c === 1 ? 5 : c === 2 ? hairGrey : 0)), 4));
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   const I = new Uint32Array(hair.index.length + idx.length); I.set(hair.index); for (let i = 0; i < idx.length; i++) I[hair.index.length + i] = idx[i] + hn;
   geo.setIndex(new THREE.BufferAttribute(I, 1));
   // strand directions from the conformed card positions (the face part gets unused ones)
-  geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, I, hn + n), 4));
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
+  geo.setAttribute('tangent', new THREE.BufferAttribute(yield* strandTangentsSteps(geo.attributes.position.array, geo.attributes.uv.array, I, hn + n), 4));
   geo.computeBoundingSphere();
   tmp.geometry.dispose();
   const bt = o.bodyTone ? hexRGB(o.bodyTone).map(toLin) as [number, number, number] : null;

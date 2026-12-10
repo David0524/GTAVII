@@ -6,6 +6,8 @@
  * the strands (a sharp white primary, a broad tinted secondary: Marschner-lite R and TRT on the card tangent).
  * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
  */
+import { fastTangentsSteps } from '../render/tangents';
+import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt } from 'three/tsl';
 import type { GarmentAsset, FitResult } from './rbGarment';
@@ -66,7 +68,10 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
 }
 
 /** The fitted hair as a skinned mesh on the character's skeleton; `positions` already lifted and conformed. */
-export function mhHairMesh(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) {
+export function mhHairMesh(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) { return runToEnd(mhHairMeshSteps(g, fit, positions, colour, grey, skeleton, bindMatrix)); }
+/** mhHairMesh sliced for the staged build (slice.ts) */
+export function* mhHairMeshSteps(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4): Generator<void, THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshPhysicalNodeMaterial>> {
+  let t0 = performance.now();
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
@@ -77,17 +82,23 @@ export function mhHairMesh(g: GarmentAsset, fit: FitResult, positions: Float32Ar
   // tip: 0 on the open boundary (welded by position), rising to 1 two edge-rings in (flood over the mesh)
   {
     const n = positions.length / 3, I = g.idx, key = new Map<string, number>(), wid = new Int32Array(n);
-    for (let v = 0; v < n; v++) { const k = `${Math.round(positions[v * 3] * 1e4)},${Math.round(positions[v * 3 + 1] * 1e4)},${Math.round(positions[v * 3 + 2] * 1e4)}`; let w = key.get(k); if (w === undefined) { w = v; key.set(k, v); } wid[v] = w; }
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const k = `${Math.round(positions[v * 3] * 1e4)},${Math.round(positions[v * 3 + 1] * 1e4)},${Math.round(positions[v * 3 + 2] * 1e4)}`; let w = key.get(k); if (w === undefined) { w = v; key.set(k, v); } wid[v] = w; }
+    if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const ec = new Map<number, number>(), nb: number[][] = Array.from({ length: n }, () => []);
-    for (let i = 0; i < I.length; i += 3) for (let e = 0; e < 3; e++) { const a = wid[I[i + e]], b = wid[I[i + (e + 1) % 3]]; const k = Math.min(a, b) * n + Math.max(a, b); ec.set(k, (ec.get(k) ?? 0) + 1); nb[a].push(b); nb[b].push(a); }
+    for (let i = 0; i < I.length; i += 3) { if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } for (let e = 0; e < 3; e++) { const a = wid[I[i + e]], b = wid[I[i + (e + 1) % 3]]; const k = Math.min(a, b) * n + Math.max(a, b); ec.set(k, (ec.get(k) ?? 0) + 1); nb[a].push(b); nb[b].push(a); } }
+    if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const dist = new Float32Array(n).fill(9);
     for (const [k, c] of ec) if (c === 1) { dist[Math.floor(k / n)] = 0; dist[k % n] = 0; }
     for (let it = 0; it < 2; it++) for (let v = 0; v < n; v++) if (wid[v] === v) for (const u of nb[v]) dist[v] = Math.min(dist[v], dist[u] + 1);
     const tip = new Float32Array(n); for (let v = 0; v < n; v++) tip[v] = Math.min(1, dist[wid[v]] / 2);
     geo.setAttribute('tip', new THREE.BufferAttribute(tip, 1));
   }
+  if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+  tag('hair mesh: normals');
   geo.computeVertexNormals();
-  geo.computeTangents();
+  if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
+  tag('hair mesh: tangents');
+  yield* fastTangentsSteps(geo);
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, material(g, colour, grey) as THREE.MeshPhysicalNodeMaterial);
   m.bind(skeleton, bindMatrix);

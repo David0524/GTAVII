@@ -11,6 +11,8 @@
  *      normal, and the push is smoothed over the garment so it never creases.
  * The fitted mesh is a third skinned draw with its own textured material (colour, normal, roughness).
  */
+import { SLICE_MS, runToEnd } from '../slice';
+import { fastTangentsSteps } from '../render/tangents';
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
 import { faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
@@ -18,8 +20,8 @@ import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
 
-import { fitGarment, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
-export { fitGarment, type FitBody, type GarmentStyle, type FitResult };
+import { fitGarment, fitGarmentSteps, type GarmentAsset as GA, type FitBody, type GarmentStyle, type FitResult } from './garmentFit';
+export { fitGarment, fitGarmentSteps, type FitBody, type GarmentStyle, type FitResult };
 export type GarmentAsset = GA<THREE.Texture>;
 
 const cache = new Map<string, Promise<GarmentAsset>>();
@@ -164,7 +166,10 @@ export function garmentMaterial(g: GarmentAsset) {
 export function resetGarmentMaterials() { MAT = new Map(); }
 
 /** colour: the outfit's colour per tint slot (kits are then coloured from the outfit; null keeps the texture's colour) */
-export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null) {
+export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null) { return runToEnd(garmentMeshSteps(g, fit, lift, skeleton, bindMatrix, colour, pattern)); }
+/** garmentMesh sliced for the staged build (slice.ts) */
+export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, colour?: (slot: number) => [number, number, number] | null, pattern?: (slot: number) => { id: number; c2: [number, number, number] } | null): Generator<void, THREE.SkinnedMesh> {
+  let t0 = performance.now();
   const n = fit.pos.length / 3;
   const pos = Float32Array.from(fit.pos); for (let v = 0; v < n; v++) pos[v * 3 + 1] += lift;
   const geo = new THREE.BufferGeometry();
@@ -179,21 +184,24 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
   geo.setIndex(new THREE.BufferAttribute(noTie ? (() => { const out: number[] = []; for (let i = 0; i < g.idx.length; i += 3) if (g.slot![g.idx[i]] !== 5 && g.slot![g.idx[i + 1]] !== 5 && g.slot![g.idx[i + 2]] !== 5) out.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return n < 65536 ? Uint16Array.from(out) : Uint32Array.from(out); })() : g.idx, 1));
   // the lapel reads in close-up: its facing a touch lighter, and its free outer edge darker (the shadow a
   // real lapel's thickness casts on the front). Outer edge = lapel-island boundary not shared with the front.
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   const lapelShade = new Float32Array(n).fill(1);
   if (g.role) {
     const key = (v: number) => `${Math.round(fit.pos[v * 3] * 2e3)},${Math.round(fit.pos[v * 3 + 1] * 2e3)},${Math.round(fit.pos[v * 3 + 2] * 2e3)}`;
-    const nonLapel = new Set<string>(); for (let v = 0; v < n; v++) if (g.role[v] !== 1) nonLapel.add(key(v));
+    const nonLapel = new Set<string>(); for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (g.role[v] !== 1) nonLapel.add(key(v)); }
     const e = new Map<string, number>();
     // edges keyed by position, not index: a UV seam inside the lapel splits its vertices, and an index-keyed edge there
     // counted once read as the free edge (the dark smudges inside Delphine's camel lapel)
     const byPos = new Map<string, number[]>();
-    for (let i = 0; i < g.idx.length; i += 3) { const t = [g.idx[i], g.idx[i + 1], g.idx[i + 2]]; if (!t.every((v) => g.role![v] === 1)) continue; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], ka = key(a), kb = key(b); const kk = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`; e.set(kk, (e.get(kk) ?? 0) + 1); (byPos.get(ka) ?? byPos.set(ka, []).get(ka)!).push(a); (byPos.get(kb) ?? byPos.set(kb, []).get(kb)!).push(b); } }
+    for (let i = 0; i < g.idx.length; i += 3) { if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const t = [g.idx[i], g.idx[i + 1], g.idx[i + 2]]; if (!t.every((v) => g.role![v] === 1)) continue; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], ka = key(a), kb = key(b); const kk = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`; e.set(kk, (e.get(kk) ?? 0) + 1); (byPos.get(ka) ?? byPos.set(ka, []).get(ka)!).push(a); (byPos.get(kb) ?? byPos.set(kb, []).get(kb)!).push(b); } }
     for (let v = 0; v < n; v++) if (g.role[v] === 1) lapelShade[v] = 1.14;
     for (const [kk, c] of e) if (c === 1) for (const kp of kk.split('|')) if (!nonLapel.has(kp)) for (const v of byPos.get(kp) ?? []) lapelShade[v] = 0.45;
   }
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   if (g.slot && g.slot.length === n) {
     const gc = new Float32Array(n * 4), gp = new Float32Array(n * 3), cache = new Map<number, [number, number, number] | null>(), pcache = new Map<number, { id: number; c2: [number, number, number] } | null>();
     for (let v = 0; v < n; v++) {
+      if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
       const k = g.slot[v]; if (!cache.has(k)) cache.set(k, colour ? colour(k) : null);
       const c = cache.get(k);
       if (c) {
@@ -211,6 +219,7 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
     geo.setAttribute('gpat', new THREE.BufferAttribute(gp, 3));
     geo.setAttribute('gslot', new THREE.BufferAttribute(Float32Array.from(g.slot), 1));
   }
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   if (g.fab && g.fab.length === n) {
     geo.setAttribute('gfab', new THREE.BufferAttribute(Float32Array.from(g.fab), 1));
     const cr = fit.crease ? Float32Array.from(fit.crease) : new Float32Array(n * 2);
@@ -221,7 +230,8 @@ export function garmentMesh(g: GarmentAsset, fit: FitResult, lift: number, skele
     for (let v = 0; v < n; v++) ga[v * 4 + 3] -= lift * ga[v * 4 + 1]; // positions here are lifted by the shoe sole
     geo.setAttribute('gaxis', new THREE.BufferAttribute(ga, 4));
   }
-  if (g.maps.n) geo.computeTangents();
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
+  if (g.maps.n) yield* fastTangentsSteps(geo);
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, garmentMaterial(g));
   m.name = `garment.${g.meta.id}`;

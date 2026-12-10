@@ -2549,3 +2549,26 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Fix: the band now eases to our skin's own weights at the hit point (barycentric; on the cut neck, the nearest skin vertex). ?nobodyskin gives the old behaviour.
   - Now 1 of 5 and 1 of 6 (seed 5: one 10 mm edge from 1 of 8 cameras).
 - **Neck-seam suite:** 8 pass, 0 fail, 2 todo. Mei-lin's ΔE moved 8.96 → 9.87; still a todo.
+
+### Time-sliced build (spawnAsync ≤ ~8 ms per main-thread task)
+
+- **How it works.** The long builders are generators that yield after SLICE_MS of work (3 ms; `?slicems=`). `src/characters/slice.ts` holds the helper; sync `spawn()` runs them straight through (`runToEnd`).
+- **Sliced builders:**
+  - headMesh and headWithHairMesh;
+  - conformHairTo;
+  - fitGarment for MakeHuman assets (with pushOff and layerPass);
+  - mhHairMesh, garmentMesh and hairSkinnedMesh (strand tangents);
+  - scalp cap and wisps;
+  - packVertexBuffers.
+- **Stage tags.** `stats.stagesTag` names the step behind each slice; the cast scene with `&async=1` reports it as `report.stageTags`.
+- **Real savings along the way:**
+  - fit.map/ringY were called 5× per head vertex; now once (~30 ms);
+  - neck ray-casts use 4 mm height slices;
+  - three's computeTangents is replaced by fastTangents: bit-identical (tests/fast-tangents.test.ts), 26 → ~10 ms on a head;
+  - strandTangents no longer allocates two arrays per triangle: the near strand LOD took ~220 ms;
+  - the conform's scalp coverage is skipped where it's unused.
+- **Measured, headless in this container (SwiftShader; JS on the CPU):**
+  - Odessa alone: 45–50 slices, max 7.6–9.2 ms over 3 runs (was one 685 ms task).
+  - The default 9-character lineup building at once: about 640 slices; p50 3.1, p95 6.5, p99 12, max 24–47 ms. The max moves run to run and looks like GC pauses with 9 builds and the worker going.
+- **Render check.** Sync spawn equals spawnAsync across the whole lineup (max pixel diff 1).
+- **Tests:** npm test 32 pass, 0 fail, 2 todo.

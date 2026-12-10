@@ -2,6 +2,7 @@
  * Modelled-garment fitting, pure math (no three.js): runs on the main thread, in workers and in Node
  * tools. See build/rbGarment.ts for loading and drawing.
  */
+import { SLICE_MS, runToEnd, tag } from '../slice';
 import { JOINT_INDEX as JI, JOINTS } from '../rig';
 
 /** T: the texture type (three.Texture where drawn; opaque to the fitter, so three.js stays out of workers) */
@@ -239,18 +240,23 @@ export function fitGarment(g: GarmentAsset, body: FitBody, style: GarmentStyle =
  * two reference vertices over the garment author's (MakeClothes' x/y/z_scale). Skin weights: the
  * bound body vertices' weights, blended by the binding weights. Fills g.sj / g.sw on first use.
  */
-function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
+function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult { return runToEnd(fitMhSteps(g, body, style)); }
+/** fitGarment sliced for the staged build (slice.ts): MakeHuman assets (hair, kits) only; the rest run whole */
+export function* fitGarmentSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle = {}): Generator<void, FitResult> { return g.meta.kind === 'mh' ? yield* fitMhSteps(g, body, style) : fitGarment(g, body, style); }
+function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Generator<void, FitResult> {
   const t0 = performance.now();
+  let tS = t0;
   const B = body.pos, n = g.ref!.length / 3, Q = new Float32Array(n * 3);
   // kits carry one scale triple per piece
   const raw = g.meta.scales!, perPiece = (Array.isArray(raw[0][0]) ? raw : [raw]) as number[][][];
   const SC = perPiece.map((tr) => tr.map(([a, b, d], ax) => Math.abs(B[a * 3 + ax] - B[b * 3 + ax]) / d));
-  for (let v = 0; v < n; v++) for (let ax = 0; ax < 3; ax++) {
+  for (let v = 0; v < n; v++) { if ((v & 127) === 0 && performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); } for (let ax = 0; ax < 3; ax++) {
     const sc = SC[g.piece ? g.piece[v] : 0];
     let x = g.off![v * 3 + ax] * sc[ax];
     for (let i = 0; i < 3; i++) x += g.w![v * 3 + i] * B[g.ref![v * 3 + i] * 3 + ax];
     Q[v * 3 + ax] = x;
-  }
+  } }
+  tag('fit: slots/weights');
   // tint slots from UV rectangles can catch a stray island: the double-breasted suit's trouser rectangle (slot 2) also
   // covers part of the jacket's upper collar, which then took the trousers' colour normalisation (a light flap by the
   // neck) and counted as an under-layer. Bottoms never sit above the chest: reassign to the outer layer (or the top).
@@ -264,6 +270,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     // 1. weights from the bound body vertices
     let W: Map<number, number>[] = [];
     for (let v = 0; v < n; v++) {
+      if ((v & 127) === 0 && performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
       const acc = new Map<number, number>();
       for (let i = 0; i < 3; i++) { const w = Math.max(0, g.w![v * 3 + i]), k = g.ref![v * 3 + i]; if (w <= 0) continue; for (let c = 0; c < 4; c++) { const bw = body.skinW[k * 4 + c]; if (bw) acc.set(body.skinJ[k * 4 + c], (acc.get(body.skinJ[k * 4 + c]) ?? 0) + (w * bw) / 255); } }
       W.push(acc);
@@ -281,23 +288,27 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     // 3. diffuse over the garment surface (welded by binding: the same body triangle and weights = the same point)
     {
       const key = new Map<string, number>(), wid = new Int32Array(n);
-      for (let v = 0; v < n; v++) { const k = `${g.ref![v * 3]},${g.ref![v * 3 + 1]},${g.ref![v * 3 + 2]},${g.w![v * 3].toFixed(3)},${g.w![v * 3 + 1].toFixed(3)},${g.off![v * 3].toFixed(4)},${g.off![v * 3 + 2].toFixed(4)}`; let w = key.get(k); if (w === undefined) { w = key.size; key.set(k, w); } wid[v] = w; }
+      for (let v = 0; v < n; v++) { if ((v & 127) === 0 && performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); } const k = `${g.ref![v * 3]},${g.ref![v * 3 + 1]},${g.ref![v * 3 + 2]},${g.w![v * 3].toFixed(3)},${g.w![v * 3 + 1].toFixed(3)},${g.off![v * 3].toFixed(4)},${g.off![v * 3 + 2].toFixed(4)}`; let w = key.get(k); if (w === undefined) { w = key.size; key.set(k, w); } wid[v] = w; }
       const nb: Set<number>[] = Array.from({ length: key.size }, () => new Set());
+      if (performance.now() - tS > 1) { yield; tS = performance.now(); }
       for (let i = 0; i < g.idx.length; i += 3) for (let e = 0; e < 3; e++) { const a = wid[g.idx[i + e]], b = wid[g.idx[i + (e + 1) % 3]]; if (a !== b) { nb[a].add(b); nb[b].add(a); } }
       let WW: Map<number, number>[] = Array.from({ length: key.size }, () => new Map());
       for (let v = 0; v < n; v++) WW[wid[v]] = W[v];
       for (let it = 0; it < 3; it++) {
-        const next = WW.map((m, w) => {
-          const o = new Map<number, number>(); for (const [j, x] of m) o.set(j, x * 2);
+        const next: Map<number, number>[] = new Array(WW.length);
+        for (let w = 0; w < WW.length; w++) {
+          if ((w & 127) === 0 && performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+          const m = WW[w], o = new Map<number, number>(); for (const [j, x] of m) o.set(j, x * 2);
           for (const u of nb[w]) for (const [j, x] of WW[u]) o.set(j, (o.get(j) ?? 0) + x);
           const tot = [...o.values()].reduce((a, x) => a + x, 0) || 1; for (const [j, x] of o) o.set(j, x / tot);
-          return o;
-        });
+          next[w] = o;
+        }
         WW = next;
       }
       W = Array.from({ length: n }, (_, v) => WW[wid[v]]);
     }
     for (let v = 0; v < n; v++) {
+      if ((v & 127) === 0 && performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
       const acc = W[v];
       const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), tw = top.reduce((a, x) => a + x[1], 0) || 1;
       let rem = 255;
@@ -305,6 +316,7 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     }
     g.sj = sj; g.sw = sw;
   }
+  tag('fit: shape');
   // 1974 restyle: trouser legs flare from the knee (bell-bottoms, moderate), radially about the shin
   const FLAREK = typeof location !== 'undefined' && location.search.includes('flarek=') ? +new URLSearchParams(location.search).get('flarek')! : 1;
   if (style.flare && FLAREK) {
@@ -407,15 +419,16 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
       if (r < want) { const f = 1 + ((want - r) / r) * bw; for (let a = 0; a < 3; a++) Q[v * 3 + a] = S.A[a] + S.ax[a] * t + p[a] * f; pushed++; maxPush = Math.max(maxPush, want - r); }
     }
   }
+  tag('fit: ease');
   if (style.legEase) {
     // hip band (waist to crotch): clear the trousers' waistband along the body normal
     const J = body.joints, wy = J[JI.spine_01 * 3 + 1] + 0.03, cy = (J[JI.thigh_l * 3 + 1] + J[JI.thigh_r * 3 + 1]) / 2 - 0.08;
-    const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; return y < wy && y > cy ? 0.03 * Math.min(1, (wy - y) / 0.03, (y - cy) / 0.03) : 0; });
+    const r = yield* pushOffSteps(Q, body, (v) => { const y = Q[v * 3 + 1]; return y < wy && y > cy ? 0.03 * Math.min(1, (wy - y) / 0.03, (y - cy) / 0.03) : 0; });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
   if (style.torsoEase) {
     const J = body.joints, y0 = J[JI.spine_01 * 3 + 1] - 0.04, y1 = J[JI.neck_01 * 3 + 1] - 0.02;
-    const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
+    const r = yield* pushOffSteps(Q, body, (v) => { const y = Q[v * 3 + 1]; if (y < y0 || y > y1) return 0; let arm = 0; for (let c = 0; c < 4; c++) { const j = g.sj[v * 4 + c]; if (j === JI.upperarm_l || j === JI.upperarm_r || j === JI.lowerarm_l || j === JI.lowerarm_r) arm += g.sw[v * 4 + c] / 255; } return style.torsoEase! * Math.min(1, (y - y0) / 0.04, (y1 - y) / 0.03) * (arm > 0.5 ? 0.7 : 1); });
     pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
   }
   {
@@ -424,13 +437,20 @@ function fitMh(g: GarmentAsset, body: FitBody, style: GarmentStyle): FitResult {
     // 4 mm clear, fading out over the band's edges; never pulls in (?noshoulderease)
     const J = body.joints, ny = J[JI.neck_01 * 3 + 1], nx = J[JI.neck_01 * 3], y0 = ny - 0.09, y1 = ny + 0.01;
     if (!(typeof location !== 'undefined' && location.search.includes('noshoulderease'))) {
-      const r = pushOff(Q, body, (v) => { const y = Q[v * 3 + 1], ax = Math.abs(Q[v * 3] - nx); if (y < y0 || y > y1 || ax < 0.05) return 0; return 0.004 * Math.min(1, (y - y0) / 0.02, (y1 - y) / 0.02, (ax - 0.05) / 0.02); });
+      const r = yield* pushOffSteps(Q, body, (v) => { const y = Q[v * 3 + 1], ax = Math.abs(Q[v * 3] - nx); if (y < y0 || y > y1 || ax < 0.05) return 0; return 0.004 * Math.min(1, (y - y0) / 0.02, (y1 - y) / 0.02, (ax - 0.05) / 0.02); });
       pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
     }
   }
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  tag('fit: drape');
   if (style.drape) { const r = drapeFront(Q, body, style.drape); pushed += r; }
-  if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = layerPass(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
+  tag('fit: layer');
+  if (g.slot && g.off && g.ref && !(globalThis as { __noLayer?: boolean }).__noLayer) { const r = yield* layerPassSteps(Q, g, body.joints[JI.spine_02 * 3 + 1]); pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush); }
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  tag('fit: normals');
   const N = weldedNormals(Q, g.idx, null);
+  if (performance.now() - tS > SLICE_MS) { yield; tS = performance.now(); }
+  tag('fit: crease');
   const cf = creaseField(Q, g, body);
   const skin = style.skirt ? skirtSkin(Q, g, body, style.skirt) : undefined;
   return { pos: Q, nrm: N, crease: cf.crease, creaseAxis: cf.axis, skin, stats: { ms: performance.now() - t0, pushed, maxPush } };
@@ -486,10 +506,12 @@ function creaseField(Q: Float32Array, g: GarmentAsset, body: FitBody) {
 /** Layering across a kit's pieces (waist and hips, below maxY): where a piece was under another in the source (smaller binding offset than the
  *  nearest vertex of a different tint slot within 2.5 cm) but this body's fit put it outside, push it back in along the body
  *  normal to 4 mm under. (Teddy's trouser fly poked through his shirt front at the belly.) */
-function layerPass(Q: Float32Array, g: GarmentAsset, maxY: number) {
+function* layerPassSteps(Q: Float32Array, g: GarmentAsset, maxY: number): Generator<void, { pushed: number; maxPush: number }> {
+  let t0 = performance.now();
   const n = Q.length / 3, cell = 0.04, grid = new Map<string, number[]>();
   // triangles bucketed by every cell their bounding box touches
   for (let i = 0; i < g.idx.length; i += 3) {
+    if ((i & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const a = g.idx[i], b = g.idx[i + 1], c = g.idx[i + 2]; if (g.slot![a] !== g.slot![b] || g.slot![a] !== g.slot![c]) continue;
     const lo = [0, 1, 2].map((k) => Math.floor(Math.min(Q[a * 3 + k], Q[b * 3 + k], Q[c * 3 + k]) / cell)), hi = [0, 1, 2].map((k) => Math.floor(Math.max(Q[a * 3 + k], Q[b * 3 + k], Q[c * 3 + k]) / cell));
     for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = `${x},${y},${z}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(i); }
@@ -498,8 +520,11 @@ function layerPass(Q: Float32Array, g: GarmentAsset, maxY: number) {
   let pushed = 0, maxPush = 0;
   const e1 = [0, 0, 0], e2 = [0, 0, 0];
   // the garment's own outward normals (the body vertices under a kit are hidden, and carry no normal)
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   const GN = weldedNormals(Q, g.idx, null);
+  if (performance.now() - t0 > 1) { yield; t0 = performance.now(); }
   for (let v = 0; v < n; v++) {
+    if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     // waist and hips only: around the collar the pieces fold over each other by design (collar stand, undercollar,
     // shirt collar) and the offset rule tore the back of the neck into jagged patches (Teddy's suit, board 65 follow-up)
     if (Q[v * 3 + 1] > maxY || (g.role && g.role[v])) continue;
@@ -595,11 +620,14 @@ function skirtSkin(Q: Float32Array, g: GarmentAsset, body: FitBody, share: numbe
 }
 
 /** push vertices out along the nearest body vertex's normal until they clear it by ease(v) */
-function pushOff(Q: Float32Array, body: FitBody, ease: (v: number) => number) {
+function* pushOffSteps(Q: Float32Array, body: FitBody, ease: (v: number) => number): Generator<void, { pushed: number; maxPush: number }> {
+  let t0 = performance.now(), i0 = 0;
   const cell = 0.04, grid = new Map<string, number[]>(), B = body.pos;
-  for (const k of body.ids) { const kk = `${Math.floor(B[k * 3] / cell)},${Math.floor(B[k * 3 + 1] / cell)},${Math.floor(B[k * 3 + 2] / cell)}`; let a = grid.get(kk); if (!a) grid.set(kk, (a = [])); a.push(k); }
+  for (const k of body.ids) {
+    if ((i0++ & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const kk = `${Math.floor(B[k * 3] / cell)},${Math.floor(B[k * 3 + 1] / cell)},${Math.floor(B[k * 3 + 2] / cell)}`; let a = grid.get(kk); if (!a) grid.set(kk, (a = [])); a.push(k); }
   let pushed = 0, maxPush = 0;
   for (let v = 0; v < Q.length / 3; v++) {
+    if ((v & 127) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const e = ease(v); if (e <= 0) continue;
     const x = Q[v * 3], y = Q[v * 3 + 1], z = Q[v * 3 + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
     let best = -1, bd = Infinity;
