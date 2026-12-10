@@ -26,6 +26,25 @@ export class Physics {
 
   private constructor() { this.world.timestep = this.step; }
 
+  // ---- street posts (vehicles request 18): fixed thin cylinders, streamed in 100 m cells with the chunk radius
+  private postCells = new Map<string, { posts: { x: number; y: number; z: number; r: number; h: number }[]; colliders: RAPIER.Collider[] | null; cx: number; cz: number }>();
+  /** Register solid posts (lamp poles, sign posts): radius r, height h from the base y. Colliders exist near the focus only. */
+  addPosts(posts: { x: number; y: number; z: number; r: number; h: number }[]) {
+    for (const p of posts) {
+      const cx = Math.floor(p.x / 100), cz = Math.floor(p.z / 100), k = `${cx},${cz}`;
+      let c = this.postCells.get(k); if (!c) this.postCells.set(k, c = { posts: [], colliders: null, cx: (cx + 0.5) * 100, cz: (cz + 0.5) * 100 });
+      c.posts.push(p);
+    }
+  }
+  private syncPosts(x: number, z: number) {
+    for (const c of this.postCells.values()) {
+      const d = Math.hypot(Math.max(Math.abs(x - c.cx) - 50, 0), Math.max(Math.abs(z - c.cz) - 50, 0));
+      if (d <= this.radius && !c.colliders) {
+        c.colliders = c.posts.map((p) => this.world.createCollider(RAPIER.ColliderDesc.cylinder(p.h / 2, p.r).setTranslation(p.x, p.y + p.h / 2, p.z).setFriction(0.6).setCollisionGroups(GROUPS.world)));
+      } else if (d > this.radius + 120 && c.colliders) { this.drop(c.colliders); c.colliders = null; }
+    }
+  }
+
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
@@ -50,7 +69,9 @@ export class Physics {
       else if (d > this.radius + 120 && c.colliders) { this.drop(c.colliders); c.colliders = null; }
     }
     if (built) { this.stats.buildMs = performance.now() - t0; loadReport.colliders(this.stats.buildMs); }
+    this.syncPosts(x, z);
     let n = 0, k = 0; for (const c of this.chunks.values()) if (c.colliders) { n += c.colliders.length; k++; }
+    for (const c of this.postCells.values()) if (c.colliders) n += c.colliders.length;
     this.stats.colliders = n; this.stats.chunksWithColliders = k;
   }
 

@@ -62,7 +62,7 @@ import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
-import { buildStreetLights, setStreetLightsOn } from './world/StreetLights';
+import { buildStreetLights, placeStreetLights, setStreetLightsOn } from './world/StreetLights';
 import { buildLampGrid } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { applyLampLight, setLampGrid, lampUniforms } from './render/lampLight';
@@ -151,6 +151,8 @@ async function main() {
   ]);
   scene.add(skyline);
   const streetLights = buildStreetLights(streets);
+  // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
+  physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
   scene.add(streetLights);
   // the lamp field: world materials sum the four nearest lamps per fragment (streetlight pass; replaces the disc pools)
   setLampGrid(buildLampGrid(streetLights.userData.lamps));

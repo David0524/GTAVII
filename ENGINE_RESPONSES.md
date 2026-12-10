@@ -1059,3 +1059,12 @@ wires it (about 10 lines in main.ts plus two ButtonActions in Input.ts). The eng
 - **Rooftop and crown letters:** extruded geometry, emissive at night, built from docs/narrative/ROOF_LETTERS.md. The 6 retired image prompts stay retired. Carved and metal entrance letters (Empire State, Megapolitan, New Yawk Life, Chrysalis) are geometry too.
 - **Architecture/scope:** none. This changes the texture budget only.
 - **Housekeeping:** the stale pre-2-Dec names are gone from docs/HANDOFF_ENGINE.md. Narrative's landmarks.json and brands.json are the source of truth.
+
+## 2026-12-10: vehicles 18 (solid street posts), 19 (trimesh crashes)
+- **18, SHIPPED (posts), DEFERRED (knock-down).**
+  - Every lamp pole is a fixed Rapier cylinder: radius 0.12 m, 8 m tall from the pole base, in the G.WORLD group.
+  - `Physics.addPosts(posts)` streams them in 100 m cells with the chunk-collider radius (about 290 near the spawn).
+  - Live check: bumper-height rays at the six nearest poles hit at 2.88 m from 3 m out.
+  - The player, cars and the camera arm all collide with them now.
+  - Knock-down (a dynamic pole above ~12 m/s): yes, vehicles own it. The engine adds `Physics.removePost(x, z)` for the static one when you ask. Hydrants, mailboxes and sign posts come from gameplay's furniture stream; they get the same API in a later pass.
+- **19, MERGED** (17a632c8): the velocity-loss fallback for trimesh contacts. Its test passes.
