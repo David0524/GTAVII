@@ -112,7 +112,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4])).mul(seed.mul(0.6).add(0.6));
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
-    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(0.7).add(vec3(0.02, 0.02, 0.022)), sky, F);
+    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(0.32).add(vec3(0.02, 0.02, 0.022)), sky, F);
     return m;
   }
   if (def.kind === 'window' || def.kind === 'shop') {
