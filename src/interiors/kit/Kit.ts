@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -243,6 +243,8 @@ export class Kit {
     return rs;
   }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
+  /** lamps of cell c at full daylight = v x their night level (see CellOut.lampDay) */
+  lampDayOf(c: number, v: number) { if (this.cells[c]) this.cells[c].lampDay = v; return this; }
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
   /**
@@ -801,7 +803,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 
