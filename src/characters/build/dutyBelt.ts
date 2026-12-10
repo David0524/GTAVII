@@ -97,7 +97,10 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
   if (colours && tTop >= 0) {
     const sjN = [JI.neck_01, JI.spine_03, 0, 0], swN = [0.5, 0.5, 0, 0];
     const cloth = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.75, 0.05], m1: [KIND.cloth, 0, 0, 0] });
-    const kx = pos[tTop * 3], ky = pos[tTop * 3 + 1], kz = pos[tTop * 3 + 2];
+    // centred on the tie's top 2 cm (the single highest tie vertex sat to one side: the knot landed beside the kit's own as a
+    // dark block, oversight's "collar tone")
+    let sx = 0, sn = 0; for (let v = 0; v < n; v++) if (slot[v] === 5 && pos[v * 3 + 1] > pos[tTop * 3 + 1] - 0.02) { sx += pos[v * 3]; sn++; }
+    const kx = sn ? sx / sn : pos[tTop * 3], ky = pos[tTop * 3 + 1], kz = pos[tTop * 3 + 2];
     // the shirt's front surface at (x, y): its furthest-forward vertex near there
     const front = (x: number, y: number) => { let z = -Infinity; for (let v = 0; v < n; v++) if ((slot[v] === 1 || slot[v] === 5) && Math.abs(pos[v * 3] - x) < 0.012 && Math.abs(pos[v * 3 + 1] - y) < 0.012) z = Math.max(z, pos[v * 3 + 2]); return Number.isFinite(z) ? z : kz; };
     // the knot: a tapered four-in-hand at the tie's top, a little proud of the collar
@@ -112,9 +115,10 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
     // collar points: two leaves from the collar's front edge either side of the knot, down and out over the shirt (the kit's
     // collar is a stand band: no points read as a mandarin collar, the biggest uniform cue at close range)
     for (const sd of [-1, 1]) {
-      const m = cloth(colours.shirt), b0 = mb.count, i0 = mb.indexCount;
+      // (a touch lighter than the outfit colour: the kit shirt beside it takes its texture's shading lift, ~1.1)
+      const m = cloth(colours.shirt), b0 = mb.count, i0 = mb.indexCount; m.cA = m.cA.map((c) => c * 1.1) as typeof m.cA; m.cB = m.cA;
       const pIn: V3 = [kx + sd * 0.014, ky + 0.012, 0], pOut: V3 = [kx + sd * 0.05, ky + 0.004, 0], pTip: V3 = [kx + sd * 0.034, ky - 0.05, 0];
-      const pts = [pIn, pOut, pTip].map((p): V3 => [p[0], p[1] + lift, Math.max(front(p[0], p[1]), kz - 0.01) + 0.0035]);
+      const pts = [pIn, pOut, pTip].map((p): V3 => [p[0], p[1] + lift, Math.max(front(p[0], p[1]), front((p[0] + kx) / 2, p[1]), kz - 0.01) + 0.0055]);
       for (const p of pts) mb.vertex(p, null, sjN, swN, m);
       if (sd < 0) mb.tri(b0, b0 + 1, b0 + 2); else mb.tri(b0, b0 + 2, b0 + 1); // (front face toward +z)
       // and its back face (the leaf is seen edge-on from the side)
