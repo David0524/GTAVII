@@ -262,6 +262,8 @@ async function main() {
   let missions: MissionRuntime | null = null;
   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
   let randomT = 0;
+  // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
+  let vehiclesWarmRegistered = !sim;
   if (sim) void afterTitle.then(async () => {
     const vf = createVehicleFactory({ quality: quality.name, renderer });
     await vf.ready.catch((e) => console.warn('[vehicles] ready', e));
@@ -282,9 +284,10 @@ async function main() {
     try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
     if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
     // vehicles e2f369a4 (PERF request 1): one of each car program; registered late, so the next warm pass runs it alone
-    const vw = (vf as unknown as { warmup?(g: THREE.Group, o: { scene: THREE.Scene; shadows: boolean }): () => void }).warmup;
-    if (vw) registerWarmup('vehicles', (g) => vw.call(vf, g, { scene, shadows: false }));
-  });
+    // (vehicles 8b1ea442) the pass's abort signal goes through, so no provider work runs after the pass
+    const vw = (vf as unknown as { warmup?(g: THREE.Group, o: { scene: THREE.Scene; shadows: boolean; signal?: AbortSignal }): () => void }).warmup;
+    if (vw) registerWarmup('vehicles', (g, ctx) => vw.call(vf, g, { scene, shadows: false, signal: ctx.signal }));
+  }).finally(() => { vehiclesWarmRegistered = true; });
   // ---------------------------------------------------------------- audio (wiring step 7); ?sound=0 leaves it out (?audio= is the audio test scene)
   const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
   // audio f2e41f7f: the bark banks of where play starts (the Flatiron prow: commuters, the garment blocks, Chelsea) load
@@ -382,7 +385,7 @@ async function main() {
     if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
     // the arrival warm pass runs behind the card once the lead is in (oversight 9.3: its hitch landed on the opening's
     // first shot); the card lifts when it has drawn
-    if (lead && castHeads && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    if (lead && castHeads && vehiclesWarmRegistered && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     castMark('arrival-warm', arrivalWarmed);
     // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
     // late vehicle passes of 0.4-1.4 s on visible opening frames)

@@ -102,19 +102,23 @@ export class AutoQuality {
     else { this.slow = 0; this.good = 0; }
     if (this.slow >= 2 && this.level < this.levels.length - 1) {
       this.leftAt.set(this.level, this.clock);
-      this.apply(this.level + 1, `p50 ${p50.toFixed(1)} p90 ${p90.toFixed(1)} ms`);
+      this.apply(this.level + 1, `p50 ${p50.toFixed(1)} p90 ${p90.toFixed(1)} ms`, true);
     } else if (this.good >= 5 && this.level > 0 && this.clock - (this.leftAt.get(this.level - 1) ?? -1e9) > 30) {
-      this.apply(this.level - 1, `p90 ${p90.toFixed(1)} ms`);
+      this.apply(this.level - 1, `p90 ${p90.toFixed(1)} ms`, true);
     }
   }
 
-  private apply(n: number, why: string) {
+  /** 9.3 (oversight): a step taken in play never changes the render resolution; a resolution rung reached in play is
+   *  remembered and takes effect on the next load or the next Graphics-page change (setResBase). The scale in force. */
+  appliedRes = 1;
+  private apply(n: number, why: string, live = false) {
     this.level = n; this.slow = 0; this.good = 0;
     const L = this.levels[n];
     this.hooks.cadence(L.slowCadence);
     this.hooks.shadowDistance(L.shadow, L.crowdShadows);
     this.hooks.glow(L.glow);
-    this.hooks.resolution(L.res * this.resBase);
+    if (!live) { this.appliedRes = L.res * this.resBase; this.hooks.resolution(this.appliedRes); }
+    else if (L.res * this.resBase !== this.appliedRes) why += `; resolution ${Math.round(L.res * this.resBase * 100)}% waits for reload`;
     this.hooks.ultra?.({ ao: L.ao, traa: L.traa, shadowMap: L.shadowMap });
     this.log.push(`${n} ${L.name} (${why})`); if (this.log.length > 6) this.log.shift();
     if (!this.pinned) try {
@@ -132,6 +136,6 @@ export class AutoQuality {
   }
 
   describe() {
-    return `auto-quality level ${this.level}/${this.levels.length - 1} "${this.levels[this.level].name}" · target ${Math.round(1000 / this.targetMs)} Hz${this.pinned ? ' (pinned)' : ''} · ${this.log.slice(-3).join(' → ')}`;
+    return `auto-quality level ${this.level}/${this.levels.length - 1} "${this.levels[this.level].name}" · render scale ${Math.round(this.appliedRes * 100)}% · target ${Math.round(1000 / this.targetMs)} Hz${this.pinned ? ' (pinned)' : ''} · ${this.log.slice(-3).join(' → ')}`;
   }
 }

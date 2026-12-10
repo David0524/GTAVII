@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { MODEL_BY_ID } from './models';
-import { getAsset, variantOf } from './assets';
+import { getAsset, variantOf, type Variant } from './assets';
+import type { GeneratedModel } from './gen/body';
+import type { ModelSpec } from './gen/spec';
 import { createMaterialSet, type Quality } from './gen/materials';
 import { wearShape } from './wearShape';
 import { buildDecals } from './gen/decals';
@@ -33,6 +35,11 @@ export interface StaticCarOptions {
    * down to about a sidewall's height off the road and the body settles onto that corner.
    */
   flat?: number[];
+  /**
+   * One mesh for the panels and one for the wheels, each geometry grouped by material (about 12 draw calls instead of
+   * ~25; parked cars promoted to LOD0). Hood closed, wheels on, no flats: those options are ignored.
+   */
+  merged?: boolean;
 }
 
 export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
@@ -49,6 +56,21 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const car = new THREE.Group();
   root.add(car);
   const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
+  const own: THREE.BufferGeometry[] = [];
+  if (o.merged) {
+    const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
+      .filter((x): x is THREE.BufferGeometry => !!x).map((geo) => ({ geo }));
+    const body = mergeByMaterial(panels, mats.array.length); own.push(body); mesh(body);
+    const T = new THREE.Matrix4(), wheelParts: { geo: THREE.BufferGeometry; m: THREE.Matrix4 }[] = [];
+    for (const w of g.wheels) {
+      const src = w.side > 0 ? g.wheelR : g.wheelL;
+      wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x, w.y, w.z) });
+      if (w.dual) wheelParts.push({ geo: src, m: T.clone().makeTranslation(w.x - w.side * (spec.tireW + 0.04), w.y, w.z) });
+    }
+    const wheels = mergeByMaterial(wheelParts, mats.wheelArray.length); own.push(wheels);
+    const wm = new THREE.Mesh(wheels, mats.wheelArray); wm.castShadow = true; car.add(wm);
+    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+  }
   mesh(g.body);
   for (const geo of [g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, ...g.doors.map((d) => d.geo)]) mesh(geo);
   if (g.hood) {
@@ -93,6 +115,10 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     car.add(m);
     if (w.dual) { const m2 = m.clone(); m2.position.x -= w.side * (spec.tireW + 0.04); car.add(m2); }
   }
+  return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+}
+
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: THREE.BufferGeometry[]) {
   // lettering and plates
   const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
   car.add(decals.group);
@@ -112,10 +138,60 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
     extents: { minZ: g.minZ, maxZ: g.maxZ, halfW: g.halfW, height: g.height, underside, wheels: g.wheels.map((w, i) => ({ index: i, x: w.x, z: w.z, side: w.side, front: w.z < 0 })) },
     dispose() {
       root.removeFromParent();
+      root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
       decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
+      for (const x of own) x.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };
+}
+
+/**
+ * Concatenate geometries (optionally transformed) into one, with one draw group per material index: the attributes
+ * all of them share (morph targets dropped), indices binned by each source group's material.
+ */
+export function mergeByMaterial(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }[], nMats: number): THREE.BufferGeometry {
+  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n)));
+  const total = parts.reduce((a, p) => a + p.geo.getAttribute('position').count, 0);
+  const out = new THREE.BufferGeometry();
+  const nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const name of names) {
+    const first = parts[0].geo.getAttribute(name) as THREE.BufferAttribute;
+    const size = first.itemSize, arr = new Float32Array(total * size);
+    let o = 0;
+    for (const p of parts) {
+      const a = p.geo.getAttribute(name) as THREE.BufferAttribute;
+      const kind = name === 'position' ? 1 : name === 'normal' || name === 'tangent' ? 2 : 0;
+      if (p.m && kind) nm.getNormalMatrix(p.m);
+      for (let i = 0; i < a.count; i++) {
+        if (p.m && kind && size >= 3) {
+          v.set(a.getX(i), a.getY(i), a.getZ(i));
+          if (kind === 1) v.applyMatrix4(p.m); else v.applyMatrix3(nm).normalize();
+          arr[(o + i) * size] = v.x; arr[(o + i) * size + 1] = v.y; arr[(o + i) * size + 2] = v.z;
+          if (size === 4) arr[(o + i) * size + 3] = a.getW(i);
+        } else for (let c = 0; c < size; c++) arr[(o + i) * size + c] = a.getComponent(i, c);
+      }
+      o += a.count;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, size, first.normalized));
+  }
+  const bins: number[][] = Array.from({ length: nMats }, () => []);
+  let base = 0;
+  for (const p of parts) {
+    const idx = p.geo.index, n = p.geo.getAttribute('position').count;
+    const groups = p.geo.groups.length ? p.geo.groups : [{ start: 0, count: idx ? idx.count : n, materialIndex: 0 }];
+    for (const gr of groups) {
+      const bin = bins[Math.min(nMats - 1, gr.materialIndex ?? 0)];
+      for (let k = gr.start; k < gr.start + gr.count; k++) bin.push((idx ? idx.getX(k) : k) + base);
+    }
+    base += n;
+  }
+  const index = new Uint32Array(bins.reduce((a, b) => a + b.length, 0));
+  let at = 0;
+  bins.forEach((b, mi) => { if (!b.length) return; index.set(b, at); out.addGroup(at, b.length, mi); at += b.length; });
+  out.setIndex(new THREE.BufferAttribute(index, 1));
+  out.computeBoundingSphere(); out.computeBoundingBox();
+  return out;
 }
 
 /** How much of the sidewall a flat gives up at the contact patch (the hub drops by this x sidewall height). */

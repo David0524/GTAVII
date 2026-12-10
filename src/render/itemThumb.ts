@@ -13,12 +13,14 @@ import * as THREE from 'three/webgpu';
 import { itemModel } from './itemModels';
 
 const cache = new Map<string, Promise<Blob>>();
+let queue: Promise<unknown> = Promise.resolve();
 
 export function itemThumb(renderer: THREE.WebGPURenderer, id: string, angle = 0, size = 512): Promise<Blob> {
   const key = `${id}|${angle.toFixed(3)}|${size}`;
   let p = cache.get(key);
   if (!p) {
-    p = render(renderer, id, angle, size);
+    const next: Promise<Blob> = queue.catch(() => undefined).then(() => render(renderer, id, angle, size)); // one at a time
+    queue = next; p = next;
     cache.set(key, p);
     p.catch(() => cache.delete(key));
   }
@@ -83,6 +85,10 @@ async function render(renderer: THREE.WebGPURenderer, id: string, angle: number,
   cam.updateMatrixWorld();
 
   const rt = new THREE.RenderTarget(w, h, { samples: 4, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace });
+  // The renderer's target and clear colour are the game's: set, draw and restore them synchronously, before any await.
+  // Held across the readback, the game loop's frames went into this target with a transparent clear, and two thumbs in
+  // flight restored each other's (disposed) target: 5 concurrent thumbs left the renderer on a stale 512x512 target
+  // (oversight 9.3, the suspect for UI's black world after the weapon wheel). The readback reads `rt` itself.
   const prevTarget = renderer.getRenderTarget();
   const prevClear = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
   try {
@@ -90,6 +96,11 @@ async function render(renderer: THREE.WebGPURenderer, id: string, angle: number,
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
     renderer.render(scene, cam);
+  } finally {
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+  }
+  try {
     const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h)) as Uint8Array;
     const img = new ImageData(w, h), row = w * 4;
     // WebGL reads bottom-up; WebGPU top-down
@@ -100,8 +111,6 @@ async function render(renderer: THREE.WebGPURenderer, id: string, angle: number,
     c.getContext('2d')!.putImageData(img, 0, 0);
     return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/webp', 0.9));
   } finally {
-    renderer.setRenderTarget(prevTarget);
-    renderer.setClearColor(prevClear, prevAlpha);
     rt.dispose();
     env?.dispose();
     // geometry is not disposed: guns share weaponMesh's geometry with the guns in hands
