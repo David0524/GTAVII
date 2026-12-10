@@ -59,11 +59,27 @@ export class Parks {
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private ground: number[] = [];
+  /** vegetation stream's tree renderer (ENGINE_REQUESTS "From vegetation: 1"), when its module exists and ?veg is not 0;
+   *  the blob trees below stay as the fallback */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private trees: any = null;
 
   constructor(private quality: QualitySettings) { this.root.name = 'parks'; }
 
   async load(url: string) {
     this.data = await (await fetch(url)).json();
+    if (new URLSearchParams(location.search).get('veg') !== '0') {
+      // optional module: import.meta.glob resolves to {} until src/vegetation/TreeField.ts is merged
+      const mods = import.meta.glob('../vegetation/TreeField.ts');
+      const load = Object.values(mods)[0];
+      if (load) try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { TreeField } = (await load()) as any;
+        const tf = new TreeField(this.quality, this.data.trees, { time: parkUniforms.time, wind: parkUniforms.wind });
+        await tf.load(url.replace(/parks\.json$/, ''));
+        this.trees = tf; this.root.add(tf.root);
+      } catch (e) { console.warn('[parks] vegetation TreeField failed, blob trees instead', e); this.trees = null; }
+    }
     const T = this.data.trees; const n = T.length;
     this.ground = T.map(([x, z]) => heightAt(x, z) + CURB_HEIGHT);
 
@@ -138,8 +154,9 @@ export class Parks {
   }
 
   /** Re-sort trees into near/far instance sets around the camera (twice a second) and advance the wind. */
-  update(dt: number, cam: THREE.Vector3) {
+  update(dt: number, cam: THREE.Vector3, camera?: THREE.Camera) {
     parkUniforms.time.value += dt;
+    if (this.trees) { this.trees.update(dt, cam, camera); return; }
     if ((this.t -= dt) > 0 || !this.data) return;
     this.t = 0.5;
     const near = this.quality.name === 'low' ? 160 : this.quality.name === 'medium' ? 260 : 400, far = this.quality.name === 'low' ? 700 : 1400;
@@ -158,7 +175,7 @@ export class Parks {
     this.trunks.count = this.canopy.count = nN; this.canopyFar.count = nF;
     for (const im of [this.trunks, this.canopy, this.canopyFar]) im.instanceMatrix.needsUpdate = true;
   }
-  get stats() { return { trees: this.data?.trees.length ?? 0, near: this.canopy?.count ?? 0, far: this.canopyFar?.count ?? 0 }; }
+  get stats() { return { trees: this.data?.trees.length ?? 0, near: this.canopy?.count ?? 0, far: this.canopyFar?.count ?? 0, ...(this.trees ? { veg: this.trees.stats } : {}) }; }
 }
 
 function mergeColored(parts: [THREE.BufferGeometry, THREE.Color][]): THREE.BufferGeometry {

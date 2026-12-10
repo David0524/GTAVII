@@ -1514,7 +1514,7 @@ async function main() {
     atmosphere.updateEnvironment(renderer);
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;
-    parks.update(dt, camera.position);
+    parks.update(dt, camera.position, camera);
     furniture.update(dt, camera.position);
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
