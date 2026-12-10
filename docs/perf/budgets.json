@@ -1,0 +1,112 @@
+{
+  "_doc": "Gate for `npm run perf` (tools/perf/check.ts). See docs/perf/BUDGETS.md. Per-phase allowances are a RATCHET seeded from the 6dc224ab baseline (SwiftShader, Low): lower them as fixes land, never raise one without a dated note in BUDGETS.md. `target` is where every phase must end up. Low allowances use the worse of two runs (6dc224ab baseline and the first gate run at ad5a1c5c); car-enter/drive vary with the carjacked model until vehicles warm their shaders (baseline.md #1).",
+  "target": {
+    "longTasks": 0,
+    "hitches": 0,
+    "worstX": 3
+  },
+  "tiers": {
+    "low": {
+      "hw": {
+        "device": "iPhone 13-class, Safari",
+        "fps": 60,
+        "floorFps": 30,
+        "worstFrameMs": 50,
+        "cpuP95Ms": 8
+      },
+      "phases": {
+        "dialogue": {
+          "longTasks": 7,
+          "hitches": 2,
+          "worstX": 7
+        },
+        "walk": {
+          "longTasks": 7,
+          "hitches": 2,
+          "worstX": 5
+        },
+        "diner": {
+          "longTasks": 11,
+          "hitches": 3,
+          "worstX": 75
+        },
+        "corwin": {
+          "longTasks": 16,
+          "hitches": 6,
+          "worstX": 19
+        },
+        "car-enter": {
+          "longTasks": 15,
+          "hitches": 3,
+          "worstX": 170
+        },
+        "drive": {
+          "longTasks": 12,
+          "hitches": 3,
+          "worstX": 160
+        },
+        "crowd": {
+          "longTasks": 18,
+          "hitches": 6,
+          "worstX": 12
+        }
+      }
+    },
+    "high": {
+      "hw": {
+        "device": "desktop, mid GPU (RTX 3060 / M1 class)",
+        "fps": 60,
+        "worstFrameMs": 33,
+        "cpuP95Ms": 6,
+        "gpuMs": 12
+      },
+      "phases": {
+        "dialogue": {
+          "longTasks": 18,
+          "hitches": 2,
+          "worstX": 5
+        },
+        "walk": {
+          "longTasks": 14,
+          "hitches": 1,
+          "worstX": 3
+        },
+        "diner": {
+          "longTasks": 38,
+          "hitches": 2,
+          "worstX": 55
+        },
+        "corwin": {
+          "longTasks": 24,
+          "hitches": 4,
+          "worstX": 20
+        },
+        "car-enter": {
+          "longTasks": 10,
+          "hitches": 2,
+          "worstX": 350
+        },
+        "drive": {
+          "longTasks": 22,
+          "hitches": 3,
+          "worstX": 280
+        },
+        "crowd": {
+          "longTasks": 12,
+          "hitches": 1,
+          "worstX": 3
+        }
+      }
+    },
+    "ultra": {
+      "hw": {
+        "device": "desktop, WebGPU, high GPU",
+        "fps": 60,
+        "worstFrameMs": 33,
+        "cpuP95Ms": 5,
+        "gpuMs": 11
+      },
+      "phases": {}
+    }
+  }
+}

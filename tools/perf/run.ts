@@ -1,0 +1,257 @@
+/**
+ * Frame-time harness (perf stream). One fixed, seeded route through the game, recorded per phase:
+ *   boot      page load to title-ready
+ *   intro     New game -> the intro (cutscene + period card) in real time, until play
+ *   dialogue  first 20 s of play at the Madison Square start (E 23rd & 5th): M1's opening lines
+ *   walk      on foot up 5th Ave from the start, sprinting, 20 s (world + crowd streaming)
+ *   diner     teleport onto 5th Ave by 184 5th Ave, walk to the diner door, step inside, 10 s (interior stream + first draw)
+ *   corwin    teleport to the Corwin (1255 Broadway), step into room 9F, 10 s
+ *   car-enter teleport back to the start, carjack the nearest car (first spawn of a player vehicle)
+ *   drive     drive up the avenue, 20 s (vehicle spawn, physics, traffic, streaming at speed)
+ *   crowd     the densest ped crossing found near Herald Sq. (sim peds on a 40 m grid), 15 s walking through it
+ * Records per frame: rAF interval, the game loop's CPU ms (FrameProfile begin..end) and its section split; long tasks,
+ * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
+ *
+ *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
+ *        [--phases=boot,intro,...] [--seed=1974]
+ * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
+ * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
+ */
+import { chromium, type CDPSession } from 'playwright';
+import { spawn, execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import zlib from 'node:zlib';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974');
+const TRACE = !process.argv.includes('--no-trace');
+const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
+const PHASES = arg('phases', ALL.join(',')).split(',');
+const sha = arg('sha', '') || (() => { try { return execSync('git rev-parse --short=8 HEAD', { cwd: ROOT }).toString().trim(); } catch { return 'unknown'; } })();
+const OUT = path.resolve(ROOT, arg('out', `perf-out/${sha}-${QUALITY}`));
+fs.mkdirSync(OUT, { recursive: true });
+const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0).padStart(4)} s] ${m}`);
+
+const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
+const server = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
+const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
+process.on('exit', stop);
+for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
+const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+page.setDefaultTimeout(300_000);
+await page.addInitScript('globalThis.__name = (f) => f;');
+await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
+const consoleErr: string[] = [];
+page.on('pageerror', (e) => consoleErr.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300)); });
+const cdp: CDPSession = await page.context().newCDPSession(page);
+const traceChunks: string[] = [];
+if (TRACE) {
+  // keep only what analyze.ts reads (the full trace of a High run is > 512 MB of JSON)
+  const KEEP = /^(RunTask|ThreadControllerImpl::RunTask|Commit|GLES2::ReadPixels|GLES2Implementation::GetProgramiv|GLES2Implementation::GetShaderiv|MinorGC|MajorGC|thread_name|perf:.*)$/;
+  cdp.on('Tracing.dataCollected', (e: any) => {
+    for (const v of e.value as { name: string; ph: string; dur?: number }[]) if (KEEP.test(v.name) && (v.ph !== 'X' || !/RunTask/.test(v.name) || (v.dur ?? 0) > 20_000)) traceChunks.push(JSON.stringify(v));
+  });
+  await cdp.send('Tracing.start', {
+    transferMode: 'ReportEvents',
+    traceConfig: { recordMode: 'recordAsMuchAsPossible', traceBufferSizeInKb: 2_000_000, includedCategories: ['toplevel', 'devtools.timeline', 'blink.user_timing', 'v8.execute', 'gpu'] },
+  } as never);
+}
+
+// CPU sampling profile of the page's main thread, one per phase (1 ms interval): attribution of long tasks
+const profiles: Record<string, unknown> = {};
+let profPhase = '';
+await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
+const profSwitch = async (name: string) => {
+  if (!TRACE) return;
+  if (profPhase) profiles[profPhase] = (await cdp.send('Profiler.stop')).profile;
+  profPhase = name; if (name !== 'end') await cdp.send('Profiler.start');
+};
+await profSwitch('boot');
+const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A) => page.evaluate(fn as never, a as never) as Promise<T>;
+const phase = async (name: string) => { prog(`phase ${name}`); await profSwitch(name); return ev((n: string) => (window as any).__perf.setPhase(n), name); };
+const wait = (ms: number) => page.waitForTimeout(ms);
+const notes: Record<string, string> = {};
+
+// teleport onto the ground at (x, z): a ray down from 40 m finds the street or a roof-less floor
+const groundTeleport = (x: number, z: number, headingRad: number) => ev(([x, z, h]: number[]) => {
+  const T = (window as any).__T74, R = T.RAPIER;
+  const hit = T.physics.world.castRay(new R.Ray({ x, y: 60, z }, { x: 0, y: -1, z: 0 }), 120, true);
+  const y = 60 - (hit?.timeOfImpact ?? 60) + 0.1;
+  T.player.teleport(x, y, z, h); T.orbit?.snap?.({ x, y, z }, h); return y;
+}, [x, z, headingRad]);
+
+// stream an interior in (as the game does near its door), then stand in one of its cells: `cell` by name, else the
+// biggest ground-floor cell. Polls the live set (ensure()'s promise can miss an interior that was already building).
+const enterInterior = (id: string, live: string, cell: string | null) => ev(async ([id, live, cell]: (string | null)[]) => {
+  const T = (window as any).__T74, I = T.interiors, t0 = performance.now();
+  void I.ensure(id);
+  while (!I.live.get(live) && performance.now() - t0 < 30_000) await new Promise((r) => setTimeout(r, 50));
+  const L = I.live.get(live); if (!L) return `not live after 30 s (live: ${[...I.live.keys()].join(',')})`;
+  const cells = L.built.cells as { name: string; box: number[] }[];
+  const c = cell ? cells.find((c) => c.name === cell) : [...cells].filter((c) => c.box[1] < 1).sort((a, b) => (b.box[3] - b.box[0]) * (b.box[5] - b.box[2]) - (a.box[3] - a.box[0]) * (a.box[5] - a.box[2]))[0];
+  if (!c) return `no cell ${cell}`;
+  const b = c.box, v = new T.THREE.Vector3((b[0] + b[3]) / 2, b[1] + 0.2, (b[2] + b[5]) / 2).applyMatrix4(L.matrix);
+  T.player.teleport(v.x, v.y, v.z, T.player.heading);
+  const ins = I.inside(v.x, v.y, v.z);
+  return `live ${(performance.now() - t0).toFixed(0)} ms after the door walk; in ${c.name} at ${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)}; inside=${ins?.unit}/${ins?.kind}`;
+}, [id, live, cell]);
+const hold = async (key: string, ms: number) => { await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key); };
+
+try {
+  // ------------------------------------------------------------ boot
+  // without the intro phases the route starts in play (?title=0), for quick partial runs
+  const skipTitle = !PHASES.includes('intro') && !PHASES.includes('dialogue');
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:30&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}`, { waitUntil: 'domcontentloaded' });
+  if (skipTitle) { await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 }); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 120_000))])); }
+  else await page.waitForFunction(() => ((window as any).__T74?.load.marks ?? []).some(([m]: [string]) => m === 'title-ready'), undefined, { timeout: 300_000 });
+  prog('title ready');
+  await wait(3000);
+  // ------------------------------------------------------------ intro (+ the start's dialogue)
+  if (PHASES.includes('intro') || PHASES.includes('dialogue')) {
+    await phase('intro');
+    await page.mouse.click(5, 5);
+    await ev(() => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim().startsWith('New game'))!.click());
+    const tIntro = Date.now();
+    // real time, capped: a cutscene that runs past 120 s is skipped to its end (noted)
+    while ((await ev(() => (window as any).__T74.screen)) !== 'play') {
+      if (Date.now() - tIntro > 90_000) { notes.intro = 'intro capped at 90 s, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
+      if (Date.now() - tIntro > 240_000) throw new Error('never reached play');
+      await wait(500);
+    }
+    notes.intro = (notes.intro ? notes.intro + '; ' : '') + `play after ${((Date.now() - tIntro) / 1000).toFixed(0)} s`;
+    await phase('dialogue');
+    await wait(20_000);
+    notes.dialogue = `lines ended: ${await ev(() => (window as any).__T74.lines.length)}; subtitles seen in page: ${await ev(() => document.body.innerText.length)}`;
+  }
+  // gameplay up? (title skip paths may not have it)
+  const pos = await ev(() => { const p = (window as any).__T74.player.pos; return [p.x, p.y, p.z]; });
+  notes.start = `player at ${pos.map((v: number) => v.toFixed(1)).join(',')}`;
+  // ------------------------------------------------------------ walk: up 5th Ave from the Madison Square start
+  if (PHASES.includes('walk')) {
+    await groundTeleport(-2.15, -19.4, 0.2588);
+    await wait(1500);
+    await phase('walk');
+    await page.keyboard.down('ShiftLeft');
+    await hold('KeyW', 20_000);
+    await page.keyboard.up('ShiftLeft');
+    const p = await ev(() => { const p = (window as any).__T74.player.pos; return [p.x, p.z]; });
+    notes.walk = `walked to ${p.map((v: number) => v.toFixed(0)).join(',')}`;
+  }
+  // ------------------------------------------------------------ diner: 184 5th Ave
+  if (PHASES.includes('diner')) {
+    const d = await ev(() => {
+      const I = (window as any).__T74.interiors; if (!I) return null;
+      for (const { b, u } of I.allUnits()) if (/^184 5 AVE/.test(b.address ?? '') && /diner|lunch|coffee/.test(u.kind)) {
+        const x = u.ox + u.ux * u.door.t, z = u.oz + u.uz * u.door.t;
+        return { id: u.id, kind: u.kind, x, z, nx: u.nx ?? 0, nz: u.nz ?? 0 };
+      }
+      const all: string[] = []; for (const { b, u } of I.allUnits()) if (/^184 5 AVE/.test(b.address ?? '')) all.push(`${u.id}:${u.kind}`);
+      return { error: all.join(' ') };
+    });
+    if (!d || 'error' in d) notes.diner = `diner not found at 184 5th Ave: ${JSON.stringify(d)}`;
+    else {
+      // start 18 m off the door on the avenue (cold: not streamed), walk up, step in
+      await phase('diner');
+      await groundTeleport(d.x - 18 * Math.sin(0.2588), d.z - 18 * Math.cos(0.2588), 0.2588 + Math.PI);
+      await wait(500);
+      await hold('KeyW', 4000);
+      const ok = await enterInterior(d.id, d.id, null);
+      notes.diner = `${d.id} (${d.kind}): ${ok}`;
+      await wait(4000);
+      await hold('KeyA', 2000); // turn about the room
+      await wait(4000);
+      notes.dinerStats = JSON.stringify(await ev(() => (window as any).__T74.interiors.stats));
+    }
+  }
+  // ------------------------------------------------------------ corwin 9F
+  if (PHASES.includes('corwin')) {
+    await phase('corwin');
+    await groundTeleport(-278.14 - 12 * Math.sin(3.1409), -675.09 - 12 * Math.cos(3.1409), 3.1409);
+    await wait(500);
+    await hold('KeyW', 2000);
+    const r = await enterInterior('interior.corwin_9f', 'interior.corwin_lobby', 'room_9F');
+    notes.corwin = r;
+    await wait(4000);
+    await hold('KeyD', 2000);
+    await wait(4000);
+    notes.corwinStats = JSON.stringify(await ev(() => (window as any).__T74.interiors.stats));
+  }
+  // ------------------------------------------------------------ drive
+  if (PHASES.includes('drive')) {
+    await phase('car-enter');
+    await groundTeleport(-2.15, -19.4, 0.2588);
+    await wait(3000);
+    const r = await ev(() => {
+      const T = (window as any).__T74, D = T.driving, P = T.player.pos;
+      if (!D) return 'no driving';
+      // the nearest stopped traffic car or parked car within 200 m: stand by it
+      // the same kind of car every run where the street allows: sedans first, lowest variant, then nearest (the model
+      // decides how many materials compile at first sight, so a random model makes car-enter/drive noisy)
+      const rank = (v: any) => (v.vclass === 'sedan' ? 0 : 1000) + (v.variant ?? 0) * 100 + Math.hypot(v.x - P.x, v.z - P.z) / 10;
+      const vs = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && Math.hypot(v.x - P.x, v.z - P.z) < 250).map((v: any) => ({ v, d: rank(v) })).sort((a: any, b: any) => a.d - b.d);
+      for (const { v } of vs.slice(0, 20)) {
+        T.player.teleport(v.x + 1.5 * Math.cos(v.yaw), P.y + 0.5, v.z - 1.5 * Math.sin(v.yaw), v.yaw);
+        if (D.tryEnter()) return `entered ${v.vclass} v${v.variant} (${D.car?.v?.object?.name ?? '?'}) at ${v.x.toFixed(0)},${v.z.toFixed(0)} via ${D.lastEnter}`;
+      }
+      return 'no car entered';
+    });
+    notes.drive = r;
+    await wait(1000);
+    await phase('drive');
+    await page.keyboard.down('KeyW');
+    await wait(8000); await hold('KeyA', 1200); await wait(6000); await hold('KeyD', 1200); await wait(3600);
+    await page.keyboard.up('KeyW');
+    const sp = await ev(() => { const T = (window as any).__T74, c = T.driving?.car?.v; return c ? `speed ${c.speed.toFixed(1)} m/s at ${c.object.position.x.toFixed(0)},${c.object.position.z.toFixed(0)}` : 'not in a car'; });
+    notes.drive += '; ' + sp;
+    await ev(() => { const T = (window as any).__T74; const c = T.driving?.car?.v; if (c) { c.setInput({ throttle: 0, brake: 1, steer: 0, handbrake: true }); } });
+    await wait(2500);
+    await ev(() => (window as any).__T74.driving?.tryExit());
+  }
+  // ------------------------------------------------------------ crowd: Herald Square (Broadway & 34th / 6th Ave)
+  if (PHASES.includes('crowd')) {
+    // the densest ped crossing near Herald Sq. at this seed and hour: sample the sim's peds on a 40 m grid
+    await phase('crowd');
+    await groundTeleport(-430, -930, 0);
+    await wait(3000);
+    const c = await ev(() => {
+      const T = (window as any).__T74, peds = T.sim?.peds ?? [], P = T.player.pos, g = new Map<string, number>();
+      for (const p of peds) { if (Math.hypot(p.x - P.x, p.z - P.z) > 300) continue; const k = `${Math.round(p.x / 40)},${Math.round(p.z / 40)}`; g.set(k, (g.get(k) ?? 0) + 1); }
+      const best = [...g].sort((a, b) => b[1] - a[1])[0]; if (!best) return null;
+      const [i, j] = best[0].split(',').map(Number); return { x: i * 40, z: j * 40, n: best[1], total: peds.length };
+    });
+    if (c) await groundTeleport(c.x, c.z, 0);
+    await wait(1000);
+    const nNear = await ev(() => { const T = (window as any).__T74, P = T.player.pos; return (T.sim?.peds ?? []).filter((p: any) => Math.hypot(p.x - P.x, p.z - P.z) < 40).length; });
+    await hold('KeyW', 7000); await hold('KeyS', 4000); await wait(4000);
+    notes.crowd = `crossing at ${c ? `${c.x},${c.z} (${c.n} peds in its 40 m cell, ${c.total} sim peds)` : 'Herald Sq. default'}; ${nNear} peds within 40 m at phase start`;
+  }
+  await phase('end');
+  await wait(500);
+} catch (e) {
+  notes.error = String(e);
+  prog(`ERROR ${e}`);
+}
+
+// ------------------------------------------------------------ collect
+const data = await ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; });
+const meta = { sha, quality: QUALITY, seed: SEED, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), phases: PHASES };
+fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
+let traceFile = '';
+if (TRACE) {
+  const done = new Promise<void>((r) => cdp.once('Tracing.tracingComplete', () => r()));
+  await cdp.send('Tracing.end'); await done;
+  if (profPhase && profPhase !== 'end') profiles[profPhase] = (await cdp.send('Profiler.stop')).profile;
+  fs.writeFileSync(path.join(OUT, 'profiles.json.gz'), zlib.gzipSync(JSON.stringify(profiles)));
+  traceFile = path.join(OUT, 'trace.json.gz');
+  fs.writeFileSync(traceFile, zlib.gzipSync('{"traceEvents":[' + traceChunks.join(',') + ']}'));
+  prog(`trace ${traceChunks.length} events`);
+}
+await browser.close(); stop();
+prog(`wrote ${OUT}`);
+console.log(JSON.stringify(meta.notes, null, 1));
