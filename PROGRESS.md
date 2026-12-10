@@ -848,3 +848,17 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - M1 opening: a building corner over the left 22% of the first frame. Two causes. (1) The framing check's 1 s window ran out under the opening cutscene; it is re-armed when play begins. (2) The rig framed against director.gameplay, which had three's default 50° at aspect 1, so its edge probes aimed ~25° inside the real frame edge. The gameplay camera now takes the real lens on resize, and the probe sits at 0.75 of the screen half-width. Shot: shots/engine/batch9_m1_opening_corner_before_after.jpg.
 - Found, not fixed: the rig's sprint FOV offset is written to director.gameplay, but the director copies only position/rotation, so the sprint FOV never reaches the screen.
 - Tests 254: 249 pass, 0 fail, 5 neck-seam TODOs.
+
+## 2026-12-10 (03:40): batch 9 gates
+- Memory gate, audio 2b15c590 (16 MB bankCache LRU): 20-min CYCLE soak, sound on, WebGL2 Low headless.
+  - pmMB by minute 0–20: 288 344 335 354 373 385 371 379 380 388 392 372 372 393 396 397 400 377 379 377 388.
+  - heapMB: 72 76 80 85 83 79 77 78 78 85 81 78 78 87 79 79 79 81 85 80 80.
+  - Fit after the 5-min warmup: 0.48 MB/min (pm) and 0.16 MB/min (heap), against the ≤1 MB/min gate. PASS.
+  - Geometries 382 → 511, all in the first minutes of hopping (new chunks), flat after.
+- Interiors 7a71fa27 (floor colliders): 9F walk check, four legs out and back from the bed. Lowest y 37.16 on a floor at 37.1; no fall.
+- Request 29: witnessBegin/witnessOutcome → gameplay missionWitness / missionWitnessOutcome.
+  - The witness is the nearest live sim ped within 60 m of `from`. The sim has no scripted spawn API yet, so it isn't Lefkowitz's cast body.
+  - He walks to the nearest call box (gameplay routes when no box id is given).
+- Mayhew release: he walks away from the lead and is removed once > 25 m off and out of frame (30 s cap). No collision on that walk.
+- castReady also waits for the crowd's street templates and an empty near ring (characters 29652644, merged with the characters head).
+- Tests 255: 253 pass, 0 fail, 2 TODO.

@@ -229,6 +229,9 @@ async function main() {
   let driving: Driving | null = null;
   /** mission companions walking with the player (MissionGlue companion) */
   const companions: { ch: ReturnType<CharacterFactory['spawn']>; vx: number; vz: number; slotH?: number }[] = [];
+  /** released companions walking away; disposed once > 25 m off and out of frame (or after 30 s) */
+  const leaving: { ch: ReturnType<CharacterFactory['spawn']>; t: number; dx?: number; dz?: number }[] = [];
+  const leaveV = new THREE.Vector3();
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
@@ -330,9 +333,13 @@ async function main() {
    *  under its period card until this says the lead's real body and the cast are in (UI polls; 20 s ceiling there). */
   const castReady = () => {
     const lead = !!chars && !(body instanceof StandInBody);
-    const ready = lead && castHeads;
+    // the street crowd (characters 29652644): every ped family has a baked template, and the near ring is built.
+    // Without it the crowd draws nothing for a few seconds after the reveal (sim's empty W 22nd frame). No crowd: no wait.
+    const cr = (crowd as unknown as { readiness?(): { street: boolean; nearPending: number } } | null)?.readiness?.();
+    const street = !crowd || !cr || (cr.street && cr.nearPending === 0);
+    const ready = lead && castHeads && street;
     const marks = new Set(loadReport.marks.map(([n]) => n));
-    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (lead ? 0.15 : 0) + (castHeads ? 0.15 : 0);
+    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0) + (street ? 0.1 : 0);
     return { ready, progress: Math.min(1, progress) };
   };
   let standInSeen = false;
@@ -1076,7 +1083,8 @@ async function main() {
         // spawn AT the follow slot (1.6 m off the right shoulder, the loop's own formula), so they're in frame from frame 0
         const h = player.heading; ch.object.position.set(player.pos.x + Math.cos(h) * 1.6, player.pos.y, player.pos.z - Math.sin(h) * 1.6);
         const c = { ch, vx: 0, vz: 0 }; companions.push(c);
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); ch.object.removeFromParent(); ch.dispose(); };
+        // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
+        return () => { companionCast.splice(companionCast.indexOf(castId), 1); companions.splice(companions.indexOf(c), 1); leaving.push({ ch, t: 0 }); };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
@@ -1358,6 +1366,15 @@ async function main() {
       const v = Math.hypot(c.vx, c.vz);
       c.ch.setLocomotion({ velocity: [c.vx, 0, c.vz], grounded: true, heading: v > 0.2 ? Math.atan2(c.vx, c.vz) : h + Math.PI, mode: st.run ? 'run' : 'walk' });
       c.ch.update(dt);
+    });
+    for (let i = leaving.length - 1; i >= 0; i--) guard.run('companions', () => {
+      const c = leaving[i], o = c.ch.object.position; c.t += dt;
+      if (c.dx === undefined) { const ax = o.x - player.pos.x, az = o.z - player.pos.z, l = Math.hypot(ax, az) || 1; c.dx = ax / l; c.dz = az / l; } // straight away from the lead
+      const sp = 1.4; o.x += c.dx! * sp * dt; o.z += c.dz! * sp * dt; o.y = heightAt(o.x, o.z) + SIDEWALK_H;
+      c.ch.setLocomotion({ velocity: [c.dx! * sp, 0, c.dz! * sp], grounded: true, heading: Math.atan2(c.dx!, c.dz!), mode: 'walk' }); c.ch.update(dt);
+      const far = Math.hypot(o.x - player.pos.x, o.z - player.pos.z) > 25;
+      const v = leaveV.set(o.x, o.y + 1, o.z).project(camera), inView = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      if ((far && !inView) || c.t > 30) { c.ch.object.removeFromParent(); c.ch.dispose(); leaving.splice(i, 1); }
     });
     if (signals && sim) guard.run('signals', () => { sigBuf = sim!.signalStates(sigBuf); signals!.update(dt, sigBuf); });
     // street cars to gameplay (cover, ballistics, carjack targets): traffic within 45 m, parked within 70 m, 2 Hz
