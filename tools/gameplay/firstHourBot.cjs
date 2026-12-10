@@ -649,6 +649,31 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const late = rows.filter((r) => r.audioS != null && r.heldS != null && r.heldS - r.audioS > 1);
     const hornHit = rows.filter((r) => Array.isArray(horns) && horns.some((h) => h >= r.t && h <= r.t + (r.heldS ?? 3)));
     md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns heard: ${Array.isArray(horns) ? horns.length : '?'}.`);
+    // oversight batch 9 gate: after a choice only the chosen branch plays (narrative pass13: every branch played in file order)
+    try {
+      const all = fs.readFileSync(linesFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x));
+      const lineIf = (e, f) => !e || e.split('&&').every((r) => { let t = r.trim(), n = false; while (t.startsWith('!')) { n = !n; t = t.slice(1).trim(); } return n ? !f[t] : !!f[t]; });
+      const bad = [], checked = [];
+      all.forEach((c, ci) => {
+        if (!c.choice) return;
+        const after = []; for (let k = ci + 1; k < all.length && !all[k].choice; k++) if (all[k].objective === c.objective && all[k].scriptId) after.push(all[k]);
+        const script = (after[0] ?? [...all.slice(0, ci)].reverse().find((r) => r.objective === c.objective && r.scriptId))?.scriptId; if (!script) return;
+        let d; try { d = JSON.parse(fs.readFileSync(path.join(W, 'content/dialogue', `${String(script).replace(/^dlg\./, '')}.json`), 'utf8')); } catch { return; }
+        const L = d.lines ?? [], byId = new Map(L.map((l, i) => [l.id, i]));
+        const ci2 = L.findIndex((l) => l.choices?.length && l.choices.map((x) => x.text).join('|') === c.choice.join('|')); if (ci2 < 0) return;
+        // every line the chosen path can reach (flags unknown here, so both sides of an `if` count as allowed)
+        const ok = new Set(), seen = new Set(); const pick = +c.picked || 0;
+        const walk = (i) => { while (i >= 0 && i < L.length && !seen.has(i)) { seen.add(i); const l = L[i]; ok.add(l.id); if (l.choices?.length) { l.choices.forEach((x) => { if (x.goto && byId.has(x.goto)) walk(byId.get(x.goto)); }); return; } const nx = l.goto && byId.has(l.goto) ? byId.get(l.goto) : i + 1; if (l.if && !l.goto) { walk(i + 1); return; } i = nx; } };
+        const g = L[ci2].choices[pick]?.goto; walk(g && byId.has(g) ? byId.get(g) : ci2 + 1);
+        const played = after.filter((r) => r.scriptId === script).map((r) => r.lineId);
+        const extra = played.filter((id) => !ok.has(id));
+        checked.push(`${script}#${pick}`);
+        if (extra.length) bad.push(`${script} picked ${pick} '${c.choice[pick]}': also played ${extra.join(',')}`);
+      });
+      steps.push({ step: 'dialogue branches', pass: bad.length === 0, objectivePass: true, t: +el().toFixed(0), shot: null, notes: bad.length ? bad.join('; ') : `${checked.length} choice(s) checked: ${checked.join(', ') || 'none'}`, issues: bad.length ? 'engine (MissionRuntime line goto, gameplay request 28)' : '' });
+      md.push('', `Dialogue branches (after each choice, only the chosen branch's lines): ${bad.length ? 'FAIL — ' + bad.join('; ') : `PASS (${checked.length} checked)`}`);
+      log(`${bad.length ? 'FAIL' : 'PASS'} dialogue branches ${bad.length ? bad.join('; ') : checked.length + ' checked'}`);
+    } catch (e) { md.push('', `Dialogue branch check failed: ${e.message}`); }
     // engine's own record of how each line ended (batch 8: voice / reading / cap / error)
     try { await drainEnds(); } catch {}
     const ends = (() => { try { return fs.readFileSync(endsFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x)); } catch { return []; } })();
