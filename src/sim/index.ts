@@ -58,6 +58,8 @@ export interface PedView {
   onRoad: boolean;
   /** what they're carrying from a vendor ('' none): frank, pretzel, coffee, newspaper... */
   carry: string;
+  /** cast character id for a scripted agent (spawnPedAt): draw this hero instead of the archetype ('' for everyone else) */
+  cast: string;
   id: number; archetype: string;
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
 }
@@ -147,7 +149,8 @@ export class Simulation {
   }
   /** Hero interiors' street doors (world x, z; yaw = heading facing out of the building; width): no parking at the
    *  kerb within 3 m either side of each. Loaded from interiors/index.json at load(); call to replace. */
-  setHeroDoors(doors: { x: number; z: number; yaw: number; width?: number }[]): void { this.parked.setHeroDoors(doors); }
+  setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]): void { // (id: a hotel's lobby door gets a cab rank)
+    this.parked.setHeroDoors(doors); }
 
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
@@ -298,7 +301,7 @@ export class Simulation {
       else if (!dwelling && v.blockedBy !== 'red' && ((v.stopT > 60 && d > 70) || v.stopT > 150)) { despawnVehicle(S, v); S.stats.stuckDespawn++; const k = `${v.blockedBy || 'queue'}`; this.stuckWhy[k] = (this.stuckWhy[k] ?? 0) + 1; if (this.stuckLog.length < 60) this.stuckLog.push(this.queueHead(v)); }
     }
     recyclePedsAtEdge(S);
-    for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
+    for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && !p.castId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
     // compact
     if (S.vehicles.some((v) => !v.alive)) S.vehicles = S.vehicles.filter((v) => v.alive);
     if (S.peds.some((p) => !p.alive)) {
@@ -335,7 +338,7 @@ export class Simulation {
   private clearFar() {
     const S = this.core;
     for (const v of S.vehicles) if (hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
-    for (const p of S.peds) if (hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
+    for (const p of S.peds) if (!p.castId && hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
     S.vehicles = S.vehicles.filter((v) => v.alive);
     S.peds = S.peds.filter((p) => p.alive);
     for (const [k, l] of S.onWalk) S.onWalk.set(k, l.filter((p) => p.alive));
@@ -358,11 +361,11 @@ export class Simulation {
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
     });
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     ps.length = S.peds.length;
     S.peds.forEach((p, i) => {
       const o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
@@ -776,6 +779,52 @@ export class Simulation {
     S.emit('actorHandedOff', { cast: cue.cast, cue: cue.id ?? '', pedId: p.id, after: cue.after });
     return p.id;
   }
+
+  /**
+   * Engine/narrative: place a specific cast character as a sim agent (M1.7's witness: Lefkowitz's own body, not the
+   * nearest passer-by). It appears exactly at (x, z) facing `facing` (radians, the sim's yaw: forward = (-sin, -cos);
+   * default 0), steps onto the sidewalk band and then `after`: 'stay' (default: holds there until given a goal),
+   * 'ambient' (walks the street like anyone, never culled), or 'companion' (follows the player). PedView.cast carries
+   * `castId` so the renderer draws the hero; the body falls back to a plain walker archetype in the sim (cast ids
+   * aren't sim archetypes; no warning). `id` is the script's handle: a second call with the same id moves that
+   * agent instead of making another. Returns the ped id, or -1. Emits `castSpawned {id, castId, pedId}`.
+   */
+  spawnPedAt(x: number, z: number, o: { id: string; castId: string; facing?: number; after?: 'stay' | 'ambient' | 'companion' }): number {
+    const S = this.core;
+    const old = this.scripted.get(o.id); const op = old !== undefined ? S.pedById.get(old) : undefined;
+    if (op && op.alive) despawnPed(S, op);
+    const arch = S.reg.list.find((a) => a.def.id === o.castId) ?? S.reg.pick((a) => a.behaviour === 'walker', x, z, S.minute, 0.5) ?? S.reg.list.find((a) => a.behaviour === 'walker');
+    if (!arch) return -1;
+    const p = spawnPedNear(S, x, z, arch, 40);
+    if (!p) return -1;
+    p.x = p.px = x; p.z = p.pz = z; p.yaw = p.pyaw = o.facing ?? 0; p.v = 0;
+    const e = S.net.g.walkEdges[p.edge]; sampleAt(e.pts, S.net.walkCum[p.edge], p.s, tmp4);
+    p.state = 'free'; p.then = 'attach'; p.toEdge = p.edge; p.toS = p.s; p.tx = tmp4[0]; p.tz = tmp4[1];
+    p.castId = o.castId; p.scriptId = o.id;
+    const after = o.after ?? 'stay';
+    if (after === 'stay') setPedGoal(S, p, { kind: 'act', name: 'idle' });
+    else if (after === 'companion') setPedGoal(S, p, { kind: 'follow', target: 'player', waitRadius: 10, maxSpeed: 2.4 });
+    this.scripted.set(o.id, p.id);
+    S.emit('castSpawned', { id: o.id, castId: o.castId, pedId: p.id });
+    return p.id;
+  }
+  /** Remove a scripted agent (spawnPedAt's `id`, or a ped id). True if one was removed. */
+  despawnPedById(id: string | number): boolean {
+    const S = this.core, pid = typeof id === 'string' ? this.scripted.get(id) : id;
+    const p = pid !== undefined ? S.pedById.get(pid) : undefined;
+    if (typeof id === 'string') this.scripted.delete(id);
+    if (!p || !p.alive) return false;
+    despawnPed(S, p); S.stats.despawnedP++; return true;
+  }
+  /**
+   * Engine: vehicles' `distinctVariant` (export of src/vehicles), so no two parked neighbours look the same:
+   * `sim.setParkedVariety(distinctVariant)`. Parked variants are recomputed. (Not callable on a remote sim: wire it in
+   * the worker entry instead, which can import it.)
+   */
+  setParkedVariety(fn: ((vclass: any, variant: number, neighbours: readonly (readonly [any, number])[]) => number) | null) { this.parked.setVariety(fn); }
+  /** Ped id of a scripted agent by its script id (-1 if gone). */
+  scriptedPed(id: string): number { const pid = this.scripted.get(id); const p = pid !== undefined ? this.core.pedById.get(pid) : undefined; return p && p.alive ? p.id : -1; }
+  private scripted = new Map<string, number>();
 
   private windowSource: ((x: number, z: number, r: number) => unknown[]) | null = null;
   /** Engine: residential window points near (x, z) (world.windowsNear), as {x,y,z,yaw,buildingId,floor} or [x,y,z,yaw,id,floor]. */

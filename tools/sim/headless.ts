@@ -426,6 +426,25 @@ async function main() {
     const kinds = Object.keys(full.bumps);
     if (!kinds.some((k) => k.startsWith('brush')) || !kinds.some((k) => k.startsWith('stumble') || k.startsWith('knockdown'))) problems.push(`bump reactions missing: ${JSON.stringify(full.bumps)}`);
   }
+  // scripted cast spawn (engine M1.7's witness): exact pose, cast id on the view, never culled, despawn by script id
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
+    const f = FOCI[1];
+    for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
+    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0)!;
+    const x = ref.x, z = ref.z;
+    const pid = sim.spawnPedAt(x, z, { id: 'witness', castId: 'lefkowitz', facing: 0.7, after: 'ambient' });
+    sim.update(SIM_DT, f);
+    const v0 = sim.peds.find((p) => p.id === pid); const at = v0 ? { x: v0.x, z: v0.z, cast: v0.cast } : null;
+    for (let k = 0; k < 60 / SIM_DT; k++) { sim.setView(f.x + 400, f.z, 1, 0); sim.update(SIM_DT, { x: f.x + 60, z: f.z }); } // (camera elsewhere: culls run)
+    const alive = sim.scriptedPed('witness') === pid;
+    const again = sim.spawnPedAt(x, z, { id: 'witness', castId: 'lefkowitz' }); sim.update(SIM_DT, f);
+    const one = sim.peds.filter((p) => p.cast === 'lefkowitz').length;
+    const gone = sim.despawnPedById('witness'); sim.update(SIM_DT, f);
+    const left = sim.peds.filter((p) => p.cast === 'lefkowitz').length;
+    report.castSpawn = { pid, at, alive, again, one, gone, left };
+    if (pid < 0 || !at || Math.hypot(at.x - x, at.z - z) > 0.3 || at.cast !== 'lefkowitz' || !alive || one !== 1 || !gone || left !== 0) problems.push(`castSpawn: ${JSON.stringify(report.castSpawn)}`);
+  }
   // cutscene hand-off: the live companion appears at exactly the cutscene's last pose and follows
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);

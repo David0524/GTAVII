@@ -100,6 +100,9 @@ async function main() {
   loadReport.mark('main');
   if (new URLSearchParams(location.search).has('gameplay')) return void (await import('./gameplay/scene/GameplayScene')).runGameplayScene(); // gameplay test scene (?gameplay=1)
   const params = new URLSearchParams(location.search);
+  // street pool: Low 240, High 500 (perf gate, 10 Dec: 650 doubled crowd p95; the far-walker LOD brought the sim step
+  // at 650 from 2.4 to 1.9 ms in Node, so perf can re-test it with ?peds=650)
+  const streetPool = () => (quality.name === 'low' ? 240 : Math.max(100, Math.min(800, +(params.get('peds') ?? 500) || 500)));
   if (params.has('audio')) return void import('./audio/test/entry').then((m) => m.startAudioTest(params)); // audio workstream test scene / offline harness
   // tier selection (engine/tier.ts, plan section 2): ?quality=, then Settings, then auto (Ultra gates + cached benchmark verdict)
   const coarse = matchMedia('(pointer: coarse)').matches, presetSetting = String(settings.get('qualityPreset') ?? 'auto');
@@ -197,7 +200,7 @@ async function main() {
   // stream's own debug view (which runs its own Simulation), so the game's one is off there.
   const simOn = params.get('sim') !== '0' && params.get('sim') !== '1';
   const sim = simOn ? new Simulation({
-    seed: runSeed, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: quality.name === 'low' ? 240 : 650, // (High 650: oversight + characters' crowd perf, 1a1a55b7) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
+    seed: runSeed, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: streetPool(), // (High: see streetPool) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
     baseUrl: base, archetypes: Object.values(import.meta.glob('/content/npc_archetypes/*.json', { eager: true, import: 'default' }) as Record<string, ArchetypeDef>),
   }) : null;
   // sim's leaning peds: residential street windows on the facade grid (World.windowsNear), if sim takes a source
@@ -299,6 +302,7 @@ async function main() {
   const fxLights = gunplayLights(scene, quality.name);
   const vehEuler = new THREE.Euler();
   let beatPosts = false;
+  const crowdFeed: unknown[] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
@@ -317,7 +321,7 @@ async function main() {
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
-    if (sim) { crowd = f.createCrowdRenderer(quality.name === 'low' ? 240 : 650); warm.add(crowd.object); }
+    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40)); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40)
     let disposeWarm: (() => void) | null = null;
     return Promise.race([
       (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())
@@ -1682,7 +1686,7 @@ async function main() {
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; const all = sim.occupants.length ? [...sim.peds, ...sim.occupants] : sim.peds; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.peds) crowdFeed.push(a); for (const a of sim.occupants) crowdFeed.push(a); const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the

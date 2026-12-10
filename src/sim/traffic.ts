@@ -58,6 +58,7 @@ function occInsert(S: SimCore, v: Vehicle) {
 function occRemove(S: SimCore, v: Vehicle) {
   const list = S.occ[v.link]; const i = list.indexOf(v); if (i >= 0) list.splice(i, 1);
 }
+// a wrong-way unit still in its own lane, before the run's path starts, is traffic there: lane changers see it
 export function rebuildOcc(S: SimCore) {
   for (const l of S.occDirty) S.occ[l].length = 0;
   S.occDirty.length = 0;
@@ -834,7 +835,7 @@ function periodBehaviour(S: SimCore, v: Vehicle, dt: number) {
   const len = net.len[v.link];
   // double-parked delivery truck
   if (v.kind === 'truck' && !v.dpDone && v.state === 'drive' && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
-    && v.s > 15 && v.s < len - 30 && S.minute > 5 * 60 && S.minute < 20 * 60 && v.lcT >= 1 && S.rng.chance(0.05 * dt)) {
+    && v.s > 15 && v.s < len - 30 && S.minute > 5 * 60 && S.minute < 20 * 60 && v.lcT >= 1 && S.rng.chance((S.minute >= 7 * 60 && S.minute < 11 * 60 ? 0.14 : 0.06) * dt)) { // (the morning delivery peak: vehicles, double-parked trucks on commercial blocks)
     v.dpDone = true; v.state = 'doubleParked'; v.v = 0;
     const narrow = L.width < 5;
     v.dwell = narrow ? S.rng.range(10, 22) : S.rng.range(25, 80);
