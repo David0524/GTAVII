@@ -658,5 +658,17 @@
       "from": "char.eleni_varelas",
       "text": "The closing papers are on your desk. So is Mr. Lisle. Come before he reads them."
     }
-  ]
+  ],
+  "whyNot": {
+    "wanted": "Not now.",
+    "night": "Too late. Nobody's up.",
+    "cooldownLong": "Tomorrow.",
+    "cooldownShort": "Give it an hour.",
+    "uses": "Luis has done enough for now.",
+    "noDime": "No dime.",
+    "nobodyInCage": "Nobody of yours in the cage tonight.",
+    "notThisLead": "",
+    "notInBook": "",
+    "unknown": ""
+  }
 }

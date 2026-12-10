@@ -104,7 +104,8 @@ test("UI's host.phone: view (book, dime, late, channel waiting), call -> {answer
   assert.equal(v.contacts.find((c) => c.id === 'ph.bail_bondsman')!.calls[0].ready, false, 'bail needs someone in the cage');
   const res = host.call('ph.carmen_arce', 'Just checking in, Ma');
   assert.equal(res.ok, true);
-  v = host.view(); assert.equal(v.contacts.find((c) => c.id === 'ph.carmen_arce')!.calls[0].note, 'Called already.');
+  v = host.view(); assert.equal(v.contacts.find((c) => c.id === 'ph.carmen_arce')!.calls[0].note, 'Tomorrow.', 'narrative whyNot: a 1440-min cooldown reads cooldownLong');
+  assert.equal(v.contacts.find((c) => c.id === 'ph.bail_bondsman')!.calls[0].note, 'Nobody of yours in the cage tonight.');
   r.g.storyEvent('missionOpen', 'mission.hack');
   assert.equal(host.view().channel!.waiting, 1);
   const got = host.callIn(); assert.equal(got.slips.length, 1); assert.match(got.slips[0].time, /PM|AM/);
@@ -124,4 +125,14 @@ test('nobody answers, the dime drops back: a ring-out refunds it and clinks (not
   r.g.clock.clock.minutes = 3 * 60; know(r, 'char.tina_mercado');
   assert.equal(r.g.phoneHost().call('ph.tina_mercado', 'You okay?').answered, false);
   assert.equal(r.g.inv.ensure('char.teddy_arce').money, 490, 'a late ring-out never takes it'); assert.equal(clinks.length, 2);
+});
+
+test("whyNot (narrative 50e1cba2): cooldown splits at 720 min; empty text hides the call; fallbacks without the block", async () => {
+  const { whyNotText } = await import('../meta/phoneDirectory');
+  const c = { whyNot: { cooldownShort: 'Give it an hour.', cooldownLong: 'Tomorrow.', notInBook: '' } };
+  assert.equal(whyNotText(c, 'cooldown', 60), 'Give it an hour.');
+  assert.equal(whyNotText(c, 'cooldown', 720), 'Tomorrow.');
+  assert.equal(whyNotText(c, 'notInBook'), '');
+  assert.equal(whyNotText({}, 'night'), "Too late. Nobody's up.");
+  assert.equal(whyNotText({}, 'uses'), 'Luis has done enough for now.');
 });
