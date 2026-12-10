@@ -11,9 +11,11 @@
  * floating; review the list, fix the real ones.
  */
 import type { BuiltInterior } from './spec';
+import type { UnitRec } from './indexFormat';
+import { floorRange } from './runtime/locate';
 
 type Box = [number, number, number, number, number, number];
-export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot'; cell: string; at: [number, number, number]; detail: string }
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
 export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
@@ -40,8 +42,11 @@ export const REQUIRED_ROLES: Record<string, string[]> = {
   'interior.corwin_lobby': ['staff_desk_clerk', 'resident_lobby'],
   'interior.velvet_moon_lobby': ['staff_cashier', 'staff_concession', 'staff_usher', 'staff_projectionist', 'public_audience'],
 };
-export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number } = {}): Issue[] {
+export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKind?: number; unit?: Pick<UnitRec, 'kind' | 'y'>; building?: { fh: number; top: number } } = {}): Issue[] {
   const out: Issue[] = [];
+  // floors (gameplay, 10 Dec: the home bed read as the ground-floor laundromat): every cell stays within its unit's own
+  // floors, so overlapping units in one building resolve by floor (runtime/locate.ts floorRange)
+  if (o.unit && o.building) { const [y0, y1] = floorRange(o.unit, o.building); for (const c of b.cells) { if (c.variant || c.outdoor) continue; const a0 = b.frame.oy + c.box[1], a1 = b.frame.oy + c.box[4]; if (a0 < y0 - 0.01 || a1 > y1 + 0.01) out.push({ kind: 'floors', cell: c.name, at: [c.box[0], c.box[1], c.box[2]], detail: `spans ${a0.toFixed(1)}..${a1.toFixed(1)} m, outside the unit's floors ${y0.toFixed(1)}..${y1.toFixed(1)}` }); } }
   const dbg = b.debug; if (!dbg) return out;
   // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP
   // closed door leaves are supports too (a padlock on a gate, a sign on a door)

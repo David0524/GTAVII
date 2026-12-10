@@ -19,6 +19,7 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
+import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 
 interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
@@ -125,9 +126,8 @@ export class Interiors {
     const want: { id: string; d: number }[] = [];
     for (let a = ci - 1; a <= ci + 1; a++) for (let c = cj - 1; c <= cj + 1; c++) for (const { b, u } of this.byChunk.get(`${a}_${c}`) ?? []) {
       const dx = u.ox + u.ux * u.door.t - player.x, dz = u.oz + u.uz * u.door.t - player.z;
-      const d = Math.hypot(dx, dz) - (Math.abs(player.y - u.y) > 6 ? 0 : 0);
+      const d = streamRank(u, b, player, Math.hypot(dx, dz));   // the unit the player stands in first; storeys that can't hold them out
       if (d < STREAM_IN) want.push({ id: u.id, d });
-      void b;
     }
     want.sort((p, q) => p.d - q.d);
     for (const w of want.slice(0, MAX_LIVE)) if (!this.live.has(w.id) && !this.pending.has(w.id) && !this.queue.includes(w.id)) this.queue.push(w.id);
@@ -163,16 +163,18 @@ export class Interiors {
   /** interiorId: the streamed hero; unit: the content interior the point is in (a child unit such as interior.corwin_9f when
    *  its cell is tagged, else interiorId), for home checks and per-room tone */
   inside(x: number, y: number, z: number): { interiorId: string; unit: string; kind: string; roomVolume: number; reverb: string; cell: string } | null {
-    const p = new THREE.Vector3();
+    // every live interior's best containing cell (never a variant; the highest floor at or below, then the smallest box),
+    // and the best across interiors: overlapping volumes (a hero over the shops of its own building) resolve to the unit
+    // whose floor the player is on (gameplay, 10 Dec: Teddy's bed read as the ground-floor laundromat or as nothing)
+    const p = new THREE.Vector3(); let best: { L: Live; c: CellLike; score: number } | null = null;
     for (const L of this.live.values()) {
       p.set(x, y + 0.9, z).applyMatrix4(L.inv);
-      for (const c of L.built.cells) {
-        const b = c.box;
-        if (p.x >= b[0] && p.x <= b[3] && p.y >= b[1] - 0.2 && p.y <= b[4] && p.z >= b[2] && p.z <= b[5])
-          return { interiorId: L.id, unit: c.unit ?? L.id, kind: L.unit.kind, roomVolume: Math.round((b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), reverb: L.built.reverb, cell: c.name };
-      }
+      const hit = pickCell(L.built.cells, [p.x, p.y, p.z]);
+      if (hit && (!best || hit.score < best.score)) best = { L, c: hit.cell, score: hit.score };
     }
-    return null;
+    if (!best) return null;
+    const { L, c } = best, b = c.box;
+    return { interiorId: L.id, unit: c.unit ?? L.id, kind: L.unit.kind, roomVolume: Math.round((b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2])), reverb: L.built.reverb, cell: c.name };
   }
 
   /** NPC role slots in world space (sim occupancy): every SlotOut field passes through (pose, line, order, serves, prio,

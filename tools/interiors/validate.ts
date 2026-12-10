@@ -24,10 +24,10 @@ for (const id of ids) {
   const rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)).buildings.find((x) => x.id === pick.b.id);
   const ring = rec ? Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? pick.b.j : pick.b.i) + 0.5) * 200) : null;
   const b = buildInterior({ unit: pick.u, building: pick.b, quality: (process.env.QUALITY as 'high' | 'low') ?? 'high', ring, street: '', debug: true });
-  const issues = validateBuilt(b);
+  const issues = validateBuilt(b, { unit: pick.u, building: pick.b });
   const by = (k: string) => issues.filter((i) => i.kind === k);
-  console.log(`\n${id}: floating ${by('floating').length}, scale ${by('scale').length}, camera ${by('camera').length}, door ${by('door').length}, rail ${by('rail').length}, slot ${by('slot').length}`);
-  for (const k of ['door', 'rail', 'slot', 'camera', 'scale', 'floating']) for (const i of by(k).slice(0, k === 'floating' ? (process.env.ALL ? 999 : 25) : 50)) console.log(`  ${i.kind.padEnd(8)} ${i.cell.padEnd(34)} ${i.at.join(', ').padEnd(22)} ${i.detail}`);
-  hard += by('camera').length + by('scale').length + by('door').length + by('rail').length + by('slot').length;
+  console.log(`\n${id}: floating ${by('floating').length}, scale ${by('scale').length}, camera ${by('camera').length}, door ${by('door').length}, rail ${by('rail').length}, slot ${by('slot').length}, floors ${by('floors').length}`);
+  for (const k of ['floors', 'door', 'rail', 'slot', 'camera', 'scale', 'floating']) for (const i of by(k).slice(0, k === 'floating' ? (process.env.ALL ? 999 : 25) : 50)) console.log(`  ${i.kind.padEnd(8)} ${i.cell.padEnd(34)} ${i.at.join(', ').padEnd(22)} ${i.detail}`);
+  hard += by('camera').length + by('scale').length + by('door').length + by('rail').length + by('slot').length + by('floors').length;
 }
 process.exitCode = hard ? 1 : 0;
