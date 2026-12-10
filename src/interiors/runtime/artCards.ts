@@ -58,9 +58,9 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
 
 /** Printed paper slots with their copy in ArtSlotOut.text (the Madison Sq rooms, oversight mad_v2): magazine covers
  *  ("MASTHEAD|cover line|cover line"), posted notices and rate cards ("TITLE|row|row"), price cards ("$1.98"). */
-export const isPaperArt = (art: string) => /\.(mag|notice|ratecard|price)(_|$)/.test(art);
+export const isPaperArt = (art: string) => /\.(mag|notice|ratecard|price|dir)(_|$)/.test(art);
 function paperCardTexture(art: string, text: string, aspect: number): THREE.Texture {
-  const kind = /\.mag/.test(art) ? 'mag' : /\.price/.test(art) ? 'price' : 'notice', H = kind === 'price' ? 64 : 256;
+  const kind = /\.mag/.test(art) ? 'mag' : /\.price/.test(art) ? 'price' : /\.dir/.test(art) ? 'dir' : 'notice', H = kind === 'price' ? 64 : kind === 'dir' ? 512 : 256;
   const key = `paper:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
@@ -74,6 +74,12 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
     const lay = coverLayout(title);
     if (lay === 'photo' && typeof Image !== 'undefined') { const img = new Image(); img.onload = () => { drawCover(g, W, H, title, rows, mkRnd(title), img); tex.needsUpdate = true; }; img.src = `${COVER_BASE}textures/interiors/covers/c${hashStr(title) % 8}.jpg`; }
     return tex;
+  } else if (kind === 'dir') {
+    // a lobby directory: grooved black felt, the building's name in gold, white push-in letters for the tenants and floors
+    g.fillStyle = '#121210'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let y = 0; y < H; y += H / 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = '#d8b860'; g.textAlign = 'center'; g.textBaseline = 'top'; fit(title, H * 0.06, W * 0.9, 'bold'); g.fillText(title, W / 2, H * 0.04);
+    g.fillStyle = '#ecebe2'; g.textAlign = 'left'; g.font = `bold ${Math.round(Math.min(H * 0.05, (H * 0.8) / Math.max(1, rows.length) * 0.75))}px "Courier New", Courier, monospace`;
+    rows.forEach((r, i) => { g.save(); g.translate(W * 0.07, H * 0.15 + i * (H * 0.8 / Math.max(10, rows.length))); g.rotate((rnd() - 0.5) * 0.01); g.fillText(r, 0, 0); g.restore(); });
   } else if (kind === 'price') {
     g.fillStyle = '#f6f0e0'; g.fillRect(0, 0, W, H); g.strokeStyle = '#b02a20'; g.lineWidth = Math.max(1, H * 0.06); g.strokeRect(H * 0.06, H * 0.06, W - H * 0.12, H - H * 0.12);
     g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(title, H * 0.62, W * 0.85, 'bold'); g.fillText(title, W / 2, H * 0.55);

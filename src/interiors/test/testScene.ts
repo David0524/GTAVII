@@ -81,7 +81,7 @@ export async function runInteriorsTest() {
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
     const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial();
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
@@ -142,12 +142,14 @@ export async function runInteriorsTest() {
           if (view && view.d > 0.6 && params.get('backdrop') !== 'hazy') {
             const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, hh = 2 * D * Math.tan(Math.PI / 6);
             const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}.jpg`); vt.colorSpace = THREE.SRGBColorSpace;
-            // the render sits true to the 60 degree capture in the middle; the card runs on 2.6x wide and 1.8x tall with its
-            // edge pixels clamped, so grazing views out of the side bays never meet the empty sky past it
-            const SX = 2.6, SY = 1.8, vg = new THREE.PlaneGeometry(hh * 16 / 9 * SX, hh * SY), uvA = vg.getAttribute('uv') as THREE.BufferAttribute;
-            for (let q = 0; q < uvA.count; q++) uvA.setXY(q, (uvA.getX(q) - 0.5) * SX + 0.5, (uvA.getY(q) - 0.5) * SY + 0.5);
+            // the render, true to its 60 degree capture, its edges fading into the blurred street behind it, so a grazing view out of
+            // a side bay meets the soft glare, not smeared edge pixels (oversight mad_v4: "streak blur")
+            const vg = new THREE.PlaneGeometry(hh * 16 / 9 * 1.12, hh * 1.12), uvA = vg.getAttribute('uv') as THREE.BufferAttribute;
+            for (let q = 0; q < uvA.count; q++) uvA.setXY(q, (uvA.getX(q) - 0.5) * 1.12 + 0.5, (uvA.getY(q) - 0.5) * 1.12 + 0.5);
             vt.wrapS = vt.wrapT = THREE.ClampToEdgeWrapping;
-            const vc = new THREE.Mesh(vg, new THREE.MeshBasicMaterial({ map: vt, toneMapped: false, fog: false }));
+            const vc = new THREE.Mesh(vg, new THREE.MeshBasicMaterial({ map: vt, alphaMap: edgeFade(), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+            const hz = new THREE.Mesh(new THREE.PlaneGeometry(200, 90), new THREE.MeshBasicMaterial({ map: hazyFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.55 * day), toneMapped: true, fog: false }));
+            hz.position.set(cx + nx * (D + 6), c.box[1] + 6, cz + nz * (D + 6)); hz.lookAt(cx, c.box[1] + 6, cz); holder.add(hz);
             vc.position.set(cx + nx * D, c.box[1] + 1.5, cz + nz * D); vc.lookAt(cx, c.box[1] + 1.5, cz); holder.add(vc); continue;
           }
           const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
@@ -461,6 +463,14 @@ const STREET_VIEWS: { name: string; unit: string; n: [number, number] }[] = [
   { name: 'toy_fifth', unit: 'interior.mad_toy_center', n: [1, 0] },
   { name: 'cig_fifth', unit: 'interior.mad_prow_cigar', n: [-0.992, -0.124] }, { name: 'cig_bway', unit: 'interior.mad_prow_cigar', n: [0.805, -0.594] },
 ];
+/** A soft-edged alpha mask (opaque middle, the outer 10% fading out): the street views melt into the haze card behind. */
+let fadeTex: THREE.Texture | null = null;
+function edgeFade(): THREE.Texture {
+  if (fadeTex) return fadeTex;
+  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!, im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = Math.min(x, N - 1 - x, y, N - 1 - y) / (N * 0.1), a = Math.max(0, Math.min(1, e)), v = Math.round(255 * a * a * (3 - 2 * a)); const i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); fadeTex = new THREE.CanvasTexture(cv); return fadeTex;
+}
 let hazyTex: THREE.Texture | null = null;
 function hazyFacade(): THREE.Texture {
   if (hazyTex) return hazyTex;

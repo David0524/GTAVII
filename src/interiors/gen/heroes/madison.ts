@@ -11,7 +11,7 @@
  *    the walls, cigarette racks, a magazine rack, a tin ceiling.
  * Sign names from narrative (content/brands.json): Western Reunion, International Toy Center, Unanimous Cigar Stores.
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
 import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as D from '../../kit/dress';
@@ -176,7 +176,7 @@ export function genToyCenter(c: GenCtx) {
   }
   // the directory of showrooms at the back, lit, on a bronze stand; the guard's desk; the bridge sign
   k.box(W / 2 - 1.3, 0, D0 - 0.25, W / 2 + 1.3, 3.0, D0 - 0.05, BRONZE, { collide: true });
-  k.artSlot('sign', W / 2, 1.75, D0 - 0.26, 2.3, 2.3, 0, -1, undefined, undefined, 'int.mad.toy_directory'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'INTERNATIONAL TOY CENTER · 200 FIFTH AVENUE'; }
+  k.artSlot('sign', W / 2, 1.75, D0 - 0.26, 2.3, 2.3, 0, -1, undefined, undefined, 'int.mad.dir_toy'); { const a = k.art[k.art.length - 1]; if (a) a.text = ['INTERNATIONAL TOY CENTER · 200 FIFTH AVENUE', 'BLUEBIRD PLUSH CO. ......... 5', 'BRIGHTWELL NOVELTY CO. ..... 4', 'COMET SPORTING GOODS ....... 6', 'GEMINI MODEL ROCKETS ...... 15', 'HOLLIS HOBBY KITS .......... 3', 'MAPLE LEAF DOLL CORP. ...... 9', 'MERRIWEATHER DOLLS ........ 14', 'PARAGON PUZZLE CO. ........ 10', 'PINWHEEL GAMES ............ 11', 'STARLING TRAINS INC. ...... 12', 'TIN SOLDIER TOYS ........... 7', 'WHIRLIGIG MFG. CO. ......... 8'].join('|'); }
   k.light(W / 2, 2.0, D0 - 0.8, [1.0, 0.92, 0.78], 1.2, 'bulb');
   k.artSlot('sign', W / 2, 3.6, D0 - 0.03, 4.8, 0.45, 0, -1, undefined, undefined, 'int.mad.toy_lobby_letters'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'INTERNATIONAL TOY CENTER'; }
   C.pedestalDesk(k, { x: W / 2 + 2.6, z: 4.6, yaw: 0 }, 1.6, 0.7, tint(M.woodDark, '#4a3020'), { phone: true, lamp: true });
@@ -206,7 +206,9 @@ export function genToyCenter(c: GenCtx) {
   SL.standAshtray(k, x0 + 0.6, 12.5); SL.standAshtray(k, x1 - 0.6, 5.6);
   if (!k.low) { D.paperStacks(k, W / 2 + 2.9, 0.774, 4.95, 1); SL.ashtray(k, W / 2 + 2.15, 0.774, 4.85); }
   // bronze pendants, a rug runner from the doors, potted palms either side of the directory
-  for (let z = 3.0; z < D0 - 1.5; z += 4.0) C.globePendant(k, W / 2, z, H, 1.1, BRONZE, 1.6);
+  // brighter pools under the pendants (oversight mad_v4: "dim and lifeless"), each with its soft reflection in the terrazzo
+  for (let z = 3.0; z < D0 - 1.5; z += 4.0) { C.globePendant(k, W / 2, z, H, 1.1, BRONZE, 3.4); if (!k.low) { const R = 1.8; k.quad([W / 2 - R, 0.009, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.15 }, { glass: true, tess: 99, uv0: [-R, -R] }); } }
+  for (const x of [x0 + 0.9, x1 - 0.9]) for (let z = 6.0; z < D0 - 1.5; z += 4.8) C.sconce(k, x === x0 + 0.9 ? x0 + 0.03 : x1 - 0.03, 2.6, z + 2.4, x === x0 + 0.9 ? 1 : -1, 0, 1.4, BRONZE);   // bronze sconces between the cars
   for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
   if (!k.low) wornLane(k, W / 2, WALL_T + 0.3, W / 2, D0 - 1.0, 2.2, 0);
   for (let q = 0; q < 4; q++) k.slot('commuter', r.range(1.5, W - 1.5), 0, r.range(3.0, D0 - 3.0), r.range(0, 6.28), { hours: ['08:00', '19:00'] });
@@ -276,6 +278,7 @@ export function genProwCigar(c: GenCtx) {
       k.artSlot('sign', wx, y + 0.14, wz + 0.0065, 0.2, 0.27, 0, 1, undefined, undefined, 'int.mad.mag'); const a = k.art[k.art.length - 1]; if (a) a.text = MAGS[(q + l * 5) % MAGS.length]; } }
     if (!k.low) for (let l = 0; l < 4; l++) k.box(rack.x - 1.4, 0.12 + (l * 1.35) / 4 + 0.16, rack.z - 0.24, rack.x, 0.12 + (l * 1.35) / 4 + 0.175, rack.z - 0.225, tint(M.chrome, '#8a8a80'), { occlude: false }); }   // the wire rails
   if (!k.low) D.paperStacks(k, rack.x - 0.7, 0.0, rack.z - 0.15, 2);   // the evening papers on the floor by the rack
+  for (const bx of [rack.x - 0.35, rack.x - 1.05]) k.slot('browser', bx, 0, rack.z + 0.75, Math.PI, { hours: ['07:00', '22:00'] });   // browsers at the rack, facing it (local -z)
   // on the counter: the register, a table lighter and a cutter for the customers, a dish of matchbooks, packs in a dispenser
   { const r1 = at(caseL * 0.82 + 0.7, 1.32), l1 = at(0.95, 1.55), c1 = at(1.25, 1.55);
     k.model('cash_register', r1.x, 1.0, r1.z, fyaw + Math.PI);
