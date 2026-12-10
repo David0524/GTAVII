@@ -330,9 +330,19 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
     pieces.push({ surface: 'helper-tights', fabric: o.fabric, hem: 0.003, hides: false, slot: 3, fields: [h.below(y.waist + 0.02), h.above(y.waist - 0.02), h.noLegs, front, (k) => (h.isArm(k) ? -1 : 1)], offset: () => off + 0.012 });
   }
   if (o.lapel > 0) trims.push((mb) => (mb.slot = 3, lapels(ctx, mb, o, off + 0.017, buttonY, gorgeY, openAngle)));
-  if (ctx.lod <= 1 && o.open < 0.5 && ['suitJacket', 'sportCoat', 'leisureJacket', 'overcoat', 'trench', 'uniformJacket', 'raincoat'].includes(o.kind)) {
-    const n = o.kind === 'overcoat' || o.kind === 'trench' || o.kind === 'raincoat' ? 3 : o.kind === 'uniformJacket' ? 4 : 2;
-    const ys = Array.from({ length: n }, (_, i) => buttonY - i * 0.1 + (o.kind === 'uniformJacket' ? 0.2 : 0));
+  // uniform trim: a double row of brass buttons, gold piping round the hem and a standing collar band
+  if (o.trim?.buttons === 'double' && ctx.lod <= 2) {
+    const ys = [buttonY + 0.17, buttonY + 0.11, buttonY + 0.05, buttonY - 0.01].filter((yy) => yy > hemY + 0.015);
+    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.008, o.trim!.color ?? '#b8933c', 0.0075); });
+  }
+  if (o.trim?.piping) {
+    const pip = { ...o.fabric, color: o.trim.piping, color2: o.trim.piping, pattern: 'solid' as const, rough: 0.35, sheen: 0.5 };
+    trims.push((mb) => { mb.slot = 3; hemBand(ctx, mb, pip, hemY, off + 0.011, 0.009); neckBand(ctx, mb, pip, off + 0.01, 0.018); });
+  }
+  if (ctx.lod <= 1 && o.open < 0.5 && !o.trim?.buttons && ['suitJacket', 'sportCoat', 'leisureJacket', 'overcoat', 'trench', 'uniformJacket', 'raincoat'].includes(o.kind)) {
+    const high = o.kind === 'uniformJacket' && o.lapel === 0; // a closed uniform buttons to the neck; with lapels (ushers) it buttons at the waist
+    const n = o.kind === 'overcoat' || o.kind === 'trench' || o.kind === 'raincoat' ? 3 : high ? 4 : 2;
+    const ys = Array.from({ length: n }, (_, i) => buttonY - i * 0.1 + (high ? 0.2 : 0));
     trims.push((mb) => { mb.slot = 3; buttons(ctx, mb, ys, -0.02, off + 0.008, shade(o.fabric.color, 0.5), o.kind === 'overcoat' ? 0.011 : 0.0085); });
   }
 }
@@ -587,6 +597,14 @@ function neckBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number, h: n
   ribbon(ctx, mb, rows, fabricMat(f), true);
 }
 
+/** A band round the torso at hem height (piping, h tall), on the cloth surface. */
+function hemBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, hemY: number, off: number, h: number) {
+  const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
+  const rows: [number, number, number][][] = [];
+  for (let i = 0; i <= 32; i++) { const a = -Math.PI + (i / 32) * 2 * Math.PI; rows.push([tr.at(hemY + h, a, off), tr.at(hemY, a, off + 0.001)]); }
+  ribbon(ctx, mb, rows, fabricMat(f), true);
+}
+
 function dressBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number) {
   const tr = torsoRadius(ctx, true), y = ctx.F.y;
   const H: [number, number][] = [[0.016, off + 0.004], [0.004, off + 0.003], [-0.02, off + 0.002], [-0.045, off + 0.001], [-0.068, off]];
@@ -597,7 +615,8 @@ function dressBand(ctx: GarmentCtx, mb: MeshBuilder, f: Fabric, off: number) {
 
 function lapels(ctx: GarmentCtx, mb: MeshBuilder, o: OuterDesc, off: number, buttonY: number, gorgeY: number, openAngle: (y: number) => number) {
   const tr = torsoRadius(ctx, false, (ctx as GarmentCtx & { drape?: Map<number, [number, number, number]> }).drape);
-  const m = fabricMat(o.fabric);
+  const lc = o.trim?.lapelColor;
+  const m = fabricMat(lc ? { ...o.fabric, color: lc, color2: lc, pattern: 'solid', sheen: 0.6, rough: 0.35 } : o.fabric);
   const y = ctx.F.y;
   for (const side of [1, -1]) {
     const rows: [number, number, number][][] = [];

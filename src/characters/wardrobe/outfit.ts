@@ -57,6 +57,9 @@ export interface OuterDesc {
   sleeve: number;
   belted: boolean;
   fabric: Fabric;
+  /** uniform trim: brass buttons (a double row: bellhops), gold piping at the hem and a standing collar band, lapels in
+   *  their own colour (an usher's dark satin lapels) */
+  trim?: { color?: string; buttons?: 'double'; piping?: string; lapelColor?: string };
 }
 export type ShoeKind = 'oxford' | 'wingtip' | 'loafer' | 'boot' | 'sneaker' | 'platform' | 'pump' | 'sandal' | 'clog' | 'slipOn' | 'workBoot';
 export interface ShoesDesc {
@@ -481,8 +484,12 @@ function occupantPreset(role: string): Preset | null {
     const bell = /bell/.test(role);
     const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
     o.top = plainShirt(rng, CLOTH.white, 1.97); o.bottom = plainTrousers(rng, CLOTH.black, 0.02); o.dress = false;
-    o.outer = { kind: 'uniformJacket', length: bell ? 0.18 : 0.3, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, bell ? '#8a1f24' : '#5e1a26', { rough: 0.7 }) };
-    o.tie = { ...fabric(rng, CLOTH.black), width: 0.09, bow: true };
+    // bellhop: a short waist-length jacket, a double row of brass buttons, gold piping, the pillbox; usher: a longer
+    // jacket with dark satin lapels open over the shirt and a visible bow tie (oversight: the two read alike on board 112)
+    o.outer = bell
+      ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#b8933c', buttons: 'double', piping: '#c9a23a' } }
+      : { kind: 'uniformJacket', length: 0.36, lapel: 0.075, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#5e1a26', { rough: 0.7 }), trim: { lapelColor: '#17110f' } };
+    o.tie = { ...fabric(rng, CLOTH.black), width: bell ? 0.09 : 0.115, bow: true };
     o.hat = bell ? { kind: 'pillbox', fabric: fabric(rng, '#8a1f24') } : null;
     o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
     return o;
