@@ -7,14 +7,14 @@
       "speaker": "char.odessa_pruitt",
       "emotion": "shaken",
       "text": "Mr. Lefkowitz made the call box. In his slippers. He's proud of himself.",
-      "if": "flag.m01_witness_called"
+      "if": "!flag.m01_witness_stopped"
     },
     {
       "id": "l2",
       "speaker": "char.teddy_arce",
       "emotion": "inner",
       "text": "Call box means a description. Description means a report. With my name in it.",
-      "if": "flag.m01_witness_called"
+      "if": "!flag.m01_witness_stopped"
     },
     {
       "id": "l1s",
@@ -35,7 +35,7 @@
       "speaker": "char.teddy_arce",
       "emotion": "flat",
       "text": "He was a trucker out of work, Mrs. Pruitt. He'll sleep it off at Midtown Central.",
-      "if": "flag.m01_witness_called"
+      "if": "!flag.m01_witness_stopped"
     },
     {
       "id": "l3s",
