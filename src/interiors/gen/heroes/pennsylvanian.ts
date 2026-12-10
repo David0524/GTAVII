@@ -129,7 +129,7 @@ export function genPennsylvanian(c: GenCtx) {
   k.at(0, () => G.bb(k, { x: x1 - 1.4, z: WALL_T + 1.6, yaw: 0 }, -0.9, 0, -0.35, 0.9, 1.05, 0.35, tint(M.woodDark, '#4a2e1a'), 0.02, { collide: 'cover' }));
   k.box(x1 - 2.3, 1.05, WALL_T + 1.25, x1 - 0.5, 1.4, WALL_T + 1.95, M.glass, { glass: true, occlude: false });
   k.artSlot('packaging', x1 - 1.4, 1.2, WALL_T + 1.24, 0.9, 0.2, 0, -1, undefined, 'brand.ny_tomes');
-  k.slot('counterman', x1 - 1.4, 0, WALL_T + 2.3, Math.PI); k.marker('shop', x1 - 1.4, 0, WALL_T + 0.8, 'cigar and newspaper counter');
+  k.slot('counterman', x1 - 1.4, 0, WALL_T + 2.3, Math.PI); k.marker('shop', x1 - 1.4, 0, WALL_T + 0.8, 'cigar and newspaper counter', { yaw: 0, shop: 'shop.pennsylvania_cigar' });
   // seating groups between the columns, palms and sand urns, a clock over the gallery
   k.at(0, () => {
     for (const [sx, sz, yaw] of [[x0 + W / 2 - 2.2, WALL_T + 6.5, Math.PI / 2], [x0 + W / 2 + 2.2, WALL_T + 6.5, -Math.PI / 2]] as number[][]) {
