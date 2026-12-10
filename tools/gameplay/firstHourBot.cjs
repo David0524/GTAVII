@@ -158,9 +158,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     const rss = chromeRssMb(); if (rss && rss > RSS_CAP_MB * 0.8) issues.push({ owner: 'engine', what: `browser at ${rss} MB resident (${BACKEND}${QUALITY ? `, ${QUALITY}` : ''})` });
     const ok = pass && !issues.length;
+    // oversight: a step whose only problems are the frame checks (black view / lead framing) in a logic pass is not a gameplay fail
+    const frameOnly = !ok && pass && issues.every((i) => /3D view black|isn't fully in frame/.test(i.what));
+    const verdict = ok ? 'PASS' : frameOnly ? 'FAIL frame-check (logic pass)' : 'FAIL';
     const where = await ev(() => { const T = window.__T74, P = T?.player?.pos, C = T?.camera?.position; return P ? { player: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), camera: C ? [C.x, C.y, C.z].map((v) => +v.toFixed(2)) : null } : null; }).catch(() => null);
-    const row = { step: name, pass: ok, objectivePass: pass, at: where?.player ?? null, cam: where?.camera ?? null, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
-    steps.push(row); log(`${ok ? 'PASS' : 'FAIL'} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
+    const row = { step: name, pass: ok, verdict, objectivePass: pass, at: where?.player ?? null, cam: where?.camera ?? null, camPitch: c.camPitch, rssMb: rss, t: +el().toFixed(0), p50: c.p50, p95: c.p95, shot: s.file, notes, issues, prompt: c.prompt, context: c.context, heroes: c.heroes, wantHero: c.wantHero, captionPx: c.captionPx, peds: c.peds, playerH: c.playerH, heat: c.heat, phase: c.phase, ...extra };
+    steps.push(row); log(`${verdict} ${name} ${notes} ${issues.map((i) => `[${i.owner}] ${i.what}`).join('; ')}`);
     fs.writeFileSync(path.join(OUT, 'steps.json'), JSON.stringify(steps, null, 1));
     return row;
   };
@@ -647,7 +650,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     steps.push({ step: 'dialogue capture', pass: nLines > 0 || dlgSteps === 0, objectivePass: true, t: +el().toFixed(0), shot: null, notes: `${nLines} lines in lines.jsonl, ${nEnds} engine endings, over ${dlgSteps} dialogue steps`, issues: nLines > 0 || dlgSteps === 0 ? [] : [{ owner: 'bot', what: 'dialogue ran but no line was captured: the held-line checks did not run' }] });
     log(`${nLines > 0 || dlgSteps === 0 ? 'PASS' : 'FAIL'} dialogue capture ${nLines} lines, ${nEnds} endings, ${dlgSteps} dialogue steps`); }
   const md = ['| # | step | pass | t (s) | frame p50/p95 ms | browser MB | notes | issues (owner) |', '|---|---|---|---|---|---|---|---|',
-    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.pass ? 'PASS' : 'FAIL'} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
+    ...steps.map((s, i) => `| ${i + 1} | ${s.step.replace(/\|/g, '/')} | ${s.verdict ?? (s.pass ? 'PASS' : 'FAIL')} | ${s.t} | ${s.p50 ?? '—'}/${s.p95 ?? '—'} | ${s.rssMb ?? '—'} | ${(s.notes || '').replace(/\|/g, '/')} | ${s.issues.map((x) => `${x.what} (${x.owner})`).join('; ').replace(/\|/g, '/')} |`)];
   clearInterval(diagTimer);
   try { await drainLines(true); } catch {}
   try {
@@ -705,6 +708,6 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   await sheet.setViewportSize({ width: 1600, height: Math.min(8000, h + 20) });
   const sc = await (await sheet.context().newCDPSession(sheet)).send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(path.join(OUT, 'contact.png'), Buffer.from(sc.data, 'base64'));
-  log(`done: ${steps.filter((s) => s.pass).length}/${steps.length} pass → ${OUT}/steps.md, contact.png`);
+  log(`done: ${steps.filter((s) => s.pass).length}/${steps.length} pass, ${steps.filter((s) => s.verdict === 'FAIL frame-check (logic pass)').length} frame-check only, ${steps.filter((s) => !s.pass && s.verdict !== 'FAIL frame-check (logic pass)').length} real fails → ${OUT}/steps.md, contact.png`);
   await browser.close(); killSrv(); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
