@@ -118,10 +118,11 @@ async function main() {
   if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B
   atmosphere.envEnabled = params.has('env') && params.get('env') !== '0';
   if (atmosphere.envEnabled) atmosphere.envIntensity = Number(params.get('env')) || 0.05;
-  // sun shadows: cascades with cached far ones (High/Ultra 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
+  // sun shadows: cascades with cached far ones (Ultra 4×4096 to 800 m, High 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
   if (quality.shadows && params.get('shadows') !== '0') {
-    const hi = quality.name === 'high' || quality.name === 'ultra', csm = params.get('csm') !== '0';
-    atmosphere.enableShadows(renderer, hi ? 2048 : 1024, csm ? (hi ? 3 : 2) : 1, hi ? 600 : 320);
+    // Ultra (plan row 7): 4 cascades at 4096 to 800 m; the far ones stay cached, so the cost is the near refit
+    const ul = quality.name === 'ultra', hi = quality.name === 'high' || ul, csm = params.get('csm') !== '0';
+    atmosphere.enableShadows(renderer, ul ? 4096 : hi ? 2048 : 1024, csm ? (ul ? 4 : hi ? 3 : 2) : 1, ul ? 800 : hi ? 600 : 320);
     if (atmosphere.csm && params.get('csmcache') === '0') atmosphere.csm.cachedFrom = 99; // stock CSM (every cascade every frame), for comparison
   }
 

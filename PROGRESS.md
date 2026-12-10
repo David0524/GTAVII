@@ -871,3 +871,4 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
 - Honest gaps: per-pass ms needs real-GPU timestamp queries (SwiftShader numbers mean nothing); skinned velocity ghosting unchecked; tier benchmark/ladder, filmic toe+LUT and 4×4096 cascades still to come.
 - Fixes along the way: `__T74.postfx` exposed; the stand-in capsule smoke check no longer fires in photo-camera (`cam=`) runs, which skip the cast gate by design.
 - Tests: 258, 256 pass, 0 fail, 2 TODO.
+- U1 step 2: Ultra sun shadows are 4 cascades at 4096 to 800 m (plan row 7; High stays 3×2048 to 600 m). Verified live at Madison Sq 17:30 (4 lights, 4096 maps). AutoQuality's shadow-distance rung still scales maxFar (it read 320 m under SwiftShader). Still to do: PCSS-soft near cascade, and a ladder rung for 4 to 3 and 4096 to 2048 (plan section 6, rung 6).
