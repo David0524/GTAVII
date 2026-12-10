@@ -832,3 +832,9 @@ tests, 27 µs/frame.
 read right from both sides (shots/engine/batch9_street_blade_both_sides.jpg); merges: audio ca1d2909 (Kokoro behind
 ?voice=kokoro), UI 095c8763 (shop doors and carts; the 14 m door reach is wide until interiors place doors), gameplay
 head, interiors 4e643776. 9F bed: not reproducible on current code (inside → room_9F, atHome true); the bot now logs it.
+
+## 2026-12-10: street bounce (W 22nd St 15:00 shade read near-black)
+- Cause, measured by turning terms off one at a time (`cam=-740,1.7,48,-90,2`, high, 1974-06-21 15:00, linear luminance, median of the shaded north facade): base 0.0016; canyon AO off 0.0016; hemisphere off 0.0012; hemisphere ×3 0.0031. The shaded wall got almost nothing from the directionless hemisphere fill (dark sooty tenement brick × vertical × canyon AO, then the ACES toe), and nothing at all modelled the light thrown back by the sunlit facade and pavement across the street, which is the main light on a shaded city wall.
+- Fix: `Atmosphere.bounce`, a shadowless DirectionalLight from the anti-sun azimuth, slightly from below, warm, at `bounceK` 0.45 × the sun (× (0.55 + 0.45 cos el)). Faces toward the sun get nothing from it. 0 under moonlight; eased to 0 indoors (`bounceScale`, driven by the interior state). `?bounce=0` for A/B.
+- After: shaded facade 0.0016 → 0.0045 (15:00), 0.0024 (12:30), 0.0037 (18:45); shaded road 0.015 → 0.021; sunlit facade, sunlit walk and sky unchanged (0.090/0.124/0.396). Brick courses and windows on the shade side now read. Shot: `shots/engine/batch9_w22_1500_bounce_before_after.jpg`.
+- Critique: still darker than a photograph of the block: about 20:1 against the pale sunlit facade, part of which is honest albedo (sooty brick against pale stone). The ACES toe at day exposure 0.6 is the rest; I left the tone curve alone, because it is a global look decision. One more lit-material light: expect a small per-pixel cost, not yet timed on the iPhone.

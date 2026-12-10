@@ -41,6 +41,18 @@ export class Atmosphere {
   readonly sky = new SkyMesh();
   readonly sun = new THREE.DirectionalLight(0xffb27a, 2.2);
   readonly hemi = new THREE.HemisphereLight(0x9aa2c4, 0x3a302a, 1.7);
+  /**
+   * Street bounce: the sunlit facades and pavement across a canyon light the shaded walls facing them. The hemisphere
+   * fill has no direction, so before this a north wall at 15:00 got only the (occluded) sky and read near-black
+   * (W 22nd St, 2026-12-10: 50:1 sunlit:shaded vertical against ~4-8:1 in photographs). A shadowless directional
+   * light from the anti-sun side, nearly horizontal and slightly from below (the pavement), warm (brick, stone,
+   * asphalt), scaled with the sun. Faces toward the sun get nothing from it (N.L < 0). Off indoors (bounceScale).
+   */
+  readonly bounce = new THREE.DirectionalLight(0xffe6cc, 0);
+  /** strength of the bounce relative to the sun (?bounce= for A/B) */
+  bounceK = 0.45;
+  /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
+  bounceScale = 1;
   readonly sunDir = new THREE.Vector3();
   /** Twilight dome: the sky model renders black once the sun is below the horizon, but blue hour is a
    *  luminous deep-blue sky (lighter and slightly violet at the horizon, a warm glow toward the set sun).
@@ -66,7 +78,7 @@ export class Atmosphere {
     this.sky.mieCoefficient.value = 0.012;
     this.sky.mieDirectionalG.value = 0.9;
     this.sky.cloudCoverage.value = 0.25;
-    scene.add(this.sky, this.sun, this.sun.target, this.hemi, this.twilight.mesh);
+    scene.add(this.sky, this.sun, this.sun.target, this.hemi, this.bounce, this.twilight.mesh);
     scene.fog = new THREE.Fog(0x7a6a66, 250, 3800);
     this.setSun(298, 4); // NYC, late June, ~20:15 EDT
   }
@@ -146,6 +158,12 @@ export class Atmosphere {
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
     this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * day * (1 - 0.45 * golden);
+    // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
+    // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
+    const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
+    this.bounce.position.set(hx / hl, -0.12, hz / hl).multiplyScalar(1000);
+    this.bounce.color.copy(this.sun.color).lerp(C(0.95, 0.78, 0.62), 0.5);
+    this.bounce.intensity = moonUp > 0.5 ? 0 : this.bounceK * this.bounceScale * 3.1 * day * (1 - 0.45 * golden) * (0.55 + 0.45 * Math.cos(THREE.MathUtils.degToRad(Math.max(el, 0))));
     // sky / ground fill: blue skylight by day, sodium-lit city glow bouncing up at night
     // Midday fill: hazy summer skylight, less blue than a clean sky (1974 Midtown haze; refs read warm, not blue)
     lerpC(C(0.7, 0.68, 0.7), C(0.42, 0.4, 0.52), golden, this.tmp.a);
