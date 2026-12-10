@@ -20,8 +20,8 @@ import { coreFacade, stairTower } from '../vertical';
 import { towerLayout } from '../../layout';
 import * as FS from './foreshadow';
 import { buildCorwinShaft } from './corwinShaft';
-import { smokeStain } from '../../kit/wear';
-import { wallGrime, wornLane } from './pennDress';
+import { smokeStain, smokeAbove } from '../../kit/wear';
+import { wallGrime, wornLane, waterStreaks } from './pennDress';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
@@ -61,6 +61,11 @@ export function genCorwin(c: GenCtx) {
   if (k.low) { for (let row = 0; row <= 11; row++) P.pbox(k, kb, -1.27, 1.03 + row * 0.14, -0.06, 1.27, 1.05 + row * 0.14, -0.02, M.woodDark, { occlude: false }); for (let col = 0; col <= 12; col++) P.pbox(k, kb, -1.27 + col * 0.21, 1.03, -0.06, -1.25 + col * 0.21, 2.59, -0.02, M.woodDark, { occlude: false }); P.pbox(k, kb, -1.25, 1.05, -0.03, 1.25, 2.57, -0.02, M.black, { occlude: false }); for (let q = 0; q < 132; q++) if (r.chance(0.55)) r.chance(0.6); }   // Low: a slat grid (draws the High tags' rolls so every later roll, locks included, matches High) over a dark back (same read at phone scale)
   else for (let row = 0; row < 11; row++) for (let col = 0; col < 12; col++) { P.pbox(k, kb, -1.25 + col * 0.21, 1.05 + row * 0.14, -0.06, -1.06 + col * 0.21, 1.17 + row * 0.14, -0.02, M.black, { occlude: false }); if (r.chance(0.55)) P.pbox(k, kb, -1.2 + col * 0.21, 1.07 + row * 0.14, -0.065, -1.12 + col * 0.21, 1.13 + row * 0.14, -0.06, r.chance(0.6) ? tint(M.chrome, '#b08a4a') : M.paper, { occlude: false }); }
   FS.fsHighLinePrint(k, x1 - 0.03, 1.75, Math.min(cz1 - 0.4, (cz0 + cz1) / 2 + 1.75), -1, 0);   // after side.high_line: the freight-train print beside the pigeonholes
+  // v5: the counter top is scarred with cigarette burns where Manny parks them; his ashtray; the slips in the pigeonholes
+  // are where the phone messages wait (UI's phone slips read them)
+  for (let q = 0; q < (k.low ? 4 : 9); q++) { const bz = cz0 + 0.5 + ((q * 0.618) % 1) * (cz1 - cz0 - 1.0), bx = cx - 0.33 + ((q * 0.381) % 1) * 0.4; k.box(bx - 0.018, 1.0505, bz - 0.008, bx + 0.018, 1.0512, bz + 0.008, tint(M.black, '#1a120c'), { occlude: false }); }
+  k.cyl(cx - 0.3, 1.05, cz1 - 0.6, 0.06, 0.025, tint(M.glass, '#6a5a3a'), 10); k.box(cx - 0.28, 1.075, cz1 - 0.61, cx - 0.2, 1.085, cz1 - 0.59, tint(M.paper, '#e8e0d0'), { occlude: false });
+  k.marker('prop', x1 - 0.3, 1.8, (cz0 + cz1) / 2, 'message slips in the pigeonholes (UI phone slips)');
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
   k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
@@ -254,6 +259,21 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       if (kind === 1) { k.box(gx - 0.32, y0 + 1.3, Math.min(fz, fz + side * 0.015), gx + 0.32, y0 + 1.85, Math.max(fz, fz + side * 0.015), tint(M.woodDark, '#5a3a24'), { occlude: false }); k.artSlot('notice', gx, y0 + 1.575, wz + side * 0.04, 0.56, 0.47, 0, side); }
     }
     for (const q of rooms) if (q.front ? cr.chance(0.35) : cr.chance(0.25)) { const pz = q.front ? cz0 + 0.3 : cz1 - 0.3; k.box(q.door - 0.18, y0 + 0.001, pz - 0.12, q.door + 0.12, y0 + 0.03, pz + 0.12, tint(M.paper, '#d8d0b8'), { occlude: false }); if (cr.chance(0.4)) k.cyl(q.door + 0.25, y0, pz, 0.04, 0.22, tint(M.glass, '#f0f0ea'), 8); }
+    // v5: a worn runner down the middle (faded red, bare to the weave in a lane, frayed ends), a transom over every door
+    // (pebbled glass in a dark frame, the number painted on it), a smudge on the wall over each radiator where a century of
+    // shoulders and knuckles knocked for heat
+    { const rz0 = cz0 + 0.38, rz1 = cz1 - 0.38, rx0 = cx0 + 0.35, rx1 = L.x1 - 0.35, RUN = tint(M.carpetRed, '#5a2420');
+      const BRD = tint(M.carpetRed, '#8a6a3a'), up: [number, number, number] = [0, 1, 0];   // top faces only: an 8 mm runner shows no sides
+      k.quad([rx0, y0 + 0.008, rz0], [rx1 - rx0, 0, 0], [0, 0, rz1 - rz0], up, RUN);
+      for (const zb of [rz0 + 0.04, rz1 - 0.07]) k.quad([rx0, y0 + 0.0095, zb], [rx1 - rx0, 0, 0], [0, 0, 0.03], up, BRD);   // the border stripes
+      wornLane(k, rx0 + 0.2, (rz0 + rz1) / 2, rx1 - 0.2, (rz0 + rz1) / 2, 0.32, y0 + 0.0098);
+      if (!k.low) for (const ex of [rx0, rx1]) for (let q = 0; q < 5; q++) { const zq = rz0 + 0.05 + q * (rz1 - rz0 - 0.1) / 4, sg = ex === rx0 ? -1 : 1; k.box(Math.min(ex, ex + sg * 0.04), y0, zq - 0.006, Math.max(ex, ex + sg * 0.04), y0 + 0.004, zq + 0.006, tint(M.carpetRed, '#a08a6a'), { occlude: false }); }   // fringe
+      for (const q of rooms) { const wz = q.front ? cz0 : cz1, sd = q.front ? 1 : -1, fq = (x0: number, x1: number, ya: number, yb: number, d: number, m: Mat) => k.quad([sd > 0 ? x0 : x1, ya, wz + sd * d], [(x1 - x0) * sd, 0, 0], [0, yb - ya, 0], [0, 0, sd], m, { tess: 99 });   // flat faces on the wall plane
+        fq(q.door - 0.5, q.door + 0.5, y0 + 2.05, y0 + 2.48, 0.006, tint(M.woodDark, '#3a2618'));
+        fq(q.door - 0.42, q.door + 0.42, y0 + 2.12, y0 + 2.42, 0.009, tint(M.glass, q.label === '9F' ? '#e8c890' : '#b8b8a8', { e: q.label === '9F' ? 0.35 : 0.06 }));   // his is lit
+        if (!k.low) fq(q.door - 0.12, q.door + 0.12, y0 + 2.2, y0 + 2.32, 0.011, tint(M.chrome, '#c8a050')); }   // gilt numerals
+      for (const [gaps, wz, side] of [[front, cz0, 1], [backG, cz1, -1]] as [[number, number][], number, number][]) gaps.forEach(([g0, g1], i) => { if ((i + (side < 0 ? front.length : 0)) % 6 === 0) smokeAbove(k, (g0 + g1) / 2, wz, 0, side, y0 + 0.65, y0 + 1.5, 0.7); });
+    }
     k.box(dx0 + 0.18, y0 + 2.18, cz1 - 0.08, dx0 + 0.72, y0 + 2.38, cz1 - 0.02, tint(M.steel, '#3a3a36'), { occlude: false });
     k.box(dx0 + 0.21, y0 + 2.21, cz1 - 0.085, dx0 + 0.69, y0 + 2.35, cz1 - 0.08, tint(M.bulb, '#ff3020', { e: 2.6 }), { occlude: false });
     k.light(dx0 + 0.45, y0 + 2.1, cz1 - 0.35, [1.0, 0.22, 0.16], 0.55, 'neon');
@@ -331,6 +351,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       const ops = q.front ? { z1: [{ ...roomOps, s0: q.rc[2] - (q.door + 0.45), s1: q.rc[2] - (q.door - 0.45) }], ...(atFacade ? { z0: [win] } : {}) } : { z0: [roomOps], z1: [{ s0: (q.rc[2] - q.rc[0]) - 2.0, s1: (q.rc[2] - q.rc[0]) - 1.0, y0: win.y0, y1: win.y1 }] };
       k.room(q.rc[0], q.rc[1], q.rc[2], q.rc[3], y0, y0 + H, { floor: tint(M.planksWorn, '#4a3424'), wall: r.pick([NICOTINE, tint(M.wallpaper, '#9a8460'), tint(M.plasterGreen, '#8a9070')]), ceiling: M.ceilingPlaster }, ops);
       if (atFacade) { k.portalRect(rcell, -1, q.rc[0] + win.s0, q.rc[1], q.rc[0] + win.s1, q.rc[1], win.y0, win.y1); k.box(q.rc[0] + win.s0, win.y0, q.rc[1] - 0.02, q.rc[0] + win.s1, win.y1, q.rc[1] - 0.01, M.glass, { glass: true, occlude: false }); }
+      if (!q.front) { const wx0 = q.rc[2] - 2.0, wx1 = q.rc[2] - 1.0; k.portalRect(rcell, -1, wx0, q.rc[3], wx1, q.rc[3], win.y0, win.y1); k.box(wx0, win.y0, q.rc[3] + 0.01, wx1, win.y1, q.rc[3] + 0.02, M.glass, { glass: true, occlude: false }); }   // v5: the airshaft window carries daylight, the night glow and the sun patch
       story!.dress(k, q.rc, y0, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, sill: win.y0, wall: 'z0' } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, sill: win.y0, wall: 'z1' });
       sroDress(k, q.rc, y0, H, q.front ? (atFacade ? { x0: q.rc[0] + win.s0, x1: q.rc[0] + win.s1, top: win.y1, z: q.rc[1], nz: 1 } : undefined) : { x0: q.rc[2] - 2.0, x1: q.rc[2] - 1.0, top: win.y1, z: q.rc[3], nz: -1 }, q.front ? { z: q.rc[3], x: q.door } : { z: q.rc[1], x: q.door });
     }
@@ -409,7 +430,13 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */
 function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) {
   const [x0, z0, x1, z1] = rc;
-  k.at(y0, () => P.bed(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, Math.min(1.95, z1 - z0 - 1.3), tint(M.fabricOlive, '#5a5a3a')));
+  const bedL = Math.min(1.95, z1 - z0 - 1.3), CHEN = tint(M.fabricOlive, '#d9cfb6');   // v5: a cream chenille spread (the army blanket under it)
+  k.at(y0, () => P.bed(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, bedL, CHEN));
+  // the spread hangs over both long sides and sags into the middle of the mattress (a shallow trough where he sleeps)
+  for (const sx of [-1, 1]) k.box(x0 + 0.55 + sx * 0.462 - 0.006, y0 + 0.3, z0 + 0.75, x0 + 0.55 + sx * 0.462 + 0.006, y0 + 0.557, z0 + 0.25 + bedL - 0.02, CHEN, { occlude: false });
+  k.box(x0 + 0.088, y0 + 0.552, z0 + 0.75, x0 + 1.012, y0 + 0.557, z0 + 0.25 + bedL - 0.02, CHEN, { occlude: false });   // the spread over the whole top
+  k.box(x0 + 0.3, y0 + 0.5575, z0 + 1.1, x0 + 0.8, y0 + 0.559, z0 + 0.25 + bedL - 0.4, tint(M.fabricOlive, '#cabfa4'), { occlude: false });   // the trough, a shade darker
+  if (!k.low) for (let q = 0; q < 14; q++) k.box(x0 + 0.08 + (q % 2) * 0.935, y0 + 0.27, z0 + 0.8 + Math.floor(q / 2) * ((bedL - 0.6) / 7), x0 + 0.085 + (q % 2) * 0.935, y0 + 0.31, z0 + 0.82 + Math.floor(q / 2) * ((bedL - 0.6) / 7), CHEN, { occlude: false });   // the fringe tufts
   k.at(y0, () => SG.turnDown(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, 0.5, '#e4dfcc'));   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
@@ -432,15 +459,38 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
     // the Corwin's own broken vertical neon (HOT  CO WIN) just outside: red, blinking all night (content/homes.json)
     if (win.wall === 'z0') k.light((win.x0 + win.x1) / 2 + 0.6, win.sill + 1.0, zw - dir * 0.6, [1, 0.22, 0.15], 0.9, 'neon', 2);
     const tz = zw + dir * 0.37; k.box(ax0 + 0.1, win.sill + 0.25, Math.min(tz, tz + dir * 0.03), ax1 - 0.1, win.sill + 0.37, Math.max(tz, tz + dir * 0.03), tint(M.fabricRust, '#c9a24a'), { occlude: false }); // the towel
+    // v5: the roller shade half drawn, its pull ring; the radiator under the sill with paint flaking off onto the boards;
+    // the hotel sign's red neon and the city's glow spilling in at night (from outside the window, through it)
+    const wTop = win.sill + 1.25, sz = zw + dir * 0.05, mid = win.sill + 0.62;
+    k.box(win.x0 - 0.05, wTop, Math.min(sz, sz + dir * 0.05), win.x1 + 0.05, wTop + 0.06, Math.max(sz, sz + dir * 0.05), tint(M.paper, '#e4dcc4'), { occlude: false });
+    k.box(win.x0 - 0.03, mid, Math.min(sz, sz + dir * 0.004), win.x1 + 0.03, wTop, Math.max(sz, sz + dir * 0.004), tint(M.paper, '#e8dcb8', { e: 0.12 }), { occlude: false });
+    k.cyl((win.x0 + win.x1) / 2, mid - 0.12, sz + dir * 0.003, 0.012, 0.12, tint(M.chrome, '#a08a5a'), 5);
+    if (win.sill - y0 > 0.8) { const rl = Math.min(0.8, win.x1 - win.x0); k.at(y0, () => P.radiator(k, { x: (win.x0 + win.x1) / 2 + rl / 2, z: zw + dir * 0.03, yaw: dir > 0 ? 0 : Math.PI }, rl));
+      for (let q = 0; q < 6; q++) k.box((win.x0 + win.x1) / 2 - 0.35 + q * 0.13, y0 + 0.001, zw + dir * (0.28 + (q % 3) * 0.05), (win.x0 + win.x1) / 2 - 0.33 + q * 0.13, y0 + 0.003, zw + dir * (0.3 + (q % 3) * 0.05), tint(M.enamelCream, '#e0d8c0'), { occlude: false }); }   // paint chips
+    k.light((win.x0 + win.x1) / 2 - 0.4, win.sill + 1.4, zw - dir * 0.9, [1, 0.24, 0.16], 0.8, 'neon', 2);   // the CORWIN sign's red, blinking
+    k.light((win.x0 + win.x1) / 2, win.sill + 1.0, zw - dir * 1.4, [0.55, 0.62, 0.85], 0.35, 'bulb');        // the city's sodium-and-sky glow down the shaft
   }
-  // shelf: Carmen's tupperware (washed, never returned), hot plate and one pan
-  k.box(x1 - 0.9, y0 + 0.9, z0 + 0.05, x1 - 0.05, y0 + 0.93, z0 + 0.4, M.woodDark);
-  k.box(x1 - 0.8, y0 + 0.93, z0 + 0.1, x1 - 0.55, y0 + 1.0, z0 + 0.3, tint(M.enamelWhite, '#d8d0b0'));
-  k.box(x1 - 0.45, y0 + 0.93, z0 + 0.1, x1 - 0.15, y0 + 0.99, z0 + 0.35, M.black);
-  k.cyl(x1 - 0.3, y0 + 0.99, z0 + 0.22, 0.11, 0.05, M.steel, 10);
+  // v5: wallpaper seams down the long walls, a brown water stain spreading from the ceiling corner over the window
+  for (const [wx, nx] of [[x0, 1], [x1, -1]] as [number, number][]) for (let z = z0 + 0.4; z < z1 - 0.2; z += 0.53) k.quad([wx + nx * 0.002, y0 + 1.1, z], [0, 1.8, 0], [0, 0, 0.0025 * nx], [nx, 0, 0], tint(M.wallpaper, '#a89a78'), { tess: 99 });
+  waterStreaks(k, x1, -1, z1 - 1.2, z1 - 0.3, y0 + 2.95, k.low ? 1 : 2);
+  smokeStain(k, x1, z1 - 1.6, x1, z1, -1, 0, y0 + 2.3, y0 + 3.0);
+  // v5: a scarred dresser (it was a shelf): Carmen's tupperware (washed, never returned), the hot plate, the percolator,
+  // a fringed lamp on the corner
+  const DW = tint(M.woodDark, '#4a3020'), dy = y0 + 0.85;
+  k.box(x1 - 0.95, y0, z0 + 0.05, x1 - 0.05, dy, z0 + 0.5, DW, { collide: 'cover' });
+  for (let q = 0; q < 3; q++) { const ya = y0 + 0.08 + q * 0.25; k.box(x1 - 0.92, ya, z0 + 0.5, x1 - 0.08, ya + 0.22, z0 + 0.515, tint(M.woodDark, q === 1 ? '#5a3a24' : '#523422'), { occlude: false }); if (!k.low) for (const kx of [-0.25, 0.25]) k.cyl(x1 - 0.5 + kx, ya + 0.1, z0 + 0.52, 0.015, 0.02, tint(M.chrome, '#a08a5a'), 6); }
+  k.box(x1 - 0.85, dy, z0 + 0.1, x1 - 0.6, dy + 0.07, z0 + 0.3, tint(M.enamelWhite, '#d8d0b0'));
+  k.box(x1 - 0.5, dy, z0 + 0.1, x1 - 0.2, dy + 0.06, z0 + 0.35, M.black);   // the hot plate
+  k.cyl(x1 - 0.35, dy + 0.06, z0 + 0.22, 0.09, 0.006, tint(M.paintRed, '#6a2a1a'), 10);   // its coil
+  k.cyl(x1 - 0.13, dy, z0 + 0.42, 0.06, 0.24, tint(M.chrome, '#c0c0b8'), 10, { r1: 0.05 });   // the percolator
+  k.cyl(x1 - 0.13, dy + 0.24, z0 + 0.42, 0.02, 0.04, tint(M.glass, '#c8a060'), 6);
+  k.box(x1 - 0.21, dy + 0.06, z0 + 0.41, x1 - 0.19, dy + 0.2, z0 + 0.43, M.black, { occlude: false });
+  { const lx = x1 - 0.85, lz = z0 + 0.4; k.cyl(lx, dy, lz, 0.06, 0.03, tint(M.chrome, '#a08a5a'), 8); k.cyl(lx, dy + 0.03, lz, 0.012, 0.3, tint(M.chrome, '#a08a5a'), 5);
+    k.cyl(lx, dy + 0.3, lz, 0.13, 0.16, tint(M.fabricRust, '#c89a60', { e: 0.25 }), 10, { r1: 0.08, top: false }); k.cyl(lx, dy + 0.27, lz, 0.135, 0.03, tint(M.fabricRust, '#8a5a30'), 10, { top: false });   // the shade and its fringe
+    k.light(lx, dy + 0.36, lz, [1.0, 0.72, 0.42], 0.55, 'bulb'); }
   k.marker('bed', x0 + 1.0, y0 + 0.55, z0 + 1.2, "Teddy's bed (save / sleep)");
   k.marker('wardrobe', x1 - 0.4, y0, z0 + 1.2, 'nail and hanger rail');
-  k.marker('prop', x1 - 0.3, y0 + 1.0, z0 + 0.22, 'hot plate (food)');
+  k.marker('prop', x1 - 0.35, dy + 0.07, z0 + 0.22, 'hot plate (food)');
   k.marker('spawn', (x0 + x1) / 2, y0, z1 - 0.6, 'home: Corwin 9F');
 }
 export type { Mat };
