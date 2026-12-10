@@ -291,6 +291,11 @@ async function main() {
     scene.add(traffic.object);
     const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400);
     scene.add(pr.object); parked = pr;
+    // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
+    // before the promotion shows it; without post-processing the plain compile is the frame's context
+    (pr as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = (o) => { let fx: PostFX | null = null; try { fx = postfx; } catch { /* declared further down main() */ } return fx
+      ? fx.compileForFrame(renderer, o, camera, scene)
+      : (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); };
     // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
     try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
     if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);

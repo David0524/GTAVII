@@ -93,6 +93,22 @@ export class PostFX {
     this.build(q.bloom, q.halation);
   }
 
+  /** Vehicles 23(b): compile `object` for the scene pass's own render context (its target, MRT and context node), so the
+   *  NodeBuilderState cache key matches the frame's and the first real draw finds the programs built. three's
+   *  compileAsync takes the renderer's target/MRT synchronously when called, so they are set, the compile started and the
+   *  renderer restored in one synchronous block (nothing is held across an await: the itemThumb lesson, 9.3). */
+  compileForFrame(renderer: THREE.WebGPURenderer, object: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene): Promise<void> {
+    const sp = this.scenePass, r = renderer as unknown as { contextNode: unknown; getMRT(): unknown; setMRT(m: unknown): void; compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> };
+    const rt = renderer.getRenderTarget(), m = r.getMRT(), ctx = r.contextNode;
+    let p: Promise<void>;
+    try {
+      renderer.setRenderTarget(sp.renderTarget); r.setMRT(sp._mrt ?? null);
+      if (sp.contextNode) r.contextNode = sp._getContextNode ? sp._getContextNode(renderer) : sp.contextNode;
+      p = r.compileAsync(object, camera, scene);
+    } finally { renderer.setRenderTarget(rt); r.setMRT(m); r.contextNode = ctx; }
+    return p.catch(() => undefined);
+  }
+
   /** Bench/ladder: switch Ultra's GTAO or TRAA. GTAO off drops the pre-pass and the AO pass from the frame; TRAA off
    *  falls back to FXAA (and the camera jitter goes with the pipeline). Rebuilds the graph. */
   setUltraPasses(p: { ao?: boolean; traa?: boolean; aoSamples?: number }) {

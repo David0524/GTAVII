@@ -1131,3 +1131,14 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
     1. PERF's walk and drive runs with it on show no promotion hitch over the walk budget.
     2. The first promotions no longer land on visible frames. Either one merged static car per parked model is built behind the arrival veil (the warm pass now only runs behind the title or veil, e6d157a4), or the node build is sliced.
   - Vehicles also needs to honour `ctx.signal` in its warm provider (d4df692f).
+
+## 2026-12-10 (15:40): 9.3 checks, 9.4 hooks, merges
+
+- **NaN computeBoundingBox (gameplay fh17/fh18): NOT REPRODUCED** on the 9.3 candidates ea506fa5 or 09932958 (new game → skip → in play; zero page or console errors). Gameplay's probe saw it once, transiently, on c9756321, with no NaN geometry under `scene` afterwards. Gameplay is widening its probe.
+- **09932958 as 9.3: safe as-is.** The exteriors code it merges is not imported at runtime, so the Flatiron exterior waits for 9.4's hook.
+- **Exteriors hero-block hook: SHIPPED** (9bc69f4a). `world.heroes.heroIds` and `onHeroesChanged`; `?heroes=0` turns it off. The board for all tiers is in `shots/engine/heroes_<board>.jpg` (tools/dev/heroCheck.ts).
+- **U1 benchmark hook: SHIPPED** (9bc69f4a). `host.benchmark.start(sel?)` and `.state()` → BenchView.
+- **High sun-disc glare: SHIPPED** (9bc69f4a). Overcast dims sun and bounce, lifts the hemisphere, and hides the sky and HDRI sun disc. It eases over 3 s.
+- **Door steer on "Go in": SHIPPED** (4cec21ac + 9bc69f4a). `bindDoors.open(id)` → `interiors.openDoor` → `PlayerController.guideTo` through the opening. The stick takes over at once; a shut door ends the walk within 0.8 s.
+- **Merged:** characters e0004ccc (knot, collar points), vehicles 50c63106 (parked LOD0 staging).
+- **Vehicles `precompile(object)` hook:** next.
