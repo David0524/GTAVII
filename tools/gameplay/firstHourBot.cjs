@@ -386,7 +386,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
         if (!best || d < best.d) best = { id: b.id, stand: [sx, sz], d, from, to, label: b.stops[to].label, fromY: b.stops[from].y, toY: b.stops[to].y, n: b.stops.length }; }
       return best; }, [y, label]);
-    if (!bank) return { ok: false, notes: `no elevator bank${label != null ? ` with a stop '${label}'` : ''} in this interior` };
+    if (!bank) { const seen = await ev(() => { const T = window.__T74, P = T.player.pos; let ins = null; try { ins = T.interiors?.inside?.(P.x, P.y + 1, P.z)?.interiorId ?? null; } catch {} return { at: [+P.x.toFixed(1), +P.y.toFixed(1), +P.z.toFixed(1)], inside: ins, banks: (T.elevators?.d?.banks?.() ?? []).map((b) => ({ id: b.id, stops: b.stops.map((s) => String(s.label)) })) }; });
+      return { ok: false, notes: `no elevator bank${label != null ? ` with a stop '${label}'` : ''} in this interior (${JSON.stringify(seen)})` }; }
     if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
     const g = await goTo(bank.stand, 0.6, 60, null);
     let prompt = null;
