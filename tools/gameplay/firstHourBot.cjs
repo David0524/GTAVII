@@ -616,7 +616,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
                 const rap = T.physics?.castRay ? (() => { try { return T.physics.castRay([P.x, P.y + 1, P.z], dir, 2.5); } catch (e) { return String(e).slice(0, 60); } })() : 'no physics ray on __T74';
                 return { at: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], door: d, toDoorM: +L.toFixed(2), gameplayRay: hits, physicsRay: rap }; }, door);
               const moved = track.length > 1 ? +Math.hypot(track.at(-1)[0] - track[0][0], track.at(-1)[2] - track[0][2]).toFixed(2) : null;
-              return { ...ahead, pushedForwardFor: '2.5 s', movedM: moved, track };
+              const doorState = await ev((ref) => { try { return window.__T74.interiors?.doorState?.(ref) ?? 'no doorState on this build'; } catch (e) { return String(e).slice(0, 80); } }, o.ref ?? 'interior.corwin_lobby');
+              return { ...ahead, doorState, pushedForwardFor: '2.5 s', movedM: moved, track };
             })();
             notes += `; stall ${JSON.stringify(stall)}`;
             try { fs.writeFileSync(path.join(OUT, `door_stall_${o.idx}.json`), JSON.stringify(stall, null, 1)); } catch {}
