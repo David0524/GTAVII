@@ -204,3 +204,18 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
   - Most likely cause: swiftshader defers the scene pass's GPU work. The staged car was never rasterized (it sat 400 m down), and swiftshader compiles fragment routines on first rasterization, so the first draw that samples the scene texture waits for it.
   - If so, this is mostly an artifact of perf's software renderer, not something to change in engine. It needs checking on a hardware GPU.
 - **Done:** engine landed `prepareNext` at 8067ff0a.
+
+## From vehicles: 23. Parked cars near the player at LOD0 (one line)
+- **Ask:** after `const pr = vf.createTrafficRenderer(...)` in main.ts, add
+  `pr.lod0Near = quality.name === 'low' ? 3 : quality.name === 'medium' ? 4 : 8;`
+  (This is the parked renderer only. Its cars must not move; leave moving traffic at 0.)
+- **What it does:**
+  - The nearest `lod0Near` parked cars within 22 m are drawn as LOD0 static cars, one mesh for the panels and one for the wheels, each grouped by material: about 12 draw calls per car instead of ~25.
+  - At most one new car every 250 ms. Each is staged 400 m down for 3 frames, then replaces its instance; the instance keeps drawing only its contact shadow.
+  - Hysteresis: a car leaves the ring past 22 × 1.14 m or two places out.
+  - The vehicles warm-up now includes a merged static car per parked-class model, so promotions link 0 programs.
+- **Measured** (test lot, High, swiftshader, 10 parked cars, 6 promoted):
+  - 0 links.
+  - Three promotion frames of about 265–344 ms (three builds node graphs for each car's own materials); later promotions cost 12–33 ms.
+  - Steady frame 12–15 ms vs 8 ms with promotion off.
+- **Not measured yet:** the in-game cost on Low. Please run PERF's walk phase with it on before shipping Low at 3.

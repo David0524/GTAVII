@@ -209,6 +209,16 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
           if (HERO_WARM.includes(m.id)) heroes.push({ c, p: c.prefetchHero().then(() => true, () => false) });
         } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
       });
+      // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
+      // targets, see-through glass); one per model the parked classes resolve to, both paints
+      const statics: ReturnType<typeof createStaticCar>[] = [], staticIds = new Set<string>();
+      for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
+        try { staticIds.add(this.resolve(vc, k).modelId); } catch { /* class not on this roster */ }
+      }
+      [...staticIds].forEach((id, i) => {
+        const m = MODEL_BY_ID.get(id); if (!m) return;
+        try { statics.push(createStaticCar(room, id, { x: 50 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: warmVariant(m, i), quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+      });
       BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
       // one car with every damage look on (smashed glass, lamps, shards, scuffs, holes, smoke)
       const hurt = cars[0];
@@ -277,6 +287,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         // them (releaseAsset); anything left in the room (shard pools, effect sprites) loses its render objects too
         for (const c of cars) c.dispose();
         for (const b of bikes) b.dispose();
+        for (const sc of statics) sc.dispose();
         room.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
         releaseIdleAssets();
         room.removeFromParent();
