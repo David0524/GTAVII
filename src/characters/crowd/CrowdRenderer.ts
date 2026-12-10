@@ -187,6 +187,7 @@ export class CrowdRenderer {
   private animsReady = false;
   private workerFailed = false;
   private tplInFlight = 0;
+  private warmMeshes: THREE.Mesh[] = [];
   private tplSent = new Map<number, number>();
   private nearPool = new Map<number, Character>();
   private heads: HeadLibrary | null = null;
@@ -237,6 +238,20 @@ export class CrowdRenderer {
     this.atlas.minFilter = this.atlas.magFilter = THREE.NearestFilter;
     this.material = crowdMaterial(this.atlas);
     this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
+    // warm-up stand-ins: one degenerate triangle per crowd material, with a template's exact vertex layout, so the engine's
+    // compileAsync / warmupShadows link both programs (and the mid one's shadow variant) at title. Before, they linked at the
+    // crowd's first draw: 2 x 1.7 s main-thread stalls in perf's High intro trace. Removed when the first template lands
+    for (const far of [false, true]) {
+      const geo = new THREE.InstancedBufferGeometry(), v = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);
+      for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2], ['uv1', 3], ['cA', 3], ['cB', 3], ['m0', 4], ['m1', 4], ['slot', 1], ['cj', 4], ['cw', 4]] as [string, number][]) geo.setAttribute(name, v(n));
+      geo.setIndex(new THREE.BufferAttribute(Uint16Array.from([0, 1, 2]), 1));
+      packVertexBuffers(geo);
+      for (const n of ['iA', 'iB', 'iC', 'iD']) geo.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
+      geo.instanceCount = 1;
+      const m = new THREE.Mesh(geo, far ? this.materialFar : this.material);
+      m.frustumCulled = false; m.castShadow = !far; m.name = far ? 'crowdWarmFar' : 'crowdWarm';
+      this.warmMeshes.push(m); this.object.add(m);
+    }
     // template plan: families by share, varied sex/age, adults only
     let n = 0;
     const byFam: number[][] = FAMILIES.map((f) => Array.from({ length: Math.max(1, Math.round(this.q.templates * f.share)) }, () => n++));
@@ -355,6 +370,7 @@ export class CrowdRenderer {
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
     this.stats.templatesReady = this.templates.filter(Boolean).length;
     this.poolDoneAt = -1;
+    if (this.warmMeshes.length) { for (const m of this.warmMeshes) { this.object.remove(m); m.geometry.dispose(); } this.warmMeshes = []; }
     this.flushReady();
   }
 
