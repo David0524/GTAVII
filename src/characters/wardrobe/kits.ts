@@ -10,7 +10,7 @@ import { lin } from '../build/garments';
 
 export interface KitChoice { id: string; keep: number[]; style: GarmentStyle }
 /** every kit the crowd may use (the factory preloads their geometry) */
-export const CROWD_KITS = ['mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks', 'mh_women_jacket_skirt', 'mh_women_knit_jacket_skirt'];
+export const CROWD_KITS = ['mh_uniform_patrol', 'mh_nick_suit', 'mh_teddy_suit', 'mh_teddy_sportcoat', 'mh_teddy_shirtsleeves', 'mh_delphine_dress', 'mh_delphine_coat', 'mh_delphine_suit', 'mh_women_top_slacks', 'mh_women_top_skirt', 'mh_women_knit_slacks', 'mh_women_jacket_skirt', 'mh_women_knit_jacket_skirt'];
 
 /**
  * Uniform kits (docs/plans/characters_uniform_kits.md, police and guard first): the shirt-and-trousers kits (CC0 Toigo /
@@ -26,8 +26,10 @@ export function uniformKit(o: Outfit, sex: number): KitChoice | null {
   // (the kits we have are wrong for a uniform: the men's shirtsleeves kit is a short-sleeved henley, no collar or tie, so
   // the uniform read went; tried on the guard and desk sergeant, 2026-12-10). None until a collared shirt-and-tie kit passes
   // the licence gate; ?uniformkit=<id> tries one
+  // the patrol kit (mh_uniform_patrol: Elvaerwyn's shirt with tie, CC-BY, + Toigo's suit trousers, CC0): collar, breast
+  // pockets, tie, tucked; tinted per slot (shirt, trousers, tie). Women keep our pieces until a collared blouse kit exists
   const want = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('uniformkit') : null;
-  return want && sex >= 0.5 ? { id: want, keep: [], style: { flare: 0.003 } } : null;
+  return sex >= 0.5 ? { id: want ?? 'mh_uniform_patrol', keep: [], style: { flare: 0.003 } } : null;
 }
 
 export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
