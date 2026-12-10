@@ -59,10 +59,6 @@ export interface CharacterFactory {
    * compile them (renderer.compileAsync) before they first appear. Resolves to a disposer.
    */
   warmup(group: THREE.Object3D): Promise<() => void>;
-  /** After warmup() (its group in `scene`): renders the scene once into a 1x1 target with a temporary shadow-casting light,
-   *  so the characters' shadow/depth pipelines link at title instead of at first sight (compileAsync builds only the colour
-   *  pass). Restores the renderer's target. */
-  warmupShadows(renderer: THREE.WebGPURenderer, scene: THREE.Object3D, camera: THREE.Camera): Promise<void>;
   /** Rocketbox head library (null on Low). */
   readonly heads: HeadLibrary | null;
 }
@@ -212,18 +208,6 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };
-    },
-    async warmupShadows(renderer, scene, camera) {
-      const light = new THREE.DirectionalLight(0xffffff, 0.001);
-      light.castShadow = true; light.shadow.mapSize.set(64, 64);
-      light.position.set(5, 10, 5); light.target.position.set(0, 0, 0);
-      scene.add(light, light.target);
-      const rt = new THREE.RenderTarget(1, 1), prev = renderer.getRenderTarget();
-      try {
-        renderer.setRenderTarget(rt);
-        await (renderer as unknown as { renderAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void> }).renderAsync?.(scene, camera) ?? renderer.render(scene, camera);
-      } catch (err) { console.warn('characters: warmupShadows', err); }
-      finally { renderer.setRenderTarget(prev); scene.remove(light, light.target); light.dispose(); rt.dispose(); }
     },
     loadAmbientClips() {
       ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })

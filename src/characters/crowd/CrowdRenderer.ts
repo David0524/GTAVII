@@ -239,7 +239,7 @@ export class CrowdRenderer {
     this.material = crowdMaterial(this.atlas);
     this.materialFar = crowdMaterial(this.atlas, { far: !(typeof location !== 'undefined' && location.search.includes('farblend')) });
     // warm-up stand-ins: one degenerate triangle per crowd material, with a template's exact vertex layout, so the engine's
-    // compileAsync / warmupShadows link both programs (and the mid one's shadow variant) at title. Before, they linked at the
+    // warm pass (src/render/warmup.ts) links both programs (and the mid one's shadow variant) at title. Before, they linked at the
     // crowd's first draw: 2 x 1.7 s main-thread stalls in perf's High intro trace. Removed when the first template lands
     for (const far of [false, true]) {
       const geo = new THREE.InstancedBufferGeometry(), v = (n: number) => new THREE.BufferAttribute(new Float32Array(3 * n), n);

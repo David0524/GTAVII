@@ -135,7 +135,8 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       // nipples and pectoral edges printed through a shirt (the guard, the nurse: oversight's LOD 0 occupants), so there the
       // front of the chest may be shaved by up to CHEST_SHAVE: cloth spans them; the skin under it is culled
       const front = ctx.lod === 0 && F.part[k] === PART.torso && Math.abs(F.az[k]) < 1.1 && P[k * 3 + 1] > y.waist + 0.08 && P[k * 3 + 1] < y.chest + 0.08;
-      const out = front ? Math.max(-CHEST_SHAVE, d) : Math.max(0, d);
+      // shoulder caps (LOD 0) may also come in: the drape only ever moved cloth out, which keeps a convex deltoid (padded armour)
+      const out = front ? Math.max(-CHEST_SHAVE, d) : armCap(k) ? Math.max(-SHOULDER_SHAVE, d) : Math.max(0, d);
       if (DRAPE_DBG) { DRAPE_DBG.n++; if (front) { DRAPE_DBG.f++; DRAPE_DBG.minD = Math.min(DRAPE_DBG.minD, d); } }
       sm.set(k, [P[k * 3] + Nb[k * 3] * out, P[k * 3 + 1] + Nb[k * 3 + 1] * out, P[k * 3 + 2] + Nb[k * 3 + 2] * out]);
     }
@@ -689,6 +690,8 @@ const DRAPE_N = !(typeof location !== 'undefined' && location.search.includes('d
  *  size away (at 40 a nipple survived under a shirt) */
 const DRAPE_IT0 = typeof location !== 'undefined' && location.search.includes('drapeit=') ? +new URLSearchParams(location.search).get('drapeit')! : 120;
 const DRAPE_DBG = typeof location !== 'undefined' && location.search.includes('drapedbg') ? { n: 0, f: 0, minD: 0 } : null;
+/** ?shouldershave= mm: how far the LOD 0 drape may bring the shoulder caps in */
+const SHOULDER_SHAVE = (typeof location !== 'undefined' && location.search.includes('shouldershave=') ? +new URLSearchParams(location.search).get('shouldershave')! : 12) / 1000;
 const SHOULDER_DRAPE = !(typeof location !== 'undefined' && location.search.includes('shoulderdrape0'));
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;

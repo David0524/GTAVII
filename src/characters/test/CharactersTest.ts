@@ -333,11 +333,11 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
     for (const id of ids) { const c = factory.spawn(world, { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} }); chars.push(c); }
   } else if (scene === 'warmup') {
-    // the factory's warm-up, as the engine runs it at title: report how long warmup(), compileAsync and warmupShadows take
+    // the factory's warm-up, as the engine runs it at title: report how long warmup(), and compileAsync take
     const g = new THREE.Group(); world.add(g);
     const t0 = performance.now(); const done = await factory.warmup(g); const t1 = performance.now();
     await testRenderer.compileAsync?.(world, camera); const t2 = performance.now();
-    await factory.warmupShadows(testRenderer, world, camera); const t3 = performance.now();
+    const t3 = performance.now(); // (shadow variants: the engine's warm pass draws with the real sun and cascades)
     let meshes = 0; g.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
     report.warmup = { spawnMs: Math.round(t1 - t0), compileMs: Math.round(t2 - t1), shadowMs: Math.round(t3 - t2), meshes };
     done();
