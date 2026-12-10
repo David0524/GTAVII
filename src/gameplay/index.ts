@@ -312,6 +312,7 @@ export class Gameplay {
     // the city's street furniture (request 6), when the content loader found it: bound on the first update
     if ((c as any).archetypes && typeof (c as any).archetypes === 'object') this.loadArchetypeCombat((c as any).archetypes);
     if ((c as any).pocketbook) this.loadPocketbook((c as any).pocketbook);
+    if ((c as any).castNames) this.phoneDir.castNames = (c as any).castNames;
     if ((c as any).phone) this.loadPhone((c as any).phone);
     if ((c as any).callScripts) this.loadCallScripts((c as any).callScripts);
     const furn = (c as any).furniture; this.pendingFurniture = Array.isArray(furn) ? furn : Array.isArray(furn?.items) ? furn.items : null;
