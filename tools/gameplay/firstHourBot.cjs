@@ -526,7 +526,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const before = await mayhew();
       await ev(() => window.__T74.missions.fail('bot test: forced fail (BOT_SCENARIO m1fail)'));
       await sleep(2500);
-      const carry = await ev(() => { const b = document.querySelector('.rl-go'); if (b) { b.click(); return b.textContent.trim(); } return null; });
+      const carry = await ev(() => { const b = document.querySelector('.mc-go') ?? document.querySelector('.rl-go'); if (b) { b.click(); return b.textContent.trim(); } const card = document.querySelector('.mc-btns'); return card ? `(card buttons: ${[...card.querySelectorAll('button')].map((x) => x.textContent.trim()).join('|')})` : null; });
       const linesBefore = await ev(() => (window.__lines ?? []).length);
       const samples = [];
       for (let k = 0; k < 6; k++) { await sleep(2000); samples.push(await mayhew()); }
