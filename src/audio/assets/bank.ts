@@ -94,8 +94,6 @@ export class AssetBank {
     return new Promise((res, rej) => { this.pending.set(id, (r) => { if (r.data) { this.stats.bakeMs += r.ms ?? 0; res(r.data); } else rej(new Error(r.error)); }); this.worker!.postMessage({ id, family, seed, sr }); });
   }
 
-  private decoders = new Map<number, BaseAudioContext>();
-  private decoderAt(sr: number): BaseAudioContext | null { if (typeof OfflineAudioContext === 'undefined') return null; let d = this.decoders.get(sr); if (!d) { try { d = new OfflineAudioContext(1, 1, sr); } catch { return null; } this.decoders.set(sr, d); } return d; }
   /** At most LOAD_CONCURRENCY families fetching/decoding/baking at once: their transients don't pile up. */
   private slots = 0; private waiters: (() => void)[] = [];
   private async loadFamily(family: string, group: string): Promise<void> {
@@ -112,12 +110,10 @@ export class AssetBank {
           const url = this.baseUrl + (this.codec === 'opus' ? v.opus : v.aac);
           const r = await fetch(url); if (!r.ok) throw new Error(`${r.status}`);
           const ab = await r.arrayBuffer(); this.stats.downloadedBytes += ab.byteLength;
-          // Recordings decode straight at the rate they're kept at (a 16-32 kHz OfflineAudioContext), not at the context's
-          // 48 kHz and then resampled: audio-memory-check found decode/bake transients, not held buffers, drove the
-          // renderer's growth while warming a district (+112 MB for 33 MB held).
-          const rate = recRate(family, (m as { kind?: string }).kind), dc = rate ? this.decoderAt(rate) : null, spare = dc ? ab.slice(0) : null;
-          const dec = dc ? await dc.decodeAudioData(ab).catch(() => this.ctx.decodeAudioData(spare!)) : await this.ctx.decodeAudioData(ab);
-          buffers.push(await downsample(dec, rate)); streamed = true;
+          // Decoded at the context's rate, then resampled. (Decoding straight at the kept rate in a 24/32 kHz context
+          // saved ~11 MB of warm-up transients but changed the level of some recordings: puddle -1.8 dB re its
+          // synthesis match, realism-check H. Not worth it.)
+          const dec = await this.ctx.decodeAudioData(ab); buffers.push(await downsample(dec, recRate(family, (m as { kind?: string }).kind))); streamed = true;
         } catch (e) {
           // Opus decode can fail on older Safari even when canPlayType is optimistic: fall back to AAC once.
           if (this.codec === 'opus') { this.codec = 'aac'; this.stats.codec = 'aac (fallback)'; this.stats.failures.push(`${family}: opus ${e}`); return this.loadFamilyNow(family, group); }

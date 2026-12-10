@@ -1300,7 +1300,7 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 **Cuts, none audible:**
 1. **No HRTF database on Low.** Low has `hrtf: 0`, but prewarm made an HRTF panner anyway and the HRTF latency was measured anyway. The database is about 46 MB of malloc and buffer partition held for the page's life. Now skipped where no HRTF voice can play.
 2. **Workers retire after 15 s idle.** The bake worker and the bank-pack worker are each a V8 isolate. They come back on the next job. Worker isolates went from 13.4 to 4.6 MB.
-3. **Recordings decode at the rate they're kept at.** A 24/32 kHz OfflineAudioContext replaces decoding at 48 kHz and resampling. At most 3 families load at once, so decode and bake transients don't pile up while warming a district: warm-up went +112 → +58 MB of renderer.
+3. **At most 3 families load at once**, so decode and bake transients don't pile up while warming a district. Warm-up went from +112 to +58 MB of renderer, together with 1 and 2. Decoding recordings straight at their kept rate was tried and reverted: it saved about 11 MB but moved the puddle recording 1.8 dB off its synthesis match (realism-check H).
 4. **Sample rates stay as they are.** HF=1 shows 62 families at ≥ 32 kHz. Only 0.8 MB of them have nothing above 12 kHz (< −45 dB): guns, steps, glass, UI and paper all use the band.
 
 ## Known issues / next
