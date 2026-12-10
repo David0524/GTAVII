@@ -408,7 +408,7 @@ function vinylMat(hex: number, scanned: boolean) {
     const v = new THREE.MeshStandardNodeMaterial({ roughness: 0.78, metalness: 0 });
     // fine grain texture in the colour
     const g: N = mx_noise_float(positionLocal.mul(140));
-    v.colorNode = (color(hex) as N).add(g.mul(0.012));
+    v.colorNode = (uniform(new THREE.Color(hex)) as N).add(g.mul(0.012));
     // pebbled vinyl grain
     if (scanned) {
       v.normalNode = bumpMap(tri('leatherH', 6).mul(0.0007).mul(near(0.8, 6)));
@@ -434,7 +434,7 @@ function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength =
   // a black cabin reads as dark surfaces in a lit space rather than a void
   const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   const fill = c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8));
-  m.emissiveNode = (color(fill) as N).mul(cabinDay as N).mul(window).mul(strength);
+  m.emissiveNode = (uniform(fill) as N).mul(cabinDay as N).mul(window).mul(strength); // uniform, not a constant: one program for every car's trim colour
 }
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
@@ -495,8 +495,9 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const side: N = (smoothstep(sideV.x.mul(0.55), sideV.x.mul(0.85), abs(pl0.x)) as N).mul(smoothstep(float(0.35), float(0.75), abs(normalLocal.x)));
       // per car: which side and which arches went first (one side parks in the gutter slush)
       const sd = ((o.wear?.seed ?? 0) * 0.6180339) % 1;
-      const seedV: N = float(sd * 37.1);
-      const sideBias: N = float(1).add(float(sd < 0.5 ? 0.3 : -0.3).mul(step(float(0), pl0.x).mul(2).sub(1)));
+      // per-car values are uniforms (never constants in the graph): every car of a material structure shares one program
+      const seedV: N = uniform(sd * 37.1);
+      const sideBias: N = float(1).add((uniform(sd < 0.5 ? 0.3 : -0.3) as N).mul(step(float(0), pl0.x).mul(2).sub(1)));
       let arch: N = float(0);
       archU.forEach((a, ai) => {
         const A: N = a; // (z, y, r, on)
@@ -639,7 +640,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const g = { col: (col1 as N).mul(float(1).sub(cav.mul(0.3))), mask: max(max(max(g0.mask, cavG.mul(0.9)), spray), max(rub, scratch.mul(0.6))) };
     const wet: N = u.wet;
     const pl: N = positionLocal;
-    const rough0 = physical ? (metallic ? 0.34 : 0.42) : 0.3;
+    const rough0: N = uniform(physical ? (metallic ? 0.34 : 0.42) : 0.3);
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
     const flake: N = !metallic ? float(0)
       : texTier === '2k' && physical
@@ -650,7 +651,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const cells: N = mx_worley_noise_float(pl.mul(85));
     const bead: N = (smoothstep(float(0.32), float(0.0), cells) as N).mul(wet).mul(float(0.35).add(upF.mul(0.65))).mul(clamp(float(1).sub(g.mask.mul(1.5)), 0, 1));
     p.colorNode = mix((mix(g.col, (g.col as N).mul(0.72), wet.mul(0.8)) as N).add(flake.mul(0.06)), mix(vec3(0.2, 0.5, 0.9), vec3(1, 0.15, 0.05), cav), cavDebug);
-    p.roughnessNode = mix(mix(float(rough0).sub(flake.mul(0.2)).add(ageN.mul(0.3)), float(rough0 * 0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
+    p.roughnessNode = mix(mix(rough0.sub(flake.mul(0.2)).add(ageN.mul(0.3)), rough0.mul(0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
       pm.clearcoatRoughnessNode = mix(float(0.05).add(ageN.mul(0.4)).add(g.mask.mul(0.3)), float(0.02), wet);
@@ -793,14 +794,15 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
       // floor mat worn through to a smooth pale patch under the driver's heel
       const p: N = positionLocal;
-      const low: N = float(1).sub(smoothstep(float(cw.floor + 0.12), float(cw.floor + 0.3), p.y)).mul(smoothstep(float(cw.floor + 0.015), float(cw.floor + 0.04), p.y));
+      const floorY: N = uniform(cw.floor), drv: N = uniform(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72));
+      const low: N = float(1).sub(smoothstep(floorY.add(0.12), floorY.add(0.3), p.y)).mul(smoothstep(floorY.add(0.015), floorY.add(0.04), p.y));
       const streak: N = smoothstep(float(0.55), float(0.85), mx_noise_float(vec3(p.x.mul(6), p.y.mul(40), p.z.mul(9))) as N);
       const smudge: N = smoothstep(float(0.2), float(0.7), mx_noise_float(p.mul(5)) as N);
-      const k = 0.5 + 0.5 * cw.heavy;
-      const heel: N = float(1).sub(smoothstep(float(0.06), float(0.2), length(vec3(p.x.sub(cw.driver[0]), p.y.sub(cw.floor).mul(4), p.z.sub(cw.driver[2] - 0.72))) as N)).mul(k);
-      const base: N = color(o.interior) as N;
-      let c: N = mix(base, base.mul(0.6), smudge.mul(low).mul(0.5 * k));
-      c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(0.45 * k));
+      const k: N = uniform(0.5 + 0.5 * cw.heavy);
+      const heel: N = float(1).sub(smoothstep(float(0.06), float(0.2), length(vec3(p.x.sub(drv.x), p.y.sub(floorY).mul(4), p.z.sub(drv.z))) as N)).mul(k);
+      const base: N = uniform(new THREE.Color(o.interior)) as N;
+      let c: N = mix(base, base.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
+      c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(k.mul(0.45)));
       c = mix(c, base.mul(1.35).add(0.05), heel.mul(0.7));
       im.colorNode = c;
       im.roughnessNode = float(0.85).sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15));
@@ -821,22 +823,22 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const ao: N = mix(float(1), seamAO, isRoll);
     let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.1)).add(float(1).sub(seamAO).mul(isRoll).mul(0.25));
     let wornN: N = float(0);
-    let col: N = (color(o.seat ?? 0x5a4632) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
+    let col: N = (uniform(new THREE.Color(o.seat ?? 0x5a4632)) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
     const cw = o.cabin;
     if (cw) {
       // where the driver slides in and sits: the outboard cushion and back bolsters and the seat spot
       // go faded and shiny, with fine cracking on a hard-used car (a cab)
-      const [dx, , dz] = cw.driver, k = Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy));
+      const [dx, , dz] = cw.driver, k: N = uniform(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
       const spot = (x: number, y: number, z: number, r: number): N => {
-        const d: N = length(positionLocal.sub(vec3(x, y, z))) as N;
+        const d: N = length(positionLocal.sub(uniform(new THREE.Vector3(x, y, z)))) as N;
         return float(1).sub(smoothstep(float(r * 0.35), float(r), d));
       };
       const out = dx < 0 ? -1 : 1;
       const worn: N = max(max(spot(dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 0.22), spot(dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 0.22)), spot(dx, cw.belt - 0.16, dz - 0.02, 0.22).mul(0.8)).mul(k);
-      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(cw.heavy);
+      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(uniform(cw.heavy));
       // dark vinyl fades pale where it's rubbed; light vinyl (cream, white) picks up grime and greys
-      const sc = new THREE.Color(o.seat ?? 0x5a4632), light = sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35;
-      const rubbed: N = light ? col.mul(vec3(0.5, 0.46, 0.4)) : mix(col, vec3(0.2, 0.185, 0.16), 0.8);
+      const sc = new THREE.Color(o.seat ?? 0x5a4632), light: N = uniform(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
+      const rubbed: N = mix(mix(col, vec3(0.2, 0.185, 0.16), 0.8), col.mul(vec3(0.5, 0.46, 0.4)), light);
       col = mix(col, rubbed, clamp(worn, float(0), float(1))).mul(float(1).sub(cracks.mul(0.35)));
       rough = rough.sub(worn.mul(0.3));
       wornN = clamp(worn, float(0), float(1));
@@ -868,7 +870,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const u0: N = uv().x as N, v0: N = uv().y as N;
       const rib: N = mix(float(0.5), sin(u0.mul(34).add(v0.mul(60)).mul(Math.PI * 2)).mul(0.5).add(0.5), near(0.25, 1.2)); // fades before it aliases
       const edge: N = smoothstep(float(0.1), float(0.03), u0).add(smoothstep(float(0.9), float(0.97), u0));
-      webbing.colorNode = (color(sc.getHex()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
+      webbing.colorNode = (uniform(sc.clone()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
       webbing.roughnessNode = float(0.92).sub(rib.mul(0.1));
       webbing.normalNode = bumpMap(rib.mul(0.00025).add(edge.mul(0.0004)).mul(near(0.3, 2)));
     } else webbing.color.copy(sc);
@@ -993,6 +995,14 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     owned.push(ww);
     whitewall = ww;
   }
+  // Name every material by slot and structure (no digits: engine's warm-up class key strips them). Engine's warm-up
+  // (render/warmup.ts) draws one mesh per object/material-name/attribute class, so the names must split exactly where
+  // the shader code does: two cars of one structure share every program (per-car values are uniforms).
+  const flags = `${o.metallic ? 'met' : 'flat'}${wearOn ? '-worn' : ''}${sh ? '-shaped' : ''}${o.cabin ? '-cab' : ''}${see ? '-see' : ''}${o.interior !== undefined ? '-trim' : ''}${q}`;
+  const named = (m: THREE.Material | null, tag: string) => { if (m && !m.name) m.name = `veh-${tag}-${flags}`; };
+  for (const [slot, m] of Object.entries(bySlot)) named(m, slot.replace(/\d/g, 'x'));
+  named(chrome, 'chrome'); named(tyre, 'tyre'); named(wheelChrome, 'wheelchrome'); named(wheelTrim, 'wheeltrim'); named(whitewall, 'whitewall');
+  for (const m of owned) named(m, 'part');
   return {
     array, bySlot, u, panes,
     wheelArray: array.map((m) => (m === s.rubber ? tyre : m === chrome && wheelChrome ? wheelChrome : m === s.trim && wheelTrim ? wheelTrim : m === s.white && whitewall ? whitewall : m)),

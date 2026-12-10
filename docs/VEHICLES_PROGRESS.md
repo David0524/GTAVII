@@ -1919,3 +1919,40 @@ Board: `shots/vehicles/headlamp_lens_fix.jpg` (fender close-up and front at dusk
 - **Lit:** the emission is weighted to the centre (from the dome's normal), so it falls off to the rim, and the prism crests modulate it by ×0.7–1.3.
 - **Smashed lamp:** goes dull and opaque.
 - Applies to every physical tier (Low is unchanged). Ultra keeps its parallax and Fresnel on top.
+
+### Street fill and variety audit (oversight: real game, W 22nd and Herald Sq)
+
+Board: `shots/vehicles/street_fill_variety.jpg`. Real game build at 15:00, High, WebGL2 on SwiftShader. Measured with the engine head 6dc224ab plus this branch.
+
+**Fill.** Sim owns the parked cars: kerb slots every 6.3 m, hydrant/bus-stop/corner gaps and alternate-side rules, drawn through the vehicles traffic renderer. Parked cars line both kerbs, and traffic runs in the gaps.
+- **Gap found:** W 22nd between 5th and 6th Ave has no parked slots at all (0 of 235 slots within 300 m). The street is bare there, while W 22nd west of 6th is full. That is in sim's kerb data (lane kerb-room flags), so it goes to sim through oversight.
+- **Cost (draw calls and triangles that vehicles add, measured by toggling the renderer groups):**
+
+  | View | Before | After the merge below |
+  | --- | --- | --- |
+  | W 22nd west of 6th | 219 calls, 222k triangles | **160 calls**, 219k triangles |
+  | Herald Sq | 235 calls, 358k triangles | **176 calls**, 345k triangles |
+
+  The triangle counts vary a little between runs (traffic moves).
+- **Draw-call merge (`traffic.ts`):** each model batch was 5–7 instanced meshes (paint, fixed, tail, head, sign, vinyl, shadow).
+  - The paint and vinyl now share one mesh, and the tail, head and sign lamps share another. A per-vertex `part` picks the per-instance colour attribute (`instPaint`/`instVinyl`, `instTail`/`instHead`/`instSign`).
+  - So a batch is 4 meshes: body, fixed, lamps and shadow. That is −25 to −27% vehicle draw calls with no visual change.
+  - Lamps no longer cast shadows.
+
+**Variety.**
+- **Herald Sq traffic over 60 s of sim time** (117 distinct vehicles within 90 m):
+  - 12 models.
+  - At palette level: 34 colours and 62 model+colour combinations.
+  - Per-car shades are new: `variantOf` now drifts each private or trade car's palette colour by up to ±6% lightness, ±10% saturation and ±1.5% hue (fade, respray and dealer batches). It is hashed apart from the rng stream, so every other choice is unchanged.
+  - With them: 105 distinct looks. The remaining exact repeats (12) are fleet liveries (8 buses, ice-cream vans, mail trucks), which stay exact on purpose.
+  - Models seen: Bancroft 27, Butterfly 18, Tiverton 15, Ferris 11, Homestead 9, CT40 8, Promenade 7, Bandbox 6, Scoop 5, B60 5, Courier 4, Walk-in 2.
+- **Parked neighbours:**
+  - Herald Sq: 5 identical adjacent pairs (same model and palette colour) out of 359.
+  - W 22nd: 5 out of 179.
+  - Fix: `src/vehicles/variety.ts`. `lookKey(vclass, variant)` gives model + palette colour. `distinctVariant(vclass, variant, neighbours)` steps the hashed variant until it differs from the cars next to it (deterministic, a few `resolve` calls). It is exported from the vehicles index for sim's slot builder.
+  - Replayed offline on the captured slots: 5 slots re-drawn, then 0 identical neighbours on both streets. Test: `tests/vehicles_variety.test.ts`.
+  - Fleet liveries (a cab rank) keep their colour when no other look is reachable.
+- **Asks to sim (via oversight):**
+  - kerb slots on W 22nd from 5th to 6th;
+  - call `distinctVariant` in `ParkedCars.build`;
+  - the remaining fill items: double-parked delivery trucks on commercial blocks, and a cab stand at the hotels.

@@ -340,3 +340,16 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 
 ## From vehicles: 19. FYI: city trimesh crashes now register
 - Rapier compat 0.21 reads back zero contact impulses on trimesh pairs, so crashes into the city's collision dealt no damage. `VehiclePhysics.sampleContacts` now falls back to the velocity lost against the contact normal, for wall-like normals only. Test: `tests/vehicles_trimesh.test.ts`. Nothing is needed from the engine.
+
+## From vehicles: 20. Register the vehicles warm-up provider (one line)
+- **Ask:** after `carLights = new CarLightPool(...)` in the vehicles block of `main.ts`, add
+  `registerWarmup('vehicles', (g) => vf.warmup(g, { scene, shadows: false }));`
+- **What it does:** `vf.warmup` builds one car per model (metallic and flat paint, cab glass or not, the bikes, one car with every damage look) into the warm group. It switches on every LOD level, effect sprite, shard pool and decal mesh, and names materials by slot and structure, so `warmClasses` gives about 80 classes that match the distinct programs.
+  - It adds the scene's shared fire light (a `PointLight` at intensity 0) before your frames draw. A burning car used to add its own light mid-game, which relinked every material in view.
+  - Its dispose pins every pipeline linked since it started, your two warm frames included. three releases a pipeline when its last render object goes, and a geometry swap (hero promotion, dent copy) disposes before it recreates, so unpinned pipelines relinked on the spot.
+  - It keeps the warm cars' materials alive: three destroys a program with its last material. Characters' warm-up disposes its probes, which likely frees what it compiled. Worth a look.
+- **Register it before the title warm pass runs**, or the cars are only covered from the arrival pass. Building the cars takes about 2 s of main-thread time (model generation the game would do later anyway).
+- **Measured** (test lot, WebGL swiftshader, High): after the warm-up, new cars of any model, hero promotion, dents, bullet hits and a crash link 0 programs. Before, it was 23–82 per new car.
+
+## From vehicles: 21. Instanced LOD1 for nearby parked/traffic cars (after U1)
+- Accepted earlier as an item after U1: draw LOD1 cars as instances with per-car paint as an instance attribute (as the traffic renderer does at LOD1/LOD2 today), so a street of parked cars costs one draw per model rather than one per car. Vehicles will supply the instanced material when engine schedules it.

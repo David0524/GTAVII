@@ -16,13 +16,14 @@ import type RAPIER from './rapier';
 import type * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
 import { getAsset, variantOf, setHeroDensity } from './assets';
-import { Vehicle, type VehicleInit } from './Vehicle';
+import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
 import { TrafficRenderer } from './traffic';
+import { shardsFor } from './shards';
 import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
@@ -35,7 +36,7 @@ import type { Quality } from './gen/materials';
 
 export { impactSeverity } from './Vehicle';
 export type { Vehicle, VehicleEventType, SkidEvent, ImpactEvent, CarContactEvent, DamageEvent, DamageStage, ComponentEvent, TheftEvent, EngineEvent, Hit, SeatId, VehicleInit } from './Vehicle';
-export { vehicleOfCollider, updateHeroRing, HERO_RING } from './Vehicle';
+export { vehicleOfCollider, updateHeroRing, HERO_RING, addFireLight } from './Vehicle';
 export type { VehicleSave, TrimTier, Condition, Upgrade, TrunkItem, FailureKind } from './state';
 export { UPGRADES, TRIM } from './state';
 export type { TrafficInstance, VehicleClass } from '../shared/traffic';
@@ -99,12 +100,34 @@ export interface VehicleFactory {
   restoreBike(world: RAPIER.World, scene: THREE.Object3D, save: TwoWheelerSave): TwoWheeler;
   /** Build geometry ahead of time to avoid a hitch on first spawn. */
   preload(modelIds?: string[]): void;
+  /**
+   * Shader warm-up (title screen). Builds one car per model (metallic and flat paint, cab glass or not, bikes) into
+   * `group` with every LOD level, effect sprite, shard and decal mesh switched on, for the engine to compile
+   * off-scene: `await vf.warmup(warm, { scene }); await renderer.compileAsync(warm, camera, scene)`, then call the
+   * returned dispose. Car programs are shared across cars (per-car values are uniforms), so after this a car
+   * entering, spawning or taking damage links nothing.
+   * - `scene`: the game scene; its shared fire light joins it now (a light added mid-game relinks every material).
+   *   Call after every other light that stays (CarLightPool) is in the scene.
+   * - With the factory's renderer, also renders the cars once into a 4x4 target under a shadow-casting sun (cheap
+   *   colour override), which links the shadow-pass programs compileAsync does not reach.
+   * dispose() frees the warm cars' physics but keeps their materials: three destroys a program with its last material.
+   */
+  warmup(group: THREE.Object3D, opts?: { scene?: THREE.Object3D; shadows?: boolean }): Promise<() => void>;
 }
 
 /**
  * `renderer` (optional): with it, `ready` also preloads the compressed KTX2 texture tier through the engine's shared
  * loader (High/Ultra 2K, Medium 1K). Await `ready` before spawning the first car to get it.
  */
+type PinnablePipeline = { usedTimes: number; vertexProgram?: { usedTimes: number }; fragmentProgram?: { usedTimes: number } };
+/** three's render pipeline cache (renderer._pipelines.caches, cache key -> pipeline); undefined if the internals moved. */
+function pipelineCache(r?: THREE.Renderer): Map<string, PinnablePipeline> | undefined {
+  const c = (r as unknown as { _pipelines?: { caches?: unknown } } | undefined)?._pipelines?.caches;
+  return c instanceof Map ? (c as Map<string, PinnablePipeline>) : undefined;
+}
+/** Warm-up objects kept alive so the programs they linked stay linked. */
+const WARM_KEEP: unknown[] = [];
+
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
@@ -138,6 +161,80 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       return new TwoWheeler(world, scene, spec, save.variant, { x: save.pose.x, y: save.pose.y, z: save.pose.z, yaw: 0 }, q, { save });
     },
     resolve,
+    async warmup(group, wo = {}) {
+      if (wo.scene) addFireLight(wo.scene);
+      const pipes = pipelineCache(opts.renderer);
+      const before = new Set(pipes?.keys() ?? []);
+      const THREE_ = await import('three/webgpu');
+      const R = (await import('./rapier')).default;
+      const world = new R.World({ x: 0, y: -9.81, z: 0 });
+      const cars: Vehicle[] = [], bikes: TwoWheeler[] = [];
+      const room = new THREE_.Group(); room.name = 'vehicle-warmup'; group.add(room);
+      MODELS.forEach((m, i) => {
+        // alternate metallic and flat paint across the roster so both paint programs are covered
+        let vi = 0;
+        for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic === (i % 2 === 0)) { vi = k; break; }
+        try { cars.push(this.spawn(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, vi)); } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
+      });
+      BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
+      // one car with every damage look on (smashed glass, lamps, shards, scuffs, holes, smoke)
+      const hurt = cars[0];
+      if (hurt) {
+        try {
+          hurt.object.updateMatrixWorld(true);
+          for (let k = 0; k < 3; k++) hurt.applyHit({ point: hurt.object.localToWorld(new THREE_.Vector3(0.8, 0.9, -1 + k)), normal: new THREE_.Vector3(1, 0, 0), type: 'bullet', source: 'warmup' });
+        } catch (e) { console.warn('[vehicles] warmup damage', e); }
+      }
+      shardsFor(room); // the glass-shard and chrome-chip pools
+      // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled
+      room.traverse((o) => {
+        o.visible = true;
+        o.frustumCulled = false;
+        if ((o as THREE.LOD).isLOD) (o as THREE.LOD).autoUpdate = false;
+        const im = o as THREE.InstancedMesh;
+        if (im.isInstancedMesh && im.count === 0) im.count = 1;
+        // engine's warm-up class key has no morph term: morphed meshes (other vertex programs) get their own name
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (g?.morphAttributes?.position) o.name = `${o.name || 'veh'}-morph`;
+        // unnamed one-off materials (decals, badges, beacons, plates, a mismatched panel): split by structure
+        const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const m of mm ? (Array.isArray(mm) ? mm : [mm]) : []) {
+          if (m.name) continue;
+          const x = m as THREE.MeshStandardNodeMaterial;
+          m.name = `veh-anon${x.map ? '-map' : ''}${x.emissiveMap ? '-em' : ''}${m.transparent ? '-tr' : ''}${m.polygonOffset ? '-po' : ''}${x.colorNode ? '-cn' : ''}${x.normalNode ? '-nn' : ''}${x.emissiveNode ? '-en' : ''}${x.roughnessNode ? '-rn' : ''}${x.positionNode ? '-pn' : ''}${m.blending === 2 ? '-add' : ''}`;
+        }
+      });
+      room.updateMatrixWorld(true);
+      // shadow pass: render once under a shadow-casting sun with a cheap colour override
+      const r = opts.renderer as (THREE.Renderer & { shadowMap: { enabled: boolean } }) | undefined;
+      if (r && wo.shadows !== false && r.shadowMap?.enabled) {
+        const ws = new THREE_.Scene();
+        ws.overrideMaterial = new THREE_.MeshBasicNodeMaterial();
+        const sun = new THREE_.DirectionalLight(0xffffff, 1);
+        sun.position.set(20, 40, 20); sun.target.position.set(20, 0, 10); sun.castShadow = true;
+        Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 120 });
+        sun.shadow.mapSize.set(256, 256);
+        ws.add(sun, sun.target, room);
+        const cam = new THREE_.PerspectiveCamera(60, 1, 0.1, 200); cam.position.set(20, 30, -30); cam.lookAt(20, 0, 10);
+        const rt = new THREE_.RenderTarget(4, 4);
+        const prev = r.getRenderTarget();
+        try { r.setRenderTarget(rt); r.render(ws, cam); } catch (e) { console.warn('[vehicles] warmup shadows', e); }
+        r.setRenderTarget(prev);
+        // kept, not disposed: freeing the shadow map or the target also freed the shadow programs just linked (~0.3 MB)
+        WARM_KEEP.push(ws, rt, sun);
+        ws.remove(room); group.add(room);
+      }
+      return () => {
+        // Pin every pipeline linked since the warm-up began (ours and the engine's compileAsync of `group`). three
+        // releases a pipeline the moment its last render object goes, and a geometry swap (hero promotion, dent copy,
+        // LOD) disposes the old render object before making the new one: an unpinned pipeline was relinked right there.
+        if (pipes) for (const [k, pl] of pipes) if (!before.has(k)) { pl.usedTimes++; if (pl.vertexProgram) pl.vertexProgram.usedTimes++; if (pl.fragmentProgram) pl.fragmentProgram.usedTimes++; }
+        for (const c of cars) c.dispose(true);
+        for (const b of bikes) b.dispose(true);
+        room.removeFromParent();
+        world.free();
+      };
+    },
     preload(ids) {
       for (const id of ids ?? MODELS.map((m) => m.id)) {
         const spec = MODEL_BY_ID.get(id)!;
@@ -147,3 +244,4 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   };
 }
 export { TrafficHandoff, parseTrafficId, type DemotedVehicle, type HandoffOptions } from './handoff';
+export { lookKey, distinctVariant } from './variety';
