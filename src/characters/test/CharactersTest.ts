@@ -208,7 +208,7 @@ export async function runCharactersTest() {
         return { hero, n: seam.length, seamMed: +med(seam).toFixed(2), excessMed: +med(excess).toFixed(2), excessP90: +p90(excess).toFixed(2) };
       });
     }
-    requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
+    requestAnimationFrame(() => { draw(); (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm) report.heapMB = +(pm.usedJSHeapSize / 1048576).toFixed(1); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
     renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
@@ -472,7 +472,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (zoom === 'head') { const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.13; camera.fov = 24; camera.position.set(0, hy + 0.06, 1.0); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
   else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; camera.position.set(0.35, st * 0.55, 3.6); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); }
   else if (zoom === 'p85') { // 85 mm portrait (16° vertical on full frame), head and shoulders; &q=1 for a 3/4 view
-    const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
+    const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
   else if (zoom) { camera.position.set(0, num('cy', 1.5), 1.7); camera.lookAt(0, num('ty', 1.4), 0); }
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }

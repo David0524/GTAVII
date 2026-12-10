@@ -11,6 +11,7 @@
  */
 import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
+import { setStrandLod } from './build/assemble';
 import { mhHairFor } from './build/mhHair';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
@@ -89,6 +90,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
   // mobile Low loads a reduced body (≈1 MB: far LOD vertices only, 32 shape components)
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
+  // Low: card hair only, no strand LOD (heap budget)
+  setStrandLod(opts.quality !== 'low');
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
@@ -149,7 +152,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     if (!castWorker) {
       castWorker = new Worker(new URL('./crowd/buildWorker.ts', import.meta.url), { type: 'module' });
       castWorker.onmessage = (e) => { const m = e.data; if (m.type === 'assembled') { castWaiting.get(m.id)?.(m); castWaiting.delete(m.id); } };
-      castWorker.postMessage({ type: 'init', url: base + bodyFile });
+      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality !== 'low' });
     }
     const id = ++castSeq;
     return new Promise<any>((res) => { castWaiting.set(id, res); castWorker!.postMessage({ type: 'assemble', id, ...req }); });

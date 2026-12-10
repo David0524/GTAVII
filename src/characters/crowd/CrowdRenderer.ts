@@ -131,7 +131,7 @@ interface Template {
   clips: BakeClip[]; frameBase: number; height: number; /** family|sex: the mid/far stand-in bucket */ bucket: string; /** first frame of each clip (prefix sums) */ clipOff: number[]; /** clip index by name */ clipIdx: Map<string, number>;
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
 }
-interface AgentState { phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
+interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
@@ -142,10 +142,11 @@ interface AgentState { phase: number; clip: number; tpl: number; lastX: number; 
 // templates: distinct baked people (body, face, outfit, animation set); per-instance tints (iC/iD) vary each further.
 // Oversight: 12 templates for 247 peds read as clones. 20 on phones (low), 40 / 60 / 72 on desktop tiers.
 const QUALITY = {
-  low: { templates: 20, actions: 6, near: 3, nearR: 9, midR: 30, farR: 90 },
-  medium: { templates: 40, actions: 8, near: 6, nearR: 11, midR: 40, farR: 130 },
-  high: { templates: 60, actions: 8, near: 10, nearR: 13, midR: 50, farR: 170 },
-  ultra: { templates: 72, actions: 8, near: 14, nearR: 15, midR: 60, farR: 220 },
+  // occLod0: how many interior occupants may build at LOD 0 at once (High/Ultra only: perf, Low's heap is the P0)
+  low: { templates: 20, actions: 6, near: 3, nearR: 9, midR: 30, farR: 90, occLod0: 0 },
+  medium: { templates: 40, actions: 8, near: 6, nearR: 11, midR: 40, farR: 130, occLod0: 0 },
+  high: { templates: 60, actions: 8, near: 10, nearR: 13, midR: 50, farR: 170, occLod0: 6 },
+  ultra: { templates: 72, actions: 8, near: 14, nearR: 15, midR: 60, farR: 220, occLod0: 6 },
 } as const;
 
 /** Template pools per archetype family (generic uniforms, no insignia). */
@@ -156,9 +157,9 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
   { kind: 'general', share: 0.74 },
 ];
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
-/** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most OCC_LOD0_MAX at once (?occlod0max=, 0 = off) */
+/** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most the quality's occLod0 at once (?occlod0max= overrides, 0 = off) */
 const qn = (k: string, d: number) => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null; return v !== null ? +v : d; };
-const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', 6);
+const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) ? 'worker' : 'general');
 
@@ -283,7 +284,7 @@ export class CrowdRenderer {
         const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
-      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin' });
+      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: opts.quality !== 'low' });
       // the template bakes need the animation library in the worker too
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
@@ -470,10 +471,11 @@ export class CrowdRenderer {
     // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
     // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
     let lod = this.nearLod;
-    if (a.archetype?.includes('occupant.') && this.nearLod > 0 && OCC_LOD0_MAX > 0) {
+    const max0 = OCC_LOD0_MAX >= 0 ? OCC_LOD0_MAX : this.q.occLod0;
+    if (a.archetype?.includes('occupant.') && this.nearLod > 0 && max0 > 0) {
       const d = Math.hypot(a.x - this.cp.x, a.z - this.cp.z);
       let n0 = 0; for (const s of this.agents.values()) if ((s.near || s.pending) && s.nearLod === 0) n0++;
-      if (d < OCC_LOD0_R && n0 < OCC_LOD0_MAX) lod = 0;
+      if (d < OCC_LOD0_R && n0 < max0) lod = 0;
     }
     st.nearLod = lod; this.stats.nearLod0 = [...this.agents.values()].filter((s) => (s.near || s.pending) && s.nearLod === 0).length + (lod === 0 ? 1 : 0);
     const post = (head: HeadAsset | null) => {
@@ -525,7 +527,7 @@ export class CrowdRenderer {
   private ready: Template[] = [];
   private byFamily = new Map<string, Template[]>();
   private byArch = new Map<string, Template[]>();
-  private nearCands: { a: AgentView; d: number }[] = [];
+  private nearCands: AgentState[] = [];
   private farSet = new Map<string, Template[]>();
   private midSet = new Map<string, Template[]>();
   /** the mid-ring stand-in: a larger set than the far ring's (?midall: every template keeps its own mid LOD) */
@@ -610,20 +612,23 @@ export class CrowdRenderer {
       st.lastX = a.x; st.lastZ = a.z;
       { const lp = this.lastPos.get(a.id); if (lp) { lp[0] = a.x; lp[1] = a.z; } else this.lastPos.set(a.id, [a.x, a.z]); }
       const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
-      if (d <= this.q.nearR) nearCands.push({ a, d });
+      st.d = d;
+      if (d <= this.q.nearR) nearCands.push(st);
     }
     const tP1 = performance.now();
-    nearCands.sort((x, y) => x.d - y.d);
-    const nearIds = new Set(nearCands.slice(0, this.q.near).map((c) => c.a.id));
+    // (sorted in place, by distance; ties keep list order as before. Per-frame Set and candidate objects gone: setAgents p95)
+    nearCands.sort((x, y) => x.d! - y.d!);
+    for (let k = 0; k < Math.min(this.q.near, nearCands.length); k++) nearCands[k].nearFrame = frame;
     for (const a of list) {
       const st = this.agents.get(a.id)!;
       const T = this.templates[st.tpl];
-      const d = cam ? Math.hypot(a.x - cp.x, a.z - cp.z) : 0;
-      if (!nearIds.has(a.id) && !st.near && (d > this.q.farR || (cam && (sphere.center.set(a.x, a.y + 0.9, a.z), !frustum.intersectsSphere(sphere))))) { culled++; st.pending = false; continue; }
+      const d = st.d!, isNear = st.nearFrame === frame;
+      // one frustum test per agent (it ran twice for every agent not culled by distance)
       sphere.center.set(a.x, a.y + 0.9, a.z);
       const visible = !cam || frustum.intersectsSphere(sphere);
+      if (!isNear && !st.near && (d > this.q.farR || (cam && !visible))) { culled++; st.pending = false; continue; }
       // --- near ring: full character ---
-      if (nearIds.has(a.id)) {
+      if (isNear) {
         if (!st.near && !st.pending && this.worker && this.workerReady && this.stats.nearBuilds - this.nearPool.size < 1e9) {
           st.pending = true;
           this.requestNear(a, st);
@@ -646,7 +651,7 @@ export class CrowdRenderer {
           continue;
         }
       } else if (st.near) { st.near.dispose(); st.near = null; st.headId = null; st.head = null; }
-      st.pending = st.pending && nearIds.has(a.id);
+      st.pending = st.pending && isNear;
       if (!visible || d > this.q.farR) { culled++; continue; }
       // --- instanced: pick a baked clip from state and speed ---
       const ci = this.pickClip(T, a, st);

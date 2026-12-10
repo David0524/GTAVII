@@ -657,19 +657,25 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
   const facing = step(sdn, float(-0.02)).mul(step(float(0.02), sDir.y)).mul(float(1).sub(smoothstep(3, 12, tW)));
   // furniture shadow: the ray P + t * sun for 0 < t < tW against each box
   const P = positionLocal, inv = vec3(float(1).div(select(abs(sDir.x).greaterThan(1e-4), sDir.x, float(1e-4))), float(1).div(max(sDir.y, float(1e-4))), float(1).div(select(abs(sDir.z).greaterThan(1e-4), sDir.z, float(1e-4))));
-  let open: N = float(1);
   // perf (10 Dec): the boxes are per-object uniforms (object.userData.sunBoxes, at most 12), so every interior shares one
-  // compiled program; an unused slot is an empty box (min > max) that never shadows
+  // compiled program; a box count uniform skips the unused slots (perf 10 Dec round 3: 12 tests a pixel on every patch)
   const boxU = (q: number, hi: boolean) => { const v = new THREE.Vector3(); return uniform(v).onObjectUpdate(({ object }) => {   // each uniform owns its vector
     const bx = (object?.userData.sunBoxes as number[] | undefined) ?? boxes, o = q * 6 + (hi ? 3 : 0);
     return bx.length >= q * 6 + 6 ? v.set(bx[o], bx[o + 1], bx[o + 2]) : hi ? v.set(-1e4, -1e4, -1e4) : v.set(1e4, 1e4, 1e4);
   }); };
-  for (let q = 0; q < 12; q++) {
-    const bmin = boxU(q, false), bmax = boxU(q, true);
-    const t0 = bmin.sub(P).mul(inv), t1 = bmax.sub(P).mul(inv), tn = min(t0, t1), tf = max(t0, t1);
-    const tmin = max(max(tn.x, tn.y), tn.z), tmax = min(min(tf.x, tf.y), tf.z);
-    open = open.mul(float(1).sub(step(max(tmin, float(0.01)), tmax).mul(step(tmin, tW))));
-  }
+  const nBox = uniform(0).onObjectUpdate(({ object }) => Math.min(12, Math.floor((((object?.userData.sunBoxes as number[] | undefined) ?? boxes).length) / 6)));
+  const open = Fn(() => {
+    const o = float(1).toVar();
+    for (let q = 0; q < 12; q++) {
+      const bmin = boxU(q, false), bmax = boxU(q, true);
+      If(nBox.greaterThan(q), () => {
+        const t0 = bmin.sub(P).mul(inv), t1 = bmax.sub(P).mul(inv), tn = min(t0, t1), tf = max(t0, t1);
+        const tmin = max(max(tn.x, tn.y), tn.z), tmax = min(min(tf.x, tf.y), tf.z);
+        o.mulAssign(float(1).sub(step(max(tmin, float(0.01)), tmax).mul(step(tmin, tW))));
+      });
+    }
+    return o;
+  })();
   const lit = inSX.mul(inSY).mul(barS).mul(barY).mul(facing).mul(open);
   // the bounce: a soft lift around where the opening's centre lands on the floor
   const hm = sillW.add(topW).mul(0.5), tc = hm.div(max(sDir.y, float(0.05))), dC = tc.mul(sdn.negate()), sC = tc.mul(dot(sDir, latW)).negate();

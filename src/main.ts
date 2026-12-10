@@ -711,10 +711,36 @@ async function main() {
   // a lost GPU context leaves a black world under a live DOM HUD with no page error (UI's period board 2026-12-10, iPhone
   // SwiftShader): say so in the load marks, the console and __T74.contextLost
   let contextLost: { at: number; restored?: number; reason?: string } | null = null;
-  view.addEventListener('webglcontextlost', () => { contextLost = { at: performance.now() }; loadReport.mark('webgl-context-lost'); console.error('[T74] WebGL context lost: the world stops drawing'); });
+  /** Graphics loss (oversight 9.3; iOS backgrounding, a driver reset, headless SwiftShader): the render loop stops
+   *  drawing, the game autosaves when the player is in control, then UI is told (uiEvents 'graphicsLost' and
+   *  ui.onGraphicsLost) and shows the "graphics were reset" card with a reload. WebGL gets 3 s to restore first; three's
+   *  WebGL backend does not rebuild its GPU resources on a restore, so a restore still ends on the card (with the
+   *  restored time noted), never a black or corrupt world. */
+  let gpuDead = false, gpuLostSent = false;
+  const graphicsLostCbs: ((i: { reason?: string }) => void)[] = [];
+  const graphicsLost = (reason: string) => {
+    if (gpuLostSent) return; gpuDead = true;
+    // a loss during boot can come before the UI exists (headless: 1.8 s): retry until it does
+    let inControl = false;
+    try { inControl = mode === 'onfoot' && player.active && ui.state === 'play'; void uiEvents; } catch { setTimeout(() => graphicsLost(reason), 500); return; }
+    gpuLostSent = true;
+    // UI 6feac1a7 owns the rest: its host.onGraphicsLost card autosaves at once and reloads into Continue
+    const info = { reason };
+    loadReport.mark(`graphics-lost-card${inControl ? ' (in play)' : ''}`);
+    for (const cb of graphicsLostCbs) try { cb(info); } catch (e) { console.warn('onGraphicsLost', e); }
+    (uiEvents as unknown as { emit(k: string, v: unknown): void }).emit('graphicsLost', info);
+  };
+  view.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();   // lets the browser restore the context
+    contextLost = { at: performance.now() }; gpuDead = true; loadReport.mark('webgl-context-lost'); console.error('[T74] WebGL context lost: the world stops drawing');
+    setTimeout(() => graphicsLost(contextLost?.restored ? 'webgl context lost (restored, resources gone)' : 'webgl context lost'), 3000);
+  });
   view.addEventListener('webglcontextrestored', () => { if (contextLost) contextLost.restored = performance.now(); loadReport.mark('webgl-context-restored'); });
   const dev = (renderer as unknown as { backend?: { device?: { lost?: Promise<{ reason: string; message: string }> } } }).backend?.device;
-  void dev?.lost?.then((i) => { contextLost = { at: performance.now(), reason: `${i.reason}: ${i.message}` }; loadReport.mark('webgpu-device-lost'); console.error('[T74] WebGPU device lost', i); });
+  void dev?.lost?.then((i) => {
+    contextLost = { at: performance.now(), reason: `${i.reason}: ${i.message}` }; gpuDead = true; loadReport.mark('webgpu-device-lost'); console.error('[T74] WebGPU device lost', i);
+    graphicsLost(`webgpu device lost (${i.reason})`);
+  });
   let lastW = 0, lastH = 0, lastDpr = 0, lastFov = -1;
   const onResize = (force = false) => {
     const w = view.clientWidth || window.innerWidth, h = view.clientHeight || window.innerHeight;
@@ -1029,6 +1055,7 @@ async function main() {
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
+    onGraphicsLost: (cb) => { graphicsLostCbs.push(cb); if (gpuLostSent && contextLost) cb({ reason: contextLost.reason ?? 'graphics lost' }); },
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
@@ -1333,8 +1360,9 @@ async function main() {
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
-    // a late pass never runs on a visible cutscene frame (it waits for the card, a menu, or play)
-    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && ui.state !== 'cutscene' && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+    // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
+    // 0 warm-late links in play); a provider registered in play waits for the next card
+    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && ui.state === 'title' && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
@@ -1483,7 +1511,7 @@ async function main() {
     if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
       // hidden lods and unread attributes: uploaded here (AttributeType VERTEX 1 / INDEX 2), so their CPU copies go too
       if (A && !world.gpu) world.gpu = { upload: (a, index) => A.update(a, index ? 2 : 1), destroy: (a) => { A.delete(a); } };
-      if (A) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
+      if (A && !gpuDead) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
     prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
@@ -1592,7 +1620,7 @@ async function main() {
     const vw = view.width, vh = view.height;
     // Battery on phones (engine): the title drift renders at 24 fps on touch devices.
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
-    if (!capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
+    if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
       const w = warm && warm.frames > 0 ? warm : null; w?.set.apply();
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }

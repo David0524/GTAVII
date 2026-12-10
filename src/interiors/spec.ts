@@ -45,7 +45,7 @@ export interface CellOut {
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;
-  /** irradiance volume (engine request 9) for glTF props in this cell: probe (i, j, k) sits at origin + (i, j, k) * cell
+  /** irradiance volume (engine request 9) for glTF props in this cell (Medium and up: Low places no props): probe (i, j, k) sits at origin + (i, j, k) * cell
    *  in local interior coordinates (apply `frame` like any other local point), 5 cm inside the box at its faces;
    *  data is RGBA float, x fastest then y then z: lamp RGB (bounce fill included) + window light in A, linear, the
    *  same channels as MeshArrays.light. Spacing 0.25 m, doubled until a cell has at most 65,536 probes. */
@@ -103,6 +103,7 @@ export type SlotOpts = Omit<SlotOut, 'id' | 'role' | 'x' | 'y' | 'z' | 'yaw'>;
 export type MarkerType = 'shop' | 'register' | 'safe' | 'burglary' | 'stash' | 'hide' | 'payphone' | 'wardrobe' | 'bed' | 'wait' | 'tv' | 'service' | 'deposit_box' | 'spawn' | 'prop' | 'collectible' | 'camera';
 /** A ground cut-out over a below-grade opening: the street/sidewalk mesh and collider are removed inside poly. kind
  *  subway_stair: the engine adds the kiosk railings and globe lamps around it, leaving `open` (the walk-in end) clear. */
+export interface ShaftOut { cell: number; from: [number, number, number]; normal: [number, number, number]; dir: [number, number, number]; length: number; box: [number, number]; color: [number, number, number]; density: number; sunGated: boolean }
 export interface BelowOut { kind: 'subway_stair' | 'cellar'; poly: [number, number][]; open?: [number, number, number, number]; y: number }
 export interface MarkerOut {
   id: string; type: MarkerType; x: number; y: number; z: number; name?: string;
@@ -186,6 +187,10 @@ export interface BuiltInterior {
   traversal: TraversalMark[];
   /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
   below?: BelowOut[];
+  /** volumetric sun shafts through windows (engine render/lightShaft.ts lightShaft(), sunGated): local frame like every point
+   *  here. from = the window's centre, normal = into the room, box = the window's [width, height], dir = a default slant
+   *  (into the room and down 35 degrees) for when the sun gate is off; engine re-aims by the sun through the window */
+  shafts?: ShaftOut[];
   models: ModelOut[];
   stealth: StealthOut;
   /** interior volume (m^3) and reverb class for the audio stream */
