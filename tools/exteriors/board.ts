@@ -51,7 +51,11 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   // deterministic weather per board row: pin it every 50 ms (mission/clock code may reset it) on HIGH and ULTRA alike,
   // then give the HDRI blend time to settle
   await page.evaluate(`(() => { const T = window.__T74, w = ${JSON.stringify(weather ?? 'clear')}; T.worldClock.weather = w; setInterval(() => { T.worldClock.weather = w; }, 50); })()`); // a string: tsx's __name helper doesn't exist in the page
-  await page.waitForTimeout(6000);
+  // the overcast HDRI pair loads async: wait until the sky actually shows an overcast keyframe (engine, 2026-12-10)
+  if (weather && weather !== 'clear') {
+    await page.waitForFunction(`(() => { const h = window.__T74.atmosphere && window.__T74.atmosphere.hdri; return !h || String(h.curA).includes(${JSON.stringify(weather)}); })()`, null, { timeout: 60_000 }).catch(() => console.log('warn: overcast HDRI not resident'));
+  }
+  await page.waitForTimeout(3000);
   let heroStats: unknown = null;
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
