@@ -406,9 +406,11 @@ export class GameHud {
     if (channel === 'ambient') { this.ambT = seconds; if (this.radioT > 0) { this.radioT = 0; this.show('.u-radio', false); } }
     const lead = this.host.party().find((l) => l.short === speaker || l.name === speaker || l.id === speaker);
     const name = lead?.short ?? speaker;
-    const col = uiSettings.get('subtitleSpeakerColours') ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
+    const col = uiSettings.get('subtitleSpeakerColours') && !(channel === 'ambient' && /^(car|unit|sector|central|dispatch|radio|precinct)\b/i.test(speaker ?? '')) ? ` style="color:${speakerColour(lead?.id ?? name)}"` : '';
     const who = uiSettings.get('subtitleSpeakerNames') && speaker ? `<span class="who"${col}>${esc(name)}:</span> ` : '';
-    this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}`;
+    // a police radio voice (a car, Central, the dispatcher) reads as a call sign on a log, not a person's colored name
+    const radio = channel === 'ambient' && /^(car|unit|sector|central|dispatch|radio|precinct)\b/i.test(speaker ?? '');
+    this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}${radio ? ' radio' : ''}`;
     this.sub.innerHTML = `${who}${esc(text)}${channel === 'ambient' ? '' : ''}`;
     this.sub.style.opacity = '1'; this.subT = seconds;
   }
