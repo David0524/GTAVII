@@ -2,7 +2,8 @@
  * The opening on a slow device (oversight 9.2 verify): New game → the cast card holding on black while engine's
  * castReady waits for the real lead → the M1 opening (never the stand-in capsule) → the first frame of play → a help
  * box ("Press Use to talk.") with the minimap and the place name still up. 1080p and iPhone landscape.
- *   npx tsx tools/ui/openReal.ts --out shots/open --tag v92   [--only hd|phone]
+ *   npx tsx tools/ui/openReal.ts --out shots/open --tag v92   [--only hd|phone|720]
+ * --double (oversight 9.2 date card): New game pressed again at 1 s and 3 s; __ng counts how often host.newGame ran (should be 1).
  */
 import { chromium, type Page } from 'playwright';
 import fs from 'node:fs';
@@ -13,7 +14,8 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.join(ROOT, arg('--out', 'shots/open')); fs.mkdirSync(OUT, { recursive: true });
 const TAG = arg('--tag', 'v92'), ONLY = arg('--only', '');
-const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true]] as const).filter(([n]) => !ONLY || n === ONLY);
+const DOUBLE = process.argv.includes('--double');
+const SIZES = ([['hd', { width: 1920, height: 1080 }, false], ['phone', { width: 844, height: 390 }, true], ['720', { width: 1280, height: 720 }, false]] as const).filter(([n]) => ONLY ? true : n !== '720').filter(([n]) => !ONLY || n === ONLY);
 const ev = (p: Page, js: string) => p.evaluate(`(async () => { ${js} })()`).catch((e) => `ERR ${String(e).slice(0, 160)}`);
 
 await withServer(async (base) => {
@@ -30,11 +32,15 @@ await withServer(async (base) => {
       let cap = null; if (b) { cap = false; b.traverse((o) => { if (o.geometry && /Capsule/i.test(o.geometry.type || '')) cap = true; }); }
       const cr = T && T.host && T.host.castReady ? T.host.castReady() : null;
       return { veil: v ? v.className : null, cinema: !!(T && T.ui && T.ui.cinema && T.ui.cinema.playing), state: T && T.ui && T.ui.state, castReady: cr, capsule: cap,
-        minimap: (document.querySelector('.u-hud .t74-minimap') || {}).className || null, loc: !!document.querySelector('.u-hud .u-loc.show'), help: !!document.querySelector('.t74-teach.on, .u-teach.on, .tc-teach.on') };`);
+        minimap: (document.querySelector('.u-hud .t74-minimap') || {}).className || null, loc: !!document.querySelector('.u-hud .u-loc.show'), help: !!document.querySelector('.t74-teach.on, .u-teach.on, .tc-teach.on'), ng: window.__ng,
+        card: (() => { const c = document.querySelector('.t74-veil .vl-card'); if (!c) return null; const r = c.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; })(), vw: [innerWidth, innerHeight] };`);
     const T0 = Date.now();
     await page.goto(`${base}/?quality=low`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
-    await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
+    if (DOUBLE) await ev(page, `const h = window.__T74.host, f = h.newGame; window.__ng = 0; h.newGame = function () { window.__ng++; return f.apply(this, arguments); };`);
+    const press = () => ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
+    await press();
+    if (DOUBLE) { await page.waitForTimeout(1000); await press(); await page.keyboard.press('Enter'); await page.waitForTimeout(2000); await press(); await page.keyboard.press('Enter'); }
     // the hold: a frame each 4 s until the opening plays (or 3 min)
     for (let k = 0; k < 45; k++) {
       await page.waitForTimeout(4000);
