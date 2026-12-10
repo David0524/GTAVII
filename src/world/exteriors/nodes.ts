@@ -55,6 +55,21 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     cm.opacityNode = clamp(F.mul(0.85).add(0.1), 0, 1);
     return cm;
   }
+  if (def.kind === 'walkgrime') {
+    // sidewalk film: 5 ft flag joints, gum spots, blotchy stains, kerb wear, all from metre uvs (u along, v out from kerb)
+    const w = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    w.polygonOffset = true; w.polygonOffsetFactor = -3; w.polygonOffsetUnits = -3;
+    const u: N = uv().x, v: N = uv().y;
+    const jU: N = smoothstep(0.02, 0, abs(fract(u.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
+    const jV: N = smoothstep(0.02, 0, abs(fract(v.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
+    const cell: N = floor(u.mul(6)).add(floor(v.mul(6)).mul(57.3));
+    const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
+    const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
+    const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
+    w.colorNode = vec3(...(def.color ?? [0.03, 0.028, 0.026]));
+    w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
+    return w;
+  }
   if (def.kind === 'roadgrime') {
     const g = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;

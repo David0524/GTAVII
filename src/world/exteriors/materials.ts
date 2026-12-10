@@ -14,7 +14,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'clear' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole';
+  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole';
   /** a plain RGBA image (atlas) instead of a KTX2 set */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -48,5 +48,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   hydrant: { set: 'textures/exteriors/iron_black', tile: 0.6, tint: [1.4, 1.4, 1.35], roughMul: 0.8, metalness: 0.2 },
   mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9 },
   wire: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.1, 1.1, 1.1], roughMul: 0.7, metalness: 0.6, doubleSide: true },
+  walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
+  vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

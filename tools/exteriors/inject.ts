@@ -11,7 +11,7 @@ import { buildHeroBuilding } from '../../src/world/exteriors/facade';
 import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
-import { buildRoadDressing, type Street } from '../../src/world/exteriors/road';
+import { buildRoadDressing, buildSidewalkDressing, type Street } from '../../src/world/exteriors/road';
 import { buildSliceProps } from '../../src/world/exteriors/props';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 // interiors' slice.ts (src/interiors/slice.ts on their branch): board.ts copies it here (or a stub) before bundling
@@ -118,15 +118,19 @@ async function installRoad(lod: 0 | 1 | 2 = 0) {
   await loadTerrain('data/terrain.bin');
   const streets = (await (await fetch('data/streets.json')).json()) as Street[];
   const kit = buildRoadDressing(streets, heightAt, [-130, 175, -135, 75]);
-  const arrays = kit.finish(), st = kit.stats();
+  const walk = buildSidewalkDressing(streets, heightAt, [-130, 175, -135, 75]);
+  const arrays = { ...kit.finish(), ...walk.finish() }, st0 = kit.stats(), st1 = walk.stats(), st = { tris: st0.tris + st1.tris, verts: st0.verts + st1.verts, materials: st0.materials + st1.materials };
   const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
   const group = new THREE.Group(); group.name = 'exteriors_road';
   for (const [key, a] of Object.entries(arrays) as [MatKey, any][]) {
-    if (lod === 2 && key === 'roadgrime') continue;
+    if (lod === 2 && (key === 'roadgrime' || key === 'walkgrime')) continue;
     const g = new THREE.BufferGeometry();
     for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
     g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, EXT_MATS[key], null, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
+    const def = EXT_MATS[key];
+    const maps = def.set ? { albedo: await T.loadTexture(`${def.set}/albedo`), normal: await T.loadTexture(`${def.set}/normal`), orm: await T.loadTexture(`${def.set}/orm`) } : null;
+    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, def, maps, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
+    if (key === 'vault') { (mesh.material as any).polygonOffset = true; (mesh.material as any).polygonOffsetFactor = -4; (mesh.material as any).polygonOffsetUnits = -4; }
     group.add(mesh);
   }
   T.scene.add(group);
