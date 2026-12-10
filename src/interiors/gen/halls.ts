@@ -9,6 +9,7 @@ import { coreFacade, stairTower } from './vertical';
 import { coreLayout, towerLayout } from '../layout';
 import { facadeOpenings } from '../facade';
 import { smokeStain } from '../kit/wear';
+import { sconce } from '../kit/civic';
 import { wornLane } from './heroes/pennDress';
 
 function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }) {
@@ -100,6 +101,39 @@ function officeLobbyDress(c: GenCtx, s: { x0: number; x1: number; z0: number; z1
   for (const [ax, az, bx, bz, nx, nz] of [[s.x0, s.z0, s.x0, s.z1, 1, 0], [xR, s.z1, xR, s.z0, -1, 0], [s.x0, s.z1, xR, s.z1, 0, -1]] as [number, number, number, number, number, number][]) smokeStain(k, ax, az, bx, bz, nx, nz, 0.0, 0.12);
   for (let z = s.z0 + 2, i = 0; z < s.z1 - 2; z += 4, i++) for (let m = 0; m < 3; m++) k.cyl(s.x0 + 0.62 + h(i, 30 + m) * 0.3, 0.001, z - 0.2 + h(i, 40 + m) * 0.4, 0.004, 0.006, tint(M.paper, '#e8e0d0'), 5);
   k.box(dx - 0.6 + h(5, 5) * 1.2, 0.002, s.z0 + 1.6 + h(6, 6), dx - 0.32 + h(5, 5) * 1.2, 0.012, s.z0 + 1.82 + h(6, 6), tint(M.newsprint, '#d8d2c0'), { occlude: false });
+  // v5.1 (oversight 10 Dec: "still a big empty box"): a waiting bench, a reception desk, sconces between the cars, and the
+  // brass-and-glass vestibule inside the street door
+  const BENCH = tint(M.woodDark, '#4a3020');
+  { const L = 1.8, zA = s.z0 + 3.4; if (o.W > 4.5 && zA + L < s.z1 - 5.8) {   // right wall, clear of the cigar stand and the side cars
+      k.at(0, () => P.bench(k, { x: xR - 0.32, z: zA + L, yaw: -Math.PI / 2 }, L, BENCH));
+      k.box(xR - 0.1, 0.47, zA, xR - 0.05, 0.95, zA + L, BENCH, { occlude: false });   // backrest against the marble
+      for (const z of [zA + 0.1, zA + L - 0.1]) k.box(xR - 0.36, 0.47, z - 0.03, xR - 0.08, 0.68, z + 0.03, BRASS, { occlude: false });   // brass arms
+      k.benchSlots('lobby_wait', { x: xR - 0.32, z: zA + L, yaw: -Math.PI / 2 }, L); } }
+  { const dx0 = s.x0 + 0.7, dz = s.z1 - 5.0; if (o.D > 9 && dx0 + 1.6 < s.x0 + o.W * 0.45) {   // reception desk, front-left of the cars
+      k.box(dx0, 0, dz, dx0 + 1.6, 0.74, dz + 0.65, tint(M.woodDark, '#3a2618'), { collide: 'cover' });
+      k.box(dx0 - 0.02, 0.74, dz - 0.03, dx0 + 1.62, 0.78, dz + 0.68, tint(M.woodDark, '#2a1a10'), { occlude: false });
+      k.box(dx0 + 0.05, 0.1, dz - 0.012, dx0 + 1.55, 0.66, dz, tint(M.woodDark, '#4a3020'), { occlude: false });   // a raised front panel
+      k.box(dx0 + 0.2, 0.78, dz + 0.15, dx0 + 0.6, 0.81, dz + 0.45, tint(M.vinylBrown, '#3a1a14'), { occlude: false });   // the sign-in ledger
+      k.box(dx0 + 0.22, 0.81, dz + 0.17, dx0 + 0.58, 0.812, dz + 0.43, tint(M.paper, '#ece4cc'), { occlude: false });
+      k.cyl(dx0 + 1.3, 0.78, dz + 0.45, 0.07, 0.02, BRASS, 10); k.cyl(dx0 + 1.3, 0.8, dz + 0.45, 0.01, 0.32, BRASS, 6); k.cyl(dx0 + 1.3, 1.08, dz + 0.4, 0.12, 0.08, tint(M.enamelGreen, '#1e5a32', { e: 0.25 }), 10, { r1: 0.05 });
+      k.light(dx0 + 1.3, 1.05, dz + 0.38, [1, 0.84, 0.6], 0.4, 'bulb');
+      k.at(0, () => P.chair(k, { x: dx0 + 0.8, z: dz + 1.05, yaw: Math.PI }, tint(M.woodDark, '#3a2618')));
+      k.slot('lobby_desk', dx0 + 0.8, 0, dz + 1.05, Math.PI, { pose: 'sit', seat: 0.49 }); } }
+  // sconces on the back wall between the cars
+  for (let q = 1; q < o.cars; q++) sconce(k, s.x0 + (o.W / o.cars) * q, 2.05, s.z1 - 0.02, 0, -1, 0.55, BRASS);
+  // vestibule: glass side screens and a brass transom inside the street door (open in the middle: no inner doors to snag on)
+  { const vw = 1.1, vd = 1.6, vx0 = dx - vw, vx1 = dx + vw, z0 = s.z0;
+    if (vx0 > s.x0 + 0.4 && vx1 < xR - (o.W > 4.5 ? 1.6 : 0.4)) {
+      for (const x of [vx0, vx1]) {
+        k.box(x - 0.006, 0.12, z0 + 0.05, x + 0.006, 2.5, z0 + vd, tint(M.glass, '#d0d8d4'), { glass: true, occlude: false, collide: true });
+        k.box(x - 0.03, 0, z0 + 0.04, x + 0.03, 0.12, z0 + vd, BRASS, { occlude: false });   // brass kick rail
+        k.box(x - 0.03, 2.5, z0 + 0.04, x + 0.03, 2.56, z0 + vd, BRASS, { occlude: false });
+        k.box(x - 0.035, 0, z0 + vd - 0.035, x + 0.035, 2.95, z0 + vd + 0.035, BRASS, { occlude: false });   // the front post
+      }
+      k.box(vx0, 2.5, z0 + vd - 0.03, vx1, 2.58, z0 + vd + 0.03, BRASS, { occlude: false });   // the transom bar
+      k.box(vx0, 2.58, z0 + vd - 0.004, vx1, 2.95, z0 + vd + 0.004, tint(M.glass, '#d8dcd4'), { glass: true, occlude: false });   // the transom light
+      k.box(vx0 + 0.1, 0.0015, z0 + 0.1, vx1 - 0.1, 0.012, z0 + vd - 0.1, tint(M.carpetRed, '#3a2a24'), { occlude: false });   // the door mat
+    } }
   void o.tower;
 }
 
