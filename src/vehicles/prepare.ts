@@ -25,7 +25,7 @@ interface Prep {
 }
 
 /** Render objects switched on per prepare() call (a multi-material mesh counts one per group). */
-const BUDGET = 10;
+const BUDGET = 4;
 /** Prepared cars kept at once (the enter candidate changes as the player walks). */
 const MAX = 2;
 /** A prepared car nobody asked for again in this long is freed. */
