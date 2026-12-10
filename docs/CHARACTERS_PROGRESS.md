@@ -2617,3 +2617,10 @@ Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz s
 
 - **Knot:** it was centred on the single highest tie vertex, which sat to one side, so it landed beside the kit's own knot as a dark block. It is now centred on the mean x of the tie's top 2 cm.
 - **Collar points:** they take the outfit colour ×1.1 to match the kit shirt's shading lift. They sit 5.5 mm off the shirt, using the highest of their corner and mid-edge samples. At 3.5 mm the shirt poked through each point as a V.
+
+## Generated faces at conversation range (board 127)
+
+- **Cause of the faceting:** not split normals. The skin uses the seam-welded LOD 0 normals at every LOD, and the facets stay with flat colour, without bump and without the skin lighting. It was the near ring's LOD 1 (a 7k-triangle body) seen at portrait range.
+- **Promotion:** street peds of the near ring are now promoted to LOD 0 within 4 m of the camera (`?nearlod0r=`). The worker rebuilds them with the same seed and head, and the result swaps in place. This shares the occupants' LOD 0 cap: 6 on High/Ultra, 0 on Low/Medium.
+- **Crowd bench (High, n=400):** 5 upgrades, 366.6k vs 329.3k tris (+11%), CPU unchanged (single runs). `stats.nearUpgrades` counts promotions.
+- **Open:** the MakeHuman base face stays coarse at 1 m. The near ring prefers Rocketbox or ICT heads when one matches.
