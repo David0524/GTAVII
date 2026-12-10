@@ -12,7 +12,7 @@ for (const p of Object.values<any>(profs)) {
   const byId = new Map<number, any>(p.nodes.map((n: any) => [n.id, n])); const parent = new Map<number, number>(); for (const n of p.nodes) for (const c of (n.children ?? []) as number[]) parent.set(c, n.id);
   const cnt = new Map<number, number>(); for (const s of p.samples as number[]) cnt.set(s, (cnt.get(s) ?? 0) + 1);
   for (const [id, c] of cnt) { const n = byId.get(id); if (n.callFrame.functionName !== fnName) continue;
-    const chain: string[] = []; let x: number | undefined = parent.get(id); while (x !== undefined && chain.length < 6) { const cf = byId.get(x).callFrame; chain.push(loc(cf)); x = parent.get(x); }
+    const chain: string[] = []; let x: number | undefined = parent.get(id); while (x !== undefined && chain.length < 12) { const cf = byId.get(x).callFrame; chain.push(loc(cf)); x = parent.get(x); }
     const k = chain.join(' <- '); agg.set(k, (agg.get(k) ?? 0) + c); }
 }
 for (const [k, v] of [...agg].sort((a, b) => b[1] - a[1]).slice(0, 6)) console.log(v, k, '\n');

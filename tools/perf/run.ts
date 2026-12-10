@@ -205,7 +205,9 @@ try {
       const T = (window as any).__T74, P = T.player.pos;
       if (!T.driving) return null;
       const rank = (v: any) => (v.vclass === 'sedan' ? 0 : 1000) + (v.variant ?? 0) * 100 + Math.hypot(v.x - P.x, v.z - P.z) / 10;
-      const vs = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && (v.speed ?? 0) < 1 && Math.hypot(v.x - P.x, v.z - P.z) < 250).sort((a: any, b: any) => rank(a) - rank(b));
+      const near = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && Math.hypot(v.x - P.x, v.z - P.z) < 250);
+      // Driving takes a traffic car under 6 m/s; prefer one that is stopped (it is still there after the walk-up)
+      const vs = near.filter((v: any) => (v.speed ?? 0) < 6).sort((a: any, b: any) => ((a.speed ?? 0) < 0.5 ? 0 : 500) + rank(a) - (((b.speed ?? 0) < 0.5 ? 0 : 500) + rank(b)));
       const v = vs[0]; if (!v) return null;
       const ax = v.x + 8 * Math.cos(v.yaw), az = v.z - 8 * Math.sin(v.yaw);
       const R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x: ax, y: 60, z: az }, { x: 0, y: -1, z: 0 }), 120, true);
