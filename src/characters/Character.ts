@@ -4,6 +4,7 @@
  * Position is owned by the engine (Rapier controller): set `object.position` each frame and
  * call setLocomotion() with the controller's velocity; the character turns to `heading`.
  */
+import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, type Appearance } from './body/appearance';
@@ -12,13 +13,13 @@ import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
-import { fitGarment, garmentMesh, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
-import { scalpHairMesh, scalpCapMesh, hairlineWispsMesh } from './heads/scalpHair';
-import { mhHairFor, mhHairMesh } from './build/mhHair';
-import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMesh, headWithHairMesh, conformHairTo, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
+import { mhHairFor, mhHairMeshSteps } from './build/mhHair';
+import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
-import { createSkinnedMeshes, packVertexBuffers, hairSkinnedMesh } from './render/meshes';
+import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps } from './render/meshes';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -171,14 +172,18 @@ export class Character {
     }
     const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
     this.deferred = null;
-    const stages: number[] = [];
-    for (let t = performance.now(), r = it.next(); !r.done; t = performance.now(), r = it.next()) {
-      stages.push(+(performance.now() - t).toFixed(1));
+    const stages: number[] = [], tags: string[] = [];
+    // the tag is module-wide (several builds interleave): cleared before each slice, this build's last one if unset
+    let last = 'body';
+    const step = () => { tag(''); return it.next(); };
+    for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
+      stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
       await new Promise((res) => setTimeout(res, 0));
       if (signal?.aborted) { this.dispose(); return false; }
     }
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
-    (this.stats as { stagesMs?: number[] }).stagesMs = stages;
+    (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
+    (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
     return true;
   }
 
@@ -251,14 +256,16 @@ export class Character {
     this.meshes = hair ? [main, hair] : [main];
     yield; // (skeleton and body meshes)
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
+    tag('neck samplers');
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
     const hopts = { neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
-    if (merge) { const hh = headWithHairMesh(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
+    if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
-      const hm = headMesh(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
+      tag('head');
+      const hm = yield* headMeshSteps(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
       this.meshes.push(hm);
       yield; // (the head)
       if (sepHair) {
@@ -269,29 +276,33 @@ export class Character {
         const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5));
         const mg2 = mhId && !(typeof location !== 'undefined' && /ourcards|[?&]locks/.test(location.search)) ? readyGarment(mhId) : undefined;
         if (mg2 && this.asm.fitBody) {
-          const fit = fitGarment(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+          tag('hair fit');
+          const fit = yield* fitGarmentSteps(mg2, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
           yield; // (mh hair fit)
           const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
-          const conf = conformHairTo({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT).position; // a few mm proud: the forehead poked through the hairline
+          tag('hair conform');
+          const conf = (yield* conformHairToSteps({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT)).position; // a few mm proud: the forehead poked through the hairline
           yield; // (mh hair conform)
-          hair = mhHairMesh(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
+          tag('hair mesh');
+          hair = yield* mhHairMeshSteps(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
           this.asm.hairNear = null;
           yield; // (mh hair mesh)
         } else {
-          hair = hairSkinnedMesh(conformHairTo(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
+          hair = yield* hairSkinnedMeshSteps(yield* conformHairToSteps(this.asm.hair!, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight), skeleton, main.bindMatrix);
           hair.name = 'hair';
           yield; // (hair conform)
         }
         this.meshes.splice(1, 0, hair);
-        if (this.asm.hairNear) { this.asm.hairNear = conformHairTo(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
+        if (this.asm.hairNear) { this.asm.hairNear = yield* conformHairToSteps(this.asm.hairNear, hp, rb, this.rbFit, this.asm.lift, hopts.hairTight); yield; } // (near conform)
         // the opaque cap on the head's own scalp, under both hair LODs (?nocap to compare)
-        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { const cm = scalpCapMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ const wm = hairlineWispsMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
+        if (rb.hair && !(typeof location !== 'undefined' && location.search.includes('nocap'))) { tag('cap'); const cm = yield* scalpCapMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (cm) { cm.name = 'hairCap'; this.meshes.push(cm); } yield; /* (cap) */ tag('wisps'); const wm = yield* hairlineWispsMeshSteps(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift); if (wm) { wm.name = 'hairWisps'; this.meshes.push(wm); } }
       }
     }
     // strand hair LOD (close-ups): a second hair draw, switched with the card hair by on-screen size (main's onBeforeRender)
     const far = merge ? this.meshes.find((m) => m.name === 'headHair') ?? this.meshes[this.meshes.length - 1] : hair;
     if (this.asm.hairNear && far && !(typeof location !== 'undefined' && /nostrandlod|[?&]locks/.test(location.search))) {
-      const near: THREE.SkinnedMesh = merge ? headWithHairMesh(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : hairSkinnedMesh(this.asm.hairNear, skeleton, main.bindMatrix);
+      tag('near hair');
+      const near: THREE.SkinnedMesh = merge ? yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hairNear, skeleton, main.bindMatrix, hopts) : yield* hairSkinnedMeshSteps(this.asm.hairNear, skeleton, main.bindMatrix);
       near.name = 'hairNear';
       this.meshes.push(near);
       near.visible = false;
@@ -309,20 +320,24 @@ export class Character {
       };
     }
     // heads that carry their own scalp-hair weights (ICT) grow the hair from their own scalp
-    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
+    if (rb && this.rbFit && !merge && !sepHair && rb.hair) { tag('scalp hair'); const sh = scalpHairMesh(rb, this.rbFit, this.appearance, skeleton, main.bindMatrix, this.asm.lift, this.lod); if (sh) this.meshes.push(sh); }
     yield; // (hair)
+    tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
     if (ga && this.asm.fitBody) {
-      const fb = this.asm.fitBody, fit = fitGarment(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
+      tag('kit fit');
+      const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
       this.skirt?.skeleton.dispose(); this.skirt = null;
       if (fit.skin) { const pj = JI.pelvis * 3; this.skirt = new SkirtBones(bones, skeleton, [fit.skin.pivot[0] - fb.joints[pj], fit.skin.pivot[1] - fb.joints[pj + 1], fit.skin.pivot[2] - fb.joints[pj + 2]], fit.skin, this.asm.lift); }
-      this.meshes.push(garmentMesh(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
+      tag('kit mesh'); yield;
+      this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
       this.asm.stats.tris += ga.idx.length / 3;
     }
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
-    for (const m of this.meshes) { packVertexBuffers(m.geometry); this.object.add(m); }
+    tag('pack'); yield;
+    for (const m of this.meshes) { yield* packVertexBuffersSteps(m.geometry); this.object.add(m); yield; }
     const p = bones[JI.pelvis].position;
     this.restPelvis = [p.x, p.y, p.z];
     this.stats.tris = this.asm.stats.tris + this.asm.stats.hairTris;

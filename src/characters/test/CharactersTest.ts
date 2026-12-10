@@ -336,7 +336,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const d = { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
       const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
       chars.push(c);
-      if (qp.has('async')) (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs;
+      if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }
     }
   } else if (scene === 'warmup') {
     // the factory's warm-up, as the engine runs it at title: report how long warmup(), and compileAsync take

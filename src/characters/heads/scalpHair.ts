@@ -6,6 +6,7 @@
  * hair material's coily clumps (m1.w = 2) breaking it into tufts. Volume grows it outward.
  * Brows: short shells on the brow arcs (baked per-vertex brow weight), in the same draw.
  */
+import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
 import type { HeadAsset, fitHead } from './rocketbox';
 import { hairMaterial } from '../render/materials';
@@ -29,7 +30,11 @@ interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: numb
 export function scalpCapMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) {
   return scalpHairMesh(h, fit, app, skeleton, bindMatrix, lift, 0, true);
 }
-export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number, lod = 0, cap = false) {
+/** scalpCapMesh sliced for the staged build (slice.ts) */
+export function scalpCapMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) { return scalpHairMeshSteps(h, fit, app, skeleton, bindMatrix, lift, 0, true); }
+export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number, lod = 0, cap = false) { return runToEnd(scalpHairMeshSteps(h, fit, app, skeleton, bindMatrix, lift, lod, cap)); }
+export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number, lod = 0, cap = false): Generator<void, THREE.SkinnedMesh | null> {
+  let t0 = performance.now();
   if (!h.hair) return null;
   const coily = /afro|curly/.test(app.hair.style) || app.hair.texture > 0.7;
   const lm = h.meta.landmarks, eyeY = (lm.LEye[1] + lm.REye[1]) / 2;
@@ -59,15 +64,18 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   const hc = lm.Head;
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
   for (const sp of specs) {
+    if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
     const hw = sp.w;
     const tri: number[] = [];
-    for (let t = 0; t < h.meta.skinIdx; t += 3) { const a = h.idx[t], b = h.idx[t + 1], c = h.idx[t + 2]; if (!h.kind[a] && (hw[a] || hw[b] || hw[c])) tri.push(a, b, c); }
+    for (let t = 0; t < h.meta.skinIdx; t += 3) { if ((t & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const a = h.idx[t], b = h.idx[t + 1], c = h.idx[t + 2]; if (!h.kind[a] && (hw[a] || hw[b] || hw[c])) tri.push(a, b, c); }
     if (!tri.length) continue;
     const used = [...new Set(tri)], at = new Map(used.map((v, i) => [v, i]));
     for (let L = 0; L < sp.layers; L++) {
+      if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
       const hl = sp.layers === 1 ? 0.5 : L / (sp.layers - 1);
       const base = out.P.length / 3;
       for (const v of used) {
+        if (performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
         const w = hw[v] / 255;
         const x = h.pos[v * 3], y = h.pos[v * 3 + 1], z = h.pos[v * 3 + 2];
         const up = Math.min(1, Math.max(0, (y - eyeY) / 0.11));
@@ -92,6 +100,7 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
     }
   }
   if (!out.I.length) return null;
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(out.P), 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(out.N), 3));
@@ -104,6 +113,7 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   geo.setAttribute('m1', new THREE.BufferAttribute(Float32Array.from(out.M1), 4));
   geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(out.I), 1));
   // the hair material reads a strand tangent (its cards path); shells take the combed-down direction, but the attribute must exist
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); }
   geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, out.I, out.P.length / 3), 4));
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, hairMaterial());
@@ -118,12 +128,16 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
  * hairline (its baked hair weight 0.2-0.6) and running out over the skin, down the weight's slope. Each card is a few
  * millimetres wide with ~10 strands; their alpha (strands, not clumps) leaves skin between them. ?nowisps to compare.
  */
-export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) {
+export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number) { return runToEnd(hairlineWispsMeshSteps(h, fit, app, skeleton, bindMatrix, lift)); }
+/** hairlineWispsMesh sliced for the staged build (slice.ts) */
+export function* hairlineWispsMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, app: Appearance, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, lift: number): Generator<void, THREE.SkinnedMesh | null> {
+  let t0 = performance.now();
   if (!h.hair || (typeof location !== 'undefined' && location.search.includes('nowisps'))) return null;
   const n = h.pos.length / 3, w = h.hair;
   // weight gradient per vertex from its triangle neighbours (toward more hair)
   const g = new Float32Array(n * 3), cnt = new Uint16Array(n);
   for (let t = 0; t < h.meta.skinIdx; t += 3) {
+    if ((t & 1023) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     const vs = [h.idx[t], h.idx[t + 1], h.idx[t + 2]];
     if (vs.some((v) => h.kind[v])) continue;
     for (const a of vs) for (const b of vs) {
@@ -142,6 +156,7 @@ export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>,
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
   let id = 0;
   for (let v = 0; v < n; v++) {
+    if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); }
     if (h.kind[v]) continue;
     const wv = w[v] / 255;
     if (wv < 0.2 || wv > 0.6 || !cnt[v]) continue;
@@ -182,6 +197,7 @@ export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>,
     }
   }
   if (!out.I.length) return null;
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(out.P), 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(out.N), 3));
@@ -193,6 +209,7 @@ export function hairlineWispsMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>,
   geo.setAttribute('m0', new THREE.BufferAttribute(Float32Array.from(out.M0), 4));
   geo.setAttribute('m1', new THREE.BufferAttribute(Float32Array.from(out.M1), 4));
   geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(out.I), 1));
+  if (performance.now() - t0 > 2) { yield; t0 = performance.now(); }
   geo.setAttribute('tangent', new THREE.BufferAttribute(strandTangents(geo.attributes.position.array, geo.attributes.uv.array, out.I, out.P.length / 3), 4));
   geo.computeBoundingSphere();
   const m = new THREE.SkinnedMesh(geo, hairMaterial());
