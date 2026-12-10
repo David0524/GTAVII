@@ -34,7 +34,12 @@
     requestAnimationFrame(raf);
   };
   requestAnimationFrame(raf);
-  setInterval(() => { const m = performance.memory; if (m) P.heap.push([performance.now(), +(m.usedJSHeapSize / 1048576).toFixed(2), phaseIdx()]); }, 1000);
+  P.draws = []; // [t, drawCalls, triangles, phase] once a second (renderer.info of the last frame)
+  setInterval(() => {
+    const m = performance.memory; if (m) P.heap.push([performance.now(), +(m.usedJSHeapSize / 1048576).toFixed(2), phaseIdx()]);
+    const r = window.__T74 && window.__T74.renderer && window.__T74.renderer.info && window.__T74.renderer.info.render;
+    if (r) P.draws.push([performance.now(), r.drawCalls ?? r.calls ?? 0, r.triangles ?? 0, phaseIdx()]);
+  }, 1000);
   // hook the game's FrameProfile (main loop sections) once __T74 is up
   const hook = () => {
     const T = window.__T74; if (!T || !T.prof) return setTimeout(hook, 100);

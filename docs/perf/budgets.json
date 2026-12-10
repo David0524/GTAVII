@@ -26,14 +26,14 @@
           "worstX": 4
         },
         "diner": {
-          "longTasks": 11,
-          "hitches": 3,
-          "worstX": 75
+          "longTasks": 9,
+          "hitches": 2,
+          "worstX": 6
         },
         "corwin": {
-          "longTasks": 16,
+          "longTasks": 12,
           "hitches": 6,
-          "worstX": 19
+          "worstX": 11
         },
         "car-enter": {
           "longTasks": 15,
@@ -54,7 +54,10 @@
       "heapMB": {
         "max": 720,
         "target": 400,
-        "_note": "JS heap (performance.memory used) max over the play phases; 6dc224ab peak 662 MB. iPhone P0 (oversight 2026-12-10)."
+        "_note": "JS heap (performance.memory used) max over the play phases; 6dc224ab peak 662 MB. iPhone P0 (oversight 2026-12-10).",
+        "afterGc": 600,
+        "afterGcTarget": 300,
+        "_note2": "afterGc: performance.memory used after a forced GC at the end of the route. 6dc224ab 356-445 MB, d1510c26 570, 5067736e 535. The 400 MB in-play budget needs about 300 live."
       }
     },
     "high": {
@@ -105,7 +108,9 @@
       "heapMB": {
         "max": 1350,
         "target": 1024,
-        "_note": "6dc224ab peak 1267 MB (drive)."
+        "_note": "6dc224ab peak 1267 MB (drive).",
+        "afterGc": 1000,
+        "afterGcTarget": 700
       }
     },
     "ultra": {

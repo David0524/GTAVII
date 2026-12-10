@@ -123,7 +123,7 @@ const inWin = <T extends { t: number }>(a: T[], t0: number, t1: number) => a.fil
 // ------------------------------------------------------------------ per phase
 type Frame = [number, number, number, number, number];
 const frames: Frame[] = probe.frames;
-const summary: any = { meta: probe.meta, backend: probe.backend, quality: probe.quality, load: probe.load, phases: {} };
+const summary: any = { meta: probe.meta, backend: probe.backend, quality: probe.quality, load: probe.load, heapAfterGcMB: probe.meta.notes?.heapAfterGcMB ? Number(probe.meta.notes.heapAfterGcMB) : (probe.meta.notes?.heapEnd ? JSON.parse(probe.meta.notes.heapEnd).usedMB : null), phases: {} };
 for (const w of win) {
   if (w.name === 'end') continue;
   const fs_ = frames.filter((f) => f[3] === w.i);
@@ -158,6 +158,7 @@ for (const w of win) {
     shaderLinkWait: { count: sh.length, totalMs: r1(sh.reduce((a, x) => a + x.dur, 0)), worst: r1(Math.max(0, ...sh.map((x) => x.dur))) },
     longTasks: { count: lt.length, totalMs: r1(lt.reduce((s, l) => s + l[1], 0)), worst: r1(Math.max(0, ...lt.map((l) => l[1]))) },
     gc: { count: gc.length, totalMs: r1(gc.reduce((s, g) => s + g.dur, 0)), worst: r1(Math.max(0, ...gc.map((g) => g.dur))), major: gc.filter((g) => g.kind === 'MajorGC').length },
+    draws: (() => { const d = ((probe.draws ?? []) as number[][]).filter((x) => x[3] === w.i); return d.length ? { callsP50: q(d.map((x) => x[1]), 0.5), callsMax: Math.max(...d.map((x) => x[1])), trisP50: q(d.map((x) => x[2]), 0.5) } : null; })(),
     heapMB: heap.length ? { start: heap[0], end: heap[heap.length - 1], max: Math.max(...heap) } : null,
     sections: sections.slice(0, 10),
     loafScripts: topLoaf(loafs),
@@ -189,6 +190,7 @@ for (const [n, p] of Object.entries<any>(summary.phases)) L.push(`| ${n} | ${p.s
 L.push('');
 for (const [n, p] of Object.entries<any>(summary.phases)) {
   L.push(`## ${n}`, '', `Loop sections (mean ms/frame): ${p.sections.map(([k, v]: [string, number]) => `${k} ${v}`).join(' · ')}`, '');
+  if (p.draws) L.push(`Draw calls p50 ${p.draws.callsP50} (max ${p.draws.callsMax}), triangles p50 ${(p.draws.trisP50 / 1e6).toFixed(2)} M`, '');
   if (p.hitches.worst.length) L.push('Worst hitches (t s into phase, rAF interval ms, loop CPU ms, top loop sections):', ...p.hitches.worst.map((h: any) => `- t=${(h.t / 1000).toFixed(1)} s · ${h.ms} ms · cpu ${h.cpu} · ${h.sections.join(', ')}`), '');
   if (p.shaderLinks.count) L.push(`Blocking shader program links (getProgramParameter > 2 ms), by object [material]:`, ...p.shaderLinks.top.map((o: any) => `- ${o.ms} ms ×${o.n} ${o.what}`), '');
   if (p.worstTask) L.push(`Worst main-thread task: ${p.worstTask.ms} ms at t=${(p.worstTask.at / 1000).toFixed(1)} s. By src/ owner:`, ...p.worstTask.owner.map((o: any) => `- ${o.ms} ms ${o.f}`), '');

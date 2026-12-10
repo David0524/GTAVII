@@ -42,6 +42,16 @@ The JS heap is `performance.memory.usedJSHeapSize`, sampled each second; the gat
 | High (desktop) | **≤ 1 GB** | 1350 MB, ratcheting down | 1267 MB peak (drive) |
 | Ultra (desktop) | ≤ 1.25 GB | not gated (partial route) | 1.17–1.35 GB (interiors phases) |
 
+The gate checks two numbers:
+
+1. **Peak in play** (the table above). It includes garbage the GC hasn't collected yet. On a 16 GB desktop V8 lets that grow; on Low at 5067736e the heap climbs from 340 MB (walk) to 1026 MB (crowd), but only 535 MB is live after a GC. So the peak depends partly on GC timing, and it is driven by allocation churn (`tools/perf/alloc.ts`).
+2. **Live after a forced GC at the end of the route** (`heapAfterGcMB`, recorded by every run since 2026-12-10). It's deterministic, and it's what the retained-memory asks to owners are measured against.
+
+| tier | live-after-GC target | allowance now | history |
+|---|---|---|---|
+| Low | **≤ 300 MB** (so the 400 MB in-play budget has room for churn) | 600 MB, ratcheting | 6dc224ab 356–445, 3aff1d9a 505, d1510c26 570, 5067736e 535 |
+| High | ≤ 700 MB | 1000 MB (provisional, not yet measured) | — |
+
 ## The gate: `npm run perf`
 
 ```sh
@@ -110,6 +120,10 @@ The container can't time a GPU or the WebGPU path. These numbers come from the u
 The gate's `--hw` budgets above (worst frame, CPU p95, GPU ms per tier) are checked against items 2–4. Perf turns each report into a row in `docs/perf/hw/<date>-<device>.md`.
 
 ## Change log
+
+- 2026-12-10: ratchet after 5067736e (interiors 7a11eedc landed). Low diner: long tasks 11→9, hitches 3→2, worst× 75→6. Low corwin: long tasks 16→12, worst× 19→11.
+
+- 2026-12-10: added the live-after-GC heap gate (Low allowance 600 MB, target 300; High 1000 provisional, target 700). The play-peak gate stays.
 
 - 2026-12-10: ratchet after 3aff1d9a (gameplay 86d00fb9 landed). Low crowd: long tasks 18→8, hitches 6→2, worst× 12→4. Low walk: long tasks 7→5, worst× 5→4. See remeasure-3aff1d9a.md.
 

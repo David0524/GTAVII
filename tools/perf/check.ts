@@ -49,6 +49,12 @@ if (tier.heapMB) {
   const ok = peak <= tier.heapMB.max;
   rows.push(`${ok ? 'ok  ' : 'FAIL'} ${'play'.padEnd(9)} ${'heap MB max'.padEnd(13)} ${peak} (allow ${tier.heapMB.max}, target ${tier.heapMB.target})`);
   if (!ok) fails.push(`heap: ${peak} MB (allow ${tier.heapMB.max})`);
+  // live after a forced GC at the end of the route (deterministic; runs recorded before this metric have none)
+  if (tier.heapMB.afterGc && S.heapAfterGcMB != null) {
+    const ok2 = S.heapAfterGcMB <= tier.heapMB.afterGc;
+    rows.push(`${ok2 ? 'ok  ' : 'FAIL'} ${'end'.padEnd(9)} ${'heap after GC'.padEnd(13)} ${S.heapAfterGcMB} (allow ${tier.heapMB.afterGc}, target ${tier.heapMB.afterGcTarget})`);
+    if (!ok2) fails.push(`heap after GC: ${S.heapAfterGcMB} MB (allow ${tier.heapMB.afterGc})`);
+  }
 }
 console.log(`perf gate · ${S.meta.sha} · ${S.quality} · ${S.backend}\n` + rows.join('\n'));
 if (fails.length) { console.error(`\nperf gate FAILED (${fails.length}):\n- ` + fails.join('\n- ')); process.exit(1); }

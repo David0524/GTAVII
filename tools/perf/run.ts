@@ -243,8 +243,13 @@ try {
   await wait(500);
   // --heap: after a forced GC, the heap at the end of the route (performance.memory, CDP metrics, and a snapshot that
   // tools/perf/heap.ts charges to owners)
+  // every run: the heap still live at the end of the route after a forced GC (the gate's deterministic memory number;
+  // the in-play peak also carries garbage the GC hasn't collected yet, which depends on V8's timing)
+  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+  notes.heapAfterGcMB = String(await ev(() => +((performance as any).memory.usedJSHeapSize / 1048576).toFixed(1)));
+  prog(`heap after GC ${notes.heapAfterGcMB} MB`);
   if (HEAP) {
-    await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.collectGarbage');
     const pm = await ev(() => { const m = (performance as any).memory; return { usedMB: +(m.usedJSHeapSize / 1048576).toFixed(1), totalMB: +(m.totalJSHeapSize / 1048576).toFixed(1) }; });
     const mt = await cdp.send('Performance.getMetrics').catch(() => null) as { metrics: { name: string; value: number }[] } | null;
     // workers' isolates (chunk, interiors, crowd build, ...) are not in performance.memory: sum them over CDP
