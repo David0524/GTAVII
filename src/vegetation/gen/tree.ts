@@ -74,10 +74,12 @@ function makeEnvelope(sp: Species, rand: () => number) {
       return (r / (W * k)) ** 2 + (t < 0 ? (t * 1.15) ** 2 : t ** 2) <= 1;
     }
     if (sp.envelope === 'vase') {
-      // American elm: narrow fork, fountaining limbs, broad arching umbrella; hollow low centre
-      const t = (y - yb) / (H - yb); if (t < 0.05 || t > 1) return false;
-      const R = W * k * (t < 0.8 ? 0.22 + 0.78 * Math.pow(t / 0.8, 0.75) : Math.sqrt(Math.max(0, 1 - ((t - 0.8) / 0.2) ** 2)));
-      const inner = t < 0.55 ? R * 0.55 * (1 - t / 0.55) : 0;
+      // American elm: long bare ascending limbs from a low fork, foliage in a broad arching umbrella over the top,
+      // the rim drooping; hollow underneath
+      const t = (y - yb) / (H - yb); if (t < 0.3 || t > 1) return false;
+      const u = (t - 0.3) / 0.7; // 0 at the umbrella's lowest rim, 1 at the top
+      const R = W * k * (u < 0.55 ? 0.55 + 0.45 * Math.sin((u / 0.55) * Math.PI / 2) : Math.sqrt(Math.max(0, 1 - ((u - 0.55) / 0.45) ** 2)));
+      const inner = u < 0.45 ? R * 0.72 * (1 - u / 0.45) : 0;
       return r <= R && r >= inner;
     }
     if (sp.envelope === 'open') {
@@ -135,7 +137,7 @@ export function generateSkeleton(sp: Species, seed: number): Node[] {
       const tilt = sp.envelope === 'vase' ? 0.42 : sp.envelope === 'open' ? 0.75 : 0.6 + rand() * 0.25;
       let q = nodes[cur].p, from = cur;
       const dir = norm([Math.cos(a) * tilt, 1, Math.sin(a) * tilt]);
-      const n = 2 + Math.floor(rand() * 3);
+      const n = Math.max(1, sp.leaderSteps - 1 + Math.floor(rand() * 3));
       for (let s = 0; s < n; s++) { q = add(q, mul(norm(add(dir, [(rand() - 0.5) * 0.15, 0, (rand() - 0.5) * 0.15])), sp.step * 1.4)); from = addNode(q, from); }
     }
   }
@@ -171,7 +173,9 @@ export function generateSkeleton(sp: Species, seed: number): Node[] {
     for (const [i, v] of pull) {
       const n = nodes[i];
       let d = norm(v);
-      d = norm(add(d, [(rand() - 0.5) * 0.25, sp.tropism + (rand() - 0.5) * 0.1, (rand() - 0.5) * 0.25]));
+      const rr = Math.hypot(n.p[0], n.p[2]) / (sp.crownWidth * H);
+      const trop = sp.tropism + sp.tropismGrad * (n.p[1] / H - 0.5) - sp.droop * rr * rr;
+      d = norm(add(d, [(rand() - 0.5) * 0.25, trop + (rand() - 0.5) * 0.1, (rand() - 0.5) * 0.25]));
       const q = add(n.p, mul(d, sp.step));
       // skip if a sibling already grew to (almost) the same place
       if (n.children.some((c) => len(sub(nodes[c].p, q)) < sp.step * 0.4)) continue;

@@ -7,112 +7,112 @@
    "key": "plane",
    "seed": 1,
    "offset": 0,
-   "nodes": 1421
+   "nodes": 1435
   },
   {
    "kind": 0,
    "key": "plane",
    "seed": 18,
-   "offset": 7105,
-   "nodes": 1416
+   "offset": 7175,
+   "nodes": 1418
   },
   {
    "kind": 0,
    "key": "plane",
    "seed": 35,
-   "offset": 14185,
-   "nodes": 1486
+   "offset": 14265,
+   "nodes": 1454
   },
   {
    "kind": 0,
    "key": "plane",
    "seed": 52,
-   "offset": 21615,
-   "nodes": 1468
+   "offset": 21535,
+   "nodes": 1451
   },
   {
    "kind": 1,
    "key": "elm",
    "seed": 1,
-   "offset": 28955,
-   "nodes": 1195
+   "offset": 28790,
+   "nodes": 1982
   },
   {
    "kind": 1,
    "key": "elm",
    "seed": 18,
-   "offset": 34930,
-   "nodes": 1278
+   "offset": 38700,
+   "nodes": 1968
   },
   {
    "kind": 1,
    "key": "elm",
    "seed": 35,
-   "offset": 41320,
-   "nodes": 1282
+   "offset": 48540,
+   "nodes": 1935
   },
   {
    "kind": 1,
    "key": "elm",
    "seed": 52,
-   "offset": 47730,
-   "nodes": 1307
+   "offset": 58215,
+   "nodes": 1856
   },
   {
    "kind": 2,
    "key": "locust",
    "seed": 1,
-   "offset": 54265,
-   "nodes": 547
+   "offset": 67495,
+   "nodes": 553
   },
   {
    "kind": 2,
    "key": "locust",
    "seed": 18,
-   "offset": 57000,
-   "nodes": 543
+   "offset": 70260,
+   "nodes": 538
   },
   {
    "kind": 2,
    "key": "locust",
    "seed": 35,
-   "offset": 59715,
-   "nodes": 493
+   "offset": 72950,
+   "nodes": 503
   },
   {
    "kind": 2,
    "key": "locust",
    "seed": 52,
-   "offset": 62180,
-   "nodes": 518
+   "offset": 75465,
+   "nodes": 509
   },
   {
    "kind": 3,
    "key": "pinoak",
    "seed": 1,
-   "offset": 64770,
-   "nodes": 495
+   "offset": 78010,
+   "nodes": 909
   },
   {
    "kind": 3,
    "key": "pinoak",
    "seed": 18,
-   "offset": 67245,
-   "nodes": 515
+   "offset": 82555,
+   "nodes": 888
   },
   {
    "kind": 3,
    "key": "pinoak",
    "seed": 35,
-   "offset": 69820,
-   "nodes": 480
+   "offset": 86995,
+   "nodes": 838
   },
   {
    "kind": 3,
    "key": "pinoak",
    "seed": 52,
-   "offset": 72220,
-   "nodes": 468
+   "offset": 91185,
+   "nodes": 837
   }
  ]
 }
