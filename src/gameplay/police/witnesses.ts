@@ -209,15 +209,18 @@ export class Witnesses extends Emitter<WitnessEvents> {
     // no named point: a mission witness goes for a street call box (content: "the red police call box"), the
     // nearest one whose straight path keeps 6 m clear of the perp, so the chase is a run and not a walk past him
     if (!pt) {
-      let best: ReportPoint | undefined, bestD = Infinity;
-      for (const r of this.points.values()) {
-        if (r.broken || r.kind !== 'callbox') continue;
-        const dd = Math.hypot(r.x - p.x, r.z - p.z);
-        if (dd < 6 || dd > 250) continue;
-        if (segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
-        if (dd < bestD) { bestD = dd; best = r; }
+      // a box he can walk to in about the content's 25 s (55 m at a fast walk); wider only when there is none
+      for (const maxD of [55, 250]) {
+        let best: ReportPoint | undefined, bestD = Infinity;
+        for (const r of this.points.values()) {
+          if (r.broken || r.kind !== 'callbox') continue;
+          const dd = Math.hypot(r.x - p.x, r.z - p.z);
+          if (dd < 6 || dd > maxD) continue;
+          if (segPointDist(p.x, p.z, r.x, r.z, o.perp.pos[0], o.perp.pos[2]) < 6) continue;
+          if (dd < bestD) { bestD = dd; best = r; }
+        }
+        if (best) { pt = best; break; }
       }
-      pt = best;
     }
     if (pt && !pt.broken) {
       w.target = { kind: pt.kind, id: pt.id, x: pt.x, z: pt.z }; w.state = 'toReport';

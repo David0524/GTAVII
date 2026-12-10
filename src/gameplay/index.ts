@@ -1650,14 +1650,16 @@ export class Gameplay {
     const w = this.witnesses.enlist(o.ped, s.id, { kinds: o.kinds ?? ['assault'], perp: { ...s.appearance, evasion: this.reg.lead(this.player.lead).evasion, pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]] }, at: [s.pos[0], s.pos[2]], to: o.to });
     if (!w) return false;
     const q0 = this.port.ped(o.ped), P0 = this.player.position(), d0 = q0 ? Math.hypot(q0.x - P0[0], q0.z - P0[2]) : null;
-    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending', why: null, armed: false, startDist: d0 === null ? null : +d0.toFixed(1), lastD: d0 ?? Infinity, closing: 0, lastP: null });
+    // he walks (slippers, ~1.5 m/s): time enough to reach his box, plus slack, before a timeout counts it as called
+    const tg = w.target, etaS = tg && q0 ? Math.hypot(tg.x - q0.x, tg.z - q0.z) / 1.5 : null;
+    this.missionWits.set(key, { etaS: etaS === null ? null : +etaS.toFixed(1), ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? Math.max(40, Math.ceil((etaS ?? 0) + 10)), t: 0, outcome: 'pending', why: null, armed: false, startDist: d0 === null ? null : +d0.toFixed(1), lastD: d0 ?? Infinity, closing: 0, lastP: null });
     this.emit('notice', { kind: 'missionWitness', key, ped: o.ped, state: 'heading', to: w.target?.id ?? null });
     return true;
   }
   missionWitnessOutcome(key: string): 'pending' | 'stopped' | 'called' | null { return this.missionWits.get(key)?.outcome ?? null; }
   /** Why it ended (caught / silenced / dead / filed / timeout / lost) and how far he started from the lead: bot and bug reports. */
-  missionWitnessInfo(key: string) { const m = this.missionWits.get(key); return m ? { ped: m.ped, outcome: m.outcome, why: m.why, t: +m.t.toFixed(1), startDist: m.startDist, armed: m.armed } : null; }
-  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called'; why: string | null; armed: boolean; startDist: number | null; lastD: number; closing: number; lastP: [number, number] | null }>();
+  missionWitnessInfo(key: string) { const m = this.missionWits.get(key); return m ? { ped: m.ped, outcome: m.outcome, why: m.why, t: +m.t.toFixed(1), startDist: m.startDist, armed: m.armed, etaS: m.etaS, timeoutS: m.timeoutS } : null; }
+  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called'; why: string | null; armed: boolean; startDist: number | null; lastD: number; closing: number; lastP: [number, number] | null; etaS: number | null }>();
   private tickMissionWitnesses(dt: number) {
     if (!this.missionWits.size) return;
     const P = this.player?.position();
