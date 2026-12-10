@@ -939,6 +939,11 @@ async function main() {
   // for seconds on High), then one frame with all of them (cheap once linked; catches variants made on second sight)
   let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
+  // oversight 9.3: no warm pass draws on a visible frame after the title. A pass starts, and slices, only behind the
+  // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
+  // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
+  let veilEl: Element | null = null;
+  const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
@@ -1440,10 +1445,10 @@ async function main() {
     guard.run('ui', () => ui.update(dt));
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
-    if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && warmHidden() && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
-    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && ui.state === 'title' && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
@@ -1703,10 +1708,10 @@ async function main() {
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
-      const w = warm && warm.frames > 0 ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      const w = warm && warm.frames > 0 && warmHidden() ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w) { if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once
-      if (w && ui.state === 'play' && !ui.paused && !(w as { inPlay?: boolean }).inPlay) { (w as { inPlay?: boolean }).inPlay = true; loadReport.mark(`warm-${w.tag} drew on a play frame (slice ${w.slices})`); }
+      if (warm && warm.frames > 0 && !w && !(warm as { held?: boolean }).held) { (warm as { held?: boolean }).held = true; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil`); }
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
       finally {
         if (w) {
