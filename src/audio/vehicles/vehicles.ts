@@ -291,18 +291,18 @@ export class VehicleAudio {
     if (this.hornLast.size > 400) this.hornLast.clear();
     return true;
   }
-  private hornNearT = -1e9; private hornQueue: { vclass: string; at: Vec3; dur: number; vehicleId?: number | string; follow: boolean; t: number }[] = [];
+  private hornReleaseAt = -1; private hornNearT = -1e9; private hornQueue: { vclass: string; at: Vec3; dur: number; vehicleId?: number | string; follow: boolean; t: number }[] = [];
   /** Set by AudioSystem: a scene/mission/phone line is playing (plus 0.5 s). */
   lineHold: () => boolean = () => false;
   private hornTokens = 2; private hornT = 0; private hornsActive: { until: number; near: boolean }[] = []; private hornLast = new Map<number | string, number>();
 
   /** A horn; traffic horns pass hornGate (scripted ones, `force`, always sound). Returns whether it sounded. */
-  horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string, o: { force?: boolean; follow?: boolean } = {}): boolean {
+  horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string, o: { force?: boolean; follow?: boolean; /** a held horn going out after a line (stats, tests) */ released?: boolean } = {}): boolean {
     const l = this.env.vm.listener.position, dist = Math.hypot(at[0] - l[0], at[2] - l[2]), hold = this.lineHold();
     if (hold && o.force) this.stats.hornsForcedInLine++; // scripted horns are the mission's own timing: never held
     if (hold && !o.force) {
       // Under a line, at any distance (oversight's target is 0 horn onsets during a line; a far horn held a few seconds is
-      // inaudible as a change): queue it (newest 3; older than 6 s when the line ends: dropped). The gate runs when it's released.
+      // inaudible as a change): queue it (newest 3; released 0.5-2.5 s after the line, if asked for in the 3 s before). The gate runs when it's released.
       this.stats.hornsDeferred++; if (o.follow) return false; // the second toot of a double belongs to the first
       this.hornQueue.push({ vclass, at: [at[0], at[1], at[2]], dur, vehicleId, follow: false, t: this.env.ctx.currentTime });
       if (this.hornQueue.length > 3) { this.hornQueue.shift(); this.stats.hornsDeferDropped++; }
@@ -361,8 +361,18 @@ export class VehicleAudio {
 
   update(dt: number) {
     // Held horns go out one per frame once the scene is quiet (through the gate again: the 20 s near cap makes it at most one).
-    if (this.hornQueue.length && !this.lineHold()) { const now = this.env.ctx.currentTime; while (this.hornQueue.length && now - this.hornQueue[0].t > 6) { this.hornQueue.shift(); this.stats.hornsDeferDropped++; }
-      const q = this.hornQueue.shift(); if (q) { this.stats.hornsReleased++; this.horn(q.vclass, q.at, q.dur, q.vehicleId); } }
+    // The release waits a random 0.5-2.5 s after the hold lifts (gameplay fh6: 7 of 39 lines got a honk exactly at the
+    // line's end + 0.5 s, a pattern), and anything asked for more than 3 s before then is dropped: a stale honk is no honk.
+    const tNow = this.env.ctx.currentTime, held = this.lineHold();
+    if (held) this.hornReleaseAt = -1;
+    else if (this.hornQueue.length) {
+      if (this.hornReleaseAt < 0) this.hornReleaseAt = tNow + this.rng.range(0.5, 2.5);
+      if (tNow >= this.hornReleaseAt) {
+        while (this.hornQueue.length && tNow - this.hornQueue[0].t > 3) { this.hornQueue.shift(); this.stats.hornsDeferDropped++; }
+        const q = this.hornQueue.shift(); if (q) { this.stats.hornsReleased++; this.horn(q.vclass, q.at, q.dur, q.vehicleId, { released: true }); }
+        this.hornReleaseAt = this.hornQueue.length ? tNow + this.rng.range(0.5, 2.5) : -1;
+      }
+    }
     const env = this.env, [lx, ly, lz] = env.vm.listener.position, now = env.ctx.currentTime;
     // Attached vehicles.
     for (const st of this.attached.values()) {

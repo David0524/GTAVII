@@ -1227,6 +1227,7 @@ Gameplay's batch 8 capture had 11 of 62 lines overlapping a horn (107 horns in 3
   - Scripted horns (`force`, the mission's own timing) are never held; they're counted in `hornsForcedInLine`.
 - **Ambient cap.** Within 40 m, at most one horn per 20 s outside scenes. Beyond 60 m, horns use a soft variant: a short tap, 5 dB down.
 - **Duck.** The street (horns, sirens, traffic) holds −12 dB under any line. It reaches −10.8 dB about 55 ms after the voice starts, inside the 150 ms asked for.
+- **Release stagger** (gameplay fh6: 7 of 39 lines got a honk exactly at the line's end + 0.5 s). Held horns now go out a random 0.5–2.5 s after the hold lifts, one at a time. A held horn asked for more than 3 s before its release is dropped. horn-line-check G: no release before 0.95 s after a line ends.
 - **`tools/audio/horn-line-check.ts`.** A real AudioContext, 12 lines, and 85 horn requests a minute at 10–80 m (about 40× the capture's rate).
   - Gameplay's metric on horns that sounded: 0 of 12 lines.
   - Released after lines: 27–36. Nearby horns at least 20 s apart. Duck worst 56 ms.
