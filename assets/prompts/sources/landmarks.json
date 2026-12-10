@@ -64,7 +64,7 @@
     "aspect": "1:1",
     "size": "1024×1024",
     "sizeFinal": true,
-    "prompt": "Create a flat airline emblem: a globe drawn as crossed curved meridian bands with a single swept wing crossing it diagonally, deep sky blue and white, 1970s jet-age style. It must not look like any real airline's logo (not a plain banded sphere). Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
+    "prompt": "Create a flat airline emblem: a single thick open ring in deep teal, the inside of the ring left empty and black, with one swept cream-colored wing rising diagonally through the ring from lower left to upper right, its tip breaking out past the ring; a small orange four-point star at the wingtip. 1970s jet-age style. It must not look like any real airline's logo: no globe, no sphere, no filled blue circle, no latitude or meridian lines. Manhattan, 1974. Photorealistic texture, flat and frontal, evenly lit with no strong shadows, no perspective. No people, no cars, no logos, no brand names other than the exact text given, no modern materials. Muted, slightly soot-dulled 1970s colour. NO TEXT AT ALL: no letters, numbers or symbols that read as writing. Aspect ratio 1:1.",
     "text": null,
     "textPolicy": "none",
     "accept": [

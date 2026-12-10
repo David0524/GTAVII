@@ -98,6 +98,17 @@ def gather():
     pj = OUT / "prompts.json"
     if pj.exists():
         old = {e["id"]: e for e in json.loads(pj.read_text()).get("queue", [])}
+    done = {i for i, o in old.items() if o.get("status") in ("generated", "accepted")}
+    for e in E:   # ChatGPT's widest canvas is 3:1 (and 1:3): frame thinner slots as a strip on plain black to crop
+        if e["id"] in done:
+            continue
+        a, b = (float(x) for x in e["aspect"].split(":"))
+        if a / b > 3.4:
+            e["prompt"] += (f" Frame it as a long, thin strip running the full width across the middle of a 3:1 image, "
+                            f"with plain flat black above and below it, so it can be cropped to {e['aspect']}; nothing else in the black.")
+        elif a / b < 0.29:
+            e["prompt"] += (f" Frame it as a tall, narrow strip running the full height down the middle of a 1:3 image, "
+                            f"with plain flat black on both sides, so it can be cropped to {e['aspect']}; nothing else in the black.")
     for e in E:   # status is run state: keep it across regenerations unless the prompt changed
         o = old.get(e["id"])
         e["status"] = o["status"] if o and o.get("prompt") == e["prompt"] else "todo"
