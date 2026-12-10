@@ -74,6 +74,18 @@ At 1:40 a.m., the night hum of transformers and signs sits at 0.47, against 0.13
   - At dusk in the middle of the park, the bench bed reads 0.16 (was 0.01). At 1:40 a.m. it's 0, as before.
 - **Con Ed steam.** One manhole in 23rd Street off the prow, one on Fifth at 25th Street.
 
+## Following the sim (sim 4cf290e6)
+
+When the game's sim is bound, audio follows its slice events, so sound and sight agree. `tools/audio/sim-sync-check.ts` checks all three.
+- **`windGust` {x, z, strength, seconds}** (the walkers brace for those seconds):
+  - The audio gust's front jumps to strength at once (reaches 1.8 in 0.2 s), holds with less flutter for the event's seconds, then eases back.
+  - Once sim sends gusts, the corner's own random surges step back to 30%, so gusts aren't doubled (between gusts the level averages 1.25).
+- **`trainArriving` {line, name, dir}:**
+  - A local pulls into that station in that direction (BMT Broadway uptown at 23rd St stops 10.8 s later, northbound), so its brakes and dwell are heard before sim's riders surface 20–40 s later.
+  - On lines sim runs, audio's own random trains are expresses running through, at about two in five of the headway.
+- **`benchSit` / `benchLeave`:** bench talk comes from the nearest occupied bench, scaled by how many sitters are within 30 m. That replaces the clock curve once sim reports benches.
+- **Dog walkers** (wildlife `dog`, `leashedTo`) aren't voiced yet. There's no bark or tag-jingle sound in the bank, and that's a follow-up.
+
 ## Per-segment levels
 
 Home theatre, High, dB relative to full scale:

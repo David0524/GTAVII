@@ -19,6 +19,8 @@ const STATIONS: Record<string, string[]> = {
   '8th Avenue': ['23', '34*', '42*'], '7th Avenue': ['23', '28', '34*'], '6th Avenue': ['23', '34*', '42*'],
   'Broadway': ['23', '28', '34*'], 'Park Avenue South': ['23', '28', '33'],
 };
+/** The sim's line keys (src/sim/subway.ts) to ours. */
+const SIM_LINE: Record<string, string> = { eighth: '8th Avenue', seventh: '7th Avenue', sixth: '6th Avenue', broadway: 'Broadway', lexington: 'Park Avenue South' };
 const DECEL = 1.1, ACCEL = 0.9; // m/s²: a 1970s R-type car braking into a station / pulling out
 
 export class Subway {
@@ -27,7 +29,16 @@ export class Subway {
   trains: Train[] = [];
   private spawnT: number[] = [];
   private rng = new Rng(1974);
-  stats = { stops: 0 };
+  stats = { stops: 0, simArrivals: 0 };
+  /** Lines whose stopping trains come from the sim (arrive()). */
+  private simLines = new Set<number>();
+  /** The sim's `trainArriving` {line: 'eighth'|'seventh'|'sixth'|'broadway'|'lexington', name: '23rd St', dir}: a local
+   *  pulls into that station now, so its brakes and dwell are heard where the sim's riders surface 20-40 s later. */
+  arrive(line: string, stationName: string, dir: 'uptown' | 'downtown', streetZ: (n: number) => number) {
+    const id = SIM_LINE[line], n = parseInt(/(\d+)/.exec(stationName ?? '')?.[1] ?? ''); if (!id || !n) return false;
+    const li = this.lines.findIndex((l) => l.id === id); if (li < 0) return false; this.simLines.add(li); this.stats.simArrivals++;
+    return this.spawnToward(id, streetZ(n), 50, 7, dir);
+  }
   /** Station stops (Madison Square slice; false: the A side, trains run straight through as before). */
   stations = true;
 
@@ -81,11 +92,14 @@ export class Subway {
   update(dt: number, hour: number, powered: boolean) {
     for (let li = 0; li < this.lines.length; li++) {
       if ((this.spawnT[li] -= dt) > 0) continue;
-      this.spawnT[li] = (this.headway(hour) * 60) / 2 * (0.7 + this.rng.next() * 0.6); // both directions share the timer
+      // A line the sim runs (its trains stop and riders surface on its schedule: arrive()): only the expresses running
+      // through are ours, about two in five trains.
+      const simRun = this.simLines.has(li);
+      this.spawnT[li] = (this.headway(hour) * 60) / 2 * (0.7 + this.rng.next() * 0.6) * (simRun ? 2.5 : 1); // both directions share the timer
       const dir: 1 | -1 = this.rng.next() < 0.5 ? 1 : -1;
       const l = this.lines[li];
       const vmax = (powered ? 12 : 4) + this.rng.next() * 4;
-      this.trains.push({ line: li, dir, s: dir > 0 ? -TRAIN_LEN - 100 : l.len + 100, v: vmax, vmax, screech: this.rng.next() < 0.3 ? this.rng.next() : 0, express: l.stations.some((x) => !x.express) && this.rng.next() < 0.4, dwell: 0, passed: -1, brake: 0 });
+      this.trains.push({ line: li, dir, s: dir > 0 ? -TRAIN_LEN - 100 : l.len + 100, v: vmax, vmax, screech: this.rng.next() < 0.3 ? this.rng.next() : 0, express: simRun || (l.stations.some((x) => !x.express) && this.rng.next() < 0.4), dwell: 0, passed: -1, brake: 0 });
     }
     for (let i = this.trains.length - 1; i >= 0; i--) {
       const t = this.trains[i]; const l = this.lines[t.line];
@@ -102,10 +116,11 @@ export class Subway {
   }
 
   /** Tests: a local on `lineId` arriving at the station nearest `stationZ`, its head `lead` m short of where it stops, at `v0` m/s. */
-  spawnToward(lineId: string, stationZ: number, lead = 80, v0 = 9) {
+  spawnToward(lineId: string, stationZ: number, lead = 80, v0 = 9, want?: 'uptown' | 'downtown') {
     const li = this.lines.findIndex((l) => l.id === lineId); if (li < 0) return false; const l = this.lines[li];
     let best = 0, bd = Infinity; for (let s = 0; s <= l.len; s += 5) { const d = Math.abs(this.at(li, s)[1] - stationZ); if (d < bd) { bd = d; best = s; } }
-    const dir: 1 | -1 = best - lead > 0 ? 1 : -1, vmax = 13, stop = best + dir * TRAIN_LEN / 2; this.trains.push({ line: li, dir, s: stop - dir * lead, v: v0, vmax, screech: 0.2, express: false, dwell: 0, passed: -1, brake: 0 }); return true;
+    // Uptown is north (z falls): the direction of travel whose tangent has dz < 0 at the station.
+    const dzds = this.at(li, best)[3], dir: 1 | -1 = want ? ((want === 'uptown') === (dzds < 0) ? 1 : -1) : best - lead > 0 ? 1 : -1, vmax = 13, stop = best + dir * TRAIN_LEN / 2; this.trains.push({ line: li, dir, s: stop - dir * lead, v: v0, vmax, screech: 0.2, express: false, dwell: 0, passed: -1, brake: 0 }); return true;
   }
 
   /** What one grating hears right now: rumble (train below), air (push ahead / pull behind), flange screech. */

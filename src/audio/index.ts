@@ -207,7 +207,7 @@ export class AudioSystem {
     this.vendors.groundFn = heightAt; this.crowd.ground = heightAt;
     this.roomTone = new RoomTone(this.env, this.radio.system);
     this.ambience.start(); this.vehicles.start();
-    if (this.sim) this.vehicles.bindSim(this.sim);
+    if (this.sim) { this.vehicles.bindSim(this.sim); this.ambience?.bindSim(this.sim); }
     this.loaded = true;
     this.loadStats.loadMs = performance.now() - t0;
   }
@@ -433,7 +433,7 @@ export class AudioSystem {
   }
 
   /** Sim feed: traffic/peds for vehicles and footsteps, and street-vendor events (sim src/sim/vendors.ts). */
-  bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) this.vehicles.bindSim(sim); }
+  bindSim(sim: SimLike) { this.sim = sim; this.vendors.bindSim(sim); this.crowd.bindSim(sim); if (this.loaded) { this.vehicles.bindSim(sim); this.ambience?.bindSim(sim); } }
 
   /**
    * Street vendor (docs/briefs/STREET_VENDORS.md): type from content/vendors.json ('hot_dog', 'nut_roaster',

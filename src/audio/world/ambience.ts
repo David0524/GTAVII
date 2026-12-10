@@ -73,6 +73,20 @@ export class Ambience {
   blend: RecBlend;
   /** Gust state: an Ornstein-Uhlenbeck process (mean 1, ~4 s memory); deeper between tall, close facades. */
   gust = 1; whistle = 0;
+  /** Sim-driven slice events (sim 4cf290e6): a gust at the prow (walkers brace for the same seconds), occupied benches. */
+  private simGust = { until: -1, k: 0 }; private simGusts = false; private gustKick = false; private benches = new Map<number, { x: number; z: number }>();
+  bindSim(sim: { on(type: string, cb: (e: any) => void): void }) {
+    sim.on('windGust', (e: { strength?: number; seconds?: number }) => { this.simGusts = true; this.simGust = { until: this.env.ctx.currentTime + Math.max(1, e.seconds ?? 4), k: Math.max(0, Math.min(1, e.strength ?? 0.7)) }; this.gustKick = true; this.stats.events.simGust = (this.stats.events.simGust ?? 0) + 1; });
+    sim.on('benchSit', (e: { id: number; x: number; z: number }) => { this.benches.set(e.id, { x: e.x, z: e.z }); });
+    sim.on('benchLeave', (e: { id: number }) => { this.benches.delete(e.id); });
+    sim.on('trainArriving', (e: { line: string; name: string; dir: 'uptown' | 'downtown' }) => { this.subway.arrive(e.line, e.name, e.dir, (n) => this.env.map.z(n)); });
+  }
+  /** Occupied benches near the listener (sim): the nearest, and how many within 30 m. */
+  private benchNear(x: number, z: number): { p: { x: number; z: number } | null; n: number } {
+    let best: { x: number; z: number } | null = null, bd = Infinity, n = 0;
+    for (const b of this.benches.values()) { const d = Math.hypot(b.x - x, b.z - z); if (d < 30) n++; if (d < bd) { bd = d; best = b; } }
+    return { p: bd < 35 ? best : null, n };
+  }
   /** Madison Square slice (oversight 2026-12-10): the Flatiron corner wind, summer-evening benches. false = the A side of the A/B. */
   slice = true;
   /** Tests: one rain surface alone ('puddle' | 'pavement' | 'metal' | 'canvas' | 'leaves' | 'roof'). */
@@ -176,7 +190,7 @@ export class Ambience {
     worklet('t74-walla', 'wallaR', 2, { seed: 22, talkers: this.env.q.wallaTalkers }, side(1));
     worklet('t74-walla', 'parkTalk', 2, { seed: 23, talkers: 5 }, () => { const p = this.nearestPark(); return [p.x, gh(p.x, p.z) + 1.3, p.z]; });
     // A bench conversation: two people a few metres off, toward the park's middle (only inside a park).
-    worklet('t74-walla', 'bench', 2, { seed: 25, talkers: 2 }, () => { const l = this.env.vm.listener.position, p = this.nearestPark(); const dx = p.x - l[0], dz = p.z - l[2], d = Math.hypot(dx, dz) || 1; const x = l[0] + dx / d * 6, z = l[2] + dz / d * 6; return [x, gh(x, z) + 1.1, z]; });
+    worklet('t74-walla', 'bench', 2, { seed: 25, talkers: 2 }, () => { const l = this.env.vm.listener.position, sb = this.benches.size ? this.benchNear(l[0], l[2]).p : null; if (sb) return [sb.x, gh(sb.x, sb.z) + 1.1, sb.z]; const p = this.nearestPark(); const dx = p.x - l[0], dz = p.z - l[2], d = Math.hypot(dx, dz) || 1; const x = l[0] + dx / d * 6, z = l[2] + dz / d * 6; return [x, gh(x, z) + 1.1, z]; });
     worklet('t74-rain', 'rain', 2, { seed: 24 });
   }
 
@@ -563,7 +577,12 @@ export class Ambience {
     this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure) + 0.25 * corner) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
     // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
     // strongest ones the building corners whistle.
-    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw + 0.55 * corner, tau = Math.max(1, 4 - 1.5 * corner), mean = 1 + 0.6 * corner;
+    // With the sim sending gusts, they lead (and the walkers brace with them): the corner's own surges step back, and a
+    // sim gust lifts the mean for its seconds with a quick rise.
+    const simOn = this.simGust.until > env.ctx.currentTime, sg = simOn ? this.simGust.k : 0, own = this.simGusts ? 0.3 : 1;
+    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = (0.25 + 0.3 * hw + 0.55 * corner * own) * (simOn ? 0.4 : 1) /* a sustained gust front fluctuates less */, tau = simOn ? 1.2 : Math.max(1, 4 - 1.5 * corner), mean = 1 + (0.6 * own + 1.2 * sg) * corner;
+      // A sim gust's front arrives at once (the walkers brace at once): the level jumps, then the model holds it up.
+      if (this.gustKick) { this.gustKick = false; if (corner > 0) this.gust = Math.max(this.gust, 1 + 1.1 * sg * corner); }
       this.gust += (mean - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
       this.gust = Math.max(0.15, Math.min(2.6 + corner, this.gust));
       const wt = 1.6 - 0.4 * corner, wantWhistle = (hw > 1 || corner > 0.3) && this.gust > wt ? Math.min(1, (this.gust - wt) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
@@ -584,7 +603,9 @@ export class Ambience {
     const parkEve = this.slice ? curve([[0, 0], [17.9, 0], [18, 0.8], [20.5, 0.55], [22, 0.15], [23.5, 0], [24, 0]], h) * (1 - 0.6 * m.night) : 0;
     const parkDay = Math.max(curve([[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]], h), parkEve) * this.parkDry;
     this.beds.parkTalk.v.setGain(parkDay * 0.55); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
-    this.beds.bench.v.setGain(parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
+    // The sim's occupied benches, when it sends them (sitters near you, talk at the nearest); else the clock's guess.
+    const bn = this.benches.size || this.simGusts ? this.benchNear(lx, lz).n : -1;
+    this.beds.bench.v.setGain(bn >= 0 ? Math.min(1, bn / 3) * 0.4 * this.parkDry : parkDay * Math.max(0, m.park - 0.4) / 0.6 * 0.4); this.setParam('bench', 'density', 0.8); this.setParam('bench', 'excite', 0.15); this.setParam('bench', 'gain', 1);
     // Rain and its surfaces; after the rain, drips off fire escapes and AC units for minutes.
     const rain = env.weather.rain;
     this.dripLevel = rain > 0.05 ? Math.min(1, this.dripLevel + dt * 0.2) : this.dripLevel * Math.exp(-dt / 120);
