@@ -25,13 +25,16 @@ await withServer(async (base) => {
     await ctx.addInitScript('Object.defineProperty(navigator, "gpu", { get: () => undefined }); try { localStorage.setItem("t74.ghost", "true"); } catch {}');
     const page = await ctx.newPage(); const log: string[] = [];
     page.on('pageerror', (e) => log.push(`pageerror ${String(e).slice(0, 200)}`));
-    const shot = async (n: string, wait = 1500, note: unknown = '') => { await page.waitForTimeout(wait); try { await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`), timeout: 90_000 }); } catch (e) { // a hung page (no frames) is a finding, not a crash
+    const shot = async (n: string, wait = 1500, note: unknown = '') => { await ev(page, `window.__tag = 'before ${n}';`); await page.waitForTimeout(wait); try { await page.screenshot({ path: path.join(OUT, `${TAG}_${name}_${n}.png`), timeout: 90_000 }); } catch (e) { // a hung page (no frames) is a finding, not a crash
       const d = await page.evaluate(`(() => { const t = window.__T74; return { contextLost: t?.contextLost ?? null, frameGuard: t?.frameGuard ? [...t.frameGuard.errors] : 'n/a' }; })()`).catch(() => 'evaluate hung');
       log.push(`${n}: HUNG ${String(e).split('\n')[0]} diag ${JSON.stringify(d)}`); console.log(TAG, name, n, 'HUNG', JSON.stringify(d)); return; }
       log.push(`${n}: ${JSON.stringify(note)}`); console.log(TAG, name, n); };
     const closeCards = () => ev(page, `for (const b of document.querySelectorAll('.u-mcard .mc-go, .u-reel .rl-go')) { if (b.getBoundingClientRect().width) b.click(); }`);
     await page.goto(`${base}/?quality=low&webgl=1${Q ? `&${Q}` : ''}`);
     await page.waitForFunction(() => { const m = document.querySelector('.t74-menu') as HTMLElement | null; return !!m && m.style.visibility !== 'hidden' && !!m.querySelector('button, .t74-row'); }, null, { timeout: 900_000, polling: 2000 });
+    // every item-thumbnail render (engine's suspect for the black world: a stale thumbnail target), tagged with the frame
+    // the rig was on when it ran; each dump lists and clears them
+    await ev(page, `const h = window.__T74.host; window.__thumbs = []; window.__tag = 'boot'; const f = h && h.itemThumb; if (f) h.itemThumb = function (id, a) { window.__thumbs.push(window.__tag + ' ' + id + ' @' + Math.round(performance.now())); return f.apply(this, arguments); }; return !!f;`);
     await ev(page, `[...document.querySelectorAll('.t74-menu button, .t74-menu .t74-row')].find((e) => /new game/i.test(e.textContent || ''))?.click();`);
     await page.waitForFunction(() => !!(window as any).__T74?.ui?.cinema?.playing, null, { timeout: 900_000, polling: 1000 }); // the cast card can hold for minutes at 1080p on SwiftShader
     await ev(page, `const c = window.__T74.ui.cinema; if (c.playing && c.tl) c.seek(c.tl.duration - 0.3);`);
@@ -55,7 +58,7 @@ await withServer(async (base) => {
       return r ? r.id : null;`)));
     await page.waitForTimeout(9000);
     await ev(page, `window.__T74.ui.hud.subtitle('Car 14', 'Car one-four to Central, we\\'ll swing by Broadway. Ten-four.', 'ambient', 20);`);
-    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; const c = document.querySelector('#app canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a', canvas: c ? [c.width, c.height, c.clientWidth, c.clientHeight] : null, buffer: gl ? [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.isContextLost()] : null, cam: t.camera ? [t.camera.position.x, t.camera.position.y, t.camera.position.z].map((v) => Math.round(v)) : null };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
+    const diag = async (n: string) => { const d = await ev(page, `const t = window.__T74; const c = document.querySelector('#app canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); return { contextLost: t.contextLost ?? null, frameGuard: t.frameGuard ? [...t.frameGuard.errors] : 'n/a', canvas: c ? [c.width, c.height, c.clientWidth, c.clientHeight] : null, buffer: gl ? [gl.drawingBufferWidth, gl.drawingBufferHeight, gl.isContextLost()] : null, cam: t.camera ? [t.camera.position.x, t.camera.position.y, t.camera.position.z].map((v) => Math.round(v)) : null, thumbs: (window.__thumbs || []).splice(0) };`); log.push(`${n} diag: ${JSON.stringify(d)}`); console.log(TAG, name, n, 'diag', JSON.stringify(d)); };
     await shot('4_police', 1200, await ev(page, `return window.__T74.host.heat().phase;`)); await diag('4_police');
     await page.waitForTimeout(20000);
     await ev(page, `window.__T74.ui.hud.subtitle('Central', 'All cars, hold the corners around Madison Square.', 'ambient', 20);`);
