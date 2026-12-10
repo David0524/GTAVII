@@ -212,11 +212,13 @@ export class Kit {
   tess: number;
   /** mobile Low: props simplify (fewer cylinder segments, goods as blocks) */
   readonly low: boolean;
+  /** Ultra (photoreal slice): small boxes get chamfered edges (bevelBox) */
+  readonly ultra: boolean;
   constructor(seed: number, public readonly id: string, quality: 'low' | 'medium' | 'high' | 'ultra') {
     this.rng = new Rng(seed);
     this.wr = new Rng((seed ^ 0x5bd1e995) >>> 0);
     this.tess = quality === 'low' ? 1.1 : quality === 'medium' ? 0.8 : 0.6;
-    this.low = quality === 'low';
+    this.low = quality === 'low'; this.ultra = quality === 'ultra';
   }
 
   // ------------------------------------------------------------ cells
@@ -306,15 +308,58 @@ export class Kit {
     }
     const big = Math.max(dx, dy, dz) > this.tess * 1.5;
     const t = big ? this.tess : 99, sh = o.shade ?? 1;
+    // Ultra: no razor edges (oversight 10 Dec). Every opaque box under 12 m is chamfered: 12 mm on furniture-sized boxes,
+    // down to 3 mm on trim, never more than 12% of the thinnest side; big ones keep their bake tessellation
+    if (this.ultra && !o.glass && Math.min(dx, dy, dz) >= 0.025 && Math.max(dx, dy, dz) < 12) this.bevelBox(mb, [x0, y0, z0], [x1, y1, z1], Math.max(0.003, Math.min(0.012, Math.min(dx, dy, dz) * 0.12)), f, mat, sh, t);
+    else {
     if (f & F.NX) mb.quad([x0, y0, z1], [0, 0, -dz], [0, dy, 0], [-1, 0, 0], mat, t, [z0, y0], sh);
     if (f & F.PX) mb.quad([x1, y0, z0], [0, 0, dz], [0, dy, 0], [1, 0, 0], mat, t, [z0, y0], sh);
     if (f & F.NY) mb.quad([x0, y0, z0], [dx, 0, 0], [0, 0, dz], [0, -1, 0], mat, t, [x0, z0], sh);
     if (f & F.PY) mb.quad([x0, y1, z0], [dx, 0, 0], [0, 0, dz], [0, 1, 0], mat, t, [x0, z0], sh);
     if (f & F.NZ) mb.quad([x0, y0, z0], [dx, 0, 0], [0, dy, 0], [0, 0, -1], mat, t, [x0, y0], sh);
     if (f & F.PZ) mb.quad([x1, y0, z1], [-dx, 0, 0], [0, dy, 0], [0, 0, 1], mat, t, [x0, y0], sh);
+    }
     if (o.collide) this.addCol({ c: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], h: [dx / 2, dy / 2, dz / 2], yaw: 0, cover: o.collide === 'cover', breakable: o.breakable });
     if (o.occlude ?? (Math.min(dx, dz) > 0.25 && dy > 0.3 && !o.glass)) this.occluders.push([x0, y0, z0, x1, y1, z1]);
     this.contact(x0, y0, z0, x1, y1, z1, o.glass);
+  }
+  /** A chamfered box (Ultra): each present face inset by b toward every present neighbour, a 45-degree strip on every edge
+   *  between two present faces, a triangle at every corner of three. Face UV orientation matches box(). */
+  private bevelBox(mb: MeshB, lo: V3, hi: V3, b: number, f: number, mat: Mat, sh: number, t = 99) {
+    const has = (ax: number, sg: number) => (f & (1 << (ax * 2 + (sg > 0 ? 1 : 0)))) !== 0;
+    const UV: [number, number][] = [[2, 1], [0, 2], [0, 1]];   // per face axis: the axes box() runs its quad's a and b along
+    const pt = (c: number[]): V3 => [c[0], c[1], c[2]];
+    for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) {
+      if (!has(ax, sg)) continue;
+      const [ua, va] = UV[ax];
+      const u0 = lo[ua] + (has(ua, -1) ? b : 0), u1 = hi[ua] - (has(ua, 1) ? b : 0), v0 = lo[va] + (has(va, -1) ? b : 0), v1 = hi[va] - (has(va, 1) ? b : 0);
+      const p = [0, 0, 0]; p[ax] = sg > 0 ? hi[ax] : lo[ax]; p[ua] = u0; p[va] = v0;
+      const A = [0, 0, 0]; A[ua] = u1 - u0; const B = [0, 0, 0]; B[va] = v1 - v0; const n = [0, 0, 0]; n[ax] = sg;
+      mb.quad(pt(p), pt(A), pt(B), pt(n), mat, t, [u0, v0], sh);
+    }
+    for (let e = 0; e < 3; e++) {
+      const pa = (e + 1) % 3, qa = (e + 2) % 3;
+      for (const sp of [-1, 1]) for (const sq of [-1, 1]) {
+        if (!has(pa, sp) || !has(qa, sq)) continue;
+        const e0 = lo[e] + (has(e, -1) ? b : 0), e1 = hi[e] - (has(e, 1) ? b : 0);
+        const pc = sp > 0 ? hi[pa] : lo[pa], qc = sq > 0 ? hi[qa] : lo[qa];
+        const P0 = [0, 0, 0]; P0[e] = e0; P0[pa] = pc; P0[qa] = qc - sq * b;   // on the pa face's edge
+        const A = [0, 0, 0]; A[e] = e1 - e0;
+        const B = [0, 0, 0]; B[pa] = -sp * b; B[qa] = sq * b;                  // across to the qa face's edge
+        const n = [0, 0, 0]; n[pa] = sp * Math.SQRT1_2; n[qa] = sq * Math.SQRT1_2;
+        mb.quad(pt(P0), pt(A), pt(B), pt(n), mat, t, [e0, 0], sh);
+      }
+    }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      if (!has(0, sx) || !has(1, sy) || !has(2, sz)) continue;
+      const cx = sx > 0 ? hi[0] : lo[0], cy = sy > 0 ? hi[1] : lo[1], cz = sz > 0 ? hi[2] : lo[2], k3 = 1 / Math.sqrt(3);
+      const a: V3 = [cx, cy - sy * b, cz - sz * b], bb: V3 = [cx - sx * b, cy, cz - sz * b], cc: V3 = [cx - sx * b, cy - sy * b, cz];
+      const n: V3 = [sx * k3, sy * k3, sz * k3];
+      const ux = bb[0] - a[0], uy = bb[1] - a[1], uz = bb[2] - a[2], vx = cc[0] - a[0], vy = cc[1] - a[1], vz = cc[2] - a[2];
+      const flip = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0;
+      const i0 = mb.vcount; for (const q of [a, bb, cc]) mb.v(q[0], q[1], q[2], n[0], n[1], n[2], 0, 0, mat, sh);
+      if (flip) mb.tri(i0, i0 + 2, i0 + 1); else mb.tri(i0, i0 + 1, i0 + 2);
+    }
   }
   /** Box rotated by yaw about its centre (props). Not tessellated. */
   obox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number, yaw: number, mat: Mat, o: BoxOpts = {}) {
@@ -464,7 +509,7 @@ export class Kit {
   cyl(cx: number, y0: number, cz: number, r: number, h: number, mat: Mat, seg = 10, o: BoxOpts & { top?: boolean; r1?: number } = {}) {
     this.countProp();
     y0 += this.oy;
-    if (this.low) seg = Math.max(4, Math.round(seg * 0.5));
+    if (this.low) seg = Math.max(4, Math.round(seg * 0.5)); else if (this.ultra && r > 0.02) seg = Math.min(48, Math.max(seg * 2, Math.round(r * 120)));   // Ultra: round things read round (stools, urns, posts)
     const mb = o.glass ? this.g : this.m, r1 = o.r1 ?? r, v0 = mb.vcount, sh = o.shade ?? 1;
     for (let k = 0; k <= seg; k++) {
       const a = (k / seg) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
