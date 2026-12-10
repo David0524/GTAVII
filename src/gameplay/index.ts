@@ -27,7 +27,7 @@ import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
 import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type StoryEventKind, type PocketTable } from './meta/notebook';
-import { PhoneDirectory, SlipBox, CallLines, fillSlip, DIME_CENTS, type CallContext, type CantCall } from './meta/phoneDirectory';
+import { PhoneDirectory, SlipBox, CallLines, fillSlip, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -735,6 +735,47 @@ export class Gameplay {
     this.emit('notice', { kind: 'phoneCall', contact: `channel.${ch.id}`, label: ch.name, ok: true, cents: o.ownPhone ? 0 : DIME_CENTS, result: { kind: 'messages', slips } });
     return { ok: true as const, channel: ch.id, slips };
   }
+  // ------------------------------------------------------------------ UI's host.phone (UI 96c7e3e7, src/shared/uiHost.ts)
+  private phoneWhere: { where: 'booth' | 'own'; place?: string } = { where: 'booth' };
+  /** open the dial at a booth or the lead's own phone (the engine calls this before ui.show('phone')) */
+  phoneOpen(where: 'booth' | 'own', place?: string) { this.phoneWhere = { where, place }; }
+  private slipView(s: Slip) {
+    const h = Math.floor(s.minutes / 60) % 24, m = String(Math.floor(s.minutes % 60)).padStart(2, '0');
+    return { id: s.id, channel: s.channel, from: s.from, text: s.text, time: `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`, read: s.read };
+  }
+  /** UI's PhoneView: the lead's book (Pocketbook-gated), each call ready or not and why, the dime, the channel's waiting count */
+  phoneView() {
+    const own = this.phoneWhere.where === 'own', lead = this.activeLead(), ch = this.phoneDir.content.channels?.[lead];
+    const why: Record<string, string> = { wanted: 'Not now.', night: 'Too late to call.', cooldown: 'Called already.', uses: 'No more favors this act.', noDime: 'No dime.', nobodyInCage: "Nobody's in the cage.", notThisLead: '', notInBook: '', unknown: '' };
+    const book = this.phoneBook(own);
+    return {
+      where: this.phoneWhere.where, place: this.phoneWhere.place, dime: own ? 0 : DIME_CENTS,
+      wanted: !!this.player && this.policeSys.phase(this.player.id) !== 'none',
+      late: (() => { const mm = ((this.clock.clock.minutes % 1440) + 1440) % 1440; return mm >= 60 && mm < 420; })(),
+      channel: ch ? { id: ch.id, name: ch.name, number: ch.number ?? '', waiting: this.slips.waiting(lead, ch.id).length } : null,
+      contacts: book.map((c) => ({ id: c.id, name: c.name, number: c.number, calls: c.calls.map((k) => {
+        const bail = k.effect === 'bail.post' && !this.cage.size;
+        const reason = bail ? 'nobodyInCage' : k.why;
+        return { id: k.label, label: k.label, type: k.type, cents: (own ? 0 : DIME_CENTS) + Math.round((k.cost ?? 0) * 100), ready: !reason, note: reason ? why[reason] || undefined : undefined };
+      }) })),
+    };
+  }
+  /** UI's call(contact, call): { answered, ok, text } */
+  phoneCallUi(contact: string, call: string) {
+    const r = this.phoneCall(contact, call, { ownPhone: this.phoneWhere.where === 'own' }) as any;
+    if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night : r.reason === 'noDime' ? 'No dime.' : r.reason === 'cooldown' ? 'Called already.' : undefined) };
+    const res = r.result ?? {};
+    const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought round.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
+    return { answered: !(res.kind === 'relationship' && res.line), ok: true, text };
+  }
+  /** UI's callIn(): the lead's channel read back */
+  phoneCallIn() { const r = this.phoneChannel({ ownPhone: this.phoneWhere.where === 'own' }) as any; return r.ok ? { slips: r.slips.map((s: Slip) => this.slipView(s)), text: r.slips.length ? undefined : 'No messages.' } : { slips: [], text: r.reason === 'wanted' ? 'Not now.' : 'No dime.' }; }
+  /** UI's slips(): every slip kept (read), for the Pocketbook page */
+  phoneSlips() { const lead = this.activeLead(); return this.slips.slips.filter((s) => s.lead === lead && s.read).map((s) => this.slipView(s)); }
+  /** the lead picks slips up in person: behind the Corwin desk (the pigeonhole) or a note under the door. Raises notice {kind:'slips'} for uiEvents 'slips'. */
+  pickUpSlips(how: 'desk' | 'underDoor') { const lead = this.activeLead(); const got = this.slips.read(lead, how); if (got.length) this.emit('notice', { kind: 'slips', how, slips: got.map((s) => this.slipView(s)) }); return got.map((s) => this.slipView(s)); }
+  /** UI's host.phone object, as the contract names it */
+  phoneHost() { return { view: () => this.phoneView(), call: (c: string, k: string) => this.phoneCallUi(c, k), callIn: () => this.phoneCallIn(), slips: () => this.phoneSlips() }; }
   /** a mission opened: its hook's slip goes to the lead whose channel it names (missionHooks) */
   private deliverMissionSlip(mission: string) {
     const c = this.phoneDir.content; const h = c.missionHooks?.find((m) => m.mission === mission); if (!h) return;
@@ -2039,7 +2080,7 @@ export class Gameplay {
       case 'answerPhone': this.phones.answer(this.player.lead, a.target!); break;
       case 'enterVehicle': { const m = this.cars.methods(a.target!, this.player.lead)[0]; this.enterCar(a.target!, m); break; }
       case 'exitVehicle': this.exitCar(); break;
-      case 'usePhone': this.phones.place(this.player.lead, a.target!, 'service'); break;
+      case 'usePhone': this.emit('notice', { kind: 'phoneOpen', where: 'booth', phone: a.target ?? null }); break; // the engine opens UI's dial (host.phone)
       case 'openHydrant': this.openHydrant(); break;
       case 'cover': case 'leaveCover': this.toggleCover(moveDir); break;
       case 'carryBody': this.pickUpBody(); break;
