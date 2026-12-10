@@ -1,0 +1,193 @@
+/**
+ * Tree kit runtime (vegetation stream): loads the baked skeletons and the species textures, builds bark/leaf
+ * geometry per species × variant × LOD on demand (a few ms each), and owns the bark and leaf materials.
+ *
+ * Materials (TSL, WebGPU and WebGL2):
+ *   bark   CC0 scan albedo + normal (ambientCG), per-instance tint, wind
+ *   leaves alpha-tested cluster cards, two-sided; bent normals for volume shading, crown-depth occlusion,
+ *          back-lit translucency toward the sun, per-instance hue, alpha kept from thinning in the mips,
+ *          wind (trunk bend, limb sway, twig sway, leaf flutter); alpha-tested shadows (maskShadowNode)
+ */
+import * as THREE from 'three/webgpu';
+import {
+  positionLocal, attribute, uniform, vec3, vec4, float, sin, instanceIndex, hash, texture, uv, mix, dot, max, pow, normalize,
+  cameraPosition, positionWorld, smoothstep, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
+} from 'three/tsl';
+import { SPECIES, type Species } from './gen/species';
+import { buildTree, unpackSkeleton, LOD0, LOD1, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
+import type { QualityName } from '../render/textureTiers';
+
+/** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
+export const vegUniforms = {
+  time: uniform(0), wind: uniform(1),
+  sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
+  /** global foliage multiplier (grade hook; June 1974 summer green) */
+  leafTint: uniform(new THREE.Color(1, 1, 1)),
+};
+
+export type LodName = 'lod0' | 'lod1';
+export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
+
+export interface TreeGeom { bark: THREE.BufferGeometry; leaves: THREE.BufferGeometry; mesh: TreeMesh }
+
+function toGeometry(m: MeshData): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
+  g.setAttribute('windA', new THREE.BufferAttribute(m.windA, 4));
+  g.setAttribute('windB', new THREE.BufferAttribute(m.windB, 4));
+  const n = m.position.length / 3;
+  g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(m.index) : m.index, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+export class TreeKit {
+  variants: { kind: number; seed: number; nodes: SkeletonNode[] }[] = [];
+  private geoms = new Map<string, TreeGeom>();
+  private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial }>();
+  private tex = new Map<string, THREE.Texture>();
+  /** variants per species used on this tier */
+  readonly perSpecies: number;
+
+  constructor(readonly quality: QualityName) { this.perSpecies = quality === 'low' ? 2 : quality === 'medium' ? 3 : 4; }
+
+  async load(base: string, loadTex: (path: string) => Promise<THREE.Texture>) {
+    const [meta, bin] = await Promise.all([
+      fetch(`${base}vegetation/skeletons.json`).then((r) => r.json()),
+      fetch(`${base}vegetation/skeletons.bin`).then((r) => r.arrayBuffer()),
+    ]);
+    const all = new Float32Array(bin);
+    const seen = new Map<number, number>();
+    for (const v of meta.variants as { kind: number; seed: number; offset: number; nodes: number }[]) {
+      const k = seen.get(v.kind) ?? 0; if (k >= this.perSpecies) continue; seen.set(v.kind, k + 1);
+      this.variants.push({ kind: v.kind, seed: v.seed, nodes: unpackSkeleton(all.subarray(v.offset, v.offset + v.nodes * 5)) });
+    }
+    await Promise.all(SPECIES.flatMap((sp) => (['leaf', 'bark'] as const).flatMap((part) => (['albedo', 'normal'] as const).map(async (map) => {
+      const key = `${part}_${sp.key}_${map}`;
+        const t = await loadTex(`vegetation/tex/${key}`);
+      if (part === 'leaf') { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; }
+      this.tex.set(key, t);
+    }))));
+  }
+
+  /** variant indices (into this.variants) for a species */
+  variantsOf(kind: number): number[] { return this.variants.map((v, i) => (v.kind === kind ? i : -1)).filter((i) => i >= 0); }
+
+  geometry(variant: number, lod: LodName): TreeGeom {
+    const key = `${variant}:${lod}`;
+    let g = this.geoms.get(key);
+    if (!g) {
+      const v = this.variants[variant], sp = SPECIES[v.kind];
+      const mesh = buildTree(sp, v.nodes, v.seed, LOD_OPTS[lod]);
+      g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
+      this.geoms.set(key, g);
+    }
+    return g;
+  }
+
+  materials(kind: number) {
+    let m = this.mats.get(kind);
+    if (!m) { m = this.makeMaterials(SPECIES[kind]); this.mats.set(kind, m); }
+    return m;
+  }
+
+  private makeMaterials(sp: Species) {
+    const U = vegUniforms;
+    const ph = hash(instanceIndex.add(sp.kind * 977)).mul(6.283);
+    const wa = attribute('windA', 'vec4'), wb = attribute('windB', 'vec4');
+    const p = positionLocal;
+    const H = float(sp.H);
+    const gust = sin(U.time.mul(0.31).add(ph)).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
+    const windOffset = (leaf: boolean) => {
+      const h = clamp(p.y.div(H), 0, 1);
+      // whole-tree bend (quadratic in height), slow and gusty
+      const bend = U.wind.mul(float(0.006).add(gust.mul(0.012))).mul(sin(U.time.mul(0.7).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
+      // primary limb sway around its pivot (grows with the square of the distance, capped)
+      const dA = length(p.sub(wa.xyz));
+      const limb = sin(U.time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));
+      // twig sway around its own pivot
+      const dB = length(p.sub(wb.xyz));
+      const twig = sin(U.time.mul(2.9).add(wb.w.mul(1.7)).add(ph)).mul(U.wind).mul(gust.add(0.3)).mul(0.03).mul(dB.min(3));
+      let off: THREE.Node = vec3(bend.add(limb.mul(0.8)).add(twig), limb.mul(0.25).add(twig.mul(0.4)), bend.mul(0.35).add(limb.mul(0.6)).sub(twig.mul(0.5)));
+      if (leaf) {
+        const flutter = sin(U.time.mul(9.5).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.035);
+        off = (off as ReturnType<typeof vec3>).add(normalLocal.mul(flutter));
+      }
+      return p.add(off as ReturnType<typeof vec3>);
+    };
+    const tint = hash(instanceIndex.add(sp.kind * 31 + 5));
+
+    // ---- bark
+    const bark = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
+    const bA = this.tex.get(`bark_${sp.key}_albedo`)!, bN = this.tex.get(`bark_${sp.key}_normal`)!;
+    bark.colorNode = texture(bA, uv()).rgb.mul(mix(0.85, 1.1, tint));
+    bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
+    bark.positionNode = windOffset(false);
+
+    // ---- leaves
+    // Lambert: diffuse only. GGX on bent-normal cards gives a white Fresnel sheen at grazing back-lit angles (all
+    // the crown top lit like wax); the leaves' real sheen is small next to the translucency. Cheaper on phones too.
+    const leaf = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
+    const lA = this.tex.get(`leaf_${sp.key}_albedo`)!, lN = this.tex.get(`leaf_${sp.key}_normal`)!;
+    const tx = texture(lA, uv());
+    // keep coverage in the mips: sharpen alpha by the mip level (alpha averages toward 0 as leaves shrink)
+    const size = float((lA.image as { width?: number } | undefined)?.width ?? 1024);
+    const dUV = max(length(dFdx(uv().mul(size))), length(dFdy(uv().mul(size))));
+    const mip = log2(max(dUV, 1)).max(0);
+    // cards seen edge-on smear (anisotropic mips, sliver triangles): fade them out by the true face normal
+    const faceN = normalize(cross(dFdx(positionView), dFdy(positionView)));
+    const edge = smoothstep(0.08, 0.3, abs(dot(faceN, normalize(positionView))));
+    const alpha = tx.a.mul(float(1).add(mip.mul(0.28))).mul(edge);
+    leaf.opacityNode = alpha;
+    leaf.maskShadowNode = alpha.greaterThan(0.5);
+    // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
+    const cx = float(0), cy = float(sp.H * 0.62);
+    const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(sp.crownWidth * sp.H), p.y.sub(cy).div(sp.H * 0.4));
+    const outer = smoothstep(0.15, 1.05, length(rel));
+    const ao = mix(0.42, 1.0, outer).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
+    // per-tree hue and value (summer: a little yellow/blue variation between trees)
+    const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
+    const albedo = tx.rgb.mul(hue).mul(U.leafTint).mul(ao);
+    leaf.colorNode = albedo;
+    // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
+    // half the cards inward and black); the leaf normal map is not used on cards (it needs a flip-aware basis)
+    leaf.normalNode = normalViewGeometry;
+    void lN; void normalMap;
+    // translucency: light through the leaf when looking toward the sun, scaled by occlusion (outer leaves glow)
+    const V = normalize(positionWorld.sub(cameraPosition));
+    const L = normalize(U.sunDir);
+    const back = pow(max(dot(V, L), 0), 3.0).mul(0.55).add(0.06);
+    leaf.emissiveNode = albedo.mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
+    leaf.positionNode = windOffset(true);
+    const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
+    if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
+    if (dbg === 'nonormal') leaf.normalNode = null;
+    if (dbg === 'nobark') bark.colorNode = vec3(1, 0, 0);
+    if (dbg === 'nomip') { leaf.opacityNode = tx.a; }
+    if (dbg === 'alpha') { leaf.colorNode = vec3(0); leaf.emissiveNode = vec3(tx.a); leaf.opacityNode = float(1); }
+    if (dbg === 'noemit') leaf.emissiveNode = null;
+    void vec4;
+    return { bark, leaf };
+  }
+
+  /** GPU bytes of the geometry built so far (positions, normals, uvs, wind, index) */
+  get geometryBytes() {
+    let b = 0;
+    for (const g of this.geoms.values()) for (const geo of [g.bark, g.leaves]) {
+      for (const a of Object.values(geo.attributes)) b += (a as THREE.BufferAttribute).array.byteLength;
+      b += geo.index?.array.byteLength ?? 0;
+    }
+    return b;
+  }
+  get textureBytes() {
+    let b = 0;
+    for (const t of this.tex.values()) {
+      const img = t.image as { width?: number; height?: number } | undefined;
+      const w = img?.width ?? 0, h = img?.height ?? 0;
+      b += w * h * 1.33; // ~1 byte/px for compressed RGBA/UASTC with mips
+    }
+    return b;
+  }
+}

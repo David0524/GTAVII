@@ -20,3 +20,18 @@ Planned sets (not yet in the repo): Poly Haven painted_worn_brick (Dimitrios Sav
 
 **Reference only, not shipped:**
 - the Wikimedia Commons photo "186 Fifth Ave Western Union Telegraph Bldg.jpg" (2010, CC BY-SA 3.0), used to read the facade grammar of board 1.
+
+## Vegetation (src/vegetation, public/vegetation/tex)
+Trees are procedural (our own space-colonisation generator). Leaf clusters are composed from scanned leaves, and
+bark comes from scans. All of these are CC0, so no credit is required; we credit them anyway.
+
+| Used for | Source | Author | Licence |
+|---|---|---|---|
+| London plane leaves | ambientCG "LeafSet010" (ambientcg.com/a/LeafSet010) | ambientCG (Lennart Demes) | CC0 |
+| American elm leaves | ambientCG "LeafSet014" | ambientCG | CC0 |
+| Honey locust leaflets | ambientCG "LeafSet002" | ambientCG | CC0 |
+| Pin oak leaves | ambientCG "LeafSet016" | ambientCG | CC0 |
+| London plane bark | ambientCG "Bark009" | ambientCG | CC0 |
+| Elm bark | ambientCG "Bark001" | ambientCG | CC0 |
+| Honey locust bark | ambientCG "Bark006" | ambientCG | CC0 |
+| Pin oak bark | ambientCG "Bark004" | ambientCG | CC0 |

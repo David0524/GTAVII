@@ -1,0 +1,210 @@
+"""
+Vegetation texture masters (vegetation stream). Builds leaf-cluster atlases and bark maps from CC0 ambientCG scans;
+tools/vegetation/textures.ts then encodes them to KTX2 tiers with the shared encoder (tools/textures/ktx2.ts).
+
+  python3 -I tools/vegetation/masters.py <ambientcg_src_dir> <out_masters_dir> [--size 2048]
+
+<src> holds the unzipped ambientCG 2K-JPG sets (folders named by asset id). Masters stay out of git.
+
+Leaf atlas per species: a 2x2 grid of cluster cards. Each card is a twig with 7-14 leaves cut from the scan sheet,
+rotated about their petioles and fanned along the twig (alternate or palmate per species). Leaves drawn first
+are darkened (self-shadowing inside the cluster). Outputs:
+  leaf_<key>_albedo.png  RGB albedo, A = coverage (alpha-tested at 0.5 in the shader); colour bled into the
+                         transparent area so mips don't fringe dark
+  leaf_<key>_normal.png  tangent-space normal (OpenGL +Y), rotated with each leaf; B = 1 outside the leaves
+Bark per species: albedo (graded for the 1974 grade) and normal, resized to the master size.
+"""
+import math
+import os
+import random
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+SIZE = int(sys.argv[sys.argv.index('--size') + 1]) if '--size' in sys.argv else 2048
+os.makedirs(OUT, exist_ok=True)
+
+# species -> (leaf set, bark set, leaf arrangement, leaves per cluster, leaf scale in tile, colour grade (mul rgb), bark grade)
+SPECIES = {
+    # London plane: big palmate leaves, few per cluster, alternate on stout twigs (LeafSet010 is maple-like: the
+    # plane's leaf is the same palmate 3-5 lobed form)
+    'plane': ('LeafSet010', 'Bark009', 'alternate', (6, 8), 0.47, (0.62, 0.72, 0.5), (1.0, 1.0, 0.96)),
+    # American elm: small doubly serrate oval leaves, many per twig, two-ranked (distichous)
+    'elm': ('LeafSet014', 'Bark001', 'distichous', (11, 15), 0.3, (0.55, 0.66, 0.45), (0.9, 0.88, 0.85)),
+    # honey locust: pinnately compound leaves (LeafSet002 sprigs read as the locust's leaflet rows)
+    'locust': ('LeafSet002', 'Bark006', 'pinnate', (6, 9), 0.5, (0.78, 0.86, 0.6), (0.7, 0.68, 0.66)),
+    # pin oak: lobed oak leaves, alternate, clustered at twig ends (LeafSet016 lobes are rounder than a pin oak's)
+    'pinoak': ('LeafSet016', 'Bark004', 'terminal', (7, 10), 0.34, (0.5, 0.62, 0.42), (0.85, 0.85, 0.85)),
+}
+
+
+def load(path, mode):
+    return Image.open(path).convert(mode)
+
+
+def find(dirpath, suffix):
+    for f in os.listdir(dirpath):
+        if f.endswith(suffix):
+            return os.path.join(dirpath, f)
+    raise FileNotFoundError(f'{dirpath}/*{suffix}')
+
+
+def bands(profile, thresh, min_len):
+    """Runs where profile > thresh, longer than min_len."""
+    out, start = [], None
+    for i, v in enumerate(list(profile) + [0]):
+        if v > thresh and start is None:
+            start = i
+        elif v <= thresh and start is not None:
+            if i - start >= min_len:
+                out.append((start, i))
+            start = None
+    return out
+
+
+def extract_leaves(setdir):
+    """Cut individual leaves (colour, alpha, normal) out of a scan sheet laid out in rows/columns."""
+    col = load(find(setdir, '_Color.jpg'), 'RGB')
+    op = load(find(setdir, '_Opacity.jpg'), 'L')
+    nm = load(find(setdir, '_NormalGL.jpg'), 'RGB')
+    a = np.asarray(op).astype(np.float32) / 255
+    W = a.shape[1]
+    leaves = []
+    for (x0, x1) in bands((a > 0.5).sum(axis=0), 2, W // 20):
+        sub = a[:, x0:x1]
+        for (y0, y1) in bands((sub > 0.5).sum(axis=1), 2, W // 20):
+            box = (x0, y0, x1, y1)
+            al = op.crop(box)
+            # keep the largest blob only: clear stray specks in the box by thresholding the alpha
+            arr = np.asarray(al).astype(np.float32) / 255
+            if arr.mean() < 0.08:
+                continue
+            leaves.append((col.crop(box), al, nm.crop(box)))
+    return leaves
+
+
+def rotate_normal(nimg, angle_deg):
+    """Rotate an OpenGL tangent-space normal map image by angle (counter-clockwise, as PIL rotates pixels)."""
+    n = np.asarray(nimg).astype(np.float32) / 127.5 - 1
+    t = math.radians(angle_deg)
+    c, s = math.cos(t), math.sin(t)
+    x, y = n[..., 0], n[..., 1]
+    out = n.copy()
+    out[..., 0] = c * x - s * y
+    out[..., 1] = s * x + c * y
+    return Image.fromarray(np.clip((out + 1) * 127.5, 0, 255).astype(np.uint8), 'RGB')
+
+
+def paste_leaf(canvas_rgb, canvas_a, canvas_n, leaf, at, angle, scale, shade, rnd):
+    col, al, nm = leaf
+    w, h = col.size
+    k = scale / max(w, h)
+    size = (max(4, int(w * k)), max(4, int(h * k)))
+    col, al, nm = col.resize(size, Image.LANCZOS), al.resize(size, Image.LANCZOS), nm.resize(size, Image.LANCZOS)
+    # hue / brightness variation per leaf
+    arr = np.asarray(col).astype(np.float32)
+    arr *= np.array([shade * (0.92 + rnd.random() * 0.16), shade * (0.95 + rnd.random() * 0.1), shade * (0.9 + rnd.random() * 0.2)])
+    col = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB')
+    # rotate about the petiole (bottom centre of the leaf image) so it attaches at `at`
+    col_r = col.rotate(angle, resample=Image.BICUBIC, expand=True)
+    al_r = al.rotate(angle, resample=Image.BICUBIC, expand=True)
+    nm_r = rotate_normal(nm, angle).rotate(angle, resample=Image.BICUBIC, expand=True, fillcolor=(128, 128, 255))
+    # petiole offset after rotation
+    t = math.radians(angle)
+    px, py = 0, size[1] / 2  # petiole relative to centre (y down)
+    rx, ry = px * math.cos(t) + py * math.sin(t), -px * math.sin(t) + py * math.cos(t)
+    cx, cy = col_r.size[0] / 2 + rx, col_r.size[1] / 2 + ry
+    pos = (int(at[0] - cx), int(at[1] - cy))
+    canvas_rgb.paste(col_r, pos, al_r)
+    canvas_n.paste(nm_r, pos, al_r)
+    canvas_a.paste(al_r, pos, al_r)
+
+
+def cluster(leaves, arrangement, count, scale_frac, tile, rnd):
+    rgb = Image.new('RGB', (tile, tile), (0, 0, 0))
+    alpha = Image.new('L', (tile, tile), 0)
+    nrm = Image.new('RGB', (tile, tile), (128, 128, 255))
+    d = ImageDraw.Draw(rgb)
+    da = ImageDraw.Draw(alpha)
+    # twig: from bottom centre, gently curved, to near the top
+    n = rnd.randint(*count)
+    pts = []
+    bend = (rnd.random() - 0.5) * 0.25
+    for i in range(16):
+        t = i / 15
+        pts.append((tile * (0.5 + bend * math.sin(t * math.pi)), tile * (0.98 - 0.62 * t)))
+    twig_w = max(2, tile // 140)
+    bark = (58, 46, 34)
+    d.line(pts, fill=bark, width=twig_w)
+    da.line(pts, fill=255, width=twig_w)
+    nrm_d = ImageDraw.Draw(nrm)
+    nrm_d.line(pts, fill=(128, 128, 255), width=twig_w)
+    L = tile * scale_frac
+    order = []
+    for i in range(n):
+        t = 0.12 + 0.88 * (i / max(1, n - 1)) if arrangement != 'terminal' else 0.4 + 0.6 * (i / max(1, n - 1))
+        idx = min(15, int(t * 15))
+        at = pts[idx]
+        side = -1 if i % 2 else 1
+        if arrangement == 'distichous':
+            ang = side * (50 + rnd.random() * 25)
+        elif arrangement == 'pinnate':
+            ang = side * (35 + rnd.random() * 40)
+        elif arrangement == 'terminal':
+            ang = (rnd.random() - 0.5) * 160
+        else:
+            ang = side * (30 + rnd.random() * 45)
+        if i == n - 1:
+            ang = (rnd.random() - 0.5) * 20  # terminal leaf points along the twig
+        s = L * (0.75 + 0.35 * rnd.random()) * (0.8 + 0.2 * t)
+        order.append((rnd.random(), at, ang, s))
+    order.sort(key=lambda o: o[0])
+    for k, (_, at, ang, s) in enumerate(order):
+        shade = 0.62 + 0.38 * (k + 1) / len(order)  # back leaves darker: self-shadow inside the cluster
+        paste_leaf(rgb, alpha, nrm, rnd.choice(leaves), at, ang, s, shade, rnd)
+    return rgb, alpha, nrm
+
+
+def bleed(rgb, alpha):
+    """Fill transparent pixels with blurred leaf colour (no dark fringes when mips average across the edge)."""
+    a = np.asarray(alpha).astype(np.float32)[..., None] / 255
+    c = np.asarray(rgb).astype(np.float32)
+    acc, w = c * a, a.copy()
+    out = c.copy()
+    for r in (4, 16, 48):
+        num = np.asarray(Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(r))).astype(np.float32)
+        den = np.asarray(Image.fromarray(np.clip(w[..., 0] * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(r))).astype(np.float32)[..., None] / 255
+        fill = num / np.maximum(den, 1e-3)
+        mask = (a < 0.5) & (den > 0.01)
+        out = np.where(mask & (np.abs(out - c) < 1e-3) & (a < 0.5), fill, out)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGB')
+
+
+def grade(img, mul):
+    arr = np.asarray(img).astype(np.float32) / 255
+    lin = arr ** 2.2 * np.array(mul)
+    return Image.fromarray(np.clip(lin ** (1 / 2.2) * 255, 0, 255).astype(np.uint8), 'RGB')
+
+
+for key, (leafset, barkset, arrangement, count, scale_frac, leaf_mul, bark_mul) in SPECIES.items():
+    rnd = random.Random(sum(map(ord, key)) * 7919)
+    leaves = extract_leaves(os.path.join(SRC, leafset))
+    print(key, leafset, 'leaves cut:', len(leaves))
+    tile = SIZE // 2
+    A = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+    N = Image.new('RGB', (SIZE, SIZE), (128, 128, 255))
+    for t in range(4):
+        rgb, alpha, nrm = cluster(leaves, arrangement, count, scale_frac, tile, rnd)
+        rgb = bleed(grade(rgb, leaf_mul), alpha)
+        x, y = (t % 2) * tile, (t // 2) * tile
+        A.paste(Image.merge('RGBA', (*rgb.split(), alpha)), (x, y))
+        N.paste(nrm, (x, y))
+    A.save(os.path.join(OUT, f'leaf_{key}_albedo.png'))
+    N.save(os.path.join(OUT, f'leaf_{key}_normal.png'))
+    bdir = os.path.join(SRC, barkset)
+    bsize = SIZE // 2
+    grade(load(find(bdir, '_Color.jpg'), 'RGB').resize((bsize, bsize), Image.LANCZOS), bark_mul).save(os.path.join(OUT, f'bark_{key}_albedo.png'))
+    load(find(bdir, '_NormalGL.jpg'), 'RGB').resize((bsize, bsize), Image.LANCZOS).save(os.path.join(OUT, f'bark_{key}_normal.png'))
+print('masters ->', OUT)

@@ -51,3 +51,7 @@ shots/bw/
 shots/picout/
 shots/gfx/
 tools/exteriors/scratch/
+
+# vegetation masters (tools/vegetation/masters.py output; CC0 sources re-downloadable)
+tools/vegetation/masters/
+tools/vegetation/src/

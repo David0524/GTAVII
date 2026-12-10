@@ -420,3 +420,10 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** the vegetation stream replaces the blob trees with procedural period trees (LOD mesh plus octahedral impostors),
   without editing engine-owned files.
 - **Fallback:** a `?veg=1` test path inside `src/vegetation/`. The blobs stay in the game until the hook lands.
+
+## From vegetation: 2. ART_SOURCES entries
+- **What:** add the vegetation rows from `docs/CREDITS.md` § Vegetation to `docs/ART_SOURCES.md`: ambientCG LeafSet002/010/014/016
+  and Bark001/004/006/009, all CC0, fetched 2026-12-10 at 2K-JPG. Changes: leaves cut from the sheets and composed into
+  2×2 cluster atlases, then graded; bark graded and resized. Everything is encoded to KTX2 under `public/vegetation/tex/`.
+  The masters are rebuilt by `tools/vegetation/masters.py`.
+- **Fallback:** the sources are already logged in CREDITS.md.
