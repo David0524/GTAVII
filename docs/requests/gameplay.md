@@ -359,3 +359,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - `firstHourBot.cjs` already passes `?seed=` (BOT_SEED, default 1974).
   - It writes `seed=N build=sha step=fixed|real seedHonoured=yes|no` as the first line of steps.md.
 - **Cosmetic `Math.random`** (particles, shards, paint, animator jitter, UI card words) can stay. It doesn't touch logic.
+
+## 2026-12-10: 28. Dialogue branches play every option (narrative pass13, P1)
+
+- `MissionRuntime.runDialogue` ignores line-level `goto`: 188 uses in 39 scripts.
+- It also reads `if` as a bare flag key, so narrative's `"!flag.x"` is always skipped.
+- The patch, plus a tested pure helper, is in `docs/patches/28_dialogue_goto.md` and `src/gameplay/meta/dialogueWalk.ts`.
