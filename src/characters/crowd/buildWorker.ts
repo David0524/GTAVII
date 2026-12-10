@@ -78,7 +78,8 @@ self.onmessage = async (e: MessageEvent) => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;
     } } } : {};
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : kit);
+    // (near-ring peds: card hair only, no strand LOD: perf, High heap)
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;

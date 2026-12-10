@@ -46,7 +46,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
@@ -249,7 +249,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const capped = opts.headBand !== undefined;
   const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = STRAND_LOD && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
+  const hairNear = STRAND_LOD && !opts.noStrands && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;

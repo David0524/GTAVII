@@ -8,6 +8,7 @@
  * One draw per head (face skin and hair/lash cards share one material), so a character is
  * 2 draws: main (body, clothes) + head.
  */
+import { releaseAfterUpload } from '../render/releaseTexture';
 import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
@@ -160,7 +161,7 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
     // KTX2 when shipped and a transcoder is up (pre-flipped in the file: flipY stays false)
     const m = /_([a-z])\.webp$/.exec(f)?.[1];
     if (ktx && m && ktxMaps.includes(m)) {
-      try { const t = await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
+      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
       catch (e) { console.warn('characters: KTX2 head map failed, WebP', f, e); }
     }
     const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
