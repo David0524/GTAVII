@@ -133,6 +133,7 @@ export class AudioSystem {
     this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
+    this.vehicles.lineHold = () => dlg.sceneHold(0.5);
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl, undefined, undefined, this.voiceSet === 'kokoro' ? 'audio/voice_kokoro/' : 'audio/voice/'); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
     // Reaction barks from the narrative's bark pools (content/barks/*.json), positional, subtitled as overheard.
@@ -378,6 +379,8 @@ export class AudioSystem {
    * Load the voice banks of these bark pools ('deuce', 'garment', 'commuter'...): call during a loading screen with the
    * 2-3 pools of where play starts, so the first barks don't wait on a download.
    */
+  /** Load the voice banks holding these lines (tests: an offline render must not race a bank download). */
+  async preloadLines(lines: { speaker?: string; emotion?: string; text?: string }[]): Promise<void> { await this.voiceLib?.preload(lines); }
   async preloadBarks(pools: string[]): Promise<void> { await this.voiceLib?.preloadSpeakers(pools.flatMap((p) => { const q = p.replace(/^barks\./, ''); return [`npc.${q}`, `npc.${q}.b`]; })); }
   async preloadDialogue(scriptIds: string[]): Promise<void> { await Promise.all(scriptIds.map((id) => this.dialogue?.system.preload(id))); }
 

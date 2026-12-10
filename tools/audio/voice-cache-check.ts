@@ -7,7 +7,10 @@
  *     cache cleared, and the line fetched again: it must reload its bank and come back sample-identical.
  *  C. In use: a bank marked as being read by a slice survives loads that push past the budget, and is evicted as soon
  *     as it's released.
- *  D. Soak: 300 random lines across every bank; peak resident PCM and the line cache must stay within their budgets.
+ *  D. Soak: 300 random lines across every bank (after F, so a scene bank is resident): resident PCM between lines <= 16 MB;
+ *     while a slice is being copied, <= 16 MB + the one bank it reads (a bark's bank is held for the copy, then dropped);
+ *     the line cache <= 6 MB.
+ *  F. Tiers: a scene/mission bank (tier 1) survives bark/dispatch bank loads (tier 0), which still slice.
  *  E. Cost of the budget (reported): bank loads and decode time over a simulated 10-minute taxi shift at 16, 24 and 32 MB.
  *   npx tsx tools/audio/voice-cache-check.ts
  */
@@ -47,11 +50,14 @@ async function main() {
       for (const t of top.slice(2, 6)) await getK(t.key);
       const survived = lib.residentBanks().some((q: any) => q.name === pinned), overWhilePinned = lib.stats.bankBytes / 1048576;
       lib.inUse.delete(pinned); lib.evict(); const goneAfter = !lib.residentBanks().some((q: any) => q.name === pinned), afterRelease = lib.stats.bankBytes / 1048576;
+      // F. Tiers: a scene's bank (loaded as tier 1, as preload() and scene lines do) survives three bark-bank loads (tier 0).
+      const before = lib.stats.sceneBanksEvicted; await lib.loadBank(top[6].bank, 1); let barkOk = 0; for (const t of top.slice(7, 10)) { if (await getK(t.key)) barkOk++; }
+      const sceneKept = lib.residentBanks().some((q: any) => q.name === top[6].bank && q.tier === 1), sceneEvicted = lib.stats.sceneBanksEvicted - before;
       // D (through get(), the path dialogue uses: line cache + banks)
-      lib.stats.peakBankBytes = lib.stats.bankBytes; let worstLine = 0, nulls = 0;
+      lib.stats.peakBankBytes = lib.stats.bankBytes; let worstLine = 0, nulls = 0, steady = 0;
       const byKey = new Map<string, any>(); for (const k of soak) byKey.set(k, lib.files[k]);
-      for (const k of soak) { const e = byKey.get(k); const key = k; const b = await (async () => { const c = lib.cache.get(key); if (c) return c; const buf = await lib.slice(e); if (!buf) return null; lib.cache.set(key, buf); lib.bytes += buf.length * 4; for (const [kk, bb] of lib.cache) { if (lib.bytes <= lib.budget) break; if (kk === key) continue; lib.cache.delete(kk); lib.bytes -= bb.length * 4; } return buf; })(); if (!b) nulls++; worstLine = Math.max(worstLine, lib.bytes); if (lib.stats.bankBytes > lib.stats.peakBankBytes) lib.stats.peakBankBytes = lib.stats.bankBytes; }
-      return { steps, evicted, reloaded, maxDiff, survived, overWhilePinned, goneAfter, afterRelease, peakMB: lib.stats.peakBankBytes / 1048576, lineMB: worstLine / 1048576, nulls, mainMs: lib.stats.maxMainMs, slices: lib.stats.mainSlices, over1: lib.stats.mainSlicesOver1ms, loads: lib.stats.banksLoaded, evictions: lib.stats.banksEvicted };
+      for (const k of soak) { const e = byKey.get(k); const key = k; const b = await (async () => { const c = lib.cache.get(key); if (c) return c; const buf = await lib.slice(e); if (!buf) return null; lib.cache.set(key, buf); lib.bytes += buf.length * 4; for (const [kk, bb] of lib.cache) { if (lib.bytes <= lib.budget) break; if (kk === key) continue; lib.cache.delete(kk); lib.bytes -= bb.length * 4; } return buf; })(); if (!b) nulls++; worstLine = Math.max(worstLine, lib.bytes); steady = Math.max(steady, lib.stats.bankBytes); }
+      return { failures: lib.stats.failures, lastError: lib.stats.lastError, sceneKept, sceneEvicted, barkOk, steps, evicted, reloaded, maxDiff, survived, overWhilePinned, goneAfter, afterRelease, peakMB: steady / 1048576, transientMB: lib.stats.peakBankBytes / 1048576, lineMB: worstLine / 1048576, nulls, mainMs: lib.stats.maxMainMs, slices: lib.stats.mainSlices, over1: lib.stats.mainSlicesOver1ms, loads: lib.stats.banksLoaded, evictions: lib.stats.banksEvicted };
     }, [dir, top, soak] as const);
     console.log(`${dir}:`);
     console.log('  A. budget, one line from each of the 10 largest banks');
@@ -60,8 +66,11 @@ async function main() {
     if (!r.evicted) fail(`${dir}: first bank never evicted`); if (r.reloaded !== 1) fail(`${dir}: reload count ${r.reloaded}`); if (r.maxDiff > 1e-6) fail(`${dir}: reloaded line differs by ${r.maxDiff}`);
     console.log(`  C. pinned bank survived 4 loads: ${r.survived} (resident ${r.overWhilePinned.toFixed(1)} MB while pinned); released and evicted: ${r.goneAfter} (${r.afterRelease.toFixed(1)} MB)`);
     if (!r.survived) fail(`${dir}: in-use bank evicted`); if (!r.goneAfter || r.afterRelease > BUDGET / MB) fail(`${dir}: not back in budget after release`);
-    console.log(`  D. soak, 300 random lines: peak resident banks ${r.peakMB.toFixed(1)} MB (budget 16), line cache peak ${r.lineMB.toFixed(1)} MB (budget 6); ${r.loads} bank loads, ${r.evictions} evictions; ${r.nulls} lines failed; main thread: ${r.slices} slices of work between yields, ${r.over1} over 1 ms, longest ${r.mainMs.toFixed(1)} ms`);
-    if (r.peakMB > BUDGET / MB + 1e-6) fail(`${dir}: soak peak ${r.peakMB.toFixed(1)} MB`);
+    if (r.failures) fail(`${dir}: ${r.failures} bank loads threw (${r.lastError})`);
+    console.log(`  F. a scene bank (tier 1) after 3 bark-bank loads: resident ${r.sceneKept}, scene evictions ${r.sceneEvicted}; barks sliced ${r.barkOk}/3`);
+    if (!r.sceneKept || r.sceneEvicted) fail(`${dir}: scene bank evicted by barks`); if (r.barkOk !== 3) fail(`${dir}: ${3 - r.barkOk} barks failed`);
+    console.log(`  D. soak, 300 random lines: resident banks between lines up to ${r.peakMB.toFixed(1)} MB (budget 16), during a slice copy up to ${r.transientMB.toFixed(1)} MB (budget + the bank being read), line cache peak ${r.lineMB.toFixed(1)} MB (budget 6); ${r.loads} bank loads, ${r.evictions} evictions; ${r.nulls} lines failed; main thread: ${r.slices} slices of work between yields, ${r.over1} over 1 ms, longest ${r.mainMs.toFixed(1)} ms`);
+    if (r.peakMB > BUDGET / MB + 1e-6) fail(`${dir}: soak peak ${r.peakMB.toFixed(1)} MB`); if (r.transientMB > BUDGET / MB + 11.6) fail(`${dir}: transient ${r.transientMB.toFixed(1)} MB`);
     // E. A taxi shift, not a random draw: 4 nearby bark pools (one bark every ~20 s), a dispatch exchange (central + car) every
     // ~60 s, and a 20-line passenger scene, over a simulated 10 minutes; bank loads counted at three budgets (report only).
     const F = m.files as Record<string, { bank: string; off: number; speaker: string }>;

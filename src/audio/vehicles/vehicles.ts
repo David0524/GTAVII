@@ -19,6 +19,8 @@ import { CLASS_ENGINE, ENGINE_PROFILES } from '../worklets/engineProfile';
 import type { EngineGrains, GrainSource } from './engineGrains';
 import { RAIN_SHARE, recRainGain } from '../world/rainRec';
 import { HORN_KINDS, bufferSource, brakeSource, cabinSource, engineSource, hornSource, sirenSource, skidSource, workletSource, type BrakeHandle, type CabinHandle, type EngineHandle, type SkidHandle } from '../synth/live';
+/** Traffic horns wait for scene lines at any distance; within HORN_NEAR they're capped at one per 20 s; beyond HORN_SOFT they're the soft variant. */
+const HORN_NEAR = 40, HORN_SOFT = 60;
 import { Rng } from '../worklets/dsp';
 import { CURVE, curve } from '../world/cityMap';
 import { heightAt as gh } from '../../shared/terrain';
@@ -65,7 +67,7 @@ export class VehicleAudio {
   private brakeCool = new Map<number, number>();
   /** Tests: the recorded car roof alone (share 1), for its level match. */
   rainRecSolo = false;
-  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0 };
+  stats = { fullEngines: 0, simVehicles: 0, honks: 0, collisions: 0, nearMiss: 0, hails: 0, manholes: 0, hornChains: 0, roadRage: 0, fenderBenders: 0, pops: 0, shifts: 0, squeals: 0, rattles: 0, flashes: 0, tyreSplashes: 0, roofRain: 0, hornsPlayed: 0, hornsSkipped: 0, hornsDeferred: 0, hornsReleased: 0, hornsDeferDropped: 0, hornsNearCapped: 0, hornsSoft: 0, hornsForcedInLine: 0 };
 
   constructor(private env: Env) {
     // Loose manhole covers along the avenue lanes (deterministic).
@@ -275,25 +277,43 @@ export class VehicleAudio {
    * (bursts of 2), so a busy avenue has an occasional horn, not a wall of them. `follow`: the second toot of a double.
    */
   private hornGate(at: Vec3, vehicleId: number | string | undefined, dur: number, follow: boolean): boolean {
+    // (+ oversight 2026-12-10, batch 8 capture: 11 of 62 lines under a horn) Within HORN_NEAR of the listener, at most one
+    // horn every 20 s outside scenes; during a scene line it waits (horn(): deferred, not dropped).
     const now = this.env.ctx.currentTime, l = this.env.vm.listener.position, d = Math.hypot(at[0] - l[0], at[2] - l[2]);
     this.hornTokens = Math.min(2, this.hornTokens + (now - this.hornT) * 8 / 60); this.hornT = now;
     this.hornsActive = this.hornsActive.filter((h) => h.until > now);
     if (follow) return true;
     if (vehicleId !== undefined && now - (this.hornLast.get(vehicleId) ?? -99) < 12) { this.stats.hornsSkipped++; return false; }
     if (d < 30 && this.hornsActive.some((h) => h.near)) { this.stats.hornsSkipped++; return false; }
+    if (d < HORN_NEAR && now - this.hornNearT < 20) { this.stats.hornsSkipped++; this.stats.hornsNearCapped++; return false; }
     if (this.hornTokens < 1) { this.stats.hornsSkipped++; return false; }
-    this.hornTokens -= 1; if (vehicleId !== undefined) this.hornLast.set(vehicleId, now); this.hornsActive.push({ until: now + dur + 0.3, near: d < 30 });
+    this.hornTokens -= 1; if (d < HORN_NEAR) this.hornNearT = now; if (vehicleId !== undefined) this.hornLast.set(vehicleId, now); this.hornsActive.push({ until: now + dur + 0.3, near: d < 30 });
     if (this.hornLast.size > 400) this.hornLast.clear();
     return true;
   }
+  private hornNearT = -1e9; private hornQueue: { vclass: string; at: Vec3; dur: number; vehicleId?: number | string; follow: boolean; t: number }[] = [];
+  /** Set by AudioSystem: a scene/mission/phone line is playing (plus 0.5 s). */
+  lineHold: () => boolean = () => false;
   private hornTokens = 2; private hornT = 0; private hornsActive: { until: number; near: boolean }[] = []; private hornLast = new Map<number | string, number>();
 
   /** A horn; traffic horns pass hornGate (scripted ones, `force`, always sound). Returns whether it sounded. */
   horn(vclass: string, at: Vec3, dur: number, vehicleId?: number | string, o: { force?: boolean; follow?: boolean } = {}): boolean {
+    const l = this.env.vm.listener.position, dist = Math.hypot(at[0] - l[0], at[2] - l[2]), hold = this.lineHold();
+    if (hold && o.force) this.stats.hornsForcedInLine++; // scripted horns are the mission's own timing: never held
+    if (hold && !o.force) {
+      // Under a line, at any distance (oversight's target is 0 horn onsets during a line; a far horn held a few seconds is
+      // inaudible as a change): queue it (newest 3; older than 6 s when the line ends: dropped). The gate runs when it's released.
+      this.stats.hornsDeferred++; if (o.follow) return false; // the second toot of a double belongs to the first
+      this.hornQueue.push({ vclass, at: [at[0], at[1], at[2]], dur, vehicleId, follow: false, t: this.env.ctx.currentTime });
+      if (this.hornQueue.length > 3) { this.hornQueue.shift(); this.stats.hornsDeferDropped++; }
+      return false;
+    }
     if (!o.force && !this.hornGate(at, vehicleId, dur, !!o.follow)) return false; this.stats.hornsPlayed++;
+    // Far off (> 60 m), traffic horns are the soft variant: a shorter tap, 5 dB down (a distant horn is a tap, not a lean).
+    const soft = !o.force && dist > HORN_SOFT; if (soft) { this.stats.hornsSoft++; dur = Math.min(dur, 0.35 + this.rng.next() * 0.2); }
     // Each vehicle keeps one horn from its class's list (period variety: dual-tones, single notes, worn reeds).
     const kinds = HORN_KINDS[vclass]; const kind = kinds && vehicleId !== undefined ? kinds[hash(String(vehicleId)) % kinds.length] : HORN_FOR[vclass] ?? 'car'; const seed = this.rng.u32(); const d = Math.max(0.15, Math.min(dur, 3));
-    this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: 0.85, at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
+    this.env.vm.play({ name: `horn.${kind}`, bus: 'sfx', category: 'horn', priority: 6, duration: d + 0.1, gain: soft ? 0.85 * 0.56 : 0.85, at, occlude: true, build: (ctx) => hornSource(ctx, this.env.noise, kind, seed, d) });
     return true;
   }
 
@@ -340,6 +360,9 @@ export class VehicleAudio {
   }
 
   update(dt: number) {
+    // Held horns go out one per frame once the scene is quiet (through the gate again: the 20 s near cap makes it at most one).
+    if (this.hornQueue.length && !this.lineHold()) { const now = this.env.ctx.currentTime; while (this.hornQueue.length && now - this.hornQueue[0].t > 6) { this.hornQueue.shift(); this.stats.hornsDeferDropped++; }
+      const q = this.hornQueue.shift(); if (q) { this.stats.hornsReleased++; this.horn(q.vclass, q.at, q.dur, q.vehicleId); } }
     const env = this.env, [lx, ly, lz] = env.vm.listener.position, now = env.ctx.currentTime;
     // Attached vehicles.
     for (const st of this.attached.values()) {

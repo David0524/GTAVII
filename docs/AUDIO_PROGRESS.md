@@ -1219,6 +1219,28 @@ the newest bank and any bank a slice is reading are never evicted. Slices are co
   - Result: highest true peak −1.50 dBTP; every line within 0.71 LU of its intended level.
   - `kokoro-check` now reads each line's intended level from the `g<dB>` in its voice string.
 
+## Horns under scene lines (user P0, oversight batch 9 gate, 2026-12-10)
+Gameplay's batch 8 capture had 11 of 62 lines overlapping a horn (107 horns in 30 min around Herald Square, M1 escort).
+- **Deferral.** While a scene, mission or phone line is loading, speaking or being read, plus 0.5 s after (wall clock), traffic horns at any distance are queued, not started.
+  - The queue keeps the newest 3; anything older than 6 s when the line ends is dropped.
+  - Held horns are released one per frame through the normal gate.
+  - Scripted horns (`force`, the mission's own timing) are never held; they're counted in `hornsForcedInLine`.
+- **Ambient cap.** Within 40 m, at most one horn per 20 s outside scenes. Beyond 60 m, horns use a soft variant: a short tap, 5 dB down.
+- **Duck.** The street (horns, sirens, traffic) holds −12 dB under any line. It reaches −10.8 dB about 55 ms after the voice starts, inside the 150 ms asked for.
+- **`tools/audio/horn-line-check.ts`.** A real AudioContext, 12 lines, and 85 horn requests a minute at 10–80 m (about 40× the capture's rate).
+  - Gameplay's metric on horns that sounded: 0 of 12 lines.
+  - Released after lines: 27–36. Nearby horns at least 20 s apart. Duck worst 56 ms.
+  - Gameplay's wrapper counts every `horn()` call, gated or not. It should count only calls that return true.
+- **horn-check part A had become timing-dependent.** Its duck read anywhere from 0.3 to 15.6 dB from run to run, for two reasons:
+  - An offline render doesn't wait for a line's bank, so the line started whenever the download finished. The harness now preloads `line:`/`say:` banks.
+  - An ambient bark also keys the line duck, so it ducked the no-line reference too. There's a new `ambientBarks: false` render option.
+  - Now it reads 15.6 / 15.5 dB, deterministically.
+- **Voice bank tiers.** That investigation showed the 16 MB budget let loading-screen bark loads evict a mission's preloaded bank.
+  - Scene/mission banks (`preload`, scene lines and their look-ahead) are now tier 1. Bark, dispatch and overheard banks are tier 0 and are evicted first.
+  - `voice-cache-check` F: a scene bank survives 3 bark-bank loads.
+  - D: between lines, resident ≤ 16 MB; while a slice is being copied, the budget plus the one bank being read.
+  - The soak also caught an `evict()` crash on a key evicted earlier in the same pass. It counted as a load failure and switched the codec to AAC. Fixed.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

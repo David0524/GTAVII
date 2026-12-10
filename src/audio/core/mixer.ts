@@ -134,7 +134,7 @@ export class Mixer {
 
   /** A line is playing (keyed, phone or overheard): hold the street (horns, sirens, AI traffic) 12 dB down. */
   setLineActive(on: boolean) {
-    if (on === this.lineOn) return; this.lineOn = on; const t = this.ctx.currentTime, g = on ? Math.pow(10, -12 / 20) : 1, tc = on ? 0.02 / 3 : 0.4 / 3;
+    if (on === this.lineOn) return; this.lineOn = on; const t = this.ctx.currentTime, g = on ? Math.pow(10, -12 / 20) : 1, tc = on ? 0.02 / 3 : 0.4 / 3; /* -12 dB reached well inside the 150 ms oversight asked for (horn-line-check D: ~55 ms from the voice starting), 400 ms release */
     for (const n of [this.streetLine, this.streetLineSend]) { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(g, t, tc); }
     if (on) this.stats.lineDucks++;
   }

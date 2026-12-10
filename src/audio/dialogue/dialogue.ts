@@ -104,12 +104,16 @@ export class DialogueSystem {
   }
   /** A scene or phone line is playing or loading (overheard conversations hold their next line). */
   private sceneBusy() { return this.pending.size + this.loadingLines.size > 0; }
+  /** A scene, mission or phone line is loading, speaking or being read, or ended less than `tailS` ago (wall clock, so a
+   *  frozen audio clock can't hold it open). Horns near the player wait for this (oversight P0: no horn onset under a line). */
+  sceneHold(tailS = 0.5) { return this.sceneBusy() || performance.now() - this.sceneEndedAt < tailS * 1000; }
+  private sceneEndedAt = -1e9;
   /** A scene line starting: an overheard line already speaking ducks 12 dB, or is cut (trailing ellipsis) when the listener is further than half its radius away. */
   private sceneStarted() {
     for (const e of this.overheard) { const v = e.voice; if (!v || v.stopped) continue; if (this.dist(e.at) > e.radius / 2) { e.cutReq = true; this.stats.overheardCut++; } else if (!e.ducked) { e.ducked = true; v.setGain(v.gain * 0.25); this.stats.overheardDucked++; } }
   }
   /** The scene went quiet: ducked overheard lines come back up. */
-  private sceneMaybeEnded() { if (this.sceneBusy()) return; for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
+  private sceneMaybeEnded() { if (this.sceneBusy()) return; this.sceneEndedAt = performance.now(); for (const e of this.overheard) { if (e.ducked && e.voice && !e.voice.stopped) e.voice.setGain(e.voice.gain * 4); e.ducked = false; } }
   private loadingLines = new Set<() => void>();
   private async playLine(scriptId: string, lineId: string, at: Vec3 | undefined, opts: { filter?: 'phone' | 'radio'; channel?: Channel }, cancelled: () => boolean): Promise<void> {
     const s = await this.script(scriptId); if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
@@ -127,7 +131,7 @@ export class DialogueSystem {
         this.fire('subtitle', { id, speaker: line.speaker ?? '', text: line.text!, duration: hold, channel: opts.channel ?? (opts.filter === 'phone' ? 'phone' : 'scene'), at });
       });
     }
-    const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2) : null;
+    const buf = this.lib ? await this.lib.get(line.speaker ?? '', line.emotion, line.text, 2, 1) : null; // tier 1: a scene's bank outranks barks
     if (cancelled()) { this.stats.settledBy.cut = (this.stats.settledBy.cut ?? 0) + 1; return; }
     if (s && this.lib) { const i = s.lines.indexOf(line as Line); if (i >= 0) this.lib.prefetch(s.lines.slice(i + 1, i + 4)); }
     // Every line settles, whatever happens to the audio: the voice ending (plus reading time), a wall-clock watchdog
@@ -156,7 +160,7 @@ export class DialogueSystem {
     this.overheard.push(entry);
     const run = async () => {
       const s = await this.script(o.script); if (!s) return;
-      this.lib?.prefetch(s.lines);
+      this.lib?.prefetch(s.lines, 0); // overheard: street chatter, tier 0
       do {
         for (const line of s.lines) {
           if (cancelled) return; if (!line.text) continue;
@@ -202,7 +206,10 @@ export class DialogueSystem {
     return p;
   }
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
+  /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
+  ambientBarks = true;
   async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[]): Promise<boolean> {
+    if (!this.ambientBarks) return false;
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
     if (!lines.length) return false;
     // No-repeat shuffle bag per (pool, context, emotion filter): every line once before any repeats (narrative's BARK_PASS).
