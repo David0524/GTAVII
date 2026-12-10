@@ -213,7 +213,7 @@ function body(c: GenCtx) {
     for (let q = 1; q < 7; q++) k.box(x - 5 + q * (10 / 7) - 0.05, yC + 11, Z0 - 1.26, x - 5 + q * (10 / 7) + 0.05, SPR - 0.6, Z0 - 1.14, IRON, { occlude: false });
     for (let y = yC + 13; y < SPR - 0.6; y += 2.1) k.box(x - 5, y - 0.05, Z0 - 1.26, x + 5, y + 0.05, Z0 - 1.14, IRON, { occlude: false });
     // north twins: blind windows (dark glass over the offices behind), framed and gridded like the south ones
-    k.box(x - 5, yC + 11, Z1 - 0.06, x + 5, SPR - 0.6, Z1 - 0.03, tint(M.glass, '#1e2422'), { occlude: false });
+    k.box(x - 5, yC + 11, Z1 - 0.06, x + 5, SPR - 0.6, Z1 - 0.03, tint(M.glass, '#4a4c40'), { occlude: false });   // grimy glass, the offices' lamps faint behind
     k.box(x - 5.35, yC + 10.7, Z1 - 0.35, x + 5.35, yC + 11, Z1, STONE, { occlude: false });   // sill
     for (const sx of [-1, 1]) k.box(x + sx * 5.175 - 0.175, yC + 11, Z1 - 0.3, x + sx * 5.175 + 0.175, SPR - 0.6, Z1, STONE, { occlude: false });   // jambs
     for (let q = 1; q < 7; q++) k.box(x - 5 + q * (10 / 7) - 0.05, yC + 11, Z1 - 0.12, x - 5 + q * (10 / 7) + 0.05, SPR - 0.6, Z1 - 0.06, IRON, { occlude: false });
