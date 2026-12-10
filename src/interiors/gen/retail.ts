@@ -49,7 +49,7 @@ export function genPawn(c: GenCtx) {
   const D = s.z1 - s.z0;
   const side = frontCounter(c, s, Math.min(4, D - 3), { glass: 'jewelry' });
   // a second L of display cases across the back; guitars, radios and TVs on wall shelves
-  P.displayCase(k, wallFrame(s, 'z1', 0.5, 1.4), Math.max(1, s.x1 - s.x0 - 2), { goods: 'watches' });
+  if (clearOfDoor(s, s.x0 + 0.5, s.x0 + 0.5 + Math.max(1, s.x1 - s.x0 - 2), s.z1 - 1.4)) P.displayCase(k, wallFrame(s, 'z1', 0.5, 1.4), Math.max(1, s.x1 - s.x0 - 2), { goods: 'watches' });   // a shallow pawnshop has no room for the back L
   const of = wallFrame(s, opp(side), 0.8, 0.4);
   P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4 });
   for (let a = 0.6; a < D - 1; a += 0.55) { const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0); k.obox(wx, 2.65, wz, 0.18, 0.5, 0.05, of.yaw, r.pick([M.wood, M.woodLight, M.paintRed, M.black])); }
@@ -169,7 +169,7 @@ export function genClothing(c: GenCtx, kind: ShopKind) {
   P.mirror(k, wallFrame(s, 'z1', W / 2 - 0.4, 0), 0.8, 1.7, 0.25);
   if (kind === 'garment_showroom' || kind === 'fur_showroom') {
     // salesman's desk, armchairs for buyers, a dress form
-    P.desk(k, { x: (s.x0 + s.x1) / 2, z: s.z1 - 1.6, yaw: 0 }, 1.4, 0.7, M.woodDark);
+    { const dx2 = clearOfDoor(s, (s.x0 + s.x1) / 2 - 0.7, (s.x0 + s.x1) / 2 + 0.7, s.z1 - 1.95) ? (s.x0 + s.x1) / 2 : s.doorX < (s.x0 + s.x1) / 2 ? s.x1 - 1.0 : s.x0 + 1.0; P.desk(k, { x: dx2, z: s.z1 - 1.6, yaw: 0 }, 1.4, 0.7, M.woodDark); }   // the salesman's desk off the door's path
     P.armchair(k, { x: (s.x0 + s.x1) / 2 - 0.6, z: s.z1 - 2.6, yaw: Math.PI }, r.pick([M.fabricCamel, M.vinylBrown]));
     P.dressForm(k, s.x0 + 0.8, s.z0 + 1.6);
     k.slot('salesman', (s.x0 + s.x1) / 2, 0, s.z1 - 1.0, Math.PI);

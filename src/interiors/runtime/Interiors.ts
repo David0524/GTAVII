@@ -34,6 +34,8 @@ interface Live {
   doors: LiveDoor[];
   look: InteriorLook;
   colliders: RAPIER.Collider[] | null;
+  /** colliders still to create (perf 10 Dec: installMsMax 29 ms, a big interior made 800 Rapier cuboids in one frame) */
+  colQueue?: number[];
   requestedAt: number; readyAt: number;
 }
 
@@ -162,8 +164,8 @@ export class Interiors {
     this.world = world;
     let n = 0;
     for (const L of this.live.values()) {
-      if (!L.colliders) L.colliders = this.makeColliders(L, world);
-      n += L.colliders.length + L.doors.filter((d) => d.collider).length;
+      if (!L.colliders || L.colQueue?.length) this.makeColliders(L, world, 6);
+      n += (L.colliders?.length ?? 0) + L.doors.filter((d) => d.collider).length;
     }
     this.stats.colliders = n; this.stats.lightmapMB = +lightmapMB().toFixed(1);
   }
@@ -459,7 +461,7 @@ export class Interiors {
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
-      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
+      if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; (group.userData.sunMeshes ??= []).push(sm); sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
       if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
@@ -489,7 +491,7 @@ export class Interiors {
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
     this.live.set(id, L);
-    if (this.world) L.colliders = this.makeColliders(L, this.world);
+    if (this.world) this.makeColliders(L, this.world, 4);
     for (const cb of this.onBuilt) cb(id, built);
     { const q = this.lateLm.get(id); if (q) { this.lateLm.delete(id); this.stats.lightmapJobs--; this.lateLightmap(id, q.lm, q.uv2, this.stats.lightmapMsAvg); } }
   }
@@ -509,9 +511,17 @@ export class Interiors {
   }
 
   // ------------------------------------------------------------------ physics
-  private makeColliders(L: Live, world: RAPIER.World): RAPIER.Collider[] {
-    const out: RAPIER.Collider[] = [];
-    for (const c of L.built.colliders) {
+  /** Create an interior's colliders a few milliseconds at a time: walkable slabs (floors, stairs, ramps) first, then the
+   *  rest, so the floor is there before the first frame and big interiors don't stall install (perf 10 Dec). */
+  private makeColliders(L: Live, world: RAPIER.World, budgetMs: number): RAPIER.Collider[] {
+    const out: RAPIER.Collider[] = L.colliders ?? (L.colliders = []);
+    if (!L.colQueue) {
+      const all = L.built.colliders.map((_, i) => i), flat = (i: number) => { const c = L.built.colliders[i]; return c.pitch || c.h[1] <= 0.12; };
+      L.colQueue = [...all.filter(flat), ...all.filter((i) => !flat(i))].reverse();   // popped from the end: floors first
+    }
+    const t0 = performance.now();
+    while (L.colQueue.length && performance.now() - t0 < budgetMs) {
+      const c = L.built.colliders[L.colQueue.pop()!];
       const { pos, quat } = this.worldBox(L, c.c, c.yaw, c.pitch ?? 0);
       const desc = RAPIER.ColliderDesc.cuboid(c.h[0], c.h[1], c.h[2]).setTranslation(pos.x, pos.y, pos.z).setRotation(quat).setFriction(0.8);
       const col = world.createCollider(desc); (col as unknown as { userData?: unknown }).userData = { interior: L.id, cover: !!c.cover, breakable: c.breakable };
@@ -549,6 +559,7 @@ export class Interiors {
     // direct sun for the window sun patches (kit/sun.ts): the game date and clock, into this interior's frame
     { const sp = sunPosition(worldClock.date, m), w = compassToWorld(sp.azimuth, sp.elevation, this.tmpSun).transformDirection(L.inv);
       (L.look.sun ??= new THREE.Vector4()).set(w.x, w.y, w.z, Math.max(0, Math.min(1, sp.elevation / 8))); }
+    { const on = (L.look.sun?.w ?? 0) > 0; for (const sm of (L.group.userData.sunMeshes as THREE.Object3D[] | undefined) ?? []) sm.visible = on; }   // no sun: no patch draws
     // doors: open automatically for the player when unlocked; street doors also lock out of hours
     const pl = this.tmpPl.set(player.x, player.y, player.z).applyMatrix4(L.inv);
     for (const d of L.doors) {
