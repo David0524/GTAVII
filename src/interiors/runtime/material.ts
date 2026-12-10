@@ -18,7 +18,7 @@ import {
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures } from './surfaceTextures';
 
 /** Per-object uniforms read from object.userData.interior (set by the streamer). */
-export interface InteriorLook { lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
+export interface InteriorLook { /** 0 night .. 1 day (drives CellOut.lampDay) */ day?: number; lampPower: number; lampTint: THREE.Color; window: THREE.Color; ambient: number; flicker: number; haze?: number;
   /** direct sun for window sun patches: xyz = interior-local direction toward the sun, w = strength 0..1 (0 = none) */
   sun?: THREE.Vector4 }
 
@@ -72,6 +72,11 @@ export function screenLook(base: InteriorLook): InteriorLook {
     lampPower: { get: () => base.lampPower * houseLights.level, enumerable: true },
     lampTint: { get: () => t.copy(base.lampTint).lerp(HOUSE_WARM, houseLights.level > 1 ? 0.35 : 0), enumerable: true },
   }) as InteriorLook;
+}
+/** The look of a cell whose lamps are switched off by day (CellOut.lampDay): lamp power scales from 1 at night to lampDay
+ *  at full daylight. Chains onto any look (screenLook included). */
+export function dayLampLook(base: InteriorLook, lampDay: number): InteriorLook {
+  return Object.create(base, { lampPower: { get: () => base.lampPower * (1 + (lampDay - 1) * Math.max(0, Math.min(1, base.day ?? 0))), enumerable: true } }) as InteriorLook;
 }
 /** House lights for screen-lit cells: 1 = the show (dim), HOUSE_UP when the house lights are up. */
 export const HOUSE_UP = 3.4;
@@ -537,8 +542,18 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const peLip = smoothstep(peEdge.sub(0.1), peEdge.sub(0.03), peD).mul(peIn).mul(smoothstep(0.15, 0.6, peQ.y));
   const peelCol = mix(vec3(0.16, 0.2, 0.12), vec3(0.92, 0.9, 0.82).mul(min(lampPower, float(1)).mul(0.85)), peLip);
   const peelOp = max(peIn.mul(0.2), peLip.mul(0.55));
-  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, glassCol)))))));
-  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, glassOp)))))));
+  // 36 neon wash (oversight 10 Dec: "a red neon wash on the wall around the window, softly pulsing", night only): a soft
+  // elliptical glow over the decal (uv in metres from its corner; width in pat.y, height in pat.w), an unlit red at low
+  // opacity so it reads as light on the dim wall; it fades out as the window colour brightens toward day; tint in c
+  const isNeon = floor(patG.x.add(0.5)).equal(36);
+  const nwW = max(patG.y, float(0.2)), nwH = max(patG.w, float(0.2));
+  const nwQ = vec2(uvG.x.div(nwW).sub(0.5), uvG.y.div(nwH).sub(0.5)).mul(2.0);
+  const nwL = float(1).mul(winG), nwNight = float(1).sub(smoothstep(0.35, 1.0, nwL.x.mul(0.3).add(nwL.y.mul(0.59)).add(nwL.z.mul(0.11))));
+  const nwPulse = sin(time.mul(1.7)).mul(0.5).add(0.5).mul(0.35).add(sin(time.mul(0.43).add(1.1)).mul(0.5).add(0.5).mul(0.15)).add(0.5);
+  const neonOp = exp(dot(nwQ, nwQ).mul(-2.2)).mul(nwNight).mul(nwPulse).mul(0.13);
+  const neonCol = vec3(1.0, 0.16, 0.1);
+  mat.colorNode = select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol))))))));
+  mat.opacityNode = select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   void vec4; void min;
   return mat;

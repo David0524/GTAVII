@@ -5,7 +5,7 @@
  */
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
-import { placeModels, cellLights } from './models';
+import { placeModels, cellLights, setDayLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
 import { KINDS, isOpen } from '../catalog';
@@ -13,7 +13,7 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, houseLights, HOUSE_UP } from './material';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
@@ -372,7 +372,7 @@ export class Interiors {
     const sunMat = built.cells.some((c) => c.sun) ? createSunMaterial(built.sunBoxes) : null;   // one per interior: its furniture boxes are constants
     if (sunMat) group.userData.sunMat = sunMat;
     const cells = built.cells.map((c) => {
-      const cl = c.screenLit ? scrLook : look;
+      const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay) : c.screenLit ? scrLook : look;
       const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
@@ -391,7 +391,7 @@ export class Interiors {
     });
     if (this.opts.propModels && built.models?.length) {
       const meshes = cells.map((c) => c.opaque);
-      cellLights(built, meshes);
+      group.userData.dayLights = cellLights(built, meshes);
       void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => group.updateMatrixWorld(true)).finally(() => { modelsLoading = false; });
     }
     this.object.add(group); group.updateMatrixWorld(true);
@@ -446,7 +446,8 @@ export class Interiors {
     // lamps: on while open (shops), always (cores); a dim night light in closed shops; brownout states
     let lamp = shop ? (open ? 1 : 0.12) : (m > 23 * 60 || m < 6 * 60 ? 0.75 : 1);
     if (pw === 'dim') lamp *= 0.45; else if (pw === 'off') lamp = 0;
-    L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
+    setDayLights(L.group.userData.dayLights, day);
+    L.look.day = day; L.look.lampPower = lamp; L.look.flicker = pw === 'dim' ? 1 : 0;
     // window light: daylight (warm, low-key per STYLE_GUIDE) or night street light (sodium)
     const dayC = new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6), nightC = new THREE.Color(0.32, 0.2, 0.1).multiplyScalar(pw === 'off' ? 0.35 : 1);
     L.look.window.copy(nightC).lerp(dayC, day);

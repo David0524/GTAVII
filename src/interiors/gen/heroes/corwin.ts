@@ -8,7 +8,7 @@
  * 9F portrait: footlocker table, face-down academy photo, expired hack licence in the mirror,
  *              Saint Christopher on a nail, broken window AC with a towel, Carmen's tupperware, hot plate and one pan
  */
-import { M, tint, type Mat } from '../../kit/materials';
+import { M, Pat, tint, type Mat } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
 import * as SG from '../../kit/soft';
@@ -357,7 +357,7 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
     }
     // the bathroom gets a porcelain ceiling fixture and a mirror sconce (white tile reads cold and bright, not murky)
     if (q === bath) { P.globeLight(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 2.4); k.light(q.rc[0] + 0.5, y0 + 1.9, q.rc[1] + 0.25, [1, 0.92, 0.8], 0.9, 'bulb'); }
-    else P.bareBulb(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, 1.35);
+    else P.bareBulb(k, (q.rc[0] + q.rc[2]) / 2, (q.rc[1] + q.rc[3]) / 2, y0 + H, q.label === '9F' ? 0.12 : 1.35);   // v5.1: 9F's ceiling bulb is off; his fringed lamp is the key
     k.use(cell);
   }
   if (extra) { k.use(cell); extra(rooms, y0, cz0, cz1); }
@@ -430,24 +430,49 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */
 function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: { x0: number; x1: number; sill: number; wall: 'z0' | 'z1' }) {
   const [x0, z0, x1, z1] = rc;
-  const bedL = Math.min(1.95, z1 - z0 - 1.3), CHEN = tint(M.fabricOlive, '#d9cfb6');   // v5: a cream chenille spread (the army blanket under it)
+  const bedL = Math.min(1.95, z1 - z0 - 1.3), CHEN = tint(M.fabricOlive, '#efe3c4');   // v5: a cream chenille spread (the army blanket under it)
   k.at(y0, () => P.bed(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, bedL, CHEN));
   // the spread hangs over both long sides and sags into the middle of the mattress (a shallow trough where he sleeps)
   for (const sx of [-1, 1]) k.box(x0 + 0.55 + sx * 0.462 - 0.006, y0 + 0.3, z0 + 0.75, x0 + 0.55 + sx * 0.462 + 0.006, y0 + 0.557, z0 + 0.25 + bedL - 0.02, CHEN, { occlude: false });
   k.box(x0 + 0.088, y0 + 0.552, z0 + 0.75, x0 + 1.012, y0 + 0.557, z0 + 0.25 + bedL - 0.02, CHEN, { occlude: false });   // the spread over the whole top
-  k.box(x0 + 0.3, y0 + 0.5575, z0 + 1.1, x0 + 0.8, y0 + 0.559, z0 + 0.25 + bedL - 0.4, tint(M.fabricOlive, '#cabfa4'), { occlude: false });   // the trough, a shade darker
+  k.box(x0 + 0.3, y0 + 0.5575, z0 + 1.1, x0 + 0.8, y0 + 0.559, z0 + 0.25 + bedL - 0.4, tint(M.fabricOlive, '#ddd0b0'), { occlude: false });   // the trough, a shade darker
   if (!k.low) for (let q = 0; q < 14; q++) k.box(x0 + 0.08 + (q % 2) * 0.935, y0 + 0.27, z0 + 0.8 + Math.floor(q / 2) * ((bedL - 0.6) / 7), x0 + 0.085 + (q % 2) * 0.935, y0 + 0.31, z0 + 0.82 + Math.floor(q / 2) * ((bedL - 0.6) / 7), CHEN, { occlude: false });   // the fringe tufts
-  k.at(y0, () => SG.turnDown(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, 0.5, '#e4dfcc'));   // the sheet turned back over the army blanket, a pillow
+  k.at(y0, () => SG.turnDown(k, { x: x0 + 0.55, z: z0 + 0.25, yaw: 0 }, 0.95, 0.5, '#e4dfcc'));
+  // v5.1 (oversight: "the chenille and sag don't read"): the tufted rows down the spread, raised ridges and shadowed
+  // grooves (top faces only); a dent in the pillow where his head goes
+  { const up: [number, number, number] = [0, 1, 0], za = z0 + 0.8, zb = z0 + 0.25 + bedL - 0.06, pitch = k.low ? 0.16 : 0.08;
+    for (let x = x0 + 0.13; x < x0 + 0.98; x += pitch) { k.quad([x, y0 + 0.5605, za], [0.014, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#fbf2dc'), { tess: 0.6 }); k.quad([x + pitch / 2, y0 + 0.5603, za], [0.01, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#b8ab8c'), { tess: 0.6 }); }
+    k.quad([x0 + 0.4, y0 + 0.6515, z0 + 0.36], [0.3, 0, 0], [0, 0, 0.22], up, tint(M.enamelWhite, '#a89c80'), { tess: 99 }); }
+  k.lampDayOf(k.cur, 0.06).fillOf(k.cur, 0.55, 7);   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });
-  k.box(fx - 0.4, y0 + 0.42, fz - 0.22, fx - 0.1, y0 + 0.44, fz + 0.02, M.paper); // academy photo, face down
-  k.artSlot('photo', fx - 0.25, y0 + 0.445, fz - 0.1, 0.25, 0.2, 0, 0);
+  // v5.1 (oversight: "give it a reason"): it reads as an army footlocker: a darker lid band, brass corner caps and hasp,
+  // the stencilled name and serial on the front, his photo standing in a frame on the lid
+  k.box(fx - 0.455, y0 + 0.34, fz - 0.255, fx + 0.455, y0 + 0.42, fz + 0.255, tint(M.paintDarkGreen, '#2e3a28'), { occlude: false });
+  for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as [number, number][]) { k.box(fx + cx * 0.455 - 0.035, y0 + 0.37, fz + cz * 0.255 - 0.035, fx + cx * 0.455 + 0.035, y0 + 0.425, fz + cz * 0.255 + 0.035, tint(M.chrome, '#a08040'), { occlude: false }); if (!k.low) k.box(fx + cx * 0.455 - 0.035, y0, fz + cz * 0.255 - 0.035, fx + cx * 0.455 + 0.035, y0 + 0.05, fz + cz * 0.255 + 0.035, tint(M.chrome, '#a08040'), { occlude: false }); }
+  k.box(fx - 0.04, y0 + 0.28, fz + 0.255, fx + 0.04, y0 + 0.38, fz + 0.27, tint(M.chrome, '#a08040'), { occlude: false });   // the hasp
+  k.box(fx - 0.3, y0 + 0.19, fz + 0.2555, fx + 0.3, y0 + 0.235, fz + 0.257, tint(M.paper, '#e8e4d8'), { occlude: false });   // stencil: the name
+  k.box(fx - 0.2, y0 + 0.12, fz + 0.2555, fx + 0.2, y0 + 0.15, fz + 0.257, tint(M.paper, '#e8e4d8'), { occlude: false });   // and the serial
+  // his academy class photo, standing in a frame on the lid (it lay flat on a sheet of paper and read as a box on the floor)
+  k.box(fx - 0.38, y0 + 0.42, fz - 0.1, fx - 0.12, y0 + 0.63, fz - 0.08, tint(M.woodDark, '#2a1a10'), { occlude: false });
+  k.box(fx - 0.26, y0 + 0.42, fz - 0.2, fx - 0.24, y0 + 0.44, fz - 0.1, tint(M.woodDark, '#2a1a10'), { occlude: false });   // its easel leg
+  k.artSlot('photo', fx - 0.25, y0 + 0.525, fz - 0.078, 0.22, 0.17, 0, 1);
   k.artSlot('calendar', x0 + 0.03, y0 + 1.5, z0 + 2.0, 0.3, 0.45, 1, 0);
   k.marker('stash', fx, y0 + 0.2, fz, 'footlocker (nightstick, act 1)');
   // a slat-back kitchen chair pulled up to the footlocker (CC0 model, Poly Haven painted_wooden_chair_01)
-  k.model('kitchen_chair_b', fx + 0.75, y0, fz - 0.15, -Math.PI / 2 + 0.25);
-  k.collider({ c: [fx + 0.75, y0 + 0.25, fz - 0.15], h: [0.22, 0.25, 0.22], yaw: 0.25, breakable: 'chair' });
+  // v5.1: on the bed side (it stood in the doorway view, clipping the lens), and built from kit geometry so the baked room
+  // light (lamp off by day, on at night) lights it: the CC0 glTF chair caught the city's sun and sky through the walls
+  { const cf = { x: fx - 0.75, z: fz - 0.15, yaw: Math.PI / 2 - 0.25 }, CP = tint(M.enamelCream, '#d8ccb0'), CS = tint(M.wood, '#8a6a48');
+    k.at(y0, () => {
+      for (const [lx, lz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) P.pbox(k, cf, lx - 0.018, 0, lz - 0.018, lx + 0.018, 0.44, lz + 0.018, CP, { occlude: false });
+      P.pbox(k, cf, -0.21, 0.44, -0.21, 0.21, 0.47, 0.21, CS, { occlude: false });
+      for (const lx of [-0.19, 0.19]) P.pbox(k, cf, lx - 0.018, 0.47, 0.172, lx + 0.018, 0.93, 0.208, CP, { occlude: false });   // back posts
+      P.pbox(k, cf, -0.2, 0.84, 0.175, 0.2, 0.92, 0.205, CP, { occlude: false });   // top rail
+      for (const lx of [-0.09, 0, 0.09]) P.pbox(k, cf, lx - 0.014, 0.5, 0.182, lx + 0.014, 0.84, 0.198, CP, { occlude: false });   // slats
+      if (!k.low) for (const lz of [-0.19, 0.19]) P.pbox(k, cf, -0.19, 0.16, lz - 0.008, 0.19, 0.18, lz + 0.008, CP, { occlude: false });   // stretchers
+    });
+    k.collider({ c: [cf.x, y0 + 0.25, cf.z], h: [0.22, 0.25, 0.22], yaw: cf.yaw, breakable: 'chair' }); }
   // mirror with the expired hack licence tucked in it, Saint Christopher on a nail
   P.mirror(k, { x: x1 - 0.02, z: z1 - 1.0, yaw: Math.PI / 2 }, 0.4, 0.55, y0 + 1.3);
   k.box(x1 - 0.045, y0 + 1.33, z1 - 1.12, x1 - 0.04, y0 + 1.43, z1 - 0.98, tint(M.paper, '#d8c86a'), { occlude: false });
@@ -468,6 +493,9 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
     if (win.sill - y0 > 0.8) { const rl = Math.min(0.8, win.x1 - win.x0); k.at(y0, () => P.radiator(k, { x: (win.x0 + win.x1) / 2 + rl / 2, z: zw + dir * 0.03, yaw: dir > 0 ? 0 : Math.PI }, rl));
       for (let q = 0; q < 6; q++) k.box((win.x0 + win.x1) / 2 - 0.35 + q * 0.13, y0 + 0.001, zw + dir * (0.28 + (q % 3) * 0.05), (win.x0 + win.x1) / 2 - 0.33 + q * 0.13, y0 + 0.003, zw + dir * (0.3 + (q % 3) * 0.05), tint(M.enamelCream, '#e0d8c0'), { occlude: false }); }   // paint chips
     k.light((win.x0 + win.x1) / 2 - 0.4, win.sill + 1.4, zw - dir * 0.9, [1, 0.24, 0.16], 0.8, 'neon', 2);   // the CORWIN sign's red, blinking
+    // v5.1: its red wash on the wall around the window, softly pulsing, at night only (Pat.NeonWash fades out by day); High
+    if (!k.low) { const ww = 2.4, wh = 2.0, wx = (win.x0 + win.x1) / 2 - ww / 2, wy = win.sill - 0.5, wz = zw + dir * 0.006;
+      k.quad([dir > 0 ? wx : wx + ww, wy, wz], [dir > 0 ? ww : -ww, 0, 0], [0, wh, 0], [0, 0, dir], { c: [1, 1, 1], pat: Pat.NeonWash, p: ww, wear: 0, e: wh } as Mat, { glass: true, tess: 99 }); }
     k.light((win.x0 + win.x1) / 2, win.sill + 1.0, zw - dir * 1.4, [0.55, 0.62, 0.85], 0.35, 'bulb');        // the city's sodium-and-sky glow down the shaft
   }
   // v5: wallpaper seams down the long walls, a brown water stain spreading from the ceiling corner over the window
@@ -487,7 +515,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   k.box(x1 - 0.21, dy + 0.06, z0 + 0.41, x1 - 0.19, dy + 0.2, z0 + 0.43, M.black, { occlude: false });
   { const lx = x1 - 0.85, lz = z0 + 0.4; k.cyl(lx, dy, lz, 0.06, 0.03, tint(M.chrome, '#a08a5a'), 8); k.cyl(lx, dy + 0.03, lz, 0.012, 0.3, tint(M.chrome, '#a08a5a'), 5);
     k.cyl(lx, dy + 0.3, lz, 0.13, 0.16, tint(M.fabricRust, '#c89a60', { e: 0.25 }), 10, { r1: 0.08, top: false }); k.cyl(lx, dy + 0.27, lz, 0.135, 0.03, tint(M.fabricRust, '#8a5a30'), 10, { top: false });   // the shade and its fringe
-    k.light(lx, dy + 0.36, lz, [1.0, 0.72, 0.42], 0.55, 'bulb'); }
+    k.light(lx, dy + 0.36, lz, [1.0, 0.7, 0.4], 1.25, 'bulb'); }   // the key light at night
   k.marker('bed', x0 + 1.0, y0 + 0.55, z0 + 1.2, "Teddy's bed (save / sleep)");
   k.marker('wardrobe', x1 - 0.4, y0, z0 + 1.2, 'nail and hanger rail');
   k.marker('prop', x1 - 0.35, dy + 0.07, z0 + 0.22, 'hot plate (food)');

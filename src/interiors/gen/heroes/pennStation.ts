@@ -77,17 +77,19 @@ function genPennStationBody(c: GenCtx) {
   k.marker('shop', vx1 - 2.1, 0, (vz0 + vz1) / 2, 'newsstand at the 8th Ave doors', { yaw: Math.PI / 2, shop: 'shop.penn_8th_news' });   // facing the stand (+x)
   P.fluorescent(k, 3, (vz0 + vz1) / 2, 3.2, 1.22, 1.8, 0); P.fluorescent(k, 8, (vz0 + vz1) / 2, 3.2, 1.22, 1.6, 0);
   // the stair runs along -x inside the strip: 0 -> -2.5 (landing) -> -5.0, then the junction landing
-  const sw = 2.1, sz = (vz0 + vz1) / 2, run = 0.27;
+  const sw = 2.1, sz = (vz0 + vz1) / 2, run = 0.27;   // k.stair's z is the flight's right edge (it spans w to the left of travel, -z here): sz + sw/2 centres it (gameplay 10 Dec: it was centred on the vestibule's z0 wall, half the flight behind the tile and a void beside the rail)
   const f1 = (2.5 / 0.19 | 0) * run;
-  k.stair(-0.2, sz, -1, 0, sw, 0, -2.5, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
+  k.stair(-0.2, sz + sw / 2, -1, 0, sw, 0, -2.5, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
   const land1 = -0.2 - Math.round(2.5 / 0.19) * run;
   k.box(land1 - 1.2, -2.8, vz0, land1, -2.5, vz1, TERRAZZO, { collide: true });
-  k.stair(land1 - 1.2, sz, -1, 0, sw, -2.5, yC, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
+  k.stair(land1 - 1.2, sz + sw / 2, -1, 0, sw, -2.5, yC, TERRAZZO, { run, rail: 'both', railMat: M.chrome });
   const sBot = land1 - 1.2 - Math.round(2.5 / 0.19) * run;
   void f1;
   for (const wz of [vz0, vz1]) k.wall(sBot - 0.2, wz, -0.2, wz, yC, 3.2, WALLTILE, wz === vz0 ? 1 : -1, [], { collide: true });
-  k.ceiling(sBot, vz0, -0.2, vz1, 0.0, EGGCRATE);
-  P.fluorescent(k, -2.5, sz, 0.0, 1.22, 1.4, 0); P.fluorescent(k, land1 - 0.6, sz, 0.0, 1.22, 1.3, 0);   // from the stair ceiling (it hung a metre below it)
+  // the stair hall is open to the vestibule's ceiling (3.2) and closed at its far end: a ceiling at street level (0.0)
+  // showed only its back from the doors, the sky past the far end, and its tubes floating
+  k.ceiling(sBot, vz0, -0.2, vz1, 3.2, EGGCRATE); k.wall(sBot, vz1, sBot, vz0, yC + 2.8, 3.2, WALLTILE, 1);
+  P.fluorescent(k, -2.5, sz, 3.2, 1.22, 1.4, 0); P.fluorescent(k, land1 - 0.6, sz, 3.2, 1.22, 1.3, 0);
   // junction landing at the stair foot: IND west (through the z0 side, under the sidewalk), concourse east (z1 side)
   const jx0 = vx0, jx1 = sBot;
   k.room(jx0, vz0, jx1, vz1, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -283,7 +285,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.box(tbx - 1.0, yC + 1.0, tz + 2.2, tbx + 1.0, yC + 2.3, tz + 2.22, M.glass, { glass: true, occlude: false });
   k.box(tbx - 1.02, yC + 2.3, tz + 0.58, tbx + 1.02, yC + 2.55, tz + 2.24, tint(M.steel, '#4a4a44'), { collide: true });
   k.collider({ c: [tbx, yC + 1.6, tz + 1.4], h: [1.0, 0.7, 0.8], yaw: 0 });
-  k.slot('token_clerk', tbx, yC, tz + 1.4, 0, { booth: true }); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth');
+  k.slot('token_clerk', tbx, yC, tz + 1.4, 0, { booth: true }); k.marker('shop', tbx, yC, tz + 2.9, 'IND token booth', { yaw: Math.PI, shop: 'shop.token_booth_penn' });   // facing the booth (-z)
   let lastQ = ix0 + 0.8;
   for (let q = 0; q < 8; q++) {
     const qx = ix0 + 0.8 + q * 1.0; if (qx > tbx - 1.6) break;

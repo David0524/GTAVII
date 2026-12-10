@@ -88,7 +88,7 @@ export interface BoxOpts { collide?: boolean | 'cover'; occlude?: boolean; glass
 /** face bits for box(): skip faces nobody can see */
 export const F = { NX: 1, PX: 2, NY: 4, PY: 8, NZ: 16, PZ: 32, ALL: 63, NO_BOTTOM: 59 } as const;
 
-interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number }
+interface CellBuild { id: number; name: string; level: number; box: CellOut['box']; opaque: MeshB; glass: MeshB; outdoor?: boolean; screenLit?: boolean; variant?: CellOut['variant']; unit?: string; sun?: MeshB; fill?: number; win?: number; lampDay?: number }
 
 export class Kit {
   readonly rng: Rng;
@@ -243,6 +243,8 @@ export class Kit {
     return rs;
   }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
+  /** lamps of cell c at full daylight = v x their night level (see CellOut.lampDay) */
+  lampDayOf(c: number, v: number) { if (this.cells[c]) this.cells[c].lampDay = v; return this; }
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
   /**
@@ -275,6 +277,9 @@ export class Kit {
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
+    // gameplay P0 (10 Dec, Teddy fell 36 m through the 9th floor): every drawn floor is also a physics slab, 0.2 m thick under
+    // its face (y is absolute here, as for the quad: floor() ignores k.at offsets). At grade it doubles the world's ground
+    this.addCol({ c: [(x0 + x1) / 2, y - 0.1, (z0 + z1) / 2], h: [Math.abs(x1 - x0) / 2, 0.1, Math.abs(z1 - z0) / 2], yaw: 0 });
     this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], mat, this.low ? this.tess : this.tess * 0.42, [x0, z0]);
   }
   ceiling(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
@@ -801,7 +806,7 @@ export class Kit {
   }
 
   finishCells(): CellOut[] {
-    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
+    return this.cells.map((c) => ({ id: c.id, name: c.name, level: c.level, box: c.box, opaque: c.opaque.finish(), glass: c.glass.vcount ? c.glass.finish() : null, outdoor: c.outdoor, ...(c.screenLit ? { screenLit: true } : {}), ...(c.variant ? { variant: c.variant } : {}), ...(c.unit ? { unit: c.unit } : {}), ...(c.fill !== undefined ? { fill: c.fill } : {}), ...(c.win !== undefined ? { win: c.win } : {}), ...(c.lampDay !== undefined ? { lampDay: c.lampDay } : {}), ...(c.sun?.vcount ? { sun: c.sun.finish() } : {}) }));
   }
 }
 

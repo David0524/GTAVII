@@ -31,6 +31,9 @@ export interface CellOut {
   fill?: number;
   /** bake: scale on the window (daylight / street) channel; below 1 lets the cell's practicals dominate at dusk */
   win?: number;
+  /** lamp level at full daylight, as a fraction of the night level (1 or absent = lamps the same all day). A home whose
+   *  lamps are off by day (Teddy's 9F: the airshaft light only at 07:00, the fringed lamp at 23:00) */
+  lampDay?: number;
   /** content interior id (content/interiors.json) of a child unit built inside its parent hero (Teddy's room 9F ->
    *  'interior.corwin_9f'); absent for cells that belong to the hero itself. Interiors.inside() reports it as `unit`. */
   unit?: string;

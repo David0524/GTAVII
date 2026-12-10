@@ -132,7 +132,11 @@ export async function placeModels(base: string, built: BuiltInterior, cellMeshes
 }
 
 /** Interim lighting for lit models: the two strongest baked lights of each cell become point lights under that cell. */
-export function cellLights(built: BuiltInterior, cellMeshes: THREE.Object3D[], power = 1) {
+/** Model lights of cells whose lamps go off by day (CellOut.lampDay): set each one's intensity for day (0 night .. 1 day). */
+export type DayLight = { light: THREE.PointLight; base: number; lampDay: number };
+export function setDayLights(ls: DayLight[] | undefined, day: number) { if (ls) for (const d of ls) d.light.intensity = d.base * (1 + (d.lampDay - 1) * Math.max(0, Math.min(1, day))); }
+export function cellLights(built: BuiltInterior, cellMeshes: THREE.Object3D[], power = 1): DayLight[] {
+  const out: DayLight[] = [];
   const byCell = new Map<number, BuiltInterior['lights']>();
   for (const l of built.lights) { if (l.kind === 'window') continue; const a = byCell.get(l.cell) ?? []; a.push(l); byCell.set(l.cell, a); }
   for (const [cell, ls] of byCell) {
@@ -141,6 +145,8 @@ export function cellLights(built: BuiltInterior, cellMeshes: THREE.Object3D[], p
     for (const l of ls.slice(0, 2)) {
       const p = new THREE.PointLight(new THREE.Color(...l.color), l.intensity * 2.2 * power, 9, 2);
       p.position.set(l.x, l.y - 0.15, l.z); p.userData.shared = true; parent.add(p);
+      const ld = built.cells[cell]?.lampDay; if (ld !== undefined) out.push({ light: p, base: p.intensity, lampDay: ld });
     }
   }
+  return out;
 }
