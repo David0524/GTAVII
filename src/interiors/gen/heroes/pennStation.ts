@@ -116,11 +116,15 @@ function genPennStationBody(c: GenCtx) {
   troffers(k, mx0, mz0, mx1, mz1, yC + HC, 4.5, 0.18);
   // the split-flap departures board hung from the ceiling over the middle, facing the ticket windows (-z)
   const bx = (mx0 + mx1) / 2, bz = mz0 + 20;
-  k.box(bx - 4.2, yC + 2.35, bz - 0.15, bx + 4.2, yC + 3.3, bz + 0.15, tint(M.black, '#141414'), { occlude: false });
-  for (let row = 0; row < 6; row++) { if (k.low) k.box(bx - 4.0, yC + 3.05 - row * 0.13, bz - 0.17, bx - 3.72 + 23 * 0.335, yC + 3.15 - row * 0.13, bz - 0.158, tint(M.enamelWhite, '#2a2a28'), { occlude: false });   // Low: a dark row with only the lit flaps on it
-    for (let q = 0; q < 24; q++) { const lit = !r.chance(0.7); if (k.low && !lit) continue; k.box(bx - 4.0 + q * 0.335, yC + 3.15 - row * 0.13, bz - 0.17, bx - 3.72 + q * 0.335, yC + 3.05 - row * 0.13, bz - 0.155, tint(M.enamelWhite, lit ? '#d8d4c4' : '#2a2a28'), { occlude: false }); } }
-  for (const sx of [-3.2, 3.2]) k.tube([bx + sx, yC + 3.3, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
-  k.artSlot('sign', bx, yC + 2.83, bz - 0.18, 8.0, 0.9, 0, -1, undefined, undefined, 'int.penn_departures_board');
+  // v5.1 (oversight 10 Dec: the image was an island in a wide placeholder flap board, its top row clipped by the troffers):
+  // the board is built to the ingested image (3:1), 2.85 x 0.95 m, its top under the troffers (yC + 3.22) and its bottom at
+  // 2.2 m clearance. The old flap rows' rolls are drawn so every later roll is unchanged
+  const dw = 2.85, dh = 0.95, dy1 = yC + 3.15, dy0 = dy1 - dh;
+  k.box(bx - dw / 2 - 0.1, dy0 - 0.08, bz - 0.15, bx + dw / 2 + 0.1, dy1 + 0.05, bz + 0.15, tint(M.black, '#141414'), { occlude: false });   // the housing
+  k.box(bx - dw / 2 - 0.1, dy0 - 0.08, bz - 0.16, bx + dw / 2 + 0.1, dy0 - 0.05, bz - 0.15, tint(M.chrome, '#8a8a82'), { occlude: false });   // its chrome sill
+  for (let row = 0; row < 6; row++) for (let q = 0; q < 24; q++) r.chance(0.7);
+  for (const sx of [-1.25, 1.25]) k.tube([bx + sx, dy1 + 0.05, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
+  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz - 0.18, dw, dh, 0, -1, undefined, undefined, 'int.penn_departures_board');
   for (const sx of [-2.6, 0, 2.6]) k.light(bx + sx, yC + 2.25, bz - 0.9, [0.92, 0.96, 1.0], 1.1, 'shade');   // v4: the board's own downlights, a lit focal point
   k.light(bx, yC + 2.6, bz - 0.8, [0.9, 0.95, 1.0], 1.0, 'tube');
   // ticket windows along the near wall (Amtrak left of the passage, LIRR right): counters with grilles and the window signs
