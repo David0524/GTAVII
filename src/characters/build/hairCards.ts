@@ -308,7 +308,7 @@ export function buildCards(ctx: CardCtx, mb: MeshBuilder, map: HeadMap): void {
   const rng = new Rng((app.seed ^ 0x9e3779b9) >>> 0);
   const partX = app.hair.parting * 0.028 * (ff.eyeDist / 0.064);
   const c = map.c, r = ff.headRadius;
-  const hatLine = outfit.hat && outfit.hat.kind !== 'pillbox' ? ff.browY + 0.03 * (ff.eyeDist / 0.064) : Infinity;
+  const hatLine = outfit.hat && outfit.hat.kind !== 'pillbox' && hat.kind !== 'bellhopCap' ? ff.browY + 0.03 * (ff.eyeDist / 0.064) : Infinity;
   const thinCrown = app.hair.thinning > 0.6 && style !== 'combOver';
   // narrower, more numerous cards (each carries ~35 textured strands): wide cards read as flat
   // ribbons; the same coverage from 0.62x width and 1.6x count breaks the mass into clumps

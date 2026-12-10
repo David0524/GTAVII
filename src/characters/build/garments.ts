@@ -309,9 +309,10 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   const off = h.topOff + (knit ? 0.002 : 0.006);
   const thick = o.kind === 'overcoat' || o.kind === 'trench' ? 0.006 : 0.004;
   const sleeveS = Math.min(o.sleeve, 1.94);
+  const jacketBottom = Math.max(y.crotch + 0.04, Math.min(hemY, y.waist - 0.04));
   pieces.push({
     surface: 'helper-tights', fabric: o.fabric, hem: thick, hides: true, slot: 3, basePos: h.drape, kind: o.kind === 'leather' ? KIND.leather : KIND.cloth,
-    fields: [h.neckline(0.02, 0.035), h.sleeve(sleeveS), h.above(Math.max(y.crotch + 0.04, Math.min(hemY, y.waist - 0.04))), h.noLegs, front],
+    fields: [h.neckline(0.02, 0.035), h.sleeve(sleeveS), h.above(jacketBottom), h.noLegs, front],
     offset: (k) => off + (h.isArm(k) ? -0.001 + 0.003 * Math.min(1, F.armS[k]) : 0.004 * smooth(y.waist, y.chest, Y(k)) + 0.006 * (1 - smooth(y.waist - 0.1, y.waist + 0.05, Y(k)))),
     sweat: (k) => h.sweatMask(k) * 0.5,
   });
@@ -332,12 +333,13 @@ function addOuter(ctx: GarmentCtx, o: OuterDesc, pieces: PieceSpec[], trims: ((m
   if (o.lapel > 0) trims.push((mb) => (mb.slot = 3, lapels(ctx, mb, o, off + 0.017, buttonY, gorgeY, openAngle)));
   // uniform trim: a double row of brass buttons, gold piping round the hem and a standing collar band
   if (o.trim?.buttons === 'double' && ctx.lod <= 2) {
-    const ys = [buttonY + 0.17, buttonY + 0.11, buttonY + 0.05, buttonY - 0.01].filter((yy) => yy > hemY + 0.015);
-    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.008, o.trim!.color ?? '#b8933c', 0.0075); });
+    // (on the jacket's surface: it stands up to ~1 cm off at the waist, so at the stock button offset they were inside it)
+    const ys = [buttonY + 0.17, buttonY + 0.11, buttonY + 0.05, buttonY - 0.01].filter((yy) => yy > jacketBottom + 0.015);
+    trims.push((mb) => { mb.slot = 3; for (const az of [-0.13, 0.13]) buttons(ctx, mb, ys, az, off + 0.017, o.trim!.color ?? '#b8933c', 0.0075); });
   }
   if (o.trim?.piping) {
     const pip = { ...o.fabric, color: o.trim.piping, color2: o.trim.piping, pattern: 'solid' as const, rough: 0.35, sheen: 0.5 };
-    trims.push((mb) => { mb.slot = 3; hemBand(ctx, mb, pip, hemY, off + 0.011, 0.009); neckBand(ctx, mb, pip, off + 0.01, 0.018); });
+    trims.push((mb) => { mb.slot = 3; hemBand(ctx, mb, pip, jacketBottom, off + 0.017, 0.01); });
   }
   if (ctx.lod <= 1 && o.open < 0.5 && !o.trim?.buttons && ['suitJacket', 'sportCoat', 'leisureJacket', 'overcoat', 'trench', 'uniformJacket', 'raincoat'].includes(o.kind)) {
     const high = o.kind === 'uniformJacket' && o.lapel === 0; // a closed uniform buttons to the neck; with lapels (ushers) it buttons at the waist

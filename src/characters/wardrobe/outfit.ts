@@ -69,7 +69,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -169,6 +169,8 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
 
   const preset = uniformPreset(arch, brief);
   const o = preset ? preset(rng, male, age) : male ? menOutfit(rng, age, warm) : womenOutfit(rng, age, warm, !!ctx.modest);
+  // uniform and work trousers are straight-legged (cut by the employer, not the boutique): flares are for a few civilians
+  if (preset && o.uniform && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) o.bottom.flare = Math.min(o.bottom.flare, 0.003);
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
@@ -490,7 +492,7 @@ function occupantPreset(role: string): Preset | null {
       ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#b8933c', buttons: 'double', piping: '#c9a23a' } }
       : { kind: 'uniformJacket', length: 0.36, lapel: 0.075, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#5e1a26', { rough: 0.7 }), trim: { lapelColor: '#17110f' } };
     o.tie = { ...fabric(rng, CLOTH.black), width: bell ? 0.09 : 0.115, bow: true };
-    o.hat = bell ? { kind: 'pillbox', fabric: fabric(rng, '#8a1f24') } : null;
+    o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;
     o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
     return o;
   };

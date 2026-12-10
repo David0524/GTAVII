@@ -117,6 +117,17 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       // on Albertine's head, board 110d)
       lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.006], [1.025, 0.017], [0.985, 0.026], [0.9, 0.033], [0.72, 0.038], [0.45, 0.0405], [0, 0.0415]], seg, m, J);
       break;
+    case 'bellhopCap': {
+      // a bellhop's cap: a small round box cap (~5.5 cm) set square on top of the head, tipped a little to one side, a
+      // gold band round its base. On the skull top plus the hair's volume: placed like the woman's pillbox (above the
+      // brow, toward the back) it sank into a pool head's taller curls and never showed (board 112)
+      const top = Number.isFinite(skullTop) ? skullTop + volume + 0.004 : c[1] + 0.08;
+      const cc: V3 = [c[0] + 0.012 * s, top - 0.012, e.cz + 0.004];
+      const gold = fabricMat({ ...h.fabric, color: '#c9a23a', color2: '#c9a23a', pattern: 'solid', rough: 0.35, sheen: 0.5 });
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.0, -0.004], [1.0, 0.044], [0.97, 0.052], [0.85, 0.056], [0, 0.058]], seg, m, J);
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.012, 0.0], [1.012, 0.011]], seg, gold, J);
+      break;
+    }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
       else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
