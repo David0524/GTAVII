@@ -135,20 +135,41 @@ export class Character {
     this.prebuiltHead = opts.prebuiltHead ?? null;
     this.heat0 = opts.heat ?? 0.6;
     // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
-    if (opts.deferBuild) { this.deferred = this.buildSteps(opts.prebuilt); return; }
+    if (opts.deferBuild) { this.deferredPrebuilt = opts.prebuilt; this.deferred = opts.prebuilt ? this.buildSteps(opts.prebuilt) : null; this.deferredPending = true; return; }
     this.build(opts.prebuilt);
     this.afterBuild();
   }
 
   private deferred: Generator<void> | null = null;
+  private deferredPending = false;
+  private deferredPrebuilt: Assembled | undefined;
+  /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
+   *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
+  assembleRequest() {
+    const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
+    const gar = this.garmentAsset();
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
+    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg,
+      head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
+  }
   private heat0 = 0.6;
   /**
    * Runs a deferred build in stages with a yield to the event loop between them (assemble; skeleton and body meshes;
    * the head; its hair; the garment kit), then finishes construction. Resolves false if `signal` aborted first (the
    * character is then disposed). perf: a cast spawn was one ~190 ms task.
    */
-  async buildAsync(signal?: AbortSignal): Promise<boolean> {
-    const it = this.deferred; if (!it) return true;
+  async buildAsync(signal?: AbortSignal, remote?: (req: ReturnType<Character['assembleRequest']>) => Promise<{ asm: Assembled; head: { joints: Float32Array; neck: NeckData | null } | null }>): Promise<boolean> {
+    if (!this.deferredPending) return true;
+    this.deferredPending = false;
+    // the body and garments assembled in the build worker (factory.spawnAsync): the heaviest stage leaves the main thread
+    if (!this.deferred && remote) {
+      const r = await remote(this.assembleRequest());
+      if (signal?.aborted) { this.dispose(); return false; }
+      this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null;
+      this.deferred = this.buildSteps(r.asm);
+    }
+    const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
     this.deferred = null;
     const stages: number[] = [];
     for (let t = performance.now(), r = it.next(); !r.done; t = performance.now(), r = it.next()) {

@@ -142,6 +142,18 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const cast = new Map<string, CastEntry>();
   const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
+  // the build worker for spawnAsync (the crowd's buildWorker, its own instance): assembles cast bodies off the main thread
+  let castWorker: Worker | null = null, castSeq = 0;
+  const castWaiting = new Map<number, (r: any) => void>();
+  const remoteAssemble = typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.search.includes('noasyncworker')) ? undefined : (req: object) => {
+    if (!castWorker) {
+      castWorker = new Worker(new URL('./crowd/buildWorker.ts', import.meta.url), { type: 'module' });
+      castWorker.onmessage = (e) => { const m = e.data; if (m.type === 'assembled') { castWaiting.get(m.id)?.(m); castWaiting.delete(m.id); } };
+      castWorker.postMessage({ type: 'init', url: base + bodyFile });
+    }
+    const id = ++castSeq;
+    return new Promise<any>((res) => { castWaiting.set(id, res); castWorker!.postMessage({ type: 'assemble', id, ...req }); });
+  };
   const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void } => {
       const hero = desc.hero ? HEROES[desc.hero] ?? (cast.has(desc.hero) ? () => castBuild(cast.get(desc.hero!)!) : undefined) : undefined;
       if (desc.hero && !hero) console.warn(`characters: unknown hero ${desc.hero}`);
@@ -169,7 +181,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     async spawnAsync(scene, desc, o) {
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
-      if (!(await r.ch.buildAsync(o?.signal))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
+      if (!(await r.ch.buildAsync(o?.signal, remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
