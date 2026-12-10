@@ -48,6 +48,10 @@ await withServer(async (base) => {
       await page.keyboard.press('Escape'); await page.waitForTimeout(800); await closeCards();
       await ev(page, `window.__T74.ui.show('cars');`); await shot('c2_cars', 3000); await diag('c2_cars');
       await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+      // the build has no car lot and a new game owns no car, so no screen draws a car here: render the thumbnails the Cars
+      // and Garage screens ask for, through the same host.carThumb (engine's shared thumbnail queue), mid-play
+      log.push('carThumb ' + JSON.stringify(await ev(page, `const h = window.__T74.host; window.__tag = 'carThumb calls'; if (!h.carThumb) return 'no carThumb';
+        const out = []; for (const id of ['bancroft', 'bancroft_cab', 'walkin']) for (const a of ['side', 'three-quarter']) { try { const b = await h.carThumb({ id }, a); out.push(id + ' ' + a + ' ' + (b && b.size)); } catch (e) { out.push(id + ' ' + a + ' ERR ' + String(e).slice(0, 80)); } } return out;`)));
       await shot('c3_street_after', 3000); await diag('c3_street_after');
       await shot('c4_street_later', 6000); await diag('c4_street_later');
     }
