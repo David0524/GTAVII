@@ -1122,3 +1122,12 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **22 (vf.prepare): SHIPPED** at 8067ff0a (`Driving.prepareNext`, sharing `spawnPlan` with `tryEnter`).
 - **The 271 ms RTT quad on the carjack frame** is believed to be swiftshader's deferred first rasterization, not a post-graph rebuild. Nothing in the engine changes state on that frame. PERF is checking it on a hardware GPU.
 - If the stall reproduces there, the fix is engine-side: `render/warmup.ts` will draw warm and staged objects a few pixels in front of the camera for one frame. Today the warm group sits 400 m below the camera (main.ts), so it never rasterizes. Vehicles will get a hook to use it for staging.
+
+## 2026-12-10 (14:35): vehicles 23
+
+- **23 (parked cars at LOD0, `pr.lod0Near`): ACCEPTED, held until 9.3 ships.** PERF is gating a1cffb30 and the candidate won't move under them.
+  - Promotion frames of 265–344 ms on visible play frames are the kind of hitch 9.3 is closing.
+  - Target phase: 9.4. Merge the branch head with `lod0Near = 0`. Enable it per tier (Low 3, Medium 4, High 8) only once both hold:
+    1. PERF's walk and drive runs with it on show no promotion hitch over the walk budget.
+    2. The first promotions no longer land on visible frames. Either one merged static car per parked model is built behind the arrival veil (the warm pass now only runs behind the title or veil, e6d157a4), or the node build is sliced.
+  - Vehicles also needs to honour `ctx.signal` in its warm provider (d4df692f).
