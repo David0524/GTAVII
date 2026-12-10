@@ -15,6 +15,7 @@ import type { GarmentAsset } from '../build/garmentFit';
 import { AnimLibrary } from '../anim/AnimLibrary';
 import { registerAuthored } from '../anim/authored';
 import { computeTemplate } from './templateBuild';
+import { prepareLod } from './lodPrep';
 
 /** modelled garment kits (geometry only) posted once by the main thread ({type:'kits'}) */
 const kits = new Map<string, GarmentAsset>();
@@ -39,6 +40,14 @@ self.onmessage = async (e: MessageEvent) => {
     while (!model || !lib) await new Promise((r) => setTimeout(r, 20));
     const t0 = performance.now();
     const result = computeTemplate(model, lib, m.spec, (id) => kits.get(id));
+    // merge the hair and simplify here, off the main thread (lodPrep)
+    let simplified = 0;
+    if (m.lodp) for (let k = 0; k < result.lods.length; k++) {
+      const l = result.lods[k] as { main: any; hair: any; prepared?: boolean };
+      const r = await prepareLod(l.main, l.hair, k > 0 ? m.lodp.far : m.lodp.mid, m.lodp);
+      l.main = r.g; l.hair = null; l.prepared = true; if (r.simplified) simplified++;
+    }
+    (result as { simplified?: number }).simplified = simplified;
     const transfer: Transferable[] = [result.baked.data.buffer];
     for (const l of result.lods) for (const g of [l.main, l.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     (self as unknown as Worker).postMessage({ type: 'template', spec: m.spec, result, ms: performance.now() - t0 }, transfer);

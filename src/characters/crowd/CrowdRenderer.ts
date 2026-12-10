@@ -16,7 +16,6 @@ import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
 import { generateOutfit, type Outfit } from '../wardrobe/outfit';
 import type { Assembled } from '../build/assemble';
-import type { GeoArrays } from '../build/MeshBuilder';
 import { crowdJoint } from '../rig';
 import { packVertexBuffers } from '../render/meshes';
 import { CROWD_INDEX, NB, CROWD_SET, type BakeClip } from './bake';
@@ -36,6 +35,7 @@ import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import { mergeHair } from './lodPrep';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
 let simplifierReady = false;
 void MeshoptSimplifier.ready.then(() => { simplifierReady = true; }).catch(() => {});
@@ -219,7 +219,7 @@ export class CrowdRenderer {
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
@@ -337,7 +337,7 @@ export class CrowdRenderer {
         const i = this.toBuild.shift()!, sp = this.templateSpec(i);
         this.tplInFlight++; this.tplSent.set(i, performance.now());
         const { arch: _a, ...spec } = sp; void _a;
-        this.worker.postMessage({ type: 'template', spec });
+        this.worker.postMessage({ type: 'template', spec, lodp: { mid: MID_TRIS, far: FAR_TRIS, err: MID_ERR } });
       }
       return;
     }
@@ -358,6 +358,7 @@ export class CrowdRenderer {
     this.writeAtlas(r.baked.data, frameBase, r.baked.frames);
     this.atlasFrames += r.baked.frames;
     const lods = r.lods.map((a, k) => this.instancedLod(a as unknown as Assembled, k > 0 ? FAR_TRIS : MID_TRIS));
+    this.simplified += (r as { simplified?: number }).simplified ?? 0;
     // shadows from the near and mid rings only: every far draw re-ran its 24-fetch skinning per cascade (sim's profile);
     // a 9-30 px figure's shadow isn't worth a cascade pass. ?farshadow keeps them
     for (let k = 1; k < lods.length; k++) lods[k].mesh.castShadow = typeof location !== 'undefined' && location.search.includes('farshadow');
@@ -393,8 +394,11 @@ export class CrowdRenderer {
 
   /** One instanced draw for a template LOD: geometry with crowd skin indices and merged hair. */
   private instancedLod(a: Assembled, targetTris = 0) {
-    const g = mergeHair(a.main, a.hair);
-    if (targetTris > 0 && simplifierReady && g.index.length / 3 > targetTris * 1.2) {
+    // the worker merges the hair and simplifies (lodPrep: perf measured 198 ms in this handler on the main thread); a
+    // template built here (no worker) is prepared the same way
+    const prepared = (a as { prepared?: boolean }).prepared;
+    const g = prepared ? a.main : mergeHair(a.main, a.hair);
+    if (!prepared && targetTris > 0 && simplifierReady && g.index.length / 3 > targetTris * 1.2) {
       // vertices stay as they are (their attributes: slot, colours, skin); only the triangles are rebuilt. Across UV and
       // garment seams (Permissive), then sloppy if the budget still isn't met
       const idx = Uint32Array.from(g.index);
@@ -492,7 +496,9 @@ export class CrowdRenderer {
     if (m.type === 'template') {
       this.tplInFlight--;
       const sent = this.tplSent.get(m.spec.i) ?? performance.now(); this.tplSent.delete(m.spec.i);
+      const tf = performance.now();
       this.finishTemplate(m.spec, m.result as TemplateResult, m.ms ?? performance.now() - sent);
+      this.stats.finishMaxMs = Math.max(this.stats.finishMaxMs, +(performance.now() - tf).toFixed(1));
       return;
     }
     if (m.type !== 'built') return;
@@ -738,37 +744,6 @@ export class CrowdRenderer {
 void CROWD_SET;
 
 /** Crowds draw hair opaque: the outermost shell gives the silhouette and colour. */
-function mergeHair(main: GeoArrays, hair: GeoArrays | null): GeoArrays {
-  if (!hair) return main;
-  const keep: number[] = [];
-  for (let v = 0; v < hair.vertexCount; v++) {
-    const h = hair.m0[v * 4], sub = Math.round(hair.m1[v * 4 + 1]);
-    keep[v] = sub === 0 && h > 0.99 ? 1 : 0;
-  }
-  const remap = new Int32Array(hair.vertexCount).fill(-1);
-  let n = main.vertexCount;
-  const extra: number[] = [];
-  for (let v = 0; v < hair.vertexCount; v++) if (keep[v]) { remap[v] = n++; extra.push(v); }
-  const idx: number[] = Array.from(main.index);
-  for (let i = 0; i < hair.index.length; i += 3) {
-    const a = remap[hair.index[i]], b = remap[hair.index[i + 1]], c = remap[hair.index[i + 2]];
-    if (a >= 0 && b >= 0 && c >= 0) idx.push(a, b, c);
-  }
-  const cat = <T extends Float32Array | Uint16Array>(x: T, y: T, k: number, conv?: (v: number, i: number) => number): T => {
-    const out = new (x.constructor as any)(n * k);
-    out.set(x);
-    extra.forEach((v, i) => { for (let c = 0; c < k; c++) out[(main.vertexCount + i) * k + c] = conv ? conv(y[v * k + c], c) : y[v * k + c]; });
-    return out;
-  };
-  return {
-    position: cat(main.position, hair.position, 3), normal: cat(main.normal, hair.normal, 3), uv: cat(main.uv, hair.uv, 2), uv1: cat(main.uv1, hair.uv1, 3),
-    skinIndex: cat(main.skinIndex, hair.skinIndex, 4), skinWeight: cat(main.skinWeight, hair.skinWeight, 4),
-    cA: cat(main.cA, hair.cA, 3), cB: cat(main.cB, hair.cB, 3),
-    // hair becomes a coarse "tweed" cloth surface (pattern 10) in the crowd material
-    m0: cat(main.m0, hair.m0, 4, (_v, c) => (c === 0 ? 10 : c === 1 ? 0.006 : c === 2 ? 0.7 : 0.1)), m1: cat(main.m1, hair.m1, 4, (_v, c) => (c === 0 ? 1 : c === 3 ? 0 : 0.05)),
-    slot: cat(main.slot, hair.slot, 1, () => 6), index: Uint32Array.from(idx), vertexCount: n, triangleCount: idx.length / 3,
-  };
-}
 
 function cartGeometry(): THREE.BufferGeometry {
   // a garment-district rolling rack: base, two uprights, top bar, hanging dress shapes
