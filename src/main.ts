@@ -364,7 +364,10 @@ async function main() {
     // first shot); the card lifts when it has drawn
     if (lead && castHeads && !warmedArrival && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
     castMark('arrival-warm', arrivalWarmed);
-    const ready = lead && castHeads && arrivalWarmed;
+    // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
+    // late vehicle passes of 0.4-1.4 s on visible opening frames)
+    const warmIdle = !warm && !warmPending && !lateWarmProviders.size;
+    const ready = lead && castHeads && arrivalWarmed && warmIdle;
     const now = performance.now();
     if (!castPollT0) castPollT0 = now;
     if (ready) castMark('ready', true);
@@ -404,8 +407,18 @@ async function main() {
       ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) { culled.push([o, o.frustumCulled]); o.frustumCulled = false; const prev = o.onAfterRender; o.onAfterRender = function (...a) { drawn = true; o.onAfterRender = prev; prev.apply(this, a); }; } });
       void (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(ch.object, camera, scene)
         .catch(() => undefined).then(() => {
-          for (const [o, f] of culled) o.frustumCulled = f;
-          const settle = () => { if (body !== ch) return; if (drawn || !ch.object.visible) { leadCompiled = true; loadReport.mark('lead-compiled'); } else requestAnimationFrame(settle); };
+          // culling stays off until the lead has drawn once: under the card the title camera looks elsewhere, and the card
+          // waited for a draw only its own lifting allowed (gameplay fh14: lead-drawn 359.7 s, after ui:play; UI's 300 s
+          // ceiling broke it). A draw that doesn't come within 3 s (renders held) settles on the compile alone.
+          const t0 = performance.now();
+          const settle = () => {
+            if (body !== ch) { for (const [o, f] of culled) o.frustumCulled = f; return; }
+            const late = performance.now() - t0 > 3000;
+            if (drawn || !ch.object.visible || late) {
+              for (const [o, f] of culled) o.frustumCulled = f;
+              leadCompiled = true; loadReport.mark(drawn ? 'lead-compiled' : late ? 'lead-compiled (not drawn in 3 s)' : 'lead-compiled (hidden)');
+            } else requestAnimationFrame(settle);
+          };
           settle();
         });
       body.object.position.set(player.pos.x, player.pos.y, player.pos.z); body.object.rotation.y = player.heading + faceOffset(); body.object.visible = vis;
@@ -1320,7 +1333,8 @@ async function main() {
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
-    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+    // a late pass never runs on a visible cutscene frame (it waits for the card, a menu, or play)
+    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && ui.state !== 'cutscene' && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing

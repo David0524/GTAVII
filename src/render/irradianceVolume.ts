@@ -57,10 +57,10 @@ export function sampleVolume(v: IrradianceVolume, p: [number, number, number]): 
 
 /** a uniform environment of radiance L: E = pi * L into the IBL irradiance (diffuse), L into the specular radiance */
 class VolumeLightNode extends THREE.LightingNode {
-  constructor(private L: N) { super(); }
+  constructor(private L: N, private diffuse = 1) { super(); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setup(builder: any): any {
-    builder.context.iblIrradiance.addAssign(this.L.mul(Math.PI));
+    builder.context.iblIrradiance.addAssign(this.L.mul(Math.PI * this.diffuse));
     builder.context.radiance.addAssign(this.L);
   }
 }
@@ -70,6 +70,10 @@ export interface VolumeLitOptions {
   frame: THREE.Object3D;
   /** the cell's look (interiors: the cell mesh's userData.interior, which follows power, day and brownout) */
   look: () => VolumeLook | undefined;
+  /** diffuse scale (default 1: E = pi * L exactly). The probes carry no contact occlusion, so a prop on the floor against
+   *  a wall reads 1.3-1.8x its surroundings (interiors' Dukes' garage A/B); lightPropsByVolume passes 0.75 until the
+   *  probes bake an AO term. */
+  diffuse?: number;
 }
 
 /**
@@ -97,7 +101,7 @@ export function volumeLitMaterial(src: THREE.Material, vol: IrradianceVolume, te
   mat.lightsNode = new THREE.LightsNode();   // no scene lights: the city sun, hemi and lamp field stay outside
   const m = mat as unknown as { setupEnvironment: () => unknown; setupLightMap: () => unknown };
   m.setupEnvironment = () => null;            // no sky environment either
-  m.setupLightMap = () => new VolumeLightNode(L);
+  m.setupLightMap = () => new VolumeLightNode(L, o.diffuse ?? 1);
   mat.userData.volumeLit = true;
   mat.name = `${src.name}|volume`;
   return mat;
@@ -117,7 +121,7 @@ export function cellVolume<C extends { id: number; irradiance?: IrradianceVolume
  * source material per cell; the interior's own baked materials (MeshBasicNodeMaterial) are left alone. Returns a
  * disposer for the copies and the 3D texture (call it when the cell unloads; the props' textures stay shared).
  */
-export function lightPropsByVolume(cellMesh: THREE.Object3D, vol: IrradianceVolume, o: { frame?: THREE.Object3D; look?: () => VolumeLook | undefined } = {}): () => void {
+export function lightPropsByVolume(cellMesh: THREE.Object3D, vol: IrradianceVolume, o: { frame?: THREE.Object3D; look?: () => VolumeLook | undefined; diffuse?: number } = {}): () => void {
   const tex = volumeTexture(vol), made = new Map<THREE.Material, THREE.MeshStandardNodeMaterial>();
   const frame = o.frame ?? cellMesh.parent ?? cellMesh;
   const look = o.look ?? (() => cellMesh.userData.interior as VolumeLook | undefined);
@@ -125,7 +129,7 @@ export function lightPropsByVolume(cellMesh: THREE.Object3D, vol: IrradianceVolu
     const k = m as unknown as { isMeshStandardMaterial?: boolean; isMeshStandardNodeMaterial?: boolean };
     if (!(k.isMeshStandardMaterial || k.isMeshStandardNodeMaterial) || m.userData.volumeLit) return m;
     let c = made.get(m);
-    if (!c) { c = volumeLitMaterial(m, vol, tex, { frame, look }); made.set(m, c); }
+    if (!c) { c = volumeLitMaterial(m, vol, tex, { frame, look, diffuse: o.diffuse ?? 0.75 }); made.set(m, c); }
     return c;
   };
   cellMesh.traverse((x) => {
