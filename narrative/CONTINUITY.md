@@ -8,6 +8,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `barks.sro` · years in  city: 50 (barks.sro[3])
 - `barks.wholesaler` · years on broadway: 40 (barks.wholesaler[4])
 - `char.augie_lomax` · years i fought  old: 40 (dlg.m24_augie:l4)
+- `char.bernard_ostrow` · years i typed what people: 40 (dlg.call_bernard:l3)
 - `char.carmen_arce` · years at a machine: 40 (char.carmen_arce.sample[1])
 - `char.delphine_moore` · years of fives: 7 (dlg.m31_lease:l_shop)
 - `char.delphine_moore` · years on thirty: 6 (char.delphine_moore.sample[2])
@@ -26,6 +27,7 @@ Year claims per speaker (number, line). Ages come from the cast sheets and arche
 - `npc.hotel_bar_regular` · years i've come here: 40 (dlg.side_practice_chair_2:l1)
 - `npc.off_duty_cop` · years i walked sixth: 30 (dlg.side_vendor_tipsters_3:l2)
 - `npc.rail_buff` · years i conducted on: 31 (dlg.enc_high_line_1:l1)
+- `npc.sro_resident` · years at sea: 40 (dlg.amb_street_hollis_radio:l2)
 - `npc.stoop_husband` · years married and i pick: 20 (dlg.ev_stoop_opera:l_b)
 
 Errors: 0

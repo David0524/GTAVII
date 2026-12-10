@@ -126,7 +126,7 @@ for key, at, ctx, lines in GRATES:
          "lines": [{"id": f"l{i + 1}", "speaker": s, "emotion": e, "text": t} for i, (s, e, t) in enumerate(lines)]}
     (C / "dialogue" / f"amb_grate_{key}.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     t = {"id": f"trigger.grate_{key}", "volume": {"at": at, "radius": 10}, "when": {"flags": [], "time": ["07:00", "02:00"], "weather": ["any"]},
-         "once": False, "cooldownMin": 240,
+         "once": False, "cooldownMin": 720,
          "do": [{"type": "overhear", "script": f"dlg.amb_grate_{key}", "at": at, "radius": 10, "falloff": "soft"}]}
     (C / "triggers" / f"grate_{key}.json").write_text(json.dumps(t, ensure_ascii=False, indent=2) + "\n")
 

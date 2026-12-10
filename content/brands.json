@@ -259,13 +259,24 @@
       "livery": "The pause that never ends"
     },
     {
+      "id": "brand.tv_glued",
+      "real": "TV Guide",
+      "name": "TV Glued",
+      "category": "magazine (weekly TV listings)",
+      "similarity": 0.75,
+      "joke": "'TV Glued: what's on, and why you're still on the couch.'",
+      "art": "Digest-size weekly, 25 cents. Logo is black rounded letters inside a drawn TV-screen outline on a mustard-yellow cover; never a red box logo, never a white-on-red nameplate.",
+      "status": "available",
+      "ids": []
+    },
+    {
       "id": "brand.pep_up",
       "real": "Pepsi-Cola",
       "name": "Pep-Up Cola",
       "category": "soda",
       "similarity": 0.7,
       "joke": "'Pep-Up: for the generation that's still awake.'",
-      "art": "Red, white and blue split circle with a lightning stripe.",
+      "art": "Orange-and-cream sunburst bottle cap with a white lightning stripe; clear glass bottle, orange painted label, 'EST. 1931'. Never red-white-blue, never a split circle, never a red bottle or a script logo (3 Dec trademark check).",
       "status": "available",
       "ids": []
     },
@@ -1338,6 +1349,7 @@
       "Swindle Cycle Co.",
       "Interstellar Harvester",
       "Cola-Coma",
+      "TV Glued",
       "Pep-Up Cola",
       "Marlbrawl",
       "Ghoul Menthols",

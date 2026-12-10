@@ -1,0 +1,31 @@
+{
+  "id": "trigger.street_arcade_boarded",
+  "volume": {
+    "at": "W 41st St & Broadway",
+    "radius": 12
+  },
+  "when": {
+    "flags": [
+      "flag.bauer_burned"
+    ],
+    "time": [
+      "08:00",
+      "18:00"
+    ],
+    "weather": [
+      "clear",
+      "overcast"
+    ]
+  },
+  "once": false,
+  "cooldownMin": 720,
+  "do": [
+    {
+      "type": "overhear",
+      "script": "dlg.amb_street_arcade_boarded",
+      "at": "W 41st St & Broadway",
+      "radius": 12,
+      "falloff": "soft"
+    }
+  ]
+}

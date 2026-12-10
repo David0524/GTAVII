@@ -171,12 +171,23 @@ shops = {"_note": "Shops and 1974 prices (narrative content; Gameplay builds the
   {"id": "shop.penny_lantern", "biz": "biz.penny_lantern", "type": "diner", "sells": ["item.coffee", "item.diner_meal"]},
   {"id": "shop.baxter_lowe_menswear", "biz": "biz.baxter_lowe", "type": "clothing", "sells": ["suit $65", "sport coat $38", "shirt $8", "slacks $14", "shoes $25", "hat $12", "raincoat $30"], "note": "Wardrobe changes defeat descriptions (CORE_SYSTEMS)."},
   {"id": "shop.eighth_ave_outlet", "name": "Eighth Avenue Clothing Outlet", "at": "8th Ave & W 36th St", "type": "clothing", "sells": ["windbreaker $9", "jeans $11", "T-shirt $3", "sneakers $12", "wig $15", "sunglasses $5"], "check": GEN},
-  {"id": "shop.eighth_ave_loan", "biz": "biz.pawn_8th", "type": "pawn", "sells": ["item.boone_22_parlor", "watches", "radios", "item.film_pack"], "buys": ["watches", "jewellery", "radios", "cameras"]},
+  {"id": "shop.eighth_ave_loan", "biz": "biz.pawn_8th", "type": "pawn", "sells": ["item.boone_22_parlor", "watches", "radios", "item.film_pack"], "buys": ["watches", "jewelry", "radios", "cameras"]},
   {"id": "shop.krause_hardware", "biz": "biz.krause", "type": "hardware", "sells": ["item.crowbar", "item.tire_iron", "item.candles", "flashlight $3", "bolt cutters $9", "fan $16"]},
-  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "item.subway_token", "maps 50¢"], "check": GEN},
+  {"id": "shop.newsstand_herald", "name": "Herald Square newsstand (sidewalk kiosk)", "at": "W 34th St & Broadway", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "street map 50¢", "chewing gum 10¢"], "check": GEN},
   {"id": "shop.drugstore_34", "name": "All-night drugstore", "at": "W 34th St & 7th Ave", "type": "drugstore", "sells": ["item.first_aid", "item.aspirin", "item.film_pack"], "check": GEN},
   {"id": "shop.liquor_9th", "name": "Ninth Avenue Wines & Liquors", "at": "W 38th St & 9th Ave", "type": "liquor", "sells": ["bottle of rye $4.50", "bottle of wine $2.50", "item.ice"], "check": GEN},
-  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavour (a permit card is needed)."}]}
+  {"id": "shop.gun_shop_38", "name": "Wexler Sporting Arms (licensed)", "at": "W 38th St & 8th Ave", "type": "guns", "sells": ["item.revolver_service", "item.ferrante_12_farmhand", "item.hartwell_30_longshot", "ammo"], "check": WEAK, "note": "A licensed dealer; New York's strict permit law is flavor (a permit card is needed)."},
+  # counters keyed by interiors' markers (UI/interiors ask, 10 Dec)
+  {"id": "shop.newsstand_herald_mezz", "name": "Herald Square station newsstand", "at": "interior.herald_sq_station", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢", "chewing gum 10¢"], "check": GEN},
+  {"id": "shop.token_booth_herald", "name": "Herald Square token booth", "at": "interior.herald_sq_station", "type": "token_booth", "sells": ["item.subway_token"], "check": GEN, "note": "Tokens only, 35¢; the clerk makes change and nothing else."},
+  {"id": "shop.pennsylvania_cigar", "name": "Hotel Pennsylvania cigar counter", "at": "loc.hotel_pennsylvania", "type": "newsstand", "sells": ["item.cigarettes", "item.newspaper", "cigar 25¢", "pipe tobacco 60¢", "chewing gum 10¢"], "check": GEN},
+  {"id": "shop.penn_concourse_news", "name": "Penn Station concourse newsstand", "at": "interior.penn_station_concourse", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "magazine 60¢", "candy bar 15¢", "street map 50¢"], "check": GEN},
+  {"id": "shop.penn_8th_news", "name": "Penn Station Eighth Avenue newsstand", "at": "interior.penn_station_concourse", "cell": "penn_8th_ave_entrance", "type": "newsstand", "sells": ["item.newspaper", "item.cigarettes", "candy bar 15¢"], "check": GEN},
+  {"id": "shop.token_booth_penn", "name": "Penn Station IND token booth", "at": "interior.penn_station_concourse", "type": "token_booth", "sells": ["item.subway_token"], "check": GEN, "note": "On the IND mezzanine above the platform; tokens only, 35¢."},
+  {"id": "shop.penn_coffee", "name": "Penn Station concourse coffee shop", "at": "interior.penn_station_concourse", "type": "diner", "sells": ["item.coffee", "item.pie", "cruller 20¢", "ham on a roll 95¢"], "check": GEN},
+  {"id": "shop.penn_nadine_franks", "name": "Nadine's hot dogs", "at": "interior.penn_station_concourse", "type": "food_counter", "sells": ["hot dog 45¢", "orange drink 25¢", "knish 40¢"], "check": GEN},
+  {"id": "shop.arden_lobby_bar", "name": "Arden lobby bar", "at": "interior.arden_lobby", "type": "bar", "sells": ["item.beer", "item.whiskey", "highball $1.25"], "check": GEN, "note": "Rita Haines's bar (cast); story scenes use it too, so it stays open outside missions only."},
+  {"id": "shop.velvet_moon_concession", "name": "Velvet Moon concession stand", "at": "interior.velvet_moon_lobby", "type": "concession", "sells": ["popcorn 35¢", "soda 30¢", "candy bar 25¢"], "check": GEN, "note": "Grindhouse markup: a dime over the street."}]}
 # Counter keepers and greetings (engine ask via gameplay, 2 Dec 2026): `keeper` is a display name, `greeting` one line
 # the keeper says when the shop UI opens. Invented people; adults; no brands.
 KEEPERS = {
@@ -187,10 +198,20 @@ KEEPERS = {
   "shop.eighth_ave_outlet": ("Rudy", "Everything on the rack is a bargain. Some of it was even made this year."),
   "shop.eighth_ave_loan": ("Marty Shapiro", "Buying or selling? Either way, I'm the one who sets the price."),
   "shop.krause_hardware": ("Otto Krause", "Ja, ja. Tell me what's broken. Everything in this city is broken."),
-  "shop.newsstand_herald": ("Mickey", "Paper's fifteen cents, token's thirty-five, directions are free and wrong."),
+  "shop.newsstand_herald": ("Mickey", "Paper's fifteen cents. Directions are free, and wrong."),
   "shop.drugstore_34": ("Mr. Ruiz, pharmacist", "Aspirin, bandages, film. Whatever happened, I didn't see it."),
   "shop.liquor_9th": ("Danny", "Ice in the back, rye on the shelf. Cash only, no long stories."),
   "shop.gun_shop_38": ("Mr. Wexler", "Permit card first, please. Then we talk like gentlemen."),
+  "shop.newsstand_herald_mezz": ("Sal", "Paper, gum, a candy bar. Tokens are at the booth, don't ask me."),
+  "shop.token_booth_herald": ("the token clerk", "Thirty-five cents. Exact change makes my night."),
+  "shop.pennsylvania_cigar": ("Mr. Abelson", "Cigars on the left, papers on the right, opinions behind the counter."),
+  "shop.penn_concourse_news": ("Lou", "Train's in nine minutes. Buy a paper, it's a long nine minutes."),
+  "shop.penn_8th_news": ("Benny", "Paper? Candy? Last chance before the A train."),
+  "shop.token_booth_penn": ("the token clerk", "One token or two? Thirty-five each, no bills over five."),
+  "shop.penn_coffee": ("Gloria", "Coffee's hot, crullers are yesterday's. Sit or stand, the same price."),
+  "shop.penn_nadine_franks": ("Nadine", "Mustard, onions, both? Decide before the eight-ten leaves."),
+  "shop.arden_lobby_bar": ("Rita Haines", "What'll it be? And don't say 'surprise me.' Nothing surprises me."),
+  "shop.velvet_moon_concession": ("Earlene", "Popcorn's fresh as Tuesday. The picture's older."),
 }
 for _s in shops["shops"]:
     _k = KEEPERS[_s["id"]]

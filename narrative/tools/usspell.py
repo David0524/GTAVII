@@ -46,7 +46,8 @@ KEYS = {"text", "name", "title", "line", "lines", "livery", "joke", "tip", "tips
         "headline", "headlines", "caption", "body", "copy", "slogan", "reward", "subtitle", "subtitles", "choices", "items",
         "menu", "hint", "hints", "toast", "objective", "lineText"}
 SKIP_FILES = {"radio.json"}
-RX = re.compile(r"\b(" + "|".join(sorted((w for w in WORDS if w not in ALLOW), key=len, reverse=True)) + r")\b", re.I)
+# A British word followed by "St"/"Street" is a real street name (Centre Street, home of the criminal court): allowed.
+RX = re.compile(r"\b(" + "|".join(sorted((w for w in WORDS if w not in ALLOW), key=len, reverse=True)) + r")\b(?!\.?\s+(?:st\b|street\b))", re.I)
 
 
 def us(word):

@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_chess",
+  "context": "Bryant Park chess tables, a hustler and his shill.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.chess_hustler",
+      "emotion": "smooth",
+      "text": "Dollar a game. Two if you want me to pretend it's close.",
+      "voice": "man",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.chess_shill",
+      "emotion": "loud",
+      "text": "I beat him once. Nineteen sixty-nine. He still owes me the dollar.",
+      "voice": "man",
+      "age": "adult",
+      "part": "b"
+    }
+  ]
+}

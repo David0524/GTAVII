@@ -1,0 +1,26 @@
+{
+  "id": "dlg.amb_street_hollis_radio",
+  "context": "Through the Corwin door, the ballgame on an old radio at the desk.",
+  "channel": "ambient",
+  "priority": "ambient",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "npc.sro_resident",
+      "emotion": "sad",
+      "text": "They put his radio at the desk. Plays the ballgame all night. Nobody touches it.",
+      "voice": "woman",
+      "age": "older",
+      "part": "a"
+    },
+    {
+      "id": "l2",
+      "speaker": "npc.sro_resident",
+      "emotion": "soft",
+      "text": "Forty years at sea. He'd want the ballgame.",
+      "voice": "man",
+      "age": "older",
+      "part": "b"
+    }
+  ]
+}
