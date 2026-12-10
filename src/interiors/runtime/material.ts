@@ -75,8 +75,13 @@ export function screenLook(base: InteriorLook): InteriorLook {
 }
 /** The look of a cell whose lamps are switched off by day (CellOut.lampDay): lamp power scales from 1 at night to lampDay
  *  at full daylight. Chains onto any look (screenLook included). */
-export function dayLampLook(base: InteriorLook, lampDay: number): InteriorLook {
-  return Object.create(base, { lampPower: { get: () => base.lampPower * (1 + (lampDay - 1) * Math.max(0, Math.min(1, base.day ?? 0))), enumerable: true } }) as InteriorLook;
+export function dayLampLook(base: InteriorLook, lampDay: number, o: { winTint?: [number, number, number]; dayAmb?: number } = {}): InteriorLook {
+  const d = () => Math.max(0, Math.min(1, base.day ?? 0)), w = new THREE.Color(), t = o.winTint;
+  return Object.create(base, {
+    lampPower: { get: () => base.lampPower * (1 + (lampDay - 1) * d()), enumerable: true },
+    ...(t ? { window: { get: () => w.copy(base.window).multiply(new THREE.Color(1 + (t[0] - 1) * d(), 1 + (t[1] - 1) * d(), 1 + (t[2] - 1) * d())), enumerable: true } } : {}),
+    ...(o.dayAmb ? { ambient: { get: () => base.ambient + o.dayAmb! * d(), enumerable: true } } : {}),
+  }) as InteriorLook;
 }
 /** House lights for screen-lit cells: 1 = the show (dim), HOUSE_UP when the house lights are up. */
 export const HOUSE_UP = 3.4;

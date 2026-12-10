@@ -443,7 +443,7 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   { const up: [number, number, number] = [0, 1, 0], za = z0 + 0.8, zb = z0 + 0.25 + bedL - 0.06, pitch = k.low ? 0.16 : 0.08;
     for (let x = x0 + 0.13; x < x0 + 0.98; x += pitch) { k.quad([x, y0 + 0.5605, za], [0.014, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#fbf2dc'), { tess: 0.6 }); k.quad([x + pitch / 2, y0 + 0.5603, za], [0.01, 0, 0], [0, 0, zb - za], up, tint(M.fabricOlive, '#b8ab8c'), { tess: 0.6 }); }
     k.quad([x0 + 0.4, y0 + 0.6515, z0 + 0.36], [0.3, 0, 0], [0, 0, 0.22], up, tint(M.enamelWhite, '#a89c80'), { tess: 99 }); }
-  k.lampDayOf(k.cur, 0.06).fillOf(k.cur, 0.55, 7);   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
+  k.lampDayOf(k.cur, 0.06, { tint: [0.55, 0.78, 1.5], amb: 0.038 }).fillOf(k.cur, 0.55, 7);   // morning: a cool, flat airshaft daylight (oversight: ~60-70% of the night's brightness, no pool)   // his lamps are off by day (the airshaft light only); at night the fringed lamp is the key and the rest falls dark   // the sheet turned back over the army blanket, a pillow
   // army footlocker as a table, with the nightstick inside (act 1)
   const fx = x0 + 1.6, fz = z1 - 0.9;
   k.box(fx - 0.45, y0, fz - 0.25, fx + 0.45, y0 + 0.42, fz + 0.25, tint(M.paintDarkGreen, '#3a4a32'), { collide: 'cover' });
