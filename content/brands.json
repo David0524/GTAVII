@@ -8,7 +8,7 @@
       "category": "department store",
       "similarity": 0.75,
       "joke": "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
-      "art": "Red, bold slab-serif caps; a red eight-point starburst sale tag, never the five-point star. Rooftop letters with bulb outlines.",
+      "art": "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.",
       "status": "revised (was Lacy's, a one-letter swap: oversight 2 Dec)",
       "ids": [
         "biz.baxter_lowe",
@@ -24,7 +24,7 @@
       "category": "airline",
       "similarity": 0.75,
       "joke": "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
-      "art": "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.",
+      "art": "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).",
       "status": "in use",
       "ids": []
     },
@@ -122,7 +122,8 @@
       "art": "Black and yellow; telegram-office lettering; two hands shaking over a lightning bolt.",
       "status": "revised (was Western Onion, a one-letter swap; before that Atlas Wire)",
       "ids": [
-        "biz.gc_atlas_wire"
+        "biz.gc_atlas_wire",
+        "int.mad.telegraph_sign"
       ],
       "livery": "Wire home. They'll forgive you."
     },
@@ -151,6 +152,19 @@
       "status": "original (oversight 2 Dec: an original paper, not a parody of one mark)",
       "ids": [
         "biz.evening_dispatch"
+      ]
+    },
+    {
+      "id": "brand.unanimous_cigar",
+      "real": "United Cigar Stores (the chain's Flatiron prow store)",
+      "name": "Unanimous Cigar Stores",
+      "category": "cigar store chain",
+      "similarity": 0.7,
+      "joke": "'Unanimous: everybody agrees on a good cigar.'",
+      "art": "Gold-leaf serif caps on black glass; a small seal of two crossed cigars, not the real shield.",
+      "status": "in use (interiors, Flatiron prow)",
+      "ids": [
+        "int.mad.prow_cigar_sign"
       ]
     },
     {
@@ -1093,9 +1107,9 @@
       ]
     },
     {
-      "id": "brand.herald_square_newsstand",
+      "id": "brand.herald_square_newsstand_sidewalk_kiosk",
       "real": "(original)",
-      "name": "Herald Square newsstand",
+      "name": "Herald Square newsstand (sidewalk kiosk)",
       "category": "newsstand",
       "similarity": null,
       "joke": "",
@@ -1142,6 +1156,136 @@
       "status": "original",
       "ids": [
         "shop.gun_shop_38"
+      ]
+    },
+    {
+      "id": "brand.herald_square_station_newsstand",
+      "real": "(original)",
+      "name": "Herald Square station newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.newsstand_herald_mezz"
+      ]
+    },
+    {
+      "id": "brand.herald_square_token_booth",
+      "real": "(original)",
+      "name": "Herald Square token booth",
+      "category": "token_booth",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.token_booth_herald"
+      ]
+    },
+    {
+      "id": "brand.hotel_pennsylvania_cigar_counter",
+      "real": "(original)",
+      "name": "Hotel Pennsylvania cigar counter",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.pennsylvania_cigar"
+      ]
+    },
+    {
+      "id": "brand.penn_station_concourse_newsstand",
+      "real": "(original)",
+      "name": "Penn Station concourse newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_concourse_news"
+      ]
+    },
+    {
+      "id": "brand.penn_station_eighth_avenue_newsstand",
+      "real": "(original)",
+      "name": "Penn Station Eighth Avenue newsstand",
+      "category": "newsstand",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_8th_news"
+      ]
+    },
+    {
+      "id": "brand.penn_station_ind_token_booth",
+      "real": "(original)",
+      "name": "Penn Station IND token booth",
+      "category": "token_booth",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.token_booth_penn"
+      ]
+    },
+    {
+      "id": "brand.penn_station_concourse_coffee_shop",
+      "real": "(original)",
+      "name": "Penn Station concourse coffee shop",
+      "category": "diner",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_coffee"
+      ]
+    },
+    {
+      "id": "brand.nadine_s_hot_dogs",
+      "real": "(original)",
+      "name": "Nadine's hot dogs",
+      "category": "food_counter",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.penn_nadine_franks"
+      ]
+    },
+    {
+      "id": "brand.arden_lobby_bar",
+      "real": "(original)",
+      "name": "Arden lobby bar",
+      "category": "bar",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.arden_lobby_bar"
+      ]
+    },
+    {
+      "id": "brand.velvet_moon_concession_stand",
+      "real": "(original)",
+      "name": "Velvet Moon concession stand",
+      "category": "concession",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "shop.velvet_moon_concession"
       ]
     },
     {
@@ -1344,6 +1488,7 @@
       "Komodo Color",
       "Western Reunion",
       "The Daily Ticker",
+      "Unanimous Cigar Stores",
       "Harlan-Davies Motor Co.",
       "Trumpet Motorcycles",
       "Swindle Cycle Co.",

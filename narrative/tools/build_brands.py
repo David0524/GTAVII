@@ -13,9 +13,9 @@ C = Path(__file__).resolve().parents[2] / "content"
 P = [
  # in use
  ("brand.mercys", "Macy's", "Mercy's", "department store", 0.75, "'Mercy's: have mercy on your wallet.' Every Saturday is a sale; every sale is a stampede.",
-  "Red, bold slab-serif caps; a red eight-point starburst sale tag, never the five-point star. Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
+  "Red, bold slab-serif caps; a red price ticket (arrow end, punched hole), never a star or any radial burst (the starburst read as Macy's star: Images001 fail). Rooftop letters with bulb outlines.", "revised (was Lacy's, a one-letter swap: oversight 2 Dec)"),
  ("brand.pan_amity", "Pan Am (and the Pan Am Building)", "Pan Amity World Airways", "airline", 0.75, "Jet-age goodwill: 'Pan Amity: we're friendly at 30,000 feet.'",
-  "Deep sky blue and white; a meridian globe with one swept wing, never a plain banded sphere.", "in use"),
+  "Teal and cream; an open teal ring with one swept cream wing through it and an orange star at the tip. Never a globe, sphere or filled blue circle (the meridian globe read as Pan Am's: Images001 fail).", "in use"),
  ("brand.chrysalis", "Chrysler (the Chrysler Building)", "Chrysalis", "carmaker / building", 0.75, "A shell something beautiful hatches from. The motor company makes the 'Butterfly' sedan.",
   "Stainless Art Deco; sunburst crown; entrance letters only.", "in use"),
  ("brand.met_lifeline", "Metropolitan Life (MetLife)", "Megapolitan Life", "insurer / building", 0.75, "'Megapolitan Life: a big policy for a big city. Premiums due Tuesday.'",
@@ -36,6 +36,8 @@ P = [
   "Tabloid masthead in heavy grotesque; a ticker-tape strip under the name. Not the real masthead.", "in use (slogan revised)"),
  ("brand.evening_dispatch", "(evening paper: original)", "Manhattan Evening Dispatch", "evening paper", None, "'The Dispatch: All the news by suppertime.'",
   "Narrow masthead, eagle-free: a small clock at 5 o'clock.", "original (oversight 2 Dec: an original paper, not a parody of one mark)"),
+ ("brand.unanimous_cigar", "United Cigar Stores (the chain's Flatiron prow store)", "Unanimous Cigar Stores", "cigar store chain", 0.7, "'Unanimous: everybody agrees on a good cigar.'",
+  "Gold-leaf serif caps on black glass; a small seal of two crossed cigars, not the real shield.", "in use (interiors, Flatiron prow)"),
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
@@ -80,7 +82,7 @@ LIVERY = {"brand.daily_ticker": "New York's Picture-Taking Paper", "brand.cola_c
           "brand.interstellar": "Hauling since before the moon", "brand.harlan_davies": "Loud enough to hear in Jersey"}
 
 IDS = {"brand.mercys": ["biz.baxter_lowe", "shop.baxter_lowe_menswear", "loc.lacys"],
-       "brand.komodo_color": ["biz.kodiak"], "brand.western_reunion": ["biz.gc_atlas_wire"],
+       "brand.komodo_color": ["biz.kodiak"], "brand.unanimous_cigar": ["int.mad.prow_cigar_sign"], "brand.western_reunion": ["biz.gc_atlas_wire", "int.mad.telegraph_sign"],
        "brand.confused_edison": ["biz.hudson_union"], "brand.daily_ticker": ["biz.daily_ticker"],
        "brand.evening_dispatch": ["biz.evening_dispatch"], "brand.lucky_quarter": ["biz.lucky_quarter"]}
 
