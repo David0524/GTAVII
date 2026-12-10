@@ -15,20 +15,36 @@
  *   - up one level after five consecutive comfortable windows (p90 <= 1.05x), but never back to a level it left within 30 s.
  * The level it lands on is remembered per preset, backend and screen size (localStorage), and the next session starts there.
  * ?autoq=0 turns it off; ?autoq=<n> pins a level.
+ *
+ * Ultra (docs/plans/ultra_tier.md section 6) puts its own rungs in front, the ones we have passes for so far:
+ *   u1 GTAO lite (12 -> 6 samples; it is already half resolution)
+ *   u2 shadow maps 4096 -> 2048 (rung 6; the cascade count is in the lit shaders, so 4 -> 3 waits for the next start,
+ *      which reads the remembered level through rememberedLevel())
+ *   u3 High passes: GTAO off, TRAA -> FXAA ("-> High tier"; the next start is High only if the benchmark said so)
+ * then the ladder above. Render scale, volumetrics, night shadow lights and SSR rungs join when those passes exist.
  */
 export interface AutoQualityHooks {
   cadence(slow: boolean): void;
   shadowDistance(fraction: number, crowdShadows: boolean): void;
   glow(on: boolean): void;
   resolution(scale: number): void;
+  /** Ultra only: GTAO full/lite/off, TRAA on/off, shadow map size as a fraction of the preset's */
+  ultra?(p: { ao: 'full' | 'lite' | 'off'; traa: boolean; shadowMap: number }): void;
 }
 
-interface Level { name: string; slowCadence: boolean; shadow: number; crowdShadows: boolean; glow: boolean; res: number }
+interface Level { name: string; slowCadence: boolean; shadow: number; crowdShadows: boolean; glow: boolean; res: number; ao: 'full' | 'lite' | 'off'; traa: boolean; shadowMap: number }
 
-const BASE: Level = { name: 'preset', slowCadence: false, shadow: 1, crowdShadows: true, glow: true, res: 1 };
-function ladder(withResolution: boolean): Level[] {
+const BASE: Level = { name: 'preset', slowCadence: false, shadow: 1, crowdShadows: true, glow: true, res: 1, ao: 'full', traa: true, shadowMap: 1 };
+/** Ultra rung names (rememberedLevel() callers match on these) */
+export const ULTRA_RUNGS = { aoLite: 'GTAO lite', maps: 'shadow maps 2048', high: 'High passes (no GTAO, FXAA)' } as const;
+export function ladder(withResolution: boolean, ultra = false): Level[] {
   const L: Level[] = [BASE];
   const push = (name: string, p: Partial<Level>) => L.push({ ...L[L.length - 1], ...p, name });
+  if (ultra) {
+    push(ULTRA_RUNGS.aoLite, { ao: 'lite' });
+    push(ULTRA_RUNGS.maps, { shadowMap: 0.5 });
+    push(ULTRA_RUNGS.high, { ao: 'off', traa: false });
+  }
   push('effects cadence', { slowCadence: true });
   push('shadows 60%, no crowd shadows', { shadow: 0.6, crowdShadows: false });
   push('shadows 40%', { shadow: 0.4 });
@@ -38,6 +54,10 @@ function ladder(withResolution: boolean): Level[] {
 }
 
 const STORE = 't74.autoq.v1';
+/** The level a key last landed on, read before the renderer is set up (Ultra's cascade count is fixed at start). */
+export function rememberedLevel(key: string): number {
+  try { return (JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, number>)[key] ?? 0; } catch { return 0; }
+}
 
 export class AutoQuality {
   readonly levels: Level[];
@@ -52,8 +72,10 @@ export class AutoQuality {
   /** last few decisions, for the perf report */
   readonly log: string[] = [];
 
-  constructor(private hooks: AutoQualityHooks, opts: { touch: boolean; key: string; pinned?: number | null }) {
-    this.levels = ladder(!opts.touch);
+  /** render scale ceiling (the benchmark's 11–14 ms band runs Ultra at 0.77); the resolution rungs scale below it */
+  resBase = 1;
+  constructor(private hooks: AutoQualityHooks, opts: { touch: boolean; key: string; pinned?: number | null; ultra?: boolean }) {
+    this.levels = ladder(!opts.touch, !!opts.ultra);
     this.targetMs = opts.touch ? 1000 / 30 : 1000 / 60;
     this.key = opts.key;
     let start = 0;
@@ -92,12 +114,21 @@ export class AutoQuality {
     this.hooks.cadence(L.slowCadence);
     this.hooks.shadowDistance(L.shadow, L.crowdShadows);
     this.hooks.glow(L.glow);
-    this.hooks.resolution(L.res);
+    this.hooks.resolution(L.res * this.resBase);
+    this.hooks.ultra?.({ ao: L.ao, traa: L.traa, shadowMap: L.shadowMap });
     this.log.push(`${n} ${L.name} (${why})`); if (this.log.length > 6) this.log.shift();
     if (!this.pinned) try {
       const all = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, number>;
       all[this.key] = n; localStorage.setItem(STORE, JSON.stringify(all));
     } catch { /* storage blocked */ }
+  }
+
+  /** Benchmark verdict / tier change: the render-scale ceiling (re-applies the current level). */
+  setResBase(r: number) { this.resBase = r; this.apply(this.level, `render scale ${r}`); }
+  /** Benchmark verdict: start no higher than the rung named (e.g. Ultra's High passes); no-op when already below. */
+  atLeast(name: string, why: string) {
+    const i = this.levels.findIndex((l) => l.name === name);
+    if (i > this.level) this.apply(i, why);
   }
 
   describe() {

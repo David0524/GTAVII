@@ -884,3 +884,18 @@ head, interiors 4e643776. 9F bed: not reproducible on current code (inside → r
   - Honest gap: not yet seen in a real interior. That waits on interiors' swap.
 - **Sprint FOV fixed** (found 2026-12-0x, above). The director copied only the pose. It now also copies the gameplay lens, so the rig's sprint kick and aim zoom reach the screen. A hand-back from cinematics blends to the live gameplay lens rather than the one at acquire. `tests/cameraDirector.test.ts` covers it.
 - **Merged audio 32aab3a4** (voice bank reloads halved). The 20-min CYCLE soak is running.
+
+## U1 step 3: tier selection, title benchmark, Ultra ladder (2026-12-10)
+- **Tier selection** (`src/engine/tier.ts`, plan section 2). `?quality=` wins, then Settings > Picture quality (the engine now reads `qualityPreset` at boot), then Automatic:
+  - touch: Low;
+  - desktop: High, unless every Ultra hard gate passes. The gates: WebGPU, not touch, not a software adapter (SwiftShader/llvmpipe passed every other gate), maxTextureDimension2D ≥ 8192, maxStorageBufferBindingSize ≥ 256 MB, maxColorAttachments ≥ 4, timestamp-query, deviceMemory ≥ 8 where reported.
+  - Gates passed: a cached verdict for this adapter + build decides. With none, it starts Ultra and benchmarks on the title: GPU timestamps every 2nd settled title frame, 60 samples, median normalised to 1080p by pixel count. ≤ 11 ms keeps Ultra; 11–14 ms keeps Ultra at 0.77 render scale (plain resolution for now: no temporal upscaler yet); worse steps the live frame to the "High passes" rung and the next start is High. Leaving the title early aborts it (nothing cached). `?tierbench=1` re-runs it.
+- **Ultra ladder** (AutoQuality, plan section 6): Ultra puts its own rungs in front: GTAO lite (12 → 6 samples, a uniform), shadow maps 4096 → 2048 (resized in place; mapSize is a uniform and the targets follow it), then High passes (GTAO off, TRAA → FXAA). The shared ladder follows (cadence, shadow distance, bloom, resolution). The cascade count is compiled into every lit shader, so 4 → 3 can't happen in play: a session that last landed at or past the maps rung starts with 3 × 2048. Ultra's remembered levels moved to their own key (`|u1`), since the indices shifted. Rungs for render scale, volumetrics, night shadow lights and SSR join when those passes exist.
+- Report: the tier line now says why the tier was picked, the benchmark result and the rung. New `__T74.tier`: name, why, adapter facts, benchmark, rung, per-pass GPU ms. `__T74.quality` stays the tier-name string because harnesses compare it.
+- **Verified headless.**
+  - WebGL: auto → High, "no WebGPU".
+  - SwiftShader WebGPU: auto → High, "software adapter".
+  - WebGL `quality=ultra&ultrapost=1`: the High-passes rung switches GTAO off and TRAA to FXAA, and resizes the 4 cascade maps to 2048, with no page errors.
+  - **Not verified.** The benchmark itself never finished here: title frames under SwiftShader take seconds, and 18 frames counted in 150 s. The thresholds need the user's GPU.
+- Fixed along the way: `CachedCSM.invalidate()` threw on its sparse cache (cascade 0 is never cached). It had no callers yet; the ladder is the first.
+- **Warm passes are sliced** (9.3, oversight + PERF: the High arrival pass drew 205 classes in one frame, which on hardware is a frozen card for seconds). Each pass draws its class representatives a few per frame, sized to about 12 ms of CPU per frame (the slice doubles under 12 ms and halves over 24 ms, starting at 4, capped at 64). Then one frame draws all of them, cheap once linked, to catch variants made on second sight. The load mark now reads `warm-<tag> N classes in M slices`. Low title: 41 classes in 4 slices.

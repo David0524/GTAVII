@@ -95,10 +95,13 @@ export class PostFX {
 
   /** Bench/ladder: switch Ultra's GTAO or TRAA. GTAO off drops the pre-pass and the AO pass from the frame; TRAA off
    *  falls back to FXAA (and the camera jitter goes with the pipeline). Rebuilds the graph. */
-  setUltraPasses(p: { ao?: boolean; traa?: boolean }) {
+  setUltraPasses(p: { ao?: boolean; traa?: boolean; aoSamples?: number }) {
     if (!this.ultra) return;
-    if (p.ao !== undefined && p.ao !== this.ultraOn.ao) { this.ultraOn.ao = p.ao; this.scenePass.contextNode = p.ao ? this.aoCtx : null; }
-    if (p.traa !== undefined) this.ultraOn.traa = p.traa;
+    if (p.aoSamples !== undefined) this.aoNode.samples.value = p.aoSamples; // a uniform: no rebuild
+    const ao = p.ao ?? this.ultraOn.ao, tr = p.traa ?? this.ultraOn.traa;
+    if (ao === this.ultraOn.ao && tr === this.ultraOn.traa) return; // the ladder re-applies whole levels: skip the recompile
+    if (ao !== this.ultraOn.ao) { this.ultraOn.ao = ao; this.scenePass.contextNode = ao ? this.aoCtx : null; }
+    this.ultraOn.traa = tr;
     this.build(this.glow.bloom, this.glow.halation);
   }
 

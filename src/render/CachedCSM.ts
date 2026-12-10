@@ -31,7 +31,7 @@ export class CachedCSM extends CSMShadowNode {
   private cascadeCache: { x: number; z: number; dir: THREE.Vector3; pos: THREE.Vector3; tgt: THREE.Vector3; valid: boolean; age: number }[] = [];
 
   /** Force the far cascades to re-render next frame (time skip, teleport, interior exit). */
-  invalidate() { for (const c of this.cascadeCache) c.valid = false; }
+  invalidate() { for (const c of this.cascadeCache) if (c) c.valid = false; } // sparse: cascade 0 is never cached
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override updateBefore(builder: any): boolean | undefined {

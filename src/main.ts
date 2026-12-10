@@ -6,7 +6,8 @@ import type { UiHost, StreetRec } from './shared/uiHost';
 import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
 import { createRenderer } from './engine/renderer';
-import { qualityFromUrl } from './engine/quality';
+import { PRESETS } from './engine/quality';
+import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
 import { World } from './world/World';
 import { loadSkyline } from './world/Skyline';
 import { Atmosphere } from './world/Atmosphere';
@@ -54,7 +55,7 @@ import { GpuPasses } from './engine/debug/GpuPasses';
 import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
-import { AutoQuality } from './engine/AutoQuality';
+import { AutoQuality, ladder, rememberedLevel, ULTRA_RUNGS } from './engine/AutoQuality';
 import { buildReport, mountReportButton, perfSamples } from './engine/debug/PerfReport';
 import { Physics } from './physics/Physics';
 import RAPIER from './shared/rapier';
@@ -100,9 +101,20 @@ async function main() {
   if (new URLSearchParams(location.search).has('gameplay')) return void (await import('./gameplay/scene/GameplayScene')).runGameplayScene(); // gameplay test scene (?gameplay=1)
   const params = new URLSearchParams(location.search);
   if (params.has('audio')) return void import('./audio/test/entry').then((m) => m.startAudioTest(params)); // audio workstream test scene / offline harness
-  const quality = qualityFromUrl();
+  // tier selection (engine/tier.ts, plan section 2): ?quality=, then Settings, then auto (Ultra gates + cached benchmark verdict)
+  const coarse = matchMedia('(pointer: coarse)').matches, presetSetting = String(settings.get('qualityPreset') ?? 'auto');
+  const autoTier = !params.get('quality') && presetSetting === 'auto' && !coarse;
+  const facts = autoTier ? await adapterFacts(params.has('webgl')) : null;
+  const buildId = (document.querySelector('script[type="module"][src]') as HTMLScriptElement | null)?.src.split('/').pop() ?? 'dev';
+  const tierKey = facts ? cacheKey(facts.info, buildId) : '';
+  const tier = pickTier({ url: params.get('quality'), preset: presetSetting, coarse, gatesFail: facts ? ultraGates(facts) : null, cached: facts && params.get('tierbench') !== '1' ? loadVerdict(tierKey) : null });
+  if (params.get('tierbench') === '1' && tier.name === 'ultra') tier.bench = true; // ?tierbench=1: re-run the benchmark
+  const quality = { ...PRESETS[tier.name] };
   const app = document.getElementById('app')!;
-  const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
+  const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
+  // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
+  const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
+  const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
   const prof = new FrameProfile();
   const vbGuard = new URLSearchParams(location.search).get('vbguard') === '0' ? { packed: -1, max: 8 } : installVertexBufferGuard(renderer); // WebGPU: meshes over 8 vertex buffers are interleaved (the 'floating heads' bug)
   loadReport.mark('renderer');
@@ -124,7 +136,11 @@ async function main() {
   // sun shadows: cascades with cached far ones (Ultra 4×4096 to 800 m, High 3 to 600 m, Medium 2 to 320 m); ?csm=0 = the old single 160 m map
   if (quality.shadows && params.get('shadows') !== '0') {
     // Ultra (plan row 7): 4 cascades at 4096 to 800 m; the far ones stay cached, so the cost is the near refit
-    const ul = quality.name === 'ultra', hi = quality.name === 'high' || ul, csm = params.get('csm') !== '0';
+    // the cascade count is compiled into every lit shader, so the ladder's "shadow maps 2048" rung can only shrink the maps
+    // in play; a session that last landed at or past it starts with High's 3 cascades (AutoQuality.rememberedLevel)
+    const ulLadder = ladder(!coarse, true), mapsRung = ulLadder.findIndex((l) => l.name === ULTRA_RUNGS.maps);
+    const ulSmall = ultraLadder && params.get('autoq') !== '0' && rememberedLevel(autoqKey()) >= mapsRung;
+    const ul = quality.name === 'ultra' && !ulSmall, hi = quality.name === 'high' || quality.name === 'ultra', csm = params.get('csm') !== '0';
     atmosphere.enableShadows(renderer, ul ? 4096 : hi ? 2048 : 1024, csm ? (ul ? 4 : hi ? 3 : 2) : 1, ul ? 800 : hi ? 600 : 320);
     if (atmosphere.csm && params.get('csmcache') === '0') atmosphere.csm.cachedFrom = 99; // stock CSM (every cascade every frame), for comparison
   }
@@ -812,7 +828,23 @@ async function main() {
   const gpuPasses = trackGpu ? new GpuPasses(renderer, scene, () => camera) : null;
   let passesAtBaseline = '';
   if (bench && gpuPasses) bench.onMeasure = (name, ph) => { if (name !== 'baseline') return; if (ph === 'start') gpuPasses.reset(); else passesAtBaseline = gpuPasses.text(); };
-  const tierLine = `tier: ${quality.name} (${params.has('quality') ? `?quality=${params.get('quality')}` : matchMedia('(pointer: coarse)').matches ? 'touch default' : 'desktop default'}; no auto tier selection yet)${postfx?.ultra ? ' · ultra passes: GTAO, TRAA' : ''} · ${window.innerWidth}x${window.innerHeight} css px @ ${renderer.getPixelRatio().toFixed(2)}`;
+  const tierBench = { state: (tier.bench ? 'run' : 'off') as 'off' | 'run' | 'done' | 'aborted', samples: [] as number[], skip: 0, ms: NaN, ms1080: NaN, verdict: tier.verdict ?? null as string | null, note: '' };
+  const applyVerdict = (v: string | null, why: string) => {
+    if (v === 'high') autoq?.atLeast(ULTRA_RUNGS.high, why);
+    else if (v === 'ultra-scaled') autoq?.setResBase(SCALED_RES);
+  };
+  const finishTierBench = () => {
+    const px = renderer.domElement.width * renderer.domElement.height;
+    if (tierBench.samples.length < 20) { tierBench.state = 'aborted'; tierBench.note = `only ${tierBench.samples.length} GPU samples (timestamps not resolving); stays Ultra, not cached`; loadReport.mark('tier-bench no samples'); return; }
+    tierBench.ms = median(tierBench.samples); tierBench.ms1080 = to1080(tierBench.ms, px);
+    const v = benchVerdict(tierBench.ms1080);
+    tierBench.verdict = v; tierBench.state = 'done';
+    saveVerdict(tierKey, v);
+    applyVerdict(v, `benchmark ${tierBench.ms1080.toFixed(1)} ms @1080p`);
+    loadReport.mark(`tier-bench ${v} ${tierBench.ms1080.toFixed(1)} ms`);
+    console.info(`[tier] benchmark: median ${tierBench.ms.toFixed(2)} ms at ${renderer.domElement.width}x${renderer.domElement.height} = ${tierBench.ms1080.toFixed(2)} ms at 1080p (${tierBench.samples.length} frames) -> ${v}`);
+  };
+  const tierText = () => `tier: ${quality.name} (${tier.why})${tierBench.state === 'done' ? ` · benchmark ${tierBench.ms1080.toFixed(1)} ms @1080p -> ${tierBench.verdict}` : tierBench.state === 'run' ? ' · benchmark running' : tierBench.state === 'aborted' ? ` · benchmark ${tierBench.note}` : ''}${postfx?.ultra ? ` · ultra passes: ${postfx.ultraOn.ao ? 'GTAO' : 'no GTAO'}, ${postfx.ultraOn.traa ? 'TRAA' : 'FXAA'}` : ''}${tierRung ? ` · rung: ${tierRung}` : ''} · ${window.innerWidth}x${window.innerHeight} css px @ ${renderer.getPixelRatio().toFixed(2)}`;
   // Per-frame safety net. It only DETECTS a change; the resize itself runs as a separate task, never
   // inside the frame callback (resizing the WebGPU canvas mid-frame broke rendering).
   let resizeQueued = false;
@@ -831,10 +863,14 @@ async function main() {
   // ?time=HH:MM sets the clock (screenshot rig), ?timescale=0 freezes it; ?night= overrides window lighting.
   if (params.has('time')) setTime(params.get('time')!);
   if (params.has('timescale')) worldClock.scale = Number(params.get('timescale'));
+  // ?weather=clear|overcast|rain: boards pin one preset on every tier (exteriors). It swaps the sky picture and the IBL;
+  // the sun light and its glare are not weather-aware yet. A new game's mission weather still overrides it.
+  const wq = params.get('weather'); if (wq === 'clear' || wq === 'overcast' || wq === 'rain') worldClock.weather = wq;
   const nightOverride = params.has('night') ? Number(params.get('night')) : null;
   if (params.has('lit')) facadeUniforms.litScale.value = Number(params.get('lit'));
   // ordered auto-quality (engine/AutoQuality.ts): cadence -> shadow distance -> bloom -> resolution (desktop), remembered
-  const csmBaseFar = atmosphere.csm?.maxFar ?? 0;
+  const csmBaseFar = atmosphere.csm?.maxFar ?? 0, sunMapBase = atmosphere.sun.shadow.mapSize.x;
+  let tierRung = '';
   let crowdShadows = true, crowdShadowsApplied: boolean | null = null;
   const autoqParam = params.get('autoq');
   const autoq = autoqParam === '0' ? null : new AutoQuality({
@@ -846,13 +882,26 @@ async function main() {
     },
     glow: (on) => postfx?.setGlow(on),
     resolution: (scale) => { if (!input.isTouch && !adaptive) { renderer.setPixelRatio(basePr * scale); onResize(true); } },
-  }, { touch: matchMedia('(pointer: coarse)').matches, key: `${quality.name}|${backend}|${screen.width}x${screen.height}`, pinned: autoqParam && autoqParam !== '1' ? Number(autoqParam) : null });
+    // Ultra rungs (plan section 6): GTAO full/lite/off and TRAA via PostFX (a rebuild only when a pass turns on or off);
+    // shadow maps resize in place (mapSize is a uniform and the targets follow it), cascades re-render next frame
+    ultra: (u) => {
+      postfx?.setUltraPasses({ ao: u.ao !== 'off', traa: u.traa, aoSamples: u.ao === 'lite' ? 6 : 12 });
+      const n = Math.round(sunMapBase * u.shadowMap), c = atmosphere.csm as unknown as { lights?: THREE.DirectionalLight[]; invalidate(): void } | null;
+      if (atmosphere.sun.shadow.mapSize.x !== n) {
+        atmosphere.sun.shadow.mapSize.set(n, n);
+        for (const l of c?.lights ?? []) l.shadow.mapSize.set(n, n);
+        c?.invalidate();
+      }
+      tierRung = u.ao === 'full' && u.traa && u.shadowMap === 1 ? '' : `GTAO ${u.ao}, ${u.traa ? 'TRAA' : 'FXAA'}, maps ${n}`;
+    },
+  }, { touch: coarse, key: autoqKey(), pinned: autoqParam && autoqParam !== '1' ? Number(autoqParam) : null, ultra: !!postfx?.ultra });
+  applyVerdict(tier.verdict ?? null, 'cached benchmark');
   const frames = new FrameStats();
   const clock = new THREE.Timer();
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -868,12 +917,14 @@ async function main() {
   const reportText = () => buildReport({
     renderer, backend, quality: quality.name, frames, world, device: input.activeDevice,
     view: `${camera.position.x.toFixed(0)},${camera.position.y.toFixed(0)},${camera.position.z.toFixed(0)} ${mode}`,
-    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', tierLine, ...(bench ? [bench.text(), passesAtBaseline || gpuPasses?.text() || ''] : gpuPasses ? [gpuPasses.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`, guardText()],
+    extra: [prof.text(), autoq ? autoq.describe() : 'auto-quality off', adaptive ? adaptive.describe() : 'adaptive dpr off', tierText(), ...(bench ? [bench.text(), passesAtBaseline || gpuPasses?.text() || ''] : gpuPasses ? [gpuPasses.text()] : []), `props radius ${quality.propsRadius} m · lod0 ${quality.lod0Radius} m · lod1 ${quality.lod1Radius} m`, guardText()],
   });
   const report = mountReportButton(reportText);
   report.show(hud.visible);
   let benchPanel = false;
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
+  // a pass draws its representatives in slices sized to ~12 ms of CPU a frame (9.3: one 205-class frame froze the card
+  // for seconds on High), then one frame with all of them (cheap once linked; catches variants made on second sight)
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
@@ -886,7 +937,7 @@ async function main() {
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
       if (!ds) capped = true;
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
-      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
+      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };
@@ -1622,9 +1673,18 @@ async function main() {
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
-      const w = warm && warm.frames > 0 ? warm : null; w?.set.apply();
+      const w = warm && warm.frames > 0 ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      if (w) { if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
-      finally { if (w) { w.set.restore(); if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes`); w.done(); warm = null; } } }
+      finally {
+        if (w) {
+          w.set.restore();
+          if (slice) {
+            const ms = performance.now() - r0; w.next += w.n; w.slices++;
+            w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
+          } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
+        }
+      }
     }); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
     prof.mark('render submit'); prof.end();
@@ -1632,6 +1692,15 @@ async function main() {
     loadReport.frameCpu(performance.now() - cpu0); perfSamples.cpu.push(performance.now() - cpu0);
     if (bench && frameCount > 0 && (ui.state === 'play' || mode === 'photo') && world.idle && (player.active || mode === 'photo')) bench.update(dt, rawDt * 1000, performance.now() - cpu0, lastGpuMs);
     if (bench?.done && !benchPanel) { benchPanel = true; bench.showPanel(reportText()); }
+    // title benchmark (engine/tier.ts): GPU ms of the real title frame with the full Ultra pass list, every 2nd frame
+    // once the title is settled; 60 samples, median at 1080p -> keep Ultra, Ultra at 0.77, or step down to High's passes
+    if (tierBench.state === 'run') {
+      if (ui.state !== 'title') { tierBench.state = 'aborted'; tierBench.note = 'left the title before it finished (not cached; re-runs next start)'; loadReport.mark('tier-bench aborted'); }
+      else if (titleReady && world.idle && !warm && !warmPending && frameCount % 2 === 0) {
+        if (++tierBench.skip > 30) void renderer.resolveTimestampsAsync().then((ms) => { if (typeof ms === 'number' && ms > 0 && tierBench.state === 'run') tierBench.samples.push(ms); }).catch(() => undefined);
+        if (tierBench.samples.length >= 60 || tierBench.skip > 600) finishTierBench();
+      }
+    }
     if (trackGpu && !benchFlags.noResolve && frameCount % 6 === 0) {
       const be = renderer.backend as unknown as { trackTimestamp?: boolean };
       perfSamples.gpuAvailable = !!be.trackTimestamp;
