@@ -43,3 +43,17 @@ test('unknown key reads null; a missing ped is refused', () => {
   assert.equal(r.g.missionWitnessOutcome('nope'), null);
   assert.equal(r.g.missionWitness('x', { ped: 'ghost' }), false);
 });
+
+test('a witness enlisted at the lead\'s elbow is not caught on the first tick; once he has his head start, closing in catches him', () => {
+  const r = rig();
+  r.g.addProp('box31', 'call_box', 30, 0, 0);
+  r.sim.add('near', 1.5, 0, { nerve: 0.8 });
+  assert.ok(r.g.missionWitness('k', { ped: 'near', to: 'box31', catchDistanceM: 3 }));
+  r.step(0.3);
+  assert.equal(r.g.missionWitnessOutcome('k'), 'pending', 'not caught at t=0');
+  assert.equal(r.g.missionWitnessInfo('k')!.startDist, 1.5);
+  r.until(() => r.g.missionWitnessInfo('k')!.armed, 20);
+  const q = r.sim.peds.find((p) => p.id === 'near')!; r.pos[0] = q.x - 1; r.pos[2] = q.z; r.step(0.2);
+  assert.equal(r.g.missionWitnessOutcome('k'), 'stopped');
+  assert.equal(r.g.missionWitnessInfo('k')!.why, 'caught');
+});
