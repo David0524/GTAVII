@@ -11,7 +11,7 @@ The goal is a frame of the slice that a casual viewer mistakes for a photograph 
 **How the slice was read.** Fifth Avenue and Broadway cross at 23rd Street. Taken literally, "E 23rd between 5th and
 Broadway" is only the Flatiron's prow. So the slice is the eight buildings that frame the 23rd Street crossing. These
 are the frontages that engine's four U3 cameras see (23rd & 5th at dusk, at night, wet at night, and the Flatiron prow).
-**Oversight: please confirm or redraw this set.**
+**Oversight approved this set on 2026-12-10.** Where a building's 1974 state can't be verified, it is chosen plausibly and marked as such.
 
 Game ids are the building ids in `public/data/chunks/`. Heights are NYC footprint LiDAR roofs above the road.
 
@@ -21,10 +21,12 @@ Game ids are the building ids in `public/data/chunks/`. Heights are NYC footprin
 | 2 | **Western Union Telegraph Building** (offices, shops) | 186 Fifth Ave, SW corner of 23rd, id 3742, 31.1 m | 1883–84, Henry J. Hardenbergh | Red pressed brick; stone and terracotta trim; round-arched 2nd and 6th floors; carved panels; corbelled cornice; slate mansard with gabled terracotta dormers; fire escape on the Fifth Ave front | Standing (Ladies' Mile HD, designated later, 1989). Facts: newyorkbefore.com (7 storeys, 1884), Flatiron NoMad Partnership history page, Daytonian in Manhattan (Feb 2019). Facade read from a 2010 Wikimedia photo (CC BY-SA, **reference only, not shipped**). | High (grammar), medium (1974 storefronts) |
 | 3 | **Fifth Avenue Building**, by 1974 the **International Toy Center** | 200 Fifth Ave, NW corner of 23rd, ids 4914–4917, ~61–66 m | 1909, Maynicke & Franke | Limestone and light brick, tripartite office block; Hecla Iron Works sidewalk clock at the Fifth Ave entrance | Toy Center since the 1950s. In 1968 a bridge over 24th St joined it to 1107 Broadway (outside the slice). Source: Wikipedia "Toy Center". Facade materials still to check against an LPC/HABS source. | Medium |
 | 4 | **The 23rd Street fire site** (vacant or parking lot) | S side of E 23rd, east of Broadway, id 2814 (the game has a 4-floor stand-in) | — | Exposed party walls: sooty common brick, painted ghost signs, flashing scars where the floors were; chain-link fence; cinders and litter | The building burned on 17 Oct 1966; twelve firefighters died. Metropolitan Life owned the site and did not sell it for about a decade. Madison Green went up on the site in 1982. Source: Wikipedia "Madison Green". **Whether the site was a fenced lot or a parking lot in 1974 is unverified.** | Medium |
-| 5 | Commercial loft | S side of E 23rd, id 2105, 22.1 m, 6 fl | 1910 (PLUTO) | Brick / limestone loft (TBC) | Identity, address and facade **to verify** (NYPL Digital Collections, 1940s tax photos as reference) | Low |
-| 6 | Walk-up / loft | S side of E 23rd, id 1830, 16.2 m, 5 fl | 1920 | Brick (TBC) | to verify | Low |
-| 7 | Loft | S side of E 23rd, id 2790, 28.7 m, 9 fl | 1900 | Brick and stone, possibly cast iron (the Victorian Society cast-iron survey lists 24 E 23rd St on this block) | to verify | Low |
-| 8 | Walk-up / loft | S side of E 23rd, id 1350, 19.9 m, 6 fl | 1900 | Brick (TBC) | to verify | Low |
+| 5 | Commercial loft | S side of E 23rd, id 2105, 22.1 m, 6 fl | 1910 (PLUTO) | **Chosen plausibly:** buff brick loft with limestone base and sills, steel-sash windows, an altered 1960s ground floor | Not verified: no PD photo found yet. Marked plausible, per oversight. | Low (plausible) |
+| 6 | Walk-up / small loft | S side of E 23rd, id 1830, 16.2 m, 5 fl | 1920 | **Chosen plausibly:** red brick, stone lintels, a painted-over ground floor with a hand-painted sign band | Not verified; plausible | Low (plausible) |
+| 7 | Loft | S side of E 23rd, id 2790, 28.7 m, 9 fl | 1900 | **Chosen plausibly:** brick and stone Romanesque-revival loft, arched top floor | Not verified; plausible | Low (plausible) |
+| 8 | **24 East 23rd Street** (commercial) | S side of E 23rd, the stand-in site ids 357/358 (where the game models a post-1974 replacement) | c. 1894 cast-iron front on an older brick building | **Six-storey neo-Renaissance cast-iron front**, painted | Standing in 1974; demolished c. 2006. Source: Victorian Society NY cast-iron survey (vicsocny.org castironnyc, id 39). The survey notes a 4-vs-6-storey discrepancy; the cast-iron front itself is six storeys. | Medium |
+
+Id 1350 (1900, 6 fl, between 2790 and No. 8) is context, with materials but no hero geometry. It was swapped out for No. 8 because No. 8 has a verifiable 1974 facade.
 
 **Context, with materials but no hero geometry:**
 - the Metropolitan Life Tower (ids 4651–4658; in game the parody "Megapolitan Life");

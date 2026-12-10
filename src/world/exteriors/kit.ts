@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -29,6 +29,9 @@ export class Kit {
   private bufs = new Map<MatKey, Buf>();
   /** the current grime factor (vertex colour) and the face frame */
   grime = 1;
+  /** overrides for the next polys: an RGB vertex colour (glass: packed lit/seed, half width, blind) and a uv mapper */
+  rgb: [number, number, number] | null = null;
+  uvMap: ((s: number, y: number, d: number) => [number, number]) | null = null;
   f: Frame = frame(0, 0, 0, 1, 0, 0, 1);
   private buf(m: MatKey) { let b = this.bufs.get(m); if (!b) this.bufs.set(m, (b = new Buf())); return b; }
   /** local (s, y, d) → world */
@@ -43,8 +46,8 @@ export class Kit {
     pts.forEach(([s, y, d], k) => {
       const p = this.w(s, y, d); b.p.push(...p); b.n.push(...nw);
       // uv in metres: walls facing out (s, y); side faces (d, y); top/bottom (s, d)
-      if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
-      const g = typeof grime === 'number' ? grime : grime[k]; b.c.push(g, g, g);
+      if (this.uvMap) b.uv.push(...this.uvMap(s, y, d)); else if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
+      if (this.rgb) b.c.push(...this.rgb); else { const g = typeof grime === 'number' ? grime : grime[k]; b.c.push(g, g, g); }
     });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }

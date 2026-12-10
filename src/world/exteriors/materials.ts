@@ -13,6 +13,9 @@ export interface ExtMat {
   normalScale?: number; doubleSide?: boolean;
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
+  /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
+  kind?: 'window' | 'shop' | 'streak' | 'awning' | 'gate';
+  room?: { depth: number; extraHalf: number; floor: number; ceil: number };
 }
 export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.0, 0.9, 0.86], normalScale: 1.2 },
@@ -24,6 +27,10 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   roof: { set: 'textures/materials/tar_roof', tile: 3.0, tint: [0.7, 0.7, 0.7] },
   shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.16, 0.22, 0.18] },
   sash: { set: null, tile: 1, color: [0.11, 0.1, 0.085], roughness: 0.55, doubleSide: true },
-  glass: { set: null, tile: 1, color: [0.012, 0.013, 0.014], roughness: 0.06, metalness: 0.0, litEmissive: [0.3, 0.2, 0.1], doubleSide: true },
-  shopglass: { set: null, tile: 1, color: [0.015, 0.015, 0.016], roughness: 0.05, metalness: 0.0, litEmissive: [0.16, 0.13, 0.09] },
+  glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
+  shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
+  acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.62, 0.58, 0.5], roughMul: 1.0 },
+  awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
+  gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.75, 0.75, 0.75], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
+  streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

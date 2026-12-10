@@ -1,0 +1,145 @@
+/**
+ * Exteriors node materials (TSL). Takes the THREE namespace as an argument, so engine's hero-block hook can call it
+ * with the game's three/webgpu, and the board injector with the page's: there is never a second three instance.
+ *
+ * Kinds:
+ *   textured   CC0 set: albedo × tint × vertex grime, normal map, ORM; street lamps via emissive = albedo · E/π
+ *   window     interior mapping (van Dongen 2008): a box room behind the pane, traced per fragment in the wall's
+ *              tangent frame; wallpaper / floor / ceiling, a furniture band, blinds and curtains, a warm ceiling-lamp
+ *              falloff when lit, Schlick-Fresnel sky/street reflection, a film of 1974 window dirt
+ *   shop       the same with a deep shop room and shelving bands
+ *   streak     soot / rain-wash decal (alpha-blended dark film) in columns of varying length
+ *   awning     striped canvas (vertex colour = stripe colour)
+ *   gate       roll-down steel gate (ribs in the albedo and roughness)
+ * Glass vertex colour packing (facade.ts glassRGB): r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom (m) / 3;
+ * glass uv = metres from the pane's bottom centre.
+ */
+import type { ExtMat } from './materials';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type N = any;
+
+export interface ExtMaps { albedo: N; normal: N; orm: N }
+export interface ExtCtx { lampE: N; lightsOn: N }
+
+export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx) {
+  const T = THREE.TSL;
+  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, cameraPosition, normalWorld } = T;
+  const vc: N = vertexColor();
+  const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
+
+  if (def.kind === 'streak') {
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
+    m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
+    const u: N = uv().x, v: N = clamp(uv().y, 0, 1), width: N = vc.g, strength: N = vc.r, seed: N = vc.b;
+    const col: N = floor(u.mul(width).mul(9).add(seed.mul(57)));     // ~11 cm columns of run-off
+    const run: N = hash(col).mul(0.75).add(0.25);                    // how far each column runs
+    const dens: N = hash(col.add(13.1)).mul(0.7).add(0.3);
+    const fall: N = smoothstep(run, run.mul(0.55), v);               // ends ragged, column by column
+    const top: N = float(1).sub(v).pow(0.6);
+    const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
+    const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
+    m.colorNode = vec3(...(def.color ?? [0.03, 0.026, 0.022]));
+    m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.62), 0, 0.85);
+    return m;
+  }
+
+  const m = new THREE.MeshStandardNodeMaterial({ side });
+
+  if (def.kind === 'window' || def.kind === 'shop') {
+    const room = def.room!;
+    const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49), halfW: N = vc.g, blindY: N = vc.b.mul(3);
+    // tangent frame from the (horizontal) wall normal: t = up × n keeps (t, up, n) right-handed like the kit's (s, y, d)
+    const n: N = normalize(vec3(normalWorld.x, 0, normalWorld.z));
+    const t: N = normalize(cross(vec3(0, 1, 0), n));
+    const V: N = normalize(positionWorld.sub(cameraPosition));
+    const vx: N = dot(V, t), vy: N = V.y, vz: N = min(dot(V, n), -1e-3); // into the room
+    const px: N = uv().x, py: N = uv().y;
+    const W: N = halfW.add(room.extraHalf);
+    const sx: N = select(vx.greaterThan(0), float(1), float(-1)), sy: N = select(vy.greaterThan(0), float(1), float(-1));
+    const tx: N = W.mul(sx).sub(px).div(select(abs(vx).lessThan(1e-4), sx.mul(1e-4), vx));
+    const ty: N = select(vy.greaterThan(0), float(room.ceil).sub(py), float(room.floor).sub(py)).div(select(abs(vy).lessThan(1e-4), sy.mul(1e-4), vy));
+    const tz: N = float(room.depth).div(vz.negate());
+    const tHit: N = min(min(tx, ty), tz);
+    const hx: N = px.add(vx.mul(tHit)), hy: N = py.add(vy.mul(tHit)), hz: N = vz.mul(tHit).negate(); // hz: depth into the room
+    const isBack: N = step(tz, min(tx, ty)), isSide: N = step(tx, min(ty, tz)).mul(float(1).sub(isBack));
+    const isFloor: N = float(1).sub(isBack).sub(isSide).mul(step(vy, 0)), isCeil: N = float(1).sub(isBack).sub(isSide).sub(isFloor);
+    // palette from the seed: 1974 wallpapers and paint (cream, mint, dusty pink, tobacco, institutional green)
+    const pal = (k: number): N => vec3(...([[0.62, 0.56, 0.42], [0.44, 0.52, 0.42], [0.6, 0.46, 0.42], [0.46, 0.36, 0.24], [0.36, 0.44, 0.36]][k] as [number, number, number]));
+    const sIdx: N = floor(seed.mul(4.99));
+    const wall0: N = mix(mix(pal(0), pal(1), step(0.5, sIdx).mul(step(sIdx, 1.5))), mix(pal(2), mix(pal(3), pal(4), step(3.5, sIdx)), step(2.5, sIdx)), step(1.5, sIdx));
+    const paper: N = float(0.9).add(step(0.5, fract(hx.add(hz).mul(select(seed.greaterThan(0.5), float(6), float(0))))).mul(0.1));
+    const wallC: N = wall0.mul(paper);
+    const isShop = def.kind === 'shop';
+    // furniture band low on the back wall and side walls (sofas, desks, filing cabinets); shop: shelving rows
+    const band: N = isShop
+      ? float(1).sub(step(0.5, fract(hy.mul(2.2))).mul(0.45).mul(step(hy, 2.4)))
+      : float(1).sub(step(hy, float(0.95).add(hash(floor(hx.mul(1.3).add(hz))).mul(0.5))).mul(0.55));
+    const floorC: N = vec3(0.16, 0.1, 0.06).mul(float(0.8).add(step(0.5, fract(hx.mul(4).add(hz.mul(4)))).mul(0.2)));
+    const ceilC: N = vec3(0.7, 0.68, 0.62);
+    const albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
+    // light: a ceiling fixture mid-room (warm incandescent), inverse-square-ish falloff; unlit rooms take a trace of dusk
+    const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
+    const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
+    const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
+    const Ein: N = warm.mul(float(isShop ? 2.6 : 1.9).div(d2.mul(0.35).add(1))).mul(lit).mul(seed.mul(0.6).add(0.7));
+    const Eamb: N = vec3(0.03, 0.032, 0.04).mul(float(1).sub(ctx.lightsOn.mul(0.85)));
+    let interior: N = albedoR.mul(Ein.add(Eamb));
+    // blinds (pane plane): pale holland blinds or venetian slats, backlit when the room is lit
+    const blindC: N = vec3(0.72, 0.66, 0.52).mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
+    const blindE: N = blindC.mul(lit.mul(warm).mul(0.55).add(Eamb.mul(2)));
+    const inBlind: N = step(blindY, py);
+    // curtains at the sides (a plane 8 cm in), folds as a sine, lined fabric glows when lit
+    const cx: N = px.add(vx.mul(float(0.08).div(vz.negate())));
+    const hasCurt: N = step(0.62, fract(seed.mul(7.3)));
+    const inCurt: N = step(halfW.mul(0.62), abs(cx)).mul(hasCurt);
+    const curtC: N = mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.5, fract(seed.mul(13.7)))).mul(sin(cx.mul(38)).mul(0.18).add(0.82));
+    const curtE: N = curtC.mul(lit.mul(warm).mul(0.45).add(Eamb.mul(2)));
+    if (!isShop) interior = mix(mix(interior, curtE, inCurt), blindE, inBlind);
+    // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
+    const cosT: N = clamp(vz.negate(), 0, 1);
+    const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosT), 5)));
+    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    const street: N = vec3(0.02, 0.018, 0.016).add(ctx.lightsOn.mul(0.03));
+    const refl: N = mix(street, sky, smoothstep(-0.05, 0.25, vy.negate()));
+    // 1974 window grime: a grey film, heavier toward the bottom of the pane
+    const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
+    m.colorNode = vec3(0.02, 0.02, 0.02);
+    m.roughnessNode = float(def.roughness ?? 0.08);
+    m.metalnessNode = float(0);
+    m.emissiveNode = mix(mix(interior, refl, F), vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt);
+    return m;
+  }
+
+  if (def.kind === 'awning') {
+    const stripe: N = step(0.5, fract(uv().x.div(0.32)));
+    const under: N = step(0.5, normalWorld.y.negate()); // underside darker (shaded canvas)
+    const alb: N = mix(vc, vec3(0.7, 0.66, 0.56), stripe).mul(float(1).sub(under.mul(0.4)));
+    m.colorNode = alb; m.roughnessNode = float(def.roughness ?? 0.9); m.metalnessNode = float(0);
+    m.emissiveNode = alb.mul(ctx.lampE);
+    return m;
+  }
+
+  if (maps) {
+    const uvT: N = uv().div(def.tile);
+    const tint = def.tint ?? [1, 1, 1];
+    let alb: N = texture(maps.albedo, uvT).rgb.mul(vec3(...tint));
+    const orm: N = texture(maps.orm, uvT);
+    let rough: N = def.roughness !== undefined ? float(def.roughness) : clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
+    if (def.kind === 'gate') {
+      const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
+      alb = alb.mul(rib.mul(0.35).add(0.65)).add(vec3(0.12, 0.12, 0.12)); rough = rough.mul(rib.mul(0.3).add(0.7));
+    }
+    m.colorNode = alb.mul(vc);
+    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(def.normalScale ?? 1, def.normalScale ?? 1));
+    m.roughnessNode = rough;
+    m.metalnessNode = max(float(def.metalness ?? 0), orm.b);
+    m.aoNode = orm.r;
+    m.emissiveNode = alb.mul(ctx.lampE);
+    return m;
+  }
+  const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));
+  m.colorNode = alb.mul(vc); m.roughnessNode = float(def.roughness ?? 0.6); m.metalnessNode = float(def.metalness ?? 0);
+  m.emissiveNode = alb.mul(ctx.lampE);
+  return m;
+}

@@ -10,6 +10,7 @@
 import { buildHeroBuilding } from '../../src/world/exteriors/facade';
 import { HERO_BUILDINGS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
+import { buildExtMaterial } from '../../src/world/exteriors/nodes';
 import type { MatKey } from '../../src/world/exteriors/kit';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -63,32 +64,9 @@ async function install(id: string) {
     g.setAttribute('color', new THREE.BufferAttribute(a.color, 3));
     g.setIndex(new THREE.BufferAttribute(a.index, 1));
     g.computeBoundingSphere();
-    const m = new THREE.MeshStandardNodeMaterial({ side: def.doubleSide ? THREE.DoubleSide : THREE.FrontSide });
-    const vc = TSL.vertexColor();
-    let albedo: any;
-    if (def.set) {
-      const [ca, cn, co] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]);
-      const uvT = TSL.uv().div(def.tile);
-      const tint = def.tint ?? [1, 1, 1];
-      albedo = TSL.texture(ca, uvT).rgb.mul(TSL.vec3(...tint));
-      const orm = TSL.texture(co, uvT);
-      m.colorNode = albedo.mul(vc);
-      m.normalNode = TSL.normalMap(TSL.texture(cn, uvT), TSL.vec2(def.normalScale ?? 1, def.normalScale ?? 1));
-      m.roughnessNode = def.roughness !== undefined ? TSL.float(def.roughness) : TSL.clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
-      m.metalnessNode = TSL.float(def.metalness ?? 0).max(orm.b);
-      m.aoNode = orm.r;
-      m.emissiveNode = albedo.mul(lampE);
-    } else {
-      albedo = TSL.vec3(...(def.color ?? [0.5, 0.5, 0.5]));
-      m.roughnessNode = TSL.float(def.roughness ?? 0.6); m.metalnessNode = TSL.float(def.metalness ?? 0);
-      if (def.litEmissive) {
-        // glass: vertex colour is a lit flag; a lit room glows warm once the street lights come on, with a little
-        // falloff toward the sash so it doesn't read as a flat card
-        m.colorNode = albedo;
-        m.emissiveNode = TSL.vec3(...def.litEmissive).mul(vc.r).mul(lightsOn).mul(1.6).add(albedo.mul(lampE));
-      } else { m.colorNode = albedo.mul(vc); m.emissiveNode = albedo.mul(lampE); }
-    }
-    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = key !== 'glass' && key !== 'shopglass'; mesh.receiveShadow = true;
+    const maps = def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
+    const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn });
+    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak'].includes(key); if (key === 'streak') mesh.renderOrder = 3; mesh.receiveShadow = true;
     group.add(mesh);
   }
   T.scene.add(group);

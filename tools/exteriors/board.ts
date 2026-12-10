@@ -100,7 +100,7 @@ async function main() {
   try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
   // compose: rows = times, cols = HIGH | ULTRA
   const outFile = path.join(OUT, `${boardId}.jpg`);
-  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [board.ref] : [])], { stdio: 'inherit' });
+  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit' });
   fs.writeFileSync(path.join(OUT, `${boardId}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
   console.log('board →', path.relative(ROOT, outFile));
 }
