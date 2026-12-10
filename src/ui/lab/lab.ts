@@ -103,6 +103,16 @@ async function main() {
   // ?madenews=1: a week of the player's own news for the front page (a killing on his corner, a chase he got away from)
   if (q.get('madenews') === '1') { host.emit('heat', { phase: 'pursuit' }); host.emit('heat', { phase: 'none' }); host.emit('hit', { target: 'npc.x', region: 'head', damage: 90, byPlayer: true, onPlayer: false, killed: true }); }
   if (q.get('stealth') === '1') host.stealthCtx = true;
+  // ?booth=1 (a payphone; =wanted / =late), ?slip=desk|service|office|underDoor (the paper)
+  const booth = q.get('booth');
+  if (booth) { host.phoneWanted = booth === 'wanted'; host.phoneLate = booth === 'late'; setTimeout(() => ui.show('phone'), 400); }
+  const slip = q.get('slip');
+  if (slip) setTimeout(() => host.emit('slips', { how: slip === 'underDoor' ? 'underDoor' : 'callIn', slips: [
+    slip === 'service' ? { id: 'v1', channel: 'service', from: 'Tina', time: '11:40 PM', text: "D. — Tina, 11:40. 'Don't come to the Orbit tonight.' Underlined twice. — R." }
+    : slip === 'office' ? { id: 'o1', channel: 'office', from: 'Mr. Lisle', time: '3:05 PM', text: "Mr. Lisle twice. He says 'today' the way other men say 'or else.' — E." }
+    : slip === 'underDoor' ? { id: 'u1', channel: 'underDoor', text: 'Burn this. Then come.', time: '' }
+    : { id: 'd1', channel: 'desk', from: 'Your mother', time: '2:15 PM', text: 'Your mother called. 2:15. Says you know what about. — M.' },
+    { id: 'd2', channel: 'desk', from: 'No name', time: '6:40 PM', text: "Man called, wouldn't leave name. Called again. Said 'the bench.' — M." }].slice(0, slip === 'desk' ? 2 : 1) as never }), 400);
   // ?cart=1 (a hot-dog cart; =closed / =refuses / =regular for the other states)
   const cart = q.get('cart');
   if (cart) setTimeout(() => host.emit('vendorMenu', { vendor: 'v1', kind: 'hot_dog', open: cart !== 'closed', refuses: cart === 'refuses', regular: cart === 'regular',

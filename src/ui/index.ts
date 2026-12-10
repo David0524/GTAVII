@@ -22,6 +22,7 @@ import { Business } from './screens/Business';
 import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
+import { BoothDial, SlipView } from './screens/Phone';
 import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
@@ -128,6 +129,8 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   for (const t of [savesTab, settingsTab, creditsTab]) (t as { group?: string }).group = 'System';
   const shop = new ShopCounter(input, host);
   const cart = new VendorCart(input, host);
+  const dial = new BoothDial(input, host), slipView = new SlipView(input, host);
+  dial.onSlips = (s) => { dial.hide(true); slipView.openSlips(s); }; // read back on the line: the slips, then the street
   const clothes = new ClothingStore(input, host);
   const garage = new Garage(input, host);
   const leads = new LeadPicker(input, host);
@@ -140,7 +143,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -148,6 +151,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
 
   const screens = new Map<string, (p: Record<string, string>) => void>([
     // a clothes shop with gameplay's wardrobe behind it opens the clothing store; anything else is the counter
+    ['phone', () => dial.openDial()],
     ['shop', (p) => { const id = p.shop ?? 'diner'; if (host.clothing && host.shop(id)?.kind === 'clothes') clothes.openStore(id); else shop.openShop(id); }],
     ['clothes', (p) => clothes.openStore(p.shop ?? 'tailor')],
     ['garage', (p) => garage.openGarage(p.car)],
@@ -213,10 +217,10 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
-      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart;
+      const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart && Modal.current !== dial;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
-      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
+      if (touch) { touch.setVisible(root.state === 'play' && !hub.open && !blocking && Modal.current !== cart && Modal.current !== dial && input.activeDevice === 'touch'); touch.update(dt); } // the cart's rows take the thumbs
       hud.setVisible(root.state === 'play' && !hub.open && !blocking && uiSettings.get('hud'));
       if (hud.visible) hud.update(dt);
     },

@@ -2,7 +2,7 @@
  * SHARED CONTRACT (proposed by the UI stream, engine-owned once merged; ENGINE_RESPONSES ui 1).
  * Game events the UI listens to, emitted by engine, gameplay, narrative and sim through UiHost.on().
  */
-import type { LeadId, ObjectiveView, HeatView, DialogueChoice, CustodyRelease } from './uiHost';
+import type { LeadId, ObjectiveView, HeatView, DialogueChoice, CustodyRelease, PhoneSlip } from './uiHost';
 
 export interface UiEvents {
   money: { lead: LeadId; delta: number; cash: number; reason?: string };
@@ -32,6 +32,8 @@ export interface UiEvents {
   /** gameplay `notice {kind:'receipt'}`: every purchase. Cents; `day`/`minutes` = the game clock at the till. */
   /** A street vendor's cart (gameplay's notice vendorMenu, forwarded): what he has, at what price, today. */
   vendorMenu: { vendor: string; kind: string; regular?: boolean; refuses?: boolean; open?: boolean; goods: { id: string; name: string; cents: number; listCents?: number; perk?: boolean; affordable?: boolean }[] };
+  /** A slip in the lead's hand: picked up at the desk, under the door, or read back by the service or the office. */
+  slips: { slips: PhoneSlip[]; how: 'desk' | 'underDoor' | 'callIn' };
   receipt: { shop: string; shopName: string; lines: { name: string; qty: number; cents: number }[]; total: number; day: number; minutes: number };
   /** gameplay `wasted`, after the engine moved the player to the hospital and advanced the clock (cents). */
   wasted: { lead: LeadId; hospital: { id: string; name: string }; bill: number; paid: number; debt: number; writtenOff: number; lostCash?: number; /** half the loose rounds go with the ambulance (rounds in the guns stay) */ ammoLost?: { id: string; qty: number }[]; hoursLost: number; checkpoint: boolean; debtTotal?: number };
