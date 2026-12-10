@@ -53,7 +53,7 @@ At 1:40 a.m., the night hum of transformers and signs sits at 0.47, against 0.13
 
 ## What this slice adds (the B side)
 
-- **The Flatiron corner wind.** Within 70 m of the prow, the canyon gust model gets:
+- **The Flatiron corner wind.** One knob, `FLATIRON_WIND = { strength, radius }` in `src/audio/world/ambience.ts` (strength 1 is what the clip plays; 0 turns it off). Within 70 m of the prow, the canyon gust model gets:
   - faster, deeper gusts (σ +0.55, τ 4 → 2.5 s, mean ×1.6);
   - the corner whistle at lower speeds;
   - +0.25 on the wind bed;

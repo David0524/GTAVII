@@ -32,6 +32,9 @@ import type { RadioSystem } from '../radio/radio';
 
 /** The Flatiron Building's north tip (world origin: src/shared/geo.ts). */
 const FLATIRON = [0, 0] as const;
+/** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
+ *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
+export const FLATIRON_WIND = { strength: 1, radius: 70 };
 type EmitterKind = 'grating' | 'steam' | 'ac' | 'neon' | 'radio' | 'downspout' | 'drain' | 'hydrant';
 interface Emitter { h?: FlowHandle | null; /** part of the Madison Square slice (off on the A side) */ slice?: boolean; kind: EmitterKind; x: number; y: number; z: number; seed: number; ref?: Grating; voice?: Voice; station?: string; bar?: boolean; nx?: number; nz?: number; dripT?: number }
 /** Event kinds that draw from rng2. */
@@ -554,13 +557,13 @@ export class Ambience {
     const roarV = this.beds.roar.v; roarV.setGain(1); const washK = this.recBeds(roarLvl, inside);
     if (roarV.src) (roarV.src as RoarHandle).set(roarLvl * washK, 0.35 + 0.4 * m.avenue + 0.25 * (1 - m.enclosure));
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
-    this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure) + (this.slice ? 0.25 * Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / 70) : 0)) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
-    // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
-    // strongest ones the building corners whistle.
     // The Flatiron's prow (world origin): Fifth and Broadway open into Madison Square and the wind comes down the
     // building's face and wraps its 6.5 m-wide nose: faster, deeper gusts, buffeting, and a whistle at lower speeds.
-    const corner = this.slice ? Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / 70) : 0;
-    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw + 0.55 * corner, tau = 4 - 1.5 * corner, mean = 1 + 0.6 * corner;
+    const corner = this.slice ? FLATIRON_WIND.strength * Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / FLATIRON_WIND.radius) : 0;
+    this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure) + 0.25 * corner) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
+    // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
+    // strongest ones the building corners whistle.
+    { const c = env.canyon.state, hw = c.width > 0 ? Math.min(3, c.height / c.width) : 0, sigma = 0.25 + 0.3 * hw + 0.55 * corner, tau = Math.max(1, 4 - 1.5 * corner), mean = 1 + 0.6 * corner;
       this.gust += (mean - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
       this.gust = Math.max(0.15, Math.min(2.6 + corner, this.gust));
       const wt = 1.6 - 0.4 * corner, wantWhistle = (hw > 1 || corner > 0.3) && this.gust > wt ? Math.min(1, (this.gust - wt) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
