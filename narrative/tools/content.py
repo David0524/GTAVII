@@ -193,6 +193,19 @@ def main():
             if l.get("if") and l["if"].lstrip("!") not in flags: E(f"{lw}: condition flag {l['if']} undocumented")
             req_ok(lw, l.get("requires"))
             for f in l.get("setFlags", []): flag_ok(lw, f)
+        # branch paths: walking from one choice's target (following gotos, else the next line) must not run into a
+        # sibling choice's target (pass13 showed the runtime-side version of this: every branch played in a row)
+        idx = {l["id"]: i for i, l in enumerate(d["lines"])}
+        for l in d["lines"]:
+            tg = [c.get("goto") for c in l.get("choices", []) if c.get("goto")]
+            for t in tg:
+                i, seen = idx[t], set()
+                while i < len(d["lines"]) and i not in seen:
+                    seen.add(i); cur = d["lines"][i]
+                    if i != idx[t] and cur["id"] in tg:
+                        E(f"{did}.{t}: branch falls through into sibling branch {cur['id']} (add a goto)"); break
+                    if "choices" in cur and i != idx[t]: break
+                    i = idx[cur["goto"]] if cur.get("goto") in idx else i + 1
 
     # triggers
     for tid, t in triggers.items():
