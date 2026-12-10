@@ -1116,3 +1116,9 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 ## 2026-12-10 (10:40): vehicles 20 and 21
 - **20 (vehicles warm-up provider): SHIPPED.** The registration line has been in `main.ts` since e2f369a4. The new text describes the warm-room free-after-pin from vehicles 3e3c5303 / 389db081, merged in 613e51ce (oversight 9.3). No engine change needed. The warm passes are now sliced at about 12 ms per frame (439b3bfb), and the provider's dispose still runs after the final all-class frame, so the pin still covers every frame the pass drew.
 - **21 (instanced LOD1 for nearby parked/traffic cars): ACCEPTED, after U1** (unchanged). Target: after U1's drop 1 board. API sketch: vehicles supplies `instancedLod1Material(model)` with per-instance paint (vec3) and damage tier (uint). The engine owns one `InstancedMesh` per model in the hero ring's LOD1 band and the per-frame instance writes, with the same culling as the traffic renderer.
+
+## 2026-12-10 (14:00): vehicles 22 (updated text)
+
+- **22 (vf.prepare): SHIPPED** at 8067ff0a (`Driving.prepareNext`, sharing `spawnPlan` with `tryEnter`).
+- **The 271 ms RTT quad on the carjack frame** is believed to be swiftshader's deferred first rasterization, not a post-graph rebuild. Nothing in the engine changes state on that frame. PERF is checking it on a hardware GPU.
+- If the stall reproduces there, the fix is engine-side: `render/warmup.ts` will draw warm and staged objects a few pixels in front of the camera for one frame. Today the warm group sits 400 m below the camera (main.ts), so it never rasterizes. Vehicles will get a hook to use it for staging.
