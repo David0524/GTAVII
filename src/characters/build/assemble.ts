@@ -32,6 +32,9 @@ export interface Assembled {
   stats: { tris: number; verts: number; hairTris: number; ms: number };
   /** opts.keepShape: the rest body (pre-lift) for fitting modelled garments (build/rbGarment.ts) */
   fitBody?: { pos: Float32Array; nrm: Float32Array; joints: Float32Array; ids: Int32Array };
+  /** a substituted head: our skin triangles the cut dropped within 10 cm over its ring (pre-lift positions, 9 floats
+   *  each). Never drawn: the head's neck stitch samples our real neck surface and normal under the head from them */
+  neckCut?: Float32Array;
 }
 
 
@@ -169,6 +172,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     return v;
   };
   const cutY = opts.headCutY, ring = opts.headRing;
+  const neckCut: number[] = [];
   const skinStart = mb.count, skinI0 = mb.indexCount;
   for (let i = 0; i < bodyIdx.length; i += 3) {
     const a = bodyIdx[i], b = bodyIdx[i + 1], c = bodyIdx[i + 2];
@@ -177,7 +181,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     if (cutY !== undefined) {
       const above = (x: number, h: number) => { const k = model.splitSrc[x]; return ring ? P[k * 3 + 1] > ring(P[k * 3], P[k * 3 + 2]) + h : F.part[k] === PART.head || P[k * 3 + 1] > cutY; };
       // fully past the seam, or reaching beyond the conformed band (it would poke through the head)
-      if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => { const k = model.splitSrc[x]; return above(x, bandAt(P[k * 3], P[k * 3 + 2])); }))) continue;
+      const keepCut = () => { if (!ring) return; const ks = [a, b, c].map((x) => model.splitSrc[x]); if (ks.every((k) => P[k * 3 + 1] < ring(P[k * 3], P[k * 3 + 2]) + 0.1)) for (const k of ks) neckCut.push(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]); };
+      if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => { const k = model.splitSrc[x]; return above(x, bandAt(P[k * 3], P[k * 3 + 2])); }))) { keepCut(); continue; }
       // our own jaw underside and skull base lie almost flat just above the ring: a kept triangle reaching onto them
       // stuck out sideways under the stitched head as a flap (Delphine's sawtooth collar). Our head part never stays.
       if (ring && tuckBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => { const k = model.splitSrc[x]; return F.part[k] === PART.head && above(x, 0.003) && rbBack(P[k * 3], P[k * 3 + 2]) > 0.5; })) continue;
@@ -252,7 +257,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
-  return { fitBody, main, hair, hairNear, joints, lift, face: ff, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  return { fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */

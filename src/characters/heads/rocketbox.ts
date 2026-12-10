@@ -331,7 +331,7 @@ export function neckSampler(d: NeckData) {
  * the neck axis, so a baked head's bottom edge can be laid on it (a weld, not an edge floating beside our neck: oversight
  * board 97, test/seamCheck.ts). Falls back to the shape profile where no skin is hit (under a collar cut).
  */
-export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>) {
+export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
   const P = g.position, I = g.index, T: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
@@ -339,6 +339,12 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
     const ya = P[a * 3 + 1] - lift, yb = P[b * 3 + 1] - lift, yc = P[c * 3 + 1] - lift;
     if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
     T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
+  }
+  // and our neck under the head, which the cut dropped (assemble's neckCut, pre-lift): without it the ray found no surface
+  // above the ring, so the head's neck never took our neck's normal (Odessa's dark collar, board 113; ?noneckcut)
+  if (cut && !(typeof location !== 'undefined' && location.search.includes('noneckcut'))) for (let i = 0; i < cut.length; i += 9) {
+    if (Math.max(cut[i + 1], cut[i + 4], cut[i + 7]) < y0 || Math.min(cut[i + 1], cut[i + 4], cut[i + 7]) > y1) continue;
+    for (let j = 0; j < 9; j++) T.push(cut[i + j]);
   }
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
