@@ -1311,7 +1311,11 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 - **Footsteps on marble.** Heels and soles from 3–30 m all round, at a rate set by the crowd: 355 in 40 s at the evening rush, 95 late.
 - **The split-flap departures board.** Cascades when it turns over, every 45–120 s (more at the rush), with single rows between. It sounds from one place high over the passage, anchored as you walk in.
 - **The PA.** The chime, then an announcement through a horn-loudspeaker chain (new `pa` speaker filter) high in the vault. Never subtitled, never information.
-  - The words are generic placeholders through the placeholder voice until narrative writes the copy (requested, invented train names). The 1974 concourse PA was famously hard to make out anyway.
+  - The words are narrative's copy (`content/barks/pa_grand_central.json`, b7f65615): 12 lines in contexts boarding, late and night, chosen by the hour, with invented train names (the Westchester Dart, the Greenwich Clipper, the Stamford Owl).
+  - Rendered in both voice sets as speaker `pa.grand_central`. Kokoro: one announcer, am_puck at −3 st and ×0.95 (cast.json). eSpeak's hash-cast voice is en-us+f4.
+  - The renderer now honours a pool-level `"speaker"`.
+  - grand-central-check D: announcements play rendered, none on the placeholder voice.
+  - The generic lines remain only as a fallback if the pool is missing.
 - **The waiting room** is 5.1 dB under the concourse at the same hour: fewer steps, a smaller crowd, papers and coats. The concourse's PA and board come through the passage, low-passed (`pa_far`).
 - **Acoustics: new reverb profiles**, calibrated by measurement because the FDN's rt60 is a control value. Measured mid-band T20 (500 Hz–2 kHz, Schroeder, a marble step 10 m off):
   - `gc_concourse`: 5.9 s;
@@ -1322,7 +1326,7 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 - **Found on the way: `cutDialogue()` during loading** waited for the line's voice bank to finish, 0.76–0.85 s against a 0.8 s limit. Script and bank loads now race the cut: 0.30 s.
 - **Needs from other teams:**
   - interiors: name the waiting-room cell `interior.grand_central_waiting_room`. Today it's `gc_waiting_room`, so the engine passes the concourse id there.
-  - narrative: PA copy.
+  - narrative: PA copy (done, b7f65615).
 
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.

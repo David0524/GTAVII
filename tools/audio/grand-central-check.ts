@@ -6,6 +6,7 @@
  *  B. The terminal's day: 40 s in the concourse at 8:30 a.m., noon, 5:40 p.m., 11:30 p.m. and 3 a.m.: the crowd bed's
  *     level and the footsteps, board cascades and PA announcements in that time. Rush > noon > late; closed = silent.
  *  C. The waiting room at 5:40 p.m.: quieter than the concourse at the same hour, the PA and board heard from there.
+ *  D. The PA speaks narrative's copy (content/barks/pa_grand_central.json), rendered: no announcement on the placeholder voice.
  * Writes shots/audio/grand_central.ogg (+ key): the concourse at the evening rush, the waiting room, the concourse late.
  *   npx tsx tools/audio/grand-central-check.ts
  */
@@ -68,6 +69,10 @@ async function main() {
   const wr = await render({ interior: 'station', interiorId: WAIT, clockAt: 1060 }, 30), cr = await render({ interior: 'station', interiorId: CONC, clockAt: 1060 }, 30);
   const lw = rmsDb(wr.L, wr.R), lc = rmsDb(cr.L, cr.R); console.log(`  waiting room ${lw.toFixed(1)} dB vs concourse ${lc.toFixed(1)} dB (${(lw - lc).toFixed(1)}); room ${wr.stats.grandCentral?.room}`);
   if (!(lw < lc - 3)) fail('the waiting room is not quieter than the concourse by 3 dB');
+  console.log('D. the PA speaks narrative\'s copy, rendered (not the placeholder voice)');
+  { const r = await render({ interior: 'station', interiorId: CONC, clockAt: 1060 }, 60); const g = r.stats.grandCentral ?? {}, dl = r.stats.dialogue ?? {};
+    console.log(`  60 s at 5:40 p.m.: ${g.announcements} announcement(s); speech rendered ${dl.rendered ?? 0}, placeholder ${dl.placeholder ?? 0}`);
+    if (!(g.announcements >= 1)) fail('no announcement in 60 s'); if ((dl.placeholder ?? 0) > 0 || (dl.rendered ?? 0) < g.announcements) fail('an announcement fell back to the placeholder voice'); }
   // Clips: the concourse at the rush (full mix), the waiting room, the concourse late.
   const L: number[] = [], R: number[] = []; const key: string[] = ['Grand Central (interiors Phase 2). Full mix, home theatre, High.', '']; let t = 0, sr = 48000;
   for (const [label, o, s] of [['Main Concourse, 5:40 p.m. (the rush)', { interior: 'station', interiorId: CONC, clockAt: 1060 }, 24], ['Main waiting room, 5:40 p.m.', { interior: 'station', interiorId: WAIT, clockAt: 1060 }, 16], ['Main Concourse, 11:30 p.m.', { interior: 'station', interiorId: CONC, clockAt: 1410 }, 16]] as const) {

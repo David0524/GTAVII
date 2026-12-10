@@ -7,9 +7,9 @@
  *    soles, at a rate that follows the crowd: in a 5.5 s room they blur into the concourse's signature wash;
  *  - the split-flap departures board over the passage: a cascade when the board turns over (every 45-120 s, more at
  *    the rush), single rows between, from one place in the hall (anchored when you walk in, high over the passage);
- *  - the PA: the chime, then an announcement through horn loudspeakers high in the vault, into the room. Until
- *    narrative writes announcement copy (requested: invented train names), the words are generic and go through the
- *    placeholder voice: the 1974 concourse PA was famously unintelligible anyway. Never subtitled, never information.
+ *  - the PA: the chime, then an announcement through horn loudspeakers high in the vault, into the room: narrative's
+ *    copy (content/barks/pa_grand_central.json: invented train names; boarding, late, night by the hour), rendered like
+ *    every bark. Never subtitled, never information.
  * In the waiting room the concourse comes through the passage: its PA and board are there, low-passed and quieter.
  * Room acoustics: canyon.ts 'gc_concourse' / 'gc_waiting' (reverb profiles), chosen by the hero recipes.
  */
@@ -35,13 +35,14 @@ export class GrandCentral {
   stats = { steps: 0, boardCascades: 0, boardRows: 0, announcements: 0 };
   private crowd: Voice | null = null; private rng = new Rng(1913);
   private stepT = 0; private boardT = 0; private rowT = 0; private paT = 0; private anchor: Vec3 = [0, 0, 0];
-  /** `announce`: speak a PA line (text, where, low-passed for the waiting room). */
-  constructor(private env: Env, private announce: (text: string, at: Vec3, far: boolean) => void) {}
+  /** `announce`: a line from narrative's PA pool by context (false if the pool isn't there); `say`: speak given text;
+   *  `preload`: load the PA voice's bank (entering the station, so the first announcement isn't late). */
+  constructor(private env: Env, private announce: (context: string, at: Vec3, far: boolean) => Promise<boolean>, private say: (text: string, at: Vec3, far: boolean) => void, private preload: () => void) {}
 
   set(id: string | null) {
     const room: Room | null = id === GC_CONCOURSE ? 'concourse' : id === GC_WAITING ? 'waiting' : null;
     if (room === this.room) return;
-    this.crowd?.stop(0.6); this.crowd = null; this.room = room; if (!room) return;
+    this.crowd?.stop(0.6); this.crowd = null; this.room = room; if (!room) return; this.preload();
     // The board hangs over the passage: anchored where you came in, ahead and high.
     const l = this.env.vm.listener.position, f = this.env.vm.listener.forward;
     this.anchor = [l[0] + f[0] * 22, l[1] + 9, l[2] + f[2] * 22];
@@ -76,14 +77,16 @@ export class GrandCentral {
       this.paT = this.rng.range(70, 150); this.stats.announcements++;
       const a = this.rng.range(0, Math.PI * 2), p: Vec3 = [l[0] + Math.cos(a) * 14, l[1] + 10, l[2] + Math.sin(a) * 14];
       this.env.oneShot('pa.chime', { category: 'emitter', bus: 'ambience', room: true, gain: far ? 0.12 : 0.35, at: p });
-      const text = PA_LINES[this.rng.next() * PA_LINES.length | 0];
-      setTimeoutAudio(this.env, 2.6, () => { if (this.room) this.announce(text, p, far); });
+      // narrative's copy (content/barks/pa_grand_central.json): boarding calls through the evening, a late train now and
+      // then, the night trains and closing after eleven; the generic lines below only if the pool isn't there.
+      const ctxt = h >= 23 || h < 1.5 ? 'night' : this.rng.next() < 0.3 ? 'late' : 'boarding';
+      setTimeoutAudio(this.env, 2.6, () => { if (!this.room) return; void this.announce(ctxt, p, far).then((ok) => { if (!ok && this.room) this.say(PA_LINES[this.rng.next() * PA_LINES.length | 0], p, far); }); });
     }
   }
   dispose() { this.crowd?.stop(0.2); this.crowd = null; this.room = null; }
 }
 
-/** Generic placeholders until narrative's copy (no train names, no real service claims): gates, tracks, times. */
+/** Fallback only (narrative's pool missing): generic, no train names, no real service claims. */
 const PA_LINES = [
   'Now boarding on track twenty-seven, the six-ten, making all local stops.',
   'Your attention please. The five fifty-two is now departing from track thirty-four.',

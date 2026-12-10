@@ -211,7 +211,7 @@ export class DialogueSystem {
   /** A random line of `context` from a bark pool, spoken at `at` (no-op if the pool or context is missing). */
   /** Tests: false silences ambient barks (vendors, crowd, horns' opinions...) so a measurement has a clean baseline. */
   ambientBarks = true;
-  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[]): Promise<boolean> {
+  async barkFrom(pool: string, context: string, at: Vec3 | (() => Vec3), speaker = `npc.${pool.replace(/^barks\./, '')}`, subtitle = true, emotions?: readonly string[], filter?: 'pa' | 'pa_far'): Promise<boolean> {
     if (!this.ambientBarks) return false;
     const p = await this.poolFetch(pool); const lines = p?.lines.filter((l) => l.context === context && (!emotions || emotions.includes(l.emotion ?? ""))) ?? [];
     if (!lines.length) return false;
@@ -224,7 +224,7 @@ export class DialogueSystem {
     const take = (c: string, k: number) => { const ls = p!.lines.filter((x) => x.context === c && (!emotions || emotions.includes(x.emotion ?? ''))); if (!ls.length) return; for (const i of this.bags.peek(bagKey(c), ls.length, sigOf(ls), this.env.rng, k)) for (const sp of [base, `${base}.b`]) also.push({ speaker: sp, emotion: ls[i].emotion, text: ls[i].text }); };
     if (this.lib) { take(context, 3); for (const c of HARVEST_CONTEXTS) if (c !== context) take(c, 1); }
     const buf = this.lib ? await this.lib.get(speaker, l.emotion, l.text, 0.8, 0, also) : null; // a bark that comes late is worse than a placeholder
-    this.bark(l.text, at, speaker, subtitle, l.emotion, buf); this.stats.barks++;
+    this.bark(l.text, at, speaker, subtitle, l.emotion, buf, filter); this.stats.barks++;
     return true;
   }
 

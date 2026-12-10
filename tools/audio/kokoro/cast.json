@@ -25,6 +25,12 @@
    "speed": 1.05,
    "pitch": 0,
    "why": "out-of-work adult, desperate; quicker"
+  },
+  "pa.grand_central": {
+   "voice": "am_puck",
+   "speed": 0.95,
+   "pitch": -3,
+   "why": "Grand Central's PA announcer: one voice for every announcement, a flat reading pace; puck (minor elsewhere) pitched down 3 st and behind a horn loudspeaker in a 5.9 s vault"
   }
  },
  "crowd": {

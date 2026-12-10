@@ -135,7 +135,8 @@ export class AudioSystem {
     this.engineGrains = new EngineGrains(ctx, this.baseUrl); this.vehicles.grains = this.engineGrains;
     const radio = new RadioSystem(env, stations);
     const dlg = new DialogueSystem(env, this.baseUrl); dlg.contentEnabled = this.useContent;
-    this.grandCentral = new GrandCentral(env, (text, at, far) => dlg.bark(text, at, 'pa.grand_central', false, 'neutral', null, far ? 'pa_far' : 'pa'));
+    this.grandCentral = new GrandCentral(env, (c, at, far) => dlg.barkFrom('pa_grand_central', c, at, 'pa.grand_central', false, undefined, far ? 'pa_far' : 'pa'),
+      (text, at, far) => dlg.bark(text, at, 'pa.grand_central', false, 'flat', null, far ? 'pa_far' : 'pa'), () => { void this.voiceLib?.preloadSpeakers(['pa.grand_central']); });
     this.vehicles.lineHold = () => dlg.sceneHold(0.5);
     this.voiceLib = new VoiceLibrary(ctx, this.baseUrl, undefined, undefined, this.voiceSet === 'kokoro' ? 'audio/voice_kokoro/' : 'audio/voice/'); dlg.lib = this.voiceLib; radio.voices = this.voiceLib;
     radio.onSubtitle = (e) => env.emit('radioSubtitle', e);
