@@ -21,6 +21,8 @@ import { facadeOpenings } from '../../facade';
 import { streetWindows } from '../vertical';
 import { sliceUnit, bayEdges, SLICE } from '../../slice';
 import { wornLane } from './pennDress';
+import * as SL from '../../kit/slice';
+import { pbox as pbox2 } from '../../kit/props';
 
 type V2 = [number, number];
 /** The street front of a slice unit: the bay openings, glazing, transom, the street door and its portal. */
@@ -92,34 +94,38 @@ export function genTelegraph(c: GenCtx) {
   for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
   ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });
   k.artSlot('sign', W / 2, 3.35, D0 - 0.02, 3.6, 0.5, 0, -1, undefined, undefined, 'int.mad.telegraph_sign'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'WESTERN REUNION · TELEGRAMS · MONEY ORDERS'; }
-  // behind the counter: clerks' desks, teleprinters on stands, a pigeonhole rack, the tape and forms
-  for (let q = 0; q < 3; q++) {
-    const x = cx0 + 0.5 + q * (cl / 3);
-    P.desk(k, { x, z: cz + 2.0, yaw: Math.PI }, 1.3, 0.7, tint(M.steel, '#5a6058'));
-    k.box(x - 0.65, 0, cz + 2.9, x - 0.05, 0.75, cz + 3.4, tint(M.steel, '#4a5048'), { collide: true });   // teleprinter stand
-    k.box(x - 0.6, 0.75, cz + 2.95, x - 0.1, 1.0, cz + 3.35, tint(M.steel, '#6a6e64'), { occlude: false });   // the machine
-    k.box(x - 0.55, 1.0, cz + 3.0, x - 0.15, 1.12, cz + 3.25, tint(M.steel, '#585c54'), { occlude: false });
-    if (!k.low) k.box(x - 0.45, 1.0, cz + 2.9, x - 0.25, 1.05, cz + 2.95, M.paper, { occlude: false });   // tape spilling out
-    k.slot('clerk', x + 0.3, 0, cz + 1.4, Math.PI, { hours: ['08:00', '22:00'] });
+  // behind the counter: two steel desks (typewriter, forms, stapler, an ashtray), the teleprinters in a row on their stands
+  // with the day's traffic rising off the platens, the clerk's coat on the rack in the corner
+  for (let q = 0; q < 2; q++) {
+    const x = cx0 + cl * (0.27 + q * 0.46), z = cz + 1.75;
+    k.model('steel_desk', x, 0, z, Math.PI); k.collider({ c: [x, 0.4, z], h: [1.0, 0.4, 0.47], yaw: 0, cover: true });
+    k.glassContacts.push([x - 1.0, 0, z - 0.47, x + 1.0, 0.79, z + 0.47]);   // the model's top carries the desk things (validator support)
+    D.typewriter(k, x - 0.35, 0.79, z - 0.05, Math.PI);
+    if (!k.low) { k.model('stationery', x + 0.45, 0.79, z + 0.1, Math.PI + 0.3); k.model('stapler', x + 0.75, 0.79, z - 0.15, Math.PI - 0.5); k.model('clipboard', x + 0.2, 0.79, z - 0.2, Math.PI + 0.2); SL.ashtray(k, x - 0.8, 0.79, z + 0.15); D.paperStacks(k, x + 0.55, 0.79, z - 0.15, 2); }
+    P.chair(k, { x: x - 0.2, z: z + 0.75, yaw: Math.PI }, tint(M.steel, '#5a6058'), M.vinylBrown);
+    k.slot('clerk', x + 0.2, 0, z - 0.85, Math.PI, { hours: ['08:00', '22:00'] });
   }
-  k.box(x1 - 0.42, 0.9, cz + 1.2, x1 - 0.02, 2.4, D0 - 1.4, tint(OAK, '#5a3a20'), { collide: true });   // pigeonholes
-  if (!k.low) for (let y = 1.05; y < 2.3; y += 0.18) k.box(x1 - 0.43, y, cz + 1.2, x1 - 0.42, y + 0.012, D0 - 1.4, tint(OAK, '#3a2410'), { occlude: false });
+  for (let q = 0; q < 3; q++) SL.teleprinter(k, { x: cx0 + 0.9 + q * 1.5, z: cz + 3.85, yaw: 0 });
+  P.coatRack(k, x1 - 0.5, D0 - 1.5); D.hangingCoat(k, x1 - 0.38, 1.6, D0 - 1.5, Math.PI / 2, { mat: tint(M.fabricCamel, '#6a5a44') });
+  k.box(x1 - 0.42, 0.9, cz + 1.2, x1 - 0.02, 2.4, cz + 3.0, tint(OAK, '#5a3a20'), { collide: true });   // pigeonholes
+  if (!k.low) for (let y = 1.05; y < 2.3; y += 0.18) k.box(x1 - 0.43, y, cz + 1.2, x1 - 0.42, y + 0.012, cz + 3.0, tint(OAK, '#3a2410'), { occlude: false });
   // the customers' side: slant-top writing stands with blank forms and a chained pen, a bench, the wall map, a clock
-  for (const sx of [1.6, 4.4]) {
-    k.box(sx - 0.05, 0, 3.4 - 0.05, sx + 0.05, 1.0, 3.4 + 0.05, BRASS, { collide: true });
-    k.obox(sx, 1.08, 3.4, 0.7, 0.03, 0.32, 0, OAK); k.box(sx - 0.7, 1.0, 3.06, sx + 0.7, 1.06, 3.74, OAK, { occlude: false });
-    if (!k.low) for (let q = 0; q < 4; q++) k.box(sx - 0.6 + q * 0.32, 1.111, 3.2, sx - 0.4 + q * 0.32, 1.114, 3.48, M.paper, { occlude: false });
-  }
-  P.bench(k, { x: 0.45, z: 4.8, yaw: Math.PI / 2 }, 2.4, OAK);
+  for (const sx of [0.9, 3.7]) SL.writingStand(k, { x: sx, z: 2.75, yaw: 0 }, 1.8, OAK);
+  SL.standAshtray(k, 3.25, 3.0); SL.standAshtray(k, 0.55, 5.9);
+  k.model('cash_register', wins[1] - 0.1, 1.05, cz + 0.42, Math.PI);
+  if (!k.low) { SL.ashtray(k, wins[0] + 0.3, 1.05, cz - 0.05); k.model('notepads', wins[0] - 0.2, 1.05, cz - 0.08, 0.1, 0.2); k.model('notepads', wins[2] - 0.2, 1.05, cz - 0.08, -0.1, 0.2); }
+  P.bench(k, { x: 0.45, z: 3.6, yaw: Math.PI / 2 }, 2.0, OAK);
+  if (!k.low) D.paperStacks(k, 0.45, 0.47, 4.2, 1);   // a left newspaper
   k.artSlot('poster', x1 - 0.02, 2.2, 3.4, 2.2, 1.4, -1, 0, undefined, undefined, 'int.mad.telegraph_map'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAMS · CABLEGRAMS · MONEY ORDERS'; }
-  C.bigClock(k, x1 - 0.02, 3.6, 3.4, -1, 0, 0.32, BRASS);   // over the map
+  k.model('wall_clock', x1 - 0.01, 3.65, 3.4, -Math.PI / 2, 1.7);   // over the map
   // the building's lobby at the back corner: a door to the office stair and an elevator with its dial, a directory
   P.elevatorDoors(k, { x: 1.3, z: D0 - 0.02, yaw: Math.PI }, 1.1, 2.2, BRASS);
+  SL.elevatorDial(k, 1.3, 2.62, D0 - 0.02, 0, -1, 4, 7);
   D.letterBoard(k, { x: 3.2, z: D0 - 0.03, yaw: Math.PI }, 0.9, 1.2, 1.5);
   // light: two rows of fluorescent tubes on the old ceiling, the counter's green-shaded lamps
   for (let z = 2.0; z < D0 - 0.8; z += 2.4) for (const x of [W * 0.3, W * 0.7]) P.fluorescent(k, x, z, H, 1.22, 2.2, Math.PI / 2, r.chance(0.12) ? 1 : 0);
   if (!k.low) for (const w of wins) C.bankersLamp(k, w + 0.3, cz + 0.5, 1.05, 0.6);
-  P.trashCan(k, 0.5, 3.0);
+  P.trashCan(k, 2.95, 2.2);
   if (!k.low) { wornLane(k, W / 2 + 0.6, WALL_T + 0.3, W / 2, cz - 0.6, 1.6, 0); wornLane(k, 1.0, cz - 0.6, W - 1.0, cz - 0.6, 1.0, 0); }
   for (const x of [1.4, 3.9, 6.4]) k.slot('customer', x, 0, cz - 0.7, 0, { hours: ['08:00', '22:00'] });
 }
@@ -159,11 +165,33 @@ export function genToyCenter(c: GenCtx) {
     k.box(vx, 0, z, vx + 2.2, 0.8, z + 0.9, BRONZE, { collide: 'cover' });
     k.box(vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, M.glass, { glass: true, occlude: false });
     k.box(vx, 1.7, z, vx + 2.2, 1.74, z + 0.9, BRONZE, { occlude: false });
-    if (!k.low) for (let q = 0; q < 7; q++) { const px = vx + 0.2 + q * 0.3, pz = z + 0.25 + (q % 2) * 0.35, col = ['#b02a20', '#2a5aa0', '#e0b030', '#3a8a40', '#d06a20', '#8a3aa0', '#c0c0c0'][(q + (z > 5 ? 3 : 0)) % 7];
-      if (q % 3 === 0) { k.box(px - 0.06, 0.8, pz - 0.05, px + 0.06, 1.0, pz + 0.05, tint(M.chrome, col), { occlude: false }); k.box(px - 0.04, 1.0, pz - 0.04, px + 0.04, 1.08, pz + 0.04, tint(M.chrome, col), { occlude: false }); }   // tin robot
-      else if (q % 3 === 1) { k.box(px - 0.12, 0.8, pz - 0.04, px + 0.12, 0.9, pz + 0.04, tint(M.paintRed, col), { occlude: false }); k.cyl(px - 0.08, 0.8, pz + 0.045, 0.03, 0.01, M.black, 8); }   // locomotive
-      else { k.cyl(px, 0.8, pz, 0.06, 0.12, tint(M.fabricBrown, '#8a5a30'), 8); k.cyl(px, 0.92, pz, 0.045, 0.08, tint(M.fabricBrown, '#8a5a30'), 8); } }   // a bear
+    // the season's samples on two glass steps: tin robots and friction cars, boxed sets, a duck, a carved elephant, a ukulele
+    k.box(vx + 0.1, 0.8, z + 0.5, vx + 2.1, 1.0, z + 0.82, tint(M.paper, '#e8dcc0'), { occlude: false });   // the back step (a felt riser)
+    const second = z > 5;
+    if (!k.low) {
+      SL.tinRobot(k, vx + 0.3, 1.0, z + 0.66, 0.2, second ? '#c03020' : '#8a9aa8', 1.4); SL.tinRobot(k, vx + 0.55, 1.0, z + 0.64, -0.15, second ? '#3a6ab0' : '#c8a030', 1.2);
+      SL.tinCar(k, vx + 0.55, 0.8, z + 0.25, 0.3, second ? '#2a8a5a' : '#b02a2a'); SL.tinCar(k, vx + 1.25, 0.8, z + 0.22, -0.4, second ? '#d0a020' : '#2a5ab0');
+      SL.toyBox(k, { x: vx + 1.0, z: z + 0.56, yaw: 0 }, 0.34, 0.24, 0.12, second ? '#2a4a8a' : '#b02a20'); SL.toyBox(k, { x: vx + 1.45, z: z + 0.6, yaw: 0.15 }, 0.26, 0.18, 0.08, second ? '#e0a020' : '#3a7a3a');
+      if (second) { k.model('ukulele', vx + 1.9, 1.0, z + 0.7, 0.4); k.model('toy_elephant', vx + 0.95, 0.8, z + 0.25, 0.6, 1.4); k.model('baseball', vx + 1.7, 0.84, z + 0.25, 0); k.model('baseball', vx + 1.8, 0.84, z + 0.3, 1); }
+      else { k.model('toy_duck', vx + 1.85, 1.0, z + 0.66, -0.4, 0.45); k.model('football', vx + 1.75, 0.88, z + 0.25, 0.5, 0.6); }
+    }
   }
+  // a tall bronze-and-glass wall case of sporting toys by the doors: bats racked upright, footballs, boxed sets on the shelves
+  { const wx = x1 - 0.5, z0 = WALL_T + 1.0;
+    k.box(wx, 0, z0, x1, 2.4, z0 + 1.6, BRONZE, { collide: true, faces: undefined });
+    k.box(wx - 0.01, 0.3, z0 + 0.05, wx, 2.3, z0 + 1.55, M.glass, { glass: true, occlude: false });
+    for (const y of [0.3, 1.05, 1.7]) k.box(wx + 0.02, y - 0.02, z0 + 0.05, x1 - 0.02, y, z0 + 1.55, tint(M.glass, '#c8d4d0'), { occlude: false });
+    if (!k.low) {
+      for (let q = 0; q < 4; q++) k.model('baseball_bat', wx + 0.22, 0.3 + 0.254, z0 + 0.2 + q * 0.1, 0.3 * q);
+      k.model('football', wx + 0.25, 1.05 + 0.13, z0 + 0.95, Math.PI / 2, 0.6); k.model('baseball', wx + 0.25, 1.09, z0 + 1.3, 0);
+      for (let q = 0; q < 3; q++) SL.toyBox(k, { x: x1 - 0.06, z: z0 + 0.25 + q * 0.42, yaw: -Math.PI / 2 }, 0.36, 0.26, 0.3, ['#8a2a20', '#2a5a8a', '#c89020'][q]);
+      SL.tinRobot(k, wx + 0.25, 1.7, z0 + 0.6, Math.PI / 2, '#a0a8b0', 1.6); SL.tinRobot(k, wx + 0.25, 1.7, z0 + 1.0, Math.PI / 2, '#c04030', 1.6);
+    } }
+  // life: the mail chute by the directory, floor dials over the cars, an ashtray stand by each bank, the guard's paper
+  SL.mailChute(k, W / 2 + 1.75, D0 - 0.02, 0, -1, H);
+  for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) SL.elevatorDial(k, sx, 2.66, 7.0 + q * 2.4, nx, 0, (q * 5 + 2) % 15, 15);
+  SL.standAshtray(k, x0 + 0.6, 12.5); SL.standAshtray(k, x1 - 0.6, 5.6);
+  if (!k.low) { D.paperStacks(k, W / 2 + 2.9, 0.774, 4.95, 1); SL.ashtray(k, W / 2 + 2.15, 0.774, 4.85); }
   // bronze pendants, a rug runner from the doors, potted palms either side of the directory
   for (let z = 3.0; z < D0 - 1.5; z += 4.0) C.globePendant(k, W / 2, z, H, 1.1, BRONZE, 1.6);
   for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
@@ -203,15 +231,39 @@ export function genProwCigar(c: GenCtx) {
   const fyaw = Math.atan2(dir[1], -dir[0]);   // local +x along fA -> bB, local +z toward the back wall (the room lies on inw: inR = 1)
   const at = (along: number, out: number) => ({ x: fA[0] - dir[0] * along + iv[0] * out, z: fA[1] - dir[1] * along + iv[1] * out, yaw: fyaw });
   const caseL = bl * 0.55;
-  P.displayCase(k, at(0.7, 1.7), caseL, { goods: 'cigars', base: MAHOG });
-  P.shelves(k, at(0.95, 0.33), bl * 0.62, { h: 2.4, d: 0.3, levels: 6, goods: 'boxes', mat: MAHOG });
-  // a humidor cabinet in the nose, a magazine rack along the Fifth Ave pier, the register, a lighter on the counter
+  P.displayCase(k, at(0.7, 1.7), caseL, { base: MAHOG });
+  // in the case: two rows of boxes on the paper, the front row open with lids swung up (labels to the customer)
+  { const n = Math.floor((caseL - 0.1) / 0.26);
+    for (let q = 0; q < n; q++) for (const [row, out] of [[0, 1.62], [1, 1.36]] as [number, number][]) {
+      if (k.low && (q + row) % 2) continue;
+      const [lab, fld] = SL.CIGAR_LABELS[(q * 2 + row) % SL.CIGAR_LABELS.length];
+      SL.cigarBox(k, at(0.75 + q * 0.26, out), row === 0 && q % 3 !== 2, lab, fld, 0.58);
+    } }
+  // the wall racks: boxes stacked on every shelf, a few standing open at eye level
+  P.shelves(k, at(0.95, 0.33), bl * 0.62, { h: 2.4, d: 0.3, levels: 6, goods: 'boxes', fill: 0, mat: MAHOG });
+  { const n = Math.floor((bl * 0.62 - 0.1) / 0.25);
+    for (let l = 1; l < 6; l++) { const y = 0.12 + (l * (2.4 - 0.25)) / 6; for (let q = 0; q < n; q++) {
+      if (k.low && q % 2) continue;
+      const [lab, fld] = SL.CIGAR_LABELS[(q + l * 3) % SL.CIGAR_LABELS.length], open = l === 3 && q % 3 === 1, stack = open ? 1 : 1 + ((q * 7 + l) % 3);
+      for (let h = 0; h < stack; h++) SL.cigarBox(k, at(1.0 + q * 0.25, 0.29), open && h === stack - 1, lab, fld, y + h * 0.059);
+    } } }
+  // the humidor in the nose: a mahogany cabinet glazed toward the room, boxes on its shelves; a magazine rack by the door
   const tip = nose[3];
   k.box(tip[0] - 1.1, 0, tip[1] - 0.25, tip[0] - 0.5, 2.1, tip[1] + 0.25, MAHOG, { collide: true });
-  k.box(tip[0] - 1.08, 0.9, tip[1] - 0.26, tip[0] - 0.52, 1.9, tip[1] - 0.25, M.glass, { glass: true, occlude: false });
+  k.box(tip[0] - 1.08, 0.5, tip[1] + 0.25, tip[0] - 0.52, 1.95, tip[1] + 0.26, M.glass, { glass: true, occlude: false });
+  for (const y of [0.5, 0.95, 1.4]) { k.box(tip[0] - 1.06, y, tip[1] + 0.2, tip[0] - 0.54, y + 0.02, tip[1] + 0.25, MAHOG, { occlude: false }); if (!k.low) for (let q = 0; q < 2; q++) { const [lab, fld] = SL.CIGAR_LABELS[(q + y * 10) % SL.CIGAR_LABELS.length | 0]; SL.cigarBox(k, { x: tip[0] - 1.04 + q * 0.25 + 0.22, z: tip[1] + 0.22, yaw: Math.PI }, q === 1, lab, fld, y + 0.02); } }
   const rack = { x: fB[0] - 0.4, z: 0.6, yaw: Math.PI };
-  P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', mat: tint(M.steel, '#5a5a52') });
-  P.register(k, at(0.95, 1.95), 1.0);
+  P.shelves(k, rack, 1.4, { h: 1.6, d: 0.3, levels: 4, goods: 'boxes', fill: 0, mat: tint(M.steel, '#5a5a52') });
+  if (!k.low) for (let l = 0; l < 4; l++) { const y = 0.12 + (l * (1.6 - 0.25)) / 4; for (let q = 0; q < 5; q++) { const [wx, wz] = [rack.x - 0.12 - q * 0.27, rack.z - 0.2]; k.box(wx - 0.11, y, wz - 0.01, wx + 0.11, y + 0.29, wz + 0.005, tint(M.paper, ['#b02a20', '#e0d8c0', '#2a4a7a', '#d8a020', '#3a6a3a', '#7a2a5a'][(q + l * 2) % 6]), { occlude: false }); k.box(wx - 0.09, y + 0.2, wz - 0.012, wx + 0.09, y + 0.26, wz - 0.01, tint(M.paper, '#f0e8d0'), { occlude: false }); } }   // magazines, covers out
+  if (!k.low) D.paperStacks(k, rack.x - 0.7, 0.0, rack.z - 0.15, 2);   // the evening papers on the floor by the rack
+  // on the counter: the register, a table lighter and a cutter for the customers, a dish of matchbooks, packs in a dispenser
+  { const r1 = at(caseL * 0.82 + 0.7, 1.32), l1 = at(0.95, 1.55), c1 = at(1.25, 1.55);
+    k.model('cash_register', r1.x, 1.0, r1.z, fyaw + Math.PI);
+    k.model('lighter', l1.x, 1.0, l1.z, fyaw + 0.5, 1.6);
+    pbox2(k, c1, 0, 1.0, 0, 0.07, 1.06, 0.05, M.chrome);
+    if (!k.low) for (let q = 0; q < 5; q++) { const p2 = at(1.6 + q * 0.09, 1.6); pbox2(k, p2, -0.028, 1.0, -0.011, 0.028, 1.088, 0.011, tint(M.paper, ['#b02a20', '#f0e8d8', '#2a6a3a', '#d8b040', '#1a3a7a'][q]), { occlude: false }); pbox2(k, p2, -0.029, 1.06, -0.012, 0.029, 1.075, 0.012, tint(M.paper, '#f4ecd8'), { occlude: false }); }   // packs (no real brands: plain liveries)
+    SL.ashtray(k, at(2.1, 1.55).x, 1.0, at(2.1, 1.55).z); }
+  k.model('postcards', fA[0] + 0.02, 1.4, fA[1] + 1.4, Math.PI / 2);
   { const p = at(bl * 0.4, 0.04); k.artSlot('sign', p.x, 3.3, p.z, 2.6, 0.4, iv[0], iv[1], undefined, undefined, 'int.mad.prow_cigar_sign'); } { const a = k.art[k.art.length - 1]; if (a) a.text = 'UNANIMOUS CIGAR STORES'; }
   { const p = at(caseL * 0.5 + 0.7, 1.0); k.slot('clerk', p.x, 0, p.z, Math.atan2(iv[0], iv[1]), { hours: ['06:00', '23:00'] }); }
   P.pendant(k, cxm, czm, H, 0.9, 2.0); P.pendant(k, (cxm + tip[0]) / 2, (czm + tip[1]) / 2, H, 0.9, 1.6);

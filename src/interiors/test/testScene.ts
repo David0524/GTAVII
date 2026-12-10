@@ -126,6 +126,9 @@ export async function runInteriorsTest() {
       // facade across the street with a sky band, one card per window wall, 16 m out, kept below clipping (?backdrop=0 off)
       if (params.get('backdrop') !== '0') {
         const seen = new Set<string>();
+        // the blurred, overexposed day street (Grand Central, the Madison Sq slice: oversight wants no cartoon facade behind the glass
+        // until the engine's hook shows the real street); ?backdrop=card forces the old facing-facade card
+        const hazy = params.get('backdrop') !== 'card' && (!!built.shafts?.length || /^interior\.mad_/.test(String(params.get('unit'))) || params.get('backdrop') === 'hazy');
         for (const p of built.portals) {
           if (p.b !== -1) continue; const c = built.cells[p.a]; if (!c) continue;
           const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2 || Math.max(...ys) - Math.min(...ys) < 0.05 || c.box[1] < -1) continue;   /* street windows only: no card for floor openings or below-grade cells (one stood across the IND platform) */
@@ -133,7 +136,7 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: built.shafts?.length ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
       }
