@@ -717,18 +717,18 @@ async function main() {
    *  WebGL backend does not rebuild its GPU resources on a restore, so a restore still ends on the card (with the
    *  restored time noted), never a black or corrupt world. */
   let gpuDead = false, gpuLostSent = false;
+  const graphicsLostCbs: ((i: { reason?: string }) => void)[] = [];
   const graphicsLost = (reason: string) => {
     if (gpuLostSent) return; gpuDead = true;
     // a loss during boot can come before the UI exists (headless: 1.8 s): retry until it does
     let inControl = false;
     try { inControl = mode === 'onfoot' && player.active && ui.state === 'play'; void uiEvents; } catch { setTimeout(() => graphicsLost(reason), 500); return; }
     gpuLostSent = true;
-    void (inControl ? saves.autosave('graphics-lost').catch(() => null) : Promise.resolve(null)).then((meta) => {
-      const info = { reason, saved: meta ? (meta as { label?: string; slot?: string }).label ?? (meta as { slot?: string }).slot ?? 'autosave' : null };
-      loadReport.mark(`graphics-lost-card${info.saved ? ' (saved)' : ''}`);
-      (uiEvents as unknown as { emit(k: string, v: unknown): void }).emit('graphicsLost', info);
-      try { (ui as unknown as { onGraphicsLost?(i: typeof info): void }).onGraphicsLost?.(info); } catch (e) { console.warn('onGraphicsLost', e); }
-    });
+    // UI 6feac1a7 owns the rest: its host.onGraphicsLost card autosaves at once and reloads into Continue
+    const info = { reason };
+    loadReport.mark(`graphics-lost-card${inControl ? ' (in play)' : ''}`);
+    for (const cb of graphicsLostCbs) try { cb(info); } catch (e) { console.warn('onGraphicsLost', e); }
+    (uiEvents as unknown as { emit(k: string, v: unknown): void }).emit('graphicsLost', info);
   };
   view.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();   // lets the browser restore the context
@@ -1055,6 +1055,7 @@ async function main() {
       return { ok: false, text: 'Not in the game yet' };
     },
     // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
+    onGraphicsLost: (cb) => { graphicsLostCbs.push(cb); if (gpuLostSent && contextLost) cb({ reason: contextLost.reason ?? 'graphics lost' }); },
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
