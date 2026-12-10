@@ -2579,3 +2579,10 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
 - **Strand coordinates:** they run around the head's x axis, so the atan2 wrap points down into the neck. With the old around-y mapping, triangles that crossed the wrap at the back interpolated the whole circle and showed as a strip.
 - **Cost:** Low is flat. On the crowd bench (n=400, quality=low) paired runs gave identical tris (94,220 and 93,922) and a CPU median of 0.3–0.4 ms either way. On High the mid ring is +3.0k tris (+0.9% of the frame).
 - **Open:** seen from the front, the top of a grey buzz still reads as flat grey. The solid root layer plus the grazing fade of the outer layers cause it, and the old shell did the same.
+
+## Kit stripes, the guard's tie, trouser seams (board 122)
+
+- **Sleeve, shoulder and trouser-seam stripes:** the cause was the pattern anti-aliasing in `garmentMaterial`. It faded every pattern id below 4.5 toward 0.5, solid cloth (id 1) included. The pattern coordinates switch from x to z by normal.x, so on sleeves and side seams they jump across a pixel. There a solid garment took half the pattern's second colour, which is black for a solid. Now a solid fades to 0. This affected every kit garment, not just the uniform.
+- **The guard's tie:** the kit's low-frequency vertex shading divides by the slot's mean luminance. The tie's UV box is mostly atlas background, so the ratio lifted the charcoal tie up to 1.8×. Slot 5 now takes no kit shading.
+- **Polyester sheen:** it now takes the cloth's own colour (`?sheenwhite` restores the old untinted sheen).
+- **Ruled out on the way:** shadows (studio light A/B), back faces (front-side render), the bump and normal path, the kit's colour, normal and roughness maps, and vcol.
