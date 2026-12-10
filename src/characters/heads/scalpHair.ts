@@ -15,6 +15,8 @@ import type { Appearance } from '../body/appearance';
 
 const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 
+/** ?capk=: the cap's lift for near-black hair over x0.8 (measured: 3.2 took Mei-lin's blotches from 5 to 8 sRGB against the hair's 26) */
+const CAP_DARK_K = typeof location !== 'undefined' && location.search.includes('capk=') ? +new URLSearchParams(location.search).get('capk')! : 11;
 const CAP_NAPE = typeof location !== 'undefined' && location.search.includes('capnape');
 const OLD_CAP = typeof location !== 'undefined' && location.search.includes('oldcap');
 interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: number) => number; density: (w: number) => number; freq: number; clump: 0 | 2; brow: boolean }
@@ -52,7 +54,7 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
   // in its shadow colour showed through card gaps as black blotches (Mei-lin's crown: cap 5 against hair 26 sRGB median,
   // board 114). x4 for near-black hair easing to x0.8 for brown (?oldcap: x0.45)
   const hl0 = lin(app.hair.color), hlum = (hl0[0] * 0.2126 + hl0[1] * 0.7152 + hl0[2] * 0.0722) * (1 - app.hair.grey) + 0.4 * app.hair.grey;
-  const capK = OLD_CAP ? 0.45 : 0.8 + 3.2 * (1 - Math.min(1, Math.max(0, (hlum - 0.003) / 0.027)));
+  const capK = OLD_CAP ? 0.45 : 0.8 + CAP_DARK_K * (1 - Math.min(1, Math.max(0, (hlum - 0.003) / 0.027)));
   const col = cap ? hl0.map((c, i) => (c + (grey0[i] - c) * app.hair.grey) * capK) : hl0, tip = cap ? col : col.map((c) => Math.min(1, c * 1.25 + 0.02));
   const hc = lm.Head;
   const out = { P: [] as number[], N: [] as number[], UV: [] as number[], SJ: [] as number[], SW: [] as number[], CA: [] as number[], CB: [] as number[], M0: [] as number[], M1: [] as number[], I: [] as number[] };
@@ -82,7 +84,7 @@ export function scalpHairMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, app
         // band under grey hair, and showed as dark blotches through the gaps of the hair on top)
         // the cap stops above the nape: below the ears at the back it showed under the hair shell's edge as a blunt strip
         // (Odessa's white nape, board 114); the shell and the scalp carry the hairline there (?capnape to keep it)
-        const napeF = cap && !CAP_NAPE && z < hc[2] - 0.01 ? Math.min(1, Math.max(0, (y - (eyeY - 0.075)) / 0.045)) : 1;
+        const napeF = cap && !CAP_NAPE && z < hc[2] - 0.01 ? Math.min(1, Math.max(0, (y - (eyeY - 0.045)) / 0.04)) : 1;
         out.M0.push(cap ? (OLD_CAP ? 0 : 0.03) : hl, sp.density(w) * napeF, sp.freq, sp.brow ? 0.1 : app.hair.texture);
         out.M1.push(KIND.hair, 0, cap ? 0 : app.hair.grey, sp.clump);
       }
