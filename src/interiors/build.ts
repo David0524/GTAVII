@@ -6,7 +6,7 @@ import { UNIT_TELLS } from './gen/heroes/foreshadow';
 import { Kit } from './kit/Kit';
 import type { UnitRec } from './indexFormat';
 import type { BuiltInterior, MeshArrays } from './spec';
-import { bake } from './bake';
+import { bake, bakeLightmap } from './bake';
 import { makeCtx, type BuildingInfo, type GenCtx } from './gen/common';
 import { GENERATORS, genGenericShop } from './gen/registry';
 import { dressCells } from './kit/wear';
@@ -63,7 +63,10 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   // bounds
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
-  bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
+  const bst = bake(cells, k.lights, k.portals, { quality: req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
+  // Ultra: the lightmap atlas replaces the vertex bake on every planar quad (cylinders and corners keep their vertex light)
+  const lightmap = req.quality === 'ultra' ? bakeLightmap(cells, bst) : null;
+  for (const c of cells) if (c.opaque) delete c.opaque.charts;
   // door leaves get a flat ambient light (they move, so they can't be baked in place)
   for (const d of k.doors) fillLight(d.mesh, 0.35);
   for (const m of k.movers) fillLight(m.mesh, 0.8);
@@ -74,7 +77,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   return {
     id: u.id, kind: u.kind, buildingId: req.building.id,
     frame: { ox: u.ox, oy: u.y, oz: u.oz, ux: u.ux, uz: u.uz, nx: u.nx, nz: u.nz },
-    ...(k.shop ? { shop: k.shop } : {}), sunBoxes: k.sunBoxes, cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, models: k.models, stealth: k.stealth,
+    ...(k.shop ? { shop: k.shop } : {}), ...(lightmap ? { lightmap } : {}), sunBoxes: k.sunBoxes, cells, portals: k.portals, colliders: k.colliders, doors: k.doors, slots: k.slots, markers: k.markers, lights: k.lights, movers: k.movers, art: k.art, traversal: k.traversal, below: k.below, models: k.models, stealth: k.stealth,
     volume: Math.round(volume), haze: k.haze, reverb: u.kind === 'hero' ? 'hall' : KINDS[u.kind].reverb, box,
     stats: { verts, tris, genMs: +(t1 - t0).toFixed(2), bakeMs: +(t2 - t1).toFixed(2), cells: cells.length, props: cells.map((c) => k.props[c.id] ?? 0) },
     ...(req.debug ? { debug: { contacts: k.contacts, glass: k.glassContacts, records: k.records, rails: k.rails } } : {}),
@@ -85,9 +88,10 @@ function fillLight(m: MeshArrays, v: number) { for (let i = 0; i < m.light.lengt
 /** Transferable buffers of a built interior (for postMessage). */
 export function transferables(b: BuiltInterior): ArrayBuffer[] {
   const out: ArrayBuffer[] = [];
-  const add = (m: MeshArrays | null) => { if (m) out.push(m.position.buffer as ArrayBuffer, m.normal.buffer as ArrayBuffer, m.color.buffer as ArrayBuffer, m.uv.buffer as ArrayBuffer, m.pat.buffer as ArrayBuffer, m.light.buffer as ArrayBuffer, m.index.buffer as ArrayBuffer); };
+  const add = (m: MeshArrays | null) => { if (m) out.push(m.position.buffer as ArrayBuffer, m.normal.buffer as ArrayBuffer, m.color.buffer as ArrayBuffer, m.uv.buffer as ArrayBuffer, m.pat.buffer as ArrayBuffer, m.light.buffer as ArrayBuffer, m.index.buffer as ArrayBuffer); if (m?.uv2) out.push(m.uv2.buffer as ArrayBuffer); };
   for (const c of b.cells) { add(c.opaque); add(c.glass); }
   for (const d of b.doors) add(d.mesh);
   for (const m of b.movers) add(m.mesh);
+  if (b.lightmap) out.push(b.lightmap.data.buffer as ArrayBuffer);
   return out;
 }

@@ -408,7 +408,13 @@ function albedoNode() {
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean } = {}): THREE.MeshBasicNodeMaterial {
+/** The Ultra lightmap atlas of a built interior as a texture (RGBA half floats: lamp rgb, window a), for createInteriorMaterial. */
+export function lightmapTexture(lm: { w: number; h: number; data: Uint16Array }) {
+  const t = new THREE.DataTexture(lm.data, lm.w, lm.h, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
+  return t;
+}
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; lightmap?: THREE.Texture } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
@@ -417,7 +423,9 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const lampTint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.lampTint ?? new THREE.Color(1, 1, 1));
   const win = uniform(new THREE.Color(0.6, 0.62, 0.66)).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.window ?? new THREE.Color(0.6, 0.62, 0.66));
   const amb = uniform(0.02).onObjectUpdate(({ object }) => (object?.userData.interior as InteriorLook | undefined)?.ambient ?? 0.02);
-  const light = attribute('light', 'vec4');
+  // Ultra: texels of the interior's lightmap atlas where a vertex is on a chart (uv2 >= 0), its baked vertex light elsewhere
+  const lightAttr = attribute('light', 'vec4'), uv2 = o.lightmap ? attribute('uv2', 'vec2') : null;
+  const light = o.lightmap && uv2 ? select(uv2.x.greaterThanEqual(0), texture(o.lightmap, uv2), lightAttr) : lightAttr;
   const pat = attribute('pat', 'vec4');
   const albedo = albedoNode();
   // brownout flicker: a cheap per-interior shimmer when power is 'dim'

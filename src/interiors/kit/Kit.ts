@@ -54,6 +54,8 @@ export class MeshB {
     this.pat.push(m.pat, m.p ?? 0, Math.min(1, (m.wear ?? 0.35) * g.wear), m.e ?? 0);
   }
   tri(a: number, b: number, c: number) { this.idx.push(a, b, c); }
+  /** Ultra: record every planar quad as a lightmap chart (set to [] to enable) */
+  charts: number[] | null = null;
   /**
    * Tessellated parallelogram p + a*s + b*t (s,t in 0..1), facing n. UVs in metres (u along a, v along b),
    * offset by uv0. Winding is fixed so the face is front-facing from n.
@@ -65,6 +67,7 @@ export class MeshB {
     const cx = a[1] * b[2] - a[2] * b[1], cy = a[2] * b[0] - a[0] * b[2], cz = a[0] * b[1] - a[1] * b[0];
     const flip = cx * n[0] + cy * n[1] + cz * n[2] < 0;
     const v0 = this.vcount;
+    if (this.charts) this.charts.push(p[0], p[1], p[2], a[0], a[1], a[2], b[0], b[1], b[2], n[0], n[1], n[2], v0, na, nb);
     for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) {
       const s = i / na, t = j / nb;
       this.v(p[0] + a[0] * s + b[0] * t, p[1] + a[1] * s + b[1] * t, p[2] + a[2] * s + b[2] * t, n[0], n[1], n[2], uv0[0] + s * la, uv0[1] + t * lb, m, shade);
@@ -79,6 +82,7 @@ export class MeshB {
     return {
       position: new Float32Array(this.p), normal: new Float32Array(this.n), color: new Float32Array(this.c), uv: new Float32Array(this.uv),
       pat: new Float32Array(this.pat), light: new Float32Array(nv * 4), index: new Uint32Array(this.idx),
+      ...(this.charts ? { charts: this.charts } : {}),
     };
   }
 }
@@ -224,7 +228,7 @@ export class Kit {
   // ------------------------------------------------------------ cells
   cell(name: string, box: CellOut['box'], level = 0, outdoor = false): number {
     const id = this.cells.length;
-    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade;
+    const opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
     this.cells.push({ id, name, level, box, opaque, glass, outdoor });
     this.cur = id; return id;
   }
@@ -255,7 +259,7 @@ export class Kit {
    */
   variant(id: string, when: VariantWhen, fn: () => void) {
     const parent = this.cur, pc = this.cells[parent];
-    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade;
+    const vid = this.cells.length, opaque = new MeshB(), glass = new MeshB(); opaque.grade = glass.grade = this.grade; if (this.ultra) opaque.charts = [];
     this.cells.push({ id: vid, name: `variant:${id}`, level: pc.level, box: pc.box, opaque, glass, variant: { id, of: parent, when } });
     this.cur = vid; this.noCollide = true;
     try { fn(); } finally { this.cur = parent; this.noCollide = false; }

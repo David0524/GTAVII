@@ -11,6 +11,10 @@ export interface MeshArrays {
   pat: Float32Array;
   /** rgb baked lamp irradiance, a baked window (sky/street) light */
   light: Float32Array;
+  /** Ultra: lightmap atlas uv per vertex (texel centres), (-1,-1) where the vertex keeps its baked light (cylinders, corners) */
+  uv2?: Float32Array;
+  /** Ultra, worker-internal: the planar quads to chart (15 floats each: p, a, b, n, first vertex, na, nb); dropped before transfer */
+  charts?: number[];
   index: Uint32Array;
 }
 export interface CellOut {
@@ -156,6 +160,8 @@ export interface BuiltInterior {
   shop?: string;
   /** furniture boxes that shadow the window sun patches (min xyz, max xyz per box; at most 12) */
   sunBoxes?: number[];
+  /** Ultra: the baked lightmap atlas (RGBA half floats: lamp rgb, window a), sampled through MeshArrays.uv2 */
+  lightmap?: { w: number; h: number; data: Uint16Array; texel: number };
   /** debug builds only (BuildRequest.debug): prop AABBs and typed scale records for validate.ts */
   debug?: { contacts: [number, number, number, number, number, number][]; glass?: [number, number, number, number, number, number][]; records: { type: string; box: [number, number, number, number, number, number]; cell: number }[]; rails?: { a: [number, number, number]; b: [number, number, number]; cell: number }[] };
   id: string;

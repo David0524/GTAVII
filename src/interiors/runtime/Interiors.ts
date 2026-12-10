@@ -13,7 +13,7 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen } from '../spec';
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, lightmapTexture } from './material';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean }
@@ -371,9 +371,14 @@ export class Interiors {
     let modelsLoading = !!(this.opts.propModels && built.models?.length); const hold = () => modelsLoading;   // keep CPU arrays until the prop models have read the cell meshes
     const sunMat = built.cells.some((c) => c.sun) ? createSunMaterial(built.sunBoxes) : null;   // one per interior: its furniture boxes are constants
     if (sunMat) group.userData.sunMat = sunMat;
+    // Ultra: an interior with a lightmap atlas renders with its own material instance sampling it (same shader, own binding)
+    const lmTex = built.lightmap && this.opts.quality === 'ultra' ? lightmapTexture(built.lightmap) : null;
+    const mat = lmTex ? createInteriorMaterial({ texSize: 1024, ultra: true, lightmap: lmTex }) : this.mat;
+    if (lmTex) group.userData.lightmap = { tex: lmTex, mat };
+    const geomU = (m: MeshArrays) => geom(m, !!lmTex);
     const cells = built.cells.map((c) => {
       const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
-      const opaque = new THREE.Mesh(geom(c.opaque), this.mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
+      const opaque = new THREE.Mesh(geomU(c.opaque), mat); opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
       releaseOnDraw(opaque, c as unknown as { [k: string]: unknown }, 'opaque', hold);
       group.add(opaque);
       if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
@@ -384,7 +389,7 @@ export class Interiors {
     const doors: LiveDoor[] = built.doors.map((d) => {
       const obj = new THREE.Group(); obj.name = `door_${d.id}`; obj.position.set(d.hinge[0], d.hinge[1], d.hinge[2]); obj.rotation.y = d.yaw;
       const [solid, glazing] = splitDoor(d.mesh);
-      const dm = new THREE.Mesh(geom(solid), this.mat); dm.userData.interior = look; obj.add(dm);
+      const dm = new THREE.Mesh(geomU(solid), mat); dm.userData.interior = look; obj.add(dm);
       if (glazing) { const gm = new THREE.Mesh(geom(glazing), this.glass); gm.userData.interior = look; gm.renderOrder = 2; obj.add(gm); }
       group.add(obj);
       return { out: d, obj, open: 0, target: 0, collider: null, locked: d.locked };
@@ -404,6 +409,7 @@ export class Interiors {
     if (L.colliders && this.world) for (const c of L.colliders) this.world.removeCollider(c, false);
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
     (L.group.userData.sunMat as THREE.Material | undefined)?.dispose();
+    { const lm = L.group.userData.lightmap as { tex: THREE.Texture; mat: THREE.Material } | undefined; if (lm) { lm.tex.dispose(); lm.mat.dispose(); } }
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     this.object.remove(L.group);
     this.live.delete(L.id);
@@ -584,8 +590,9 @@ function releaseOnDraw(mesh: THREE.Mesh, owner: { [k: string]: unknown } | null,
   } as THREE.Object3D['onAfterRender'];
 }
 const EMPTY_F32 = new Float32Array(0), EMPTY_U32 = new Uint32Array(0);
-function geom(m: MeshArrays) {
+function geom(m: MeshArrays, uv2 = false) {
   const g = new THREE.BufferGeometry();
+  if (uv2) g.setAttribute('uv2', new THREE.BufferAttribute(m.uv2 ?? new Float32Array((m.position.length / 3) * 2).fill(-1), 2));
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
   g.setAttribute('color', new THREE.BufferAttribute(m.color, 3));
