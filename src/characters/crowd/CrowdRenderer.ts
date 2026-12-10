@@ -134,6 +134,7 @@ interface Template {
 interface AgentState { phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
+  /** the LOD its near Character was requested at */ nearLod?: number;
   /** per-frame caches (sim's crowd profile: setAgents did all of this every frame): the wanted template, the clip for a
    *  (state, speed band, carry, hold, template) key, and the instance colours for the current template */
   want?: number; kOk?: boolean; kState?: string; kBand?: number; kCarry?: string | null; kHold?: string | null; kTpl?: number; colTpl?: number; col?: Float32Array; frame?: number }
@@ -155,6 +156,9 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
   { kind: 'general', share: 0.74 },
 ];
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
+/** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most OCC_LOD0_MAX at once (?occlod0max=, 0 = off) */
+const qn = (k: string, d: number) => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null; return v !== null ? +v : d; };
+const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', 6);
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
 const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) ? 'worker' : 'general');
 
@@ -214,7 +218,7 @@ export class CrowdRenderer {
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
     this.kits = !!opts.kits;
@@ -443,9 +447,18 @@ export class CrowdRenderer {
     let seed = hash2(a.variant, 0xc0ffee), sig = CrowdRenderer.outfitSig(seed, a.archetype);
     for (let k = 1; k < 6 && sig && taken.has(sig); k++) { seed = hash2(a.variant, 0xc0ffee + k * 7919); sig = CrowdRenderer.outfitSig(seed, a.archetype); }
     st.outfitSig = sig;
+    // interior occupants close to the camera build at LOD 0: rooms are seen at 1-4 m, where LOD 1's coarse garments read
+    // as faceted shells (oversight on board 115). Within OCC_LOD0_R of the camera and at most OCC_LOD0_MAX at a time
+    let lod = this.nearLod;
+    if (a.archetype?.includes('occupant.') && this.nearLod > 0 && OCC_LOD0_MAX > 0) {
+      const d = Math.hypot(a.x - this.cp.x, a.z - this.cp.z);
+      let n0 = 0; for (const s of this.agents.values()) if ((s.near || s.pending) && s.nearLod === 0) n0++;
+      if (d < OCC_LOD0_R && n0 < OCC_LOD0_MAX) lod = 0;
+    }
+    st.nearLod = lod; this.stats.nearLod0 = [...this.agents.values()].filter((s) => (s.near || s.pending) && s.nearLod === 0).length + (lod === 0 ? 1 : 0);
     const post = (head: HeadAsset | null) => {
       st.head = head;
-      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod: this.nearLod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
+      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>();
@@ -472,7 +485,7 @@ export class CrowdRenderer {
     st.pending = false;
     const head = m.head && st.head ? st.head : null;
     const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
-    const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
+    const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
     ch.setGround(this.getGround());
     st.near = ch;
     this.object.add(ch.object);
