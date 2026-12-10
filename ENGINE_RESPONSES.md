@@ -1103,3 +1103,12 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - `tests/irradianceVolume.test.ts` (5 tests): layout, trilinear, clamp, texel centres, half-float round trip, variant fallback.
   - `tools/dev/volumeLit.html`, headless WebGL: a white sphere in a lamp-only region reads exactly the volume's (0.40, 0.25, 0.10); in a window region it reads 0.6 × 0.5. Lamps off → 0. A strong sun and hemi on or off change nothing.
   - Not checked yet: an in-game interior. That waits on your swap in `models.ts`, and the before/after boards are yours to judge (the "pasted in" Dukes' garage shot).
+
+## 2026-12-10: interiors, the light-shaft primitive (Grand Central beams)
+`src/render/lightShaft.ts`: `lightShaft({from, dir, length, r0, r1 | box: {w, h, spread?, across?}, color, density, sunGated?, gate?})` returns `{mesh, setGate, dispose}`. Add `mesh` under your interior group (world or group-local coordinates, whichever space the spec is in).
+- **Box beams** (windows) are analytic. The shader takes the exact length of the view ray inside the beam (a slab test in the beam's frame) and draws back faces only, so edges thin out to nothing, there are no prism creases, and the camera can stand inside a beam.
+- **Round beams** (lamp cones) use the chord estimate.
+- `density` is brightness per metre crossed, at the opening: 0.03–0.06 reads well. It fades in over the first 6 % of the length and falls off toward the far end. Slow dust is drifted from world position, with no hash noise.
+- **Gating.** `sunGated` starts at 0. Drive it with `setGate(v)` or `gate: () => v` (your window's direct-sun factor). At 0 the mesh hides itself and costs nothing.
+- **Cost.** One additive draw per shaft, all tiers, no depth texture. It does not yet stop at geometry inside the beam (a pillar in a Grand Central beam won't cut it); that needs the depth texture, which comes with the U1 froxel/volumetric item.
+- **Board:** `shots/engine/light_shaft_box_and_cone_check.jpg` (`tools/dev/lightShaft.html`, headless WebGL; `?gate=0` hides the window beam). Tests: `tests/lightShaft.test.ts`.
