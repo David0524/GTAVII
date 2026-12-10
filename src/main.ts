@@ -51,7 +51,7 @@ import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
-import { warmClasses, warmProviders, registerWarmup } from './render/warmup';
+import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality } from './engine/AutoQuality';
@@ -262,6 +262,9 @@ async function main() {
     // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
     try { setVehicleEnvironment(vehicleEnvironmentTexture(renderer)); } catch (e) { console.warn('[vehicles] reflection env', e); }
     if (quality.name === 'high' || quality.name === 'ultra') carLights = new CarLightPool(scene, quality.name, false);
+    // vehicles e2f369a4 (PERF request 1): one of each car program; registered late, so the next warm pass runs it alone
+    const vw = (vf as unknown as { warmup?(g: THREE.Group, o: { scene: THREE.Scene; shadows: boolean }): () => void }).warmup;
+    if (vw) registerWarmup('vehicles', (g) => vw.call(vf, g, { scene, shadows: false }));
   });
   // ---------------------------------------------------------------- audio (wiring step 7); ?sound=0 leaves it out (?audio= is the audio test scene)
   const audioGlue = params.get('sound') === '0' ? null : createAudio({ quality: quality.name, streets, sim });
@@ -343,16 +346,28 @@ async function main() {
   let leadCompiled = false, charsFailed = false;
   /** oversight 2026-12-10: the red stand-in capsule was on screen 30 s into M1 on a slow device. UI holds the new game
    *  under its period card until this says the lead's real body and the cast are in (UI polls; 20 s ceiling there). */
+  // oversight 2026-12-10 (346 s new game → play on 403194aa): the card waits for the LEAD truly drawn and the opening's
+  // cast sheets, never the street crowd (it fades in after the opening starts). Each condition's first-true time is a
+  // load mark (castReady:*), and while the card is held a line every 5 s names what is still false.
+  let castPollT0 = 0, castLogT = 0;
+  const castSeen = new Set<string>();
+  const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
   const castReady = () => {
-    const lead = !!chars && !(body instanceof StandInBody) && leadCompiled;
-    if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
-    // the street crowd (characters 29652644): every ped family has a baked template, and the near ring is built.
-    // Without it the crowd draws nothing for a few seconds after the reveal (sim's empty W 22nd frame). No crowd: no wait.
+    const built = !!chars && !(body instanceof StandInBody), lead = built && leadCompiled;
+    castMark('factory', !!chars); castMark('lead-built', built); castMark('lead-drawn', lead); castMark('cast-heads', castHeads);
     const cr = (crowd as unknown as { readiness?(): { street: boolean; nearPending: number } } | null)?.readiness?.();
-    const street = !crowd || !cr || (cr.street && cr.nearPending === 0);
-    const ready = lead && castHeads && street;
+    castMark('crowd', !crowd || !cr || (cr.street && cr.nearPending === 0));   // logged only: the crowd does not hold the card
+    if (charsFailed) return { ready: true, progress: 1, failed: true };   // never hold the card on a factory that will not come
+    const ready = lead && castHeads;
+    const now = performance.now();
+    if (!castPollT0) castPollT0 = now;
+    if (ready) castMark('ready', true);
+    else if (now - castLogT > 5000) {
+      castLogT = now;
+      console.info(`[castReady] held ${((now - castPollT0) / 1000).toFixed(1)} s: factory ${!!chars} lead-built ${built} lead-drawn ${lead} cast-heads ${castHeads} crowd ${cr ? JSON.stringify(cr) : 'n/a'}`);
+    }
     const marks = new Set(loadReport.marks.map(([n]) => n));
-    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0) + (street ? 0.1 : 0);
+    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0);
     return { ready, progress: Math.min(1, progress) };
   };
   let standInSeen = false;
@@ -806,13 +821,14 @@ async function main() {
   let benchPanel = false;
   let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
-  const startWarm = (tag: string) => {
-    warmPending = true;
+  const startWarm = (tag: string, only?: Set<string>) => {
+    warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     const g = new THREE.Group(); g.name = 'warmup'; g.position.set(camera.position.x, -400, camera.position.z); scene.add(g);
-    const ps = [...warmProviders.entries()].map(([id, fn]) => Promise.resolve().then(() => fn(g)).catch((e) => { console.warn('warm provider', id, e); }));
+    const ps = [...warmProviders.entries()].filter(([id]) => !pick || pick.has(id)).map(([id, fn]) => Promise.resolve().then(() => fn(g)).catch((e) => { console.warn('warm provider', id, e); }));
     const cap = new Promise<undefined>((r) => setTimeout(() => r(undefined), 6000));
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
-      warm = { set: warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); } };
+      // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
+      warm = { set: pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene), frames: 2, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); } };
       warmPending = false;
     });
   };
@@ -828,6 +844,10 @@ async function main() {
   const uiEvents = new Emitter<UiEvents>();
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
     'char.teddy_arce': { colour: '#c79a3c', tagline: 'Night desk, Hotel Corwin' }, 'char.delphine_moore': { colour: '#b2302a', tagline: 'Eighth Avenue' }, 'char.nick_varelas': { colour: '#2e4a6b', tagline: 'Varelas & Co., furs' },
+  };
+  const restLine = (why: string) => {
+    const r = (gp?.g as unknown as { restRefusal?(): { line: string; untilS: number | null } | null } | undefined)?.restRefusal?.();
+    return r?.line ? (r.untilS ? `${r.line} Give it a few minutes.` : r.line) : CANT_REST[why] ?? 'Not now';
   };
   const placeAt = () => { const p = player.pos; player.active = false; orbit.snap(p, player.heading); mode = 'onfoot'; }; // feet: characters e1bae97d resets foot locks on a root jump
   let cineActors: ReturnType<typeof charactersActors> | null = null;
@@ -964,7 +984,7 @@ async function main() {
       // beds and waits (gameplay request 24): gameplay's rules, run under a fade; its skip reaches the world clock (bindSkips)
       if ((a.kind === 'sleep' || a.kind === 'wait') && gp) {
         const G = gp.g, why = G.canSleep();
-        if (why && (a.kind === 'sleep' || why !== 'notHome')) return { ok: false, text: CANT_REST[why] ?? 'Not now' };
+        if (why && (a.kind === 'sleep' || why !== 'notHome')) return { ok: false, text: restLine(why) };
         if (restBusy) return { ok: false, text: 'Not now' };
         const until = a.until, hours = hoursUntil(worldClock.minutes, until);
         restBusy = true; elevPrompt = null;
@@ -976,10 +996,11 @@ async function main() {
       }
       return { ok: false, text: 'Not in the game yet' };
     },
+    // gameplay 1ae804a9 (request 30, never a silent no): the bed's reason in the world's words, and when it will pass
     sleepInfo: () => {
       const why = gp?.g.canSleep() ?? null, bed = restSpot?.kind === 'bed';
       const can = !why || (!bed && why === 'notHome');
-      return { canSleep: can, reason: can ? undefined : CANT_REST[why!], bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: worldClock.nextPinnedDate };
+      return { canSleep: can, reason: can ? undefined : restLine(why!), bed, restQuality: gp?.g.clock.clock.heatwave ? 'poor' : 'good', nextPinnedDate: worldClock.nextPinnedDate };
     },
     on: (k, cb) => uiEvents.on(k, cb),
     camera: director, scene,
@@ -1280,6 +1301,7 @@ async function main() {
     prof.mark('input+ui');
     // second warm pass on arrival (behind the UI veil): classes that stream in after the title (crowd, cast, traffic)
     if (!warmedArrival && (ui.state === 'cutscene' || ui.state === 'play') && !warm && !warmPending) { warmedArrival = true; startWarm('arrival'); }
+    else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing

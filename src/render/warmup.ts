@@ -52,4 +52,9 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(): void; res
  */
 export type WarmProvider = (group: THREE.Group) => (() => void) | void | Promise<(() => void) | void>;
 export const warmProviders = new Map<string, WarmProvider>();
-export function registerWarmup(id: string, provider: WarmProvider) { warmProviders.set(id, provider); }
+/** providers registered after a warm pass already ran (vehicles waits on afterTitle and its factory): the next pass
+ *  runs only these, so a late provider still gets warmed (vehicles e2f369a4) */
+export const lateWarmProviders = new Set<string>();
+let warmRan = false;
+export function warmPassStarted() { warmRan = true; lateWarmProviders.clear(); }
+export function registerWarmup(id: string, provider: WarmProvider) { warmProviders.set(id, provider); if (warmRan) lateWarmProviders.add(id); }
