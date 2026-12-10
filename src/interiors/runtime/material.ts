@@ -14,6 +14,7 @@ import {
   positionLocal, Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
+  mrt,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -517,6 +518,10 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const filmCol = film(vec2(uvF.x.div(max(pat.y, float(0.1))), uvF.y.div(max(pat.y, float(0.1)).mul(0.42))), time).mul(pat.w);
   const pid = floor(pat.x.add(0.5));
   mat.colorNode = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
+  // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Ignored when no MRT pass is set
+  { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
+    mat.mrtNode = mrt({ metalrough: vec2(0, rough) }); }
   mat.side = THREE.FrontSide;
   return mat;
 }
@@ -648,6 +653,8 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol)))))))));
   mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
+  mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
   void vec4; void min;
   return mat;
 }

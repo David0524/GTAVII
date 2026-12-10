@@ -483,7 +483,11 @@ export class Interiors {
         group.updateMatrixWorld(true);
         if (lp && this.live.get(id)?.group === group) {
           const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
-          meshes.forEach((m, i) => { const v = vol(i); if (v && withModels.has(built.cells[i].id)) disp.push(lp(m, v)); });
+          // a cell with models but no irradiance volume (Low, or none baked) gets a flat warm one from its box, so its props are
+          // still lit only by the room (engine 10 Dec: they fell back to the outdoor lights and read hot pink)
+          const flat = (c: CellOut) => { const [x0, y0, z0, x1, y1, z1] = c.box, d = new Float32Array(8 * 4); for (let q = 0; q < 8; q++) d.set([0.42, 0.38, 0.32, 1], q * 4);
+            return { origin: [x0, y0, z0] as [number, number, number], cell: Math.max(x1 - x0, y1 - y0, z1 - z0, 0.5), dims: [2, 2, 2] as [number, number, number], data: d }; };
+          meshes.forEach((m, i) => { if (!withModels.has(built.cells[i].id)) return; const v = vol(i) ?? flat(built.cells[i]); disp.push(lp(m, v)); });
           group.userData.lightPropsDispose = disp;
         }
       }).finally(() => { modelsLoading = false; });
