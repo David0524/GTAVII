@@ -357,3 +357,33 @@ for k, (hd, txt) in enumerate([
     ('vs GTA VI (primary), GTA V, RDR2', 'GTA marks a shop on the map and puts its prompt at the door; inside, a list with the thing big beside it and the price. RDR2\'s catalogue and counter menus name the keeper and say what you can\'t afford. Ours: the prompt at the door, the keeper\'s line, the thing, the price, "Short $46". A street cart is GTA\'s hot-dog stand, but with a menu. Open: the door is the street corner (14 m reach) until interiors place real shop doors; M1 restarts near its giver and leaves Mayhew walking after a fail (gameplay).')]):
     x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
 out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_16.jpg'); page.save(out, quality=82); print(out)
+
+# ---- page 17: the 1974 phone in the real game, 1080p | iPhone (tools/ui/phoneReal.ts --tag real)
+P17 = [('0_hud', 'The HUD over the street as M1 hands over: the minimap, the caption, the place card (the period-graphic check below)'),
+       ('1_booth_prompt', 'A real payphone (one of gameplay\'s 177 booths): "Phone 10¢" on the key prompt; on iPhone the context button'),
+       ('2_dial', 'The press: the dial. Call in on Teddy\'s channel first (Corwin desk, 2 waiting), then the three numbers in his book'),
+       ('4_slip_desk', 'Calling in: the dime, ringing, then Manny\'s pink pad read back, MR. ARCE, 1 of 2'),
+       ('5_contact', 'A name in the book: what a call does (gameplay\'s directory, narrative\'s phone.json)'),
+       ('6_call', 'The call: answered, or "It rings out. Nobody\'s home. The dime drops back." (the dime refunded, gameplay 84416267)'),
+       ('7_wanted', 'With the police on the lead: "Not now." and only Hang up (on iPhone the dial met the police meter; narrowed after this capture)'),
+       ('8_under_door', 'The note under Teddy\'s door (gameplay pickUpSlips): the torn scrap, no form, no name')]
+rowh = hh + 52
+page = Image.new('RGB', (W, 140 + len(P17) * rowh + 520), (18, 18, 18)); d = ImageDraw.Draw(page)
+d.text((pad, 30), 'The 1974 phone in the real game: 1080p | iPhone', font=f_h, fill=(240, 240, 240))
+d.text((pad, 74), 'WebGL2, built locally, engine 1e689fcb (narrative\'s phone.json) + UI 835bba7e. M1 ended, two of Manny\'s slips through gameplay\'s slip box, a real booth.', font=f_s, fill=(160, 160, 160))
+d.text((pad, 104), '1080p', font=f_l, fill=(240, 194, 58)); d.text((pad * 2 + cw, 104), 'iPhone landscape', font=f_l, fill=(240, 194, 58))
+for k, (n, label) in enumerate(P17):
+    y = 140 + k * rowh
+    for j, sz in enumerate(('hd', 'phone')):
+        f = os.path.join(root, 'shots/phone', f'real_{sz}_{n}.png')
+        if not os.path.exists(f): continue
+        im = Image.open(f).convert('RGB'); im = im.resize((cw, int(im.height * cw / im.width)))
+        page.paste(im.crop((0, 0, cw, min(hh, im.height))), (pad + j * (cw + pad), y))
+    d.text((pad, y + hh + 10), label, font=f_l, fill=(240, 194, 58))
+y1 = 140 + len(P17) * rowh + 10
+for k, (hd, txt) in enumerate([
+    ('What the real game showed', 'Gameplay\'s phone on narrative\'s phone.json works through the booth: the prompt, the dial, calling in, the slips read back, a call, wanted, the note under the door. Found on the way: phone.json wasn\'t in engine\'s head (merged, 1e689fcb); a raw id for Carl ("char.carl_mayhew"; gameplay 0eb92dfd, pending a merge); the slip said MR. TEDDY (now MR. ARCE); on iPhone the touch context button was gone for every gameplay verb since d28276d5 (a recursion in the engine-first context; fixed ca3ca883), and before that a parked car beat the phone to the one button (7bafbf3b).'),
+    ('vs GTA VI (primary), GTA V, RDR2', 'GTA\'s phone is a handset in the corner with contacts and texts; RDR2 has none, and sends telegrams and letters you pick up in town. 1974 New York sits between them, so ours is RDR2\'s logic with GTA\'s speed: a booth on most corners, the book you\'ve written in, a dime, and the paper waiting for you at the lead\'s channel. Same restraint as the HUD: a small black card at the booth, the world live, subtitles clear; the slips are the only full-screen moment, and they are paper.'),
+    ('The HUD over a near-photographic street', 'The caption (white with an outline, the speaker in his color) and the place card ("Madison Square / E 23rd St & 5th Ave", heavy Franklin over a light street line) read as designed: Franklin Gothic was New York\'s 1970s tabloid and signage face, and the hierarchy is a newspaper\'s, not a web page\'s. The minimap reads least period: a rounded rectangle with saturated green and blue bars is generic game UI over this image. Next pass: square corners and a thin printed-map keyline, the bars in muted ink tones (a faded green and slate), and the north tag as a map compass. Kept small and quiet, so the picture stays the subject.')]):
+    x = pad + k * (c3 + pad); d.text((x, y1), hd, font=f_l, fill=(240, 194, 58)); wrap(d, x, y1 + 34, txt, f_n, 72, (215, 215, 215))
+out = os.path.join(root, 'docs/research/ui_audit', 'gta_audit_17.jpg'); page.save(out, quality=82); print(out)

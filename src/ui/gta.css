@@ -837,3 +837,5 @@ body.touch .u-booth .bd-row, body.touch .u-booth .bd-call, body.touch .u-booth .
 .t74-veil .vl-rule { display: block; width: max(120px, 12vw); height: 2px; background: rgba(233,226,208,.14); margin-top: 10px; overflow: hidden; }
 .t74-veil .vl-rule i { display: block; height: 100%; background: var(--gta-yellow, #f2c94c); transform: scaleX(.04); transform-origin: left; transition: transform .4s ease-out; }
 .u-booth .bd-none { margin: 4px 16px 8px; color: rgba(255,255,255,.6); font-style: italic; }
+/* board 17: on a phone the dial ends before the police meter top right (they met at "$63.90 Searching") */
+body.touch .u-booth .bd-card { width: min(440px, 52vw) !important; }
