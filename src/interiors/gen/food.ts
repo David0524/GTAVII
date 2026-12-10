@@ -57,16 +57,49 @@ function counterRun(c: GenCtx, s: ShopShell, side: 'x0' | 'x1', zStart: number, 
     // coffee urns, pie case, milkshake mixer, toaster; menu board on the wall above
     let a = along0 + 0.3;
     const place = (fn: (f: Frame) => void, w: number) => { if (a + w > along0 + len - 0.2) return; fn(wallFrame(s, side, a, backD - 0.05)); a += w + r.range(0.1, 0.4); };
-    place((f) => { for (const ox of [0.18, 0.55]) P.pcyl(k, f, ox, topY, 0.3, 0.16, 0.55, M.chrome, 12); }, 0.8);
+    // v5 (oversight 10 Dec: "the griddle wall is grey boxes"): simple but proper equipment, steel and grease
+    const ST = tint(M.steel, '#9a9a94'), CH = M.chrome, BLK = tint(M.black, '#1a1816'), GREASE = tint(M.paper, '#8a7240', { wear: 0.9 });
+    place((f) => {   // twin coffee urn: tapered bodies on a base, domed lids, gauge glasses, spigots over drip trays
+      P.pbox(k, f, 0.0, topY, 0.12, 0.75, topY + 0.06, 0.5, ST);
+      for (const ox of [0.18, 0.57]) {
+        P.pcyl(k, f, ox, topY + 0.06, 0.3, 0.15, 0.48, CH, 16, { r1: 0.14 }); P.pcyl(k, f, ox, topY + 0.54, 0.3, 0.14, 0.06, CH, 16, { r1: 0.07 }); P.pcyl(k, f, ox, topY + 0.6, 0.3, 0.025, 0.04, BLK, 8);
+        P.pcyl(k, f, ox + 0.1, topY + 0.12, 0.17, 0.008, 0.36, tint(M.glass, '#8a6a3a'), 6, { glass: true });   // gauge glass, coffee in it
+        P.pbox(k, f, ox - 0.02, topY + 0.14, 0.12, ox + 0.02, topY + 0.18, 0.16, BLK); P.pcyl(k, f, ox, topY + 0.1, 0.11, 0.01, 0.04, CH, 6);   // spigot
+        P.pbox(k, f, ox - 0.07, topY + 0.06, 0.05, ox + 0.07, topY + 0.075, 0.15, ST);   // drip tray
+      }
+    }, 0.8);
     place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.5, 0.55, M.glass, { glass: true }); for (const y of [0.05, 0.27]) for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.15 + q * 0.3, topY + y, 0.3, 0.12, 0.05, tint(M.paper, r.pick(['#c99a5a', '#b04a3a', '#e0c9a0'])), 10); }, 0.9);
-    place((f) => { P.pbox(k, f, 0, topY, 0.15, 0.3, topY + 0.45, 0.45, M.chrome); for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.05 + q * 0.1, topY + 0.15, 0.08, 0.035, 0.18, M.steel, 6); }, 0.3);
-    place((f) => { P.pbox(k, f, 0, topY, 0.15, 0.35, topY + 0.2, 0.4, M.chrome); }, 0.35);
-    place((f) => { P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.04, 0.55, M.black); P.pbox(k, f, 0, topY + 0.04, 0.05, 0.9, topY + 0.06, 0.55, M.steel); grillAt.set(s, P.toWorld(f, 0.45, 0.3)); }, 0.9);   // the griddle (dinerDress puts its grease here)
+    place((f) => {   // three-spindle milkshake mixer: green enamel column, motor heads, steel cups on the rests
+      P.pbox(k, f, 0.02, topY, 0.3, 0.28, topY + 0.05, 0.45, tint(M.enamelGreen, '#4a7a5a'));
+      P.pbox(k, f, 0.11, topY + 0.05, 0.36, 0.19, topY + 0.42, 0.44, tint(M.enamelGreen, '#4a7a5a'));
+      P.pbox(k, f, 0.0, topY + 0.42, 0.18, 0.3, topY + 0.5, 0.44, tint(M.enamelGreen, '#3e6a4c'));
+      for (let q = 0; q < 3; q++) { const ox = 0.05 + q * 0.1; P.pcyl(k, f, ox, topY + 0.46, 0.22, 0.03, 0.06, CH, 10); P.pcyl(k, f, ox, topY + 0.22, 0.22, 0.004, 0.24, CH, 5); P.pcyl(k, f, ox, topY + 0.06, 0.22, 0.04, 0.18, ST, 12, { r1: 0.045, top: false }); }
+    }, 0.3);
+    place((f) => {   // a two-slice chrome toaster: rounded body, the slots, the levers, the crumb tray
+      P.pbox(k, f, 0.03, topY, 0.15, 0.32, topY + 0.02, 0.4, BLK); P.pbox(k, f, 0.04, topY + 0.02, 0.17, 0.31, topY + 0.2, 0.38, CH);
+      for (const oz of [0.22, 0.31]) P.pbox(k, f, 0.08, topY + 0.2, oz, 0.27, topY + 0.201, oz + 0.03, BLK);
+      P.pbox(k, f, 0.31, topY + 0.13, 0.25, 0.33, topY + 0.15, 0.3, BLK);
+    }, 0.35);
+    place((f) => {   // the flat-top griddle: steel body, knobs, a thick dark plate with burnt deposits, grease trough, backsplash, spatula
+      P.pbox(k, f, 0, topY, 0.05, 0.9, topY + 0.16, 0.55, ST);
+      for (let q = 0; q < 3; q++) P.pcyl(k, f, 0.18 + q * 0.27, topY + 0.07, 0.04, 0.022, 0.02, BLK, 10);   // control knobs (on the front)
+      P.pbox(k, f, 0.02, topY + 0.16, 0.08, 0.88, topY + 0.19, 0.53, tint(M.steel, '#2e2c2a', { wear: 0.8 }));   // the plate, seasoned black
+      for (let q = 0; q < 6; q++) P.pbox(k, f, 0.08 + ((q * 0.37) % 0.7), topY + 0.1905, 0.12 + ((q * 0.53) % 0.33), 0.14 + ((q * 0.37) % 0.7), topY + 0.191, 0.17 + ((q * 0.53) % 0.33), tint(M.black, '#0e0c0a'), { occlude: false });   // burnt deposits
+      P.pbox(k, f, 0.02, topY + 0.14, 0.04, 0.88, topY + 0.18, 0.08, ST); P.pbox(k, f, 0.04, topY + 0.155, 0.045, 0.86, topY + 0.165, 0.075, GREASE, { occlude: false });   // grease trough
+      P.pbox(k, f, 0, topY + 0.19, 0.53, 0.9, topY + 0.45, 0.55, ST);   // backsplash
+      for (const ox of [0.0, 0.88]) P.pbox(k, f, ox, topY + 0.19, 0.08, ox + 0.02, topY + 0.3, 0.55, ST);   // side guards
+      P.pbox(k, f, 0.6, topY + 0.192, 0.2, 0.7, topY + 0.196, 0.3, ST); P.pbox(k, f, 0.64, topY + 0.196, 0.3, 0.66, topY + 0.205, 0.46, tint(M.woodDark, '#3a2618'));   // the spatula
+      grillAt.set(s, P.toWorld(f, 0.45, 0.3));
+    }, 0.9);   // dinerDress puts its grease over it
     // menu board with changeable letters
     const mf = wallFrame(s, side, along0 + len * 0.15, 0.04);
-    { const [ax, az] = P.toWorld(mf, len * 0.35, -0.01); k.artSlot('menu', ax, 2.1, az, len * 0.7, 0.7, side === 'x1' ? -1 : 1, 0); }
-    P.pbox(k, mf, 0, 1.75, 0, len * 0.7, 2.45, 0.04, M.black, { occlude: false });
-    P.pbox(k, mf, 0.05, 1.8, -0.005, len * 0.7 - 0.05, 2.4, 0, tint(M.newsprint, '#2a2622', { p: 2 }), { occlude: false });
+    // v5 (oversight 10 Dec: "title plus blank stripes"): two framed felt letter boards, BREAKFAST and LUNCH, real 1974 copy and
+    // prices in white plastic letters (art ids int.diner_menu_breakfast / _lunch, exact text in artText.ts)
+    { const bw = Math.min(1.6, (len * 0.7 - 0.2) / 2), bh = 0.9, y0m = 1.6;
+      ['int.diner_menu_lunch', 'int.diner_menu_breakfast'].forEach((id, q) => { /* the frame's 'along' runs right-to-left for a viewer facing either side wall: lunch first puts BREAKFAST on the left */ const a0 = q * (bw + 0.2);
+        P.pbox(k, mf, a0 - 0.04, y0m - 0.04, -0.005, a0 + bw + 0.04, y0m + bh + 0.04, 0.04, tint(M.chrome, '#a8a49a'), { occlude: false });   // aluminium frame
+        P.pbox(k, mf, a0, y0m, -0.01, a0 + bw, y0m + bh, -0.005, tint(M.black, '#141412'), { occlude: false });
+        const [ax, az] = P.toWorld(mf, a0 + bw / 2, -0.012); k.artSlot('menu', ax, y0m + bh / 2, az, bw, bh, side === 'x1' ? -1 : 1, 0, undefined, undefined, id); }); }
     // shelf of cups above the back bar
     const sf = wallFrame(s, side, along0 + 0.2, 0.3);
     P.pbox(k, sf, 0, 1.45, 0, len - 0.4, 1.48, 0.3, M.steel, { occlude: false });

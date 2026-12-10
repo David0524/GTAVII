@@ -345,6 +345,9 @@ export class Interiors {
       this.workers[k].postMessage(msg);
     }
   }
+  /** The Ultra interior material (one for every interior; lightmap layer per object), for engine to precompile at startup
+   *  (renderer.compileAsync on a stand-in mesh with position/normal/color/uv/pat/light/uv2). Null below Ultra or on phones. */
+  ultraInteriorMaterial(): THREE.Material | null { return this.ultra ? this.mat : null; }
   /** Build any unit on the worker pool (gallery and tools: the main thread never runs the generator or the bake). */
   buildAsync(b: BuildingIdx, u: UnitRec, quality: Quality = this.opts.quality, extra: { cond?: number; debug?: boolean } = {}): Promise<BuiltInterior> {
     return new Promise((resolve, reject) => {
