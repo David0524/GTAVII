@@ -89,3 +89,31 @@ On High the card waits a long time in SwiftShader. lead-drawn → ready is 166�
 - **High render-submit rise (from 5067736e) at the same draw count:** waits for the user's real-GPU `?bench=1` run.
 - **Retention:** 5294 RenderObjects of objects removed from the scene hold 55.6 MB of geometry: vehicles ~40 MB, engine chunk meshes 6.6 MB, characters 1.8 MB.
 - **Sim pool 650 (High):** long tasks in drive and crowd.
+
+## Follow-up: High memory by owner, and a local merge with vehicles 3e3c5303 and characters bd53577b
+
+**High live after GC on 1df99393: 1123–1157 MB.** Snapshot in `runs/1df99393-high-heap/heap.md`. Owners:
+
+- **Vehicles, about 200 MB:**
+  - damage morph attributes: 73 MB;
+  - 7336 RenderObjects of cars removed from the scene (including Shadow Map variants): 94 MB of geometry;
+  - a suspended `cavitySteps` / `blur3` generator (`src/vehicles/gen/cavity.ts:32/80`) holding two 24.7 MB grids: 49 MB.
+- **Characters, about 140 MB:**
+  - `hairNear` (LOD 0 strand hair, High only): 74.4 MB;
+  - KTX2 `CompressedTexture.mipmaps` CPU copies under the c/n/r map objects: about 29 MB;
+  - BodyModel 6.6, AnimLibrary 7.1, HeadLibrary 1.2, crowd 4.7 MB.
+- **Engine, about 58 MB:** Rapier WASM memory 31, Physics 10, world chunks 11, World and Storefronts 5.
+- **Sim:** 18 MB.
+- **Unresolved native typed-array chains:** about 212 MB.
+
+**Local merge** of engine 1df99393 with vehicles 3e3c5303 (dispose-on-despawn, refcounted morphs) and characters bd53577b (crowd warm flags). Unpushed; the conflicts were only in PauseMenu and the licences.
+
+| | 1df99393 | merge |
+|---|---|---|
+| High live after GC | 1123–1157 MB | **894 MB** (budget ≤ 1000) |
+| High play-phase heap peak | 1231–1498 MB | **735–1024 MB** (budget ≤ 1350) |
+| Low live after GC | 528.7 MB | **335.6 MB** |
+| Low detached RenderObjects | 5294 RO / 55.6 MB | **804 RO / 7.7 MB** |
+| High car-enter links / hitches | 5 / 3 | **2 / 2** |
+| High opening: links after `ui:cutscene`, worst frame | 0 ms, 344 ms | **0 ms, 336 ms** |
+| crowd/Mesh links after the card lifts | 0 ms | **0 ms** |
