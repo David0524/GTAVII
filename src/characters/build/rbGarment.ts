@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
@@ -112,7 +112,10 @@ export function garmentMaterial(g: GarmentAsset) {
       const hx = dFdx(wv).add(foldK.mul(dFdx(ringC))).mul(0.0009), hy = dFdy(wv).add(foldK.mul(dFdy(ringC))).mul(0.0009);
       const r1 = cross(dpy, base), r2 = cross(base, dpx), det = dot(dpx, r1);
       const grad = sign(det).mul(r1.mul(hx).add(r2.mul(hy)));
-      mm.normalNode = normalize(abs(det).mul(base).sub(grad));
+      // thin cloth lit from both sides alike: a back face (the inside, seen at a strap's or a hem's edge) took the flipped
+      // normal, facing the body, and read as a grey inner face along the edge (Odessa's strap, board 113). The outer
+      // normal on both faces, as thin-shell cloth in games is shaded (?clothback0)
+      mm.normalNode = mh && !(typeof location !== 'undefined' && location.search.includes('clothback0')) ? normalize(abs(det).mul(base).sub(grad)).mul(faceDirection) : normalize(abs(det).mul(base).sub(grad));
       const folds = cr.x.mul(pow(ring, float(3))).mul(mask).mul(foldOk);
       const rf = float(1).sub(sel(5).mul(0.45)).sub(sel(3).mul(0.12)).sub(sel(1).mul(0.08));
       mm.roughnessNode = (g.maps.r ? texture(g.maps.r, uvNode()).g : float(0.85)).mul(rf).clamp(0.25, 1);
