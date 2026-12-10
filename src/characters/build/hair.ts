@@ -124,7 +124,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const up = (k: number) => Math.min(1, Math.max(0, (P[k * 3 + 1] - eyeY) / (ff.headRadius * 1.2)));
     const side = (k: number) => Math.min(1, Math.abs(P[k * 3] - hc[0]) / (ff.headRadius * 0.85));
     const rec = app.hair.recession;
-    const hatLine = hat && hat.kind !== 'pillbox' ? ff.browY + 0.03 * s : Infinity;
+    const hatLine = hat && hat.kind !== 'pillbox' && hat.kind !== 'bellhopCap' ? ff.browY + 0.03 * s : Infinity;
     // hairline: forehead (front), temples (recession), around the ears, the nape/length cut
     const hairline: Field = cardHL ? (k) => P[k * 3 + 1] - cardHL(Math.atan2(P[k * 3] - hc[0], P[k * 3 + 2] - hc[2])) : (k) => {
       const yy = P[k * 3 + 1], fr = front(k), sd = side(k);

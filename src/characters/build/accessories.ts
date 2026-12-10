@@ -115,8 +115,31 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       // a small felt pillbox worn toward the back of the crown: ~3.5 cm tall (it read as a tall drum)
       // felt is blocked round: a soft shoulder and a slightly domed top (the flat drum with a hard rim read as a black box
       // on Albertine's head, board 110d)
-      lathe(mb, [c[0], c[1] + 0.036, c[2] - 0.028], rx * 0.56, rz * 0.58, [[1.0, -0.004], [1.03, 0.006], [1.025, 0.017], [0.985, 0.026], [0.9, 0.033], [0.72, 0.038], [0.45, 0.0405], [0, 0.0415]], seg, m, J);
+      // (oversight on board 113: felt breakup, a slight taper, a thin band) blocked felt: a fine mottled nap (tweed at 4 mm
+      // in two close tones), matte with a soft sheen; the crown tapers ~5% to the top; a 6 mm grosgrain band round its base
+      {
+        // set 8 mm into the hair (it perched on it as a black brick at 3/4: oversight on board 116)
+        const pc: V3 = [c[0], c[1] + 0.028, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
+        const mix2 = (a: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(a.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+        const felt = fabricMat({ ...h.fabric, pattern: 'tweed', scale: 0.004, color2: mix2(h.fabric.color, 0.86), rough: 0.92, sheen: 0.12 });
+        const gros = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0012, color: mix2(h.fabric.color, 0.62), color2: mix2(h.fabric.color, 0.52), rough: 0.55, sheen: 0.45 });
+        // tipped back onto the crown: the back edge sits ~1.2 cm lower (level, a gap showed under it at the back in 3/4)
+        const tipBack = (a: number): V3 => [0, -0.012 * Math.max(0, -Math.cos(a)), 0];
+        lathe(mb, pc, prx, prz, [[1.0, -0.006], [1.02, 0.004], [1.0, 0.013], [0.965, 0.02], [0.91, 0.026], [0.82, 0.031], [0.68, 0.035], [0.5, 0.0375], [0.25, 0.0388], [0, 0.0392]], seg, felt, J, tipBack); // a soft crown bevel: the top rolls over ~12 mm instead of a hard shoulder
+        lathe(mb, pc, prx, prz, [[1.034, -0.0035], [1.036, 0.0025], [1.03, 0.0035]], seg, gros, J, tipBack);
+      }
       break;
+    case 'bellhopCap': {
+      // a bellhop's cap: a small round box cap (~5.5 cm) set square on top of the head, tipped a little to one side, a
+      // gold band round its base. On the skull top plus the hair's volume: placed like the woman's pillbox (above the
+      // brow, toward the back) it sank into a pool head's taller curls and never showed (board 112)
+      const top = Number.isFinite(skullTop) ? skullTop + volume + 0.004 : c[1] + 0.08;
+      const cc: V3 = [c[0] + 0.012 * s, top - 0.012, e.cz + 0.004];
+      const gold = fabricMat({ ...h.fabric, color: '#c9a23a', color2: '#c9a23a', pattern: 'solid', rough: 0.35, sheen: 0.5 });
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.0, -0.004], [1.0, 0.044], [0.97, 0.052], [0.85, 0.056], [0, 0.058]], seg, m, J);
+      lathe(mb, cc, rx * 0.5, rz * 0.56, [[1.012, 0.0], [1.012, 0.011]], seg, gold, J);
+      break;
+    }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
       else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);

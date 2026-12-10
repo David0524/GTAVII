@@ -47,7 +47,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   pm.colorNode = vec3(...c).mul(pow(rel, float(0.85))).mul(mix(float(0.78), float(1.12), sn));
   // feathered ends: near the mesh's open edges (attribute tip: 0 on the boundary, 1 inside) the card alpha thins into
   // streaky strand noise, so the fringe and the ends read as fibres, not a torn card edge (oversight board 103/104)
-  const tip = attribute('tip', 'float').clamp(0, 1);
+  const tip = typeof location !== 'undefined' && location.search.includes('notip') ? float(1) : attribute('tip', 'float').clamp(0, 1);
   const fib = mx_noise_float(vec3(uv().x.mul(1400), uv().y.mul(60), 3)).mul(0.5).add(0.5);
   pm.opacityNode = t.a.mul(mix(smoothstep(0.35, 0.75, fib), float(1), smoothstep(0.0, 1.0, tip)));
   pm.alphaTest = 0.12; // coverage carries the soft card edges (a hard 0.32 cut tore the hairline)

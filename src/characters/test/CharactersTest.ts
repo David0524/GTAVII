@@ -12,6 +12,8 @@
 import * as THREE from 'three/webgpu';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
+/** the test page's renderer (scene=warmup's compile and shadow pass) */
+let testRenderer: any = null;
 import { applyCover } from '../gameplayHooks';
 import { createCharacterFactory, type CharacterFactory, type Character, type CastEntry } from '../index';
 import { characterMaterial, surfaceNodes, skinMaps } from '../render/materials';
@@ -31,6 +33,7 @@ const weaponTest = new Map<Character, { at?: [number, number, number]; crouch?: 
 export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
   const { renderer, backend } = await createRenderer(document.getElementById('app')!, 1);
+  testRenderer = renderer;
   const world = new THREE.Scene();
   world.background = new THREE.Color(0x2a2522);
   world.fog = new THREE.Fog(0x2a2522, 60, 260);
@@ -81,7 +84,7 @@ export async function runCharactersTest() {
   factory.setClimate({ heat: 0.7 });
   const report: any = { backend, scene, factoryMs: +factoryMs.toFixed(0), note: 'Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.' };
   let tick: (dt: number) => void = () => {};
-  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants') tick = await lineup(world, camera, factory, scene, report);
+  if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'ride') {
@@ -328,7 +331,22 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default, ...((d: unknown) => (Array.isArray(d) ? d : (d as { characters: unknown[] }).characters))((await import('./fixtures/cast_side.json')).default)] as CastEntry[];
     await factory.registerCast(all);
     const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
-    for (const id of ids) { const c = factory.spawn(world, { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} }); chars.push(c); }
+    // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
+    for (const id of ids) {
+      const d = { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
+      chars.push(c);
+      if (qp.has('async')) (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs;
+    }
+  } else if (scene === 'warmup') {
+    // the factory's warm-up, as the engine runs it at title: report how long warmup(), and compileAsync take
+    const g = new THREE.Group(); world.add(g);
+    const t0 = performance.now(); const done = await factory.warmup(g); const t1 = performance.now();
+    await testRenderer.compileAsync?.(world, camera); const t2 = performance.now();
+    const t3 = performance.now(); // (shadow variants: the engine's warm pass draws with the real sun and cascades)
+    let meshes = 0; g.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+    report.warmup = { spawnMs: Math.round(t1 - t0), compileMs: Math.round(t2 - t1), shadowMs: Math.round(t3 - t2), meshes };
+    done();
   } else if (scene === 'occupants') {
     // interior occupants (sim occupancy roles, npc.occupant.<role>): one of each work role; &bed=1 adds a ward patient in bed
     const ids = qp.get('roles')?.split(',') ?? ['staff_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_desk_sergeant', 'staff_guard', 'public_patient_bed'];
@@ -691,7 +709,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     // measured again with the template pool full (the numbers above are from the first frames, pool still filling)
     { const c: number[] = []; for (let i = 0; i < 120; i++) { const t = performance.now(); tick(1 / 60); c.push(performance.now() - t); } c.sort((a, b) => a - b);
       const tt0 = performance.now(); let nm = 0; const pp = [0, 0, 0]; for (let i = 0; i < 300; i++) { tick(1 / 60); const q = (cr as any).stats; nm += q.nearMs; pp[0] += q.p1Ms; pp[1] += q.p2Ms; pp[2] += q.p3Ms; } const tightMs = +((performance.now() - tt0) / 300).toFixed(3), nearUpdMs = +(nm / 300).toFixed(3);
-      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
+      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, finishMaxMs: s.finishMaxMs, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
     report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {

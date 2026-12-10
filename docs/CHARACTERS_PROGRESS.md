@@ -2504,3 +2504,34 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
   - Neither change alters the day render much. Measured down three columns through the neck, the head's neck is within a few grey levels of our own neck at the same spot (head hidden), and our throat is just as dark there. The "patch" reads from the light jagged flaps where the head's neck stands outside ours at the sides, and from the speckled dissolve edge (present with flat grey skin too: geometry and alpha, not texture).
   - Seam tests: 8 pass, 2 todo. Mei-lin's open tone ΔE went from 7.91 to 8.43 (not enforced).
   - Next: the side flaps and the dissolve speckle.
+- **Edge dissolve** (c6694b48): the head's edge now dissolves over 8 mm instead of 4. The speckled necklace at the front is gone. 12 mm read best but took Mei-lin's open seam ΔE to 10.2; 8 mm holds it at 8.96, under oversight's limit of 9.
+- **Deep-skin form** (e3c7792c; default 0.5 in the next commit): a broader, warm-neutral wrap (1, 0.8, 0.66) weighted to dark albedo. Light is carried past the shadow line on deep skin, as subsurface scattering does, so Odessa's shade side keeps soft form instead of going flat.
+  - Light skin: Marjorie at 3/4 differs in only 116 pixels by more than 4 levels (noise round the brows and hair).
+  - Seam tests unchanged: 8 pass, 2 todo, Mei-lin ΔE 8.96. `?deepwrap=` compares (0 = off).
+- **Orange night faces**: not the skin sheen. With `?nightrim0`, Mei-lin's face at 22:30 goes from (38.1, 22.9, 15.6) to (37.2, 22.1, 14.7). The orange is the atmosphere's warm night key, which fits 1974 sodium street lamps.
+- **Crowd readiness** (d7436aed, 29652644): `readiness()` / `whenReady('street' | 'pool')` on the crowd renderer (also `object.userData.crowdReady`), so engine can gate the scene reveal.
+  - Before its first templates bake, the crowd drew nothing: sim's empty W 22nd frame.
+  - Each family's first template now leads the bake.
+- **Strap edge** (bd24d596): thin MakeHuman cloth is now lit with the outer normal on both faces.
+  - The inside of Odessa's strap, seen along its edge over the shoulder, took the flipped normal facing the body and read as a grey cut edge. It now reads as continuous white cloth.
+  - Marjorie's jacket and collar are unchanged by eye (1,632 pixels differ by >6 levels, at garment edges).
+  - Seam tests: 8 pass, 2 todo. `?clothback0` compares.
+- **Side flaps (minor, left)**: at the sides the stitched band follows our neck into the trapezius, so it faces up and catches more light. With the 8 mm dissolve they read mostly through their dithered outline.
+- **Odessa's nape**: the hair shell ends in a light blunt strip at the nape. Goes to the layered-card hair pass with Mei-lin's dark hair blob.
+
+## Wardrobe-shape pass (board 115)
+
+- **Bellhop vs usher.**
+  - Bellhop: waist-length jacket, double row of brass buttons, gold piping at the hem, and his own box cap with a gold band on the skull top. The woman's pillbox placement sank into a pool head's curls, which is why board 112 showed no cap.
+  - Usher: a longer jacket with dark satin lapels open over the shirt, and a larger bow tie (`OuterDesc.trim`).
+- **Trims on outer garments.** Buttons and hem piping now raycast the jacket's own built triangles (slot 3) and take the skin of the nearest vertex of the hit.
+  - Placed on the draped torso profile, they lay 4-6 cm inside a jacket's front at the bust and never showed, for every jacket's buttons, not only the new trim.
+- **Trousers.** Uniform and work trousers are straight-legged (flare capped at 3 mm). Civilians keep the existing distribution: about 1 in 4 under 35 in flares.
+- **Doctor and patient.**
+  - The doctor's coat is buttoned; the lapels' V shows shirt and tie.
+  - The ward patient's gown follows the thighs. A skirt hangs as if standing, so on a lying patient it stood up as a sheet.
+- **Nurse waist.** A self-fabric waistband now covers the bodice/skirt join. Raising the skirt's top had no effect, because the skirt helper ends at the waist.
+- **Still open.**
+  - Faceting of the nurse's bodice and the doctor's coat at the bust: occupants build at LOD 1, a coarse garment mesh.
+  - The doctor's lapel edge is jagged.
+  - The way to soft modelled uniforms is the CC0 kit path, as for the cast.

@@ -9,7 +9,7 @@
  * Extensions beyond the contract (all optional): factory.setGround(fn) for foot IK and footstep
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
-import { loadGarment, loadGarmentData } from './build/rbGarment';
+import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
 import { mhHairFor } from './build/mhHair';
 import { CROWD_KITS } from './wardrobe/kits';
@@ -34,6 +34,10 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 export interface CharacterFactory {
   spawn(scene: THREE.Object3D, desc: CharacterDesc): Character;
+  /** spawn(), with the build in stages, each its own main-thread task (cast loads, dialogue givers, late cast: perf's
+   *  50 ms task target). The character joins `scene` only when complete. Rejects with an AbortError, the character
+   *  disposed, if `signal` aborts mid-build (the requester went away). Sync spawn() stays for what must exist this frame. */
+  spawnAsync(scene: THREE.Object3D, desc: CharacterDesc, o?: { signal?: AbortSignal }): Promise<Character>;
   createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void> };
   setGround(fn: GroundFn | null): void;
   /** Narrative archetypes (content/npc_archetypes/*.json): palette, wardrobe and props drive generation. */
@@ -138,9 +142,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const cast = new Map<string, CastEntry>();
   const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
-  return {
-    quality: opts.quality, body, anims, heads,
-    spawn(scene, desc) {
+  const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void } => {
       const hero = desc.hero ? HEROES[desc.hero] ?? (cast.has(desc.hero) ? () => castBuild(cast.get(desc.hero!)!) : undefined) : undefined;
       if (desc.hero && !hero) console.warn(`characters: unknown hero ${desc.hero}`);
       const build = hero?.();
@@ -154,11 +156,21 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: ch0.asset.meta.lead?.startsWith('lead_cast_') || (!(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair), ...desc.overrides } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const forceLod = typeof location !== 'undefined' && /[?&]lod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('lod')! : null; // test: ?lod=N for every spawn
-      const ch = new Character(body, anims, desc, { lod: forceLod ?? (hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype) });
+      const ch = new Character(body, anims, desc, { lod: forceLod ?? (hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype), deferBuild: defer });
+      return { ch, finish: () => {
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
-      ch.setGround(ground);
-      scene.add(ch.object);
-      return ch;
+        ch.setGround(ground);
+    scene.add(ch.object);
+      } };
+  };
+  return {
+    quality: opts.quality, body, anims, heads,
+    spawn(scene, desc) { const r = spawnImpl(scene, desc, false); r.finish(); return r.ch; },
+    async spawnAsync(scene, desc, o) {
+      // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
+      const r = spawnImpl(scene, desc, true);
+      if (!(await r.ch.buildAsync(o?.signal))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
+      r.finish(); return r.ch;
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
     registerArchetypes(defs) { archetypes.register(defs); },
@@ -201,12 +213,17 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         }
       }
       const armed = add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
+      // and what perf's trace still linked at first sight: a combatant (the beat cop's uniform and hair), a cast member on a
+      // modelled suit kit (otto_krause's mh_teddy_suit, and its card material), an interior occupant at LOD 0
+      add({ seed: 16, archetype: 'npc.beat_cop' });
+      const suit = readyGarment('mh_teddy_suit'); if (suit) add({ seed: 17, overrides: { rbGarment: suit } });
+      add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };
     },
     loadAmbientClips() {
       ambientP ??= fetch(base + 'anims_ambient.bin').then((r) => { if (!r.ok) throw new Error(`characters: anims_ambient.bin ${r.status}`); return r.arrayBuffer(); })
-        .then((buf) => { const before = new Set(anims.byName.keys()); anims.addContainer(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
+        .then(async (buf) => { const before = new Set(anims.byName.keys()); await anims.addContainerAsync(buf); return [...anims.byName.keys()].filter((k) => !before.has(k)); });
       return ambientP;
     },
     setClimate(c) { if (c.heat !== undefined) charUniforms.heat.value = c.heat; if (c.wetness !== undefined) charUniforms.wetness.value = c.wetness; },

@@ -57,6 +57,9 @@ export interface OuterDesc {
   sleeve: number;
   belted: boolean;
   fabric: Fabric;
+  /** uniform trim: brass buttons (a double row: bellhops), gold piping at the hem and a standing collar band, lapels in
+   *  their own colour (an usher's dark satin lapels) */
+  trim?: { color?: string; buttons?: 'double'; piping?: string; lapelColor?: string };
 }
 export type ShoeKind = 'oxford' | 'wingtip' | 'loafer' | 'boot' | 'sneaker' | 'platform' | 'pump' | 'sandal' | 'clog' | 'slipOn' | 'workBoot';
 export interface ShoesDesc {
@@ -66,7 +69,7 @@ export interface ShoesDesc {
   /** Ankle strap (platforms). */
   strap?: boolean;
 }
-export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
+export type HatKind = 'nurseCap' | 'fedora' | 'straw' | 'flatCap' | 'newsboy' | 'knit' | 'beret' | 'pillbox' | 'bellhopCap' | 'sunHat' | 'headscarf' | 'policeCap' | 'peakedCap' | 'hardHat';
 export interface HatDesc { kind: HatKind; fabric: Fabric }
 export interface GlassesDesc { kind: 'clear' | 'sun' | 'catEye' | 'aviator' | 'horn'; frame: string; tint: number; scale: number }
 export interface Outfit {
@@ -166,6 +169,8 @@ export function generateOutfit(seed: number, ctx: OutfitContext): Outfit {
 
   const preset = uniformPreset(arch, brief);
   const o = preset ? preset(rng, male, age) : male ? menOutfit(rng, age, warm) : womenOutfit(rng, age, warm, !!ctx.modest);
+  // uniform and work trousers are straight-legged (cut by the employer, not the boutique): flares are for a few civilians
+  if (preset && o.uniform && (o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans')) o.bottom.flare = Math.min(o.bottom.flare, 0.003);
   if (ctx.modest && o.top.kind === 'tank') { o.top.kind = 'tee'; o.top.sleeve = 0.32; o.top.collar = 'crew'; }
 
   // weather layers
@@ -459,7 +464,8 @@ function occupantPreset(role: string): Preset | null {
   if (/doctor|physician|intern|resident_doc/.test(role)) return (rng, male, age) => {
     const o = male ? officeMan(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.charcoal, CLOTH.navy])) : officeWoman(rng, age, rng.pick([CLOTH.suitGrey, CLOTH.navy]));
     // the white coat to the knee, open, over the shirt and tie
-    o.outer = { kind: 'smock', length: 0.62, lapel: 0.06, open: 1, sleeve: 1.97, belted: false, fabric: white(rng) };
+    // buttoned, the lapels' V showing the shirt and tie (open, its two panels hung flat with a gap down the chest: board 112)
+    o.outer = { kind: 'smock', length: 0.6, lapel: 0.06, open: 0, sleeve: 1.97, belted: false, fabric: white(rng) };
     o.uniform = 'doctor'; return o;
   };
   if (/orderly|porter|attendant/.test(role)) return (rng, male, age) => {
@@ -481,9 +487,13 @@ function occupantPreset(role: string): Preset | null {
     const bell = /bell/.test(role);
     const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
     o.top = plainShirt(rng, CLOTH.white, 1.97); o.bottom = plainTrousers(rng, CLOTH.black, 0.02); o.dress = false;
-    o.outer = { kind: 'uniformJacket', length: bell ? 0.18 : 0.3, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, bell ? '#8a1f24' : '#5e1a26', { rough: 0.7 }) };
-    o.tie = { ...fabric(rng, CLOTH.black), width: 0.09, bow: true };
-    o.hat = bell ? { kind: 'pillbox', fabric: fabric(rng, '#8a1f24') } : null;
+    // bellhop: a short waist-length jacket, a double row of brass buttons, gold piping, the pillbox; usher: a longer
+    // jacket with dark satin lapels open over the shirt and a visible bow tie (oversight: the two read alike on board 112)
+    o.outer = bell
+      ? { kind: 'uniformJacket', length: 0.03, lapel: 0, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#8a1f24', { rough: 0.7 }), trim: { color: '#d4a94a', buttons: 'double', piping: '#d4a94a' } }
+      : { kind: 'uniformJacket', length: 0.36, lapel: 0.075, open: 0, sleeve: 1.97, belted: false, fabric: fabric(rng, '#5e1a26', { rough: 0.7 }), trim: { lapelColor: '#17110f' } };
+    o.tie = { ...fabric(rng, CLOTH.black), width: bell ? 0.09 : 0.115, bow: true };
+    o.hat = bell ? { kind: 'bellhopCap', fabric: fabric(rng, '#8a1f24') } : null;
     o.shoes = { kind: 'oxford', color: LEATHER.patent, color2: '#1a1614', sole: 0.014, heel: 0.022, wear: 0.1 }; o.socks = CLOTH.black; o.hosiery = 0; o.props = []; o.uniform = bell ? 'bellhop' : 'usher';
     return o;
   };
@@ -499,7 +509,9 @@ function occupantPreset(role: string): Preset | null {
     const o = male ? menOutfit(rng, age, true) : womenOutfit(rng, age, true, true);
     const f = fabric(rng, rng.pick(['#b9c8d4', '#d8dcd8']), { pattern: rng.chance(0.5) ? 'check' : 'solid', scale: 0.01, color2: '#9fb0bf', rough: 0.85 });
     o.top = { ...o.top, kind: 'blouse', sleeve: 0.35, collar: 'crew', open: 0, tucked: true, fabric: f };
-    o.bottom = { ...o.bottom, kind: 'skirt', length: 0.08, flare: 0.04, fabric: f }; o.dress = true;
+    // the gown's lower half follows the thighs (a shorts cut to the knee): a skirt hangs in the standing rest pose, so on a
+    // patient lying in bed it stood up off the legs as a flat sheet with a jagged edge (board 112)
+    o.bottom = { ...o.bottom, kind: 'shorts', length: 0.85, flare: 0.012, rise: 0, fit: 0.012, fabric: f, belt: null }; o.dress = false;
     o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.hosiery = 0; o.socks = null; o.props = []; o.uniform = 'patient';
     o.shoes = { kind: 'slipOn', color: '#d8d4cc', color2: '#c8c4bc', sole: 0.008, heel: 0.01, wear: 0.2 };
     return o;
