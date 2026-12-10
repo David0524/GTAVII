@@ -34,7 +34,7 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
 export interface CharacterFactory {
   spawn(scene: THREE.Object3D, desc: CharacterDesc): Character;
-  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void };
+  createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void> };
   setGround(fn: GroundFn | null): void;
   /** Narrative archetypes (content/npc_archetypes/*.json): palette, wardrobe and props drive generation. */
   registerArchetypes(defs: ArchetypeDef[]): void;
