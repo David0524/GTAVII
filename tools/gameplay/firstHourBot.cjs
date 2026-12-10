@@ -466,6 +466,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   let lastKey = '', stallFor = 0;
   const stuckOn = new Map();
+  let scenarioDone = false;
   while (Date.now() < deadline) {
     await handleModals();
     const o = await objective();
@@ -508,6 +509,25 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     }
     if (o.done) { await sleep(2000); continue; }
     const label = `M${num}.${o.idx}${o.legs ? `.leg${o.leg + 1}/${o.legs}` : ''} ${o.type}: ${o.text.slice(0, 40)}`;
+    // BOT_SCENARIO=m1fail (UI board 16): fail M1 mid-escort by debug, choose Carry on, and watch 12 s. Mayhew should be
+    // released (no longer at the lead's side), no stale line should play, and M1 should not restart while Teddy stands still.
+    if (process.env.BOT_SCENARIO === 'm1fail' && !scenarioDone && o.mission === 'mission.dusk_on_broadway' && o.type === 'escort' && (o.leg ?? 0) >= 1) {
+      scenarioDone = true;
+      const mayhew = () => ev(() => { const T = window.__T74, P = T.player.pos; let w = null; T.scene.traverse((x) => { if (!w && /^character:char\.carl_mayhew/.test(x.name || '')) { const v = new T.THREE.Vector3(); x.getWorldPosition(v); w = v; } }); const m = T.missions; const st = m.missions.get('mission.dusk_on_broadway'); const at = st && m.resolve?.(st.start.at ?? st.start.marker); return { d: w ? +Math.hypot(w.x - P.x, w.z - P.z).toFixed(1) : null, fromMark: w && at ? +Math.hypot(w.x - at.x, w.z - at.z).toFixed(1) : null, active: m.active ? `${m.active.def.id}#${m.active.idx}` : null, status: m.status('mission.dusk_on_broadway') }; });
+      const before = await mayhew();
+      await ev(() => window.__T74.missions.fail('bot test: forced fail (BOT_SCENARIO m1fail)'));
+      await sleep(2500);
+      const carry = await ev(() => { const b = document.querySelector('.rl-go'); if (b) { b.click(); return b.textContent.trim(); } return null; });
+      const linesBefore = await ev(() => (window.__lines ?? []).length);
+      const samples = [];
+      for (let k = 0; k < 6; k++) { await sleep(2000); samples.push(await mayhew()); }
+      const linesAfter = await ev(() => (window.__lines ?? []).length);
+      const last = samples.at(-1);
+      const released = last.d === null || last.d > 6;
+      const noRestart = samples.every((x) => !x.active);
+      await step('M1 fail mid-escort (UI board 16)', released && noRestart && linesAfter === linesBefore, `before ${JSON.stringify(before)}; fail card: ${carry ?? 'no Carry on button'}; after 12 s: ${samples.map((x) => `${x.d ?? '-'}m/${x.fromMark ?? '-'}m from mark/${x.active ?? x.status}`).join(' ')}; new lines ${linesAfter - linesBefore}`, released ? {} : { owner: 'engine (MissionRuntime.fail keeps the companion)' });
+      break;
+    }
     let ok = true, notes = '';
     const before = Date.now();
     switch (o.type) {
