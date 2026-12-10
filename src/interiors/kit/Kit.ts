@@ -277,6 +277,9 @@ export class Kit {
   }
   floor(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {
     this.glassContacts.push([Math.min(x0, x1), y - 0.02, Math.min(z0, z1), Math.max(x0, x1), y, Math.max(z0, z1)]);   // a slab props stand on (validator)
+    // gameplay P0 (10 Dec, Teddy fell 36 m through the 9th floor): every drawn floor is also a physics slab, 0.2 m thick under
+    // its face (y is absolute here, as for the quad: floor() ignores k.at offsets). At grade it doubles the world's ground
+    this.addCol({ c: [(x0 + x1) / 2, y - 0.1, (z0 + z1) / 2], h: [Math.abs(x1 - x0) / 2, 0.1, Math.abs(z1 - z0) / 2], yaw: 0 });
     this.m.quad([x0, y, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], mat, this.low ? this.tess : this.tess * 0.42, [x0, z0]);
   }
   ceiling(x0: number, z0: number, x1: number, z1: number, y: number, mat: Mat) {

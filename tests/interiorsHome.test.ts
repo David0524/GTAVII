@@ -11,6 +11,7 @@ import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
 import { buildInterior } from '../src/interiors/build';
 import { readChunk } from '../src/shared/chunkFormat';
 import { toLocal, pickCell, streamRank, floorRange } from '../src/interiors/runtime/locate';
+import { validateBuilt } from '../src/interiors/validate';
 
 const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as WireIndex, () => undefined);
 function buildAll(b: (typeof idx.buildings)[number]) {
@@ -63,4 +64,19 @@ test("every unit's cells stay within its own floors (the Corwin's building and a
     }
   }
   assert.ok(n > 100, `checked ${n} cells`);
+});
+
+test('every walkable cell off the ground has a physics floor (gameplay 10 Dec: Teddy fell 36 m through the 9th floor)', () => {
+  const sample = idx.buildings.filter((_, i) => i % 97 === 0).slice(0, 40).concat([corwinB]);
+  const bad: string[] = []; let n = 0;
+  for (const b of sample) for (const { u, out } of buildAll(b)) { n++; for (const i of validateBuilt(out).filter((q) => q.kind === 'support')) bad.push(`${u.id} (${u.kind}) ${i.cell} at ${i.at.join(',')}: ${i.detail}`); }
+  assert.ok(n > 40, `checked ${n} units`);
+  assert.deepEqual(bad, []);
+  // and the exact spots the fall recorder logged (bot d2b805aa): the 9F passage, the room, the 11th-floor rooms
+  const corwin = buildAll(corwinB).find((q) => q.u.id === 'interior.corwin_lobby')!.out;
+  for (const [x, y, z] of [[-272.87, 37.1, -682.87], [-273.38, 46.2, -678.93], [-272.6, 37.1, -680], [-272.4, 37.1, -678.3]]) {
+    const [lx, ly, lz] = toLocal(corwin.frame, x, y, z);
+    const top = Math.max(-1e9, ...corwin.colliders.filter((c) => !c.yaw && Math.abs(lx - c.c[0]) <= c.h[0] && Math.abs(lz - c.c[2]) <= c.h[2] && c.c[1] + c.h[1] <= ly + 0.1).map((c) => c.c[1] + c.h[1]));
+    assert.ok(ly - top < 1.0, `no floor within 1 m under (${x}, ${y}, ${z}): highest collider top ${top.toFixed(2)} vs local y ${ly.toFixed(2)}`);
+  }
 });

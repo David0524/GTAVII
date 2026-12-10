@@ -15,7 +15,7 @@ import type { UnitRec } from './indexFormat';
 import { floorRange } from './runtime/locate';
 
 type Box = [number, number, number, number, number, number];
-export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors'; cell: string; at: [number, number, number]; detail: string }
+export interface Issue { kind: 'floating' | 'scale' | 'camera' | 'door' | 'rail' | 'slot' | 'floors' | 'support'; cell: string; at: [number, number, number]; detail: string }
 
 /** Real-world ranges, metres: [min, max] for the named measure of each record type. */
 export const SCALE: Record<string, { measure: 'width' | 'length' | 'height' | 'diameter'; min: number; max: number }[]> = {
@@ -47,6 +47,17 @@ export function validateBuilt(b: BuiltInterior, o: { floatTol?: number; maxPerKi
   // floors (gameplay, 10 Dec: the home bed read as the ground-floor laundromat): every cell stays within its unit's own
   // floors, so overlapping units in one building resolve by floor (runtime/locate.ts floorRange)
   if (o.unit && o.building) { const [y0, y1] = floorRange(o.unit, o.building); for (const c of b.cells) { if (c.variant || c.outdoor) continue; const a0 = b.frame.oy + c.box[1], a1 = b.frame.oy + c.box[4]; if (a0 < y0 - 0.01 || a1 > y1 + 0.01) out.push({ kind: 'floors', cell: c.name, at: [c.box[0], c.box[1], c.box[2]], detail: `spans ${a0.toFixed(1)}..${a1.toFixed(1)} m, outside the unit's floors ${y0.toFixed(1)}..${y1.toFixed(1)}` }); } }
+  // support (gameplay, 10 Dec: Teddy fell 36 m through the 9th floor): every walkable cell off the ground (local y beyond
+  // +-0.3 m; at grade the world's ground holds the player) has a physics floor under it. Five samples per cell (centre and
+  // four inset 30%); a sample is held when a collider covering it tops out between y0-0.25 and 1 m under the ceiling (a
+  // street-to-platform entrance's floor steps down through its box; ramps and stairs count by their bounding height; a stair cell's centre is the railed well between its flights). Shafts and voids (cells named shaft/lift/void/atrium) are exempt
+  for (const c of b.cells) {
+    if (c.variant || c.outdoor || Math.abs(c.box[1]) <= 0.3 || /shaft|lift|void|atrium/i.test(c.name)) continue;
+    const [x0, y0, z0, x1, y1, z1] = c.box, mx = (x1 - x0) * 0.3, mz = (z1 - z0) * 0.3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    const held = (x: number, z: number) => b.colliders.some((k) => { const dx = x - k.c[0], dz = z - k.c[2], cy = Math.cos(k.yaw || 0), sy = Math.sin(k.yaw || 0); const ax = dx * cy - dz * sy, az = dx * sy + dz * cy; if (Math.abs(ax) > k.h[0] + 0.02 || Math.abs(az) > k.h[2] + 0.02) return false; const hy = k.h[1] + Math.abs(Math.sin(k.pitch ?? 0)) * k.h[2]; return k.c[1] + hy >= y0 - 0.25 && k.c[1] + hy <= y1 - 1.0; });
+    const miss = [...(/stair/i.test(c.name) ? [] : [[cx, cz]]), [x0 + mx, z0 + mz], [x1 - mx, z0 + mz], [x0 + mx, z1 - mz], [x1 - mx, z1 - mz]].filter(([x, z]) => !held(x, z));
+    if (miss.length) out.push({ kind: 'support', cell: c.name, at: [+miss[0][0].toFixed(2), +y0.toFixed(2), +miss[0][1].toFixed(2)], detail: `${miss.length}/5 floor samples have no collider under them (the player falls through)` });
+  }
   const dbg = b.debug; if (!dbg) return out;
   // glass boxes (shelves, case tops) are supports but are not checked themselves: they follow the props, index >= nP
   // closed door leaves are supports too (a padlock on a gate, a sign on a door)
