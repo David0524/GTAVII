@@ -146,7 +146,7 @@ function body(c: GenCtx) {
   }
   k.ceiling(px0, pz0, px1, pz1, PH, COFFER);
   for (let z = pz0 + 2.5; z < pz1 - 2.6; z += 2.5) k.box(px0, PH - 0.35, z - 0.15, px1, PH, z + 0.15, COFFER, { occlude: false });
-  for (let x = px0 + 2.5; x < px1; x += 2.5) k.box(x - 0.15, PH - 0.35, pz0 + 0.3, x + 0.15, PH, pz1 - 0.3, COFFER, { occlude: false });   // stop short of the end walls (their ends showed through the hall's wall)
+  for (let x = px0 + 2.5; x < px1; x += 2.5) k.box(x - 0.15, PH - 0.35, pz0 + 1.0, x + 0.15, PH, pz1 - 0.3, COFFER, { occlude: false });   // stop short of the end walls (their ends showed through the hall's wall)
   k.wall(px1, Z0 - 0.3, px0, Z0 - 0.3, yC + 5.5, PH, STONE, 1);   // the passage's end above the concourse arch (30 cm off the concourse wall's back)
   k.box(px0, yC + 5.3, Z0 - 0.4, px1, yC + 5.5, Z0, STONE, { occlude: false });   // the arch's soffit band
   k.wall(px0, WZ1, px1, WZ1, 5.5, PH, STONE, 1);   // above the hall's mouth, seen from the passage
