@@ -379,6 +379,15 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
   const fit = (txt: string, maxW: number, px: number, face: string) => { g.font = `${face.replace('PX', String(Math.round(px)))}`; const w = g.measureText(txt).width; if (w > maxW) g.font = face.replace('PX', String(Math.round(px * maxW / w))); };
   g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'top';
   const lines = t.lines ?? [];
+  if (t.kind === 'letterboard') {   // grooved black felt, white push-in letters a hair crooked, the odd letter missing
+    g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; for (let y = 0; y < H; y += H / 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    const rows = [t.title, '', ...lines], lh = H / (rows.length + 1), px = Math.min(lh * 0.62, (W * 0.9) / Math.max(...rows.map((r) => r.length)) / 0.62);
+    g.font = `bold ${Math.round(px)}px "Helvetica Neue", Helvetica, Arial, sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    let hsh = 7; const rnd = () => { hsh = (hsh * 16807) % 2147483647; return hsh / 2147483647; };
+    rows.forEach((row, ri) => { const y = lh * (ri + 1), x0 = ri === 0 ? (W - g.measureText(row).width) / 2 : W * 0.05; let x = x0;
+      for (const ch of row) { const w = g.measureText(ch).width; if (ch !== ' ' && rnd() > 0.012) { g.save(); g.translate(x + w / 2, y + (rnd() - 0.5) * px * 0.08); g.rotate((rnd() - 0.5) * 0.08); g.fillStyle = '#eceae2'; g.fillText(ch, -w / 2, 0); g.restore(); } x += w * 1.02; } });
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+  }
   if (t.kind === 'wanted') {
     fit(t.title, W * 0.9, H * 0.15, 'bold PXpx Impact, Helvetica, sans-serif'); g.fillText(t.title, W / 2, H * 0.04);
     const pw = Math.min(W * 0.62, H * 0.36), px0 = (W - pw) / 2, py0 = H * 0.22, ph = pw * 1.15;
@@ -491,9 +500,17 @@ function giveawayCalendar(brand: string, fallback: string, aspect: number, old =
   for (let d = 1; d <= days; d++) { const c = (d + 5) % 7, row = Math.floor((d + 5) / 7); const x = gx0 + c * cw, y = gy0 + H * 0.035 + row * ch; g.strokeRect(x, y, cw, ch); g.fillStyle = c === 0 || (old && d === 25) ? '#a01a14' : '#2a2420'; g.fillText(String(d), x + cw / 2, y + ch * 0.2); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; artCache.set(key, tex); return tex;
 }
+/** ?realArt=1 (boards): swap in the ingested image (narrative's art/interiors/, served under public/art/interiors/ for the
+ *  shot) when it exists; the placeholder card stays otherwise. int.gc.x -> gc/x. */
+function realArt(t: THREE.Texture, art: string) {
+  const name = art.replace(/^int\./, '').replace(/^gc\./, 'gc/');
+  const tryExt = (exts: string[]) => { if (!exts.length) return; const img = new Image(); img.onload = () => { const cv = t.image as HTMLCanvasElement; const g = cv.getContext?.('2d'); if (g) { g.drawImage(img, 0, 0, cv.width, cv.height); t.needsUpdate = true; } }; /* drawn into the card's own canvas: the texture keeps its size */ img.onerror = () => tryExt(exts.slice(1)); img.src = `${import.meta.env.BASE_URL ?? '/'}art/interiors/${name}.${exts[0]}`; };
+  tryExt(['jpg', 'png']);
+}
 function placeholderArt(use: string, title: string, aspect: number, art?: string): THREE.Texture {
   const key = `${use}:${title}:${aspect.toFixed(2)}:${art ?? ''}`; const hit = artCache.get(key); if (hit) return hit;
-  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); return t; }
+  if (art && !ART_TEXT[art] && new URLSearchParams(location.search).has('realArt')) { const t = placeholderArt(use, title, aspect); realArt(t, art); artCache.set(key, t); return t; }
+  if (art && ART_TEXT[art]) { const t = textCard(ART_TEXT[art], aspect); artCache.set(key, t); if (new URLSearchParams(location.search).has('realArt')) realArt(t, art); return t; }
   const H = 256, W = Math.max(32, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

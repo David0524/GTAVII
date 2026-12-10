@@ -95,7 +95,7 @@ export function genCorwin(c: GenCtx) {
     k.box(x0 + 0.1, 0, z + 1.05, x0 + 0.6, 0.6, z + 1.5, M.woodDark, { collide: 'cover' });
     k.cyl(x0 + 0.35, 0.6, z + 1.27, 0.06, 0.4, M.woodDark, 8); k.cyl(x0 + 0.35, 1.0, z + 1.27, 0.2, 0.25, tint(M.paper, '#d8c8a0'), 12, { r1: 0.13 });
     k.light(x0 + 0.35, 1.15, z + 1.27, [1, 0.75, 0.45], q === 0 ? 0.9 : 0.25, 'bulb', q === 1 ? 1 : 0);
-    if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0); }
+    if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0, undefined, undefined, 'int.corwin_lobby_picture'); }
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(NICOTINE, '#d8c8a0'), { occlude: false }); // paler patch where a picture hung
   }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
@@ -131,7 +131,7 @@ export function genCorwin(c: GenCtx) {
   const notice = (x: number, y: number, z: number, nx: number, nz: number, w: number, h: number, id: string) => {
     k.box(x - (nz ? w / 2 : 0.002), y - h / 2, z - (nx ? w / 2 : 0.002), x + (nz ? w / 2 : 0.002), y + h / 2, z + (nx ? w / 2 : 0.002), tint(M.paper, '#e8dcc0'), { occlude: false });
     for (const [ox, oy] of [[-1, 1], [1, 1]]) k.box(x + (nz ? ox * w / 2 * 0.9 : 0) - 0.02, y + oy * h / 2 * 0.95 - 0.012, z + (nx ? ox * w / 2 * 0.9 : 0) - 0.02, x + (nz ? ox * w / 2 * 0.9 : 0) + 0.02, y + oy * h / 2 * 0.95 + 0.012, z + (nx ? ox * w / 2 * 0.9 : 0) + 0.02, tint(M.paper, '#c8c0a0'), { occlude: false });
-    k.artSlot('notice', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz); void id;
+    k.artSlot('notice', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz, undefined, undefined, `int.corwin_notice_${id === 'rent_due' ? 'rent' : id}`);   // narrative's ingested notices (c422ac6e)
   };
   notice(cx - 0.155 - 0.004, 2.45, (cz0 + cz1) / 2, -1, 0, 0.3, 0.22, 'no_visitors');   // NO VISITORS AFTER 11 P.M. (text via narrative's prompt queue)
   notice(cx - 0.155 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');            // RENT DUE MONDAYS IN ADVANCE
@@ -157,7 +157,7 @@ export function genCorwin(c: GenCtx) {
   // M19 o2b: the basement, the shaft climb and the machine room (corwinShaft.ts)
   buildCorwinShaft({ k, x0, zl, ex, fh: L.fh, roofY: L.floors * L.fh - 0.5, lobby, stairCellF5: stairs[4], towerDoorX: [L.x0 + 0.2, L.x0 + 1.1], uid: u.id });
   k.use(lobby);
-  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
+  k.artSlot('notice', ex + 0.95, 1.5, zl - 0.03, 0.25, 0.32, 0, -1, 'elevator', undefined, 'int.corwin_notice_elevator'); // ELEVATOR OUT OF ORDER USE STAIRS: shown only while deadWhen holds (UI/engine reads the mover state)
   // rent_day foreshadow (narrative 2 Dec): rent notices (RENT DUE MONDAY, not eviction) slid under the doors along 3, one torn in half on the stair landing
   corridor(c, L, stairs[2], 2, '3', [], false, (rooms, y0, cz0, cz1) => FS.fsRentNotices(k, rooms.filter((_, i) => i % 3 !== 1).map((q) => ({ x: q.door + r.range(-0.2, 0.2), z: q.front ? cz0 + 0.12 : cz1 - 0.12, yaw: r.range(-0.4, 0.4) })), y0));
   k.use(stairs[2]); FS.fsRentTorn(k, L.x0 + 0.65, 2 * L.fh, L.zs + 0.35);
@@ -457,8 +457,8 @@ function teddy(k: Kit, rc: [number, number, number, number], y0: number, win?: {
   // his academy class photo, standing in a frame on the lid (it lay flat on a sheet of paper and read as a box on the floor)
   k.box(fx - 0.38, y0 + 0.42, fz - 0.1, fx - 0.12, y0 + 0.63, fz - 0.08, tint(M.woodDark, '#2a1a10'), { occlude: false });
   k.box(fx - 0.26, y0 + 0.42, fz - 0.2, fx - 0.24, y0 + 0.44, fz - 0.1, tint(M.woodDark, '#2a1a10'), { occlude: false });   // its easel leg
-  k.artSlot('photo', fx - 0.25, y0 + 0.525, fz - 0.078, 0.22, 0.17, 0, 1);
-  k.artSlot('calendar', x0 + 0.03, y0 + 1.5, z0 + 2.0, 0.3, 0.45, 1, 0);
+  k.artSlot('photo', fx - 0.25, y0 + 0.525, fz - 0.078, 0.22, 0.17, 0, 1, undefined, undefined, 'int.teddy_academy_photo');
+  k.artSlot('calendar', x0 + 0.03, y0 + 1.5, z0 + 2.0, 0.3, 0.45, 1, 0, undefined, undefined, 'int.teddy_calendar');   // KRAUSE HARDWARE · JULY 1974
   k.marker('stash', fx, y0 + 0.2, fz, 'footlocker (nightstick, act 1)');
   // a slat-back kitchen chair pulled up to the footlocker (CC0 model, Poly Haven painted_wooden_chair_01)
   // v5.1: on the bed side (it stood in the doorway view, clipping the lens), and built from kit geometry so the baked room

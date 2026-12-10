@@ -13,6 +13,7 @@
  *   kept      antimacassars, tablecloths, a potted plant and a rug
  *   pristine  as kept, plus throw cushions, cut flowers and a second plant
  */
+import { plantCrown } from './civic';
 import { type Kit } from './Kit';
 import { M, type Mat, tint, Pat } from './materials';
 import { pbox, pcyl, toWorld, type Frame } from './props';
@@ -199,6 +200,15 @@ function plant(k: Kit, f: Frame, tall: boolean) {
   k.cyl(x, 0, z, 0.17, 0.32, W.terracotta, 10, { r1: 0.21, collide: true });
   k.cyl(x, 0.3, z, 0.19, 0.01, M.paintBrown, 10);
   const h = tall ? r.range(1.0, 1.4) : r.range(0.5, 0.8), n = tall ? 14 : 9, leaf = dead ? W.deadLeaf : W.leaf;
+  // Medium and up (oversight 10 Dec: the tube-frond star was the most placeholder object in the diner): the CC0 scanned crown
+  // (Poly Haven, props/manifest.json) in the pot, as pottedPalm does; the same wear rolls are drawn so Low/High stay in step
+  const crown = !k.low && !dead ? plantCrown(tall ? 'fern' : 'potted_plant', tall ? Math.min(1.6, h * 1.3) : Math.min(2.6, h / 0.268)) : null;
+  if (crown) {
+    k.model(crown.key, x, 0.31, z, (Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 6.283), crown.s);
+    k.record('plant', x - crown.r, 0, z - crown.r, x + crown.r, 0.31 + crown.h, z + crown.r);
+    for (let q = 0; q < n; q++) { r.range(-0.3, 0.3); r.range(0.35, 0.6); r.range(0.55, 0.8); }
+    return;
+  }
   k.cyl(x, 0.3, z, 0.02, h * 0.7, M.woodDark, 5, { top: false });
   // arching fronds (two tube segments: up-and-out, then out-and-down), drooping flat when dead
   for (let q = 0; q < n; q++) {

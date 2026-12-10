@@ -3,6 +3,7 @@
  * markers in the interior's local frame (x along frontage, z inward, y up). Runs in a worker; no
  * three.js. Everything is generated, nothing is shipped.
  */
+import { ART_ASPECT } from '../artAspect';
 import { type Mat, M, tint } from './materials';
 import type { ArtSlotOut, TraversalMark, ModelOut, CellOut, ColliderOut, DoorOut, LightOut, MarkerOut, MarkerType, MeshArrays, MoverOut, PortalOut, SlotOut, SlotOpts, StealthOut, VariantWhen, BelowOut } from '../spec';
 
@@ -787,6 +788,8 @@ export class Kit {
     this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
   artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string, art?: string, flat?: { yaw: number }) {
+    // ingested art narrower than its slot (artAspect.ts): keep the height, narrow to the image, centred (the board pads it)
+    if (art && ART_ASPECT[art] && ART_ASPECT[art] < (w / h) * 0.97) w = h * ART_ASPECT[art];
     this.art.push({ id: `${this.id}:art:${use}:${this.art.filter((a) => a.use === use).length}`, use, w, h, x, y: y + this.oy, z, nx, nz, ...(flat ? { ny: 1 as const, yaw: flat.yaw } : {}), ...(mover ? { mover: `${this.id}:${mover}` } : {}), ...(brand ? { brand } : {}), ...(art ? { art } : {}), ...(this.cells[this.cur]?.variant ? { when: this.cells[this.cur].variant!.when } : {}) });
   }
   /** An NPC role slot (SlotOut). The last argument is either opening hours (legacy) or SlotOpts. Returns the slot id. */

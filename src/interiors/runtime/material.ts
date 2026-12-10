@@ -13,7 +13,7 @@ import * as THREE from 'three/webgpu';
 import {
   positionLocal, Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
-  texture, sqrt, pow, exp, positionView, dFdx, dFdy,
+  texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmLamp, lmWin } from './lightmaps';
@@ -161,7 +161,9 @@ function albedoNode(ultra = false) {
       const s = select(scl.greaterThan(0.001), scl, float(0.3));
       const cell = floor(uvv.div(s)); const par = mod(cell.x.add(cell.y), 2);
       const dark = select(variant.greaterThan(0.5), vec3(0.32, 0.035, 0.03), c.mul(0.045));
-      col.assign(mix(dark, c, par).mul(lines(fract(uvv.div(s)), float(0.02)).mul(0.25).add(0.75)));
+      // Ultra (oversight: "too crisp and uniform"): every tile a shade off its neighbours, and grime packed into the grout
+      const tone = ultra ? h21(cell).sub(0.5).mul(0.1).add(1) : float(1), gl = ultra ? float(0.035) : float(0.02), gd = ultra ? float(0.42) : float(0.25);
+      col.assign(mix(dark, c, par).mul(tone).mul(lines(fract(uvv.div(s)), gl).mul(gd).add(float(1).sub(gd))));
     });
     // 2 hex mosaic (approximated by offset round tiles)
     If(id.equal(2), () => {
@@ -236,7 +238,13 @@ function albedoNode(ultra = false) {
     If(id.equal(9), () => {
       const f = fract(uvv.div(0.305)).sub(0.5); const r = length(f);
       const emb = sin(r.mul(38)).mul(0.08).add(smoothstep(0.5, 0.45, max(abs(f.x), abs(f.y))).mul(0.1)).add(0.9);
-      col.assign(c.mul(emb));
+      // Ultra (oversight 10 Dec: "plain flat brown"): embossed relief read as light from below: each square's raised bead lit
+      // on one side and shadowed on the other, a domed rosette, a fine cross-hatched field
+      const m2 = max(abs(f.x), abs(f.y)), bead = smoothstep(0.44, 0.47, m2).mul(smoothstep(0.5, 0.48, m2));
+      const side = select(abs(f.x).greaterThan(abs(f.y)), f.x, f.y).sign();
+      const ros = smoothstep(0.17, 0.05, r), rosEdge = smoothstep(0.2, 0.17, r).mul(smoothstep(0.14, 0.17, r));
+      const relief = float(1).add(bead.mul(side).mul(0.22)).add(ros.mul(0.14)).sub(rosEdge.mul(0.18)).add(sin(r.mul(52)).mul(0.05)).sub(smoothstep(0.3, 0.42, m2).mul(0.06));
+      col.assign(c.mul(ultra ? relief : emb));
     });
     // 10 brick running bond (variant 1: painted)
     If(id.equal(10), () => {
@@ -281,8 +289,21 @@ function albedoNode(ultra = false) {
     });
     // 15 formica (variant 0 boomerang-dots, 1 linen, 2 speckle)
     If(id.equal(15), () => {
-      const d = step(0.86, noise2(uvv.mul(38))).mul(0.18); const ln = noise2(uvv.mul(120)).mul(0.06);
-      col.assign(c.mul(float(1).sub(d)).mul(ln.add(0.97)));
+      // v5 (oversight 10 Dec: "flat blank white, no material"): the three period patterns at real scale
+      const ln = noise2(uvv.mul(120)).mul(0.05).add(0.975);
+      // 1 linen: a fine woven crosshatch of slubby threads
+      const tx = sin(uvv.x.mul(900).add(noise2(uvv.mul(vec2(4, 60))).mul(6))).mul(0.5).add(0.5), ty = sin(uvv.y.mul(900).add(noise2(uvv.mul(vec2(60, 4))).mul(6))).mul(0.5).add(0.5);
+      const linen = float(1).sub(smoothstep(0.75, 1.0, tx).mul(0.07)).sub(smoothstep(0.75, 1.0, ty).mul(0.06));
+      // 0 boomerang: scattered angled V shapes in two tones on a 9 cm cell
+      const bc = floor(uvv.div(0.09)), bf = fract(uvv.div(0.09)).sub(0.5), ang = h21(bc).mul(6.283);
+      const ca = cos(ang), sa = sin(ang), bq = vec2(bf.x.mul(ca).sub(bf.y.mul(sa)), bf.x.mul(sa).add(bf.y.mul(ca)));
+      const arm = (dx: N) => { const p2 = vec2(bq.x.sub(dx.mul(0.12)).abs(), bq.y.add(bq.x.abs().mul(0.7)).sub(0.05)); return smoothstep(0.035, 0.02, length(max(p2.sub(vec2(0.13, 0.0)), vec2(0)))); };
+      const boom = max(arm(float(0)), arm(float(0.0))).mul(step(0.35, h21(bc.add(3.1))));
+      const boomCol = mix(c, select(h21(bc.add(7.7)).greaterThan(0.5), c.mul(vec3(0.62, 0.72, 0.85)), c.mul(vec3(1.0, 0.72, 0.55))), boom.mul(0.55));
+      // 2 speckle: fine flecks in two tones
+      const sp1 = step(0.88, noise2(uvv.mul(160))), sp2 = step(0.9, noise2(uvv.mul(170).add(9.1)));
+      const speck = c.mul(float(1).sub(sp1.mul(0.25))).add(sp2.mul(0.08));
+      col.assign(select(variant.lessThan(0.5), boomCol, select(variant.lessThan(1.5), c.mul(linen), speck)).mul(ln));
     });
     // 17 mirror: dark, silvered, view dependent
     If(id.equal(17), () => {
@@ -444,7 +465,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const lit0 = albedo.mul(lamp.add(win.mul(light.w)).add(amb));
   // v3 polish (oversight: "a soft polished reflection"): terrazzo and marble floors pick up the room's light at grazing
   // angles, less where the wear amount is high (traffic paths are laid as worn strips) and broken up by low-frequency scuffs
-  const isPol = floor(pat.x.add(0.5)).equal(5).and(normalWorld.y.greaterThan(0.7));
+  const isPol = (o.ultra ? floor(pat.x.add(0.5)).equal(5).or(floor(pat.x.add(0.5)).equal(1)).or(floor(pat.x.add(0.5)).equal(4)) : floor(pat.x.add(0.5)).equal(5)).and(normalWorld.y.greaterThan(0.7));   // Ultra: waxed tile and lino shine too
   const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
   const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55))), float(0));   // marble (variant 2) polished higher
@@ -458,7 +479,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
     const G: [string, number, number, () => N][] = [   // slot, tile (m), sheen strength, condition
       ['marble_beige', 2.6, 0.5, () => idU.equal(5).and(varU.greaterThan(1.5)).and(varU.lessThan(2.5))], ['marble_veined', 2.6, 0.55, () => idU.equal(5).and(varU.greaterThan(2.5))],
       ['vinyl_shiny', 0.3, 0.32, () => idU.equal(14)], ['enamel_paint', 1.5, 0.16, () => idU.equal(0)], ['wallpaper_base', 1.0, 0.04, () => idU.equal(6)],
-      ['metal_chrome', 0.6, 0.6, () => idU.equal(13)], ['metal_brass', 0.6, 0.6, () => idU.equal(13).and(cU.r.greaterThan(cU.b.mul(1.3)))],
+      ['formica_or_laminate_speckle', 0.6, 0.3, () => idU.equal(15)], ['metal_chrome', 0.6, 0.6, () => idU.equal(13)], ['metal_brass', 0.6, 0.6, () => idU.equal(13).and(cU.r.greaterThan(cU.b.mul(1.3)))],
     ];
     let lay: N = float(-1), tl: N = float(1), str: N = float(0);
     for (const [slot, t, k, cond] of G) { const li = slotIndex(slot); if (li < 0) continue; const cc = cond(); lay = select(cc, float(li), lay); tl = select(cc, float(t), tl); str = select(cc, float(k), str); }
