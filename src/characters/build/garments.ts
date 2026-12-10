@@ -122,7 +122,10 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // Smoothing may only move cloth outwards (bridge hollows); convex shapes stay, so the shell
   // never sinks inside the body and skin can't show through.
   const drape = ctx.lod <= 2 ? (() => {
-    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck, ctx.lod === 0 ? DRAPE_IT0 : 12, (k) => F.part[k] === PART.neck);
+    // at LOD 0 the shoulder caps (upper arm, armS < 0.45) are draped too: on the 7k body the sleeve head followed the deltoid
+    // and the doctor's, guard's and bellhop's shoulders bulged like padded armour (oversight on board 116; ?shoulderdrape0)
+    const armCap = (k: number) => ctx.lod === 0 && SHOULDER_DRAPE && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] < 0.45;
+    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck || armCap(k), ctx.lod === 0 ? DRAPE_IT0 : 12, (k) => F.part[k] === PART.neck);
     const Nb = F.normals.get('body')!;
     for (const [k, q] of sm) {
       const d = (q[0] - P[k * 3]) * Nb[k * 3] + (q[1] - P[k * 3 + 1]) * Nb[k * 3 + 1] + (q[2] - P[k * 3 + 2]) * Nb[k * 3 + 2];
@@ -142,7 +145,8 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     const J = ctx.shape.joints, cx = J[JI.spine_02 * 3], cz = J[JI.spine_02 * 3 + 2], NB = 32;
     const binOf = (x: number, z: number) => Math.floor(((Math.atan2(x - cx, z - cz) / (2 * Math.PI) + 1) % 1) * NB) % NB;
     const apexR = new Float32Array(NB), apexY = new Float32Array(NB), waistR = new Float32Array(NB);
-    for (const [, q] of sm) {
+    for (const [k0, q] of sm) {
+      if (F.part[k0] !== PART.torso && F.part[k0] !== PART.neck) continue; // (shoulder caps: not the torso's apex or waist)
       const b = binOf(q[0], q[2]), r = Math.hypot(q[0] - cx, q[2] - cz);
       if (q[1] > y.chest - 0.09 && q[1] < y.chest + 0.04 && r > apexR[b]) { apexR[b] = r; apexY[b] = q[1]; }
       if (Math.abs(q[1] - y.waist) < 0.02) waistR[b] = Math.max(waistR[b], r);
@@ -152,7 +156,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
     {
       const rows = new Map<number, { k: number; a: number; r: number }[]>();
       for (const [k, q] of sm) {
-        if (q[1] < y.chest - 0.12 || q[1] > y.chest + 0.08) continue;
+        if (F.part[k] !== PART.torso || q[1] < y.chest - 0.12 || q[1] > y.chest + 0.08) continue;
         const a = Math.atan2(q[0] - cx, q[2] - cz);
         if (Math.abs(a) > 0.9) continue;
         const row = Math.round(q[1] / 0.02);
@@ -176,6 +180,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       }
     }
     for (const [k, q] of sm) {
+      if (F.part[k] !== PART.torso) continue;
       const b = binOf(q[0], q[2]);
       if (!apexR[b] || !waistR[b] || q[1] >= apexY[b] || q[1] <= y.waist) continue;
       const t = (apexY[b] - q[1]) / Math.max(0.05, apexY[b] - y.waist);
@@ -684,6 +689,7 @@ const DRAPE_N = !(typeof location !== 'undefined' && location.search.includes('d
  *  size away (at 40 a nipple survived under a shirt) */
 const DRAPE_IT0 = typeof location !== 'undefined' && location.search.includes('drapeit=') ? +new URLSearchParams(location.search).get('drapeit')! : 120;
 const DRAPE_DBG = typeof location !== 'undefined' && location.search.includes('drapedbg') ? { n: 0, f: 0, minD: 0 } : null;
+const SHOULDER_DRAPE = !(typeof location !== 'undefined' && location.search.includes('shoulderdrape0'));
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
 

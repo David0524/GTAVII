@@ -118,13 +118,14 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       // (oversight on board 113: felt breakup, a slight taper, a thin band) blocked felt: a fine mottled nap (tweed at 4 mm
       // in two close tones), matte with a soft sheen; the crown tapers ~5% to the top; a 6 mm grosgrain band round its base
       {
-        const pc: V3 = [c[0], c[1] + 0.036, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
+        // set 8 mm into the hair (it perched on it as a black brick at 3/4: oversight on board 116)
+        const pc: V3 = [c[0], c[1] + 0.028, c[2] - 0.028], prx = rx * 0.56, prz = rz * 0.58;
         const mix2 = (a: string, k: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(a.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
         const felt = fabricMat({ ...h.fabric, pattern: 'tweed', scale: 0.004, color2: mix2(h.fabric.color, 0.86), rough: 0.92, sheen: 0.12 });
         const gros = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0012, color: mix2(h.fabric.color, 0.62), color2: mix2(h.fabric.color, 0.52), rough: 0.55, sheen: 0.45 });
         // tipped back onto the crown: the back edge sits ~1.2 cm lower (level, a gap showed under it at the back in 3/4)
         const tipBack = (a: number): V3 => [0, -0.012 * Math.max(0, -Math.cos(a)), 0];
-        lathe(mb, pc, prx, prz, [[1.0, -0.004], [1.025, 0.006], [1.01, 0.017], [0.965, 0.026], [0.88, 0.033], [0.7, 0.038], [0.44, 0.0405], [0, 0.0415]], seg, felt, J, tipBack);
+        lathe(mb, pc, prx, prz, [[1.0, -0.006], [1.02, 0.004], [1.0, 0.013], [0.965, 0.02], [0.91, 0.026], [0.82, 0.031], [0.68, 0.035], [0.5, 0.0375], [0.25, 0.0388], [0, 0.0392]], seg, felt, J, tipBack); // a soft crown bevel: the top rolls over ~12 mm instead of a hard shoulder
         lathe(mb, pc, prx, prz, [[1.034, -0.0035], [1.036, 0.0025], [1.03, 0.0035]], seg, gros, J, tipBack);
       }
       break;
