@@ -7,7 +7,11 @@ import * as THREE from 'three/webgpu';
  * windscreens shed few (the plastic layer holds them).
  */
 const MAX = 600;
-interface Shard { p: THREE.Vector3; v: THREE.Vector3; r: THREE.Euler; w: THREE.Vector3; s: number; ground: number; age: number; resting: boolean }
+interface Shard { p: THREE.Vector3; v: THREE.Vector3; r: THREE.Euler; w: THREE.Vector3; s: number; ground: number; age: number; resting: boolean; chrome: boolean; c: number }
+/** What an impact sheds: clear and faintly green glass, amber and red lens, chrome trim slivers. */
+export interface DebrisMix { glass: number; lens: number; chrome: number }
+const GLASS = [0xd8e4e0, 0xc4d8cc, 0xa9c8b4, 0xe6ecea];
+const LENS = [0xd8861c, 0xe09a2a, 0xb4201a, 0x9c1612, 0xece6d8];
 
 const systems = new WeakMap<THREE.Object3D, ShardSystem>();
 export function shardsFor(scene: THREE.Object3D): ShardSystem {
@@ -18,27 +22,52 @@ export function shardsFor(scene: THREE.Object3D): ShardSystem {
 
 export class ShardSystem {
   private mesh: THREE.InstancedMesh;
+  private chromeMesh: THREE.InstancedMesh;
   private list: Shard[] = [];
-  life = 25;
-  private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _s = new THREE.Vector3();
+  life = 45;
+  private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _s = new THREE.Vector3(); private _c = new THREE.Color();
 
   constructor(scene: THREE.Object3D) {
+    // glass and lens bits: thin irregular chips, near-mirror smooth so they catch the light,
+    // coloured per instance (clear, green-edged, amber, red)
     const geo = new THREE.TetrahedronGeometry(1, 0);
     geo.scale(1, 0.25, 1);
-    const mat = new THREE.MeshStandardNodeMaterial({ color: 0x9ab0b0, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.75, depthWrite: false });
+    const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.8, depthWrite: false, envMapIntensity: 1.6 });
     this.mesh = new THREE.InstancedMesh(geo, mat, MAX);
     this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.name = 'glass-shards';
+    this.mesh.setColorAt(0, this._c.setHex(0xffffff));
     scene.add(this.mesh);
+    // chrome trim slivers: long thin strips
+    const sg = new THREE.BoxGeometry(1, 0.12, 5);
+    this.chromeMesh = new THREE.InstancedMesh(sg, new THREE.MeshStandardNodeMaterial({ color: 0xd6d4cf, roughness: 0.18, metalness: 1 }), 80);
+    this.chromeMesh.count = 0; this.chromeMesh.frustumCulled = false; this.chromeMesh.name = 'chrome-slivers';
+    scene.add(this.chromeMesh);
   }
 
-  /** Burst `n` chips from a world point; `out` is the outward pane normal, `vel` the car's velocity. */
-  burst(at: THREE.Vector3, out: THREE.Vector3, vel: { x: number; y: number; z: number }, ground: number, n: number, spread = 0.35) {
+  /**
+   * Burst `n` pieces from a world point; `out` is the outward normal, `vel` the car's velocity.
+   * Without `mix` it is all glass (a shattered pane). About a third of an impact's pieces drop
+   * almost straight down and clump under the contact point; the rest scatter.
+   */
+  burst(at: THREE.Vector3, out: THREE.Vector3, vel: { x: number; y: number; z: number }, ground: number, n: number, spread = 0.35, size = 1, mix?: DebrisMix) {
+    const m = mix ?? { glass: 1, lens: 0, chrome: 0 }, tot = m.glass + m.lens + m.chrome;
+    let chromeN = this.list.filter((x) => x.chrome).length;
     for (let i = 0; i < n; i++) {
       if (this.list.length >= MAX) this.list.shift();
-      const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * spread * 2, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread * 2));
-      const sp = 0.6 + Math.random() * 1.8;
-      const v = new THREE.Vector3(vel.x, vel.y, vel.z).addScaledVector(out, sp).add(new THREE.Vector3((Math.random() - 0.5) * 1.2, Math.random() * 1.2, (Math.random() - 0.5) * 1.2));
-      this.list.push({ p, v, r: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20), s: 0.008 + Math.random() * 0.014, ground, age: 0, resting: false });
+      const pick = Math.random() * tot;
+      let chrome = pick >= m.glass + m.lens && chromeN < 80;
+      const lens = !chrome && pick >= m.glass;
+      if (chrome) chromeN++;
+      const clump = mix && Math.random() < 0.35;
+      const sp = clump ? 0.1 + Math.random() * 0.4 : 0.6 + Math.random() * 1.8;
+      const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * spread * 2, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread * 2).multiplyScalar(clump ? 0.4 : 1));
+      const jit = clump ? 0.3 : 1.2;
+      const v = new THREE.Vector3(vel.x, vel.y, vel.z).multiplyScalar(clump ? 0.2 : 1).addScaledVector(out, sp).add(new THREE.Vector3((Math.random() - 0.5) * jit, Math.random() * jit, (Math.random() - 0.5) * jit));
+      // sizes skew small: mostly 3-8 mm crumbs, a few 15-20 mm pieces
+      const r = Math.random();
+      const s = (chrome ? 0.004 + r * 0.004 : 0.003 + r * r * 0.014) * size;
+      const pal = lens ? LENS : GLASS;
+      this.list.push({ p, v, r: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: new THREE.Vector3((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20), s, ground, age: 0, resting: false, chrome, c: pal[(Math.random() * pal.length) | 0] });
     }
   }
 
@@ -52,7 +81,7 @@ export class ShardSystem {
   release(who: object) { if (this.driver === who) this.driver = null; }
 
   update(dt: number) {
-    let k = 0;
+    let k = 0, kc = 0;
     this.list = this.list.filter((sh) => (sh.age += dt) < this.life);
     for (const sh of this.list) {
       if (!sh.resting) {
@@ -67,10 +96,12 @@ export class ShardSystem {
       }
       const fade = sh.age > this.life - 2 ? (this.life - sh.age) / 2 : 1;
       this._m.compose(sh.p, this._q.setFromEuler(sh.r), this._s.setScalar(sh.s * fade));
-      this.mesh.setMatrixAt(k++, this._m);
+      if (sh.chrome) this.chromeMesh.setMatrixAt(kc++, this._m);
+      else { this.mesh.setMatrixAt(k, this._m); this.mesh.setColorAt(k, this._c.setHex(sh.c)); k++; }
     }
-    this.mesh.count = k;
-    if (k) this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.count = k; this.chromeMesh.count = kc;
+    if (k) { this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true; }
+    if (kc) this.chromeMesh.instanceMatrix.needsUpdate = true;
   }
 
   get count() { return this.list.length; }

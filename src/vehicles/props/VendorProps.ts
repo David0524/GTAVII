@@ -11,6 +11,7 @@ import { shadowBake, groundPlane, shadowMaterial, glowTexture, additiveMaterial,
 import { GROUPS, G, groups } from '../../shared/physicsGroups';
 import { VENDOR_SPECS, GOODS, buildDressedProp, dressSpec, dressKey, umbrellaOf, type VendorPropId, type VendorPropSpec, type GoodsKind, type VendorDressing } from './vendorModels';
 import { brandFor, type VendorBrand } from './brands';
+import { vendorArtUrl, vendorArtTexture, goreLayout, goreGeometry } from './vendorArt';
 
 /**
  * One entry of sim.vendorViews (sim, claude/nice-sagan-2jh4m2). `id` is the stall instance
@@ -60,6 +61,8 @@ interface Item {
   geoKey: string;
   brand: VendorBrand;
   umbrellaText: THREE.Mesh | null;
+  /** Narrative's painted umbrella gores over the stripe canopy (only when the art is in art/vendors). */
+  canopy: THREE.Mesh | null;
   stripes: number;
   kinematic: boolean;
   /** Hit by something: stop following the sim until righted or a new push cycle begins. */
@@ -337,6 +340,14 @@ export class VendorProps {
       panelTex = new THREE.CanvasTexture(drawBrand(brand.lines, spec.paint2));
       panelTex.colorSpace = THREE.SRGBColorSpace; panelTex.anisotropy = 4;
       const pm = new THREE.MeshStandardNodeMaterial({ map: panelTex, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      // Narrative's painted panel (1536×512) replaces the canvas once loaded; a half cart shows its half
+      const art = vendorArtUrl(brand.id, 'cart');
+      if (art) void vendorArtTexture(art).then((t0) => {
+        if (!this.items.has(v.id) || this.items.get(v.id)!.panels[0]?.material !== pm) return;
+        const t = d?.half ? t0.clone() : t0;
+        if (d?.half) { t.repeat.set(0.5, 1); t.offset.set(d.half === 'front' ? 0 : 0.5, 0); t.needsUpdate = true; }
+        pm.map = t; pm.needsUpdate = true;
+      }).catch(() => undefined);
       for (const sx of [1, -1]) {
         if (sx < 0 && (v.prop === 'stand_news' || v.prop.startsWith('stand_'))) continue;
         const m = new THREE.Mesh(new THREE.PlaneGeometry(spec.panel.w, spec.panel.h), pm);
@@ -357,6 +368,24 @@ export class VendorProps {
       umbrellaText.position.set(uo.x, uo.top - 0.38 - 0.07, uo.z);
       umbrellaText.name = 'umbrella-text';
       object.add(umbrellaText);
+    }
+    // painted gores (Narrative's vendor.<brand>.umbrella), one material per gore; gores without art keep the stripes
+    let canopy: THREE.Mesh | null = null;
+    if (uo) {
+      const other = d?.sewnWith !== undefined ? brandFor(v.prop, d.sewnWith).id : null;
+      const layout = goreLayout(brand.id, other, d?.sewnWith !== undefined);
+      if (layout.some(Boolean)) {
+        const hidden = new THREE.MeshBasicNodeMaterial({ visible: false });
+        const mats = layout.map((url) => {
+          if (!url) return hidden;
+          const m = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.85, visible: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+          void vendorArtTexture(url).then((t) => { m.map = t; m.visible = true; m.needsUpdate = true; }).catch(() => undefined);
+          return m;
+        });
+        canopy = new THREE.Mesh(goreGeometry(uo.x, uo.z, uo.top, uo.r), mats);
+        canopy.name = 'umbrella-gores'; canopy.visible = v.umbrella; canopy.castShadow = false; canopy.receiveShadow = true;
+        object.add(canopy);
+      }
     }
     // contact shadow (world space, follows the body on the ground)
     const bake = shadowBake('vendor:' + spec.id, { halfW: spec.w / 2, minZ: -spec.l / 2, maxZ: spec.l / 2, wheels: [] });
@@ -393,7 +422,7 @@ export class VendorProps {
     }
     const it: Item = {
       view: v, spec, body, collider, object, lod, meshes: [l0, l1], mats, panels, panelTex, shadow, shadowMat, steam, bulb,
-      geoKey: `${v.open}|${v.umbrella}|${dressKey(d)}`, brand, umbrellaText, stripes: nStripes, rest: { x: v.cartX, z: v.cartZ, yaw: v.cartYaw }, restT: 0, kinematic: false, hitLock: false, tipped: false, spilled: 0, lastMoving: false, hitCooldown: 0, groundY: gy,
+      geoKey: `${v.open}|${v.umbrella}|${dressKey(d)}`, brand, umbrellaText, canopy, stripes: nStripes, rest: { x: v.cartX, z: v.cartZ, yaw: v.cartYaw }, restT: 0, kinematic: false, hitLock: false, tipped: false, spilled: 0, lastMoving: false, hitCooldown: 0, groundY: gy,
     };
     this.items.set(v.id, it);
     return it;
@@ -407,6 +436,7 @@ export class VendorProps {
     it.meshes[0].geometry = this.geometry(base, 0, it.view.open, it.view.umbrella, it.stripes, it.view.dress).g;
     it.meshes[1].geometry = this.geometry(base, 1, it.view.open, it.view.umbrella, it.stripes, it.view.dress).g;
     if (it.umbrellaText) it.umbrellaText.visible = it.view.umbrella;
+    if (it.canopy) it.canopy.visible = it.view.umbrella;
   }
 
   private setKinematic(it: Item, on: boolean) {
@@ -499,6 +529,7 @@ export class VendorProps {
     it.mats.dispose(); it.panelTex?.dispose();
     if (it.umbrellaText) { it.umbrellaText.geometry.dispose(); const um = it.umbrellaText.material as THREE.MeshStandardNodeMaterial; um.map?.dispose(); um.dispose(); }
     for (const p of it.panels) { p.geometry.dispose(); (p.material as THREE.Material).dispose(); }
+    if (it.canopy) { it.canopy.geometry.dispose(); for (const m of it.canopy.material as THREE.Material[]) m.dispose(); }
     it.steam?.dispose();
     if (it.bulb) { it.bulb.mesh.geometry.dispose(); it.bulb.mat.dispose(); it.bulb.glow.removeFromParent(); it.bulb.glow.geometry.dispose(); it.bulb.glowMat.dispose(); }
   }

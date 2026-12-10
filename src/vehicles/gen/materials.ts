@@ -13,6 +13,8 @@ type N = any;
 const fu = (v: number) => uniform(v);
 const v3u = () => uniform(new THREE.Vector3());
 type FloatUniform = ReturnType<typeof fu>;
+const v4u = () => uniform(new THREE.Vector4());
+type Vec4Uniform = ReturnType<typeof v4u>;
 
 /** Per-vehicle uniforms the damage and weather systems drive. */
 export interface MatUniforms {
@@ -25,7 +27,10 @@ export interface MatUniforms {
   rust: FloatUniform;
   /** Tinted glass (garage mod): 0 clear, 1 dark (cabin barely visible). */
   tint: FloatUniform;
+  /** The last DENT_SLOTS dents (body local): centre + radius, and depth (m), for the paint chips along their creases. */
+  dents: { p: Vec4Uniform[]; a: Vec4Uniform[] };
 }
+export const DENT_SLOTS = 8;
 
 /**
  * Where rust starts on a body (local space): the wheel-arch lips (up to 3 axles, |x| mirrored)
@@ -428,7 +433,8 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   }
   if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
   const s = sharedMats(q);
-  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0) };
+  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0),
+    dents: { p: Array.from({ length: DENT_SLOTS }, () => uniform(new THREE.Vector4(0, -99, 0, 0.001))), a: [uniform(new THREE.Vector4()), uniform(new THREE.Vector4())] } };
   // arch lips (z, y, r, on) and rocker line, per car
   const sh = o.wear?.shape;
   const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
@@ -568,6 +574,29 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
         const nail: N = abs(mx_noise_float(vec3(pe.z.mul(90), pe.y.mul(14), pe.x)) as N);
         scratch = max(scratch, (smoothstep(float(0.1), float(0.03), hd) as N).mul(smoothstep(float(0.06), float(0.0), nail)).mul(sideS).mul(near(0.8, 5)));
       }
+    }
+    // dent chips (round 3 follow-up): paint flakes off where a dent folds the panel: a ring at the
+    // dent's rim (the crease, where the slope is steepest) and its crumple ridges (high curvature
+    // inside it), in speckled flakes sized by how deep the dent went; primer at the flake edge,
+    // bare steel in the middle of the bigger ones
+    if (physical) {
+      const pc: N = positionLocal;
+      const curvD: N = length(fwidth(normalView)).div(max(length(fwidth(positionView)), float(1e-5)));
+      let dm: N = float(0);
+      u.dents.p.forEach((dp, i) => {
+        const D: N = dp as unknown as N, A: N = (u.dents.a[i >> 2] as unknown as N)[(['x', 'y', 'z', 'w'] as const)[i & 3]];
+        const f: N = float(1).sub(length(pc.sub(D.xyz)).div(D.w));
+        // a narrow band at the rim (the fold line) and the sharpest crumple ridges only; flat areas stay clean
+        const rim: N = smoothstep(float(0.06), float(0.16), f).mul(smoothstep(float(0.34), float(0.2), f));
+        const inside: N = smoothstep(float(0.0), float(0.2), f).mul(smoothstep(float(35), float(80), curvD));
+        dm = max(dm, max(rim, inside).mul(smoothstep(float(0.006), float(0.05), A)));
+      });
+      // few, larger flakes (5-20 mm): Worley cells ~7 cm across, a flake where the cell centre is
+      // close, and only in about half the cells (a coarse noise gate) so they don't tile
+      const flakeN: N = (mx_worley_noise_float(pc.mul(14)) as N);
+      const gate: N = smoothstep(float(-0.05), float(0.2), mx_noise_float(pc.mul(5).add(3.1)) as N);
+      const chipD: N = dm.mul(gate).mul(smoothstep(float(0.24), float(0.12), flakeN.add((mx_noise_float(pc.mul(40)) as N).mul(0.05))));
+      rub = max(rub, chipD.mul(near(1.5, 14)));
     }
     const primer: N = mix(color(0x8a8378), color(0x6e6a66), smoothstep(float(0.5), float(0.9), rub)); // grey primer, then dull steel
     const lifted: N = mix(g0.col, vec3(0.78, 0.77, 0.74), 0.55); // a scratch through the clear: pale, matte
@@ -746,6 +775,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const seamAO: N = mix(float(0.32), float(1), smoothstep(float(-0.35), float(0.7), crown)).mul(float(1).sub(crease.mul(0.5)));
     const ao: N = mix(float(1), seamAO, isRoll);
     let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.1)).add(float(1).sub(seamAO).mul(isRoll).mul(0.25));
+    let wornN: N = float(0);
     let col: N = (color(o.seat ?? 0x5a4632) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
     const cw = o.cabin;
     if (cw) {
@@ -764,11 +794,42 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const rubbed: N = light ? col.mul(vec3(0.5, 0.46, 0.4)) : mix(col, vec3(0.2, 0.185, 0.16), 0.8);
       col = mix(col, rubbed, clamp(worn, float(0), float(1))).mul(float(1).sub(cracks.mul(0.35)));
       rough = rough.sub(worn.mul(0.3));
+      wornN = clamp(worn, float(0), float(1));
+    }
+    // vinyl bunching where cushion meets back: folds running across the crease (front-back on the
+    // cushion, up-down on the back), 2-4 cm apart, in clusters, deepest right at the crease and
+    // where the driver sits. Bump only (no geometry); the fold valleys also take a little AO.
+    {
+      const pz: N = positionLocal;
+      const creaseW: N = crease.mul(crease).mul(step(float(1.5), uv().y as N));
+      const warp: N = (mx_noise_float(pz.mul(vec3(6, 9, 9))) as N).mul(1.8);
+      const s0: N = sin(pz.x.mul(95).add(warp)), fold: N = float(1).sub(float(1).sub(abs(s0)).pow(1.6)); // soft valleys, rounded crowns
+      const cluster: N = smoothstep(float(-0.15), float(0.45), mx_noise_float(pz.mul(vec3(14, 3, 3)).add(7.3)) as N);
+      const amp: N = creaseW.mul(cluster.mul(0.75).add(0.25)).mul(wornN.mul(1.2).add(1));
+      const wr: N = fold.mul(amp);
+      seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).add(wr.mul(0.006)).mul(near(0.4, 4)));
+      col = col.mul(float(1).sub(float(1).sub(fold).mul(amp).mul(0.22)));
     }
     seat.colorNode = col.mul(ao); seat.roughnessNode = clamp(rough, float(0.18), float(0.9));
     if (seat.emissiveNode) seat.emissiveNode = (seat.emissiveNode as N).mul(ao);
   }
   owned.push(seat);
+  // belt webbing: the seat colour pulled toward a period tan, a 1 mm twill (diagonal ribs from uv:
+  // u across the 34 mm strap, v along it), darker woven selvedges, matte
+  const webbing = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.85 }));
+  {
+    const sc = new THREE.Color(o.seat ?? 0x5a4632).lerp(new THREE.Color(0x8a7c5e), 0.68);
+    if (physical) {
+      const u0: N = uv().x as N, v0: N = uv().y as N;
+      const rib: N = mix(float(0.5), sin(u0.mul(34).add(v0.mul(60)).mul(Math.PI * 2)).mul(0.5).add(0.5), near(0.25, 1.2)); // fades before it aliases
+      const edge: N = smoothstep(float(0.1), float(0.03), u0).add(smoothstep(float(0.9), float(0.97), u0));
+      webbing.colorNode = (color(sc.getHex()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
+      webbing.roughnessNode = float(0.92).sub(rib.mul(0.1));
+      webbing.normalNode = bumpMap(rib.mul(0.00025).add(edge.mul(0.0004)).mul(near(0.3, 2)));
+    } else webbing.color.copy(sc);
+    if (q !== 'low') cabinFill(webbing, sc.getHex(), 0.36);
+  }
+  owned.push(webbing);
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
   // glass lens over a chrome reflector: tall block prisms (9 x 22 mm pillow bumps) in the normal,
   // see-through up close so the reflector and bulb read, opaque further out (LOD1 has no reflector)
@@ -838,7 +899,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
-    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!,
+    white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!, webbing,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
   // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
@@ -883,6 +944,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'dome': return 0xe6e0d2;
     case 'meter': return 0x1a0806;
     case 'satin': return 0xa9a7a2;
+    case 'webbing': return 0x6a5e4a;
     case 'grille': return 0x0a0a0a;
     case 'interior': return 0x171310;
     case 'seat': return 0x4a3828;

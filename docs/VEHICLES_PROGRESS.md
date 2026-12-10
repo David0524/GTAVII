@@ -1850,3 +1850,45 @@ Board: `shots/vehicles/interior_pass2c.jpg`. The first three frames are from the
   - At night, when the player's cab has its engine on, a dim practical (0.22 of the dome lamp, 45 cm behind the dome point) lights the compartment. It takes a dome slot: on Medium, that slot also serves the dash spill.
   - The blurred blocks in the partition glass are the real view through the partition and windshield.
 - **Column:** a turned lathe column (flared boot, ribbed collar, shroud stopping short of the hub). A turn-signal stalk with a black tip, and a tapered shift lever with a larger knob.
+
+### Damage follow-ups (oversight notes on round 3 damage)
+
+Board: `shots/vehicles/damage_followups.jpg` (wall 10 m/s, wall 14 m/s, street pole 10 m/s; the obstacle is in frame).
+
+- **Debris:** impacts of step 2 and up throw a burst of glass and lens shards from the contact point. Lamp hits throw more and larger pieces (60 on a step-3 lamp hit, 14 on a step-2 hit, 30 or 6 elsewhere). The shards settle on the road and stay for about 45 s. Low quality skips the burst.
+- **Paint chips:** the body shader reads up to 8 dent slots per car (`DENT_SLOTS`; position, radius and amount). It chips paint to primer or bare metal along each dent's rim, and inside the dent where the crumple folds sharply. The chips use a Worley mask, so they come out as flakes rather than a ring. Dents close together share a slot. Repair clears the slots.
+- **Obstacle-shaped dents:** `obstacleShape(collider)` sorts what the car hit into a pole, a flat surface or other.
+  - **Pole** (a thin cuboid or capsule/cylinder): a narrow channel about the pole's width, pushed in along the travel direction. It is 1.35× deeper than a plain dent and folds the bumper and grille into a V. Only about a third of the broad zone crumple is applied (`poleRelief`), so the V is the main read.
+  - **Flat** (a wall or a large box): a wide dent with a flat floor along the surface's normal, so the nose flattens.
+- **Bumpers** can now take local dents (they are cloned on the first dent and restored on repair).
+- **Scuffs:** paint streak cards now come only from scrapes (low dv, long contact), not crashes. This fixes streaks that stuck out of crumpled corners.
+- **Still behind GTA:** no torn sheet metal or exposed inner structure. The crumple is a vertex morph plus local displacement, not a soft-body sim.
+
+### Vendor art hookup (Narrative's cart panels and umbrella gores)
+
+- **Where the art goes:** `art/vendors/vendor_<brand>_cart.png` (1536×512) and `art/vendors/vendor_<brand>_umbrella.png` (768×1024, one gore). These are the `file` names in Narrative's prompt queue. They are found at build time (`props/vendorArt.ts`), so carts with no art keep the canvas panel and the stripe canopy. No requests fail at runtime.
+- **Cart panel:** the painted panel replaces the canvas texture once it has loaded. A half cart shows the matching half of the panel.
+- **Umbrella:** a gore mesh 4 mm above the stripe canopy, with one material per gore. Its UVs map the art's triangle: apex (0.5, 1), rim from u 1 to u 0, so the lettering reads left to right from outside.
+  - Plain umbrella: the brand's gore on all 8.
+  - Sewn umbrella: this brand on gores 0–3, the other brand on 4–7.
+  - With `vendor_brothers_umbrella.png`: Narrative's layout instead (brothers on the even gores, Big Cyrus on 1 and 3, Dominick on 5 and 7).
+  - The valance lettering stays in code.
+- Checked in the test lot with placeholder PNGs (not committed): the panels and gores are unmirrored, and the brothers layout alternates. Test: `tests/vehicles_vendorart.test.ts`.
+
+### Seat crease wrinkles and belt webbing
+
+Board: `shots/vehicles/interior_wrinkles_webbing.jpg`
+
+- **Crease wrinkles:** on hero seats, the vinyl bunches into soft folds along the seat-to-back crease. The folds run across the crease, about 3 cm apart, in noise-driven clusters. They are deepest at the crease (they use the uv crease value the rolls already carry) and 2.2× deeper in the driver's worn spot. They are a bump (up to 6 mm) with light AO in the valleys, with no extra geometry, and fade out beyond 4 m.
+- **Webbing:** lap belts have their own `webbing` slot (appended after `satin`). The colour is the seat colour pulled 68% toward a period tan, so the belt separates from cream and from black vinyl. Up close it shows a 1 mm twill (from uv) with darker woven selvedges, which fade out beyond 1.2 m to avoid aliasing. It is matte, and the cabin fill reaches it. The strap is now 2.5 mm thick.
+- **Still behind:** no stitch-level detail, and the strap lies flat instead of sagging over the roll crowns.
+
+### Damage nits (oversight notes on the follow-ups)
+
+Board: `shots/vehicles/damage_nits_dusk.jpg`. The top row is from the real game build at dusk (19:35).
+
+- **Chips:** only a narrow band at each dent's rim fold (f 0.06–0.34) and on the sharpest crumple ridges (screen curvature above 35). The flakes are 5–20 mm (Worley cells about 7 cm across, about half of them gated out), so flat panels stay clean.
+- **Debris mix:** impacts shed clear and green-edged glass crumbs, amber and red lens bits (40% on lamp hits), and chrome trim slivers (a separate metal instanced mesh, at most 80). Sizes skew small (3–8 mm, with a few up to 20 mm). A third of the pieces drop and clump under the contact; the rest scatter. Shattered panes stay all glass.
+- **Pole V:** the dent snaps to the pole's axis on its car-facing surface. Measured offset from the pole line: 1.5 cm. The gap seen in the earlier board was the camera angle: the undented nose rests against the pole.
+- **City collision:** crashes into the city trimesh registered no damage, because Rapier compat 0.21 reports zero impulse on trimesh pairs. `sampleContacts` now falls back to the velocity lost against wall-like contact normals. City trimesh faces dent like a wall. Kerbs still don't count as crashes. Test: `tests/vehicles_trimesh.test.ts`.
+- **Engine request 18:** lamp posts have no collision, so cars pass through them.

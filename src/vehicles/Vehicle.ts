@@ -8,7 +8,7 @@ import { G, groups } from '../shared/physicsGroups';
 import { heroModelIfReady, requestHeroModel, variantOf, type ModelAsset, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import { requestCavity } from './gen/cavity';
-import { createMaterialSet, type MaterialSet, type Quality } from './gen/materials';
+import { createMaterialSet, DENT_SLOTS, type MaterialSet, type Quality } from './gen/materials';
 import { buildDecals, drawPlate, drawHornBadge } from './gen/decals';
 import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
@@ -81,7 +81,30 @@ const LOD_DIST: Record<Quality, [number, number]> = { low: [14, 70], medium: [28
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 let nextId = 1;
-type DentOp = { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean };
+/** pole: a narrow upright (half-width, m), the dent a vertical channel; flat: a wall face (local inward normal), the dent a broad flattened area. */
+type DentShape = { pole: number } | { flat: [number, number, number] };
+type DentOp = { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean; shape?: DentShape };
+/** What the car hit, from the other collider's shape: lamp posts, hydrants and bollards dent narrow, walls dent flat. */
+export function obstacleShape(c: RAPIER.Collider | null | undefined): 'pole' | 'flat' | null {
+  if (!c || vehicleOfCollider(c)) return null;
+  const sh = c.shape as unknown as { halfExtents?: { x: number; y: number; z: number }; radius?: number; halfHeight?: number };
+  if (sh.halfExtents) {
+    const e = sh.halfExtents, rot = c.rotation(), yUp = Math.abs(1 - 2 * (rot.x * rot.x + rot.z * rot.z)) > 0.7;
+    const hx = e.x, hz = yUp ? e.z : e.y, hy = yUp ? e.y : e.z;
+    if (Math.min(hx, hz) < 0.3 && Math.max(hx, hz) < 0.4 && hy > 0.3) return 'pole';
+    if (Math.max(hx, hz) > 1.2 && hy > 0.25) return 'flat';
+    return null;
+  }
+  if (sh.radius !== undefined && sh.radius < 0.35 && (sh.halfHeight ?? 0) > 0.2) return 'pole';
+  // the city's collision is one trimesh: its building faces and kerbs dent like a wall (the dent
+  // code checks the contact normal is horizontal)
+  if (c.shapeType() === RAPIER.ShapeType.TriMesh) return 'flat';
+  return null;
+}
+function poleHalfWidth(c: RAPIER.Collider): number {
+  const sh = c.shape as unknown as { halfExtents?: { x: number; z: number }; radius?: number };
+  return sh.halfExtents ? Math.min(sh.halfExtents.x, sh.halfExtents.z) : sh.radius ?? 0.1;
+}
 type DentMoved = { body: number[]; hood: number[]; extra: Map<string, number[]> };
 /** Cars allowed to be mid-deformation at once, per quality (others queue). */
 const DEFORM_SLOTS: Record<Quality, number> = { low: 1, medium: 2, high: 3, ultra: 3 };
@@ -214,7 +237,9 @@ export class Vehicle implements Lightable {
   private dentCooldown = 0;
   private disposed = false;
   private cavUnsub: (() => void) | null = null;
-  private pendingDent: { p: THREE.Vector3; amount: number } | null = null;
+  /** Broad-crumple discount per zone from pole hits (see the contact handler). */
+  private poleRelief: Record<Zone, number> = { front: 0, rear: 0, left: 0, right: 0 };
+  private pendingDent: { p: THREE.Vector3; amount: number; kind: 'pole' | 'flat' | null; w: number; n: THREE.Vector3; axis?: THREE.Vector3 } | null = null;
 
   constructor(world: RAPIER.World, readonly scene: THREE.Object3D, readonly asset: ModelAsset, readonly variant: Variant, pose: { x: number; y: number; z: number; yaw: number }, readonly quality: Quality, init: VehicleInit = {}) {
     const spec = asset.spec;
@@ -909,13 +934,14 @@ export class Vehicle implements Lightable {
   }
 
   repair() {
-    for (const z of ZONES) this.zones[z] = 0;
+    for (const z of ZONES) { this.zones[z] = 0; this.poleRelief[z] = 0; }
     this.damage = 0; this.burnT = 0; this.fireHeat = 0; this.stage = 'intact'; this.hoodAngle = 0;
     Object.assign(this.components, newComponents(this.physics.wheels.length));
     for (const w of this.physics.wheels) w.flat = false;
     for (const p of Object.values(this.mats.panes)) { p.cracked.value = 0; p.broken.value = 0; }
     this.engine.coolant = 1;
     this.mats.u.burnt.value = 0; this.mats.u.cracked.value = 0;
+    this.chipSlots = []; this.syncChips();
     this.holes.count = 0; this.holeN = 0;
     this.dropDentGeo(true);
     this.dentLog.length = 0;
@@ -929,10 +955,11 @@ export class Vehicle implements Lightable {
 
   private refreshDamage(silent = false) {
     const infl = this.bodyMesh.morphTargetInfluences!;
-    ZONES.forEach((z, i) => { infl[i] = this.zones[z]; });
+    const look = (z: Zone) => Math.max(0, this.zones[z] - this.poleRelief[z]);
+    ZONES.forEach((z, i) => { infl[i] = look(z); });
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-    if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = this.zones[z]; });
-    for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = this.zones[z]; }); }
+    if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = look(z); });
+    for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = look(z); }); }
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -964,7 +991,9 @@ export class Vehicle implements Lightable {
         if (bl.attackerId === otherV.id && bl.closingSpeed > 0.5) { this.emit('carContact', this.carContact(otherV, bl.closingSpeed) satisfies CarContactEvent); this.carContactCool = 0.6; }
       }
     }
-    if (dvStep > 0.035 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
+    // (scrapes and knocks only: a blunt crash folds the panel instead, and streak cards left on a crumpled
+    // corner stuck out of it)
+    if (dvStep > 0.035 && dvStep < 2 && this.episode.dv < 4 && this.scuffCool <= 0 && this.contact.other && Math.abs(this.contact.normal.y) < 0.6) { // side and end hits, not the floor
       // every knock and scrape leaves paint transfer and scratches along the slide direction
       this.object.updateMatrixWorld();
       const lp = this.object.worldToLocal(this.contact.point.clone());
@@ -989,11 +1018,15 @@ export class Vehicle implements Lightable {
         const zone = this.zoneOf(this.contact.point);
         const other = vehicleOfCollider(this.contact.other);
         const blame = this.blame(other);
+        const z0 = this.zones[zone];
         if (this.stage !== 'destroyed') this.applyDamage(zone, delta, blame.attackerDriverId ?? blame.attackerId);
+        // a pole takes a narrow bite (the local dent carries it): only a third of the zone's broad
+        // crumple shows; the damage, the stage and the handling still count all of it
+        if (obstacleShape(this.contact.other) === 'pole') { this.poleRelief[zone] += (this.zones[zone] - z0) * 0.65; this.refreshDamage(true); }
         // local dent at the contact (accumulated over the episode, applied at most every 80 ms)
         const amt = Math.min(0.16, delta * 0.55);
         if (this.pendingDent) { this.pendingDent.amount += amt; this.pendingDent.p.lerp(this.contact.point, 0.3); }
-        else this.pendingDent = { p: this.contact.point.clone(), amount: amt };
+        else { const k = obstacleShape(this.contact.other); this.pendingDent = { p: this.contact.point.clone(), amount: amt, kind: k, w: k === 'pole' ? poleHalfWidth(this.contact.other!) : 0, n: this.contact.normal.clone(), axis: k === 'pole' ? (() => { const t = this.contact.other!.translation(); return new THREE.Vector3(t.x, t.y, t.z); })() : undefined }; }
         // the impact event goes out once the episode peaks (the next quiet step), so its severity
         // covers the whole blow; a blow past step 3 goes out at once
         if (!this.episode.emitted && this.episode.dv > 2) {
@@ -1012,7 +1045,30 @@ export class Vehicle implements Lightable {
       // roof hits (a rollover, something falling on it) crush down on every tier; other local dents
       // are a detail the phone tier skips (its zone morphs carry the crumple)
       if (roof && d.amount > 0.01) { this.roofCrush(lp, Math.min(0.32, d.amount * 2.2)); this.dentCooldown = 0.12; }
-      else if (this.quality !== 'low' && d.amount > 0.004) { this.dent(d.p, Math.min(0.2, d.amount), 0.45 + Math.min(0.45, d.amount * 3)); this.dentCooldown = 0.08; }
+      else if (this.quality !== 'low' && d.amount > 0.004) {
+        let shape: DentShape | undefined;
+        if (d.kind === 'pole') {
+          shape = { pole: d.w };
+          // centre the bite on the pole itself: the contact manifold drifts toward the hull's corner
+          // over the episode, so snap the dent to the pole's axis, on its car-facing surface
+          const ax = (d.axis ?? d.p);
+          const r = _v.set(d.p.x - ax.x, 0, d.p.z - ax.z);
+          const toCar = _v2.set(this.object.position.x - ax.x, 0, this.object.position.z - ax.z).normalize();
+          if (r.lengthSq() < 1e-6 || r.normalize().dot(toCar) < 0.3) r.copy(toCar);
+          d.p.set(ax.x + r.x * d.w, d.p.y, ax.z + r.z * d.w);
+          lp.copy(this.object.worldToLocal(d.p.clone()));
+        }
+        else if (d.kind === 'flat' && Math.abs(d.n.y) < 0.5) {
+          // inward normal in body space: the wall pushes the struck face back toward the car's core
+          const ln = d.n.clone().transformDirection(this.object.matrixWorld.clone().invert()); ln.y = 0; ln.normalize();
+          const zc = (this.asset.lod0.minZ + this.asset.lod0.maxZ) / 2;
+          if (ln.x * -lp.x + ln.z * (zc - lp.z) < 0) ln.negate();
+          shape = { flat: [ln.x, 0, ln.z] };
+        }
+        const amt = Math.min(shape && 'pole' in shape ? 0.26 : 0.2, d.amount * (shape && 'pole' in shape ? 1.35 : 1));
+        const rad = shape && 'pole' in shape ? Math.max(0.1, d.w * 2.2 + 0.08) : shape ? 0.6 + Math.min(0.5, d.amount * 4) : 0.45 + Math.min(0.45, d.amount * 3);
+        this.dent(d.p, amt, rad, shape); this.dentCooldown = 0.08;
+      }
     }
 
     this.pumpDents();
@@ -1077,7 +1133,18 @@ export class Vehicle implements Lightable {
     const ep = this.episode;
     if (!ep.ev || ep.emitted) return;
     ep.emitted = true;
-    this.emit('impact', { ...ep.ev, speedChange: ep.dv, damage: this.damage, severity: impactSeverity(ep.dv) } satisfies ImpactEvent);
+    const severity = impactSeverity(ep.dv);
+    this.emit('impact', { ...ep.ev, speedChange: ep.dv, damage: this.damage, severity } satisfies ImpactEvent);
+    // debris on the road: lamp lenses and glass chips burst out of the struck end (a few at step 2,
+    // a spray at step 3), settle on the ground and glint there for ~45 s
+    if (severity >= 2 && this.quality !== 'low') {
+      const p = ep.ev.point, c = this.object.position;
+      const out = _v.set(p.x - c.x, 0, p.z - c.z).normalize();
+      const lamps = (ep.ev.zone === 'front' || ep.ev.zone === 'rear');
+      // a mix: glass crumbs (clear, green-edged), amber/red lens bits off the struck end, a few chrome trim slivers
+      shardsFor(this.scene).burst(_v2.set(p.x, Math.max(p.y, this.groundY + 0.45), p.z), out, this.physics.body.linvel(), this.groundY,
+        severity === 3 ? (lamps ? 90 : 40) : (lamps ? 24 : 8), 0.35, 1, lamps ? { glass: 0.5, lens: 0.4, chrome: 0.1 } : { glass: 0.7, lens: 0.1, chrome: 0.2 });
+    }
     ep.ev = null;
   }
   /** Who rammed whom: the vehicle driving into the contact harder. */
@@ -1302,10 +1369,10 @@ export class Vehicle implements Lightable {
   /** Deepest roof crush so far (m); 0 after repair(). */
   roofCrushed = 0;
 
-  dent(point: { x: number; y: number; z: number }, amount: number, radius = 0.55) {
+  dent(point: { x: number; y: number; z: number }, amount: number, radius = 0.55, shape?: DentShape) {
     this.object.updateMatrixWorld();
     const lp = this.object.worldToLocal(_v.set(point.x, point.y, point.z));
-    const d = { x: lp.x, y: lp.y, z: lp.z, amount, radius, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7 };
+    const d: DentOp = { x: lp.x, y: lp.y, z: lp.z, amount, radius, seed: this.variant.seed * 13.1 + this.dentLog.length * 7.7, ...(shape ? { shape } : {}) };
     this.queueDent(d);
     return 0;
   }
@@ -1325,7 +1392,7 @@ export class Vehicle implements Lightable {
       const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
       if (hm && base.hood) { hood = base.hood.clone(); hm.geometry = hood; }
       const extra = new Map<string, THREE.BufferGeometry>();
-      for (const name of [...this.doors.map((d) => d.name), 'trunk']) {
+      for (const name of [...this.doors.map((d) => d.name), 'trunk', 'bumperF', 'bumperR']) {
         const p = this.parts[name];
         if (!p) continue;
         const c = p.mesh.geometry.clone(); p.mesh.geometry = c; extra.set(name, c);
@@ -1345,6 +1412,7 @@ export class Vehicle implements Lightable {
       if (hm && base.hood) hm.geometry = base.hood;
       this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) p.mesh.geometry = ng; });
       if (this.parts.trunk && g.trunkLid) this.parts.trunk.mesh.geometry = g.trunkLid.geo;
+      for (const name of ['bumperF', 'bumperR'] as const) { const p = this.parts[name], ng = g[name]; if (p && ng) p.mesh.geometry = ng; }
     }
     this.dentGeo = null;
   }
@@ -1373,19 +1441,37 @@ export class Vehicle implements Lightable {
       const r2 = radius * radius;
       const d = _v3;
       const moved: number[] = [];
+      const pole = dd.shape && 'pole' in dd.shape, flat = dd.shape && 'flat' in dd.shape ? dd.shape.flat : null;
+      // the pole's line of travel into the car (horizontal): the channel is measured across it and
+      // runs back from the contact into the nose (the bumper face sits ahead of the grille)
+      const pd = pole ? dirAt(dd.x, dd.y, dd.z, new THREE.Vector3()).setY(0).normalize() : null;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
         const dx = x - dd.x, dy = y - dd.y, dz = z - dd.z;
-        const q = dx * dx + dy * dy + dz * dz;
+        // a pole dents a vertical channel: distance across it only (horizontal), fading out ~0.5 m
+        // above and below the contact; a wall pushes a broad area back flat
+        let q: number;
+        let depthK = 1;
+        if (pd) {
+          if (Math.abs(dy) > 0.6) continue;
+          const along = dx * pd.x + dz * pd.z, across = dx * pd.z - dz * pd.x;
+          if (along < -0.08 || along > 0.6) continue;
+          depthK = 1 - smoothstep01((along - 0.25) / 0.35);
+          q = across * across;
+        }
+        else q = dx * dx + dy * dy + dz * dz;
         if (q > r2) continue;
-        const f = 1 - Math.sqrt(q) / radius;
+        let f = 1 - Math.sqrt(q) / radius;
+        if (pole) f *= (1 - smoothstep01((Math.abs(dy) - 0.3) / 0.3)) * depthK;
+        if (flat) f = smoothstep01(f / 0.45); // a plateau: the face goes back flat, the edges fold
         const hold = archHold(x, y, z);
         if (hold <= 0) continue;
         const crumple = 0.75 + 0.5 * Math.sin(x * 23.7 + seed) * Math.sin(y * 19.3 - seed) * Math.sin(z * 17.9 + seed * 0.5);
         if (dd.down && y < this.asset.spec.beltY - 0.02) continue; // the crush stops at the belt line
         if (dd.down) d.set(-x * 0.08, -1, 0).normalize(); // roof crush: straight down, pillars bowing in a little
+        else if (flat) d.set(flat[0], flat[1], flat[2]);
         else dirAt(x, y, z, d);
-        const k = amount * f * f * (3 - 2 * f) * crumple * hold;
+        const k = amount * (flat ? f : f * f * (3 - 2 * f)) * (flat ? 0.9 + 0.2 * (crumple - 0.75) : crumple) * hold;
         pos.setXYZ(i, x + d.x * k, y + d.y * k, z + d.z * k);
         moved.push(i);
       }
@@ -1415,8 +1501,25 @@ export class Vehicle implements Lightable {
    * vertices, re-light around them), one step per car update, and only DEFORM_SLOTS cars at a time
    * hold a slot; the rest wait their turn.
    */
-  private queueDent(dd: DentOp) { this.dentLog.push(dd); this.dentJobs.push({ op: dd, stage: this.dentGeo ? 1 : 0, moved: null }); }
+  private queueDent(dd: DentOp) { this.noteDentChips(dd); this.dentLog.push(dd); this.dentJobs.push({ op: dd, stage: this.dentGeo ? 1 : 0, moved: null }); }
   private dentJobs: { op: DentOp; stage: number; moved: DentMoved | null }[] = [];
+  /** Feed the paint's chip mask: the deepest DENT_SLOTS dents (a newer dent near an old one merges into it). */
+  private chipSlots: { x: number; y: number; z: number; r: number; a: number }[] = [];
+  private noteDentChips(dd: DentOp) {
+    if (dd.down) return; // roof crush: the pillars buckle, the paint mostly holds
+    const near = this.chipSlots.find((c) => Math.hypot(c.x - dd.x, c.y - dd.y, c.z - dd.z) < Math.min(c.r, dd.radius) * 0.5);
+    if (near) { near.a += dd.amount; near.r = Math.max(near.r, dd.radius); }
+    else { this.chipSlots.push({ x: dd.x, y: dd.y, z: dd.z, r: dd.radius, a: dd.amount }); this.chipSlots.sort((a, b) => b.a - a.a); this.chipSlots.length = Math.min(this.chipSlots.length, DENT_SLOTS); }
+    this.syncChips();
+  }
+  private syncChips() {
+    const d = this.mats.u.dents;
+    for (let i = 0; i < DENT_SLOTS; i++) {
+      const c = this.chipSlots[i];
+      (d.p[i].value as THREE.Vector4).set(c?.x ?? 0, c?.y ?? -99, c?.z ?? 0, c?.r ?? 0.001);
+      (d.a[i >> 2].value as THREE.Vector4).setComponent(i & 3, c?.a ?? 0);
+    }
+  }
   private pumpDents() {
     if (!this.dentJobs.length) { deforming.delete(this); return; }
     if (!deforming.has(this)) { if (deforming.size >= DEFORM_SLOTS[this.quality]) return; deforming.add(this); }

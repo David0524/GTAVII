@@ -331,3 +331,12 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Timing:** one event per blow. It goes out when the blow peaks (the first quiet physics step), so `speedChange` and `severity` cover the whole hit. A blow past step 3 goes out at once.
 - **Source:** vehicles keep sampling their own Rapier contacts; the engine doesn't need to forward collision events. When the city's colliders are swapped in, nothing changes as long as they're in the same Rapier world.
 - **Open question:** a per-vehicle emitter today. If the engine wants a global bus, re-emit from `VehicleFactory` (one line per spawn); say if you want that.
+
+## From vehicles: 18. Solid street-lamp posts (and other street furniture)
+- **Problem:** lamp posts from `StreetLights.ts` are visual only, so cars drive through them. (Checked in the real build: rays at bumper height around four lamps near the spawn hit nothing.) Hydrants, mailboxes and sign posts are probably the same.
+- **Ask:** a fixed collider per post in the vehicles' Rapier world: a cylinder with radius 0.12 and half-height 4 at the pole base (head − arm × `HEAD_OUT`, `y` = kerb top), in the `G.WORLD` group. Rapier handles thousands of fixed cylinders cheaply. If memory is a concern, stream them with the chunk colliders.
+- **What vehicles do with it:** a thin cylinder or cuboid is read as a pole (`obstacleShape`), so the car takes a narrow V bite at the contact. Board: `shots/vehicles/damage_nits_dusk.jpg`, which used a stand-in collider at a real lamp base.
+- **Later (optional):** knock-down posts (a dynamic body above about 12 m/s, as GTA does). Say if you want vehicles to own that.
+
+## From vehicles: 19. FYI: city trimesh crashes now register
+- Rapier compat 0.21 reads back zero contact impulses on trimesh pairs, so crashes into the city's collision dealt no damage. `VehiclePhysics.sampleContacts` now falls back to the velocity lost against the contact normal, for wall-like normals only. Test: `tests/vehicles_trimesh.test.ts`. Nothing is needed from the engine.
