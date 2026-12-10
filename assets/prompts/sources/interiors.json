@@ -1936,5 +1936,43 @@
       "1974-plausible materials only"
     ],
     "priority": 1
+  },
+  {
+    "id": "int.diner_menu_breakfast",
+    "file": "int_diner_menu_breakfast.png",
+    "owner": "interiors",
+    "use": "Diner wall menu letter board, breakfast (1.6 × 0.9 m; artText kind letterboard); ingest to art/interiors/diner_menu_breakfast.png",
+    "aspect": "16:9",
+    "size": "1600×900",
+    "sizeFinal": true,
+    "prompt": "Create a diner menu letter board: white plastic push-in letters in a black grooved felt board, a brushed aluminum frame, some letters sitting slightly crooked in their grooves, a little dust in the felt. The title row is larger and centered; each item row is left-aligned with a row of dots leading to the price on the right. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, the board filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"BREAKFAST\", line 2 \"2 EGGS ANY STYLE ........ .85\", line 3 \"W/ HAM BACON OR SAUSAGE . 1.35\", line 4 \"PANCAKES (3) ............ .75\", line 5 \"FRENCH TOAST ............ .80\", line 6 \"HOME FRIES .............. .35\", line 7 \"TOAST & JELLY ........... .25\", line 8 \"COFFEE .................. .25\", line 9 \"TEA ..................... .20\", line 10 \"ORANGE JUICE ....... .35  .50\". Render these words and prices only, spelled exactly; the dot leaders may be longer or shorter to fit, but no other words or numbers anywhere. Aspect ratio 16:9.",
+    "text": "BREAKFAST / 2 EGGS ANY STYLE ........ .85 / W/ HAM BACON OR SAUSAGE . 1.35 / PANCAKES (3) ............ .75 / FRENCH TOAST ............ .80 / HOME FRIES .............. .35 / TOAST & JELLY ........... .25 / COFFEE .................. .25 / TEA ..................... .20 / ORANGE JUICE ....... .35  .50",
+    "textPolicy": "exact",
+    "accept": [
+      "every word and price letter-perfect and legible at 512 px (dot-leader length may vary)",
+      "no missing letters (the text must read complete)",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
+  },
+  {
+    "id": "int.diner_menu_lunch",
+    "file": "int_diner_menu_lunch.png",
+    "owner": "interiors",
+    "use": "Diner wall menu letter board, lunch (1.6 × 0.9 m; artText kind letterboard); ingest to art/interiors/diner_menu_lunch.png",
+    "aspect": "16:9",
+    "size": "1600×900",
+    "sizeFinal": true,
+    "prompt": "Create a diner menu letter board: white plastic push-in letters in a black grooved felt board, a brushed aluminum frame, some letters sitting slightly crooked in their grooves, a little dust in the felt. The title row is larger and centered; each item row is left-aligned with a row of dots leading to the price on the right. Manhattan, 1974. Photorealistic texture, photographed flat and frontal, evenly lit with no strong shadows, no perspective, the board filling the frame edge to edge. No people, no logos, no real brands, no modern materials. EXACT TEXT: line 1 \"LUNCH\", line 2 \"HAMBURGER ............... .95\", line 3 \"CHEESEBURGER ........... 1.10\", line 4 \"B.L.T. .................. .95\", line 5 \"TUNA SALAD SANDWICH ..... .90\", line 6 \"GRILLED CHEESE .......... .70\", line 7 \"HOT TURKEY PLATTER ..... 2.25\", line 8 \"SOUP OF THE DAY ......... .45\", line 9 \"FRENCH FRIES ............ .40\", line 10 \"EGG CREAM ............... .35\", line 11 \"HOMEMADE PIE .45  A LA MODE .65\". Render these words and prices only, spelled exactly; the dot leaders may be longer or shorter to fit, but no other words or numbers anywhere. Aspect ratio 16:9.",
+    "text": "LUNCH / HAMBURGER ............... .95 / CHEESEBURGER ........... 1.10 / B.L.T. .................. .95 / TUNA SALAD SANDWICH ..... .90 / GRILLED CHEESE .......... .70 / HOT TURKEY PLATTER ..... 2.25 / SOUP OF THE DAY ......... .45 / FRENCH FRIES ............ .40 / EGG CREAM ............... .35 / HOMEMADE PIE .45  A LA MODE .65",
+    "textPolicy": "exact",
+    "accept": [
+      "every word and price letter-perfect and legible at 512 px (dot-leader length may vary)",
+      "no missing letters (the text must read complete)",
+      "no real brand or logo",
+      "1974-plausible materials only"
+    ],
+    "priority": 2
   }
 ]
