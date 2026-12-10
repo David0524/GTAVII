@@ -1518,6 +1518,27 @@ the BEFORE frame were crossing with food).
   - The scripted cast spawn is the same contract as RDR2's mission peds: exact placement, never culled, and handed
     back to ambient life afterwards.
 
+## Perf gate: High pool 500, and far walkers off full rate
+- perf measured the 650 High pool doubling crowd p95, which failed the gate. High is now 500. `?peds=N` (100–800)
+  overrides the pool on High so perf can re-test 650 on their harness. Renderer capacity follows the pool (+40 for
+  interior occupants).
+- Why far walkers cost so much: `crowded` (anyone within 1 m) forced full-rate stepping. On a dense sidewalk that is
+  half the crowd, 230 walkers 70–120 m away at 650. Now:
+  - crowded walkers beyond 70 m step every 2nd frame, with full avoidance;
+  - a companion abreast doesn't count as a crowd, and groups step on their leader's beat;
+  - walkers in view beyond 80 m step every 3rd frame, path-follow only.
+  - The separation pass still runs every frame for everyone.
+- W 22nd 15:00 in Node (sim step incl. 150 cars, peds share in brackets):
+
+  | Pool | Before | After | In cone within 60 m |
+  |---|---|---|---|
+  | 400 | 1.40 ms | 1.25 ms (0.57) | 30 |
+  | 500 | 1.56 ms | 1.47 ms (0.71) | 30–36 |
+  | 650 | 2.38 ms (1.50) | 1.96 ms (1.04) | 40 |
+
+- **vs GTA V / VI / RDR2:** GTA V steps far peds coarsely and fakes the far field with scenario props. This is the
+  same idea, and a dense far block still keeps its bodies apart.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.

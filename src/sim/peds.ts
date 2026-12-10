@@ -759,12 +759,17 @@ function arriveNode(S: SimCore, p: Ped) {
  * every 4th step.
  */
 const LOD_NEAR = 40, LOD_OFF_FAR = 70;
-function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 {
-  const v = S.view; if (!v || p.cop2 || p.goal || p.state !== 'walk' || p.crowded) return 0; // (anyone close by: full rate, so nobody steps through anyone)
+/** in view beyond this: path-follow only, every 3rd step (0.13 m a step at a walk: under a pixel at that range) */
+const LOD_VIEW_FAR = 80;
+function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 | 4 {
+  const v = S.view; if (!v || p.cop2 || p.goal || p.state !== 'walk') return 0;
   const dx = p.x - v.x, dz = p.z - v.z, d2 = dx * dx + dz * dz;
   if (d2 < LOD_NEAR * LOD_NEAR) return 0;
+  // anyone close by: full avoidance, so nobody steps through anyone; beyond 70 m every 2nd step (a dense sidewalk has
+  // half its people within 1 m of someone: at 650 that held 230 far walkers at full rate)
+  if (p.crowded) return d2 > LOD_OFF_FAR * LOD_OFF_FAR ? 2 : 0;
   const d = Math.sqrt(d2);
-  if ((dx * v.dx + dz * v.dz) / d >= v.cosHalf - 0.25) return 1;
+  if ((dx * v.dx + dz * v.dz) / d >= v.cosHalf - 0.25) return d > LOD_VIEW_FAR ? 4 : 1;
   return d < LOD_OFF_FAR ? 2 : 3;
 }
 /**
@@ -802,11 +807,11 @@ export function stepPeds(S: SimCore, dt0: number) {
     const p = S.peds[i];
     if (!p.alive) continue;
     const lod = pedLod(S, p);
-    if (lod === 0) pedLodStats.full++; else if (lod === 1) pedLodStats.cheap++; else if (lod === 2) pedLodStats.half++; else pedLodStats.quarter++;
-    const every = lod === 3 ? 4 : lod === 2 ? 2 : 1;
-    if (every > 1 && ((p.id + tick) % every)) continue;
+    if (lod === 0) pedLodStats.full++; else if (lod === 1 || lod === 4) pedLodStats.cheap++; else if (lod === 2) pedLodStats.half++; else pedLodStats.quarter++;
+    const every = lod === 3 ? 4 : lod === 4 ? 3 : lod === 2 ? 2 : 1;
+    if (every > 1 && (((p.mate ?? p.id) + tick) % every)) continue; // (a group steps on its leader's beat: companions stay abreast)
     const dt = dt0 * every;
-    lodCheap = lod === 1;
+    lodCheap = lod === 1 || lod === 4;
     p.px = p.x; p.pz = p.z; p.pyaw = p.yaw;
     p.jayCd -= dt; p.hailCd -= dt;
     if (p.carry && S.t > (p.carryUntil ?? 0)) { if (S.rng.chance(0.35)) S.emit('litter', { x: p.x, z: p.z, item: 'wrapper', from: p.carry }); p.carry = ''; }
@@ -983,7 +988,7 @@ function walk(S: SimCore, p: Ped, dt: number) {
     const ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx; // + = to my right
     if (ahead > 0 && ahead < 0.45 && Math.abs(side) < 0.32) nose = true;
     const d = Math.sqrt(d2);
-    if (d < 1.0) p.crowded = true;
+    if (d < 1.0 && !pal) p.crowded = true; // (a companion abreast is not a crowd)
     // about to walk through someone (corners funnel everyone through one point): one of the two gives way
     if (d < 0.55 && p.id > q.id && (q.state === 'walk' || q.state === 'flee' && !p.onRoad) && q.v > 0.2) { // (never dawdling in the road)
       const qvx = (q.x - q.px) / dt, qvz = (q.z - q.pz) / dt;
