@@ -50,7 +50,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   await page.evaluate(() => (window as any).__T74.whenIdle());
   // deterministic weather per board row: pin it every 50 ms (mission/clock code may reset it) on HIGH and ULTRA alike,
   // then give the HDRI blend time to settle
-  await page.evaluate((w) => { const T = (window as any).__T74; const set = () => { T.worldClock.weather = w; }; set(); setInterval(set, 50); }, weather ?? 'clear');
+  await page.evaluate(`(() => { const T = window.__T74, w = ${JSON.stringify(weather ?? 'clear')}; T.worldClock.weather = w; setInterval(() => { T.worldClock.weather = w; }, 50); })()`); // a string: tsx's __name helper doesn't exist in the page
   await page.waitForTimeout(6000);
   let heroStats: unknown = null;
   if (hero && injector) {
