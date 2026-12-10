@@ -20,6 +20,8 @@ interface Prep {
   queue: THREE.Object3D[]; saved: Saved[]; lods: THREE.LOD[];
   /** draw ticks left after the last batch (a batch is drawn on the frame after it is switched on) */
   settle: number; seen: number;
+  /** the player's car always gets the hero mesh (updateHeroRing, every tier): promoted here too, once the worker has it */
+  hero: boolean;
 }
 
 /** Render objects switched on per prepare() call (a multi-material mesh counts one per group). */
@@ -89,12 +91,19 @@ export class PreparedSpawns {
     });
     // every LOD level is drawn while staging (the car is near the player when taken: LOD0, and LOD1 as it drives off)
     for (const l of lods) for (const lv of l.levels) { if (!lv.object.visible) { saved.push({ o: lv.object, vis: false, cull: lv.object.frustumCulled }); lv.object.visible = true; } }
-    return { key, world, scene, v, queue, saved, lods, settle: 4, seen: performance.now() };
+    void v.prefetchHero().catch(() => undefined);
+    return { key, world, scene, v, queue, saved, lods, settle: 4, seen: performance.now(), hero: false };
   }
 
   private tick(p: Prep) {
     // spawn-time dings first: they swap in dented copies of the body and panels, and the copies are what must be built
     if (p.v.pendingDents > 0) { for (let k = 0; k < 3 && p.v.stepDents(); k++) { /* a dent is 3 stages */ } return; }
+    if (!p.queue.length && !p.hero && p.settle <= 0 && p.v.setHero(true)) {
+      // hero mesh in: its geometries are new render objects, staged like the first set (its dents replay first)
+      p.hero = true; p.settle = 4; p.v.object.visible = true;
+      p.v.object.traverse((o) => { if (isDrawable(o) && o.visible) { p.queue.push(o); o.visible = false; } });
+      return;
+    }
     if (!p.queue.length) {
       // drawn: stop drawing it (three keeps its render objects while the car lives)
       if (--p.settle <= 0) p.v.object.visible = false;
