@@ -406,3 +406,17 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 
 ## From exteriors: 5. Board capture on real WebGPU
 - **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?
+
+## From vegetation: 1. A tree-renderer hook in `src/world/Parks.ts`
+- **What:** Parks keeps its benches, lamps and rails. For trees, in `Parks.load()`, try
+  `const { TreeField } = await import('../vegetation/TreeField')`, then
+  `this.trees = new TreeField(quality, data.trees, { time: parkUniforms.time, wind: parkUniforms.wind })`,
+  `await this.trees.load(base)` and `root.add(this.trees.root)`. Skip the trunk/canopy InstancedMeshes when that
+  succeeds; keep them as the fallback (also behind `?veg=0`). In `Parks.update(dt, cam)`, call
+  `this.trees.update(dt, cam, camera)` every frame (it rate-limits its own re-sort and needs the camera for impostor
+  view selection). `stats` gains `trees.stats` (draws, tris, instances per LOD).
+- **Also, optional:** pipeline `build.ts` street trees: kind 3 (pin oak) for about 20% of the non-plane street trees.
+  Kinds would be 0 London plane, 1 American elm, 2 honey locust, 3 pin oak. Field 5 stays as it is.
+- **Why:** the vegetation stream replaces the blob trees with procedural period trees (LOD mesh plus octahedral impostors),
+  without editing engine-owned files.
+- **Fallback:** a `?veg=1` test path inside `src/vegetation/`. The blobs stay in the game until the hook lands.
