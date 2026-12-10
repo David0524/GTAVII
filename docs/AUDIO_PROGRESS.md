@@ -1207,6 +1207,18 @@ the newest bank and any bank a slice is reading are never evicted. Slices are co
   subtitle-only: shown for their reading time on the wall clock, with no voice, not even the placeholder.
   `voice-settle-check` cases 13–13c cover this.
 
+## Kokoro level match and true peak (2026-12-10)
+- Kokoro lines now carry eSpeak's per-emotion level (soft −3 dB, loud +2 dB).
+  - `voice-level-check` (12 lines, dialogue stem, home theatre): eSpeak vs Kokoro mean −0.15 dB, worst −1.1 dB.
+  - Before the fix: Teddy (tired) was +3.3 dB, and panicked/gruff/radio lines were −1.6 to −2.1 dB.
+- After that change, `kokoro-check` measured a true peak of −0.74 dBTP on the 16 kHz cache. The limiter ran at 24 kHz, but
+  the 16 kHz/16-bit conversion brought inter-sample peaks back above the limit. The pre-change check measured through
+  a linear upsample, which flattens those peaks.
+  - Lines are now limited again at 16 kHz against a 4× sinc true peak, with a −1.5 dBTP target (`peak16` in `voices.ts`).
+  - The existing cache was backfilled through the normal build: 717 lines changed, and all 46 Kokoro banks were rebuilt.
+  - Result: highest true peak −1.50 dBTP; every line within 0.71 LU of its intended level.
+  - `kokoro-check` now reads each line's intended level from the `g<dB>` in its voice string.
+
 ## Known issues / next
 - eSpeak speech is intelligible but robotic; music is credible as period radio filler, not as hits. Both are swappable behind the same APIs.
 - Re-run `npm run audio:voices` whenever narrative text changes (needs `apt-get install espeak-ng`).

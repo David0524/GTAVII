@@ -1,8 +1,8 @@
 /**
  * Kokoro voice set (public/audio/voice_kokoro), oversight's conditions measured on the rendered lines (the lossless
  * cache, node_modules/.cache/t74-voices-kokoro), a seeded sample:
- *  A. Loudness: each line -18 LUFS +-1 (inner thoughts -21 +-1); true peak <= -1 dBTP (+0.2 for the 16 kHz cache's
- *     resampling).
+ *  A. Loudness: each line -18 LUFS plus its emotion's level (the g<dB> in its voice string: soft -3, loud +2 as eSpeak has
+ *     them, inner -3), +-1; true peak <= -1 dBTP measured through ffmpeg's resampler (+0.2 allowed for that resampling).
  *  B. Pauses: in lines of several sentences, at least one silence >= 220 ms per sentence end (gaps are 300 ms; 450 ms
  *     after an ellipsis).
  *  C. Files: all audio files in public/audio < 400 with both voice sets; sizes reported.
@@ -20,7 +20,7 @@ const dec = (k: string, sr: number) => { const b = spawnSync(ffmpegPath as unkno
 const keys = Object.keys(files).sort(); let seed = 1974; const rnd = () => ((seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 12345) >>> 0) / 4294967296);
 console.log('A. loudness and true peak (300 lines)');
 { let worstL = 0, worstTP = -99, n = 0; const off: string[] = [];
-  for (let i = 0; i < 300; i++) { const k = keys[Math.floor(rnd() * keys.length)], x = dec(k, 48000); if (x.length < 48000 * 0.4) continue; const m = measure(x, x, 48000), want = files[k].emotion === 'inner' ? -21 : -18, d = m.integrated - want; n++; if (Math.abs(d) > Math.abs(worstL)) worstL = d; worstTP = Math.max(worstTP, m.truePeak); if (Math.abs(d) > 1) off.push(`${k} ${m.integrated.toFixed(1)}`); }
+  for (let i = 0; i < 300; i++) { const k = keys[Math.floor(rnd() * keys.length)], x = dec(k, 48000); if (x.length < 48000 * 0.4) continue; const m = measure(x, x, 48000), want = -18 + +(/ g(-?[\d.]+)/.exec(files[k].voice)?.[1] ?? (files[k].emotion === 'inner' ? -3 : 0)), d = m.integrated - want; n++; if (Math.abs(d) > Math.abs(worstL)) worstL = d; worstTP = Math.max(worstTP, m.truePeak); if (Math.abs(d) > 1) off.push(`${k} ${m.integrated.toFixed(1)}`); }
   console.log(`  ${n} lines: worst loudness error ${worstL.toFixed(2)} LU, highest true peak ${worstTP.toFixed(2)} dBTP; ${off.length} outside +-1 LU${off.length ? `: ${off.slice(0, 4).join(', ')}` : ''}`);
   if (off.length > n * 0.02) fail(`${off.length} lines outside +-1 LU`); if (worstTP > -0.8) fail(`true peak ${worstTP.toFixed(2)} dBTP`); }
 console.log('B. pauses at sentence ends (150 multi-sentence lines)');
