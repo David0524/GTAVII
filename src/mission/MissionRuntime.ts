@@ -14,6 +14,7 @@
  *  - End: rewards (money, setFlags, unlock), gameplay missionLines → UI missionEnd card; `discover` for the mission's
  *    places with notify from the place's content (silent by default) and mission = id.
  */
+import { lineIf } from './dialogueWalk';
 import type { Places, PlaceRec } from './places';
 import { objectiveActive, rotate, type When } from '../gameplay/missions/runtime';
 import { CarryOnGuard } from '../gameplay/integration/carryOn';
@@ -30,11 +31,13 @@ export interface MissionDef {
   rewards?: { money?: number; setFlags?: string[]; unlock?: string[] };
   locations?: string[];
 }
-export interface Objective { hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
+/** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
+export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
+export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
   fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string }
-export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
+export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
   act: number; flags: Record<string, boolean>; missions: Record<string, Status | string>; relationships: Record<string, number>;
@@ -95,6 +98,10 @@ export interface MissionHost {
    *  objective's resolved points. systemPrepare: the objective before one the host runs (put the horse on the street
    *  as the player arrives). pickup: a goto's `pickup` item on arrival. */
   systemPrepare?(o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): void;
+  /** Gameplay request 29: send the chase's quarry to report as a real witness (gameplay.missionWitness). */
+  witnessBegin?(key: string, o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): boolean;
+  /** 'stopped' | 'called' once resolved (gameplay.missionWitnessOutcome); 'pending' or null while running. */
+  witnessOutcome?(key: string): 'pending' | 'stopped' | 'called' | null;
   systemBegin?(o: Objective, places: { from: { x: number; z: number } | null; to: { x: number; z: number } | null }): boolean;
   systemState?(): { done: boolean; failed: string | null } | null;
   systemEnd?(o: Objective): void;
@@ -115,7 +122,7 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' && 
 const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
 
 export class MissionRuntime {
-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean } | null = null;
+  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean } | null = null;
   private givers = new Map<string, { remove: () => void; x: number; z: number }>();
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
@@ -165,6 +172,22 @@ export class MissionRuntime {
     if (p.where.ids.includes(ref)) return true;
     if (p.where.units.includes(ref) || p.where.ids.some((id) => this.interiorsById.has(id))) return false;
     return near;
+  }
+
+  /**
+   * Gameplay request 29 (narrative pass13): a witness chase always resolves to one outcome and sets its flags.
+   * With gameplay's witness live, its outcome decides (caught / leaned on / paid = stopped; filed = called).
+   * Without it (headless, no host hook, spawn failed): the content's timeout counts as called, never a silent 3 s pass.
+   */
+  private witnessChase(a: NonNullable<MissionRuntime['active']>, o: Objective): boolean {
+    const w = o.witness!, key = `${a.def.id}.${o.id}`;
+    if (!a.witTried) { a.witTried = true; a.witLive = !!this.host.witnessBegin?.(key, o, { from: this.where(w.from) ?? null, to: this.where(w.to) ?? null }); }
+    let out = a.witLive ? this.host.witnessOutcome?.(key) ?? null : null;
+    if ((out === null || out === 'pending') && a.t >= (w.timeoutS ?? 40) + (a.witLive ? 5 : 0)) out = 'called';
+    if (out !== 'stopped' && out !== 'called') return false;
+    const st = this.host.state();
+    for (const f of (out === 'stopped' ? w.onStopped : w.onCalled)?.setFlags ?? []) st.flags[f] = true;
+    return true;
   }
 
   private where(ref?: string) {
@@ -264,7 +287,7 @@ export class MissionRuntime {
     if (o.if && !st.flags[o.if]) { a.idx++; this.enter(); return; }
     // gameplay runtime `when` (flags / dialogue choices)
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
-    a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false;
+    a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false;
     this.setCompanion(this.companionFor(a.def, a.idx));
     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
     this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
@@ -359,7 +382,8 @@ export class MissionRuntime {
       case 'switch_to': { const who = o.character ?? o.target; done = !who || p.lead === who; break; }
       case 'enter_vehicle': done = p.inCar; break;
       case 'sneak': case 'disguise': done = tgt ? near(o.radius ?? 12) : a.t > 3; break;
-      case 'deliver': case 'follow': case 'escort': case 'chase': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
+      case 'chase': if (o.witness) { done = this.witnessChase(a, o); break; } done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
+      case 'deliver': case 'follow': case 'escort': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
       case 'combat':
         if (this.host.combatBegin) {
           if (!this.combatLive) this.combatLive = this.host.combatBegin(o, tgt ? { x: tgt.x, z: tgt.z } : null);
@@ -381,10 +405,11 @@ export class MissionRuntime {
     const live = () => this.active === run;
     const d = await this.host.loadDialogue(script); if (!live()) return; if (!d) { this.host.notify(`(missing dialogue ${script})`); return; }
     const st = this.host.state(), byId = new Map(d.lines.map((l, i) => [l.id, i]));
-    for (let i = 0; i < d.lines.length; i++) {
+    let steps = d.lines.length * 4; // content loops (a goto back up) can't hang the runner
+    for (let i = 0; i < d.lines.length && steps-- > 0; i++) {
       if (!live()) return;
       const l = d.lines[i];
-      if (l.if && !st.flags[l.if]) continue;
+      if (!lineIf(l.if, st.flags)) continue; // "flag.x", "!flag.x", "a && !b" (a skipped line's goto is not taken)
       if (l.choices?.length) {
         const prev = d.lines.slice(0, i).reverse().find((x) => x.text && !x.choices);
         const pick = await this.host.choose(undefined, l.choices.map((c, k) => ({ id: String(k), text: c.text, confirm: c.confirm })), { speaker: prev?.speaker, line: prev?.text });
@@ -397,10 +422,14 @@ export class MissionRuntime {
       }
       if (l.text) {
         const key = `${script}/${l.id}`;
-        if (this.retrying && this.host.skip?.(key)) continue; // heard before the fail: skip on the retry
-        this.host.heard?.(key);
-        await this.host.say(l, script);
+        if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
+          this.host.heard?.(key);
+          await this.host.say(l, script);
+          if (!live()) return;
+        }
       }
+      // gameplay request 28: a branch's last line jumps past its siblings ("goto": "l_end"); without this every branch played
+      if (l.goto && byId.has(l.goto)) i = byId.get(l.goto)! - 1;
     }
   }
 
