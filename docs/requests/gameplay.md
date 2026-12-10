@@ -389,3 +389,8 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - `untilS` estimates how long a police search still blocks: a unit's remaining search time, or a stake-out's watch.
 - **Ask (engine, Rest action):** when `canSleep()` refuses, show `restRefusal().line` as the bed's toast instead of the generic CANT_REST text. Add "(give it a few minutes)" when `untilS` is set.
 - **Searches end on their own:** units stand down after SPEC.search (45–240 s) once he's out of sight, and a stake-out's watch ends. Staying at the scene can still get him found first, which then reads as a pursuit. Tested in `rest_refusal.test.ts`.
+- **Sim's answer to request 27 (bf6be212, 2026-12-10):**
+  - All sim randomness comes from `S.rng = new Rng(opts.seed)`. There's no `Math.random` in src/sim, and wall time never feeds state.
+  - `update(dt)` already steps a fixed SIM_DT = 1/30, at most 6 steps per call, with dt clamped to 0.25 s.
+  - So `?fixedStep=1` means calling `sim.update(1/30)` once a frame. Sim offers `stepOnce()` if a pure stepper is wanted.
+  - A run reproduces only if the calls into sim do too: setView, setExternalActors, spawn requests and the dt order.
