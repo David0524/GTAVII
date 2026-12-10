@@ -17,6 +17,19 @@ export interface PhoneContent {
   rules?: Record<string, unknown>; channels?: Record<string, { id: string; name: string; number?: string }>;
   contacts?: PhoneContactDef[]; noAnswer?: Record<string, string>; messagePools?: Record<string, string[]>;
   missionHooks?: { mission: string; channel: string; from: string; text: string }[];
+  /** narrative 50e1cba2: the "why not" note under a call (cooldown splits at 720 min: long = "Tomorrow.", short = "Give it an hour."); empty hides the call */
+  whyNot?: Partial<Record<Exclude<CantCall, 'cooldown'> | 'cooldownLong' | 'cooldownShort', string>>;
+}
+/** Fallbacks when phone.json has no whyNot block (narrative's wording as of 50e1cba2). */
+export const WHY_NOT_DEFAULT: Required<NonNullable<PhoneContent['whyNot']>> = {
+  wanted: 'Not now.', night: "Too late. Nobody's up.", cooldownLong: 'Tomorrow.', cooldownShort: 'Give it an hour.', uses: 'Luis has done enough for now.',
+  noDime: 'No dime.', nobodyInCage: 'Nobody of yours in the cage tonight.', notThisLead: '', notInBook: '', unknown: '',
+};
+/** The note for a call that can't be made now ('' = don't show the call at all). */
+export function whyNotText(content: PhoneContent, reason: CantCall, cooldownMin = 0): string {
+  const w = { ...WHY_NOT_DEFAULT, ...(content.whyNot ?? {}) };
+  const key = reason === 'cooldown' ? (cooldownMin >= 720 ? 'cooldownLong' : 'cooldownShort') : reason;
+  return (w as Record<string, string>)[key] ?? '';
 }
 export type CantCall = 'nobodyInCage' | 'wanted' | 'night' | 'cooldown' | 'uses' | 'notThisLead' | 'notInBook' | 'noDime' | 'unknown';
 export interface CallContext { lead: string; wanted: boolean; minutes: number; day: number; act: number; ownPhone: boolean; cashCents: number; knows: (character: string) => boolean }
@@ -79,7 +92,7 @@ export class PhoneDirectory {
   book(x: CallContext) {
     return [...this.contacts.values()].filter((k) => k.books.includes(x.lead) && (k.service || !k.character || x.knows(k.character))).map((k) => ({
       id: k.id, name: k.name ?? k.character ?? k.id, character: k.character ?? null, number: k.number, service: !!k.service,
-      calls: k.calls.filter((c) => !c.books?.length || c.books.includes(x.lead)).map((c) => ({ label: c.label, type: c.type, cost: c.cost, effect: c.effect, why: this.why(k, c, x) })),
+      calls: k.calls.filter((c) => !c.books?.length || c.books.includes(x.lead)).map((c) => ({ label: c.label, type: c.type, cost: c.cost, effect: c.effect, cooldownMin: c.cooldownMin ?? 0, why: this.why(k, c, x) })),
     }));
   }
   /** make the call: spends the dime and the cost, stamps cooldown and uses; returns the effect for the facade */

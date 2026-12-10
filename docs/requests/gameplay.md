@@ -347,11 +347,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - Gameplay's shared `Rng(0x1974)` is fixed.
   - The numbers-game seed comes from `Math.random`.
   - Logic steps on the real frame time, so two runs with the same seed still diverge (2 fps headless vs 60 fps).
-- **Ask (main.ts, three lines):**
+- **Ask (main.ts, three lines; approved by oversight 2026-12-10, low priority behind the Mayhew reset and the Kokoro run):**
   - `const seed = Number(params.get('seed') ?? 1974) >>> 0;`
   - Pass it to `sim.start({ seed, … })` and `new Gameplay({ seed, … })`, which seeds its Rng and the economy.
   - Expose `window.__T74.seed = seed`.
-- **Optional, `?fixedStep=1`:**
+- **Optional, `?fixedStep=1` (bot and test runs only; real play stays on frame time, per oversight):**
   - Logic (sim, gameplay, missions) steps at a fixed 1/30 s, accumulated from frame time. Rendering stays per-frame.
   - Expose `__T74.fixedStep = true`.
   - Without it, a seed reproduces spawns and rolls but not timing.
@@ -359,3 +359,21 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - `firstHourBot.cjs` already passes `?seed=` (BOT_SEED, default 1974).
   - It writes `seed=N build=sha step=fixed|real seedHonoured=yes|no` as the first line of steps.md.
 - **Cosmetic `Math.random`** (particles, shards, paint, animator jitter, UI card words) can stay. It doesn't touch logic.
+
+## 2026-12-10: 28. Dialogue branches play every option (narrative pass13, P1)
+
+- `MissionRuntime.runDialogue` ignores line-level `goto`: 188 uses in 39 scripts.
+- It also reads `if` as a bare flag key, so narrative's `"!flag.x"` is always skipped.
+- The patch, plus a tested pure helper, is in `docs/patches/28_dialogue_goto.md` and `src/gameplay/meta/dialogueWalk.ts`.
+
+## 2026-12-10: 29. Witness chases resolve to one outcome (M1 o7b, Mr. Lefkowitz; narrative pass13 item 2)
+
+- **Today:** `MissionRuntime` treats a `chase` with no live target as done after 3 s. Neither `onStopped` nor `onCalled` is ever set, so the stick-up aftermath loses its lines.
+- **Gameplay now provides two calls:**
+  - `g.missionWitness(key, { ped, to, catchDistanceM, timeoutS })` sends the scripted ped to the named call box as a real witness.
+  - `g.missionWitnessOutcome(key)` returns `'pending' | 'stopped' | 'called'`. A catch within range, intimidation, a payoff or his death count as stopped. A filed report or a timeout (default 40 s) counts as called, and he still files.
+  - Tested in `mission_witness.test.ts`.
+- **Ask (engine, in the objective tick):**
+  - When a `chase` with `o.witness` begins, spawn `o.target` at `o.witness.from` and call `missionWitness(\`${mission}.${o.id}\`, { ped, to: <the call box's report-point id>, catchDistanceM: o.catchDistanceM })`.
+  - Each tick, read the outcome. On `stopped`, set `o.witness.onStopped.setFlags`; on `called`, set `onCalled.setFlags`. Either way the objective is done.
+  - Heat and the report come from the filing itself, so don't apply `onCalled.heat` a second time.

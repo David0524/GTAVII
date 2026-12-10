@@ -27,7 +27,7 @@ import { Collectibles, type CollectibleSpot } from './meta/collectibles';
 import { LEGACY_ITEM_IDS } from './data/narrativeAdapter';
 import { us } from './core/usText';
 import { Pocketbook, type ContactLine, type JobLine, type AddressLine, type StoryEventKind, type PocketTable } from './meta/notebook';
-import { PhoneDirectory, SlipBox, CallLines, fillSlip, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
+import { PhoneDirectory, SlipBox, CallLines, fillSlip, whyNotText, DIME_CENTS, type Slip, type CallContext, type CantCall } from './meta/phoneDirectory';
 import { RandomEvents, NEW_GAME_GRACE_MIN, fromContentTrigger, latePay, type EventTrigger } from './meta/randomEvents';
 import { type HerdSpec, type HerdState, type SootheState, SOOTHE, startHerd, stepHerd, startSoothe, stepSoothe } from './missions/horse';
 import { type CombatObjective, type NarrativeCombat, ITEM_WEAPON, fighterFor, withNarrative, spawnRing, waves as combatWaves } from './missions/combat';
@@ -691,7 +691,7 @@ export class Gameplay {
   phoneCall(contactId: string, label: string, o: { ownPhone?: boolean } = {}) {
     const x = this.phoneCtx(!!o.ownPhone);
     // bail with nobody in the cage: the bondsman says so, nothing is charged or stamped
-    { const k = this.phoneDir.contacts.get(contactId), c = k?.calls.find((q) => q.label === label); if (c?.effect === 'bail.post' && !this.cage.size) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: 'nobodyInCage', line: 'Nobody of yours in there tonight.' }); return { ok: false as const, reason: 'nobodyInCage' as CantCall, line: 'Nobody of yours in there tonight.' }; } }
+    { const k = this.phoneDir.contacts.get(contactId), c = k?.calls.find((q) => q.label === label); if (c?.effect === 'bail.post' && !this.cage.size) { this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: 'nobodyInCage', line: whyNotText(this.phoneDir.content, 'nobodyInCage') }); return { ok: false as const, reason: 'nobodyInCage' as CantCall, line: whyNotText(this.phoneDir.content, 'nobodyInCage') }; } }
     const r = this.phoneDir.call(contactId, label, x);
     if (!r.ok) { if (r.reason === 'night' && !o.ownPhone) this.emit('notice', { kind: 'coinReturn', cents: 0 }); this.emit('notice', { kind: 'phoneCall', contact: contactId, label, ok: false, reason: r.reason, line: r.line }); return r; }
     if (r.cents && !this.inv.spend(x.lead, r.cents, 'phone')) return { ok: false as const, reason: 'noDime' as CantCall };
@@ -756,7 +756,6 @@ export class Gameplay {
   /** UI's PhoneView: the lead's book (Pocketbook-gated), each call ready or not and why, the dime, the channel's waiting count */
   phoneView() {
     const own = this.phoneWhere.where === 'own', lead = this.activeLead(), ch = this.phoneDir.content.channels?.[lead];
-    const why: Record<string, string> = { wanted: 'Not now.', night: 'Too late to call.', cooldown: 'Called already.', uses: 'No more favors this act.', noDime: 'No dime.', nobodyInCage: "Nobody's in the cage.", notThisLead: '', notInBook: '', unknown: '' };
     const book = this.phoneBook(own);
     return {
       where: this.phoneWhere.where, place: this.phoneWhere.place, dime: own ? 0 : DIME_CENTS,
@@ -766,14 +765,15 @@ export class Gameplay {
       contacts: book.map((c) => ({ id: c.id, name: c.name, number: c.number, calls: c.calls.map((k) => {
         const bail = k.effect === 'bail.post' && !this.cage.size;
         const reason = bail ? 'nobodyInCage' : k.why;
-        return { id: k.label, label: k.label, type: k.type, cents: (own ? 0 : DIME_CENTS) + Math.round((k.cost ?? 0) * 100), ready: !reason, note: reason ? why[reason] || undefined : undefined };
-      }) })),
+        const note = reason ? whyNotText(this.phoneDir.content, reason, k.cooldownMin) : undefined;
+        return { id: k.label, label: k.label, type: k.type, cents: (own ? 0 : DIME_CENTS) + Math.round((k.cost ?? 0) * 100), ready: !reason, note: note || undefined, hidden: !!reason && !note };
+      }).filter((k) => !k.hidden).map(({ hidden: _h, ...k }) => k) })).filter((c) => c.calls.length),
     };
   }
   /** UI's call(contact, call): { answered, ok, text } */
   phoneCallUi(contact: string, call: string) {
     const r = this.phoneCall(contact, call, { ownPhone: this.phoneWhere.where === 'own' }) as any;
-    if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night : r.reason === 'noDime' ? 'No dime.' : r.reason === 'cooldown' ? 'Called already.' : undefined) };
+    if (!r.ok) return { answered: r.reason !== 'night' && r.reason !== 'wanted', ok: false, text: r.line ?? (r.reason === 'night' ? this.phoneDir.content.noAnswer?.night ?? whyNotText(this.phoneDir.content, 'night') : whyNotText(this.phoneDir.content, r.reason, this.phoneDir.contacts.get(contact)?.calls.find((q) => q.label === call)?.cooldownMin) || undefined) };
     const res = r.result ?? {};
     const text = res.text ?? res.line ?? (res.kind === 'cab' ? 'Cab on its way.' : res.kind === 'vehicle' ? 'The car will be brought round.' : res.kind === 'favor' && res.plate !== undefined ? (res.plate ? `The plate: ${res.plate.plate}${res.plate.owner ? `, ${res.plate.owner}` : ''}.` : 'No plate to run.') : res.kind === 'favor' && res.booked ? (res.booked.length ? `In the cage: ${res.booked.length}.` : 'Nobody of yours.') : res.bailed ? 'Bail posted.' : undefined);
     return { answered: res.answered !== false, ok: true, text };
@@ -1635,6 +1635,41 @@ export class Gameplay {
     this.emit('witness', { kind: 'intimidate', ped: pedId, result: r }); if (r !== 'none') this.witnessBark(pedId, 'intimidate');
     return r;
   }
+  /**
+   * A mission objective's scripted witness (content: chase + `witness`, e.g. M1 o7b "Stop Mr. Lefkowitz, or let
+   * him call"). He heads for the named call box; the objective resolves to exactly one outcome:
+   *  - 'stopped': caught within `catchDistanceM`, intimidated, paid off (or killed: that's its own crime);
+   *  - 'called': he files the report, or time runs out (`timeoutS`, default 40: the content's ~25 s walk plus slack).
+   * Engine: start it when the objective begins, poll `missionWitnessOutcome` each tick, then set the
+   * onStopped/onCalled flags. Heat and the report come from the filing itself.
+   */
+  missionWitness(key: string, o: { ped: string; to?: string; catchDistanceM?: number; timeoutS?: number; kinds?: CrimeKind[] }): boolean {
+    if (!this.player) return false;
+    const s = this.suspect(); if (!s) return false;
+    const w = this.witnesses.enlist(o.ped, s.id, { kinds: o.kinds ?? ['assault'], perp: { ...s.appearance, evasion: this.reg.lead(this.player.lead).evasion, pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]] }, at: [s.pos[0], s.pos[2]], to: o.to });
+    if (!w) return false;
+    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending' });
+    this.emit('notice', { kind: 'missionWitness', key, ped: o.ped, state: 'heading', to: w.target?.id ?? null });
+    return true;
+  }
+  missionWitnessOutcome(key: string): 'pending' | 'stopped' | 'called' | null { return this.missionWits.get(key)?.outcome ?? null; }
+  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called' }>();
+  private tickMissionWitnesses(dt: number) {
+    if (!this.missionWits.size) return;
+    const P = this.player?.position();
+    for (const [key, m] of this.missionWits) {
+      if (m.outcome !== 'pending') continue;
+      m.t += dt;
+      const st = this.witnesses.stateOf(m.ped), q = this.port.ped(m.ped);
+      let out: 'stopped' | 'called' | null = null;
+      if (st === 'silenced' || st === 'dead' || (st === null && q && !q.alive) || (q && !q.alive)) out = 'stopped';
+      else if (st === 'filed') out = 'called';
+      else if (P && q && Math.hypot(q.x - P[0], q.z - P[2]) <= m.catchM && this.witnesses.caught(m.ped)) out = 'stopped';
+      else if (m.t >= m.timeoutS) { this.witnesses.hurry(m.ped); out = 'called'; }
+      else if (st === null || st === 'bystander') out = 'called'; // lost track of him (gave up / despawned): count as called, never hang
+      if (out) { m.outcome = out; this.emit('notice', { kind: 'missionWitness', key, ped: m.ped, state: out }); }
+    }
+  }
   payWitness(pedId: string, cents: number) {
     if (!this.player || this.inv.ensure(this.player.lead).money < cents) return false;
     const ok = this.witnesses.pay(pedId, cents, this.hasAbility('payroll'));
@@ -2273,6 +2308,7 @@ export class Gameplay {
     const perps = new Map<string, { pos: V3; appearance: Appearance; evasion: number }>();
     if (s && p) perps.set(s.id, { pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]], appearance: s.appearance, evasion: this.reg.lead(p.lead).evasion });
     this.witnesses.update(dt, perps, (r) => this.policeSys.file(r));
+    this.tickMissionWitnesses(dt);
     this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones

@@ -298,6 +298,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const wrapLines = () => ev(() => { const m = window.__T74?.missions;
     // the voice clip (audio.dialogue.play) and horns (audio.vehicles.horn): when each clip ran, and every horn's time
     const A = window.__T74.audio; window.__horns = window.__horns ?? [];
+    // falls: any drop over 2.5 m between 250 ms samples, with where it started and what inside() said there (bed2: 11th floor → street on the walk to the bed)
+    if (!window.__fallW) { window.__fallW = true; window.__falls = []; let prev = null; setInterval(() => { const T = window.__T74, P = T?.player?.pos; if (!P) return; const cur = { x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +P.z.toFixed(2) };
+      if (prev && prev.y - cur.y > 2.5) { let ins = null; try { ins = T.interiors?.inside?.(prev.x, prev.y, prev.z)?.interiorId ?? null; } catch {} window.__falls.push({ t: +(performance.now() / 1000).toFixed(1), from: [prev.x, prev.y, prev.z], to: [cur.x, cur.y, cur.z], insideAtFrom: ins, elevBusy: !!T.elevators?.busy }); }
+      prev = cur; }, 250); }
     const dp = A?.dialogue?.play?.bind(A.dialogue); if (dp && !A.dialogue.__w) { A.dialogue.__w = true; A.dialogue.play = (script, line) => { const rec = window.__sayOpen; const t0 = performance.now() / 1000; const r = dp(script, line); if (rec) { rec.voice = r ? 'clip' : 'none'; Promise.resolve(r).then(() => { rec.audioS = +(performance.now() / 1000 - t0).toFixed(2); }); } return r; }; }
     const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { window.__horns.push(+(performance.now() / 1000).toFixed(2)); return hn(...a); }; }
     if (m && !m.__failWrapped && typeof m.fail === 'function') { m.__failWrapped = true; window.__fails = window.__fails ?? []; const f = m.fail.bind(m); m.fail = (reason) => { const a = m.active; const g = window.__T74.gameplay?.g; window.__fails.push({ t: +(performance.now() / 1000).toFixed(1), mission: a?.def.id ?? null, objective: a ? `${a.idx}:${a.def.objectives[a.idx]?.id ?? ''}` : null, reason: String(reason), hp: g?.healthSys?.state?.(g.player?.id)?.hp ?? null, phase: g?.policeSys?.phase?.(g.player?.id) ?? null }); return f(reason); }; }
@@ -429,7 +433,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const r0 = await goTo([b[0], b[2]], 0.9, 90, null);
         const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else if (Math.hypot(b[0] - x, b[2] - z) > 1.0) { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } else if (Math.hypot(b[0] - x, b[2] - z) < 0.5) { /* on top of the bed: step back off it, as a player stands beside it */ await p.keyboard.down('s'); await sleep(300); await p.keyboard.up('s'); } }
         how += `; at the bed: ${restLog.join(' ')}`;
-        if (!atBed) how += `; why (engine's ask): ${await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors; return JSON.stringify({ lead: T.party?.activeId ?? null, at: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), live: [...(I?.live?.keys?.() ?? [])], inside: I?.inside?.(P.x, P.y + 1, P.z) ?? null, beds: (I?.markers?.('interior.corwin_lobby') ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z].map((v) => +v.toFixed(2))), rest: T.rest ?? null }); })}`;
+        if (!atBed) how += `; why (engine's ask): ${await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors; return JSON.stringify({ lead: T.party?.activeId ?? null, falls: (window.__falls ?? []).slice(-3), at: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), live: [...(I?.live?.keys?.() ?? [])], inside: I?.inside?.(P.x, P.y + 1, P.z) ?? null, beds: (I?.markers?.('interior.corwin_lobby') ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z].map((v) => +v.toFixed(2))), rest: T.rest ?? null }); })}`;
         how += `; walked to the bed (${r0.ok ? 'reached' : `${r0.d?.toFixed(1)} m short`})`;
       }
       if (atBed) break;
@@ -645,6 +649,31 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const late = rows.filter((r) => r.audioS != null && r.heldS != null && r.heldS - r.audioS > 1);
     const hornHit = rows.filter((r) => Array.isArray(horns) && horns.some((h) => h >= r.t && h <= r.t + (r.heldS ?? 3)));
     md.push('', `Dialogue (lines.jsonl): ${rows.length} lines, ${rows.filter((r) => r.voice === 'clip').length} voiced; held over 1 s past the clip's end: ${late.length}${late.length ? ` (${late.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId} +${(r.heldS - r.audioS).toFixed(1)} s`).join(', ')})` : ''}; never ended: ${rows.filter((r) => r.heldS == null).length}; overlapping a horn: ${hornHit.length}${hornHit.length ? ` (${hornHit.slice(0, 5).map((r) => `${r.scriptId}/${r.lineId}`).join(', ')})` : ''}; horns heard: ${Array.isArray(horns) ? horns.length : '?'}.`);
+    // oversight batch 9 gate: after a choice only the chosen branch plays (narrative pass13: every branch played in file order)
+    try {
+      const all = fs.readFileSync(linesFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x));
+      const lineIf = (e, f) => !e || e.split('&&').every((r) => { let t = r.trim(), n = false; while (t.startsWith('!')) { n = !n; t = t.slice(1).trim(); } return n ? !f[t] : !!f[t]; });
+      const bad = [], checked = [];
+      all.forEach((c, ci) => {
+        if (!c.choice) return;
+        const after = []; for (let k = ci + 1; k < all.length && !all[k].choice; k++) if (all[k].objective === c.objective && all[k].scriptId) after.push(all[k]);
+        const script = (after[0] ?? [...all.slice(0, ci)].reverse().find((r) => r.objective === c.objective && r.scriptId))?.scriptId; if (!script) return;
+        let d; try { d = JSON.parse(fs.readFileSync(path.join(W, 'content/dialogue', `${String(script).replace(/^dlg\./, '')}.json`), 'utf8')); } catch { return; }
+        const L = d.lines ?? [], byId = new Map(L.map((l, i) => [l.id, i]));
+        const ci2 = L.findIndex((l) => l.choices?.length && l.choices.map((x) => x.text).join('|') === c.choice.join('|')); if (ci2 < 0) return;
+        // every line the chosen path can reach (flags unknown here, so both sides of an `if` count as allowed)
+        const ok = new Set(), seen = new Set(); const pick = +c.picked || 0;
+        const walk = (i) => { while (i >= 0 && i < L.length && !seen.has(i)) { seen.add(i); const l = L[i]; ok.add(l.id); if (l.choices?.length) { l.choices.forEach((x) => { if (x.goto && byId.has(x.goto)) walk(byId.get(x.goto)); }); return; } const nx = l.goto && byId.has(l.goto) ? byId.get(l.goto) : i + 1; if (l.if && !l.goto) { walk(i + 1); return; } i = nx; } };
+        const g = L[ci2].choices[pick]?.goto; walk(g && byId.has(g) ? byId.get(g) : ci2 + 1);
+        const played = after.filter((r) => r.scriptId === script).map((r) => r.lineId);
+        const extra = played.filter((id) => !ok.has(id));
+        checked.push(`${script}#${pick}`);
+        if (extra.length) bad.push(`${script} picked ${pick} '${c.choice[pick]}': also played ${extra.join(',')}`);
+      });
+      steps.push({ step: 'dialogue branches', pass: bad.length === 0, objectivePass: true, t: +el().toFixed(0), shot: null, notes: bad.length ? bad.join('; ') : `${checked.length} choice(s) checked: ${checked.join(', ') || 'none'}`, issues: bad.length ? 'engine (MissionRuntime line goto, gameplay request 28)' : '' });
+      md.push('', `Dialogue branches (after each choice, only the chosen branch's lines): ${bad.length ? 'FAIL — ' + bad.join('; ') : `PASS (${checked.length} checked)`}`);
+      log(`${bad.length ? 'FAIL' : 'PASS'} dialogue branches ${bad.length ? bad.join('; ') : checked.length + ' checked'}`);
+    } catch (e) { md.push('', `Dialogue branch check failed: ${e.message}`); }
     // engine's own record of how each line ended (batch 8: voice / reading / cap / error)
     try { await drainEnds(); } catch {}
     const ends = (() => { try { return fs.readFileSync(endsFile, 'utf8').trim().split('\n').filter(Boolean).map((x) => JSON.parse(x)); } catch { return []; } })();
@@ -659,6 +688,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   { let sha = '?'; try { sha = require('child_process').execSync('git rev-parse --short=8 HEAD', { cwd: W }).toString().trim(); } catch {}
     const honoured = await ev(() => { const q = new URLSearchParams(location.search); return { seed: window.__T74?.seed ?? null, fixed: window.__T74?.fixedStep ?? false, q: q.get('seed') }; }).catch(() => ({}));
     md.unshift(`seed=${SEED} build=${sha} step=${honoured?.fixed ? 'fixed' : 'real'} seedHonoured=${honoured?.seed === SEED ? 'yes' : 'no (sim 1974, gameplay 0x1974 hard-coded)'} scenario=${process.env.BOT_SCENARIO ?? 'firstHour'}`, ''); }
+  try { const falls = await ev(() => window.__falls ?? []); md.push('', `Falls over 2.5 m (250 ms samples): ${falls.length}${falls.length ? ' — ' + falls.slice(0, 8).map((f) => `t${f.t} y ${f.from[1]}→${f.to[1]} at (${f.from[0]}, ${f.from[2]}) in ${f.insideAtFrom ?? 'outside'}${f.elevBusy ? ' [elevator busy]' : ''}`).join('; ') : ''}`); } catch {}
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });
