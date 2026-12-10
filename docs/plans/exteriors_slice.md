@@ -128,6 +128,20 @@ The output is one buffer per material key, so the whole slice is about 11–16 d
 | Shadow casters | facades + fire escapes in the cached CSM; glass excluded | as budget | |
 | CPU build | ≤ 15 ms per building in the worker | ~3 s including texture fetch and transcode in the board injector; the geometry alone is a few ms | Measure in the worker once hooked. |
 
+**Why the Ultra frame shows ~2× the draws and triangles of High** (engine's breakdown, 2026-12-10; board 1: High 3.39 M tris / 588 draws, Ultra 6.54 M / 1,120):
+
+| Item | High → Ultra | Effect on the board's renderer.info |
+|---|---|---|
+| **GTAO normals pre-pass** | none → a full redraw of the visible scene | **≈ 1× the scene's draws and tris**: the bulk of the doubling, because renderer.info counts both passes. Engine plans a depth/normal-only override material: the draw count stays, the cost drops. |
+| lod0 radius (full-detail chunks) | 700 → 1000 m (~2× the area) | more buildings at LOD0 |
+| props / detail radius | 450 → 700 m / 250 → 400 m | more water tanks, AC units and fire escapes |
+| sun cascades | 3 × 2048 → 4 × 4096; far cascades cached | spiky on refresh frames, not steady |
+| TRAA + AO resolve | a few full-screen quads | negligible draws |
+| crowd / traffic caps | the same (400 peds, 150 cars) | — (boards now run `sim=0`) |
+| **exteriors hero facade** | 0 → 11–15 draws, 20–22 k tris per building | small |
+
+Exteriors' own budget lines above count only exteriors geometry. On the board, the GTAO pre-pass is a separate line: "Ultra GTAO pre-pass ≈ 1× scene draws".
+
 **No-regression guarantee:**
 - the hero path runs only when `quality === 'ultra'` (engine's gate);
 - at Low/Medium/High no exteriors texture is fetched and no exteriors mesh exists;
