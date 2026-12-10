@@ -2,6 +2,8 @@
 export class Rng {
   private s: number;
   constructor(seed = 0x7419) { this.s = seed >>> 0; }
+  /** Restart the stream from a new seed (the run seed arrives after field initialisers have shared this instance). */
+  reseed(seed: number) { this.s = seed >>> 0; }
   next(): number {
     let t = (this.s = (this.s + 0x6d2b79f5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);

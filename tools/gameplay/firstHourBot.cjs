@@ -30,7 +30,9 @@ const fs = require('fs');
 const path = require('path');
 
 const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45', QUALITY = ''] = process.argv.slice(2);
-const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', process.env.BOT_DPR ? `dpr=${process.env.BOT_DPR}` : '', extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
+// BOT_SEED: one seed for the run (sim spawns, gameplay Rng, economy) once main.ts reads ?seed; quoted in every report
+const SEED = Number(process.env.BOT_SEED ?? 1974) >>> 0;
+const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', process.env.BOT_DPR ? `dpr=${process.env.BOT_DPR}` : '', `seed=${SEED}`, extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
 if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out dir> [webgl|webgpu] [minutes]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
@@ -148,7 +150,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     return out;
   });
   const step = async (name, pass, notes = '', extra = {}) => {
-    try { if (typeof wrapLines === 'function') { await wrapLines(); await drainLines(); } } catch {}
+    try { if (typeof wrapLines === 'function') { await wrapLines(); await drainLines(); await drainFails(); } } catch {}
     const s = await snap(name); const c = await checks();
     const issues = [...(c.issues ?? [])];
     { const held = await ev(() => { const o = window.__sayOpen; return o ? { s: +(performance.now() / 1000 - o.t).toFixed(0), who: o.speaker, text: (o.text || '').slice(0, 50), id: `${o.scriptId}/${o.lineId}` } : null; }); if (held && held.s > 40) issues.push({ owner: 'engine/audio (dialogue)', what: `the same line for ${held.s} s: ${held.id} "${held.who}: ${held.text}" (say() never returned)` }); }
@@ -298,6 +300,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const A = window.__T74.audio; window.__horns = window.__horns ?? [];
     const dp = A?.dialogue?.play?.bind(A.dialogue); if (dp && !A.dialogue.__w) { A.dialogue.__w = true; A.dialogue.play = (script, line) => { const rec = window.__sayOpen; const t0 = performance.now() / 1000; const r = dp(script, line); if (rec) { rec.voice = r ? 'clip' : 'none'; Promise.resolve(r).then(() => { rec.audioS = +(performance.now() / 1000 - t0).toFixed(2); }); } return r; }; }
     const hn = A?.vehicles?.horn?.bind(A.vehicles); if (hn && !A.vehicles.__w) { A.vehicles.__w = true; A.vehicles.horn = (...a) => { window.__horns.push(+(performance.now() / 1000).toFixed(2)); return hn(...a); }; }
+    if (m && !m.__failWrapped && typeof m.fail === 'function') { m.__failWrapped = true; window.__fails = window.__fails ?? []; const f = m.fail.bind(m); m.fail = (reason) => { const a = m.active; const g = window.__T74.gameplay?.g; window.__fails.push({ t: +(performance.now() / 1000).toFixed(1), mission: a?.def.id ?? null, objective: a ? `${a.idx}:${a.def.objectives[a.idx]?.id ?? ''}` : null, reason: String(reason), hp: g?.healthSys?.state?.(g.player?.id)?.hp ?? null, phase: g?.policeSys?.phase?.(g.player?.id) ?? null }); return f(reason); }; }
     if (!m || m.__linesWrapped) return !!m; m.__linesWrapped = true; window.__lines = []; const h = m.host;
     const ob = () => { const a = m.active; return a ? `${a.def.id}#${a.idx}` : null; };
     const say = h.say?.bind(h); if (say) h.say = (l, script) => { const rec = { t: +(performance.now() / 1000).toFixed(1), objective: ob(), scriptId: script ?? null, lineId: l?.id ?? null, speaker: l?.speaker ?? null, text: l?.text ?? '', heldS: null }; window.__lines.push(rec); window.__sayOpen = rec; const r = say(l, script); Promise.resolve(r).then(() => { rec.heldS = +(performance.now() / 1000 - rec.t).toFixed(1); if (window.__sayOpen === rec) window.__sayOpen = null; }); return r; };
@@ -307,11 +310,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // engine's own record of every line's ending (batch 8 __T74.lines), saved as it grows: independent of the wrapper above
   const endsFile = path.join(OUT, 'line_endings.jsonl'); try { fs.writeFileSync(endsFile, ''); } catch {}
   let endsSeen = 0;
+  const failsFile = path.join(OUT, 'fails.jsonl'); try { fs.writeFileSync(failsFile, ''); } catch {}
+  const drainFails = async () => { const L = await ev(() => { const x = window.__fails ?? []; window.__fails = []; return x; }); if (Array.isArray(L) && L.length) { for (const f of L) log(`MISSION FAIL ${f.mission} at ${f.objective}: ${f.reason} (hp ${f.hp}, police ${f.phase})`); try { fs.appendFileSync(failsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   const drainEnds = async () => { const L = await ev((n) => (Array.isArray(window.__T74?.lines) ? window.__T74.lines.slice(n) : []), endsSeen); if (Array.isArray(L) && L.length) { endsSeen += L.length; try { fs.appendFileSync(endsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
   const diagFile = path.join(OUT, 'diag.jsonl');
   const sampleDiag = async () => {
-    try { await wrapLines(); await drainLines(); await drainEnds(); } catch {}
+    try { await wrapLines(); await drainLines(); await drainEnds(); await drainFails(); } catch {}
     const t = +el().toFixed(0), rss = chromeRssMb();
     const d = await Promise.race([
       p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
@@ -361,6 +366,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // elevator), the use key ('Sleep'), UI's sleep menu stepped to the window's hour, then check the clock and the mission
   // the elevator, as a player takes it: to the doors on this floor, the use key, the floor nearest `y` in the choice
   const rideElevatorTo = async (y, label = null) => {
+    // no bank where he stands (inside() is null in parts of the lobby): walk to the nearest live shaft's doors first
+    if (!(await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length))) {
+      const shaft = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; let best = null; for (const id of (I?.live?.keys?.() ?? [])) for (const m of (I.movers?.(id) ?? [])) { const fx = -Math.sin(m.yaw ?? 0), fz = -Math.cos(m.yaw ?? 0), r = (m.d ?? 2) / 2 + 0.7, sx = m.x + fx * r, sz = m.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z); if (!best || d < best.d) best = { id, stand: [sx, sz], d }; } return best; });
+      if (shaft) await goTo(shaft.stand, 0.8, 90, null);
+    }
     const bank = await ev(([y, label]) => { const T = window.__T74, E = T.elevators, P = T.player.pos; const banks = E?.d?.banks?.() ?? []; let best = null;
       for (const b of banks) { const from = b.stops.reduce((bi, s, i) => Math.abs(s.y - P.y) < Math.abs(b.stops[bi].y - P.y) ? i : bi, 0); const byLabel = label == null ? -1 : b.stops.findIndex((s) => String(s.label).trim() === String(label)); if (label != null && byLabel < 0) continue; const to = byLabel >= 0 ? byLabel : b.stops.reduce((bi, s, i) => Math.abs(s.y - y) < Math.abs(b.stops[bi].y - y) ? i : bi, 0);
         const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), r = b.d / 2 + 0.7, sx = b.x + fx * r, sz = b.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z);
@@ -416,10 +426,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const ride = await rideElevatorTo(b[1]);
       how = ride.notes;
       if (ride.ok) {
-        const r0 = await goTo([b[0], b[2]], 1.2, 90, null);
-        const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } }
+        const r0 = await goTo([b[0], b[2]], 0.9, 90, null);
+        const restLog = []; for (let k = 0; k < 10 && !atBed; k++) { await sleep(400); const r = await ev(() => window.__T74.rest ?? null); const [x, z] = await pos(); restLog.push(`${Math.hypot(b[0] - x, b[2] - z).toFixed(1)}m:${r?.prompt ?? '-'}${r?.atHome ? '' : '(not home)'}`); if (r?.prompt === 'Sleep') atBed = { b, r, played: true }; else if (Math.hypot(b[0] - x, b[2] - z) > 1.0) { const err = wrap(Math.atan2(b[0] - x, b[2] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); } else if (Math.hypot(b[0] - x, b[2] - z) < 0.5) { /* on top of the bed: step back off it, as a player stands beside it */ await p.keyboard.down('s'); await sleep(300); await p.keyboard.up('s'); } }
         how += `; at the bed: ${restLog.join(' ')}`;
-        if (!atBed) how += `; why (engine's ask): ${await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors; return JSON.stringify({ lead: T.party?.activeId ?? null, inside: I?.inside?.(P.x, P.y + 1, P.z) ?? null, beds: (I?.markers?.('interior.corwin_lobby') ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z].map((v) => +v.toFixed(2))), rest: T.rest ?? null }); })}`;
+        if (!atBed) how += `; why (engine's ask): ${await ev(() => { const T = window.__T74, P = T.player.pos, I = T.interiors; return JSON.stringify({ lead: T.party?.activeId ?? null, at: [P.x, P.y, P.z].map((v) => +v.toFixed(2)), live: [...(I?.live?.keys?.() ?? [])], inside: I?.inside?.(P.x, P.y + 1, P.z) ?? null, beds: (I?.markers?.('interior.corwin_lobby') ?? []).filter((m) => m.type === 'bed').map((m) => [m.x, m.y, m.z].map((v) => +v.toFixed(2))), rest: T.rest ?? null }); })}`;
         how += `; walked to the bed (${r0.ok ? 'reached' : `${r0.d?.toFixed(1)} m short`})`;
       }
       if (atBed) break;
@@ -458,6 +468,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   let lastKey = '', stallFor = 0;
   const stuckOn = new Map();
+  let scenarioDone = false;
   while (Date.now() < deadline) {
     await handleModals();
     const o = await objective();
@@ -500,6 +511,25 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     }
     if (o.done) { await sleep(2000); continue; }
     const label = `M${num}.${o.idx}${o.legs ? `.leg${o.leg + 1}/${o.legs}` : ''} ${o.type}: ${o.text.slice(0, 40)}`;
+    // BOT_SCENARIO=m1fail (UI board 16): fail M1 mid-escort by debug, choose Carry on, and watch 12 s. Mayhew should be
+    // released (no longer at the lead's side), no stale line should play, and M1 should not restart while Teddy stands still.
+    if (process.env.BOT_SCENARIO === 'm1fail' && !scenarioDone && o.mission === 'mission.dusk_on_broadway' && o.type === 'escort' && (o.leg ?? 0) >= 1) {
+      scenarioDone = true;
+      const mayhew = () => ev(() => { const T = window.__T74, P = T.player.pos; let w = null; T.scene.traverse((x) => { if (!w && /^character:char\.carl_mayhew/.test(x.name || '')) { const v = new T.THREE.Vector3(); x.getWorldPosition(v); w = v; } }); const m = T.missions; const st = m.missions.get('mission.dusk_on_broadway'); const at = st && m.resolve?.(st.start.at ?? st.start.marker); return { d: w ? +Math.hypot(w.x - P.x, w.z - P.z).toFixed(1) : null, fromMark: w && at ? +Math.hypot(w.x - at.x, w.z - at.z).toFixed(1) : null, active: m.active ? `${m.active.def.id}#${m.active.idx}` : null, status: m.status('mission.dusk_on_broadway') }; });
+      const before = await mayhew();
+      await ev(() => window.__T74.missions.fail('bot test: forced fail (BOT_SCENARIO m1fail)'));
+      await sleep(2500);
+      const carry = await ev(() => { const b = document.querySelector('.rl-go'); if (b) { b.click(); return b.textContent.trim(); } return null; });
+      const linesBefore = await ev(() => (window.__lines ?? []).length);
+      const samples = [];
+      for (let k = 0; k < 6; k++) { await sleep(2000); samples.push(await mayhew()); }
+      const linesAfter = await ev(() => (window.__lines ?? []).length);
+      const last = samples.at(-1);
+      const released = last.d === null || last.d > 6;
+      const noRestart = samples.every((x) => !x.active);
+      await step('M1 fail mid-escort (UI board 16)', released && noRestart && linesAfter === linesBefore, `before ${JSON.stringify(before)}; fail card: ${carry ?? 'no Carry on button'}; after 12 s: ${samples.map((x) => `${x.d ?? '-'}m/${x.fromMark ?? '-'}m from mark/${x.active ?? x.status}`).join(' ')}; new lines ${linesAfter - linesBefore}`, released ? {} : { owner: 'engine (MissionRuntime.fail keeps the companion)' });
+      break;
+    }
     let ok = true, notes = '';
     const before = Date.now();
     switch (o.type) {
@@ -515,7 +545,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'enter_interior': {
         // a floor of the building he's in (interior.corwin_floor11): the elevator to that stop, as a player would
         const floorNo = /floor_?(\d+)/i.exec(o.ref ?? '')?.[1];
-        if (floorNo && await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length > 0)) { // a bank in reach is what matters (inside() read false in the Corwin lobby on gl6)
+        if (floorNo && await ev(() => { const I = window.__T74.interiors; return (window.__T74.elevators?.d?.banks?.() ?? []).length > 0 || [...(I?.live?.keys?.() ?? [])].some((id) => (I.movers?.(id) ?? []).length); })) { // a bank, or a live shaft to walk to (inside() is null in parts of the lobby)
           const ride = await rideElevatorTo(0, floorNo);
           notes = ride.notes;
           const advancedF = async () => { const ob = await objective(); return !ob || ob.mission !== o.mission || ob.idx !== o.idx; };
@@ -626,6 +656,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const ok = diag.filter((d) => d.heap != null), mx = (k) => Math.max(...diag.map((d) => d[k] ?? 0));
     md.push('', `Diagnostics (each minute, ${diag.length} samples, diag.jsonl): JS heap ${ok[0]?.heap ?? '?'} → ${ok.at(-1)?.heap ?? '?'} MB (max ${mx('heap')}); browser RSS max ${mx('rss')} MB; fps min ${Math.min(...ok.map((d) => d.fps ?? 99))}; longest main-thread task ${Math.round(mx('maxLong'))} ms; long-task time max ${mx('longSumMs')} ms/min; geometries ${ok.at(-1)?.geo ?? '?'}, textures ${ok.at(-1)?.tex ?? '?'}; unanswered samples ${diag.filter((d) => d.err).length}.`);
   }
+  { let sha = '?'; try { sha = require('child_process').execSync('git rev-parse --short=8 HEAD', { cwd: W }).toString().trim(); } catch {}
+    const honoured = await ev(() => { const q = new URLSearchParams(location.search); return { seed: window.__T74?.seed ?? null, fixed: window.__T74?.fixedStep ?? false, q: q.get('seed') }; }).catch(() => ({}));
+    md.unshift(`seed=${SEED} build=${sha} step=${honoured?.fixed ? 'fixed' : 'real'} seedHonoured=${honoured?.seed === SEED ? 'yes' : 'no (sim 1974, gameplay 0x1974 hard-coded)'} scenario=${process.env.BOT_SCENARIO ?? 'firstHour'}`, ''); }
   fs.writeFileSync(path.join(OUT, 'steps.md'), md.join('\n') + '\n');
   const cells = steps.filter((s) => s.shot).map((s, i) => `<figure class="${s.pass ? 'ok' : 'bad'}"><img src="file://${path.resolve(OUT, s.shot)}"><figcaption><b>${i + 1}. ${s.pass ? 'PASS' : 'FAIL'}</b> ${s.step.replace(/</g, '&lt;')}</figcaption></figure>`).join('');
   const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });

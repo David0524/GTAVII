@@ -91,3 +91,37 @@ test('info calls play one line: only lines whose flag holds, shuffle-bag (all be
   r.g.clock.clock.day += 2; const next = (r.g.phoneCall('ph.rita_haines', "What's the word at the bar?") as any).result.lineId;
   assert.notEqual(next, seen.at(-1), 'not the same line twice running');
 });
+
+test("UI's host.phone: view (book, dime, late, channel waiting), call -> {answered, ok, text}, callIn, slips kept; a booth press opens the dial", () => {
+  const r = setup(); know(r, 'char.carmen_arce');
+  const host = r.g.phoneHost();
+  r.g.phoneOpen('booth', 'Broadway & W 31st St');
+  let v = host.view();
+  assert.equal(v.dime, 10); assert.equal(v.wanted, false); assert.equal(v.late, false);
+  assert.equal(v.channel!.id, 'desk');
+  const carmen = v.contacts.find((c) => c.id === 'ph.carmen_arce')!;
+  assert.deepEqual(carmen.calls.map((c) => [c.label, c.ready, c.cents]), [['Just checking in, Ma', true, 10], ['Need anything?', true, 10]]);
+  assert.equal(v.contacts.find((c) => c.id === 'ph.bail_bondsman')!.calls[0].ready, false, 'bail needs someone in the cage');
+  const res = host.call('ph.carmen_arce', 'Just checking in, Ma');
+  assert.equal(res.ok, true);
+  v = host.view(); assert.equal(v.contacts.find((c) => c.id === 'ph.carmen_arce')!.calls[0].note, 'Called already.');
+  r.g.storyEvent('missionOpen', 'mission.hack');
+  assert.equal(host.view().channel!.waiting, 1);
+  const got = host.callIn(); assert.equal(got.slips.length, 1); assert.match(got.slips[0].time, /PM|AM/);
+  assert.equal(host.slips().length, 1, 'kept for the Pocketbook page');
+  r.g.clock.clock.minutes = 2 * 60; assert.equal(host.view().late, true);
+});
+
+test('nobody answers, the dime drops back: a ring-out refunds it and clinks (notice coinReturn); an answer keeps it', () => {
+  const r = setup(); know(r, 'char.carl_mayhew'); know(r, 'char.carmen_arce');
+  const clinks: any[] = []; r.g.on('notice', (e: any) => { if (e.kind === 'coinReturn') clinks.push(e); });
+  r.g.phoneOpen('booth');
+  const res = r.g.phoneHost().call('ph.carl_mayhew', 'Ask for Sgt. Mayhew');
+  assert.equal(res.answered, false); assert.equal(r.g.inv.ensure('char.teddy_arce').money, 500, 'dime back');
+  assert.equal(clinks.length, 1);
+  r.g.phoneHost().call('ph.carmen_arce', 'Just checking in, Ma');
+  assert.equal(r.g.inv.ensure('char.teddy_arce').money, 490, 'answered: the dime stays in');
+  r.g.clock.clock.minutes = 3 * 60; know(r, 'char.tina_mercado');
+  assert.equal(r.g.phoneHost().call('ph.tina_mercado', 'You okay?').answered, false);
+  assert.equal(r.g.inv.ensure('char.teddy_arce').money, 490, 'a late ring-out never takes it'); assert.equal(clinks.length, 2);
+});
