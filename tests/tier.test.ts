@@ -62,3 +62,21 @@ test('AutoQuality: atLeast jumps down to a named rung, never up; resBase scales 
   aq.setResBase(0.77);
   assert.equal(calls.res.at(-1), 0.77);
 });
+
+test('AutoQuality: a step taken in play never changes the render resolution (9.3); reload and the Graphics page do', () => {
+  const res: number[] = [];
+  const hooks = { cadence() {}, shadowDistance() {}, glow() {}, resolution: (r: number) => res.push(r) };
+  const aq = new AutoQuality(hooks, { touch: false, key: 'test-live', pinned: null });
+  const resRung = aq.levels.findIndex((l) => l.res < 1);
+  assert.deepEqual(res, [1], 'start applies the preset scale');
+  // slow frames for long enough to walk the ladder past the first resolution rung
+  for (let s = 0; s < 4000 && aq.level <= resRung; s++) aq.update(40, 1 / 25);
+  assert.ok(aq.level > resRung, `stepped into the resolution rungs (level ${aq.level})`);
+  assert.deepEqual(res, [1], 'no resolution change while playing');
+  assert.equal(aq.appliedRes, 1);
+  assert.match(aq.describe(), /render scale 100%/);
+  aq.setResBase(1);
+  assert.equal(res.at(-1), aq.levels[aq.level].res, 'the Graphics page applies the rung reached');
+  const reload = new AutoQuality(hooks, { touch: false, key: 'test-live', pinned: null });
+  assert.equal(res.at(-1), reload.levels[reload.level].res, 'a reload starts at the remembered rung, scale included');
+});
