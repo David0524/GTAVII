@@ -2512,3 +2512,9 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
 - **Crowd readiness** (d7436aed, 29652644): `readiness()` / `whenReady('street' | 'pool')` on the crowd renderer (also `object.userData.crowdReady`), so engine can gate the scene reveal.
   - Before its first templates bake, the crowd drew nothing: sim's empty W 22nd frame.
   - Each family's first template now leads the bake.
+- **Strap edge** (bd24d596): thin MakeHuman cloth is now lit with the outer normal on both faces.
+  - The inside of Odessa's strap, seen along its edge over the shoulder, took the flipped normal facing the body and read as a grey cut edge. It now reads as continuous white cloth.
+  - Marjorie's jacket and collar are unchanged by eye (1,632 pixels differ by >6 levels, at garment edges).
+  - Seam tests: 8 pass, 2 todo. `?clothback0` compares.
+- **Side flaps (minor, left)**: at the sides the stitched band follows our neck into the trapezius, so it faces up and catches more light. With the 8 mm dissolve they read mostly through their dithered outline.
+- **Odessa's nape**: the hair shell ends in a light blunt strip at the nape. Goes to the layered-card hair pass with Mei-lin's dark hair blob.
