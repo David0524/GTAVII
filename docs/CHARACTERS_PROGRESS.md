@@ -2624,3 +2624,11 @@ Oversight's note on board 121: the grey buzz read as a solid painted cap. Buzz s
 - **Promotion:** street peds of the near ring are now promoted to LOD 0 within 4 m of the camera (`?nearlod0r=`). The worker rebuilds them with the same seed and head, and the result swaps in place. This shares the occupants' LOD 0 cap: 6 on High/Ultra, 0 on Low/Medium.
 - **Crowd bench (High, n=400):** 5 upgrades, 366.6k vs 329.3k tris (+11%), CPU unchanged (single runs). `stats.nearUpgrades` counts promotions.
 - **Open:** the MakeHuman base face stays coarse at 1 m. The near ring prefers Rocketbox or ICT heads when one matches.
+
+## Patrol cap (board 128)
+
+The cap is a 1970s bell crown (`?oldcap` compares):
+- **Fit:** worn 1.4 cm lower, so the visor sits over the eyes.
+- **Band:** a 4.4 cm black ribbed mohair band.
+- **Crown:** navy wool with a fine twill and a little sheen. It flares early to about 1.2× into a shallow flat top with the front lifted. It is stretched above the band only to clear the skull, and tipped with the band. The untipped crown had left a gap at the front that showed its lit inside as a copper arc.
+- **Trim:** patent visor and chin strap (roughness 0.1), nickel buttons, and a nickel cap shield on the band.
