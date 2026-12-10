@@ -284,7 +284,7 @@ export class CrowdRenderer {
         const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
-      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin' });
+      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: opts.quality !== 'low' });
       // the template bakes need the animation library in the worker too
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }

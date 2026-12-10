@@ -208,7 +208,7 @@ export async function runCharactersTest() {
         return { hero, n: seam.length, seamMed: +med(seam).toFixed(2), excessMed: +med(excess).toFixed(2), excessP90: +p90(excess).toFixed(2) };
       });
     }
-    requestAnimationFrame(() => { draw(); (window as any).__CHAR = { ready: true, report }; });
+    requestAnimationFrame(() => { draw(); (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm) report.heapMB = +(pm.usedJSHeapSize / 1048576).toFixed(1); (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
     renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });

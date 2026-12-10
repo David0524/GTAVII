@@ -350,6 +350,15 @@ export class Character {
     // cutscene props follow the new bones
     for (const [b, p] of this.castProps ?? []) { p.obj.removeFromParent(); this.object.updateMatrixWorld(true); p.obj = attachCastProp(p.id, this.bones, b, p.offset, p.rot); }
     this.stats.buildMs = performance.now() - t0;
+    // CPU copies (perf: the Low heap budget). Assemble's arrays are duplicates once the meshes are packed (packVertexBuffers
+    // copied them into interleaved buffers); after build only lift, joints and stats are read. The hair draws (the strand
+    // LOD above all: 49-97 MB retained on Low) drop their own arrays after their first draw: the GPU keeps the data, and
+    // nothing reads hair geometry back (no raycasts against hair). ?keepcpu keeps everything.
+    if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) {
+      const a = this.asm as { main: unknown; hair: unknown; hairNear: unknown; fitBody: unknown; neckCut: unknown };
+      a.main = null; a.hair = null; a.hairNear = null; a.fitBody = null; a.neckCut = null;
+      for (const m of this.meshes) if (/^hair/.test(m.name)) releaseAfterFirstDraw(m);
+    }
   }
 
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
@@ -856,4 +865,19 @@ export class Character {
 export function armGirth(a: Appearance): number {
   const m = a.body.macro;
   return Math.max(0, (m.weight - 0.45) * 0.35 + (1 - m.sex) * 0.05 + (m.muscle - 0.5) * 0.12);
+}
+
+/** Drops a mesh's vertex arrays once it has drawn (uploaded): counts stay (the attribute keeps its count), the index stays
+ *  (draw ranges read it). For meshes nothing reads back: Character's hair draws. */
+function releaseAfterFirstDraw(m: THREE.Mesh) {
+  const prev = m.onAfterRender;
+  m.onAfterRender = function (this: THREE.Mesh, ...args: Parameters<THREE.Mesh['onAfterRender']>) {
+    prev.apply(this, args);
+    m.onAfterRender = prev;
+    for (const k of Object.keys(m.geometry.attributes)) {
+      const at = m.geometry.attributes[k] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) (d as { array: ArrayLike<number> }).array = new Float32Array(0); }
+      else if ((at as THREE.BufferAttribute).array.length) (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0);
+    }
+  };
 }
