@@ -275,6 +275,9 @@ export function characterMaterial(): SkinNodeMaterial {
 }
 
 let strandTex: THREE.Texture | null = null;
+let strandP: Promise<void> | null = null;
+/** Resolves once the strand texture's image is in (the factory's load awaits it: drawn before, card hair and the hairline wisps were untextured for their first frames). */
+export function hairStrandsReady(): Promise<void> { hairStrands(); return strandP!; }
 /** The hair-card strand texture (loaded once into one Texture object, so materials built before it arrives pick it up). */
 export function hairStrands(): THREE.Texture {
   if (!strandTex) {
@@ -282,7 +285,8 @@ export function hairStrands(): THREE.Texture {
     // ?locks: authored strand locks (tools/characters/hair_locks.py, MakeHuman CC0 bob01) in place of our synthetic strands
     const LOCKS = typeof location !== 'undefined' && /[?&]locks/.test(location.search);
     const CL = typeof location !== 'undefined' && location.search.includes('clumps');
-    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`);
+    let done!: () => void; strandP = new Promise<void>((r) => { done = r; });
+    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`, () => done(), undefined, (e) => { console.warn('characters: hair strands', e); done(); });
     strandTex.colorSpace = THREE.NoColorSpace; strandTex.anisotropy = 4;
     strandTex.wrapS = THREE.ClampToEdgeWrapping; strandTex.wrapT = THREE.ClampToEdgeWrapping;
     strandTex.minFilter = THREE.LinearMipmapLinearFilter; strandTex.generateMipmaps = true;

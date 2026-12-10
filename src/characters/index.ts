@@ -20,7 +20,7 @@ import { registerAuthored } from './anim/authored';
 import { Character, type CharacterDesc, type GroundFn } from './Character';
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
-import { charUniforms, setFabricMaps, setSkinMaps } from './render/materials';
+import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
 import { ArchetypeRegistry, type ArchetypeDef } from './archetypes';
 import { castBuild, type CastEntry } from './cast';
 import { HeadLibrary, tintFor, type HeadAsset } from './heads/rocketbox';
@@ -133,7 +133,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return loadGarment(base + 'rbg/', id, { quality: opts.quality, renderer: ktx2 && opts.renderer ? opts.renderer : undefined, ktx2: maps }).catch((e) => console.warn('characters: garment', id, e));
     }));
   })();
-  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP]);
+  const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
   let ground: GroundFn | null = null;

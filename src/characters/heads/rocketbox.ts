@@ -331,24 +331,26 @@ export function neckSampler(d: NeckData) {
  * the neck axis, so a baked head's bottom edge can be laid on it (a weld, not an edge floating beside our neck: oversight
  * board 97, test/seamCheck.ts). Falls back to the shape profile where no skin is hit (under a collar cut).
  */
-export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
-  const P = g.position, I = g.index, T: number[] = [];
+export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array; skinIndex?: Uint16Array; skinWeight?: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
+  const P = g.position, I = g.index, T: number[] = [], TV: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
     if (g.m1[a * 4] !== 0 || g.m1[b * 4] !== 0 || g.m1[c * 4] !== 0) continue; // skin only
     const ya = P[a * 3 + 1] - lift, yb = P[b * 3 + 1] - lift, yc = P[c * 3 + 1] - lift;
     if (Math.max(ya, yb, yc) < y0 || Math.min(ya, yb, yc) > y1) continue;
-    T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]);
+    T.push(P[a * 3], ya, P[a * 3 + 2], P[b * 3], yb, P[b * 3 + 2], P[c * 3], yc, P[c * 3 + 2]); TV.push(a, b, c);
   }
   // and our neck under the head, which the cut dropped (assemble's neckCut, pre-lift): without it the ray found no surface
   // above the ring, so the head's neck never took our neck's normal (Odessa's dark collar, board 113; ?noneckcut)
   if (cut && !(typeof location !== 'undefined' && location.search.includes('noneckcut'))) for (let i = 0; i < cut.length; i += 9) {
     if (Math.max(cut[i + 1], cut[i + 4], cut[i + 7]) < y0 || Math.min(cut[i + 1], cut[i + 4], cut[i + 7]) > y1) continue;
     for (let j = 0; j < 9; j++) T.push(cut[i + j]);
+    TV.push(-1, -1, -1); // (positions only: no skin to sample)
   }
+  const SJ = g.skinIndex, SW = g.skinWeight;
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
-    let best = -1, bn: [number, number, number] | undefined;
+    let best = -1, bn: [number, number, number] | undefined, bt = -1, bu = 0, bv = 0;
     // and, toward a shoulder, the ray's hit no further out than that profile + HIT_SLACK (the outermost hit within 12 cm
     // could be the trapezius). ?hitslack= mm
     const tMax = s.r > 0 && RING_CAP > 0 && Math.abs(dx) > 0.6 ? Math.min(0.12, s.r + HIT_SLACK) : 0.12;
@@ -362,9 +364,25 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
       const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (dx * qx + dz * qz) * inv;
       if (v < 0 || u + v > 1) continue;
       const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
-      if (tt > 0.01 && tt < tMax && tt > best) { best = tt; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
+      if (tt > 0.01 && tt < tMax && tt > best) { best = tt; bt = i / 3; bu = u; bv = v; const nx0 = e1y * e2z - e1z * e2y, ny0 = e1z * e2x - e1x * e2z, nz0 = e1x * e2y - e1y * e2x, nl = Math.hypot(nx0, ny0, nz0) || 1, sg = nx0 * dx + nz0 * dz >= 0 ? 1 : -1; bn = [sg * nx0 / nl, sg * ny0 / nl, sg * nz0 / nl]; }
     }
-    return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn } : s;
+    // our skin's weights at the hit (barycentric over the body triangle): the head's bottom edge, laid on this point,
+    // takes them so both deform alike (with neck_01 alone the edge lifted off our neck in some idle poses: the seam check
+    // showed 1-2 open edges on Odessa for 3 of 6 seeds)
+    let sk: Map<number, number> | undefined;
+    if (best > 0 && SJ && SW) {
+      sk = new Map();
+      const add = (vv: number, f: number) => { for (let c = 0; c < 4; c++) { const wv = SW[vv * 4 + c] * f; if (wv > 0) sk!.set(SJ[vv * 4 + c], (sk!.get(SJ[vv * 4 + c]) ?? 0) + wv); } };
+      if (TV[bt] >= 0) { const bw = [1 - bu - bv, bu, bv]; for (let k = 0; k < 3; k++) add(TV[bt + k], bw[k]); }
+      else {
+        // a hit on the cut neck (no skin of its own): the nearest of our skin's vertices in the band
+        const hx = s.cx + dx * best, hz = s.cz + dz * best;
+        let bd = Infinity, bvx = -1;
+        for (let i = 0; i < TV.length; i++) { const vv = TV[i]; if (vv < 0) continue; const d2 = (P[vv * 3] - hx) ** 2 + (P[vv * 3 + 1] - lift - y) ** 2 + (P[vv * 3 + 2] - hz) ** 2; if (d2 < bd) { bd = d2; bvx = vv; } }
+        if (bvx >= 0) add(bvx, 1); else sk = undefined;
+      }
+    }
+    return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn, sk } : s;
   };
 }
 /**
@@ -429,7 +447,9 @@ function neckNrm(neck: NonNullable<HeadMeshOpts['neck']>, x: number, y: number, 
   return { r: s.r, n: [nx / l, ny / l, nz / l] };
 }
 
-function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float32Array, skeleton: THREE.Skeleton, n: number) {
+// ?nobodyskin: the band's bottom takes neck_01 alone (as before), not our skin's own weights where it lies on them
+const NO_BODYSKIN = typeof location !== 'undefined' && location.search.includes('nobodyskin');
+function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float32Array, skeleton: THREE.Skeleton, n: number, bodySk?: (Map<number, number> | undefined)[]) {
   const neck = skeleton.bones.findIndex((b) => b.name === 'neck_01');
   if (neck < 0 || !(h.meta as { packed?: boolean }).packed || (typeof location !== 'undefined' && location.search.includes('neckw0'))) return { sj: h.sj, sw: h.sw };
   const sj = Uint16Array.from(h.sj as ArrayLike<number>), sw = Float32Array.from(h.sw as ArrayLike<number>);
@@ -440,7 +460,10 @@ function neckWeights(h: HeadAsset, fit: ReturnType<typeof fitHead>, bandW: Float
     if (!(k > 0)) continue;
     const m = new Map<number, number>();
     for (let c = 0; c < 4; c++) if (sw[v * 4 + c] > 0) m.set(sj[v * 4 + c], (m.get(sj[v * 4 + c]) ?? 0) + sw[v * 4 + c] * (1 - k));
-    m.set(neck, (m.get(neck) ?? 0) + k);
+    // the target: neck_01, and over the stitched band toward our skin's own weights under the edge (all of them at its bottom)
+    const bs = bodySk?.[v], f = bs ? bandW[v] : 0;
+    m.set(neck, (m.get(neck) ?? 0) + k * (1 - f));
+    if (bs) { let tot = 0; for (const x of bs.values()) tot += x; if (tot > 0) for (const [j, x] of bs) m.set(j, (m.get(j) ?? 0) + k * f * x / tot); else m.set(neck, (m.get(neck) ?? 0) + k * f); }
     const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4), tot = top.reduce((t, e) => t + e[1], 0) || 1;
     for (let c = 0; c < 4; c++) { sj[v * 4 + c] = top[c]?.[0] ?? 0; sw[v * 4 + c] = (top[c]?.[1] ?? 0) / tot; }
   }
@@ -454,6 +477,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
   // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
   const bandW = new Float32Array(n);
+  const bodySk: (Map<number, number> | undefined)[] = new Array(n);
   const nrmOut = Float32Array.from(h.nrm), BAND_NRM = !(typeof location !== 'undefined' && location.search.includes('bandnrm0'));
   for (let v = 0; v < n; v++) {
     let p = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]);
@@ -483,7 +507,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
         const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
-        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
+        if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; if (packed && !NO_BODYSKIN) bodySk[v] = (o.neck(p[0], p[1], p[2]) as { sk?: Map<number, number> }).sk; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
     // inside a collar: where the head's neck lies outside a garment's inner surface (and less than 6 cm above the ring),
@@ -518,7 +542,7 @@ export function headMesh(h: HeadAsset, fit: ReturnType<typeof fitHead>, skeleton
   // jaw 1.0, the rest Head 0.5-0.9, a few neck_01 0.5), so as the pose pitched the head the stitched band left our neck
   // and its normals turned down with the head: the dark collar and the night seam line (board 113). Full neck_01 in the
   // band, easing back to ICT's weights 40 mm over the ring (?neckw0 keeps ICT's)
-  const { sj, sw } = neckWeights(h, fit, bandW, skeleton, n);
+  const { sj, sw } = neckWeights(h, fit, bandW, skeleton, n, bodySk);
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(sj, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
   geo.setAttribute('hkind', new THREE.BufferAttribute(h.kind, 1));
