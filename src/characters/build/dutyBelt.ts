@@ -14,7 +14,7 @@ const brass: MatData = { cA: lin('#a8946a'), cB: lin('#a8946a'), m0: [0, 0, 0.3,
  * armed) and a cuff case at the left back. The 1974 NYPD had dropped the shoulder strap; the belt is the duty belt.
  * `pos`: the fitted kit's positions (pre-lift), `slot` its per-vertex tint slots (2 = trousers).
  */
-export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: number, police: boolean, pelvis: [number, number]): GeoArrays | null {
+export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: number, police: boolean, pelvis: [number, number], colours?: { shirt: string; tie: string | null }): GeoArrays | null {
   const n = pos.length / 3;
   // the trousers' waistband: the top of the slot-2 vertices (98th percentile, not the max: a stray belt loop)
   const ys: number[] = []; for (let v = 0; v < n; v++) if (slot[v] === 2) ys.push(pos[v * 3 + 1]);
@@ -32,7 +32,7 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
   for (let v = 0; v < n; v++) if (slot[v] === 2 && Math.abs(pos[v * 3 + 1] - yc) <= H + 0.006) { const r = Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz); if (r < 0.25) rs.push(r); }
   rs.sort((a, b) => a - b); const rMax = (rs[rs.length >> 1] ?? 0.2) * 1.4;
   for (let v = 0; v < n; v++) {
-    if ((slot[v] !== 2 && slot[v] !== 1) || Math.abs(pos[v * 3 + 1] - yc) > H + 0.006) continue; // the shirt bloused over the waistband too (under it, the belt was buried)
+    if ((slot[v] !== 2 && slot[v] !== 1 && slot[v] !== 5) || Math.abs(pos[v * 3 + 1] - yc) > H + 0.006) continue; // the shirt bloused over the waistband too (under it, the belt was buried)
     if (Math.hypot(pos[v * 3] - cx, pos[v * 3 + 2] - cz) > rMax) continue;
     const dx = pos[v * 3] - cx, dz = pos[v * 3 + 2] - cz, a = Math.floor(((Math.atan2(dx, dz) + Math.PI) / (2 * Math.PI)) * NA) % NA;
     R[a] = Math.max(R[a], Math.hypot(dx, dz));
@@ -61,6 +61,40 @@ export function dutyBelt(pos: Float32Array, slot: ArrayLike<number>, lift: numbe
     { const [p, o, u, s] = frame(hr); box(mb, [p[0] + o[0] * 0.022, p[1] - 0.07, p[2] + o[2] * 0.022], s, u, o, 0.03, 0.085, 0.018, leather('#141210', 0.5), JI.pelvis); }
     const cr = Math.round(NA * 0.85); // left, toward the back
     { const [p, o, u, s] = frame(cr); box(mb, [p[0] + o[0] * 0.014, p[1] - 0.012, p[2] + o[2] * 0.014], s, u, o, 0.032, 0.034, 0.012, leather('#141210', 0.5), JI.pelvis); }
+  }
+  // the tie ends at the belt (1974 patrol: tucked or clipped at the waist; it ran on through the belt, oversight): its
+  // vertices below the belt's top are pulled up behind it, so the tip sits hidden under the band (pos is the kit's fit,
+  // changed in place before its mesh is built)
+  let tTop = -1;
+  for (let v = 0; v < n; v++) if (slot[v] === 5) { if (pos[v * 3 + 1] < yc + H - 0.004) pos[v * 3 + 1] = yc + H - 0.004 - (yc + H - 0.004 - pos[v * 3 + 1]) * 0.02; if (tTop < 0 || pos[v * 3 + 1] > pos[tTop * 3 + 1]) tTop = v; }
+  if (colours && tTop >= 0) {
+    const sjN = [JI.neck_01, JI.spine_03, 0, 0], swN = [0.5, 0.5, 0, 0];
+    const cloth = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.75, 0.05], m1: [KIND.cloth, 0, 0, 0] });
+    const kx = pos[tTop * 3], ky = pos[tTop * 3 + 1], kz = pos[tTop * 3 + 2];
+    // the shirt's front surface at (x, y): its furthest-forward vertex near there
+    const front = (x: number, y: number) => { let z = -Infinity; for (let v = 0; v < n; v++) if ((slot[v] === 1 || slot[v] === 5) && Math.abs(pos[v * 3] - x) < 0.012 && Math.abs(pos[v * 3 + 1] - y) < 0.012) z = Math.max(z, pos[v * 3 + 2]); return Number.isFinite(z) ? z : kz; };
+    // the knot: a tapered four-in-hand at the tie's top, a little proud of the collar
+    if (colours.tie) {
+      const m = cloth(colours.tie), b0 = mb.count, i0 = mb.indexCount, zf = Math.max(kz, front(kx, ky - 0.012)) + 0.004;
+      const ring = (y: number, hw: number, d: number): V3[] => [[kx - hw, y, zf - d], [kx - hw * 0.8, y, zf], [kx + hw * 0.8, y, zf], [kx + hw, y, zf - d]];
+      const rows = [ring(ky + 0.004 + lift, 0.016, 0.01), ring(ky - 0.014 + lift, 0.013, 0.008), ring(ky - 0.03 + lift, 0.008, 0.006)];
+      for (const r of rows) for (const p of r) mb.vertex(p, null, sjN, swN, m);
+      for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < 3; k++) { const a = b0 + r * 4 + k, c = a + 4; mb.tri(a, c, a + 1); mb.tri(a + 1, c, c + 1); }
+      mb.computeNormals(b0, mb.count, i0);
+    }
+    // collar points: two leaves from the collar's front edge either side of the knot, down and out over the shirt (the kit's
+    // collar is a stand band: no points read as a mandarin collar, the biggest uniform cue at close range)
+    for (const sd of [-1, 1]) {
+      const m = cloth(colours.shirt), b0 = mb.count, i0 = mb.indexCount;
+      const pIn: V3 = [kx + sd * 0.014, ky + 0.012, 0], pOut: V3 = [kx + sd * 0.05, ky + 0.004, 0], pTip: V3 = [kx + sd * 0.034, ky - 0.05, 0];
+      const pts = [pIn, pOut, pTip].map((p): V3 => [p[0], p[1] + lift, Math.max(front(p[0], p[1]), kz - 0.01) + 0.0035]);
+      for (const p of pts) mb.vertex(p, null, sjN, swN, m);
+      if (sd < 0) mb.tri(b0, b0 + 1, b0 + 2); else mb.tri(b0, b0 + 2, b0 + 1); // (front face toward +z)
+      // and its back face (the leaf is seen edge-on from the side)
+      for (const p of pts) mb.vertex([p[0], p[1], p[2] - 0.0012], null, sjN, swN, m);
+      if (sd < 0) mb.tri(b0 + 3, b0 + 5, b0 + 4); else mb.tri(b0 + 3, b0 + 4, b0 + 5);
+      mb.computeNormals(b0, mb.count, i0);
+    }
   }
   return mb.finish();
 }
