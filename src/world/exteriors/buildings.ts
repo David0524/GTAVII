@@ -24,6 +24,8 @@ export const HERO_BUILDINGS: Record<string, BuildingSpec> = {
     mansard: { h: 4.4, inset: 1.8, dormers: true },
     roofH: 30.8,
     reveal: 0.24,
+    billboard: { face: 0, s: 15, w: 10 },
+    wallAd: { face: 2 },
     faces: [
       // 23rd St (north), from the Fifth Ave corner west to the party wall
       { a: [-32.74, -16.3], b: [-63.27, -16.3], kind: 'street', bay: 3.75, margin: 0.85, hipA: true },
@@ -108,13 +110,40 @@ HERO_BUILDINGS.f200 = {
     // 23rd St (south) from the west end to the Fifth Ave corner; Fifth Ave (east) from the corner north
     { a: [-105.13, -45.96], b: [-32.44, -46.01], kind: 'street', bay: 3.7, margin: 0.9, hipB: true },
     { a: [-32.44, -46.01], b: [-32.59, -87.35], kind: 'street', bay: 3.7, margin: 0.9, hipA: true },
+    // the Broadway front (the block's NE diagonal) and the 24th St front: in the canonical wedge view's framing
+    { a: [-32.59, -87.35], b: [-39.92, -106.68], kind: 'street', bay: 3.6, margin: 0.8, minLod: 1 },
+    { a: [-39.92, -106.68], b: [-121.0, -106.04], kind: 'street', bay: 3.7, margin: 0.9, minLod: 1 },
+  ],
+};
+
+/** 1107 Broadway (Toy Center North; the block between 24th and 25th west of Broadway), game id 4354, LiDAR 68 m.
+ *  Outside the eight, a MASSING pass only (oversight: it frames the canonical wedge shot): limestone base, a smooth
+ *  limestone shaft with piers, an arcaded top and cornice. Facade grammar PLAUSIBLE; street fronts only. */
+HERO_BUILDINGS.b1107 = {
+  id: 'b1107', name: '1107 Broadway', address: '1107 Broadway', gameId: 4354,
+  bbox: [-106.4, -51, -169.3, -126.5], collapse: 'faces', minLod: 1,
+  floors: [
+    { kind: 'shop', h: 5.0, mat: 'limestone', courseAbove: 0.3 },
+    { kind: 'paired', h: 4.0, mat: 'limestone', w: 1.0, sill: 0.8, head: 3.2, courseAbove: 0.4, trim: 'limestone_smooth' },
+    ...Array.from({ length: 13 }, (_, i) => ({ kind: 'paired' as const, h: 3.8, mat: 'limestone_smooth' as const, w: 0.95, sill: 0.75, head: 3.05, ...(i === 12 ? { courseAbove: 0.35 } : {}) })),
+    { kind: 'arched', h: 4.0, mat: 'limestone_smooth', w: 1.3, sill: 0.7, head: 3.5 },
+    { kind: 'single', h: 3.4, mat: 'limestone_smooth', w: 0.85, sill: 0.8, head: 2.6 },
+  ],
+  cornice: { h: 2.0, proj: 1.0, frieze: 'limestone_smooth', corbel: 'limestone_smooth', cap: 'stone' },
+  roofH: 67.8, reveal: 0.24,
+  piers: { fromFloor: 2, toFloor: 14, mat: 'limestone_smooth', w: 0.36, proj: 0.08 },
+  faces: [
+    { a: [-106.32, -126.49], b: [-54.16, -126.52], kind: 'street', bay: 3.7, margin: 0.9 },
+    { a: [-54.16, -126.52], b: [-51.0, -131.47], kind: 'street', bay: 2.8, margin: 0.4 },
+    { a: [-51.0, -131.47], b: [-67.06, -169.3], kind: 'street', bay: 3.6, margin: 0.8 },
+    { a: [-67.06, -169.3], b: [-99.66, -169.28], kind: 'street', bay: 3.7, margin: 0.9 },
   ],
 };
 
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'] };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'] };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane

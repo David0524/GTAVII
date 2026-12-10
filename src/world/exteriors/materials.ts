@@ -50,5 +50,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   wire: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.1, 1.1, 1.1], roughMul: 0.7, metalness: 0.6, doubleSide: true },
   walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
   vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
+  signs: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.6 },
+  ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.9, kind: 'lettering' },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

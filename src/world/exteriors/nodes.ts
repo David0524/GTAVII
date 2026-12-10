@@ -40,7 +40,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
     const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
     m.colorNode = vec3(...(def.color ?? [0.03, 0.026, 0.022]));
-    m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.62), 0, 0.85);
+    m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.9), 0, 0.9);
     return m;
   }
 
@@ -212,7 +212,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
     lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = float(def.roughness ?? 0.35); lm.metalnessNode = float(def.metalness ?? 0.6);
     // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
-    lm.emissiveNode = t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
+    lm.emissiveNode = def.png?.includes('signs2') ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
+    if (def.png?.includes('signs2')) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
     return lm;
   }
 

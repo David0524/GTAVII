@@ -33,6 +33,8 @@ export interface FaceSpec {
   /** party walls: exposed from this height (the neighbour's roof) */
   from?: number;
   fireEscape?: { bays: number[]; fromFloor: number };
+  /** this face never builds finer than this LOD (secondary fronts: budget) */
+  minLod?: 0 | 1 | 2;
   /** bay indices that project as shallow oriels on storeys marked `oriel` */
   oriels?: number[];
 }
@@ -49,6 +51,12 @@ export interface BuildingSpec {
   faces: FaceSpec[];
   /** reveal depth (m) */
   reveal: number;
+  /** a rooftop billboard on a street face (s along the face, width w), set back 3 m behind the cornice */
+  billboard?: { face: number; s: number; w: number };
+  /** a painted wall ad on a party wall (face index) */
+  wallAd?: { face: number };
+  /** the whole building never builds finer than this LOD (massing passes outside the eight) */
+  minLod?: 0 | 1 | 2;
   /** height of this part's base above the sidewalk (a penthouse on the roof) */
   base?: number;
   /** vertical piers (terracotta/stone) on every bay line, storeys fromFloor..toFloor inclusive */
@@ -133,7 +141,8 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   if (LOD === 0) k.box('sash', h.s0, h.s0 + ft, h.y0, top, fd - fz, fd, []);
   if (LOD === 0) k.box('sash', h.s1 - ft, h.s1, h.y0, top, fd - fz, fd, []);
   // an AC unit props the lower sash up onto its top
-  const mid = ac ? h.y0 + 0.5 : h.y0 + (top - h.y0) * 0.52;
+  const raised = !ac && !h.arch && win.seed > 0.82 && win.seed < 0.9; // a lower sash pushed up for air (1974 summer)
+  const mid = ac ? h.y0 + 0.5 : raised ? h.y0 + (top - h.y0) * 0.9 : h.y0 + (top - h.y0) * 0.52;
   if (LOD === 0) k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
   if (LOD === 0) k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
   // glass: interior-mapped room behind (uv = metres from the pane's bottom centre; colour packs lit/seed, half width, blind)
@@ -147,6 +156,12 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
+  // a paper FOR RENT / OFFICE SPACE sign taped in ~5% of windows (signs atlas row 3)
+  if (LOD < 2 && !h.arch && win.seed > 0.95 && !win.lit) {
+    const t = Math.floor((win.seed - 0.95) * 60) % 3, sw = Math.min(0.55, (h.s1 - h.s0) * 0.6), y0p = h.y0 + 0.25, sx0 = cx - sw / 2;
+    k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [t / 4 + ((s2 - sx0) / sw) * 0.25, ((y - y0p) / sw) * 0.25];
+    k.wall('signs', sx0, sx0 + sw, y0p, y0p + sw, fd - fz + 0.003); k.rgb = null; k.uvMap = null;
+  }
   if (h.arch && LOD === 0) k.box('sash', h.s0, h.s1, h.y1 - ft, h.y1, fd - fz, fd, []); // fanlight bar
   if (ac) {
     // window AC unit (1974: everywhere): cabinet through the opening, out past the wall face, a louvred front, side curtains
@@ -323,6 +338,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.strip('awning', [[a, ya - drop, out], [b, ya - drop, out]], [[a, ya - drop, 0.05], [b, ya - drop, 0.05]], true); // underside (dark)
       k.wall('awning', a, b, ya - drop - 0.25, ya - drop, out);
       k.rgb = null; k.uvMap = null;
+      // the shop's trade lettered on the valance
+      { const row2 = (i + 1) % 4, lw2 = Math.min(b - a - 0.2, 2.0), l2 = (a + b) / 2 - lw2 / 2, lh2 = 0.2, ly2 = ya - drop - 0.225;
+        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l2) / lw2, 1 - (row2 + 1) / 4 + ((y - ly2) / lh2) / 4];
+        k.wall('lettering', l2, l2 + lw2, ly2, ly2 + lh2, out + 0.004); k.rgb = null; k.uvMap = null; }
       k.grime = 0.7; k.bar('iron', [a + 0.05, ya - 0.6, 0.05], [a + 0.05, ya - drop, out - 0.05], 0.025); k.bar('iron', [b - 0.05, ya - 0.6, 0.05], [b - 0.05, ya - drop, out - 0.05], 0.025);
     }
   }
@@ -352,13 +371,20 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   let holes = 0;
   // building-scale soot (reads at 20–30 m): dark under the cornice fading over ~7 m, a dirty ground storey
   const gTop = floorsTop, gGround = spec.floors[0].h;
-  k.heightGrime = (y) => (y > gTop - 7 ? 0.62 + 0.38 * Math.min(1, (gTop - y) / 7) : 1) * (y < gGround + 1.5 ? 0.7 + 0.3 * Math.max(0, y / (gGround + 1.5)) : 1);
+  k.heightGrime = (y) => (y > gTop - 8 ? 0.5 + 0.5 * Math.min(1, (gTop - y) / 8) : 1) * (y < gGround + 2 ? 0.58 + 0.42 * Math.max(0, y / (gGround + 2)) : 1);
+  const lod0 = LOD;
   for (const face of spec.faces) {
+    LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
     if (face.kind === 'party') {
       // plain sooty common brick from the neighbour's roof to ours, a stone coping on top
       k.grime = 0.9; k.wall('brick_soot', 0, L, (face.from ?? 0) - 0.3, spec.roofH, 0, [0.95, 0.95, 0.75, 0.75]);
       k.grime = 0.8; k.box('stone', 0, L, spec.roofH, spec.roofH + 0.25, -0.35, 0.04, ['back']);
+      if (spec.wallAd && spec.wallAd.face === spec.faces.indexOf(face) && LOD < 2) {
+        const aw = Math.min(L - 0.6, 9), ah = aw / 4, a0 = (L - aw) / 2, y0a = Math.max((face.from ?? 0) + 1.2, spec.roofH - ah - 2.5);
+        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a0) / aw, 0.5 + ((y - y0a) / ah) * 0.25];
+        k.wall('ghostad', a0, a0 + aw, y0a, y0a + ah, 0.01); k.rgb = null; k.uvMap = null;
+      }
       continue;
     }
     if (face.kind === 'corner') {
@@ -464,7 +490,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     // long soot runs down the piers from the cornice to the shop fascia (bay edges: the piers clear of openings)
     for (let i = 0; i < edges.length && LOD < 2; i++) {
       const c = edges[i], w0 = c - (i === 0 ? 0.35 : 0.5), w1 = c + (i === edges.length - 1 ? 0.35 : 0.5), yTop = floorsTop - 0.05, yBot = spec.floors[0].h + 0.3, Ls = yTop - yBot;
-      k.rgb = [0.6, w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
+      k.rgb = [0.85, w1 - w0, (i * 0.31) % 1]; k.uvMap = (s2, yy) => [(s2 - w0) / (w1 - w0), (yTop - yy) / Ls];
       k.wall('streak', w0, w1, yBot, yTop, 0.005); k.rgb = null; k.uvMap = null;
     }
     // cornice
@@ -488,6 +514,34 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
       }
     }
+    // projecting blade signs on every 4th pier above the fascia (signs atlas row 2), iron bracket on top
+    if (LOD < 2 && spec.floors[0].kind === 'shop') {
+      const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
+      for (let i = 2; i < edges.length - 1; i += 4) {
+        const t = (i / 4 + fIdx) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + 2.75, d0 = 0.18, d1 = 1.05;
+        k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
+        k.rgb = [1, 1, 1];
+        // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
+        k.uvMap = (_s, y, d) => [t / 4 + ((d1 - d) / (d1 - d0)) * 0.25, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
+        k.poly('signs', [[c + 0.052, y0b, d1], [c + 0.052, y0b, d0], [c + 0.052, y1b, d0], [c + 0.052, y1b, d1]], [1, 0, 0]);
+        k.uvMap = (_s, y, d) => [t / 4 + ((d - d0) / (d1 - d0)) * 0.25, 0.25 + ((y - y0b) / (y1b - y0b)) * 0.25];
+        k.poly('signs', [[c - 0.052, y0b, d0], [c - 0.052, y0b, d1], [c - 0.052, y1b, d1], [c - 0.052, y1b, d0]], [-1, 0, 0]);
+        k.rgb = null; k.uvMap = null;
+        k.grime = 0.7; k.bar('iron', [c, y1b + 0.05, 0.0], [c, y1b + 0.05, d1 + 0.05], 0.04); k.bar('iron', [c, y1b - 0.6, 0.0], [c, y1b + 0.05, d1 * 0.7], 0.025);
+      }
+    }
+    // rooftop billboard (iron frame, the board facing the street)
+    if (spec.billboard && spec.billboard.face === spec.faces.indexOf(face) && LOD < 2) {
+      const { s: bs, w: bw2 } = spec.billboard, yb = spec.roofH, bh = bw2 / 4, dB = -3.2;
+      k.grime = 0.8;
+      for (let x = bs - bw2 / 2 + 0.4; x <= bs + bw2 / 2 - 0.3; x += bw2 / 4) { k.bar('iron', [x, yb, dB], [x, yb + 1.4 + bh, dB], 0.08); k.bar('iron', [x, yb, dB - 1.6], [x, yb + 1.4 + bh * 0.7, dB - 0.05], 0.06); }
+      k.bar('iron', [bs - bw2 / 2, yb + 1.3, dB - 0.05], [bs + bw2 / 2, yb + 1.3, dB - 0.05], 0.06);
+      k.box('shopfront', bs - bw2 / 2 - 0.1, bs + bw2 / 2 + 0.1, yb + 1.35, yb + 1.45 + bh + 0.1, dB - 0.08, dB, ['front']);
+      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - (bs - bw2 / 2)) / bw2, 0.75 + ((y - (yb + 1.4)) / bh) * 0.25];
+      k.wall('signs', bs - bw2 / 2, bs + bw2 / 2, yb + 1.4, yb + 1.4 + bh, 0.005 + dB); k.rgb = null; k.uvMap = null;
+      // a gooseneck lamp row for the night
+      for (let x = bs - bw2 / 2 + 1; x < bs + bw2 / 2; x += bw2 / 4) k.bar('iron', [x, yb + 1.45 + bh, dB], [x, yb + 1.45 + bh + 0.3, dB + 0.6], 0.03);
+    }
     // fire escape
     if (face.fireEscape) {
       const levels: number[] = []; let yy = 0;
@@ -495,6 +549,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       if (LOD < 2) for (const b of face.fireEscape.bays) if (b < centers.length) fireEscape(k, centers[b], bw * 0.95, levels, spec.floors[0].h, LOD === 1);
     }
   }
+  LOD = lod0;
   k.heightGrime = null;
   // flat roof (tar) inside the mansard
   if (spec.mansard) {

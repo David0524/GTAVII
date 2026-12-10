@@ -33,7 +33,7 @@ export const BOARDS: Record<string, Board> = {
    *  (Fifth Ave roadway near 25th St), so the 2 m prow faces the camera and both fronts recede. */
   flatiron_wedge: {
     title: 'Exteriors board 2b: Flatiron, the canonical wedge from Fifth Ave at 25th St, Madison Square Park on the left. LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [-13, 1.7, -190], to: [0, 34, -12], alsoInstall: ['wu186', 'f200'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    building: 'flatiron', from: [-13, 1.7, -190], to: [0, 34, -12], alsoInstall: ['wu186', 'f200', 'b1107'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, Aug 1973 (NARA). Not this building',
   },
