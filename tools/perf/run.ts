@@ -129,7 +129,7 @@ try {
     // real time, capped: a cutscene that runs past 120 s is skipped to its end (noted)
     while ((await ev(() => (window as any).__T74.screen)) !== 'play') {
       if (Date.now() - tIntro > 90_000) { notes.intro = 'intro capped at 90 s, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
-      if (Date.now() - tIntro > 240_000) throw new Error('never reached play');
+      if (Date.now() - tIntro > 600_000) throw new Error('never reached play (600 s)');
       await wait(500);
     }
     notes.intro = (notes.intro ? notes.intro + '; ' : '') + `play after ${((Date.now() - tIntro) / 1000).toFixed(0)} s`;

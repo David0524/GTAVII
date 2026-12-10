@@ -157,6 +157,26 @@ out.push(`## Top ${TOP} owners`, '', '| MB | of which ArrayBuffers | owner |', '
 out.push('## Unattributed, by type:constructor', '', ...[...unattributed].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, s]) => `- ${MB(s)} MB ${k}`), '');
 out.push('## Unattributed ArrayBuffers, grouped by retainer path', '', ...[...shape].sort((a, b) => b[1].s - a[1].s).slice(0, 20).map(([k, g]) => `- ${MB(g.s)} MB ×${g.n}  ${k}`), '');
 out.push('## Biggest unattributed ArrayBuffers', '', ...unAb.slice(0, 15).map((i) => `- ${MB(self(i))} MB  ${pathOf(i, 8)}`), '');
+// RenderObjects: list object name/type, material type, geometry name/uuid, whether the object is still in a scene (has parent)
+const strProp = (i: number, prop: string) => { for (let e = first[i]; e < first[i + 1]; e += EF) if (ename(e) === prop) { const t = to(e); return type(t) === 'string' || type(t) === 'concatenated string' || type(t) === 'sliced string' ? name(t) : `<${name(t)}>`; } return ''; };
+const child = (i: number, prop: string) => { for (let e = first[i]; e < first[i + 1]; e += EF) if (ename(e) === prop) return to(e); return -1; };
+const groups = new Map<string, { n: number; s: number; geos: Set<number> }>();
+for (let i = 1; i < N; i++) {
+  if (type(i) !== 'object' || name(i) !== 'RenderObject') continue;
+  const o = child(i, 'object'), g = child(i, 'geometry'), m = child(i, 'material');
+  if (o < 0) continue;
+  const pathN: string[] = []; for (let x = o, k = 0; x >= 0 && k < 6; x = child(x, 'parent'), k++) { const n = strProp(x, 'name'); pathN.unshift(n || name(x)); }
+  // retained by the geometry arrays: sum of the geometry's dominated size
+  let root = o; for (let k = 0; k < 20; k++) { const p2 = child(root, 'parent'); if (p2 < 0 || name(p2) !== 'Object' && !/^(Scene|Group|Mesh|LOD|FadeLOD|Object3D|SkinnedMesh|InstancedMesh|Sprite)$/.test(name(p2))) break; root = p2; }
+  const attached = name(root) === 'Scene';
+  const key = `${attached ? 'IN SCENE' : 'DETACHED (root ' + name(root) + ' "' + strProp(root, 'name') + '")'} · ${pathN.slice(1).join('/')} | obj ${name(o)} name="${strProp(o, 'name')}" | material ${m >= 0 ? name(m) + ' "' + strProp(m, 'name') + '"' : '?'} | geometry "${g >= 0 ? strProp(g, 'name') : ''}"`;
+  const r = groups.get(key) ?? { n: 0, s: 0, geos: new Set<number>() }; r.n++; if (g >= 0) r.geos.add(g); groups.set(key, r);
+}
+const geoBytes = (g: number) => { let b = 0; const seen = new Set<number>(); const walk = (x: number, d: number) => { if (d > 5 || seen.has(x)) return; seen.add(x); if (name(x) === 'system / JSArrayBufferData') { b += self(x); return; } for (let e = first[x]; e < first[x + 1]; e += EF) if (!weak(e)) walk(to(e), d + 1); }; walk(g, 0); return b; };
+for (const r of groups.values()) for (const g of r.geos) r.s += geoBytes(g);
+let det = 0, detN = 0; for (const [k, r] of groups) if (k.startsWith('DETACHED')) { det += r.s; detN += r.n; }
+out.push('## three RenderObjects by object (DETACHED = the object is no longer under the Scene: removed without geometry.dispose())', '', `Detached: ${detN} render objects, ${MB(det)} MB of geometry buffers (each geometry counted once per group).`, '');
+out.push(...[...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 18).map(([k, r]) => `- ${MB(r.s)} MB · ${r.n} RO · ${r.geos.size} geometries · ${k}`), '');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.md'), out.join('\n') + '\n');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.json'), JSON.stringify({ totalMB: +MB(total), arrayBuffersMB: +MB(totalAb), unattributedMB: +MB(un.s), streams: Object.fromEntries(streams), owners: rows }, null, 1));
 console.log(out.slice(0, 40).join('\n'));
