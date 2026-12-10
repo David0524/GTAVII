@@ -294,7 +294,7 @@ function bagModel(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, W: number, H: 
   mb.computeNormals(hb, mb.count, hi);
   return P(0, H + hgt, 0);
 }
-function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
+export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, hy: number, hz: number, m: MatData, joint: number) {
   const sj = [joint, 0, 0, 0], sw = [1, 0, 0, 0];
   const corner = (sx: number, sy: number, sz: number): V3 => [0, 1, 2].map((i) => c[i] + ax[i] * hx * sx + ay[i] * hy * sy + az[i] * hz * sz) as V3;
   const faces: [V3, V3, V3, V3][] = [];

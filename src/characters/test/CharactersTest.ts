@@ -470,7 +470,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (zoom === 'shoe') { camera.fov = 24; camera.updateProjectionMatrix(); camera.position.set(0.75, 0.22, 0.7); camera.lookAt(0.03, 0.06, 0.04); }
   else if (zoom === 'feet') { camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0.5, 0.35, 1.3); camera.lookAt(0, 0.08, 0); }
   else if (zoom === 'head') { const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.13; camera.fov = 24; camera.position.set(0, hy + 0.06, 1.0); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
-  else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; camera.position.set(0.35, st * 0.55, 3.6); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); }
+  else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; const a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = Math.hypot(0.35, 3.6), a0 = Math.atan2(0.35, 3.6) + a; camera.position.set(Math.sin(a0) * d, st * 0.55, Math.cos(a0) * d); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); } // &q: 0 front, 1 3/4, 3 back, 4 profile
   else if (zoom === 'p85') { // 85 mm portrait (16° vertical on full frame), head and shoulders; &q=1 for a 3/4 view
     const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, 0); camera.updateProjectionMatrix(); }
   else if (zoom) { camera.position.set(0, num('cy', 1.5), 1.7); camera.lookAt(0, num('ty', 1.4), 0); }
@@ -665,7 +665,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     const state = states[Math.floor(h(2) * states.length)];
     const moving = state === 'walk';
     const dir = h(3) < 0.5 ? 1 : -1;
-    const archetype = h(4) < 0.06 ? 'beat_cop' : h(4) < 0.16 ? 'worker_handcart' : h(4) < 0.2 ? 'vendor' : h(4) < 0.6 ? 'commuter' : 'shopper';
+    const archetype = h(4) < num('cops', 0.06) ? 'beat_cop' : h(4) < 0.16 ? 'worker_handcart' : h(4) < 0.2 ? 'vendor' : h(4) < 0.6 ? 'commuter' : 'shopper';
     agents.push({ id: i + 1, archetype, variant: hash2(i, 99), x: (lane - 2.5) * 9 + (h(5) - 0.5) * 3, y: 0, z: (h(6) - 0.5) * 220, yaw: dir > 0 ? 0 : Math.PI, speed: moving ? 0.8 + h(7) * 1.1 : 0, state });
   }
   if (qp.has('occ')) {

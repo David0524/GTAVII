@@ -2,6 +2,7 @@
  * Pause menu: MAP · SAVES · SETTINGS · CONTROLS · CREDITS. Fully navigable by keyboard, gamepad (LB/RB tabs,
  * d-pad/stick, A confirm, B back, left/right adjusts values) and touch/mouse.
  */
+import { CHARACTER_CREDITS_HTML } from '../characters/credits';
 import type { Input } from '../input/Input';
 import { MenuNav, type NavItem } from './MenuNav';
 import { settings, DEFAULTS, type SettingsData } from '../settings/Settings';
@@ -232,6 +233,7 @@ export class PauseMenu {
       Buildings dated against 1974; later towers replaced with period stand-ins.
       <h3>PERIOD REFERENCE</h3>DOCUMERICA (US Environmental Protection Agency, 1971–77), US National Archives: public domain.
       <h3>TYPE</h3>Fraunces, League Gothic, Archivo, Courier Prime: SIL Open Font License.
+      ${CHARACTER_CREDITS_HTML}
       <h3>ENGINE</h3>three.js (MIT) · Rapier physics (Apache-2.0).
       <h3>NOTE</h3>Every business, brand and vehicle name in the game is invented.</div>`;
     this.nav.set([]);

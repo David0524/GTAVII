@@ -225,6 +225,19 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_uniform_patrol",
+   "source": "elvs_male_shirt_tie_tucked1+toigo_male_suit_tie_and_jacket",
+   "kind": "mh",
+   "licence": "CC-BY (version unstated; source: MakeHuman community repository, nid 1799) (Elvaerwyn: elvs_male_shirt_tie_tucked1); CC0 (MRT: toigo_male_suit_tie_and_jacket), MakeHuman community assets",
+   "bytes": 375084,
+   "tris": 7030,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }
