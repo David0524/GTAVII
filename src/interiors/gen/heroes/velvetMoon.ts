@@ -138,10 +138,12 @@ export function genVelvetMoon(c: GenCtx) {
   rows.forEach((z, q) => {
     const y = -Math.min(-yS - 0.1, (q + 1) * (-yS / rows.length));
     k.box(ax0, yS - 0.2, z, ax1, y, z + 0.92, CARPET, { collide: true });
-    seatRow(k, ax0 + 0.9, ax1 - 0.9, z + 0.45, y, aisle, () => r.next(), 0, true);   // v4.1: no emissive rim (it striped); the screen spill lifts the front rows instead
+    const rowEnd = z < az0 + 3.2 ? Math.min(ax1 - 0.9, x1 - 0.25) : ax1 - 0.9;   // the front rows stop short of the booth stair's enclosure
+    seatRow(k, ax0 + 0.9, rowEnd, z + 0.45, y, aisle, () => r.next(), 0, true);   // v4.1: no emissive rim (it striped); the screen spill lifts the front rows instead
     if (q >= rows.length - 3) k.light((ax0 + ax1) / 2, y + 1.4, z + 0.5, [0.62, 0.68, 0.82], 1.1, 'neon', 2);
     // v3: aisle lights at the seat ends (amber step lights low on the end standards) and a darker worn aisle runner
     for (const [a0, a1] of aisle) {
+      if (a1 > rowEnd) continue;   // no seats beyond the row's end on this row: no step lights
       // on the aisle face of the end standards (theatreRow: seats every 0.54 m from x0 + 0.27, a standard at each seat's edge);
       // they hung 4 cm out in the aisle before (validator)
       const sx0 = ax0 + 0.9 + 0.27, sEnd = sx0 + Math.floor((a0 - sx0) / 0.54) * 0.54 + 0.27, sStart = sx0 + Math.ceil((a1 - sx0) / 0.54) * 0.54 - 0.27;

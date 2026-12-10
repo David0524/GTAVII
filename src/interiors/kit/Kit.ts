@@ -229,6 +229,19 @@ export class Kit {
   use(c: number) { this.cur = c; return this; }
   /** tag a cell as belonging to a child unit (content/interiors.json `parent`), so inside() can report the child's id */
   unitOf(c: number, id: string) { if (this.cells[c]) this.cells[c].unit = id; return this; }
+  /** An irregular decal on an x-facing wall plane (x, facing nx): a jagged blob of n points around (zc, yc), radii rw x rh,
+   *  wobbled by `jag` (0..1) from the dressing stream; `shape` reuses a previous blob's radii (a lip behind a patch). */
+  wallBlob(x: number, nx: number, zc: number, yc: number, rw: number, rh: number, mat: Mat, jag = 0.45, n = 14, shape?: number[], axis: 'x' | 'z' = 'x'): number[] {
+    // axis 'z': the wall is the plane z = x facing nx along z, and zc runs along world x
+    const mb = this.m, rs = shape ?? Array.from({ length: n }, () => 1 - this.wr.next() * jag), N = rs.length, v0 = mb.vcount;
+    const V = (a: number, y: number) => (axis === 'x' ? mb.v(x, y + this.oy, a, nx, 0, 0, a, y, mat) : mb.v(a, y + this.oy, x, 0, 0, nx, a, y, mat));
+    V(zc, yc);
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; V(zc + Math.cos(a) * rw * rs[i], yc + Math.sin(a) * rh * rs[i]); }
+    // (c, a, b) faces -x on an x wall; on a z wall the same order faces +z
+    const flip = axis === 'x' ? nx > 0 : nx < 0;
+    for (let i = 0; i < N; i++) { const a = v0 + 1 + i, b = v0 + 1 + ((i + 1) % N); if (flip) mb.tri(v0, b, a); else mb.tri(v0, a, b); }
+    return rs;
+  }
   /** Bake: scale this cell's bounce fill and warm floor (below 1 = darker between practicals). */
   fillOf(c: number, v: number, win?: number) { if (this.cells[c]) { this.cells[c].fill = v; if (win !== undefined) this.cells[c].win = win; } return this; }
   private noCollide = false;
@@ -705,6 +718,8 @@ export class Kit {
   slot(role: string, x: number, y: number, z: number, yaw: number, o?: [string, string] | SlotOpts): string {
     const id = `${this.id}:${role}:${this.slots.filter((s) => s.role === role).length}`;
     const opts: SlotOpts = Array.isArray(o) ? { hours: o } : (o ?? {});
+    // occupant contract (oversight P0): a seated occupant's root is the FLOOR at the seat, with the seat height in `seat`;
+    // a lying occupant's root is the mattress top (validate.ts checks both)
     this.slots.push({ id, role, x, y: y + this.oy, z, yaw, ...Object.fromEntries(Object.entries(opts).filter(([, v]) => v !== undefined)) });
     return id;
   }
@@ -712,7 +727,7 @@ export class Kit {
    *  with flip: a bench with its back on the +z side). */
   benchSlots(role: string, f: { x: number; z: number; yaw: number }, len: number, o: SlotOpts = {}, seatY = 0.47, pitch = 0.62, flip = false): string[] {
     const ids: string[] = [], n = Math.max(1, Math.floor(len / pitch)), c = Math.cos(f.yaw), s = Math.sin(f.yaw);
-    for (let i = 0; i < n; i++) { const lx = (len - (n - 1) * pitch) / 2 + i * pitch; ids.push(this.slot(role, f.x + lx * c, seatY, f.z - lx * s, f.yaw + (flip ? Math.PI : 0), { pose: 'sit', ...o })); }
+    for (let i = 0; i < n; i++) { const lx = (len - (n - 1) * pitch) / 2 + i * pitch; ids.push(this.slot(role, f.x + lx * c, 0, f.z - lx * s, f.yaw + (flip ? Math.PI : 0), { pose: 'sit', seat: seatY, ...o })); }
     return ids;
   }
   /** A queue line of n places from the head (x, z) back along (dx, dz), 0.7 m apart, everyone facing the server. */
@@ -734,9 +749,11 @@ export class Kit {
   camMark(name: string, x: number, y: number, z: number, yaw: number, pitch: number) {
     this.markers.push({ id: `${this.id}:camera:${this.markers.filter((s) => s.type === 'camera').length}`, type: 'camera', x, y: y + this.oy, z, name, yaw, pitch });
   }
-  marker(type: MarkerType, x: number, y: number, z: number, name?: string) {
-    this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name });
+  marker(type: MarkerType, x: number, y: number, z: number, name?: string, o: { yaw?: number; shop?: string } = {}) {
+    this.markers.push({ id: `${this.id}:${type}:${this.markers.filter((s) => s.type === type).length}`, type, x, y: y + this.oy, z, name, ...(o.yaw !== undefined ? { yaw: o.yaw } : {}), ...(o.shop ? { shop: o.shop } : {}) });
   }
+  /** the shop id this whole interior is (BuiltInterior.shop) */
+  shop?: string;
 
   /**
    * Hinged door leaf. Hinge at (hx, y, hz); closed leaf runs along local direction `yaw` (0 = +x).

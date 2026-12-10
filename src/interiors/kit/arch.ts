@@ -49,11 +49,11 @@ export function wallBreakup(k: Kit, ax: number, az: number, bx: number, bz: numb
 }
 
 /** Coffered ceiling: a beam grid at `step` with a rosette at each crossing; returns the crossing points. */
-export function ceilingCoffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, step: number, beam: Mat, rosette: Mat) {
+export function ceilingCoffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, step: number, beam: Mat, rosette: Mat, trimMat?: Mat) {
   const pts: [number, number][] = [];
   const nx = Math.max(1, Math.round((x1 - x0) / step)), nz = Math.max(1, Math.round((z1 - z0) / step));
   // beams run wall to wall and sit against the ceiling: no top, no end caps; the broad under-trim is High only
-  const trim = tint(beam, '#c8bca4');
+  const trim = trimMat ?? tint(beam, '#c8bca4');   // the broad under-trim (High): a gilt edge in the grand rooms
   for (let i = 1; i < nx; i++) { const x = x0 + (i * (x1 - x0)) / nx; k.box(x - 0.11, y - 0.24, z0, x + 0.11, y, z1, beam, { occlude: false, faces: F.ALL & ~(F.PY | F.NZ | F.PZ) }); if (!k.low) k.box(x - 0.16, y - 0.27, z0, x + 0.16, y - 0.24, z1, trim, { occlude: false, faces: F.ALL & ~(F.PY | F.NZ | F.PZ) }); }
   for (let j = 1; j < nz; j++) { const z = z0 + (j * (z1 - z0)) / nz; k.box(x0, y - 0.24, z - 0.11, x1, y, z + 0.11, beam, { occlude: false, faces: F.ALL & ~(F.PY | F.NX | F.PX) }); if (!k.low) k.box(x0, y - 0.27, z - 0.16, x1, y - 0.24, z + 0.16, trim, { occlude: false, faces: F.ALL & ~(F.PY | F.NX | F.PX) }); }
   for (let i = 1; i < nx; i++) for (let j = 1; j < nz; j++) { const x = x0 + (i * (x1 - x0)) / nx, z = z0 + (j * (z1 - z0)) / nz; pts.push([x, z]); if (!k.low || (i + j) % 2 === 0) rosetteAt(k, x, y - (k.low ? 0.24 : 0.27), z, rosette); }
@@ -90,7 +90,7 @@ export function theatreRow(k: Kit, x0: number, x1: number, z: number, y: number,
   const pitch = 0.54, xs: number[] = [];
   for (let x = x0 + pitch / 2; x < x1 - pitch / 2 + 0.01; x += pitch) if (!skip.some(([a, b]) => x > a && x < b)) xs.push(x);
   const nb = k.tess <= 0.6 ? 5 : 3;   // High/Ultra tessellate at 0.6
-  if (slotRole) for (const x of xs) k.slot(slotRole, x, y + 0.45, z + 0.2, 0, { pose: 'sit', prio: 3 });   // NPC occupancy: one sitter per seat, facing the screen (+z)
+  if (slotRole) for (const x of xs) k.slot(slotRole, x, y, z + 0.2, 0, { pose: 'sit', prio: 3, seat: 0.45 });   // the root on the row's floor, the seat 0.45 up   // NPC occupancy: one sitter per seat, facing the screen (+z)
   const dk = (m: Mat, f: number): Mat => ({ ...m, c: m.c.map((v) => v * f) as Mat['c'] });
   const sat = dk(plush, 0.8), worn = dk(plush, 0.72), brass = tint(wood, '#b08a4a');
   const standard = (sx: number, end: boolean) => {

@@ -19,7 +19,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import * as FS from './foreshadow';
-import { dressStationHall, paperLitter, wallGrime } from './pennDress';
+import { dressStationHall, paperLitter, wallGrime, graffiti, waterStreaks } from './pennDress';
 import { W as WEAR } from '../../kit/wear';
 import { type GenCtx, WALL_T, PARTY } from '../common';
 
@@ -113,7 +113,7 @@ export function genHeraldSquare(c: GenCtx) {
   k.collider({ c: [(x0 + 6.3 + mx1) / 2, ym + 0.6, tz], h: [(mx1 - x0 - 6.3) / 2, 0.6, 0.05], yaw: 0 });
   // newsstand, name tablets, a payphone, litter
   k.at(ym, () => { G.bb(k, { x: mx1 - 1.3, z: mz0 + 2.5, yaw: -Math.PI / 2 }, -1.0, 0, -0.5, 1.0, 1.0, 0.5, tint(M.wood, '#5a4a30'), 0.02, { collide: 'cover' }); G.wallPayphone(k, { x: mx0 + 0.02, z: mz0 + 8.0, yaw: -Math.PI / 2 }, 'station payphone'); });
-  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand');
+  k.marker('shop', mx1 - 2.2, ym, mz0 + 2.5, 'newsstand', { yaw: Math.PI / 2, shop: 'shop.newsstand_herald' });   // facing the stand (+x)
   for (const [ax, nx] of [[mx0 + 0.03, 1], [mx1 - 0.03, -1]] as [number, number][]) k.artSlot('sign', ax, ym + 2.3, (mz0 + mzE) / 2, 2.4, 0.4, nx, 0); // 34 ST name tablets
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 2.2, ym + Hm, 1.22, 1.7, 0, r.chance(0.3) ? 1 : 0);
   for (let x = mx0 + 2; x < mx1; x += 4) P.fluorescent(k, x, mz0 + 11.5, ym + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
@@ -155,6 +155,18 @@ export function genHeraldSquare(c: GenCtx) {
     k.marker('spawn', (tx0 + tx1) / 2, ty + 0.2, pz0 - 4, side < 0 ? 'downtown track (train arrivals: sim)' : 'uptown track (train arrivals: sim)');
   }
   k.tess = tessT;
+  // v4 (oversight: 'the track pit is a black void'): dim work lights along both beds so the rails, ties and cover boards
+  // catch light, and a signal head at each tunnel mouth (a red and a green point, glowing into the dark)
+  for (const side of [-1, 1]) { const lx = side < 0 ? px0 - 1.5 : px1 + 1.5;
+    for (let z = pz0 + 1; z < pz0 + pLen; z += 8) k.light(lx, yp - 0.2, z, [0.85, 0.82, 0.7], 0.45, 'bulb');
+    for (const [ez, dir] of [[pz0 - 4.0, 1], [pz0 + pLen - 1.0, -1]] as [number, number][]) {
+      const sx = side < 0 ? px0 - 2.55 : px1 + 2.55, sy = yp - 1.2;   // between the third rail and the near running rail
+      k.box(sx - 0.04, sy, ez - 0.04, sx + 0.04, sy + 2.2, ez + 0.04, tint(M.steel, '#2a2a26'), { occlude: false });
+      k.box(sx - 0.1, sy + 1.8, ez - 0.08, sx + 0.1, sy + 2.3, ez + 0.08, tint(M.black, '#121210'), { occlude: false });
+      for (const [yy, c, e] of [[sy + 2.18, '#ff3a2a', [1.0, 0.2, 0.15]], [sy + 1.95, '#3aff6a', [0.2, 1.0, 0.4]]] as [number, string, number[]][]) {
+        k.cyl(sx, yy - 0.04, ez + dir * 0.081, 0.035, 0.08, tint(M.bulb, c, { e: 2.0 }), 8);
+        k.light(sx, yy, ez + dir * 0.2, e as [number, number, number], 0.18, 'bulb'); }
+    } }
   k.ceiling(px0 - 3.0, pz0 - 5, px1 + 3.0, pz0 + pLen, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
   // platform ends: tiled end walls over the platform, black tunnel mouths over each track (no sky at the ends)
   const TUNNEL = { c: [0.02, 0.02, 0.02], pat: 0, p: 0, wear: 0 } as never;
@@ -163,6 +175,14 @@ export function genHeraldSquare(c: GenCtx) {
     for (const [a0, a1] of [[px0 - 3.0, px0], [px1, px1 + 3.0]]) k.quad([side > 0 ? a1 : a0, yp - 1.4, ez + side * 0.5], [side > 0 ? a0 - a1 : a1 - a0, 0, 0], [0, Hp + 1.4, 0], [0, 0, side], TUNNEL);
   }
   for (let z = pz0; z < pz0 + pLen; z += 4) P.fluorescent(k, (px0 + px1) / 2, z, yp + Hp, 1.22, 1.6, Math.PI / 2, r.chance(0.25) ? 1 : 0);
+  // v4: tags across the track walls (the station's 1974 skin), water streaks from the ceiling
+  for (const [wx, nx] of [[px0 - 3.0, 1], [px1 + 3.0, -1]] as [number, number][]) {
+    // clusters, not scattered words: dense and layered by the stair end and opposite the benches, a few strays between
+    for (const [ca, cb] of [[pz0 - 4, pz0 + 1.5], [pz0 + 0.5, pz0 + 5], [pz0 + 10, pz0 + 15.5], [pz0 + 20.5, pz0 + 25]] as [number, number][]) graffiti(k, 'x', wx, nx, ca, cb, yp - 0.9, yp + 1.9, k.low ? 2 : 4);
+    graffiti(k, 'x', wx, nx, pz0 + 26, pz0 + pLen - 1, yp - 0.9, yp + 1.9, k.low ? 1 : 2);
+    // water streaks (oversight: 'hard black bars'): a dark rust source under the ceiling, fading and narrowing as it runs down
+    waterStreaks(k, wx, nx, pz0 - 4, pz0 + pLen - 1, yp + Hp - 0.05, k.low ? 4 : 9);
+  }
   k.artSlot('sign', px0 - 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, 1, 0); k.artSlot('sign', px1 + 2.97, yp + 1.6, pz0 + pLen / 2, 2.4, 0.5, -1, 0);
   k.marker('wait', (px0 + px1) / 2, yp + 0.45, pz0 + 2.5, 'platform bench');
   S.transitFloor(k, [px0 + 0.35, yp, pz0 - 4.8, px1 - 0.35, yp + Hp, pz0 + pLen - 0.2]);

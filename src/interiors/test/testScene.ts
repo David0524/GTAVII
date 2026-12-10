@@ -122,13 +122,31 @@ export async function runInteriorsTest() {
         const seen = new Set<string>();
         for (const p of built.portals) {
           if (p.b !== -1) continue; const c = built.cells[p.a]; if (!c) continue;
-          const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2) continue;
+          const ys = p.pts.map((q) => q[1]); if (Math.min(...ys) - c.box[1] < 0.2 || Math.max(...ys) - Math.min(...ys) < 0.05 || c.box[1] < -1) continue;   /* street windows only: no card for floor openings or below-grade cells (one stood across the IND platform) */
           const bot = [...p.pts].sort((a, b) => a[1] - b[1]); let ux = bot[1][0] - bot[0][0], uz = bot[1][2] - bot[0][2]; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L;
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
           const card = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), new THREE.MeshBasicMaterial({ map: facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.835 * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
+        }
+      }
+      // ?occ=1 (gallery only, the occupant-anchor board): a mannequin at every slot built to the characters' contract. Seated:
+      // root on the floor, hips seat-high and 0.1 m back, thighs forward, shins down, torso and head up. Lying: flat on the
+      // mattress top along the slot yaw. Standing: 1.75 m. Facing = (sin yaw, cos yaw).
+      if (params.has('occ')) {
+        const om = new THREE.MeshStandardMaterial({ color: 0x5a7a9a, roughness: 0.8 }), hm = new THREE.MeshStandardMaterial({ color: 0xc8a080, roughness: 0.7 });
+        const limb = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number, m: THREE.Material) => { const a0 = new THREE.Vector3(ax, ay, az), b0 = new THREE.Vector3(bx, by, bz), L = a0.distanceTo(b0); const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), m); g.position.copy(a0).add(b0).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b0.clone().sub(a0).normalize()); holder.add(g); };
+        const head = (x: number, y: number, z: number) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), hm); h.position.set(x, y, z); holder.add(h); };
+        for (const sl of built.slots) {
+          const fx = Math.sin(sl.yaw), fz = Math.cos(sl.yaw), px = fz, pz = -fx, x = sl.x, y = sl.y, z = sl.z;
+          if (sl.pose === 'sit') {
+            const hy = y + (sl.seat ?? 0.47) + 0.08, hx = x - fx * 0.1, hz = z - fz * 0.1;
+            for (const sd of [-0.11, 0.11]) { const kx = hx + fx * 0.45 + px * sd, kz = hz + fz * 0.45 + pz * sd; limb(hx + px * sd, hy, hz + pz * sd, kx, hy, kz, 0.07, om); limb(kx, hy, kz, kx + fx * 0.04, y + 0.05, kz + fz * 0.04, 0.055, om); }
+            limb(hx, hy, hz, hx, hy + 0.58, hz, 0.15, om); head(hx, hy + 0.75, hz);
+          } else if (sl.pose === 'lie') {
+            limb(x - fx * 0.85, y + 0.12, z - fz * 0.85, x + fx * 0.7, y + 0.12, z + fz * 0.7, 0.15, om); head(x - fx * 1.0, y + 0.15, z - fz * 1.0);
+          } else { limb(x, y, z, x, y + 1.45, z, 0.15, om); head(x, y + 1.6, z); limb(x, y + 1.3, z, x + fx * 0.25, y + 1.3, z + fz * 0.25, 0.04, hm); }   // a nose stick shows the facing
         }
       }
       for (const c of built.cells) if (c.sun && !c.variant) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.renderOrder = 1; holder.add(sm); }   // window sun patches (multiplied onto the floor)

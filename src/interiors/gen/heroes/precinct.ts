@@ -72,8 +72,8 @@ export function genStationHouse(c: GenCtx) {
     k.at(0, () => { P.radiator(k, { x: rx, z: WALL_T + 0.17, yaw: 0 }, w0 ? Math.min(1.2, w0.s1 - w0.s0 - 0.1) : 1.0); P.coatRack(k, x0 + 0.5, zDesk - 0.6); }); }
   // NPC occupancy (sim 9 Dec spec): Kearney at the desk serves the public queue that forms at the rail from the door side;
   // an officer on the desk phone beside him
-  k.slot('staff_desk_sergeant', (dx0 + dx1) / 2, 0.45 + 0.46, zDesk + 0.95, Math.PI, { pose: 'sit', prio: 1, serves: 'desk_q', tag: 'writing' });   // Kearney: faces the door
-  k.slot('staff_officer_desk', dx0 + 0.5, 0.45 + 0.46, zDesk + 0.95, Math.PI, { pose: 'sit', tag: 'phone' });
+  k.slot('staff_desk_sergeant', (dx0 + dx1) / 2, 0.45, zDesk + 0.95, Math.PI, { seat: 0.46, pose: 'sit', prio: 1, serves: 'desk_q', tag: 'writing' });   // Kearney: faces the door
+  k.slot('staff_officer_desk', dx0 + 0.5, 0.45, zDesk + 0.95, Math.PI, { seat: 0.46, pose: 'sit', tag: 'phone' });
   k.queueSlots('public_queue', 'desk_q', (dx0 + dx1) / 2, zDesk - 0.75, 0, -1, Math.max(2, Math.min(5, Math.floor((zDesk - 0.75 - WALL_T - 0.9) / 0.7) + 1)));
   k.marker('service', (dx0 + dx1) / 2, 0, zDesk - 0.8, 'the desk (report a crime / ask for a prisoner)');
   // gates through the rail at both ends, benches along the side walls, the wanted board, a payphone
@@ -121,7 +121,7 @@ export function genStationHouse(c: GenCtx) {
     k.at(0, () => G.highTankToilet(k, { x: b - 0.4, z: zEnd - 0.35, yaw: Math.PI }));
     k.marker('spawn', (a + b) / 2, 0, zc + cellD / 2, `holding cell ${q + 1}`);
     k.marker('wait', (a + b) / 2, 0.5, zEnd - 0.3, `cell ${q + 1} bench`);
-    for (const t of [0.3, 0.62]) k.slot('public_detainee', a + (b - a) * t - 0.1, 0.5, zEnd - 0.25, Math.PI, { pose: 'sit', tag: 'handcuffed' });   // on the steel bench, facing the bars
+    for (const t of [0.3, 0.62]) k.slot('public_detainee', a + (b - a) * t - 0.1, 0, zEnd - 0.25, Math.PI, { seat: 0.5, pose: 'sit', tag: 'handcuffed' });   // on the steel bench, facing the bars
   }
   // fingerprint stand, height chart, camera on a tripod, the booking desk with a typewriter
   k.at(0, () => {
@@ -352,7 +352,7 @@ export function genStationHouse(c: GenCtx) {
       D.typewriter(k, px + 0.25, 0.76, pz - 0.4, 0); D.paperStacks(k, px - 0.4, 0.76, pz - 0.35, 3);
       k.bbox(px - 0.05, 0.795, pz - 0.6, 0.1, 0.035, 0.12, 0, M.black, 0.02, { occlude: false });
       P.chromeChair(k, { x: px + 0.1, z: pz - 1.05, yaw: 0 }, M.vinylGreen);
-      k.slot('staff_detective', px + 0.1, 0.46, pz - 1.05, 0, { pose: 'sit', tag: 'typing' });   // at the processing desk's typewriter
+      k.slot('staff_detective', px + 0.1, 0, pz - 1.05, 0, { seat: 0.46, pose: 'sit', tag: 'typing' });   // at the processing desk's typewriter
       const bx = px + 0.95, bz = pz - 0.2; k.cyl(bx, 0, bz, 0.17, 0.4, tint(M.steel, '#6a6a5e'), 10, { top: false }); for (let q = 0; q < (k.low ? 2 : 5); q++) { const a = q * 1.3; k.box(bx + Math.cos(a) * 0.06 - 0.05, 0.36 + q * 0.015, bz + Math.sin(a) * 0.06 - 0.05, bx + Math.cos(a) * 0.06 + 0.05, 0.44 + q * 0.015, bz + Math.sin(a) * 0.06 + 0.05, tint(M.paper, '#e8e0c8'), { occlude: false }); }
       for (let q = 0; q < 3; q++) paperLitter(k, bx + r.range(-0.5, 0.4), 0, bz + r.range(0.3, 0.9));
       // file cart: two shelves of folders on castors
