@@ -30,15 +30,19 @@ class Occupancy {
     if (i < 0 || j < 0 || k < 0 || i >= this.nx || j >= this.ny || k >= this.nz) return 0;
     return this.bits[(k * this.ny + j) * this.nx + i];
   }
-  private cache = new Map<string, number>();
+  private cache = new Map<number, Map<number, number>>();
+  /** Drop the memo (per cell on Ultra: 5 cm keys over a whole building grew to millions of entries, perf 10 Dec). */
+  clearCache() { this.cache.clear(); }
   /** trace() memoised on a 0.25 m grid per source id: dense small props share one visibility sample. */
   traceCached(src: number, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, nb = 0) {
     // key: source, a 0.125 m cell of the start point and the surface's dominant normal direction (0..5). Without the
     // normal, faces on opposite sides of a thin wall or jamb shared one result and baked a blocky dark grid
-    // (engine board storefronts_cut_noon: door surrounds and jambs).
-    const ks = this.keyScale, key = `${src}:${Math.floor(x0 * ks)}:${Math.floor(y0 * ks)}:${Math.floor(z0 * ks)}:${nb}`;
-    let v = this.cache.get(key);
-    if (v === undefined) { v = this.trace(x0, y0, z0, x1, y1, z1); this.cache.set(key, v); }
+    // (engine board storefronts_cut_noon: door surrounds and jambs). Numeric keys per source (x/y/z 14 bits each, offset
+    // 8192: +-409 m at 5 cm; normal 3 bits), not strings: the Ultra bake built millions of them
+    const ks = this.keyScale, key = ((((Math.floor(x0 * ks) + 8192) & 16383) * 16384 + ((Math.floor(y0 * ks) + 8192) & 16383)) * 16384 + ((Math.floor(z0 * ks) + 8192) & 16383)) * 8 + nb;
+    let m = this.cache.get(src); if (!m) this.cache.set(src, (m = new Map()));
+    let v = m.get(key);
+    if (v === undefined) { v = this.trace(x0, y0, z0, x1, y1, z1); m.set(key, v); }
     return v;
   }
   /** Fraction of light transmitted along a segment (0 blocked .. 1 clear), soft near the ends. */
@@ -67,7 +71,10 @@ function throughPortal(p: number[], q: number[], pt: PortalOut['pts']) {
 }
 
 const WS = [[0.25, 0.3], [0.75, 0.3], [0.25, 0.8], [0.75, 0.8], [0.5, 0.55], [0.5, 0.95]];
-export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occluders: Box[]; bounds: Box; contacts?: Box[] }
+export interface BakeOpts { quality: 'low' | 'medium' | 'high' | 'ultra'; occluders: Box[]; bounds: Box; contacts?: Box[];
+  /** false: build the per-cell samplers only (the deferred Ultra lightmap pass; the meshes were baked and sent already), with
+   *  the one-bounce fills from the first pass */
+  meshes?: boolean; fills?: Map<number, [number, number, number]> }
 
 /**
  * Contact shadows (art pass v3, oversight: "everything floats"): every prop's AABB darkens the up-facing surfaces under
@@ -102,11 +109,12 @@ class Contacts {
 }
 
 export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts): BakeState {
-  const state: BakeState = { samplers: new Map(), fills: new Map() };
+  const state: BakeState = { samplers: new Map(), fills: o.fills ?? new Map(), occ: null };
   // v4 (oversight: "props throw real shadows, not only contact shadows"): solid props of at least 25 cm in plan and
   // 10 cm tall also block lamp light in the occupancy grid, so desks, counters, gurneys and seat rows cast shadows
   const solid = (o.contacts ?? []).filter((b) => Math.min(b[3] - b[0], b[5] - b[2]) >= 0.25 && b[4] - b[1] >= 0.1);
   const occ = o.quality === 'low' ? null : o.quality === 'ultra' ? new Occupancy(o.bounds, o.occluders.concat(solid), 0.1, 20) : new Occupancy(o.bounds, o.occluders.concat(solid));
+  state.occ = occ;
   const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null;
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
@@ -132,6 +140,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
       for (const nb2 of neigh.get(nb.cell) ?? []) if (nb2.cell !== lc) for (const l of pl) if (l.cell === nb2.cell) sources.push({ l, via: nb.portal, via2: nb2.portal, id: pl.indexOf(l) });
     }
     const myWindows = windows.filter((w) => w.a === lc);
+    if (c.outdoor && o.meshes === false) continue;
     if (c.outdoor) {
       // roof dressing: lit by the sky, not by lamps (window-light channel = 1, scaled at runtime by daylight/street light)
       for (const mesh of [c.opaque, c.glass]) if (mesh) for (let v = 0; v < mesh.light.length / 4; v++) { const ny = mesh.normal[3 * v + 1]; mesh.light[4 * v + 3] = 0.55 + 0.45 * Math.max(0, ny); }
@@ -139,6 +148,7 @@ export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[],
     }
     const smp = sampler(c, sources, myWindows, occ, aoRays, hemi, con);
     state.samplers.set(c.id, smp);
+    if (o.meshes === false) continue;
     for (const mesh of [c.opaque, c.glass]) if (mesh) { const f = bakeMesh(mesh, c, smp); if (mesh === c.opaque) state.fills.set(c.id, f); }
     if (!c.variant) c.irradiance = probeVolume(c, smp, state.fills.get(c.id) ?? [0, 0, 0]);
   }
@@ -159,14 +169,14 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): 
   for (;;) { dims = ext.map((e) => Math.max(2, Math.ceil(e / cell) + 1)) as [number, number, number]; if (dims[0] * dims[1] * dims[2] <= IRR_MAX || cell >= 4) break; cell *= 2; }
   const [nx, ny, nz] = dims, data = new Float32Array(nx * ny * nz * 4), o = new Float64Array(5);
   const at = (i: number, a: number, n: number) => Math.min(b[a + 3] - 0.05, Math.max(b[a] + 0.05, b[a] + Math.min(i, n - 1) * cell));
-  // direct light on every second probe (bake cost: the traced lights dominate), trilinear in between
-  const cx = Math.ceil((nx - 1) / 2) + 1, cy = Math.ceil((ny - 1) / 2) + 1, cz = Math.ceil((nz - 1) / 2) + 1, D = new Float32Array(cx * cy * cz * 4);
+  // direct light on every fourth probe (bake cost: the traced lights dominate; perf 10 Dec), trilinear in between
+  const F = 4, cx = Math.ceil((nx - 1) / F) + 1, cy = Math.ceil((ny - 1) / F) + 1, cz = Math.ceil((nz - 1) / F) + 1, D = new Float32Array(cx * cy * cz * 4);
   for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
-    smp(at(2 * i, 0, nx), at(2 * j, 1, ny), at(2 * k, 2, nz), 0, 0, 0, o, 5);
+    smp(at(F * i, 0, nx), at(F * j, 1, ny), at(F * k, 2, nz), 0, 0, 0, o, 5);
     D.set([o[0], o[1], o[2], o[3]], ((k * cy + j) * cx + i) * 4);
   }
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const fi = Math.min(cx - 1, i / 2), fj = Math.min(cy - 1, j / 2), fk = Math.min(cz - 1, k / 2);
+    const fi = Math.min(cx - 1, i / F), fj = Math.min(cy - 1, j / F), fk = Math.min(cz - 1, k / F);
     const i0 = Math.floor(fi), j0 = Math.floor(fj), k0 = Math.floor(fk), i1 = Math.min(cx - 1, i0 + 1), j1 = Math.min(cy - 1, j0 + 1), k1 = Math.min(cz - 1, k0 + 1), u = fi - i0, v = fj - j0, w = fk - k0;
     const y = at(j, 1, ny), fa = 0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2), q = ((k * ny + j) * nx + i) * 4;
     for (let c4 = 0; c4 < 4; c4++) {
@@ -179,7 +189,7 @@ function probeVolume(c: CellOut, smp: Sampler, fill: [number, number, number]): 
   return { origin: [b[0], b[1], b[2]], cell, dims, data };
 }
 /** Per-cell light functions and one-bounce fills from the vertex bake, reused by the Ultra lightmap (bakeLightmap). */
-export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]> }
+export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null }
 /** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
  *  light and window sample counts at 0.3 of its facing strength, near the mean over the faces of a prop: probe means
  *  come out 1.3-1.8x the mean vertex light of their cell, which also averages in corners and the undersides of tables) */
@@ -289,7 +299,12 @@ function bakeMesh(m: MeshArrays, c: CellOut, smp: Sampler): [number, number, num
  */
 /** Lightmap layer size and encoding ranges (runtime/lightmaps.ts shares them): one interior's atlas fits a layer */
 export const LM_W = 2048, LM_H = 1024, LM_RANGE = 8, LM_WIN = 4;
-export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number } | null {
+export type Lightmap = { w: number; h: number; rgbm: Uint8Array; win: Uint8Array; texel: number };
+export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): Lightmap | null {
+  const g = lightmapSteps(cells, st, texel0, maxW, maxH); let r = g.next(); while (!r.done) r = g.next(); return r.value;
+}
+/** bakeLightmap as a generator: yields after every chart, so the worker can bake in slices between build requests. */
+export function* lightmapSteps(cells: CellOut[], st: BakeState, texel0 = 0.05, maxW = LM_W, maxH = LM_H): Generator<void, Lightmap | null, void> {
   type Ch = { c: CellOut; m: MeshArrays; k: number; tw: number; th: number; x: number; y: number };
   const all: Omit<Ch, 'tw' | 'th' | 'x' | 'y'>[] = [];
   for (const c of cells) { const m = c.opaque; if (!m?.charts || c.outdoor || !st.samplers.has(c.id)) continue; for (let k = 0; k < m.charts.length; k += 15) all.push({ c, m, k }); }
@@ -311,7 +326,10 @@ export function bakeLightmap(cells: CellOut[], st: BakeState, texel0 = 0.05, max
   const used = Math.ceil(Math.max(...charts.map((q) => q.x + q.tw + 1)) / 4) * 4; W = Math.min(W, used);
   const F = new Float32Array(W * H * 4), o = new Float64Array(5);
   for (const c of cells) if (c.opaque?.charts) { const uv2 = new Float32Array((c.opaque.position.length / 3) * 2).fill(-1); c.opaque.uv2 = uv2; }
+  let lastCell = -1;
   for (const q of charts) {
+    if (q.c.id !== lastCell) { if (lastCell >= 0) st.occ?.clearCache(); lastCell = q.c.id; }   // charts come grouped by cell
+    yield;
     const ch = q.m.charts!, k = q.k, smp = st.samplers.get(q.c.id)!, fill = st.fills.get(q.c.id) ?? [0, 0, 0], b = q.c.box;
     const p = [ch[k], ch[k + 1], ch[k + 2]], a = [ch[k + 3], ch[k + 4], ch[k + 5]], bv = [ch[k + 6], ch[k + 7], ch[k + 8]], n = [ch[k + 9], ch[k + 10], ch[k + 11]];
     const v0 = ch[k + 12], na = ch[k + 13], nb = ch[k + 14];
