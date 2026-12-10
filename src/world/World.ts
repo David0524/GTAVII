@@ -118,7 +118,7 @@ export class World {
   }
   /** Debug/bench: mesh names to hide in every chunk ('buildings' | 'ground' | 'props' | 'lod1'). */
   readonly debugHide = new Set<string>();
-  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0, cpuFreedMB: 0, full: 0, upgrades: 0, downgrades: 0 };
+  stats = { ready: 0, lod0: 0, lod1: 0, loading: 0, parseMsTotal: 0, failed: 0, cpuFreedMB: 0, cpuUploadedMB: 0, full: 0, upgrades: 0, downgrades: 0 };
   /**
    * Memory (oversight batch 8: 546 MB of typed arrays at minute 1 on Low, ~330 MB of it lod0 meshes of chunks in the
    * lod1 ring that never draw lod0). A chunk keeps its lod0 meshes only within fullRadius (at least lod0Radius; the
@@ -328,17 +328,32 @@ export class World {
    * first so culling never reads them again). The parts physics builds colliders from keep position and index.
    * Plugs are dynamic (storefront cut-outs rewrite their positions) and are never released.
    */
-  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean) {
-    let freed = 0;
+  /** The renderer's attribute store, for chunk meshes no draw uploads: hidden lod (a near chunk's lod1, a far chunk's
+   *  lod0) and attributes the material never reads. Without it their CPU arrays stayed held until unload (perf
+   *  2026-12-10: world/chunk# 80.6 MB retained on Low). destroy frees a buffer no draw registered with three's geometry
+   *  bookkeeping (Geometries only frees what it saw drawn). */
+  gpu?: { upload(a: THREE.BufferAttribute, index: boolean): void; destroy(a: THREE.BufferAttribute): void };
+  private disposeGeo(g: THREE.BufferGeometry) {
+    if (this.gpu) { for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) this.gpu.destroy(a); if (g.index) this.gpu.destroy(g.index); }
+    g.dispose();
+  }
+
+  releaseUploaded(isUploaded: (a: THREE.BufferAttribute) => boolean, uploadBudget = 4 << 20) {
+    let freed = 0, uploaded = 0;
     for (const c of this.chunks.values()) {
       if (!c.holdCpu?.length) continue;
       const physicsParts = new Set<THREE.BufferGeometry>([c.lod0!.getObjectByName('buildings'), c.lod0!.getObjectByName('ground'), c.props].map((m) => (m as THREE.Mesh | undefined)?.geometry).filter(Boolean) as THREE.BufferGeometry[]);
       c.holdCpu = c.holdCpu.filter((m) => {
         const g = m.geometry, attrs = Object.values(g.attributes) as THREE.BufferAttribute[];
-        if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) return true; // not drawn yet (lod1 until it's far)
         // physics builds its compact collision copy from these (Physics.compact, within pump's budget); until it has, the
         // whole mesh waits here (perf P0 2026-12-10: the kept position + index arrays were 28-39 MB on Low)
         if (physicsParts.has(g) && !g.userData.physicsCopied) return true;
+        if (!attrs.every(isUploaded) || (g.index && !isUploaded(g.index))) {
+          // not drawn (a hidden lod, or an attribute the material never reads): upload it ourselves, a few MB a second
+          if (!this.gpu || uploaded >= uploadBudget) return true;
+          for (const a of attrs) if (!isUploaded(a)) { this.gpu.upload(a, false); uploaded += a.array.byteLength; }
+          if (g.index && !isUploaded(g.index)) { this.gpu.upload(g.index, true); uploaded += g.index.array.byteLength; }
+        }
         if (!g.boundingSphere) g.computeBoundingSphere();
         if (!g.boundingBox) g.computeBoundingBox();
         for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) {
@@ -348,7 +363,7 @@ export class World {
         return false;
       });
     }
-    this.stats.cpuFreedMB += freed / 1048576;
+    this.stats.cpuFreedMB += freed / 1048576; this.stats.cpuUploadedMB += uploaded / 1048576;
     return freed;
   }
 
@@ -369,7 +384,7 @@ export class World {
   /** Full → shell: free the lod0 meshes and the physics parts; the lod1 shell stays drawn. */
   private toShell(c: ChunkState) {
     if (!c.lod0) return;
-    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.lod0.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
     c.lod0.clear();
     for (const [id, k] of this.unitChunk) if (k === c.key) this.unitChunk.delete(id);
     Object.assign(c, { props: undefined, detail: undefined, plugs: undefined, full: false, lod: -1 });
@@ -381,7 +396,7 @@ export class World {
   /** Before an upgrade re-installs the chunk: remove the old shell group (its lod1 is rebuilt from the message). */
   private dropGroup(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
     this.root.remove(c.group);
     for (const cb of this.onChunkUnload) cb(c.key);
   }
@@ -395,7 +410,7 @@ export class World {
 
   private unload(c: ChunkState) {
     if (!c.group) return;
-    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    c.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.disposeGeo((o as THREE.Mesh).geometry); });
     this.root.remove(c.group);
     Object.assign(c, { group: undefined, lod0: undefined, lod1: undefined, props: undefined, detail: undefined, plugs: undefined, windows: undefined, status: 'idle', lod: -1, full: false, upgrading: false, holdCpu: undefined });
     this.stats.ready--;

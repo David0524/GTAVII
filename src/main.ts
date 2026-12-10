@@ -505,9 +505,9 @@ async function main() {
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
-    // compile every shared interior program (cell/door, glass, sun patches; all tiers) before the first interior draws
-    // (interiors 7a11eedc; perf 10 Dec: 1.3-2.1 s link at the first interior)
-    void it.warmup(renderer as never, camera, scene).then((ms) => loadReport.mark(`interior-warmup ${ms.toFixed(0)}ms`)).catch((e) => console.warn('interior warmup', e));
+    // every shared interior program (cell/door, glass, sun patches; all tiers) in the shared warm passes (interiors 8c47f143;
+    // perf 10 Dec: 1.3-2.1 s link at the first interior). Registered after the title pass, so a late pass picks it up
+    registerWarmup('interiors', (g) => it.warmProvider(g));
   }).catch((e) => console.warn('interiors', e));
   void afterTitle.then(() => createGameplay({ quality: quality.name, seed: runSeed, physics, player, lead: () => party.activeId, camera, sim, saves })
     .then((x) => {
@@ -1447,7 +1447,10 @@ async function main() {
     // a cutscene streams the world around its camera (the scene may be away from where the player stands)
     world.update(mode === 'onfoot' && ui.state !== 'cutscene' ? body.object.position : camera.position);
     // drop chunk vertex arrays three.js keeps after upload (World.releaseUploaded; ~250 MB at minute 1 on Low)
-    if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean } })._attributes; if (A) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
+    if ((releaseT -= dt) <= 0) { releaseT = 1; const A = (renderer as unknown as { _attributes?: { has(a: object): boolean; update(a: object, type: number): void; delete(a: object): unknown } })._attributes;
+      // hidden lods and unread attributes: uploaded here (AttributeType VERTEX 1 / INDEX 2), so their CPU copies go too
+      if (A && !world.gpu) world.gpu = { upload: (a, index) => A.update(a, index ? 2 : 1), destroy: (a) => { A.delete(a); } };
+      if (A) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
     prof.mark('world streaming');
     if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
