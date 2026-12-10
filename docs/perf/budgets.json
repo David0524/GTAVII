@@ -21,9 +21,9 @@
           "worstX": 7
         },
         "walk": {
-          "longTasks": 7,
+          "longTasks": 5,
           "hitches": 2,
-          "worstX": 5
+          "worstX": 4
         },
         "diner": {
           "longTasks": 11,
@@ -46,9 +46,9 @@
           "worstX": 160
         },
         "crowd": {
-          "longTasks": 18,
-          "hitches": 6,
-          "worstX": 12
+          "longTasks": 8,
+          "hitches": 2,
+          "worstX": 4
         }
       },
       "heapMB": {

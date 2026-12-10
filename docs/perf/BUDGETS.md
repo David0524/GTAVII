@@ -111,6 +111,8 @@ The gate's `--hw` budgets above (worst frame, CPU p95, GPU ms per tier) are chec
 
 ## Change log
 
+- 2026-12-10: ratchet after 3aff1d9a (gameplay 86d00fb9 landed). Low crowd: long tasks 18→8, hitches 6→2, worst× 12→4. Low walk: long tasks 7→5, worst× 5→4. See remeasure-3aff1d9a.md.
+
 - 2026-12-10: memory gated (oversight). Low ≤ 400 MB target (allowance 720 MB from the 662 MB baseline), High ≤ 1 GB target (allowance 1350 MB). Added the `?bench=1` report spec.
 
 - 2026-12-10: first budgets and gate, seeded from baseline `6dc224ab` (Low and High; Ultra is interiors-only and not gated).
