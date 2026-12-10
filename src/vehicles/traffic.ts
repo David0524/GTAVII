@@ -4,6 +4,7 @@ import { trafficSlotColor, type Quality } from './gen/materials';
 import { getAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
+import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
@@ -158,9 +159,18 @@ export class TrafficRenderer {
   private lastT = -1;
   /** Distance (m) beyond which the box impostor is used. */
   lod2Distance: number;
+  /**
+   * Parked renderer only (its cars never move): the nearest `lod0Near` cars within `lod0Radius` are drawn as LOD0
+   * static cars (createStaticCar, merged: ~12 draw calls each), one new car per frame, staged out of view for a few
+   * frames before it replaces its instance. 0 = off. Suggested: 6-8 (High/Ultra), 3-4 (Low/Medium).
+   */
+  lod0Near = 0;
+  lod0Radius = 22;
+  private lastPromo = -1e9;
+  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number }>();
   lastMs = 0;
 
-  constructor(readonly maxInstances: number, quality: Quality) {
+  constructor(readonly maxInstances: number, private readonly quality: Quality) {
     this.object.name = 'vehicle-traffic';
     this.lod2Distance = quality === 'low' ? 60 : quality === 'medium' ? 110 : 160;
     this.mats = {
@@ -265,7 +275,7 @@ export class TrafficRenderer {
       for (const m of b.meshes) {
         m.setMatrixAt(i, this._m);
         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
-        if (fa) fa.setX(i, fade);
+        if (fa) fa.setX(i, fade >= 0 ? fade : m === b.shadow ? -fade : 0);
       }
       const A = b.att;
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
@@ -286,6 +296,8 @@ export class TrafficRenderer {
       const sc = police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
       A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
+    if (this.lod0Near > 0 && camera) this.promote(list, camera);
+    else if (this.promo.size) this.unpromoteAll();
     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
     list.forEach((it, idx) => {
       const key = keyOf(it);
@@ -293,7 +305,8 @@ export class TrafficRenderer {
       if (!f) { f = { t: first ? 1 : 0, seen: 0, gone: false, last: it }; this.fades.set(key, f); }
       f.gone = false; f.seen = this.frame; f.last = it;
       f.t = Math.min(1, f.t + step);
-      draw(it, idx, f.t);
+      // a car drawn as LOD0 keeps only its contact shadow here (fade 0 masks the instance's body, trim and lamps)
+      draw(it, idx, this.promo.get(key)?.live ? -f.t : f.t);
     });
     // instances that left: dither out where they were last seen
     for (const [key, f] of this.fades) {
@@ -319,6 +332,48 @@ export class TrafficRenderer {
     }
     this.lastMs = performance.now() - t0;
   }
+
+  private promote(list: readonly TrafficInstance[], cam: THREE.Vector3) {
+    const R2 = this.lod0Radius * this.lod0Radius, keep2 = R2 * 1.3;
+    const near: { it: TrafficInstance; key: string; d2: number }[] = [];
+    for (const it of list) {
+      const d2 = (it.x - cam.x) ** 2 + (it.z - cam.z) ** 2;
+      if (d2 > keep2) continue;
+      const key = keyOf(it);
+      if ((this.fades.get(key)?.t ?? 0) < 1 && !this.promo.has(key)) continue; // still dithering in
+      near.push({ it, key, d2 });
+    }
+    near.sort((a, b) => a.d2 - b.d2);
+    const rank = new Map(near.map((x, i) => [x.key, i]));
+    // drop: gone from the list, past the keep radius, or two places out of the ring (hysteresis)
+    for (const [key, p] of this.promo) {
+      const r = rank.get(key);
+      if (r === undefined || r >= this.lod0Near + 2) { p.car.dispose(); this.promo.delete(key); }
+    }
+    // stage: built 400 m down and drawn there for a few frames (render objects made), then moved into place
+    for (const p of this.promo.values()) {
+      if (p.live || --p.settle > 0) continue;
+      p.car.object.position.y += STAGE_DEPTH;
+      p.car.object.traverse((o) => { o.frustumCulled = true; });
+      p.live = true;
+    }
+    // add: one new car at a time, nearest first, at least PROMO_GAP_MS apart (each one builds its render objects)
+    if (this.promo.size >= this.lod0Near || performance.now() - this.lastPromo < PROMO_GAP_MS) return;
+    for (const x of near) {
+      if (x.d2 > R2 || this.promo.size >= this.lod0Near) break;
+      if (this.promo.has(x.key)) continue;
+      const r = this.resolved(x.it.vclass, x.it.variant);
+      if (!MODEL_BY_ID.has(r.modelId)) continue; // two-wheelers stay instanced
+      try {
+        const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true });
+        car.object.traverse((o) => { o.frustumCulled = false; });
+        this.promo.set(x.key, { car, live: false, settle: 3 });
+        this.lastPromo = performance.now();
+      } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
+      break;
+    }
+  }
+  private unpromoteAll() { for (const p of this.promo.values()) p.car.dispose(); this.promo.clear(); }
 
   /** Drop instances by sim view id at once, with no dither-out (a promoted car's physics body replaces it). */
   cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); }
@@ -350,12 +405,17 @@ export class TrafficRenderer {
   }
 
   dispose() {
+    this.unpromoteAll();
     for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow]) { m.geometry.dispose(); m.dispose(); }
     for (const m of this.shadowMats) m.dispose();
     Object.values(this.mats).forEach((m) => m.dispose());
     this.object.removeFromParent();
   }
 }
+
+const STAGE_DEPTH = 400;
+/** Least time between two parked-car promotions. */
+const PROMO_GAP_MS = 250;
 
 /** Stable identity for fading: the sim's view id when present, else class + variant. */
 function keyOf(it: TrafficInstance): string {

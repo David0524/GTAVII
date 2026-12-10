@@ -32,7 +32,7 @@ const MAX = 2;
 const STALE_MS = 8000;
 const DEPTH = 400;
 /** Damage-morph bake time per prepare() call before the car is built. */
-const BAKE_MS = 6;
+const BAKE_MS = 4;
 
 const isDrawable = (o: THREE.Object3D) => {
   const m = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
