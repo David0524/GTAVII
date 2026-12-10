@@ -28,7 +28,7 @@ export interface WitnessEvents extends Record<string, unknown> {
   heading: { ped: string; to: 'callbox' | 'payphone' | 'unit'; id: string; x: number; z: number };
   calling: { ped: string; via: 'callbox' | 'payphone' | 'unit'; id: string; duration: number };
   filed: FiledReport;
-  silenced: { ped: string; how: 'intimidated' | 'paid' };
+  silenced: { ped: string; how: 'intimidated' | 'paid' | 'caught' };
   panicked: { ped: string };
 }
 
@@ -194,6 +194,41 @@ export class Witnesses extends Emitter<WitnessEvents> {
     void step;
     this.stats.thinkMs = performanceNow() - t0;
   }
+
+  /**
+   * A mission's scripted witness (M1 o7b, Mr. Lefkowitz): already on his way to report the perp, to a named
+   * point when given (the call box the content names), else the cheapest one. He saw the perp up close.
+   */
+  enlist(ped: string, perp: string, o: { kinds: CrimeKind[]; crimeId?: number; perp: Appearance & { evasion: number; pos: [number, number, number] }; at: [number, number]; to?: string; nerve?: number }): Witness | null {
+    const p = this.port.ped(ped); if (!p) return null;
+    const desc = observe(o.perp, 1, this.rng), id = o.crimeId ?? -1;
+    const w: Witness = { ped, perp, crimes: new Set([id]), kinds: [...o.kinds], kindIds: o.kinds.map(() => id), desc, saw: true, lastSeen: [o.perp.pos[0], o.perp.pos[2]], lastSeenT: this.time, crimeAt: o.at,
+      state: 'shock', t: 0, nerve: o.nerve ?? 0.8, target: null, shockFor: 0, fleeFor: 0, attempts: 0 };
+    this.list.set(ped, w);
+    const pt = o.to ? this.points.get(o.to) : undefined;
+    if (pt && !pt.broken) {
+      w.target = { kind: pt.kind, id: pt.id, x: pt.x, z: pt.z }; w.state = 'toReport';
+      this.port.command(ped, { type: 'goto', x: pt.x, z: pt.z, pace: 'walk' });
+      this.emit('heading', { ped, to: pt.kind, id: pt.id, x: pt.x, z: pt.z });
+    } else this.route(w, p);
+    return w;
+  }
+  /** Caught before he reaches the box (within reach and stopped by hand): same as silenced, no report. */
+  caught(ped: string): boolean {
+    const w = this.list.get(ped);
+    if (!w || w.state === 'filed' || w.state === 'silenced' || w.state === 'calling' && w.t > CALL_TIME[w.target?.kind ?? 'callbox'] * 0.8) return false;
+    w.state = 'silenced'; w.t = 0; this.port.command(ped, { type: 'release' }); this.emit('silenced', { ped, how: 'caught' }); return true;
+  }
+  /** Out of time (the content's "reaches the box in about 25 s" ran out): he's at the box, the report goes in next think. */
+  hurry(ped: string): boolean {
+    const w = this.list.get(ped);
+    if (!w || w.state === 'filed' || w.state === 'silenced' || w.state === 'dead') return false;
+    if (!w.target) { const p = this.port.ped(ped); this.route(w, p); if (!w.target) return false; }
+    if (w.state !== 'calling') this.emit('calling', { ped, via: w.target.kind, id: w.target.id, duration: 0 });
+    w.state = 'calling'; w.t = CALL_TIME[w.target.kind]; return true;
+  }
+  /** The state a mission reads (enlisted witnesses stay listed until the mission asks). */
+  stateOf(ped: string): WitnessState | null { return this.list.get(ped)?.state ?? null; }
 
   /** Threaten a witness. Armed and close works better; fails on the brave, who then panic and run harder. */
   intimidate(ped: string, by: { armed: boolean; dist: number }): 'silenced' | 'panicked' | 'none' {

@@ -1635,6 +1635,41 @@ export class Gameplay {
     this.emit('witness', { kind: 'intimidate', ped: pedId, result: r }); if (r !== 'none') this.witnessBark(pedId, 'intimidate');
     return r;
   }
+  /**
+   * A mission objective's scripted witness (content: chase + `witness`, e.g. M1 o7b "Stop Mr. Lefkowitz, or let
+   * him call"). He heads for the named call box; the objective resolves to exactly one outcome:
+   *  - 'stopped': caught within `catchDistanceM`, intimidated, paid off (or killed: that's its own crime);
+   *  - 'called': he files the report, or time runs out (`timeoutS`, default 40: the content's ~25 s walk plus slack).
+   * Engine: start it when the objective begins, poll `missionWitnessOutcome` each tick, then set the
+   * onStopped/onCalled flags. Heat and the report come from the filing itself.
+   */
+  missionWitness(key: string, o: { ped: string; to?: string; catchDistanceM?: number; timeoutS?: number; kinds?: CrimeKind[] }): boolean {
+    if (!this.player) return false;
+    const s = this.suspect(); if (!s) return false;
+    const w = this.witnesses.enlist(o.ped, s.id, { kinds: o.kinds ?? ['assault'], perp: { ...s.appearance, evasion: this.reg.lead(this.player.lead).evasion, pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]] }, at: [s.pos[0], s.pos[2]], to: o.to });
+    if (!w) return false;
+    this.missionWits.set(key, { ped: o.ped, catchM: o.catchDistanceM ?? 3, timeoutS: o.timeoutS ?? 40, t: 0, outcome: 'pending' });
+    this.emit('notice', { kind: 'missionWitness', key, ped: o.ped, state: 'heading', to: w.target?.id ?? null });
+    return true;
+  }
+  missionWitnessOutcome(key: string): 'pending' | 'stopped' | 'called' | null { return this.missionWits.get(key)?.outcome ?? null; }
+  private readonly missionWits = new Map<string, { ped: string; catchM: number; timeoutS: number; t: number; outcome: 'pending' | 'stopped' | 'called' }>();
+  private tickMissionWitnesses(dt: number) {
+    if (!this.missionWits.size) return;
+    const P = this.player?.position();
+    for (const [key, m] of this.missionWits) {
+      if (m.outcome !== 'pending') continue;
+      m.t += dt;
+      const st = this.witnesses.stateOf(m.ped), q = this.port.ped(m.ped);
+      let out: 'stopped' | 'called' | null = null;
+      if (st === 'silenced' || st === 'dead' || (st === null && q && !q.alive) || (q && !q.alive)) out = 'stopped';
+      else if (st === 'filed') out = 'called';
+      else if (P && q && Math.hypot(q.x - P[0], q.z - P[2]) <= m.catchM && this.witnesses.caught(m.ped)) out = 'stopped';
+      else if (m.t >= m.timeoutS) { this.witnesses.hurry(m.ped); out = 'called'; }
+      else if (st === null || st === 'bystander') out = 'called'; // lost track of him (gave up / despawned): count as called, never hang
+      if (out) { m.outcome = out; this.emit('notice', { kind: 'missionWitness', key, ped: m.ped, state: out }); }
+    }
+  }
   payWitness(pedId: string, cents: number) {
     if (!this.player || this.inv.ensure(this.player.lead).money < cents) return false;
     const ok = this.witnesses.pay(pedId, cents, this.hasAbility('payroll'));
@@ -2273,6 +2308,7 @@ export class Gameplay {
     const perps = new Map<string, { pos: V3; appearance: Appearance; evasion: number }>();
     if (s && p) perps.set(s.id, { pos: [s.pos[0], s.pos[1] + 1.2, s.pos[2]], appearance: s.appearance, evasion: this.reg.lead(p.lead).evasion });
     this.witnesses.update(dt, perps, (r) => this.policeSys.file(r));
+    this.tickMissionWitnesses(dt);
     this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones

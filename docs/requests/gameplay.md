@@ -365,3 +365,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - `MissionRuntime.runDialogue` ignores line-level `goto`: 188 uses in 39 scripts.
 - It also reads `if` as a bare flag key, so narrative's `"!flag.x"` is always skipped.
 - The patch, plus a tested pure helper, is in `docs/patches/28_dialogue_goto.md` and `src/gameplay/meta/dialogueWalk.ts`.
+
+## 2026-12-10: 29. Witness chases resolve to one outcome (M1 o7b, Mr. Lefkowitz; narrative pass13 item 2)
+
+- **Today:** `MissionRuntime` treats a `chase` with no live target as done after 3 s. Neither `onStopped` nor `onCalled` is ever set, so the stick-up aftermath loses its lines.
+- **Gameplay now provides two calls:**
+  - `g.missionWitness(key, { ped, to, catchDistanceM, timeoutS })` sends the scripted ped to the named call box as a real witness.
+  - `g.missionWitnessOutcome(key)` returns `'pending' | 'stopped' | 'called'`. A catch within range, intimidation, a payoff or his death count as stopped. A filed report or a timeout (default 40 s) counts as called, and he still files.
+  - Tested in `mission_witness.test.ts`.
+- **Ask (engine, in the objective tick):**
+  - When a `chase` with `o.witness` begins, spawn `o.target` at `o.witness.from` and call `missionWitness(\`${mission}.${o.id}\`, { ped, to: <the call box's report-point id>, catchDistanceM: o.catchDistanceM })`.
+  - Each tick, read the outcome. On `stopped`, set `o.witness.onStopped.setFlags`; on `called`, set `onCalled.setFlags`. Either way the objective is done.
+  - Heat and the report come from the filing itself, so don't apply `onCalled.heat` a second time.
