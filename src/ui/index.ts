@@ -259,12 +259,16 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       },
     };
   })();
+  let starting = false;
   if (o.title) {
     savesTab.canSave = false;
     title = new TitleScreen(input, async (c) => {
       if (c.kind === 'settings' || c.kind === 'credits' || c.kind === 'load') { hub.show(c.kind === 'load' ? 'saves' : c.kind, ['saves', 'settings', 'credits']); return; }
       // GTA's hand-off: the title fades to black, the game is set up under the black, and the picture fades up on the
       // first shot that is really playing (never a bare gameplay frame between the menu and the opening)
+      // one hand-off at a time (oversight 9.2: New game pressed again while the world stalled under the date card)
+      if (starting) return; starting = true;
+      try {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else await host.newGame?.();
@@ -282,6 +286,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       }
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       veil.lift();
+      } finally { starting = false; }
     }, host.heroes as { id?: string; x: number; z: number; height?: number }[]);
     root.title = title;
   }
