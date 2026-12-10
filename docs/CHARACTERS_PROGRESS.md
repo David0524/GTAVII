@@ -2594,3 +2594,9 @@ Bench: `?characters=1&scene=crowd&n=400&quality=high&t=1`, numbers taken once th
 - **Duty belt fixes:**
   - The 1.4× radius cap now applies only at the sides, where the sleeves hang. A draped shirt stood past it at the front and showed through the band.
   - Shirt and tie vertices are now sampled 3 cm past the band. The shirt's coarse rows crossed the band unsampled.
+
+## Shirt tucked under the duty belt (board 124)
+
+- **The tuck:** below the band, the shirt's torso vertices now sit 6 mm inside the trousers. The trousers' radius is taken per angle and per 1 cm of height, and the narrowest value from that height up to the band is used. This applies in the front and back sectors only, because the sleeves hang at the sides. `?notuck` compares.
+- **Band height:** it now comes from the trousers' front and back sectors. The suit's kept sleeve fragment at the sides had lifted the 98th percentile, which put the belt about 3 cm above a heavier man's waistband.
+- **Open:** a small chip of shirt at the band's top edge on the heavier man.
