@@ -109,7 +109,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
   sim.on('pedBumped', (e) => { const k = `${e.kind}/${e.response}`; bumpKinds[k] = (bumpKinds[k] ?? 0) + 1; });
   const ambientCtx: Record<string, number> = {}; sim.on('pedGreets', (e) => { if (e.ambient) ambientCtx[e.context] = (ambientCtx[e.context] ?? 0) + 1; });
   let honksNear = 0; const honkWhy: Record<string, number> = {}; sim.on('honk', (e) => { const f0 = FOCI[fi]; if (Math.hypot(e.x - f0.x, e.z - f0.z) < 120) { honksNear++; honkWhy[e.reason] = (honkWhy[e.reason] ?? 0) + 1; } });
-  let fi = 0, actorSeg = -1, walkE = -1, carL = -1, carS = 0;
+  let fi = 0, actorSeg = -1, walkE = -1, carL = -1, carL0 = -1, carS = 0;
   for (let k = 0; k < steps; k++) {
     const t = k * SIM_DT;
     const seg = Math.floor(t / (opts.seconds / FOCI.length));
@@ -173,7 +173,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     if (k === 0 || seg !== actorSeg) {
       actorSeg = seg;
       walkE = net.sidewalkIds.reduce((b, e) => { const p = g.walkEdges[e].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.walkLen[e] > 40 ? [e, d] : b; }, [-1, Infinity])[0];
-      carL = net.laneIds.reduce((b, l) => { const p = g.links[l].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.len[l] > 40 ? [l, d] : b; }, [-1, Infinity])[0]; carS = 0;
+      carL = net.laneIds.reduce((b, l) => { const p = g.links[l].pts; const d = Math.hypot(p[0] - f.x, p[1] - f.z); return d < b[1] && net.len[l] > 40 ? [l, d] : b; }, [-1, Infinity])[0]; carS = 0; carL0 = carL;
     }
     // the player walks, then sprints, along a nearby sidewalk (bump reactions: brush, stumble, knockdown)
     const pSpeed = Math.floor(t / 15) % 2 ? 6.0 : 1.4;
@@ -181,8 +181,11 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     const wl = net.walkLen[walkE], ws = playerDist % (2 * wl), wsp = ws < wl ? ws : 2 * wl - ws;
     sampleAt(g.walkEdges[walkE].pts, net.walkCum[walkE], wsp, o);
     const pdir = ws < wl ? 1 : -1, px = o[0], pz = o[1], pvx = o[2] * pSpeed * pdir, pvz = o[3] * pSpeed * pdir;
-    carS += 8 * SIM_DT;
-    while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; carL = L.kind === LinkKind.Lane ? L.next[k % L.next.length] : L.next[0]; }
+    // (stops at a red or yellow at the end of its lane, as a driver would: a ghost car running the lights through
+    //  cross traffic floods the horn count with near misses that are the test's own doing)
+    const carHold = g.links[carL].kind === LinkKind.Lane && net.len[carL] - carS < 3 && net.laneSignal(carL, sim.time) !== 0 && net.laneSignal(carL, sim.time) !== 3;
+    if (!carHold) carS += 8 * SIM_DT;
+    while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; if (!L.next.length) { carL = carL0; carS = 0; break; } carL = L.kind === LinkKind.Lane ? L.next[k % L.next.length] : L.next[0]; } // (an exit lane off the playable edge: start over)
     sampleAt(g.links[carL].pts, net.cum[carL], carS, o);
     sim.setExternalActors([
       { id: 'player', x: px, z: pz, vx: pvx, vz: pvz, radius: 0.4, kind: 'player' },
@@ -204,6 +207,10 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
+      if (!L.next.length && v.s > net.len[v.link]) { // past the end of an exit lane, carrying straight on out: lateral distance from the last segment, extended
+        const n = L.pts.length, ax = L.pts[n - 4], az = L.pts[n - 3], bx = L.pts[n - 2], bz = L.pts[n - 1], sl = Math.hypot(bx - ax, bz - az) || 1;
+        pr.d = Math.abs(((v.x - ax) * (bz - az) - (v.z - az) * (bx - ax)) / sl);
+      }
       // (long vehicles: the pose is the chord between axle points ±0.35 len, which cuts inside the lane line where
       //  the path bends between links)
       const tol = L.width / 2 + Math.abs(v.lat) + (v.lcT < 1 ? L.width : 0) + 0.6 + (v.len > 9 ? 0.8 : 0);
@@ -424,7 +431,7 @@ async function main() {
     const sim = new Simulation({ seed: SEED, maxVehicles: 30, maxPeds: 60, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = FOCI[1];
     for (let k = 0; k < 60; k++) sim.update(SIM_DT, f);
-    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk');
+    const ref = sim.debugAgents().peds.find((p) => p.state === 'walk' && sim.network.g.walkEdges[p.edge].kind === 0 && sim.network.walkLen[p.edge] >= 30); // (on a sidewalk: the player waits along the same one)
     if (ref) {
       const pose = { x: ref.x, z: ref.z, yaw: 1.2 };
       const id = sim.handOff({ id: 'test', cast: 'npc.commuter', ...pose, after: 'companion' });
@@ -444,25 +451,30 @@ async function main() {
   // wrong-way runs in siren pursuits: the same chases with and without; the tail must close up and nothing may overlap
   {
     const chase = async (allow: boolean, run: number, goalKind: 'pursue' | 'ram' = 'pursue') => {
-      const sim = new Simulation({ seed: SEED + run, maxVehicles: 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
+      // (PIT: light traffic, so the run tests the manoeuvre and not whether the unit got through the queues)
+      const sim = new Simulation({ seed: SEED + run, maxVehicles: goalKind === 'ram' ? 20 : 120, maxPeds: 150, fetchBinary }); await sim.load(); sim.setClock(14 * 60 + 30);
       sim.debugAgents().core.allowContraflow = allow;
       const net = sim.network, g = net.g;
       const starts = [[-20, -51], [120, -200], [-150, 80], [-260, -120], [-380, -915], [-605, -1548]];
       const [sx, sz] = starts[run % starts.length];
       let carL = -1, bd = Infinity;
       for (const l of net.laneIds) { const L = g.links[l]; if (net.len[l] < 90) continue; const d = Math.hypot(L.pts[0] - sx, L.pts[1] - sz); if (d < bd) { bd = d; carL = l; } }
-      let carS = 50, turn = run * 7919; const o = [0, 0, 0, 0];
+      let carS = 50, turn = run * 7919, tv = goalKind === 'ram' ? 0 : 11; const o = [0, 0, 0, 0]; // (PIT: he pulls away from a standstill with the unit right behind, as off a light)
       for (let k = 0; k < 8 / SIM_DT; k++) { sampleAt(g.links[carL].pts, net.cum[carL], carS, o); sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: 0, vz: 0, radius: 1.2, kind: 'vehicle' }]); sim.update(SIM_DT, { x: o[0], z: o[1] }); }
-      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - 35, b);
+      const b = [0, 0, 0, 0]; sampleAt(g.links[carL].pts, net.cum[carL], carS - (goalKind === 'ram' ? 14 : 35), b);
       const id = sim.spawnPolice({ kind: 'car', x: b[0], z: b[1], siren: true }); if (id < 0) return null;
       sim.setPoliceGoal(id, { kind: goalKind, target: 'player' });
       let sum = 0, n = 0, runs = 0, overlaps = 0, rams = 0, ramTries = 0;
       sim.on('policeWrongWay', () => runs++); sim.on('policeRam', () => rams++); sim.on('policeRamStart', () => ramTries++);
       for (let k = 0; k < 120 / SIM_DT; k++) {
-        carS += 11 * SIM_DT;
+        // (the target stops at a red or yellow at its lane end like a driver: a ghost running every light at 11 m/s
+        //  leaves the unit hundreds of metres back, and the test then measures luck)
+        const hold = g.links[carL].kind === LinkKind.Lane && net.len[carL] - carS < 3 && net.laneSignal(carL, sim.time) !== 0 && net.laneSignal(carL, sim.time) !== 3;
+        tv = hold ? 0 : Math.min(11, tv + 3 * SIM_DT); // (pulls away from the line at 3 m/s², not 0-40 km/h in a frame)
+        carS += tv * SIM_DT;
         while (carS > net.len[carL]) { carS -= net.len[carL]; const L = g.links[carL]; const c = L.kind === LinkKind.Lane ? L.next[(turn = (turn * 1103515245 + 12345) >>> 0) % L.next.length] : L.next[0]; if (c === undefined) { carS = net.len[carL]; break; } carL = c; }
         sampleAt(g.links[carL].pts, net.cum[carL], carS, o);
-        sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: o[2] * 11, vz: o[3] * 11, radius: 1.2, kind: 'vehicle' }]);
+        sim.setExternalActors([{ id: 'player', x: o[0], z: o[1], vx: o[2] * tv, vz: o[3] * tv, radius: 1.2, kind: 'vehicle' }]);
         sim.setView(o[0], o[1], o[2], o[3]); sim.update(SIM_DT, { x: o[0], z: o[1] });
         const pc = sim.debugAgents().vehicles.find((v) => v.id === sim.police.find((q) => q.id === id)?.agentId) ?? sim.debugAgents().vehicles.find((v) => v.cop?.id === id);
         if (pc && k > 20 / SIM_DT) { sum += Math.hypot(pc.x - o[0], pc.z - o[1]); n++; }

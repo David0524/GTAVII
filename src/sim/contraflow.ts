@@ -56,7 +56,9 @@ export function considerContraflow(S: SimCore, v: Vehicle, gx: number, gz: numbe
   const legal = routeCost(S, L.group, tg);
   const jx = net.g.junctions[J].x, jz = net.g.junctions[J].z, dJ = hyp(gx - jx, gz - jz);
   // close behind the suspect a smaller saving is worth it (gameplay's chases: the tail is 60-120 m back)
-  const need = hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
+  // the tail (mode 'pursue': the car on his bumper, the one the player sees) takes a one-way for 25 m: the movie moment
+  // (gameplay, 9 Dec: the other roles chase role targets ahead of him, where the legal way is already short)
+  const need = v.cop?.mode === 'pursue' ? 25 : hyp(gx - v.x, gz - v.z) < 120 && v.cop?.mode !== 'goto' ? 40 : 80;
   let best: { lane: number; exit: number; cost: number } | null = null;
   let cand = 0, reason = 'noOneWayIntoThisCorner';
   for (const [g, lanes] of net.groups) {
@@ -122,10 +124,10 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
   // what's on the path ahead (cars, people in the road, the player): gap to the nearest
   let gap = Infinity;
   const latTol = (C.stuck > 3 ? 0.1 : 0.6);
-  S.vGrid.query(v.x + fx * 12, v.z + fz * 12, 16, (i) => {
+  S.vGrid.query(v.x + fx * 16, v.z + fz * 16, 20, (i) => {
     const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
     const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) gap = Math.min(gap, ahead - (w.len + v.len) / 2);
+    if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) { const cl = Math.max(0, -(-Math.sin(w.yaw) * fx - Math.cos(w.yaw) * fz) * w.v); gap = Math.min(gap, ahead - (w.len + v.len) / 2 - cl * 1.2); } // (oncoming: its closing speed eats the gap)
   });
   S.pGrid.query(v.x + fx * 8, v.z + fz * 8, 10, (i) => {
     const p = S.peds[i]; if (!p || !p.onRoad) return;
@@ -165,9 +167,9 @@ function sampleLane(pts: ArrayLike<number>, cum: ArrayLike<number>, s: number, o
 
 // ------------------------------------------------------------------ PIT ("ram" goal)
 /**
- * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 8-22 m ahead on roughly the same line,
+ * A `ram` unit tails like `pursue`; when the target is fast (> 6 m/s), 5-22 m ahead on roughly the same line,
  * and nothing else is between, it leaves its lane and drives for the target's rear quarter (state `ramming`),
- * closing >= 3 m/s, angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
+ * closing 3-7 m/s (by distance), angle 10-50 deg off his line. On contact: `policeRam {id, target, x, z, relSpeed, angleDeg, side}`
  * (gameplay classifies pit / tbone / shunt; the spin is physics); then it rejoins the nearest lane. Gives up after
  * 4 s, or if anything else gets in the way. One try per 10 s.
  */
@@ -179,7 +181,7 @@ export function considerRam(S: SimCore, v: Vehicle, target: string): boolean {
   const tx = a.vx / sp, tz = a.vz / sp, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
   if (tx * fx + tz * fz < 0.75) return false; // same way
   const rx = a.x - v.x, rz = a.z - v.z, ahead = rx * fx + rz * fz, side = rx * fz - rz * fx;
-  if (ahead < 8 || ahead > 22 || Math.abs(side) > 4) return false;
+  if (ahead < 5 || ahead > 22 || Math.abs(side) > 4) return false; // (from 5 m: a unit right on his bumper goes for the quarter too)
   if (blocked(S, v, a.x, a.z, target)) { c.ramCd = S.t + 2; return false; }
   c.ramCd = S.t + 10;
   occRemoveV(S, v);
@@ -235,7 +237,8 @@ export function stepRam(S: SimCore, v: Vehicle, dt: number) {
   let dy = want - v.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
   v.yaw += Math.max(-1.4 * dt, Math.min(1.4 * dt, dy));
   const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw);
-  v.v = Math.min(sp + 5, Math.max(v.v, sp + 3));
+  const close = Math.max(3, Math.min(7, d / 3)); // (closing 3-7 m/s by distance: from 22 m back it lands inside the 4 s try)
+  v.v = Math.min(sp + close + 2, Math.max(v.v, sp + close));
   // anything else in the way: abort
   if (blocked(S, v, v.x + fx * 6, v.z + fz * 6, R.target)) return end('blocked');
   v.x += fx * v.v * dt; v.z += fz * v.v * dt;

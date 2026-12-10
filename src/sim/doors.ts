@@ -15,8 +15,8 @@ import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
 import { projectOnPoly, sampleAt , hyp } from './geom';
 import { WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
-import { pedDensity } from './state';
-import { setPedGoal, spawnPedNear } from './peds';
+import { pedDensity, hiddenSpawn } from './state';
+import { despawnPed, setPedGoal, spawnPedNear } from './peds';
 
 export interface DoorRec { id: string; x: number; z: number; yaw?: number; kind?: string; locked?: boolean; hours?: [string, string] }
 interface Door extends DoorRec { edge: number; s: number; sx: number; sz: number; tx: number; tz: number; from: number; to: number; nextExit: number; rate: DoorRate; burstLeft: number; lastBurst: number }
@@ -104,6 +104,19 @@ export class Doors {
     return p.id;
   }
 
+  /** The pool is full: someone coming out of a door takes the place of a plain walker out of sight (at peak the pool
+   *  sits at its cap, and doors otherwise never let anyone out) */
+  private makeRoom(): boolean {
+    const S = this.S;
+    for (let k = 0; k < 8; k++) {
+      const p = S.peds[S.rng.int(S.peds.length)];
+      if (!p || !p.alive || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) continue;
+      if (hyp(p.x - S.focus.x, p.z - S.focus.z) < 40 || !hiddenSpawn(S, p.x, p.z, 20)) continue;
+      despawnPed(S, p); S.stats.despawnedP++; return true;
+    }
+    return false;
+  }
+
   /** Send a street ped in through a door (interiors asked for an occupant, or a scripted errand). */
   enterDoor(p: Ped, doorId: string): boolean {
     const d = this.doors.get(doorId); if (!d || !this.open(d)) return false;
@@ -138,7 +151,7 @@ export class Doors {
       if (S.t >= d.nextExit) {
         const mean = (r.rush !== undefined && rush(S.minute)) ? r.rush : (r.evening !== undefined && S.minute >= 1020) ? r.evening : r.exitSec;
         d.nextExit = S.t + mean * S.rng.range(0.5, 1.5) / Math.max(0.3, Math.min(1.5, 0.4 + dens));
-        if (S.peds.length < S.maxPeds) this.exitFromDoor(d.id);
+        if (S.peds.length < S.maxPeds || this.makeRoom()) this.exitFromDoor(d.id);
       }
     }
     // passers-by stepping in: each walker is checked about every 4 s; a ~10 m pass gets ~2 checks
