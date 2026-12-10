@@ -450,11 +450,25 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
   };
   // a door by its interior id: walk to it, the use key, then straight through until inside (up to 12 s)
+  // line up square to a door before walking in (fh17: the bot came along the facade and pushed diagonally into the
+  // jamb: door open, no leaf collider, rays toward the door hit the city's brick at 0 m). Door yaw gives the normal.
+  const squareUp = async (ref) => {
+    const d = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return { x: d.x, z: d.z, yaw: d.yaw ?? 0, px: P.x, pz: P.z }; return null; }, ref);
+    if (!d) return 'no door';
+    const nx = Math.sin(d.yaw), nz = Math.cos(d.yaw), side = Math.sign((d.px - d.x) * nx + (d.pz - d.z) * nz) || 1;
+    const out = [d.x + nx * side * 1.6, d.z + nz * side * 1.6], inn = [d.x - nx * side * 1.8, d.z - nz * side * 1.8];
+    const r = await goTo(out, 0.5, 60, null);
+    const [x, z] = await pos(); const err = wrap(Math.atan2(inn[0] - x, inn[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
+    await useContext(/door/).catch(() => {});
+    await p.keyboard.down('w'); await sleep(2600); await p.keyboard.up('w');
+    return `squared up ${r.ok ? '' : `(${r.d?.toFixed(1)} m off the line) `}and walked in along the door's normal`;
+  };
   const walkInThrough = async (ref) => {
     const door = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return [d.x, d.z]; return null; }, ref);
     if (!door) return 'door not found nearby';
     const r = await goTo(door, 1.2, 180, null);
     await useContext(/door/);
+    if (!(await ev(() => { const T = window.__T74, P = T.player.pos; try { return !!T.interiors?.inside?.(P.x, P.y + 1, P.z); } catch { return false; } }))) await squareUp(ref);
     const inside = () => ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); });
     let ok = await inside();
     if (!ok) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); for (let k = 0; k < 24 && !ok; k++) { await sleep(500); ok = await inside(); } await p.keyboard.up('w'); }
@@ -662,6 +676,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           await p.keyboard.up('w');
           for (let k = 0; k < 3 && !ok; k++) { await sleep(1000); ok = await advanced(); }
           if (!ok) notes += `; inside volume: ${await ev(() => window.__T74.missions?.host?.player?.().interior ?? null)}`;
+          // not in yet: line up square to the door and walk in along its normal, as a player would (fh17: jammed on the jamb)
+          if (!ok && door) { notes += `; ${await squareUp(door[2])}`; for (let k = 0; k < 4 && !ok; k++) { await sleep(800); ok = await advanced(); } if (ok) notes += '; in after squaring up'; }
           // why not inside: is the interior streamed in (live), and does inside() hit 2 m past the door line?
           if (!ok) notes += `; interiors ${JSON.stringify(await ev(([d, ref]) => { const T = window.__T74, I = T.interiors, P = T.player.pos; if (!I) return { interiors: null }; const L = Math.hypot(d[0] - P.x, d[1] - P.z) || 1, x = d[0] + (d[0] - P.x) / L * 2, z = d[1] + (d[1] - P.z) / L * 2; const live = [...(I.live?.keys?.() ?? [])]; return { live: live.length, refLive: live.some((k) => k === ref || k.includes(String(ref).replace(/^interior\./, ''))), at2m: I.inside?.(x, P.y, z)?.interiorId ?? null, liveIds: live.slice(0, 6) }; }, [door, o.ref]))}`;
           if (!ok) {
