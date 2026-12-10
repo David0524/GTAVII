@@ -9,7 +9,7 @@
  * 2 draws: main (body, clothes) + head.
  */
 import * as THREE from 'three/webgpu';
-import { screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -615,6 +615,8 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
     // daylight, but in a dim house the sclera no longer drops below the skin
     m.emissiveNode = isCard.select(vec3(0), vec3(1, 0.97, 0.92).mul(glint).add(tc.rgb.mul(0.1)).mul(eyeP).mul(eyeLight));
   }
+  // ?hnrmviz: the head's shading normal as colour (unlit): which way the neck faces, and front/back faces (red = back)
+  if (typeof location !== 'undefined' && location.search.includes('hnrmviz')) { m.colorNode = vec3(0); m.roughnessNode = float(1); m.emissiveNode = mix(vec3(1, 0, 0), normalView.mul(0.5).add(0.5), float(frontFacing)); }
   return m;
 }
 
