@@ -942,18 +942,21 @@ async function main() {
         const gameplayDoContext = (d: unknown) => (gp!.g as unknown as { doContextAction(d?: unknown): void }).doContextAction(d);
         const g = gp.g as unknown as { stealth?: { active?: boolean } };
         const base = gameplayTouch(gp.g as never, (x, y, z) => host.project!(x, y, z));
+        // gameplay's own context, kept before Object.assign below replaces base.context with the engine-first one (calling
+        // base.context() from inside the override recursed: no touch context button at all, board 17)
+        const gpContextOf = base.context.bind(base);
         touchHost = Object.assign(base, {
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
             // a car nearby used to win the one touch button over gameplay's verb (a payphone by a parked car opened the
             // car door, board 17); gameplay's context ranks its own verbs (enterVehicle included) and goes first
-            if (carPrompt && !elevPrompt && !base.context()) { driving?.tryEnter(); return; }
+            if (carPrompt && !elevPrompt && !gpContextOf()) { driving?.tryEnter(); return; }
             if (elevPrompt) { useElevOrRest(); return; }
             gameplayDoContext(d);
           }) as typeof base.doContext,
           // the touch context button and its label: the engine's use-slot prompt first (shop door, elevator, bed), else gameplay's
-          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : base.context())) as typeof base.context,
+          context: (() => (elevPrompt && !driving?.driving ? { kind: 'use', label: shopSpot && elevPrompt !== 'Shop' ? 'Go in' : elevPrompt } : gpContextOf())) as typeof base.context,
           stealthy: () => !!g.stealth?.active || player.crouched,
           crouch: () => { player.crouched = !player.crouched; },
           crouched: () => player.crouched,
