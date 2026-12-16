@@ -233,13 +233,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // out and turn when stuck. Returns like goTo.
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
   const driveTo = async (target, radius, budgetS) => {
-    const until = Date.now() + budgetS * 1000; let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     await p.keyboard.down('w');
     try {
-      while (Date.now() < until) {
+      while (Date.now() < until && Date.now() < deadline && (await gameT()) - gStart < budgetS) {
         await sleep(250);
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
-        if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), secs: Math.round((Date.now() - until) / 1000 + budgetS) };
+        if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) };
         const pts = await route().catch(() => null); let aim = target;
         if (Array.isArray(pts) && pts.length > 1) { const nxt = pts.find((q) => Math.hypot(q[0] - x, q[1] - z) > 12); if (nxt) aim = nxt; }
         const vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / 0.25; prev = [x, z];
@@ -254,7 +255,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (Date.now() - tLog > 5000) { tLog = Date.now(); trace.push({ x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), err: +err.toFixed(2), flip, key: lastKey, routed: aim !== target }); }
       }
       try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace }, null, 1)); } catch {}
-      return { ok: false, d: best, drove: true, stuck, d0: +d0.toFixed(0), trace: trace.slice(0, 6) };
+      return { ok: false, d: best, drove: true, stuck, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart), trace: trace.slice(0, 6) };
     } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
   };
   const goTo = async (target, radius, budgetS, label) => {
