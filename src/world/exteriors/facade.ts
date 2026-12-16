@@ -486,7 +486,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           // the nose of a long rounded run (the prow) carries a window on every storey, cut across the run's middle
           const R = runOf.get(face), ww = Math.min(1.1, (f.w ?? 0.9) * 1.1), wy0 = yy + (f.sill ?? 0.8), wy1 = yy + Math.min(f.h - 0.35, f.head ?? 2.9);
           const c = R && R.len > 1.4 ? R.len / 2 - R.off : NaN, s0 = Math.max(0, c - ww / 2), s1 = Math.min(L, c + ww / 2);
-          k.grime = 0.85;
+          k.grime = 0.97; // the narrow round reads darker than the flat fronts at street distance: keep it clean
           if (!(s1 - s0 > 0.02)) k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h);
           else {
             const m = f.mat ?? 'brick', dIn = -0.14;
@@ -498,7 +498,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
             k.wall('glass', s0, s1, wy0, wy1, dIn); k.rgb = null; k.uvMap = null;
           }
         }
-        if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
+        // courses wrap the round: no end caps between segments (they stacked into dark slivers), a lighter underside
+        if (f.courseAbove) { k.grime = 0.95; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back', 'left', 'right'], 1.0, 0.8); }
         yy += f.h;
       }
       cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, 0.03, 0.03, spec.cornice);
