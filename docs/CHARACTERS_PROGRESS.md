@@ -2766,3 +2766,14 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Seed 9's grey disc (f):** her glasses rim lay over the side-swept fringe of the authored bob, which hangs over one eye. Both bobs and short03 do this, so with spectacles they map to long01 (women) or short02 (men), which keep the eyes clear. `?npcmh=<id>` forces one authored hair on every near NPC, for tests.
 - **Seed 12's hairline (g):** the grey brim under the authored front was our scalp tint, shaped for our own hairline. Under authored hair it now stays 3 cm inside that line. The authored hairline's alpha also breaks into strands over its first 15 mm (`frontFeather`, the `hfeather` attribute).
 - **Board:** 138.
+
+## Near-ring cloth (oversight item h; board 139)
+
+- **Cause:** procedural garments at the near ring's LOD 1 were cut from the body's LOD 3. Coats shredded into flaps, and lapels and ties into shards.
+- **Fix:** LOD 1 now cuts from the body's LOD 2, as LOD 0 does, and drapes the same way (120 Taubin passes, shoulder caps, chest shave). `?oldclothlod` compares.
+- **Sleeves:** now draped to just above a pinned wrist, with up to 6 mm shaved (`?armdrape0`).
+- **Cost:** +3k triangles per near pedestrian. Crowd templates are unchanged.
+- **Open:**
+  - **Women's jackets:** no shave on a bust, so seed 4's bellhop prints abdominals.
+  - **Trousers:** legs aren't draped, so thighs show.
+  - **Next for cloth:** a bust-safe lower shave, a trouser leg drape, and crease normals at near range.
