@@ -11,7 +11,7 @@ import {
   type WBuilding, type WGround, type WPoi, type WPaint, type DoorRecC, type DoorStyle,
 } from '../../src/shared/chunkFormat.ts';
 import { RAW, OUT, ROOT, ensureDir, log } from './common.ts';
-import { stairClearance } from '../../src/world/exteriors/props.ts';
+import { stairClearance, SLICE_SUBWAYS, STAIR } from '../../src/world/exteriors/props.ts';
 import { dateBuilding, osmYear, type Dating } from './dating.ts';
 import { buildTerrain, encodeTerrain, rejected as terrainRejected } from './terrain.ts';
 import {
@@ -863,7 +863,14 @@ for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
   const lotsHere = lots.filter((l) => { const c = centroid(l[0]); return c[0] >= minX && c[0] < maxX && c[1] >= minZ && c[1] < maxZ; });
   const sidewalks = difference([rect], [...roads, ...parkAll]);
   const ground: WGround[] = [];
-  const pushG = (kind: number, list: Poly[]) => { for (const p of list) { const c = cleanPoly(p); if (c) ground.push({ kind, rings: toLocal(c, ox, oz) }); } };
+  // exteriors 7(b): the BMT stair wells are open holes in whatever ground they stand in (exteriors' STAIR kit draws the
+  // flight, landing and walls; the engine adds the stair colliders). Rect W x L around (x, z), local z along (sin yaw, cos yaw).
+  const wells: Poly[] = SLICE_SUBWAYS.filter(([x, z]) => x > minX - 5 && x < maxX + 5 && z > minZ - 5 && z < maxZ + 5).map(([x, z, yaw]) => {
+    const c = Math.cos(yaw), s = Math.sin(yaw), hw = STAIR.width / 2, hl = STAIR.length / 2;
+    return [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]].map(([lx, lz]) => [x + lx * c + lz * s, z - lx * s + lz * c] as P)];
+  });
+  const cutWells = (list: Poly[]) => (wells.length ? difference(list, wells) : list);
+  const pushG = (kind: number, list: Poly[]) => { for (const p of cutWells(list)) { const c = cleanPoly(p); if (c) ground.push({ kind, rings: toLocal(c, ox, oz) }); } };
   pushG(GroundKind.Road, roads); pushG(GroundKind.Sidewalk, sidewalks); pushG(GroundKind.Park, parkHere); pushG(GroundKind.Plaza, pathsHere); pushG(GroundKind.Lot, lotsHere);
 
   const bl = (chunkBuildings.get(chunkKey(i, j)) ?? []).map<WBuilding>((b) => ({

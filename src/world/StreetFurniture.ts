@@ -15,8 +15,35 @@ import { attribute, float, vec3, fract, step, uniform, uv, texture, vec2, select
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualitySettings } from '../engine/quality';
 import { Kit, frame, type MatKey } from './exteriors/kit';
-import { PROP_BUILDERS, SLICE_SUBWAYS } from './exteriors/props';
+import { PROP_BUILDERS, SLICE_SUBWAYS, STAIR, setSubwayCut } from './exteriors/props';
 import { instancedBufferAttribute } from 'three/tsl';
+
+/** A fixed box collider: centre, half extents, yaw about +y then pitch about the box's own x. */
+export interface StaticBox { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }
+/**
+ * Exteriors 7(b): the BMT stair wells are holes in the ground (pipeline cut, chunk data), so the player needs the flight.
+ * Agreed profile (exteriors a419be66, STAIR): rect 1.7 x 4.6 m, top nosing at local z +2.3 / y 0 (the sidewalk top,
+ * heightAt + CURB_HEIGHT at the well centre), 14 risers of 0.19 m, landing at y -2.66 from z -1.34 to the closed end
+ * at z -2.3. Colliders: one ramp plane through (z +2.3, y 0) and (z -1.34, y -2.66) (36 deg, under the player's 50 deg
+ * climb limit), the landing, and the two side walls and the end wall from the landing up to the railing top (+1.0 m),
+ * so the open top end is the only way in. Local z runs along (sin yaw, cos yaw), local x along (cos yaw, -sin yaw).
+ */
+export function subwayStairBoxes(): StaticBox[] {
+  const out: StaticBox[] = [], hw = STAIR.width / 2, hl = STAIR.length / 2, yB = -STAIR.rise * STAIR.risers;
+  const zL = hl - (STAIR.risers - 1) * STAIR.tread, run = hl - zL, len = Math.hypot(run, -yB), pitch = -Math.atan2(-yB, run), T = 0.06;
+  for (const [x, z, yaw] of SLICE_SUBWAYS) {
+    const y0 = heightAt(x, z) + CURB_HEIGHT, c = Math.cos(yaw), s = Math.sin(yaw);
+    const at = (lx: number, ly: number, lz: number, hx: number, hy: number, hz: number, p = 0) => out.push({ x: x + lx * c + lz * s, y: y0 + ly, z: z - lx * s + lz * c, hx, hy, hz, yaw, pitch: p });
+    // ramp: centre at the slope's midpoint, pushed T down its normal (0, cos p, sin p) so the top face is the plane
+    const mz = (hl + zL) / 2, my = yB / 2;
+    at(0, my - T * Math.cos(pitch), mz - T * Math.sin(pitch), hw, T, len / 2, pitch);
+    at(0, yB - 0.1, (zL - hl) / 2, hw, 0.1, (zL + hl) / 2); // landing, z -2.3 .. zL
+    const top = 1.0, wy = (yB + top) / 2, wh = (top - yB) / 2;
+    for (const sx of [-1, 1]) at(sx * (hw + 0.05), wy, 0, 0.05, wh, hl); // side walls + railings
+    at(0, wy, -hl - 0.05, hw + 0.1, wh, 0.05); // closed end
+  }
+  return out;
+}
 
 /** What StreetFurniture needs from ExteriorHeroes to dress exteriors' prop kits (exteriors request 7). */
 export interface KitMaterials { lod: 0 | 1 | 2; material(key: MatKey): Promise<THREE.Material>; materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> }
@@ -106,6 +133,7 @@ export class StreetFurniture {
   async useKits(mats: KitMaterials) {
     if (!this.data) return;
     const base = mats.lod, lods = base === 2 ? [2] : [base, base + 1] as number[];
+    setSubwayCut(true); // the pipeline cut the wells out of the ground (exteriors 7(b)): no stand-in plate over them
     SLICE_SUBWAYS.forEach(([x, z, yaw]) => this.data.items.push(['subway', x, z, yaw]));
     const byType = new Map<string, [number, number, number, number][]>();
     this.data.items.forEach(([type, x, z, yaw], i) => { if (PROP_BUILDERS[type]) (byType.get(type) ?? byType.set(type, []).get(type)!).push([x, z, yaw, i]); });

@@ -102,6 +102,16 @@ export class Physics {
     }
   }
 
+  /** Permanent fixed boxes (the BMT stair wells: a handful city-wide, so they are not streamed). */
+  addStatic(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }[]) {
+    for (const b of boxes) {
+      const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cp = Math.cos(b.pitch / 2), sp = Math.sin(b.pitch / 2);
+      // q = yaw(about y) * pitch(about x)
+      const rot = { w: cy * cp, x: cy * sp, y: sy * cp, z: -sy * sp };
+      this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(rot).setFriction(0.8).setCollisionGroups(GROUPS.world));
+    }
+  }
+
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
