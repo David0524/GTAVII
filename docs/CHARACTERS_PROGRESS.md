@@ -2726,3 +2726,17 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - **Styles:** only ten authored styles, so several of ours map to the nearest (for example, a feathered cut gets a bob).
   - **Shadow:** no hair self-shadow map.
   - **Albertine:** a temple step remains on her grey hair.
+
+## Ultra strands for the leads, measured (board 136)
+
+- **Setup:** the three leads spawned through the worker path on Ultra, GC before the reading, precise heap.
+- **Result:** the heap is 104.3 MB with strands off and 555.8 MB with them on, so +452 MB against oversight's 150 MB bar.
+  - **All of it is Nick:** his slick style builds 950k strand triangles. Teddy (side part) and Delphine (short afro, authored hair) get no strand LOD.
+  - **Build time:** 2.98 s against 0.58 s. The strands are generated in the worker; the extra 2.4 s is main-thread meshing, sliced (worst slice 40 ms).
+- **Changed:** strands are now Ultra-only (`setStrandLod`, cast-worker init). Before, heroes had them on Medium and High too. `?nostrands` turns them off on Ultra.
+- **Path to the budget (not done; waiting on oversight):** an estimated 80–120 MB for Nick, from three changes:
+  - a compact strand vertex (about 60 B against about 160 B);
+  - CPU arrays released after upload;
+  - about 60% of the strand density on the slick style.
+- **Tooling:** the test report now gives `strandTris` and `strandMB` per person, and `heapMB` on the async cast path. `SHOT_MEM=1` turns on precise memory in `shot.ts`.
+- **Found:** Nick's cards show his Rocketbox head's dark painted hair through the gaps. High now shows this.

@@ -213,7 +213,7 @@ export async function runCharactersTest() {
   } else {
     const clock = new THREE.Timer();
     renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
-    setTimeout(() => { report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; }, 1500);
+    setTimeout(() => { (globalThis as { gc?: () => void }).gc?.(); const pm2 = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm2) report.heapMB = +(pm2.usedJSHeapSize / 1048576).toFixed(1); report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; }, 1500);
   }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   document.getElementById('loading')?.remove();
@@ -495,7 +495,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     return box.isEmpty() ? null : +(box.max.y - c.jointWorld('Head').y).toFixed(3);
   } catch (e) { return String(e).slice(0, 120); } };
   report.conform = (globalThis as { __conform?: unknown }).__conform;
-  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
+  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1), strandTris: (() => { let t = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return t; })(), strandMB: (() => { let b = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) { for (const a of Object.values(m.geometry.attributes)) b += (a as THREE.BufferAttribute).array.byteLength; if (m.geometry.index) b += m.geometry.index.array.byteLength; } }); return +(b / 1048576).toFixed(1); })() }));
   // disarm=<start s> (leads scene): Teddy takes Nick's pistol (Character.disarm / disarmed); Delphine hidden
   const disarmAt = scene === 'leads' && qp.has('disarm') ? num('disarm', 0.9) : -1;
   if (disarmAt >= 0 && chars.length >= 3) {
