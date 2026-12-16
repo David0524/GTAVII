@@ -115,7 +115,8 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   if (LOD === 2) {
     // flush glass on the solid wall: the window grid, no reveal
     const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
-    k.rgb = glassRGB(win.lit, win.seed, r2, 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
+    // the blind bottom (m above the sill) rides in the vertex colour as on the higher tiers: Low draws it as a flat band
+    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
     k.wall('glass', h.s0, h.s1, h.y0, h.y1, 0.015);
     if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
     k.rgb = null; k.uvMap = null; return;
