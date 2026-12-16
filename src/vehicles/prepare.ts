@@ -22,6 +22,8 @@ interface Prep {
   settle: number; seen: number;
   /** the player's car always gets the hero mesh (updateHeroRing, every tier): promoted here too, once the worker has it */
   hero: boolean;
+  /** shadow cameras that have drawn this car (one per cascade / shadow light), and draw ticks since a new one showed up */
+  shadowCams: Set<THREE.Camera>; quiet: number;
 }
 
 /**
@@ -38,6 +40,13 @@ const STALE_MS = 8000;
 const DEPTH = 400;
 /** Damage-morph bake time per prepare() call before the car is built. */
 const BAKE_MS = 4;
+/**
+ * Draw ticks a staged car stays drawn after the last new shadow camera drew it. The engine's cached far cascades
+ * redraw only every maxAgeFrames x index frames (30 / 60, staggered; 90 for a fourth on Ultra): a car hidden after
+ * its 4 settle ticks was never in them, and their ShadowMaterial node builds landed on the car-enter frame
+ * (PERF 9.4 High: 33 setups). No shadows (Low): none ever shows up and it hides as before.
+ */
+const SHADOW_QUIET = 130;
 
 const isDrawable = (o: THREE.Object3D) => {
   const m = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -134,7 +143,9 @@ export class PreparedSpawns {
     // every LOD level is drawn while staging (the car is near the player when taken: LOD0, and LOD1 as it drives off)
     for (const l of lods) for (const lv of l.levels) { if (!lv.object.visible) { saved.push({ o: lv.object, vis: false, cull: lv.object.frustumCulled }); lv.object.visible = true; } }
     void v.prefetchHero().catch(() => undefined);
-    return { key, world, scene, v, queue, saved, lods, settle: 4, seen: performance.now(), hero: false };
+    const p: Prep = { key, world, scene, v, queue, saved, lods, settle: 4, seen: performance.now(), hero: false, shadowCams: new Set(), quiet: 0 };
+    this.watchShadows(p);
+    return p;
   }
 
   private tick(p: Prep) {
@@ -144,20 +155,30 @@ export class PreparedSpawns {
       // hero mesh in: its geometries are new render objects, staged like the first set (its dents replay first)
       p.hero = true; p.settle = 4; p.v.object.visible = true;
       p.v.object.traverse((o) => { if (isDrawable(o) && o.visible) { p.queue.push(o); o.visible = false; } });
+      this.watchShadows(p);
       return;
     }
     if (!p.queue.length) {
-      // drawn: stop drawing it (three keeps its render objects while the car lives)
-      if (--p.settle <= 0) p.v.object.visible = false;
+      // drawn: stop drawing it (three keeps its render objects while the car lives), once every shadow camera has too
+      p.quiet++;
+      if (--p.settle <= 0 && (p.shadowCams.size === 0 || p.quiet >= SHADOW_QUIET)) p.v.object.visible = false;
       return;
     }
+    p.quiet = 0;
     let n = 0;
     while (p.queue.length && n < this.left) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
     this.left = Math.max(0, this.left - n);
   }
 
+  /** Note each shadow camera that draws the car (instance hook on its shadow casters, removed by restore). */
+  private watchShadows(p: Prep) {
+    const seen = (_r: unknown, _o: unknown, _c: unknown, cam: THREE.Camera) => { if (!p.shadowCams.has(cam)) { p.shadowCams.add(cam); p.quiet = 0; } };
+    p.v.object.traverse((o) => { if (isDrawable(o) && o.castShadow && !Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow')) o.onBeforeShadow = seen as THREE.Object3D['onBeforeShadow']; });
+  }
+
   private restore(p: Prep) {
     // whatever was not drawn yet builds on its first frame, as before; every flag goes back as it was
+    p.v.object.traverse((o) => { if (Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow')) delete (o as Partial<THREE.Object3D>).onBeforeShadow; });
     p.queue = [];
     for (const s of p.saved) { s.o.visible = s.vis; s.o.frustumCulled = s.cull; }
     for (const l of p.lods) l.autoUpdate = true;
