@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { updateCatchLight } from './skinLighting';
 import { SLICE_MS, runToEnd } from '../slice';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { characterMaterial, hairMaterial } from './materials';
@@ -89,6 +90,7 @@ export function* packVertexBuffersSteps(geo: THREE.BufferGeometry): Generator<vo
 /** The ≤ 2 draw calls of a character: main (skin + clothes + accessories) and hair. */
 export function createSkinnedMeshes(main: GeoArrays, hair: GeoArrays | null, skeleton: THREE.Skeleton, rootBone: THREE.Bone) {
   const m = new THREE.SkinnedMesh(toGeometry(main), characterMaterial());
+  m.onBeforeRender = (r, scene, camera) => updateCatchLight(scene, camera, (r as unknown as { info?: { render?: { frame?: number } } }).info?.render?.frame ?? 0); // the eyes' catch-light follows the light
   m.add(rootBone);
   m.bind(skeleton);
   m.frustumCulled = false; // bounds follow the animated skeleton; culled by the owner instead

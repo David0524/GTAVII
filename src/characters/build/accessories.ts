@@ -172,7 +172,7 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       const BAND = 0.044;
       // worn low: the band just above the brows and the visor over the eyes (2.8 cm up it sat high, and the crown had to
       // stretch to clear the skull: a tall drum)
-      const cc: V3 = [c[0], c[1] - 0.014 * s, c[2]];
+      const cc: V3 = [c[0], c[1] - 0.004 * s, c[2]]; // (1.4 cm lower hid the eyes of a low-browed face under the visor at eye level)
       lathe(mb, cc, rx, rz, [[1.0, -0.003], [1.0, BAND]], seg, mohair, J, tilt);
       // the crown: out ~10% over 3 cm, a soft welt, then a flat top (stretched to clear a tall skull by 12 mm)
       // (stretched above the band only, to clear a tall skull by 12 mm; and tipped with the band: the band's top edge sits

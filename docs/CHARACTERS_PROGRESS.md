@@ -2638,3 +2638,124 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Build ranges:** shoulder-distance and V-shape targets are re-centred narrower (men −0.08, women −0.18) at 0.72× the spread. Muscle is capped at 0.8 for men and 0.72 for women. `?oldbuild` compares.
 - **Measured:** shoulder width over height went from 0.231–0.297 to 0.228–0.294 (3 seeds × 6 figures). The widest figures are heavy builds from the weight tail, and that range is kept. The kit adds about 4% width.
 - **Perf (software rendering, 36 hatless buzz officers at about 20 m):** with hair shadows off, the buzz look costs nothing measurable. Hair receiving shadows adds about 3 ms in software, most likely per-vertex. A GPU measurement is needed.
+- **Duty fitness:** police and guards have their weight capped at the draw's 90th percentile for their age (`dutyFit`, `?oldbuild` turns it off). The cap fires on 10.5% of 2,000 seeds. It is applied in Character, the build worker and crowd templates. In the 3 × 6 line-ups at 20 m none of the figures was over the cap.
+
+## Eyes (board 130)
+
+- **Iris:** fibres at two scales, a warm collarette, crypts and a limbal ring, all in a brighter base.
+- **Sclera:** veins and pink toward the corners, with the caruncle at the inner corner. The visible opening spans only about ±0.2 in height and r up to about 1.35, which the shading is now calibrated to.
+- **Lid contact shadow:** across the top of the eye, and lightly under the lower lid.
+- **Catch-light:** `SkinNodeMaterial.eyeCatchNode` adds a soft window in the mirror direction, scaled by irradiance, so it dims at night. `?eyecatch=k` sets the strength and `?oldeye` compares.
+- **Eye data:** the eye builder passes up and toward-the-nose in m1.y/m1.z.
+- **Peaked cap:** it now sits 0.4 cm lower rather than 1.4 cm; at 1.4 cm the visor hid a low-browed face's eyes at eye level. Hair under a peaked cap is rooted up to 2 cm above the brow.
+
+## Skin shading (board 131)
+
+- **Pores:** cellular pits over a fine grain. The old noise bumps read as orange peel up close.
+- **Forehead lines:** uneven, phase-warped, broken grooves at 60% strength. The old even sine read as painted stripes.
+- **T-zone:** roughness down to 0.44 there. Its mask is carried as the skin-detail coordinate's fraction (×0.9), which is continuous and interpolates.
+- **Eyelids:** a pink, darker tint, from skin's free 4th m0 value.
+- **Encoding lesson:** two masks packed into one fraction decoded wrong between vertices and drew triangular patches.
+- `?oldskin` compares.
+
+## Hair options and scanned-head coverage (board 132)
+
+- **Hair modes at about 1 m on a shag:**
+  - Cards read as sheets.
+  - Shells only (`?nocards`) read as a streaked wig.
+  - Strands on NPCs (`?npcstrands`) read best, but the 6-character scene heap went from 242 to 497 MB and the build from 1.1 to 2.1 s. Not shipped.
+  - The proposal is MakeHuman CC0 hair meshes on near NPCs, waiting on oversight.
+- **Scanned heads:** 23 of 52 supporting cast get one (5 baked ICT identities, 18 Rocketbox pool faces); 29 fall back to the generated head. In the near ring, 5 of 8 on High and 6 of 10 on Ultra get one.
+- **Tooling:** `shot.ts --logs N` prints more than 30 log lines. The first count was cut off at 30.
+
+## Moustache, mouth landmark, afro hairline (board 133)
+
+- **Mouth landmark:** `faceFrame` now finds the lip seam from the lips' own surfaces. Just inside closed lips, the upper lip's underside faces down and the lower lip's top faces up. The seam is the most forward such pair on the midline, searched from 0.28 eye-distances under the nose tip (the nostrils pair up the same way, further forward).
+  - **Nose base:** the lowest down-facing midline point at least 6 mm above the seam (new `FaceFrame.noseBase`).
+  - **Why:** the old window (0.62 eye-distances under the tip) sat low on most faces and on the nose on others. The midline profile alone can't find the lips on this mesh (they stand 1–2 mm proud, about the noise), and the teeth helpers sit about 1 cm above the lips.
+  - **Over 1,000 faces:** the seam is found on all of them and the nose base on 99.5%. Eye-to-seam (at 64 mm between the eyes) is p10 61 / median 72 / p90 83 mm, against the old median 79 and p99 106 mm. 70% of faces moved by more than 5 mm.
+  - **Comparison:** `?oldmouth`.
+- **Moustache:** the region now runs from just over the seam up to the nose base, so it drapes over the upper lip's edge. Moustache shells start at h 0.35 and beards at 0.1, because the h = 0 root layer is solid and read as a black slab. Density thins over the region's edge.
+- **Afro hairline:** there were two causes. Every natural-hair head (106 in 1,000) had the notch.
+  - **The (1 − fr) term:** the front cut switched on a (1 − fr) × 2 cm term at fr 0.35, and foreheads cross fr 0.35 right at the hairline, which gave a 13 mm tongue with square sides. The term now blends in over fr 0.25–0.45, and natural hair takes none of it (its temple arc is in fringeY). The same fix is applied in `scalpField`.
+  - **The grid:** the afro grid drew whole cells or none, so the edge stepped about 1 cm at a time at the temples. Its triangles are now clipped at the hairline's zero crossing, and the hairline is evaluated at the smoothed scalp point.
+  - **Comparison:** `?oldafroedge`.
+- **Side effect:** hair cards cut their side lengths at the mouth height, which is now about 8 mm higher on average.
+- **Open:** a flat, diagonal sideburn point remains at the afro's ear edge in 3/4 view.
+
+## Sim yaw convention, KTX2 mip release (perf)
+
+- **Yaw:** the sim's PedView and OccupantView yaw has forward = (−sin, −cos); ours is (sin, cos). The factory's crowd renderer now adds π, through `simYaw: true` on CrowdRenderer, at three places: the near ring's heading, the instanced yaw and the cart offset. Standing figures (occupants, kerb waiters, vendors, benches) were drawn facing backwards (sim report). Our own test scenes keep (sin, cos).
+- **KTX2 mips:** `releaseAfterUpload` was fixed in two ways.
+  - **Installed once per texture:** a repeat call wrapped the hook in a new closure, the chain perf saw.
+  - **Garment maps upload at preload** (`renderer.initTexture`). Every kit is preloaded so outfits can switch synchronously, but a map only uploaded, and dropped its mips, when something wearing it was drawn.
+  - **Occupants scene:** 51 maps hooked; 0 released before, 48 released now (`?lazyupload` gives the old behaviour: 3).
+  - **Heads:** not uploaded early, because their colour space is set after loading. They load on demand anyway.
+  - **Counters:** `globalThis.__charTexRelease` (hooked, released, repeats), also in the test report's `texRelease`.
+
+## Catch-light follows the light (board 134)
+
+- **Shape:** the fixed hard disc is now a soft window, wider than tall. It is a rounded rectangle (superellipse, p = 4) around the dominant light's mirror direction, and its edge fades over half its size.
+- **Direction:** `updateCatchLight` runs per frame from our character meshes and the baked heads' onBeforeRender. It aims at the brightest directional light when that light is on the viewer's side, pulled at most 60% away from the sky above the camera. The direction is clamped inside the lids' opening (y ≤ 0.06).
+- **Size and gain:** a sun window is smaller and slightly brighter; a sky window is broader.
+- **Strength:** about half of before. Measured as linear luminance above 0.3 summed over seed 12's eye band: 91 against 182. The on-screen peak is 227 against 241, with 7 pixels over 200 against a 64-pixel saturated disc.
+- **Comparison and tuning:** `?oldcatch` gives the old disc; `?eyecatch=k` sets the strength.
+- **Open:** deep-set or heavily lidded eyes show only a faint glint. There is no reflection of nearby lamps at night.
+
+## MakeHuman CC0 hair on near NPCs, hair shading, hats (board 135)
+
+- **Near NPCs:** a generated head at LOD 0–1 whose style has an authored MakeHuman CC0 hair now draws that hair. It is fitted to the body like the garment kits; no conform is needed, because our head is MakeHuman's. Our hair keeps only facial hair, brows and lashes (`assemble` option `noScalpHair`, `Assembled.scalpless`).
+  - **Loading:** hairs load on first need (`build/hairMap.ts`). The first near ped with a style starts the load and keeps our hair until it's ready.
+  - **Crowd path:** the near ring's worker drops our scalp only when the main thread already has that hair loaded (`mhHairs` in the build message).
+  - **Afro:** the full afro keeps our volume shells, because afro01 is a close crop.
+  - **Comparison:** `?oldnpchair`.
+- **Textures:** KTX2 ETC1S with alpha at 512/1024/2048, about 2.7 MB of GPU memory at 2048, against about 21 MB for the RGBA WebP master. These are derived CC0 files, logged in ASSETS.md.
+- **Shading** (`?oldmh` gives the board-132 material):
+  - **Highlights:** Kajiya-Kay with two shifted lobes from the scene's key light (`keyDirView`, set by `updateCatchLight`). The strand direction is the card bitangent in view space, and a shift texture jitters each strand's highlight.
+  - **Colour:** relative to each texture's own mean. The masters' means run from 0.004 to 0.35, and the fixed 0.12 made a blonde read brown.
+  - **Root to tip:** the `hdepth` attribute (distance off the scalp, from `strandDepth`) gives darker roots and lighter ends.
+  - **Breakup:** a per-strand tone, and the alpha breaks into strands on the silhouette.
+- **Hats:**
+  - `pressUnderHat` presses the authored hair under a hat's crown. The hat is found in the body mesh as the cloth skinned wholly to the head joint.
+  - A small hat placed for our fuller hair (pillbox, bellhop's cap) comes down onto the hair's top, at most 3 cm.
+  - Albertine's black shape on board 132 was her pillbox, swallowed by the hair's volume (`?nohatpress`).
+- **Cost:**
+  - **Build:** the 10-person occupants scene builds in 1.89 s against 1.72 s, synchronous on SwiftShader. In the engine the assemble runs in the worker, and the fit is sliced.
+  - **Triangles:** 124k → 100k.
+- **Open:**
+  - **Styles:** only ten authored styles, so several of ours map to the nearest (for example, a feathered cut gets a bob).
+  - **Shadow:** no hair self-shadow map.
+  - **Albertine:** a temple step remains on her grey hair.
+
+## Ultra strands for the leads, measured (board 136)
+
+- **Setup:** the three leads spawned through the worker path on Ultra, GC before the reading, precise heap.
+- **Result:** the heap is 104.3 MB with strands off and 555.8 MB with them on, so +452 MB against oversight's 150 MB bar.
+  - **All of it is Nick:** his slick style builds 950k strand triangles. Teddy (side part) and Delphine (short afro, authored hair) get no strand LOD.
+  - **Build time:** 2.98 s against 0.58 s. The strands are generated in the worker; the extra 2.4 s is main-thread meshing, sliced (worst slice 40 ms).
+- **Changed:** strands are now Ultra-only (`setStrandLod`, cast-worker init). Before, heroes had them on Medium and High too. `?nostrands` turns them off on Ultra.
+- **Path to the budget (not done; waiting on oversight):** an estimated 80–120 MB for Nick, from three changes:
+  - a compact strand vertex (about 60 B against about 160 B);
+  - CPU arrays released after upload;
+  - about 60% of the strand density on the slick style.
+- **Tooling:** the test report now gives `strandTris` and `strandMB` per person, and `heapMB` on the async cast path. `SHOT_MEM=1` turns on precise memory in `shot.ts`.
+- **Found:** Nick's cards show his Rocketbox head's dark painted hair through the gaps. High now shows this.
+- **Nick's cards on High (follow-up):** the dark areas were the root shell under his slick (pomade) cards. It was darkened ×0.55 as a "shadowed root layer", which under light hair read as holes. The root darkening (both the pomade and the plain path) now scales down with the light-hair factor, and the painted scalp under grey cards is lighter. The holes are now mid grey, but still flat where the cards are sparse. `?oldscalp` compares.
+
+## Crowd faces: facets, mouth rest, skin speckle (oversight boards 133/135, items a–c)
+
+- **Faceted heads (a):** (generated heads only: a substituted head brings its own face, and the mixed-LOD seam opened edges at its stitch, which tests/neck-seam caught on Odessa)
+  - **Cause:** assemble draws the body one index LOD coarser than the character's LOD, so a near pedestrian at LOD 1 took the body's LOD 2. That decimation made the low-poly jaw, cheek and nose, and most of the mouth's wedge.
+  - **Fix:** the head and neck now take the next finer index LOD, chosen by majority part, with the seam at the neck base under collars (`?oldheadlod` compares).
+  - **Cost:** about +2.1k triangles per near pedestrian (7.8k → 9.9k).
+- **Mouth (b):** the base mesh rests with its corners turned down, so every face read as the same frown.
+  - The corners are lifted by `mouth-angles-up` +0.45, less 0.2 by 90 years. Upper lip volume +0.2, lower +0.15.
+  - These are offsets on the drawn values, so every other feature stays the same per seed (`?oldmouthrest`).
+- **Skin speckle (c):**
+  - **Cause:** the CC0 skin strip's tiles carry pixel-level noise. Its luminance at 1.8× contrast read as speckle (seed 12's chin).
+  - **Fix:** it is now sampled two mips softer at 1.4×. The fine relief is the regional procedural pores in the bump.
+  - **Other noise:** freckles, stubble and age spots fade to their average coverage as the pixel footprint grows (`?oldspeckle`).
+  - **Open:** no CC0 scanned pore normal or cavity map is in the repository yet.
+- **Engine report (hair CPU release):** `releaseAfterFirstDraw` emptied the arrays but left their counts, so later bounds came out NaN. Bounds are now computed first and the counts zeroed. Draws read the index, and hair still draws after 2 s.
+- **ICT bakes:** the 28 new cast identities and Carl were baked from `tools/characters/ict_cast29.py` candidates (specs in `ict_leads.json`). They are not reviewed or boarded yet; that waits until items (a)–(h) are done, per oversight.
+  - **Already seen:** Carl shows the ICT neck stitch fragments at his jaw in 3/4 view.

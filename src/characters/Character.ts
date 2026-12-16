@@ -10,7 +10,7 @@ import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
 import { criticalSpring } from '../shared/spring';
 import type { BodyModel } from './body/BodyModel';
-import { generateAppearance, type Appearance } from './body/appearance';
+import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
 import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
@@ -19,7 +19,9 @@ import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
-import { mhHairFor, mhHairMeshSteps } from './build/mhHair';
+import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth } from './build/mhHair';
+import { KIND } from './build/MeshBuilder';
+import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
@@ -126,6 +128,8 @@ export class Character {
     void this.lib;
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
+    // police and guards: the heaviest tenth trimmed (body/appearance.ts dutyFit); a passed-in appearance is taken as given
+    if (!(opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance)) this.appearance = dutyFit(this.appearance, this.outfit.uniform);
     if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
     if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
@@ -156,13 +160,20 @@ export class Character {
    *  overrides, the head's fit metadata, the garment kit's options): plain, cloneable data */
   /** the strand hair LOD only for heroes and cast (a substituted head): a generic NPC rarely gets the close-up that draws it,
    *  and undrawn it never freed (perf: 74 MB on the High route) */
-  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead); }
+  /** authored MakeHuman hair for a generated head at LOD 0-1 (build/hairMap.ts; oversight on board 132): its id once
+   *  loaded (asking for it starts the load; until then our shells and cards) */
+  private get npcMhHair(): string | null {
+    if (!NPC_MH_HAIR || this.lod > 1 || this.desc.hero || this.desc.overrides?.rbHead || this.desc.overrides?.ourHair) return null;
+    const id = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5);
+    return id && requestMhHair(id) && readyGarment(id) ? id : null;
+  }
+  private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead || (typeof location !== 'undefined' && location.search.includes('npcstrands'))); }
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
     const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
-    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, noStrands: this.noStrands },
+    return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
       head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
   }
   private heat0 = 0.6;
@@ -229,7 +240,7 @@ export class Character {
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
-      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, noStrands: this.noStrands });
+      this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
@@ -266,6 +277,26 @@ export class Character {
     if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
     yield; // (skeleton and body meshes)
+    // a generated head built without its scalp hair (asm.scalpless): the authored hair, fitted to this body like the garments
+    // (our head is MakeHuman's, so it sits on the scalp without a conform), pressed under a hat, with its root-to-tip depth
+    if (!rb && this.asm.scalpless && this.asm.fitBody) {
+      const hid = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5), mg3 = hid ? readyGarment(hid) : undefined;
+      if (mg3) {
+        tag('npc hair fit');
+        const fit = yield* fitGarmentSteps(mg3, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
+        yield; // (npc hair fit)
+        const lp = Float32Array.from(fit.pos); for (let v = 0; v < lp.length / 3; v++) lp[v * 3 + 1] += this.asm.lift;
+        if (this.outfit.hat) pressUnderHat(lp, this.asm.main, JI.Head, KIND.cloth, main.geometry.attributes.position as unknown as { array: Float32Array; needsUpdate: boolean });
+        // the head's skin, for the depth from the scalp
+        const M = this.asm.main, hv: number[] = [];
+        for (let v = 0; v < M.position.length / 3; v++) if (Math.round(M.m1[v * 4]) === KIND.skin && M.skinIndex[v * 4] === JI.Head && M.skinWeight[v * 4] > 0.6) hv.push(M.position[v * 3], M.position[v * 3 + 1], M.position[v * 3 + 2]);
+        tag('npc hair mesh');
+        const mh = yield* mhHairMeshSteps(mg3, fit, lp, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, hv.length > 300 ? strandDepth(lp, Float32Array.from(hv)) : undefined);
+        mh.name = 'hairMH';
+        this.meshes.push(mh);
+        yield; // (npc hair mesh)
+      }
+    }
     // ICT: weld onto our neck as built (?shapeneck: the shape profile, the old stitch)
     tag('neck samplers');
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
@@ -294,8 +325,9 @@ export class Character {
           tag('hair conform');
           const conf = (yield* conformHairToSteps({ position: lp, vertexCount: lp.length / 3 }, hp, rb, this.rbFit, this.asm.lift, MH_HAIR_OUT)).position; // a few mm proud: the forehead poked through the hairline
           yield; // (mh hair conform)
+          if (this.outfit.hat && !(typeof location !== 'undefined' && location.search.includes('nohatpress'))) pressUnderHat(conf, this.asm.main, JI.Head, KIND.cloth);
           tag('hair mesh');
-          hair = yield* mhHairMeshSteps(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix);
+          hair = yield* mhHairMeshSteps(mg2, fit, conf, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, strandDepth(conf, hp));
           // layered strand cards over the shell (build/shellCards.ts; ?shellcards while it's compared)
           if (typeof location !== 'undefined' && location.search.includes('shellcards')) { tag('shell cards'); const sc = yield* shellCardsSteps(hair.geometry, this.appearance, skeleton, main.bindMatrix, { hat: !!this.outfit.hat }); if (sc) this.meshes.push(sc); }
           this.asm.hairNear = null;
@@ -321,7 +353,9 @@ export class Character {
       near.visible = false;
       let useNear = false;
       const wp = new THREE.Vector3();
-      main.onBeforeRender = (renderer, _scene, camera) => {
+      const prevBR = main.onBeforeRender;
+      main.onBeforeRender = (renderer, _scene, camera, ...rest) => {
+        prevBR.call(main, renderer, _scene, camera, ...rest);
         // metres per pixel at the character: strands (~0.5 mm) hold up while a pixel covers under ~1.1 mm
         const cam = camera as THREE.PerspectiveCamera;
         if (!cam.isPerspectiveCamera) return;
@@ -890,10 +924,14 @@ function releaseAfterFirstDraw(m: THREE.Mesh) {
   m.onAfterRender = function (this: THREE.Mesh, ...args: Parameters<THREE.Mesh['onAfterRender']>) {
     prev.apply(this, args);
     m.onAfterRender = prev;
+    // bounds first, and the counts zeroed with the arrays: a count left over the empty array read undefined, and a later
+    // computeBoundingBox/Sphere or raycast (gameplay's bot frame check) got NaN (engine report). Draws read the index.
+    if (!m.geometry.index) return;
+    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
     for (const k of Object.keys(m.geometry.attributes)) {
       const at = m.geometry.attributes[k] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) (d as { array: ArrayLike<number> }).array = new Float32Array(0); }
-      else if ((at as THREE.BufferAttribute).array.length) (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0);
+      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) { (d as { array: ArrayLike<number> }).array = new Float32Array(0); (d as { count: number }).count = 0; } }
+      else if ((at as THREE.BufferAttribute).array.length) { (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0); (at as { count: number }).count = 0; }
     }
   };
 }
