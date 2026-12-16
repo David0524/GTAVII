@@ -138,7 +138,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const shown = !!ctx && getComputedStyle(ctx).display !== 'none' && +getComputedStyle(ctx).opacity > 0.05 && (ctx.textContent || '').trim().length > 0;
     const txt = ctx ? (ctx.textContent || '').replace(/\s+/g, ' ').trim() : '';
     out.context = ca ? ca.label : null; out.prompt = shown ? txt.slice(0, 60) : null;
-    if (ca && !inCar && !shown) { let ni = null; try { const n = g?.nearestInteractable?.(); ni = n ? { verb: n.verb ?? n.kind, label: n.label, worldPos: n.worldPos ?? null } : null; } catch {} const sub = !!document.querySelector('.u-sub, .u-subtitle')?.textContent?.trim(); out.issues.push({ owner: 'ui', what: `gameplay offers "${ca.label}" but no prompt is on screen (nearestInteractable ${JSON.stringify(ni)}; device ${g?.pc?.device ?? '?'}; subtitle ${sub})` }); }
+    if (ca && !inCar && !shown) { let ni = null; try { const n = g?.nearestInteractable?.(); ni = n ? { verb: n.verb ?? n.kind, label: n.label, worldPos: n.worldPos ?? null } : null; } catch {} const sub = !!document.querySelector('.u-sub, .u-subtitle')?.textContent?.trim(); out.issues.push({ recheck: 'prompt', owner: 'ui', what: `gameplay offers "${ca.label}" but no prompt is on screen (nearestInteractable ${JSON.stringify(ni)}; device ${g?.pc?.device ?? '?'}; subtitle ${sub})` }); }
     if (ca && shown && !/\b[A-Z]\b|\[[A-Z]\]|⌨|[ⒶⒷⓍⓎ]/.test(ctx.innerHTML.replace(/<[^>]+>/g, ' '))) out.issues.push({ owner: 'ui', what: `prompt "${txt.slice(0, 40)}" has no key glyph` });
     // captions
     const sub = document.querySelector('.u-sub');
@@ -154,6 +154,17 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     try { if (typeof wrapLines === 'function') { await wrapLines(); await drainLines(); await drainFails(); } } catch {}
     const s = await snap(name); const c = await checks();
     const issues = [...(c.issues ?? [])];
+    // UI (12-16, cfa47443): the prompt reads nearestInteractable()'s frame-cached answer and can lag a fresh contextAction()
+    // by a UI frame (~250 ms+ on SwiftShader); on touch an unanchored prompt hides on purpose and .tc-id-ctx carries the
+    // verb. Re-check after two frames against what the player sees; drop the issue if it was only that window.
+    for (let i = issues.length - 1; i >= 0; i--) if (issues[i].recheck === 'prompt') {
+      const still = await ev(() => new Promise((res) => { let n = 0; const tick = () => (++n >= 2 ? res(check()) : requestAnimationFrame(tick)); setTimeout(() => res(check()), 4000); requestAnimationFrame(tick);
+        function check() { const g = window.__T74.gameplay?.g; let ni = null; try { ni = g?.nearestInteractable?.() ?? null; } catch {} if (!ni) return null;
+          const touch = g?.pc?.device === 'touch'; const el = document.querySelector(touch ? '.tc-id-ctx' : '.u-ctx');
+          const shown = !!el && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim().length > 0;
+          return shown ? null : { label: ni.label, verb: ni.verb ?? ni.kind, touch }; } })).catch(() => null);
+      if (!still) issues.splice(i, 1); else { delete issues[i].recheck; issues[i].what += ` (still hidden two frames later: ${JSON.stringify(still)})`; }
+    }
     { const held = await ev(() => { const o = window.__sayOpen; return o ? { s: +(performance.now() / 1000 - o.t).toFixed(0), who: o.speaker, text: (o.text || '').slice(0, 50), id: `${o.scriptId}/${o.lineId}` } : null; }); if (held && held.s > 40) issues.push({ owner: 'engine/audio (dialogue)', what: `the same line for ${held.s} s: ${held.id} "${held.who}: ${held.text}" (say() never returned)` }); }
     if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
