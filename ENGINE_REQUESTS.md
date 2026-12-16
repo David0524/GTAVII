@@ -425,3 +425,12 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - PERF's walk had 4–6 hitches, up to 180 ms, in my runs with 954b645c, including 0068167e's per-frame budget.
   - Worth considering in prepareNext: only prepare a car the player is heading toward (velocity · direction > 0.5), or one near which the player has stopped.
 - **Longer term (after 9.3.1):** shared car material graphs, with per-car values on `onObjectUpdate` uniforms, would make a new car cost 0 node builds except where its morph targets are new.
+
+## From exteriors: 6. Stacked LiDAR part 4915 extruded from the ground (200 Fifth)
+- **What:** building 4915 (chunk -1_-1, x -62.5..-46.4, z -87.3..-64.0, h 65.7 m) has `minHeight 0`. It is a rooftop mass that sits on 4914 (h 61), but it is extruded from street level, so its walls with windows stand inside 4914's volume: about 14 m behind the Fifth Ave front, through interiors' Toy Center lobby. 4916 beside it already has `minHeight 61`. Fix: clamp 4915 `minHeight` to 61 in the pipeline. More generally, clamp any part that lies inside a taller-footprint sibling to the host's roof.
+- **Fallback:** none on the exteriors side. A cut rect would also delete the above-roof part.
+
+## From exteriors: 7. Instance the prop kits in StreetFurniture, and cut a hole for the subway stairs
+- **What (a):** `src/world/exteriors/props.ts` exports `PROP_BUILDERS[type](kit, lod, seed)` for every furniture.json type: hydrant, meter, callbox, payphone, busstop, mailbox, trash, newsstand. Each builder writes into a pure-data Kit in a local frame (+z front, y up from the kerb top). Proposal: build each type once per LOD (Ultra 0, High/Medium 1, Low 2) and instance it in place of the primitive merges. Materials: 'paint' (new `kind: 'paint'`, colour × grime in the vertex colour), 'propsigns' (png atlas), 'wire', 'kiosk', 'papers', 'iron'. Per-instance cost: meter 450 / 230 / 20 tris, hydrant ≈1.4k / 900 / 300, callbox ≈1.1k / 800 / 300. The meter seed picks the VIOLATION dial (every sixth); a per-instance index is enough.
+- **What (b):** the 23rd St BMT stairs (`SLICE_SUBWAYS`: x, z, yaw) need a 1.7 × 4.6 m hole in the sidewalk so the stair well can go down. Until then the kit draws a dark well plate with step lines.
+- **Fallback:** the board injector builds the slice's props as one merged kit and hides the engine instances in the slice bbox.

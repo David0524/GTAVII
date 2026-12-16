@@ -8,8 +8,8 @@
  * Output is one MeshArrays-like buffer per material key, so the slice costs one draw per material, not per piece.
  */
 
-export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass';
-export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass'];
+export type MatKey = 'brick' | 'brick_soot' | 'stone' | 'terracotta' | 'slate' | 'glass' | 'sash' | 'iron' | 'shopfront' | 'shopglass' | 'roof' | 'acunit' | 'awning' | 'gate' | 'streak' | 'brick_paint' | 'lettering' | 'limestone' | 'terracotta_buff' | 'limestone_smooth' | 'roadgrime' | 'roadpatch' | 'manhole' | 'clearglass' | 'kiosk' | 'papers' | 'hydrant' | 'mailbox' | 'wire' | 'walkgrime' | 'vault' | 'signs' | 'ghostad' | 'shadow' | 'spikes' | 'paint' | 'propsigns' | 'upperletters' | 'fascia' | 'neon' | 'globe';
+export const MAT_KEYS: MatKey[] = ['brick', 'brick_soot', 'stone', 'terracotta', 'slate', 'glass', 'sash', 'iron', 'shopfront', 'shopglass', 'roof', 'acunit', 'awning', 'gate', 'streak', 'brick_paint', 'lettering', 'limestone', 'terracotta_buff', 'limestone_smooth', 'roadgrime', 'roadpatch', 'manhole', 'clearglass', 'kiosk', 'papers', 'hydrant', 'mailbox', 'wire', 'walkgrime', 'vault', 'signs', 'ghostad', 'shadow', 'spikes', 'paint', 'propsigns', 'upperletters', 'fascia', 'neon', 'globe'];
 
 export interface Arrays { position: Float32Array; normal: Float32Array; uv: Float32Array; color: Float32Array; index: Uint32Array }
 
@@ -32,6 +32,8 @@ export class Kit {
   /** overrides for the next polys: an RGB vertex colour (glass: packed lit/seed, half width, blind) and a uv mapper */
   rgb: [number, number, number] | null = null;
   uvMap: ((s: number, y: number, d: number) => [number, number]) | null = null;
+  /** a paint colour multiplied by the grime factor (the 'paint' material: one draw for every painted prop colour) */
+  col: [number, number, number] | null = null;
   /** building-scale soot: a factor by local height multiplied into the grime of every non-rgb vertex (reads at 20–30 m) */
   heightGrime: ((y: number) => number) | null = null;
   f: Frame = frame(0, 0, 0, 1, 0, 0, 1);
@@ -49,7 +51,7 @@ export class Kit {
       const p = this.w(s, y, d); b.p.push(...p); b.n.push(...nw);
       // uv in metres: walls facing out (s, y); side faces (d, y); top/bottom (s, d)
       if (this.uvMap) b.uv.push(...this.uvMap(s, y, d)); else if (ay > 0.7) b.uv.push(s, d); else if (as > 0.7) b.uv.push(d, y); else b.uv.push(s, y);
-      if (this.rgb) b.c.push(...this.rgb); else { const g = (typeof grime === 'number' ? grime : grime[k]) * (this.heightGrime ? this.heightGrime(y) : 1); b.c.push(g, g, g); }
+      if (this.rgb) b.c.push(...this.rgb); else { const g = (typeof grime === 'number' ? grime : grime[k]) * (this.heightGrime ? this.heightGrime(y) : 1); const c = this.col ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
     });
     for (let k = 1; k + 1 < pts.length; k++) b.idx.push(v0, v0 + k, v0 + k + 1);
   }
@@ -98,6 +100,51 @@ export class Kit {
       const l = Math.hypot(...n); if (l < 1e-9) continue; n = [n[0] / l, n[1] / l, n[2] / l];
       this.poly(m, q, n);
     }
+  }
+  /** Vertical cylinder (or frustum r0→r1) in the face frame, centre (s, d), y0..y1; caps optional. uv: (angle·r, y). */
+  cyl(m: MatKey, cs: number, cd: number, y0: number, y1: number, r0: number, r1 = r0, seg = 12, caps: [boolean, boolean] = [false, true]) {
+    const ring = (y: number, r: number) => Array.from({ length: seg + 1 }, (_, i) => { const a = (i / seg) * Math.PI * 2; return [cs + Math.cos(a) * r, y, cd + Math.sin(a) * r] as V3; });
+    const A = ring(y0, r0), B = ring(y1, r1);
+    // walls: normal from geometry (strip), outward with this winding
+    this.strip(m, A, B, true);
+    if (caps[1]) this.poly(m, B.slice(0, seg).reverse(), [0, 1, 0]);
+    if (caps[0]) this.poly(m, A.slice(0, seg), [0, -1, 0]);
+  }
+  /** Surface of revolution with SMOOTH normals (cast iron and turned metal: hydrants, meter posts, lamp globes, nozzles).
+   *  `o` the axis origin in local coords, `ax` the unit axis (local), `prof` [radius, distance along the axis] from the
+   *  base; consecutive equal-t entries make a flat shoulder. Caps close the ends when their radius > 0. uv: (angle·r, t). */
+  lathe(m: MatKey, o: V3, ax: V3, prof: [number, number][], seg = 16, caps: [boolean, boolean] = [false, true]) {
+    const ref: V3 = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const cr = (x: V3, y: V3): V3 => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+    let p = cr(ax, ref); const lp = Math.hypot(...p); p = [p[0] / lp, p[1] / lp, p[2] / lp]; const q = cr(ax, p);
+    const b = this.buf(m);
+    const at = (r: number, t: number, a: number): V3 => { const c = Math.cos(a) * r, s = Math.sin(a) * r; return [o[0] + ax[0] * t + p[0] * c + q[0] * s, o[1] + ax[1] * t + p[1] * c + q[1] * s, o[2] + ax[2] * t + p[2] * c + q[2] * s]; };
+    const push = (lp3: V3, ln: V3, u: number, v: number, y: number) => {
+      b.p.push(...this.w(lp3[0], lp3[1], lp3[2])); const nw = this.wd(ln[0], ln[1], ln[2]); b.n.push(...nw); b.uv.push(u, v);
+      if (this.rgb) b.c.push(...this.rgb); else { const g = this.grime * (this.heightGrime ? this.heightGrime(y) : 1), c = this.col ?? [1, 1, 1]; b.c.push(c[0] * g, c[1] * g, c[2] * g); }
+    };
+    for (let k = 0; k + 1 < prof.length; k++) {
+      const [r0, t0] = prof[k], [r1, t1] = prof[k + 1];
+      if (r0 < 1e-5 && r1 < 1e-5) continue;
+      // the section's normal in (radial, axial): perpendicular to the profile segment, pointing out
+      const dr = r1 - r0, dt = t1 - t0, L = Math.hypot(dr, dt); if (L < 1e-6) continue;
+      const nr = dt / L, nt = -dr / L;
+      const v0 = b.vc;
+      for (let i = 0; i <= seg; i++) {
+        const a = (i / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+        const n: V3 = [ax[0] * nt + (p[0] * c + q[0] * s) * nr, ax[1] * nt + (p[1] * c + q[1] * s) * nr, ax[2] * nt + (p[2] * c + q[2] * s) * nr];
+        const A = at(r0, t0, a), B = at(r1, t1, a);
+        push(A, n, a * Math.max(r0, 0.02), t0, A[1]); push(B, n, a * Math.max(r1, 0.02), t1, B[1]);
+      }
+      for (let i = 0; i < seg; i++) { const a0 = v0 + i * 2, a1 = a0 + 2; b.idx.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
+    }
+    const cap = (r: number, t: number, sgn: number) => {
+      if (r < 1e-5) return; const v0 = b.vc, n: V3 = [ax[0] * sgn, ax[1] * sgn, ax[2] * sgn];
+      for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2, P = at(r, t, a); push(P, n, Math.cos(a) * r, Math.sin(a) * r, P[1]); }
+      for (let i = 1; i + 1 < seg; i++) { if (sgn > 0) b.idx.push(v0, v0 + i, v0 + i + 1); else b.idx.push(v0, v0 + i + 1, v0 + i); }
+    };
+    if (caps[0]) cap(prof[0][0], prof[0][1], -1);
+    if (caps[1]) cap(prof[prof.length - 1][0], prof[prof.length - 1][1], 1);
   }
   /** Polygons in WORLD space (roofs that span faces): pts are world [x, y, z], normal world. */
   worldPoly(m: MatKey, pts: V3[], n: V3) {

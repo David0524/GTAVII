@@ -1,5 +1,6 @@
 /** Exteriors board cameras (world metres; y is height above the ground: boards pass camrel=1). */
-export interface Board { title: string; building: string; from: number[]; to: number[]; times: string[]; extra?: Record<string, string>; ref?: string; refCaption?: string; weather?: Record<string, string>; /** other hero groups in view, installed too */ alsoInstall?: string[] }
+export interface Board { title: string; building: string; from: number[]; to: number[]; times: string[]; extra?: Record<string, string>; ref?: string; refCaption?: string; weather?: Record<string, string>; /** other hero groups in view, installed too */ alsoInstall?: string[];
+  /** clear glass over interiors' units (only meaningful in a build that has interiors' slice units) */ clearGlass?: boolean }
 export const BOARDS: Record<string, Board> = {
   /** Board 1: the Western Union Building (186 Fifth Ave, SW corner of 5th & 23rd) from across 23rd St, street level. */
   wu_facade: {
@@ -32,8 +33,35 @@ export const BOARDS: Record<string, Board> = {
    *  (Fifth Ave roadway near 25th St), so the 2 m prow faces the camera and both fronts recede. */
   flatiron_wedge: {
     title: 'Exteriors board 2b: Flatiron, the canonical wedge from Fifth Ave at 25th St, Madison Square Park on the left. LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [-13, 1.7, -190], to: [0, 34, -12], alsoInstall: ['wu186', 'f200'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    building: 'flatiron', from: [-13, 1.7, -190], to: [0, 34, -12], alsoInstall: ['wu186', 'f200', 'b1107'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' },
     ref: 'references/img/documerica_554293.jpg', refCaption: 'PD reference: DOCUMERICA 554293, Aug 1973 (NARA). Not this building',
+  },
+  /** Board 1c (with interiors): the telegraph office through the Fifth Ave door bay, clear glass. Shoot it from a build
+   *  that has interiors' slice units (their branch merged locally); on this branch alone the glass shows an empty shell. */
+  wu_telegraph: {
+    title: 'Board 1c: 186 Fifth, the telegraph office through the Fifth Ave front (with interiors). LOW | HIGH | ULTRA',
+    building: 'wu186', from: [-23.5, 1.6, -25.5], to: [-33.5, 2.6, -13.5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
+  },
+  /** Board 4: the prow plaza at 23rd & Fifth/Broadway: the BMT-stairs newsstand kiosk, hydrant, wire basket, road and kerb. */
+  prow_plaza: {
+    title: 'Board 4: the Flatiron prow plaza at 23rd St: newsstand kiosk, street props, road dressing. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [-14, 1.6, -27], to: [-6, 1.2, -16], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
+  /** Board 2c: the Flatiron from the Worth Square island (~120 m, between 24th and 25th), the judging distance for its
+   *  far detail (rustication, courses, cornice shadow line, reveals, the limestone/terracotta break). */
+  flatiron_worth: {
+    title: 'Board 2c: Flatiron from the Worth Square island (~120 m). LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [-16, 1.7, -135], to: [2, 40, -5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200', 'b1107'],
+  },
+  /** Board 5 (lived-in block, item 1): the street-furniture kit at 23rd & Broadway: the BMT stair railing and globes,
+   *  the payphone, the parking-meter row, the alarm pedestal; turned metal and chipped street paint. */
+  street_kit: {
+    title: 'Board 5: street furniture at 23rd St & Broadway: subway stair, payphone, meters, alarm box. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [33.5, 1.6, -38.5], to: [44, 0.9, -45.5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
 };
