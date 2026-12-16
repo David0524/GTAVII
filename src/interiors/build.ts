@@ -77,7 +77,7 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
   const box: [number, number, number, number, number, number] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   for (const c of cells) for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], c.box[a]); box[a + 3] = Math.max(box[a + 3], c.box[a + 3]); }
   const defer = req.quality === 'ultra' && !!req.deferLightmap;
-  const bst = bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts });
+  const bst = bake(cells, k.lights, k.portals, { quality: defer ? 'high' : req.quality, occluders: k.occluders, bounds: box, contacts: k.contacts.concat(k.modelBoxes) });
   // Ultra: the lightmap atlas replaces the vertex bake on every planar quad (cylinders and corners keep their vertex light)
   const lightmap = req.quality === 'ultra' && !defer ? bakeLightmap(cells, bst) : null;
   if (defer) {
@@ -85,9 +85,9 @@ export function buildInterior(req: BuildRequest): BuiltInterior {
     // which are transferred with the first result; every Ultra mesh is sent with uv2 = -1 (vertex light) until it lands
     const prox = cells.map((c) => ({ ...c, glass: null, sun: undefined, irradiance: undefined, opaque: { charts: c.opaque?.charts, position: { length: c.opaque?.position.length ?? 0 } } as unknown as MeshArrays }));
     for (const c of cells) if (c.opaque) c.opaque.uv2 = new Float32Array((c.opaque.position.length / 3) * 2).fill(-1);
-    const lights = k.lights.slice(), portals = k.portals.slice(), occluders = k.occluders, contacts = k.contacts, fills = bst.fills;
+    const lights = k.lights.slice(), portals = k.portals.slice(), occluders = k.occluders, contacts = k.contacts.concat(k.modelBoxes), fills = bst.fills, tints = bst.tints;
     deferred = (function* () {
-      const st = bake(prox, lights, portals, { quality: 'ultra', occluders, bounds: box, contacts, meshes: false, fills });
+      const st = bake(prox, lights, portals, { quality: 'ultra', occluders, bounds: box, contacts, meshes: false, fills, tints });
       yield;
       const lm = yield* lightmapSteps(prox, st);
       return lm ? { lightmap: lm, uv2: prox.map((p) => p.opaque.uv2 ?? null) } : null;

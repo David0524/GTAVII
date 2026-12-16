@@ -14,13 +14,14 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, If, clamp, dot, float, floor, max, mix, normalWorld, positionWorld, smoothstep, sqrt, step, textureLoad, uniform, vec2, vec3, ivec2, normalize } from 'three/tsl';
-import { LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
+import { INCANDESCENT_GAIN, INCANDESCENT_RANGE, LAMP_RANGE, LAMP_ROW, LAMP_SLOTS, type LampGrid } from '../world/lampField';
 
 /** colours (linear), the 1974 mix: mercury vapour (blue-green white) on most streets, sodium on converted avenues */
 // Mercury is pre-cooled against the warm night grade and warm pavement: (0.66, 0.9, 0.84) measured B/R 0.76, G/R 0.90 on
 // the ground (cream, not mercury). This keeps the same luminance (0.84) and reads blue-green white after the grade.
 export const MERCURY_RGB = new THREE.Color(0.49, 0.93, 0.98);
 export const SODIUM_RGB = new THREE.Color(1.0, 0.56, 0.2);
+export const INCANDESCENT_RGB = new THREE.Color(1.0, 0.72, 0.42);
 
 export const lampUniforms = {
   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
@@ -63,13 +64,14 @@ export function lampIrradiance(normal: N = normalWorld): N {
       const a: N = textureLoad(lamps, ivec2(col.mul(2), row)), b: N = textureLoad(lamps, ivec2(col.mul(2).add(1), row));
       const L: N = a.xyz.sub(P), d2: N = max(dot(L, L), 0.3), d: N = sqrt(d2), l: N = L.div(d);
       const cosT: N = max(l.y, 0);                                  // from the nadir; 0 at and above the head
-      const D: N = float(0.05).add(cosT.mul(cosT).mul(0.95)).mul(smoothstep(-0.08, 0.3, l.y)); // soft cut-off at the housing
+      const inc: N = step(1.5, a.w); // kind 2: incandescent park globe, a dim warm all-round glow (vegetation 3)
+      const D: N = mix(float(0.05).add(cosT.mul(cosT).mul(0.95)).mul(smoothstep(-0.08, 0.3, l.y)), float(0.5).add(cosT.mul(cosT).mul(0.5)).mul(INCANDESCENT_GAIN), inc); // soft cut-off at the housing
       const hd: N = normalize(P.xz.sub(a.xz).add(vec2(1e-4, 0)));  // horizontal, lamp → fragment
       const A: N = float(1).add(dot(hd, b.xy).mul(0.6).mul(float(1).sub(cosT)));
-      const r: N = d.div(LAMP_RANGE), r4: N = r.mul(r).mul(r).mul(r), W: N = clamp(float(1).sub(r4), 0, 1);
+      const r: N = d.div(mix(float(LAMP_RANGE), float(INCANDESCENT_RANGE), inc)), r4: N = r.mul(r).mul(r).mul(r), W: N = clamp(float(1).sub(r4), 0, 1);
       const ndl: N = max(dot(normal, l), 0);
       const jit: N = b.z.mul(0.35), on: N = smoothstep(jit, jit.add(0.08), lampUniforms.on);
-      const tint: N = mix(vec3(MERCURY_RGB.r, MERCURY_RGB.g, MERCURY_RGB.b), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), a.w);
+      const tint: N = mix(mix(vec3(MERCURY_RGB.r, MERCURY_RGB.g, MERCURY_RGB.b), vec3(SODIUM_RGB.r, SODIUM_RGB.g, SODIUM_RGB.b), clamp(a.w, 0, 1)), vec3(INCANDESCENT_RGB.r, INCANDESCENT_RGB.g, INCANDESCENT_RGB.b), inc);
       // a lamp that holds a real spot (lampSpots.ts) is faded out of the field by as much as its spot is faded in
       const eq = (e: N): N => float(1).sub((step as N)(0.5, e.sub(id).abs()));
       const keep: N = float(1).sub(dot(lampUniforms.exclFade[0], eq(lampUniforms.exclId[0]))).sub(dot(lampUniforms.exclFade[1], eq(lampUniforms.exclId[1])));

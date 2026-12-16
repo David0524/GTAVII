@@ -172,7 +172,7 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
       const BAND = 0.044;
       // worn low: the band just above the brows and the visor over the eyes (2.8 cm up it sat high, and the crown had to
       // stretch to clear the skull: a tall drum)
-      const cc: V3 = [c[0], c[1] - 0.014 * s, c[2]];
+      const cc: V3 = [c[0], c[1] - 0.004 * s, c[2]]; // (1.4 cm lower hid the eyes of a low-browed face under the visor at eye level)
       lathe(mb, cc, rx, rz, [[1.0, -0.003], [1.0, BAND]], seg, mohair, J, tilt);
       // the crown: out ~10% over 3 cm, a soft welt, then a flat top (stretched to clear a tall skull by 12 mm)
       // (stretched above the band only, to clear a tall skull by 12 mm; and tipped with the band: the band's top edge sits
@@ -235,7 +235,7 @@ function glasses(ctx: AccCtx, mb: MeshBuilder) {
   }
   const zf = Math.max(Math.max(ff.eyeL[2], ff.eyeR[2]) + 0.016 * s, sh ? sh.browZ + 0.007 : skinZ + 0.009);
   const depth = thickDepth(g.kind);
-  const seg = ctx.lod === 0 ? 20 : 12;
+  const seg = ctx.lod === 0 ? 40 : ctx.lod === 1 ? 32 : 16; // (12 at LOD 1 read as 12-sided rims: oversight on board 133)
   const sj = [J, 0, 0, 0], sw = [1, 0, 0, 0];
   for (const eye of [ff.eyeL, ff.eyeR]) {
     const cx = eye[0] + Math.sign(eye[0]) * 0.002, cy = eye[1] + 0.001; // lenses centred a touch above the pupil (they rode low)

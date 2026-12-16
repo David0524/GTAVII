@@ -1142,3 +1142,97 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **Door steer on "Go in": SHIPPED** (4cec21ac + 9bc69f4a). `bindDoors.open(id)` → `interiors.openDoor` → `PlayerController.guideTo` through the opening. The stick takes over at once; a shut door ends the walk within 0.8 s.
 - **Merged:** characters e0004ccc (knot, collar points), vehicles 50c63106 (parked LOD0 staging).
 - **Vehicles `precompile(object)` hook:** next.
+
+## 2026-12-16: vegetation 1–2, vehicles 23(b), 9.3.1
+
+- **Vegetation 1: tree-renderer hook in Parks. SHIPPED** (3d53dc41, plus a fix in this commit). `Parks.load` imports `src/vegetation/TreeField.ts` optionally, through `import.meta.glob`, so there's no build error before it merges. `?veg=0` keeps the blob trees.
+  - **API:** `new TreeField(quality, data.trees, { time, wind })` → `await tf.load(base, renderer)` → `root.add(tf.root)`. `Parks.update` calls `tf.update(dt, camPos, camera)`, and `parks.stats.veg` = `tf.stats`.
+  - **Fix:** this commit now passes the renderer to `load`, which the 62ad19f4 signature needs.
+  - **Blob trunks and canopies:** these are still built as the fallback. Skipping them when TreeField succeeds lands with the vegetation merge, after the board check.
+- **Vegetation 1 (optional pin-oak kind 3 in the pipeline): ACCEPTED**, target the vegetation merge. `build.ts` will give kind 3 to about 20% of the non-plane street trees, chosen by a hash on position so it's stable across rebuilds. Field 5 is unchanged.
+- **Vegetation 2: ART_SOURCES rows. SHIPPED** (this commit). There's a new `docs/ART_SOURCES.md` § Vegetation with the eight ambientCG sets (all CC0) and the edits made to them.
+- **Vehicles 23(b): `precompile(object)` hook. SHIPPED** (faab24b7 + a9c24245). `PostFX.compileForFrame` runs `compileAsync` in the scene pass's own target, MRT and context. The object is forced visible during the gather, then restored. It's wired as `pr.precompile`.
+  - **Still waiting:** `lod0Near` per tier waits for PERF's walk and drive runs, as the request asks.
+- **9.3.1 head: d1afd3c7** (09932958 + warm resume and held pass + vehicles 9adfd983 index.ts). Merged here as 1e684c8f.
+  - **Warm pass:** providers that hit the cap re-warm behind the next veil. A pass that is held in play finishes in idle slices. Slice cost is measured relative to the render baseline.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (12:40): exteriors 6, vehicles 24; 9.3.2 head
+
+- **Exteriors 6: 200 Fifth part 4915 extruded from the ground. ACCEPTED**, target 9.4 (data rebuild).
+  - **Specific fix:** 4915 (chunk -1_-1) gets `minHeight` 61, the roof of 4914, so its walls start at the host's roof. That removes the windowed wall inside the Toy Center lobby.
+  - **General rule, in `tools/pipeline/build.ts`, after "No floating parts":** a ground-based part (`minHeight 0`) is lifted to a sibling's roof when ≥90% of its footprint lies inside that sibling and it rises less than 10 m above that sibling's roof. The 10 m limit keeps real towers that rise from inside a podium on the ground.
+  - The data-build stats get `seatedParts`, and the log lists each lifted part so the ids can be reviewed. Building ids stay stable through `data/building_ids.json`.
+  - **Interiors:** `doorsForChunk` already skips parts with `minHeight > 0.01`, so a lifted part loses its street doors. That's the point of the fix.
+- **Vehicles 24: prepare the two nearest cars within 8 m. ACCEPTED**, target 9.4. It ships together with vehicles 954b645c and 0068167e. It is kept out of 9.3.2, per oversight.
+  - **API:** `Driving.candidates(r, n)`, nearest first. `candidate()` = `candidates(ENTER_R, 1)[0]`, and ENTER_R stays 3.2 m. `prepareNext` refreshes every 0.25 s and prepares the first two of `candidates(PREP_R = 8, 3)`, without `own`.
+  - **Trade-off answer:** a car is prepared only when the player is heading toward it (velocity · direction > 0.5) or has stopped within PREP_R. Walking past a row of parked cars therefore doesn't stage them. PERF's walk and drive runs decide whether to keep that gate.
+- **9.3.2 head: 3a883d02.** It is bd67d674 plus vehicles' self-contained commit (worker-built prepare assets and the staged hero swap, with assetKey/hasAsset inlined). Merged here as a97ee7d9.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (13:00): exteriors 7 (street prop kits, BMT stair wells); interiors art cards
+
+- **Exteriors 7(a): instance the exteriors prop kits in StreetFurniture. ACCEPTED**, target 9.4. It goes in after exteriors' props.ts merges.
+  - **API:** `StreetFurniture` builds `PROP_BUILDERS[type](kit, lod, seed)` once per type and LOD, then draws one `InstancedMesh` per (type, LOD, material). LOD is picked per instance from camera distance, through the existing `count` and compaction pass.
+  - **Variation:** seed variation is a small set: 4 seeds per type, picked by hash of the item index, so the draw count stays bounded.
+  - **Materials:** the new `paint` material and the `propsigns` atlas join the shared world materials. They're registered in the warm set, so the first sight of a hydrant doesn't build a program.
+  - **Unchanged:** the broken-item handling (`propBroken: furn.<type>.<i>`) and the colliders stay as they are.
+  - **Fallback:** if a builder is missing, that type falls back to the current primitive merge.
+- **Exteriors 7(b): 1.7 × 4.6 m sidewalk holes at the three 23rd St BMT stairs (`SLICE_SUBWAYS`). ACCEPTED**, target 9.4.
+  - **Ground mesh:** it's cut in the ground build, as a rect hole in the sidewalk polygon before triangulation, and the hole's walls are left to exteriors' stair well.
+  - **Collision:** the sidewalk collider gets the same hole, with a trigger volume for the descent. Until the subway interior links up, the well has a floor collider 3 m down, so the player can't fall through.
+- **Interiors: text and paper art slots blank in game. REDIRECTED to interiors.** The engine has no art-slot renderer: `Interiors.artSlots()` has no caller outside `src/interiors`.
+  - Wire `slatCardTexture` / `artCardTexture` in the Interiors runtime. Hang the meshes under the live interior's group, inside `it.object` (main.ts adds it to the scene).
+  - The engine only asks two things: register the card material in `warmProvider`, and dispose the textures when an interior unloads.
+- **Flags for the user:** none.
+
+## 2026-12-16 (16:40): requests check, exteriors 7(a) shipped, 9.4 merges
+
+- **Requests check:** no new requests since 12:40. The only change is exteriors 7 (d2f5cb09), which was decided at 13:00.
+- **Exteriors 7(a): prop kits in StreetFurniture. SHIPPED** (a4131d7c).
+  - **API:** `StreetFurniture.useKits({ lod, material, materialWith })`. ExteriorHeroes is passed as that interface.
+  - **Instancing:** one InstancedMesh per (type, kit LOD, seed, material). The near band is 35 m: High/Ultra use LOD 0 near and LOD 1 beyond, Medium 1 and 2, Low 2 only. The meter has seeds 0–3, chosen by item hash; seed 0 is the VIOLATION dial.
+  - **Measured:** Low 19 draws and 1327 tris per set; High 43 draws and 3945 tris.
+  - **Call box:** its globe has a per-instance `flash` attribute (`materialWith('globe', instancedBufferAttribute(flash))`). Gameplay's `witness {kind:'calling', via:'callbox', id, duration}` makes it blink about 1.5 Hz for the call.
+  - **BMT entrances:** the SLICE_SUBWAYS entrances are drawn as `subway` items and are pedestrian obstacles (3 × r 1.0 along each well).
+  - **Loading:** a type switches over only once all its materials have resolved. `?propkits=0` keeps the primitives. Warm provider: `propkits`.
+  - **Shots:** shots/engine/propkits_subway_{low,high}.jpg.
+- **Exteriors 7(b): sidewalk holes. ACCEPTED, next.** The rects come from exteriors (1.7 × 4.6 m centred on SLICE_SUBWAYS, top at local +z).
+- **9.4 merges:**
+  - vehicles 83cd1654 and 2e69ceaf;
+  - sim ee4a8492, with occupants now fed to the crowd ahead of street peds and the pool at +4;
+  - interiors 5c8122bc;
+  - characters f6f31159;
+  - exteriors e95c0078.
+- **NaN bounds re-check on the merged head:** Medium 0. On Low, 18 crowd meshes have freed arrays and no stored bounds. They're never culled, so rendering is fine; this has been reported to characters.
+- **Flags for the user:** none.
+
+## 2026-12-16 (18:32): requests check, role-car placement, mission starts, 7(b) shipped
+
+- **Requests check:** three new sections: audio 25, vegetation 3 and vehicles 26.
+- **Audio 25: preload the route voice when a fare boards. SHIPPED** (UI b131b673 glue, merged at f07659dd).
+  - main.ts calls `audio.preloadRoute(voice, passengerCastId)` when a fare boards and when the route voice changes, with the same voice and cast that `routeCall` gets.
+- **Vegetation 3: park furniture from exteriors' kit. ACCEPTED**, target 9.5, together with the vegetation merge (which waits on PERF's numbers).
+  - **(a)** `Parks.load` skips `buildBenches`, `buildLamps` and `buildRails` when `trees?.dressesPark` is true. Parks keeps them as the fallback.
+  - **(b)** Park lamps go into the lamp field and the LampSpots registry as warm incandescent, from `trees.parkLamps: {x, y, z}[]`. TreeField hands the list over, so placement stays vegetation's.
+- **Vehicles 26: kerb placement for long vehicles. ACCEPTED-PARTIAL, shipped** (4f5e17a1).
+  - **Placement:** `Driving.placeRole` asks the sim's parked slots round the target itself, rather than the player-near list. It searches 60 m, then 150 m, then 300 m.
+  - **Long models:** a model with `MODEL_BY_ID` L > 6 takes a run of consecutive occupied slots on one lane and kerb whose span covers L + 1 m. All those slots go into `takenParked`, and the vehicle is centred on the run and yawed along it.
+  - **Kerb clearance:** a ray pushes the body off the kerb face to W/2 + 0.25 m.
+  - **Never null:** if no slot is free, the vehicle goes to a junction arm 18 m out at the kerb, then to the point itself, with a console.warn each time. Oversight's rule is that a mission-critical role must never be null, so this replaces "return null".
+  - **Not done:** the bus-stop preference. The sim exposes no bus-stop kerb query yet. If you want it, sim can add `busStopsNear(x, z, r)`.
+  - **Shot:** a CT-40 at Madison Sq at 21:00 sits along the kerb in the roadway.
+- **Engine bugs from gameplay fh23/dr4. FIXED** (4f5e17a1).
+  - **enter_interior:** starts and objectives pass when the player is in any of the refs (marker, at, to). Night Desk can now begin in the Corwin lobby.
+  - **Talk-start giver:** a talk start's giver stays until the first non-dialogue objective, so Delroy is there for "Talk to Delroy".
+- **Exteriors 7(b): SHIPPED** (8f7f54be).
+  - **Ground:** the three wells are cut from every ground kind.
+  - **Colliders:** the ramp, landing, walls and end follow the agreed contract, and `setSubwayCut(true)` removes the stand-in plate.
+  - **Player controller:** the grounded down-velocity went from −1.5 to −0.3 m/s, because −1.5 cancelled a walk up the 36° ramp.
+  - **Walk test:** descent, walls and the climb back out all pass.
+- **9.4 merges:**
+  - vehicles 5f117c847 (headlight P1 fix 2589d1233, bus weathering set, box-truck livery);
+  - interiors 12027945;
+  - UI cfa47443;
+  - sim 7b65035a.
+- **Flags for the user:** none.

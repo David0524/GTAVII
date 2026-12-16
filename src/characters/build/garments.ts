@@ -124,8 +124,14 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   const drape = ctx.lod <= 2 ? (() => {
     // at LOD 0 the shoulder caps (upper arm, armS < 0.45) are draped too: on the 7k body the sleeve head followed the deltoid
     // and the doctor's, guard's and bellhop's shoulders bulged like padded armour (oversight on board 116; ?shoulderdrape0)
-    const armCap = (k: number) => ctx.lod === 0 && SHOULDER_DRAPE && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] < 0.45;
-    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck || armCap(k), ctx.lod === 0 ? DRAPE_IT0 : 12, (k) => F.part[k] === PART.neck);
+    // (LOD 1 drapes as LOD 0 does now that it is cut from the same body LOD: on it the finer body printed its muscles through)
+    const fineDrape = ctx.lod === 0 || (ctx.lod === 1 && !OLD_CLOTH_LOD);
+    const armCap = (k: number) => fineDrape && SHOULDER_DRAPE && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] < 0.45;
+    // and the rest of the sleeve, down to just above the wrist (pinned there so cuffs still cut cleanly): sleeves followed the
+    // biceps and forearm muscles at near range (oversight on board 135; ?armdrape0)
+    const isArmK = (k: number) => F.part[k] === PART.armL || F.part[k] === PART.armR;
+    const armRest = (k: number) => fineDrape && ARM_DRAPE && isArmK(k) && F.armS[k] >= 0.45 && F.armS[k] < 0.9;
+    const sm = taubin(P, F.tris('body', garmentBodyLod(ctx.lod)), (k) => F.part[k] === PART.torso || F.part[k] === PART.neck || armCap(k) || armRest(k), fineDrape ? DRAPE_IT0 : 12, (k) => F.part[k] === PART.neck || (ARM_DRAPE && isArmK(k) && F.armS[k] >= 0.86));
     const Nb = F.normals.get('body')!;
     for (const [k, q] of sm) {
       const d = (q[0] - P[k * 3]) * Nb[k * 3] + (q[1] - P[k * 3 + 1]) * Nb[k * 3 + 1] + (q[2] - P[k * 3 + 2]) * Nb[k * 3 + 2];
@@ -134,9 +140,9 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
       // (the male chest is fixed in the body base; shaving everywhere left dimples). At LOD 0 the full-resolution body's
       // nipples and pectoral edges printed through a shirt (the guard, the nurse: oversight's LOD 0 occupants), so there the
       // front of the chest may be shaved by up to CHEST_SHAVE: cloth spans them; the skin under it is culled
-      const front = ctx.lod === 0 && F.part[k] === PART.torso && Math.abs(F.az[k]) < 1.1 && P[k * 3 + 1] > y.waist + 0.08 && P[k * 3 + 1] < y.chest + 0.08;
+      const front = fineDrape && F.part[k] === PART.torso && Math.abs(F.az[k]) < 1.1 && P[k * 3 + 1] > y.waist + 0.08 && P[k * 3 + 1] < y.chest + 0.08;
       // shoulder caps (LOD 0) may also come in: the drape only ever moved cloth out, which keeps a convex deltoid (padded armour)
-      const out = front ? Math.max(-CHEST_SHAVE, d) : armCap(k) ? Math.max(-SHOULDER_SHAVE, d) : Math.max(0, d);
+      const out = front ? Math.max(-CHEST_SHAVE, d) : armCap(k) ? Math.max(-SHOULDER_SHAVE, d) : armRest(k) ? Math.max(-0.006, d) : Math.max(0, d);
       if (DRAPE_DBG) { DRAPE_DBG.n++; if (front) { DRAPE_DBG.f++; DRAPE_DBG.minD = Math.min(DRAPE_DBG.minD, d); } }
       sm.set(k, [P[k * 3] + Nb[k * 3] * out, P[k * 3 + 1] + Nb[k * 3 + 1] * out, P[k * 3 + 2] + Nb[k * 3 + 2] * out]);
     }
@@ -692,6 +698,7 @@ const DRAPE_IT0 = typeof location !== 'undefined' && location.search.includes('d
 const DRAPE_DBG = typeof location !== 'undefined' && location.search.includes('drapedbg') ? { n: 0, f: 0, minD: 0 } : null;
 /** ?shouldershave= mm: how far the LOD 0 drape may bring the shoulder caps in */
 const SHOULDER_SHAVE = (typeof location !== 'undefined' && location.search.includes('shouldershave=') ? +new URLSearchParams(location.search).get('shouldershave')! : 12) / 1000;
+const ARM_DRAPE = !(typeof location !== 'undefined' && location.search.includes('armdrape0'));
 const SHOULDER_DRAPE = !(typeof location !== 'undefined' && location.search.includes('shoulderdrape0'));
 const WAISTBAND = !(typeof location !== 'undefined' && location.search.includes('nowaistband'));
 const DRESS_SKIRT_TOP = (typeof location !== 'undefined' && location.search.includes('dresstop=') ? +new URLSearchParams(location.search).get('dresstop')! : 6) / 100;
@@ -812,7 +819,8 @@ const LOOP_CAP_OFF = typeof location !== 'undefined' && location.search.includes
 /** Which body LOD a character LOD cuts its garments from. LOD 0 took the 15k body (1), whose chest detail (nipples, pectoral
  *  edges) printed through every shirt; the 7k body (2) keeps the silhouette and drops that relief (?glod0= to compare) */
 const GLOD0 = typeof location !== 'undefined' && location.search.includes('glod0=') ? +new URLSearchParams(location.search).get('glod0')! : 2;
-export function garmentBodyLod(lod: number) { return lod === 0 ? GLOD0 : Math.min(4, lod + 2); }
+export function garmentBodyLod(lod: number) { return lod === 0 ? GLOD0 : lod === 1 && !OLD_CLOTH_LOD ? 2 : Math.min(4, lod + 2); } // (LOD 1 on the body's LOD 3 read as crumpled, faceted shells in the near ring: oversight on board 135; ?oldclothlod)
+const OLD_CLOTH_LOD = typeof location !== 'undefined' && location.search.includes('oldclothlod');
 
 /** Emits one clipped piece into the builder; returns the fields used for hiding body skin. */
 export function emitPiece(ctx: GarmentCtx, mb: MeshBuilder, p: PieceSpec) {

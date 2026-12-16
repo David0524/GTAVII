@@ -17,12 +17,12 @@ import { CameraDirector } from './camera/CameraDirector';
 import { DebugHud, FrameStats } from './engine/debug/DebugHud';
 import { unproject } from './shared/geo';
 import { SIDEWALK_H } from './world/meshBuilder';
-import { loadTerrain, heightAt } from './shared/terrain';
+import { loadTerrain, heightAt, CURB_HEIGHT } from './shared/terrain';
 import { Input, type ButtonAction } from './input/Input';
 import { loadReport } from './engine/debug/LoadReport';
 import { AdaptiveResolution } from './engine/AdaptiveResolution';
 import { Parks } from './world/Parks';
-import { StreetFurniture } from './world/StreetFurniture';
+import { StreetFurniture, subwayStairBoxes } from './world/StreetFurniture';
 import { SignalHeads } from './world/SignalHeads';
 import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './engine/GameplayGlue';
 import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
@@ -30,11 +30,13 @@ import { followStep } from './engine/companionFollow';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
@@ -50,12 +52,12 @@ import { createCutsceneTrafficHold } from './engine/CutsceneTrafficHold';
 import { applyHit, applyCover, type GameplayCover } from './characters/gameplayHooks';
 import { createAudio } from './engine/AudioGlue';
 import { createInteriors, type Interiors } from './interiors';
-import { Driving } from './engine/Driving';
+import { Driving, parkedId } from './engine/Driving';
 import { createMissions } from './engine/MissionGlue';
 import { gameplayTouch } from './ui/touch/adapters';
 import type { MissionRuntime } from './mission/MissionRuntime';
 import { GpuPasses } from './engine/debug/GpuPasses';
-import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted } from './render/warmup';
+import { warmClasses, warmProviders, registerWarmup, lateWarmProviders, warmPassStarted, ShadowWarmer, setShadowWarmer, queueShadowWarm } from './render/warmup';
 import { Bench, type BenchCase } from './engine/debug/Bench';
 import { FrameProfile } from './engine/debug/FrameProfile';
 import { AutoQuality, ladder, rememberedLevel, ULTRA_RUNGS } from './engine/AutoQuality';
@@ -70,7 +72,7 @@ import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
 import { buildStreetLights, placeStreetLights, setStreetLightsOn } from './world/StreetLights';
-import { buildLampGrid } from './world/lampField';
+import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { applyLampLight, setLampGrid, lampUniforms } from './render/lampLight';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
@@ -133,6 +135,9 @@ async function main() {
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
+  // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
+  const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null);
+  setShadowWarmer(shadowWarm);
   if (params.has('ao')) facadeUniforms.aoStrength.value = Number(params.get('ao'));
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
@@ -179,9 +184,13 @@ async function main() {
   const streetLights = buildStreetLights(streets);
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
   physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
+  physics.addStatic(subwayStairBoxes()); // exteriors 7(b): the BMT stair flights in the cut wells
   scene.add(streetLights);
   // the lamp field: world materials sum the four nearest lamps per fragment (streetlight pass; replaces the disc pools)
-  setLampGrid(buildLampGrid(streetLights.userData.lamps));
+  // vegetation 3: the parks' acorn globes join the field (kind 2, dim and warm), after the street lamps so lamp ids
+  // (lampSpots' exclusion) are unchanged; Parks or vegetation's ParkDressing draws the fixtures themselves
+  const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
+  setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
@@ -194,11 +203,25 @@ async function main() {
   });
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
-  await parks.load(base + 'parks.json').catch((e) => console.warn('parks', e));
+  await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
   scene.add(parks.root);
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
   scene.add(furniture.root);
+  // exteriors request 7: exteriors' street prop kits replace the primitive furniture (instanced per type, kit LOD and
+  // material; the shared exteriors materials), once their materials resolve; ?propkits=0 keeps the primitives
+  if (world.heroes && params.get('propkits') !== '0') {
+    const xh = world.heroes;
+    void furniture.useKits(xh).then((r) => {
+      if (!r) return;
+      loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
+      // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
+      registerWarmup('propkits', (g) => {
+        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = true; g.add(c); return c; });
+        return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
+      });
+    }).catch((e) => console.warn('[furniture] prop kits', e));
+  }
   // storefront signs from the interiors index (facade pass); ?signs=0 hides them for A/B. Off the critical path.
   const storefronts = new Storefronts(quality.name as never);
   if (params.get('signs') !== '0') void storefronts.load(base + 'interiors/index.json').then(() => scene.add(storefronts.root)).catch((e) => console.warn('storefronts', e));
@@ -211,7 +234,8 @@ async function main() {
   // stream's own debug view (which runs its own Simulation), so the game's one is off there.
   const simOn = params.get('sim') !== '0' && params.get('sim') !== '1';
   const sim = simOn ? new Simulation({
-    seed: runSeed, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: streetPool(), // (High: see streetPool) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
+    seed: runSeed, maxVehicles: Number(params.get('maxveh')) || (quality.name === 'low' ? 90 : 150), // ?maxveh=N: PERF A/B of sim's 9.4 ask (Low 110, High 220)
+    maxPeds: streetPool(), // (High: see streetPool) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
     baseUrl: base, archetypes: Object.values(import.meta.glob('/content/npc_archetypes/*.json', { eager: true, import: 'default' }) as Record<string, ArchetypeDef>),
   }) : null;
   // sim's leaning peds: residential street windows on the facade grid (World.windowsNear), if sim takes a source
@@ -293,7 +317,9 @@ async function main() {
     scene.add(pr.object); parked = pr;
     // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
     // before the promotion shows it; without post-processing the plain compile is the frame's context
-    (pr as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = (o) => { let fx: PostFX | null = null; try { fx = postfx; } catch { /* declared further down main() */ } return fx
+    (pr as unknown as { precompile?: (o: THREE.Object3D) => Promise<void> }).precompile = (o) => { let fx: PostFX | null = null; try { fx = postfx; } catch { /* declared further down main() */ }
+      queueShadowWarm(o); // and its shadow-pass variants, a few meshes a frame (PERF 9.4: 33 Shadow Map setups on car-enter)
+      return fx
       ? fx.compileForFrame(renderer, o, camera, scene)
       : (() => { const v = o.visible; o.visible = true; try { return (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(o, camera, scene).catch(() => undefined); } finally { o.visible = v; } })(); };
     // vehicles 3a32c64a (request 15): cars reflect their own street-canyon panorama, on every tier
@@ -340,7 +366,7 @@ async function main() {
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
-    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40)); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40)
+    if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
     let disposeWarm: (() => void) | null = null;
     return Promise.race([
       (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())
@@ -418,7 +444,7 @@ async function main() {
     const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0);
     return { ready, progress: Math.min(1, progress) };
   };
-  let standInSeen = false;
+  let standInSeen = false, standInPhotoHidden = false;
   let lastUiState: string | null = null;
   /** spawnAsync (characters a66c3eba): the build runs in stages, each its own task, instead of one ~190 ms frame; the
    *  character joins the scene only when complete. Older factories: the sync spawn. Aborting disposes a build in flight. */
@@ -437,7 +463,7 @@ async function main() {
     spawnStaged({ seed: 74, hero: party.activeId }, ac.signal).then((ch) => {
       if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
       leadBuild = null;
-      const old = body, vis = old.object.visible;
+      const old = body, vis = old.object.visible || standInPhotoHidden; standInPhotoHidden = false; // the stand-in was only hidden for a photo camera
       ch.on('footstep', (e) => audioGlue?.footstep(e));
       body = ch; heldWeapon = null; // the new body equips on the next frame
       // compileAsync skips meshes outside the frustum (the title camera looks elsewhere): culling off while it runs. When
@@ -529,6 +555,12 @@ async function main() {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
       lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),
+      // window sun shafts (interiors 095c9a45; render/lightShaft.ts): High and Ultra. Gate = direct sun: the sun above the
+      // horizon (eased over its first ~6 degrees) times the clear sky (Atmosphere.overcast eases over ~3 s)
+      shafts: quality.name === 'high' || quality.name === 'ultra' ? {
+        gate: () => THREE.MathUtils.clamp(atmosphere.state.sunElevation / 6, 0, 1) * (1 - atmosphere.overcast),
+        make: (spec) => lightShaft(spec),
+      } : undefined,
       // glTF props (interiors 07402fea): Medium and up for now; Low stays on the procedural props until PERF's heap gate passes
       propModels: quality.name !== 'low' && params.get('props') !== '0' });
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
@@ -642,6 +674,8 @@ async function main() {
       bindMissions();
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
+      // exteriors request 7: a call box in use flashes its globe (gameplay witness {kind:'calling', via:'callbox'})
+      x.g.on('witness', (e: { kind?: string; via?: string; id?: string; duration?: number }) => { if (e.kind === 'calling' && e.via === 'callbox' && e.id) furniture.callboxCall(e.id, e.duration ?? 20); });
       // audio 21: a hydrant the player (or a script) opens or knocks over runs in the street's sound too
       x.g.on('geyser', (e: { at: number[]; on: boolean }) => { (audioGlue?.audio as unknown as { hydrant?(x: number, z: number, open: boolean): void } | undefined)?.hydrant?.(e.at[0], e.at[2], e.on); });
       // teaching layer (UI 3e4291cd): gameplay's first-need guesses and their completion
@@ -943,7 +977,7 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
@@ -966,13 +1000,19 @@ async function main() {
   let benchPanel = false;
   // a pass draws its representatives in slices sized to ~12 ms of CPU a frame (9.3: one 205-class frame froze the card
   // for seconds on High), then one frame with all of them (cheap once linked; catches variants made on second sight)
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number; group: THREE.Group; heldAt?: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number; group: THREE.Group; heldAt?: number; baseMs?: number; sinceBase: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
   // oversight 9.3: no warm pass draws on a visible frame after the title. A pass starts, and slices, only behind the
   // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
   // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
   let veilEl: Element | null = null;
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
+  // oversight 9.3.1: a provider aborted at the 6 s cap is not dropped: it runs again behind the next veil (its programs
+  // already compiled stay compiled, so the rerun resumes where it stopped). Up to 3 reruns a provider. These do not
+  // hold the arrival card (unlike lateWarmProviders).
+  const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
+  let warmFrameEma = 0, renderBaseMs = 0;
+  const idleWarm = params.get('idlewarm') === '1';
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -986,16 +1026,34 @@ async function main() {
     let capped = false;
     for (const p of ps) void p.then((d) => { if (capped) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } });
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
-      if (!ds) { capped = true; loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted)`); }
+      if (!ds) {
+        capped = true;
+        const again = [...pend].filter((id) => { const n = (resumeCount.get(id) ?? 0) + 1; resumeCount.set(id, n); return n <= 3; });
+        for (const id of again) resumeWarm.add(id);
+        loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted${again.length ? `; ${again.join(', ')} resume behind the next veil` : ''})`);
+      }
       ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       g.visible = true; // the class walk skips hidden subtrees
       const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene);
+      // PERF 9.3.1: with the group shown, every provider instance in it drew (~10k draws on High), not just the slice's
+      // representatives: an idle play slice cost a whole warm frame (CPU p95 73 -> 421 ms). Hide every renderable in the
+      // group; apply() shows a slice's reps (restore() hides them again). A rep's renderable ancestors stay shown so the
+      // rep is reachable (a handful of extra draws at most).
+      {
+        const R = (o: THREE.Object3D) => !!((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite);
+        g.traverse((o) => { if (o !== g && R(o)) o.visible = false; });
+        const reps = new Set<THREE.Object3D>(); g.traverse((o) => { if (R(o)) reps.add(o); });
+        for (const c of set.reps()) if (reps.has(c)) for (let a = c.parent; a && a !== g; a = a.parent) a.visible = true;
+      }
       g.visible = false;
-      warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
+      warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, sinceBase: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };
+  // debug (perf probes): start a full class pass now and read the running pass's progress
+  (debug as Record<string, unknown>).warmPass = { start: (tag = 'probe') => { if (!warm && !warmPending) startWarm(tag); }, state: () => warm && { tag: warm.tag, next: warm.next, count: warm.set.count, slices: warm.slices } };
+
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
@@ -1243,6 +1301,12 @@ async function main() {
         const A = audioGlue?.audio as unknown as { routeCall?(voice: string, text: string, passenger?: string): Promise<void> } | undefined;
         if (r?.voice && r.text) void A?.routeCall?.(r.voice, r.text, r.passenger ?? companionCast[0])?.catch(() => undefined);
       }
+      // ENGINE_REQUESTS 25 (audio fae39b95): the HUD asks the moment a fare boards; same voice and passenger as routeCall
+      if (cue === 'audio:route_preload') {
+        const r = data as { voice?: string; passenger?: string } | undefined;
+        const A = audioGlue?.audio as unknown as { preloadRoute?(voice: string, passenger?: string): Promise<void> } | undefined;
+        if (r?.voice) void A?.preloadRoute?.(r.voice, r.passenger ?? companionCast[0])?.catch(() => undefined);
+      }
     },
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
@@ -1344,7 +1408,15 @@ async function main() {
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
-      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, interior: insideKind, where: insideWhere }),
+      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
+      // mission cars (gameplay/narrative dr3: "Get in Delroy's cab"): the role's class parked at the nearest kerb spot;
+      placeMissionVehicle: (role, x, z) => {
+        // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
+        // missing from it, or a model id vehicles no longer has, falls back to a class car
+        const r = VEHICLE_ROLES[role], model = r?.model && MODEL_BY_ID.has(r.model) ? r.model : undefined;
+        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+      },
+      releaseMissionVehicle: (role) => driving?.releaseRole(role),
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },
@@ -1494,6 +1566,7 @@ async function main() {
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+    else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
@@ -1501,6 +1574,12 @@ async function main() {
     lastUiState = ui.state;
     // the stand-in capsule must never be on screen in play (castReady holds the card); report it once if it is
     if (!standInSeen && ui.state === 'play' && mode !== 'photo' && !skipTitle && body instanceof StandInBody && body.object.visible) { standInSeen = true; loadReport.mark('standin-in-play'); console.warn('[cast] the stand-in capsule was drawn in play'); }
+    // a photo / board camera (?cam=, setCamera) never shows the stand-in capsule left at the spawn (oversight, prow_plaza
+    // board: "a tall red capsule"); it comes back if the view returns to the player while the stand-in is still the body
+    if (body instanceof StandInBody) {
+      if (mode === 'photo' && body.object.visible) { body.object.visible = false; standInPhotoHidden = true; }
+      else if (mode !== 'photo' && standInPhotoHidden) { body.object.visible = true; standInPhotoHidden = false; }
+    } else standInPhotoHidden = false;
     // no data credit during play (user request): it lives on the title footer, the map screen and Credits › Data sources
     if (playing && input.pressed('perf')) { hud.toggle(); report.show(hud.visible); } // F9 (dev); the 'hud' key belongs to UI (hold to show the HUD)
     if (playing && devTools && input.pressed('photo')) setMode(mode === 'onfoot' ? 'photo' : 'onfoot');
@@ -1723,7 +1802,7 @@ async function main() {
       if (Math.hypot(f.x - parkedAt.x, f.z - parkedAt.z) > 100 || quarter !== parkedAt.q) {
         Object.assign(parkedAt, { x: f.x, z: f.z, q: quarter });
         const R = quality.name === 'low' ? 160 : 260;
-        parkedList = sim.parkedCars(f.x, f.z, R).map((c) => ({ id: Math.round(c.x * 10) * 100003 + Math.round(c.z * 10), vclass: c.vclass as string, variant: c.variant, x: c.x, y: heightAt(c.x, c.z), z: c.z, yaw: c.yaw, lights: 0 }));
+        parkedList = sim.parkedCars(f.x, f.z, R).map((c) => ({ id: parkedId(c.x, c.z), vclass: c.vclass as string, variant: c.variant, x: c.x, y: heightAt(c.x, c.z), z: c.z, yaw: c.yaw, lights: 0 }));
       }
       guard.run('parked', () => parked!.setInstances((driving?.takenParked.size ? parkedList.filter((c) => !driving!.takenParked.has(c.id)) : parkedList) as never, camera.position));
     }
@@ -1739,7 +1818,7 @@ async function main() {
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.peds) crowdFeed.push(a); for (const a of sim.occupants) crowdFeed.push(a as never); const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
@@ -1753,22 +1832,44 @@ async function main() {
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
-      const w = warm && warm.frames > 0 && warmHidden() ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      // oversight 9.3.1: a pass held in play (no veil) is not dropped: after 5 s held it draws one class at a time on
+      // frames with headroom (every 4th frame), until the veil returns or it completes.
+      // The reps draw 400 m under the camera, so an idle slice costs time, never a visible change
+      // "headroom": under 14 ms, or (a slow device where no frame is) no slower than this session's typical frame, so
+      // a slice never lands on a hitch frame (an EMA of the frame time)
+      warmFrameEma = warmFrameEma ? warmFrameEma * 0.95 + rawDt * 50 : rawDt * 1000;
+      // 9.3.2 (PERF gate): idle play slices are opt-in (?idlewarm=1). Even one class can link a new pipeline on a play
+      // frame, so by default a held pass waits for the next veil (its group stays hidden meanwhile)
+      const idleSlice = idleWarm && !!warm && warm.frames > 0 && !warmHidden() && warm.heldAt !== undefined && t - warm.heldAt > 5000 && (rawDt * 1000 < 14 || rawDt * 1000 <= warmFrameEma * 1.05) && frameCount % 4 === 0 && warm.next < warm.set.count;
+      // the slice cost baseline is measured in the pass's own scene (PERF, 01036f2d Low: the title-frame baseline was far
+      // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
+      // a plain frame (group hidden) before the first slice and after every 8th
+      const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
+      const w = warm && warm.frames > 0 && !baseFrame && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
-      // A pass held 60 s with no veil is dropped (its group freed; the classes it did not reach link when first seen)
-      if (warm && warm.frames > 0 && !w) {
-        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil`); }
-        else if (t - warm.heldAt > 60_000) { /* t: rAF ms */ loadReport.mark(`warm-${warm.tag} dropped at slice ${warm.slices}/${warm.set.count}: no veil in 60 s`); warm.done(); warm = null; }
-      } else if (warm && w) warm.heldAt = undefined;
-      try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
+      // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
+      if (warm && warm.frames > 0 && !w && !baseFrame) {
+        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil${idleWarm ? ' (idle slices after 5 s)' : ''}`); }
+        // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
+        else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
+      } else if (warm && w && !idleSlice) warm.heldAt = undefined;
+      try { shadowWarm.begin(); if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
       finally {
+        shadowWarm.end();
         if (w) {
           w.set.restore(); w.group.visible = false;
           if (slice) {
-            const ms = performance.now() - r0; w.next += w.n; w.slices++;
+            // sized by what the slice ADDS to a normal frame's render (a slow device's baseline is not the slice's cost:
+            // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
+            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.next += w.n; w.slices++; w.sinceBase++;
             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
           } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
+        } else {
+          const ms = performance.now() - r0;
+          if (baseFrame && warm) { warm.baseMs = warm.baseMs === undefined ? ms : warm.baseMs * 0.5 + ms * 0.5; warm.sinceBase = 0; }
+          else renderBaseMs = renderBaseMs ? renderBaseMs * 0.9 + ms * 0.1 : ms;
         }
       }
     }); lastRenderT = t; }

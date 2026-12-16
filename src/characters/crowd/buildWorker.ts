@@ -5,8 +5,9 @@
  * → {type:'built', id, asm, appearance, outfit} with the geometry buffers transferred.
  */
 import { BodyModel } from '../body/BodyModel';
-import { generateAppearance } from '../body/appearance';
+import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
+import { mhHairFor } from '../build/hairMap';
 import { assemble, setStrandLod } from '../build/assemble';
 import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
 import { kitFor } from '../wardrobe/kits';
@@ -68,8 +69,8 @@ self.onmessage = async (e: MessageEvent) => {
     return;
   }
   if (m.type === 'build' && model) {
-    const appearance = generateAppearance(m.seed);
-    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, archetype: m.archetype });
+    const app0 = generateAppearance(m.seed);
+    const outfit = generateOutfit(m.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: m.archetype }), appearance = dutyFit(app0, outfit.uniform);
     const shape = model.evaluate({ ...appearance.body, stature: appearance.stature });
     // a Rocketbox or ICT head (near ring, Medium+; ICT: packed, our neck kept, see Character.build): assemble headless and return what the main thread needs to fit it
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
@@ -78,8 +79,11 @@ self.onmessage = async (e: MessageEvent) => {
       const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null;
       return f ? lin(f.color) : null;
     } } } : {};
-    // (near-ring peds: card hair only, no strand LOD: perf, High heap)
-    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, noStrands: true });
+    // (near-ring peds: card hair only, no strand LOD: perf, High heap). A generated head whose style has an authored hair the
+    // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
+    const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
+    const mho = mh ? { noScalpHair: true, keepShape: true } : {};
+    const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     const head = fit ? { joints: Float32Array.from(shape.joints), neck: neckProfileData(shape.pos, shape.joints, fit.neckBottom - 0.012, fit.neckBottom + 0.08, fit.ringY) } : null;

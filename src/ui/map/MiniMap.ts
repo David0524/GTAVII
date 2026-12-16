@@ -20,6 +20,10 @@ import type { HeatView, ObjectiveView } from '../host/types';
 import { iconSprite, type IconName } from '../icons';
 import { loadAerial, drawAerial, onAerialTile, type AerialManifest } from './aerialTiles';
 import { PAPER, PAPER_SHADE, INK, TABLE } from './ink';
+/** The minimap's print tone (multiply): white pavement becomes the cream of the period plates. */
+const PRINT_TONE = '#d9d1c0';
+/** How far unexplored ground is hazed (0..1). */
+const FOG_ALPHA = 0.58;
 
 const TILE_M = 256;
 /** the closest the card zooms (on foot, m from centre to edge): the tiles' fixed scale */
@@ -189,6 +193,9 @@ export class MiniMap {
         if (t) wg.drawImage(t, (i + 1) * tp, (j + 1) * tp);
         else { wg.fillStyle = TABLE; wg.fillRect((i + 1) * tp, (j + 1) * tp, tp, tp); this.queueTile(ci + i, cj + j); }
       }
+      // printed, not lit: the aerial's pale pavement read as a blown-out white square on the HUD (oversight, the black-world
+      // board), so the window is toned once into cream ink: white becomes the period cream, the darks barely move
+      wg.globalCompositeOperation = 'multiply'; wg.fillStyle = PRINT_TONE; wg.fillRect(0, 0, tp * 3, tp * 3); wg.globalCompositeOperation = 'source-over';
     }
     this.prefetch(ci, cj);
     const ox0 = (ci - 1) * TILE_M, oz0 = (cj - 1) * TILE_M, scale = k / s;
@@ -278,10 +285,16 @@ export class MiniMap {
       const fk = `${ox0},${oz0},${ex.version}`;
       if (this.fog?.key !== fk) {
         const mk = ex.mask(ox0, oz0, ox0 + lim, oz0 + lim, 8);
-        const fc = this.fog?.c ?? document.createElement('canvas'); fc.width = mk.w; fc.height = mk.h;
-        const fg = fc.getContext('2d')!, id = fg.createImageData(mk.w, mk.h);
-        for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * 0.82); }
-        fg.putImageData(id, 0, 0); this.fog = { key: fk, c: fc };
+        // the haze is lighter than it was (.82 left a small explored patch glaring in a grey field), and its 8 m cells are
+        // feathered (drawn up 4x through a blur) so the explored edge is soft, not stair-stepped
+        const cell = document.createElement('canvas'); cell.width = mk.w; cell.height = mk.h;
+        const cg = cell.getContext('2d')!, id = cg.createImageData(mk.w, mk.h);
+        for (let i = 0; i < mk.w * mk.h; i++) { id.data[i * 4] = 44; id.data[i * 4 + 1] = 46; id.data[i * 4 + 2] = 50; id.data[i * 4 + 3] = Math.round((255 - mk.data[i]) * FOG_ALPHA); }
+        cg.putImageData(id, 0, 0);
+        const fc = this.fog?.c ?? document.createElement('canvas'); fc.width = mk.w * 4; fc.height = mk.h * 4;
+        const fg = fc.getContext('2d')!; fg.clearRect(0, 0, fc.width, fc.height); fg.imageSmoothingEnabled = true; fg.imageSmoothingQuality = 'high';
+        fg.filter = 'blur(3px)'; fg.drawImage(cell, 0, 0, fc.width, fc.height); fg.filter = 'none';
+        this.fog = { key: fk, c: fc };
       }
       g.imageSmoothingQuality = 'high'; g.drawImage(this.fog.c, 0, 0, lim * s, lim * s);
     }

@@ -119,7 +119,7 @@ export class PlayerController {
       if (!this.tryClimb()) { this.vel.y = JUMP_V; this.grounded = false; this.airTime = COYOTE; this.stats.jumps++; }
       else return;
     }
-    this.vel.y = this.grounded && this.vel.y <= 0 ? -1.5 : this.vel.y - GRAVITY * h;
+    this.vel.y = this.grounded && this.vel.y <= 0 ? -0.3 : this.vel.y - GRAVITY * h; // small: snap-to-ground holds the feet; -1.5 projected onto a 36° stair ramp cancelled a walk up it
 
     // move with collision
     const want = { x: this.vel.x * h, y: this.vel.y * h, z: this.vel.z * h };

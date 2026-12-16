@@ -3,7 +3,8 @@ import { MODEL_BY_ID } from './models';
 import { getAsset, variantOf, type Variant } from './assets';
 import type { GeneratedModel } from './gen/body';
 import type { ModelSpec } from './gen/spec';
-import { createMaterialSet, type Quality } from './gen/materials';
+import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
+import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
@@ -29,6 +30,8 @@ export interface StaticCarOptions {
   dirt?: number;
   onGround?: boolean;
   quality?: Quality;
+  /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
+  share?: boolean;
   /**
    * Flat tyres (slashed or shot): indices into the model's wheels (0 front-left, 1 front-right, then the
    * rear axle(s) the same way; `extents.wheels` lists them). The tyre squashes under the rim, the rim comes
@@ -42,15 +45,19 @@ export interface StaticCarOptions {
   merged?: boolean;
 }
 
+/** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
+export function staticSetOptions(spec: ModelSpec, v: Variant, g: GeneratedModel, dirt?: number) {
+  return {
+    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: dirt ?? v.dirt,
+    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
+  } as const;
+}
 export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions = {}) {
   const spec = MODEL_BY_ID.get(modelId);
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
-  const mats = createMaterialSet(o.quality ?? 'high', {
-    paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: o.dirt ?? v.dirt,
-    seeThroughGlass: true, wear: { age: v.wear.age, rust: v.wear.rust, shape: wearShape(g, spec) },
-  });
+  const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
@@ -120,13 +127,15 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
 
 function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: THREE.BufferGeometry[]) {
   // lettering and plates
-  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other');
+  const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
+  mats.bind(root); // shared sets: this car's values (no-op for its own set)
+  const decals = buildDecals(g.decals, v.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', shared);
   car.add(decals.group);
   const plateTex = new THREE.CanvasTexture(drawPlate('', { commercial: !['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls) }));
   plateTex.colorSpace = THREE.SRGBColorSpace;
-  const plateMat = new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
+  const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
-  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); car.add(pm); }
+  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
@@ -139,7 +148,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
     dispose() {
       root.removeFromParent();
       root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
-      decals.dispose(); mats.dispose(); plateTex.dispose(); plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
+      decals.dispose(); mats.dispose(); plateTex.dispose(); if (!shared) plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
       for (const x of own) x.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
@@ -151,7 +160,8 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
  * all of them share (morph targets dropped), indices binned by each source group's material.
  */
 export function mergeByMaterial(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }[], nMats: number): THREE.BufferGeometry {
-  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n)));
+  // (static cars never crumple: the damage zone attributes stay out)
+  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n))).filter((n) => !n.startsWith('dmg'));
   const total = parts.reduce((a, p) => a + p.geo.getAttribute('position').count, 0);
   const out = new THREE.BufferGeometry();
   const nm = new THREE.Matrix3(), v = new THREE.Vector3();

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
+import { sharedDecalMaterial, bindTex, bindNum } from './objTex';
 import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
@@ -29,6 +30,10 @@ const GROT = '"Libre Franklin", Helvetica, Arial, sans-serif';
 
 const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENUE  DOWNTOWN', '23  CROSSTOWN', 'NOT IN SERVICE'];
 
+/** Backlit signs (a coach's roll sign and route card) by day: lit, not as bright as with the lamps on. */
+const DAY_LIT = 0.6;
+/** A coach's cabin cards (riders, the cockpit) at night: tube-lit, so the windows read as a lit band from 20 m. */
+const CABIN_LIT = 1.0;
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
 function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; emissive: boolean } {
@@ -67,9 +72,84 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
     }
     case 'destSign': {
       const c = canvas(1024, 128), g = c.getContext('2d')!;
+      // a backlit roll sign: warm white-amber letters on the black blind, lit by day too
       g.fillStyle = '#0b0b0a'; g.fillRect(0, 0, 1024, 128);
-      g.fillStyle = '#f4efe0'; g.font = `104px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+      g.fillStyle = '#ffd98a'; g.font = `104px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';
+      g.shadowColor = 'rgba(255,200,110,0.55)'; g.shadowBlur = 10;
       g.fillText(ROUTES[Math.floor(r() * ROUTES.length)], 512, 68);
+      return { c, emissive: true };
+    }
+    case 'route': {
+      // the route card behind the windscreen: the number big, the line's letter above it
+      const c = canvas(256, 160), g = c.getContext('2d')!;
+      g.fillStyle = '#121110'; g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = '#d8cfb6'; g.lineWidth = 6; g.strokeRect(8, 8, 240, 144);
+      const n = [34, 42, 23, 7, 6, 104][Math.floor(r() * 6)];
+      g.fillStyle = '#ffd98a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `30px ${GOTHIC}`; g.fillText(n === 7 || n === 6 || n === 104 ? 'M' : 'CROSSTOWN', 128, 36);
+      g.font = `96px ${GOTHIC}`; g.fillText(String(n), 128, 102);
+      return { c, emissive: true };
+    }
+    case 'busCab': {
+      // a coach seen through its windscreen: the aisle running back between seat rows to the rear window, the
+      // driver on the left with the wheel, the fare box by the door, grab poles and the ceiling light strips
+      const c = canvas(512, 384), g = c.getContext('2d')!;
+      const grd = g.createLinearGradient(0, 0, 0, 384);
+      grd.addColorStop(0, '#77746a'); grd.addColorStop(0.3, '#4c4942'); grd.addColorStop(0.75, '#2e2c28'); grd.addColorStop(1, '#1c1b19');
+      g.fillStyle = grd; g.fillRect(0, 0, 512, 384);
+      g.fillStyle = '#b9b39e'; g.beginPath(); g.moveTo(256, 120); g.lineTo(512, 90); g.lineTo(512, 82); g.lineTo(256, 116); g.lineTo(0, 82); g.lineTo(0, 90); g.closePath(); g.fill(); // light strips
+      g.fillStyle = '#8d8a7c'; g.fillRect(226, 132, 60, 46); // rear window, far down the aisle
+      for (let k = 0; k < 6; k++) { // seat rows receding either side of the aisle
+        const t = k / 6, w = 200 * (1 - t * 0.75), y = 330 - t * 160, h = 40 * (1 - t * 0.7);
+        g.fillStyle = k % 2 ? '#43503a' : '#4b5a3e';
+        g.fillRect(256 - 30 - w, y - h, w, h); g.fillRect(256 + 30, y - h, w, h);
+        if (r() < 0.5) { g.fillStyle = '#2c2420'; g.beginPath(); g.ellipse(256 - 30 - w / 2, y - h - 12 * (1 - t * 0.7), 12 * (1 - t * 0.7), 15 * (1 - t * 0.7), 0, 0, Math.PI * 2); g.fill(); }
+        if (r() < 0.5) { g.fillStyle = '#3a2c24'; g.beginPath(); g.ellipse(256 + 30 + w / 2, y - h - 12 * (1 - t * 0.7), 12 * (1 - t * 0.7), 15 * (1 - t * 0.7), 0, 0, Math.PI * 2); g.fill(); }
+      }
+      g.strokeStyle = '#bdb8a6'; g.lineWidth = 5; for (const x of [150, 362]) { g.beginPath(); g.moveTo(x, 110); g.lineTo(x, 384); g.stroke(); } // grab poles
+      g.fillStyle = '#2b2b30'; g.beginPath(); g.ellipse(96, 330, 70, 50, 0, Math.PI, 0); g.fill(); g.fillRect(26, 330, 140, 54); // driver (left)
+      g.fillStyle = '#5a4434'; g.beginPath(); g.ellipse(96, 262, 28, 34, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1d1c1a'; g.fillRect(62, 228, 68, 10); g.fillRect(74, 206, 44, 24); // driver's cap
+      g.strokeStyle = '#151515'; g.lineWidth = 9; g.beginPath(); g.ellipse(110, 352, 74, 24, -0.15, 0, Math.PI * 2); g.stroke(); // the big flat wheel
+      g.fillStyle = '#9a9888'; g.fillRect(392, 300, 40, 84); g.fillStyle = '#d8d2bc'; g.fillRect(398, 306, 28, 10); // fare box
+      return { c, emissive: true };
+    }
+    case 'riders': {
+      // the cabin seen through a coach's side glass, lit by its ceiling tubes: a bright ceiling and tube strip, the
+      // far-side windows, green seat backs, and riders shaded from above (lit crowns and shoulders, faces with a
+      // brow highlight and a chin shadow, collars, coats in the period's mix of drab and bright)
+      const c = canvas(2048, 256), g = c.getContext('2d')!;
+      const grd = g.createLinearGradient(0, 0, 0, 256);
+      grd.addColorStop(0, '#c9c4b0'); grd.addColorStop(0.12, '#a39e8a'); grd.addColorStop(0.32, '#7d786a'); grd.addColorStop(0.7, '#4e4a40'); grd.addColorStop(1, '#2e2b26');
+      g.fillStyle = grd; g.fillRect(0, 0, 2048, 256);
+      g.fillStyle = '#fbf6e4'; g.fillRect(0, 8, 2048, 9); g.fillStyle = 'rgba(255,250,230,0.35)'; g.fillRect(0, 4, 2048, 18); // the tube strip and its bloom
+      for (let x = 0; x < 2048; x += 170) { g.fillStyle = 'rgba(40,46,52,0.55)'; g.fillRect(x + 12, 40, 140, 70); } // far-side windows, dark street beyond
+      const shade = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16); const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+      const seats = 12;
+      for (let k = 0; k < seats; k++) {
+        const x = (k + 0.5) * (2048 / seats);
+        const sg = g.createLinearGradient(0, 168, 0, 256); sg.addColorStop(0, '#6e8458'); sg.addColorStop(0.25, '#4b5a3e'); sg.addColorStop(1, '#303a28');
+        g.fillStyle = sg; g.beginPath(); g.roundRect(x - 62, 168, 124, 88, 18); g.fill(); // seat back (green vinyl), lit along its top
+        if (r() < 0.6) {
+          const tone = ['#3b2a20', '#5a4030', '#7a5a42', '#9a7658', '#b89478', '#c8a088'][Math.floor(r() * 6)];
+          const coat = ['#2b2b30', '#4a3a2c', '#6b5e50', '#30384a', '#8a6a3a', '#7a2a24', '#a8884a', '#3e5a6a', '#9a9488', '#5a3a5a'][Math.floor(r() * 10)];
+          const hair = ['#141210', '#2a1e16', '#4a3626', '#8a8478', '#6a4a2a'][Math.floor(r() * 5)];
+          const dx = (r() - 0.5) * 30, turn = (r() - 0.5) * 10, hy = 132 + (r() - 0.5) * 10;
+          // shoulders and coat: lit on top, darker down the chest; a collar and a lighter shirt V
+          const cg = g.createLinearGradient(0, hy + 40, 0, 256); cg.addColorStop(0, shade(coat, 1.45)); cg.addColorStop(0.35, coat); cg.addColorStop(1, shade(coat, 0.55));
+          g.fillStyle = cg; g.beginPath(); g.ellipse(x + dx, hy + 82, 58, 40, 0, Math.PI, 0); g.fill(); g.fillRect(x + dx - 58, hy + 82, 116, 256 - hy - 82);
+          g.fillStyle = r() < 0.5 ? '#d8d2c2' : shade(coat, 0.7); g.beginPath(); g.moveTo(x + dx - 14, hy + 44); g.lineTo(x + dx + 14, hy + 44); g.lineTo(x + dx, hy + 76); g.closePath(); g.fill();
+          g.fillStyle = shade(tone, 0.75); g.fillRect(x + dx - 11, hy + 18, 22, 28); // neck, in the head's shadow
+          // head: lit crown and brow, a chin shadow, the nose catching the light toward where they face
+          const hg = g.createRadialGradient(x + dx + turn, hy - 12, 4, x + dx, hy + 2, 34); hg.addColorStop(0, shade(tone, 1.4)); hg.addColorStop(0.55, tone); hg.addColorStop(1, shade(tone, 0.55));
+          g.fillStyle = hg; g.beginPath(); g.ellipse(x + dx, hy, 25, 31, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = shade(tone, 1.3); g.fillRect(x + dx + turn - 2, hy - 2, 4, 12);
+          g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x + dx + turn - 9, hy - 8, 6, 3); g.fillRect(x + dx + turn + 3, hy - 8, 6, 3); // eye sockets
+          const hatted = r() < 0.22;
+          if (hatted) { g.fillStyle = r() < 0.5 ? '#1d1c1a' : '#5a4a3a'; g.fillRect(x + dx - 32, hy - 28, 64, 8); g.fillRect(x + dx - 22, hy - 48, 44, 22); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + dx - 22, hy - 48, 44, 4); }
+          else { g.fillStyle = hair; g.beginPath(); g.ellipse(x + dx, hy - 16, 26, 18, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(x + dx, hy - 26, 14, 5, 0, 0, Math.PI * 2); g.fill(); }
+        }
+      }
       return { c, emissive: true };
     }
     case 'operator': {
@@ -92,6 +172,26 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.fillStyle = '#e8d49a'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `600 42px ${GROT}`; g.fillText('FIRE DEPT.', 256, 95);
       g.font = `96px ${GOTHIC}`; g.fillText(`ENGINE ${10 + Math.floor(r() * 80)}`, 256, 168);
+      return { c, emissive: false };
+    }
+    case 'rollDoor': {
+      // an aluminium roll-up door: ~0.3 m slats with a shadowed joint and a lit top lip, a centre pull handle and
+      // strap, a stencilled line, scuffs where the forklifts and dollies hit; opaque, so it covers the box end
+      const c = canvas(512, 512), g = c.getContext('2d')!;
+      g.fillStyle = '#b9bab4'; g.fillRect(0, 0, 512, 512);
+      const n = 9, sh = 512 / n;
+      for (let k = 0; k < n; k++) {
+        const y = k * sh, gr = g.createLinearGradient(0, y, 0, y + sh);
+        gr.addColorStop(0, '#d2d3cd'); gr.addColorStop(0.15, '#c3c4be'); gr.addColorStop(0.85, '#a9aaa4'); gr.addColorStop(1, '#6e6f6a');
+        g.fillStyle = gr; g.fillRect(0, y, 512, sh);
+        g.fillStyle = '#4a4a46'; g.fillRect(0, y + sh - 3, 512, 3);
+      }
+      for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(70,62,52,${0.08 + r() * 0.18})`; const x = r() * 512, y = 380 + r() * 130; g.fillRect(x, y, 6 + r() * 40, 2 + r() * 5); } // scuffs low down
+      g.fillStyle = 'rgba(80,70,58,0.25)'; g.fillRect(0, 470, 512, 42); // road grime along the sill
+      g.fillStyle = '#3a3a38'; g.fillRect(236, 440, 40, 14); g.fillRect(250, 300, 12, 150); // handle and strap
+      g.fillStyle = '#2a2a28'; g.font = `600 30px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('NO RIDERS  •  KEEP BACK 50 FT', 256, 120, 470);
+      g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
       return { c, emissive: false };
     }
     case 'mail': {
@@ -282,6 +382,34 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
   g.restore();
 }
 /** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
+/**
+ * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
+ * instanced trucks look it up in the shared atlas, so a truck keeps its name when it drops to LOD1.
+ */
+export function fleetLiveryIndex(seed: number): number {
+  return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
+}
+let atlas: THREE.CanvasTexture | null = null;
+/** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
+export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length;
+/**
+ * Every fleet livery in one shared texture (512x128 a slot, ~3.4 MB with mips) for the instanced LOD1 boxes.
+ * Drawn at half the decal's scale, redrawn once the period fonts load.
+ */
+export function fleetAtlas(): THREE.CanvasTexture {
+  if (atlas) return atlas;
+  if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return (atlas = t as unknown as THREE.CanvasTexture); } // headless tests
+  const W = 512, H = 128, c = canvas(W, H * FLEET_ATLAS_SLOTS), g = c.getContext('2d')!;
+  const paint = () => {
+    g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
+    FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
+  };
+  paint();
+  atlas = new THREE.CanvasTexture(c);
+  atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
+  loadDecalFonts().then(() => { paint(); atlas!.needsUpdate = true; }).catch(() => {});
+  return atlas;
+}
 function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
   const name = brandName(id);
   const phone = 'NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999));
@@ -321,29 +449,45 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other'): { group: THREE.Group; lit: THREE.Material[]; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
-  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Material[] = [], geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
-    const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : seed;
+    const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
     const { c, emissive } = draw(a.kind, s);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const m = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
-    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = practical ? 0.55 : 0.0; if (!practical) lit.push(m); }
+    const dayLit = a.kind === 'destSign' || a.kind === 'route'; // backlit signs: on by day, brighter with the lamps
+    const cabin = a.kind === 'riders' || a.kind === 'busCab'; // the coach's fluorescent cabin: dark by day, a soft glow at night
+    let m: THREE.Material;
+    if (shared) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
+    else {
+      const own = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
+      if (emissive) { own.emissive = new THREE.Color(0xffffff); own.emissiveMap = tex; own.emissiveIntensity = practical ? 0.55 : dayLit ? DAY_LIT : 0.0; }
+      mats.push(own); m = own;
+    }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
+    if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : dayLit ? DAY_LIT : 0); }
+    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = CABIN_LIT; }
     geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
     mesh.renderOrder = 2;
     group.add(mesh);
-    mats.push(m); texs.push(tex);
+    texs.push(tex);
   }
   // geometries are tracked here, not found by walking the group: door lettering is re-parented onto
   // the door pivots (Vehicle), so a group walk missed those and leaked them
-  return { group, lit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); for (const g of geos) g.dispose(); } };
+  const setLit = (on: boolean) => {
+    for (const l of lit) {
+      const v = on ? (l.userData.litLevel ?? 1.2) : l.userData.dayLit ? DAY_LIT : 0;
+      if (shared) bindNum(l, 'objEmis', v);
+      else (l.material as THREE.MeshStandardNodeMaterial).emissiveIntensity = v;
+    }
+  };
+  return { group, setLit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); for (const g of geos) g.dispose(); } };
 }
 
 /**

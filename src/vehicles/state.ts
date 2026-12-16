@@ -6,7 +6,7 @@
  * Design: docs/briefs/CORE_SYSTEMS.md §5–6 and docs/briefs/HOMES_AND_CARS.md §2 (gameplay branch).
  */
 import type { PhysicsSpec, ModelSpec } from './gen/spec';
-import { rng } from './gen/rng';
+import { rng, strHash } from './gen/rng';
 import { Condition as Grade } from '../shared/condition';
 
 // ============================================================================ trim tiers
@@ -397,7 +397,10 @@ export function initialState(spec: ModelSpec, variant: number) {
   const r = rng(((variant + 1) * 2246822519) ^ 0x9e3779b9);
   const trim = trimFor(spec, r);
   const condition = deriveCondition(spec, r);
-  const plate = plateFor(spec, r);
+  plateFor(spec, r); // the old draw stays in the sequence, so fuel and what follows keep their values
+  // the plate from its own stream with the model in it: same-numbered variants of two models drew the same plate
+  // whenever their trim and condition draws lined up (a patrol car and a cab, both 243-XUD)
+  const plate = plateFor(spec, rng((((variant + 1) * 2246822519) ^ strHash(spec.id)) >>> 0));
   const tank = tankLitres(spec);
   const fuel = Math.round(tank * (0.15 + r() * 0.8) * 10) / 10;
   // 1974: many cars left unlocked; keys left in idling trucks and cabs at a coffee stop

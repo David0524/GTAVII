@@ -137,11 +137,24 @@ export class RoomTone {
       this.env.oneShot(e[0], { category: 'emitter', bus: 'ambience', room: true, gain: e[2] * this.voice!.gain, at: [l[0] + Math.cos(a) * d, l[1] - 0.6, l[2] + Math.sin(a) * d], rate: this.rng.range(e[3], e[4]) });
     });
     if (this.kind === 'subway' && this.grating) { const t = (this.env.ctx.currentTime % 240) / 240; const r = Math.max(0, Math.sin(t * Math.PI * 2)) ** 3; this.grating.set(0.2 + r * 0.8, r * 0.6, r > 0.8 ? 0.3 : 0); }
+    if (this.recipe?.machine === 'teleprinter' && this.env.live) this.teleprinter(dt);
     if (this.kind === 'precinct' && this.env.live && (this.typeT -= dt) <= 0) {
       // Typewriters: bursts of keys with the carriage bell now and then (baked UI tick doubles as a key).
       this.typeT = this.rng.range(0.08, 0.2) + (this.rng.next() < 0.08 ? this.rng.range(1, 4) : 0);
       const l = this.env.vm.listener.position; this.env.oneShot(this.rng.next() < 0.03 ? 'ui.select' : 'ui.move', { category: 'emitter', bus: 'ambience', gain: 0.25 * this.voice.gain, at: [l[0] + 3, l[1] - 0.8, l[2] + 2], rate: this.rng.range(0.85, 1.1) });
     }
+  }
+  /** A teleprinter behind the counter: messages of 5-25 s at ~10 characters a second (a machine: steady, not a typist),
+   *  a carriage return's thump every ~7 s of printing, the bell at a message's end, 4-30 s of quiet between messages. */
+  private tpT = 0; private tpLeft = 0; private tpLine = 0;
+  stats = { tpChars: 0, tpReturns: 0, tpMessages: 0 };
+  private teleprinter(dt: number) {
+    if ((this.tpT -= dt) > 0) return;
+    const l = this.env.vm.listener.position, at: [number, number, number] = [l[0] + 2.5, l[1] - 0.6, l[2] + 3], g = this.voice?.gain ?? 1;
+    if (this.tpLeft <= 0) { this.tpLeft = this.rng.range(5, 25); this.tpLine = 0; this.tpT = this.rng.range(4, 30); this.stats.tpMessages++; this.env.oneShot('vendor.bell', { category: 'emitter', bus: 'ambience', room: true, gain: 0.07 * g, at, rate: 2.6 }); /* the machine's small bell */ return; }
+    const step = 0.1 * this.rng.range(0.97, 1.03); this.tpT = step; this.tpLeft -= step; this.tpLine += step;
+    if (this.tpLine > 7) { this.tpLine = 0; this.tpT = 0.35; this.stats.tpReturns++; this.env.oneShot('impact.light', { category: 'emitter', bus: 'ambience', room: true, gain: 0.12 * g, at, rate: 1.5 }); return; }
+    this.stats.tpChars++; this.env.oneShot(this.rng.next() < 0.15 ? 'ui.select' : 'ui.move', { category: 'emitter', bus: 'ambience', room: true, gain: 0.16 * g, at, rate: this.rng.range(0.7, 0.8) });
   }
   dispose() { this.voice?.stop(0.05); this.voice = null; this.air?.stop(0.05); this.air = null; }
 }

@@ -14,6 +14,8 @@ import {
   positionLocal, Fn, attribute, uniform, vec2, vec3, vec4, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, If,
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
+  mrt,
+  toneMappingExposure, atan,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -192,7 +194,7 @@ function albedoNode(ultra = false) {
     });
     // 5 terrazzo (variant 2: marble)
     If(id.equal(5), () => {
-      If(variant.greaterThan(1.5), () => {
+      If(variant.greaterThan(1.5).and(variant.lessThan(3.5)), () => {
         // v5.1 (oversight: "contour lines on a topo map"): Carrara-like. Domain-warped ridged noise gives soft, branching veins;
         // their width varies along them and a low-frequency mask fades them out; a faint secondary web and a warm cloudy body.
         // variant 3 (bold, wainscot slabs): veins at twice the frequency and stronger, plus a warm sheen from the room
@@ -396,7 +398,9 @@ function albedoNode(ultra = false) {
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
-      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5)],
+      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],
+      // variant 4: the period lobby terrazzo scan (oversight mad_v5: "procedural speckle"; large chips, low contrast), every tier
+      [5, 'terrazzo_lobby', 1.4, 1, () => variant.greaterThan(3.5)],
       [6, 'wallpaper_base', 1.0, 0, null], [0, 'enamel_paint', 1.5, 0, null], [14, 'vinyl_shiny', 0.3, 0, null],
       [13, 'metal_chrome', 0.6, 0, null], [13, 'metal_brass', 0.6, 0, () => c.r.greaterThan(c.b.mul(1.3))],   // warm-tinted chrome is the kit's brass
     ];
@@ -409,7 +413,7 @@ function albedoNode(ultra = false) {
     If(layer.greaterThanEqual(0), () => {
       // Ultra marble (oversight 10 Dec: "pale and low-contrast; check the slabs"): cut into 1.2 x 0.75 m slabs, each sampling
       // its own region of the scan (no two neighbours repeat their veins), with a fine dark seam between slabs
-      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)) : null;
+      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)).and(variant.lessThan(3.5)) : null;
       const slab = vec2(1.2, 0.75), slabId = floor(uvv.div(slab)), slabF = fract(uvv.div(slab));
       const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
       const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
@@ -425,9 +429,11 @@ function albedoNode(ultra = false) {
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
-      const tz = select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55))));   // marble variants (Ultra scans) at their own contrast
+      const tz = select(variant.greaterThan(3.5), float(1.05), select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)))));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
+      // the lobby terrazzo's brass divider strips on a 1.5 m grid (cast-in-place terrazzo is poured in strip-divided panels)
+      If(id.equal(5).and(variant.greaterThan(3.5)), () => { col.assign(mix(vec3(0.34, 0.25, 0.12), col, lines(fract(uvv.div(1.5)), float(0.003)))); });
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
@@ -449,7 +455,7 @@ function albedoNode(ultra = false) {
   })();
 }
 
-export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean } = {}): THREE.MeshBasicNodeMaterial {
+export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: boolean; /** write the 'metalrough' MRT slot (only when the scene pass declares it: engine Ultra SSR) */ ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   if (o.ultra) useUltraSlots();   // Ultra: the photoscanned marble, brass, chrome, wallpaper, enamel, vinyl and quarry-tile layers
   void loadSurfaceTextures((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/', o.texSize ?? 512);
   const mat = new THREE.MeshBasicNodeMaterial();
@@ -516,14 +522,24 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const uvF = attribute('uv', 'vec2');
   const filmCol = film(vec2(uvF.x.div(max(pat.y, float(0.1))), uvF.y.div(max(pat.y, float(0.1)).mul(0.42))), time).mul(pat.w);
   const pid = floor(pat.x.add(0.5));
-  mat.colorNode = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  const outC = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  // (oversight, 186 Fifth board: "the Low interior is blown out to flat white") the room is lamp lit at an absolute level, so
+  // it doesn't follow the street's night iris: above exposure 0.95 the output is scaled back. A luminance shoulder above 0.6
+  // keeps lit walls and desks apart before the filmic tonemap; the fixtures themselves (16) and films (27) stay bright
+  const lumO = dot(outC, vec3(0.3, 0.59, 0.11)), over = max(lumO.sub(0.6), float(0));
+  const shoulder = select(pid.equal(16).or(pid.equal(27)), float(1), float(0.6).add(over.div(float(1).add(over.div(0.9)))).div(max(lumO, float(0.6))));
+  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
+  // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Opt-in (o.ssrMRT): a pass without that slot broke the material
+  { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
+    if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, rough) }); }
   mat.side = THREE.FrontSide;
   return mat;
 }
 
 /** Glass for display windows, doors, cases: low opacity, fresnel-ish reflection, dirt. */
 const ZERO4 = new THREE.Vector4(0, 1, 0, 0);
-export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
+export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker street reflection (oversight: never a mirror at street-level grazing angles) */ low?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
   const light = attribute('light', 'vec4');
   // the window/sky colour by time of day (same uniform as the opaque material): decals in the window channel follow it
@@ -541,7 +557,15 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const gSpec = pow(max(gRv.y, float(0)), float(10)).mul(clamp(gLum, 0, 1.5)).mul(1.5);
   // the window light term is capped (oversight mad_v1: a pane seen close up clipped to a white sheet): a period haze, not a blow-out
   const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(min(light.w, float(1.1)).mul(0.42)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5))).add(vec3(1.0, 0.92, 0.78).mul(gSpec));
-  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)), 0, 0.85);
+  // (oversight, 186 Fifth board: "the glass shows almost no reflection of the street") a faint Fresnel reflection of the
+  // street on upright panes: the facades across (a band of lit and dark sashes), the sky above, the pavement below, all
+  // keyed to the window colour so it follows day, dusk and the sodium night. Analytic: no probe, no extra pass
+  const upright = float(1).sub(smoothstep(0.3, 0.6, abs(normalWorld.y)));
+  const azR = atan(gRv.x, gRv.z), sash = step(0.55, fract(azR.mul(38))).mul(step(0.45, fract(gRv.y.mul(26))));
+  const facing = winG.mul(mix(float(0.22), float(0.42), sash)).mul(mix(float(1), float(0.8), h21(floor(vec2(azR.mul(6), 1.3)))));
+  const reflC = select(gRv.y.greaterThan(0), mix(facing, winG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), winG.mul(0.1));
+  const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol, reflC, reflW);
+  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
   const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');
@@ -645,9 +669,11 @@ export function createGlassMaterial(): THREE.MeshBasicNodeMaterial {
   const hNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
   const haloOp = pow(hNV, float(4)).mul(patG.y).mul(min(lampPower, float(1)));
   const haloCol = attribute('color', 'vec3').mul(lampPower.mul(1.3));
-  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol)))))))));
+  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))));
   mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
+  // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
+  if (o.ssrMRT) mat.mrtNode = mrt({ metalrough: vec2(0, select(isWear.or(isSmoke).or(isPeel).or(isNeon).or(isHalo).or(isBeam).or(isGlint).or(isPlastic), float(1), float(0.05))) });
   void vec4; void min;
   return mat;
 }
@@ -707,4 +733,15 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
   mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation; mat.blendSrc = THREE.DstColorFactor; mat.blendDst = THREE.OneFactor;
   mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
   return mat;
+}
+
+/** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
+ *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
+ *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
+export function createCardMaterial(map: THREE.Texture): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial();
+  const tx = texture(map); m.colorNode = tx.rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
+  m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+  return m;
 }

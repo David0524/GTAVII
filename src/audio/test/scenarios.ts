@@ -83,6 +83,16 @@ export const SCENARIOS: Scenario[] = [
     start: (m) => ({ x: m.x('7th Avenue') + 13, z: (m.z(30) + m.z(31)) / 2, dx: 0, dz: 1 }), walk: 1.2 },
   { id: 'side_2pm', title: 'W 30th St between 7th and 8th, Tuesday 2 p.m.', clock: { minutes: 14 * 60, date: '1974-06-25' }, weather: 'clear', traffic: 0.8, peds: 0.7, extra: true,
     start: (m) => ({ x: (m.x('7th Avenue') + m.x('8th Avenue')) / 2, z: m.z(30) + 8.5, dx: 1, dz: 0 }), walk: 1.2 },
+  // Madison Square (oversight's photoreal slice): from the Flatiron's prow (world origin, Fifth/Broadway/23rd) north
+  // across 23rd St into the park, the avenue side to the park side, at dusk and in the small hours.
+  { id: 'madison_dusk', title: 'Flatiron prow north across 23rd St into Madison Square Park, Friday 8:25 p.m.', clock: { minutes: 20 * 60 + 25, date: '1974-06-21' }, weather: 'clear', traffic: 0.8, peds: 0.7, extra: true,
+    start: () => ({ x: 2, z: -6, dx: 0.25, dz: -0.97 }), walk: 1.3 },
+  { id: 'madison_dusk_park', title: 'Madison Square Park, the middle of the lawns, Friday 8:25 p.m.', clock: { minutes: 20 * 60 + 25, date: '1974-06-21' }, weather: 'clear', traffic: 0.8, peds: 0.7, extra: true,
+    start: () => ({ x: 58, z: -150, dx: 0, dz: -1 }), walk: 0 },
+  { id: 'madison_night_park', title: 'Madison Square Park, the middle of the lawns, Saturday 1:40 a.m.', clock: { minutes: 1 * 60 + 40, date: '1974-06-22' }, weather: 'clear', traffic: 0.35, peds: 0.15, extra: true,
+    start: () => ({ x: 58, z: -150, dx: 0, dz: -1 }), walk: 0 },
+  { id: 'madison_night', title: 'Flatiron prow north across 23rd St into Madison Square Park, Saturday 1:40 a.m.', clock: { minutes: 1 * 60 + 40, date: '1974-06-22' }, weather: 'clear', traffic: 0.35, peds: 0.15, extra: true,
+    start: () => ({ x: 2, z: -6, dx: 0.25, dz: -0.97 }), walk: 1.3 },
   // Walks across district edges (stepping check): into the Garment District at dawn, into the Deuce at night.
   { id: 'walk_into_garment', title: '7th Ave north across W 34th St into the Garment District, 6:40 a.m.', clock: { minutes: 6 * 60 + 40, date: '1974-06-26' }, weather: 'clear', traffic: 0.5, peds: 0.4, extra: true,
     start: (m) => ({ x: m.x('7th Avenue') + 13, z: m.z(33) - 10, dx: 0, dz: -1 }), walk: 2.0 },

@@ -148,8 +148,12 @@ class GrainsProcessor extends AudioWorkletProcessor {
   // Fixed slots (no allocation on the audio thread): start, length, position per grain; pos >= len means free.
   private gs = new Int32Array(6); private gl = new Int32Array(6).fill(1); private gp = new Int32Array(6).fill(1); private ga = new Float32Array(6);
   private gain = new Smooth(0, 30, SR); private rng = new Rng(7);
+  // Idle lump: slowed below the recording's own rate the grains replay it in order, steadier cycle to cycle than the
+  // synthesis (vehicle-check M, v8_big 620 rpm: 0.44 vs 0.71 dB). Each 8 pulses (a V8's cycle) get a +-25% level, from
+  // their own generator so the timing life above keeps its sequence.
+  private lump = 1; private lumpN = 0; private rngL = new Rng(11);
   constructor(opts: { processorOptions: { data: Float32Array; marks: Float32Array; seed?: number } }) {
-    super(); this.data = opts.processorOptions.data; this.marks = opts.processorOptions.marks; this.rng = new Rng(opts.processorOptions.seed ?? 7);
+    super(); this.data = opts.processorOptions.data; this.marks = opts.processorOptions.marks; this.rng = new Rng(opts.processorOptions.seed ?? 7); this.rngL = new Rng((opts.processorOptions.seed ?? 7) ^ 0x5bd1e995);
     this.k = 1 + ((this.rng.next() * (this.marks.length - 3)) | 0);
     this.port.onmessage = (e) => { if (e.data === 'stop') this.alive = false; };
   }
@@ -164,7 +168,8 @@ class GrainsProcessor extends AudioWorkletProcessor {
         const m = M[this.k], P = 0.5 * (M[this.k + 1] - M[this.k - 1]);
         const half = Math.min(P, tgtP), len = Math.max(8, Math.round(2 * half)), start = Math.round(m - half);
         // A shortened window keeps the grain's energy (sqrt of the length ratio), so power follows the pulse rate.
-        const amp = Math.min(2.5, Math.sqrt(P / half));
+        if (this.lumpN-- <= 0) { this.lumpN = 7; this.lump = tgtP > P * 1.1 ? 1 + 0.25 * this.rngL.bi() : 1; }
+        const amp = Math.min(2.5, Math.sqrt(P / half)) * this.lump;
         if (start >= 0 && start + len < D.length) for (let j = 0; j < 6; j++) if (this.gp[j] >= this.gl[j]) { this.gs[j] = start; this.gl[j] = len; this.gp[j] = 0; this.ga[j] = amp; break; }
         this.k++; if (this.k >= M.length - 1) this.k = 1;
       }

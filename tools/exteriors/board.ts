@@ -21,6 +21,11 @@ const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const boardId = arg('board', 'wu_facade');
 const forceWebGL = args.includes('--webgl');
 const noHero = args.includes('--no-hero');
+/** --hook: the build already has engine's hero-block hook (a local merge with the engine branch): don't inject heroes or
+ *  road dressing, only the street props (not in the hook yet) */
+const useHook = args.includes('--hook');
+/** --only low:23:00 (one frame; repeatable as a comma list), --q interiors=0 (extra URL params), --tag split (output suffix): split tests */
+const onlyArg = arg('only', ''), extraQ = Object.fromEntries(arg('q', '').split('&').filter(Boolean).map((kv) => kv.split('=') as [string, string])), tag = arg('tag', '');
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const OUT = path.join(ROOT, 'shots/exteriors');
 const SCRATCH = path.join(ROOT, 'tools/exteriors/scratch');
@@ -64,7 +69,12 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
     const lodN = q.quality === 'ultra' ? 0 : q.quality === 'high' ? 1 : 2;
-    heroStats = await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); return { ...r, road }; })()`);
+    if (useHook) { // engine's hook builds the heroes in its worker as chunks stream: wait for every group in shot
+      const need = JSON.stringify([board.building, ...(board.alsoInstall ?? [])]);
+      try { await page.waitForFunction(`(() => { const ids = window.__T74.world.heroes?.heroIds; return !!ids && ${need}.every((i) => ids.has(i)); })()`, null, { timeout: 420000, polling: 1000 }); }
+      catch { console.warn(`[board] ${q.quality} ${q.time}: heroes still missing after 7 min (have ${await page.evaluate('[...(window.__T74.world.heroes?.heroIds ?? [])].join()')})`); }
+    }
+    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: await window.__EXT.installProps(${lodN}) }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());
@@ -102,8 +112,9 @@ async function main() {
   const cam = look(board.from, board.to);
   const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
   for (const time of board.times) for (const tier of ['low', 'high', 'ultra'] as const) {
-    const q: Record<string, string> = { quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
-    const file = path.join(SCRATCH, `${boardId}_${tier}_${time.replace(':', '')}.jpg`);
+    if (onlyArg && !onlyArg.split(',').includes(`${tier}:${time}`)) continue;
+    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
+    const file = path.join(SCRATCH, `${boardId}${tag ? '_' + tag : ''}_${tier}_${time.replace(':', '')}.jpg`);
     const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
     report.push({ tier, time, ...s });
     tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
@@ -112,9 +123,9 @@ async function main() {
   await browser.close();
   try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
   // compose: rows = times, cols = HIGH | ULTRA
-  const outFile = path.join(OUT, `${boardId}.jpg`);
+  const outFile = path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.jpg`);
   execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
-  fs.writeFileSync(path.join(OUT, `${boardId}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
+  fs.writeFileSync(path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
   console.log('board →', path.relative(ROOT, outFile));
 }
 main().catch((e) => { console.error(e); stopServer(); process.exit(1); });

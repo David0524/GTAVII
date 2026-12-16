@@ -26,27 +26,41 @@ type ChunkRec = { geo: ChunkGeometry | null; ox: number; oz: number; pieces: Phy
  * collapses. Positions come out in world coordinates (chunk origin added). Memory (perf P0, 2026-12-10): the render
  * geometry's position and index arrays were kept for the chunk's lifetime only for this; the pieces are ~35-45 % of them.
  */
+// compactPieces scratch, reused across calls (perf: 111 MB sampled per Low route came from per-vertex Map entries with
+// 49-bit double keys, which box, and growable number[]s). Sized for one piece: <= perTris * 3 distinct vertices.
+let wKeys = new Float64Array(0), wVals = new Int32Array(0), wStamp = new Uint32Array(0), wGen = 0;
+let sV = new Float32Array(0), sI = new Uint16Array(0), sByIdx = new Int32Array(0), sByGen = new Uint32Array(0), sGen = 0;
 export function compactPieces(pos: ArrayLike<number>, idx: ArrayLike<number>, ox: number, oz: number, perTris: number): PhysicsPiece[] {
   const out: PhysicsPiece[] = [], per = perTris * 3;
-  const map = new Map<number, number>(), byIdx = new Map<number, number>();
+  const maxV = Math.min(per, 65535);
+  let cap = 1; while (cap < maxV * 2) cap <<= 1;
+  if (wKeys.length < cap) { wKeys = new Float64Array(cap); wVals = new Int32Array(cap); wStamp = new Uint32Array(cap); }
+  if (sV.length < maxV * 3) sV = new Float32Array(maxV * 3);
+  if (sI.length < per) sI = new Uint16Array(per);
+  const nv = Math.floor(pos.length / 3);
+  if (sByIdx.length < nv) { sByIdx = new Int32Array(nv); sByGen = new Uint32Array(nv); sGen = 0; }
+  const mask = cap - 1;
   for (let s0 = 0; s0 < idx.length; s0 += per) {
     const s1 = Math.min(idx.length, s0 + per);
-    map.clear(); byIdx.clear();
-    const vs: number[] = [], ix: number[] = [];
+    // new generation: stale table slots read as empty without clearing
+    if (++wGen === 0xffffffff) { wStamp.fill(0); wGen = 1; }
+    if (++sGen === 0xffffffff) { sByGen.fill(0); sGen = 1; }
+    let n = 0, m = 0;
     const vert = (o: number) => {
-      let n = byIdx.get(o); if (n !== undefined) return n;
+      if (sByGen[o] === sGen) return sByIdx[o];
       const x = pos[o * 3], y = pos[o * 3 + 1], z = pos[o * 3 + 2];
       // 1 cm grid: x, z within +-327 m of the chunk origin (16 bits), y -655..655 m (17 bits); 49 bits in all (exact in a double)
       const key = (Math.round(x * 100) + 32768) * 8589934592 + (Math.round(y * 100) + 65536) * 65536 + (Math.round(z * 100) + 32768);
-      n = map.get(key);
-      if (n === undefined) { n = vs.length / 3; map.set(key, n); vs.push(x + ox, y, z + oz); }
-      byIdx.set(o, n); return n;
+      let h = (Math.imul((key % 4294967296) | 0, 0x9e3779b1) ^ Math.imul((key / 4294967296) | 0, 0x85ebca6b)) & mask, r = -1;
+      while (wStamp[h] === wGen) { if (wKeys[h] === key) { r = wVals[h]; break; } h = (h + 1) & mask; }
+      if (r < 0) { r = n++; wStamp[h] = wGen; wKeys[h] = key; wVals[h] = r; sV[r * 3] = x + ox; sV[r * 3 + 1] = y; sV[r * 3 + 2] = z + oz; }
+      sByGen[o] = sGen; sByIdx[o] = r; return r;
     };
     for (let k = s0; k + 2 < s1; k += 3) {
       const a = vert(idx[k]), b = vert(idx[k + 1]), c = vert(idx[k + 2]);
-      if (a !== b && b !== c && a !== c) ix.push(a, b, c);
+      if (a !== b && b !== c && a !== c) { sI[m++] = a; sI[m++] = b; sI[m++] = c; }
     }
-    if (ix.length) out.push({ v: new Float32Array(vs), i: new Uint16Array(ix) });
+    if (m) out.push({ v: sV.slice(0, n * 3), i: sI.slice(0, m) });
   }
   return out;
 }
@@ -62,6 +76,9 @@ export class Physics {
   private queue: { c: ChunkRec; pieces: (() => RAPIER.Collider)[] | null; done: RAPIER.Collider[] }[] = [];
   /** Triangles per trimesh piece: small enough that one Rapier BVH build stays well under the frame budget. */
   static PIECE_TRIS = 6000;
+  /** pump()'s budget while a chunk within sync's nowR still waits for colliders */
+  static URGENT_MS = 8;
+  private urgent = false;
   /** recent piece build times (ms), for the perf report */
   readonly pieceMs: number[] = [];
   radius = 320;
@@ -88,11 +105,37 @@ export class Physics {
     }
   }
 
+  /** Permanent fixed boxes (the BMT stair wells: a handful city-wide, so they are not streamed). */
+  addStatic(boxes: { x: number; y: number; z: number; hx: number; hy: number; hz: number; yaw: number; pitch: number }[]) {
+    for (const b of boxes) {
+      const cy = Math.cos(b.yaw / 2), sy = Math.sin(b.yaw / 2), cp = Math.cos(b.pitch / 2), sp = Math.sin(b.pitch / 2);
+      // q = yaw(about y) * pitch(about x)
+      const rot = { w: cy * cp, x: cy * sp, y: sy * cp, z: -sy * sp };
+      this.world.createCollider(RAPIER.ColliderDesc.cuboid(b.hx, b.hy, b.hz).setTranslation(b.x, b.y, b.z).setRotation(rot).setFriction(0.8).setCollisionGroups(GROUPS.world));
+    }
+  }
+
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
-    while (this.acc >= this.step) { fixed(this.step); this.world.step(); this.acc -= this.step; }
+    while (this.acc >= this.step) { fixed(this.step); this.stepWorld(); this.acc -= this.step; }
   }
+  private stepsSinceMap = 0;
+  /**
+   * world.step() without Rapier's per-step JS map resync (perf, PERF 2026-12-16: 180-240 MB per Low route). World.step
+   * runs the pipeline and then mapNewSoftBodies(): forEachRigidBodyHandle / forEachColliderHandle call a JS closure per
+   * body and per collider from wasm, and unmapRemoved* build getAll() arrays, every step, for thousands of static
+   * colliders. Everything here is created and removed through the JS API, which keeps those maps in sync itself
+   * (createCollider/createRigidBody map.set, remove unmaps, body removal unmaps its colliders), so the resync finds
+   * nothing. It still runs every 2 s as a safety net. ?rapiermap restores the per-step resync.
+   */
+  private stepWorld() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = this.world as any;
+    if (Physics.fullMap || !w.physicsPipeline || ++this.stepsSinceMap >= 120) { this.stepsSinceMap = 0; this.world.step(); return; }
+    w.physicsPipeline.step(w.gravity, w.integrationParameters, w.islands, w.broadPhase, w.narrowPhase, w.bodies, w.colliders, w.softBodies, w.impulseJoints, w.multibodyJoints, w.ccdSolver, undefined, undefined);
+  }
+  static fullMap = typeof location !== 'undefined' && location.search.includes('rapiermap');
   /** 0..1 interpolation factor between the last two fixed steps (for smooth rendering). */
   get alpha() { return this.acc / this.step; }
 
@@ -139,7 +182,14 @@ export class Physics {
     // nearest first
     const dist = new Map(list.map((e) => [e.c, e.d]));
     this.queue.sort((a, b) => (dist.get(a.c) ?? 1e9) - (dist.get(b.c) ?? 1e9));
-    if (nowR > 0) for (const j of [...this.queue]) if ((dist.get(j.c) ?? 1e9) <= nowR) this.finish(j, Infinity);
+    // PERF 9.4 gate (car-enter teleport, Low): building every chunk within nowR at once was a 99 ms task. Now only the
+    // chunk the focus stands in builds at once (the ground under the player/car); the rest of nowR is urgent: first in
+    // the queue (it is sorted nearest first) and pump() spends 8 ms a frame on it instead of the caller's budget
+    this.urgent = false;
+    if (nowR > 0) for (const j of [...this.queue]) {
+      const d = dist.get(j.c) ?? 1e9;
+      if (d === 0) this.finish(j, Infinity); else if (d <= nowR) this.urgent = true;
+    }
     this.syncPosts(x, z);
     this.count();
   }
@@ -147,6 +197,7 @@ export class Physics {
   /** Build queued collider pieces until `budgetMs` is spent (at least one piece per call while work remains). */
   pump(budgetMs = 4) {
     const t0 = performance.now();
+    if (this.urgent) budgetMs = Math.max(budgetMs, Physics.URGENT_MS);
     // compact one waiting chunk per call (a few ms on a full chunk) when no collider build is waiting
     if (!this.queue.length && this.compactQ.length) { this.compact(this.compactQ[0]); return; }
     if (!this.queue.length) return;

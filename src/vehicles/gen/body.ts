@@ -5,7 +5,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -116,7 +116,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
    * (a quarter circle of radius ROLL), so the nose and tail edges catch a highlight instead of
    * meeting the end face at a razor edge.
    */
-  const ROLL = lod === 0 ? 0.018 : 0;
+  const ROLL = lod === 0 ? 0.018 : 0.03; // LOD1: one coarser curl (a station at ROLL), still no razor edge at 5 m
   const endRoll = (s: number) => {
     if (!ROLL) return 0;
     const d = Math.min(s, L - s);
@@ -135,7 +135,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const yb = m.beltY, c = lerp(m.sillY, m.beltY, m.crease);
     return [m.sillY, m.sillY + 0.05, lerp(m.sillY + 0.05, c, 0.5), c, lerp(c, yb - 0.07, 0.5), ...(lod0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
   };
-  const order = nominal(lod === 0).map((y, k) => [y, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((e) => e[1]);
+  const order = nominal(true).map((y, k) => [y, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((e) => e[1]);
   const SIDE_ORDER = (n: number) => (n === order.length ? order : [...Array(n).keys()]);
 
   const sideX = (s: number, y: number) => {
@@ -170,7 +170,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // into [y0, yb] and kept monotonic. Dropping rows at the arches (as before) shifted row
     // indices between neighbouring stations, twisting the quads into visible shading bands.
     const cY = Math.max(y0 + 0.02, Math.min(Math.max(y0 + 0.06, creaseY), yb - 0.09));
-    const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...(lod === 0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
+    const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...extraY, yb - 0.07, yb - 0.025, yb];
     let prev = -Infinity;
     const ys = SIDE_ORDER(raw.length).map((k) => {
       let y = clamp(raw[k], y0, yb);
@@ -182,7 +182,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const crown = m.crown * (yt > yb + 0.02 ? 1 : 0);
     const topPts: [number, number][] = lod === 0
       ? [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]
-      : [[0.975, yb], [0.955, yt], [0.5, yt + crown * 0.8], [0, yt + crown]];
+      : [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]; // LOD1: the same rounded shoulder
     const half = topPts.map(([f, y], k) => [f > 0 ? hw * f - e : 0, k === 0 ? y : y - e, Z(s + rake(s, y))] as V3);
     const top = [...half, ...half.slice(0, -1).reverse().map((p) => [-p[0], p[1], p[2]] as V3)];
     return { s, side, top, under: [[-side[0][0], side[0][1], side[0][2]], side[0]] };
@@ -214,11 +214,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // ---------------------------------------------------------------- stations
   const st = new Set<number>();
   if (lod === 0) for (const sd of doorSeams) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // doors cut cleanly along their seams
+  else for (const sd of doorSeams) { st.add(sd - 0.004); st.add(sd + 0.004); } // LOD1: a dark 8 mm cell at each door seam (no cut)
   if (lod === 0 && PASSENGER.has(m.cls)) for (const sd of [m.gh.sC0 + 0.12, L - 0.1]) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // deck lid seams
-  const n = Math.max(lod === 0 ? 14 : 7, Math.round(L / (lod === 0 ? 0.42 : 0.85)));
+  const n = Math.max(lod === 0 ? 14 : 8, Math.round(L / (lod === 0 ? 0.42 : 0.6)));
   for (let i = 0; i <= n; i++) st.add(L * i / n);
   for (const a of axles) {
-    const k = lod === 0 ? 8 : 1;
+    const k = lod === 0 ? 8 : 2;
     for (let i = -k; i <= k; i++) st.add(a.s + (archR * i) / k);
     st.add(a.s - archR - 0.01); st.add(a.s + archR + 0.01);
   }
@@ -229,13 +230,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (lod === 0) for (const s of [0.03, 0.08, 0.16, L - 0.03, L - 0.08, L - 0.16]) st.add(s);
   // the rolled end edges, and the plan-view corners (the fender caps) sampled densely enough to read round
   if (lod === 0) for (const s of [0.005, 0.01, ROLL]) { st.add(s); st.add(L - s); }
-  if (lod === 0) for (const f of [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.72, 0.88]) { st.add(m.cornerF * f); st.add(L - m.cornerR * f); }
+  else { st.add(ROLL); st.add(L - ROLL); }
+  for (const f of lod === 0 ? [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.72, 0.88] : [0.15, 0.4, 0.7]) { st.add(m.cornerF * f); st.add(L - m.cornerR * f); }
   if (m.wood) { st.add(m.wood.s0); st.add(m.wood.s1); }
   // Seam stations (door and deck-lid cuts, ±6 mm) must survive: other stations too close to a seam
   // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
   const keep = new Set<number>([0, L, ...(m.bed ? [m.bed.s0, m.bed.s1] : [])].map((s) => Math.round(s * 1000) / 1000));
+  if (lod === 1) for (const sd of doorSeams) for (const k of [sd - 0.004, sd + 0.004]) keep.add(Math.round(k * 1000) / 1000);
   if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? [m.gh.sC0 + 0.12, L - 0.1] : [])]) for (const k of [sd - 0.006, sd, sd + 0.006]) keep.add(Math.round(k * 1000) / 1000);
-  const minGap = lod === 0 ? 0.004 : 0.12;
+  const minGap = lod === 0 ? 0.004 : 0.07;
   const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
   const stations: number[] = [];
   for (const s of cand) {
@@ -254,6 +257,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const inside: V3 = [0, (m.sillY + m.beltY) / 2, Z(L / 2)];
   const sCell = (i: number) => (stations[i] + stations[i + 1]) / 2;
   const lowerSlot = (s: number, y: number): Slot => {
+    if (lod === 1 && doorSeams.some((sd) => Math.abs(s - sd) < 0.0045)) return 'shut'; // the seam cell
     if (m.wood && s > m.wood.s0 && s < m.wood.s1 && y > m.wood.y0 && y < m.wood.y1) return 'wood';
     if (m.stripe && y > m.stripe[0] && y < m.stripe[1]) return 'paint2';
     if (m.twoTone?.(s, y)) return 'paint2';
@@ -411,8 +415,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       for (const c of centers) {
         const x = sx * c;
         head.push([x, h.y, hz - 0.03]);
-        if (lod === 1) { // round lamps stay round (an 8-sided lens) so the face reads the same across the swap
-          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 8, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
+        if (lod === 1) { // round lamps stay round (a 12-sided lens) so the face reads the same across the swap
+          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 12, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
           else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
           continue;
         }
@@ -639,6 +643,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const y0 = lerp(m.beltY, gh.roofY, v0), y1 = lerp(m.beltY, gh.roofY, v1);
       const s = lerp(gh.sA0, gh.sA1, (v0 + v1) / 2);
       decals.push({ kind: 'destSign', pos: [0, (y0 + y1) / 2, Z(s - gh.bow) - 0.02], normal: [0, 0, -1], w: gh.roofHalfW * 1.5, h: (y1 - y0) * 0.9 });
+      // the route number card behind the windscreen's kerb-side corner, lit like the roll sign
+      const yr = m.beltY + 0.2, sr = lerp(gh.sA0, gh.sA1, 0.18);
+      decals.push({ kind: 'route', pos: [halfW(sr) * 0.55, yr, Z(sr) + 0.12], normal: [0, 0, -1], w: 0.42, h: 0.26 });
+      // seated riders: an opaque interior card inside each side's window run (the side glass is see-through on a coach)
+      const w0 = gh.sA1 + 1.1, w1 = gh.sC1 - 0.4, yc = lerp(m.beltY, gh.roofY, 0.42), hc = (gh.roofY - m.beltY) * 0.86;
+      // and behind the windscreen: the driver, the fare box and the aisle running back (one card, 1.6 m in)
+      const sCab = gh.sA1 + 1.6, yCab0 = m.beltY - 0.45, yCab1 = gh.roofY - 0.06;
+      decals.push({ kind: 'busCab', pos: [0, (yCab0 + yCab1) / 2, Z(sCab)], normal: [0, 0, -1], w: gh.roofHalfW * 2 * 0.98, h: yCab1 - yCab0 });
+      for (const sx of [1, -1]) decals.push({ kind: 'riders', pos: [sx * (gh.roofHalfW - 0.1), yc, Z((w0 + w1) / 2)], normal: [sx, 0, 0], w: w1 - w0, h: hc });
       // rear engine louvres
       for (let k = 0; k < 6; k++) b.box('trim', 0, 0.62 + k * 0.08, Z(L) + 0.012, m.W * 0.62, 0.03, 0.02);
     } else if (e === 'busDoor') {
@@ -676,6 +689,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       b.box('rubber', px + (dir * len) / 2, yb + 0.006, zb + 0.008, len * 0.92, 0.008, 0.008);
       b.add('trim', new THREE.CylinderGeometry(0.014, 0.016, 0.03, 8), new THREE.Matrix4().makeTranslation(px, yb - 0.01, zb)); // pivot
     }
+  }
+  // coach wheel wells: a dark box inside the body over each axle, so the arch openings read deep (not see-through)
+  if (m.cls === 'bus' || m.cls === 'boxtruck') for (const a of axles) {
+    const hwA = halfW(a.s) - 0.06, inner = Math.min(m.track, m.trackR ?? m.track) / 2 - m.tireW * (m.dualRear ? 1.6 : 0.7);
+    b.box('under', 0, (0.12 + R + archR) / 2, Z(a.s), inner * 2, R + archR - 0.12, archR * 2.05); // inboard wall behind the tyres
+    b.box('under', 0, R + archR - 0.025, Z(a.s), hwA * 2, 0.04, archR * 2.05); // the well's ceiling, above the tyre
   }
   // coach front: a chrome band across the headlamp line, and a chrome nose strip
   if (m.cls === 'bus' && lod === 0) {
@@ -721,7 +740,14 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (m.cls === 'garbage' || m.cls === 'boxtruck') {
     const c = m.cargo?.[0];
     if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });
-    if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
+    if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) {
+      // a box truck's sides are its billboard: the livery fills ~80% of the box at the canvas's 4:1, so the name
+      // reads from across the street (it was a 0.5 m strip, stretched 7:1)
+      const box = m.cls === 'boxtruck', w = (c.s1 - c.s0) * (box ? 0.8 : 0.6), h = box ? Math.min(w / 4, (c.y1 - c.y0) * 0.6) : 0.5;
+      decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2 + (box ? 0.1 : 0), Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w, h });
+    }
+    // the box's rear: a roll-up door (slats, a pull handle, the stencilled no-riders line)
+    if (c && c.kind === 'box') decals.push({ kind: 'rollDoor', pos: [0, (c.y0 + c.y1) / 2 - 0.05, Z(c.s1) + 0.012], normal: [0, 0, 1], w: c.hw * 2 - 0.16, h: c.y1 - c.y0 - 0.2 });
   }
   if (m.cls === 'stepvan') for (const sx of [1, -1]) decals.push({ kind: 'fleet', pos: [sx * (halfW(3.6) + 0.006), 1.75, Z(3.6)], normal: [sx, 0, 0], w: 2.6, h: 0.55 });
 
@@ -1295,11 +1321,13 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
     }));
     b.grid(rows, (i, j) => {
       const vc = (vList[i] + vList[i + 1]) / 2, xc = (xList[j] + xList[j + 1]) / 2;
-      if (g.signBand && vc > g.signBand[0] && vc < g.signBand[1]) return 'trim';
+      // the roll sign's band: dark under LOD0's lit decal; at LOD1 (instanced) the 'white' slot, drawn as the lamps' lit sign
+      if (g.signBand && vc > g.signBand[0] && vc < g.signBand[1]) return lod === 1 && end === 'front' && m.cls === 'bus' ? 'white' : 'trim';
       const kind = end === 'front' ? 'glass' : g.backlight ?? 'glass';
       const pane: Slot = end === 'front' ? 'glassF' : 'glassB';
       const inFrame = Math.abs(xc) < 1 - fr && glassV(vc);
-      if (kind === 'glass') { if (g.splitWindshield && end === 'front' && Math.abs(xc) < 0.02) return 'trim'; return inFrame ? pane : end === 'back' ? pillarSlot(1) : 'roof'; }
+      // a split screen's centre post only between the panes (above the sign it showed as a black square)
+      if (kind === 'glass') { if (g.splitWindshield && end === 'front' && Math.abs(xc) < 0.02 && glassV(vc)) return 'trim'; return inFrame ? pane : end === 'back' ? pillarSlot(1) : 'roof'; }
       if (kind === 'twoWindows') return Math.abs(xc) > 0.06 && Math.abs(xc) < 0.82 && vc > 0.3 && vc < 0.88 ? pane : 'roof';
       return pillarSlot(1);
     }, { inside });
@@ -1522,7 +1550,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
 function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const R = m.wheelR, w = m.tireW;
-  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 10;
+  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 16;
   if (o.hero) return heroWheel(b, m, o, side, segs);
   const rim = R * rimRatio(m.cls);
   const mir = side < 0;

@@ -279,7 +279,9 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       for (const { species, a, ground } of W.animals) {
         if (!ground) continue;
         if (inBuilding.has(a.x, a.z)) note('animalInBuilding', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
-        if (onRoad.has(a.x, a.z)) note('animalOnRoad', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
+        const own = (a as any).owner !== undefined ? sim.peds.find((q) => q.id === (a as any).owner) : undefined;
+        if (own && Math.hypot(own.x - a.x, own.z - a.z) < 3) continue; // (on the leash: it treads the owner's own track, over the crosswalk with them)
+        if (onRoad.has(a.x, a.z)) note('animalOnRoad', `${species} #${a.id} ${a.state} at ${a.x.toFixed(1)},${a.z.toFixed(1)}${own ? ` owner #${own.id} ${own.state} road${own.onRoad} at ${own.x.toFixed(1)},${own.z.toFixed(1)} ${own.state}` : ''}`);
       }
     }
     for (const id of [...still.keys()]) if (!vehicles.some((v) => v.id === id)) still.delete(id);

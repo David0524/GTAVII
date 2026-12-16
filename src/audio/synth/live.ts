@@ -71,7 +71,9 @@ export interface EngineHandle extends SourceGraph {
 /** Tests only: hear one layer of the hybrid engine ('synth' | 'grains'), or both. */
 export const ENGINE_DEBUG = { layer: 'both' as 'both' | 'synth' | 'grains' };
 /** Recorded layer's muffler and level per class (level-matched to the synthesis by vehicle-check L). */
-export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6 } };
+/** `fk`: the recording's own rise toward full load, taken back (gain x 1 - fk * load^2): the worn six's recording
+ *  grows much more with load than its synthesis does (vehicle-check L: +3.3 dB at 3,500 rpm full load; the check's "full load" reaches the layer as ~0.6). */
+export const GRAIN_MIX: Record<string, { lp: number; trim: number; k: number; tilt: number; fk?: number }> = { v8_big: { lp: 3200, trim: 0.77, k: 0.35, tilt: 9 }, v8_small: { lp: 3000, trim: 0.54, k: 0.6, tilt: 9 }, i6_worn: { lp: 1500, trim: 0.3, k: 0.35, tilt: 6, fk: 0.7 } };
 export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: string, seed: number, gain = 1): EngineHandle {
   // (seed also seeds the grain player)
   const g = new Graph(ctx);
@@ -99,7 +101,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
   };
   // Hybrid: recorded pulses re-timed to the rpm, brighter and louder with load (the recording is a free-revving
   // engine), fading back toward the synthesis far above the recording's own rpm where re-timing stops sounding real.
-  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number } | null = null;
+  let grains: { node: AudioWorkletNode; tilt: BiquadFilterNode; gg: GainNode; f0: number; order: number; trim: number; k: number; span: number; fk: number } | null = null;
   (h as { hybrid: boolean }).hybrid = false;
   h.setGrains = (src, trim = 1) => {
     if (grains || !src) return;
@@ -108,7 +110,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
     const tilt = g.filter('highshelf', 900, 0.7, 0), mlp = g.filter('lowpass', mix.lp, 0.7), gg = g.gain(0);
     node.connect(tilt).connect(mlp).connect(gg).connect(sum);
     node.parameters.get('gain')!.value = 1;
-    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt };
+    grains = { node, tilt, gg, f0: src.f0, order: src.strokes === 4 ? src.cyl / 2 : src.cyl, trim: trim * mix.trim, k: mix.k, span: mix.tilt, fk: mix.fk ?? 0 };
     (h as { hybrid: boolean }).hybrid = true;
     wsyn.gain.setTargetAtTime(0.5, ctx.currentTime, 0.05);
     lastR = -1; h.set(rpm.value, load.value, sp, wt);
@@ -127,7 +129,7 @@ export function engineSource(ctx: BaseAudioContext, noise: Noise, profileId: str
       // Re-timed grains gain less level with rpm than a real engine does (measured, vehicle-check L): ratio^k restores
       // the synthesis's rpm curve; normalised at 2,000 rpm.
       const rr = Math.pow(ratio / (2000 / 60 * grains.order / grains.f0), grains.k);
-      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
+      grains.gg.gain.setTargetAtTime(solo === 'synth' ? 0 : grains.trim * w * rr * amp(r, l) / amp(2000, 0.5) * (1 - grains.fk * l * l), t, 0.03); grains.tilt.gain.setTargetAtTime(-6 + grains.span * l, t, 0.03);
       wsyn.gain.setTargetAtTime(solo === 'grains' ? 0 : 1 - 0.5 * w, t, 0.05);
     }
     if (Math.abs(speed - sp) > 0.2 || wet !== wt) { sp = speed; wt = wet; mix(); }
@@ -369,7 +371,7 @@ export function roarSource(ctx: BaseAudioContext, noise: Noise): RoarHandle {
 }
 
 /** Light summer wind through the canyons: slow gusts of filtered noise. */
-export interface WindHandle extends SourceGraph { set(gust: number, whistle: number): void }
+export interface WindHandle extends SourceGraph { set(gust: number, whistle: number, buffet?: number): void }
 /**
  * Wind in the canyons: broadband rush whose level and brightness follow the gust (0..~2, driven by the ambience),
  * and a narrow whistle off building corners and window frames that sings only in strong gusts (pitch rises with speed).
@@ -381,7 +383,10 @@ export function windSource(ctx: BaseAudioContext, noise: Noise, seed: number): W
   const w = g.loop(noise.white2, 1), wb = g.filter('bandpass', 700 + r.next() * 300, 12), wg = g.gain(0); w.connect(wb).connect(wg).connect(g.output);
   const f0 = wb.frequency.value;
   const h = g as unknown as WindHandle;
-  h.set = (gust, whistle) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
+  // Buffeting: the low, irregular pressure thump of a downdraft wrapping a corner (felt as much as heard); only where
+  // the ambience says so (the Flatiron's prow). Pink noise under 140 Hz, gated by the gust.
+  const bn = g.loop(noise.pink, 0.5), bl = g.filter('lowpass', 140, 0.7), bg = g.gain(0); bn.connect(bl).connect(bg).connect(g.output);
+  h.set = (gust, whistle, buffet = 0) => { const t = ctx.currentTime, x = Math.max(0, gust); out.gain.setTargetAtTime(0.25 * x, t, 0.25); bg.gain.setTargetAtTime(0.45 * buffet * Math.max(0, x - 0.7) ** 1.5, t, 0.08); bp.frequency.setTargetAtTime(250 + 220 * x, t, 0.3); wg.gain.setTargetAtTime(0.5 * Math.max(0, whistle), t, 0.2); wb.frequency.setTargetAtTime(f0 * (0.85 + 0.25 * x), t, 0.3); };
   return h;
 }
 

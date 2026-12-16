@@ -10,6 +10,7 @@
  *   zoom=1, lod=n, seed=n, dbg=n|nobump
  */
 import * as THREE from 'three/webgpu';
+import { NPC_MH_HAIR, MH_HAIR_IDS, loadMhHair } from '../build/hairMap';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
 /** the test page's renderer (scene=warmup's compile and shadow pass) */
@@ -208,11 +209,11 @@ export async function runCharactersTest() {
         return { hero, n: seam.length, seamMed: +med(seam).toFixed(2), excessMed: +med(excess).toFixed(2), excessP90: +p90(excess).toFixed(2) };
       });
     }
-    requestAnimationFrame(() => { draw(); (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm) report.heapMB = +(pm.usedJSHeapSize / 1048576).toFixed(1); (window as any).__CHAR = { ready: true, report }; });
+    requestAnimationFrame(() => { draw(); (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm) report.heapMB = +(pm.usedJSHeapSize / 1048576).toFixed(1); report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; });
   } else {
     const clock = new THREE.Timer();
     renderer.setAnimationLoop((t) => { clock.update(t); tick(Math.min(0.05, clock.getDelta())); draw(); });
-    (window as any).__CHAR = { ready: true, report };
+    setTimeout(() => { (globalThis as { gc?: () => void }).gc?.(); const pm2 = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (pm2) report.heapMB = +(pm2.usedJSHeapSize / 1048576).toFixed(1); report.texRelease = { ...((globalThis as Record<string, unknown>).__charTexRelease as object ?? {}) }; (window as any).__CHAR = { ready: true, report }; }, 1500);
   }
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   document.getElementById('loading')?.remove();
@@ -349,6 +350,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     done();
   } else if (scene === 'occupants') {
     // interior occupants (sim occupancy roles, npc.occupant.<role>): one of each work role; &bed=1 adds a ward patient in bed
+    // the authored hairs a near NPC takes (build/hairMap.ts): loaded before the spawns (the engine loads them on first need)
+    if (NPC_MH_HAIR) await Promise.all(MH_HAIR_IDS.map((h) => loadMhHair(h)));
     const ids = qp.get('roles')?.split(',') ?? ['staff_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_desk_sergeant', 'staff_guard', 'public_patient_bed'];
     ids.forEach((id, i) => {
       const c = factory.spawn(world, { seed: num('seed', 7) * 97 + i * 31, archetype: id === 'staff_desk_sergeant' ? 'npc.beat_cop' : `npc.occupant.${id}` });
@@ -492,7 +495,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     return box.isEmpty() ? null : +(box.max.y - c.jointWorld('Head').y).toFixed(3);
   } catch (e) { return String(e).slice(0, 120); } };
   report.conform = (globalThis as { __conform?: unknown }).__conform;
-  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1) }));
+  report.people = chars.map((c) => ({ hairTop: hairTop(c), hairTopSub: hairSub.get(c), seed: c.desc.seed, hero: c.desc.hero, sex: c.appearance.sex, age: c.appearance.age, hair: c.appearance.hair.style, facialHair: c.appearance.facialHair, top: c.outfit.top.kind, bottom: c.outfit.bottom.kind, outer: c.outfit.outer?.kind ?? null, shoes: c.outfit.shoes.kind, hat: c.outfit.hat?.kind ?? null, props: c.outfit.props, tris: c.stats.tris, draws: c.stats.draws, buildMs: +c.stats.buildMs.toFixed(1), strandTris: (() => { let t = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return t; })(), strandMB: (() => { let b = 0; c.object.traverse((o) => { const m = o as THREE.Mesh; if (m.name === 'hairNear' && m.geometry) { for (const a of Object.values(m.geometry.attributes)) b += (a as THREE.BufferAttribute).array.byteLength; if (m.geometry.index) b += m.geometry.index.array.byteLength; } }); return +(b / 1048576).toFixed(1); })() }));
   // disarm=<start s> (leads scene): Teddy takes Nick's pistol (Character.disarm / disarmed); Delphine hidden
   const disarmAt = scene === 'leads' && qp.has('disarm') ? num('disarm', 0.9) : -1;
   if (disarmAt >= 0 && chars.length >= 3) {
@@ -709,7 +712,7 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
     // measured again with the template pool full (the numbers above are from the first frames, pool still filling)
     { const c: number[] = []; for (let i = 0; i < 120; i++) { const t = performance.now(); tick(1 / 60); c.push(performance.now() - t); } c.sort((a, b) => a - b);
       const tt0 = performance.now(); let nm = 0; const pp = [0, 0, 0]; for (let i = 0; i < 300; i++) { tick(1 / 60); const q = (cr as any).stats; nm += q.nearMs; pp[0] += q.p1Ms; pp[1] += q.p2Ms; pp[2] += q.p3Ms; } const tightMs = +((performance.now() - tt0) / 300).toFixed(3), nearUpdMs = +(nm / 300).toFixed(3);
-      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, nearUpgrades: s.nearUpgrades, nearLod0: s.nearLod0, finishMaxMs: s.finishMaxMs, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
+      const s = (cr as any).stats; report.crowdFull = { tightMs, nearUpdMs, phasesMs: pp.map((x) => +(x / 300).toFixed(3)), cpuMedMs: +c[60].toFixed(3), cpuP95Ms: +c[114].toFixed(3), draws: s.draws, tris: s.tris, near: s.near, mid: s.mid, far: s.far, culled: s.culled, instDraws: s.instDraws, nearDraws: s.nearDraws, nearTris: s.nearTris, shadowDraws: s.shadowDraws, templatesReady: s.templatesReady, midTris: s.midTris, farTris: s.farTris, simplified: s.simplified, nearHeads: s.nearHeads, nearUpgrades: s.nearUpgrades, nearLod0: s.nearLod0, finishMaxMs: s.finishMaxMs, atlasReleased: s.atlasReleased, dbg: { toBuild: (cr as any).toBuild.length, inFlight: (cr as any).tplInFlight, done: (cr as any).poolDoneAt, drawn: (cr as any).atlasDrawn, ver: (cr as any).atlas.version, len: (cr as any).atlasData.length } }; }
     report.crowd = { ...measured, nearAtCapture: (cr as any).stats.near, nearBuilds: (cr as any).stats.nearBuilds, templatesReady: (cr as any).stats.templatesReady, templateMs: (cr as any).stats.templateMs, atlasFrames: (cr as any).stats.atlasFrames, templateGeoKB: (cr as any).stats.templateGeoKB, kitTemplates: (cr as any).stats.kitTemplates, poolWallS: +((performance.now() - tw0) / 1000).toFixed(1) };
   };
   return (dt: number) => {

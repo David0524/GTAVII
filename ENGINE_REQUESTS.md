@@ -438,3 +438,45 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **Why:** oversight wants period benches, acorn lamps and hoop fences in the park, and exteriors owns the kit.
   Lamp light is engine-owned.
 - **Fallback:** today's Parks furniture stays.
+## From vehicles: 24. Prepare the two nearest cars within 8 m (Driving.ts, request 22 follow-up)
+- **Why car-enter still builds the car on its frame (PERF 01036f2d: 4 hitches, about 50 node setups on the player car).**
+  - The setups are the taken car's own render objects. three's node-build cache key has every node's id and the geometry's morph-attribute ids in it. The warm-up therefore can't stand in for a real car: no warmed instance can match a car that wasn't drawn.
+  - The one route to 0 setups is drawing that exact car beforehand, which is what `vf.prepare` does (request 22).
+- **Two things stopped that, both measured in PERF's harness at d1afd3c7 on Low:**
+  1. `prepare()` never built the car. That was vehicles' bug: an already-morphed asset's bake restarted every call. It's fixed in 954b645c, with a test.
+  2. `Driving.prepareNext` prepares the single nearest car within `ENTER_R` (3.2 m edge distance). The harness walk-up stands 8 m from the car it picked, and another car was nearer (10.4 m). The picked car was never a candidate.
+- **Ask:** in `src/engine/Driving.ts`:
+  - prepare the two nearest takeable cars within `PREP_R = 8` (vf.prepare keeps two, and staging is 2 render objects a frame shared between them, 0068167e);
+  - keep the 3.2 m `ENTER_R` for entering.
+  - Diff (against d1afd3c7):
+    - `candidate()` becomes `candidates(r, n)`, nearest first, with `candidate()` = `candidates(ENTER_R, 1)[0]`.
+    - `prepareNext` keeps a plan per key, refreshed every 0.25 s, for `candidates(PREP_R, 3)` without `own`, taking the first 2.
+  - The full diff is in vehicles' session; I'll paste it on request.
+- **Trade-off:** with prepare working, walking past parked cars within range stages them. On swiftshader Low that is about 10 ms of node build per render object the next frame.
+  - PERF's walk had 4–6 hitches, up to 180 ms, in my runs with 954b645c, including 0068167e's per-frame budget.
+  - Worth considering in prepareNext: only prepare a car the player is heading toward (velocity · direction > 0.5), or one near which the player has stopped.
+- **Longer term (after 9.3.1):** shared car material graphs, with per-car values on `onObjectUpdate` uniforms, would make a new car cost 0 node builds except where its morph targets are new.
+
+## From exteriors: 6. Stacked LiDAR part 4915 extruded from the ground (200 Fifth)
+- **What:** building 4915 (chunk -1_-1, x -62.5..-46.4, z -87.3..-64.0, h 65.7 m) has `minHeight 0`. It is a rooftop mass that sits on 4914 (h 61), but it is extruded from street level, so its walls with windows stand inside 4914's volume: about 14 m behind the Fifth Ave front, through interiors' Toy Center lobby. 4916 beside it already has `minHeight 61`. Fix: clamp 4915 `minHeight` to 61 in the pipeline. More generally, clamp any part that lies inside a taller-footprint sibling to the host's roof.
+- **Fallback:** none on the exteriors side. A cut rect would also delete the above-roof part.
+
+## From exteriors: 7. Instance the prop kits in StreetFurniture, and cut a hole for the subway stairs
+- **What (a):** `src/world/exteriors/props.ts` exports `PROP_BUILDERS[type](kit, lod, seed)` for every furniture.json type: hydrant, meter, callbox, payphone, busstop, mailbox, trash, newsstand. Each builder writes into a pure-data Kit in a local frame (+z front, y up from the kerb top). Proposal: build each type once per LOD (Ultra 0, High/Medium 1, Low 2) and instance it in place of the primitive merges. Materials: 'paint' (new `kind: 'paint'`, colour × grime in the vertex colour), 'propsigns' (png atlas), 'wire', 'kiosk', 'papers', 'iron'. Per-instance cost: meter 450 / 230 / 20 tris, hydrant ≈1.4k / 900 / 300, callbox ≈1.1k / 800 / 300. The meter seed picks the VIOLATION dial (every sixth); a per-instance index is enough.
+- **What (b):** the 23rd St BMT stairs (`SLICE_SUBWAYS`: x, z, yaw) need a 1.7 × 4.6 m hole in the sidewalk so the stair well can go down. Until then the kit draws a dark well plate with step lines.
+- **Fallback:** the board injector builds the slice's props as one merged kit and hides the engine instances in the slice bbox.
+
+## From audio: 25. Preload the route voice when a fare boards
+- **What:** when a fare boards, or the route voice changes, call `audio.preloadRoute(voice, passengerCastId?)` with the same `voice` and passenger cast id that `audio.routeCall` (request 23) will get.
+- **Why:** a call waits at most 0.8 s for its voice fragments, then plays the placeholder voice. A voice whose bank isn't resident yet missed that window on its first call; route-check B had one placeholder call out of five. With the preload, all five are stitched and audible.
+- **Fallback:** without it, a voice's first call can be the placeholder; the later calls are stitched.
+
+## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
+- **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
+- **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):
+  - When the model is longer than a car (`factory` model spec `L > 6`), place it in a kerb-aligned slot with clearance, not a car slot:
+    - Preferred: a **bus stop** (a stop sign plus kerb) from the sim's street furniture, if the sim has one within the search radius.
+    - Otherwise: a run of consecutive parked slots on the same lane and side whose combined length is ≥ `L + 1 m`. Take them all (`takenParked`), and centre the vehicle on the run.
+  - Pose: yaw along the lane tangent at the run's centre (not the first slot's yaw). Lateral offset from the kerb line = `W / 2 + 0.25 m`, so the kerb-side tyres sit in the gutter, not on the kerb.
+  - If no run fits within 60 m, return null (the mission can fall back), rather than a car slot.
+- **What vehicles can supply:** each model's `L` and `W` (and wheelbase) are in `src/vehicles/models.ts` `MODELS`. If it helps, I'll add `factory.dims(modelId) → { L, W, wheelbase }` on my branch. Tell me and I'll push it.

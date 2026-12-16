@@ -28,6 +28,8 @@ export interface Assembled {
   /** Rest joints after the shoe lift (feed these to the skeleton). */
   joints: Float32Array;
   lift: number;
+  /** built with noScalpHair: the authored hair is the scalp (Character adds it) */
+  scalpless?: boolean;
   face: FaceFrame;
   stats: { tris: number; verts: number; hairTris: number; ms: number };
   /** opts.keepShape: the rest body (pre-lift) for fitting modelled garments (build/rbGarment.ts) */
@@ -46,7 +48,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
@@ -100,8 +102,21 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   // --- skin ---
   const skinBase = lin(app.skin.tone);
-  const masks = [0, 0, 0, 0, 0, 0, 0];
-  const bodyIdx = model.indices('body', Math.min(4, lod + (ultraSkin ? 0 : 1)));
+  const masks = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const bodyLod = Math.min(4, lod + (ultraSkin ? 0 : 1));
+  // the head and neck one LOD finer than the body (oversight on board 133: at the near ring's LOD 1 the decimated face read
+  // as low-poly, its mouth a faceted downturned wedge). Triangles go by their majority part; the seam is at the neck's
+  // base, under collars. ?oldheadlod: one LOD for the whole body
+  const bodyIdx = ((): ArrayLike<number> => {
+    const coarse = model.indices('body', bodyLod);
+    if (bodyLod === 0 || lod > 1 || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
+    const fine = model.indices('body', bodyLod - 1), out: number[] = [];
+    const headish = (s: number) => { const pt = F.part[model.splitSrc[s]]; return pt === PART.head || pt === PART.neck; };
+    const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0) >= 2;
+    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i)) out.push(fine[i], fine[i + 1], fine[i + 2]);
+    for (let i = 0; i < coarse.length; i += 3) if (!maj(coarse, i)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
+    return out;
+  })();
   const used = new Int32Array(model.numSplit).fill(-1);
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
   const legsVisibleSock = outfit.bottom.kind !== 'skirt' && outfit.bottom.kind !== 'shorts' && outfit.socks;
@@ -145,10 +160,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       m = { cA: skinBase, cB: lin('#6a4a38'), m0: [0, 0, 0, 0], m1: [KIND.hosiery, outfit.hosiery, app.skin.melanin, 0] };
     } else {
       const red = app.skin.redness * (F.part[k] === PART.head ? 1 : 0.5);
-      const sc = Math.min(1, Math.max(0, scalp(k) / 0.012)) * (1 - app.hair.thinning * 0.6);
+      const sc = Math.min(1, Math.max(0, (scalp(k) - (opts.noScalpHair ? 0.03 : 0)) / 0.012)) * (1 - app.hair.thinning * 0.6); // (under authored hair the tint stays 3 cm inside our hairline: its edge showed as a grey brim under the authored hairline, seed 12 on board 135)
       // toward the hair's colour, but never lighter than the skin: white hair over dark skin painted a pale patch at the temples (Odessa)
       const tone = sc > 0 ? skinBase.map((c, i) => c + (Math.min(hairLin[i] * 0.7, c * 1.05) - c) * sc * 0.85) as [number, number, number] : skinBase;
-      m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[5]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
+      m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[8]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
     }
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;
     let px = P[k * 3], pz = P[k * 3 + 2];
@@ -171,7 +186,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
         const nd = Math.max(d * 0.6, d - depth); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
       }
     }
-    v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1] : undefined); // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
+    v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1 + masks[7] * 0.9] : undefined); // (the fraction: the T-zone mask, continuous so it interpolates; render/materials.ts) // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;
   };
@@ -247,9 +262,9 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
   const capped = opts.headBand !== undefined;
-  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped }) : null;
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped, noScalp: !!opts.noScalpHair }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = STRAND_LOD && !opts.noStrands && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
+  const hairNear = STRAND_LOD && !opts.noStrands && !opts.noScalpHair && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;
@@ -261,7 +276,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
-  return { fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */
@@ -300,7 +315,7 @@ function eyes(model: BodyModel, shape: BodyShape, app: Appearance, lod: number, 
         // corneal bulge over the iris
         const bulge = th < 0.45 ? 0.08 * r * Math.cos((th / 0.45) * Math.PI / 2) : 0;
         mb.vertex([c[0] + d[0] * (r + bulge), c[1] + d[1] * (r + bulge), c[2] + d[2] * (r + bulge)], d, [joint, 0, 0, 0], [1, 0, 0, 0],
-          { cA: iris, cB: sclera, m0: [th, 0.42, 0.15, 0.05], m1: [KIND.eye, 0, 0, 0] });
+          { cA: iris, cB: sclera, m0: [th, 0.42, 0.15, 0.05], m1: [KIND.eye, d[1], -d[0] * (Math.sign(c[0] - (J[JI.eye_l * 3] + J[JI.eye_r * 3]) / 2) || 1), 0] }); // m1.y up, m1.z toward the nose (render/materials.ts)
       }
     }
     const w = seg + 1;

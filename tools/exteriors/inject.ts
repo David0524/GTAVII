@@ -11,7 +11,8 @@ import { buildHeroBuilding } from '../../src/world/exteriors/facade';
 import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exteriors/buildings';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
-import { buildRoadDressing, type Street } from '../../src/world/exteriors/road';
+import { buildRoadDressing, buildSidewalkDressing, type Street } from '../../src/world/exteriors/road';
+import { buildSliceProps } from '../../src/world/exteriors/props';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 // interiors' slice.ts (src/interiors/slice.ts on their branch): board.ts copies it here (or a stub) before bundling
 // @ts-ignore: generated, gitignored
@@ -59,7 +60,7 @@ function collapseShell(T: any, rects: Rect[], topY: number, detailRects: Rect[])
   return { maxY, minY, collapsed, detailHidden, ys: [...new Set(ys)].sort((a, b) => a - b) };
 }
 
-async function install(id: string, lod: 0 | 1 | 2 = 0) {
+async function install(id: string, lod: 0 | 1 | 2 = 0, clearGlass = false) {
   const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL;
   const spec = HERO_BUILDINGS[id]; if (!spec) throw new Error(`no hero building ${id}`);
   const t0 = performance.now();
@@ -72,7 +73,7 @@ async function install(id: string, lod: 0 | 1 | 2 = 0) {
   if (!Number.isFinite(maxY)) throw new Error(`${id}: shell not streamed`);
   const oy = maxY - SHELL_HEIGHT[id] + 0.15; // road + sidewalk kerb height
   // a group (e.g. the Flatiron tower + its prow shop) shares the collapse and the base height; meshes are merged per material
-  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod, bays: (f: number) => { try { return (sliceBays as (h: string, f: number) => any)(pid, f) ?? null; } catch { return null; } }, clearGlass: false }));
+  const parts = (HERO_GROUPS[id] ?? [id]).map((pid) => buildHeroBuilding(HERO_BUILDINGS[pid], oy, { night: true, seed: 7, lod, bays: (f: number) => { try { return (sliceBays as (h: string, f: number) => any)(pid, f) ?? null; } catch { return null; } }, clearGlass, shadowProxy: true }));
   const holes = parts.reduce((a, p) => a + p.holes, 0);
   const st = parts.reduce((a, p) => { const s2 = p.kit.stats(); return { tris: a.tris + s2.tris, verts: a.verts + s2.verts, materials: Math.max(a.materials, s2.materials) }; }, { tris: 0, verts: 0, materials: 0 });
   const arrays: Record<string, any> = {};
@@ -102,7 +103,8 @@ async function install(id: string, lod: 0 | 1 | 2 = 0) {
     g.computeBoundingSphere();
     const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
     const m = buildExtMaterial(THREE, def, maps, { lampE, lightsOn, simpleGlass: lod === 2 });
-    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = !['glass', 'shopglass', 'streak', 'lettering'].includes(key); if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
+    if (key === 'shadow') { (m as any).colorWrite = false; (m as any).depthWrite = false; }
+    const mesh = new THREE.Mesh(g, m); mesh.name = `ext_${key}`; mesh.castShadow = key === 'shadow' || key === 'iron'; // the proxy casts for the masonry; fire-escape ironwork keeps its own shadow if (key === 'streak' || key === 'lettering') mesh.renderOrder = 3; mesh.receiveShadow = true;
     group.add(mesh);
   }
   T.scene.add(group);
@@ -117,15 +119,19 @@ async function installRoad(lod: 0 | 1 | 2 = 0) {
   await loadTerrain('data/terrain.bin');
   const streets = (await (await fetch('data/streets.json')).json()) as Street[];
   const kit = buildRoadDressing(streets, heightAt, [-130, 175, -135, 75]);
-  const arrays = kit.finish(), st = kit.stats();
+  const walk = buildSidewalkDressing(streets, heightAt, [-130, 175, -135, 75]);
+  const arrays = { ...kit.finish(), ...walk.finish() }, st0 = kit.stats(), st1 = walk.stats(), st = { tris: st0.tris + st1.tris, verts: st0.verts + st1.verts, materials: st0.materials + st1.materials };
   const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
   const group = new THREE.Group(); group.name = 'exteriors_road';
   for (const [key, a] of Object.entries(arrays) as [MatKey, any][]) {
-    if (lod === 2 && key === 'roadgrime') continue;
+    if (lod === 2 && (key === 'roadgrime' || key === 'walkgrime')) continue;
     const g = new THREE.BufferGeometry();
     for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
     g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, EXT_MATS[key], null, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
+    const def = EXT_MATS[key];
+    const maps = def.set ? { albedo: await T.loadTexture(`${def.set}/albedo`), normal: await T.loadTexture(`${def.set}/normal`), orm: await T.loadTexture(`${def.set}/orm`) } : null; // roadpatch: the photoscan
+    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, def, maps, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
+    if (key === 'vault') { (mesh.material as any).polygonOffset = true; (mesh.material as any).polygonOffsetFactor = -4; (mesh.material as any).polygonOffsetUnits = -4; }
     group.add(mesh);
   }
   T.scene.add(group);
@@ -134,4 +140,36 @@ async function installRoad(lod: 0 | 1 | 2 = 0) {
   return out;
 }
 
-W.__EXT = { install, installRoad };
+/** Slice street props (newsstand kiosks, hydrants, wire baskets, mailboxes) at their furniture.json positions; engine's
+ *  simple instanced boxes of those types are zero-scaled inside the slice every frame (board only). */
+async function installProps(lod: 0 | 1 | 2 = 0) {
+  const T = W.__T74, THREE = T.THREE, TSL = THREE.TSL, t0 = performance.now();
+  await loadTerrain('data/terrain.bin');
+  const items = (await (await fetch('data/furniture.json')).json()).items as [string, number, number, number][];
+  const bbox: [number, number, number, number] = [-130, 175, -135, 75];
+  const { kit, count } = buildSliceProps(items, heightAt, bbox, lod);
+  const arrays = kit.finish(), st = kit.stats();
+  const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
+  const group = new THREE.Group(); group.name = 'exteriors_props';
+  const tex = (base: string) => T.loadTexture(base);
+  for (const [key, a] of Object.entries(arrays) as [MatKey, any][]) {
+    const def = EXT_MATS[key];
+    const g = new THREE.BufferGeometry();
+    for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
+    g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
+    const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(def.png!); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null } : def.set ? { albedo: await tex(`${def.set}/albedo`), normal: await tex(`${def.set}/normal`), orm: await tex(`${def.set}/orm`) } : null;
+    const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, def, maps, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.castShadow = true; mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  T.scene.add(group);
+  const types = new Set(['newsstand', 'hydrant', 'trash', 'mailbox', 'meter', 'callbox', 'payphone', 'busstop']), zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
+  T.scene.traverse((o: any) => {
+    if (!o.isInstancedMesh || !types.has(o.name)) return;
+    o.onBeforeRender = () => { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); if (p.x > bbox[0] && p.x < bbox[1] && p.z > bbox[2] && p.z < bbox[3]) o.setMatrixAt(i, zero); } o.instanceMatrix.needsUpdate = true; };
+  });
+  const out = { props: count, ...st, draws: group.children.length, ms: Math.round(performance.now() - t0) };
+  console.log('[ext] props', JSON.stringify(out));
+  return out;
+}
+
+W.__EXT = { install, installRoad, installProps };

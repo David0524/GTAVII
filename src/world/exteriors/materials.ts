@@ -14,7 +14,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'clear' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole';
+  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'well';
   /** a plain RGBA image (atlas) instead of a KTX2 set */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -36,12 +36,32 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
-  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.88, 0.85, 0.77], roughMul: 1.0, kind: 'rustic' },
+  limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.79, 0.75], roughMul: 1.0, kind: 'rustic' },
   limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.76, 0.68], roughMul: 1.0 },
-  terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, tint: [0.84, 0.76, 0.6], roughness: 0.55 },
+  terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, tint: [0.9, 0.78, 0.58], roughness: 0.55 },
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
-  roadpatch: { set: null, tile: 1, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
+  roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
   manhole: { set: null, tile: 1, color: [0.07, 0.065, 0.06], roughness: 0.45, metalness: 0.55, kind: 'manhole' },
   clearglass: { set: null, tile: 1, color: [0.02, 0.022, 0.024], roughness: 0.04, kind: 'clear' },
+  kiosk: { set: null, tile: 1, color: [0.1, 0.18, 0.11], roughness: 0.7 }, // flat newsstand green (the peeling-paint set read as camouflage at 10 m)
+  papers: { set: null, tile: 1, png: 'textures/exteriors/signs/papers.png', roughness: 0.85 },
+  hydrant: { set: 'textures/exteriors/iron_black', tile: 0.6, tint: [1.4, 1.4, 1.35], roughMul: 0.8, metalness: 0.2 },
+  mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9 },
+  wire: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.1, 1.1, 1.1], roughMul: 0.7, metalness: 0.6, doubleSide: true },
+  walkgrime: { set: null, tile: 1, color: [0.03, 0.028, 0.026], kind: 'walkgrime' },
+  vault: { set: 'textures/exteriors/iron_black', tile: 0.5, tint: [1.3, 1.25, 1.2], roughMul: 0.7, metalness: 0.5, kind: 'gate' },
+  signs: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.6 },
+  ghostad: { set: null, tile: 1, png: 'textures/exteriors/signs/signs2.png', roughness: 0.9, kind: 'lettering' },
+  /** shadow proxy: never drawn in colour; casts in the shadow cascades in place of the detailed hero meshes */
+  shadow: { set: null, tile: 1, color: [0, 0, 0] },
+  spikes: { set: null, tile: 1, color: [0.22, 0.22, 0.21], roughness: 0.35, metalness: 0.8, kind: 'spikes', doubleSide: true },
+  paint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.5, metalness: 0.1, kind: 'paint' }, // painted cast iron and sheet steel: colour × grime in the vertex colour, chips to rust and primer
+  upperletters: { set: null, tile: 1, png: 'textures/exteriors/signs/upperletters.png', roughness: 0.3, metalness: 0.75, kind: 'lettering' }, // loft gold leaf, inside the glass
+  fascia: { set: null, tile: 1, png: 'textures/exteriors/signs/fascia.png', roughness: 0.55 }, // painted shop fascia boards
+  neon: { set: null, tile: 1, png: 'textures/exteriors/signs/neon.png', kind: 'neon' }, // window neon: tube mask in alpha, colour in the vertex colour
+  globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
+  hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
+  well: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.6, kind: 'well' }, // subway stair well: paint × grime, after-dusk glow from the caged bulbs (uv.x = distance)
+  propsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/propsigns.png', roughness: 0.45 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

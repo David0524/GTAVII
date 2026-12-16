@@ -13,7 +13,7 @@ import { sunPosition } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { ART_TEXT, type ArtText } from '../artText';
 import * as THREE from 'three/webgpu';
-import { pass, min, vec4 } from 'three/tsl';
+import { pass, min, vec4, lights } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import RAPIER from '../../shared/rapier';
 import { createRenderer } from '../../engine/renderer';
@@ -80,8 +80,8 @@ export async function runInteriorsTest() {
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
   if (params.get('house') === 'up') houseLights.level = HOUSE_UP;       // house lights up
   if (galleryKind) {
-    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial();
-    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.95, 0.86, 0.72).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
+    const mat = createInteriorMaterial({ texSize: quality.name === 'high' || quality.name === 'ultra' ? 1024 : 512, ultra: quality.name === 'ultra' }), glass = createGlassMaterial({ low: quality.name === 'low' });
+    const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.84, 0.89, 0.98).multiplyScalar(1.6 * day + 0.2), ambient: 0.01, flicker: 0, haze: 0, day };
     const pw = params.get('power'); if (pw === 'dim') { look.lampPower = 0.45; look.flicker = 1; } else if (pw === 'off') look.lampPower = 0;
     if (params.has('amb')) look.ambient = +params.get('amb')!;   // debug fill for review shots of torch-lit spaces (the M19 shaft)
     const holder = new THREE.Group(); scene.add(holder);
@@ -136,6 +136,23 @@ export async function runInteriorsTest() {
           let nx = uz, nz = -ux; const cx = (bot[0][0] + bot[1][0]) / 2, cz = (bot[0][2] + bot[1][2]) / 2;
           if (((c.box[0] + c.box[3]) / 2 - cx) * nx + ((c.box[2] + c.box[5]) / 2 - cz) * nz > 0) { nx = -nx; nz = -nz; }   // outward
           const key = `${nx.toFixed(2)},${nz.toFixed(2)},${Math.round((cx * nx + cz * nz) * 2)},${Math.round(c.box[1] / 3)}`; if (seen.has(key)) continue; seen.add(key);
+          // a rendered view of the real street from this facade (engine city, captured from just outside it), when there is one
+          const u0 = pick.u, wnx = nx * u0.ux + nz * u0.nx, wnz = nx * u0.uz + nz * u0.nz;
+          const view = STREET_VIEWS.filter((v) => v.unit === u0.id).map((v) => ({ v, d: v.n[0] * wnx + v.n[1] * wnz })).sort((p2, q2) => q2.d - p2.d)[0];
+          if (view && view.d > 0.6 && params.get('backdrop') !== 'hazy') {
+            // v6 (oversight mad_v5: "a frosted grey blur" at grazing angles): three square 90-degree faces of the engine city
+            // captured from the window (front, left, right), placed as the walls of a cube round the eye, so a view along the
+            // street out of a side bay lands on real street; only the cube's outer edges fade (3%) into the haze behind
+            const tt = minutes < 6 * 60 ? '2230' : minutes < 11 * 60 + 30 ? '0930' : minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, ey = c.box[1] + 1.5, lx = nz, lz = -nx;
+            const hz = new THREE.Mesh(new THREE.PlaneGeometry(200, 90), new THREE.MeshBasicMaterial({ map: hazyFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.55 * day), toneMapped: true, fog: false }));
+            hz.position.set(cx + nx * (D + 6), c.box[1] + 6, cz + nz * (D + 6)); hz.lookAt(cx, c.box[1] + 6, cz); holder.add(hz);
+            for (const [face, ox, oz] of [['F', nx, nz], ['L', lx, lz], ['R', -lx, -lz]] as [string, number, number][]) {
+              const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}_${face}.jpg`); vt.colorSpace = THREE.SRGBColorSpace; vt.wrapS = vt.wrapT = THREE.ClampToEdgeWrapping;
+              const vc = new THREE.Mesh(new THREE.PlaneGeometry(2 * D, 2 * D), new THREE.MeshBasicMaterial({ map: vt, alphaMap: edgeFade(face), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+              vc.position.set(cx + ox * D, ey, cz + oz * D); vc.lookAt(cx, ey, cz); holder.add(vc);
+            }
+            continue;
+          }
           const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
         }
@@ -163,14 +180,22 @@ export async function runInteriorsTest() {
       const ultraG = quality.name === 'ultra', lmLayer = ultraG && built.lightmap && params.get('lm') !== '0' ? allocLightmap('gallery', built.lightmap) : -1, matI = mat, lmMat = ultraG;
       for (const c of built.cells) for (const [m, mt] of [[c.opaque, matI], [c.glass, glass]] as [MeshArrays | null, THREE.Material][]) if (m && !(c.variant && (c.variant.when.show ?? 'before') !== story)) { const me = new THREE.Mesh(geom(m, lmMat && mt === matI), mt); me.userData.lmLayer = lmLayer; me.userData.interior = c.lampDay !== undefined ? dayLampLook(c.screenLit ? screenLook(look) : look, c.lampDay, c) : c.screenLit ? screenLook(look) : look; holder.add(me); tris += m.index.length / 3; if (mt === matI) cellMeshes.push(me); }
       debug.installMs = +(performance.now() - tI0).toFixed(1);   // perf trace: the synchronous main-thread slice of entering
-      if (!params.has('noModels') && built.models.length) { setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes); }
+      if (!params.has('noModels') && built.models.length) {
+        setDayLights(cellLights(built, cellMeshes), day); await placeModels(import.meta.env.BASE_URL ?? '/', built, cellMeshes);
+        // gallery stand-in for engine's lightProps hook: props see only the room's lamps and a warm fill, not the outdoor sky light
+        // (it lit every Poly Haven prop hot pink: oversight mad_v2)
+        const pts: THREE.Light[] = []; holder.traverse((o) => { if ((o as THREE.PointLight).isPointLight) pts.push(o as THREE.Light); });
+        const amb = new THREE.AmbientLight(new THREE.Color(1.0, 0.93, 0.82), 0.25 + 0.5 * day); holder.add(amb); pts.push(amb);
+        const ln = lights(pts);
+        holder.traverse((o) => { if (!o.name.startsWith('props_')) return; o.traverse((q) => { const me = q as THREE.Mesh; if (me.isMesh) for (const m of (Array.isArray(me.material) ? me.material : [me.material]) as THREE.MeshStandardNodeMaterial[]) { m.lightsNode = ln; m.needsUpdate = true; } }); });
+      }
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ alphaTest: 0.5, map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
@@ -431,6 +456,26 @@ let facadeTex: THREE.Texture | null = null;
  *  shaded, a few open), fire escapes, a shopfront row at street level. */
 /** The facing block blurred and washed out (oversight 10 Dec, Grand Central v2): from a tall period hall the street reads as
  *  an overexposed day glare behind the glass, not a crisp card (in game the city itself is there). */
+/** Gallery window views (oversight mad_v3: "a photoreal room needs a view out"): the engine's own city rendered from just
+ *  outside each Madison Sq slice facade (eye 1.5 m; three square 90-degree faces per window, front, left and right; day / dusk / night), public/textures/interiors/views.
+ *  In game the window is a street portal and the live city shows; these stand in for it on the boards. n: outward world normal. */
+const STREET_VIEWS: { name: string; unit: string; n: [number, number] }[] = [
+  { name: 'tel_fifth', unit: 'interior.mad_telegraph', n: [1, 0] }, { name: 'tel_23rd', unit: 'interior.mad_telegraph', n: [0, -1] },
+  { name: 'toy_fifth', unit: 'interior.mad_toy_center', n: [1, 0] },
+  { name: 'cig_fifth', unit: 'interior.mad_prow_cigar', n: [-0.992, -0.124] }, { name: 'cig_bway', unit: 'interior.mad_prow_cigar', n: [0.805, -0.594] },
+];
+/** Alpha masks for the view cube's faces: opaque, the top and bottom 3% fading out, and the cube's outer side edge (the left
+ *  face's left, the right face's right) too, so faces join seamlessly and only the far grazing edge melts into the haze. */
+const fadeTex = new Map<string, THREE.Texture>();
+function edgeFade(face: string): THREE.Texture {
+  const hit = fadeTex.get(face); if (hit) return hit;
+  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!, im = g.createImageData(N, N), w = N * 0.03;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let e = Math.min(y, N - 1 - y) / w; if (face === 'L') e = Math.min(e, x / w); if (face === 'R') e = Math.min(e, (N - 1 - x) / w);
+    const a = Math.max(0, Math.min(1, e)), v = Math.round(255 * a * a * (3 - 2 * a)); const i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); fadeTex.set(face, t); return t;
+}
 let hazyTex: THREE.Texture | null = null;
 function hazyFacade(): THREE.Texture {
   if (hazyTex) return hazyTex;

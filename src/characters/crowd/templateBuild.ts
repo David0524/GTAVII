@@ -5,7 +5,7 @@
  */
 import type { BodyModel } from '../body/BodyModel';
 import type { AnimLibrary } from '../anim/AnimLibrary';
-import { generateAppearance } from '../body/appearance';
+import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
 import { assemble } from '../build/assemble';
 import { kitFor } from '../wardrobe/kits';
@@ -17,8 +17,8 @@ import type { GarmentAsset } from '../build/garmentFit';
 export interface TemplateSpec { i: number; seed: number; kind: string; ctx: Record<string, unknown>; police: boolean; actions: number; kits: boolean }
 
 export function computeTemplate(body: BodyModel, lib: AnimLibrary, s: TemplateSpec, kitData: (id: string) => GarmentAsset | undefined) {
-  const appearance = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
-  const outfit = generateOutfit(s.seed ^ 0x5bd1e995, { sex: appearance.sex, age: appearance.age, ...(s.ctx as object) });
+  const app0 = generateAppearance(s.seed, s.police ? { minAge: 24, maxAge: 55 } : {});
+  const outfit = generateOutfit(s.seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, ...(s.ctx as object) }), appearance = dutyFit(app0, outfit.uniform);
   const shape = body.evaluate({ ...appearance.body, stature: appearance.stature });
   const kc = s.kits ? kitFor(outfit, appearance.sex, s.seed) : null, kg = kc ? kitData(kc.id) : undefined;
   const fabricOf = (slot: number): [number, number, number] | null => {

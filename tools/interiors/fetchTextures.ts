@@ -39,6 +39,7 @@ export const SLOTS: Record<string, Slot> = {
   tile_subway_white: { src: 'acg', id: 'Tiles136A', note: 'white subway tile, running bond', mpt: 0.6 },
   tile_hex_mosaic: { src: 'acg', id: 'Tiles071', note: 'white hexagon bathroom mosaic', mpt: 0.4 },
   terrazzo: { src: 'acg', id: 'Terrazzo011', note: 'lobby terrazzo, beige with brown chips', mpt: 0.8 },
+  terrazzo_lobby: { src: 'acg', id: 'Terrazzo019M', note: 'period lobby terrazzo: warm beige matrix, large marble chips, low contrast (oversight mad_v5)', mpt: 1.0 },
   linoleum: { src: 'ph', id: 'linoleum_brown', note: 'plain brown kitchen linoleum', mpt: 1.0 },
   wood_planks_worn: { src: 'acg', id: 'Planks012', note: 'dark worn tenement floorboards', mpt: 1.0 },
   wood_planks_good: { src: 'acg', id: 'Planks035A', note: 'clean pale-oak floorboards', mpt: 1.0 },

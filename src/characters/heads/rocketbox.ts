@@ -13,7 +13,7 @@ import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
 import { frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
-import { SkinNodeMaterial } from '../render/skinLighting';
+import { SkinNodeMaterial, updateCatchLight } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
 import { hairMaterial, hairStrands } from '../render/materials';
@@ -595,7 +595,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
-  m.onBeforeRender = (r: any, scene: THREE.Object3D) => updateEyeLight(scene, r?.info?.render?.frame ?? 0);
+  m.onBeforeRender = (r: any, scene: THREE.Object3D, camera: THREE.Camera) => { updateEyeLight(scene, r?.info?.render?.frame ?? 0); updateCatchLight(scene, camera, r?.info?.render?.frame ?? 0); };
   return m;
 }
 

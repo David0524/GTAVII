@@ -1,0 +1,459 @@
+/**
+ * Street prop kits for the slice (pure data). Local frame: x across, y up, z = the prop's front (the engine's
+ * StreetFurniture convention: items [type, x, z, yaw] rotate local +z by yaw). Each builder writes into a Kit whose
+ * frame the caller places; LOD 0 Ultra / 1 High / 2 Low.
+ *
+ *   newsstand  the 1974 sidewalk kiosk: green-painted sheet metal on a timber frame, a deep roof overhang, the front
+ *              flap propped up as an awning, a counter of folded papers in stacks, magazines clipped up the sides and
+ *              across the back, a hand-lettered fascia, a milk-crate stool and a bundle of tomorrow's papers
+ *   hydrant    the squat NYC pattern: barrel, bonnet, operating nut, two side nozzles with caps and chains, base flange
+ *   trash      the wire litter basket: rim rings and vertical wires round a cone, a little litter in it
+ *   mailbox    the domed street collection box on legs, painted (1971 postal blue), a pull-down chute
+ * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
+ */
+import { Kit, frame } from './kit';
+
+/** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
+const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
+
+export function newsstand(k: Kit, lod: 0 | 1 | 2) {
+  const W = 2.6, D = 1.5, H = 2.25, x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2, CT = 1.0;
+  const G: [number, number, number] = [0.06, 0.15, 0.085], Gd: [number, number, number] = [0.035, 0.08, 0.05];
+  k.col = G;
+  // the shell: sheet steel on a frame, open at the front above the counter
+  k.grime = 0.8; k.box('paint', x0, x1, 0.06, H, z0, z0 + 0.05, [], 0.85, 0.55);
+  k.box('paint', x0, x0 + 0.05, 0.06, H, z0, z1, [], 0.85, 0.55); k.box('paint', x1 - 0.05, x1, 0.06, H, z0, z1, [], 0.85, 0.55);
+  k.box('paint', x0, x1, 0.06, CT, z1 - 0.05, z1, [], 0.8, 0.5); // counter front
+  k.col = Gd; k.grime = 0.6; k.box('paint', x0 - 0.01, x1 + 0.01, 0, 0.18, z0 - 0.01, z1 + 0.01, ['bottom'], 0.6, 0.4); // kick plate, scuffed
+  k.col = G; k.grime = 0.75; k.box('paint', x0 - 0.03, x1 + 0.03, CT, CT + 0.05, z0, z1 + 0.28, []); // counter top out over the sidewalk
+  if (lod < 2) { // panel seams: standing strips on the back and sides, a rail under the counter lip
+    for (let x = x0 + 0.65; x < x1 - 0.1; x += 0.65) k.box('paint', x - 0.015, x + 0.015, 0.18, H, z0 - 0.015, z0, ['back']);
+    for (const sx of [x0, x1]) for (let z = z0 + 0.5; z < z1; z += 0.5) k.box('paint', sx - (sx < 0 ? 0.015 : -0.035), sx + (sx < 0 ? 0 : 0.05), 0.18, H, z - 0.015, z + 0.015, []);
+    k.col = Gd; k.box('paint', x0, x1, 0.55, 0.6, z1, z1 + 0.02, ['back']);
+  }
+  // roof: a shallow pitch to the back, overhanging; the fascia carries NEWS and the trade bands
+  k.col = G; k.grime = 0.7; k.box('paint', x0 - 0.18, x1 + 0.18, H, H + 0.07, z0 - 0.12, z1 + 0.6, []);
+  k.grime = 0.85; k.box('paint', x0 - 0.18, x1 + 0.18, H + 0.07, H + 0.42, z1 + 0.55, z1 + 0.6, []);
+  plate(k, 8, 0, 0.9, H + 0.09, H + 0.4, z1 + 0.601, 1, [0.2, 0.86]);
+  if (lod < 2) { plate(k, 14, x0 + 0.42, 0.8, H + 0.15, H + 0.34, z1 + 0.601, 1, [0.3, 0.6]); plate(k, 15, x1 - 0.42, 0.8, H + 0.15, H + 0.34, z1 + 0.601, 1, [0.3, 0.6]); }
+  // the front flap propped up as an awning on two struts
+  k.col = G; k.grime = 0.75; k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]], true);
+  k.strip('paint', [[x0, H - 0.05, z1 + 0.55], [x1, H - 0.05, z1 + 0.55]], [[x0, H - 0.38, z1 + 1.15], [x1, H - 0.38, z1 + 1.15]]);
+  if (lod < 2) { k.col = PAINT.steel; k.grime = 0.6; k.bar('paint', [x0 + 0.1, CT + 0.05, z1 + 0.22], [x0 + 0.1, H - 0.36, z1 + 1.1], 0.025); k.bar('paint', [x1 - 0.1, CT + 0.05, z1 + 0.22], [x1 - 0.1, H - 0.36, z1 + 1.1], 0.025); }
+  // magazines (papers atlas, 4×4): clipped up
+  const mag = (mx: number, my: number, mz: number, side: -1 | 0 | 1, t: number, w = 0.26, h = 0.34) => {
+    const [u0, v0] = tile(8 + (t % 8));
+    k.rgb = [1, 1, 1];
+    if (side === 0) { k.uvMap = (sx, y) => [u0 + ((sx - mx) / w) * 0.25, v0 + ((y - my) / h) * 0.25]; k.poly('papers', [[mx, my, mz], [mx + w, my, mz], [mx + w, my + h, mz], [mx, my + h, mz]], [0, 0, 1]); }
+    else { const z = mz; k.uvMap = (_s, y, d) => [u0 + ((side > 0 ? (z + w - d) : (d - z)) / w) * 0.25, v0 + ((y - my) / h) * 0.25];
+      if (side > 0) k.poly('papers', [[mx, my, z + w], [mx, my, z], [mx, my + h, z], [mx, my + h, z + w]], [1, 0, 0]); else k.poly('papers', [[mx, my, z], [mx, my, z + w], [mx, my + h, z + w], [mx, my + h, z]], [-1, 0, 0]); }
+    k.rgb = null; k.uvMap = null;
+  };
+  // papers: stacks on the counter (each top shows a folded front page), a steel weight bar on each
+  const stacks = lod === 2 ? 3 : 7;
+  for (let i = 0; i < stacks; i++) {
+    const sw = (W - 0.2) / stacks, sx = x0 + 0.1 + i * sw + 0.03, ex = sx + sw - 0.06, h = 0.05 + ((i * 37) % 5) * 0.022;
+    const [u0, v0] = tile(i % 8);
+    k.col = [0.85, 0.83, 0.78]; k.grime = 0.9; k.box('paint', sx, ex, CT + 0.05, CT + 0.05 + h, z1 - 0.12, z1 + 0.24, ['back', 'bottom', 'top']);
+    k.col = null; k.rgb = [1, 1, 1]; k.uvMap = (s2, _y, d) => [u0 + ((s2 - sx) / (ex - sx)) * 0.25, v0 + ((d - (z1 - 0.12)) / 0.36) * 0.25];
+    k.poly('papers', [[sx, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 + 0.24], [ex, CT + 0.05 + h, z1 - 0.12], [sx, CT + 0.05 + h, z1 - 0.12]], [0, 1, 0]);
+    k.rgb = null; k.uvMap = null;
+    if (lod === 0) { k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [sx + 0.02, CT + 0.07 + h, z1 + 0.06], [ex - 0.02, CT + 0.07 + h, z1 + 0.06], 0.025); }
+  }
+  if (lod < 2) {
+    let t = 0;
+    // inside: the back wall in rows; the vendor's slot (stool, cash box, change dish)
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) mag(x0 + 0.1 + c * 0.3, CT + 0.12 + r * 0.36, z0 + 0.06, 0, t++);
+    k.col = [0.15, 0.1, 0.07]; k.grime = 0.6; k.lathe('paint', [0.5, 0.06, -0.15], UP, [[0.17, 0.62], [0.17, 0.66]], 10, [true, true]); k.bar('paint', [0.5, 0.06, -0.15], [0.5, 0.62, -0.15], 0.05);
+    k.col = [0.2, 0.22, 0.2]; k.box('paint', -0.75, -0.45, CT + 0.05, CT + 0.17, z1 - 0.45, z1 - 0.25, []);
+    // the side shutters, hinged at the front corners and swung open, their inner faces hung with magazines
+    for (const sx of [-1, 1] as const) {
+      const hx = sx > 0 ? x1 : x0, sw = 0.8, y0 = CT - 0.05, y1 = H - 0.1, ang = sx * 0.35; // swung ~110° open, angled forward
+      const ex = hx + sx * Math.cos(ang) * sw, ez = z1 + Math.sin(Math.abs(ang)) * sw;
+      k.col = G; k.grime = 0.8;
+      const bot: [number, number, number][] = [[hx, y0, z1], [ex, y0, ez]], top: [number, number, number][] = [[hx, y1, z1], [ex, y1, ez]];
+      k.strip('paint', bot, top); k.strip('paint', bot, top, true);
+      // magazines on the face that looks forward and out
+      const nx = -(ez - z1) / sw * sx, nz = (ex - hx) / sw * sx; void nx; void nz;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const f0 = 0.04 + c * 0.25, f1 = f0 + 0.22, yy = y0 + 0.08 + r * 0.38;
+        const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f + sx * 0.0, y, z1 + (ez - z1) * f + 0.012];
+        const [u0, v0] = tile(8 + ((t++) % 8)); k.rgb = [1, 1, 1];
+        k.uvMap = (s2, y) => [u0 + ((sx > 0 ? (s2 - P(f0, 0)[0]) : (P(f0, 0)[0] - s2)) / Math.abs(P(f1, 0)[0] - P(f0, 0)[0])) * 0.25, v0 + ((y - yy) / 0.34) * 0.25];
+        const q = sx > 0 ? [P(f0, yy), P(f1, yy), P(f1, yy + 0.34), P(f0, yy + 0.34)] : [P(f1, yy), P(f0, yy), P(f0, yy + 0.34), P(f1, yy + 0.34)];
+        k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
+      }
+    }
+    // a line of magazines hung on clips across the opening
+    k.col = PAINT.steel; k.grime = 0.5; k.bar('paint', [x0 + 0.05, H - 0.2, z1 - 0.02], [x1 - 0.05, H - 0.2, z1 - 0.02], 0.008);
+    for (let c = 0; c < 8; c++) { const mx = x0 + 0.12 + c * 0.3; mag(mx, H - 0.56, z1 - 0.01, 0, t++, 0.24, 0.32); if (lod === 0) { k.col = [0.6, 0.5, 0.35]; k.box('paint', mx + 0.1, mx + 0.14, H - 0.25, H - 0.17, z1 - 0.03, z1 + 0.005, []); } }
+    // tin signs on the outside: back and both sides
+    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 11, x1 - 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1); plate(k, 12, 0, 0.45, 1.05, 1.5, z0 - 0.002, -1);
+    k.f = { ...k.f }; // side tins: a plate on each side wall facing out (local ±x): built in a turned frame
+    const F = k.f;
+    for (const [sx, t2] of [[-1, 10], [1, 13]] as const) {
+      // frame whose +z is local ±x
+      const tx = F.tx, tz = F.tz, nx2 = F.nx, nz2 = F.nz;
+      const ox = F.ox + tx * (sx > 0 ? x1 : x0) * 1, oz = F.oz + tz * (sx > 0 ? x1 : x0);
+      k.f = { ox, oy: F.oy, oz, tx: sx > 0 ? -nx2 : nx2, tz: sx > 0 ? -nz2 : nz2, nx: sx * tx, nz: sx * tz };
+      plate(k, t2, 0, 0.55, 1.05, 1.6, 0.003, 1);
+      k.f = F;
+    }
+  } else {
+    plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1);
+    // Low (iPhone): the same read in a dozen tris, no new texture or draw: one quad on the back wall showing a 4 × 2
+    // block of the magazine atlas, and each side shutter swung open with a 2 × 2 block on its face
+    const block = (q: [number, number, number][], u0: number, u1: number, v0: number, v1: number) => {
+      k.rgb = [1, 1, 1]; let i = 0; const uv: [number, number][] = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+      k.uvMap = () => uv[i++ % 4]; k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
+    };
+    block([[x0 + 0.08, CT + 0.1, z0 + 0.06], [x1 - 0.08, CT + 0.1, z0 + 0.06], [x1 - 0.08, H - 0.12, z0 + 0.06], [x0 + 0.08, H - 0.12, z0 + 0.06]], 0, 1, 0, 0.5);
+    for (const sx of [-1, 1] as const) {
+      const hx = sx > 0 ? x1 : x0, ex = hx + sx * 0.75, ez = z1 + 0.27, y0 = CT - 0.05, y1 = H - 0.1;
+      k.col = G; k.grime = 0.8; k.strip('paint', [[hx, y0, z1], [ex, y0, ez]], [[hx, y1, z1], [ex, y1, ez]]); k.strip('paint', [[hx, y0, z1], [ex, y0, ez]], [[hx, y1, z1], [ex, y1, ez]], true); k.col = null;
+      const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f, y, z1 + (ez - z1) * f + 0.012];
+      const q: [number, number, number][] = sx > 0 ? [P(0.05, y0 + 0.08), P(0.95, y0 + 0.08), P(0.95, y1 - 0.08), P(0.05, y1 - 0.08)] : [P(0.95, y0 + 0.08), P(0.05, y0 + 0.08), P(0.05, y1 - 0.08), P(0.95, y1 - 0.08)];
+      block(q, sx > 0 ? 0 : 0.5, sx > 0 ? 0.5 : 1, 0, 0.5);
+    }
+  }
+  // a milk-crate stool and a tied bundle of tomorrow's papers on the sidewalk
+  if (lod === 0) { k.col = [0.55, 0.12, 0.06]; k.grime = 0.6; k.box('paint', x1 + 0.25, x1 + 0.6, 0, 0.32, z1 - 0.2, z1 + 0.15, ['bottom']); k.col = [0.8, 0.78, 0.72]; k.box('paint', x0 - 0.65, x0 - 0.2, 0, 0.2, z1 - 0.1, z1 + 0.22, ['bottom']); }
+  k.col = null; k.grime = 1;
+}
+
+/** 1974 NYC street paint (linear albedo; the 'paint' material chips it to primer and rust). PLAUSIBLE colours. */
+const PAINT = {
+  hydrant: [0.42, 0.42, 0.39] as [number, number, number], // aluminium paint, the city standard of the period
+  hydrantCap: [0.5, 0.08, 0.05] as [number, number, number],
+  mail: [0.06, 0.13, 0.32] as [number, number, number], // USPS blue (the 1971 scheme)
+  alarm: [0.48, 0.05, 0.035] as [number, number, number], // FDNY red
+  alarmGlobe: [0.95, 0.55, 0.22] as [number, number, number],
+  meterHead: [0.36, 0.37, 0.36] as [number, number, number],
+  post: [0.12, 0.13, 0.12] as [number, number, number],
+  transit: [0.06, 0.16, 0.1] as [number, number, number], // subway railing and lamp green
+  steel: [0.55, 0.56, 0.55] as [number, number, number],
+  black: [0.03, 0.03, 0.03] as [number, number, number],
+};
+const UP: [number, number, number] = [0, 1, 0];
+/** an atlas plate (propsigns.png tile k, 4×4) facing local +z (dir 1) or −z (dir −1), centred at s, from y0 to y1, at depth d */
+function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1, band: [number, number] = [0, 1]) {
+  const u0 = (t % 4) / 4, a = s - w / 2, b = s + w / 2, vb = 1 - (Math.floor(t / 4) + 1) / 4, v0 = vb + band[0] * 0.25, vs = (band[1] - band[0]) * 0.25;
+  k.rgb = [1, 1, 1];
+  if (dir > 0) { k.uvMap = (x, y) => [u0 + ((x - a) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * vs]; k.poly('propsigns', [[a, y0, d], [b, y0, d], [b, y1, d], [a, y1, d]], [0, 0, 1]); }
+  else { k.uvMap = (x, y) => [u0 + ((b - x) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * vs]; k.poly('propsigns', [[b, y0, d], [a, y0, d], [a, y1, d], [b, y1, d]], [0, 0, -1]); }
+  k.rgb = null; k.uvMap = null;
+}
+/** a sphere by lathe (globes, finials) */
+const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (i / n); return [Math.sin(a) * r, r - Math.cos(a) * r] as [number, number]; });
+
+/** The squat NYC hydrant, turned: flanged base, barrel with a drain ring, bonnet, dome, pentagon nut; two hose
+ *  nozzles and the big pumper outlet to the street, each with a capped, chained cap. */
+export function hydrant(k: Kit, lod: 0 | 1 | 2) {
+  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18;
+  k.col = PAINT.hydrant; k.grime = 0.8;
+  k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
+  k.grime = 0.9; k.lathe('paint', [0, 0.72, 0], UP, [[0.034, 0], [0.034, 0.055], [0.022, 0.07]], 5, [false, true]); // operating nut
+  if (lod < 2) {
+    for (const sx of [-1, 1] as const) {
+      k.col = PAINT.hydrant; k.lathe('paint', [sx * 0.11, 0.4, 0], [sx, 0, 0], [[0.055, 0], [0.055, 0.07], [0.065, 0.075], [0.065, 0.09]], seg, [false, false]);
+      k.col = PAINT.hydrantCap; k.lathe('paint', [sx * 0.2, 0.4, 0], [sx, 0, 0], [[0.07, 0], [0.07, 0.045], [0.06, 0.055], [0.03, 0.06]], lod === 0 ? 6 : seg, [true, true]); // hex-ish cap
+      if (lod === 0) { k.col = PAINT.post; k.bar('paint', [sx * 0.23, 0.36, 0.04], [sx * 0.14, 0.33, 0.12], 0.008); }
+    }
+    k.col = PAINT.hydrant; k.lathe('paint', [0, 0.36, 0.1], [0, 0, 1], [[0.075, 0], [0.075, 0.08], [0.09, 0.085], [0.09, 0.1]], seg, [false, false]);
+    k.col = PAINT.hydrantCap; k.lathe('paint', [0, 0.36, 0.2], [0, 0, 1], [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]);
+  }
+  k.col = null; k.grime = 1;
+}
+
+export function trash(k: Kit, lod: 0 | 1 | 2) {
+  const r0 = 0.22, r1 = 0.29, h = 0.82, n = lod === 0 ? 20 : lod === 1 ? 12 : 0;
+  k.grime = 0.8;
+  if (lod === 2) { k.cyl('wire', 0, 0, 0, h, r0, r1, 10, [true, false]); k.grime = 1; return; }
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; k.bar('wire', [Math.cos(a) * r0, 0.02, Math.sin(a) * r0], [Math.cos(a) * r1, h, Math.sin(a) * r1], 0.008); }
+  for (const [y, r] of [[0.03, r0], [h * 0.5, (r0 + r1) / 2], [h, r1]] as const) {
+    const N = 16; for (let i = 0; i < N; i++) { const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2; k.bar('wire', [Math.cos(a0) * r, y, Math.sin(a0) * r], [Math.cos(a1) * r, y, Math.sin(a1) * r], y === h ? 0.022 : 0.012); }
+  }
+  k.cyl('wire', 0, 0, 0.0, 0.02, r0, r0, 12, [false, true]); // bottom plate
+  // litter: crumpled paper and a carton inside, a bag poking over the rim
+  if (lod === 0) { k.grime = 1; k.box('papers', -0.12, 0.1, 0.02, 0.5, -0.1, 0.12, ['bottom']); k.box('papers', -0.05, 0.16, 0.5, 0.86, -0.15, 0.05, ['bottom']); }
+  k.grime = 1;
+}
+
+export function mailbox(k: Kit, lod: 0 | 1 | 2) {
+  const w = 0.5, d = 0.45, h = 1.05;
+  k.grime = 0.85; k.col = PAINT.mail;
+  if (lod < 2) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box('paint', sx * (w / 2 - 0.05) - 0.025, sx * (w / 2 - 0.05) + 0.025, 0, 0.14, sz * (d / 2 - 0.05) - 0.025, sz * (d / 2 - 0.05) + 0.025, ['bottom'], 0.8, 0.45); // legs
+  k.box('paint', -w / 2, w / 2, 0.14, h, -d / 2, d / 2, [], 0.9, 0.6);
+  if (lod < 2) k.box('paint', -w / 2 - 0.012, w / 2 + 0.012, 0.14, 0.2, -d / 2 - 0.012, d / 2 + 0.012, ['top', 'bottom'], 0.6, 0.5); // base band
+  // domed top: a half cylinder along x
+  const N = lod === 2 ? 4 : 10, arc: [number, number, number][] = [], arcB: [number, number, number][] = [];
+  for (let i = 0; i <= N; i++) { const a = Math.PI * (1 - i / N); arc.push([-w / 2, h + Math.sin(a) * d * 0.5 * 0.6, Math.cos(a) * d / 2]); arcB.push([w / 2, h + Math.sin(a) * d * 0.5 * 0.6, Math.cos(a) * d / 2]); }
+  k.grime = 0.95; k.strip('paint', arcB, arc);
+  k.poly('paint', arc.slice().reverse(), [-1, 0, 0]); k.poly('paint', arcB, [1, 0, 0]);
+  if (lod < 2) { // pull-down chute with a handle, a pickup-times plate
+    k.grime = 0.7; k.box('paint', -0.17, 0.17, h - 0.24, h - 0.05, d / 2, d / 2 + 0.045, ['back']);
+    k.col = PAINT.steel; k.grime = 0.8; k.bar('paint', [-0.08, h - 0.08, d / 2 + 0.06], [0.08, h - 0.08, d / 2 + 0.06], 0.018);
+    k.col = [0.75, 0.74, 0.7]; k.wall('paint', -0.12, 0.12, 0.55, 0.72, d / 2 + 0.002);
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** The single-head 1970s parking meter: a steel post, a grey cast housing with a domed glass window over the dial
+ *  (one in six shows the red VIOLATION flag), a coin slot and a crank. */
+export function meter(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  if (lod === 2) { // iPhone: a bar and a block (76 of them in the slice)
+    k.col = PAINT.post; k.grime = 0.7; k.bar('paint', [0, 0, 0], [0, 1.1, 0], 0.065);
+    k.col = PAINT.meterHead; k.grime = 0.85; k.box('paint', -0.1, 0.1, 1.1, 1.38, -0.08, 0.08, ['bottom']); k.col = null; k.grime = 1; return;
+  }
+  const seg = 10;
+  k.col = PAINT.post; k.grime = 0.7;
+  k.lathe('paint', [0, 0, 0], UP, [[0.045, 0], [0.045, 0.04], [0.032, 0.06], [0.032, 1.05], [0.045, 1.08], [0.045, 1.1]], seg, [false, true]);
+  k.col = PAINT.meterHead; k.grime = 0.85;
+  // housing: a squat drum on its side (axis along z), a hood on top
+  k.lathe('paint', [0, 1.26, -0.08], [0, 0, 1], [[0.0, 0], [0.11, 0], [0.12, 0.02], [0.12, 0.14], [0.11, 0.16], [0, 0.16]], lod === 1 ? 10 : 16, [false, false]);
+  k.box('paint', -0.07, 0.07, 1.1, 1.2, -0.06, 0.06, ['bottom']);
+  if (lod < 2) {
+    const t = (seed % 6) === 0 ? 6 : 5;
+    plate(k, t, 0, 0.19, 1.165, 1.355, 0.081, 1); plate(k, t, 0, 0.19, 1.165, 1.355, -0.081, -1);
+    k.col = PAINT.black; k.box('paint', -0.035, 0.035, 1.16, 1.175, 0.07, 0.085, ['back']); // coin slot
+    k.col = PAINT.steel; k.bar('paint', [0.11, 1.2, 0.02], [0.17, 1.2, 0.02], 0.016); // crank
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** The FDNY street alarm pedestal (the box the game uses as a call box): a fluted red column on a flared foot,
+ *  the alarm box with its door (EMERGENCY: FIRE · POLICE), and the lamp column with an amber globe on top. */
+export function callbox(k: Kit, lod: 0 | 1 | 2) {
+  const seg = lod === 2 ? 8 : 14;
+  k.col = PAINT.alarm; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.17, 0], [0.17, 0.05], [0.13, 0.09], [0.1, 0.16], [0.085, 0.24], [0.085, 0.9], [0.1, 0.93], [0.1, 0.96]], seg, [false, true]);
+  k.grime = 0.9;
+  k.box('paint', -0.17, 0.17, 0.96, 1.42, -0.12, 0.12, ['bottom']); // the box
+  const N = lod === 2 ? 3 : 8, A: [number, number, number][] = [], B: [number, number, number][] = [];
+  for (let i = 0; i <= N; i++) { const a = Math.PI * (1 - i / N); A.push([-0.17, 1.42 + Math.sin(a) * 0.07, Math.cos(a) * 0.12]); B.push([0.17, 1.42 + Math.sin(a) * 0.07, Math.cos(a) * 0.12]); }
+  k.strip('paint', B, A); k.poly('paint', A.slice().reverse(), [-1, 0, 0]); k.poly('paint', B, [1, 0, 0]);
+  if (lod < 2) plate(k, 4, 0, 0.28, 1.0, 1.38, 0.121, 1);
+  // lamp column and globe
+  k.lathe('paint', [0, 1.49, 0], UP, [[0.035, 0], [0.03, 0.5], [0.05, 0.53], [0.05, 0.56]], seg, [false, true]);
+  k.col = PAINT.alarmGlobe; k.grime = 1; k.lathe('globe', [0, 2.05, 0], UP, ball(0.09, lod === 2 ? 4 : 8), seg, [false, false]);
+  k.col = PAINT.alarm; k.grime = 0.8; k.lathe('paint', [0, 2.23, 0], UP, [[0.04, 0], [0.012, 0.06]], seg, [true, true]);
+  k.col = null; k.grime = 1;
+}
+
+/** The open pedestal payphone of the 1970s street: a post, a brushed-steel hood with two splayed wings, a TELEPHONE
+ *  header, the set (black body, handset in the cradle, armoured cord) and a directory shelf. */
+export function payphone(k: Kit, lod: 0 | 1 | 2) {
+  k.col = PAINT.post; k.grime = 0.7;
+  k.lathe('paint', [0, 0, -0.18], UP, [[0.07, 0], [0.07, 0.04], [0.05, 0.07], [0.05, 1.0]], lod === 2 ? 6 : 10, [false, true]);
+  k.col = PAINT.steel; k.grime = 0.85;
+  k.box('paint', -0.36, 0.36, 0.95, 2.05, -0.26, -0.22, []); // back
+  for (const sx of [-1, 1] as const) { // splayed wings, 0.5 deep
+    const x0 = sx * 0.36, x1 = sx * 0.5, z0 = -0.24, z1 = 0.26, y0 = 0.95, y1 = 2.05;
+    const bot: [number, number, number][] = [[x0, y0, z0], [x1, y0, z1]], top: [number, number, number][] = [[x0, y1, z0], [x1, y1, z1]];
+    k.strip('paint', bot, top); k.strip('paint', bot, top, true); // both faces, normals from the geometry
+  }
+  k.box('paint', -0.52, 0.52, 2.05, 2.3, -0.27, 0.28, []); // header
+  plate(k, 2, 0, 0.9, 2.08, 2.27, 0.281, 1, [0.33, 0.72]);
+  if (lod < 2) {
+    k.col = PAINT.black; k.grime = 1;
+    k.box('paint', -0.12, 0.12, 1.25, 1.75, -0.22, -0.1, ['back']); // set body
+    k.box('paint', -0.16, -0.12, 1.42, 1.7, -0.2, -0.07, ['back']); // handset in the cradle
+    k.col = PAINT.steel; k.box('paint', -0.05, 0.08, 1.6, 1.68, -0.099, -0.095, ['back']); // dial plate
+    k.col = PAINT.black; k.bar('paint', [-0.14, 1.42, -0.1], [-0.08, 1.2, -0.08], 0.02); k.bar('paint', [-0.08, 1.2, -0.08], [0.0, 1.3, -0.1], 0.02); // cord
+    k.col = PAINT.steel; k.grime = 0.7; k.box('paint', -0.34, 0.34, 1.05, 1.09, -0.22, 0.06, ['back']); // directory shelf
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** Bus stop: a pole with the red-on-white plate, both faces. */
+export function busstop(k: Kit, lod: 0 | 1 | 2) {
+  k.col = PAINT.post; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.04, 0], [0.04, 0.05], [0.032, 0.07], [0.032, 3.0], [0.02, 3.03]], lod === 2 ? 6 : 10, [false, true]);
+  k.col = [0.75, 0.74, 0.7]; k.box('paint', -0.24, 0.24, 2.1, 2.72, 0.04, 0.05, []);
+  plate(k, 3, 0, 0.46, 2.12, 2.7, 0.051, 1); plate(k, 3, 0, 0.46, 2.12, 2.7, 0.039, -1);
+  k.col = null; k.grime = 1;
+}
+
+/** A subway stair entrance (no kiosk): a green cast-iron railing round three sides of the stair well, two lamp posts
+ *  with globes at the open end, enamel plates (SUBWAY / BMT 23 STREET). Local: the stair descends along −z from the
+ *  open end at z = +L/2; the well is W across. The well itself is a dark plate on the sidewalk until engine cuts the
+ *  ground (ENGINE_REQUESTS #7). */
+export function subway(k: Kit, lod: 0 | 1 | 2) {
+  const W = 1.7, L = 4.6, x0 = -W / 2 - 0.05, x1 = W / 2 + 0.05, z0 = -L / 2, z1 = L / 2, H = 1.0;
+  // the well (contract with engine 7b: engine cuts the 1.7 × 4.6 m rect from the sidewalk and adds the colliders):
+  // 14 risers of 0.19 m with 0.28 m treads, the top nosing at the open end z = +2.3, the last riser at z = −1.34;
+  // a landing at y = −2.66 from there to the closed end z = −2.3; tiled side and end walls down to the landing.
+  // Under the ground plane, so nothing shows until the cut lands.
+  const hw = W / 2, R = STAIR.rise, T = STAIR.tread, N = STAIR.risers, yB = -R * N, zL = z1 - (N - 1) * T;
+  // well surfaces use the 'well' material: paint × grime, plus an after-dusk warm glow by distance to the nearest
+  // caged bulb (uv.x, metres): the bulbs' light baked in, no real lights (engine 7b)
+  const bulbs: [number, number, number][] = [[-hw + 0.02, -0.25, (z1 + zL) / 2], [-hw + 0.02, yB + 2.0, (zL + z0) / 2]];
+  // uv.x = metres to the nearest bulb (the glow); uv.y = the along-surface coordinate for the shader's tile grid and tread
+  // wear: local z on the side walls, local x on the end wall and on the treads (across the stair: worn in the middle)
+  // plain (untiled) surfaces: treads, risers, the base course; flagged by +100 on uv.y
+  let alongZ = false, plain = true;
+  k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), (alongZ ? d : sx) + (plain ? 100 : 0)];
+  k.col = [0.36, 0.35, 0.33]; k.grime = 0.6;
+  for (let i = 0; i < N; i++) {
+    const zf = z1 - i * T, yt = -R * (i + 1); // riser i drops from −R·i to −R·(i+1) at zf; its tread runs back to zf − T
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
+    const zb = i === N - 1 ? z0 : zf - T;
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
+    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // steel nosing
+  }
+  // side and end walls: cream tile, dirtier toward the bottom
+  k.col = [0.86, 0.85, 0.8]; // white glazed tile
+  alongZ = true; plain = false;
+  k.poly('well', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  k.poly('well', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  alongZ = false;
+  k.poly('well', [[-hw, yB, z0], [hw, yB, z0], [hw, 0, z0], [-hw, 0, z0]], [0, 0, 1], [0.35, 0.35, 0.7, 0.7]);
+  // a dark base course along the foot of both side walls, following the stair line, and across the end wall
+  k.col = [0.16, 0.15, 0.14]; k.grime = 0.8;
+  for (const sx of [-1, 1] as const) {
+    const foot: [number, number, number][] = [], cap: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const zz = i === N ? z0 : z1 - i * T, yy = i === 0 ? 0 : -R * Math.min(i, N); foot.push([sx * (hw - 0.003), yy, zz]); cap.push([sx * (hw - 0.003), yy + 0.22, zz]); }
+    alongZ = true; plain = true; k.strip('well', foot, cap); k.strip('well', foot, cap, true);
+  }
+  alongZ = false; plain = true; k.poly('well', [[-hw, yB, z0 + 0.003], [hw, yB, z0 + 0.003], [hw, yB + 0.22, z0 + 0.003], [-hw, yB + 0.22, z0 + 0.003]], [0, 0, 1]);
+  k.col = [0.72, 0.7, 0.62];
+  k.uvMap = null;
+  if (lod < 2) { k.col = [0.22, 0.2, 0.17]; for (const sx of [-1, 1]) k.bar('paint', [sx * (hw - 0.05), 0.85 - 0.0, z1 + 0.1], [sx * (hw - 0.05), yB + 0.9, zL - 0.05], 0.045); } // handrails
+  // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
+  // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day
+  k.col = [1.0, 0.85, 0.6]; k.grime = 1;
+  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.06, 0], [0.07, 0.05], [0.05, 0.1], [0.0, 0.12]], lod === 2 ? 6 : 10, [true, false]);
+  k.col = [0.62, 0.6, 0.52];
+  void zL;
+  // until engine's sidewalk cut is in (setSubwayCut(true)), a dark plate stands in for the opening at ground level
+  if (!subwayCut) { k.col = [0.04, 0.04, 0.04]; k.grime = 1; k.poly('paint', [[x0, 0.006, z1], [x1, 0.006, z1], [x1, 0.006, z0], [x0, 0.006, z0]], [0, 1, 0]); }
+  // railings: long sides and the closed end
+  k.col = PAINT.transit; k.grime = 0.85;
+  const runs: [[number, number], [number, number]][] = [[[x0, z1], [x0, z0]], [[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]]];
+  for (const [[ax, az], [bx, bz]] of runs) {
+    const len = Math.hypot(bx - ax, bz - az), posts = Math.max(2, Math.round(len / 1.15) + 1);
+    k.bar('paint', [ax, H, az], [bx, H, bz], 0.05); k.bar('paint', [ax, 0.12, az], [bx, 0.12, bz], 0.03);
+    for (let i = 0; i < posts; i++) { const t = i / (posts - 1), x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.bar('paint', [x, 0, z], [x, H + 0.02, z], 0.06); if (lod === 0) k.lathe('paint', [x, H + 0.02, z], UP, ball(0.04, 6), 8, [false, false]); }
+    if (lod === 0) { const pk = Math.floor(len / 0.13); for (let i = 1; i < pk; i++) { const t = i / pk; k.bar('paint', [ax + (bx - ax) * t, 0.12, az + (bz - az) * t], [ax + (bx - ax) * t, H, az + (bz - az) * t], 0.016); } }
+  }
+  // lamp posts at the open end, globes, plates on the closed end facing out and over the open end
+  for (const sx of [-1, 1] as const) {
+    const x = sx > 0 ? x1 : x0;
+    k.col = PAINT.transit; k.grime = 0.8;
+    k.lathe('paint', [x, 0, z1], UP, [[0.08, 0], [0.08, 0.06], [0.05, 0.1], [0.045, 2.2], [0.07, 2.25], [0.07, 2.3]], lod === 2 ? 6 : 10, [false, true]);
+    k.col = [0.2, 0.65, 0.35]; k.grime = 1; k.lathe('globe', [x, 2.3, z1], UP, ball(0.15, lod === 2 ? 4 : 8), lod === 2 ? 8 : 14, [false, false]);
+  }
+  k.col = PAINT.transit; k.grime = 0.85; k.box('paint', x0, x1, 1.75, 2.15, z1 - 0.02, z1 + 0.02, []);
+  plate(k, 0, 0, W - 0.1, 1.77, 2.13, z1 + 0.021, 1, [0.3, 0.72]); plate(k, 1, 0, 0.9, 1.77, 2.13, z1 - 0.021, -1, [0.12, 0.88]);
+  plate(k, 0, 0, 0.5, 0.4, 0.9, z0 - 0.04, -1);
+  k.col = null; k.grime = 1;
+}
+
+/** The slice's subway entrances: the 23rd Street BMT station's stairs at Broadway & 23rd (OSM entrance nodes;
+ *  1974 positions PLAUSIBLE), [x, z, yaw] with local +z (the open end) toward the corner. */
+/** BMT stair profile shared with engine's cut and colliders (request 7b): risers, rise (m), tread (m); the top nosing at
+ *  local z = +2.3, the last riser at z = +2.3 − (risers − 1)·tread = −1.34, the landing at y = −risers·rise = −2.66. */
+/** engine sets this once the sidewalk holes are cut (request 7b), so the stand-in plate over the well goes */
+let subwayCut = false;
+export function setSubwayCut(on: boolean) { subwayCut = on; }
+export const STAIR = { risers: 14, rise: 0.19, tread: 0.28, width: 1.7, length: 4.6 };
+export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [47.4, -17.4, 1.578 + Math.PI]];
+// dropped: [27.0, -53.5, 0.284], the OSM node lands inside Broadway's carriageway (engine 7b: its hole cut the roadway)
+/** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
+ *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
+export function stairClearance(x: number, z: number): number {
+  let best = Infinity;
+  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
+    best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
+  }
+  return best;
+}
+
+/** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
+ *  two on the back, 1.8 m long. Local: the sitter faces +z. */
+export function bench(k: Kit, lod: 0 | 1 | 2) {
+  const L = 1.8, IRON = PAINT.black, SLAT: [number, number, number] = [0.07, 0.19, 0.1];
+  k.col = IRON; k.grime = 0.7;
+  for (const x of lod === 2 ? [-L / 2 + 0.08, L / 2 - 0.08] : [-L / 2 + 0.08, 0, L / 2 - 0.08]) {
+    k.bar('paint', [x, 0, 0.22], [x, 0.44, 0.18], 0.04); k.bar('paint', [x, 0, -0.22], [x, 0.44, -0.2], 0.04); // legs
+    k.bar('paint', [x, 0.42, 0.26], [x, 0.42, -0.26], 0.04); // seat bearer
+    k.bar('paint', [x, 0.42, -0.24], [x, 0.86, -0.36], 0.035); // back upright, raked
+    if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
+  }
+  k.col = SLAT; k.grime = 0.85;
+  for (let i = 0; i < 3; i++) { const z = 0.2 - i * 0.16; k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, lod === 2 ? ['bottom'] : []); }
+  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('paint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
+  if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
+  k.col = null; k.grime = 1;
+}
+
+/** The NYC parks lamp post (the cast-iron pattern with the acorn globe), ~3.9 m to the finial. */
+export function parklamp(k: Kit, lod: 0 | 1 | 2) {
+  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 16;
+  k.col = [0.06, 0.08, 0.06]; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.22, 0], [0.22, 0.08], [0.18, 0.12], [0.17, 0.5], [0.14, 0.56], [0.11, 0.62], [0.09, 0.9], [0.075, 3.0], [0.1, 3.05], [0.12, 3.1], [0.12, 3.16]], seg, [false, true]);
+  if (lod === 0) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.bar('paint', [Math.cos(a) * 0.17, 0.14, Math.sin(a) * 0.17], [Math.cos(a) * 0.165, 0.48, Math.sin(a) * 0.165], 0.02); } // base flutes
+  k.col = [0.95, 0.88, 0.72]; k.grime = 1;
+  k.lathe('globe', [0, 3.16, 0], UP, [[0.07, 0], [0.16, 0.08], [0.2, 0.22], [0.19, 0.36], [0.13, 0.5], [0.05, 0.56]], seg, [false, false]);
+  k.col = [0.06, 0.08, 0.06]; k.grime = 0.8; k.lathe('paint', [0, 3.7, 0], UP, [[0.06, 0], [0.06, 0.04], [0.015, 0.16]], seg, [true, true]);
+  k.col = null; k.grime = 1;
+}
+
+/** Low wrought-iron hoop fence round the lawns: overlapping semicircular hoops 0.45 m high, every 0.3 m, along
+ *  local +x for `len` metres from the origin. */
+export function hoopfence(k: Kit, lod: 0 | 1 | 2, _seed = 0, len = 3) {
+  const r = 0.3, step = 0.3, n = Math.max(1, Math.round(len / step)), segs = lod === 2 ? 4 : lod === 1 ? 6 : 10, t = lod === 2 ? 0.02 : 0.014;
+  k.col = PAINT.black; k.grime = 0.7;
+  for (let i = 0; i < n; i++) {
+    const c = i * step + r;
+    let prev: [number, number, number] | null = null;
+    for (let j = 0; j <= segs; j++) {
+      const a = Math.PI * (j / segs), p: [number, number, number] = [c - Math.cos(a) * r, Math.sin(a) * 0.45 - (j === 0 || j === segs ? 0.05 : 0), 0];
+      if (prev) k.bar('paint', prev, p, t); prev = p;
+    }
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** The hoop fence as one alpha card per run (vegetation: Low and beyond ~30 m): 2 tris per straight run of any length. */
+export function hoopfenceCard(k: Kit, len = 3) {
+  k.rgb = null; k.uvMap = (s2, y) => [s2, y];
+  k.poly('hoopcard', [[0, 0, 0], [len, 0, 0], [len, 0.5, 0], [0, 0.5, 0]], [0, 0, 1]); // 5 cm headroom over the hoop crowns
+  k.uvMap = null;
+}
+
+/** One prop for another stream (vegetation's park dressing): id, world position (y = ground there), yaw (three's
+ *  rotation.y: local +z → (sin yaw, cos yaw)), and for the hoop fence the run length along local +x. */
+export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | 'hoopfence_card' | keyof typeof PROP_BUILDERS; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }
+/** Build placed props into one Kit (merge per material: one draw per material), e.g. buildPlacedProps(items, lod).finish(). */
+export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new Kit()): Kit {
+  for (const it of items) {
+    const c = Math.cos(it.yaw), s = Math.sin(it.yaw);
+    k.f = frame(it.x, it.y, it.z, c, -s, s, c);
+    if (it.id === 'hoopfence') hoopfence(k, lod, it.seed ?? 0, it.len ?? 3);
+    else if (it.id === 'hoopfence_card') hoopfenceCard(k, it.len ?? 3);
+    else PROP_BUILDERS[it.id]?.(k, lod, it.seed ?? 0);
+  }
+  return k;
+}
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+
+/** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
+export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
+  const k = new Kit(); let n = 0;
+  for (const [type, x, z, yaw] of items) {
+    const b = PROP_BUILDERS[type]; if (!b) continue;
+    if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
+    // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c);
+    b(k, lod, n); n++;
+  }
+  for (const [x, z, yaw] of SLICE_SUBWAYS) {
+    if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
+    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); subway(k, lod); n++;
+  }
+  return { kit: k, count: n };
+}

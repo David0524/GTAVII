@@ -49,6 +49,12 @@ export interface Ped {
   id: number; arch: ArchetypeRt; variant: number; alive: boolean;
   /** a scripted cast character placed by spawnPedAt (the renderer draws this hero, not the archetype); its script id */
   castId?: string; scriptId?: string;
+  /** a named slice regular (regulars.ts): kept on the street, never culled as crowd */
+  regular?: string;
+  /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
+  jamT: number;
+  /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
+  bench?: any; directions?: any; door?: any; incidentCar?: any; walkFrom?: any;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
@@ -89,6 +95,8 @@ export interface Ped {
   kerbT?: number;
   /** waiting slot at the kerb (edge s and lat; -1: none, e.g. on a traffic island) */
   slotS?: number; slotLat?: number;
+  /** waiting to cross: the kerb lip by the crosswalk's mouth (the impatient step up to it); -1 none */
+  leanS?: number; leanL?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
@@ -155,13 +163,23 @@ export interface SimCore {
   /** kerb rules (parking.ts): reservations for vendor vans */
   parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
-  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
+  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
+  gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
+  /** storefront spot -> shop bay id (setShopBays) */
+  shopBay?: (spot: number) => string | undefined;
+  /** storefront spot -> the interiors unit behind its bay (null bays: none) */
+  shopUnit?: (spot: number) => string | undefined;
+  /** park.ts: someone walking in to a bench got there */
+  benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
   obstacles: { x: number; z: number; r: number }[]; obsGrid: AgentGrid; obsBase: { x: number; z: number; r: number }[];
+  /** any obstacle bigger than r 0.6 (wells, newsstands): free walkers steer round those */
+  obsBig: boolean;
   /** peds currently on each crosswalk edge */
   onWalk: Map<number, Ped[]>;
   srcLane: Int32Array;
@@ -210,6 +228,8 @@ export function newStats(): Stats {
 }
 
 /** Time-of-day density multipliers (minute of day -> 0..1). */
+/** spotOwner value for a standing spot taken by street furniture (a subway well, a mailbox): never a ped id */
+export const SPOT_FURNITURE = 0x7ffffff0;
 export function pedDensity(minute: number) {
   const h = minute / 60;
   if (h < 5) return 0.15; if (h < 6.5) return 0.3; if (h < 9.5) return 1.0; if (h < 16.5) return 0.85; if (h < 19.5) return 1.0; if (h < 22) return 0.65; return 0.35;

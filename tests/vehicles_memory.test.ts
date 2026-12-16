@@ -9,7 +9,7 @@ test('damage morphs follow the cars holding the asset', () => {
   releaseIdleAssets();
   holdAsset(a); holdAsset(a);
   assert.ok(hasDamageMorphs(a));
-  assert.ok(a.lod0.body.morphAttributes.position?.length);
+  assert.ok(a.lod0.body.getAttribute('dmgP0'));
   releaseAsset(a);
   assert.equal(assetHolds(a), 1);
   assert.ok(hasDamageMorphs(a), 'still held');
@@ -20,9 +20,9 @@ test('damage morphs follow the cars holding the asset', () => {
   releaseAsset(a);
   releaseIdleAssets();
   assert.ok(!hasDamageMorphs(a));
-  assert.equal(a.lod0.body.morphAttributes.position, undefined);
+  assert.equal(a.lod0.body.getAttribute('dmgP0'), undefined);
   holdAsset(a); // baked again on the next car
-  assert.ok(a.lod0.body.morphAttributes.position?.length);
+  assert.ok(a.lod0.body.getAttribute('dmgP0'));
   releaseAsset(a); releaseIdleAssets();
 });
 
@@ -30,13 +30,13 @@ test('the stepped damage-morph bake matches the one-shot bake', async () => {
   const { damageMorphBake } = await import('../src/vehicles/assets');
   const spec = MODELS[1], a = getAsset(spec, variantOf(spec, 0));
   releaseIdleAssets();
-  holdAsset(a); const ref = Float32Array.from(a.lod0.body.morphAttributes.position![2].array as Float32Array);
+  holdAsset(a); const ref = Float32Array.from(a.lod0.body.getAttribute('dmgP2').array as Float32Array);
   releaseAsset(a); releaseIdleAssets();
-  assert.equal(a.lod0.body.morphAttributes.position, undefined);
+  assert.equal(a.lod0.body.getAttribute('dmgP0'), undefined);
   const it = damageMorphBake(a); let steps = 0;
   while (!it.next().done) steps++;
   assert.ok(steps >= 8, `sliced (${steps} steps)`);
   assert.ok(hasDamageMorphs(a));
-  assert.deepEqual(Float32Array.from(a.lod0.body.morphAttributes.position![2].array as Float32Array), ref);
+  assert.deepEqual(Float32Array.from(a.lod0.body.getAttribute('dmgP2').array as Float32Array), ref);
   holdAsset(a); releaseAsset(a); releaseIdleAssets();
 });

@@ -267,12 +267,15 @@ export class SettingsTab implements Tab {
   private gfxHead(wrap: HTMLElement) {
     const g = this.graphics?.(); if (!g) return;
     const T = (t: string) => t[0].toUpperCase() + t.slice(1);
-    const el = document.createElement('div'); el.className = 'st-gfx';
-    const step = g.auto && g.autoStep && g.autoStep.level > 0 ? `Stepped down ${g.autoStep.level} of ${g.autoStep.of}: ${esc(g.autoStep.name)}` : g.auto ? 'Holding the full level' : 'Set by you';
+    const old = wrap.querySelector('.st-gfx'); const el = document.createElement('div'); el.className = 'st-gfx';
+    // the engine can be pinned for the session (a ?quality= link) while the saved choice is Auto: say so, so the header
+    // and the lit plate don't contradict each other
+    const pinned = !g.auto && settings.get('qualityPreset') === 'auto';
+    const step = g.auto && g.autoStep && g.autoStep.level > 0 ? `Stepped down ${g.autoStep.level} of ${g.autoStep.of}: ${esc(g.autoStep.name)}` : g.auto ? 'Holding the full level' : pinned ? 'Fixed for this session' : 'Set by you';
     el.innerHTML = `<div class="sg-tier"><span class="a-label">${g.auto ? 'Auto chose' : 'Running'}</span><b class="a-voice">${esc(T(g.tier))}</b><small>${step}</small></div>
       <div class="sg-res"><span class="a-label">Drawn at</span><b class="a-num">${g.width} × ${g.height}</b><small>${Math.round(g.scale * 100)}% of the screen · ${g.backend === 'webgpu' ? 'WebGPU' : 'WebGL'}${g.adapter ? ` · ${esc(g.adapter)}` : ''}</small></div>
       ${g.restartToApply ? '<p class="sg-note">Restart the game to apply the new level.</p>' : ''}`;
-    wrap.appendChild(el);
+    if (old) old.replaceWith(el); else wrap.prepend(el);
   }
 
   private options(wrap: HTMLElement, items: NavItem[], only: string) {
@@ -313,13 +316,14 @@ export class SettingsTab implements Tab {
         }
         else { const n = Math.min(r.max, Math.max(r.min, Math.round(((cur as number) + d * r.step) / r.step) * r.step)); settings.set(key, +n.toFixed(3) as never); }
         paint(); this.preview(r, el);
+        if (key === 'qualityPreset' || key === 'resolutionScale') setTimeout(() => this.gfxHead(wrap), 80);
       };
       // touch: tap left half to decrease, right half to increase on ranges/choices
       el.addEventListener('pointerup', (e) => { if (r.kind === 'bool') return; const rc = el.getBoundingClientRect(); if (e.pointerType === 'touch') { e.stopPropagation(); step(e.clientX < rc.left + rc.width * 0.55 ? -1 : 1); } });
       // the tier plates: a tap (or click) picks that plate directly
       if (key === 'qualityPreset' && r.kind === 'choice') v.addEventListener('pointerup', (e) => {
         const i = [...v.querySelectorAll('.st-tiers i')].indexOf((e.target as HTMLElement).closest('.st-tiers i') as HTMLElement); if (i < 0) return;
-        e.stopPropagation(); settings.set(key, r.options[i][0] as never); paint(); this.preview(r, el);
+        e.stopPropagation(); settings.set(key, r.options[i][0] as never); paint(); this.preview(r, el); setTimeout(() => this.gfxHead(wrap), 80);
       });
       paint(); wrap.appendChild(el);
       items.push({ el, activate: () => { if (r.kind === 'bool' || this.input.activeDevice !== 'touch') step(1); }, dec: () => step(-1), inc: () => step(1), focus: () => this.preview(r, el) });

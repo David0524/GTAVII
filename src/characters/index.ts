@@ -13,6 +13,7 @@ import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
 import { setStrandLod } from './build/assemble';
 import { mhHairFor } from './build/mhHair';
+import { setMhHairLoader } from './build/hairMap';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
@@ -90,8 +91,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
   // mobile Low loads a reduced body (≈1 MB: far LOD vertices only, 32 shape components)
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
-  // Low: card hair only, no strand LOD (heap budget)
-  setStrandLod(opts.quality !== 'low');
+  // strand hair (the leads, the cast in close-ups): Ultra only (oversight on board 132: measured on board 136; Medium/High keep
+  // cards and the authored hairs, inside their heap budget). ?nostrands: off on Ultra too (A/B)
+  setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
@@ -136,6 +138,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return loadGarment(base + 'rbg/', id, { quality: opts.quality, renderer: ktx2 && opts.renderer ? opts.renderer : undefined, ktx2: maps }).catch((e) => console.warn('characters: garment', id, e));
     }));
   })();
+  // authored hairs (build/hairMap.ts): loaded on first need (a near NPC with that style), KTX2 when supported (2048 RGBA
+  // WebP is ~21 MB of VRAM each; ETC1S ~2.7 MB)
+  setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
@@ -152,7 +157,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     if (!castWorker) {
       castWorker = new Worker(new URL('./crowd/buildWorker.ts', import.meta.url), { type: 'module' });
       castWorker.onmessage = (e) => { const m = e.data; if (m.type === 'assembled') { castWaiting.get(m.id)?.(m); castWaiting.delete(m.id); } };
-      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality !== 'low' });
+      castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')) });
     }
     const id = ++castSeq;
     return new Promise<any>((res) => { castWaiting.set(id, res); castWorker!.postMessage({ type: 'assemble', id, ...req }); });
@@ -187,7 +192,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!(await r.ch.buildAsync(o?.signal, remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
-    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? '') }); },
+    createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
     registerArchetypes(defs) { archetypes.register(defs); },
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);
@@ -211,8 +216,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         const asset = await heads.load(id).catch(() => null);
         castHeads.set(e.id, asset ? { asset, tint: own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
         // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
-        const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5) : null;
-        const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: opts.renderer }).catch((err) => console.warn('characters: hair', hid, err));
+        const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
+        const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
       })).then(() => undefined);
     },
     setGround(fn) { ground = fn; },

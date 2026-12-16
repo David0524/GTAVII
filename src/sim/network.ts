@@ -63,6 +63,51 @@ export class Network {
       } else this.crosswalkOfJunctionArm.set(e.owner * 16 + e.arm, i);
     });
     this.phaseStart = g.junctions.map((j) => { let t = 0; return j.phases.map((p) => { const s = t; t += p.green + p.yellow + p.allRed; return s; }); });
+    this.coordinateShortLinks();
+  }
+
+  /**
+   * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
+   * merge between 23rd and 24th, and three others): the downstream arm's green follows the upstream phases that feed
+   * the short lane. The pipeline's offsets ignored this, so a car let in on green had no room past the next line and
+   * waited in the box (Broadway at Flatiron got ~6 s of each 90 s cycle and queued back past 25th). Fed by one
+   * phase: start with it (plus a second to cross). Fed by two: centre the downstream green on their changeover, so each
+   * gets about half. Idempotent (offsets are written onto the graph's junctions; upstream ones are settled first).
+   */
+  private coordinateShortLinks() {
+    const g = this.g, J = g.junctions;
+    const pairs: { u: number; d: number; arm: number; feed: Set<number> }[] = [];
+    const key = new Map<string, (typeof pairs)[number]>();
+    g.links.forEach((L, l) => {
+      if (L.kind !== LinkKind.Lane || this.len[l] > 8 || L.startJ < 0 || L.endJ < 0 || L.startJ === L.endJ) return;
+      if (!this.isSignalled(L.startJ) || !this.isSignalled(L.endJ) || J[L.startJ].cycle !== J[L.endJ].cycle) return;
+      const k = L.startJ + '>' + L.endJ + ':' + L.endArm;
+      let pr = key.get(k); if (!pr) { pr = { u: L.startJ, d: L.endJ, arm: L.endArm, feed: new Set() }; key.set(k, pr); pairs.push(pr); }
+    });
+    if (!pairs.length) return;
+    // which upstream phases feed each short lane: the stop-line phase of every lane whose connector leads into it
+    g.links.forEach((L) => {
+      if (L.kind !== LinkKind.Lane || L.endJ < 0) return;
+      for (const c of L.next) { const out = g.links[c].next[0]; if (out === undefined) continue; const O = g.links[out];
+        const pr = key.get(O.startJ + '>' + O.endJ + ':' + O.endArm); if (!pr || pr.u !== L.endJ || this.len[out] > 8) continue;
+        const ph = J[L.endJ].arms[L.endArm].phase; if (ph >= 0) pr.feed.add(ph); }
+    });
+    const done = new Set<number>();
+    for (let pass = 0; pass < 4; pass++) for (const pr of pairs) {
+      if (done.has(pr.d) || !pr.feed.size) continue;
+      if (pairs.some((q) => q.d === pr.u && !done.has(q.u) && q.u !== pr.d && !done.has(pr.u) && pass < 3)) continue; // settle the upstream junction first
+      const U = J[pr.u], D = J[pr.d], pd = D.arms[pr.arm].phase; if (pd < 0) continue;
+      const fs = [...pr.feed].sort((a, b) => a - b);
+      let start: number;
+      if (fs.length === 1) start = U.offset + this.phaseStart[pr.u][fs[0]] + 1;
+      else { // the changeover into a fed phase from another fed phase
+        const n = U.phases.length; let f2 = fs[1];
+        for (const f of fs) if (pr.feed.has((f + n - 1) % n)) { f2 = f; break; }
+        start = U.offset + this.phaseStart[pr.u][f2] - D.phases[pd].green / 2 + 1;
+      }
+      D.offset = (((start - this.phaseStart[pr.d][pd]) % D.cycle) + D.cycle) % D.cycle;
+      done.add(pr.d);
+    }
   }
 
   private addCell(m: Map<number, number[]>, x: number, z: number, id: number) {
@@ -104,6 +149,11 @@ export class Network {
     if (L.endJ < 0 || !this.isSignal(L.endJ)) return Sig.None;
     return this.phaseState(L.endJ, this.g.junctions[L.endJ].arms[L.endArm].phase, t);
   }
+  /** laneSignal at clock.t (the clock is an object: a number argument is boxed when the call isn't inlined, and the
+   *  hot loops ask this for every car) */
+  laneSignalAt(l: number, clock: { t: number }): Sig { return this.laneSignal(l, clock.t); }
+  /** walkAllowed at clock.t, crossing time in NQ[0] (numbers through scratch, not arguments) */
+  walkAllowedQ(j: number, arm: number, clock: { t: number }): boolean { return this.walkAllowed(j, arm, clock.t, NQ[0]); }
   /** Pedestrian signal for the crosswalk across arm k of junction j: may a ped START crossing now, given crossing time? */
   walkAllowed(j: number, arm: number, t: number, crossTime: number): boolean {
     if (!this.isSignal(j)) return true;
@@ -114,6 +164,13 @@ export class Network {
     return this.timeToGreen(j, ph, t) >= crossTime + 2;
   }
 
+  /** Seconds since this arm's crossing went red for traffic (its walk began), at clock.t; 0 if not red now. */
+  walkElapsed(j: number, arm: number, clock: { t: number }): number {
+    const J = this.g.junctions[j], ph = J.arms[arm].phase; if (ph < 0) return 0;
+    const t = clock.t; if (this.phaseState(j, ph, t) !== Sig.Red) return 0;
+    const p = J.phases[ph];
+    return J.cycle - p.green - p.yellow - this.timeToGreen(j, ph, t);
+  }
   roadName(r: number) { return this.g.names[this.g.roads[r].name]; }
   isAvenue(r: number) { return (this.g.roads[r].flags & RoadFlag.Avenue) !== 0; }
 }
@@ -123,6 +180,13 @@ export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: n
   const i0 = Math.floor((x - r) / cs), i1 = Math.floor((x + r) / cs), j0 = Math.floor((z - r) / cs), j1 = Math.floor((z + r) / cs);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = m.get(((i + 2048) << 12) | (j + 2048)); if (l) for (const v of l) out.add(v); }
 }
+
+/** (x, z, r) for AgentGrid.cellsNearQ */
+/** walking speed the pedestrian signals are timed for (m/s; the Walk sign shows while there's time to cross at it) */
+export const PED_SPEED = 1.3;
+/** scratch for walkAllowedQ: [crossing time] */
+export const NQ = new Float64Array(1);
+export const GQ = new Float64Array(3);
 
 /** Uniform grid of agent indices rebuilt every step. */
 export class AgentGrid {
@@ -142,6 +206,11 @@ export class AgentGrid {
   constructor(readonly cs: number) { this.n = Math.ceil(AgentGrid.SPAN / cs); }
   private ix(v: number, o: number) { const i = Math.floor((v - o) / this.cs); return i < 0 ? 0 : i >= this.n ? this.n - 1 : i; }
   clear() { this.m = 0; this.dirty = true; }
+  /** add with (x, z) in GQ (numbers passed to a call that isn't inlined are boxed: the grids are rebuilt every step) */
+  addQ(id: number) {
+    if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
+    this.pk[this.m] = this.ix(GQ[0], AgentGrid.X0) * this.n + this.ix(GQ[1], AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
+  }
   add(x: number, z: number, id: number) {
     if (this.m === this.pk.length) { const k2 = new Int32Array(this.m * 2); k2.set(this.pk); this.pk = k2; const v2 = new Int32Array(this.m * 2); v2.set(this.pv); this.pv = v2; }
     this.pk[this.m] = this.ix(x, AgentGrid.X0) * this.n + this.ix(z, AgentGrid.Z0); this.pv[this.m++] = id; this.dirty = true;
@@ -164,7 +233,11 @@ export class AgentGrid {
   }
   /** The non-empty cells within r of (x, z), as table slots into `out` (reused); returns how many. Read a slot's
    *  agents as ids[start[slot] .. start[slot] + count[slot]). */
-  cellsNear(x: number, z: number, r: number, out: number[]): number {
+  cellsNear(x: number, z: number, r: number, out: number[]): number { GQ[0] = x; GQ[1] = z; GQ[2] = r; return this.cellsNearQ(out); }
+  /** cellsNear with (x, z, r) in GQ: a double passed to a call that isn't inlined is boxed (allocated) each time,
+   *  one written to a Float64Array isn't (the hot loops call this) */
+  cellsNearQ(out: number[]): number {
+    const x = GQ[0], z = GQ[1], r = GQ[2];
     if (this.dirty) this.build();
     if (!this.m) return 0;
     const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;

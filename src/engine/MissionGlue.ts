@@ -26,7 +26,7 @@ const dialogueFiles = import.meta.glob('/content/dialogue/*.json', { import: 'de
 export interface MissionGlueDeps {
   streets: StreetRec[]; heroes: { id: string; name: string; x: number; z: number }[];
   ui: Emitter<UiEvents>;
-  player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null };
+  player: () => { x: number; z: number; lead: string; inCar: boolean; interior: string | null; vehicleId?: string | null };
   /** ground height at a world point (combat-objective anchors) */
   groundY?: (x: number, z: number) => number;
   clock: () => { minutes: number; date: string };
@@ -55,6 +55,9 @@ export interface MissionGlueDeps {
   witnessPed?: (x: number, z: number) => string | null;
   /** spawn a cast character standing at x,z facing the street; returns a remover */
   spawnCast?: (castId: string, x: number, y: number, z: number) => (() => void) | null;
+  /** mission cars (vehicle_role.*): Driving.placeRole / releaseRole */
+  placeMissionVehicle?: (role: string, x: number, z: number) => string | null;
+  releaseMissionVehicle?: (role: string) => void;
 }
 
 interface HorseApi {
@@ -117,6 +120,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
     witnessOutcome: (key) => d.gameplay()?.missionWitnessOutcome?.(key) ?? null,
     witnessInfo: (key) => d.gameplay()?.missionWitnessInfo?.(key) ?? null,
     companion: d.companion ? (castId) => d.companion!(castId) ?? (() => {}) : undefined,
+    placeMissionVehicle: d.placeMissionVehicle, releaseMissionVehicle: d.releaseMissionVehicle,
     placeGiver: d.spawnCast ? (castId, x, z) => d.spawnCast!(castId, x, heightAt(x, z) + 0.15, z) ?? (() => {}) : undefined,
     questState: (id, st) => d.gameplay()?.questState?.(id, st),
     // sneak / disguise: watchers by name from interiors' posts and patrols, else a named place standing post

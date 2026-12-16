@@ -13,14 +13,23 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '.
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
+import { acquireCardTexture, releaseCardTexture } from './artCards';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, createCardMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface InteriorsOpts { quality: Quality; content: { interiors: unknown; places: unknown }; baseUrl?: string; workers?: number; /** instance CC0 prop models (interim until the engine PBR foundation) */ propModels?: boolean;
   /** engine request 9: light a cell's placed prop models from its irradiance volume (engine render/irradianceVolume.ts
    *  lightPropsByVolume); returns a disposer. When given, those cells get no cellLights point lights. */
-  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void }
+  lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void;
+  /** engine Ultra SSR: the materials write the scene pass's 'metalrough' MRT slot (set only when the pass declares it) */
+  ssrMRT?: boolean;
+  /** engine (16 Dec): volumetric window shafts from built.shafts, High and Ultra. `make` is the engine's
+   *  render/lightShaft.ts lightShaft (passed in, so interiors needn't import an engine file); `gate` is the direct-sun
+   *  term 0..1. Capped per unit (6 High, 12 Ultra), the first windows of the street front first. */
+  shafts?: { gate(): number; make(spec: ShaftSpec): { mesh: THREE.Object3D; dispose(): void } } }
+/** engine lightShaft's spec (render/lightShaft.ts LightShaftSpec), the fields interiors fills */
+export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
@@ -52,7 +61,7 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpIn = new THREE.Vector3();
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private readonly cardGeo = new THREE.PlaneGeometry(1, 1); private tmpIn = new THREE.Vector3();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
@@ -72,7 +81,8 @@ export class Interiors {
     // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
     const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
     this.ultra = opts.quality === 'ultra' && !phone;
-    this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra });
+    this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra, ssrMRT: opts.ssrMRT });
+    if (opts.ssrMRT || opts.quality === 'low') this.glass = createGlassMaterial({ ssrMRT: !!opts.ssrMRT, low: opts.quality === 'low' });
     this.object.name = 'interiors';
     this.base = opts.baseUrl ?? (import.meta.env?.BASE_URL ?? '/') + 'data/';
     this.ready = this.load();
@@ -385,10 +395,12 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
+    { const ct = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1); ct.needsUpdate = true; const cm = createCardMaterial(ct), card = new THREE.Mesh(this.cardGeo, cm); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card);
+      grp.userData.cardDispose = () => { cm.dispose(); ct.dispose(); }; }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
-    return { grp, dispose: () => g.dispose() };
+    return { grp, dispose: () => { g.dispose(); (grp.userData.cardDispose as () => void)(); } };
   }
   async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
     const t0 = performance.now(), { grp, dispose } = this.standIns();
@@ -483,10 +495,39 @@ export class Interiors {
         group.updateMatrixWorld(true);
         if (lp && this.live.get(id)?.group === group) {
           const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
-          meshes.forEach((m, i) => { const v = vol(i); if (v && withModels.has(built.cells[i].id)) disp.push(lp(m, v)); });
+          // a cell with models but no irradiance volume (Low, or none baked) gets a flat warm one from its box, so its props are
+          // still lit only by the room (engine 10 Dec: they fell back to the outdoor lights and read hot pink)
+          const flat = (c: CellOut) => { const [x0, y0, z0, x1, y1, z1] = c.box, d = new Float32Array(8 * 4); for (let q = 0; q < 8; q++) d.set([0.42, 0.38, 0.32, 1], q * 4);
+            return { origin: [x0, y0, z0] as [number, number, number], cell: Math.max(x1 - x0, y1 - y0, z1 - z0, 0.5), dims: [2, 2, 2] as [number, number, number], data: d }; };
+          meshes.forEach((m, i) => { if (!withModels.has(built.cells[i].id)) return; const v = vol(i) ?? flat(built.cells[i]); disp.push(lp(m, v)); });
           group.userData.lightPropsDispose = disp;
         }
       }).finally(() => { modelsLoading = false; });
+    }
+    // art cards drawn in code (engine 16 Dec: no engine art-slot path): printed notices, directories, covers, slats and letter
+    // boards, on the unit's group, their canvas textures refcounted and released on unload. Story-variant decor (a.when)
+    // and image-pack art are not drawn here.
+    if (typeof document !== 'undefined') {
+      const cardTex: THREE.Texture[] = [];
+      for (const a of built.art) {
+        if (a.when) continue;
+        const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
+        const me = new THREE.Mesh(this.cardGeo, createCardMaterial(t)); me.name = `art_${a.id}`; me.scale.set(a.w, a.h, 1); me.matrixAutoUpdate = true;
+        if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
+        else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
+        me.userData.shared = true; group.add(me);
+      }
+      group.userData.cardsDispose = () => { group.traverse((o) => { if (o.name.startsWith('art_')) ((o as THREE.Mesh).material as THREE.Material).dispose(); }); for (const t of cardTex) releaseCardTexture(t); };
+    }
+    // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
+    const sh = this.opts.shafts, q = this.opts.quality as string;
+    if (sh && built.shafts?.length && (q === 'high' || q === 'ultra')) {
+      const disp: (() => void)[] = [];
+      for (const s of built.shafts.slice(0, q === 'ultra' ? 12 : 6)) {
+        const o = sh.make({ from: s.from, dir: s.dir, length: s.length, box: { w: s.box[0], h: s.box[1] }, color: s.color, density: s.density, sunGated: true, gate: sh.gate });
+        o.mesh.traverse((c) => { c.userData.shared = true; }); group.add(o.mesh); disp.push(() => o.dispose());
+      }
+      group.userData.shaftsDispose = disp;
     }
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
@@ -500,7 +541,23 @@ export class Interiors {
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
     freeLightmap(L.id);
     for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
+    for (const d of (L.group.userData.shaftsDispose as (() => void)[] | undefined) ?? []) d();
+    (L.group.userData.cardsDispose as (() => void) | undefined)?.();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
+    // perf soak 3a883d02 (cell_stair +16.5 MB, never entered): drop the CPU arrays too, so an outside reference to the group,
+    // a mesh or the built interior can't keep the vertex buffers alive (worker arrays on built.cells, never-drawn cells'
+    // geometry that releaseOnDraw never emptied)
+    L.group.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh || o.userData.shared || (o as THREE.InstancedMesh).isInstancedMesh) return; const g = me.geometry;
+      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) (a as { array: ArrayLike<number> }).array = EMPTY_F32;
+      if (g.index) (g.index as { array: ArrayLike<number> }).array = EMPTY_U32; me.onAfterRender = THREE.Object3D.prototype.onAfterRender; });
+    for (const c of L.built.cells) { const cc = c as unknown as { opaque?: unknown; glass?: unknown; sun?: unknown; irradiance?: unknown }; cc.opaque = undefined; cc.glass = undefined; cc.sun = undefined; cc.irradiance = undefined; }
+    // perf (retainer from the soak snapshot): three's renderer keeps a RenderObject per drawn (mesh, lights) until the OBJECT
+    // fires 'dispose' (geometry.dispose() doesn't drop it), and a drawn mesh's .parent held the whole unit group. Fire it on
+    // every object of the unit, then detach them all
+    const objs: THREE.Object3D[] = []; L.group.traverse((o) => { objs.push(o); });
+    for (const o of objs) o.dispatchEvent({ type: 'dispose' } as never);
+    for (const o of objs) if (o !== L.group) o.removeFromParent();
+    L.group.clear(); L.cells.length = 0;
     this.object.remove(L.group);
     this.live.delete(L.id);
     for (const cb of this.onUnloaded) cb(L.id);
