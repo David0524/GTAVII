@@ -544,6 +544,20 @@ export class Interiors {
     for (const d of (L.group.userData.shaftsDispose as (() => void)[] | undefined) ?? []) d();
     (L.group.userData.cardsDispose as (() => void) | undefined)?.();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
+    // perf soak 3a883d02 (cell_stair +16.5 MB, never entered): drop the CPU arrays too, so an outside reference to the group,
+    // a mesh or the built interior can't keep the vertex buffers alive (worker arrays on built.cells, never-drawn cells'
+    // geometry that releaseOnDraw never emptied)
+    L.group.traverse((o) => { const me = o as THREE.Mesh; if (!me.isMesh || o.userData.shared || (o as THREE.InstancedMesh).isInstancedMesh) return; const g = me.geometry;
+      for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) (a as { array: ArrayLike<number> }).array = EMPTY_F32;
+      if (g.index) (g.index as { array: ArrayLike<number> }).array = EMPTY_U32; me.onAfterRender = THREE.Object3D.prototype.onAfterRender; });
+    for (const c of L.built.cells) { const cc = c as unknown as { opaque?: unknown; glass?: unknown; sun?: unknown; irradiance?: unknown }; cc.opaque = undefined; cc.glass = undefined; cc.sun = undefined; cc.irradiance = undefined; }
+    // perf (retainer from the soak snapshot): three's renderer keeps a RenderObject per drawn (mesh, lights) until the OBJECT
+    // fires 'dispose' (geometry.dispose() doesn't drop it), and a drawn mesh's .parent held the whole unit group. Fire it on
+    // every object of the unit, then detach them all
+    const objs: THREE.Object3D[] = []; L.group.traverse((o) => { objs.push(o); });
+    for (const o of objs) o.dispatchEvent({ type: 'dispose' } as never);
+    for (const o of objs) if (o !== L.group) o.removeFromParent();
+    L.group.clear(); L.cells.length = 0;
     this.object.remove(L.group);
     this.live.delete(L.id);
     for (const cb of this.onUnloaded) cb(L.id);

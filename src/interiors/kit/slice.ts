@@ -186,8 +186,14 @@ export function toyAssortment(k: Kit, x0: number, y: number, z0: number, len: nu
   const felt = tint(M.fabricBrown, '#5a1e1a'), rows = 3, rd = depth / rows;
   for (let r = 1; r < rows; r++) k.box(x0, y, z0 + r * rd, x0 + len, y + r * 0.1, z0 + depth, felt, { occlude: false });
   k.box(x0, y, z0, x0 + len, y + 0.004, z0 + rd, felt, { occlude: false });
-  if (k.low) return 0;
   const col = (i: number) => TOY_COLS[(i + seed) % TOY_COLS.length];
+  if (k.low) {   // Low (oversight reshoot v2: "an empty case is a regression"): one box per toy, boxed sets and tin robots in silhouette
+    let n = 0;
+    // a painted impostor per riser row (artCards toyRowTexture, alpha-cut), facing front and back: two quads a row
+    for (let r = 0; r < rows; r++) { const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, hh = 0.24;
+      for (const nz of [-1, 1]) { k.artSlot('sign', x0 + len / 2, yy + hh / 2, zc + nz * 0.002, len, hh, 0, nz, undefined, undefined, 'int.mad.toyrow'); const a = k.art[k.art.length - 1]; if (a) a.text = `${seed}:${r}`; n++; } }
+    return n;
+  }
   const kinds = ['robot', 'car', 'box', 'tops', 'yoyo', 'soldiers', 'blocks', 'model'];
   const models = seed % 2 ? ['toy_duck', 'ukulele', 'baseball'] : ['toy_elephant', 'football', 'baseball'];
   let n = 0, mi = 0;
@@ -326,14 +332,13 @@ export function tankerDesk(k: Kit, f: Frame, paint: Mat = tint(M.steel, '#7e867c
   roundBox(k, f, 0, 0.765, 0.788, 0, hx, hz, 0.03, tint(M.rubber, '#161614'), seg);
   pbox(k, f, -hx + 0.025, 0.788, -hz + 0.025, hx - 0.025, 0.79, hz - 0.025, { ...lino, wear: 0.6 } as Mat, { occlude: false });
 }
-/** A clear glass display case over a base (oversight mad_v7: "a foggy translucent cube"): four single side panes and a top
- *  pane (no doubled box faces), bronze corner posts, a bronze rim round the top and the bottom, so it reads as a framed
+/** A clear glass display case over a base (oversight mad_v7: "a foggy translucent cube"): four single side panes (no doubled box faces, no top pane), bronze corner posts, a bronze rim round the top and the bottom, so it reads as a framed
  *  case and the glass stays clear. Box [x0..x1, y0..y1, z0..z1] is the glazed volume. */
 export function glassCase(k: Kit, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, frame: Mat) {
   const g = M.glass, h = y1 - y0, o = { glass: true } as const;
   k.quad([x0, y0, z0], [x1 - x0, 0, 0], [0, h, 0], [0, 0, -1], g, o); k.quad([x1, y0, z1], [x0 - x1, 0, 0], [0, h, 0], [0, 0, 1], g, o);
   k.quad([x0, y0, z1], [0, 0, z0 - z1], [0, h, 0], [-1, 0, 0], g, o); k.quad([x1, y0, z0], [0, 0, z1 - z0], [0, h, 0], [1, 0, 0], g, o);
-  k.quad([x0, y1, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], [0, 1, 0], g, o);
+  // no glass top pane: seen at grazing angles it read as haze over the toys (oversight reshoot v2); the bronze rim marks the top
   const t = 0.018;
   for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) k.box(x - t, y0, z - t, x + t, y1, z + t, frame, { occlude: false });
   for (const y of [y0, y1 - t]) { k.box(x0 - t, y, z0 - t, x1 + t, y + t, z0 + t, frame, { occlude: false }); k.box(x0 - t, y, z1 - t, x1 + t, y + t, z1 + t, frame, { occlude: false });

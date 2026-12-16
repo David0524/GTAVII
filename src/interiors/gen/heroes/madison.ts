@@ -92,7 +92,7 @@ export function genTelegraph(c: GenCtx) {
   P.counter(k, { x: cx0, z: cz, yaw: 0 }, cl, { h: 1.05, d: 0.7, top: tint(M.marble, '#b8ab94'), front: { ...OAK, wear: 0.6 } as Mat, kick: tint(M.black, '#1a1612') });
   for (let x = cx0 + 0.1; x < cx1 - 0.1; x += 0.6) k.box(x, 0.2, cz - 0.015, x + 0.4, 0.85, cz, tint(OAK, '#6a4428'), { occlude: false });   // panels
   const wins = [cx0 + cl * 0.2, cx0 + cl * 0.5, cx0 + cl * 0.8];
-  for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.42 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4); k.box(x - 0.008, inWin ? 1.85 : 1.05, cz + 0.08, x + 0.008, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // grille bars
+  for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.16 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4), bw = k.low ? 0.014 : 0.008; k.box(x - bw, inWin ? 1.85 : 1.05, cz + 0.08, x + bw, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // Low: half as many, thicker (oversight reshoot v3: 'no bars on Low')   // grille bars
   k.box(cx0, 2.3, cz + 0.05, cx1, 2.42, cz + 0.12, BRASS, { occlude: false });
   for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
   ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });
@@ -233,6 +233,12 @@ export function genToyCenter(c: GenCtx) {
   for (const x of [x0 + 0.9, x1 - 0.9]) for (const z of [6.2, 8.2]) C.sconce(k, x === x0 + 0.9 ? x0 + 0.03 : x1 - 0.03, 2.6, z, x === x0 + 0.9 ? 1 : -1, 0, 1.4, BRONZE);   // bronze sconces between the cars
   for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
   for (const x of [x0 + 0.5, x1 - 1.2]) C.pottedPalm(k, x, WALL_T + 0.55, BRONZE, 1.4);   // the front corners
+  // (oversight mad_v8: an empty floor between the cases and the guard's desk) a runner from the doors to the directory, a
+  // second bench there facing the cars with a buyer waiting on it, a fern at its end
+  C.rug(k, W / 2 - 0.7, WALL_T + 0.8, W / 2 + 0.7, D0 - 1.3, 0.006, tint(M.fabricRust, '#6a2a22'), tint(M.fabricBrown, '#3a2418'));
+  P.bench(k, { x: W / 2 + 1.75, z: 8.6, yaw: 0 }, 1.8, tint(M.woodDark, '#4a2c18'));
+  k.slot('buyer', W / 2 + 2.65, 0, 8.6 - 0.05, Math.PI, { pose: 'sit', seat: 0.47, hours: ['09:00', '18:00'] });
+  C.pottedPalm(k, W / 2 + 3.95, 8.6, BRONZE, 1.2);
   // the Toy Fair: buyers' posters on the front walls (February 1974, the trade's week at 200 Fifth)
   k.artSlot('sign', x0 + 0.02, 1.75, 2.75, 0.62, 0.86, 1, 0, undefined, undefined, 'int.mad.notice_toyfair'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMERICAN TOY FAIR|FEB. 17 - 26, 1974|200 FIFTH AVENUE|Showrooms open 9 to 6|BUYERS WELCOME|Register at the desk'; }
   k.artSlot('sign', x1 - 0.02, 1.75, 3.6, 0.62, 0.86, -1, 0, undefined, undefined, 'int.mad.notice_toyfair2'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NEW FOR 1975|Preview the season|Floors 3 to 15|Trade only|No children|under 16'; }

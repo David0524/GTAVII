@@ -740,7 +740,8 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
  *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
 export function createCardMaterial(map: THREE.Texture): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
-  m.colorNode = texture(map).rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  const tx = texture(map); m.colorNode = tx.rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;
 }

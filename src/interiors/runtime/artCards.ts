@@ -35,6 +35,7 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
  * blank image when given. Deterministic; cached per art id, text, aspect and image presence.
  */
 export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
+  if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
@@ -156,4 +157,45 @@ export function acquireCardTexture(a: { art?: string; text?: string; w: number; 
 export function releaseCardTexture(t: THREE.Texture) {
   const n = (refs.get(t) ?? 1) - 1; if (n > 0) { refs.set(t, n); return; }
   refs.delete(t); for (const [k, v] of cache) if (v === t) cache.delete(k); t.dispose();
+}
+
+/** Low-tier showcase impostor (oversight reshoot v3: "kids' blocks"): one riser row of period toys painted on a transparent
+ *  card, seen from the front: tin robots, friction cars, boxed sets with printed lids, tops, a doll, soldiers, each with a
+ *  little price tag, shaded from above. text = "seed:row". Alpha-cut by the card material. */
+export const isToyRow = (art: string) => /\.toyrow(_|$)/.test(art);
+function toyRowTexture(text: string, aspect: number): THREE.Texture {
+  const key = `toyrow:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 96, W = Math.max(64, Math.min(1024, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
+  const cols = ['#b8402c', '#3a5c94', '#c8962c', '#3c7a4a', '#c06a2c', '#6a4a8a', '#9aa0a6', '#d8d0bc'];
+  const n = Math.max(3, Math.round(W / (H * 0.9))), cw = W / n, base = H * 0.96;
+  const shade = (x: number, y: number, w: number, hh: number, col: string) => { const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = col; g.fillRect(x, y, w, hh); g.fillStyle = gr; g.globalAlpha = 0.45; g.fillRect(x, y, w, hh); g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(x, y, w, Math.max(1, hh * 0.08)); };
+  for (let q = 0; q < n; q++) {
+    const cx = cw * (q + 0.5), col = cols[Math.floor(rnd() * cols.length)], kind = Math.floor(rnd() * 6), s = cw * 0.8;
+    if (kind === 0) {   // tin robot: legs, body with a dial panel, head with a visor, antenna
+      shade(cx - s * 0.18, base - s * 0.22, s * 0.12, s * 0.22, '#5a5e62'); shade(cx + s * 0.06, base - s * 0.22, s * 0.12, s * 0.22, '#5a5e62');
+      shade(cx - s * 0.26, base - s * 0.62, s * 0.52, s * 0.4, col); g.fillStyle = '#e8dcb0'; g.fillRect(cx - s * 0.12, base - s * 0.52, s * 0.24, s * 0.12);
+      shade(cx - s * 0.18, base - s * 0.86, s * 0.36, s * 0.24, '#a8b0b8'); g.fillStyle = '#e0a030'; g.fillRect(cx - s * 0.13, base - s * 0.79, s * 0.26, s * 0.07);
+      g.fillStyle = '#c02020'; g.fillRect(cx - 1, base - s * 0.98, 2, s * 0.12);
+    } else if (kind === 1) {   // friction car, side on: body, cabin with windows, wheels
+      shade(cx - s * 0.45, base - s * 0.26, s * 0.9, s * 0.16, col); shade(cx - s * 0.22, base - s * 0.4, s * 0.42, s * 0.14, col);
+      g.fillStyle = '#b8c8d0'; g.fillRect(cx - s * 0.18, base - s * 0.37, s * 0.15, s * 0.09); g.fillRect(cx + 0.0, base - s * 0.37, s * 0.15, s * 0.09);
+      g.fillStyle = '#141414'; for (const wx of [-0.27, 0.27]) { g.beginPath(); g.arc(cx + wx * s, base - s * 0.09, s * 0.09, 0, 6.3); g.fill(); }
+    } else if (kind === 2) {   // boxed set: a lid with a printed panel and title band
+      const bw = s * 0.8, bh = s * (0.45 + rnd() * 0.35); shade(cx - bw / 2, base - bh, bw, bh, col);
+      g.fillStyle = '#f0e8d0'; g.fillRect(cx - bw * 0.38, base - bh * 0.86, bw * 0.76, bh * 0.2); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(cx - bw * 0.3, base - bh * 0.6, bw * 0.6, bh * 0.4);
+    } else if (kind === 3) {   // spinning top
+      g.fillStyle = col; g.beginPath(); g.moveTo(cx - s * 0.28, base - s * 0.3); g.lineTo(cx + s * 0.28, base - s * 0.3); g.lineTo(cx, base); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(cx - s * 0.28, base - s * 0.32, s * 0.56, s * 0.05); g.fillStyle = '#3a2a1a'; g.fillRect(cx - 1.5, base - s * 0.44, 3, s * 0.14);
+    } else if (kind === 4) {   // doll: skirt, bodice, head, hair
+      g.fillStyle = col; g.beginPath(); g.moveTo(cx - s * 0.22, base); g.lineTo(cx + s * 0.22, base); g.lineTo(cx + s * 0.08, base - s * 0.4); g.lineTo(cx - s * 0.08, base - s * 0.4); g.fill();
+      shade(cx - s * 0.08, base - s * 0.58, s * 0.16, s * 0.18, '#e8e0d0'); g.fillStyle = '#e8c0a0'; g.beginPath(); g.arc(cx, base - s * 0.67, s * 0.1, 0, 6.3); g.fill();
+      g.fillStyle = '#6a4020'; g.beginPath(); g.arc(cx, base - s * 0.7, s * 0.105, Math.PI, 6.3); g.fill();
+    } else {   // a line of toy soldiers
+      for (let t = 0; t < 3; t++) { const sx = cx + (t - 1) * s * 0.26; shade(sx - s * 0.06, base - s * 0.4, s * 0.12, s * 0.4, t % 2 ? '#2a3a6a' : '#8a2020'); g.fillStyle = '#1a1a1a'; g.fillRect(sx - s * 0.05, base - s * 0.5, s * 0.1, s * 0.1); }
+    }
+    if (rnd() < 0.6) { g.fillStyle = '#f4ecd8'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, s * 0.12); g.fillStyle = '#b02020'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, 1.5); }   // price tag
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
 }
