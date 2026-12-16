@@ -453,7 +453,7 @@ export class TrafficRenderer {
       const at = (z: number, y: number) => new THREE.Vector3(it.x + s * z, it.y + y, it.z + c * z);
       out.push({
         key: 'traffic:' + i, dist2: d2,
-        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 14, d.headY - 1.0) } : null,
+        head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 20, d.headY - 0.45) } : null,
         rear: { pos: at(d.maxZ + 0.35, 0.55), brake: !!(lt & VehicleLights.Brake) },
       });
     });

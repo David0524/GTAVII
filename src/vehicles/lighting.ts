@@ -121,6 +121,21 @@ export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBas
     polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
   });
 }
+/**
+ * A light pool that lights what's under it instead of adding a glow on top: result = dst × (1 + pool).
+ * Dark asphalt (albedo ~0.08) stays dark and the lane paint picks up the beam. The additive version
+ * laid a flat cream sheet on the road at night (engine's street_kit bisect, oversight P1).
+ */
+export function lightingPoolMaterial(tex: THREE.Texture): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial({
+    color: 0xffffff, map: tex, transparent: true, depthWrite: false, fog: false,
+    polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5,
+  });
+  m.blending = THREE.CustomBlending;
+  m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.DstColorFactor; m.blendDst = THREE.OneFactor;
+  m.blendEquationAlpha = THREE.AddEquation; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor;
+  return m;
+}
 /** Head pool geometry, local to the car: starts at the front bumper (minZ), runs 16 m ahead. */
 export function headPoolGeometry(minZ: number, halfW: number): THREE.BufferGeometry {
   const L = 16, W = Math.max(5.5, halfW * 2 * 3.2);
@@ -162,7 +177,7 @@ export class CarLightPool {
    * Candela-ish intensities at full night. The scene's sun is not physically scaled, so real car
    * lights are faded with daylight too (off at noon, full at night) via setGroundLightLevel.
    */
-  headIntensity = 220;
+  headIntensity = 140;
   brakeIntensity = 3.5;
   tailIntensity = 0.8;
   reverseIntensity = 2.2;
@@ -184,8 +199,11 @@ export class CarLightPool {
     const b = LIGHT_BUDGET[quality];
     for (let i = 0; i < b.spots; i++) {
       // distance 0 (no cutoff, inverse-square only): a finite cutoff left these spots lighting
-      // nothing in the node renderer, so the player's headlamps glowed but threw no pool
-      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.58, 0.6, 2);
+      // nothing in the node renderer, so the player's headlamps glowed but threw no pool.
+      // A ~24 deg cone with a wide soft edge (full only within ~6 deg of the axis), aimed nearly level
+      // 20 m down the road: the road under the first few metres sits in the soft edge, so the
+      // inverse-square near field no longer blows out (oversight P1: soft cone, aimed down the road)
+      const s = new THREE.SpotLight(0xfff0d0, 0, 0, 0.42, 0.75, 2);
       s.castShadow = shadowsOnFirst && i === 0;
       if (s.castShadow) { s.shadow.mapSize.set(512, 512); s.shadow.camera.near = 0.3; s.shadow.bias = -0.0008; }
       this.object.add(s, s.target);
@@ -276,11 +294,13 @@ export class CarLightPool {
 
 // ------------------------------------------------------------------ shared ground-light materials
 let gl: { head: THREE.MeshBasicNodeMaterial; brake: THREE.MeshBasicNodeMaterial; tail: THREE.MeshBasicNodeMaterial; night: number } | null = null;
+/** At full night the pool's hot spot multiplies the road by 1 + 2.2: lit asphalt, not a painted sheet. */
+const HEAD_POOL_GAIN = 2.2;
 const HEAD_COL = new THREE.Color(0xffe6b8), BRAKE_COL = new THREE.Color(0xff2810), TAIL_COL = new THREE.Color(0xb01808);
 /** Shared additive materials for the cheap pools; scaled by setGroundLightLevel(night). */
 export function groundLightMats() {
   if (!gl) {
-    gl = { head: additiveMaterial(headPoolTexture(), 0xffffff), brake: additiveMaterial(glowTexture(), 0xffffff), tail: additiveMaterial(glowTexture(), 0xffffff), night: -1 };
+    gl = { head: lightingPoolMaterial(headPoolTexture()), brake: additiveMaterial(glowTexture(), 0xffffff), tail: additiveMaterial(glowTexture(), 0xffffff), night: -1 };
     setGroundLightLevel(0);
   }
   return gl;
@@ -291,7 +311,7 @@ export function setGroundLightLevel(night: number) {
   if (m.night === night) return;
   m.night = night;
   setCabinDaylight(1 - night * 0.85);
-  m.head.color.copy(HEAD_COL).multiplyScalar(0.16 * night);
+  m.head.color.copy(HEAD_COL).multiplyScalar(HEAD_POOL_GAIN * night); // a gain on the road's own albedo (lightingPoolMaterial)
   m.brake.color.copy(BRAKE_COL).multiplyScalar(0.4 * night);
   m.tail.color.copy(TAIL_COL).multiplyScalar(0.12 * night);
 }
