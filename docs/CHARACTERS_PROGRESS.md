@@ -2740,3 +2740,4 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - about 60% of the strand density on the slick style.
 - **Tooling:** the test report now gives `strandTris` and `strandMB` per person, and `heapMB` on the async cast path. `SHOT_MEM=1` turns on precise memory in `shot.ts`.
 - **Found:** Nick's cards show his Rocketbox head's dark painted hair through the gaps. High now shows this.
+- **Nick's cards on High (follow-up):** the dark areas were the root shell under his slick (pomade) cards. It was darkened ×0.55 as a "shadowed root layer", which under light hair read as holes. The root darkening (both the pomade and the plain path) now scales down with the light-hair factor, and the painted scalp under grey cards is lighter. The holes are now mid grey, but still flat where the cards are sparse. `?oldscalp` compares.

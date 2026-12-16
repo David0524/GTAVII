@@ -28,6 +28,7 @@ export const charUniforms = {
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
 /** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
 const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
+const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('oldscalp');
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
@@ -473,7 +474,8 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   // white card hair (Nick, Odessa)
   const rootShell = OLD_HAIR ? float(0) : sub.equal(0).and(h.lessThan(0.02)).select(float(1), float(0));
   // (less of that self-shadow as the hair greys: grey roots under grey hair are not black)
-  m.colorNode = (m.colorNode as any).mul(rootShell.mul(GREY_STEP ? -0.45 : m1.z.mul(0.3).sub(0.45)).add(1));
+  // (under light hair the darkened root layer read as holes between the cards: Nick's grey on High, board 136; ?oldscalp)
+  m.colorNode = (m.colorNode as any).mul(rootShell.mul(GREY_STEP ? -0.45 : OLD_SCALP ? m1.z.mul(0.3).sub(0.45) : m1.z.mul(0.3).sub(0.45).mul(float(1).sub(lightK.mul(0.8)))).add(1));
   // buzz: its own strand tones (outer layers a touch lighter, catching the light), the root layer as above
   m.colorNode = buzzM.select(h.lessThan(0.02).select(bzRootCol, bzStrand.mul(h.mul(0.25).add(0.9))), m.colorNode as any) as any;
   if (!rb && typeof location !== 'undefined' && location.search.includes('subdbg')) m.colorNode = sub.equal(4).select(isStr.select(vec3(0.1, 0.8, 0.1), vec3(0.1, 0.3, 0.9)), sub.equal(0).and(h.lessThan(0.02)).select(vec3(0.9, 0.1, 0.1), vec3(0.9, 0.5, 0.1)));
@@ -519,14 +521,17 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // close to the hair's own colour (gaps between strands must not read as dark streaks on grey hair)
     // grey hair over the scalp: the root layer is darker and lets skin through (a flat light-grey cap read as a helmet)
     const scalpCol = OLD_HAIR ? mix(cA.mul(0.62), vec3(0.56, 0.54, 0.51), m1.z.mul(0.85)).mul(mix(0.82, 1.1, streak))
-      : mix(mix(cA.mul(0.5), vec3(0.3, 0.29, 0.28), m1.z.mul(0.85)), faceCol0, m1.z.mul(0.3)).mul(mix(0.6, 1.15, streak));
+      : OLD_SCALP ? mix(mix(cA.mul(0.5), vec3(0.3, 0.29, 0.28), m1.z.mul(0.85)), faceCol0, m1.z.mul(0.3)).mul(mix(0.6, 1.15, streak))
+      // (the root layer under grey cards at 0.3 linear, streaked down to 0.6x, read as dark holes between Nick's near-white
+      // cards on High, board 136: a step under the cards' own tone, the streak shallower)
+      : mix(mix(cA.mul(0.62), vec3(0.42, 0.41, 0.39), m1.z.mul(0.85)), faceCol0, m1.z.mul(0.2)).mul(mix(0.8, 1.08, streak));
     const faceCol = mix(faceCol0, scalpCol, m0.z.mul(0.96));
     const dbgRB = typeof location !== 'undefined' && location.search.includes('rbdbg');
     // pomade clumps the hair into smooth combed ribbons: far less strand-to-strand contrast
     const cardColPom = mix(cA.mul(0.72), cB, cv.mul(0.45).add(h.mul(0.2))).mul(mix(0.86, 1.08, strand)).mul(st.g.mul(0.15).add(0.85));
     // salt-and-pepper blended, not per-strand binary (combed pomaded strands lie together; the 0/1 mix read as noise)
     const greyPom = m1.z.mul(mix(sub.equal(4).select(greyCard, greyShell), float(0.62), 0.6));
-    const hairColPom = mix(sub.equal(4).select(cardColPom, shellCol), greyCol, greyPom).mul(cardVar).mul(rootShell.mul(-0.45).add(1));
+    const hairColPom = mix(sub.equal(4).select(cardColPom, shellCol), greyCol, greyPom).mul(cardVar).mul(rootShell.mul(OLD_SCALP ? float(-0.45) : float(-0.45).mul(float(1).sub(lightK.mul(0.8)))).add(1)); // (light pomaded hair: holes between the cards, board 136)
     const covDbg = typeof location !== 'undefined' && location.search.includes('covdbg');
     m.colorNode = isFace.select(dbgRB ? vec3(1, 0, 1) : covDbg ? vec3(m0.z, 0.1, 0.1) : faceCol, (covDbg ? vec3(0.1, 0.4, 0.1) : rb.pomade ? hairColPom : m.colorNode) as any) as any;
     // ?subdbg: which part of the hair draw shows where (root shell red, other shells orange, cards green, face as is)
