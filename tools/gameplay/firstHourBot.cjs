@@ -138,7 +138,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const shown = !!ctx && getComputedStyle(ctx).display !== 'none' && +getComputedStyle(ctx).opacity > 0.05 && (ctx.textContent || '').trim().length > 0;
     const txt = ctx ? (ctx.textContent || '').replace(/\s+/g, ' ').trim() : '';
     out.context = ca ? ca.label : null; out.prompt = shown ? txt.slice(0, 60) : null;
-    if (ca && !inCar && !shown) out.issues.push({ owner: 'ui', what: `gameplay offers "${ca.label}" but no prompt is on screen` });
+    if (ca && !inCar && !shown) { let ni = null; try { const n = g?.nearestInteractable?.(); ni = n ? { verb: n.verb ?? n.kind, label: n.label, worldPos: n.worldPos ?? null } : null; } catch {} const sub = !!document.querySelector('.u-sub, .u-subtitle')?.textContent?.trim(); out.issues.push({ owner: 'ui', what: `gameplay offers "${ca.label}" but no prompt is on screen (nearestInteractable ${JSON.stringify(ni)}; device ${g?.pc?.device ?? '?'}; subtitle ${sub})` }); }
     if (ca && shown && !/\b[A-Z]\b|\[[A-Z]\]|⌨|[ⒶⒷⓍⓎ]/.test(ctx.innerHTML.replace(/<[^>]+>/g, ' '))) out.issues.push({ owner: 'ui', what: `prompt "${txt.slice(0, 40)}" has no key glyph` });
     // captions
     const sub = document.querySelector('.u-sub');
