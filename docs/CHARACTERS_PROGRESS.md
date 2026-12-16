@@ -2796,3 +2796,15 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - The graze fade now applies only when nearly edge-on (0.02–0.14). Flag: `?oldcoily`.
 - **Warning cleanup:** "unknown body modifier eyes/lr-eye-eyefold-up" no longer logs at Low.
   - body_low.bin drops local targets that don't move its vertices, so the key has no effect there.
+
+## Board 141: the 29 ICT cast identities at 85 mm
+
+- Columns: our generated head (`?genhead`), ICT front, ICT 3/4. The p85 camera now aims at the face, 7 cm in front of the head's centre; at 3/4 the face had left the frame (`?oldp85`).
+- **Neck-stitch fragments** show on 27 of 29.
+  - Clean in these views: Jung-ho Baek, Marty Fence. Near clean: Rita Haines.
+  - Worst: Gus Wilkie, Gordon Whitlock.
+  - Next fix for these heads: blend the stitch band's colour and push the ICT ring under the collar line.
+- **Card hair on ICT scalps:** dark blotches at the crown on grey and light hair.
+- **Eyes:** parallax iris, wet cornea and film eye light are already in. Not done: cornea refraction as such, and a separate tear line on the lower lid.
+- **Pore/cavity map:** none passes the gate and downloads without an account (ambientCG and Poly Haven have no skin set; Sketchfab's CC0 set needs a login).
+- **Ours, from board 140:** on white-haired generated heads the moustache cards read as white flakes (Walter Hollis, Ezekiel Barber).
