@@ -105,6 +105,15 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   // face (moderate ranges for everyone)
   for (const k of ['nose/nose-scale-horiz-incr', 'nose/nose-scale-vert-incr', 'nose/nose-scale-depth-incr', 'nose/nose-hump-incr', 'nose/nose-point-width-incr', 'nose/nose-nostrils-width-incr', 'nose/nose-volume-incr', 'nose/nose-trans-up', 'nose/nose-curve-convex', 'nose/nose-point-up']) L(k, 0.28);
   for (const k of ['mouth/mouth-scale-horiz-incr', 'mouth/mouth-scale-vert-incr', 'mouth/mouth-lowerlip-volume-incr', 'mouth/mouth-upperlip-volume-incr', 'mouth/mouth-trans-up', 'mouth/mouth-angles-up']) L(k, 0.25);
+  // a neutral rest: the base mesh's mouth sits with its corners turned down, and every face read as the same frown (oversight
+  // on board 133). Corners lifted to level (a little less with age: they do droop), lips a touch fuller (rounded vermilion,
+  // not flat planes). Offsets on the drawn values: the random sequence and so every other feature are unchanged. ?oldmouthrest
+  if (!(typeof location !== 'undefined' && location.search.includes('oldmouthrest'))) {
+    const cl = (v: number) => Math.max(-1, Math.min(1, v));
+    locals['mouth/mouth-angles-up'] = cl(locals['mouth/mouth-angles-up'] + 0.45 - ageW * 0.2);
+    locals['mouth/mouth-upperlip-volume-incr'] = cl(locals['mouth/mouth-upperlip-volume-incr'] + 0.2);
+    locals['mouth/mouth-lowerlip-volume-incr'] = cl(locals['mouth/mouth-lowerlip-volume-incr'] + 0.15);
+  }
   for (const k of ['chin/chin-prominent-incr', 'chin/chin-width-incr', 'chin/chin-height-incr', 'chin/chin-jaw-drop-incr', 'cheek/lr-cheek-bones-incr', 'cheek/lr-cheek-volume-incr', 'forehead/forehead-scale-vert-incr', 'eyebrows/eyebrows-trans-up', 'eyebrows/eyebrows-angle-up']) L(k, 0.28);
   for (const k of ['eyes/lr-eye-scale-incr', 'eyes/lr-eye-trans-up', 'eyes/lr-eye-height2-incr', 'eyes/lr-eye-bag-incr', 'ears/lr-ear-scale-incr', 'ears/lr-ear-flap-incr', 'ears/lr-ear-lobe-incr', 'head/head-scale-horiz-incr', 'head/head-scale-vert-incr', 'head/head-fat-incr']) L(k, 0.25);
   // one dominant head-shape tendency

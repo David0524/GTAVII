@@ -2741,3 +2741,21 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Tooling:** the test report now gives `strandTris` and `strandMB` per person, and `heapMB` on the async cast path. `SHOT_MEM=1` turns on precise memory in `shot.ts`.
 - **Found:** Nick's cards show his Rocketbox head's dark painted hair through the gaps. High now shows this.
 - **Nick's cards on High (follow-up):** the dark areas were the root shell under his slick (pomade) cards. It was darkened ×0.55 as a "shadowed root layer", which under light hair read as holes. The root darkening (both the pomade and the plain path) now scales down with the light-hair factor, and the painted scalp under grey cards is lighter. The holes are now mid grey, but still flat where the cards are sparse. `?oldscalp` compares.
+
+## Crowd faces: facets, mouth rest, skin speckle (oversight boards 133/135, items a–c)
+
+- **Faceted heads (a):** (generated heads only: a substituted head brings its own face, and the mixed-LOD seam opened edges at its stitch, which tests/neck-seam caught on Odessa)
+  - **Cause:** assemble draws the body one index LOD coarser than the character's LOD, so a near pedestrian at LOD 1 took the body's LOD 2. That decimation made the low-poly jaw, cheek and nose, and most of the mouth's wedge.
+  - **Fix:** the head and neck now take the next finer index LOD, chosen by majority part, with the seam at the neck base under collars (`?oldheadlod` compares).
+  - **Cost:** about +2.1k triangles per near pedestrian (7.8k → 9.9k).
+- **Mouth (b):** the base mesh rests with its corners turned down, so every face read as the same frown.
+  - The corners are lifted by `mouth-angles-up` +0.45, less 0.2 by 90 years. Upper lip volume +0.2, lower +0.15.
+  - These are offsets on the drawn values, so every other feature stays the same per seed (`?oldmouthrest`).
+- **Skin speckle (c):**
+  - **Cause:** the CC0 skin strip's tiles carry pixel-level noise. Its luminance at 1.8× contrast read as speckle (seed 12's chin).
+  - **Fix:** it is now sampled two mips softer at 1.4×. The fine relief is the regional procedural pores in the bump.
+  - **Other noise:** freckles, stubble and age spots fade to their average coverage as the pixel footprint grows (`?oldspeckle`).
+  - **Open:** no CC0 scanned pore normal or cavity map is in the repository yet.
+- **Engine report (hair CPU release):** `releaseAfterFirstDraw` emptied the arrays but left their counts, so later bounds came out NaN. Bounds are now computed first and the counts zeroed. Draws read the index, and hair still draws after 2 s.
+- **ICT bakes:** the 28 new cast identities and Carl were baked from `tools/characters/ict_cast29.py` candidates (specs in `ict_leads.json`). They are not reviewed or boarded yet; that waits until items (a)–(h) are done, per oversight.
+  - **Already seen:** Carl shows the ICT neck stitch fragments at his jaw in 3/4 view.

@@ -103,7 +103,20 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // --- skin ---
   const skinBase = lin(app.skin.tone);
   const masks = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-  const bodyIdx = model.indices('body', Math.min(4, lod + (ultraSkin ? 0 : 1)));
+  const bodyLod = Math.min(4, lod + (ultraSkin ? 0 : 1));
+  // the head and neck one LOD finer than the body (oversight on board 133: at the near ring's LOD 1 the decimated face read
+  // as low-poly, its mouth a faceted downturned wedge). Triangles go by their majority part; the seam is at the neck's
+  // base, under collars. ?oldheadlod: one LOD for the whole body
+  const bodyIdx = ((): ArrayLike<number> => {
+    const coarse = model.indices('body', bodyLod);
+    if (bodyLod === 0 || lod > 1 || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
+    const fine = model.indices('body', bodyLod - 1), out: number[] = [];
+    const headish = (s: number) => { const pt = F.part[model.splitSrc[s]]; return pt === PART.head || pt === PART.neck; };
+    const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0) >= 2;
+    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i)) out.push(fine[i], fine[i + 1], fine[i + 2]);
+    for (let i = 0; i < coarse.length; i += 3) if (!maj(coarse, i)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
+    return out;
+  })();
   const used = new Int32Array(model.numSplit).fill(-1);
   const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
   const legsVisibleSock = outfit.bottom.kind !== 'skirt' && outfit.bottom.kind !== 'shorts' && outfit.socks;

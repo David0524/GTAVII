@@ -29,6 +29,7 @@ const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 
 /** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
 const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
 const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('oldscalp');
+const OLD_SPECKLE = typeof location !== 'undefined' && location.search.includes('oldspeckle');
 const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
@@ -75,14 +76,17 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w;
   // keep a 1-texel margin inside each tile so mips/filtering don't bleed between neighbours
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
-  const skinTex = texture(skinMaps.strip, vec2(u1.x, layer.add(tv).div(L))).rgb.mul(2);
+  // (two mips softer for the albedo detail: the strip's tiles carry pixel-level noise that read as speckle, not pores, at 85 mm,
+  // seed 12's chin on board 133; the broad tone variation stays, the fine relief is the regional pores in the bump. ?oldspeckle)
+  const skinTexN = texture(skinMaps.strip, vec2(u1.x, layer.add(tv).div(L)));
+  const skinTex = (OLD_SPECKLE ? skinTexN : skinTexN.bias(float(2.2))).rgb.mul(2);
   // the default skins are smooth after normalisation: lift their contrast a little
   // luminance only (?skinrgb: the old RGB detail): the strip's colour drifted our body skin lighter and cooler than its tone,
   // a visible step against the baked heads' skin at the neck (lighting parity, oversight board 109: Albertine read (218,196,166)
   // albedo against her (216,179,140))
   const SKIN_RGB = typeof location !== 'undefined' && location.search.includes('skinrgb');
   const skinLum = dot(skinTex, vec3(0.2126, 0.7152, 0.0722));
-  const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(1.8).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
+  const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(OLD_SPECKLE ? 1.8 : 1.4).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
 
   // --- cloth patterns ------------------------------------------------------------------------
   const pattern = Fn(() => {
@@ -144,11 +148,17 @@ export function surfaceNodes(tint?: (col: any) => any) {
       // brows painted as short strokes (fine shells alias without TAA)
       const strokes = smoothstep(0.35, 0.7, mx_noise_float(vec3(p.x.mul(900), p.y.mul(260), p.z.mul(900))).mul(0.5).add(0.5));
       base.assign(mix(base, mix(base.mul(0.35), vec3(0.03, 0.025, 0.022), 0.6), m0.y.mul(mix(0.55, 0.95, strokes))));
-      const stubble = m0.z.mul(smoothstep(0.45, 0.75, nHi));
+      // (thresholded fine noise, where a pixel spans a few of its cells, aliased into pixel speckle: seed 12's cheeks and chin at
+      // 85 mm, oversight on board 133. Each fades to its average coverage as the footprint grows: dots up close, a tint far off)
+      const fpC = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z));
+      const aaT = (n: any, lo: number, hi: number, freq: number, cover: number) => OLD_SPECKLE ? smoothstep(lo, hi, n) : mix(smoothstep(lo, hi, n), float(cover), smoothstep(0.15, 0.6, fpC.mul(freq)));
+      const stubble = m0.z.mul(aaT(nHi, 0.45, 0.75, 420, 0.22));
       base.assign(mix(base, vec3(0.06, 0.055, 0.06), stubble.mul(0.55)));
-      const freck = cB.y.mul(smoothstep(0.62, 0.72, mx_noise_float(p.mul(260))));
+      // freckles: soft-edged, in clusters (denser over the nose and cheeks of a freckled face than a uniform dot field)
+      const fCl = OLD_SPECKLE ? float(1) : smoothstep(-0.2, 0.5, mx_noise_float(p.mul(30))).mul(0.7).add(0.3);
+      const freck = cB.y.mul(OLD_SPECKLE ? smoothstep(0.62, 0.72, mx_noise_float(p.mul(260))) : aaT(mx_noise_float(p.mul(260)), 0.45, 0.75, 260, 0.08).mul(fCl));
       base.assign(mix(base, base.mul(vec3(0.72, 0.56, 0.42)), freck));
-      const spots = cB.z.mul(smoothstep(0.66, 0.75, mx_noise_float(p.mul(55))));
+      const spots = cB.z.mul(aaT(mx_noise_float(p.mul(55)), 0.66, 0.75, 55, 0.04));
       base.assign(mix(base, base.mul(vec3(0.75, 0.62, 0.5)), spots.mul(0.6)));
       // eyelids: a little pinker and darker than the cheek (thin skin over vessels), less pink on deep skin
       if (!OLD_SKIN) base.assign(mix(base, base.mul(mix(vec3(0.9, 0.8, 0.8), vec3(0.86, 0.8, 0.8), melanin)), lidM.mul(0.7)));

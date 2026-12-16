@@ -923,10 +923,14 @@ function releaseAfterFirstDraw(m: THREE.Mesh) {
   m.onAfterRender = function (this: THREE.Mesh, ...args: Parameters<THREE.Mesh['onAfterRender']>) {
     prev.apply(this, args);
     m.onAfterRender = prev;
+    // bounds first, and the counts zeroed with the arrays: a count left over the empty array read undefined, and a later
+    // computeBoundingBox/Sphere or raycast (gameplay's bot frame check) got NaN (engine report). Draws read the index.
+    if (!m.geometry.index) return;
+    m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
     for (const k of Object.keys(m.geometry.attributes)) {
       const at = m.geometry.attributes[k] as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
-      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) (d as { array: ArrayLike<number> }).array = new Float32Array(0); }
-      else if ((at as THREE.BufferAttribute).array.length) (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0);
+      if ((at as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) { const d = (at as THREE.InterleavedBufferAttribute).data; if (d.array.length) { (d as { array: ArrayLike<number> }).array = new Float32Array(0); (d as { count: number }).count = 0; } }
+      else if ((at as THREE.BufferAttribute).array.length) { (at as { array: ArrayLike<number> }).array = new ((at as THREE.BufferAttribute).array.constructor as Float32ArrayConstructor)(0); (at as { count: number }).count = 0; }
     }
   };
 }
