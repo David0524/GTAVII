@@ -42,9 +42,14 @@ export function pinVehicleBuilds(renderer: unknown) {
   if (!nm?._createNodeBuilderState || pinnedNodes.has(nm)) return;
   pinnedNodes.add(nm);
   const make = nm._createNodeBuilderState.bind(nm);
+  const rr = (nm as { renderer?: { _currentSourceMaterial?: THREE.Material | null } }).renderer;
   nm._createNodeBuilderState = (nb: unknown) => {
     const st = make(nb);
-    if ((nb as { material?: THREE.Material }).material?.userData.pinBuilds) st.usedTimes++;
+    const m = (nb as { material?: THREE.Material & { isShadowPassMaterial?: boolean } }).material;
+    // the shadow pass builds with the light's override material; the car's own one is the renderer's source material
+    // (unpinned, a car's ~55 shadow builds went with the warm-up's cars: perf Medium car-enter, 'Shadow Map' setups)
+    const src = m?.isShadowPassMaterial ? rr?._currentSourceMaterial : m;
+    if (src?.userData.pinBuilds) st.usedTimes++;
     return st;
   };
 }
