@@ -2777,3 +2777,22 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - **Women's jackets:** no shave on a bust, so seed 4's bellhop prints abdominals.
   - **Trousers:** legs aren't draped, so thighs show.
   - **Next for cloth:** a bust-safe lower shave, a trouser leg drape, and crease normals at near range.
+
+## Board 140: occupants on High, moustache cards, afro holes
+
+- **Occupants P1 (High/Ultra invisible):** not a High-only gate.
+  - Measured in a local merge (engine, interiors, exteriors and characters), SwiftShader, cigar store camera.
+  - On High the character factory comes up about 96 s after `whenIdle()`: first crowd template at idle+100 s, load mark `characters` at 150.7 s, idle at 47 s.
+  - A capture at idle+6 s has no crowd at all. Low is in time.
+  - Once the crowd is up, all 7 occupants draw on High.
+  - Our fix: an occupant's class template jumps the bake queue. All 7 wear their own templates at 10 templates ready (was about 76 of 80). Flag: `?oldoccorder`.
+  - Rigs should wait for `scene.getObjectByName('crowd').userData.crowdWhenReady('pool')`.
+- **Moustache:** strand cards in the scalp hair's colour and card texture, with soft card alpha.
+  - 520 cards at LOD 0, 300 at LOD 1, combed down and out, roots and tips kept above the lip seam.
+  - Applies to moustache and moustache-with-sideburns; beard, goatee and horseshoe stay shells. Flag: `?mousshell`.
+  - Open: at LOD 1 the philtrum stays bare (reads as a parted moustache).
+- **Afro holes:** sky showing through the shell stack at its edge-on sides; not texture bleed (the strand maps are data).
+  - Coily shells keep coverage to 0.55 h (was 0.75 h).
+  - The graze fade now applies only when nearly edge-on (0.02–0.14). Flag: `?oldcoily`.
+- **Warning cleanup:** "unknown body modifier eyes/lr-eye-eyefold-up" no longer logs at Low.
+  - body_low.bin drops local targets that don't move its vertices, so the key has no effect there.
