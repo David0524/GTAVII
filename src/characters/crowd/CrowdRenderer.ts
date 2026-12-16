@@ -449,6 +449,11 @@ export class CrowdRenderer {
     // per-instance attributes are rewritten every frame and stay. ?keepcpu keeps all
     if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) mesh.onAfterRender = () => {
       mesh.onAfterRender = () => {};
+      // bounds stored before the positions go (engine: 18 Low crowd meshes had none, and a later raycast, Box3.setFromObject
+      // or cull would compute NaN from the empty array). They are the template's rest-pose bounds: the instances are placed
+      // by the per-instance attributes in the shader, which is why the mesh is never frustum-culled
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
       for (const at of Object.values(geo.attributes)) { const ia = at as THREE.InterleavedBufferAttribute; if (ia.isInterleavedBufferAttribute && ia.data.array.length) (ia.data as { array: ArrayLike<number> }).array = new Float32Array(0); }
     };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
