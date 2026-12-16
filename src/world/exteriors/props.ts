@@ -295,6 +295,16 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
 /** The slice's subway entrances: the 23rd Street BMT station's stairs at Broadway & 23rd (OSM entrance nodes;
  *  1974 positions PLAUSIBLE), [x, z, yaw] with local +z (the open end) toward the corner. */
 export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [27.0, -53.5, 0.284], [47.4, -17.4, 1.578 + Math.PI]];
+/** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
+ *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
+export function stairClearance(x: number, z: number): number {
+  let best = Infinity;
+  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
+    best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
+  }
+  return best;
+}
 
 /** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
  *  two on the back, 1.8 m long. Local: the sitter faces +z. */
