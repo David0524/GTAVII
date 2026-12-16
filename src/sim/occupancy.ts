@@ -18,6 +18,7 @@
  * line (the head goes up to a free window, the rest shuffle forward, a newcomer joins at the back when nobody's
  * looking); staff with `walk` make rounds (a nurse visiting the bays) and come back.
  */
+import { empty } from './geom';
 
 export type OccPose = 'stand' | 'sit' | 'lie' | 'lean' | 'queue';
 /** One slot in world space. yaw: FACING = (sin yaw, cos yaw), the interiors convention. */
@@ -177,7 +178,7 @@ export class InteriorOccupancy {
    */
   update(dt: number, minute: number, weekday: number, cam: { x: number; y?: number; z: number; dx?: number; dz?: number } | null) {
     this.t += dt;
-    this.views.length = 0;
+    empty(this.views);
     for (const H of this.heroes.values()) {
       const hourKey = Math.floor(minute / 60);
       if (hourKey !== H.hourKey) { H.hourKey = hourKey; this.refill(H, minute, weekday, cam); }

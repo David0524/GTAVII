@@ -1704,3 +1704,111 @@ Still open, about 290–430 MB a minute against 50 MB:
 - Perf should re-measure its route on this head: their numbers and mine come from different routes.
 
 **vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. A browser game's GC pauses are the equivalent spike; this pass moves the sim toward that fixed-pool style without changing any behaviour.
+
+## Low allocation churn, pass 2
+
+The sweep route drops from 434 to about 176 MB a minute (1,142 before pass 1). Runs stay bit-identical: the seed 7, 17:00, 90 s hash is still 4d50c562.
+
+| measured the same way as pass 1 (sweep, 60 s after 10 s) | pass 1 | pass 2 |
+|---|---|---|
+| total | 434 MB | 176 MB |
+| `walk` (now `walk` + `crowdAround`) | 169 MB | 38 MB |
+| `index.step` (now `step` + `despawnFar`) | 43 MB | 6 MB |
+| iterator `next` / `values` | 37 MB | 11 MB |
+| `periodBehaviour` | 17 MB | under 2 MB |
+| `pathObstructed` | 11 MB | under 2 MB |
+| `stepPeds` | 17 MB | 2 MB |
+
+What pass 1's guess got wrong, and what was really going on:
+- **Most of the churn was deopt warm-up, not optimized code.**
+  - The hot functions (`walk`, `stepPeds`, `index.step`, `stepVehicles`) are big, and a branch they had never taken before deoptimizes them: walk deopted about 16 times in 70 s.
+  - After each deopt the function runs unoptimized for a while. At 240 walkers × 30 Hz that is thousands of calls, each allocating a HeapNumber for every double and an iterator result for every `for…of`.
+  - The proof: run with V8 tuned to re-optimize at once, and lookAhead / stepVehicles drop to a few MB.
+  - The fix is structural: split the big functions so a rare branch deoptimizes only its own small piece, which is optimized again sooner.
+    - `walk` → `walk` + `crowdAround` (the neighbour loop) + `decideCorner` + `kerbHold` + `walkChoices` (hail, jaywalk, goals).
+    - `stepPeds`' switch → `stepAct` / `stepHold` / `stepStanding` / `stepWaitCross` / `stepFree` / `stepBumped`.
+    - `index.step` → `step` + `buildGrids` + `despawnFar`.
+- **`arr.length = 0` frees the array's storage** in V8, so the next push allocates a new backing store.
+  - It was used on every reused scratch list: every lane's occupancy list in `rebuildOcc`, `pathObstructed`'s points and candidates, sirens, contra actors, view lists and more.
+  - A microbenchmark shows it plainly: about 1,050 scavenges against 1 for the same work.
+  - New `empty(a)` (geom.ts) pops to empty and keeps the storage.
+- **Closures capturing a function's locals.**
+  - `periodBehaviour`'s `stopHere` and `.some(w => …)` put `v`, `L` and `len` in a heap context allocated on every call, for every vehicle; the hail loop's `vehicles.find(w => … h …)` did the same for each hail.
+  - They are now module functions (`cabHails`, `stopHere`, `stopTaken`) and a plain loop.
+- **Numbers passed as arguments to calls that aren't inlined are boxed.**
+  - `sampleAt`, `AgentGrid.cellsNear`, `vehicleInWay`, `walk(dt)`, `lookAhead(t)` and `periodBehaviour(dt)` now take their numbers through typed scratch: `SA`, `GQ`, `VW`, `CW`, `DTS[every]`, `VDT[every]`, or read `S.t` themselves.
+  - The old signatures remain for other callers.
+- **`for…of` over arrays** in the hot functions is now an indexed loop (the same live length and order). Map entries are walked with `forEach` instead of `[k, v]` destructuring, and `const [, rV] = S.ringV` is now plain indexing.
+
+Still open, about 176 MB a minute in Node:
+- This Node build runs without Maglev; desktop Chrome has it on. The game's own number should come from perf's in-browser route.
+- What remains is spread thin: walk 24, lookAhead 10–18, crowdAround 11, writeViews 10, openCorner 6, and a long tail under 4 MB each.
+- Next steps:
+  - Split lookAhead (its siren / crosswalk / actor sections) the same way.
+  - Pre-size `writeViews`' views.
+  - Find what openCorner's 6 MB is: it allocates nothing itself, so it's probably being charged for its inlined caller's boxing.
+
+**vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. This pass gets the sim most of the way to that fixed-pool style without changing any behaviour. The rest of the gap is the JS engine's tiering, which a native engine doesn't have.
+
+## Kerb waiters: a loose clump, not a rank
+
+Oversight flagged the corner crowds on exteriors' prow_plaza and wu_facade boards, which stand in a straight shoulder-to-shoulder rank along the kerb. (Those boards date from 10 Dec, before slot stagger landed. HEAD had already broken up the rows but still had everyone looking the same way.)
+
+- **Where they stand:**
+  - `waitSlot` lays a jittered grid of candidate spots: rows back from the corner and columns across the band, with the building side still kept free on wide sidewalks.
+  - Each person takes the free spot nearest the crosswalk's mouth, with their own ±0.45 m jitter on that distance.
+  - The crowd therefore grows outward from the mouth as a ragged half-disc, 2–3 deep, on whichever side the crosswalk leaves from. Before, rows filled back along the sidewalk edge, which became a strip along the kerb when the crosswalk leaves sideways.
+- **Where they look** (`kerbLook`, re-chosen every ~9 s per person, turning at 2.5 rad/s):
+
+  | share | where they look |
+  |---|---|
+  | 55% | across, at the far kerb |
+  | 22% | up the street at oncoming traffic |
+  | 12% | at the signal |
+  | 11% | back at someone in the crowd |
+
+  At the prow corner (seed 1974, 17:00) the spread of facings within a group goes from 0 (all one way) to 0.76 rad.
+- **Stepping up early:** after 7–15 s, the impatient (45% of high-jaywalk archetypes, 12% of the rest) step up to the kerb lip by the crosswalk, if nobody is standing there.
+- No draws on the shared rng: per-person hashes only. Seeds 1974 and 7 PASS.
+- Prow corner group shape (groups of 6 or more): spread along the kerb divided by depth, median 1.74 → 1.40.
+
+**vs GTA V / VI / RDR2:** GTA V's corner crowds are known for standing in tidy lines that all face the road. RDR2's town crowds look around, turn to each other and step forward impatiently, and that is the model here: same density, more life.
+
+## Daytime traffic density: avenue weighting, trucks loading, vehicle budget
+
+Oversight flagged Fifth Ave at 15:00 on the flatiron_wedge_hook board: 1–2 cars where the 1974 reference shows a jam.
+
+- **Why it was thin:**
+  - The total vehicle count sits at the High budget (150 × 0.85 = 128 live) all day, spread evenly across every block in range.
+  - The business-day "No Standing 7 AM – 7 PM Except Trucks Loading" rule cleared every avenue kerb, so nothing was parked on Fifth at all.
+- **Avenues get the cars** (07:00–19:00): the per-block spawn cap is weighted ×1.45 on avenues and ×0.8 on side streets, so the same budget fills the avenues and thins the side streets.
+- **Trucks loading:** the "except trucks loading" half of the sign.
+  - About 60% of free right-kerb slots on one-way avenues and major streets hold a step van (48%), box truck (40%) or the odd cab (12%) through the business day.
+  - `ParkedCar.loading = true` is the hook for rear doors open and a hand truck.
+  - Left kerbs stay clear because they are the siren gutter.
+  - The delivery driver's schedule adds Madison Square (the toy and wholesale blocks) 06:00–18:30.
+- **Siren fixes found on the way:**
+  - Responder starts and arrival lanes no longer skip a street just because a truck is loading on it. `occupied(..., parkedOnly)` ignores loading slots; before, every avenue near a scene was ruled out and units started on the wrong side of the grid.
+  - A siren unit in the gutter turning toward its own side (a right turn from a right gutter) no longer waits for the car at the line beside it.
+  - Leashed dogs keep up with an owner hurrying over a crossing (hard 2.4 m leash).
+- **Vehicle budget, sim cost** (headless, update ms mean / p95):
+
+  | vehicles / peds | mean | p95 |
+  |---|---|---|
+  | 90 / 240 | 0.30 | 0.43 |
+  | 150 / 500 | 0.75 | 0.93 |
+  | 200 / 500 | 0.88 | 1.19 |
+  | 250 / 500 | 0.94 | 1.24 |
+
+  Traffic is about 1.4 µs per vehicle, so the sim can afford 250. The proposal to engine and perf is Low 90 → 110 and High 150 → 220, pending perf's render cost. `src/main.ts` is engine's file.
+- **Board camera** (15:00, seed 1974, in the view cone):
+
+  | budget | in view | on Fifth |
+  |---|---|---|
+  | 150 | 42–51 | 4–10 |
+  | 220 | 58–77 | 7–19 |
+
+  Plus 6 trucks loading at the kerbs.
+- Seeds 1974 and 7 PASS. All four response runs arrive in 14–31 s.
+
+**vs GTA V / VI / RDR2:** GTA V's Los Santos daytime traffic is dense on boulevards and thin on side streets, which is the same split as here, and its delivery vans double-park with hazards on. GTA VI's trailers show Vice City avenues gridlocked. This pass gets the shape right (full avenues, trucks at the kerb, emptier side streets). Matching the 1974 reference also needs the higher budget, which is a render-cost call.

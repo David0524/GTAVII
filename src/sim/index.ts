@@ -5,7 +5,7 @@
  * Integration contract (docs/briefs/SIM_BRIEF.md). Extensions are optional fields/methods only.
  */
 import { ArchetypeRegistry, AreaResolver, BUILTIN_ARCHETYPES, type ArchetypeDef } from './archetypes';
-import { Rng, sampleAt, projectOnPoly , hyp } from './geom';
+import { Rng, sampleAt, projectOnPoly, hyp, empty } from './geom';
 import type { TrafficVehicleView } from '../shared/traffic';
 import { heightAt, CURB_HEIGHT, loadTerrain, terrainLoaded } from '../shared/terrain';
 import { edgeDistance } from '../shared/bounds';
@@ -89,6 +89,13 @@ export interface Witness { id: number; distance: number; saw: boolean; heard: bo
 export const SIM_DT = 1 / 30;
 
 /** Drop dead agents in place (order kept). */
+function buildGrids(S: SimCore) {
+  S.pGrid.clear();
+  for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
+  S.vGrid.clear();
+  for (let i = 0; i < S.vehicles.length; i++) S.vGrid.add(S.vehicles[i].x, S.vehicles[i].z, i);
+}
+function keepOnEdge(l: Ped[], k: number) { let n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.alive && q.edge === k) l[n++] = q; } l.length = n; }
 function compactAlive<T extends { alive: boolean }>(a: T[]) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i].alive) a[n++] = a[i]; a.length = n; }
 /** 'act:<name>' strings, made once per name (a template string per acting ped per frame was garbage) */
 const ACT_STATE = new Map<string, string>();
@@ -290,20 +297,17 @@ export class Simulation {
     S.minute = this.minute; S.weather = this.weather; S.densityHook = this.densityHook;
     // expire events
     if (S.blocks.length) S.blocks = S.blocks.filter((b) => b.until > S.t);
-    for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
+    if (S.closedRoads.size) for (const [r, until] of S.closedRoads) if (until <= S.t) S.closedRoads.delete(r);
     if (this.horses.list.length || S.actors.some((a) => a.id.startsWith('horse'))) S.actors = S.actors.filter((a) => !a.id.startsWith('horse')).concat(this.horses.actors()); // loose horses ride along as actors
     rebuildOcc(S);
     lap('occ');
-    S.pGrid.clear();
-    for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
-    S.vGrid.clear();
-    for (let i = 0; i < S.vehicles.length; i++) S.vGrid.add(S.vehicles[i].x, S.vehicles[i].z, i);
+    buildGrids(S);
     lap('grids');
     stepVehicles(S, h);
     lap('traffic');
     dodgeActors(S);
     lap('dodge');
-    for (const p of S.peds) if (p.cop2 && p.alive) policePedTick(S, p);
+    for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
     stepPeds(S, h);
     lap('peds');
@@ -333,27 +337,7 @@ export class Simulation {
     lap('incidents');
     this.scenarios.step(h);
     lap('scenarios');
-    // despawn
-    const [, rV] = S.ringV, [, rP] = S.ringP;
-    for (const v of S.vehicles) {
-      if (!v.alive) continue;
-      const fdx = v.x - S.focus.x, fdz = v.z - S.focus.z, d = Math.sqrt(fdx * fdx + fdz * fdz);
-      const dwelling = v.state !== 'drive';
-      if (v.ride || (v.cop && (!v.cop.role || v.cop.role === 'police' || v.cop.mode !== 'idle'))) continue; // police, working responders and ride cabs stay
-      if (d > rV + 30) despawnVehicle(S, v);
-      else if (!dwelling && v.blockedBy !== 'red' && ((v.stopT > 60 && d > 70) || v.stopT > 150)) { despawnVehicle(S, v); S.stats.stuckDespawn++; const k = `${v.blockedBy || 'queue'}`; this.stuckWhy[k] = (this.stuckWhy[k] ?? 0) + 1; if (this.stuckLog.length < 60) this.stuckLog.push(this.queueHead(v)); }
-    }
-    recyclePedsAtEdge(S);
-    for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && !p.castId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
-    // compact
-    // (in place, order kept: a filter() per step made new arrays for the crowd and every sidewalk's list)
-    compactAlive(S.vehicles);
-    let deadP = false; for (let k = 0; k < S.peds.length; k++) if (!S.peds[k].alive) { deadP = true; break; }
-    if (deadP) {
-      for (const p of S.peds) if (!p.alive) { S.pedById.delete(p.id); if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; }
-      compactAlive(S.peds);
-      for (const [k, l] of S.onWalk) { let n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.alive && q.edge === k) l[n++] = q; } l.length = n; }
-    }
+    this.despawnFar();
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
     cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
     lap('cull');
@@ -369,7 +353,7 @@ export class Simulation {
     }
     // foot traffic: once a sim minute, fold counts into a rolling per-minute average (observed blocks only)
     if (Math.floor(S.t / 60) !== Math.floor((S.t - h) / 60)) {
-      for (const e of this.net.sidewalksNear(S.focus.x, S.focus.z, S.ringP[0], new Set())) {
+      this.walkSet.clear(); for (const e of this.net.sidewalksNear(S.focus.x, S.focus.z, S.ringP[0], this.walkSet)) {
         const r = this.net.g.walkEdges[e].owner;
         if (this.footSeen.has(r)) continue; this.footSeen.add(r);
         S.footAvg[r] = S.footAvg[r] * 0.7 + S.footCount[r] * 0.3;
@@ -377,7 +361,32 @@ export class Simulation {
       this.footSeen.clear(); S.footCount.fill(0);
     }
   }
+  /** despawn what's out of range, then compact the lists (its own function: a small one optimizes early) */
+  private despawnFar() {
+    const S = this.core;
+    const rV = S.ringV[1], rP = S.ringP[1]; // (not array destructuring: that runs the iterator protocol, an allocation per step)
+    for (let i_v = 0, a_v = S.vehicles, v = a_v[0]; i_v < a_v.length; v = a_v[++i_v]) {
+      if (!v.alive) continue;
+      const fdx = v.x - S.focus.x, fdz = v.z - S.focus.z, d = Math.sqrt(fdx * fdx + fdz * fdz);
+      const dwelling = v.state !== 'drive';
+      if (v.ride || (v.cop && (!v.cop.role || v.cop.role === 'police' || v.cop.mode !== 'idle'))) continue; // police, working responders and ride cabs stay
+      if (d > rV + 30) despawnVehicle(S, v);
+      else if (!dwelling && v.blockedBy !== 'red' && ((v.stopT > 60 && d > 70) || v.stopT > 150)) { despawnVehicle(S, v); S.stats.stuckDespawn++; const k = `${v.blockedBy || 'queue'}`; this.stuckWhy[k] = (this.stuckWhy[k] ?? 0) + 1; if (this.stuckLog.length < 60) this.stuckLog.push(this.queueHead(v)); }
+    }
+    recyclePedsAtEdge(S);
+    for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.alive && !p.goal && !p.cop2 && !p.castId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
+    // compact
+    // (in place, order kept: a filter() per step made new arrays for the crowd and every sidewalk's list)
+    compactAlive(S.vehicles);
+    let deadP = false; for (let k = 0; k < S.peds.length; k++) if (!S.peds[k].alive) { deadP = true; break; }
+    if (deadP) {
+      for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (!p.alive) { S.pedById.delete(p.id); if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; }
+      compactAlive(S.peds);
+      S.onWalk.forEach(keepOnEdge); // (forEach, not for-of over entries: a [k, l] array per sidewalk)
+    }
+  }
   private footSeen = new Set<number>();
+  private walkSet = new Set<number>();
   private sepParity = 0;
 
   private clearFar() {
@@ -995,7 +1004,7 @@ export class Simulation {
 
   /** Stop lines of signalized approaches with their current state (debug view). */
   debugStopLines(out: { x: number; z: number; state: 'green' | 'yellow' | 'red' | 'dark' }[] = []) {
-    out.length = 0;
+    empty(out);
     for (const s of this.stopLines) {
       const st = this.net.laneSignal(s.lane, this.core.t);
       out.push({ x: s.x, z: s.z, state: st === Sig.Green ? 'green' : st === Sig.Yellow ? 'yellow' : st === Sig.Red ? 'red' : 'dark' });

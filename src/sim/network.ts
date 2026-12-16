@@ -124,6 +124,9 @@ export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: n
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = m.get(((i + 2048) << 12) | (j + 2048)); if (l) for (const v of l) out.add(v); }
 }
 
+/** (x, z, r) for AgentGrid.cellsNearQ */
+export const GQ = new Float64Array(3);
+
 /** Uniform grid of agent indices rebuilt every step. */
 export class AgentGrid {
   // Cells over a fixed box around the city; points outside clamp to its border cells, so queries stay correct (callers
@@ -164,7 +167,11 @@ export class AgentGrid {
   }
   /** The non-empty cells within r of (x, z), as table slots into `out` (reused); returns how many. Read a slot's
    *  agents as ids[start[slot] .. start[slot] + count[slot]). */
-  cellsNear(x: number, z: number, r: number, out: number[]): number {
+  cellsNear(x: number, z: number, r: number, out: number[]): number { GQ[0] = x; GQ[1] = z; GQ[2] = r; return this.cellsNearQ(out); }
+  /** cellsNear with (x, z, r) in GQ: a double passed to a call that isn't inlined is boxed (allocated) each time,
+   *  one written to a Float64Array isn't (the hot loops call this) */
+  cellsNearQ(out: number[]): number {
+    const x = GQ[0], z = GQ[1], r = GQ[2];
     if (this.dirty) this.build();
     if (!this.m) return 0;
     const i0 = this.ix(x - r, AgentGrid.X0), i1 = this.ix(x + r, AgentGrid.X0), j0 = this.ix(z - r, AgentGrid.Z0), j1 = this.ix(z + r, AgentGrid.Z0), n = this.n;

@@ -16,7 +16,7 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt , hyp } from './geom';
+import { sampleAt, hyp, empty } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { despawnPed, spawnPedNear } from './peds';
@@ -557,7 +557,7 @@ export class Vendors {
   byKind() { const o: Record<string, number> = {}; for (const v of this.list.values()) o[v.kind] = (o[v.kind] ?? 0) + 1; return o; }
 
   private writeViews() {
-    const out = this.views; out.length = 0;
+    const out = this.views; empty(out);
     for (const v of this.list.values()) {
       out.push({
         id: v.id, kind: v.kind, pedId: v.ped?.id ?? -1, crew: v.crew.map((q) => q.id), state: v.state, prop: v.def.prop,

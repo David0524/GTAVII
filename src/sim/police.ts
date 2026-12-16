@@ -90,7 +90,7 @@ export function responderStart(S: SimCore, x: number, z: number, targetSec = 20)
     const len = S.net.len[near.lane];
     if (len < 20) continue; // too short to start on (stubs between close junctions)
     // units on patrol cruise the open corridors (avenues, major streets), not side streets parked solid
-    if ((tries < 90 || best) && (S.net.groups.get(S.net.g.links[near.lane].group) ?? [near.lane]).some((l) => S.parked?.occupied(l, 0, S.net.len[l]))) continue;
+    if ((tries < 90 || best) && (S.net.groups.get(S.net.g.links[near.lane].group) ?? [near.lane]).some((l) => S.parked?.occupied(l, 0, S.net.len[l], undefined, true))) continue; // (a truck loading on a no-standing avenue doesn't make it a parked-solid street)
     const s = Math.max(6, Math.min(len - 10, near.s));
     if (S.occ[near.lane].some((o) => Math.abs(o.s - s) < o.len / 2 + 9)) continue;
     sampleAt(S.net.g.links[near.lane].pts, S.net.cum[near.lane], s, tmp);
@@ -230,7 +230,7 @@ function groupMajor(S: SimCore, grp: number): boolean {
   return S.net.isAvenue(road) || /^(East|West) (14th|23rd|34th|42nd|57th) Street$/.test(name);
 }
 function groupParked(S: SimCore, grp: number): boolean {
-  return (S.net.groups.get(grp) ?? []).some((l) => S.parked?.occupied(l, 0, S.net.len[l]));
+  return (S.net.groups.get(grp) ?? []).some((l) => S.parked?.occupied(l, 0, S.net.len[l], undefined, true)); // (trucks loading don't count: the gutter side is kept open)
 }
 
 /** Connector at the end of v's current lane on the shortest legal route to (gx,gz); -1 when already on the goal block. */

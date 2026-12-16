@@ -17,12 +17,15 @@ import type { SimCore } from './state';
 import type { Parking } from './parking';
 import type { VehicleClass } from '../shared/traffic';
 
-export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1; /** a hotel's cab rank (waiting taxi) */ stand?: boolean }
+export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1; /** a hotel's cab rank (waiting taxi) */ stand?: boolean; /** a truck loading at an avenue kerb (business day: rear doors open, a man with a hand truck) */ loading?: boolean }
 
-interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; stand?: boolean }
+interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; stand?: boolean;
+  /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; base?: [VehicleClass, number, number, number] }
 interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array }
 
 const PITCH = 6.3, END_CLEAR = 8;
+/** share of the one-way avenues' right-kerb slots with a truck loading through the business day */
+const LOADING_FILL = 0.6;
 const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, len, wid
   ['sedan', 0.34, 5.4, 2.0], ['hardtop', 0.22, 5.3, 2.0], ['compact', 0.15, 4.6, 1.8], ['wagon', 0.12, 5.6, 2.0],
   ['taxi', 0.04, 5.3, 2.0], ['step_van', 0.05, 6.5, 2.3], ['box_truck', 0.04, 8.0, 2.5], ['motorcycle', 0.04, 2.2, 0.8],
@@ -96,7 +99,7 @@ export class ParkedCars {
       const [vclass, , cl, cw] = CLASSES[ci];
       const prev = slots[slots.length - 1];
       const variant = this.variety ? this.variety(vclass, hash(h, 31) & 0x3fffffff, prev ? [[prev.vclass, prev.variant]] : []) : hash(h, 31) & 0x3fffffff;
-      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h });
+      slots.push({ s, x, z, yaw: Math.atan2(-tmp[2], -tmp[3]), vclass, variant, len: cl, wid: cw, h, stand: false, loading: false, base: undefined });
     }
     return { side, slots, bucket: -1, occ: new Uint8Array(slots.length) };
   }
@@ -106,6 +109,7 @@ export class ParkedCars {
     if (ks === undefined) { ks = this.sidesOf(l).map((sd) => this.build(l, sd)).filter((x): x is LaneSlots => !!x); this.lanes.set(l, ks); }
     // occupancy is re-evaluated per quarter hour and day (cleaning windows, no-standing hours)
     const S = this.S, bucket = this.parking.dow * 96 + Math.floor(S.minute / 15);
+    const L0 = S.net.g.links[l], oneway = S.net.g.roads[L0.owner].oneway !== 0;
     for (const ls of ks) if (ls.bucket !== bucket) {
       ls.bucket = bucket;
       const night = S.minute < 6 * 60 || S.minute >= 20 * 60, fill = night ? 0.93 : 0.86;
@@ -116,19 +120,33 @@ export class ParkedCars {
           sl.stand = true; sl.vclass = 'taxi'; sl.len = 5.3; sl.wid = 2.0;
           ls.occ[i] = cabs && roll < 0.9 && !this.nearHeroDoor(sl) ? 1 : 0; return;
         }
-        ls.occ[i] = roll < fill && this.parking.rule(sl.x, sl.z).allowed && !(this.heroDoors.length && this.nearHeroDoor(sl)) ? 1 : 0;
+        if (sl.loading) { sl.loading = false; sl.vclass = sl.base![0]; sl.variant = sl.base![1]; sl.len = sl.base![2]; sl.wid = sl.base![3]; }
+        const rule = this.parking.rule(sl.x, sl.z), door = this.heroDoors.length && this.nearHeroDoor(sl);
+        ls.occ[i] = roll < fill && rule.allowed && !door ? 1 : 0;
+        // "No Standing 7 AM - 7 PM Except Trucks Loading": the avenues' right kerb by day is delivery vans and box
+        // trucks loading (and the odd cab), in loose runs. One-ways only: their left kerb is the siren gutter, kept open
+        if (!ls.occ[i] && !door && ls.side > 0 && rule.reasons.length === 1 && rule.reasons[0] === 'no standing (business day)' && oneway) {
+          const lr = (hash(sl.h, this.parking.dow * 7 + 3) % 10000) / 10000;
+          const k = hash(sl.h, 977) % 100, [vc, ln, wd]: [VehicleClass, number, number] = k < 48 ? ['step_van', 6.5, 2.3] : k < 88 ? ['box_truck', 8.0, 2.5] : ['taxi', 5.3, 2.0];
+          const prev = i > 0 && ls.occ[i - 1] === 1 ? ls.slots[i - 1] : null, fits = !prev || (prev.len + ln) / 2 <= PITCH - 0.3; // (bumpers apart)
+          if (lr < LOADING_FILL && fits) {
+            if (!sl.base) sl.base = [sl.vclass, sl.variant, sl.len, sl.wid];
+            sl.loading = true; sl.vclass = vc; sl.len = ln; sl.wid = wd; sl.variant = this.variety ? this.variety(vc, hash(sl.h, 41) & 0x3fffffff, []) : hash(sl.h, 41) & 0x3fffffff;
+            ls.occ[i] = 1;
+          }
+        }
       });
     }
     return ks;
   }
 
   /** Is any parked car beside lane l (either kerb it has) between s0 and s1 (m along the lane)? `side`: only that kerb. */
-  occupied(l: number, s0: number, s1: number, side?: 1 | -1): boolean {
+  occupied(l: number, s0: number, s1: number, side?: 1 | -1, parkedOnly = false): boolean {
     for (const ls of this.kerbs(l)) {
       if (side && ls.side !== side) continue;
       for (let i = 0; i < ls.slots.length; i++) {
         const sl = ls.slots[i];
-        if (ls.occ[i] && sl.s + sl.len / 2 > s0 && sl.s - sl.len / 2 < s1) return true;
+        if (ls.occ[i] && !(parkedOnly && sl.loading) && sl.s + sl.len / 2 > s0 && sl.s - sl.len / 2 < s1) return true;
       }
     }
     return false;
@@ -150,7 +168,7 @@ export class ParkedCars {
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
         if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
-        out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side, stand: sl.stand });
+        out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side, stand: sl.stand, loading: sl.loading });
       });
     }
     return out;

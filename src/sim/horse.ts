@@ -16,7 +16,7 @@
  */
 import type { SimCore, Actor } from './state';
 import type { WildlifeView } from './wildlife';
-import { projectOnPoly , hyp } from './geom';
+import { projectOnPoly, hyp, empty } from './geom';
 import { LinkKind, WalkKind } from './laneFormat';
 import { heightAt } from '../shared/terrain';
 
@@ -78,7 +78,7 @@ export class Horses {
       h.px = h.x; h.pz = h.z; h.timer -= dt;
       // frights
       for (const x of this.horn) if (hyp(x.x - h.x, x.z - h.z) < 8) this.spook(h, x.x, x.z, 'horn', 0.15); // (Midtown honks all day: only one right beside it)
-      this.horn.length = 0;
+      empty(this.horn);
       let push: Actor | null = null, pd = Infinity;
       for (const a of S.actors) {
         if (a.id.startsWith('horse')) continue;
