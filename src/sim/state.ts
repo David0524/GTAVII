@@ -101,6 +101,8 @@ export interface Ped {
   leanS?: number; leanL?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
+  /** seconds a waiter let go has held back because stepping off now would land on someone (stepWaitCross) */
+  goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
 }
