@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -26,7 +26,7 @@ import zlib from 'node:zlib';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
-const DOOR = arg('walkup', '') === 'door';
+const DOOR = arg('walkup', '') === 'door', CARPREF = arg('carpref', 'sedan'); // --carpref=wagon: the car class car-enter prefers
 const SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
@@ -203,10 +203,10 @@ try {
     // pick the car (the same kind every run where the street allows: sedans first, lowest variant, then nearest; the
     // model decides how many materials are new at first sight), stand 8 m off it for a 4 s walk-up (a player walking
     // up gives vehicles' vf.prepare frames to stage the car), then step to the door and carjack
-    const pick = await ev((DOOR: boolean) => {
+    const pick = await ev(([DOOR, CARPREF]: [boolean, string]) => {
       const T = (window as any).__T74, P = T.player.pos;
       if (!T.driving) return null;
-      const rank = (v: any) => (v.vclass === 'sedan' ? 0 : 1000) + (v.variant ?? 0) * 100 + Math.hypot(v.x - P.x, v.z - P.z) / 10;
+      const rank = (v: any) => (v.vclass === CARPREF ? 0 : 1000) + (v.variant ?? 0) * 100 + Math.hypot(v.x - P.x, v.z - P.z) / 10;
       const near = (T.sim?.vehicles ?? []).filter((v: any) => v.vclass !== 'police' && v.vclass !== 'bus' && Math.hypot(v.x - P.x, v.z - P.z) < 250);
       // Driving takes a traffic car under 6 m/s; prefer one that is stopped (it is still there after the walk-up)
       const vs = near.filter((v: any) => (v.speed ?? 0) < 6).sort((a: any, b: any) => ((a.speed ?? 0) < 0.5 ? 0 : 500) + rank(a) - (((b.speed ?? 0) < 0.5 ? 0 : 500) + rank(b)));
@@ -216,7 +216,7 @@ try {
       const R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x: ax, y: 60, z: az }, { x: 0, y: -1, z: 0 }), 120, true);
       T.player.teleport(ax, 60 - (hit?.timeOfImpact ?? 60) + 0.1, az, v.yaw);
       return { id: v.id, ids: vs.slice(0, 20).map((u: any) => u.id) };
-    }, DOOR);
+    }, [DOOR, CARPREF] as [boolean, string]);
     if (pick && DOOR) {
       // walk to the driver's door at ~1.6 m/s: 8 m -> 1.6 m over 4 s, 20 steps, as a player walking up (vehicles 2026-12-16 (a))
       for (let k = 1; k <= 20; k++) {
