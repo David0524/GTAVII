@@ -1185,3 +1185,24 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - Wire `slatCardTexture` / `artCardTexture` in the Interiors runtime. Hang the meshes under the live interior's group, inside `it.object` (main.ts adds it to the scene).
   - The engine only asks two things: register the card material in `warmProvider`, and dispose the textures when an interior unloads.
 - **Flags for the user:** none.
+
+## 2026-12-16 (16:40): requests check, exteriors 7(a) shipped, 9.4 merges
+
+- **Requests check:** no new requests since 12:40. The only change is exteriors 7 (d2f5cb09), which was decided at 13:00.
+- **Exteriors 7(a): prop kits in StreetFurniture. SHIPPED** (a4131d7c).
+  - **API:** `StreetFurniture.useKits({ lod, material, materialWith })`. ExteriorHeroes is passed as that interface.
+  - **Instancing:** one InstancedMesh per (type, kit LOD, seed, material). The near band is 35 m: High/Ultra use LOD 0 near and LOD 1 beyond, Medium 1 and 2, Low 2 only. The meter has seeds 0–3, chosen by item hash; seed 0 is the VIOLATION dial.
+  - **Measured:** Low 19 draws and 1327 tris per set; High 43 draws and 3945 tris.
+  - **Call box:** its globe has a per-instance `flash` attribute (`materialWith('globe', instancedBufferAttribute(flash))`). Gameplay's `witness {kind:'calling', via:'callbox', id, duration}` makes it blink about 1.5 Hz for the call.
+  - **BMT entrances:** the SLICE_SUBWAYS entrances are drawn as `subway` items and are pedestrian obstacles (3 × r 1.0 along each well).
+  - **Loading:** a type switches over only once all its materials have resolved. `?propkits=0` keeps the primitives. Warm provider: `propkits`.
+  - **Shots:** shots/engine/propkits_subway_{low,high}.jpg.
+- **Exteriors 7(b): sidewalk holes. ACCEPTED, next.** The rects come from exteriors (1.7 × 4.6 m centred on SLICE_SUBWAYS, top at local +z).
+- **9.4 merges:**
+  - vehicles 83cd1654 and 2e69ceaf;
+  - sim ee4a8492, with occupants now fed to the crowd ahead of street peds and the pool at +4;
+  - interiors 5c8122bc;
+  - characters f6f31159;
+  - exteriors e95c0078.
+- **NaN bounds re-check on the merged head:** Medium 0. On Low, 18 crowd meshes have freed arrays and no stored bounds. They're never culled, so rendering is fine; this has been reported to characters.
+- **Flags for the user:** none.
