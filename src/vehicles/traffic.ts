@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
-import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture } from './gen/decals';
+import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
 import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
@@ -570,8 +570,21 @@ function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
   }
   if (!isFinite(z)) return null;
   const w = box ? c!.hw * 2 - 0.16 : Math.min(a.halfW * 2 - 0.34, 1.7);
-  const g = new THREE.PlaneGeometry(w, y1 - y0);
-  g.translate(0, (y0 + y1) / 2, z + 0.02);
+  // the opening, then the pull-out step under the sill (a tread 0.3 m deep and its riser), in one geometry; the
+  // texture's rows map to each (REAR_TEX)
+  const zr = z + 0.02, sw = Math.min(0.9, w * 0.45), sy = Math.max(0.32, y0 - 0.42), sd = 0.3;
+  const v = (row: number) => 1 - row / REAR_TEX.H;
+  const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
+  const rect = (c0: number[], c1: number[], c2: number[], c3: number[], n: number[], v0: number, v1: number) => {
+    const b = P.length / 3;
+    P.push(...c0, ...c1, ...c2, ...c3); for (let k = 0; k < 4; k++) N.push(...n);
+    U.push(0, v0, 1, v0, 1, v1, 0, v1); I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  };
+  rect([-w / 2, y0, zr], [w / 2, y0, zr], [w / 2, y1, zr], [-w / 2, y1, zr], [0, 0, 1], v(REAR_TEX.opening[1]), v(REAR_TEX.opening[0]));
+  rect([-sw / 2, sy, zr + sd], [sw / 2, sy, zr + sd], [sw / 2, sy, zr - 0.02], [-sw / 2, sy, zr - 0.02], [0, 1, 0], v(REAR_TEX.tread[1]), v(REAR_TEX.tread[0]));
+  rect([-sw / 2, sy - 0.07, zr + sd], [sw / 2, sy - 0.07, zr + sd], [sw / 2, sy, zr + sd], [-sw / 2, sy, zr + sd], [0, 0, 1], v(REAR_TEX.riser[1]), v(REAR_TEX.riser[0]));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   return g;
 }
 let rearMat: THREE.MeshStandardNodeMaterial | null = null;

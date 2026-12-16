@@ -390,40 +390,64 @@ export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
 let rearOpenTex: THREE.Texture | null = null;
+/** Rows of the rear-open texture (canvas px; v = 1 - row / REAR_TEX_H): the opening, the step tread, the step riser. */
+export const REAR_TEX = { W: 256, H: 320, opening: [0, 256], tread: [256, 300], riser: [300, 320] } as const;
 /**
- * The open load space behind a box truck's raised roll-up door or a step van's open rear doors (traffic `rearOpen`,
- * delivery stops): the door rolled up in the top band, a dim box receding to its front wall, a plank floor, cartons
- * stacked along both sides with tape and stencils, the aluminium sill. One shared texture.
+ * The open load space behind a box truck's or step van's raised roll-up door (traffic `rearOpen`, delivery stops),
+ * plus the pull-out step's diamond plate. Working, not factory-new: the rolled door drum under the header with its
+ * pull strap hanging, scuffed and stained planks with a worn path, E-track rails on both walls, cartons with tape and
+ * stencils, grime at the sill and a worn sill plate. One shared texture.
  */
 export function rearOpenTexture(): THREE.Texture {
   if (rearOpenTex) return rearOpenTex;
   if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array([40, 36, 30, 255]), 1, 1); t.needsUpdate = true; return (rearOpenTex = t); } // headless tests
-  const W = 256, H = 256, c = canvas(W, H), g = c.getContext('2d')!, r = rng(4471);
-  const band = 30, sill = 10, top = band, bot = H - sill;
-  // walls, ceiling and floor: the front wall a small rectangle far in, everything shaded darker toward it
-  const fx0 = 78, fx1 = 178, fy0 = top + 34, fy1 = bot - 70;
+  const W = REAR_TEX.W, H = REAR_TEX.H, c = canvas(W, H), g = c.getContext('2d')!, r = rng(4471);
+  const OH = REAR_TEX.opening[1];
+  const band = 34, sill = 12, top = band, bot = OH - sill;
+  const fx0 = 80, fx1 = 176, fy0 = top + 30, fy1 = bot - 72;
   const quad = (pts: number[][], col: string | CanvasGradient) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
   const grad = (x0: number, y0: number, x1: number, y1: number, a: string, b: string) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
-  quad([[0, top], [W, top], [fx1, fy0], [fx0, fy0]], grad(0, top, 0, fy0, '#5b554b', '#2a2620'));
-  quad([[0, top], [fx0, fy0], [fx0, fy1], [0, bot]], grad(0, 0, fx0, 0, '#4a443b', '#211e19'));
-  quad([[W, top], [fx1, fy0], [fx1, fy1], [W, bot]], grad(W, 0, fx1, 0, '#46403a', '#1f1c18'));
-  quad([[0, bot], [fx0, fy1], [fx1, fy1], [W, bot]], grad(0, bot, 0, fy1, '#6a5a46', '#2c261e'));
-  g.fillStyle = '#1a1814'; g.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
-  // floor planks converging on the front wall; wall ribs
-  g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1;
-  for (let k = 1; k < 8; k++) { const t = k / 8; g.beginPath(); g.moveTo(t * W, bot); g.lineTo(fx0 + t * (fx1 - fx0), fy1); g.stroke(); }
-  for (let k = 1; k < 5; k++) {
-    const t = k / 5, xl = t * fx0, yl0 = top + t * (fy0 - top), yl1 = bot - t * (bot - fy1);
-    g.beginPath(); g.moveTo(xl, yl0); g.lineTo(xl, yl1); g.moveTo(W - xl, yl0); g.lineTo(W - xl, yl1); g.stroke();
+  // shell: ceiling, walls (plywood lining), floor, the front wall far in
+  quad([[0, top], [W, top], [fx1, fy0], [fx0, fy0]], grad(0, top, 0, fy0, '#57514a', '#26221d'));
+  quad([[0, top], [fx0, fy0], [fx0, fy1], [0, bot]], grad(0, 0, fx0, 0, '#5a4c3a', '#211c16'));
+  quad([[W, top], [fx1, fy0], [fx1, fy1], [W, bot]], grad(W, 0, fx1, 0, '#554836', '#1f1a15'));
+  quad([[0, bot], [fx0, fy1], [fx1, fy1], [W, bot]], grad(0, bot, 0, fy1, '#6e5c45', '#2a241c'));
+  g.fillStyle = '#1b1915'; g.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  // a point on the floor at (u across, t toward the front wall), and on a wall at (t, h up the wall)
+  const floorAt = (u: number, t: number): [number, number] => { const xl = t * fx0, xr = W - t * (W - fx1), y = bot - t * (bot - fy1); return [xl + u * (xr - xl), y]; };
+  const wallAt = (side: number, t: number, h: number): [number, number] => { const x = side ? W - t * (W - fx1) : t * fx0, yb = bot - t * (bot - fy1), yt = top + t * (fy0 - top); return [x, yb + h * (yt - yb)]; };
+  // floor planks: seams converging, every plank its own tone, a worn lighter path down the middle, stains and scuffs
+  for (let k = 0; k < 9; k++) {
+    const u0 = k / 9, u1 = (k + 1) / 9, tone = (r() - 0.5) * 0.18;
+    const a = floorAt(u0, 0), b = floorAt(u1, 0), cc = floorAt(u1, 1), d = floorAt(u0, 1);
+    quad([a, b, cc, d], `rgba(${tone > 0 ? '255,240,210' : '0,0,0'},${Math.abs(tone)})`);
   }
-  // cartons along both sides, nearest (largest) at the door; a lighter top face, tape, the odd stencil
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1;
+  for (let k = 1; k < 9; k++) { const a = floorAt(k / 9, 0), b = floorAt(k / 9, 1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  quad([floorAt(0.36, 0), floorAt(0.64, 0), floorAt(0.56, 1), floorAt(0.44, 1)], 'rgba(230,214,180,0.13)'); // hand-truck path
+  for (let k = 0; k < 14; k++) {
+    const [x, y] = floorAt(r(), Math.pow(r(), 1.6) * 0.9), rr = 3 + r() * 10;
+    const st = g.createRadialGradient(x, y, 0, x, y, rr); st.addColorStop(0, `rgba(${r() < 0.3 ? '60,40,20' : '15,12,8'},${0.35 + r() * 0.3})`); st.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = st; g.beginPath(); g.ellipse(x, y, rr * 1.4, rr * 0.45, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.strokeStyle = 'rgba(20,16,12,0.35)';
+  for (let k = 0; k < 18; k++) { const [x, y] = floorAt(r(), r() * 0.7), l = 6 + r() * 14; g.lineWidth = 0.6 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * l, y - r() * 4); g.stroke(); }
+  // E-track: two galvanised rails along each wall, slots every few px, receding
+  for (const side of [0, 1]) for (const h of [0.36, 0.66]) {
+    const a = wallAt(side, 0, h), b = wallAt(side, 1, h), a2 = wallAt(side, 0, h + 0.045), b2 = wallAt(side, 1, h + 0.045);
+    quad([a, b, b2, a2], 'rgba(150,150,142,0.85)');
+    g.fillStyle = 'rgba(10,10,10,0.7)';
+    for (let t = 0.02; t < 1; t += 0.045 + t * 0.02) { const p = wallAt(side, t, h + 0.0225), sz = 2.4 * (1 - t * 0.75); g.fillRect(p[0] - sz * 0.3, p[1] - sz, sz * 0.6, sz * 2); }
+  }
+  // cartons along both sides, nearest (largest) at the door; a lighter top face, tape, the odd stencil, a crushed corner
   const carton = (x: number, y: number, w: number, h: number) => {
     const tone = 0.8 + r() * 0.35, col = (v: number) => `rgb(${Math.round(138 * v * tone)},${Math.round(104 * v * tone)},${Math.round(66 * v * tone)})`;
     g.fillStyle = col(1); g.fillRect(x, y, w, h);
     g.fillStyle = col(1.22); g.fillRect(x, y - h * 0.16, w, h * 0.16);
     g.fillStyle = 'rgba(214,196,150,0.75)'; g.fillRect(x + w * 0.46, y - h * 0.16, w * 0.08, h * 0.42);
-    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.strokeRect(x + 0.5, y - h * 0.16 + 0.5, w - 1, h * 1.16 - 1);
+    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y - h * 0.16 + 0.5, w - 1, h * 1.16 - 1);
     if (r() < 0.5) { g.fillStyle = 'rgba(30,26,20,0.6)'; g.fillRect(x + w * 0.15, y + h * 0.45, w * 0.35, h * 0.1); g.fillRect(x + w * 0.15, y + h * 0.62, w * 0.25, h * 0.08); }
+    if (r() < 0.35) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.moveTo(x + w, y); g.lineTo(x + w - w * 0.25, y); g.lineTo(x + w, y + h * 0.3); g.fill(); }
   };
   for (const side of [0, 1]) {
     for (let d = 3; d >= 0; d--) {
@@ -432,14 +456,35 @@ export function rearOpenTexture(): THREE.Texture {
       for (let k = 0; k < rows; k++) carton(x + (r() - 0.5) * 4, base - ch * (k + 1) * 1.16, cw, ch);
     }
   }
-  // shade: the load space is lit from the door only
-  const v = g.createRadialGradient(W / 2, H * 0.55, 20, W / 2, H * 0.55, 170); v.addColorStop(0, 'rgba(0,0,0,0.35)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+  // lit from the door only
+  const v = g.createRadialGradient(W / 2, OH * 0.55, 20, W / 2, OH * 0.55, 170); v.addColorStop(0, 'rgba(0,0,0,0.38)'); v.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = v; g.fillRect(0, top, W, bot - top);
-  // the rolled-up door: a band of slats at the top; the sill plate along the bottom
-  g.fillStyle = '#8d8c86'; g.fillRect(0, 0, W, band);
-  g.fillStyle = 'rgba(0,0,0,0.28)'; for (let y = 4; y < band; y += 6) g.fillRect(0, y, W, 1.5);
-  g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, band - 3, W, 3);
-  g.fillStyle = '#a7a7a1'; g.fillRect(0, bot, W, sill); g.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = 3; x < W; x += 7) g.fillRect(x, bot + 2, 3, sill - 4);
+  // grime at the sill: tracked-in dirt in the first metre of floor
+  g.fillStyle = grad(0, bot, 0, bot - 26, 'rgba(30,24,16,0.55)', 'rgba(30,24,16,0)'); g.fillRect(0, bot - 26, W, 26);
+  // the rolled door: the drum under the header (slats wound round, shaded as a cylinder), its bottom rail and pull strap
+  const drum = g.createLinearGradient(0, 0, 0, band);
+  drum.addColorStop(0, '#5f5e59'); drum.addColorStop(0.35, '#b3b2ab'); drum.addColorStop(0.7, '#8a8983'); drum.addColorStop(1, '#3d3c38');
+  g.fillStyle = drum; g.fillRect(0, 0, W, band);
+  g.fillStyle = 'rgba(0,0,0,0.3)'; for (let y = 3; y < band - 6; y += 5) g.fillRect(0, y, W, 1.2);
+  g.fillStyle = '#2c2b28'; g.fillRect(0, band - 6, W, 4); // bottom rail
+  g.fillStyle = '#b9b8b1'; g.fillRect(0, band - 6, W, 1);
+  g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, band - 2, W, 2);
+  const sx = W * 0.5 + 6; g.fillStyle = '#1e1d1a'; g.fillRect(sx, band - 3, 5, 46); // pull strap
+  g.fillStyle = '#3a3935'; g.fillRect(sx - 1, band + 41, 7, 5);
+  // sill plate: diamond tread, worn bright along its edge, dirty in the corners
+  g.fillStyle = '#9d9c95'; g.fillRect(0, bot, W, sill);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; for (let x = 2; x < W; x += 6) for (let y = bot + 2; y < OH - 2; y += 5) { g.save(); g.translate(x + ((y / 5) % 2) * 3, y); g.rotate(0.6); g.fillRect(-2, -0.6, 4, 1.2); g.restore(); }
+  g.fillStyle = 'rgba(235,235,228,0.55)'; g.fillRect(0, bot, W, 1.5);
+  g.fillStyle = grad(0, 0, 40, 0, 'rgba(25,20,14,0.6)', 'rgba(25,20,14,0)'); g.fillRect(0, bot, 40, sill);
+  g.fillStyle = grad(W, 0, W - 40, 0, 'rgba(25,20,14,0.6)', 'rgba(25,20,14,0)'); g.fillRect(W - 40, bot, 40, sill);
+  // the pull-out step: diamond plate tread, then its dark riser
+  const [t0, t1] = REAR_TEX.tread, [r0, r1] = REAR_TEX.riser;
+  g.fillStyle = '#8f8e87'; g.fillRect(0, t0, W, t1 - t0);
+  g.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = 2; x < W; x += 7) for (let y = t0 + 2; y < t1 - 1; y += 5) { g.save(); g.translate(x + ((y / 5) % 2) * 3.5, y); g.rotate(0.6); g.fillRect(-2.5, -0.7, 5, 1.4); g.restore(); }
+  g.fillStyle = 'rgba(30,24,16,0.35)'; g.fillRect(W * 0.3, t0, W * 0.4, t1 - t0); // boot wear
+  g.fillStyle = 'rgba(240,240,232,0.5)'; g.fillRect(0, t1 - 2, W, 2);
+  g.fillStyle = '#2a2926'; g.fillRect(0, r0, W, r1 - r0);
+  g.fillStyle = 'rgba(160,40,30,0.8)'; for (let x = 0; x < W; x += 24) g.fillRect(x, r0 + 4, 12, r1 - r0 - 8); // reflector strip
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return (rearOpenTex = t);
