@@ -206,7 +206,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     fleeX: 0, fleeZ: 0, onRoad: false, jaywalking: false, then: '', fleeSpeed: 0, cop: arch.behaviour === 'beat_cop', goal: null, path: [], nerve: Math.max(0, Math.min(1, arch.nerve + S.rng.range(-0.15, 0.15))), cop2: null, actName: '', actPrev: '', doorId: '',
     // (every optional field up front: one object shape for the whole crowd keeps the hot loops monomorphic)
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
-    crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
+    crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
@@ -549,42 +549,66 @@ function copNear(S: SimCore, x: number, z: number): boolean {
 
 /** Would stepping `look` metres along (fx,fz) put this ped against a vehicle body? Peds in the road stop rather than walk into cars. */
 /**
- * A place to wait at the kerb for the crosswalk `cw`: on the sidewalk edge they arrived along, rows back from
- * the corner and up to four abreast across the band (tapered near the corner, like walkers), the first one
- * nobody else waiting there has taken. On a traffic island (arrived by crosswalk) they stand at the node.
+ * A place to wait at the kerb for the crosswalk `cw`: a loose clump on the sidewalk around the crosswalk's mouth,
+ * 2-3 deep and uneven, not a rank along the kerb. Candidate spots on a jittered grid (rows back from the corner,
+ * columns across the band, a metre of the building side left free on wide sidewalks) are taken nearest the mouth
+ * first, each person with their own jitter on the distance, so the crowd grows outward as a ragged half-disc on the
+ * side the crosswalk leaves from. On a traffic island (arrived by crosswalk) they stand in two shallow rows.
+ * Also notes the kerb lip nearest the mouth (leanS/leanL): the impatient step up to it after a while.
  */
-function waitSlot(S: SimCore, p: Ped, _cw: number, _node: number) {
+const slotTaken: number[] = [], slotCells: number[] = [];
+function waitSlot(S: SimCore, p: Ped, cw: number, node: number) {
   const net = S.net, E = net.g.walkEdges[p.edge];
-  p.slotS = -1;
+  p.slotS = -1; p.leanS = -1;
   if (!E) return;
   const island = E.kind === WalkKind.Crosswalk; // arrived by crosswalk onto a median: two shallow rows at its end
   const len = net.walkLen[p.edge], atEnd = p.dir > 0 ? len : 0;
-  const taken: [number, number][] = [];
-  S.pGrid.query(p.x, p.z, 10, (i) => { const q = S.peds[i]; if (q && q !== p && q.alive && q.edge === p.edge && q.state === 'waitCross' && (q.slotS ?? -1) >= 0) taken.push([q.slotS!, q.slotLat ?? 0]); });
-  const pl = S.actors.find((a) => a.kind === 'player' && hyp(a.x - p.x, a.z - p.z) < 12);
-  for (let k = 0; k < (island ? 8 : 40); k++) {
-    // islands: 4 abreast in two shallow rows; sidewalks: a loose cluster, 3 abreast in staggered rows ~0.75 m apart (each spot jittered), a metre of the
-    // building side left free for people walking past
-    const per = island ? 4 : 3, row = Math.floor(k / per), col = k % per;
-    const jig = island ? 0 : ((hash2(p.id, k) % 1000) / 1000 - 0.5) * 0.3;
-    const back = (island ? 0.15 + row * 0.45 : 1.5 + row * 0.75 + jig), ss = atEnd - p.dir * back; // a step back from the corner, where the sidewalk is full width
-    if (ss < 0.1 || ss > len - 0.1) break;
-    const kerbLat = -E.side || 1; // lat sign toward the kerb
-    let lat: number;
-    if (island) { const lim = Math.min(E.half, 1.0); lat = Math.max(-lim, Math.min(lim, ((k % 4) - 1.5) * 0.6)); }
-    else {
-      bandAt(S, p.edge, ss);
-      const kExt = kerbLat < 0 ? -BAND[0] : BAND[1], bExt = kerbLat < 0 ? BAND[1] : -BAND[0]; // reach toward the kerb / the buildings
-      const off = 0.25 + col * 0.78 + (row & 1) * 0.38 + ((hash2(k, p.id) % 1000) / 1000 - 0.5) * 0.25; // in from the kerb edge of the band
-      if (kExt - off < -bExt + (kExt + bExt > 2.2 ? 1.0 : 0.3)) continue; // keep the building side free (wide sidewalks)
-      lat = kerbLat * (kExt - off);
+  empty(slotTaken);
+  { GQ[0] = p.x; GQ[1] = p.z; GQ[2] = 10; const G = S.pGrid, nc = G.cellsNearQ(slotCells), gi = G.ids, gs = G.start, gc = G.count;
+    for (let ci = 0; ci < nc; ci++) { const h = slotCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
+      const q = S.peds[gi[cj]]; if (q && q !== p && q.alive && q.edge === p.edge && q.state === 'waitCross' && (q.slotS ?? -1) >= 0) slotTaken.push(q.slotS!, q.slotLat ?? 0);
+    } } }
+  let pl: (typeof S.actors)[number] | undefined;
+  for (let k = 0; k < S.actors.length; k++) { const a = S.actors[k]; if (a.kind === 'player' && hyp(a.x - p.x, a.z - p.z) < 12) { pl = a; break; } }
+  const free = (ss: number, lat: number) => {
+    for (let k = 0; k < slotTaken.length; k += 2) if (hyp(slotTaken[k] - ss, slotTaken[k + 1] - lat) < 0.62) return false;
+    if (pl) { sampleAt(E.pts, net.walkCum[p.edge], ss, tmp); if (hyp(tmp[0] - tmp[3] * lat - pl.x, tmp[1] + tmp[2] * lat - pl.z) < pl.radius + 0.6) return false; } // not where the player stands
+    return true;
+  };
+  if (island) {
+    for (let k = 0; k < 8; k++) {
+      const row = k >> 2, ss = atEnd - p.dir * (0.15 + row * 0.45);
+      if (ss < 0.1 || ss > len - 0.1) break;
+      const lim = Math.min(E.half, 1.0), lat = Math.max(-lim, Math.min(lim, ((k % 4) - 1.5) * 0.6));
+      if (free(ss, lat)) { p.slotS = ss; p.slotLat = lat; return; }
     }
-    if (taken.some(([ts, tl]) => hyp(ts - ss, tl - lat) < 0.6)) continue;
-    if (pl) { sampleAt(E.pts, net.walkCum[p.edge], ss, tmp); if (hyp(tmp[0] - tmp[3] * lat - pl.x, tmp[1] + tmp[2] * lat - pl.z) < pl.radius + 0.6) continue; } // not where the player stands
-    p.slotS = ss; p.slotLat = lat; return;
+    p.slotS = p.s; p.slotLat = p.lat; return;
   }
+  // the crosswalk's mouth, a metre out from the corner, in this sidewalk's (s, lat)
+  const C = net.g.walkEdges[cw], cp = C.pts, atA = C.a === node, cl = net.walkLen[cw];
+  sampleAt(cp, net.walkCum[cw], atA ? Math.min(1, cl / 2) : Math.max(cl - 1, cl / 2), tmp);
+  const mx = tmp[0], mz = tmp[1];
+  const pr = projectOnPoly(E.pts, mx, mz), mS = pr.s;
+  sampleAt(E.pts, net.walkCum[p.edge], mS, tmp);
+  const mL = (mx - tmp[0]) * -tmp[3] + (mz - tmp[1]) * tmp[2];
+  const kerbLat = -E.side || 1; // lat sign toward the kerb
+  let best = Infinity, bS = -1, bL = 0, lipD = Infinity;
+  for (let row = 0; row < 9; row++) for (let col = 0; col < 9; col++) {
+    const k = row * 9 + col, hj = hash2(p.id * 131 + row, col * 17 + cw);
+    const back = 0.7 + row * 0.55 + ((hj % 1000) / 1000 - 0.5) * 0.3, ss = atEnd - p.dir * back;
+    if (ss < 0.1 || ss > len - 0.1) break;
+    bandAt(S, p.edge, ss);
+    const kExt = kerbLat < 0 ? -BAND[0] : BAND[1], bExt = kerbLat < 0 ? BAND[1] : -BAND[0]; // reach toward the kerb / the buildings
+    const off = 0.25 + col * 0.6 + (row & 1) * 0.3 + (((hj >>> 10) % 1000) / 1000 - 0.5) * 0.3; // in from the kerb edge of the band
+    if (kExt - off < -bExt + (kExt + bExt > 2.2 ? 1.0 : 0.3)) break; // keep the building side free (wide sidewalks)
+    const lat = kerbLat * (kExt - off);
+    const d = hyp(ss - mS, lat - mL);
+    if (col === 0 && d < lipD) { lipD = d; p.leanS = ss; p.leanL = kerbLat * (kExt - 0.15); } // the kerb lip by the mouth
+    const score = d + (((hash2(p.id, k + 7 * cw) % 1000) / 1000) - 0.5) * 0.9; // (each their own idea of a good spot: ragged, not rings)
+    if (score < best && free(ss, lat)) { best = score; bS = ss; bL = lat; }
+  }
+  if (bS >= 0) { p.slotS = bS; p.slotLat = bL; return; }
   // corner full: wait a step back from where they stand, somewhere across the band (the separation pass spreads them)
-  if (island) { p.slotS = p.s; p.slotLat = p.lat; return; }
   bandAt(S, p.edge, p.s);
   p.slotS = Math.max(0.1, Math.min(len - 0.1, p.s - p.dir * S.rng.range(0, 1.2))); p.slotLat = S.rng.range(BAND[0], BAND[1]);
 }
@@ -859,6 +883,29 @@ function stepStanding(S: SimCore, p: Ped, every: number) {
 }
 
 /** at the kerb, waiting to cross */
+/**
+ * Standing at the kerb: where each person looks, their own and changing every ten seconds or so (across the street
+ * at the far kerb, up the street at the oncoming traffic, at the signal, back at someone in the crowd), and the
+ * impatient stepping up to the kerb lip by the crosswalk after a while (a hash per person: no draws on the shared rng)
+ */
+function kerbLook(S: SimCore, p: Ped, dt: number) {
+  const g = S.net.g, C = g.walkEdges[p.toEdge]; if (!C) return;
+  const a = g.walkNodes[p.node], b = g.walkNodes[C.a === p.node ? C.b : C.a];
+  const across = Math.atan2(-(b.x - a.x), -(b.z - a.z));
+  const beat = Math.floor((p.timer + (p.id % 7)) / 9), h = hash2(p.id * 7 + beat, p.toEdge), c = h % 100, j = ((h >>> 8) % 1000) / 1000 - 0.5, sgn = (h >>> 20) & 1 ? 1 : -1;
+  const want = across + (c < 55 ? j * 0.7 : c < 77 ? sgn * (1.15 + j * 0.4) : c < 89 ? sgn * (0.55 + j * 0.3) : sgn * (2.4 + j * 0.6));
+  let dy = want - p.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  p.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.5);
+  // the impatient (and a few others) step up to the kerb lip by the crosswalk, if nobody is standing there
+  const hl = hash2(p.id, 911);
+  if ((p.leanS ?? -1) >= 0 && p.timer > 7 + (hl % 9) && (p.arch.jaywalk >= 0.45 ? hl % 100 < 45 : hl % 100 < 12)) {
+    const ls = p.leanS!, ll = p.leanL ?? 0; p.leanS = -2;
+    const on = S.onWalk.get(p.edge);
+    if (on) for (let k = 0; k < on.length; k++) { const q = on[k]; if (q !== p && q.alive && q.state === 'waitCross' && hyp((q.slotS ?? q.s) - ls, (q.slotLat ?? q.lat) - ll) < 0.62) return; }
+    p.slotS = ls; p.slotLat = ll;
+  }
+}
+
 function stepWaitCross(S: SimCore, p: Ped, every: number) {
   const net = S.net, g = net.g, dt = DTS[every];
   p.timer += dt; p.v = 0;
@@ -866,6 +913,7 @@ function stepWaitCross(S: SimCore, p: Ped, every: number) {
     const ds = p.slotS! - p.s, dl = (p.slotLat ?? 0) - p.lat, d = hyp(ds, dl);
     if (d > 0.02) { const st = Math.min(d, dt * 0.9); p.s += (ds / d) * st; p.lat += (dl / d) * st; }
     placeOnEdge(S, p);
+    if (d <= 0.02) kerbLook(S, p, dt);
   }
   const N = g.walkEdges[p.toEdge];
   const crossT = net.walkLen[p.toEdge] / Math.max(0.8, p.speed);

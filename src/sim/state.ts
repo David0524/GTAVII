@@ -95,6 +95,8 @@ export interface Ped {
   kerbT?: number;
   /** waiting slot at the kerb (edge s and lat; -1: none, e.g. on a traffic island) */
   slotS?: number; slotLat?: number;
+  /** waiting to cross: the kerb lip by the crosswalk's mouth (the impatient step up to it); -1 none */
+  leanS?: number; leanL?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */

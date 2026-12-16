@@ -1749,3 +1749,27 @@ Still open, about 176 MB a minute in Node:
   - Find what openCorner's 6 MB is: it allocates nothing itself, so it's probably being charged for its inlined caller's boxing.
 
 **vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. This pass gets the sim most of the way to that fixed-pool style without changing any behaviour. The rest of the gap is the JS engine's tiering, which a native engine doesn't have.
+
+## Kerb waiters: a loose clump, not a rank
+
+Oversight flagged the corner crowds on exteriors' prow_plaza and wu_facade boards, which stand in a straight shoulder-to-shoulder rank along the kerb. (Those boards date from 10 Dec, before slot stagger landed. HEAD had already broken up the rows but still had everyone looking the same way.)
+
+- **Where they stand:**
+  - `waitSlot` lays a jittered grid of candidate spots: rows back from the corner and columns across the band, with the building side still kept free on wide sidewalks.
+  - Each person takes the free spot nearest the crosswalk's mouth, with their own ±0.45 m jitter on that distance.
+  - The crowd therefore grows outward from the mouth as a ragged half-disc, 2–3 deep, on whichever side the crosswalk leaves from. Before, rows filled back along the sidewalk edge, which became a strip along the kerb when the crosswalk leaves sideways.
+- **Where they look** (`kerbLook`, re-chosen every ~9 s per person, turning at 2.5 rad/s):
+
+  | share | where they look |
+  |---|---|
+  | 55% | across, at the far kerb |
+  | 22% | up the street at oncoming traffic |
+  | 12% | at the signal |
+  | 11% | back at someone in the crowd |
+
+  At the prow corner (seed 1974, 17:00) the spread of facings within a group goes from 0 (all one way) to 0.76 rad.
+- **Stepping up early:** after 7–15 s, the impatient (45% of high-jaywalk archetypes, 12% of the rest) step up to the kerb lip by the crosswalk, if nobody is standing there.
+- No draws on the shared rng: per-person hashes only. Seeds 1974 and 7 PASS.
+- Prow corner group shape (groups of 6 or more): spread along the kerb divided by depth, median 1.74 → 1.40.
+
+**vs GTA V / VI / RDR2:** GTA V's corner crowds are known for standing in tidy lines that all face the road. RDR2's town crowds look around, turn to each other and step forward impatiently, and that is the model here: same density, more life.
