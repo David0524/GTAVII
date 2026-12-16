@@ -40,6 +40,9 @@ export interface DrivingDeps {
 }
 
 const ENTER_R = 3.2, GET_OUT_SPEED = 3;
+/** prepare range (vehicles request 24): PERF's walk-up stands ~8 m from the car it takes */
+const PREP_R = 8;
+type Cand = { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef };
 
 export class Driving {
   /** the car being driven, or null on foot */
@@ -81,18 +84,20 @@ export class Driving {
     return { kind: c.kind, label: c.kind === 'traffic' ? 'Take the car' : 'Get in' };
   }
 
-  private candidate(): { kind: 'own'; o: Owned } | { kind: 'traffic'; id: number; vclass: string; variant: number; x: number; z: number; yaw: number } | { kind: 'parked'; p: ParkedRef } | null {
-    const p = this.d.player.pos; let best: ReturnType<Driving['candidate']> = null, bd = ENTER_R;
-    for (const o of this.cars) { const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < bd) { bd = dd; best = { kind: 'own', o }; } }
+  private candidate(): Cand | null { return this.candidates(ENTER_R, 1)[0] ?? null; }
+  /** Takeable cars within `r` (edge distance), nearest first, at most `n` (vehicles request 24). */
+  private candidates(r: number, n: number): Cand[] {
+    const p = this.d.player.pos, out: { c: Cand; d: number }[] = [];
+    for (const o of this.cars) { const q = o.v.object.position, dd = Math.hypot(q.x - p.x, q.z - p.z) - 1; if (dd < r) out.push({ c: { kind: 'own', o }, d: dd }); }
     for (const v of this.d.sim?.vehicles ?? []) {
       const dd = Math.hypot(v.x - p.x, v.z - p.z) - 1.2;
-      if (dd < bd && v.speed < 6 && v.vclass !== 'police' && v.vclass !== 'bus') { bd = dd; best = { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }; }
+      if (dd < r && v.speed < 6 && v.vclass !== 'police' && v.vclass !== 'bus') out.push({ c: { kind: 'traffic', id: v.id, vclass: v.vclass, variant: v.variant, x: v.x, z: v.z, yaw: v.yaw }, d: dd });
     }
     for (const q of this.d.parked()) {
       if (this.takenParked.has(q.id)) continue;
-      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < bd) { bd = dd; best = { kind: 'parked', p: q }; }
+      const dd = Math.hypot(q.x - p.x, q.z - p.z) - 1.2; if (dd < r) out.push({ c: { kind: 'parked', p: q }, d: dd });
     }
-    return best;
+    return out.sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.c);
   }
 
   /** The model and pose tryEnter spawns a traffic or parked candidate with (shared with prepareNext, so a prepared car
@@ -113,20 +118,35 @@ export class Driving {
     return { modelId, pose, variant: src.variant };
   }
 
-  /** Vehicles request 22: build the car tryEnter would take before the player presses use (vf.prepare stages it over a
-   *  few frames, 400 m below its spot; factory.spawn then returns it). On foot only, once a frame; the parked kerb ray
-   *  runs at most every 0.25 s per candidate. */
-  private prepT = 0; private prepKey = ''; private prepPlan: ReturnType<Driving['spawnPlan']> | null = null;
+  /** Vehicles requests 22 and 24: build the cars tryEnter would take before the player presses use (vf.prepare stages
+   *  them over a few frames, 400 m below their spots; factory.spawn then returns one). The two nearest takeable cars within
+   *  PREP_R, but only a car the player is heading toward or has stopped near (walking past a row of parked cars does not
+   *  stage them); one inside ENTER_R always. On foot only, once a frame; each plan (kerb ray) refreshes every 0.25 s. */
+  private prepPlans = new Map<string, { t: number; plan: ReturnType<Driving['spawnPlan']> }>();
+  private prepLast: { x: number; z: number } | null = null; private prepVel = { x: 0, z: 0 };
   private prepareNext(dt: number) {
     const f = this.d.factory as unknown as { prepare?: (w: unknown, s: unknown, m: string, p: unknown, v?: number) => boolean };
     if (!f.prepare) return;
-    const c = this.candidate(); if (!c || c.kind === 'own') { this.prepKey = ''; this.prepPlan = null; return; }
-    const key = c.kind === 'traffic' ? `t${c.id}` : `p${c.p.id}`;
-    // the plan (model, kerb-cleared pose) is refreshed when the candidate changes or every 0.25 s (a stopped traffic car
-    // can creep); prepare() itself runs every frame, since each call stages the next batch
-    if (key !== this.prepKey || (this.prepT -= dt) <= 0 || !this.prepPlan) { this.prepKey = key; this.prepT = 0.25; this.prepPlan = this.spawnPlan(c); }
-    const { modelId, pose, variant } = this.prepPlan;
-    f.prepare(this.d.physics.world, this.d.scene, modelId, pose, variant);
+    const p = this.d.player.pos;
+    if (this.prepLast && Math.hypot(p.x - this.prepLast.x, p.z - this.prepLast.z) > 5) { this.prepLast = null; this.prepVel = { x: 0, z: 0 }; } // a teleport or the first step after driving
+    if (this.prepLast && dt > 0) { const k = Math.min(1, dt * 4); this.prepVel.x += ((p.x - this.prepLast.x) / dt - this.prepVel.x) * k; this.prepVel.z += ((p.z - this.prepLast.z) / dt - this.prepVel.z) * k; }
+    this.prepLast = { x: p.x, z: p.z };
+    const sp = Math.hypot(this.prepVel.x, this.prepVel.z);
+    const keep = new Set<string>(); let n = 0;
+    for (const c of this.candidates(PREP_R, 3)) {
+      if (c.kind === 'own') continue;
+      if (n >= 2) break;
+      const src = c.kind === 'traffic' ? c : c.p, dx = src.x - p.x, dz = src.z - p.z, dist = Math.hypot(dx, dz);
+      const near = dist - 1.2 < ENTER_R, toward = sp < 0.5 || (this.prepVel.x * dx + this.prepVel.z * dz) / (sp * Math.max(dist, 1e-3)) > 0.5;
+      if (!near && !toward) continue;
+      n++;
+      const key = c.kind === 'traffic' ? `t${c.id}` : `p${c.p.id}`; keep.add(key);
+      let e = this.prepPlans.get(key);
+      if (!e || (e.t -= dt) <= 0) this.prepPlans.set(key, e = { t: 0.25, plan: this.spawnPlan(c) });
+      const { modelId, pose, variant } = e.plan;
+      f.prepare(this.d.physics.world, this.d.scene, modelId, pose, variant);
+    }
+    for (const k of this.prepPlans.keys()) if (!keep.has(k)) this.prepPlans.delete(k);
   }
 
   /** `use` on foot: try to get into the nearest car. Returns true if the player is now driving. */
