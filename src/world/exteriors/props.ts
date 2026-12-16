@@ -295,8 +295,78 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
 /** The slice's subway entrances: the 23rd Street BMT station's stairs at Broadway & 23rd (OSM entrance nodes;
  *  1974 positions PLAUSIBLE), [x, z, yaw] with local +z (the open end) toward the corner. */
 export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [27.0, -53.5, 0.284], [47.4, -17.4, 1.578 + Math.PI]];
+/** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
+ *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
+export function stairClearance(x: number, z: number): number {
+  let best = Infinity;
+  for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), dx = x - sx, dz = z - sz, lx = dx * c - dz * s, lz = dx * s + dz * c;
+    best = Math.min(best, Math.hypot(Math.max(0, Math.abs(lx) - 0.9), Math.max(0, Math.abs(lz) - 2.35)));
+  }
+  return best;
+}
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway };
+/** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
+ *  two on the back, 1.8 m long. Local: the sitter faces +z. */
+export function bench(k: Kit, lod: 0 | 1 | 2) {
+  const L = 1.8, IRON = PAINT.black, SLAT: [number, number, number] = [0.07, 0.19, 0.1];
+  k.col = IRON; k.grime = 0.7;
+  for (const x of lod === 2 ? [-L / 2 + 0.08, L / 2 - 0.08] : [-L / 2 + 0.08, 0, L / 2 - 0.08]) {
+    k.bar('paint', [x, 0, 0.22], [x, 0.44, 0.18], 0.04); k.bar('paint', [x, 0, -0.22], [x, 0.44, -0.2], 0.04); // legs
+    k.bar('paint', [x, 0.42, 0.26], [x, 0.42, -0.26], 0.04); // seat bearer
+    k.bar('paint', [x, 0.42, -0.24], [x, 0.86, -0.36], 0.035); // back upright, raked
+    if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
+  }
+  k.col = SLAT; k.grime = 0.85;
+  for (let i = 0; i < 3; i++) { const z = 0.2 - i * 0.16; k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, lod === 2 ? ['bottom'] : []); }
+  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('paint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
+  if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
+  k.col = null; k.grime = 1;
+}
+
+/** The NYC parks lamp post (the cast-iron pattern with the acorn globe), ~3.9 m to the finial. */
+export function parklamp(k: Kit, lod: 0 | 1 | 2) {
+  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 16;
+  k.col = [0.06, 0.08, 0.06]; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.22, 0], [0.22, 0.08], [0.18, 0.12], [0.17, 0.5], [0.14, 0.56], [0.11, 0.62], [0.09, 0.9], [0.075, 3.0], [0.1, 3.05], [0.12, 3.1], [0.12, 3.16]], seg, [false, true]);
+  if (lod === 0) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.bar('paint', [Math.cos(a) * 0.17, 0.14, Math.sin(a) * 0.17], [Math.cos(a) * 0.165, 0.48, Math.sin(a) * 0.165], 0.02); } // base flutes
+  k.col = [0.95, 0.88, 0.72]; k.grime = 1;
+  k.lathe('globe', [0, 3.16, 0], UP, [[0.07, 0], [0.16, 0.08], [0.2, 0.22], [0.19, 0.36], [0.13, 0.5], [0.05, 0.56]], seg, [false, false]);
+  k.col = [0.06, 0.08, 0.06]; k.grime = 0.8; k.lathe('paint', [0, 3.7, 0], UP, [[0.06, 0], [0.06, 0.04], [0.015, 0.16]], seg, [true, true]);
+  k.col = null; k.grime = 1;
+}
+
+/** Low wrought-iron hoop fence round the lawns: overlapping semicircular hoops 0.45 m high, every 0.3 m, along
+ *  local +x for `len` metres from the origin. */
+export function hoopfence(k: Kit, lod: 0 | 1 | 2, _seed = 0, len = 3) {
+  const r = 0.3, step = 0.3, n = Math.max(1, Math.round(len / step)), segs = lod === 2 ? 4 : lod === 1 ? 6 : 10, t = lod === 2 ? 0.02 : 0.014;
+  k.col = PAINT.black; k.grime = 0.7;
+  for (let i = 0; i < n; i++) {
+    const c = i * step + r;
+    let prev: [number, number, number] | null = null;
+    for (let j = 0; j <= segs; j++) {
+      const a = Math.PI * (j / segs), p: [number, number, number] = [c - Math.cos(a) * r, Math.sin(a) * 0.45 - (j === 0 || j === segs ? 0.05 : 0), 0];
+      if (prev) k.bar('paint', prev, p, t); prev = p;
+    }
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** One prop for another stream (vegetation's park dressing): id, world position (y = ground there), yaw (three's
+ *  rotation.y: local +z → (sin yaw, cos yaw)), and for the hoop fence the run length along local +x. */
+export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | keyof typeof PROP_BUILDERS; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }
+/** Build placed props into one Kit (merge per material: one draw per material), e.g. buildPlacedProps(items, lod).finish(). */
+export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new Kit()): Kit {
+  for (const it of items) {
+    const c = Math.cos(it.yaw), s = Math.sin(it.yaw);
+    k.f = frame(it.x, it.y, it.z, c, -s, s, c);
+    if (it.id === 'hoopfence') hoopfence(k, lod, it.seed ?? 0, it.len ?? 3);
+    else PROP_BUILDERS[it.id]?.(k, lod, it.seed ?? 0);
+  }
+  return k;
+}
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
