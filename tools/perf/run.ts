@@ -54,7 +54,7 @@ page.on('pageerror', (e) => consoleErr.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300)); });
 const cdp: CDPSession = await page.context().newCDPSession(page);
 const traceChunks: string[] = [];
-if (TRACE && !(data as { hung?: boolean }).hung) {
+if (TRACE) {
   // keep only what analyze.ts reads (the full trace of a High run is > 512 MB of JSON)
   const KEEP = /^(RunTask|ThreadControllerImpl::RunTask|Commit|GLES2::ReadPixels|GLES2Implementation::GetProgramiv|GLES2Implementation::GetShaderiv|MinorGC|MajorGC|thread_name|perf:.*)$/;
   cdp.on('Tracing.dataCollected', (e: any) => {
