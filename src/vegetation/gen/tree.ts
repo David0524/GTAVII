@@ -37,7 +37,7 @@ export interface LodOpts {
   /** leaf cards: keep this fraction, scaled up by 1/sqrt(fraction) to hold coverage */
   leafKeep: number;
 }
-export const LOD0: LodOpts = { minR: 0.006, segPerM: 70, minSeg: 3, maxSeg: 14, stride: 1, leafKeep: 1 };
+export const LOD0: LodOpts = { minR: 0.012, segPerM: 55, minSeg: 3, maxSeg: 12, stride: 1, leafKeep: 1 };
 export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.28 };
 
 /** mulberry32: small, fast, good enough for geometry */
