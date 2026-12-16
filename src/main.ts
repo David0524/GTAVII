@@ -35,6 +35,7 @@ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, typ
 import { castEntries } from './cinematics/content';
 import { loadTexture } from './render/Textures';
 import { ExteriorHeroes } from './world/ExteriorHeroes';
+import { lightShaft } from './render/lightShaft';
 import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
@@ -530,6 +531,12 @@ async function main() {
     const it = createInteriors({ quality: quality.name, content: { interiors: null, places: null },
       // engine request 9: glTF props lit by the cell's irradiance volume (interiors dcf6edee)
       lightProps: (cellMesh, vol) => lightPropsByVolume(cellMesh, vol),
+      // window sun shafts (interiors 095c9a45; render/lightShaft.ts): High and Ultra. Gate = direct sun: the sun above the
+      // horizon (eased over its first ~6 degrees) times the clear sky (Atmosphere.overcast eases over ~3 s)
+      shafts: quality.name === 'high' || quality.name === 'ultra' ? {
+        gate: () => THREE.MathUtils.clamp(atmosphere.state.sunElevation / 6, 0, 1) * (1 - atmosphere.overcast),
+        make: (spec) => lightShaft(spec),
+      } : undefined,
       // glTF props (interiors 07402fea): Medium and up for now; Low stays on the procedural props until PERF's heap gate passes
       propModels: quality.name !== 'low' && params.get('props') !== '0' });
     // hero interior occupancy (sim 8f27893b, interiors 58edfceb): the sim staffs and fills a built hero from its slots
@@ -967,7 +974,7 @@ async function main() {
   let benchPanel = false;
   // a pass draws its representatives in slices sized to ~12 ms of CPU a frame (9.3: one 205-class frame froze the card
   // for seconds on High), then one frame with all of them (cheap once linked; catches variants made on second sight)
-  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number; group: THREE.Group; heldAt?: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
+  let warm: { set: ReturnType<typeof warmClasses>; frames: number; tag: string; done(): void; next: number; n: number; slices: number; group: THREE.Group; heldAt?: number; baseMs?: number; sinceBase: number } | null = null, warmedTitle = params.get('warm') === '0', warmedArrival = params.get('warm') === '0', warmPending = false, arrivalWarmed = warmedArrival;
   // a warm pass: providers fill a group (registerWarmup), then two frames draw every class representative
   // oversight 9.3: no warm pass draws on a visible frame after the title. A pass starts, and slices, only behind the
   // title or UI's veil (black, or its card); one caught in play waits for the next veil (the framework enforces it, so no
@@ -1014,7 +1021,7 @@ async function main() {
         for (const c of set.reps()) if (reps.has(c)) for (let a = c.parent; a && a !== g; a = a.parent) a.visible = true;
       }
       g.visible = false;
-      warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
+      warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, sinceBase: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };
@@ -1788,12 +1795,16 @@ async function main() {
       // 9.3.2 (PERF gate): idle play slices are opt-in (?idlewarm=1). Even one class can link a new pipeline on a play
       // frame, so by default a held pass waits for the next veil (its group stays hidden meanwhile)
       const idleSlice = idleWarm && !!warm && warm.frames > 0 && !warmHidden() && warm.heldAt !== undefined && t - warm.heldAt > 5000 && (rawDt * 1000 < 14 || rawDt * 1000 <= warmFrameEma * 1.05) && frameCount % 4 === 0 && warm.next < warm.set.count;
-      const w = warm && warm.frames > 0 && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      // the slice cost baseline is measured in the pass's own scene (PERF, 01036f2d Low: the title-frame baseline was far
+      // cheaper than the arrival scene with the 9.4 heroes, so every slice read as expensive: 243 classes in 207 slices):
+      // a plain frame (group hidden) before the first slice and after every 8th
+      const baseFrame = !!warm && warm.frames > 0 && warmHidden() && warm.next < warm.set.count && (warm.baseMs === undefined || warm.sinceBase >= 8);
+      const w = warm && warm.frames > 0 && !baseFrame && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
       // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
-      if (warm && warm.frames > 0 && !w) {
+      if (warm && warm.frames > 0 && !w && !baseFrame) {
         if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil${idleWarm ? ' (idle slices after 5 s)' : ''}`); }
         // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
@@ -1805,10 +1816,14 @@ async function main() {
           if (slice) {
             // sized by what the slice ADDS to a normal frame's render (a slow device's baseline is not the slice's cost:
             // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
-            const ms = performance.now() - r0 - renderBaseMs; w.next += w.n; w.slices++;
+            const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.next += w.n; w.slices++; w.sinceBase++;
             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
           } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
-        } else { const ms = performance.now() - r0; renderBaseMs = renderBaseMs ? renderBaseMs * 0.9 + ms * 0.1 : ms; }
+        } else {
+          const ms = performance.now() - r0;
+          if (baseFrame && warm) { warm.baseMs = warm.baseMs === undefined ? ms : warm.baseMs * 0.5 + ms * 0.5; warm.sinceBase = 0; }
+          else renderBaseMs = renderBaseMs ? renderBaseMs * 0.9 + ms * 0.1 : ms;
+        }
       }
     }); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;
