@@ -407,6 +407,37 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 ## From exteriors: 5. Board capture on real WebGPU
 - **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?
 
+## From vegetation: 1. A tree-renderer hook in `src/world/Parks.ts`
+- **What:** Parks keeps its benches, lamps and rails. For trees, in `Parks.load()`, try
+  `const { TreeField } = await import('../vegetation/TreeField')`, then
+  `this.trees = new TreeField(quality, data.trees, { time: parkUniforms.time, wind: parkUniforms.wind })`,
+  `await this.trees.load(base)` and `root.add(this.trees.root)`. Skip the trunk/canopy InstancedMeshes when that
+  succeeds; keep them as the fallback (also behind `?veg=0`). In `Parks.update(dt, cam)`, call
+  `this.trees.update(dt, cam, camera)` every frame (it rate-limits its own re-sort and needs the camera for impostor
+  view selection). `stats` gains `trees.stats` (draws, tris, instances per LOD).
+- **Also, optional:** pipeline `build.ts` street trees: kind 3 (pin oak) for about 20% of the non-plane street trees.
+  Kinds would be 0 London plane, 1 American elm, 2 honey locust, 3 pin oak. Field 5 stays as it is.
+- **Why:** the vegetation stream replaces the blob trees with procedural period trees (LOD mesh plus octahedral impostors),
+  without editing engine-owned files.
+- **Fallback:** a `?veg=1` test path inside `src/vegetation/`. The blobs stay in the game until the hook lands.
+
+## From vegetation: 2. ART_SOURCES entries
+- **What:** add the vegetation rows from `docs/CREDITS.md` § Vegetation to `docs/ART_SOURCES.md`: ambientCG LeafSet002/010/014/016
+  and Bark001/004/006/009, all CC0, fetched 2026-12-10 at 2K-JPG. Changes: leaves cut from the sheets and composed into
+  2×2 cluster atlases, then graded; bark graded and resized. Everything is encoded to KTX2 under `public/vegetation/tex/`.
+  The masters are rebuilt by `tools/vegetation/masters.py`.
+- **Fallback:** the sources are already logged in CREDITS.md.
+
+## From vegetation: 3. Park furniture from exteriors' kit (oversight queue item 4)
+- **What:** park benches, lamps and hoop fences from exteriors' kit (`src/world/exteriors/props.ts`, exteriors 3065bcb2),
+  placed by vegetation from parks.json (benches, lamps, rails). Please:
+  (a) In `Parks.load`, skip `buildBenches`, `buildLamps` and `buildRails` when `this.trees?.dressesPark` is true (TreeField
+      sets it once the kit loaded). Parks keeps them as the fallback.
+  (b) Add the 157 park lamps to the lamp field / LampSpots registry at y ≈ 3.4 (incandescent, warm), so the dusk pools
+      exist. If you prefer, TreeField can hand the list over: `trees.parkLamps: {x, y, z}[]`.
+- **Why:** oversight wants period benches, acorn lamps and hoop fences in the park, and exteriors owns the kit.
+  Lamp light is engine-owned.
+- **Fallback:** today's Parks furniture stays.
 ## From vehicles: 24. Prepare the two nearest cars within 8 m (Driving.ts, request 22 follow-up)
 - **Why car-enter still builds the car on its frame (PERF 01036f2d: 4 hitches, about 50 node setups on the player car).**
   - The setups are the taken car's own render objects. three's node-build cache key has every node's id and the geometry's morph-attribute ids in it. The warm-up therefore can't stand in for a real car: no warmed instance can match a car that wasn't drawn.

@@ -52,5 +52,9 @@ shots/picout/
 shots/gfx/
 shots/mm/
 tools/exteriors/scratch/
+
+# vegetation masters (tools/vegetation/masters.py output; CC0 sources re-downloadable)
+tools/vegetation/masters/
+tools/vegetation/src/
 shots/gfxreal/
 shots/cover/
