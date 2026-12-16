@@ -21,6 +21,9 @@ const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const boardId = arg('board', 'wu_facade');
 const forceWebGL = args.includes('--webgl');
 const noHero = args.includes('--no-hero');
+/** --hook: the build already has engine's hero-block hook (a local merge with the engine branch): don't inject heroes or
+ *  road dressing, only the street props (not in the hook yet) */
+const useHook = args.includes('--hook');
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const OUT = path.join(ROOT, 'shots/exteriors');
 const SCRATCH = path.join(ROOT, 'tools/exteriors/scratch');
@@ -64,7 +67,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
     const lodN = q.quality === 'ultra' ? 0 : q.quality === 'high' ? 1 : 2;
-    heroStats = await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
+    heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: await window.__EXT.installProps(${lodN}) }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
   await page.evaluate(() => (window as any).__T74.frames.reset());

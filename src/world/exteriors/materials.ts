@@ -43,7 +43,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   roadpatch: { set: null, tile: 1, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
   manhole: { set: null, tile: 1, color: [0.07, 0.065, 0.06], roughness: 0.45, metalness: 0.55, kind: 'manhole' },
   clearglass: { set: null, tile: 1, color: [0.02, 0.022, 0.024], roughness: 0.04, kind: 'clear' },
-  kiosk: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.16, 0.26, 0.17], roughMul: 1.0 },
+  kiosk: { set: null, tile: 1, color: [0.1, 0.18, 0.11], roughness: 0.7 }, // flat newsstand green (the peeling-paint set read as camouflage at 10 m)
   papers: { set: null, tile: 1, png: 'textures/exteriors/signs/papers.png', roughness: 0.85 },
   hydrant: { set: 'textures/exteriors/iron_black', tile: 0.6, tint: [1.4, 1.4, 1.35], roughMul: 0.8, metalness: 0.2 },
   mailbox: { set: 'textures/materials/cast_iron_painted', tile: 0.8, tint: [0.1, 0.17, 0.36], roughMul: 0.9 },
