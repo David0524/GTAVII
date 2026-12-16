@@ -221,7 +221,7 @@ export function callbox(k: Kit, lod: 0 | 1 | 2) {
   if (lod < 2) plate(k, 4, 0, 0.28, 1.0, 1.38, 0.121, 1);
   // lamp column and globe
   k.lathe('paint', [0, 1.49, 0], UP, [[0.035, 0], [0.03, 0.5], [0.05, 0.53], [0.05, 0.56]], seg, [false, true]);
-  k.col = PAINT.alarmGlobe; k.grime = 1; k.lathe('paint', [0, 2.05, 0], UP, ball(0.09, lod === 2 ? 4 : 8), seg, [false, false]);
+  k.col = PAINT.alarmGlobe; k.grime = 1; k.lathe('globe', [0, 2.05, 0], UP, ball(0.09, lod === 2 ? 4 : 8), seg, [false, false]);
   k.col = PAINT.alarm; k.grime = 0.8; k.lathe('paint', [0, 2.23, 0], UP, [[0.04, 0], [0.012, 0.06]], seg, [true, true]);
   k.col = null; k.grime = 1;
 }
@@ -284,7 +284,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     const x = sx > 0 ? x1 : x0;
     k.col = PAINT.transit; k.grime = 0.8;
     k.lathe('paint', [x, 0, z1], UP, [[0.08, 0], [0.08, 0.06], [0.05, 0.1], [0.045, 2.2], [0.07, 2.25], [0.07, 2.3]], lod === 2 ? 6 : 10, [false, true]);
-    k.col = [0.2, 0.65, 0.35]; k.grime = 1; k.lathe('paint', [x, 2.3, z1], UP, ball(0.15, lod === 2 ? 4 : 8), lod === 2 ? 8 : 14, [false, false]);
+    k.col = [0.2, 0.65, 0.35]; k.grime = 1; k.lathe('globe', [x, 2.3, z1], UP, ball(0.15, lod === 2 ? 4 : 8), lod === 2 ? 8 : 14, [false, false]);
   }
   k.col = PAINT.transit; k.grime = 0.85; k.box('paint', x0, x1, 1.75, 2.15, z1 - 0.02, z1 + 0.02, []);
   plate(k, 0, 0, W - 0.1, 1.77, 2.13, z1 + 0.021, 1, [0.3, 0.72]); plate(k, 1, 0, 0.9, 1.77, 2.13, z1 - 0.021, -1, [0.12, 0.88]);

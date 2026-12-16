@@ -20,7 +20,7 @@ import type { ExtMat } from './materials';
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
-export interface ExtCtx { lampE: N; lightsOn: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
+export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
@@ -221,6 +221,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return lm;
   }
 
+  if (def.kind === 'globe') {
+    // a frosted lamp globe: the glass colour in the vertex colour, lit steadily after dusk (a locator lamp). Engine's
+    // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
+    const g = new THREE.MeshStandardNodeMaterial({ side });
+    const flash: N = ctx.flash ?? float(1);
+    g.colorNode = vc.mul(0.6); g.roughnessNode = float(def.roughness ?? 0.15); g.metalnessNode = float(0);
+    g.emissiveNode = vc.mul(mix(float(0.04), float(1.6), ctx.lightsOn)).mul(flash);
+    return g;
+  }
   if (def.kind === 'neon' && maps) {
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
