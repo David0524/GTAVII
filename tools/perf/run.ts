@@ -337,7 +337,11 @@ try {
   // the in-play peak also carries garbage the GC hasn't collected yet, which depends on V8's timing)
   await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
   notes.heapAfterGcMB = String(await ev(() => +((performance as any).memory.usedJSHeapSize / 1048576).toFixed(1)));
-  prog(`heap after GC ${notes.heapAfterGcMB} MB`);
+  // CDP precise heap after the same GC: V8 used + ArrayBuffer backing stores (+ embedder), not bucketed (oversight 12-16)
+  try { const hu = await cdp.send('Runtime.getHeapUsage' as never) as { usedSize: number; totalSize: number; embedderHeapUsedSize?: number; backingStorageSize?: number };
+    notes.heapCdpMB = JSON.stringify({ v8: +(hu.usedSize / 1048576).toFixed(1), backing: hu.backingStorageSize != null ? +(hu.backingStorageSize / 1048576).toFixed(1) : null, embedder: hu.embedderHeapUsedSize != null ? +(hu.embedderHeapUsedSize / 1048576).toFixed(1) : null, total: +((hu.usedSize + (hu.backingStorageSize ?? 0) + (hu.embedderHeapUsedSize ?? 0)) / 1048576).toFixed(1) });
+  } catch (e) { notes.heapCdpMB = 'n/a ' + String(e).slice(0, 60); }
+  prog(`heap after GC ${notes.heapAfterGcMB} MB`); prog(`heap CDP ${notes.heapCdpMB}`);
   if (HEAP) {
     await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.collectGarbage');
     const pm = await ev(() => { const m = (performance as any).memory; return { usedMB: +(m.usedJSHeapSize / 1048576).toFixed(1), totalMB: +(m.totalJSHeapSize / 1048576).toFixed(1) }; });
