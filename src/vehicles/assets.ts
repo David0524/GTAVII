@@ -125,10 +125,13 @@ const morphed = new WeakSet<ModelAsset>();
 /** Bake the four damage-zone morphs into the asset's LOD0 panels (once per asset; physics cars only). */
 export function ensureDamageMorphs(a: ModelAsset) {
   if (morphed.has(a)) return;
-  // a spawn that cannot wait: bake here (a worker bake still under way is ignored when it lands)
-  if (morphJobs.has(a)) { morphJobs.delete(a); bakeHere(a); return; }
-  const it = damageMorphBake(a);
-  while (!it.next().done) { /* the rest of the bake now */ }
+  // a spawn that cannot wait: bake here, synchronously, never through the worker. (Stepping damageMorphBake here
+  // hung the page: with a worker it yields 'wait' until the reply, which cannot land while this thread spins;
+  // engine P0, a792fd3b5.) A worker job under way is dropped (its reply is ignored), and a staged generator
+  // finds the morphs done.
+  const job = morphJobs.get(a);
+  if (job) { morphJobs.delete(a); morphJobById.delete(job.id); }
+  bakeHere(a);
 }
 function bakeHere(a: ModelAsset) {
   const l = a.lod0, seed = strHash(a.spec.id) % 97;
