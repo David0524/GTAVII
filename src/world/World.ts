@@ -11,7 +11,8 @@ import { streetLightUniforms } from './StreetLights';
 import { facadeUniforms } from '../render/FacadeMaterial';
 import { createPlugMaterial } from '../render/PlugMaterial';
 import type { ExteriorHeroes } from './ExteriorHeroes';
-import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor } from 'three/tsl';
+import { uv, vec2, vec3, float, length, sub, smoothstep, fract, floor, vertexColor, positionWorld, abs, Discard, If, Fn } from 'three/tsl';
+import { SLICE_SUBWAYS, STAIR } from './exteriors/props';
 
 export interface WorldManifest {
   region: { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -171,7 +172,18 @@ export class World {
     }
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     const mat = new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: 1 });
-    g.add(new THREE.Mesh(geo, mat));
+    // the BMT stair wells (exteriors 7b) go down through it: no base under their rects, or it lids the stairs at -0.35
+    const baseMat = new THREE.MeshStandardNodeMaterial({ color: 0x1a1816, roughness: 1 });
+    baseMat.colorNode = Fn(() => {
+      for (const [sx, sz, yaw] of SLICE_SUBWAYS) {
+        const dx = positionWorld.x.sub(sx), dz = positionWorld.z.sub(sz), c = Math.cos(yaw), s = Math.sin(yaw);
+        const lx = dx.mul(c).sub(dz.mul(s)), lz = dx.mul(s).add(dz.mul(c));
+        If(abs(lx).lessThan(STAIR.width / 2).and(abs(lz).lessThan(STAIR.length / 2)), () => { Discard(); });
+      }
+      const k = new THREE.Color(0x1a1816); // linear, as `color` would be
+      return vec3(k.r, k.g, k.b);
+    })();
+    g.add(new THREE.Mesh(geo, baseMat));
     const far = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000).rotateX(-Math.PI / 2), mat);
     far.position.y = -12; far.name = 'farGround';
     g.add(far);
