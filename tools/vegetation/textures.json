@@ -98,5 +98,15 @@
   "src": "tools/vegetation/masters/lawn_albedo.png",
   "out": "public/vegetation/tex/lawn_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/paver_albedo.png",
+  "out": "public/vegetation/tex/paver_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/paver_normal.png",
+  "out": "public/vegetation/tex/paver_normal",
+  "kind": "normal"
  }
 ]

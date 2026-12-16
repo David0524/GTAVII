@@ -39,3 +39,4 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Tree-pit dirt | ambientCG "Ground102" | ambientCG | CC0 |
 | Park lawn | ambientCG "Grass006" | ambientCG | CC0 |
 | Grass tufts (blades) | ambientCG "Foliage008" | ambientCG | CC0 |
+| Park walk hex pavers | ambientCG "PavingStones075" | ambientCG | CC0 |

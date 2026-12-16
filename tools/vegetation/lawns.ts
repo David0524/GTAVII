@@ -4,6 +4,7 @@
  * (all tiers) and to keep grass tufts off the walks (High/Ultra).
  *   npx tsx tools/vegetation/lawns.ts
  * Format: u32 count, then per lawn area: f32 minX, f32 minZ, u16 w, u16 h, then w*h u8 (0 = not lawn, 255 = lawn).
+ * walks.bin, same format: the park walks (Plaza ground inside each park's box) for the hex-paver overlay.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ for (const f of fs.readdirSync(dir)) {
     if (g.kind === GroundKind.Park) parks.push(poly(g.rings, ox, oz));
     else if (g.kind === GroundKind.Plaza) cuts.push(poly(g.rings, ox, oz));
   }
-  for (const b of c.buildings) cuts.push(poly(b.rings.slice(0, 1), ox, oz));
+  for (const b of c.buildings) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
 }
 const inside = (p: Poly, x: number, z: number) => {
   if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) return false;
@@ -40,20 +41,24 @@ const inside = (p: Poly, x: number, z: number) => {
   }
   return c;
 };
-const parts: Buffer[] = []; let n = 0, cells = 0;
+const parts: Buffer[] = [], wparts: Buffer[] = []; let n = 0, cells = 0, wcells = 0;
 for (const p of parks) {
   if ((p.maxX - p.minX) * (p.maxZ - p.minZ) < 150) continue;
   const minX = Math.floor(p.minX), minZ = Math.floor(p.minZ), w = Math.ceil(p.maxX) - minX, h = Math.ceil(p.maxZ) - minZ;
   const near = cuts.filter((q) => q.maxX >= p.minX && q.minX <= p.maxX && q.maxZ >= p.minZ && q.minZ <= p.maxZ);
-  const mask = new Uint8Array(w * h);
+  const mask = new Uint8Array(w * h), walk = new Uint8Array(w * h);
+  const nearPlaza = near.filter((q) => !(q as { bld?: boolean }).bld);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = minX + i + 0.5, z = minZ + j + 0.5;
     if (inside(p, x, z) && !near.some((q) => inside(q, x, z))) { mask[j * w + i] = 255; cells++; }
+    else if (nearPlaza.some((q) => inside(q, x, z))) { walk[j * w + i] = 255; wcells++; }
   }
   const head = Buffer.alloc(12); head.writeFloatLE(minX, 0); head.writeFloatLE(minZ, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10);
-  parts.push(head, Buffer.from(mask)); n++;
+  parts.push(head, Buffer.from(mask)); wparts.push(head, Buffer.from(walk)); n++;
 }
 const cnt = Buffer.alloc(4); cnt.writeUInt32LE(n, 0);
 const out = Buffer.concat([cnt, ...parts]);
 fs.writeFileSync(path.join(ROOT, 'public/vegetation/lawns.bin'), out);
+fs.writeFileSync(path.join(ROOT, 'public/vegetation/walks.bin'), Buffer.concat([cnt, ...wparts]));
+console.log(`walks.bin: ${(wcells / 1e4).toFixed(2)} ha of park walks`);
 console.log(`lawns.bin: ${n} park areas, ${(cells / 1e4).toFixed(2)} ha of lawn, ${(out.length / 1024).toFixed(0)} KiB`);

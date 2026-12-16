@@ -46,6 +46,8 @@ export class TreeField {
   private lod: (typeof TREE_LOD)[QualityName];
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
+  private shadows: Impostors | null = null;
+  private proxyAll = typeof location !== 'undefined' && new URLSearchParams(location.search).get('vegshadow') === 'proxy';
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
@@ -143,7 +145,8 @@ export class TreeField {
         const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, mats.leaf, n);
         for (const im of [bark, leaves]) {
           im.count = 0; im.frustumCulled = false; im.receiveShadow = true;
-          im.castShadow = lod === 'lod0' || this.lod.shadowLod1;
+          // LOD1 shadows come from light-facing impostor cards (shadowProxy); ?vegshadow=proxy also moves LOD0 to them
+          im.castShadow = lod === 'lod0' && !this.proxyAll;
           im.name = `tree:${SPECIES[kind].key}:${variant}:${lod}`;
         }
         const b: Bucket = { variant, lod, bark, leaves, n: 0, iVar, iXf };
@@ -160,6 +163,7 @@ export class TreeField {
     if (this.lod.lod0 <= 0) this.kit.disposeLod('lod0');
     heap('3-baked');
     this.root.add(this.impostors.mesh);
+    if (this.lod.shadowLod1) { this.shadows = this.impostors.shadowProxy(this.inst.length); this.root.add(this.shadows.mesh); }
     // ground under the trees (wear, pits); textures are small and optional: trees stand without them
     if (new URLSearchParams(location.search).get('vegground') !== '0') {
       const lt = (p: string) => loadTexture(renderer, p, { quality: this.quality.name });
@@ -193,17 +197,18 @@ export class TreeField {
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
     const { lod0, lod1, far } = this.lod;
-    const imp = this.impostors; imp?.begin();
+    const imp = this.impostors; imp?.begin(); const sh = this.shadows; sh?.begin();
     for (const it of this.inst) {
       const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > far) continue;
       if (d > lod1 && imp) { imp.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint); continue; }
       const lod: LodName = d <= lod0 ? 'lod0' : 'lod1';
+      if ((lod === 'lod1' || this.proxyAll) && sh) sh.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint);
       const b = this.bucketOf.get(`${it.variant}:${lod}`); if (!b) continue;
       this.e.set(Math.cos(it.leanDir) * it.lean, it.yaw, Math.sin(it.leanDir) * it.lean, 'YXZ');
       this.m.compose(this.p.set(it.x, it.y - 0.05 * it.s, it.z), this.q.setFromEuler(this.e), this.s.set(it.sw, it.s, it.sw));
       b.bark.setMatrixAt(b.n, this.m); b.leaves.setMatrixAt(b.n, this.m); b.iVar.setXYZ(b.n, it.phase, it.tint, it.thick); b.iXf.setXYZ(b.n, it.yaw, it.s, it.sw); b.n++;
     }
-    imp?.end();
+    imp?.end(); sh?.end();
     for (const b of this.buckets) {
       b.iVar.needsUpdate = true; b.iXf.needsUpdate = true;
       for (const im of [b.bark, b.leaves]) { im.count = b.n; im.visible = b.n > 0; im.instanceMatrix.needsUpdate = true; }
@@ -237,6 +242,7 @@ export class TreeField {
     }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
+    if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;

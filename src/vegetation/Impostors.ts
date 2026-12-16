@@ -90,7 +90,25 @@ export class Impostors {
     this.buildMaterial(rows, px);
   }
 
+  private rowsN = 0; private pxN = 0;
+  /**
+   * A second set of cards that shares this bake and casts shadows only (the main pass draws nothing: no colour, no
+   * depth). In the shadow pass `cameraPosition` is the light's, so the cards turn to the sun and pick the sun-side
+   * frame: a tree-shaped, dappled shadow for 2 tris per tree, in place of the full mesh in every cascade.
+   */
+  shadowProxy(capacity: number): Impostors {
+    const sp = new Impostors(this.kit, this.quality, capacity);
+    sp.albedoRT = this.albedoRT; sp.normalRT = this.normalRT;
+    for (const [k, v] of this.rows) sp.rows.set(k, v);
+    sp.buildMaterial(this.rowsN, this.pxN);
+    const m = sp.mesh.material as THREE.Material;
+    m.colorWrite = false; m.depthWrite = false;
+    sp.mesh.castShadow = true; sp.mesh.receiveShadow = false; sp.mesh.name = 'tree:shadow-proxies';
+    return sp;
+  }
+
   private buildMaterial(rows: number, px: number) {
+    this.rowsN = rows; this.pxN = px;
     const U = vegUniforms;
     const ip = attribute('iPos', 'vec4'), is = attribute('iSize', 'vec4');
     const p = positionLocal;
@@ -118,6 +136,7 @@ export class Impostors {
     const mip = log2(max(dUV, 1)).max(0);
     const ta = texture(this.albedoRT.texture, auv).level(mip), tn = texture(this.normalRT.texture, auv).level(mip);
     mat.opacityNode = ta.a.mul(float(1).add(mip.mul(0.3)));
+    mat.maskShadowNode = ta.a.greaterThan(0.5);
     const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
     const albedo = ta.rgb.mul(hue).mul(U.leafTint);
     mat.colorNode = albedo;
