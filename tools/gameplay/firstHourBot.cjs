@@ -414,6 +414,29 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   try { fs.writeFileSync(path.join(OUT, 'load_marks.json'), JSON.stringify(loadMarks, null, 1)); } catch {}
   await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}; load ${JSON.stringify(loadMarks?.marks ?? null).slice(0, 600)}`);
   // BOT_SCENARIO=drive: straight to Delroy's cab job ('Pick up the fare': the driving objectives), by debug
+  if (process.env.BOT_SCENARIO === 'descent') {
+    // engine bc956dff (grounded down-velocity -1.5 -> -0.3 m/s for the subway ramp): walk off a kerb and down the BMT
+    // well at 23rd St; per frame: y, ground gap (a ray from just under the feet), game t. Flag a float (gap > 0.06 m for
+    // more than 0.15 game s) or a bounce (y rising > 0.03 m on the way down).
+    const legs = [{ name: 'kerb, Broadway side of 23rd St', from: [36, -40], to: [46, -40] }, { name: 'BMT well (40.4, -43.6) to the landing', from: [40.4, -38], to: [40.4, -47] }];
+    for (const L of legs) {
+      await ev((f) => { const T = window.__T74; T.player.teleport(f[0], T.player.pos.y + 1.5, f[1], 0); }, L.from); await waitGame(2.5);
+      await ev(() => { const T = window.__T74, R = T.RAPIER, W = T.physics?.world; window.__desc = []; const tick = () => { if (!window.__descOn) return; const P = T.player.pos; let gap = null;
+          try { const hit = W?.castRay?.(new R.Ray({ x: P.x, y: P.y - 0.01, z: P.z }, { x: 0, y: -1, z: 0 }), 4, true); gap = hit ? +(hit.timeOfImpact ?? hit.toi ?? 0).toFixed(3) : 4; } catch {}
+          window.__desc.push([+(T.gameplay?.g?.time ?? 0).toFixed(3), +P.x.toFixed(2), +P.y.toFixed(3), +P.z.toFixed(2), gap]); requestAnimationFrame(tick); }; window.__descOn = true; requestAnimationFrame(tick); });
+      const [x, z] = await pos(); const err = wrap(Math.atan2(L.to[0] - x, L.to[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
+      await holdGame('w', 6, () => ev((t) => { const P = window.__T74.player.pos; return Math.hypot(P.x - t[0], P.z - t[1]) < 0.8; }, L.to));
+      await waitGame(1.5);
+      const rows = await ev(() => { window.__descOn = false; return window.__desc; });
+      let floatS = 0, worstFloat = 0, runStart = null, bounces = 0, prevY = null, minY = Infinity, maxGap = 0;
+      for (const [t, , y, , gap] of rows) { if (gap !== null) maxGap = Math.max(maxGap, gap); if (gap !== null && gap > 0.06) { if (runStart === null) runStart = t; worstFloat = Math.max(worstFloat, t - runStart); } else runStart = null;
+        if (prevY !== null && y > minY + 0.03 && y > prevY + 0.01 && minY < rows[0][2] - 0.05) bounces++; minY = Math.min(minY, y); prevY = y; }
+      floatS = +worstFloat.toFixed(2);
+      try { fs.writeFileSync(path.join(OUT, `descent_${legs.indexOf(L)}.json`), JSON.stringify({ leg: L, cols: ['t', 'x', 'y', 'z', 'gap'], rows }, null, 0)); } catch {}
+      const drop = rows.length ? +(rows[0][2] - Math.min(...rows.map((r) => r[2]))).toFixed(2) : null;
+      await step(`descent: ${L.name}`, rows.length > 5 && floatS <= 0.15 && bounces === 0, `${rows.length} frames; dropped ${drop} m; longest airborne ${floatS} game s (gap > 0.06 m); max gap ${maxGap.toFixed(2)} m; bounces ${bounces}; descent_${legs.indexOf(L)}.json`, { owner: 'engine (player grounding, bc956dff)' });
+    }
+  }
   if (process.env.BOT_SCENARIO === 'drive') {
     // M3 'Hack' as a player meets it (dr2: missions.begin() made it 'active', and MissionRuntime places a talk-start
     // giver only while his mission is 'available' (MissionRuntime.ts:257), so Delroy never appeared). Rig only the date
