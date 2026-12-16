@@ -186,8 +186,14 @@ export function toyAssortment(k: Kit, x0: number, y: number, z0: number, len: nu
   const felt = tint(M.fabricBrown, '#5a1e1a'), rows = 3, rd = depth / rows;
   for (let r = 1; r < rows; r++) k.box(x0, y, z0 + r * rd, x0 + len, y + r * 0.1, z0 + depth, felt, { occlude: false });
   k.box(x0, y, z0, x0 + len, y + 0.004, z0 + rd, felt, { occlude: false });
-  if (k.low) return 0;
   const col = (i: number) => TOY_COLS[(i + seed) % TOY_COLS.length];
+  if (k.low) {   // Low (oversight reshoot v2: "an empty case is a regression"): one box per toy, boxed sets and tin robots in silhouette
+    let n = 0;
+    for (let r = 0; r < rows; r++) { const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, per = Math.max(3, Math.floor(len / 0.3));
+      for (let q = 0; q < per; q++) { const x = x0 + (q + 0.5) * (len / per), tall = (q + r + seed) % 3 === 0, c = tint(M.paintRed, col(q + r * 3));
+        k.box(x - 0.07, yy, zc - 0.05, x + 0.07, yy + (tall ? 0.2 : 0.08), zc + 0.05, c, { occlude: false }); n++; } }
+    return n;
+  }
   const kinds = ['robot', 'car', 'box', 'tops', 'yoyo', 'soldiers', 'blocks', 'model'];
   const models = seed % 2 ? ['toy_duck', 'ukulele', 'baseball'] : ['toy_elephant', 'football', 'baseball'];
   let n = 0, mi = 0;
