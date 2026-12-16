@@ -17,6 +17,8 @@ import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
 import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
+import { ParkDressing } from './ParkDressing';
+import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
 
@@ -46,6 +48,10 @@ export class TreeField {
   impostors: Impostors | null = null;
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
+  dressing: ParkDressing | null = null;
+  /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
+  get dressesPark() { return !!this.dressing?.dressed; }
+  private dataBase = '';
   /** true once trees, impostors, ground and lawns are all built (capture tools wait on it) */
   complete = false;
 
@@ -66,7 +72,8 @@ export class TreeField {
   async load(_dataBase?: string, renderer?: THREE.Renderer) {
     // vegetation assets live at <BASE_URL>vegetation/ whatever data folder the caller loads parks.json from
     await this.kit.loadSkeletons(import.meta.env.BASE_URL);
-    await this.thinPark(_dataBase ?? `${import.meta.env.BASE_URL}data/`);
+    this.dataBase = _dataBase ?? `${import.meta.env.BASE_URL}data/`;
+    await this.thinPark(this.dataBase);
     if (renderer) return this.finish(renderer);
     const probe = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3)), new THREE.MeshBasicNodeMaterial({ colorWrite: false, depthWrite: false }));
     probe.frustumCulled = false; probe.name = 'vegetation:renderer-probe';
@@ -165,6 +172,14 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo')]))
         .then(([lawn, wear, tuft]) => { lawns.build({ lawn, wear, tuft }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
+      // park furniture from exteriors' kit (optional import: absent until that stream merges)
+      const dress = new ParkDressing(this.quality.name);
+      await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn).then(() => {
+        if (!dress.dressed) return;
+        this.dressing = dress; this.root.add(dress.root);
+        // test path until the engine skips its own furniture: ?vegdress=1 hides the Parks benches, lamps and rails
+        if (new URLSearchParams(location.search).get('vegdress') === '1') this.root.parent?.children.forEach((c) => { if (c !== this.root && !(c as THREE.InstancedMesh).isInstancedMesh) c.visible = false; else if (c !== this.root && (c as THREE.InstancedMesh).count > 0 && !/tree/.test(c.name)) c.visible = false; });
+      }).catch((e) => console.warn('[vegetation] park dressing', e));
     }
     heap('4-ground');
     this.t = 0; this.complete = true;
@@ -222,7 +237,8 @@ export class TreeField {
     }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
-    draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0);
+    draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0) + (this.dressing?.draws ?? 0);
+    if (this.dressing) per.dressTris = this.dressing.tris;
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }
