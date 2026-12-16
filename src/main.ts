@@ -1065,6 +1065,11 @@ async function main() {
   let loc = { district: '', crossing: '' }, locT = 0, frozen = false;
   let objective: { text: string; target?: { x: number; z: number; label?: string }; mission?: string } | null = null;
   const uiEvents = new Emitter<UiEvents>();
+  // gameplay fh24 / oversight P1: UI's Choices.ask keeps only the newest resolver, so a choice menu replaced by another
+  // (or closed by a screen opening over it) never answers and its asker waits forever (the elevator stuck in 'choosing').
+  // Every resolver here is a Promise's, so answering the superseded one with null is safe (a no-op if it was answered).
+  let openChoice: ((id: string | null) => void) | null = null;
+  uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
     'char.teddy_arce': { colour: '#c79a3c', tagline: 'Night desk, Hotel Corwin' }, 'char.delphine_moore': { colour: '#b2302a', tagline: 'Eighth Avenue' }, 'char.nick_varelas': { colour: '#2e4a6b', tagline: 'Varelas & Co., furs' },
   };
