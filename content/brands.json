@@ -1364,7 +1364,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1377,7 +1377,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1390,7 +1390,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1403,7 +1403,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1416,7 +1416,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1429,20 +1429,20 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
-      "id": "brand.pennant_sporting_goods",
+      "id": "brand.halyard_sporting_goods",
       "real": "(original)",
-      "name": "Pennant Sporting Goods",
+      "name": "Halyard Sporting Goods",
       "category": "toy firm (Toy Center directory)",
       "similarity": null,
       "joke": "",
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1455,7 +1455,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1468,7 +1468,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1481,20 +1481,20 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
-      "id": "brand.tin_soldier_toys",
+      "id": "brand.pewter_drum_toys",
       "real": "(original)",
-      "name": "Tin Soldier Toys",
+      "name": "Pewter Drum Toys",
       "category": "toy firm (Toy Center directory)",
       "similarity": null,
       "joke": "",
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {
@@ -1507,7 +1507,7 @@
       "art": "",
       "status": "original",
       "ids": [
-        "int.mad.toy_lobby_letters"
+        "int.mad.dir_toy"
       ]
     },
     {

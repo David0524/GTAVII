@@ -117,11 +117,12 @@ def originals(have):
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
     # International Toy Center lobby directory (interiors 43d78d49; oversight check 16 Dec): invented 1970s toy firms.
     # Replaced: Bluebird Plush (Bluebird Toys is a real toy maker), Comet Sporting Goods (Comet model kits; our Comet cinema),
+    # Tin Soldier Toys (oversight flag; interiors renamed),
     # Hollis Hobby Kits (Hollis is a cast name).
     for t in ["Brightwell Novelty Co.", "Cottontail Plush Co.", "Gemini Model Rockets", "Maple Leaf Doll Corp.", "Merriweather Dolls",
-              "Paragon Puzzle Co.", "Pennant Sporting Goods", "Pinwheel Games", "Ridgeway Hobby Kits", "Starling Trains Inc.",
-              "Tin Soldier Toys", "Whirligig Mfg. Co."]:
-        add(t, "toy firm (Toy Center directory)", ["int.mad.toy_lobby_letters"])
+              "Paragon Puzzle Co.", "Halyard Sporting Goods", "Pinwheel Games", "Ridgeway Hobby Kits", "Starling Trains Inc.",
+              "Pewter Drum Toys", "Whirligig Mfg. Co."]:
+        add(t, "toy firm (Toy Center directory)", ["int.mad.dir_toy"])
     w = J("items/weapons.json")
     for m in w["makers"]:
         n = m["name"]; first = n.split()[0].split("-")[0]
