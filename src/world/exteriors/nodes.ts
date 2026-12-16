@@ -311,7 +311,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     };
     const q: N = uv().add(vec2(positionWorld.x.mul(0.37), positionWorld.z.mul(0.53)));
     const n: N = vn(q.mul(9)).mul(0.6).add(vn(q.mul(31)).mul(0.4));
-    const chip: N = smoothstep(0.7, 0.74, n), primer: N = smoothstep(0.62, 0.66, n).sub(chip);
+    const chip: N = smoothstep(0.78, 0.81, n), primer: N = smoothstep(0.72, 0.75, n).sub(chip); // sparser: the light steel payphone read as dalmatian spots (board 5b)
     const rust: N = mix(vec3(0.17, 0.075, 0.035), vec3(0.09, 0.05, 0.035), vn(q.mul(55)));
     const film: N = vn(q.mul(2.5)).mul(0.25).add(0.75);
     const alb: N = mix(mix(vc.mul(film), vec3(0.32, 0.3, 0.27), primer.mul(0.7)), rust, chip);
