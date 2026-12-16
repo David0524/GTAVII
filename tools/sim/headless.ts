@@ -698,7 +698,7 @@ async function main() {
     const c = { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 }, eye = { x: c.x - 60, z: c.z };
     let crowd = 0;
     for (let k = 0; k < 40 / SIM_DT; k++) { sim.setView(eye.x, eye.z, -1, 0); sim.update(SIM_DT, eye); if (k % 30 === 0) crowd = Math.max(crowd, sim.peds.filter((q) => q.archetype === 'npc.tourist').length); }
-    const vend = sim.vendorViews[0]; let closedOk = true;
+    const vend = sim.vendorViews[0] && { id: sim.vendorViews[0].id }; let closedOk = true; // (views are reused objects: copy the id now, or after the close it reads as whichever vendor took its slot)
     if (vend) { sim.vendorClosedDays(vend.id, 2); for (let k = 0; k < 20 / SIM_DT; k++) sim.update(SIM_DT, eye); closedOk = !sim.vendorViews.some((v) => v.id === vend.id); }
     report.narrativeEvents = { touristCrowds: sim.scenarioStats.tourists ?? 0, tourists: crowd, closedVendor: vend?.id ?? null, closedOk };
     if (!report.narrativeEvents.touristCrowds || crowd < 4 || !closedOk) problems.push(`narrative events: ${JSON.stringify(report.narrativeEvents)}`);
