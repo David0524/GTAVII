@@ -211,7 +211,8 @@ async function main() {
   // stream's own debug view (which runs its own Simulation), so the game's one is off there.
   const simOn = params.get('sim') !== '0' && params.get('sim') !== '1';
   const sim = simOn ? new Simulation({
-    seed: runSeed, maxVehicles: quality.name === 'low' ? 90 : 150, maxPeds: streetPool(), // (High: see streetPool) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
+    seed: runSeed, maxVehicles: Number(params.get('maxveh')) || (quality.name === 'low' ? 90 : 150), // ?maxveh=N: PERF A/B of sim's 9.4 ask (Low 110, High 220)
+    maxPeds: streetPool(), // (High: see streetPool) sim 10: Low 90/240 (oversight: never empty in a screenshot); bench on the phone
     baseUrl: base, archetypes: Object.values(import.meta.glob('/content/npc_archetypes/*.json', { eager: true, import: 'default' }) as Record<string, ArchetypeDef>),
   }) : null;
   // sim's leaning peds: residential street windows on the facade grid (World.windowsNear), if sim takes a source
