@@ -10,22 +10,22 @@ import { TRUCK_CAB } from '../src/vehicles/gen/body';
 
 const PASSENGER = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'];
 // the options Vehicle passes that shareKey reads (colours and seeds do not change the structure)
-function keyOf(id: string, k: number) {
+function keyOf(q: 'low' | 'medium', id: string, k: number) {
   const spec = MODEL_BY_ID.get(id)!, v = variantOf(spec, k);
   const cabGlass = PASSENGER.includes(spec.cls) || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors);
   const sh = wearShape(getAsset(spec, v).lod0, spec);
-  return shareKey('low', {
+  return shareKey(q, {
     paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: v.dirt, seat: 1, interior: 1,
     seeThroughGlass: cabGlass, wear: { age: v.wear.age, rust: v.wear.rust, shape: sh, seed: 0 }, cabin: cabGlass ? { driver: [0, 0, 0], belt: 1, floor: 0, heavy: 0 } : undefined,
   } as never);
 }
 
-test('the Low warm-up plan builds every shared material structure', async () => {
+for (const q of ['low', 'medium'] as const) test(`the ${q} warm-up plan builds every shared material structure`, async () => {
   const { warmPlan } = await import('../src/vehicles/index');
-  const plan = warmPlan('low');
-  const warmed = new Set(plan.map(([id, k]) => keyOf(id, k)));
+  const plan = warmPlan(q);
+  const warmed = new Set(plan.map(([id, k]) => keyOf(q, id, k)));
   const all = new Map<string, string>();
-  for (const m of MODELS) for (let k = 0; k < 48; k++) { const key = keyOf(m.id, k); if (!all.has(key)) all.set(key, `${m.id}/${k}`); }
+  for (const m of MODELS) for (let k = 0; k < 48; k++) { const key = keyOf(q, m.id, k); if (!all.has(key)) all.set(key, `${m.id}/${k}`); }
   const missing = [...all].filter(([key]) => !warmed.has(key)).map(([, at]) => at);
   assert.deepEqual(missing, [], `structures the warm-up misses (first seen at): ${missing.join(', ')}`);
   assert.ok(plan.length <= 14, `one car per structure and paint, not per model (${plan.length})`);
