@@ -677,14 +677,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'enter_vehicle': {
         // the cars a player can get into are the engine's (Driving.candidate: own cars, stopped non-police traffic, parked
         // cars); dr3 walked to a gameplay record in the road ('to the car (reached)', no car prompt)
-        const car = await ev(() => { const T = window.__T74, D = T.driving, P = T.player.pos; if (!D) return null; let best = null, bd = 80;
+        // a bound role (engine 35c6b2cd: vehicle_role.* is placed at the start and only that car passes): walk to that one
+        const role = o.vehicle && /^vehicle_role\./.test(o.vehicle) ? await ev((r) => { const o2 = window.__T74.driving?.roleCars?.get?.(r); const q = o2?.v?.object?.position; return q ? [q.x, q.z, `role ${r}`] : null; }, o.vehicle) : null;
+        const car = role ?? await ev(() => { const T = window.__T74, D = T.driving, P = T.player.pos; if (!D) return null; let best = null, bd = 80;
           const consider = (x, z, kind) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = [x, z, kind]; } };
           for (const o of D.cars ?? []) { const q = o.v?.object?.position; if (q) consider(q.x, q.z, 'own'); }
           for (const v of T.sim?.vehicles ?? []) if (v.speed < 1 && v.vclass !== 'police' && v.vclass !== 'bus') consider(v.x, v.z, 'traffic');
           try { for (const q of D.d?.parked?.() ?? []) if (!D.takenParked?.has?.(q.id)) consider(q.x, q.z, 'parked'); } catch {}
           return best; });
         if (car) { const r = await goTo(car, 2.2, 120, o.id); notes = `to the car (${r.ok ? 'reached' : `${r.d?.toFixed(1)} m short`})`; }
-        if (o.vehicle) notes += `; wants ${o.vehicle} (the runtime accepts any car: done = p.inCar)`;
+        if (o.vehicle) notes += `; wants ${o.vehicle} (${role ? 'bound car found' : 'no bound car: pre-35c6b2cd builds accept any car'})`;
         const inCar = () => ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle);
         if (car) notes += ` (${car[2]})`; else notes = 'no enterable car within 80 m (own, stopped traffic, parked)';
         // close the last metre until the engine offers the car (ENTER_R 3.2 m less the body), then the car key
