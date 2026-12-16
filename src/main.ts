@@ -973,6 +973,11 @@ async function main() {
   // provider can regress it). UI's veil is the .t74-veil.on element (src/ui/index.ts).
   let veilEl: Element | null = null;
   const warmHidden = () => ui.state === 'title' || !!(veilEl ??= document.querySelector('.t74-veil'))?.classList.contains('on');
+  // oversight 9.3.1: a provider aborted at the 6 s cap is not dropped: it runs again behind the next veil (its programs
+  // already compiled stay compiled, so the rerun resumes where it stopped). Up to 3 reruns a provider. These do not
+  // hold the arrival card (unlike lateWarmProviders).
+  const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
+  let warmFrameEma = 0, renderBaseMs = 0;
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -986,7 +991,12 @@ async function main() {
     let capped = false;
     for (const p of ps) void p.then((d) => { if (capped) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } });
     void Promise.race([Promise.all(ps), cap]).then((ds) => {
-      if (!ds) { capped = true; loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted)`); }
+      if (!ds) {
+        capped = true;
+        const again = [...pend].filter((id) => { const n = (resumeCount.get(id) ?? 0) + 1; resumeCount.set(id, n); return n <= 3; });
+        for (const id of again) resumeWarm.add(id);
+        loadReport.mark(`warm-${tag} capped at 6 s: ${[...pend].join(', ')} still working (aborted${again.length ? `; ${again.join(', ')} resume behind the next veil` : ''})`);
+      }
       ac.abort(); // the pass is drawing now: a provider still busy stops (its continuation must not run on play frames)
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       g.visible = true; // the class walk skips hidden subtrees
@@ -1494,6 +1504,7 @@ async function main() {
     // a late pass runs only behind the card (title state), never on a visible play or cutscene frame (PERF 7dd141c1:
     // 0 warm-late links in play); a provider registered in play waits for the next card
     else if (warmedArrival && lateWarmProviders.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') startWarm('late', lateWarmProviders);
+    else if (warmedArrival && resumeWarm.size && !warm && !warmPending && warmHidden() && params.get('warm') !== '0') { const ids = new Set(resumeWarm); resumeWarm.clear(); startWarm('resume', ids); }
     if (ui.state === 'cutscene') { loadReport.mark('cutscene'); guard.run('cutscene actors', () => cineActors?.update(dt)); }
     const playing = ui.state === 'play' && !ui.paused;
     if (ui.state === 'play' && lastUiState !== 'play' && lastUiState !== null) orbit.armLens(); // the view is ours again: check its framing
@@ -1753,23 +1764,34 @@ async function main() {
     const capTitle = ui.state === 'title' && input.isTouch && frameCount > 3 && t - lastRenderT < 1000 / 24;
     if (!gpuDead && !capTitle && (!hold || heldFrames < 2 || vw !== heldW || vh !== heldH)) { guard.run('render', () => {
       // class warm-up frames (render/warmup.ts): one representative per mesh class drawn for real, then restored
-      const w = warm && warm.frames > 0 && warmHidden() ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      // oversight 9.3.1: a pass held in play (no veil) is not dropped: after 5 s held it draws one class at a time on
+      // frames with headroom (every 4th frame), until the veil returns or it completes.
+      // The reps draw 400 m under the camera, so an idle slice costs time, never a visible change
+      // "headroom": under 14 ms, or (a slow device where no frame is) no slower than this session's typical frame, so
+      // a slice never lands on a hitch frame (an EMA of the frame time)
+      warmFrameEma = warmFrameEma ? warmFrameEma * 0.95 + rawDt * 50 : rawDt * 1000;
+      const idleSlice = !!warm && warm.frames > 0 && !warmHidden() && warm.heldAt !== undefined && t - warm.heldAt > 5000 && (rawDt * 1000 < 14 || rawDt * 1000 <= warmFrameEma * 1.05) && frameCount % 4 === 0 && warm.next < warm.set.count;
+      const w = warm && warm.frames > 0 && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
+      if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
-      // A pass held 60 s with no veil is dropped (its group freed; the classes it did not reach link when first seen)
+      // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
       if (warm && warm.frames > 0 && !w) {
-        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil`); }
-        else if (t - warm.heldAt > 60_000) { /* t: rAF ms */ loadReport.mark(`warm-${warm.tag} dropped at slice ${warm.slices}/${warm.set.count}: no veil in 60 s`); warm.done(); warm = null; }
-      } else if (warm && w) warm.heldAt = undefined;
+        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil (idle slices after 5 s)`); }
+        // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
+        else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
+      } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       try { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
       finally {
         if (w) {
           w.set.restore(); w.group.visible = false;
           if (slice) {
-            const ms = performance.now() - r0; w.next += w.n; w.slices++;
+            // sized by what the slice ADDS to a normal frame's render (a slow device's baseline is not the slice's cost:
+            // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
+            const ms = performance.now() - r0 - renderBaseMs; w.next += w.n; w.slices++;
             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
           } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
-        }
+        } else { const ms = performance.now() - r0; renderBaseMs = renderBaseMs ? renderBaseMs * 0.9 + ms * 0.1 : ms; }
       }
     }); lastRenderT = t; }
     heldFrames = hold ? heldFrames + 1 : 0; heldW = vw; heldH = vh;

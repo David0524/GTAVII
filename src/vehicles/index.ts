@@ -155,6 +155,8 @@ function otherPaint(m: (typeof MODELS)[number], k0: number) {
   return k0;
 }
 const WARM_KEEP: unknown[] = [];
+/** The warm provider's own budget: the engine's pass aborts at 6 s, shared with every other provider. */
+const WARM_BUDGET_MS = 2500;
 const PASSENGER = new Set<string>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
@@ -227,18 +229,31 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       };
       // the engine's pass drew or gave up on us: stop here, free what was built (PERF Low: the rest ran in play)
       const aborted = () => { if (!wo.signal?.aborted) return false; free(); return true; };
-      const breath = () => new Promise<void>((r) => setTimeout(r, 0));
       if (aborted()) return () => undefined;
-      for (const [i, m] of MODELS.entries()) {
-        // alternate metallic and flat paint across the roster so both paint programs are covered
-        try {
-          cars.push(make(world, room, m.id, { x: (i % 6) * 7, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, warmVariant(m, i), { warm: true }));
-          // passenger cars (the cabin material set: most of the street) get the other paint too, so flake and solid
-          // are both linked whichever model shows first
-          if (PASSENGER.has(m.cls)) cars.push(make(world, room, m.id, { x: (i % 6) * 7 + 3.5, y: 0.4, z: Math.floor(i / 6) * 9, yaw: 0 }, otherPaint(m, warmVariant(m, i)), { warm: true }));
-        } catch (e) { console.warn('[vehicles] warmup', m.id, e); }
-        if (i % 4 === 3) { await breath(); if (aborted()) return () => undefined; }
-      }
+      // Priority-ordered and self-budgeted (oversight 9.3: the engine's pass waits 6 s for every provider together on
+      // one main thread, then aborts; an aborted provider gave the pass nothing, and car-enter linked 16-53 programs).
+      // Most important first, so whatever the budget cuts is the least likely to show:
+      //   1. passenger models in both paints: the cabin, see-through glass and morphed LOD0 panels a car-enter shows
+      //   2. one car per (class, paint) for the rest of the roster (same class and paint: the same programs)
+      //   3. bikes; 4. the parked LOD0 static cars (only drawn where an engine tier turns lod0Near on)
+      // Past WARM_BUDGET_MS no new work starts; what was built is finished and returned.
+      // No yields: the engine starts this provider first, and in the arrival pass a yield (setTimeout 0) came back
+      // 11.5 s later behind the other providers' work, past the cap (PERF 09932958: 1 of 52 built, then aborted). So it
+      // runs as one task behind the card, before the others start.
+      const t0 = performance.now();
+      const more = () => !wo.signal?.aborted && performance.now() - t0 < WARM_BUDGET_MS;
+      const jobs: (() => void)[] = [];
+      let slot = 0;
+      const at = () => { const k = slot++; return { x: (k % 8) * 7, y: 0.4, z: Math.floor(k / 8) * 9, yaw: 0 }; };
+      const car = (m: (typeof MODELS)[number], v: number) => () => { try { cars.push(make(world, room, m.id, at(), v, { warm: true })); } catch (e) { console.warn('[vehicles] warmup', m.id, e); } };
+      MODELS.forEach((m, i) => { if (PASSENGER.has(m.cls)) { const k = warmVariant(m, i); jobs.push(car(m, k), car(m, otherPaint(m, k))); } });
+      const seen = new Set<string>();
+      MODELS.forEach((m, i) => {
+        if (PASSENGER.has(m.cls)) return;
+        const k = warmVariant(m, i);
+        for (const v of [k, otherPaint(m, k)]) { const sig = `${m.cls}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); jobs.push(car(m, v)); } }
+      });
+      BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
       // targets, see-through glass); one per model the parked classes resolve to, both paints
       const staticIds = new Set<string>();
@@ -248,12 +263,15 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       [...staticIds].forEach((id, i) => {
         const m = MODEL_BY_ID.get(id); if (!m) return;
         const k = warmVariant(m, i);
-        for (const [j, v] of [k, otherPaint(m, k)].entries()) {
-          try { statics.push(createStaticCar(room, id, { x: 50 + (i % 4) * 7 + j * 3.5, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
-        }
+        for (const [j, v] of [k, otherPaint(m, k)].entries()) jobs.push(() => {
+          try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7 + j * 3.5, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+        });
       });
-      BIKES.forEach((b, i) => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } });
-      await breath(); if (aborted()) return () => undefined;
+      let ran = 0;
+      for (const job of jobs) { if (!more()) break; job(); ran++; }
+      if (aborted()) return () => undefined;
+      if (ran < jobs.length) console.info(`[vehicles] warm-up budget: ${ran}/${jobs.length} built in ${Math.round(performance.now() - t0)} ms`);
+      else console.info(`[vehicles] warm-up: ${ran} built in ${Math.round(performance.now() - t0)} ms`);
       // one car with every damage look on (smashed glass, lamps, shards, scuffs, holes, smoke)
       const hurt = cars[0];
       if (hurt) {
