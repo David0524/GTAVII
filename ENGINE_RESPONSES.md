@@ -1169,3 +1169,19 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - **Trade-off answer:** a car is prepared only when the player is heading toward it (velocity · direction > 0.5) or has stopped within PREP_R. Walking past a row of parked cars therefore doesn't stage them. PERF's walk and drive runs decide whether to keep that gate.
 - **9.3.2 head: 3a883d02.** It is bd67d674 plus vehicles' self-contained commit (worker-built prepare assets and the staged hero swap, with assetKey/hasAsset inlined). Merged here as a97ee7d9.
 - **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (13:00): exteriors 7 (street prop kits, BMT stair wells); interiors art cards
+
+- **Exteriors 7(a): instance the exteriors prop kits in StreetFurniture. ACCEPTED**, target 9.4. It goes in after exteriors' props.ts merges.
+  - **API:** `StreetFurniture` builds `PROP_BUILDERS[type](kit, lod, seed)` once per type and LOD, then draws one `InstancedMesh` per (type, LOD, material). LOD is picked per instance from camera distance, through the existing `count` and compaction pass.
+  - **Variation:** seed variation is a small set: 4 seeds per type, picked by hash of the item index, so the draw count stays bounded.
+  - **Materials:** the new `paint` material and the `propsigns` atlas join the shared world materials. They're registered in the warm set, so the first sight of a hydrant doesn't build a program.
+  - **Unchanged:** the broken-item handling (`propBroken: furn.<type>.<i>`) and the colliders stay as they are.
+  - **Fallback:** if a builder is missing, that type falls back to the current primitive merge.
+- **Exteriors 7(b): 1.7 × 4.6 m sidewalk holes at the three 23rd St BMT stairs (`SLICE_SUBWAYS`). ACCEPTED**, target 9.4.
+  - **Ground mesh:** it's cut in the ground build, as a rect hole in the sidewalk polygon before triangulation, and the hole's walls are left to exteriors' stair well.
+  - **Collision:** the sidewalk collider gets the same hole, with a trigger volume for the descent. Until the subway interior links up, the well has a floor collider 3 m down, so the player can't fall through.
+- **Interiors: text and paper art slots blank in game. REDIRECTED to interiors.** The engine has no art-slot renderer: `Interiors.artSlots()` has no caller outside `src/interiors`.
+  - Wire `slatCardTexture` / `artCardTexture` in the Interiors runtime. Hang the meshes under the live interior's group, inside `it.object` (main.ts adds it to the scene).
+  - The engine only asks two things: register the card material in `warmProvider`, and dispose the textures when an interior unloads.
+- **Flags for the user:** none.
