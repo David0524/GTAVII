@@ -32,7 +32,7 @@ export class TreeGround {
       disc.setAttribute('iSeed', seed);
       const mat = new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const wuv = positionWorld.xz.div(3.2);
-      mat.colorNode = texture(tex.wear, wuv).rgb.mul(vec3(0.9, 0.88, 0.84));
+      mat.colorNode = texture(tex.wear, wuv).rgb.mul(vec3(0.52, 0.53, 0.46)); // the scan is sunlit and bright: shade it to sit in the lawn
       const r = length(uv().sub(0.5)).mul(2); // 0 centre .. 1 rim
       const n = mx_noise_float(vec3(positionWorld.x.mul(0.45), attribute('iSeed', 'float').mul(17), positionWorld.z.mul(0.45))).mul(0.35);
       mat.opacityNode = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.92);

@@ -272,6 +272,8 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       // radius: the joint ring uses the child's radius (no bulge); root flare near the ground
       let r = k === 0 && ids.length > 1 && ch.level > 0 ? nodes[ids[1]].r * 1.05 : n.r;
       if (ch.level === 0) r *= 1 + 0.55 * Math.exp(-n.p[1] / 0.45);
+      // a limb cut short by the LOD tapers to a point instead of ending in a flat stub
+      if (k === ids.length - 1 && n.children.length && ch.level > 0) r *= 0.15;
       if (k > 0) vAcc += len(sub(n.p, nodes[ids[k - 1]].p));
       ringStart.push(bark.pos.length / 3);
       const circ = 2 * Math.PI * r, uRep = Math.max(1, Math.round(circ * sp.barkU * 2)) / 2;

@@ -11,7 +11,7 @@
 import * as THREE from 'three/webgpu';
 import {
   positionLocal, attribute, uniform, vec3, vec4, float, sin, texture, uv, mix, dot, max, pow, normalize,
-  cameraPosition, positionWorld, smoothstep, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
+  cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
 import { buildTree, unpackSkeleton, LOD0, LOD1, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
@@ -151,7 +151,17 @@ export class TreeKit {
     // ---- bark
     const bark = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
     const bA = this.tex.get(`bark_${sp.key}_albedo`)!, bN = this.tex.get(`bark_${sp.key}_normal`)!;
-    bark.colorNode = texture(bA, uv()).rgb.mul(mix(0.85, 1.1, tint));
+    let barkCol = texture(bA, uv()).rgb.mul(mix(0.85, 1.1, tint));
+    if (sp.key === 'plane') {
+      // London plane: the bark sheds in plates, leaving a camouflage of olive-grey, cream and buff patches. The CC0 scan
+      // carries the texture; large-scale patches come from world-space noise (no tiling at trunk scale).
+      const q = positionLocal.mul(vec3(1.6, 0.55, 1.6));
+      const n1 = mx_noise_float(q), n2 = mx_noise_float(q.mul(2.3).add(7.1));
+      const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.78, 0.74, 0.6), buff = vec3(0.55, 0.47, 0.36);
+      const patch = mix(mix(olive, buff, smoothstep(-0.15, 0.15, n2)), cream, smoothstep(0.25, 0.4, n1));
+      barkCol = barkCol.mul(patch).mul(2.1);
+    }
+    bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
     bark.positionNode = windOffset(false);
 
