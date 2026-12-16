@@ -30,3 +30,14 @@ Heap, measured the same way in both runs (--heap mode):
 Caveat: the base heap-mode run peaked much higher than the d1afd3c7 trace run (≤ 407.5 MB, after-GC 271.8). Read the peak delta as noisy; the allocation totals are the solid signal.
 
 Full lists: runs/d1afd3c7-low-heap/alloc.md and runs/d1afd3c7+sim9b2ad8ba-low-heap/alloc.md.
+
+## Pass 3 (42cbff06 on engine 1316885d)
+
+Method: the same as pass 2, over 132 / 137 s of play. The base and test ran on different container instances; allocation totals don't depend on the machine.
+
+| | 1316885d | +42cbff06 |
+|---|---|---|
+| sim stream | 167.8 MB | **116.2 MB** (target ≤ 50) |
+| walk (peds.ts) | 28.1 | 19.6 |
+| snap (gameplay simAdapter.ts:90) | 25.8 | 21.1 (sent to gameplay) |
+| live after GC | 253.5 | 248.7 |

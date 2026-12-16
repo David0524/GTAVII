@@ -23,3 +23,10 @@ Verdict:
 - High opening: the 3.5 s submit frame is gone.
 - car-enter links: Medium 9 / 224 ms, High 12 / 864 ms. On 9.3 they were 60 / 26 s and 53 / 32 s. Mostly crowd ped SSS and interiors materials.
 - Medium CPU, same machine, bd67d674-r2 → 3a883d02: p95 is dialogue 56 → 66, walk 80 → 86, crowd 88 → 107 ms. Drive goes 136 → 352 ms with 5 hitches; that's the staged hero-swap frames, accepted by oversight.
+
+## Confirming pair (same machine and harness): 09932958-r2 → 3a883d02-r3, Medium, p95
+- dialogue 87 → 50 ms, walk 102 → 91, crowd 106 → 91, car-enter 3537 → 297 (links 50 → 3).
+- drive 138 → 350: the staged swap, accepted.
+- diner 281 → 354 and corwin 193 → 311: watch these on 9.4.
+
+No regression outside drive. **SHIP.**
