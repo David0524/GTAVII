@@ -233,6 +233,12 @@ export function genToyCenter(c: GenCtx) {
   for (const x of [x0 + 0.9, x1 - 0.9]) for (const z of [6.2, 8.2]) C.sconce(k, x === x0 + 0.9 ? x0 + 0.03 : x1 - 0.03, 2.6, z, x === x0 + 0.9 ? 1 : -1, 0, 1.4, BRONZE);   // bronze sconces between the cars
   for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
   for (const x of [x0 + 0.5, x1 - 1.2]) C.pottedPalm(k, x, WALL_T + 0.55, BRONZE, 1.4);   // the front corners
+  // (oversight mad_v8: an empty floor between the cases and the guard's desk) a runner from the doors to the directory, a
+  // second bench there facing the cars with a buyer waiting on it, a fern at its end
+  C.rug(k, W / 2 - 0.7, WALL_T + 0.8, W / 2 + 0.7, D0 - 1.3, 0.006, tint(M.fabricRust, '#6a2a22'), tint(M.fabricBrown, '#3a2418'));
+  P.bench(k, { x: W / 2 + 1.75, z: 8.6, yaw: 0 }, 1.8, tint(M.woodDark, '#4a2c18'));
+  k.slot('buyer', W / 2 + 2.65, 0, 8.6 - 0.05, Math.PI, { pose: 'sit', seat: 0.47, hours: ['09:00', '18:00'] });
+  C.pottedPalm(k, W / 2 + 3.95, 8.6, BRONZE, 1.2);
   // the Toy Fair: buyers' posters on the front walls (February 1974, the trade's week at 200 Fifth)
   k.artSlot('sign', x0 + 0.02, 1.75, 2.75, 0.62, 0.86, 1, 0, undefined, undefined, 'int.mad.notice_toyfair'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMERICAN TOY FAIR|FEB. 17 - 26, 1974|200 FIFTH AVENUE|Showrooms open 9 to 6|BUYERS WELCOME|Register at the desk'; }
   k.artSlot('sign', x1 - 0.02, 1.75, 3.6, 0.62, 0.86, -1, 0, undefined, undefined, 'int.mad.notice_toyfair2'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NEW FOR 1975|Preview the season|Floors 3 to 15|Trade only|No children|under 16'; }
