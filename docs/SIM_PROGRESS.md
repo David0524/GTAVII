@@ -1872,3 +1872,20 @@ Oversight's order: the 5th / Broadway crossing starvation, walking round a car s
 - Det hashes change: these are behaviour changes. Seeds 1974 and 7 PASS (walkers passing through each other: 1 and 3, limit 5).
 
 **vs GTA V / VI / RDR2:** GTA V's peds famously wait at lights forever or cross straight into traffic. RDR2's town folk weave round wagons stopped in the street and hurry across between them. Here walkers go when the Walk shows, don't wait out a car that can't move, step round a car queued over the crosswalk, and only someone in a hurry takes a gap against the light. The patrolman now rattles doors along the block on the overnight, the way a 1974 foot post was actually walked.
+
+## The street-people limit counts everyone (9.4)
+
+Interiors' High reshoot raised this. `sim.peds` went past `maxPeds` by about 7%: 535 on High's 500 pool and 265 on Low's 240. The cause was two things:
+- regulars, police, vendors, scene people and cab or bus drop-offs were added on top of the limit;
+- the over-target trim only took one random walker out of sight at a time.
+
+The crowd renderer is sized pool + occupant budget, so that excess could push interior occupants out of it.
+- **Hard limit (`shedOverCap`, peds.ts).** `maxPeds` now covers everyone in `S.peds`. While over it, one ordinary walker goes each step: the farthest one out of sight, or, once 3 over, the farthest one at all.
+  - Never removed: cast, scripted people, cops, vendors, regulars, incident drivers, anyone on an errand or using a door, anyone mid-crossing, and dog walkers (the dog leaves with them).
+  - Interior occupants aren't in `S.peds` at all.
+- **Drop-off cap.** Cab and bus drop-offs (`spawnPedAt`) now also stop at `maxPeds`.
+- **Measured** on seed 1974, 2 minutes per run, at 08:30, 15:00, 18:00 and 22:00. The peak is now 243 on Low and 504 on High, a few people over during a burst for at most a second or two. It was up to 7% over before.
+- **Engine side.** Occupants go ahead of the street peds in `crowdFeed`, so any overflow in the renderer drops street walkers, never occupants.
+- **Det hash** (det.mts, seed 7, 17:00): 37e193f6. It changes because the population is trimmed at the limit. Seeds 1974 and 7 PASS.
+
+**vs GTA V / VI / RDR2:** this is the same population-budget approach as those games: one ped budget shared by ambient and scripted people, with ambient peds culled first and far from the camera. Mission and story people are never culled.
