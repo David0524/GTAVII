@@ -74,7 +74,7 @@ export function genTelegraph(c: GenCtx) {
   const { k, unit: u, r } = c;
   const W = u.w, D0 = Math.min(u.d, 11.66), H = 4.4, x1 = W - 0.12;
   const cell = k.cell('interior.mad_telegraph', [0.05, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.5, 0.9);
-  const FLOOR = { ...tint(M.terrazzo, '#a09078', { p: 4 }), wear: 0.55 } as Mat;
+  const FLOOR = { ...tint(M.terrazzo, '#b09574', { p: 4 }), wear: 0.55 } as Mat;
   k.floor(0, WALL_T, W, D0, 0, FLOOR); k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#cfc3a8'));
   sliceFront(c, cell, H, CREAM, BRASS);
   // the 23rd St side: the corner room's side windows (exteriors' bays 0-2 on 23rd, clear glass)

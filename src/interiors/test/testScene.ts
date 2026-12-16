@@ -140,17 +140,18 @@ export async function runInteriorsTest() {
           const u0 = pick.u, wnx = nx * u0.ux + nz * u0.nx, wnz = nx * u0.uz + nz * u0.nz;
           const view = STREET_VIEWS.filter((v) => v.unit === u0.id).map((v) => ({ v, d: v.n[0] * wnx + v.n[1] * wnz })).sort((p2, q2) => q2.d - p2.d)[0];
           if (view && view.d > 0.6 && params.get('backdrop') !== 'hazy') {
-            const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, hh = 2 * D * Math.tan(Math.PI / 6);
-            const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}.jpg`); vt.colorSpace = THREE.SRGBColorSpace;
-            // the render, true to its 60 degree capture, its edges fading into the blurred street behind it, so a grazing view out of
-            // a side bay meets the soft glare, not smeared edge pixels (oversight mad_v4: "streak blur")
-            const vg = new THREE.PlaneGeometry(hh * 16 / 9 * 1.12, hh * 1.12), uvA = vg.getAttribute('uv') as THREE.BufferAttribute;
-            for (let q = 0; q < uvA.count; q++) uvA.setXY(q, (uvA.getX(q) - 0.5) * 1.12 + 0.5, (uvA.getY(q) - 0.5) * 1.12 + 0.5);
-            vt.wrapS = vt.wrapT = THREE.ClampToEdgeWrapping;
-            const vc = new THREE.Mesh(vg, new THREE.MeshBasicMaterial({ map: vt, alphaMap: edgeFade(), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+            // v6 (oversight mad_v5: "a frosted grey blur" at grazing angles): three square 90-degree faces of the engine city
+            // captured from the window (front, left, right), placed as the walls of a cube round the eye, so a view along the
+            // street out of a side bay lands on real street; only the cube's outer edges fade (3%) into the haze behind
+            const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, ey = c.box[1] + 1.5, lx = nz, lz = -nx;
             const hz = new THREE.Mesh(new THREE.PlaneGeometry(200, 90), new THREE.MeshBasicMaterial({ map: hazyFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.55 * day), toneMapped: true, fog: false }));
             hz.position.set(cx + nx * (D + 6), c.box[1] + 6, cz + nz * (D + 6)); hz.lookAt(cx, c.box[1] + 6, cz); holder.add(hz);
-            vc.position.set(cx + nx * D, c.box[1] + 1.5, cz + nz * D); vc.lookAt(cx, c.box[1] + 1.5, cz); holder.add(vc); continue;
+            for (const [face, ox, oz] of [['F', nx, nz], ['L', lx, lz], ['R', -lx, -lz]] as [string, number, number][]) {
+              const vt = new THREE.TextureLoader().load(`${base.replace(/data\/$/, '')}textures/interiors/views/${view.v.name}_${tt}_${face}.jpg`); vt.colorSpace = THREE.SRGBColorSpace; vt.wrapS = vt.wrapT = THREE.ClampToEdgeWrapping;
+              const vc = new THREE.Mesh(new THREE.PlaneGeometry(2 * D, 2 * D), new THREE.MeshBasicMaterial({ map: vt, alphaMap: edgeFade(face), transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+              vc.position.set(cx + ox * D, ey, cz + oz * D); vc.lookAt(cx, ey, cz); holder.add(vc);
+            }
+            continue;
           }
           const card = new THREE.Mesh(new THREE.PlaneGeometry(hazy ? 140 : 60, hazy ? 60 : 34), new THREE.MeshBasicMaterial({ map: hazy ? hazyFacade() : facingFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + (built.shafts?.length ? 1.6 : hazy ? 0.62 : 0.835) * day), toneMapped: true, fog: false }));   // night: near black (the lit sashes still show faintly)
           card.position.set(cx + nx * 16, c.box[1] + 9, cz + nz * 16); card.lookAt(cx, c.box[1] + 9, cz); holder.add(card);
@@ -456,20 +457,24 @@ let facadeTex: THREE.Texture | null = null;
 /** The facing block blurred and washed out (oversight 10 Dec, Grand Central v2): from a tall period hall the street reads as
  *  an overexposed day glare behind the glass, not a crisp card (in game the city itself is there). */
 /** Gallery window views (oversight mad_v3: "a photoreal room needs a view out"): the engine's own city rendered from just
- *  outside each Madison Sq slice facade (eye 1.5 m, 60 degree FOV, day / dusk / night), public/textures/interiors/views.
+ *  outside each Madison Sq slice facade (eye 1.5 m; three square 90-degree faces per window, front, left and right; day / dusk / night), public/textures/interiors/views.
  *  In game the window is a street portal and the live city shows; these stand in for it on the boards. n: outward world normal. */
 const STREET_VIEWS: { name: string; unit: string; n: [number, number] }[] = [
   { name: 'tel_fifth', unit: 'interior.mad_telegraph', n: [1, 0] }, { name: 'tel_23rd', unit: 'interior.mad_telegraph', n: [0, -1] },
   { name: 'toy_fifth', unit: 'interior.mad_toy_center', n: [1, 0] },
   { name: 'cig_fifth', unit: 'interior.mad_prow_cigar', n: [-0.992, -0.124] }, { name: 'cig_bway', unit: 'interior.mad_prow_cigar', n: [0.805, -0.594] },
 ];
-/** A soft-edged alpha mask (opaque middle, the outer 10% fading out): the street views melt into the haze card behind. */
-let fadeTex: THREE.Texture | null = null;
-function edgeFade(): THREE.Texture {
-  if (fadeTex) return fadeTex;
-  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!, im = g.createImageData(N, N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = Math.min(x, N - 1 - x, y, N - 1 - y) / (N * 0.1), a = Math.max(0, Math.min(1, e)), v = Math.round(255 * a * a * (3 - 2 * a)); const i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
-  g.putImageData(im, 0, 0); fadeTex = new THREE.CanvasTexture(cv); return fadeTex;
+/** Alpha masks for the view cube's faces: opaque, the top and bottom 3% fading out, and the cube's outer side edge (the left
+ *  face's left, the right face's right) too, so faces join seamlessly and only the far grazing edge melts into the haze. */
+const fadeTex = new Map<string, THREE.Texture>();
+function edgeFade(face: string): THREE.Texture {
+  const hit = fadeTex.get(face); if (hit) return hit;
+  const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!, im = g.createImageData(N, N), w = N * 0.03;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let e = Math.min(y, N - 1 - y) / w; if (face === 'L') e = Math.min(e, x / w); if (face === 'R') e = Math.min(e, (N - 1 - x) / w);
+    const a = Math.max(0, Math.min(1, e)), v = Math.round(255 * a * a * (3 - 2 * a)); const i = (y * N + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); fadeTex.set(face, t); return t;
 }
 let hazyTex: THREE.Texture | null = null;
 function hazyFacade(): THREE.Texture {
