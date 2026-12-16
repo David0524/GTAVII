@@ -1355,6 +1355,162 @@
       "ids": []
     },
     {
+      "id": "brand.brightwell_novelty_co",
+      "real": "(original)",
+      "name": "Brightwell Novelty Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.cottontail_plush_co",
+      "real": "(original)",
+      "name": "Cottontail Plush Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.gemini_model_rockets",
+      "real": "(original)",
+      "name": "Gemini Model Rockets",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.maple_leaf_doll_corp",
+      "real": "(original)",
+      "name": "Maple Leaf Doll Corp.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.merriweather_dolls",
+      "real": "(original)",
+      "name": "Merriweather Dolls",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.paragon_puzzle_co",
+      "real": "(original)",
+      "name": "Paragon Puzzle Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.pennant_sporting_goods",
+      "real": "(original)",
+      "name": "Pennant Sporting Goods",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.pinwheel_games",
+      "real": "(original)",
+      "name": "Pinwheel Games",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.ridgeway_hobby_kits",
+      "real": "(original)",
+      "name": "Ridgeway Hobby Kits",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.starling_trains_inc",
+      "real": "(original)",
+      "name": "Starling Trains Inc.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.tin_soldier_toys",
+      "real": "(original)",
+      "name": "Tin Soldier Toys",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
+      "id": "brand.whirligig_mfg_co",
+      "real": "(original)",
+      "name": "Whirligig Mfg. Co.",
+      "category": "toy firm (Toy Center directory)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.mad.toy_lobby_letters"
+      ]
+    },
+    {
       "id": "brand.hartwell_arms",
       "real": "(original)",
       "name": "Hartwell Arms",
