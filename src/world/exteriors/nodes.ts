@@ -308,10 +308,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
     const grout: N = max(smoothstep(0.06, 0.0, fract(yW.div(0.0762))), smoothstep(0.04, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs()));
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
-    const stain: N = smoothstep(0.7, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.3, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.35);
-    const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.45))).mul(float(1).sub(stain));
+    const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
+    const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
     const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.22).mul(step(0.5, normalWorld.y)); // worn treads, not risers
-    const tread: N = vc.mul(float(1).add(wear));
+    // per tread: its own tone (hash of the riser index from world height), dirt in the corners, gum spots
+    const tIdx: N = floor(yW.div(0.19)), tTone: N = hash(tIdx.mul(17.3)).mul(0.25).add(0.82);
+    const corner: N = smoothstep(0.55, 0.85, abs(along)).mul(0.35);
+    const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
+    const gum: N = step(0.94, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
+    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
     const albW: N = mix(tile, tread, isTread);
     wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.25), float(0.8), grout), float(0.75).sub(wear), isTread); wm.metalnessNode = float(0);
     wm.emissiveNode = albW.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(albW.mul(ctx.lampE));
