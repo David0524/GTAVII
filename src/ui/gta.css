@@ -1040,3 +1040,6 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
   .st-a .st-main > .st-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; grid-auto-rows: max-content; align-content: start; }
   .st-a .st-main > .st-preview { position: static; flex: none; margin-top: 10px; }
 }
+/* the context prompt is there the frame gameplay offers the verb (oversight P1, gameplay fh23): it faded in over .15 s,
+   which on a slow frame read as "offered, nothing on screen" at the moment it mattered. In at once, out with the fade. */
+.u-hud .u-ctx.on { transition: none; }
