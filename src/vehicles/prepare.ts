@@ -45,6 +45,8 @@ export class PreparedSpawns {
 
   /** Damage-morph bakes stepped ahead of make(), per car key (a zone per step; the build follows once it is done). */
   private bakes = new Map<string, { it: Iterator<void | 'wait', void>; seen: number }>();
+  /** Keys whose bake finished on the last call: build on this one. */
+  private baked = new Set<string>();
 
   constructor(
     private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle,
@@ -57,24 +59,26 @@ export class PreparedSpawns {
     const now = performance.now();
     const key = `${modelId}|${variant}`;
     let p = this.list.find((x) => x.key === key && x.world === world && x.scene === scene);
-    if (!p && this.bake) {
+    if (!p && this.bake && !this.baked.delete(key)) {
       // bake the damage morphs first, BAKE_MS a call: make() then finds them done (was 40-90 ms in its frame on Low)
       let b = this.bakes.get(key);
       if (!b) { const it = this.bake(modelId, variant); if (it) this.bakes.set(key, b = { it, seen: now }); }
       if (b) {
         b.seen = now;
         const t0 = performance.now();
-        let done = false;
+        let done = false, steps = 0;
         try {
           for (;;) {
-            const r = b.it.next();
+            const r = b.it.next(); steps++;
             if ((done = !!r.done) || r.value === 'wait' || performance.now() - t0 >= BAKE_MS) break; // 'wait': the asset is still in the worker
           }
         } catch (e) { console.warn('[vehicles] prepare bake', e); done = true; }
         for (const [k, x] of this.bakes) if (x !== b && now - x.seen > STALE_MS) this.bakes.delete(k); // left half done: a spawn finishes it
         if (!done) return false;
         this.bakes.delete(key);
-        return false; // the build goes in the next frame, not on top of the last bake step
+        // the build goes in the next frame, not on top of the last bake step; nothing baked (already morphed): build now
+        // (returning here would start a fresh, already-done bake every call and never build: 9.3.1 car-enter)
+        if (steps > 1) { this.baked.add(key); return false; }
       }
     }
     if (!p) {
