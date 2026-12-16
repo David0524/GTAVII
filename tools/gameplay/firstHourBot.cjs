@@ -634,7 +634,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // in the building but on another floor (fh16: he wakes on 9F, Night Desk starts in the lobby): the elevator down first
         const ty = await ev((id) => { const m = window.__T74.missions, d = m.missions.get(id); const r = d?.start?.marker ?? d?.start?.at ?? null; try { const w = r ? m.where?.(r) ?? m.resolve?.(r) : null; return w?.y ?? null; } catch { return null; } }, o.mission);
         const py = await ev(() => window.__T74.player.pos.y);
-        if (startRef && inThere && Math.abs(py - (ty ?? 0.8)) > 2.5) { const ride = await rideElevatorTo(ty ?? 0.8); await step(`M${num} start: elevator to the start's floor`, ride.ok, ride.notes); } }
+        if (startRef && inThere && Math.abs(py - (ty ?? 0.8)) > 2.5) { const ride = await rideElevatorTo(ty ?? 0.8); await step(`M${num} start: elevator to the start's floor`, ride.ok, ride.notes); }
+        // stand in the start interior 30 game s: an enter_interior start should begin here (fh23: MissionRuntime:260 tests
+        // start.at ('loc.corwin_hotel') before start.marker, so from inside it never fires; engine told 12-16)
+        if (startRef) { const isIn = () => ev((ref) => { const T = window.__T74, P = T.player.pos; try { return T.interiors?.inside?.(P.x, P.y, P.z)?.interiorId === ref; } catch { return false; } }, startRef);
+          if (await isIn()) { const g0 = await gameT(); let st = null;
+            while ((await gameT()) - g0 < 30) { await sleep(1000); st = await ev((id) => window.__T74.missions.status(id), o.mission); if (st === 'active') break; }
+            const facts = await ev(() => { const T = window.__T74, P = T.player.pos; let hp = null; try { hp = T.missions.host.player(); } catch {} return { at: [+P.x.toFixed(1), +P.y.toFixed(2), +P.z.toFixed(1)], inside: T.interiors?.inside?.(P.x, P.y, P.z)?.interiorId ?? null, where: hp?.where ?? null, interior: hp?.interior ?? null }; });
+            await step(`M${num} start: begins inside ${startRef}`, st === 'active', `stood ${((await gameT()) - g0).toFixed(0)} game s; status ${st}; ${JSON.stringify(facts)}`, st === 'active' ? {} : { owner: 'engine (MissionRuntime:260 start.at before start.marker)' }); } } }
       const r = await goTo(o.target, 5, 240, null);
       let notes = `walked to start (${r.ok ? 'reached' : `${r.d?.toFixed(0)} m short`})`;
       if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; }
