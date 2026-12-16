@@ -159,6 +159,8 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
   { kind: 'general', share: 0.74 },
 ];
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
+/** ?oldoccorder: occupant class templates wait their turn at the end of the queue (before the demand bump) */
+const OLD_OCC_ORDER = typeof location !== 'undefined' && location.search.includes('oldoccorder');
 /** interior occupants within this distance of the camera build at LOD 0 (?occlod0r= m), at most the quality's occLod0 at once (?occlod0max= overrides, 0 = off) */
 const qn = (k: string, d: number) => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get(k) : null; return v !== null ? +v : d; };
 const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
@@ -174,6 +176,7 @@ export class CrowdRenderer {
   private q: (typeof QUALITY)[keyof typeof QUALITY];
   private templates: Template[] = [];
   private toBuild: number[] = [];
+  private readonly bumped = new Set<number>();
   private atlas: THREE.DataTexture;
   private atlasData: Uint16Array;
   /** when the template pool completed (ms; setAgents runs far less often than frames in the engine): the atlas's CPU copy is released once a crowd mesh has drawn after its
@@ -446,6 +449,11 @@ export class CrowdRenderer {
     // per-instance attributes are rewritten every frame and stay. ?keepcpu keeps all
     if (!(typeof location !== 'undefined' && location.search.includes('keepcpu'))) mesh.onAfterRender = () => {
       mesh.onAfterRender = () => {};
+      // bounds stored before the positions go (engine: 18 Low crowd meshes had none, and a later raycast, Box3.setFromObject
+      // or cull would compute NaN from the empty array). They are the template's rest-pose bounds: the instances are placed
+      // by the per-instance attributes in the shader, which is why the mesh is never frustum-culled
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
       for (const at of Object.values(geo.attributes)) { const ia = at as THREE.InterleavedBufferAttribute; if (ia.isInterleavedBufferAttribute && ia.data.array.length) (ia.data as { array: ArrayLike<number> }).array = new Float32Array(0); }
     };
     mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
@@ -635,6 +643,11 @@ export class CrowdRenderer {
       // until it is built the agent borrows a ready one of its archetype/family, then switches once (it stayed on the
       // borrowed one before: with worker builds the whole street wore the first few templates)
       const want = st?.want ?? this.wantedTemplate(a);
+      // an interior occupant whose class template is still queued (built last: High queues ~70 before them) has it moved
+      // to the head of the queue, once: a room's staff read in their work dress seconds after the pool starts, not minutes
+      if (!this.templates[want] && !this.bumped.has(want) && a.archetype.includes('occupant.') && !OLD_OCC_ORDER) {
+        this.bumped.add(want); const qi = this.toBuild.indexOf(want); if (qi > 0) { this.toBuild.splice(qi, 1); this.toBuild.unshift(want); }
+      }
       if (!st || st.tpl !== want || !this.templates[st.tpl]) {
         const own = byArch.get(a.archetype) ?? byArch.get(`npc.${a.archetype}`) ?? [];
         const fam = own.length ? own : byFamily.get(familyOf(a.archetype)) ?? byFamily.get('general') ?? ready;

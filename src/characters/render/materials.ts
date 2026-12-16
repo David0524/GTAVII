@@ -27,6 +27,7 @@ export const charUniforms = {
 
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
 /** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
+const OLD_COILY = typeof location !== 'undefined' && location.search.includes('oldcoily');
 const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
 const OLD_SCALP = typeof location !== 'undefined' && location.search.includes('oldscalp');
 const OLD_SPECKLE = typeof location !== 'undefined' && location.search.includes('oldspeckle');
@@ -415,9 +416,15 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // (buzz: the outer layers are sparse stubble, ~45% of the strands, so the scalp and the root dots show between them)
     const a = coily.select(clump.mul(density), n.mul(density).mul(cornrow)).toVar();
     // shells thin out towards the tips; the innermost layer is solid scalp coverage
-    const keep = smoothstep(h.mul(0.75).sub(0.06), h.mul(0.75).add(0.06), a);
+    // (coily volumes, the afro: 10 shells over ~10 cm, its sides seen edge-on by every shell. The graze fade and the outer
+    // thinning together opened sky-coloured holes through the mass at the sides and crown (oversight on board 139); coily
+    // shells keep more coverage and fade only when nearly edge-on. ?oldcoily)
+    const coilyK = OLD_COILY ? float(0) : coily.select(float(1), float(0));
+    const kh = mix(float(0.75), float(0.55), coilyK);
+    const keep = smoothstep(h.mul(kh).sub(0.06), h.mul(kh).add(0.06), a);
     // outer shells seen edge-on stretch into flat shards: fade them at grazing angles
-    const graze = mix(float(1), smoothstep(0.12, 0.45, abs(dot(normalView, positionViewDirection))), smoothstep(0.12, 0.45, h));
+    const gz = abs(dot(normalView, positionViewDirection));
+    const graze = mix(float(1), mix(smoothstep(0.12, 0.45, gz), smoothstep(0.02, 0.14, gz), coilyK), smoothstep(0.12, 0.45, h));
     // buzz (m1.w = 5): the root layer is stubble dots over the skin (the scalp shows between them); where a pixel spans
     // many dots it is their coverage, so the far read is a tinted mix (colour below), and the hairline fades out with it
     // (buzz outer layers: sparse stubble, about 45% of the strands at any height, so the scalp and the root dots show

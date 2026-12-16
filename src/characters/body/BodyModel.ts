@@ -54,12 +54,17 @@ export class BodyModel {
   readonly localKeys = new Map<string, [string | null, string | null]>();
   private readonly blobs: Map<string, ArrayBufferView>;
   private static readonly warned = new Set<string>();
+  /** body_low.bin keeps only the local targets that move its Low vertices (build-low.ts): a full-model key it lacks
+   *  (eyes/lr-eye-eyefold-up on a hero) has no effect at Low, so it is not reported as unknown there */
+  subset = false;
 
   static async load(url: string): Promise<BodyModel> {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`characters: ${url} ${r.status}`);
     await formatReady();
-    return new BodyModel(await r.arrayBuffer());
+    const m = new BodyModel(await r.arrayBuffer());
+    m.subset = /_low\.bin/.test(url);
+    return m;
   }
 
   /** Callers must have awaited formatReady() (load() does). */
@@ -118,7 +123,7 @@ export class BodyModel {
     for (const [key, v] of Object.entries(desc.locals ?? {})) {
       if (!v) continue;
       const pair = this.localKeys.get(key);
-      if (!pair) { if (!BodyModel.warned.has(key)) { BodyModel.warned.add(key); console.warn(`characters: unknown body modifier ${key}`); } continue; }
+      if (!pair) { if (!this.subset && !BodyModel.warned.has(key)) { BodyModel.warned.add(key); console.warn(`characters: unknown body modifier ${key}`); } continue; }
       const name = v < 0 ? pair[0] : pair[1];
       if (name) this.applyLocal(pos, name, Math.abs(v));
     }
