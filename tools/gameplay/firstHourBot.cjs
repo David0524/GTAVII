@@ -473,6 +473,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // a door by its interior id: walk to it, the use key, then straight through until inside (up to 12 s)
   // line up square to a door before walking in (fh17: the bot came along the facade and pushed diagonally into the
   // jamb: door open, no leaf collider, rays toward the door hit the city's brick at 0 m). Door yaw gives the normal.
+  // hold a key for `gs` GAME seconds (fh22: fps fell to 0.7 by the sleep step, and a 2.6 s wall hold was under 2 s of
+  // walking), wall-capped; stops early when `until()` resolves true. Returns game seconds held.
+  const holdGame = async (key, gs, until = null, wallCapS = Math.max(20, gs * 8)) => {
+    const g0 = await gameT(), w0 = Date.now(); await p.keyboard.down(key);
+    try { while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) { await sleep(250); if (until && await until()) break; } }
+    finally { await p.keyboard.up(key); }
+    return +((await gameT()) - g0).toFixed(1);
+  };
   const squareUp = async (ref) => {
     const d = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return { x: d.x, z: d.z, yaw: d.yaw ?? 0, px: P.x, pz: P.z }; return null; }, ref);
     if (!d) return 'no door';
@@ -481,7 +489,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const r = await goTo(out, 0.5, 60, null);
     const [x, z] = await pos(); const err = wrap(Math.atan2(inn[0] - x, inn[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
     await useContext(/door/).catch(() => {});
-    await p.keyboard.down('w'); await sleep(2600); await p.keyboard.up('w');
+    const insideNow = () => ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); });
+    await holdGame('w', 3, insideNow);
     return `squared up ${r.ok ? '' : `(${r.d?.toFixed(1)} m off the line) `}and walked in along the door's normal`;
   };
   const walkInThrough = async (ref) => {
@@ -492,7 +501,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     if (!(await ev(() => { const T = window.__T74, P = T.player.pos; try { return !!T.interiors?.inside?.(P.x, P.y + 1, P.z); } catch { return false; } }))) await squareUp(ref);
     const inside = () => ev(() => { const T = window.__T74, P = T.player.pos; return !!T.interiors?.inside?.(P.x, P.y, P.z); });
     let ok = await inside();
-    if (!ok) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await p.keyboard.down('w'); for (let k = 0; k < 24 && !ok; k++) { await sleep(500); ok = await inside(); } await p.keyboard.up('w'); }
+    if (!ok) { const [x, z] = await pos(); const err = wrap(Math.atan2(door[0] - x, door[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K); await holdGame('w', 8, inside); ok = await inside(); }
     return `${r.ok ? 'reached the door' : `${r.d?.toFixed(0)} m short`}, ${ok ? 'inside' : 'not inside'}`;
   };
   const sleepToNextWindow = async () => {
