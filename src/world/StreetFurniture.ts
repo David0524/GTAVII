@@ -164,8 +164,8 @@ export class StreetFurniture {
     const out: { x: number; z: number; r: number }[] = [];
     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
-    // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): three circles along each
-    for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.55, 0, 1.55]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
+    // the 23rd St BMT entrances (exteriors SLICE_SUBWAYS, 1.7 × 4.6 m railed wells): five circles r 1.0 along each, every corner of the rect inside one (sim saw corner clips with three)
+    for (const [x, z, yaw] of SLICE_SUBWAYS) for (const d of [-1.84, -0.92, 0, 0.92, 1.84]) out.push({ x: x + Math.sin(yaw) * d, z: z + Math.cos(yaw) * d, r: 1.0 });
     return out;
   }
 
