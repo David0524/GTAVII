@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  positionLocal, attribute, uniform, vec3, vec4, float, sin, texture, uv, mix, dot, max, pow, normalize,
+  positionLocal, attribute, uniform, vec3, vec4, float, sin, cos, texture, uv, mix, dot, max, pow, normalize,
   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
@@ -123,10 +123,18 @@ export class TreeKit {
   private makeMaterials(sp: Species) {
     const U = vegUniforms;
     // per-tree phase and tint come from the instanced iVar attribute (stable across re-sorts; instanceIndex is not)
-    const iVar = attribute('iVar', 'vec2');
+    const iVar = attribute('iVar', 'vec3');
     const ph = iVar.x;
     const wa = attribute('windA', 'vec4'), wb = attribute('windB', 'vec4');
-    const p = positionLocal;
+    // three applies the instance matrix before positionNode, so positionLocal is already in instanced space here: all
+    // tree-space maths reads the raw attributes, and the resulting offset is turned and scaled by iXf (yaw, s, sw)
+    const p = attribute('position', 'vec3'), nRaw = attribute('normal', 'vec3');
+    const iXf = attribute('iXf', 'vec3');
+    const toInstance = (o: THREE.Node) => {
+      const v = (o as ReturnType<typeof vec3>).mul(vec3(iXf.z, iXf.y, iXf.z));
+      const c = cos(iXf.x), sn = sin(iXf.x);
+      return vec3(v.x.mul(c).add(v.z.mul(sn)), v.y, v.x.negate().mul(sn).add(v.z.mul(c)));
+    };
     const H = float(sp.H);
     const gust = sin(U.time.mul(0.31).add(ph)).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
     const windOffset = (leaf: boolean) => {
@@ -142,9 +150,9 @@ export class TreeKit {
       let off: THREE.Node = vec3(bend.add(limb.mul(0.8)).add(twig), limb.mul(0.25).add(twig.mul(0.4)), bend.mul(0.35).add(limb.mul(0.6)).sub(twig.mul(0.5)));
       if (leaf) {
         const flutter = sin(U.time.mul(9.5).add(wb.w.mul(5)).add(p.x.mul(2.3)).add(p.z.mul(1.7))).mul(U.wind).mul(gust.add(0.2)).mul(0.035);
-        off = (off as ReturnType<typeof vec3>).add(normalLocal.mul(flutter));
+        off = (off as ReturnType<typeof vec3>).add(nRaw.mul(flutter));
       }
-      return p.add(off as ReturnType<typeof vec3>);
+      return off as ReturnType<typeof vec3>;
     };
     const tint = iVar.y;
 
@@ -163,7 +171,9 @@ export class TreeKit {
     }
     bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
-    bark.positionNode = windOffset(false);
+    // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
+    const girth = mix(iVar.z, float(1), smoothstep(0, sp.crownBase * sp.H * 1.2, p.y)).sub(1);
+    bark.positionNode = positionLocal.add(toInstance(windOffset(false).add(vec3(p.x.mul(girth), 0, p.z.mul(girth)))));
 
     // ---- leaves
     // Lambert: diffuse only. GGX on bent-normal cards gives a white Fresnel sheen at grazing back-lit angles (all
@@ -199,7 +209,7 @@ export class TreeKit {
     const L = normalize(U.sunDir);
     const back = pow(max(dot(V, L), 0), 3.0).mul(0.55).add(0.06);
     leaf.emissiveNode = albedo.mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
-    leaf.positionNode = windOffset(true);
+    leaf.positionNode = positionLocal.add(toInstance(windOffset(true)));
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
     if (dbg === 'nonormal') leaf.normalNode = null;

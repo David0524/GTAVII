@@ -27,8 +27,8 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
   low: { lod0: 0, lod1: 40, far: 700, shadowLod1: false },
 };
 
-interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number }
-interface Bucket { variant: number; lod: LodName; bark: THREE.InstancedMesh; leaves: THREE.InstancedMesh; n: number; iVar: THREE.InstancedBufferAttribute }
+interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number }
+interface Bucket { variant: number; lod: LodName; bark: THREE.InstancedMesh; leaves: THREE.InstancedMesh; n: number; iVar: THREE.InstancedBufferAttribute; iXf: THREE.InstancedBufferAttribute }
 
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
@@ -62,6 +62,7 @@ export class TreeField {
   async load(_dataBase?: string, renderer?: THREE.Renderer) {
     // vegetation assets live at <BASE_URL>vegetation/ whatever data folder the caller loads parks.json from
     await this.kit.loadSkeletons(import.meta.env.BASE_URL);
+    await this.thinPark(_dataBase ?? `${import.meta.env.BASE_URL}data/`);
     if (renderer) return this.finish(renderer);
     const probe = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3)), new THREE.MeshBasicNodeMaterial({ colorWrite: false, depthWrite: false }));
     probe.frustumCulled = false; probe.name = 'vegetation:renderer-probe';
@@ -73,21 +74,51 @@ export class TreeField {
     });
     this.root.add(probe);
   }
+  /**
+   * 1970s park plan: planes and elms line the walks, the lawns between are open. The pipeline scatters park trees on a
+   * jittered grid, so keep most trees within ~10 m of a walk (benches and lamps in parks.json stand on the walks) and
+   * only a few out on the lawns. Street trees are untouched.
+   */
+  private async thinPark(dataBase: string) {
+    const pts: number[][] = await fetch(`${dataBase}parks.json`).then((r) => r.json()).then((d) => [...(d.benches ?? []), ...(d.lamps ?? [])]).catch(() => []);
+    if (!pts.length) return;
+    const G = 20, grid = new Map<string, number[][]>();
+    for (const q of pts) { const k = `${Math.floor(q[0] / G)},${Math.floor(q[1] / G)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(q); }
+    const near = (x: number, z: number) => {
+      let best = Infinity; const gx = Math.floor(x / G), gz = Math.floor(z / G);
+      for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) for (const q of grid.get(`${i},${j}`) ?? []) best = Math.min(best, Math.hypot(q[0] - x, q[1] - z));
+      return best;
+    };
+    this.trees = this.trees.filter(([x, z, h]) => {
+      if (h < 13) return true; // street tree
+      const d = near(x, z), keep = d < 10 ? 0.92 : d < 16 ? 0.55 : 0.22;
+      return hash1(x * 19, z * 23) < keep;
+    });
+  }
+
   /** resolves once textures and buckets exist (immediately after load() when a renderer was passed) */
   ready: Promise<void> = Promise.resolve();
 
   private async finish(renderer: THREE.Renderer) {
+    const heap = (tag: string) => { const w = window as unknown as { gc?: () => void; __vegHeap?: Record<string, number> }; if (!w.gc || !location.search.includes('vegheap=1')) return; w.gc(); (w.__vegHeap ??= {})[tag] = Math.round(((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1048576); };
+    heap('0-skeletons');
     await this.kit.loadTextures((path) => loadTexture(renderer, path, { quality: this.quality.name }));
+    heap('1-textures');
     const count = new Map<string, number>();
     for (const [x, z, h, r, kind] of this.trees) {
       const sp = speciesByKind(kind), vs = this.kit.variantsOf(sp.kind);
       const variant = vs[Math.floor(hash1(x * 3, z) * vs.length) % vs.length];
-      const s = h / sp.H;
+      const park = h >= 13, a = hash1(x * 29, z * 31);
+      // park: 10% veterans (1890s plantings), 25% young fill (postwar replacements), the rest mature
+      const age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
+      const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
-      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5));
+      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1);
+      // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
+      const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
       const impVariant = vs[vs.indexOf(variant) % Math.min(2, vs.length)];
-      this.inst.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17) });
+      this.inst.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
       count.set(`${variant}`, (count.get(`${variant}`) ?? 0) + 1);
     }
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
@@ -95,25 +126,28 @@ export class TreeField {
       const variant = Number(vk), kind = this.kit.variants[variant].kind, mats = this.kit.materials(kind);
       for (const lod of lods) {
         const g = this.kit.geometry(variant, lod);
-        const iVar = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); iVar.setUsage(THREE.DynamicDrawUsage);
-        g.bark.setAttribute('iVar', iVar); g.leaves.setAttribute('iVar', iVar);
+        const iVar = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iVar.setUsage(THREE.DynamicDrawUsage);
+        const iXf = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iXf.setUsage(THREE.DynamicDrawUsage);
+        g.bark.setAttribute('iVar', iVar); g.leaves.setAttribute('iVar', iVar); g.bark.setAttribute('iXf', iXf); g.leaves.setAttribute('iXf', iXf);
         const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, mats.leaf, n);
         for (const im of [bark, leaves]) {
           im.count = 0; im.frustumCulled = false; im.receiveShadow = true;
           im.castShadow = lod === 'lod0' || this.lod.shadowLod1;
           im.name = `tree:${SPECIES[kind].key}:${variant}:${lod}`;
         }
-        const b: Bucket = { variant, lod, bark, leaves, n: 0, iVar };
+        const b: Bucket = { variant, lod, bark, leaves, n: 0, iVar, iXf };
         this.buckets.push(b); this.bucketOf.set(`${variant}:${lod}`, b);
         this.root.add(bark, leaves);
       }
     }
+    heap('2-buckets');
     const impVariants = [...new Set(this.inst.map((i) => i.impVariant))];
     this.impostors = new Impostors(this.kit, this.quality.name, this.inst.length);
     this.impostors.bake(renderer, impVariants);
     // heap: skeletons are no longer needed; on Low the full meshes existed only for the bake
     this.kit.releaseSkeletons(); this.kit.releaseBakeMaterials();
     if (this.lod.lod0 <= 0) this.kit.disposeLod('lod0');
+    heap('3-baked');
     this.root.add(this.impostors.mesh);
     // ground under the trees (wear, pits); textures are small and optional: trees stand without them
     if (new URLSearchParams(location.search).get('vegground') !== '0') {
@@ -122,6 +156,7 @@ export class TreeField {
         .then(([wear, dirt]) => { this.ground = new TreeGround(this.trees); this.ground.build({ wear, dirt }); this.root.add(this.ground.root); })
         .catch((e) => console.warn('[vegetation] ground textures', e));
     }
+    heap('4-ground');
     this.t = 0;
   }
 
@@ -140,11 +175,11 @@ export class TreeField {
       const b = this.bucketOf.get(`${it.variant}:${lod}`); if (!b) continue;
       this.e.set(Math.cos(it.leanDir) * it.lean, it.yaw, Math.sin(it.leanDir) * it.lean, 'YXZ');
       this.m.compose(this.p.set(it.x, it.y - 0.05 * it.s, it.z), this.q.setFromEuler(this.e), this.s.set(it.sw, it.s, it.sw));
-      b.bark.setMatrixAt(b.n, this.m); b.leaves.setMatrixAt(b.n, this.m); b.iVar.setXY(b.n, it.phase, it.tint); b.n++;
+      b.bark.setMatrixAt(b.n, this.m); b.leaves.setMatrixAt(b.n, this.m); b.iVar.setXYZ(b.n, it.phase, it.tint, it.thick); b.iXf.setXYZ(b.n, it.yaw, it.s, it.sw); b.n++;
     }
     imp?.end();
     for (const b of this.buckets) {
-      b.iVar.needsUpdate = true;
+      b.iVar.needsUpdate = true; b.iXf.needsUpdate = true;
       for (const im of [b.bark, b.leaves]) { im.count = b.n; im.visible = b.n > 0; im.instanceMatrix.needsUpdate = true; }
     }
   }

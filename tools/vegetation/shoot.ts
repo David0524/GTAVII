@@ -39,13 +39,20 @@ try {
     await page.waitForTimeout(wait);
     // settle the heap before reading it (usedJSHeapSize without a GC swings by tens of MB)
     await page.evaluate(async () => { for (let i = 0; i < 3; i++) { (window as any).gc?.(); await new Promise((r) => setTimeout(r, 300)); } });
-    const stats = await page.evaluate(() => {
+    // precise heap via CDP (performance.memory is bucketed in Chromium): collect garbage, then read V8's used size
+    const cdp = await page.context().newCDPSession(page);
+    for (let i = 0; i < 2; i++) await cdp.send('HeapProfiler.collectGarbage');
+    const hu = (await cdp.send('Runtime.getHeapUsage')) as { usedSize: number; embedderHeapUsedSize?: number; backingStorageSize?: number };
+    const heapUsed = hu.usedSize; // V8 heap; ArrayBuffer backing stores (geometry, textures in flight) are reported apart
+    const backingMB = +(((hu.backingStorageSize ?? 0) + (hu.embedderHeapUsedSize ?? 0)) / 1048576).toFixed(1);
+    const stats0 = await page.evaluate(() => {
       const w = window as any;
       if (!w.__T74) return w.__veg.stats;
       let f: any = null; w.__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; });
       const i = w.__T74.renderer.info.render, s = w.__T74.frames.summary();
-      return { veg: f?.stats ?? 'blob fallback', drawCalls: i.drawCalls, triangles: i.triangles, avgMs: +s.avg.toFixed(1), heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576) };
+      return { vegHeap: w.__vegHeap, veg: f?.stats ?? 'blob fallback', drawCalls: i.drawCalls, triangles: i.triangles, avgMs: +s.avg.toFixed(1), heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576) };
     });
+    const stats = typeof stats0 === 'object' && stats0 ? { ...stats0, heapMB: +(heapUsed / 1048576).toFixed(1), backingMB, liveMB: +(heapUsed / 1048576 + backingMB).toFixed(1) } : stats0;
     await page.screenshot({ path: path.join(outDir, `${name}.jpg`), type: 'jpeg', quality: 88 });
     console.log(name, `${((Date.now() - t0) / 1000).toFixed(0)}s`, JSON.stringify(stats));
     if (logs.length) console.log('  console:', logs.slice(0, 5).join(' | ').slice(0, 600));

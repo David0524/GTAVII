@@ -42,7 +42,7 @@ export interface Species {
 
 export const SPECIES: Species[] = [
   {
-    kind: 0, key: 'plane', H: 21, crownBase: 0.27, crownWidth: 0.5, envelope: 'plane', trunkR: 0.5, pipe: 2.25,
+    kind: 0, key: 'plane', H: 21, crownBase: 0.34, crownWidth: 0.5, envelope: 'plane', trunkR: 0.5, pipe: 2.25,
     clumps: 26, clumpR: 3.2, attractors: 2600, influence: 3.6, kill: 1.05, step: 0.55, tropism: 0.05, tropismGrad: 0, droop: 0.1, leaders: 3, leaderSteps: 3,
     card: 1.4, cardsPerNode: 2.6, leafR: 0.05, cardAspect: 1, barkU: 0.9, barkV: 0.6, leafTint: [0.09, 0.13, 0.04],
   },
