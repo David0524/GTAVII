@@ -302,7 +302,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
   // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day
   k.col = [1.0, 0.85, 0.6]; k.grime = 1;
-  for (const [zz, yy] of [[(z1 + zL) / 2, -1.3 + 1.9], [(zL + z0) / 2, yB + 2.0]] as const) k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.06, 0], [0.07, 0.05], [0.05, 0.1], [0.0, 0.12]], lod === 2 ? 6 : 10, [true, false]);
+  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.06, 0], [0.07, 0.05], [0.05, 0.1], [0.0, 0.12]], lod === 2 ? 6 : 10, [true, false]);
   k.col = [0.62, 0.6, 0.52];
   void zL;
   // until engine's sidewalk cut is in (setSubwayCut(true)), a dark plate stands in for the opening at ground level
