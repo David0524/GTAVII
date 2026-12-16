@@ -390,6 +390,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const failsFile = path.join(OUT, 'fails.jsonl'); try { fs.writeFileSync(failsFile, ''); } catch {}
   const drainFails = async () => { const L = await ev(() => { const x = window.__fails ?? []; window.__fails = []; return x; }); if (Array.isArray(L) && L.length) { for (const f of L) log(`MISSION FAIL ${f.mission} at ${f.objective}: ${f.reason} (hp ${f.hp}, police ${f.phase})`); try { fs.appendFileSync(failsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
   const drainEnds = async () => { const L = await ev((n) => (Array.isArray(window.__T74?.lines) ? window.__T74.lines.slice(n) : []), endsSeen); if (Array.isArray(L) && L.length) { endsSeen += L.length; try { fs.appendFileSync(endsFile, L.map((x) => JSON.stringify(x)).join('\n') + '\n'); } catch {} } };
+  let hangProbed = false;
   const diag = []; let lastRaf = 0, lastLong = 0, lastLongMs = 0;
   const diagFile = path.join(OUT, 'diag.jsonl');
   const sampleDiag = async () => {
@@ -400,6 +401,21 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
     ]);
     const row = { t, rss, ...d };
+    // a hung page (dr5-dr7: no answer while RSS climbs ~100 MB/s): pause it over CDP once and keep the JS call stack.
+    // The inspector interrupts a running JS loop; a native loop shows as no pause in 10 s.
+    if (d.err && /no answer/.test(d.err) && !hangProbed) { hangProbed = true;
+      const out = { t, rss, paused: false };
+      try { const cdp = await p.context().newCDPSession(p);
+        const got = new Promise((res) => cdp.on('Debugger.paused', (e) => res(e)));
+        await Promise.race([cdp.send('Debugger.enable'), sleep(10000)]); await Promise.race([cdp.send('Debugger.pause'), sleep(10000)]);
+        const e = await Promise.race([got, sleep(10000).then(() => null)]);
+        if (e) { out.paused = true; out.reason = e.reason; out.frames = e.callFrames.slice(0, 40).map((f) => ({ fn: f.functionName || '(anon)', url: (f.url || '').split('/').pop(), line: f.location.lineNumber + 1, col: f.location.columnNumber + 1 }));
+          try { const sc = await cdp.send('Debugger.getScriptSource', { scriptId: e.callFrames[0].location.scriptId }); const L = sc.scriptSource.split('\n')[e.callFrames[0].location.lineNumber] ?? ''; const c = e.callFrames[0].location.columnNumber; out.source0 = L.slice(Math.max(0, c - 300), c + 300); } catch {}
+          await cdp.send('Debugger.resume').catch(() => {}); }
+      } catch (err) { out.err = String(err); }
+      try { fs.writeFileSync(path.join(OUT, 'hang_stack.json'), JSON.stringify(out, null, 1)); } catch {}
+      log(`  (hang probe: ${out.paused ? `paused in ${out.frames?.slice(0, 4).map((f) => `${f.fn}@${f.url}:${f.line}`).join(' < ')}` : `no pause (${out.err ?? 'native or blocked'})`})`);
+    }
     if (d.raf != null) { row.fps = +((d.raf - lastRaf) / 60).toFixed(1); row.longN = d.long - lastLong; row.longSumMs = Math.round(d.longMs - lastLongMs); lastRaf = d.raf; lastLong = d.long; lastLongMs = d.longMs; }
     diag.push(row); try { fs.appendFileSync(diagFile, JSON.stringify(row) + '\n'); } catch {}
   };
