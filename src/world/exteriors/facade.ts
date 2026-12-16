@@ -458,6 +458,11 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       for (const h of mainHoles) {
         k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
         if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
+        else if (LOD < 2) {
+          // terracotta shafts: no applied surround, but every window keeps a projecting sill (a light top catching the sky
+          // over a dark drip shadow) so the window reads as a hole at 100 m+, not a flat stripe
+          k.box(f.trim ?? WM, h.s0 - 0.06, h.s1 + 0.06, h.y0 - 0.1, h.y0, 0, 0.09, ['back'], 1.0, 0.35);
+        }
         holes++;
       }
       for (const b of orielBays) {

@@ -49,10 +49,12 @@ export function buildRoadDressing(streets: Street[], hf: HeightFn, bbox: [number
       // gutters both sides: uv.y 0 at the kerb → 1 out in the lane
       ribbon('roadgrime', ax, az, tx, tz, 0, L, half - 0.02, half - 0.75, [0.9, 0, 0], [0, 1]);
       ribbon('roadgrime', ax, az, tx, tz, 0, L, -half + 0.02, -half + 0.75, [0.9, 0, 0], [0, 1]);
-      // cold patches: ~1 per 9 m of street
-      for (let s = rand() * 6; s < L - 2; s += 4 + rand() * 10) {
-        const len = 1.2 + rand() * 3.2, wd = 0.8 + rand() * 1.8, o = (rand() * 2 - 1) * (half - 1.2 - wd / 2);
-        const tone = rand() < 0.55 ? [0.6, 0.2 + rand() * 0.6, 0] : [1.35, 0.2 + rand() * 0.6, 0]; // r = brightness factor vs road, g = seed
+      // cold patches: fewer, clustered in the wheel paths (lane centre ± 0.9 m), sizes from pothole fills to long repairs
+      for (let s = rand() * 12; s < L - 2; s += 7 + rand() * 22) {
+        const len = 0.5 + Math.pow(rand(), 2) * 4.5, wd = 0.4 + Math.pow(rand(), 1.5) * 1.6;
+        const lane = (rand() < 0.5 ? -1 : 1) * half / 2, wheel = (rand() < 0.5 ? -1 : 1) * 0.9;
+        const o = Math.max(-half + 0.8 + wd / 2, Math.min(half - 0.8 - wd / 2, lane + wheel + (rand() - 0.5) * 0.6));
+        const tone = rand() < 0.6 ? [0.55 + rand() * 0.25, rand(), 0] : [1.05 + rand() * 0.3, rand(), 0]; // r = brightness vs road (fresh dark / old grey), g = seed
         ribbon('roadpatch', ax, az, tx, tz, s, Math.min(L, s + len), o - wd / 2, o + wd / 2, tone as [number, number, number]);
       }
       // a utility trench now and then, along the lane
@@ -81,7 +83,7 @@ export function buildRoadDressing(streets: Street[], hf: HeightFn, bbox: [number
       // Broadway: the paved-over streetcar tracks (two tracks, rails 1.435 m apart, track centres ±1.6 m)
       if (st.n === 'Broadway') for (const tc of [-1.6, 1.6]) for (const rail of [-0.72, 0.72]) {
         const o = tc + rail;
-        for (let s = 0; s < L; ) { const len = 3 + rand() * 9; if (rand() < 0.8) ribbon('roadpatch', ax, az, tx, tz, s, Math.min(L, s + len), o - 0.13, o + 0.13, [1.45, rand(), 1]); s += len + rand() * 2; }
+        for (let s = 0; s < L; ) { const len = 1.5 + rand() * 6; if (rand() < 0.55) ribbon('roadpatch', ax, az, tx, tz, s, Math.min(L, s + len), o - 0.08 - rand() * 0.06, o + 0.08 + rand() * 0.06, [1.12 + rand() * 0.12, rand(), 1]); s += len + 0.5 + rand() * 5; }
       }
     }
   }
