@@ -42,13 +42,39 @@ Madison Square interior view, 15:00 (`cam=40,1.7,-160,30,6`):
 | High | 31 | 1.04 M | 32 / 96 / 536 | 17.7 MB | 69 MB | 552–888 (291) | 853 MB (670) |
 | Low | 13 | 101 k | 0 / 26 / 243 | 8.9 MB | 13 MB | 247 (237) | 415 MB (368) |
 
+### Board matrix (`tools/vegetation/boards.sh`, 2026-12-16; boards `docs/vegetation/madison_tiers_{1500,2015}.jpg`)
+Vegetation numbers are from `TreeField.stats` (main pass; shadow passes add the same buckets per cascade). The scene
+totals are the whole frame and vary by ±300 draws between runs with the same view (sim and pedestrians), so compare
+the vegetation columns. Heap is measured after a forced GC.
+```
+ultra_close_1500   veg draws  35 tris  1414482 lod0  74 lod1  58 imp 627 | scene draws 1055 heap 954
+ultra_close_2015   veg draws  35 tris  1414482 lod0  74 lod1  58 imp 627 | scene draws 552 heap 1020
+ultra_mid_1500     veg draws  33 tris  1523380 lod0  83 lod1  48 imp 628 | scene draws 573 heap 954
+ultra_mid_2015     veg draws  33 tris  1523380 lod0  83 lod1  48 imp 628 | scene draws 644 heap 1020
+ultra_far_1500     veg draws  13 tris    26666 lod0   0 lod1   9 imp 817 | scene draws 514 heap 853
+ultra_far_2015     veg draws  13 tris    26666 lod0   0 lod1   9 imp 817 | scene draws 1086 heap 853
+high_close_1500    veg draws  31 tris   787172 lod0  26 lod1  98 imp 547 | scene draws 444 heap 756
+high_close_2015    veg draws  31 tris   787172 lod0  26 lod1  98 imp 547 | scene draws 514 heap 756
+high_mid_1500      veg draws  31 tris   888728 lod0  32 lod1  96 imp 536 | scene draws 513 heap 756
+high_mid_2015      veg draws  31 tris   888728 lod0  32 lod1  96 imp 536 | scene draws 580 heap 756
+high_far_1500      veg draws  13 tris    26486 lod0   0 lod1   9 imp 727 | scene draws 755 heap 670
+high_far_2015      veg draws  13 tris    26486 lod0   0 lod1   9 imp 727 | scene draws 536 heap 712
+low_close_1500     veg draws  13 tris    84300 lod0   0 lod1  22 imp 245 | scene draws 203 heap 326
+low_close_2015     veg draws  13 tris    84300 lod0   0 lod1  22 imp 245 | scene draws 243 heap 347
+low_mid_1500       veg draws  13 tris   100984 lod0   0 lod1  26 imp 243 | scene draws 247 heap 307
+low_mid_2015       veg draws  13 tris   100984 lod0   0 lod1  26 imp 243 | scene draws 287 heap 307
+low_far_1500       veg draws   5 tris      484 lod0   0 lod1   0 imp 242 | scene draws 292 heap 326
+low_far_2015       veg draws   5 tris      484 lod0   0 lod1   0 imp 242 | scene draws 336 heap 326
+```
+Since the V1 board: Low heap is down from +47 MB to +17 MB over the blobs (307 vs 290 MB, mid view). The plane
+LOD0 bark dropped from 13.8k to 9.4k tris.
+
 ## Honest limits and open items
-- **Low heap is +47 MB over the blobs.** This breaks the "no regression" rule. The causes are unpacked skeleton
-  objects, the LOD0 meshes kept after the impostor bake, and CPU copies of the attribute arrays. Next fix: free
-  all three on Low.
-- **High is about 1 M vegetation tris,** and shadow passes multiply the draws (the scene total varies 552–888
-  between runs; this is still under investigation). Planned: trim the LOD0 bark (twigs below 1.5 cm) and use
-  impostor shadows.
+- **Low heap is still +17 MB over the blobs** (307 vs 290 MB; the stated live budget is ~300 MB, the gate 600). What
+  remains is mostly 12 node materials (compiled programs) and the CPU copies of the LOD1 meshes. Next: one leaf and one bark
+  material across species, through a texture array.
+- **Ultra is 1.4–1.5 M vegetation tris and High 0.8–0.9 M** at the park. LOD1 casts shadows on High and Ultra. Next:
+  a cheaper shadow proxy (LOD1 or impostor cards) for the shadow pass.
 - Impostors are horizontal views only (no top views). Looking down from a high roof will show it.
 - The pin oak uses a white-oak leaf scan, so its lobes are rounder than the pin oak's bristle-tipped lobes.
   The honey locust uses a pinnate sprig scan, not real locust leaflets.
