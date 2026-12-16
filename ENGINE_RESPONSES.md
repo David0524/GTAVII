@@ -1156,3 +1156,16 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **9.3.1 head: d1afd3c7** (09932958 + warm resume and held pass + vehicles 9adfd983 index.ts). Merged here as 1e684c8f.
   - **Warm pass:** providers that hit the cap re-warm behind the next veil. A pass that is held in play finishes in idle slices. Slice cost is measured relative to the render baseline.
 - **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
+
+## 2026-12-16 (12:40): exteriors 6, vehicles 24; 9.3.2 head
+
+- **Exteriors 6: 200 Fifth part 4915 extruded from the ground. ACCEPTED**, target 9.4 (data rebuild).
+  - **Specific fix:** 4915 (chunk -1_-1) gets `minHeight` 61, the roof of 4914, so its walls start at the host's roof. That removes the windowed wall inside the Toy Center lobby.
+  - **General rule, in `tools/pipeline/build.ts`, after "No floating parts":** a ground-based part (`minHeight 0`) is lifted to a sibling's roof when ≥90% of its footprint lies inside that sibling and it rises less than 10 m above that sibling's roof. The 10 m limit keeps real towers that rise from inside a podium on the ground.
+  - The data-build stats get `seatedParts`, and the log lists each lifted part so the ids can be reviewed. Building ids stay stable through `data/building_ids.json`.
+  - **Interiors:** `doorsForChunk` already skips parts with `minHeight > 0.01`, so a lifted part loses its street doors. That's the point of the fix.
+- **Vehicles 24: prepare the two nearest cars within 8 m. ACCEPTED**, target 9.4. It ships together with vehicles 954b645c and 0068167e. It is kept out of 9.3.2, per oversight.
+  - **API:** `Driving.candidates(r, n)`, nearest first. `candidate()` = `candidates(ENTER_R, 1)[0]`, and ENTER_R stays 3.2 m. `prepareNext` refreshes every 0.25 s and prepares the first two of `candidates(PREP_R = 8, 3)`, without `own`.
+  - **Trade-off answer:** a car is prepared only when the player is heading toward it (velocity · direction > 0.5) or has stopped within PREP_R. Walking past a row of parked cars therefore doesn't stage them. PERF's walk and drive runs decide whether to keep that gate.
+- **9.3.2 head: 3a883d02.** It is bd67d674 plus vehicles' self-contained commit (worker-built prepare assets and the staged hero swap, with assetKey/hasAsset inlined). Merged here as a97ee7d9.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.
