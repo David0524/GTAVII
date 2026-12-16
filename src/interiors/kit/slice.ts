@@ -149,7 +149,7 @@ export function tinRobot(k: Kit, x: number, y: number, z: number, yaw: number, c
 /** A tin friction sedan (1960s, lithographed and glossy): a lofted body (bumper, hood, glasshouse, roof, trunk), a dark
  *  glass band, chrome bumpers and trim, whitewall wheels with hubcaps. */
 export function tinCar(k: Kit, x: number, y: number, z: number, yaw: number, col: string) {
-  const f: Frame = { x, z, yaw }, m = tint(M.chrome, col), ch = tint(M.chrome, '#d8d8d0');
+  const f: Frame = { x, z, yaw }, m = { ...tint(M.chrome, col), wear: 0.45 } as Mat, ch = tint(M.chrome, '#d8d8d0');   // worn tin: the paint rubbed at the high points
   // stations along the car: [x, body top, half width]
   const ST: [number, number, number][] = [[-0.115, 0.032, 0.03], [-0.108, 0.044, 0.038], [-0.07, 0.048, 0.042], [-0.035, 0.05, 0.043], [0.04, 0.05, 0.043], [0.085, 0.047, 0.042], [0.11, 0.04, 0.038], [0.116, 0.03, 0.03]];
   const ring = (lx: number, top: number, hw: number, bot: number): V3[] => { const pts: V3[] = []; const n = k.low ? 6 : 10; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, yy = (top + bot) / 2 + Math.sin(a) * (top - bot) / 2, cs = Math.cos(a); pts.push(W(f, lx, y + yy, Math.sign(cs) * Math.pow(Math.abs(cs), 0.4) * hw)); } return pts; };
@@ -160,6 +160,12 @@ export function tinCar(k: Kit, x: number, y: number, z: number, yaw: number, col
   roundBox(k, f, 0.003, y + 0.074, y + 0.08, 0, 0.03, 0.035, 0.008, m, k.low ? 1 : 3);   // the roof
   for (const ex of [-0.118, 0.118]) k.tube(W(f, ex, y + 0.024, -0.034), W(f, ex, y + 0.024, 0.034), 0.006, ch, 6);   // bumpers
   if (!k.low) for (const sz of [-1, 1]) k.tube(W(f, -0.1, y + 0.034, sz * 0.0425), W(f, 0.1, y + 0.034, sz * 0.0425), 0.0018, ch, 4);   // side trim
+  if (!k.low) {
+    // tin lithograph: a cream coachline under the windows and a darker sill band, headlamps and tail lamps, a grille
+    for (const sz of [-1, 1]) { k.tube(W(f, -0.095, y + 0.043, sz * 0.0435), W(f, 0.095, y + 0.043, sz * 0.0435), 0.0014, tint(M.paper, '#f0e4c0'), 4); k.tube(W(f, -0.105, y + 0.021, sz * 0.041), W(f, 0.105, y + 0.021, sz * 0.041), 0.0035, tint(M.chrome, '#2a2622'), 4); }
+    for (const sz of [-0.022, 0.022]) { k.tube(W(f, 0.114, y + 0.032, sz), W(f, 0.119, y + 0.032, sz), 0.0055, tint(M.bulb, '#fff4d0', { e: 0.15 }), 8); k.tube(W(f, -0.119, y + 0.03, sz), W(f, -0.114, y + 0.03, sz), 0.004, tint(M.paintRed, '#c01a14'), 6); }
+    for (let q = -2; q <= 2; q++) k.tube(W(f, 0.1185, y + 0.022, q * 0.006), W(f, 0.1185, y + 0.03, q * 0.006), 0.0012, ch, 4);   // grille bars
+  }
   for (const [lx, lz] of [[-0.072, -0.04], [0.07, -0.04], [-0.072, 0.04], [0.07, 0.04]]) {
     const out = Math.sign(lz) * 0.008;
     k.tube(W(f, lx, y + 0.017, lz - out), W(f, lx, y + 0.017, lz + out), 0.017, M.black, k.low ? 6 : 12);
@@ -177,7 +183,19 @@ export function toyBox(k: Kit, f: Frame, w: number, h: number, d: number, col: s
 export function spinTop(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.002, 0.03, tint(M.wood, '#6a4428'), 8, { r1: 0.035 }); k.cyl(x, y + 0.03, z, 0.035, 0.012, tint(M.paintRed, col), 10, { r1: 0.02 }); k.cyl(x, y + 0.042, z, 0.006, 0.03, tint(M.wood, '#6a4428'), 6); }
 export function yoyo(k: Kit, x: number, y: number, z: number, col: string) { k.tube([x - 0.012, y + 0.028, z], [x + 0.012, y + 0.028, z], 0.028, tint(M.paintRed, col), 10); }
 export function toySoldier(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.01, 0.004, tint(M.paintDarkGreen, '#2a3a2a'), 6); k.cyl(x, y + 0.004, z, 0.007, 0.035, tint(M.paintRed, col), 6); k.cyl(x, y + 0.039, z, 0.006, 0.01, tint(M.paper, '#e0c0a0'), 6); k.cyl(x, y + 0.049, z, 0.007, 0.012, tint(M.black, '#121212'), 6); }
-export function alphaBlock(k: Kit, x: number, y: number, z: number, col: string) { k.box(x - 0.02, y, z - 0.02, x + 0.02, y + 0.04, z + 0.02, tint(M.paper, '#efe2c0'), { occlude: false }); k.box(x - 0.014, y + 0.008, z - 0.0205, x + 0.014, y + 0.032, z - 0.02, tint(M.paintRed, col), { occlude: false }); }
+/** An alphabet block (oversight: "low-poly primitives"): a bevelled, worn maple cube with a raised painted letter panel
+ *  and a painted border on each of its four sides, the corners rubbed pale. */
+export function alphaBlock(k: Kit, x: number, y: number, z: number, col: string) {
+  const f: Frame = { x, z, yaw: 0 }, wood = { ...tint(M.wood, '#d8c49a'), wear: 0.5 } as Mat, ink = tint(M.paintRed, col);
+  if (k.low) { k.box(x - 0.02, y, z - 0.02, x + 0.02, y + 0.04, z + 0.02, wood, { occlude: false }); return; }
+  roundBox(k, f, 0, y, y + 0.04, 0, 0.02, 0.02, 0.004, wood, 3);
+  for (const [nx, nz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+    const cx = x + nx * 0.0202, cz = z + nz * 0.0202, hx = nz ? 0.013 : 0.0006, hz = nx ? 0.013 : 0.0006;
+    k.box(cx - hx, y + 0.007, cz - hz, cx + hx, y + 0.033, cz + hz, ink, { occlude: false });                                       // the painted border
+    k.box(cx - hx * 0.62 + nx * 0.0006, y + 0.012, cz - hz * 0.62 + nz * 0.0006, cx + hx * 0.62 + nx * 0.0006, y + 0.028, cz + hz * 0.62 + nz * 0.0006, tint(M.paper, '#efe2c0'), { occlude: false });   // the panel
+    k.box(cx - hx * 0.25 + nx * 0.0012, y + 0.015, cz - hz * 0.25 + nz * 0.0012, cx + hx * 0.25 + nx * 0.0012, y + 0.025, cz + hz * 0.25 + nz * 0.0012, ink, { occlude: false });   // the raised letter
+  }
+}
 const TOY_COLS = ['#c03020', '#2a5ab0', '#d8a020', '#2a8a4a', '#d06a20', '#7a3aa0', '#a0a8b0', '#e0e0d0'];
 /** A full showcase assortment (oversight mad_v2: 15-25 period toys on risers, with price cards): three felt risers across
  *  [x0, x0 + len] x [z0, z0 + depth] from floor y; robots and friction cars, boxed sets, tops, yo-yos, soldiers in a
