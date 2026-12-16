@@ -90,7 +90,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const T = window.__T74, g = T.gameplay?.g, cam = T.camera, V = cam.position.constructor;
     const out = { issues: [] };
     const f = T.frames.summary(); out.p50 = +(f.p50 ?? 0).toFixed(0); out.p95 = +(f.p95 ?? 0).toFixed(0); T.frames.reset?.();
-    const B = (o) => { const bb = { min: new V(Infinity, Infinity, Infinity), max: new V(-Infinity, -Infinity, -Infinity) }; o.updateWorldMatrix(true, true); o.traverse((m) => { if (!m.isMesh || !m.visible || !m.geometry) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new V(x, y, z).applyMatrix4(m.matrixWorld); bb.min.min(v); bb.max.max(v); } }); return bb; };
+    const B = (o) => { const bb = { min: new V(Infinity, Infinity, Infinity), max: new V(-Infinity, -Infinity, -Infinity) }; o.updateWorldMatrix(true, true); o.traverse((m) => { if (!m.isMesh || !m.visible || !m.geometry) return; if (!m.geometry.boundingBox) { if (m.geometry.userData?.__vbPacked) return; m.geometry.computeBoundingBox(); } if (!m.geometry.boundingBox || Number.isNaN(m.geometry.boundingBox.min.x)) return; const b = m.geometry.boundingBox; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new V(x, y, z).applyMatrix4(m.matrixWorld); bb.min.min(v); bb.max.max(v); } }); return bb; };
     const ndc = (x, y, z) => new V(x, y, z).project(cam);
     const pp = T.player.pos, inCar = !!T.driving?.driving;
     if (T.screen !== 'play') { out.screen = T.screen; return out; } // the world checks are for play
@@ -249,11 +249,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const goTo = async (target, radius, budgetS, label) => {
     if (await ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle).catch(() => false)) return driveTo(target, Math.max(radius, 6), budgetS);
     const legAt = (await objective())?.leg ?? 0;
-    const until = Date.now() + budgetS * 1000;
+    // the budget is game seconds (fh20: an escort leg 69 m short after 300 s real at ~2 fps); a 4x wall-clock cap still bounds it
+    const until = Date.now() + budgetS * 4000, gStart = await gameT();
     let last = await pos(), lastT = Date.now(), stuck = 0, best = Infinity;
     await lock(); await p.keyboard.down('w');
     try {
-      while (Date.now() < until && Date.now() < deadline) {
+      while (Date.now() < until && Date.now() < deadline && (await gameT()) - gStart < budgetS) {
         const mem = chromeRssMb(); if (mem && mem > RSS_CAP_MB) throw new Error(`MEMORY: browser at ${mem} MB resident (cap ${RSS_CAP_MB})`);
         await handleModals(); await lock();
         const [x, z] = await pos();
@@ -431,7 +432,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (out) { const near = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; let best = null, bd = 40; for (let i = Math.floor(P.x / S) - 1; i <= Math.floor(P.x / S) + 1; i++) for (let j = Math.floor(P.z / S) - 1; j <= Math.floor(P.z / S) + 1; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) { const k = Math.hypot(d.x - P.x, d.z - P.z); if (k < bd && /^interior\./.test(d.id)) { bd = k; best = d.id; } } return best; });
         if (near) { const w = await walkInThrough(near); log(`  (elevator step: outside, in through ${near}: ${w})`); } else log('  (elevator step: outside, no interior door within 40 m)'); } }
     // retrace the way he came from the elevator, if he is on that floor (the corridors defeat a straight line)
-    { const py = await ev(() => window.__T74.player.pos.y); if (floorCrumbs.length > 1 && Math.abs(floorCrumbs[0][2] - py) < 1.5) { for (let i = floorCrumbs.length - 1; i >= 0; i--) await goTo([floorCrumbs[i][0], floorCrumbs[i][1]], 0.8, 20, null); floorCrumbs.length = 0; } }
+    { const py = await ev(() => window.__T74.player.pos.y); if (floorCrumbs.length > 1 && Math.abs(floorCrumbs[0][2] - py) < 1.5) { const n = floorCrumbs.length; for (let i = n - 1; i >= 0; i--) await goTo([floorCrumbs[i][0], floorCrumbs[i][1]], 0.8, 20, null); const [x, z] = await pos(); log(`  (elevator: retraced ${n} crumbs, ${Math.hypot(floorCrumbs[0][0] - x, floorCrumbs[0][1] - z).toFixed(1)} m from where he left the car)`); floorCrumbs.length = 0; } else log(`  (elevator: no crumbs on this floor: ${floorCrumbs.length} crumbs, crumb y ${floorCrumbs[0]?.[2]?.toFixed?.(1) ?? '-'}, he is at y ${py.toFixed(1)})`); }
     // no bank where he stands (inside() is null in parts of the lobby): walk to the nearest live shaft's doors first
     if (!(await ev(() => (window.__T74.elevators?.d?.banks?.() ?? []).length))) {
       const shaft = await ev(() => { const T = window.__T74, I = T.interiors, P = T.player.pos; let best = null; for (const id of (I?.live?.keys?.() ?? [])) for (const m of (I.movers?.(id) ?? [])) { const fx = -Math.sin(m.yaw ?? 0), fz = -Math.cos(m.yaw ?? 0), r = (m.d ?? 2) / 2 + 0.7, sx = m.x + fx * r, sz = m.z + fz * r, d = Math.hypot(sx - P.x, sz - P.z); if (!best || d < best.d) best = { id, stand: [sx, sz], d }; } return best; });
