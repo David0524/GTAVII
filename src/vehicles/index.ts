@@ -30,7 +30,7 @@ import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
 import { createStaticCar, type StaticCarOptions } from './staticCar';
-import { preloadCompressedTextures } from './gen/materials';
+import { pinVehicleBuilds, preloadCompressedTextures } from './gen/materials';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -160,6 +160,7 @@ const WARM_BUDGET_MS = 2500;
 const PASSENGER = new Set<string>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 
 export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.Renderer }): VehicleFactory {
+  if (opts.renderer) pinVehicleBuilds(opts.renderer); // shared car materials keep their node builds (gen/materials)
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);

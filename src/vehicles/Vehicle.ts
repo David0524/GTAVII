@@ -301,7 +301,9 @@ export class Vehicle implements Lightable {
       seat: variant.interior ?? SEATS[variant.seed % SEATS.length], interior: shade(variant.interior ?? SEATS[variant.seed % SEATS.length], 0.55), seeThroughGlass: cabGlass,
       wear: { age: variant.wear.age, rust: variant.wear.rust, shape: wearShape(asset.lod0, spec), seed: variant.seed },
       cabin: cabGlass ? { driver: spec.seats.driver, belt: spec.beltY, floor: spec.sillY + 0.06, heavy: spec.cls === 'taxi' ? 1 : spec.cls === 'police' ? 0.8 : 0.3 } : undefined,
+      share: true, // cars of one material structure draw with one set (no node builds for a new car): see bind below
     });
+    this.mats.bind(this.object); // every mesh under the car root draws with this car's values
     // dome lamp position (cabin cars): under the roof, between the pillars
     if (cabGlass) this.domeLocal = new THREE.Vector3(0, spec.gh.roofY - 0.12, (spec.gh.sA1 + spec.gh.sC1) / 2 - sMid(spec));
     // distant LODs have no cabin: they keep opaque glass
@@ -1663,7 +1665,7 @@ export class Vehicle implements Lightable {
     if (s && s.model !== g) { this.endHeroStage(); s = null; }
     if (!s) {
       const parent = this.object.parent; if (!parent) return true;
-      const group = new THREE.Group(); group.name = 'hero-stage';
+      const group = new THREE.Group(); group.name = 'hero-stage'; group.userData.mv = this.object.userData.mv;
       group.position.copy(this.object.position); group.position.y -= 400; group.quaternion.copy(this.object.quaternion);
       const queue: THREE.Mesh[] = [];
       for (const [m, geo] of this.lod0Swaps(g)) {
@@ -1742,6 +1744,7 @@ export class Vehicle implements Lightable {
     const c = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     // debris copy in world space (the car's own mesh just hides, so repair() is trivial)
     const debris = new THREE.Mesh(geo, this.mats.array);
+    debris.userData.mv = this.object.userData.mv; // drawn outside the car root: its values go with it
     debris.userData.dmgW = (mesh.userData.dmgW as THREE.Vector4 | undefined)?.clone(); // keeps the crumple it had
     debris.castShadow = true;
     mesh.matrixWorld.decompose(debris.position, debris.quaternion, debris.scale);
@@ -1956,6 +1959,7 @@ export class Vehicle implements Lightable {
     const wp = o.pivot.getWorldPosition(new THREE.Vector3());
     const g = this.asset.lod0;
     const debris = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, this.mats.wheelArray);
+    debris.userData.mv = this.object.userData.mv;
     debris.position.copy(wp); debris.quaternion.copy(this.object.quaternion); debris.castShadow = true;
     this.scene.add(debris);
     const lv = this.physics.body.linvel();
@@ -1997,22 +2001,22 @@ export class Vehicle implements Lightable {
 
   private updateLightsAndFx(dt: number) {
     const ph = this.physics;
-    const m = this.mats.bySlot;
+    const L = this.mats.lamps;
     const c = this.components;
     const alive = this.stage !== 'destroyed';
     const blink = Math.floor(this.t * 1.6) % 2 === 0;
-    (m.headlamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && !c.headlamps && this.lights.head ? 1.6 : 0;
-    (m.headlamp as THREE.MeshStandardNodeMaterial).color.setHex(c.headlamps ? 0x2a2a28 : 0xd8dcdc);
+    L.headlamp.value = alive && !c.headlamps && this.lights.head ? 1.6 : 0;
+    this.mats.headColor.value.setHex(c.headlamps ? 0x2a2a28 : 0xd8dcdc);
     const brake = alive && this.brakeLight;
-    (m.taillamp as THREE.MeshStandardNodeMaterial).emissiveIntensity = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
-    (m.indicator as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.lights.hazard && blink ? 3 : 0;
-    (m.reverse as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && ph.reverse ? 2 : 0;
+    L.taillamp.value = c.taillamps || !alive ? 0 : brake ? 2.4 : this.lights.head ? 0.3 : 0;
+    L.indicator.value = alive && this.lights.hazard && blink ? 3 : 0;
+    L.reverse.value = alive && ph.reverse ? 2 : 0;
     // instrument lighting rides the headlamp switch (with the ignition on); the dome lamp, a door
     const dash = alive && this.lights.head && this.engine.running ? 1 : 0;
-    (m.gauge as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 0.55;
-    (m.needle as THREE.MeshStandardNodeMaterial).emissiveIntensity = dash * 1.4;
-    (m.dome as THREE.MeshStandardNodeMaterial).emissiveIntensity = this.domeOn ? 2.2 : 0;
-    (m.meter as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && this.engine.running ? 1.3 : 0;
+    L.gauge.value = dash * 0.55;
+    L.needle.value = dash * 1.4;
+    L.dome.value = this.domeOn ? 2.2 : 0;
+    L.meter.value = alive && this.engine.running ? 1.3 : 0;
     // lit signs (a cab's roof light, a bus destination) are on whenever the engine runs or the lamps are on
     for (const l of this.decals.lit) (l as THREE.MeshStandardNodeMaterial).emissiveIntensity = alive && (this.lights.head || this.engine.running) ? 1.2 : 0;
     if (this.beaconMat) {

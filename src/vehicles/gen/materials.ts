@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialColor, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
+import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
@@ -11,11 +11,68 @@ export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 // TSL's generic node typings collapse to `never` for several mixed-type expressions in this
 // three.js release, so node expressions here are typed loosely.
 type N = any;
-const fu = (v: number) => uniform(v);
-const v3u = () => uniform(new THREE.Vector3());
-type FloatUniform = ReturnType<typeof fu>;
-const v4u = () => uniform(new THREE.Vector4());
-type Vec4Uniform = ReturnType<typeof v4u>;
+// ------------------------------------------------------------------ per-car values (shared material sets)
+/**
+ * Every per-car value in a car's materials (paint, dirt, wear, damage, lamps...) is created through cu(). Outside a
+ * shared build it is a plain uniform, as before. In a shared build (createMaterialSet with `share`) it is a uniform
+ * updated per drawn object from that car's value store (userData.mv on the car root, found from any mesh under it),
+ * so every car of a structure draws with ONE set of materials: three's node builds are keyed by node ids, and a
+ * car with its own material instances built ~40-50 node graphs the first time it was drawn (perf: car-enter).
+ */
+interface Rec { vals: unknown[]; nodes: N[] | null; made: N[]; sig: string[] }
+let rec: Rec | null = null;
+const sigOf = (v: unknown) => (typeof v === 'number' ? 'f' : (v as { isColor?: boolean }).isColor ? 'c' : (v as { isVector4?: boolean }).isVector4 ? 'v4' : (v as { isVector3?: boolean }).isVector3 ? 'v3' : (v as { isVector2?: boolean }).isVector2 ? 'v2' : '?');
+type Vals = unknown[];
+/** The car's value store for a drawn object: its own, else its nearest ancestor's (cached on the object). */
+function valsOf(o: THREE.Object3D | undefined): Vals | null {
+  if (!o) return null;
+  let v = o.userData.mv as Vals | undefined;
+  if (v) return v;
+  for (let p = o.parent; p; p = p.parent) if ((v = p.userData.mv as Vals | undefined)) { o.userData.mv = v; return v; }
+  return null;
+}
+/**
+ * three drops a node build when no render object uses it any more: the next car of a structure, spawned after the
+ * last one went (a carjack replacing the traffic car, a respawn), built its panels' graphs again (~14 on Low).
+ * Builds for shared car materials are kept for the session (bounded: structures x geometry layouts).
+ */
+const pinnedNodes = new WeakSet<object>();
+export function pinVehicleBuilds(renderer: unknown) {
+  const nm = (renderer as { _nodes?: { _createNodeBuilderState?: (nb: unknown) => { usedTimes: number } } } | undefined)?._nodes;
+  if (!nm?._createNodeBuilderState || pinnedNodes.has(nm)) return;
+  pinnedNodes.add(nm);
+  const make = nm._createNodeBuilderState.bind(nm);
+  nm._createNodeBuilderState = (nb: unknown) => {
+    const st = make(nb);
+    if ((nb as { material?: THREE.Material }).material?.userData.pinBuilds) st.usedTimes++;
+    return st;
+  };
+}
+let unbound = false;
+function cu(v0: unknown): N {
+  const r = rec;
+  if (!r) return uniform(v0 as never) as N;
+  const i = r.vals.length;
+  r.vals.push(v0); r.sig.push(sigOf(v0));
+  let n: N | undefined = r.nodes?.[i];
+  if (!n) {
+    n = (uniform(v0 as never) as N).onObjectUpdate(({ object, renderer }: { object?: THREE.Object3D; renderer?: unknown }) => {
+      pinVehicleBuilds(renderer); // (no-op once installed; the factory installs it before the first build when it has the renderer)
+      const mv = valsOf(object);
+      if (!mv && !unbound) { unbound = true; console.warn('[vehicles] a shared car material drew on an object outside any car (no userData.mv)', object?.name); }
+      return mv ? mv[i] : v0;
+    });
+  }
+  r.made.push(n);
+  return n;
+}
+/** Run `f` outside the shared build (cached materials made once for every car: their uniforms are plain). */
+function noRec<T>(f: () => T): T { const r = rec; rec = null; try { return f(); } finally { rec = r; } }
+const fu = (v: number) => cu(v);
+const v3u = () => cu(new THREE.Vector3());
+/** A per-car value: the uniform node while the graphs are built; for the car's code, a handle on its own value. */
+type FloatUniform = N;
+type Vec4Uniform = N;
 
 /** Per-vehicle uniforms the damage and weather systems drive. */
 export interface MatUniforms {
@@ -67,7 +124,14 @@ export interface MaterialSet {
   /** Another paint with the same wear/dirt/damage uniforms (a mismatched replacement panel). */
   extraPaint(hex: number): THREE.Material;
   dispose(): void;
+  /** Lamp intensities (the materials' emission x this): Vehicle drives them every frame. */
+  lamps: Record<'headlamp' | 'taillamp' | 'indicator' | 'reverse' | 'gauge' | 'needle' | 'dome' | 'meter', FloatUniform>;
+  /** Headlamp base colour (dark when smashed). */
+  headColor: { value: THREE.Color };
+  /** A shared set draws each object with its car's values: call once with the car's root (no-op for own sets). */
+  bind(root: THREE.Object3D): void;
 }
+type BuiltSet = MaterialSet & { paintBase: N; cav: { on: N } };
 
 const DIRT = new THREE.Color(0x4a3f33);
 const CHAR = new THREE.Color(0x1a1714);
@@ -463,14 +527,14 @@ function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength =
   // a black cabin reads as dark surfaces in a lit space rather than a void
   const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   const fill = c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8));
-  m.emissiveNode = (uniform(fill) as N).mul(cabinDay as N).mul(window).mul(strength); // uniform, not a constant: one program for every car's trim colour
+  m.emissiveNode = (cu(fill) as N).mul(cabinDay as N).mul(window).mul(strength); // uniform, not a constant: one program for every car's trim colour
 }
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
 /** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
 const cavDebug = uniform(0);
 export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
-export function createMaterialSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): MaterialSet {
+function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
   if (o.seat !== undefined) {
@@ -478,33 +542,33 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     if (mx > 0.75) o = { ...o, seat: sr.multiplyScalar(0.75 / mx).convertSRGBToLinear().getHex() };
   }
   if (q === 'ultra' && !TEX) texTier = '2k'; // first ultra material set picks the 2048² CC0 maps
-  const s = sharedMats(q);
-  const u: MatUniforms = { dirt: uniform(o.dirt), wet: uniform(0), burnt: uniform(0), cracked: uniform(0), age: uniform(o.wear?.age ?? 0), rust: uniform(o.wear?.rust ?? 0), tint: uniform(0),
-    dents: { p: Array.from({ length: DENT_SLOTS }, () => uniform(new THREE.Vector4(0, -99, 0, 0.001))), a: [uniform(new THREE.Vector4()), uniform(new THREE.Vector4())] } };
+  const s = noRec(() => sharedMats(q));
+  const u: MatUniforms = { dirt: cu(o.dirt), wet: cu(0), burnt: cu(0), cracked: cu(0), age: cu(o.wear?.age ?? 0), rust: cu(o.wear?.rust ?? 0), tint: cu(0),
+    dents: { p: Array.from({ length: DENT_SLOTS }, () => cu(new THREE.Vector4(0, -99, 0, 0.001))), a: [cu(new THREE.Vector4()), cu(new THREE.Vector4())] } };
   // arch lips (z, y, r, on) and rocker line, per car
   const sh = o.wear?.shape;
-  const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return uniform(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
-  const sideU = uniform(new THREE.Vector2(sh?.halfW ?? 1, sh?.sillY ?? 0.3));
-  const boxA = uniform(new THREE.Vector4(sh?.box?.y0 ?? 0, sh?.box?.y1 ?? 0, sh?.box?.hw ?? 0, sh?.box ? 1 : 0));
-  const boxB = uniform(new THREE.Vector2(sh?.box?.z0 ?? 0, sh?.box?.z1 ?? 0));
+  const archU = [0, 1, 2].map((i) => { const a = sh?.arches[i]; return cu(new THREE.Vector4(a?.z ?? 0, a?.y ?? 0, a?.r ?? 0, a ? 1 : 0)); });
+  const sideU = cu(new THREE.Vector2(sh?.halfW ?? 1, sh?.sillY ?? 0.3));
+  const boxA = cu(new THREE.Vector4(sh?.box?.y0 ?? 0, sh?.box?.y1 ?? 0, sh?.box?.hw ?? 0, sh?.box ? 1 : 0));
+  const boxB = cu(new THREE.Vector2(sh?.box?.z0 ?? 0, sh?.box?.z1 ?? 0));
   const wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   // door shut lines (8 slots, unused far away), belt, windscreen base, tyre radii
   const sz = (i: number) => sh?.seams?.[i] ?? 99;
-  const seamU = [uniform(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), uniform(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
-  const beltU = uniform(sh?.belt ?? 0.9);
-  const screenU = uniform(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
-  const wheelU = uniform(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
+  const seamU = [cu(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), cu(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
+  const beltU = cu(sh?.belt ?? 0.9);
+  const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
+  const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
   const physical = q !== 'low', ultra = q === 'ultra';
   const owned: THREE.Material[] = [];
   // cavity field (gaps, recesses): a neutral placeholder until the car's field is built
   const cavTex = texture3D(NEUTRAL_CAV ??= neutralCavity());
-  const cavMin = v3u(), cavSize = uniform(new THREE.Vector3(1, 1, 1)), cavOn = uniform(0), cavOff = uniform(0.075);
+  const cavMin = v3u(), cavSize = cu(new THREE.Vector3(1, 1, 1)), cavOn = cu(0), cavOff = cu(0.075);
 
   const makePaint = (hex: number, metallic: boolean) => {
     const p = physical
       ? new THREE.MeshPhysicalNodeMaterial({ metalness: metallic ? 0.55 : 0.0, roughness: metallic ? 0.34 : 0.42, clearcoat: metallic ? 0.9 : 0.75, clearcoatRoughness: 0.12 })
       : new THREE.MeshStandardNodeMaterial({ metalness: metallic ? 0.45 : 0.0, roughness: 0.3 }); // Low: no clearcoat layer, so a glossier base carries the reflection
-    const base = uniform(new THREE.Color(hex));
+    const base = cu(new THREE.Color(hex));
     let wearCol: N = base, rustM: N = float(0), ageN: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
@@ -525,8 +589,8 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // per car: which side and which arches went first (one side parks in the gutter slush)
       const sd = ((o.wear?.seed ?? 0) * 0.6180339) % 1;
       // per-car values are uniforms (never constants in the graph): every car of a material structure shares one program
-      const seedV: N = uniform(sd * 37.1);
-      const sideBias: N = float(1).add((uniform(sd < 0.5 ? 0.3 : -0.3) as N).mul(step(float(0), pl0.x).mul(2).sub(1)));
+      const seedV: N = cu(sd * 37.1);
+      const sideBias: N = float(1).add((cu(sd < 0.5 ? 0.3 : -0.3) as N).mul(step(float(0), pl0.x).mul(2).sub(1)));
       let arch: N = float(0);
       archU.forEach((a, ai) => {
         const A: N = a; // (z, y, r, on)
@@ -669,7 +733,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const g = { col: (col1 as N).mul(float(1).sub(cav.mul(0.3))), mask: max(max(max(g0.mask, cavG.mul(0.9)), spray), max(rub, scratch.mul(0.6))) };
     const wet: N = u.wet;
     const pl: N = positionLocal;
-    const rough0: N = uniform(physical ? (metallic ? 0.34 : 0.42) : 0.3);
+    const rough0: N = cu(physical ? (metallic ? 0.34 : 0.42) : 0.3);
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
     const flake: N = !metallic ? float(0)
       : texTier === '2k' && physical
@@ -811,8 +875,15 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   const see = o.seeThroughGlass ?? false;
   const glassF = makeGlass(panes.front.cracked, panes.front.broken, see, { hit: panes.front.hit, laminated: true }, true), glassB = makeGlass(panes.rear.cracked, panes.rear.broken, see, { hit: panes.rear.hit, laminated: true });
   const glassL = makeGlass(panes.left.cracked, panes.left.broken, see, { hit: panes.left.hit, laminated: false }), glassR = makeGlass(panes.right.cracked, panes.right.broken, see, { hit: panes.right.hit, laminated: false });
-  const lamp = (c: number, e: number) => { const m = withLodMask(new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.15, metalness: 0, emissive: e, emissiveIntensity: 0 })); owned.push(m); return m; };
+  // lamp intensities are per car (brake lights, dash): a uniform each, the material's own emissiveIntensity stays 1
+  const lampK = new Map<THREE.Material, N>();
+  const lamp = (c: number, e: number) => {
+    const m = withLodMask(new THREE.MeshStandardNodeMaterial({ color: c, roughness: 0.15, metalness: 0, emissive: e, emissiveIntensity: 1 }));
+    const k: N = fu(0); lampK.set(m, k); m.emissiveNode = (materialEmissive as N).mul(k);
+    owned.push(m); return m;
+  };
   const seat = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.seat ?? 0x5a4632, roughness: 0.55, metalness: 0 })); // vinyl upholstery
+  seat.colorNode = cu(new THREE.Color(o.seat ?? 0x5a4632)); // per car (the physical tiers build their own colour below)
   // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
   let interiorMat: THREE.Material = s.interior!;
   if (o.interior !== undefined && q !== 'low') {
@@ -823,13 +894,13 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
       // floor mat worn through to a smooth pale patch under the driver's heel
       const p: N = positionLocal;
-      const floorY: N = uniform(cw.floor), drv: N = uniform(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72));
+      const floorY: N = cu(cw.floor), drv: N = cu(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72));
       const low: N = float(1).sub(smoothstep(floorY.add(0.12), floorY.add(0.3), p.y)).mul(smoothstep(floorY.add(0.015), floorY.add(0.04), p.y));
       const streak: N = smoothstep(float(0.55), float(0.85), mx_noise_float(vec3(p.x.mul(6), p.y.mul(40), p.z.mul(9))) as N);
       const smudge: N = smoothstep(float(0.2), float(0.7), mx_noise_float(p.mul(5)) as N);
-      const k: N = uniform(0.5 + 0.5 * cw.heavy);
+      const k: N = cu(0.5 + 0.5 * cw.heavy);
       const heel: N = float(1).sub(smoothstep(float(0.06), float(0.2), length(vec3(p.x.sub(drv.x), p.y.sub(floorY).mul(4), p.z.sub(drv.z))) as N)).mul(k);
-      const base: N = uniform(new THREE.Color(o.interior)) as N;
+      const base: N = cu(new THREE.Color(o.interior)) as N;
       let c: N = mix(base, base.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
       c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(k.mul(0.45)));
       c = mix(c, base.mul(1.35).add(0.05), heel.mul(0.7));
@@ -852,21 +923,21 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const ao: N = mix(float(1), seamAO, isRoll);
     let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.1)).add(float(1).sub(seamAO).mul(isRoll).mul(0.25));
     let wornN: N = float(0);
-    let col: N = (uniform(new THREE.Color(o.seat ?? 0x5a4632)) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
+    let col: N = (cu(new THREE.Color(o.seat ?? 0x5a4632)) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
     const cw = o.cabin;
     if (cw) {
       // where the driver slides in and sits: the outboard cushion and back bolsters and the seat spot
       // go faded and shiny, with fine cracking on a hard-used car (a cab)
-      const [dx, , dz] = cw.driver, k: N = uniform(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
+      const [dx, , dz] = cw.driver, k: N = cu(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
       const spot = (x: number, y: number, z: number, r: number): N => {
-        const d: N = length(positionLocal.sub(uniform(new THREE.Vector3(x, y, z)))) as N;
+        const d: N = length(positionLocal.sub(cu(new THREE.Vector3(x, y, z)))) as N;
         return float(1).sub(smoothstep(float(r * 0.35), float(r), d));
       };
       const out = dx < 0 ? -1 : 1;
       const worn: N = max(max(spot(dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 0.22), spot(dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 0.22)), spot(dx, cw.belt - 0.16, dz - 0.02, 0.22).mul(0.8)).mul(k);
-      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(uniform(cw.heavy));
+      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(cu(cw.heavy));
       // dark vinyl fades pale where it's rubbed; light vinyl (cream, white) picks up grime and greys
-      const sc = new THREE.Color(o.seat ?? 0x5a4632), light: N = uniform(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
+      const sc = new THREE.Color(o.seat ?? 0x5a4632), light: N = cu(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
       const rubbed: N = mix(mix(col, vec3(0.2, 0.185, 0.16), 0.8), col.mul(vec3(0.5, 0.46, 0.4)), light);
       col = mix(col, rubbed, clamp(worn, float(0), float(1))).mul(float(1).sub(cracks.mul(0.35)));
       rough = rough.sub(worn.mul(0.3));
@@ -899,10 +970,10 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
       const u0: N = uv().x as N, v0: N = uv().y as N;
       const rib: N = mix(float(0.5), sin(u0.mul(34).add(v0.mul(60)).mul(Math.PI * 2)).mul(0.5).add(0.5), near(0.25, 1.2)); // fades before it aliases
       const edge: N = smoothstep(float(0.1), float(0.03), u0).add(smoothstep(float(0.9), float(0.97), u0));
-      webbing.colorNode = (uniform(sc.clone()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
+      webbing.colorNode = (cu(sc.clone()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
       webbing.roughnessNode = float(0.92).sub(rib.mul(0.1));
       webbing.normalNode = bumpMap(rib.mul(0.00025).add(edge.mul(0.0004)).mul(near(0.3, 2)));
-    } else webbing.color.copy(sc);
+    } else webbing.colorNode = cu(sc.clone());
     if (q !== 'low') cabinFill(webbing, sc.getHex(), 0.36);
   }
   owned.push(webbing);
@@ -910,6 +981,9 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   // glass lens over a chrome reflector: tall block prisms (9 x 22 mm pillow bumps) in the normal,
   // see-through up close so the reflector and bulb read, opaque further out (LOD1 has no reflector)
   headlamp.metalness = 0; headlamp.roughness = 0.04; reflective(headlamp, 0.6);
+  // base colour per car: Vehicle darkens it when the lamp is smashed
+  const headCol: N = cu(new THREE.Color(0xd8dcdc));
+  headlamp.colorNode = headCol;
   if (physical) {
     // Clear glass over the chrome bowl (body.ts: reflector + bulb). Unlit, the lens is a dark, glossy
     // pane with block prisms in its normal, so it reads as glass over a chrome bowl, not white paint.
@@ -920,11 +994,11 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     const pp: N = positionLocal;
     const prism: N = (sin(pp.x.mul((2 * Math.PI) / 0.009)) as N).mul(sin(pp.y.mul((2 * Math.PI) / 0.022)) as N).mul(0.5).add(0.5); // tall block prisms
     headlamp.normalNode = bumpMap(prism.mul(0.0016).mul(near(0.5, 6)));
-    const intact: N = smoothstep(float(0.1), float(0.3), (materialColor as N).r);
+    const intact: N = smoothstep(float(0.1), float(0.3), (headCol as N).r);
     const far: N = float(1).sub(near(4, 14));
     const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
     let lensCol: N = mix(mix(color(0x5a5e61), color(0x9a9ea0), crest), color(0x8e9294), far); // the silvered bowl seen through the glass
-    const emis: N = materialEmissive as N;
+    const emis: N = (materialEmissive as N).mul(lampK.get(headlamp));
     const lit: N = clamp(emis.dot(vec3(0.3, 0.55, 0.15)), 0, 1);
     const core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
     let opac: N = mix(float(0.55), float(0.9), far);
@@ -1009,7 +1083,7 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   owned.push(shut);
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
-    paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
+    paint, paint2, roof, vinyl: noRec(() => vinylMat(o.vinyl, physical)), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
     white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!, webbing,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
@@ -1044,6 +1118,80 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
     setPaint(hex: number) { ((paint as unknown as { userData: { base: { value: THREE.Color } } }).userData.base.value).setHex(hex); },
     extraPaint(hex: number) { return withDamage(makePaint(hex, false)); },
     dispose() { for (const m of owned) m.dispose(); },
+    lamps: { headlamp: lampK.get(headlamp), taillamp: lampK.get(taillamp), indicator: lampK.get(indicator), reverse: lampK.get(reverse), gauge: lampK.get(gauge), needle: lampK.get(needle), dome: lampK.get(dome), meter: lampK.get(meter) },
+    headColor: headCol,
+    bind() { /* plain uniforms: nothing per object */ },
+    paintBase: (paint as unknown as { userData: { base: N } }).userData.base,
+    cav: { on: cavOn },
+  };
+}
+
+type SetOptions = Parameters<typeof buildSet>[1];
+/** Tiers whose cars share material sets (the others keep a set per car: per-car cavity textures, not shareable yet). */
+const SHARE_TIERS = new Set<Quality>(['low']);
+const SHARED = new Map<string, { set: BuiltSet; nodes: N[]; sig: string; slot: Map<N, number> }>();
+let sigWarned = false;
+/** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
+function shareKey(q: Quality, o: SetOptions) {
+  const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
+  return [q, o.metallic, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, sh?.seams?.length ?? 0, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
+    o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.vinyl, o.seat !== undefined].join('|');
+}
+const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');
+/**
+ * A car's materials. With `share` (Vehicle), on SHARE_TIERS, every car of one structure (shareKey) draws with the
+ * same material instances, so a new car costs no node builds; its values (paint, dirt, wear, damage, glass, lamps)
+ * live in its own store (bind) and reach the shared uniforms per drawn object. Without `share` it is one set per car.
+ */
+export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean }): MaterialSet {
+  if (!o.share || !SHARE_TIERS.has(q)) return buildSet(q, o);
+  const key = shareKey(q, o), hit = SHARED.get(key);
+  // build in record mode: every per-car value gets its slot (the cached set's node for that slot on a hit)
+  const r: Rec = { vals: [], nodes: hit?.nodes ?? null, made: [], sig: [] };
+  rec = r;
+  let fresh: BuiltSet;
+  try { fresh = buildSet(q, o); } finally { rec = null; }
+  const sig = `${r.sig.join(',')}|${matSig(fresh)}`;
+  let base = hit;
+  if (!base) {
+    base = { set: fresh, nodes: r.made, sig, slot: new Map(r.made.map((n, i) => [n, i])) };
+    SHARED.set(key, base);
+    for (const m of [...fresh.array, ...fresh.wheelArray]) m.userData.pinBuilds = true;
+  } else if (base.sig !== sig) {
+    // the key missed a structural difference: this car keeps its own set (correct, just not shared)
+    if (!sigWarned) { sigWarned = true; console.warn('[vehicles] material set structure differs within share key', key); }
+    fresh.dispose();
+    const r2: Rec = { vals: [], nodes: null, made: [], sig: [] };
+    rec = r2;
+    let own: BuiltSet;
+    try { own = buildSet(q, o); } finally { rec = null; }
+    return carView({ set: own, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, own, false);
+  }
+  return carView(base, r.vals, fresh, base.set !== fresh);
+}
+/** One car's view of a shared set: the shared materials, handles on its own values. */
+function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fresh: BuiltSet, discardFresh: boolean): MaterialSet {
+  const h = <T>(n: N): { value: T } => {
+    const i = base.slot.get(n);
+    if (i === undefined) return n as { value: T }; // a plain uniform (made outside the record): its own value
+    return { get value() { return vals[i] as T; }, set value(v: T) { vals[i] = v; } };
+  };
+  const b = base.set, u = b.u;
+  const mu: MatUniforms = {
+    dirt: h(u.dirt), wet: h(u.wet), burnt: h(u.burnt), cracked: h(u.cracked), age: h(u.age), rust: h(u.rust), tint: h(u.tint),
+    dents: { p: u.dents.p.map((n: N) => h(n)), a: u.dents.a.map((n: N) => h(n)) },
+  };
+  const panes = Object.fromEntries(Object.entries(b.panes).map(([k, p]) => [k, { cracked: h(p.cracked), broken: h(p.broken), hit: h(p.hit) }])) as MaterialSet['panes'];
+  const lamps = Object.fromEntries(Object.entries(b.lamps).map(([k, n]) => [k, h(n)])) as MaterialSet['lamps'];
+  const paint = h<THREE.Color>(b.paintBase), cavOn = h<number>(b.cav.on);
+  if (discardFresh) fresh.dispose(); // this car's rebuild only supplied its values (and its extraPaint)
+  return {
+    array: b.array, wheelArray: b.wheelArray, bySlot: b.bySlot, u: mu, panes, lamps, headColor: h<THREE.Color>(b.headColor),
+    setPaint(hex: number) { paint.value.setHex(hex); },
+    setCavity(f: CavityField | null) { if (f) console.warn('[vehicles] cavity fields are per car: not on a shared material set'); cavOn.value = 0; },
+    extraPaint: fresh.extraPaint, // its own material; its uniforms read this car's values (the shared nodes)
+    dispose() { /* shared materials stay for the next car of this structure */ },
+    bind(root: THREE.Object3D) { root.userData.mv = vals; },
   };
 }
 
