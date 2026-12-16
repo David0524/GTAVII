@@ -385,7 +385,7 @@ export class TrafficRenderer {
         // a trim the instances never drew: its geometry this frame, the car the next (~40 ms + the build otherwise)
         const v = variantOf(spec, x.it.variant);
         if (!hasAsset(spec, v)) { getAsset(spec, v); break; }
-        const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true });
+        const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
         const hidden = new Set<THREE.Material>();
         car.object.traverse((o) => {
           o.frustumCulled = false;
