@@ -2,7 +2,7 @@
 // (follow) and a foot cop (pursue) behind. Reports max lateral wobble (deviation from the 1 s chord while moving),
 // about-turns, and the gap. Usage: SEED=7 npx tsx tools/sim/followProbe.ts  (SRC=<checkout> to compare another build)
 import fs from 'node:fs';
-const SRC = process.env.SRC ?? '/home/user/GTAVII', DATA = '/home/user/GTAVII/public/data';
+const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), SRC = process.env.SRC ?? ROOT, DATA = ROOT + '/public/data';
 const { Simulation } = await import(SRC + '/src/sim/index.ts');
 const { setTerrainData } = await import(SRC + '/src/shared/terrain.ts');
 { const tb = fs.readFileSync(DATA + '/terrain.bin'); setTerrainData(tb.buffer.slice(tb.byteOffset, tb.byteOffset + tb.byteLength)); }
