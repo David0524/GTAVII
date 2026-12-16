@@ -275,6 +275,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
+  if (def.kind === 'spill') {
+    // window-light spill on the wall round a lit window: an additive warm glow, uv = (s, y) from the window centre in
+    // units of its half size (vertex colour g, b), brightest at the reveal and gone ~0.7 m out; only after dusk
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    sp.polygonOffset = true; sp.polygonOffsetFactor = -2; sp.polygonOffsetUnits = -2;
+    const q: N = vec2(abs(uv().x).sub(vc.g).max(0), abs(uv().y).sub(vc.b).max(0)).length();
+    sp.colorNode = vec3(1.0, 0.62, 0.3).mul(smoothstep(0.75, 0.0, q)).mul(vc.r).mul(ctx.lightsOn.mul(0.09));
+    return sp;
+  }
   if (def.kind === 'neon' && maps) {
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
@@ -341,7 +350,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.roughnessNode = rough;
     m.metalnessNode = max(float(def.metalness ?? 0), orm.b);
     m.aoNode = orm.r;
-    m.emissiveNode = alb.mul(ctx.lampE);
+    // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
+    // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)
+    m.emissiveNode = alb.mul(ctx.lampE).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)));
     return m;
   }
   const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));

@@ -157,6 +157,13 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
+  // window-light spill on the wall round a lit window (additive, night only): a quad 0.7 m beyond the opening, uv from the
+  // window centre, vertex colour r = strength, g/b = half width / half height of the opening
+  if (LOD < 2 && win.lit) {
+    const hw2 = (h.s1 - h.s0) / 2, hh2 = (top - h.y0) / 2, cy = h.y0 + hh2, m2 = 0.75;
+    k.rgb = [0.6 + win.seed * 0.4, hw2, hh2]; k.uvMap = (s2, y) => [s2 - cx, y - cy];
+    k.wall('spill', h.s0 - m2, h.s1 + m2, h.y0 - m2, top + m2 * 0.6, 0.004); k.rgb = null; k.uvMap = null;
+  }
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
   // window seed so the rest of the dressing is unchanged (upperletters atlas, 2 × 4 tiles of 2:1)
   if (LOD < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06) {
