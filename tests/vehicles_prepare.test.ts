@@ -75,3 +75,20 @@ test('without shadows a staged car hides after its settle ticks', () => {
   assert.ok(ready);
   assert.equal(car.object.visible, false);
 });
+
+test('with the engine shadow warm-up, a staged car is queued to it and hides after settling', async () => {
+  const { setVehicleShadowWarm } = await import('../src/vehicles/prepare');
+  const queued: THREE.Object3D[] = [];
+  setVehicleShadowWarm((r) => queued.push(r));
+  try {
+    const car = fakeCar();
+    car.object.children.forEach((m) => { m.castShadow = true; });
+    const ps = new PreparedSpawns(() => car as never);
+    const world = {} as never, scene = new THREE.Scene(), pose = { x: 0, y: 0, z: 0, yaw: 0 };
+    let ready = false;
+    for (let i = 0; i < 20 && !ready; i++, frame()) ready = ps.prepare(world, scene, 'w', pose);
+    assert.ok(ready);
+    assert.deepEqual(queued, [car.object]);
+    assert.equal(car.object.visible, false);
+  } finally { setVehicleShadowWarm(null); }
+});

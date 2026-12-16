@@ -48,6 +48,14 @@ const BAKE_MS = 4;
  */
 const SHADOW_QUIET = 130;
 
+let shadowWarm: ((root: THREE.Object3D) => void) | null = null;
+/**
+ * The engine's shadow-pass warm-up (engine 3ff1631b `queueShadowWarm`): a staged car is queued as soon as it is built
+ * (and again with its hero mesh), and every cascade, the cached far ones too, draws it before the player takes it.
+ * Without it, staging falls back to staying drawn until no new shadow camera has drawn it for SHADOW_QUIET ticks.
+ */
+export function setVehicleShadowWarm(fn: ((root: THREE.Object3D) => void) | null) { shadowWarm = fn; }
+
 const isDrawable = (o: THREE.Object3D) => {
   const m = o as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
   return !!(m.isMesh || m.isPoints || m.isLine || m.isSprite) && !!m.material;
@@ -161,7 +169,7 @@ export class PreparedSpawns {
     if (!p.queue.length) {
       // drawn: stop drawing it (three keeps its render objects while the car lives), once every shadow camera has too
       p.quiet++;
-      if (--p.settle <= 0 && (p.shadowCams.size === 0 || p.quiet >= SHADOW_QUIET)) p.v.object.visible = false;
+      if (--p.settle <= 0 && (shadowWarm || p.shadowCams.size === 0 || p.quiet >= SHADOW_QUIET)) p.v.object.visible = false;
       return;
     }
     p.quiet = 0;
@@ -172,6 +180,7 @@ export class PreparedSpawns {
 
   /** Note each shadow camera that draws the car (instance hook on its shadow casters, removed by restore). */
   private watchShadows(p: Prep) {
+    if (shadowWarm) { try { shadowWarm(p.v.object); } catch (e) { console.warn('[vehicles] shadow warm', e); } return; }
     const seen = (_r: unknown, _o: unknown, _c: unknown, cam: THREE.Camera) => { if (!p.shadowCams.has(cam)) { p.shadowCams.add(cam); p.quiet = 0; } };
     p.v.object.traverse((o) => { if (isDrawable(o) && o.castShadow && !Object.prototype.hasOwnProperty.call(o, 'onBeforeShadow')) o.onBeforeShadow = seen as THREE.Object3D['onBeforeShadow']; });
   }
