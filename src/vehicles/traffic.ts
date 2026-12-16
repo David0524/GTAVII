@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
-import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS } from './gen/decals';
+import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture } from './gen/decals';
 import { sMid } from './gen/spec';
 import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
@@ -144,6 +144,8 @@ interface ModelBatch {
   /** Contact shadow (one quad per car); ground light pools (own counts: only cars with lamps lit). */
   shadow: THREE.InstancedMesh; pool: THREE.InstancedMesh; brake: THREE.InstancedMesh; tailGlow: THREE.InstancedMesh;
   meshes: THREE.InstancedMesh[]; n: number; np: number; nb: number; nt: number;
+  /** Box trucks and step vans: the open rear (sim `rearOpen`, delivery stops), one quad over the doors; nr open. */
+  rear: THREE.InstancedMesh | null; nr: number;
 }
 interface ModelDims { minZ: number; maxZ: number; halfW: number; headY: number }
 
@@ -234,6 +236,7 @@ export class TrafficRenderer {
       const poolGeo = headPoolGeometry(fp.minZ, fp.halfW);
       const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
       const gm = groundLightMats();
+      const door = spec ? rearDoorQuad(spec) : null;
       const mk = (lodLevel: 1 | 2): ModelBatch => {
         const parts = spec
           ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
@@ -259,7 +262,9 @@ export class TrafficRenderer {
         const shadow = flat(shadowGeo, smat, true);
         if (sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
         const pool = flat(poolGeo, gm.head, false), brake = flat(glowGeo, gm.brake, false), tailGlow = flat(glowGeo, gm.tail, false);
-        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0 };
+        let rear: THREE.InstancedMesh | null = null;
+        if (door) { rear = new THREE.InstancedMesh(door, rearOpenMaterial(), this.maxInstances); rear.count = 0; rear.frustumCulled = false; rear.castShadow = false; rear.name = 'traffic-rear-open'; this.object.add(rear); }
+        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0 };
       };
       b = [mk(1), mk(2)];
       this.batches.set(modelId, b);
@@ -288,7 +293,7 @@ export class TrafficRenderer {
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
     this.lastT = t0; this.frame++;
-    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; }
+    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; }
     const pools = groundLightLevel() > 0.02;
     const d2 = this.lod2Distance * this.lod2Distance;
     const blink = Math.floor(t0 / 380) % 2 === 0;
@@ -310,6 +315,8 @@ export class TrafficRenderer {
       const A = b.att;
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
       A.wear.setXYZ(i, r.wear[0], r.wear[1], r.wear[2]); A.liv.setX(i, r.livery);
+      // delivery stop: the rear doors open over the instance and over its LOD0 car alike (same transform)
+      if (b.rear && fade > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
       const lt = it.lights;
       if (pools && idx >= 0 && fade > 0.5) {
         const key = 'traffic:' + idx;
@@ -354,6 +361,12 @@ export class TrafficRenderer {
           for (const k in m.geometry.attributes) { const x = m.geometry.attributes[k] as THREE.InstancedBufferAttribute; if (x.isInstancedBufferAttribute) x.needsUpdate = true; }
         }
         m.visible = b.n > 0;
+      }
+      if (b.rear) {
+        // drawn with the batch even when none is open (one instance at zero scale): its program builds with the batch's
+        if (!b.nr && b.n) b.rear.setMatrixAt(0, ZERO_M);
+        b.rear.count = Math.max(b.nr, b.n ? 1 : 0); b.rear.visible = b.n > 0;
+        if (b.n) b.rear.instanceMatrix.needsUpdate = true;
       }
       for (const [m, n] of [[b.pool, b.np], [b.brake, b.nb], [b.tailGlow, b.nt]] as [THREE.InstancedMesh, number][]) {
         m.count = n; m.visible = n > 0;
@@ -538,6 +551,36 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
  * front to back on both. Everything else gets -1 (no livery). The faces are planar, so per-vertex UVs
  * interpolate exactly.
  */
+const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+/**
+ * The open rear of a box truck or step van (sim `rearOpen`): a quad 2 cm behind the rear doors, the size of the
+ * door opening (the box's roll-up door, the step van's rear doors), facing +z. Its texture is the open load space.
+ */
+function rearDoorQuad(spec: ModelSpec): THREE.BufferGeometry | null {
+  const c = spec.cargo?.[0];
+  const box = spec.cls === 'boxtruck' && c?.kind === 'box';
+  if (!box && spec.cls !== 'stepvan') return null;
+  const a = getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod0;
+  const y0 = box ? c!.y0 + 0.1 : 0.62, y1 = box ? c!.y1 - 0.1 : a.height - 0.32;
+  // the rear face: the furthest-back vertex facing +z near the centreline, inside the door's height (not the bumper)
+  const pos = a.body.getAttribute('position'), nrm = a.body.getAttribute('normal');
+  let z = -Infinity;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (nrm.getZ(i) > 0.85 && Math.abs(pos.getX(i)) < 0.3 && y > y0 + 0.2 && y < y1 - 0.2) z = Math.max(z, pos.getZ(i));
+  }
+  if (!isFinite(z)) return null;
+  const w = box ? c!.hw * 2 - 0.16 : Math.min(a.halfW * 2 - 0.34, 1.7);
+  const g = new THREE.PlaneGeometry(w, y1 - y0);
+  g.translate(0, (y0 + y1) / 2, z + 0.02);
+  return g;
+}
+let rearMat: THREE.MeshStandardNodeMaterial | null = null;
+function rearOpenMaterial() {
+  if (!rearMat) { rearMat = new THREE.MeshStandardNodeMaterial({ map: rearOpenTexture(), roughness: 0.88, metalness: 0 }); rearMat.name = 'traffic-rear-open'; }
+  return rearMat;
+}
+
 function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), kind = geo.getAttribute('kind');
   const uv = new Float32Array(pos.count * 2).fill(-1);

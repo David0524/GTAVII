@@ -387,6 +387,61 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
 export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
+let rearOpenTex: THREE.Texture | null = null;
+/**
+ * The open load space behind a box truck's raised roll-up door or a step van's open rear doors (traffic `rearOpen`,
+ * delivery stops): the door rolled up in the top band, a dim box receding to its front wall, a plank floor, cartons
+ * stacked along both sides with tape and stencils, the aluminium sill. One shared texture.
+ */
+export function rearOpenTexture(): THREE.Texture {
+  if (rearOpenTex) return rearOpenTex;
+  if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array([40, 36, 30, 255]), 1, 1); t.needsUpdate = true; return (rearOpenTex = t); } // headless tests
+  const W = 256, H = 256, c = canvas(W, H), g = c.getContext('2d')!, r = rng(4471);
+  const band = 30, sill = 10, top = band, bot = H - sill;
+  // walls, ceiling and floor: the front wall a small rectangle far in, everything shaded darker toward it
+  const fx0 = 78, fx1 = 178, fy0 = top + 34, fy1 = bot - 70;
+  const quad = (pts: number[][], col: string | CanvasGradient) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+  const grad = (x0: number, y0: number, x1: number, y1: number, a: string, b: string) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+  quad([[0, top], [W, top], [fx1, fy0], [fx0, fy0]], grad(0, top, 0, fy0, '#5b554b', '#2a2620'));
+  quad([[0, top], [fx0, fy0], [fx0, fy1], [0, bot]], grad(0, 0, fx0, 0, '#4a443b', '#211e19'));
+  quad([[W, top], [fx1, fy0], [fx1, fy1], [W, bot]], grad(W, 0, fx1, 0, '#46403a', '#1f1c18'));
+  quad([[0, bot], [fx0, fy1], [fx1, fy1], [W, bot]], grad(0, bot, 0, fy1, '#6a5a46', '#2c261e'));
+  g.fillStyle = '#1a1814'; g.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  // floor planks converging on the front wall; wall ribs
+  g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1;
+  for (let k = 1; k < 8; k++) { const t = k / 8; g.beginPath(); g.moveTo(t * W, bot); g.lineTo(fx0 + t * (fx1 - fx0), fy1); g.stroke(); }
+  for (let k = 1; k < 5; k++) {
+    const t = k / 5, xl = t * fx0, yl0 = top + t * (fy0 - top), yl1 = bot - t * (bot - fy1);
+    g.beginPath(); g.moveTo(xl, yl0); g.lineTo(xl, yl1); g.moveTo(W - xl, yl0); g.lineTo(W - xl, yl1); g.stroke();
+  }
+  // cartons along both sides, nearest (largest) at the door; a lighter top face, tape, the odd stencil
+  const carton = (x: number, y: number, w: number, h: number) => {
+    const tone = 0.8 + r() * 0.35, col = (v: number) => `rgb(${Math.round(138 * v * tone)},${Math.round(104 * v * tone)},${Math.round(66 * v * tone)})`;
+    g.fillStyle = col(1); g.fillRect(x, y, w, h);
+    g.fillStyle = col(1.22); g.fillRect(x, y - h * 0.16, w, h * 0.16);
+    g.fillStyle = 'rgba(214,196,150,0.75)'; g.fillRect(x + w * 0.46, y - h * 0.16, w * 0.08, h * 0.42);
+    g.strokeStyle = 'rgba(0,0,0,0.45)'; g.strokeRect(x + 0.5, y - h * 0.16 + 0.5, w - 1, h * 1.16 - 1);
+    if (r() < 0.5) { g.fillStyle = 'rgba(30,26,20,0.6)'; g.fillRect(x + w * 0.15, y + h * 0.45, w * 0.35, h * 0.1); g.fillRect(x + w * 0.15, y + h * 0.62, w * 0.25, h * 0.08); }
+  };
+  for (const side of [0, 1]) {
+    for (let d = 3; d >= 0; d--) {
+      const s = 1 - d * 0.2, cw = 44 * s, ch = 32 * s, base = bot - d * 15, x = side ? W - 6 - cw - d * 16 : 6 + d * 16;
+      const rows = 1 + Math.floor(r() * 3);
+      for (let k = 0; k < rows; k++) carton(x + (r() - 0.5) * 4, base - ch * (k + 1) * 1.16, cw, ch);
+    }
+  }
+  // shade: the load space is lit from the door only
+  const v = g.createRadialGradient(W / 2, H * 0.55, 20, W / 2, H * 0.55, 170); v.addColorStop(0, 'rgba(0,0,0,0.35)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = v; g.fillRect(0, top, W, bot - top);
+  // the rolled-up door: a band of slats at the top; the sill plate along the bottom
+  g.fillStyle = '#8d8c86'; g.fillRect(0, 0, W, band);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; for (let y = 4; y < band; y += 6) g.fillRect(0, y, W, 1.5);
+  g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, band - 3, W, 3);
+  g.fillStyle = '#a7a7a1'; g.fillRect(0, bot, W, sill); g.fillStyle = 'rgba(0,0,0,0.3)'; for (let x = 3; x < W; x += 7) g.fillRect(x, bot + 2, 3, sill - 4);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (rearOpenTex = t);
+}
 const atlases = new Map<number, THREE.CanvasTexture>();
 /** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
 export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length;
