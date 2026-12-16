@@ -201,6 +201,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       if (!heads) return Promise.resolve();
       return Promise.all(entries.map(async (e) => {
         if (castHeads.has(e.id) || HEROES[e.id]) return;
+        // ?genhead: our generated head for every cast member (review boards: the ICT bake beside what it replaced)
+        if (typeof location !== 'undefined' && location.search.includes('genhead')) { castHeads.set(e.id, null); return; }
         // heads with baked scalp hair (ICT shells) would override the sheet's hair (a tall Afro on Delroy's short crop): not for the cast
         const ownHair = heads.index.filter((h) => h.ownHair).map((h) => h.id);
         const app = castBuild(e).appearance;
