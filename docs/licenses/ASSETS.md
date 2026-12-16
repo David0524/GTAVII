@@ -250,6 +250,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 | tile_subway_white | Tiles136A | https://ambientcg.com/a/Tiles136A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_subway_white/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | tile_hex_mosaic | Tiles071 | https://ambientcg.com/a/Tiles071 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/tile_hex_mosaic/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | terrazzo | Terrazzo011 | https://ambientcg.com/a/Terrazzo011 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/terrazzo/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
+| terrazzo_lobby | Terrazzo019M | https://ambientcg.com/a/Terrazzo019M | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-16 | public/textures/interiors/terrazzo_lobby/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | linoleum | linoleum_brown | https://polyhaven.com/a/linoleum_brown | CC0 1.0 (https://polyhaven.com/license) | 2026-12-02 | public/textures/interiors/linoleum/ | Rob Tuytel (Poly Haven) (no attribution required) |
 | wood_planks_worn | Planks012 | https://ambientcg.com/a/Planks012 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_worn/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | wood_planks_good | Planks035A | https://ambientcg.com/a/Planks035A | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-02 | public/textures/interiors/wood_planks_good/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
@@ -309,3 +310,18 @@ first:
 | vinyl_shiny | Leather024 | https://ambientcg.com/a/Leather024 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/vinyl_shiny/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | tile_quarry | Tiles139 | https://ambientcg.com/a/Tiles139 | CC0 1.0 (https://docs.ambientcg.com/license/) | 2026-12-10 | public/textures/interiors/tile_quarry/ | ambientCG (Lennart Demes and contributors) (no attribution required) |
 | Men's shirt with tie, tucked: `elvs_male_shirt_tie_tucked1` by Elvaerwyn, MakeHuman community repository nid 1799 (http://www.makehumancommunity.org, asset metadata https://files.makehumancommunity.org/sites/default/files/assets.json), in the patrol uniform kit `mh_uniform_patrol` with Toigo's (MRT, CC0) suit trousers | CC BY, version unstated (.mhclo header "# license CC_by"; repository metadata "CC-BY"); accepted for this asset only by oversight 2026-12-10 under the user's policy (CC0, or CC-BY with credit, no NC). Allowlisted by file hash in tools/characters/build-mh-garments.ts (sha256 3dd4b9f0c132435bc3431efb89c844030a538e8c2f06ef6ff575ef7d420a68dc); not a general unversioned-CC-BY path | Modified: refitted to our bodies, recoloured per uniform (shirt, trousers, tie), merged with the trousers into one kit, simplified for the crowd LODs. Attribution in public/characters/rbg/CREDITS-MakeHuman.md (credit, link, changes indicated, no endorsement implied: CC BY 3.0 and 4.0 terms) | `mh_uniform_patrol` (police and guards, men) |
+
+## Interiors: magazine cover photographs (public/textures/interiors/covers)
+
+Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped and downsized for the cigar store magazine covers (artCards paper cards). Checked 2026-12-10. No attribution required.
+
+| File | Source |
+|---|---|
+| c0.jpg | https://polyhaven.com/a/aarfontein_sunrise |
+| c1.jpg | https://polyhaven.com/a/autumn_field |
+| c2.jpg | https://polyhaven.com/a/approaching_storm |
+| c3.jpg | https://polyhaven.com/a/autumn_forest_04 |
+| c4.jpg | https://polyhaven.com/a/aristea_wreck |
+| c5.jpg | https://polyhaven.com/a/arboretum |
+| c6.jpg | https://polyhaven.com/a/aviation_museum |
+| c7.jpg | https://polyhaven.com/a/aarfontein_dusk |

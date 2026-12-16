@@ -118,28 +118,211 @@ export function elevatorDial(k: Kit, x: number, y: number, z: number, nx: number
   k.tube([x + nx * (d0 + 0.008), y, z + nz * (d0 + 0.008)], [x + tx * Math.cos(a) * R * 0.85 + nx * (d0 + 0.008), y + Math.sin(a) * R * 0.85, z + tz * Math.cos(a) * R * 0.85 + nz * (d0 + 0.008)], 0.006, BRASS, 4);
 }
 
-/** A tin wind-up robot (1950s-60s Japanese tin, the showroom's sample): body, head, visor, antenna, arms, on a base. */
-export function tinRobot(k: Kit, x: number, y: number, z: number, yaw: number, col: string, s = 1) {
-  const f: Frame = { x, z, yaw }, m = tint(M.chrome, col), dk = tint(M.black, '#1a1a1a');
-  pbox(k, f, -0.04 * s, y, -0.03 * s, 0.04 * s, y + 0.03 * s, 0.03 * s, dk, { occlude: false });                 // feet
-  pbox(k, f, -0.045 * s, y + 0.03 * s, -0.035 * s, 0.045 * s, y + 0.12 * s, 0.035 * s, m, { occlude: false });   // body
-  pbox(k, f, -0.035 * s, y + 0.12 * s, -0.03 * s, 0.035 * s, y + 0.175 * s, 0.03 * s, m, { occlude: false });    // head
-  pbox(k, f, -0.028 * s, y + 0.14 * s, -0.032 * s, 0.028 * s, y + 0.16 * s, -0.03 * s, tint(M.chrome, '#e0d060', { e: 0.4 }), { occlude: false });   // visor
-  pbox(k, f, -0.03 * s, y + 0.05 * s, -0.037 * s, 0.03 * s, y + 0.1 * s, -0.035 * s, tint(M.chrome, '#c8c8c8'), { occlude: false });   // chest plate
-  for (const sx of [-1, 1]) pbox(k, f, sx * 0.045 * s, y + 0.06 * s, -0.012 * s, sx * 0.062 * s, y + 0.115 * s, 0.012 * s, m, { occlude: false });
-  if (!k.low) k.tube(W(f, 0, y + 0.175 * s, 0), W(f, 0, y + 0.21 * s, 0), 0.003 * s, BRASS, 4);
+/** A rounded box in a prop frame as a loft (bevelled top and bottom edges, superellipse corners): toys' bodies and heads. */
+function roundBox(k: Kit, f: Frame, cx: number, y0: number, y1: number, cz: number, hx: number, hz: number, r: number, m: Mat, seg = 4) {
+  const ring = (y: number, inset: number) => { const pts: V3[] = [], ax = hx - inset, az = hz - inset, rr = Math.max(0.0005, Math.min(r, ax, az) - 0); 
+    for (const [qx, qz, a0] of [[1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI], [1, -1, Math.PI * 1.5]] as number[][]) for (let i = 0; i <= seg; i++) { const a = a0 + (i / seg) * (Math.PI / 2); pts.push(W(f, cx + qx * (ax - rr) + Math.cos(a) * rr, y, cz + qz * (az - rr) + Math.sin(a) * rr)); }
+    return pts; };
+  const b = Math.min(r, (y1 - y0) * 0.3);
+  k.loft([ring(y0, b * 0.6), ring(y0 + b, 0), ring(y1 - b, 0), ring(y1, b * 0.6)], m, { capStart: true, capEnd: true, flip: true });
 }
-/** A tin friction car (a 1960s sedan in lithographed tin) with its box behind it. */
+/** A tin wind-up robot (1950s-60s Japanese lithographed tin, the showroom's sample): bevelled body and head, a domed crown,
+ *  jointed arms with claws, chest dials, ear bolts, a lit visor, an antenna with a ball; glossy enamel. */
+export function tinRobot(k: Kit, x: number, y: number, z: number, yaw: number, col: string, s = 1) {
+  const f: Frame = { x, z, yaw }, m = tint(M.chrome, col), dk = tint(M.black, '#1a1a1a'), sv = tint(M.chrome, '#c8ccd0'), seg = k.low ? 1 : 3;
+  for (const sx of [-1, 1]) { pbox(k, f, sx * 0.022 * s - 0.016 * s, y, -0.028 * s, sx * 0.022 * s + 0.016 * s, y + 0.014 * s, 0.022 * s, dk, { occlude: false }); k.tube(W(f, sx * 0.022 * s, y + 0.014 * s, 0), W(f, sx * 0.022 * s, y + 0.036 * s, 0), 0.011 * s, sv, 8); }   // feet, legs
+  roundBox(k, f, 0, y + 0.034 * s, y + 0.118 * s, 0, 0.046 * s, 0.034 * s, 0.012 * s, m, seg);    // body
+  roundBox(k, f, 0, y + 0.118 * s, y + 0.124 * s, 0, 0.02 * s, 0.018 * s, 0.006 * s, sv, seg);     // neck
+  roundBox(k, f, 0, y + 0.124 * s, y + 0.176 * s, 0, 0.036 * s, 0.031 * s, 0.01 * s, m, seg);      // head
+  if (!k.low) { const dome: V3[][] = []; for (let i = 0; i <= 3; i++) { const ph = (i / 3) * Math.PI / 2, rr = Math.cos(ph) * 0.022 * s; dome.push(Array.from({ length: 10 }, (_, j) => { const a = (j / 10) * Math.PI * 2; return W(f, Math.cos(a) * rr, y + 0.176 * s + Math.sin(ph) * 0.014 * s, Math.sin(a) * rr); })); } k.loft(dome, tint(M.glass, '#b8d8e0'), { capEnd: true }); }
+  pbox(k, f, -0.026 * s, y + 0.138 * s, -0.0322 * s, 0.026 * s, y + 0.158 * s, -0.03 * s, tint(M.chrome, '#f0d860', { e: 0.6 }), { occlude: false });   // visor
+  pbox(k, f, -0.03 * s, y + 0.05 * s, -0.0355 * s, 0.03 * s, y + 0.104 * s, -0.0335 * s, sv, { occlude: false });    // chest plate
+  if (!k.low) for (const [dx, dc] of [[-0.016, '#d02a20'], [0, '#2a6ad0'], [0.016, '#30a040']] as [number, string][]) k.tube(W(f, dx * s, y + 0.088 * s, -0.035 * s), W(f, dx * s, y + 0.088 * s, -0.04 * s), 0.0055 * s, tint(M.chrome, dc, { e: 0.3 }), 8);   // dials
+  for (const sx of [-1, 1]) {
+    k.tube(W(f, sx * 0.046 * s, y + 0.106 * s, 0), W(f, sx * 0.06 * s, y + 0.075 * s, -0.012 * s), 0.008 * s, sv, 6);   // upper arm
+    k.tube(W(f, sx * 0.06 * s, y + 0.075 * s, -0.012 * s), W(f, sx * 0.062 * s, y + 0.055 * s, -0.03 * s), 0.0075 * s, m, 6);   // forearm
+    pbox(k, f, sx * 0.062 * s - 0.006 * s, y + 0.045 * s, -0.04 * s, sx * 0.062 * s + 0.006 * s, y + 0.056 * s, -0.026 * s, dk, { occlude: false });   // claw
+    if (!k.low) k.tube(W(f, sx * 0.036 * s, y + 0.15 * s, 0), W(f, sx * 0.044 * s, y + 0.15 * s, 0), 0.007 * s, sv, 8);   // ear bolts
+  }
+  if (!k.low) { k.tube(W(f, 0.012 * s, y + 0.176 * s, 0.01 * s), W(f, 0.016 * s, y + 0.212 * s, 0.012 * s), 0.0018 * s, sv, 4); k.tube(W(f, 0.0155 * s, y + 0.211 * s, 0.012 * s), W(f, 0.0165 * s, y + 0.214 * s, 0.012 * s), 0.004 * s, tint(M.chrome, '#e03020', { e: 0.4 }), 6); }
+}
+/** A tin friction sedan (1960s, lithographed and glossy): a lofted body (bumper, hood, glasshouse, roof, trunk), a dark
+ *  glass band, chrome bumpers and trim, whitewall wheels with hubcaps. */
 export function tinCar(k: Kit, x: number, y: number, z: number, yaw: number, col: string) {
-  const f: Frame = { x, z, yaw }, m = tint(M.chrome, col);
-  pbox(k, f, -0.11, y + 0.015, -0.04, 0.11, y + 0.05, 0.04, m, { occlude: false });
-  pbox(k, f, -0.055, y + 0.05, -0.035, 0.05, y + 0.08, 0.035, m, { occlude: false });
-  pbox(k, f, -0.05, y + 0.052, -0.036, 0.045, y + 0.076, -0.034, tint(M.glass, '#a0b8c0'), { occlude: false });
-  for (const [lx, lz] of [[-0.07, -0.042], [0.07, -0.042], [-0.07, 0.042], [0.07, 0.042]]) k.tube(W(f, lx, y + 0.017, lz - Math.sign(lz) * 0.004), W(f, lx, y + 0.017, lz + Math.sign(lz) * 0.006), 0.016, M.black, 8);
+  const f: Frame = { x, z, yaw }, m = tint(M.chrome, col), ch = tint(M.chrome, '#d8d8d0');
+  // stations along the car: [x, body top, half width]
+  const ST: [number, number, number][] = [[-0.115, 0.032, 0.03], [-0.108, 0.044, 0.038], [-0.07, 0.048, 0.042], [-0.035, 0.05, 0.043], [0.04, 0.05, 0.043], [0.085, 0.047, 0.042], [0.11, 0.04, 0.038], [0.116, 0.03, 0.03]];
+  const ring = (lx: number, top: number, hw: number, bot: number): V3[] => { const pts: V3[] = []; const n = k.low ? 6 : 10; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, yy = (top + bot) / 2 + Math.sin(a) * (top - bot) / 2, cs = Math.cos(a); pts.push(W(f, lx, y + yy, Math.sign(cs) * Math.pow(Math.abs(cs), 0.4) * hw)); } return pts; };
+  k.loft(ST.map(([lx, t, hw]) => ring(lx, t, hw, 0.014)), m, { capStart: true, capEnd: true });
+  // the glasshouse: dark glass on a narrower loft, the roof in body colour
+  const GH: [number, number, number][] = [[-0.042, 0.05, 0.039], [-0.025, 0.074, 0.034], [0.03, 0.076, 0.034], [0.05, 0.05, 0.038]];
+  k.loft(GH.map(([lx, t, hw]) => ring(lx, t, hw, 0.046)), tint(M.glass, '#3a4a50'), { capStart: true, capEnd: true });
+  roundBox(k, f, 0.003, y + 0.074, y + 0.08, 0, 0.03, 0.035, 0.008, m, k.low ? 1 : 3);   // the roof
+  for (const ex of [-0.118, 0.118]) k.tube(W(f, ex, y + 0.024, -0.034), W(f, ex, y + 0.024, 0.034), 0.006, ch, 6);   // bumpers
+  if (!k.low) for (const sz of [-1, 1]) k.tube(W(f, -0.1, y + 0.034, sz * 0.0425), W(f, 0.1, y + 0.034, sz * 0.0425), 0.0018, ch, 4);   // side trim
+  for (const [lx, lz] of [[-0.072, -0.04], [0.07, -0.04], [-0.072, 0.04], [0.07, 0.04]]) {
+    const out = Math.sign(lz) * 0.008;
+    k.tube(W(f, lx, y + 0.017, lz - out), W(f, lx, y + 0.017, lz + out), 0.017, M.black, k.low ? 6 : 12);
+    if (!k.low) { k.tube(W(f, lx, y + 0.017, lz + out), W(f, lx, y + 0.017, lz + out * 1.15), 0.012, tint(M.paper, '#f0ece0'), 12); k.tube(W(f, lx, y + 0.017, lz + out * 1.15), W(f, lx, y + 0.017, lz + out * 1.3), 0.007, ch, 10); }
+  }
 }
 /** A boxed toy: a printed carton (a coloured lid, a pale picture panel, a band of lettering). */
 export function toyBox(k: Kit, f: Frame, w: number, h: number, d: number, col: string) {
   pbox(k, f, 0, 0, 0, w, h, d, tint(M.paper, col), { occlude: false });
   pbox(k, f, w * 0.1, h * 0.2, -0.002, w * 0.9, h * 0.75, 0, tint(M.paper, '#f0e6cc'), { occlude: false });
   if (!k.low) pbox(k, f, w * 0.12, h * 0.8, -0.002, w * 0.88, h * 0.9, 0, tint(M.paper, '#f8e080'), { occlude: false });
+}
+
+/** A wooden spinning top, a yo-yo, a toy soldier, an alphabet block: small turned and printed toys for showcases. */
+export function spinTop(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.002, 0.03, tint(M.wood, '#6a4428'), 8, { r1: 0.035 }); k.cyl(x, y + 0.03, z, 0.035, 0.012, tint(M.paintRed, col), 10, { r1: 0.02 }); k.cyl(x, y + 0.042, z, 0.006, 0.03, tint(M.wood, '#6a4428'), 6); }
+export function yoyo(k: Kit, x: number, y: number, z: number, col: string) { k.tube([x - 0.012, y + 0.028, z], [x + 0.012, y + 0.028, z], 0.028, tint(M.paintRed, col), 10); }
+export function toySoldier(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.01, 0.004, tint(M.paintDarkGreen, '#2a3a2a'), 6); k.cyl(x, y + 0.004, z, 0.007, 0.035, tint(M.paintRed, col), 6); k.cyl(x, y + 0.039, z, 0.006, 0.01, tint(M.paper, '#e0c0a0'), 6); k.cyl(x, y + 0.049, z, 0.007, 0.012, tint(M.black, '#121212'), 6); }
+export function alphaBlock(k: Kit, x: number, y: number, z: number, col: string) { k.box(x - 0.02, y, z - 0.02, x + 0.02, y + 0.04, z + 0.02, tint(M.paper, '#efe2c0'), { occlude: false }); k.box(x - 0.014, y + 0.008, z - 0.0205, x + 0.014, y + 0.032, z - 0.02, tint(M.paintRed, col), { occlude: false }); }
+const TOY_COLS = ['#c03020', '#2a5ab0', '#d8a020', '#2a8a4a', '#d06a20', '#7a3aa0', '#a0a8b0', '#e0e0d0'];
+/** A full showcase assortment (oversight mad_v2: 15-25 period toys on risers, with price cards): three felt risers across
+ *  [x0, x0 + len] x [z0, z0 + depth] from floor y; robots and friction cars, boxed sets, tops, yo-yos, soldiers in a
+ *  line, alphabet blocks, the CC0 duck, elephant, ukulele and balls; a red-ruled price card in front of every other one. */
+export function toyAssortment(k: Kit, x0: number, y: number, z0: number, len: number, depth: number, seed: number) {
+  const felt = tint(M.fabricBrown, '#5a1e1a'), rows = 3, rd = depth / rows;
+  for (let r = 1; r < rows; r++) k.box(x0, y, z0 + r * rd, x0 + len, y + r * 0.1, z0 + depth, felt, { occlude: false });
+  k.box(x0, y, z0, x0 + len, y + 0.004, z0 + rd, felt, { occlude: false });
+  if (k.low) return 0;
+  const col = (i: number) => TOY_COLS[(i + seed) % TOY_COLS.length];
+  const kinds = ['robot', 'car', 'box', 'tops', 'yoyo', 'soldiers', 'blocks', 'model'];
+  const models = seed % 2 ? ['toy_duck', 'ukulele', 'baseball'] : ['toy_elephant', 'football', 'baseball'];
+  let n = 0, mi = 0;
+  for (let r = 0; r < rows; r++) {
+    const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, per = Math.max(3, Math.floor(len / 0.3));
+    for (let q = 0; q < per; q++) {
+      const x = x0 + (q + 0.5) * (len / per), kd = kinds[(q * 3 + r * 5 + seed) % kinds.length], c = col(q + r * 3);
+      if (kd === 'robot') tinRobot(k, x, yy, zc, (q - per / 2) * 0.12, c, 1.3);
+      else if (kd === 'car') tinCar(k, x, yy, zc - 0.02, 0.4 - q * 0.2, c);
+      else if (kd === 'box') toyBox(k, { x: x - 0.11, z: zc - 0.04, yaw: 0 }, 0.22, 0.16 + (q % 2) * 0.06, 0.1, c);
+      else if (kd === 'tops') { spinTop(k, x - 0.05, yy, zc, c); spinTop(k, x + 0.05, yy, zc + 0.03, col(q + 4)); }
+      else if (kd === 'yoyo') { yoyo(k, x - 0.04, yy, zc, c); yoyo(k, x + 0.04, yy, zc, col(q + 2)); }
+      else if (kd === 'soldiers') for (let s2 = 0; s2 < 5; s2++) toySoldier(k, x - 0.08 + s2 * 0.04, yy, zc, c);
+      else if (kd === 'blocks') { alphaBlock(k, x - 0.03, yy, zc, c); alphaBlock(k, x + 0.025, yy, zc, col(q + 1)); alphaBlock(k, x, yy + 0.04, zc, col(q + 5)); }
+      else { const key = models[mi++ % models.length], s = key === 'toy_duck' ? 0.4 : key === 'football' ? 0.6 : key === 'toy_elephant' ? 1.4 : 1; k.model(key, x, yy + (key === 'baseball' ? 0.038 : key === 'football' ? 0.08 : 0), zc, 0.3, s); }
+      n++;
+      if ((q + r) % 2 === 0) { k.artSlot('sign', x, yy + 0.025, zc - rd * 0.42, 0.075, 0.045, 0, -1, undefined, undefined, 'int.mad.price'); const a = k.art[k.art.length - 1]; if (a) a.text = `$${[1.29, 1.98, 2.49, 2.98, 3.98, 4.95, 0.79, 5.98][(q + r * 2 + seed) % 8].toFixed(2)}`; }
+    }
+  }
+  return n;
+}
+
+/** A glass-doored humidor cabinet (oversight mad_v3: "an empty box"): a mahogany carcass on a plinth with a cornice, two
+ *  glazed doors in frames with brass pulls, three shelves of cigar boxes (open and shut) and a hygrometer dial inside.
+ *  Faces local -z; w wide, d deep, h tall, origin at its front-left foot. */
+export function humidor(k: Kit, f: Frame, w: number, d: number, h: number, wood: Mat) {
+  const dk = tint(wood, '#2a140c');
+  pbox(k, f, -0.02, 0, -0.02, w + 0.02, 0.12, d + 0.01, dk, { collide: true });                       // plinth
+  pbox(k, f, 0, 0.12, 0.02, 0.03, h - 0.1, d, wood, { occlude: false }); pbox(k, f, w - 0.03, 0.12, 0.02, w, h - 0.1, d, wood, { occlude: false });   // sides
+  pbox(k, f, 0, 0.12, d - 0.03, w, h - 0.1, d, tint(wood, '#4a2414'), { occlude: false });            // back
+  pbox(k, f, -0.03, h - 0.1, -0.03, w + 0.03, h - 0.04, d + 0.02, wood, { occlude: false }); pbox(k, f, -0.05, h - 0.04, -0.05, w + 0.05, h, d + 0.03, dk, { occlude: false });   // cornice
+  pbox(k, f, 0.03, 0.12, 0.02, w - 0.03, 0.16, d - 0.03, wood, { occlude: false });                   // floor of the case
+  const shelves = [0.55, 1.0, 1.45].filter((y) => y < h - 0.3);
+  for (const y of shelves) pbox(k, f, 0.03, y - 0.015, 0.03, w - 0.03, y, d - 0.03, tint(wood, '#5a2c18'), { occlude: false });
+  for (const y of [0.16, ...shelves]) { const n = Math.floor((w - 0.1) / 0.24); for (let q = 0; q < n; q++) { if (k.low && q % 2) continue; const [lab, fld] = CIGAR_LABELS[(q * 3 + Math.round(y * 10)) % CIGAR_LABELS.length]; cigarBox(k, { x: toWorld(f, 0.06 + q * 0.24, 0.06)[0], z: toWorld(f, 0.06 + q * 0.24, 0.06)[1], yaw: f.yaw }, (q + Math.round(y * 10)) % 3 === 0, lab, fld, y); } }
+  // the doors: frames, glass, brass pulls; a hygrometer on the back wall
+  for (const [a, b] of [[0, w / 2], [w / 2, w]]) {
+    pbox(k, f, a, 0.16, -0.03, b, 0.21, 0.0, wood, { occlude: false }); pbox(k, f, a, h - 0.15, -0.03, b, h - 0.1, 0.0, wood, { occlude: false });
+    pbox(k, f, a, 0.21, -0.03, a + 0.045, h - 0.15, 0.0, wood, { occlude: false }); pbox(k, f, b - 0.045, 0.21, -0.03, b, h - 0.15, 0.0, wood, { occlude: false });
+    pbox(k, f, a + 0.045, 0.21, -0.018, b - 0.045, h - 0.15, -0.012, M.glass, { glass: true, occlude: false });
+  }
+  pbox(k, f, w / 2 - 0.06, h * 0.5, -0.05, w / 2 - 0.045, h * 0.5 + 0.12, -0.03, BRASS, { occlude: false }); pbox(k, f, w / 2 + 0.045, h * 0.5, -0.05, w / 2 + 0.06, h * 0.5 + 0.12, -0.03, BRASS, { occlude: false });
+  if (!k.low) { const [hx, hz] = toWorld(f, w / 2, d - 0.032); k.tube([hx, h - 0.4, hz], [hx + Math.sin(f.yaw) * 0.01, h - 0.4, hz + Math.cos(f.yaw) * -0.01], 0.05, BRASS, 14); }
+}
+/** A showcase base (oversight mad_v3: "a flat box"): a recessed black kick plate, panelled sides with raised fields, a
+ *  bronze edge band and lip round the top; x0..x1 by z0..z1, h tall. Axis-aligned. */
+export function showcaseBase(k: Kit, x0: number, z0: number, x1: number, z1: number, h: number, wood: Mat, metal: Mat) {
+  k.box(x0 + 0.05, 0, z0 + 0.05, x1 - 0.05, 0.1, z1 - 0.05, tint(M.black, '#141210'), { collide: 'cover' });   // kick plate, set back
+  k.box(x0, 0.1, z0, x1, h - 0.04, z1, wood, { collide: 'cover' });
+  k.box(x0 - 0.012, h - 0.04, z0 - 0.012, x1 + 0.012, h, z1 + 0.012, metal, { occlude: false });                // the edge band
+  k.box(x0 - 0.006, 0.1, z0 - 0.006, x1 + 0.006, 0.13, z1 + 0.006, metal, { occlude: false });                  // a bronze shoe over the kick
+  if (k.low) return;
+  const fld = tint(wood, '#5a3a1e'), mould = tint(wood, '#7a5a34');
+  const panels = (ax: number, bx: number, z: number, nz: number) => { const n = Math.max(1, Math.round((bx - ax) / 0.55)), pw = (bx - ax) / n;
+    for (let q = 0; q < n; q++) { const a = ax + q * pw + 0.06, b = ax + (q + 1) * pw - 0.06; k.box(a, 0.2, z + nz * 0.004 - (nz < 0 ? 0.012 : 0), b, h - 0.14, z + nz * 0.004 + (nz > 0 ? 0.012 : 0), mould, { occlude: false }); k.box(a + 0.03, 0.23, z + nz * 0.012 - (nz < 0 ? 0.01 : 0), b - 0.03, h - 0.17, z + nz * 0.012 + (nz > 0 ? 0.01 : 0), fld, { occlude: false }); } };
+  panels(x0, x1, z0, -1); panels(x0, x1, z1, 1);
+  for (const [x, nx] of [[x0, -1], [x1, 1]] as [number, number][]) { k.box(x + (nx < 0 ? -0.012 : 0), 0.2, z0 + 0.06, x + (nx > 0 ? 0.012 : 0), h - 0.14, z1 - 0.06, mould, { occlude: false }); k.box(x + (nx < 0 ? -0.02 : 0.004), 0.23, z0 + 0.09, x + (nx > 0 ? 0.02 : -0.004), h - 0.17, z1 - 0.09, fld, { occlude: false }); }
+}
+/** Shelf stock for a tobacconist: a pipe-tobacco tin (round, a printed band), a pouch, a cigarette carton (no brands). */
+export function tobaccoTin(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.045, 0.07, tint(M.chrome, '#b0a890'), 12); k.cyl(x, y + 0.02, z, 0.0455, 0.03, tint(M.paper, col), 12); k.cyl(x, y + 0.07, z, 0.047, 0.008, tint(M.chrome, '#c8c0a8'), 12); }
+export function cigCarton(k: Kit, f: Frame, y: number, col: string) { pbox(k, f, 0, y, 0, 0.27, y + 0.055, 0.09, tint(M.paper, col), { occlude: false }); pbox(k, f, 0.02, y + 0.012, -0.002, 0.25, y + 0.042, 0, tint(M.paper, '#f4ecd8'), { occlude: false }); }
+
+/** An elevator car entrance (oversight mad_v5: "flat black voids"): a stone architrave standing proud of the wall, two
+ *  bronze leaves set back in it with three raised panels each and a polished meeting stile, a brass sill on the floor and
+ *  a call-button plate. Frame as props.elevatorDoors: the wall face at z 0, the room toward -z, x across the opening.
+ *  The floor dial goes over it separately (elevatorDial at y h + 0.36). */
+export function carDoors(k: Kit, f: Frame, w: number, h: number, bronze: Mat, stone: Mat) {
+  const hw = w / 2, lit = tint(bronze, '#d0aa6c'), dark = tint(bronze, '#8a6a40'), leaf = tint(bronze, '#a8854e');   // metal reads dark indoors: keep the patina mid-toned
+  // the architrave: jambs and head 9 cm proud, a fillet at the reveal, a cornice block over the head
+  pbox(k, f, -hw - 0.24, 0, -0.09, -hw, h + 0.24, 0, stone, { occlude: false }); pbox(k, f, hw, 0, -0.09, hw + 0.24, h + 0.24, 0, stone, { occlude: false });
+  pbox(k, f, -hw, h, -0.09, hw, h + 0.24, 0, stone, { occlude: false });
+  pbox(k, f, -hw - 0.3, h + 0.24, -0.12, hw + 0.3, h + 0.3, 0, stone, { occlude: false });
+  pbox(k, f, -hw - 0.005, 0, -0.095, -hw + 0.015, h, -0.06, lit, { occlude: false }); pbox(k, f, hw - 0.015, 0, -0.095, hw + 0.005, h, -0.06, lit, { occlude: false });   // bronze reveal strips
+  pbox(k, f, -hw, h - 0.02, -0.095, hw, h, -0.06, lit, { occlude: false });
+  // the leaves, 5 cm back from the architrave face, each with three raised panels in a darker patina and a lit rim
+  for (const s of [-1, 1]) {
+    const a = s < 0 ? -hw + 0.015 : 0.004, b = s < 0 ? -0.004 : hw - 0.015;
+    pbox(k, f, a, 0, -0.045, b, h - 0.02, -0.02, leaf, { occlude: false });
+    if (!k.low) for (const [y0, y1] of [[0.12, 0.62], [0.74, 1.52], [1.64, h - 0.14]]) {
+      pbox(k, f, a + 0.07, y0, -0.052, b - 0.07, y1, -0.045, lit, { occlude: false });
+      pbox(k, f, a + 0.09, y0 + 0.02, -0.058, b - 0.09, y1 - 0.02, -0.052, dark, { occlude: false });
+    }
+    pbox(k, f, s < 0 ? -0.02 : 0.004, 0, -0.056, s < 0 ? -0.004 : 0.02, h - 0.02, -0.045, lit, { occlude: false });   // the meeting stiles
+  }
+  pbox(k, f, -hw - 0.02, 0, -0.16, hw + 0.02, 0.008, -0.02, tint(BRASS, '#9a7a40'), { occlude: false });   // the sill
+  // the call plate: a brass escutcheon with up and down buttons (the up one lit)
+  pbox(k, f, hw + 0.36, 1.0, -0.012, hw + 0.46, 1.32, 0, BRASS, { occlude: false });
+  pbox(k, f, hw + 0.39, 1.2, -0.02, hw + 0.43, 1.24, -0.012, tint(M.bulb, '#ffc070', { e: 0.9 }), { occlude: false });
+  pbox(k, f, hw + 0.39, 1.08, -0.02, hw + 0.43, 1.12, -0.012, tint(M.enamelWhite, '#e8e0cc'), { occlude: false });
+  const [cx, cz] = toWorld(f, 0, -0.05); k.collider({ c: [cx, h / 2, cz], h: [hw + 0.24, h / 2, 0.06], yaw: f.yaw });
+}
+/** A stair or office door in a casing on the wall face (same frame): an oak leaf with two fielded lower panels, a reeded
+ *  glass light above lettered by the caller's art slot, a brass knob and kick plate. Returns the glass centre (local). */
+export function officeDoor(k: Kit, f: Frame, w: number, h: number, wood: Mat, glass: Mat) {
+  const hw = w / 2, dk = tint(wood, '#3a2414');
+  pbox(k, f, -hw - 0.1, 0, -0.04, -hw, h + 0.1, 0, wood, { occlude: false }); pbox(k, f, hw, 0, -0.04, hw + 0.1, h + 0.1, 0, wood, { occlude: false });
+  pbox(k, f, -hw - 0.14, h, -0.05, hw + 0.14, h + 0.16, 0, wood, { occlude: false });
+  pbox(k, f, -hw, 0, -0.03, hw, h, -0.005, wood, { occlude: false });
+  const gy0 = h * 0.5, gy1 = h - 0.14;
+  pbox(k, f, -hw + 0.1, gy0, -0.034, hw - 0.1, gy1, -0.03, glass, { occlude: false });
+  if (!k.low) for (const [y0, y1] of [[0.16, gy0 * 0.45], [gy0 * 0.52, gy0 - 0.1]]) for (const s of [-1, 1]) {
+    const a = s < 0 ? -hw + 0.1 : 0.04, b = s < 0 ? -0.04 : hw - 0.1;
+    pbox(k, f, a, y0, -0.036, b, y1, -0.03, dk, { occlude: false }); pbox(k, f, a + 0.03, y0 + 0.03, -0.042, b - 0.03, y1 - 0.03, -0.036, wood, { occlude: false });
+  }
+  pbox(k, f, -hw + 0.02, 0.02, -0.034, hw - 0.02, 0.22, -0.03, tint(BRASS, '#9a7a40'), { occlude: false });   // kick plate
+  pbox(k, f, hw - 0.12, 0.96, -0.036, hw - 0.08, 1.12, -0.03, BRASS, { occlude: false });                    // escutcheon
+  const [kx, kz] = toWorld(f, hw - 0.1, -0.07); k.cyl(kx, 1.01, kz, 0.028, 0.05, BRASS, 10);
+  return { y: (gy0 + gy1) / 2, w: w - 0.2, h: gy1 - gy0 };
+}
+/** A 1970s steel "tanker" desk (oversight mad_v6: the clerk desks read as flat grey boxes): two pedestals with rounded
+ *  edges (box-file drawers on the left, a shallow and a deep one on the right), a pencil drawer between, a modesty panel,
+ *  a heavy top with a black rubber edge band and an inset linoleum surface, recessed chrome pulls, scuffed kick bases.
+ *  2.0 x 0.94 m, top at 0.79; frame as props (local -z faces the sitter). */
+export function tankerDesk(k: Kit, f: Frame, paint: Mat = tint(M.steel, '#7e867c'), lino: Mat = tint(M.linoGreen, '#5e6e60')) {
+  const body = { ...paint, wear: 0.45 } as Mat, dark = tint(M.black, '#2a2c28'), chromeP = tint(M.chrome, '#c8c8c0'), seg = k.low ? 2 : 4;
+  const hx = 1.0, hz = 0.47, pw = 0.42;
+  for (const s of [-1, 1]) {
+    const cx = s * (hx - pw / 2 - 0.02);
+    roundBox(k, f, cx, 0.06, 0.74, 0, pw / 2, hz - 0.03, 0.025, body, seg);
+    pbox(k, f, cx - pw / 2 + 0.03, 0, -hz + 0.07, cx + pw / 2 - 0.03, 0.06, hz - 0.06, dark, { occlude: false });   // recessed kick base
+    if (!k.low) pbox(k, f, cx - pw / 2 + 0.06, 0.012, -hz + 0.069, cx - pw / 2 + 0.22, 0.05, -hz + 0.07, tint(M.steel, '#9a9a90'), { occlude: false });   // a toe scuff worn to bare metal
+    const rows = s < 0 ? [[0.08, 0.3], [0.32, 0.52], [0.54, 0.72]] : [[0.08, 0.46], [0.48, 0.72]];
+    for (const [y0, y1] of rows) {
+      pbox(k, f, cx - pw / 2 + 0.025, y0 + 0.006, -hz + 0.02, cx + pw / 2 - 0.025, y1 - 0.006, -hz + 0.032, body, { occlude: false });   // drawer front, a shade proud
+      pbox(k, f, cx - 0.09, y1 - 0.075, -hz + 0.012, cx + 0.09, y1 - 0.055, -hz + 0.02, chromeP, { occlude: false });             // the pull
+      if (!k.low) pbox(k, f, cx - 0.035, y1 - 0.045, -hz + 0.017, cx + 0.035, y1 - 0.025, -hz + 0.02, tint(M.paper, '#e8e0c8'), { occlude: false });   // label holder card
+    }
+  }
+  const ix = hx - pw - 0.02;
+  pbox(k, f, -ix, 0.64, -hz + 0.04, ix, 0.735, hz - 0.04, body, { occlude: false });                                  // pencil drawer housing
+  pbox(k, f, -ix + 0.03, 0.648, -hz + 0.028, ix - 0.03, 0.727, -hz + 0.04, body, { occlude: false });
+  pbox(k, f, -0.12, 0.67, -hz + 0.02, 0.12, 0.685, -hz + 0.028, chromeP, { occlude: false });
+  pbox(k, f, -ix, 0.22, hz - 0.06, ix, 0.64, hz - 0.035, body, { occlude: false });                                    // modesty panel
+  // the top: a steel slab, the rubber edge band, the inset lino
+  roundBox(k, f, 0, 0.74, 0.765, 0, hx, hz, 0.035, body, seg);
+  roundBox(k, f, 0, 0.765, 0.788, 0, hx, hz, 0.03, tint(M.rubber, '#161614'), seg);
+  pbox(k, f, -hx + 0.025, 0.788, -hz + 0.025, hx - 0.025, 0.79, hz - 0.025, { ...lino, wear: 0.6 } as Mat, { occlude: false });
 }
