@@ -32,7 +32,7 @@ export interface Vehicle {
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
-  dpDone: boolean; busServed: number; blockedBy: string;
+  dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
@@ -74,6 +74,8 @@ export interface Ped {
   bumpCd?: number; bumpPrev?: string; bumpResponse?: string;
   /** street vendors (vendors.ts): the stall this ped works / queues at / watches; what they bought */
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
+  /** a delivery driver (deliveries.ts): his truck's id; roadLeg: walking in the road beside it (tailgate, cab); kx, kz: the kerb point he goes back to */
+  deliverV?: number; roadLeg?: boolean; kx?: number; kz?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
   /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
@@ -172,6 +174,8 @@ export interface SimCore {
   shopBay?: (spot: number) => string | undefined;
   /** storefront spot -> the interiors unit behind its bay (null bays: none) */
   shopUnit?: (spot: number) => string | undefined;
+  /** deliveries.ts: a delivery driver reached a way point */
+  deliveryArrived?: (p: Ped) => void;
   /** park.ts: someone walking in to a bench got there */
   benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */

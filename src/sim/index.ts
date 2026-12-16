@@ -23,6 +23,7 @@ import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
 import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
+import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
 import { Memory, MEM_KINDS, type MemKind } from './memory';
@@ -254,6 +255,7 @@ export class Simulation {
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
+    core.deliveryArrived = (p) => driverArrived(core, p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
@@ -292,6 +294,8 @@ export class Simulation {
   private prof: Record<string, number> | null = null;
   startProfile(): void { this.prof = {}; }
   takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
+  /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
+  deliveries() { return activeDeliveries(this.core); }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
@@ -314,6 +318,7 @@ export class Simulation {
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
     stepPeds(S, h);
+    stepDeliveries(S, h);
     lap('peds');
     bumpReactions(S, h);
     lap('bumps');
@@ -411,7 +416,7 @@ export class Simulation {
   private writeVehicleViews(alpha: number) {
     const S = this.core;
     const vs = this.vehicles as TrafficVehicleView[];
-    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '' });
+    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '', rearOpen: false });
     vs.length = S.vehicles.length;
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], o = vs[i];
@@ -421,6 +426,7 @@ export class Simulation {
       o.yaw = v.pyaw + dy * alpha; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
+      o.rearOpen = v.state === 'doubleParked' && v.stopKind === 'delivery';
     }
   }
   private writePedViews(alpha: number) {

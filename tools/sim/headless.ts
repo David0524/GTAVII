@@ -204,7 +204,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     for (const v of vehicles) {
       const L = g.links[v.link];
       // roadway + lane band
-      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
+      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link} s${v.s.toFixed(1)} lat${v.lat.toFixed(2)}/${v.latTarget.toFixed(2)} st ${v.state} v${v.v.toFixed(1)} lc${v.lcT.toFixed(2)} by ${v.blockedBy} why ${v.why}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
       if (!L.next.length && v.s > net.len[v.link]) { // past the end of an exit lane, carrying straight on out: lateral distance from the last segment, extended
@@ -242,7 +242,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       const A = vehicles[a], B = vehicles[b];
       const dx = B.x - A.x, dz = B.z - A.z;
       if (dx * dx + dz * dz > 100) continue;
-      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
+      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)} copB ${B.cop ? JSON.stringify({ siren: B.cop.siren, mode: B.cop.mode, lt: B.latTarget, by: B.blockedBy, prev: B.prevLink }) : '-'} copA ${A.cop ? JSON.stringify({ siren: A.cop.siren, mode: A.cop.mode, lt: A.latTarget }) : '-'}`);
     }
     if (vehicles.length > 20) { const frac = moving / vehicles.length; if (frac < minMovingFrac) { minMovingFrac = frac; minMovingAt = `t${sim.time.toFixed(0)} n${vehicles.length} contra${vehicles.filter((w) => w.state === 'contraflow').map((w) => `#${w.id}v${w.v.toFixed(1)}st${(w as any).contra?.stuck?.toFixed(0)}`).join(',')} rb${vehicles.filter((w) => w.state === 'roadblock').length} why${JSON.stringify(vehicles.filter((w) => w.v < 0.5).reduce((o: any, w) => { const k = `${w.state}/${w.why}`; o[k] = (o[k] ?? 0) + 1; return o; }, {}))} heads ${vehicles.filter((w) => w.v < 0.5 && w.why !== 'queue' && w.why !== 'red').slice(0, 8).map((w) => `#${w.id} ${w.kind}/${w.state}/${w.why}/${w.blockedBy} L${w.link}(${net.roadName(g.links[w.link].owner)}) s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} st${w.stopT.toFixed(0)}`).join(' | ')} sirens ${vehicles.filter((w) => w.cop?.siren).map((w) => `#${w.id} ${w.cop!.role ?? 'pol'}/${w.cop!.mode}/${w.state}/${w.why} L${w.link}k${g.links[w.link].kind} s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} v${w.v.toFixed(1)} st${w.stopT.toFixed(0)} wt${w.waitT.toFixed(0)} next${w.next}`).join(' | ')}`; } movingSum += frac; flowSamples++; }
     // people never walk through each other (characters' crowd): moving pairs never closer than 0.2 m (half a body), and
@@ -530,6 +530,27 @@ async function main() {
     }
     report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
     if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
+  }
+  // delivery stops (docs/DELIVERY_STOPS.md): Madison Square at 10:00. Trucks double-park at shopfronts, drivers wheel
+  // hand trucks to the door and back, the per-block and per-tier caps hold
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(10 * 60);
+    const C = (sim as any).core, f = { x: -2, z: -20 };
+    let starts = 0, ends = 0, maxAct = 0, atDoor = 0, overBlock = 0; const drivers = new Set<number>();
+    sim.on('deliveryStart' as any, () => starts++); sim.on('deliveryEnd' as any, () => ends++);
+    for (let k = 0; k < 360 / SIM_DT; k++) {
+      sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f);
+      if (k % 30) continue;
+      const ds = sim.deliveries(); maxAct = Math.max(maxAct, ds.length);
+      const per = new Map<number, number>();
+      for (const d of ds) {
+        const v = C.vehicles.find((w: any) => w.id === d.v); if (!v) continue; const L = C.net.g.links[v.link];
+        const n = (per.get(L.group) ?? 0) + 1; per.set(L.group, n); if (n > (L.laneCount <= 2 ? 1 : 2)) overBlock++;
+        if (d.ped >= 0) { drivers.add(d.ped); const p = C.pedById.get(d.ped); if (p?.state === 'deliver') atDoor++; }
+      }
+    }
+    report.deliveries = { starts, ends, maxActive: maxAct, drivers: drivers.size, standSamples: atDoor, overBlock };
+    if (!starts || !drivers.size || !atDoor || overBlock || maxAct > 8) problems.push(`deliveries: ${JSON.stringify(report.deliveries)}`);
   }
   // a loose horse: spooks from someone running at it, comes to a sugar lure, can be led; never into a building
   {
