@@ -2808,3 +2808,19 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Eyes:** parallax iris, wet cornea and film eye light are already in. Not done: cornea refraction as such, and a separate tear line on the lower lid.
 - **Pore/cavity map:** none passes the gate and downloads without an account (ambientCG and Poly Haven have no skin set; Sketchfab's CC0 set needs a login).
 - **Ours, from board 140:** on white-haired generated heads the moustache cards read as white flakes (Walter Hollis, Ezekiel Barber).
+
+## Board 142: ICT neck stitch
+
+- **Cause, found with `?neckdbg`:** the shards were mostly our own body.
+  - Our chin underside (head part) stayed under the ICT seam ring where it rises under a short-necked head's chin, carrying the face's stubble mask and the hidden jaw's normals.
+  - NECK_DROP stretched only the bottom 6 mm, which made a sawtooth.
+  - The bake's level neck cut, 125 mm under the eyes, ended the ICT throat at the chin, leaving a hard "chin strap" edge.
+- **Fixes:**
+  - In e18a224f: our head part is culled under ICT heads, with plain neck masks on what remains; level neck normals under the ring; the trimmed edge snaps smooth.
+  - In this commit: the 29 are rebaked with `neckCut` 0.15.
+- **Result:** fragments on 10 of 29 (was 27).
+  - Worst left: Jimmy Brannock, Janos Tibor.
+  - Seven more show a thin light dotted line at the dither dissolve.
+  - Seam check: 11 of 29 at 0. The tested cast is unchanged.
+  - The 0-of-29 gate is not met, and the 50 mm in-game shot is still to take.
+- **Tried and dropped:** a sleeve, a neck cap, a skin skirt, a tapered drop, and a jaw-underside exemption.
