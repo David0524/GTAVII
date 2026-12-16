@@ -1238,6 +1238,12 @@ async function main() {
         const A = audioGlue?.audio as unknown as { routeCall?(voice: string, text: string, passenger?: string): Promise<void> } | undefined;
         if (r?.voice && r.text) void A?.routeCall?.(r.voice, r.text, r.passenger ?? companionCast[0])?.catch(() => undefined);
       }
+      // ENGINE_REQUESTS 25 (audio fae39b95): the HUD asks the moment a fare boards; same voice and passenger as routeCall
+      if (cue === 'audio:route_preload') {
+        const r = data as { voice?: string; passenger?: string } | undefined;
+        const A = audioGlue?.audio as unknown as { preloadRoute?(voice: string, passenger?: string): Promise<void> } | undefined;
+        if (r?.voice) void A?.preloadRoute?.(r.voice, r.passenger ?? companionCast[0])?.catch(() => undefined);
+      }
     },
     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
