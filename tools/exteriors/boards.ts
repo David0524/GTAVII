@@ -61,7 +61,7 @@ export const BOARDS: Record<string, Board> = {
    *  the payphone, the parking-meter row, the alarm pedestal; turned metal and chipped street paint. */
   street_kit: {
     title: 'Board 5: street furniture at 23rd St & Broadway: subway stair, payphone, meters, alarm box. LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [33.5, 1.6, -38.5], to: [44, 0.9, -45.5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    building: 'flatiron', from: [35.2, 1.65, -37.6], to: [41.5, 0.9, -43.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
 };
