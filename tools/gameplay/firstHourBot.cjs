@@ -400,24 +400,39 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   await step('in play', inPlay, `pointer lock ${await ev(() => !!document.pointerLockElement)}; load ${JSON.stringify(loadMarks?.marks ?? null).slice(0, 600)}`);
   // BOT_SCENARIO=drive: straight to Delroy's cab job ('Pick up the fare': the driving objectives), by debug
   if (process.env.BOT_SCENARIO === 'drive') {
-    const r = await ev(() => { const m = window.__T74.missions, d = m.missions.get('mission.hack'); if (!d) return { ok: false, why: 'no mission.hack' };
-      const ref = d.start?.marker ?? d.start?.at ?? null; let at = null; try { at = ref ? m.resolve?.(ref) ?? m.where?.(ref) : null; } catch {}
-      if (at) window.__T74.player.teleport(at.x, (at.y ?? 0) + 0.5, at.z, window.__T74.player.heading ?? 0);
-      m.begin(d, 0); return { ok: true, ref, at: at ? [Math.round(at.x), Math.round(at.z)] : null, active: m.active?.def.id ?? null }; });
-    await sleep(3000);
-    await step('drive scenario: mission.hack begun by debug', !!r?.ok, `${JSON.stringify(r)} (bot fallback, not a player action)`, { owner: 'bot fallback' });
+    // M3 'Hack' as a player meets it (dr2: missions.begin() made it 'active', and MissionRuntime places a talk-start
+    // giver only while his mission is 'available' (MissionRuntime.ts:257), so Delroy never appeared). Rig only the date
+    // and hour (its window: 1974-06-24+, 19:00-23:00) and set the auto-started M1 aside; then walk up and talk.
+    const rig = await ev(() => { const T = window.__T74, m = T.missions, d = m.missions.get('mission.hack'); if (!d) return { ok: false, why: 'no mission.hack' };
+      if (m.active) { try { m.fail('bot drive scenario: M1 set aside to reach M3'); } catch (e) { return { ok: false, why: `fail(): ${e}` }; } }
+      T.worldClock.date = d.requires?.dateRange?.[0] ?? '1974-06-24'; T.worldClock.minutes = 19 * 60 + 30;
+      const ref = d.start?.at ?? d.start?.marker; let at = null; try { at = m.where?.(ref) ?? m.resolve?.(ref); } catch {}
+      if (!at) return { ok: false, why: `no position for ${ref}` };
+      // 25 m off, so the walk-up and the talk are the player's own
+      T.player.teleport(at.x + 25, (at.y ?? 0) + 0.5, at.z, T.player.heading ?? 0);
+      return { ok: true, ref, at: [Math.round(at.x), Math.round(at.z)], date: T.worldClock.date, status: m.status('mission.hack') }; });
+    await step('drive scenario: date and hour rigged for M3', !!rig?.ok && rig.status === 'available', `${JSON.stringify(rig)} (bot rig: clock only)`, rig?.ok ? {} : { owner: 'bot' });
+    if (rig?.ok) {
+      const g0 = await gameT(); let giver = null;
+      while (!giver && (await gameT()) - g0 < 20) { await sleep(1000); giver = await ev(() => { let w = null; window.__T74.scene.traverse((o) => { if (!w && /^character:char\.delroy_tate/.test(o.name || '')) { const v = new window.__T74.THREE.Vector3(); o.getWorldPosition(v); w = [v.x, v.z]; } }); return w; }); }
+      let notes = giver ? `Delroy placed at ${giver.map((v) => v.toFixed(0))}` : 'Delroy not placed within 20 game s';
+      if (giver) { const w = await goTo(giver, 1.8, 90, null); notes += `; walked ${w.ok ? 'up' : `to ${w.d?.toFixed(1)} m`}`; notes += `; talk: ${await useContext(/talk|delroy|speak/i) ?? 'no talk prompt'}`; }
+      await sleep(2000);
+      const act = await ev(() => window.__T74.missions.active?.def.id ?? null);
+      await step('drive scenario: M3 begun by talking to Delroy', act === 'mission.hack', `${notes}; active ${act}`, act === 'mission.hack' ? {} : { owner: giver ? 'engine (talk start)' : 'engine (giver placement)' });
+    }
   }
   // the first minute: nobody should be after a man who has done nothing
-  await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w');
+  if (process.env.BOT_SCENARIO !== 'drive') { await p.keyboard.down('w'); await sleep(15000); await p.keyboard.up('w'); } // drive: he is with Delroy
   const wanted = await ev(() => { const g = window.__T74.gameplay?.g; const v = g?.searchView?.() ?? null; const reps = (g?.policeSys?.reports ?? []).map((r) => `${r.kinds.join('+')} (${r.precinct}, heat ${r.heat.toFixed(1)})`); const cc = g?.concealment?.(); return v && { phase: v.phase, tier: v.tierName, reps, gunShows: cc?.visible ?? [], tempF: g?.pc?.tempF }; });
   await step('first minute: not wanted', !!wanted && wanted.phase === 'none', `phase ${wanted?.phase}, ${wanted?.tier}; reports ${wanted?.reps?.join('; ') || 'none'}; visible ${wanted?.gunShows?.join(',') || 'nothing'} at ${wanted?.tempF}°F`, wanted && wanted.phase !== 'none' ? { owner: 'gameplay+narrative' } : {});
   // M1 must be startable from a new game: its time window vs the clock New game leaves you at
   const m1 = await ev(() => { const T = window.__T74, m = T.missions; const d = [...(m?.missions?.values() ?? [])].find((x) => x.number === 1 && x.kind !== 'side'); if (!d) return null; const c = T.gameplay?.g?.clock?.clock; const mins = T.missions.host?.clock?.().minutes ?? c?.minutes; return { id: d.id, status: m.status(d.id), window: d.requires?.timeWindow ?? null, date: d.requires?.dateRange?.[0] ?? null, clock: mins, note: d.start?.note ?? '' }; });
   const hhmm = (x) => (x == null ? '?' : `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(Math.floor(x % 60)).padStart(2, '0')}`);
   const m1ok = m1 && (m1.status === 'available' || m1.status === 'active'); // auto-start missions are already active by now
-  const st = await step('new game: M1 can start', !!m1ok, m1 ? `${m1.id} ${m1.status}; window ${m1.window?.join('–')} vs new-game clock ${hhmm(m1.clock)}` : 'no M1', m1ok ? {} : { owner: 'engine (newGame should set the clock to M1\'s dusk start)' });
-  if (!m1ok) st.issues.push({ owner: 'engine', what: `New game leaves the clock at ${hhmm(m1?.clock)}; M1 needs ${m1?.window?.join('–')} ("${(m1?.note || '').slice(0, 60)}")` });
-  if (!m1ok && m1?.window) {
+  const st = process.env.BOT_SCENARIO === 'drive' ? null : await step('new game: M1 can start', !!m1ok, m1 ? `${m1.id} ${m1.status}; window ${m1.window?.join('–')} vs new-game clock ${hhmm(m1.clock)}` : 'no M1', m1ok ? {} : { owner: 'engine (newGame should set the clock to M1\'s dusk start)' });
+  if (!m1ok && st) st.issues.push({ owner: 'engine', what: `New game leaves the clock at ${hhmm(m1?.clock)}; M1 needs ${m1?.window?.join('–')} ("${(m1?.note || '').slice(0, 60)}")` });
+  if (!m1ok && m1?.window && process.env.BOT_SCENARIO !== 'drive') {
     // carry on at M1's window with the engine's rig parameter, so the rest of the hour still gets played
     const [hh, mm] = m1.window[0].split(':').map(Number), at = `${String(hh).padStart(2, '0')}:${String(mm + 5).padStart(2, '0')}`;
     await p.goto(`${BASE}${QS(`time=${at}`)}`, { timeout: 180000 });
@@ -661,9 +676,13 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       case 'dialogue': { for (let i = 0; i < 40 && (await objective())?.idx === o.idx && (await objective())?.mission === o.mission; i++) { await handleModals(); await sleep(1500); } notes = `dialogue ${((Date.now() - before) / 1000).toFixed(0)} s`; break; }
       case 'enter_vehicle': {
         const car = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; let best = null, bd = 80; for (const c of g?.cars?.cars?.values?.() ?? []) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; best = [c.x, c.z]; } } return best; });
-        if (car) { const r = await goTo(car, 3, 120, o.id); notes = `to the car (${r.ok ? 'reached' : 'short'})`; }
-        await tap('f'); await sleep(2500); // F: the car key (GTA V on PC)
-        ok = await ev(() => !!window.__T74.driving?.driving); notes += ok ? '; in the car (F)' : '; F did not get him in';
+        if (car) { const r = await goTo(car, 2.2, 120, o.id); notes = `to the car (${r.ok ? 'reached' : `${r.d?.toFixed(1)} m short`})`; }
+        if (o.vehicle) notes += `; wants ${o.vehicle} (the runtime accepts any car: done = p.inCar)`;
+        const inCar = () => ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle);
+        const offered = await ev(() => { const c = window.__T74.gameplay?.g?.contextAction?.(); return c ? `${c.kind}: ${c.label}` : null; });
+        // F: the car key (GTA V on PC); the get-in plays out in game seconds (dr2: 2.5 s wall at <1 fps was not enough)
+        await tap('f'); { const g0 = await gameT(), w0 = Date.now(); while (!(await inCar()) && (await gameT()) - g0 < 4 && Date.now() - w0 < 40000) await sleep(500); }
+        ok = await inCar(); notes += `; context ${offered ?? 'none'}` + (ok ? '; in the car (F)' : '; F did not get him in');
         break;
       }
       case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
