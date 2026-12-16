@@ -116,7 +116,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
    * (a quarter circle of radius ROLL), so the nose and tail edges catch a highlight instead of
    * meeting the end face at a razor edge.
    */
-  const ROLL = lod === 0 ? 0.018 : 0;
+  const ROLL = lod === 0 ? 0.018 : 0.03; // LOD1: one coarser curl (a station at ROLL), still no razor edge at 5 m
   const endRoll = (s: number) => {
     if (!ROLL) return 0;
     const d = Math.min(s, L - s);
@@ -135,7 +135,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const yb = m.beltY, c = lerp(m.sillY, m.beltY, m.crease);
     return [m.sillY, m.sillY + 0.05, lerp(m.sillY + 0.05, c, 0.5), c, lerp(c, yb - 0.07, 0.5), ...(lod0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
   };
-  const order = nominal(lod === 0).map((y, k) => [y, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((e) => e[1]);
+  const order = nominal(true).map((y, k) => [y, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((e) => e[1]);
   const SIDE_ORDER = (n: number) => (n === order.length ? order : [...Array(n).keys()]);
 
   const sideX = (s: number, y: number) => {
@@ -170,7 +170,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     // into [y0, yb] and kept monotonic. Dropping rows at the arches (as before) shifted row
     // indices between neighbouring stations, twisting the quads into visible shading bands.
     const cY = Math.max(y0 + 0.02, Math.min(Math.max(y0 + 0.06, creaseY), yb - 0.09));
-    const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...(lod === 0 ? extraY : []), yb - 0.07, yb - 0.025, yb];
+    const raw = [y0, y0 + 0.05, lerp(y0 + 0.05, cY, 0.5), creaseY, lerp(cY, yb - 0.07, 0.5), ...extraY, yb - 0.07, yb - 0.025, yb];
     let prev = -Infinity;
     const ys = SIDE_ORDER(raw.length).map((k) => {
       let y = clamp(raw[k], y0, yb);
@@ -182,7 +182,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const crown = m.crown * (yt > yb + 0.02 ? 1 : 0);
     const topPts: [number, number][] = lod === 0
       ? [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]
-      : [[0.975, yb], [0.955, yt], [0.5, yt + crown * 0.8], [0, yt + crown]];
+      : [[0.968, yb], [0.95, yt], [0.74, yt + crown * 0.5], [0.4, yt + crown * 0.88], [0, yt + crown]]; // LOD1: the same rounded shoulder
     const half = topPts.map(([f, y], k) => [f > 0 ? hw * f - e : 0, k === 0 ? y : y - e, Z(s + rake(s, y))] as V3);
     const top = [...half, ...half.slice(0, -1).reverse().map((p) => [-p[0], p[1], p[2]] as V3)];
     return { s, side, top, under: [[-side[0][0], side[0][1], side[0][2]], side[0]] };
@@ -214,11 +214,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   // ---------------------------------------------------------------- stations
   const st = new Set<number>();
   if (lod === 0) for (const sd of doorSeams) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // doors cut cleanly along their seams
+  else for (const sd of doorSeams) { st.add(sd - 0.004); st.add(sd + 0.004); } // LOD1: a dark 8 mm cell at each door seam (no cut)
   if (lod === 0 && PASSENGER.has(m.cls)) for (const sd of [m.gh.sC0 + 0.12, L - 0.1]) { st.add(sd); st.add(sd - 0.006); st.add(sd + 0.006); } // deck lid seams
-  const n = Math.max(lod === 0 ? 14 : 7, Math.round(L / (lod === 0 ? 0.42 : 0.85)));
+  const n = Math.max(lod === 0 ? 14 : 8, Math.round(L / (lod === 0 ? 0.42 : 0.6)));
   for (let i = 0; i <= n; i++) st.add(L * i / n);
   for (const a of axles) {
-    const k = lod === 0 ? 8 : 1;
+    const k = lod === 0 ? 8 : 2;
     for (let i = -k; i <= k; i++) st.add(a.s + (archR * i) / k);
     st.add(a.s - archR - 0.01); st.add(a.s + archR + 0.01);
   }
@@ -229,13 +230,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (lod === 0) for (const s of [0.03, 0.08, 0.16, L - 0.03, L - 0.08, L - 0.16]) st.add(s);
   // the rolled end edges, and the plan-view corners (the fender caps) sampled densely enough to read round
   if (lod === 0) for (const s of [0.005, 0.01, ROLL]) { st.add(s); st.add(L - s); }
-  if (lod === 0) for (const f of [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.72, 0.88]) { st.add(m.cornerF * f); st.add(L - m.cornerR * f); }
+  else { st.add(ROLL); st.add(L - ROLL); }
+  for (const f of lod === 0 ? [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.72, 0.88] : [0.15, 0.4, 0.7]) { st.add(m.cornerF * f); st.add(L - m.cornerR * f); }
   if (m.wood) { st.add(m.wood.s0); st.add(m.wood.s1); }
   // Seam stations (door and deck-lid cuts, ±6 mm) must survive: other stations too close to a seam
   // are dropped instead (a dropped seam station left the cut ragged: slivers hanging in the gap)
   const keep = new Set<number>([0, L, ...(m.bed ? [m.bed.s0, m.bed.s1] : [])].map((s) => Math.round(s * 1000) / 1000));
+  if (lod === 1) for (const sd of doorSeams) for (const k of [sd - 0.004, sd + 0.004]) keep.add(Math.round(k * 1000) / 1000);
   if (lod === 0) for (const sd of [...doorSeams, ...(PASSENGER.has(m.cls) ? [m.gh.sC0 + 0.12, L - 0.1] : [])]) for (const k of [sd - 0.006, sd, sd + 0.006]) keep.add(Math.round(k * 1000) / 1000);
-  const minGap = lod === 0 ? 0.004 : 0.12;
+  const minGap = lod === 0 ? 0.004 : 0.07;
   const cand = [...new Set([...st].filter((s) => s >= 0 && s <= L).map((s) => Math.round(s * 1000) / 1000))].sort((a, b) => a - b);
   const stations: number[] = [];
   for (const s of cand) {
@@ -254,6 +257,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   const inside: V3 = [0, (m.sillY + m.beltY) / 2, Z(L / 2)];
   const sCell = (i: number) => (stations[i] + stations[i + 1]) / 2;
   const lowerSlot = (s: number, y: number): Slot => {
+    if (lod === 1 && doorSeams.some((sd) => Math.abs(s - sd) < 0.0045)) return 'shut'; // the seam cell
     if (m.wood && s > m.wood.s0 && s < m.wood.s1 && y > m.wood.y0 && y < m.wood.y1) return 'wood';
     if (m.stripe && y > m.stripe[0] && y < m.stripe[1]) return 'paint2';
     if (m.twoTone?.(s, y)) return 'paint2';
@@ -1522,7 +1526,7 @@ function bumper(b: GeoBuilder, bp: NonNullable<ModelSpec['rearBumper']>, end: 'f
 function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry {
   const b = new GeoBuilder();
   const R = m.wheelR, w = m.tireW;
-  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 10;
+  const segs = o.hero ? ((o.heroSub ?? 1) > 1 ? 64 : 48) : o.lod === 0 ? 18 : 16;
   if (o.hero) return heroWheel(b, m, o, side, segs);
   const rim = R * rimRatio(m.cls);
   const mir = side < 0;

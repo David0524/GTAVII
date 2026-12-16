@@ -1238,6 +1238,7 @@ export function trafficSlotColor(slot: Slot): number | null {
     case 'chrome': return 0xb8b6b0;
     case 'trim': return 0x1c1d1e;
     case 'rubber': return 0x151515;
+    case 'shut': return 0x0a0a09;
     case 'glass': case 'glassF': case 'glassB': case 'glassL': case 'glassR': return 0x101315;
     case 'under': return 0x0d0c0b;
     case 'wood': return 0x6e4426;
