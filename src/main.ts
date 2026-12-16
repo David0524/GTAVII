@@ -978,6 +978,7 @@ async function main() {
   // hold the arrival card (unlike lateWarmProviders).
   const resumeWarm = new Set<string>(), resumeCount = new Map<string, number>();
   let warmFrameEma = 0, renderBaseMs = 0;
+  const idleWarm = params.get('idlewarm') === '1';
   const startWarm = (tag: string, only?: Set<string>) => {
     warmPending = true; const pick = only ? new Set(only) : null; warmPassStarted();
     // PERF P0 (High, 2026-12-10): the group is hidden except on the frames that draw a slice. A pass waiting for the
@@ -1783,14 +1784,16 @@ async function main() {
       // "headroom": under 14 ms, or (a slow device where no frame is) no slower than this session's typical frame, so
       // a slice never lands on a hitch frame (an EMA of the frame time)
       warmFrameEma = warmFrameEma ? warmFrameEma * 0.95 + rawDt * 50 : rawDt * 1000;
-      const idleSlice = !!warm && warm.frames > 0 && !warmHidden() && warm.heldAt !== undefined && t - warm.heldAt > 5000 && (rawDt * 1000 < 14 || rawDt * 1000 <= warmFrameEma * 1.05) && frameCount % 4 === 0 && warm.next < warm.set.count;
+      // 9.3.2 (PERF gate): idle play slices are opt-in (?idlewarm=1). Even one class can link a new pipeline on a play
+      // frame, so by default a held pass waits for the next veil (its group stays hidden meanwhile)
+      const idleSlice = idleWarm && !!warm && warm.frames > 0 && !warmHidden() && warm.heldAt !== undefined && t - warm.heldAt > 5000 && (rawDt * 1000 < 14 || rawDt * 1000 <= warmFrameEma * 1.05) && frameCount % 4 === 0 && warm.next < warm.set.count;
       const w = warm && warm.frames > 0 && (warmHidden() || idleSlice) ? warm : null, slice = !!w && w.next < w.set.count, r0 = performance.now();
       if (w && idleSlice) w.n = 1;
       if (w) { w.group.visible = true; if (slice) w.set.apply(w.next, w.next + w.n); else w.set.apply(); }
       // PERF's rule (9.3): no warm slice on a visible play frame; a pass that does is named in the load report once.
       // A pass held with no veil goes on in idle slices (above) instead of being dropped (9.3.1)
       if (warm && warm.frames > 0 && !w) {
-        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil (idle slices after 5 s)`); }
+        if (warm.heldAt === undefined) { warm.heldAt = t; loadReport.mark(`warm-${warm.tag} held at slice ${warm.slices}: waiting for the veil${idleWarm ? ' (idle slices after 5 s)' : ''}`); }
         // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
