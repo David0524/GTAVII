@@ -57,4 +57,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [-16, 1.7, -135], to: [2, 40, -5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200', 'b1107'],
   },
+  /** Board 5 (lived-in block, item 1): the street-furniture kit at 23rd & Broadway: the BMT stair railing and globes,
+   *  the payphone, the parking-meter row, the alarm pedestal; turned metal and chipped street paint. */
+  street_kit: {
+    title: 'Board 5: street furniture at 23rd St & Broadway: subway stair, payphone, meters, alarm box. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [33.5, 1.6, -38.5], to: [44, 0.9, -45.5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
 };

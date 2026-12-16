@@ -227,6 +227,24 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
 
+  if (def.kind === 'paint') {
+    // street paint over cast iron: the vertex colour is paint × grime; value noise in metres chips it through to primer
+    // and rust, and a dull film of dirt mottles what is left
+    const vn = (p: N): N => {
+      const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3));
+      const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0)));
+      return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y);
+    };
+    const q: N = uv().add(vec2(positionWorld.x.mul(0.37), positionWorld.z.mul(0.53)));
+    const n: N = vn(q.mul(9)).mul(0.6).add(vn(q.mul(31)).mul(0.4));
+    const chip: N = smoothstep(0.7, 0.74, n), primer: N = smoothstep(0.62, 0.66, n).sub(chip);
+    const rust: N = mix(vec3(0.17, 0.075, 0.035), vec3(0.09, 0.05, 0.035), vn(q.mul(55)));
+    const film: N = vn(q.mul(2.5)).mul(0.25).add(0.75);
+    const alb: N = mix(mix(vc.mul(film), vec3(0.32, 0.3, 0.27), primer.mul(0.7)), rust, chip);
+    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.5), float(0.88), max(chip, primer));
+    m.metalnessNode = float(def.metalness ?? 0.1); m.emissiveNode = alb.mul(ctx.lampE);
+    return m;
+  }
   if (maps) {
     const uvT: N = uv().div(def.tile);
     const tint = def.tint ?? [1, 1, 1];

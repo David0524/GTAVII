@@ -162,7 +162,7 @@ async function installProps(lod: 0 | 1 | 2 = 0) {
     group.add(mesh);
   }
   T.scene.add(group);
-  const types = new Set(['newsstand', 'hydrant', 'trash', 'mailbox']), zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
+  const types = new Set(['newsstand', 'hydrant', 'trash', 'mailbox', 'meter', 'callbox', 'payphone', 'busstop']), zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
   T.scene.traverse((o: any) => {
     if (!o.isInstancedMesh || !types.has(o.name)) return;
     o.onBeforeRender = () => { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); if (p.x > bbox[0] && p.x < bbox[1] && p.z > bbox[2] && p.z < bbox[3]) o.setMatrixAt(i, zero); } o.instanceMatrix.needsUpdate = true; };

@@ -58,19 +58,48 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
   k.grime = 1;
 }
 
+/** 1974 NYC street paint (linear albedo; the 'paint' material chips it to primer and rust). PLAUSIBLE colours. */
+const PAINT = {
+  hydrant: [0.42, 0.42, 0.39] as [number, number, number], // aluminium paint, the city standard of the period
+  hydrantCap: [0.5, 0.08, 0.05] as [number, number, number],
+  mail: [0.06, 0.13, 0.32] as [number, number, number], // USPS blue (the 1971 scheme)
+  alarm: [0.48, 0.05, 0.035] as [number, number, number], // FDNY red
+  alarmGlobe: [0.95, 0.55, 0.22] as [number, number, number],
+  meterHead: [0.36, 0.37, 0.36] as [number, number, number],
+  post: [0.12, 0.13, 0.12] as [number, number, number],
+  transit: [0.06, 0.16, 0.1] as [number, number, number], // subway railing and lamp green
+  steel: [0.55, 0.56, 0.55] as [number, number, number],
+  black: [0.03, 0.03, 0.03] as [number, number, number],
+};
+const UP: [number, number, number] = [0, 1, 0];
+/** an atlas plate (propsigns.png tile k, 4×4) facing local +z (dir 1) or −z (dir −1), centred at s, from y0 to y1, at depth d */
+function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1) {
+  const u0 = (t % 4) / 4, v0 = 1 - (Math.floor(t / 4) + 1) / 4, a = s - w / 2, b = s + w / 2;
+  k.rgb = [1, 1, 1];
+  if (dir > 0) { k.uvMap = (x, y) => [u0 + ((x - a) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * 0.25]; k.poly('propsigns', [[a, y0, d], [b, y0, d], [b, y1, d], [a, y1, d]], [0, 0, 1]); }
+  else { k.uvMap = (x, y) => [u0 + ((b - x) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * 0.25]; k.poly('propsigns', [[b, y0, d], [a, y0, d], [a, y1, d], [b, y1, d]], [0, 0, -1]); }
+  k.rgb = null; k.uvMap = null;
+}
+/** a sphere by lathe (globes, finials) */
+const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (i / n); return [Math.sin(a) * r, r - Math.cos(a) * r] as [number, number]; });
+
+/** The squat NYC hydrant, turned: flanged base, barrel with a drain ring, bonnet, dome, pentagon nut; two hose
+ *  nozzles and the big pumper outlet to the street, each with a capped, chained cap. */
 export function hydrant(k: Kit, lod: 0 | 1 | 2) {
-  const seg = lod === 2 ? 8 : 14;
-  k.grime = 0.75; k.cyl('hydrant', 0, 0, 0, 0.06, 0.2, 0.2, seg, [false, true]); // base flange
-  k.grime = 0.9; k.cyl('hydrant', 0, 0, 0.06, 0.55, 0.13, 0.12, seg, [false, false]); // barrel
-  k.cyl('hydrant', 0, 0, 0.55, 0.6, 0.16, 0.16, seg, [true, true]); // bonnet ring
-  k.cyl('hydrant', 0, 0, 0.6, 0.72, 0.14, 0.06, seg, [false, true]); // dome
-  k.cyl('hydrant', 0, 0, 0.72, 0.78, 0.035, 0.03, 5, [false, true]); // operating nut (pentagonal)
-  if (lod < 2) for (const sx of [-1, 1]) { // side nozzles with caps
-    k.box('hydrant', sx > 0 ? 0.1 : -0.21, sx > 0 ? 0.21 : -0.1, 0.33, 0.45, -0.055, 0.055, []);
-    k.box('hydrant', sx > 0 ? 0.21 : -0.24, sx > 0 ? 0.24 : -0.21, 0.32, 0.46, -0.07, 0.07, []);
+  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18;
+  k.col = PAINT.hydrant; k.grime = 0.8;
+  k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
+  k.grime = 0.9; k.lathe('paint', [0, 0.72, 0], UP, [[0.034, 0], [0.034, 0.055], [0.022, 0.07]], 5, [false, true]); // operating nut
+  if (lod < 2) {
+    for (const sx of [-1, 1] as const) {
+      k.col = PAINT.hydrant; k.lathe('paint', [sx * 0.11, 0.4, 0], [sx, 0, 0], [[0.055, 0], [0.055, 0.07], [0.065, 0.075], [0.065, 0.09]], seg, [false, false]);
+      k.col = PAINT.hydrantCap; k.lathe('paint', [sx * 0.2, 0.4, 0], [sx, 0, 0], [[0.07, 0], [0.07, 0.045], [0.06, 0.055], [0.03, 0.06]], lod === 0 ? 6 : seg, [true, true]); // hex-ish cap
+      if (lod === 0) { k.col = PAINT.post; k.bar('paint', [sx * 0.23, 0.36, 0.04], [sx * 0.14, 0.33, 0.12], 0.008); }
+    }
+    k.col = PAINT.hydrant; k.lathe('paint', [0, 0.36, 0.1], [0, 0, 1], [[0.075, 0], [0.075, 0.08], [0.09, 0.085], [0.09, 0.1]], seg, [false, false]);
+    k.col = PAINT.hydrantCap; k.lathe('paint', [0, 0.36, 0.2], [0, 0, 1], [[0.095, 0], [0.095, 0.05], [0.08, 0.065], [0.035, 0.07]], lod === 0 ? 6 : seg, [true, true]);
   }
-  if (lod === 0) k.box('hydrant', -0.06, 0.06, 0.3, 0.48, 0.1, 0.2, []); // pumper nozzle to the street
-  k.grime = 1;
+  k.col = null; k.grime = 1;
 }
 
 export function trash(k: Kit, lod: 0 | 1 | 2) {
@@ -89,19 +118,136 @@ export function trash(k: Kit, lod: 0 | 1 | 2) {
 
 export function mailbox(k: Kit, lod: 0 | 1 | 2) {
   const w = 0.5, d = 0.45, h = 1.05;
-  k.grime = 0.85;
-  if (lod < 2) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box('mailbox', sx * (w / 2 - 0.05) - 0.025, sx * (w / 2 - 0.05) + 0.025, 0, 0.12, sz * (d / 2 - 0.05) - 0.025, sz * (d / 2 - 0.05) + 0.025, []); // legs
-  k.box('mailbox', -w / 2, w / 2, 0.12, h, -d / 2, d / 2, []);
+  k.grime = 0.85; k.col = PAINT.mail;
+  if (lod < 2) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box('paint', sx * (w / 2 - 0.05) - 0.025, sx * (w / 2 - 0.05) + 0.025, 0, 0.14, sz * (d / 2 - 0.05) - 0.025, sz * (d / 2 - 0.05) + 0.025, ['bottom'], 0.8, 0.45); // legs
+  k.box('paint', -w / 2, w / 2, 0.14, h, -d / 2, d / 2, [], 0.9, 0.6);
+  if (lod < 2) k.box('paint', -w / 2 - 0.012, w / 2 + 0.012, 0.14, 0.2, -d / 2 - 0.012, d / 2 + 0.012, ['top', 'bottom'], 0.6, 0.5); // base band
   // domed top: a half cylinder along x
-  const N = lod === 2 ? 4 : 8, arc: [number, number, number][] = [], arcB: [number, number, number][] = [];
+  const N = lod === 2 ? 4 : 10, arc: [number, number, number][] = [], arcB: [number, number, number][] = [];
   for (let i = 0; i <= N; i++) { const a = Math.PI * (1 - i / N); arc.push([-w / 2, h + Math.sin(a) * d * 0.5 * 0.6, Math.cos(a) * d / 2]); arcB.push([w / 2, h + Math.sin(a) * d * 0.5 * 0.6, Math.cos(a) * d / 2]); }
-  k.strip('mailbox', arcB, arc);
-  k.poly('mailbox', arc.slice().reverse(), [-1, 0, 0]); k.poly('mailbox', arcB, [1, 0, 0]);
-  if (lod < 2) { k.grime = 0.6; k.box('iron', -0.16, 0.16, h - 0.22, h - 0.06, d / 2, d / 2 + 0.05, []); } // pull-down chute
-  k.grime = 1;
+  k.grime = 0.95; k.strip('paint', arcB, arc);
+  k.poly('paint', arc.slice().reverse(), [-1, 0, 0]); k.poly('paint', arcB, [1, 0, 0]);
+  if (lod < 2) { // pull-down chute with a handle, a pickup-times plate
+    k.grime = 0.7; k.box('paint', -0.17, 0.17, h - 0.24, h - 0.05, d / 2, d / 2 + 0.045, ['back']);
+    k.col = PAINT.steel; k.grime = 0.8; k.bar('paint', [-0.08, h - 0.08, d / 2 + 0.06], [0.08, h - 0.08, d / 2 + 0.06], 0.018);
+    k.col = [0.75, 0.74, 0.7]; k.wall('paint', -0.12, 0.12, 0.55, 0.72, d / 2 + 0.002);
+  }
+  k.col = null; k.grime = 1;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2) => void> = { newsstand, hydrant, trash, mailbox };
+/** The single-head 1970s parking meter: a steel post, a grey cast housing with a domed glass window over the dial
+ *  (one in six shows the red VIOLATION flag), a coin slot and a crank. */
+export function meter(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  if (lod === 2) { // iPhone: a bar and a block (76 of them in the slice)
+    k.col = PAINT.post; k.grime = 0.7; k.bar('paint', [0, 0, 0], [0, 1.1, 0], 0.065);
+    k.col = PAINT.meterHead; k.grime = 0.85; k.box('paint', -0.1, 0.1, 1.1, 1.38, -0.08, 0.08, ['bottom']); k.col = null; k.grime = 1; return;
+  }
+  const seg = 10;
+  k.col = PAINT.post; k.grime = 0.7;
+  k.lathe('paint', [0, 0, 0], UP, [[0.045, 0], [0.045, 0.04], [0.032, 0.06], [0.032, 1.05], [0.045, 1.08], [0.045, 1.1]], seg, [false, true]);
+  k.col = PAINT.meterHead; k.grime = 0.85;
+  // housing: a squat drum on its side (axis along z), a hood on top
+  k.lathe('paint', [0, 1.26, -0.08], [0, 0, 1], [[0.0, 0], [0.11, 0], [0.12, 0.02], [0.12, 0.14], [0.11, 0.16], [0, 0.16]], lod === 1 ? 10 : 16, [false, false]);
+  k.box('paint', -0.07, 0.07, 1.1, 1.2, -0.06, 0.06, ['bottom']);
+  if (lod < 2) {
+    const t = (seed % 6) === 0 ? 6 : 5;
+    plate(k, t, 0, 0.19, 1.165, 1.355, 0.081, 1); plate(k, t, 0, 0.19, 1.165, 1.355, -0.081, -1);
+    k.col = PAINT.black; k.box('paint', -0.035, 0.035, 1.16, 1.175, 0.07, 0.085, ['back']); // coin slot
+    k.col = PAINT.steel; k.bar('paint', [0.11, 1.2, 0.02], [0.17, 1.2, 0.02], 0.016); // crank
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** The FDNY street alarm pedestal (the box the game uses as a call box): a fluted red column on a flared foot,
+ *  the alarm box with its door (EMERGENCY: FIRE · POLICE), and the lamp column with an amber globe on top. */
+export function callbox(k: Kit, lod: 0 | 1 | 2) {
+  const seg = lod === 2 ? 8 : 14;
+  k.col = PAINT.alarm; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.17, 0], [0.17, 0.05], [0.13, 0.09], [0.1, 0.16], [0.085, 0.24], [0.085, 0.9], [0.1, 0.93], [0.1, 0.96]], seg, [false, true]);
+  k.grime = 0.9;
+  k.box('paint', -0.17, 0.17, 0.96, 1.42, -0.12, 0.12, ['bottom']); // the box
+  const N = lod === 2 ? 3 : 8, A: [number, number, number][] = [], B: [number, number, number][] = [];
+  for (let i = 0; i <= N; i++) { const a = Math.PI * (1 - i / N); A.push([-0.17, 1.42 + Math.sin(a) * 0.07, Math.cos(a) * 0.12]); B.push([0.17, 1.42 + Math.sin(a) * 0.07, Math.cos(a) * 0.12]); }
+  k.strip('paint', B, A); k.poly('paint', A.slice().reverse(), [-1, 0, 0]); k.poly('paint', B, [1, 0, 0]);
+  if (lod < 2) plate(k, 4, 0, 0.28, 1.0, 1.38, 0.121, 1);
+  // lamp column and globe
+  k.lathe('paint', [0, 1.49, 0], UP, [[0.035, 0], [0.03, 0.5], [0.05, 0.53], [0.05, 0.56]], seg, [false, true]);
+  k.col = PAINT.alarmGlobe; k.grime = 1; k.lathe('paint', [0, 2.05, 0], UP, ball(0.09, lod === 2 ? 4 : 8), seg, [false, false]);
+  k.col = PAINT.alarm; k.grime = 0.8; k.lathe('paint', [0, 2.23, 0], UP, [[0.04, 0], [0.012, 0.06]], seg, [true, true]);
+  k.col = null; k.grime = 1;
+}
+
+/** The open pedestal payphone of the 1970s street: a post, a brushed-steel hood with two splayed wings, a TELEPHONE
+ *  header, the set (black body, handset in the cradle, armoured cord) and a directory shelf. */
+export function payphone(k: Kit, lod: 0 | 1 | 2) {
+  k.col = PAINT.post; k.grime = 0.7;
+  k.lathe('paint', [0, 0, -0.18], UP, [[0.07, 0], [0.07, 0.04], [0.05, 0.07], [0.05, 1.0]], lod === 2 ? 6 : 10, [false, true]);
+  k.col = PAINT.steel; k.grime = 0.85;
+  k.box('paint', -0.36, 0.36, 0.95, 2.05, -0.26, -0.22, []); // back
+  for (const sx of [-1, 1] as const) { // splayed wings, 0.5 deep
+    const x0 = sx * 0.36, x1 = sx * 0.5, z0 = -0.24, z1 = 0.26, y0 = 0.95, y1 = 2.05;
+    const bot: [number, number, number][] = [[x0, y0, z0], [x1, y0, z1]], top: [number, number, number][] = [[x0, y1, z0], [x1, y1, z1]];
+    k.strip('paint', bot, top); k.strip('paint', bot, top, true); // both faces, normals from the geometry
+  }
+  k.box('paint', -0.52, 0.52, 2.05, 2.3, -0.27, 0.28, []); // header
+  plate(k, 2, 0, 0.9, 2.08, 2.27, 0.281, 1);
+  if (lod < 2) {
+    k.col = PAINT.black; k.grime = 1;
+    k.box('paint', -0.12, 0.12, 1.25, 1.75, -0.22, -0.1, ['back']); // set body
+    k.box('paint', -0.16, -0.12, 1.42, 1.7, -0.2, -0.07, ['back']); // handset in the cradle
+    k.col = PAINT.steel; k.box('paint', -0.05, 0.08, 1.6, 1.68, -0.099, -0.095, ['back']); // dial plate
+    k.col = PAINT.black; k.bar('paint', [-0.14, 1.42, -0.1], [-0.08, 1.2, -0.08], 0.02); k.bar('paint', [-0.08, 1.2, -0.08], [0.0, 1.3, -0.1], 0.02); // cord
+    k.col = PAINT.steel; k.grime = 0.7; k.box('paint', -0.34, 0.34, 1.05, 1.09, -0.22, 0.06, ['back']); // directory shelf
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** Bus stop: a pole with the red-on-white plate, both faces. */
+export function busstop(k: Kit, lod: 0 | 1 | 2) {
+  k.col = PAINT.post; k.grime = 0.75;
+  k.lathe('paint', [0, 0, 0], UP, [[0.04, 0], [0.04, 0.05], [0.032, 0.07], [0.032, 3.0], [0.02, 3.03]], lod === 2 ? 6 : 10, [false, true]);
+  k.col = [0.75, 0.74, 0.7]; k.box('paint', -0.24, 0.24, 2.1, 2.72, 0.04, 0.05, []);
+  plate(k, 3, 0, 0.46, 2.12, 2.7, 0.051, 1); plate(k, 3, 0, 0.46, 2.12, 2.7, 0.039, -1);
+  k.col = null; k.grime = 1;
+}
+
+/** A subway stair entrance (no kiosk): a green cast-iron railing round three sides of the stair well, two lamp posts
+ *  with globes at the open end, enamel plates (SUBWAY / BMT 23 STREET). Local: the stair descends along −z from the
+ *  open end at z = +L/2; the well is W across. The well itself is a dark plate on the sidewalk until engine cuts the
+ *  ground (ENGINE_REQUESTS #7). */
+export function subway(k: Kit, lod: 0 | 1 | 2) {
+  const W = 1.7, L = 4.6, x0 = -W / 2 - 0.05, x1 = W / 2 + 0.05, z0 = -L / 2, z1 = L / 2, H = 1.0;
+  // the well: steps fading into the dark
+  k.col = [0.05, 0.05, 0.05]; k.grime = 1; k.poly('paint', [[x0, 0.006, z1], [x1, 0.006, z1], [x1, 0.006, z0], [x0, 0.006, z0]], [0, 1, 0]);
+  const n = lod === 2 ? 0 : 6;
+  for (let i = 0; i < n; i++) { const z = z1 - 0.3 - i * 0.3, g = 0.3 * (1 - i / n) + 0.04; k.col = [g, g, g * 0.95]; k.poly('paint', [[x0 + 0.06, 0.008, z], [x1 - 0.06, 0.008, z], [x1 - 0.06, 0.008, z - 0.04], [x0 + 0.06, 0.008, z - 0.04]], [0, 1, 0]); }
+  // railings: long sides and the closed end
+  k.col = PAINT.transit; k.grime = 0.85;
+  const runs: [[number, number], [number, number]][] = [[[x0, z1], [x0, z0]], [[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]]];
+  for (const [[ax, az], [bx, bz]] of runs) {
+    const len = Math.hypot(bx - ax, bz - az), posts = Math.max(2, Math.round(len / 1.15) + 1);
+    k.bar('paint', [ax, H, az], [bx, H, bz], 0.05); k.bar('paint', [ax, 0.12, az], [bx, 0.12, bz], 0.03);
+    for (let i = 0; i < posts; i++) { const t = i / (posts - 1), x = ax + (bx - ax) * t, z = az + (bz - az) * t; k.bar('paint', [x, 0, z], [x, H + 0.02, z], 0.06); if (lod === 0) k.lathe('paint', [x, H + 0.02, z], UP, ball(0.04, 6), 8, [false, false]); }
+    if (lod === 0) { const pk = Math.floor(len / 0.13); for (let i = 1; i < pk; i++) { const t = i / pk; k.bar('paint', [ax + (bx - ax) * t, 0.12, az + (bz - az) * t], [ax + (bx - ax) * t, H, az + (bz - az) * t], 0.016); } }
+  }
+  // lamp posts at the open end, globes, plates on the closed end facing out and over the open end
+  for (const sx of [-1, 1] as const) {
+    const x = sx > 0 ? x1 : x0;
+    k.col = PAINT.transit; k.grime = 0.8;
+    k.lathe('paint', [x, 0, z1], UP, [[0.08, 0], [0.08, 0.06], [0.05, 0.1], [0.045, 2.2], [0.07, 2.25], [0.07, 2.3]], lod === 2 ? 6 : 10, [false, true]);
+    k.col = [0.2, 0.65, 0.35]; k.grime = 1; k.lathe('paint', [x, 2.3, z1], UP, ball(0.15, lod === 2 ? 4 : 8), lod === 2 ? 8 : 14, [false, false]);
+  }
+  k.col = PAINT.transit; k.grime = 0.85; k.box('paint', x0, x1, 1.75, 2.15, z1 - 0.02, z1 + 0.02, []);
+  plate(k, 0, 0, W - 0.1, 1.77, 2.13, z1 + 0.021, 1); plate(k, 1, 0, W - 0.1, 1.77, 2.13, z1 - 0.021, -1);
+  plate(k, 0, 0, 0.5, 0.4, 0.9, z0 - 0.04, -1);
+  k.col = null; k.grime = 1;
+}
+
+/** The slice's subway entrances: the 23rd Street BMT station's stairs at Broadway & 23rd (OSM entrance nodes;
+ *  1974 positions PLAUSIBLE), [x, z, yaw] with local +z (the open end) toward the corner. */
+export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [27.0, -53.5, 0.284], [47.4, -17.4, 1.578 + Math.PI]];
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway };
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
@@ -112,7 +258,11 @@ export function buildSliceProps(items: [string, number, number, number][], hf: (
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)
     const c = Math.cos(yaw), s = Math.sin(yaw);
     k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c);
-    b(k, lod); n++;
+    b(k, lod, n); n++;
+  }
+  for (const [x, z, yaw] of SLICE_SUBWAYS) {
+    if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
+    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); subway(k, lod); n++;
   }
   return { kit: k, count: n };
 }
