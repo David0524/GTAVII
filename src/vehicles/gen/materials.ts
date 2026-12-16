@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialColor, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
+import { DMG_P, DMG_N } from './morphs';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -80,6 +81,33 @@ function grime(base: N, u: MatUniforms, lowCut = 0.95, scanned = false): { col: 
   const mask: N = (clamp(low.mul(0.75).add(n.mul(0.35)).add(streak.mul(0.35)).sub(0.32), 0, 1) as N).mul(u.dirt as N);
   const dirty: N = mix(base, color(DIRT), mask);
   return { col: mix(dirty, color(CHAR), u.burnt as N), mask };
+}
+
+// ------------------------------------------------------------------ damage zones (gen/morphs DMG_P / DMG_N)
+const ZERO4 = new THREE.Vector4();
+/** Per-object zone weights (front, rear, left, right): mesh.userData.dmgW, set by Vehicle.refreshDamage. */
+const dmgW: N = uniform(new THREE.Vector4()).onObjectUpdate(({ object }) => (object?.userData.dmgW as THREE.Vector4 | undefined) ?? ZERO4);
+/**
+ * Panel crumple: position + sum(zone delta x weight), normals likewise. One node for every car material: a geometry
+ * without the zone attributes builds the plain position, so the same material serves panels and fixed parts.
+ */
+const damagePosition: N = Fn((builder: { geometry?: THREE.BufferGeometry }) => {
+  if (!builder.geometry?.getAttribute(DMG_P[0])) return positionLocal;
+  const c = ['x', 'y', 'z', 'w'] as const;
+  let dp: N = vec3(0, 0, 0), dn: N = vec3(0, 0, 0);
+  DMG_P.forEach((n, i) => {
+    const w: N = (dmgW as N)[c[i]];
+    dp = dp.add((attribute(n, 'vec3') as N).mul(w));
+    dn = dn.add((attribute(DMG_N[i], 'vec3') as N).mul(w));
+  });
+  (normalLocal as N).addAssign(dn);
+  return (positionLocal as N).add(dp);
+})() as N;
+/** Car materials draw the damage zones (see damagePosition). */
+export function withDamage<T extends THREE.Material>(m: T): T {
+  const x = m as unknown as { positionNode: N | null; isNodeMaterial?: boolean };
+  if (x.isNodeMaterial && !x.positionNode) x.positionNode = damagePosition;
+  return m;
 }
 
 // ------------------------------------------------------------------ dithered LOD crossfade
@@ -389,14 +417,14 @@ function sharedMats(q: Quality) {
     grille.normalNode = bumpMap(bars.mul(0.004).mul(near(1, 10)));
     tyreDetail(shared.tyre as THREE.MeshStandardNodeMaterial);
   }
-  for (const k of Object.keys(shared)) if (k !== '_q') { const m = withLodMask(shared[k as Slot] as THREE.Material); m.userData.shared = true; }
+  for (const k of Object.keys(shared)) if (k !== '_q') { const m = withDamage(withLodMask(shared[k as Slot] as THREE.Material)); m.userData.shared = true; }
   reflective(shared.chrome!);
   // Woodgrain: long streaks along the body with knots, framed lighter edges come from geometry.
   const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.5, metalness: 0 });
   const g: N = (mx_noise_float(positionLocal.mul(vec3(18, 30, 0.6))) as N).mul(0.5).add(0.5);
   const streak: N = (sin(positionLocal.y.mul(140).add(g.mul(6))) as N).mul(0.5).add(0.5);
   wood.colorNode = mix(color(0x5a341a), color(0x8a5a32), streak.mul(0.6).add(g.mul(0.4)));
-  shared.wood = withLodMask(wood);
+  shared.wood = withDamage(withLodMask(wood));
   return shared;
 }
 
@@ -1004,15 +1032,17 @@ export function createMaterialSet(q: Quality, o: { paint: number; paint2?: numbe
   for (const [slot, m] of Object.entries(bySlot)) named(m, slot.replace(/\d/g, 'x'));
   named(chrome, 'chrome'); named(tyre, 'tyre'); named(wheelChrome, 'wheelchrome'); named(wheelTrim, 'wheeltrim'); named(whitewall, 'whitewall');
   for (const m of owned) named(m, 'part');
+  const wheelArray = array.map((m) => (m === s.rubber ? tyre : m === chrome && wheelChrome ? wheelChrome : m === s.trim && wheelTrim ? wheelTrim : m === s.white && whitewall ? whitewall : m));
+  for (const m of [...array, ...wheelArray, ...owned]) withDamage(m);
   return {
     array, bySlot, u, panes,
-    wheelArray: array.map((m) => (m === s.rubber ? tyre : m === chrome && wheelChrome ? wheelChrome : m === s.trim && wheelTrim ? wheelTrim : m === s.white && whitewall ? whitewall : m)),
+    wheelArray,
     setCavity(f: CavityField | null) {
       if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = 1; }
       else { (cavTex as unknown as { value: THREE.Texture }).value = NEUTRAL_CAV!; cavOn.value = 0; }
     },
     setPaint(hex: number) { ((paint as unknown as { userData: { base: { value: THREE.Color } } }).userData.base.value).setHex(hex); },
-    extraPaint(hex: number) { return makePaint(hex, false); },
+    extraPaint(hex: number) { return withDamage(makePaint(hex, false)); },
     dispose() { for (const m of owned) m.dispose(); },
   };
 }

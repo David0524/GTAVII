@@ -155,14 +155,16 @@ function scuffMaterial() {
 const smoothstep01 = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
 
 /**
- * A dentable copy of a shared part: its own position/normal, the shared damage morph targets. Dents never touch the
- * morph targets, and three keys a mesh's programs (and the shadow pass's node graphs) by the morph attributes' ids and
- * shares the morph texture when they are equal: cloned targets cost every spawn-time dinged car ~100 shadow node
- * builds (0.2-0.9 s on its first frame) and a morph texture of its own.
+ * A dentable copy of a shared part: its own position/normal, every other attribute (uv, the damage zone targets)
+ * shared. Dents never touch the zone targets, so the copy costs only the two arrays it changes.
  */
 function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const c = g.clone();
-  c.morphAttributes = g.morphAttributes;
+  const c = new THREE.BufferGeometry();
+  for (const [n, a] of Object.entries(g.attributes)) c.setAttribute(n, n === 'position' || n === 'normal' ? (a as THREE.BufferAttribute).clone() : a);
+  c.setIndex(g.index);
+  for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
+  if (g.boundingBox) c.boundingBox = g.boundingBox.clone();
+  if (g.boundingSphere) c.boundingSphere = g.boundingSphere.clone();
   return c;
 }
 
@@ -987,13 +989,11 @@ export class Vehicle implements Lightable {
   }
 
   private refreshDamage(silent = false) {
-    // (a warm-up car's panels have no morphs until useMorphProxies)
-    const infl = this.bodyMesh.morphTargetInfluences;
+    // zone weights, read per mesh by the materials' damage node (gen/materials damagePosition); one vector, every panel
     const look = (z: Zone) => Math.max(0, this.zones[z] - this.poleRelief[z]);
-    if (infl) ZONES.forEach((z, i) => { infl[i] = look(z); });
+    this.dmgW.set(look(ZONES[0]), look(ZONES[1]), look(ZONES[2]), look(ZONES[3]));
     const hood = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
-    if (hood?.morphTargetInfluences) ZONES.forEach((z, i) => { hood.morphTargetInfluences![i] = look(z); });
-    for (const name of ['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)]) { const m = this.parts[name]?.mesh; if (m?.morphTargetInfluences) ZONES.forEach((z, i) => { m.morphTargetInfluences![i] = look(z); }); }
+    for (const m of [this.bodyMesh, hood, ...['bumperF', 'bumperR', 'trunk', ...this.doors.map((d) => d.name)].map((n) => this.parts[n]?.mesh)]) if (m) m.userData.dmgW = this.dmgW;
     this.physics.wheels.forEach((w, i) => { w.flat = this.components.tyresFlat[i]; });
     const prev = this.stage;
     if (this.stage !== 'destroyed') {
@@ -1697,6 +1697,8 @@ export class Vehicle implements Lightable {
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
+  /** Damage zone weights (front, rear, left, right), shared by every panel mesh's userData.dmgW. */
+  private dmgW = new THREE.Vector4();
   private dentLog: { x: number; y: number; z: number; amount: number; radius: number; seed: number; down?: boolean }[] = [];
   private mismatchPart: THREE.Mesh | null = null;
   private hornBadge: { tex: THREE.Texture; mat: THREE.Material; geo: THREE.BufferGeometry } | null = null;
@@ -1740,7 +1742,7 @@ export class Vehicle implements Lightable {
     const c = bb.getCenter(new THREE.Vector3()), half = bb.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     // debris copy in world space (the car's own mesh just hides, so repair() is trivial)
     const debris = new THREE.Mesh(geo, this.mats.array);
-    debris.morphTargetInfluences = mesh.morphTargetInfluences ? [...mesh.morphTargetInfluences] : undefined;
+    debris.userData.dmgW = (mesh.userData.dmgW as THREE.Vector4 | undefined)?.clone(); // keeps the crumple it had
     debris.castShadow = true;
     mesh.matrixWorld.decompose(debris.position, debris.quaternion, debris.scale);
     mesh.visible = false;

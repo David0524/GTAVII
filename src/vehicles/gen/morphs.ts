@@ -74,11 +74,27 @@ export function padForSharedMorphs(g: THREE.BufferGeometry, min = MORPH_MIN_VERT
   }
 }
 
+/**
+ * The four zone targets are plain vertex attributes (relative position and normal deltas), not three morph targets:
+ * three keys node builds by the morph attributes' ids (and binds a morph texture per geometry), so every model x trim
+ * asset built its own graphs for every material of every panel when a car of it was first drawn (perf's car-enter
+ * node setups). Attributes key by name and size only, so every car shares the builds. damageNodes() (materials)
+ * applies them, weighted by the mesh's userData.dmgW.
+ */
+export const DMG_P = ['dmgP0', 'dmgP1', 'dmgP2', 'dmgP3'] as const;
+export const DMG_N = ['dmgN0', 'dmgN1', 'dmgN2', 'dmgN3'] as const;
+/** The geometry carries the zone targets. */
+export const hasDamageMorphs = (g: THREE.BufferGeometry | null | undefined) => !!g?.getAttribute(DMG_P[0]);
+/** Drop the zone targets (and the GPU copy, rebuilt without them on next use). */
+export function stripDamageMorphs(g: THREE.BufferGeometry) {
+  for (const n of [...DMG_P, ...DMG_N]) g.deleteAttribute(n);
+  g.dispose();
+}
 const proxies = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
 /**
  * A stand-in for a morphed panel, for shader warm-up: the panel's own attributes, index and groups (shared, not
- * copied; padded to MORPH_MIN_VERTS as the bake pads) with four zero morph targets (relative positions and normals).
- * It draws with exactly the baked panel's programs without the bake's maths. One per source geometry.
+ * copied) with four zero zone targets. It draws with exactly the baked panel's programs without the bake's maths.
+ * One per source geometry.
  */
 export function morphProxy(src: THREE.BufferGeometry): THREE.BufferGeometry {
   let g = proxies.get(src);
@@ -87,18 +103,16 @@ export function morphProxy(src: THREE.BufferGeometry): THREE.BufferGeometry {
   for (const [n, a] of Object.entries(src.attributes)) g.setAttribute(n, a);
   g.setIndex(src.index);
   for (const gr of src.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
-  padForSharedMorphs(g); // replaces short attributes with padded copies; the source keeps its own
   const N = (g.getAttribute('position') as THREE.BufferAttribute).count;
-  const zero = () => Array.from(ZONES, () => new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-  g.morphAttributes.position = zero(); g.morphAttributes.normal = zero(); g.morphTargetsRelative = true;
+  const zero = new THREE.BufferAttribute(new Float32Array(N * 3), 3);
+  for (const n of [...DMG_P, ...DMG_N]) if (!g.getAttribute(n)) g.setAttribute(n, zero);
   if (src.boundingSphere) g.boundingSphere = src.boundingSphere.clone();
   if (src.boundingBox) g.boundingBox = src.boundingBox.clone();
   proxies.set(src, g);
   return g;
 }
-/** Free the warm-up's stand-ins (their GPU copies and zero morphs). */
+/** Free the warm-up's stand-ins (their GPU copies and zero targets). */
 export function disposeMorphProxies() { for (const g of proxies.values()) g.dispose(); proxies.clear(); }
-
 /** Bake the four zone morph targets (relative positions + normals) into a geometry. */
 export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: number) {
   const it = damageMorphSteps(g, e, seed);
@@ -106,7 +120,6 @@ export function addDamageMorphs(g: THREE.BufferGeometry, e: Extents, seed: numbe
 }
 /** addDamageMorphs one zone per step (a few ms each): the morphs are set on the geometry only after the last. */
 export function* damageMorphSteps(g: THREE.BufferGeometry, e: Extents, seed: number): Generator<void, void> {
-  padForSharedMorphs(g);
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const nrm = g.getAttribute('normal') as THREE.BufferAttribute;
   const p = new THREE.Vector3(), d = new THREE.Vector3();
@@ -131,7 +144,6 @@ export function* damageMorphSteps(g: THREE.BufferGeometry, e: Extents, seed: num
     morphNrm.push(new THREE.BufferAttribute(dn, 3));
     if (z !== ZONES[ZONES.length - 1]) yield;
   }
-  g.morphAttributes.position = morphPos;
-  g.morphAttributes.normal = morphNrm;
-  g.morphTargetsRelative = true;
+  morphPos.forEach((a, i) => g.setAttribute(DMG_P[i], a));
+  morphNrm.forEach((a, i) => g.setAttribute(DMG_N[i], a));
 }

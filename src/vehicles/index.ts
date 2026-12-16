@@ -16,7 +16,7 @@ import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
 import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
-import { morphProxy, disposeMorphProxies } from './gen/morphs';
+import { morphProxy, disposeMorphProxies, hasDamageMorphs } from './gen/morphs';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
 import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
@@ -304,7 +304,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         if (im.isInstancedMesh && im.count === 0) im.count = 1;
         // engine's warm-up class key has no morph term: morphed meshes (other vertex programs) get their own name
         const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
-        if (g?.morphAttributes?.position) o.name = `${o.name || 'veh'}-morph`;
+        if (hasDamageMorphs(g)) o.name = `${o.name || 'veh'}-morph`;
         // unnamed one-off materials (decals, badges, beacons, plates, a mismatched panel): split by structure
         const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
         for (const m of mm ? (Array.isArray(mm) ? mm : [mm]) : []) {

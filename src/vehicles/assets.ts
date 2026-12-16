@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
-import { addDamageMorphs, damageMorphSteps } from './gen/morphs';
+import { addDamageMorphs, damageMorphSteps, stripDamageMorphs } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
 import { unpackModel, type PackedModel } from './geoTransfer';
@@ -160,7 +160,7 @@ function stripMorphs(a: ModelAsset) {
   idle.delete(a);
   if (!morphed.has(a)) return;
   morphed.delete(a);
-  for (const g of panels(a.lod0)) { g.morphAttributes = {}; g.dispose(); }
+  for (const g of panels(a.lod0)) stripDamageMorphs(g);
 }
 /**
  * The car is gone. When no car holds the asset, its zone morphs are dropped (the morph arrays and three's morph
