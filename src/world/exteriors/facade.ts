@@ -287,7 +287,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const lit2 = (i * 7) % 3 === 0;
       k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
-      k.wall('shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null; continue;
+      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null; continue;
     }
     // bulkhead (split round a door)
     const Ed = entries?.[i]?.door ?? null;
