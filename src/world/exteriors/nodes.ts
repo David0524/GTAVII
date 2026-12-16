@@ -278,10 +278,21 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   if (def.kind === 'well') {
     // the stair well: vertex colour = paint × grime; after dusk a warm bulb glow falling off over ~2.5 m from the
     // nearest caged bulb (uv.x = distance in metres), plus a faint glow by day (the well is out of the sky)
+    // walls (vertical): white 3 × 6 in. subway tile, running bond, grey grout, water stains running down from the joints,
+    // dirtier toward the bottom (vertex grime); treads (horizontal): worn smooth and lighter in the middle of the flight
     const wm = new THREE.MeshStandardNodeMaterial({ side });
     const glow: N = smoothstep(2.6, 0.15, uv().x);
-    wm.colorNode = vc; wm.roughnessNode = float(def.roughness ?? 0.6); wm.metalnessNode = float(0);
-    wm.emissiveNode = vc.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(vc.mul(ctx.lampE));
+    const plainF: N = step(50, uv().y), along: N = uv().y.sub(plainF.mul(100)), yW: N = positionWorld.y, isTread: N = plainF; // treads, risers, base course: no tile
+    const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
+    const grout: N = max(smoothstep(0.06, 0.0, fract(yW.div(0.0762))), smoothstep(0.04, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs()));
+    const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
+    const stain: N = smoothstep(0.7, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.3, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.35);
+    const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.45))).mul(float(1).sub(stain));
+    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.22).mul(step(0.5, normalWorld.y)); // worn treads, not risers
+    const tread: N = vc.mul(float(1).add(wear));
+    const albW: N = mix(tile, tread, isTread);
+    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.25), float(0.8), grout), float(0.75).sub(wear), isTread); wm.metalnessNode = float(0);
+    wm.emissiveNode = albW.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
   }
   if (def.kind === 'neon' && maps) {
