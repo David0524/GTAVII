@@ -151,7 +151,8 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
  * all of them share (morph targets dropped), indices binned by each source group's material.
  */
 export function mergeByMaterial(parts: { geo: THREE.BufferGeometry; m?: THREE.Matrix4 }[], nMats: number): THREE.BufferGeometry {
-  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n)));
+  // (static cars never crumple: the damage zone attributes stay out)
+  const names = parts.map((p) => Object.keys(p.geo.attributes)).reduce((a, b) => a.filter((n) => b.includes(n))).filter((n) => !n.startsWith('dmg'));
   const total = parts.reduce((a, p) => a + p.geo.getAttribute('position').count, 0);
   const out = new THREE.BufferGeometry();
   const nm = new THREE.Matrix3(), v = new THREE.Vector3();

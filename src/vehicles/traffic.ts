@@ -1,14 +1,15 @@
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, type Quality } from './gen/materials';
-import { getAsset, variantOf } from './assets';
+import { trafficSlotColor, sharesMaterials, type Quality } from './gen/materials';
+import { bindTex, objTextureNode } from './gen/objTex';
+import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, clamp, positionLocal, normalLocal, mx_noise_float } from 'three/tsl';
+import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, mx_noise_float } from 'three/tsl';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
 
 /**
@@ -167,7 +168,13 @@ export class TrafficRenderer {
   lod0Near = 0;
   lod0Radius = 22;
   private lastPromo = -1e9;
-  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[] }>();
+  private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
+  /**
+   * Engine's async precompile (render/warmup.ts, faab24b7): compiles an object's node graphs and programs in sliced
+   * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
+   * resolves, instead of turning its materials on one per frame. Must never reject.
+   */
+  precompile: ((object: THREE.Object3D) => Promise<void>) | null = null;
   lastMs = 0;
 
   constructor(readonly maxInstances: number, private readonly quality: Quality) {
@@ -201,9 +208,11 @@ export class TrafficRenderer {
       }
       this.dims.set(modelId, { minZ: fp.minZ, maxZ: fp.maxZ, halfW: fp.halfW, headY });
       const bake = shadowBake('traffic:' + modelId, fp);
-      const smat = shadowMaterial(bake.tex);
-      fadeMask(smat);
-      this.shadowMats.push(smat);
+      // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
+      // play (a carjack's replacement) builds nothing; else one per model
+      let smat: THREE.Material;
+      if (sharesMaterials(this.quality)) smat = sharedTrafficShadow();
+      else { smat = shadowMaterial(bake.tex); fadeMask(smat); this.shadowMats.push(smat); }
       const shadowGeo = groundPlane(bake.w, bake.l, bake.cz);
       const poolGeo = headPoolGeometry(fp.minZ, fp.halfW);
       const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
@@ -229,6 +238,7 @@ export class TrafficRenderer {
         const att = { paint: ia(body, 'instPaint'), vinyl: ia(body, 'instVinyl'), wear: ia(body, 'instWear'), tail: ia(lamps, 'instTail'), head: ia(lamps, 'instHead'), sign: ia(lamps, 'instSign') };
         const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, fadeable: boolean) => { const m = im(geo, mat, false, fadeable); m.castShadow = false; m.renderOrder = -1; return m; };
         const shadow = flat(shadowGeo, smat, true);
+        if (sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
         const pool = flat(poolGeo, gm.head, false), brake = flat(glowGeo, gm.brake, false), tailGlow = flat(glowGeo, gm.tail, false);
         return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0 };
       };
@@ -354,7 +364,7 @@ export class TrafficRenderer {
     // node build, 10-40 ms for the paint on a slow CPU: all twelve in one frame was a 260-340 ms hitch); moved into
     // place a few frames after the last
     for (const p of this.promo.values()) {
-      if (p.live) continue;
+      if (p.live || p.compiling) continue;
       const m = p.hidden.pop();
       if (m) { m.visible = true; continue; }
       if (--p.settle > 0) continue;
@@ -369,17 +379,36 @@ export class TrafficRenderer {
       if (x.d2 > R2 || this.promo.size >= this.lod0Near) break;
       if (this.promo.has(x.key)) continue;
       const r = this.resolved(x.it.vclass, x.it.variant);
-      if (!MODEL_BY_ID.has(r.modelId)) continue; // two-wheelers stay instanced
+      const spec = MODEL_BY_ID.get(r.modelId);
+      if (!spec) continue; // two-wheelers stay instanced
       try {
+        // a trim the instances never drew: its geometry this frame, the car the next (~40 ms + the build otherwise)
+        const v = variantOf(spec, x.it.variant);
+        if (!hasAsset(spec, v)) { getAsset(spec, v); break; }
         const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true });
         const hidden = new Set<THREE.Material>();
         car.object.traverse((o) => {
           o.frustumCulled = false;
+          // the instance under it keeps casting the car's shadow (it only fades its colour out): a second caster
+          // doubled it, and its shadow-pass node builds were a ~60 ms frame when the car went live
+          o.castShadow = false;
           const mm = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
           if (mm) for (const m of Array.isArray(mm) ? mm : [mm]) if (m.visible && !m.userData.shared) hidden.add(m); // shared ones: other cars show them
         });
-        for (const m of hidden) m.visible = false;
-        this.promo.set(x.key, { car, live: false, settle: 2, hidden: [...hidden] });
+        const entry = { car, live: false, settle: 2, hidden: [] as THREE.Material[], compiling: false };
+        if (this.precompile) {
+          // the engine compiles it off the frame, hidden from the frames until it resolves. compileAsync gathers what
+          // to compile synchronously, as the call starts, and skips invisible objects: visible only around the call.
+          entry.compiling = true;
+          const done = () => { if (this.promo.get(x.key) !== entry) return; entry.compiling = false; car.object.visible = true; };
+          let pending: Promise<void>;
+          try { pending = this.precompile(car.object); } finally { car.object.visible = false; }
+          pending.then(done, done);
+        } else {
+          for (const m of hidden) m.visible = false;
+          entry.hidden = [...hidden];
+        }
+        this.promo.set(x.key, entry);
         this.lastPromo = performance.now();
       } catch (e) { console.warn('[vehicles] parked LOD0', r.modelId, e); }
       break;
@@ -433,6 +462,18 @@ const PROMO_GAP_MS = 250;
 function keyOf(it: TrafficInstance): string {
   const id = (it as TrafficInstance & { id?: number | string }).id;
   return id !== undefined ? 'i' + id : it.vclass + ':' + it.variant;
+}
+let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
+/** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
+function sharedTrafficShadow() {
+  if (!trafficShadow) {
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
+    fadeMask(m);
+    m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
+    trafficShadow = m;
+  }
+  return trafficShadow;
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
 function fadeMask(m: THREE.Material) {

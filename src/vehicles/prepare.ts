@@ -24,8 +24,13 @@ interface Prep {
   hero: boolean;
 }
 
-/** Render objects switched on per prepare() call (a multi-material mesh counts one per group). */
-const BUDGET = 4;
+/**
+ * Render objects switched on per frame, shared by every prepared car (a multi-material mesh counts one per group).
+ * Each is a node build the next frame: ~10 ms on perf's swiftshader Low; 4 a car, two cars, made walk hitch (9.3.1).
+ */
+const BUDGET = 2;
+/** prepare() calls further apart than this are a new frame (the per-frame budget refills). */
+const FRAME_GAP_MS = 4;
 /** Prepared cars kept at once (the enter candidate changes as the player walks). */
 const MAX = 2;
 /** A prepared car nobody asked for again in this long is freed. */
@@ -42,9 +47,13 @@ const weight = (o: THREE.Object3D) => Math.max(1, ((o as THREE.Mesh).geometry?.g
 
 export class PreparedSpawns {
   private list: Prep[] = [];
+  private left = BUDGET;
+  private lastCall = -1e9;
 
   /** Damage-morph bakes stepped ahead of make(), per car key (a zone per step; the build follows once it is done). */
   private bakes = new Map<string, { it: Iterator<void | 'wait', void>; seen: number }>();
+  /** Keys whose bake finished on the last call: build on this one. */
+  private baked = new Set<string>();
 
   constructor(
     private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle,
@@ -55,26 +64,30 @@ export class PreparedSpawns {
   /** Build (first call) and keep drawing the car for `modelId`/`variant` out of view; call once per frame. */
   prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant = 0): boolean {
     const now = performance.now();
+    if (now - this.lastCall > FRAME_GAP_MS) this.left = BUDGET;
+    this.lastCall = now;
     const key = `${modelId}|${variant}`;
     let p = this.list.find((x) => x.key === key && x.world === world && x.scene === scene);
-    if (!p && this.bake) {
+    if (!p && this.bake && !this.baked.delete(key)) {
       // bake the damage morphs first, BAKE_MS a call: make() then finds them done (was 40-90 ms in its frame on Low)
       let b = this.bakes.get(key);
       if (!b) { const it = this.bake(modelId, variant); if (it) this.bakes.set(key, b = { it, seen: now }); }
       if (b) {
         b.seen = now;
         const t0 = performance.now();
-        let done = false;
+        let done = false, steps = 0;
         try {
           for (;;) {
-            const r = b.it.next();
+            const r = b.it.next(); steps++;
             if ((done = !!r.done) || r.value === 'wait' || performance.now() - t0 >= BAKE_MS) break; // 'wait': the asset is still in the worker
           }
         } catch (e) { console.warn('[vehicles] prepare bake', e); done = true; }
         for (const [k, x] of this.bakes) if (x !== b && now - x.seen > STALE_MS) this.bakes.delete(k); // left half done: a spawn finishes it
         if (!done) return false;
         this.bakes.delete(key);
-        return false; // the build goes in the next frame, not on top of the last bake step
+        // the build goes in the next frame, not on top of the last bake step; nothing baked (already morphed): build now
+        // (returning here would start a fresh, already-done bake every call and never build: 9.3.1 car-enter)
+        if (steps > 1) { this.baked.add(key); return false; }
       }
     }
     if (!p) {
@@ -139,7 +152,8 @@ export class PreparedSpawns {
       return;
     }
     let n = 0;
-    while (p.queue.length && n < BUDGET) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
+    while (p.queue.length && n < this.left) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
+    this.left = Math.max(0, this.left - n);
   }
 
   private restore(p: Prep) {

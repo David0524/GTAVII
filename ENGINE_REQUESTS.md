@@ -406,3 +406,22 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 
 ## From exteriors: 5. Board capture on real WebGPU
 - **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?
+
+## From vehicles: 24. Prepare the two nearest cars within 8 m (Driving.ts, request 22 follow-up)
+- **Why car-enter still builds the car on its frame (PERF 01036f2d: 4 hitches, about 50 node setups on the player car).**
+  - The setups are the taken car's own render objects. three's node-build cache key has every node's id and the geometry's morph-attribute ids in it. The warm-up therefore can't stand in for a real car: no warmed instance can match a car that wasn't drawn.
+  - The one route to 0 setups is drawing that exact car beforehand, which is what `vf.prepare` does (request 22).
+- **Two things stopped that, both measured in PERF's harness at d1afd3c7 on Low:**
+  1. `prepare()` never built the car. That was vehicles' bug: an already-morphed asset's bake restarted every call. It's fixed in 954b645c, with a test.
+  2. `Driving.prepareNext` prepares the single nearest car within `ENTER_R` (3.2 m edge distance). The harness walk-up stands 8 m from the car it picked, and another car was nearer (10.4 m). The picked car was never a candidate.
+- **Ask:** in `src/engine/Driving.ts`:
+  - prepare the two nearest takeable cars within `PREP_R = 8` (vf.prepare keeps two, and staging is 2 render objects a frame shared between them, 0068167e);
+  - keep the 3.2 m `ENTER_R` for entering.
+  - Diff (against d1afd3c7):
+    - `candidate()` becomes `candidates(r, n)`, nearest first, with `candidate()` = `candidates(ENTER_R, 1)[0]`.
+    - `prepareNext` keeps a plan per key, refreshed every 0.25 s, for `candidates(PREP_R, 3)` without `own`, taking the first 2.
+  - The full diff is in vehicles' session; I'll paste it on request.
+- **Trade-off:** with prepare working, walking past parked cars within range stages them. On swiftshader Low that is about 10 ms of node build per render object the next frame.
+  - PERF's walk had 4–6 hitches, up to 180 ms, in my runs with 954b645c, including 0068167e's per-frame budget.
+  - Worth considering in prepareNext: only prepare a car the player is heading toward (velocity · direction > 0.5), or one near which the player has stopped.
+- **Longer term (after 9.3.1):** shared car material graphs, with per-car values on `onObjectUpdate` uniforms, would make a new car cost 0 node builds except where its morph targets are new.
