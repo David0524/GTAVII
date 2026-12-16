@@ -2011,3 +2011,23 @@ Fixes found on the way. Each was surfaced because the random stream shifted:
 - **Det hash** (seed 7, 17:00): f73d4246. Seeds 1974 and 7 PASS.
 
 **vs GTA V / VI / RDR2:** GTA V's delivery vans (Post Op, Gruppe 6, the Pißwasser beer trucks) double-park with hazards and a driver walks a hand truck to a shop door. That's the same beat, and our version ties it to real shopfronts, hours and block limits. RDR2's wagons unload at the general store with a worker carrying crates. In GTA VI's footage, delivery trucks block Vice City lanes and drivers swerve round them. Ours does the swerve, lane change and horn, and caps the stops so a block never jams.
+
+## Walkers no longer walk through each other: four hand-offs that teleported people onto one another
+
+Oversight asked why 2–7 "walking through" pairs show up at all (target 0–1). A probe logged the last 0.4 s of both people for every moving pair under 0.2 m, at rush hour over four seeds × 600 s. Almost none of the pairs were people walking into each other. Each case was a state change that moved someone half a metre or more in one step, onto someone already there. separatePeds can't undo that at a corner node, because s is clamped at the node and lat at the taper.
+
+- **Corner hand-off** (`enterEdge` → new `spreadOnEntry`):
+  - The new edge's own frame (the crosswalk's ×0.85 spread with jitter, the 0.3 m corner taper) could put a walker 0.4–0.9 m from where they stood. Two rounding the corner in the same step both clamped to the same point, e.g. lat −0.30 at s 65.70.
+  - Now the entry point is checked in world space against everyone near. That includes people still on the old edge, and people handed on the same step (their position comes from s and lat, since x/z isn't updated yet).
+  - On a clash the walker goes on from where they actually stand, or beside, or a step on.
+- **Off-path arrivals** (`free` → walk/loiter, new `reproject`): attaching back to the sidewalk snapped them to the stored toS at lat 0, and arriving to loiter snapped them back to their old s. Jumps were up to 1.7 m, because the target had been nudged meanwhile. Now s and lat come from where they actually are.
+- **Kerb crowd let go:** at Walk, a 2–3 deep crowd all closed onto the crosswalk's approach line at once, three of them on one point. Now whoever would land on someone there holds back for a moment (up to 2.5 s), so they step off in a file.
+- **Posts in a jam:** squeezed into a lamp post's clearance, a walker was snapped out by up to 0.8 m in one step, onto whoever stood beside. Now they move out at a sidestep's pace (2 m/s).
+- **Free walkers** (to a vendor's queue, back onto the sidewalk) slow behind anyone in their way instead of going through at full pace. A first version also steered round, but with no walls to go by it steered people into a shopfront, so it only slows now.
+- Tried and dropped: easing walkers into the band on the building side. That side of the band isn't always open pavement; at (20, 45.7) it's a wall.
+- **Result:** walking-through pairs (High, 600 s) went from 4/3/0/2 to **0/0/1/0** on seeds 1974/7/11/23. Probe events per run went from 21–26 to 4–9, mostly flee pairs and passing groups lasting a frame. The limit stays 5.
+- **Corner crowding** was already pooled over four seeds × 180 s. It's 0.0275 per person now (limit 0.035, unchanged).
+- Sim step on High is about 0.83 ms. Det hash (seed 7, 17:00): 23b22d4b. Seeds 1974 and 7 PASS.
+- Not in the gate, noted: seed 23 fails `handOff` (companion 38 m behind; it did before this change too) and a narrative vendor-closure check.
+
+**vs GTA V / VI / RDR2:** GTA V's crowds pass through each other at corners and doorways all the time; its peds are capsules resolved after the fact, and a pair often clips for a frame or two. RDR2 is far cleaner: people shoulder past, stop and step aside, at a much higher CPU cost per ped. We're now at RDR2's standard of "nobody walks through anybody" (0–1 sampled pairs in 10 minutes of 500 people at rush hour) for less than a millisecond a step. What GTA VI shows of dense crowds (Vice City beach, nightlife) has people brushing shoulders without clipping. Our remaining gap to that is in the animation: someone held back at the kerb just waits, with no half-step or shoulder turn. That's for characters.
