@@ -67,3 +67,74 @@ export const lateWarmProviders = new Set<string>();
 let warmRan = false;
 export function warmPassStarted() { warmRan = true; lateWarmProviders.clear(); }
 export function registerWarmup(id: string, provider: WarmProvider) { warmProviders.set(id, provider); if (warmRan) lateWarmProviders.add(id); }
+
+/**
+ * Shadow-pass warm-up for objects made in play (oversight/PERF 9.4: High car-enter 1839 ms, with 33 Shadow Map
+ * material setups on the player car, interiors' ShadowMaterial setups, and the crowd's). compileAsync and compileForFrame
+ * build the main pass only. The shadow pass renders every caster with the light's override material, a separate
+ * render object per (mesh, material, cascade), and those were built on the first frame the object cast a shadow.
+ *
+ * Here a queued mesh casts into the real shadow pass for one frame, and into nothing else: it goes on layer
+ * SHADOW_WARM_LAYER, which the cascade cameras see and the main camera doesn't. Its siblings under the root go on no
+ * layer for that frame. Up to `perFrame` meshes go each frame, and on those frames every cascade is drawn (the cached
+ * far ones too), so all cascades' variants are built. The cost is spread over frames at prepare time, not on the
+ * frame the object first shows.
+ *
+ * Streams call `queueShadowWarm(root)` once the root exists (in the scene or not: one that isn't is parented to the
+ * scene for its frame). The root must stay alive until it has gone through; removed or disposed roots are skipped.
+ */
+export const SHADOW_WARM_LAYER = 30;
+type ShadowCaster = THREE.Object3D & { isMesh?: boolean; castShadow: boolean };
+interface ShadowJob { root: THREE.Object3D; meshes: ShadowCaster[]; inScene: boolean }
+interface CascadeHost { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] }
+
+export class ShadowWarmer {
+  private jobs: ShadowJob[] = [];
+  private live: { o: THREE.Object3D; mask: number; vis: boolean; cull: boolean }[] = [];
+  private moved: { root: THREE.Object3D; parent: THREE.Object3D | null } | null = null;
+  readonly stats = { queued: 0, warmed: 0, frames: 0 };
+  constructor(private scene: THREE.Scene, private cascades: () => CascadeHost | null, public perFrame = 4) {}
+
+  add(root: THREE.Object3D) {
+    const meshes: ShadowCaster[] = [];
+    root.traverse((o) => { const m = o as ShadowCaster; if (m.isMesh && m.castShadow) meshes.push(m); });
+    if (!meshes.length) return;
+    let top: THREE.Object3D = root; while (top.parent) top = top.parent;
+    this.jobs.push({ root, meshes, inScene: top === this.scene }); this.stats.queued += meshes.length;
+  }
+  get pending() { return this.jobs.reduce((n, j) => n + j.meshes.length, 0); }
+
+  /** Before the frame's render: up to perFrame meshes of the first job cast into the shadow pass only. */
+  begin() {
+    while (this.jobs.length && !this.jobs[0].meshes.length) this.jobs.shift();
+    const job = this.jobs[0]; if (!job) return;
+    const host = this.cascades(); const lights = host?.lights; if (!lights?.length) return; // the CSM builds its cascades on the first shadowed frame
+    for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } l.shadow.needsUpdate = true; }
+    // a root queued in the scene and since removed (disposed, released) is dropped, not drawn
+    let top: THREE.Object3D = job.root, shown = true;
+    for (let o: THREE.Object3D | null = job.root.parent; o; o = o.parent) { top = o; if (!o.visible) shown = false; }
+    if (job.inScene && top !== this.scene) { this.stats.queued -= job.meshes.length; this.jobs.shift(); return; }
+    const pick = new Set(job.meshes.splice(0, this.perFrame));
+    // off-scene, or under a hidden group (showing that group would show its other children): the root goes under the
+    // scene for this frame, world transform kept
+    if (top !== this.scene || !shown) { this.moved = { root: job.root, parent: job.root.parent }; this.scene.attach(job.root); }
+    // the root shows for this frame (on no layer itself); every node under it is on no layer but the picks
+    this.hold(job.root, 0);
+    job.root.traverse((o) => { if (o !== job.root) this.hold(o, pick.has(o as ShadowCaster) ? 1 << SHADOW_WARM_LAYER : 0); });
+    this.stats.warmed += pick.size; this.stats.frames++;
+  }
+  private hold(o: THREE.Object3D, mask: number) {
+    this.live.push({ o, mask: o.layers.mask, vis: o.visible, cull: o.frustumCulled });
+    o.layers.mask = mask; o.visible = true; o.frustumCulled = false;
+  }
+  /** After the render: everything back as it was. */
+  end() {
+    for (let i = this.live.length - 1; i >= 0; i--) { const r = this.live[i]; r.o.layers.mask = r.mask; r.o.visible = r.vis; r.o.frustumCulled = r.cull; }
+    this.live.length = 0;
+    if (this.moved) { const { root, parent } = this.moved; if (parent) parent.attach(root); else this.scene.remove(root); this.moved = null; }
+  }
+}
+let shadowWarmer: ShadowWarmer | null = null;
+export function setShadowWarmer(w: ShadowWarmer | null) { shadowWarmer = w; }
+/** Queue `root`'s shadow casters for the shadow-pass warm-up (no-op before the engine sets one up, or without shadows). */
+export function queueShadowWarm(root: THREE.Object3D) { shadowWarmer?.add(root); }
