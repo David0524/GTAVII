@@ -12,7 +12,7 @@ const PASSENGER = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'];
 // the options Vehicle passes that shareKey reads (colours and seeds do not change the structure)
 function keyOf(q: 'low' | 'medium', id: string, k: number) {
   const spec = MODEL_BY_ID.get(id)!, v = variantOf(spec, k);
-  const cabGlass = PASSENGER.includes(spec.cls) || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors);
+  const cabGlass = PASSENGER.includes(spec.cls) || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors) || spec.cls === 'bus';
   const sh = wearShape(getAsset(spec, v).lod0, spec);
   return shareKey(q, {
     paint: v.paint, paint2: spec.paint2, roof: spec.roofColor ?? 'paint', metallic: v.metallic, vinyl: v.vinylColor, dirt: v.dirt, seat: 1, interior: 1,

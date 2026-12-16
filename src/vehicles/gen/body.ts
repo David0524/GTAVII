@@ -5,7 +5,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -415,8 +415,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       for (const c of centers) {
         const x = sx * c;
         head.push([x, h.y, hz - 0.03]);
-        if (lod === 1) { // round lamps stay round (an 8-sided lens) so the face reads the same across the swap
-          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 8, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
+        if (lod === 1) { // round lamps stay round (a 12-sided lens) so the face reads the same across the swap
+          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 12, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
           else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
           continue;
         }
@@ -643,6 +643,15 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       const y0 = lerp(m.beltY, gh.roofY, v0), y1 = lerp(m.beltY, gh.roofY, v1);
       const s = lerp(gh.sA0, gh.sA1, (v0 + v1) / 2);
       decals.push({ kind: 'destSign', pos: [0, (y0 + y1) / 2, Z(s - gh.bow) - 0.02], normal: [0, 0, -1], w: gh.roofHalfW * 1.5, h: (y1 - y0) * 0.9 });
+      // the route number card behind the windscreen's kerb-side corner, lit like the roll sign
+      const yr = m.beltY + 0.2, sr = lerp(gh.sA0, gh.sA1, 0.18);
+      decals.push({ kind: 'route', pos: [halfW(sr) * 0.55, yr, Z(sr) + 0.12], normal: [0, 0, -1], w: 0.42, h: 0.26 });
+      // seated riders: an opaque interior card inside each side's window run (the side glass is see-through on a coach)
+      const w0 = gh.sA1 + 1.1, w1 = gh.sC1 - 0.4, yc = lerp(m.beltY, gh.roofY, 0.42), hc = (gh.roofY - m.beltY) * 0.86;
+      // and behind the windscreen: the driver, the fare box and the aisle running back (one card, 1.6 m in)
+      const sCab = gh.sA1 + 1.6, yCab0 = m.beltY - 0.45, yCab1 = gh.roofY - 0.06;
+      decals.push({ kind: 'busCab', pos: [0, (yCab0 + yCab1) / 2, Z(sCab)], normal: [0, 0, -1], w: gh.roofHalfW * 2 * 0.98, h: yCab1 - yCab0 });
+      for (const sx of [1, -1]) decals.push({ kind: 'riders', pos: [sx * (gh.roofHalfW - 0.1), yc, Z((w0 + w1) / 2)], normal: [sx, 0, 0], w: w1 - w0, h: hc });
       // rear engine louvres
       for (let k = 0; k < 6; k++) b.box('trim', 0, 0.62 + k * 0.08, Z(L) + 0.012, m.W * 0.62, 0.03, 0.02);
     } else if (e === 'busDoor') {
@@ -680,6 +689,12 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       b.box('rubber', px + (dir * len) / 2, yb + 0.006, zb + 0.008, len * 0.92, 0.008, 0.008);
       b.add('trim', new THREE.CylinderGeometry(0.014, 0.016, 0.03, 8), new THREE.Matrix4().makeTranslation(px, yb - 0.01, zb)); // pivot
     }
+  }
+  // coach wheel wells: a dark box inside the body over each axle, so the arch openings read deep (not see-through)
+  if (m.cls === 'bus' || m.cls === 'boxtruck') for (const a of axles) {
+    const hwA = halfW(a.s) - 0.06, inner = Math.min(m.track, m.trackR ?? m.track) / 2 - m.tireW * (m.dualRear ? 1.6 : 0.7);
+    b.box('under', 0, (0.12 + R + archR) / 2, Z(a.s), inner * 2, R + archR - 0.12, archR * 2.05); // inboard wall behind the tyres
+    b.box('under', 0, R + archR - 0.025, Z(a.s), hwA * 2, 0.04, archR * 2.05); // the well's ceiling, above the tyre
   }
   // coach front: a chrome band across the headlamp line, and a chrome nose strip
   if (m.cls === 'bus' && lod === 0) {
@@ -1299,7 +1314,8 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
     }));
     b.grid(rows, (i, j) => {
       const vc = (vList[i] + vList[i + 1]) / 2, xc = (xList[j] + xList[j + 1]) / 2;
-      if (g.signBand && vc > g.signBand[0] && vc < g.signBand[1]) return 'trim';
+      // the roll sign's band: dark under LOD0's lit decal; at LOD1 (instanced) the 'white' slot, drawn as the lamps' lit sign
+      if (g.signBand && vc > g.signBand[0] && vc < g.signBand[1]) return lod === 1 && end === 'front' && m.cls === 'bus' ? 'white' : 'trim';
       const kind = end === 'front' ? 'glass' : g.backlight ?? 'glass';
       const pane: Slot = end === 'front' ? 'glassF' : 'glassB';
       const inFrame = Math.abs(xc) < 1 - fr && glassV(vc);

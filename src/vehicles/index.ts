@@ -170,7 +170,7 @@ const structureSig = (m: (typeof MODELS)[number]) =>
  */
 const shareSig = (m: (typeof MODELS)[number]) => {
   const P = PASSENGER.has(m.cls);
-  return [P, P || (TRUCK_CAB.has(m.cls) && !!m.trim.doors), P || !!m.trim.doors, m.trim.doors ?? 0,
+  return [P, P || (TRUCK_CAB.has(m.cls) && !!m.trim.doors) || m.cls === 'bus', P || !!m.trim.doors, m.trim.doors ?? 0,
     !!m.cargo?.some((k) => k.kind === 'box' || k.kind === 'packer') || m.cls === 'stepvan' || m.cls === 'mail',
     m.paint2 !== undefined, typeof m.roofColor === 'number'].join('|');
 };

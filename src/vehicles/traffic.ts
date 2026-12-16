@@ -9,7 +9,7 @@ import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, mx_noise_float } from 'three/tsl';
+import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float } from 'three/tsl';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
 
 /**
@@ -18,12 +18,14 @@ import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightM
  *  - fixed (vertex-coloured: chrome, glass, tyres, second colour, ...)
  *  - tail (lamps; instanceColor carries the brake state)
  */
-/** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint. */
-const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3 };
+/** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint, 5 grille. */
+const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3, grille: 5 };
 interface SplitOpts { paint2?: number; roofColor?: ModelSpec['roofColor']; signWhite: boolean }
 function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
-  const pos = g.getAttribute('position'), nrm = g.getAttribute('normal');
+  const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), uvA = g.getAttribute('uv');
   const idx = g.index!;
+  const lampUv: number[] = []; // lamps keep their uv: a radial lens coordinate on the round lenses' caps
+  const lampUvs: Partial<Record<'tail' | 'head' | 'sign', number[]>> = {};
   const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
   const roofFixed = typeof spec.roofColor === 'number' ? spec.roofColor : spec.roofColor === 'paint2' ? spec.paint2 ?? 0xffffff : null;
   const c = new THREE.Color();
@@ -47,6 +49,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
       const i = idx.getX(k);
       push(out[target], i);
       if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); }
+      else if (target === 'tail' || target === 'head' || target === 'sign') (lampUvs[target] ??= []).push(uvA ? uvA.getX(i) : 0.5, uvA ? uvA.getY(i) : 0.5);
     }
   }
   const mk = (a: number[], col?: number[]) => {
@@ -68,8 +71,11 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     return geo;
   };
   const fixed = mk(out.fixed, out.fixedCol);
+  lampUv.push(...(lampUvs.tail ?? []), ...(lampUvs.head ?? []), ...(lampUvs.sign ?? []));
   fixed.setAttribute('kind', new THREE.Float32BufferAttribute(out.fixedKind, 1));
-  return { body: merged([out.paint, out.vinyl]), fixed, lamps: merged([out.tail, out.head, out.sign]) };
+  const lamps = merged([out.tail, out.head, out.sign]);
+  lamps.setAttribute('uv', new THREE.Float32BufferAttribute(lampUv, 2));
+  return { body: merged([out.paint, out.vinyl]), fixed, lamps };
 }
 
 /** A two-wheeler's LOD1 parts merged (frame, steering assembly, wheels) for instancing. */
@@ -154,6 +160,7 @@ export class TrafficRenderer {
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
+    destDay: new THREE.Color(0xffc870).multiplyScalar(0.9), destNight: new THREE.Color(0xffc870).multiplyScalar(1.6), // a coach's roll sign band
     beacon: new THREE.Color(0xff2010).multiplyScalar(3), beaconOff: new THREE.Color(0x5a0a08),
   };
   private mats: { paint: THREE.Material; fixed: THREE.Material; lamp: THREE.Material };
@@ -227,7 +234,7 @@ export class TrafficRenderer {
       const gm = groundLightMats();
       const mk = (lodLevel: 1 | 2): ModelBatch => {
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
+          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
         const im = (geo0: THREE.BufferGeometry, mat: THREE.Material, colored: boolean, fadeable = true) => {
           const geo = geo0.clone(); // each mesh owns its geometry: the fade attribute is per mesh
@@ -310,8 +317,8 @@ export class TrafficRenderer {
       const flash = blink && (lt & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight)) !== 0;
       const tc = flash ? L.amber : lt & VehicleLights.Brake ? L.brake : lt & VehicleLights.Reverse ? L.reverse : lt & VehicleLights.Head ? L.tailRun : L.tailOff;
       const hc = lt & VehicleLights.Head ? L.headOn : L.headOff;
-      const police = MODEL_BY_ID.get(r.modelId)?.cls !== 'taxi'; // emergency beacons (cars and police bikes) follow the Siren bit
-      const sc = police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
+      const cls = MODEL_BY_ID.get(r.modelId)?.cls, police = cls !== 'taxi' && cls !== 'bus'; // emergency beacons (cars and police bikes) follow the Siren bit
+      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
       A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
@@ -497,7 +504,22 @@ function fadeMask(m: THREE.Material) {
 function lampColours(m: THREE.MeshBasicNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const part: any = attribute('part', 'float');
-  m.colorNode = mix(mix(attribute('instTail', 'vec3') as any, attribute('instHead', 'vec3'), step(float(0.5), part)), attribute('instSign', 'vec3'), step(float(1.5), part));
+  const base: any = mix(mix(attribute('instTail', 'vec3') as any, attribute('instHead', 'vec3'), step(float(0.5), part)), attribute('instSign', 'vec3'), step(float(1.5), part));
+  // a lens over a reflector, in the shading (no triangles): a hot core where the lens faces the eye, darker toward its
+  // rim, and fine prism ribs (horizontal on tail lenses, a dimple grain on headlamps)
+  const p: any = positionLocal, facing: any = normalView.z.abs();
+  // radial lens coordinate (the round lenses' cap uv; boxes give a soft vignette): a hot core, a bright reflector ring
+  const r: any = (uv().sub(0.5) as any).length().mul(2);
+  const radial: any = mix(float(1.2), float(0.55), smoothstep(float(0.15), float(0.95), r)).add(smoothstep(float(0.6), float(0.75), r).mul(smoothstep(float(0.95), float(0.8), r)).mul(0.35));
+  const core: any = float(0.55).add(facing.pow(3).mul(0.25)).mul(radial); // <1 at the rim: a near-white lens keeps its gradient
+  const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
+  const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
+  // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a plain lit amber bar
+  // at LOD1, a touch dimmer than the lamp colour so it reads as a backlit blind rather than a cream panel (the
+  // lettering lives on the LOD0 atlas)
+  const busSign: any = step(float(1.5), part).mul(step(float(2.4), p.y));
+  const signK: any = mix(float(1), float(0.72), busSign);
+  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK); // the sign box stays flat
 }
 
 /**
@@ -508,14 +530,20 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = attribute('kind', 'float'), p: any = positionLocal;
   const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
-  const glass = is(1), chrome = is(2), wood = is(3), paint2 = is(4);
+  const glass = is(1), wood = is(3), paint2 = is(4), grille = is(5);
+  // grille (a flat dark panel at LOD1): a chrome egg-crate in the shading, ~3.5 cm cells, no triangles
+  const cell = (v: any, n: number): any => { const f: any = v.mul(n).fract(); return smoothstep(float(0.14), float(0.06), f.min(float(1).sub(f)) as any); };
+  const bars: any = clamp((cell(p.x, 28) as any).add(cell(p.y, 22)), 0, 1).mul(grille);
+  const chrome: any = is(2).add(bars);
   // wood: planks along the car (~0.14 m), each a shade of its own, fine grain streaks along them
   const plank: any = (p.y.mul(7).floor() as any);
   const shade: any = (mx_noise_float(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
   const grain: any = (mx_noise_float(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
   const f: any = p.y.mul(7).fract(), seam: any = smoothstep(float(0.0), float(0.07), (f.min(float(1).sub(f)) as any)); // 0 at a plank joint
   const woodTint: any = (float(1.0).add(grain.mul(0.6)).add(shade) as any).mul(mix(float(0.55), float(1), seam));
-  m.colorNode = vec3(1, 1, 1).mul(mix(float(1), woodTint, wood)); // x the vertex colour (vertexColors)
+  // the vertex colour read here (not vertexColors: that multiplies after, and the grille bars must lift a near-black panel)
+  m.vertexColors = false;
+  m.colorNode = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)), vec3(0.42, 0.42, 0.4), bars);
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
