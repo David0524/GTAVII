@@ -2031,3 +2031,17 @@ Oversight asked why 2–7 "walking through" pairs show up at all (target 0–1).
 - Not in the gate, noted: seed 23 fails `handOff` (companion 38 m behind; it did before this change too) and a narrative vendor-closure check.
 
 **vs GTA V / VI / RDR2:** GTA V's crowds pass through each other at corners and doorways all the time; its peds are capsules resolved after the fact, and a pair often clips for a frame or two. RDR2 is far cleaner: people shoulder past, stop and step aside, at a much higher CPU cost per ped. We're now at RDR2's standard of "nobody walks through anybody" (0–1 sampled pairs in 10 minutes of 500 people at rush hour) for less than a millisecond a step. What GTA VI shows of dense crowds (Vice City beach, nightlife) has people brushing shoulders without clipping. Our remaining gap to that is in the animation: someone held back at the kerb just waits, with no half-step or shoulder turn. That's for characters.
+
+## Companions find the player again; the vendor-closure check was reading a recycled view; kerb vectors for engine
+
+- **Companion 38 m away (seed 23, `handOff`)**: the pose landed 0.5 m from a corner, so the companion was handed onto the next block (e12), facing away. Its follow goal had been planned before the player existed as an actor, so it aimed at itself: empty path, carry on. Two root causes:
+  - A follower in `walk` only re-planned at a node. The 2 s re-plan ran only while holding, so it walked the whole 285 m block away from the player. Followers now look again every 2 s while walking too.
+  - A follow re-plan routed to the node nearest the target, not onto the target's own sidewalk. With the player 15 m along the next block, it "arrived" at the corner and held. It now routes onto the target's sidewalk (as goto does), then walks up to them on the same block and eases in to 2.5 m.
+  - Seed 23 hand-off now ends 2.5 m from the player. This affects every escort mission's companion, and police foot pursuits use the same follow goal.
+- **Narrative vendor-closure check (seed 23)**: a test bug, not narrative content and not the sim. The test kept `vendorViews[0]` by reference; view objects are reused, so after vendor:92 closed, that object described vendor:1414 and the check read "still open". vendor:92 did stay closed (closedDays). The test now copies the id. Nothing for narrative.
+- **Kerb vectors (engine)**: `parkedCars()` entries now carry `kerbX, kerbZ` (unit vector from the car's centre to the kerb) and `kerbOff` (distance to the kerb line along it), on top of the existing `wid`. Engine can place by its own model width: kerb line − (W/2 + gap).
+  - Checked against the road polygons, stepping out along the vector from 771 parked cars: the kerb line falls within −0.02/0.00/+0.04 m (p10/p50/p90) of `kerbOff`.
+  - Delivery stops don't need it: they are double-parked in the kerb lane beside the parked row, never at the kerb.
+- Seeds 1974, 7 and 23 all PASS; walking-through is 0 on all three. Det hash (seed 7, 17:00) 23b22d4b, unchanged: no followers in that run.
+
+**vs GTA V / VI / RDR2:** GTA V's mission companions (Lamar, Franklin on foot) re-path constantly toward the player and teleport when they fall too far behind; RDR2's companions re-path and catch up at a jog, never teleporting. Ours now re-path every 2 s and catch up at up to 2.4 m/s, ending beside the player, which is RDR2's behaviour without the teleport. A catch-up jog animation for the 2.4 m/s pace is for characters.

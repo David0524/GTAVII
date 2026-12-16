@@ -1400,6 +1400,9 @@ function walk(S: SimCore, p: Ped, every: number) {
   const net = S.net, g = net.g, E = g.walkEdges[p.edge];
   const flee = p.state === 'flee';
   if (flee) { p.timer -= dt; if (p.timer <= 0) { p.state = 'walk'; } }
+  // following someone: look again every couple of seconds, walking too, not only at the next corner (a companion handed
+  // on facing away, before the player was there to aim at, walked the whole 285 m block away from them)
+  else if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (goalTarget(S, p)) replanHere(S, p); }
   let want = flee ? p.fleeSpeed : p.speed * (p.onRoad ? 1.15 : 1);
   if (p.goal && !flee) want = +goalSpeed(S, p); // (+: a number for sure, so the loop below keeps speed unboxed)
   // local frame
@@ -1650,6 +1653,18 @@ function replan(S: SimCore, p: Ped, node: number) {
       const pa = walkPath(S, node, E.a), pb = walkPath(S, node, E.b);
       const la = pa.reduce((a, e) => a + S.net.walkLen[e], 0) + G.s!, lb = pb.reduce((a, e) => a + S.net.walkLen[e], 0) + S.net.walkLen[G.edge] - G.s!;
       p.path = [...(la <= lb ? pa : pb), G.edge];
+      return;
+    }
+  }
+  if (G.kind === 'follow') { // onto the sidewalk they stand on, not just its nearest corner (15 m along the next block, "arrived" at the corner and held)
+    let be = -1, bd = 25, bs = 0;
+    for (const e of S.net.sidewalksNear(tx, tz, 25, new Set())) { if (S.net.g.walkEdges[e].kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(S.net.g.walkEdges[e].pts, tx, tz); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+    if (be >= 0) {
+      const E = S.net.g.walkEdges[be];
+      if (node === E.a || node === E.b) { p.path = [be]; return; }
+      const pa = walkPath(S, node, E.a), pb = walkPath(S, node, E.b);
+      const la = pa.reduce((a, e) => a + S.net.walkLen[e], 0) + bs, lb = pb.reduce((a, e) => a + S.net.walkLen[e], 0) + S.net.walkLen[be] - bs;
+      p.path = [...(la <= lb ? pa : pb), be];
       return;
     }
   }
