@@ -469,7 +469,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         if (f.kind === 'shop') {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
-          k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 99); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('shopglass', 0, L, 0.55, f.h - 1.0, -0.36); // unlit: each short segment traced its own lit room, a stretched glowing checker (board 5b) k.rgb = null; k.uvMap = null;
+          k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 0); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('glass', 0, L, 0.55, f.h - 1.0, -0.36); // shades drawn (window glass, blind from the sill): a lit room traced per short segment glowed as a stretched checker (5b), an unlit one as a saturated sky-blue column (prow_plaza fa3a783d+) k.rgb = null; k.uvMap = null;
         } else { k.grime = 0.85; k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h); }
         if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
         yy += f.h;
