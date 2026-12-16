@@ -22,6 +22,9 @@ type N = any;
 export interface ExtMaps { albedo: N; normal: N; orm: N }
 export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
+/** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
+const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
+
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
   const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, cameraPosition, normalWorld } = T;
@@ -58,6 +61,44 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     room.emissiveNode = mix(sky.mul(F), room.emissiveNode, far);
     room.opacityNode = mix(clamp(F.mul(0.85).add(0.1), 0, 1), float(1), far);
     return room;
+  }
+  if (def.kind === 'spikes') {
+    // anti-pigeon spikes: a comb of fine wires cut from a card (alpha test), thinning toward the tips
+    // (restored: 2aab9d60 dropped this block by mistake, and the cards drew as solid strips until now)
+    const sp = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
+    const u: N = uv().x, v: N = clamp(uv().y, 0, 1);
+    const wire: N = smoothstep(0.5, 0.42, abs(fract(u.mul(16)).sub(0.5)).mul(float(1).add(v.mul(1.5)).mul(4)));
+    sp.colorNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])); sp.roughnessNode = float(def.roughness ?? 0.35); sp.metalnessNode = float(def.metalness ?? 0.8);
+    sp.opacityNode = wire; sp.emissiveNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])).mul(ctx.lampE);
+    return sp;
+  }
+  if (def.kind === 'hoopcard') {
+    // the low park hoop fence as one card per straight run (vegetation: Low and distance): uv in metres (u along, v up);
+    // overlapping semicircular hoops of r 0.3 m every 0.3 m, 0.45 m tall, cut by alpha test
+    const hc = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
+    const u: N = uv().x, v: N = uv().y.div(0.45).mul(0.3); // squash the hoops to 0.45 m tall
+    const ring = (o: number): N => { const c: N = floor(u.div(0.3)).add(o).mul(0.3).add(0.3); return abs(vec2(u.sub(c), v).length().sub(0.3)); };
+    const d: N = min(min(ring(-1), ring(0)), ring(1));
+    const tw: N = fwidthSafe(T, u).mul(0.75).add(0.006);
+    hc.colorNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])); hc.roughnessNode = float(def.roughness ?? 0.6); hc.metalnessNode = float(0.3);
+    hc.opacityNode = smoothstep(tw.mul(1.6), tw, d); hc.emissiveNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])).mul(ctx.lampE);
+    return hc;
+  }
+  if (def.kind === 'walkgrime') {
+    // sidewalk film: 5 ft flag joints, gum spots, blotchy stains, kerb wear, all from metre uvs (u along, v out from kerb)
+    // (restored: dropped with the spikes block in 2aab9d60)
+    const w = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    w.polygonOffset = true; w.polygonOffsetFactor = -3; w.polygonOffsetUnits = -3;
+    const u: N = uv().x, v: N = uv().y;
+    const jU: N = smoothstep(0.02, 0, abs(fract(u.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
+    const jV: N = smoothstep(0.02, 0, abs(fract(v.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
+    const cell: N = floor(u.mul(6)).add(floor(v.mul(6)).mul(57.3));
+    const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
+    const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
+    const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
+    w.colorNode = vec3(...(def.color ?? [0.03, 0.028, 0.026]));
+    w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
+    return w;
   }
   if (def.kind === 'roadgrime') {
     const g = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
@@ -104,7 +145,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4])).mul(seed.mul(0.6).add(0.6));
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
-    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(0.32).add(vec3(0.02, 0.02, 0.022)), sky, F);
+    // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
+    // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
+    const isShopS = def.kind === 'shop';
+    const bands: N = isShopS ? step(0.5, fract(uv().y.mul(1.7))).mul(0.35).add(0.65).mul(smoothstep(-0.4, 0.6, uv().y).mul(0.6).add(0.4)) : float(1);
+    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).add(vec3(0.02, 0.02, 0.022)), sky, F);
     return m;
   }
   if (def.kind === 'window' || def.kind === 'shop') {
@@ -147,13 +192,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
     const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).mul(0.8).add(0.55);
     const incand: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
-    const fluor: N = vec3(0.78, 0.9, 1.0);
+    const fluor: N = vec3(0.86, 0.93, 1.0); // cool-white tubes, not blue: the prow shop read as a cold glowing pillar
     const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
     const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
     const isTV: N = isShop ? float(0) : step(0.9, kind), isFl: N = isShop ? step(0.5, kind) : step(0.72, kind).mul(float(1).sub(isTV));
     const warm: N = mix(mix(incand, fluor, isFl), tv, isTV).mul(bright);
     // by day the room lights read weak against the street (and most are off): scale with the lights wave
-    const Ein: N = warm.mul(float(isShop ? 1.6 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
+    const Ein: N = warm.mul(float(isShop ? 1.2 : 1.3).div(d2.mul(0.35).add(1))).mul(lit).mul(mix(float(0.12), float(1), ctx.lightsOn));
     const Eamb: N = vec3(0.05, 0.052, 0.058).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (!isShop) {
@@ -227,7 +272,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
     g.colorNode = vc.mul(0.6); g.roughnessNode = float(def.roughness ?? 0.15); g.metalnessNode = float(0);
-    g.emissiveNode = vc.mul(mix(float(0.04), float(1.6), ctx.lightsOn)).mul(flash);
+    g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
   if (def.kind === 'neon' && maps) {
