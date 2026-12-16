@@ -2667,3 +2667,18 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - The proposal is MakeHuman CC0 hair meshes on near NPCs, waiting on oversight.
 - **Scanned heads:** 23 of 52 supporting cast get one (5 baked ICT identities, 18 Rocketbox pool faces); 29 fall back to the generated head. In the near ring, 5 of 8 on High and 6 of 10 on Ultra get one.
 - **Tooling:** `shot.ts --logs N` prints more than 30 log lines. The first count was cut off at 30.
+
+## Moustache, mouth landmark, afro hairline (board 133)
+
+- **Mouth landmark:** `faceFrame` now finds the lip seam from the lips' own surfaces. Just inside closed lips, the upper lip's underside faces down and the lower lip's top faces up. The seam is the most forward such pair on the midline, searched from 0.28 eye-distances under the nose tip (the nostrils pair up the same way, further forward).
+  - **Nose base:** the lowest down-facing midline point at least 6 mm above the seam (new `FaceFrame.noseBase`).
+  - **Why:** the old window (0.62 eye-distances under the tip) sat low on most faces and on the nose on others. The midline profile alone can't find the lips on this mesh (they stand 1–2 mm proud, about the noise), and the teeth helpers sit about 1 cm above the lips.
+  - **Over 1,000 faces:** the seam is found on all of them and the nose base on 99.5%. Eye-to-seam (at 64 mm between the eyes) is p10 61 / median 72 / p90 83 mm, against the old median 79 and p99 106 mm. 70% of faces moved by more than 5 mm.
+  - **Comparison:** `?oldmouth`.
+- **Moustache:** the region now runs from just over the seam up to the nose base, so it drapes over the upper lip's edge. Moustache shells start at h 0.35 and beards at 0.1, because the h = 0 root layer is solid and read as a black slab. Density thins over the region's edge.
+- **Afro hairline:** there were two causes. Every natural-hair head (106 in 1,000) had the notch.
+  - **The (1 − fr) term:** the front cut switched on a (1 − fr) × 2 cm term at fr 0.35, and foreheads cross fr 0.35 right at the hairline, which gave a 13 mm tongue with square sides. The term now blends in over fr 0.25–0.45, and natural hair takes none of it (its temple arc is in fringeY). The same fix is applied in `scalpField`.
+  - **The grid:** the afro grid drew whole cells or none, so the edge stepped about 1 cm at a time at the temples. Its triangles are now clipped at the hairline's zero crossing, and the hairline is evaluated at the smoothed scalp point.
+  - **Comparison:** `?oldafroedge`.
+- **Side effect:** hair cards cut their side lengths at the mouth height, which is now about 8 mm higher on average.
+- **Open:** a flat, diagonal sideburn point remains at the afro's ear edge in 3/4 view.
