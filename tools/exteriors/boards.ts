@@ -91,4 +91,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'wu186', from: [-34, 1.6, -12.5], to: [-34, 0.9, -22.5], times: ['22:00'],
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
   },
+  /** Board 6: the 23rd St BMT stair well in game (engine's 7b cut), from the open end looking down the flight:
+   *  tile, treads and nosings, the caged bulbs' baked glow after dusk. */
+  subway_well: {
+    title: 'Board 6: 23rd St BMT stair well, in game: tile, treads, bulb glow. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [35.9, 1.9, -43.4], to: [41.5, -1.7, -43.6], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
 };
