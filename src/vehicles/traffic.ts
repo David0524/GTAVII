@@ -4,7 +4,7 @@ import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './g
 import { bindTex, objTextureNode } from './gen/objTex';
 import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS } from './gen/decals';
 import { sMid } from './gen/spec';
-import { getAsset, hasAsset, variantOf } from './assets';
+import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { createStaticCar } from './staticCar';
@@ -402,9 +402,10 @@ export class TrafficRenderer {
       const spec = MODEL_BY_ID.get(r.modelId);
       if (!spec) continue; // two-wheelers stay instanced
       try {
-        // a trim the instances never drew: its geometry this frame, the car the next (~40 ms + the build otherwise)
+        // a trim the instances never drew: built in the worker (PERF 9.4 Low walk: ~40 ms of builder work on the main
+        // thread when it was generated here); the next car meanwhile, this one once it has landed
         const v = variantOf(spec, x.it.variant);
-        if (!hasAsset(spec, v)) { getAsset(spec, v); break; }
+        if (!hasAsset(spec, v)) { void requestAsset(spec, v).catch(() => undefined); continue; }
         const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
         const hidden = new Set<THREE.Material>();
         car.object.traverse((o) => {
