@@ -294,6 +294,12 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     k.grime = 0.7; k.box(pierMat, s - pier / 2, s + pier / 2, -0.5, h - 1.0, 0, 0.12, ['back'], 0.8, 0.45); // painted-over piers, dirtiest at kick height
     if (i + 1 >= edges.length) break;
     const a = s + pier / 2, b = edges[i + 1] - pier / 2;
+    // a painted fascia board over most bays (sign-writer's enamel: fascia atlas, 8 boards; every tier, it reads far)
+    if ((i * 5 + Math.round(L * 7)) % 4 !== 3) {
+      const row = (i * 3 + Math.round(L * 13)) % 8, fy0 = h - 0.93, fy1 = h - 0.15;
+      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - a) / (b - a), 1 - (row + 1) / 8 + ((y - fy0) / (fy1 - fy0)) / 8];
+      k.wall('fascia', a, b, fy0, fy1, 0.165); k.rgb = null; k.uvMap = null;
+    }
     if (LOD === 2) {
       const lit2 = (i * 7) % 3 === 0;
       k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
@@ -352,6 +358,12 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
+    } else if (i % 3 === 2) {
+      // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
+      const e = (i + Math.round(L * 3)) % 8, nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
+      const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
+      k.rgb = gas[(i * 3 + e) % gas.length]; k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
+      k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null;
     } else if (i % 3 !== 2 && LOD === 0) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
       const row = i % 4, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
@@ -548,11 +560,11 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
       }
     }
-    // projecting blade signs on every 4th pier above the fascia (signs atlas row 2), iron bracket on top
+    // projecting blade signs on every 3rd pier above the fascia (signs atlas row 2), iron bracket on top
     if (LOD < 2 && spec.floors[0].kind === 'shop') {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
-      for (let i = 2; i < edges.length - 1; i += 4) {
-        const t = (i / 4 + fIdx) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + 2.75, d0 = 0.18, d1 = 1.05;
+      for (let i = 2; i < edges.length - 1; i += 3) {
+        const t = (Math.floor(i / 3) + fIdx) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + 2.75, d0 = 0.18, d1 = 1.05;
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored

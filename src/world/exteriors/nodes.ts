@@ -221,6 +221,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return lm;
   }
 
+  if (def.kind === 'neon' && maps) {
+    // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
+    // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
+    const a: N = texture(maps.albedo, uv()).a;
+    const nm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    nm.colorNode = vc.mul(a).mul(mix(float(0.25), float(2.4), ctx.lightsOn));
+    return nm;
+  }
   if (def.png && maps && !maps.normal) {
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
