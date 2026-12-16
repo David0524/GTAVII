@@ -1767,7 +1767,9 @@ export class Vehicle implements Lightable {
     const debris = new THREE.Mesh(geo, this.mats.array);
     debris.userData.mv = this.object.userData.mv; // drawn outside the car root: its values go with it
     debris.userData.dmgW = (mesh.userData.dmgW as THREE.Vector4 | undefined)?.clone(); // keeps the crumple it had
-    debris.castShadow = true;
+    // the part's own shadow flags: receiveShadow is in three's build key, so a mismatch built the panel's materials
+    // again as it fell off (perf Low drive)
+    debris.castShadow = true; debris.receiveShadow = mesh.receiveShadow;
     mesh.matrixWorld.decompose(debris.position, debris.quaternion, debris.scale);
     mesh.visible = false;
     // the plate rides on its bumper
@@ -1982,6 +1984,7 @@ export class Vehicle implements Lightable {
     const debris = new THREE.Mesh(w.side > 0 ? g.wheelR : g.wheelL, this.mats.wheelArray);
     debris.userData.mv = this.object.userData.mv;
     debris.position.copy(wp); debris.quaternion.copy(this.object.quaternion); debris.castShadow = true;
+    o.lod.levels[0].object.traverse((m) => { if ((m as THREE.Mesh).isMesh) debris.receiveShadow = m.receiveShadow; }); // the wheel's own (build key)
     this.scene.add(debris);
     const lv = this.physics.body.linvel();
     const out = _v4.set(w.side, 0, 0).applyQuaternion(this.object.quaternion);
