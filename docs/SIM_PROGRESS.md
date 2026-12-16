@@ -2072,3 +2072,28 @@ The first pass found four real oscillations. All are fixed:
 - Seeds 1974, 7 and 23 PASS (hand-off: 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
 
 **vs GTA V / VI / RDR2:** GTA V's escorts hug the player with frequent stop-start micro-corrections and teleport when out of sight; RDR2's companions turn smoothly and stop abreast of where you stand. Ours now catch up and stop abreast, with no shuffle at corners. Still missing: an escort that jaywalks with the player when the player jaywalks (it waits for the Walk sign).
+
+## Followers cross mid-block: foot cops with the target, escorts when there's a gap
+
+Oversight's rule:
+- A foot cop crosses mid-block whenever the target does, after a traffic-gap check, accepting near-misses.
+- An escort crosses only when waiting for Walk would leave them more than ~8 m behind, and only with a real gap. Otherwise they wait for Walk.
+- Nobody steps into a car's stopping distance.
+
+- `followAcross` runs at each follow re-plan, walking or holding. It triggers when the target has stepped off the follower's sidewalk into the street between, or is on the far one, and only 4 m or more from the block's end; nearer the corner they take the crosswalk. The follower then crosses on a slant toward the target, landing on the opposite sidewalk, and re-plans the moment it's over.
+- **Never into stopping distance** (`noCarWithinStopping`): every car on the street that is approaching or alongside must be farther than v·0.75 s + v²/(2·7 m/s²) + 3 m. While on the road the follower also stops for any car in its way (the jaywalkers' check).
+- **Foot cop**: the stopping-distance check only, so near-misses are possible.
+- **Escort**: also needs nothing to arrive before they'd be over plus 1.5 s (road width / 1.6 m/s + 1.5 s, about 8 s on a 10 m street). The "more than 8 m behind" condition is applied as a prediction: mid-block, at 4 m or more from the corner, the way round is at least 8 m longer than straight over.
+- `followProbe` has a scripted track (`TRACK=mid`): 12 m along a sidewalk, straight over mid-block, 40 m on along the far side. It also counts the follower's mid-block crossings and near-miss frames (the follower in the road within 2.2 m of a car doing over 1 m/s).
+
+| seed (TRACK=mid) | escort: crossed / mean gap / max gap | foot cop: crossed / mean gap / max gap | near-miss frames |
+|---|---|---|---|
+| 1974 | no gap in traffic → waited for Walk / 32.7 m / 49.6 m | 1 / 2.9 m / 4.8 m | 0 |
+| 7 | 1 / 2.4 m / 4.3 m | 1 / 3.0 m / 4.3 m | 0 |
+| 23 | no gap in traffic → waited for Walk / 33.7 m / 51.7 m | 1 / 3.0 m / 4.3 m | 0 |
+
+- Before this change the foot cop went round by the corner every time: mean gap 6–18 m, max up to 40 m.
+- On the recorded routes (crosswalks only) nothing changed: the same table as the regression above, with 0 mid-block crossings, since the walkers used crosswalks.
+- Seeds 1974, 7 and 23 PASS (hand-off 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
+
+**vs GTA V / VI / RDR2:** GTA V's foot cops run straight at you across traffic and get clipped by cars; RDR2's lawmen cut across streets mid-block when chasing and stop for wagons. Ours cross with the target but never step inside a car's stopping distance, so a chase across 23rd Street looks bold without anyone throwing themselves under a cab. Escorts waiting for the Walk sign in heavy traffic is a 1974 touch neither game has.
