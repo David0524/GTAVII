@@ -14,7 +14,10 @@ export function wearShape(g: { wheels: { z: number; y: number; r: number }[]; ha
   const mid = sMid(spec);
   // step vans and the mail van are one tall body: treat the part behind the cab as the box
   const box = c ? { y0: c.y0, y1: c.y1, hw: c.hw, z0: c.s0 - mid, z1: c.s1 - mid }
-    : spec.cls === 'stepvan' || spec.cls === 'mail' ? { y0: spec.sillY, y1: spec.gh.roofY, hw: spec.W / 2, z0: spec.gh.sA1 - mid + 0.4, z1: spec.L - mid } : undefined;
+    : spec.cls === 'stepvan' || spec.cls === 'mail' ? { y0: spec.sillY, y1: spec.gh.roofY, hw: spec.W / 2, z0: spec.gh.sA1 - mid + 0.4, z1: spec.L - mid }
+      // a city bus is one long box too, but only below the windows: rain streaks down the painted flanks and dirty
+      // corners. Up to the roof, the streaks and top-edge soot hung as a black fringe on the cream band (Madison Sq)
+      : spec.cls === 'bus' ? { y0: spec.sillY, y1: spec.beltY + 0.3, hw: spec.W / 2, z0: -mid + 0.15, z1: spec.L - mid - 0.15 } : undefined;
   const seams: number[] = [];
   for (const d of g.doors ?? []) for (const z of [d.z0, d.z1]) if (!seams.some((s) => Math.abs(s - z) < 0.02)) seams.push(z);
   const glassFront = !!spec.trim.doors || ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'].includes(spec.cls);

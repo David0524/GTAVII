@@ -153,12 +153,12 @@ const DIRT = new THREE.Color(0x4a3f33);
 const CHAR = new THREE.Color(0x1a1714);
 
 /** Dirt mask: low on the body + fractal noise, times a per-vehicle amount. Burnt overrides all. */
-function grime(base: N, u: MatUniforms, lowCut = 0.95, scanned = false): { col: N; mask: N } {
+function grime(base: N, u: MatUniforms, lowCut = 0.95, scanned = false, keep: N = float(1)): { col: N; mask: N } {
   const n: N = (mx_fractal_noise_float(positionLocal.mul(2.6), 3) as N).mul(0.5).add(0.5);
   const low: N = smoothstep(float(lowCut), float(0.15), positionLocal.y);
   // scanned CC0 grime: rain-run streaks and blotches (dark = clean in the map)
   const streak: N = scanned ? smoothstep(float(0.18), float(0.55), tri('grime', 0.55)) : float(0.5);
-  const mask: N = (clamp(low.mul(0.75).add(n.mul(0.35)).add(streak.mul(0.35)).sub(0.32), 0, 1) as N).mul(u.dirt as N);
+  const mask: N = (clamp(low.mul(0.75).add(n.mul(0.35)).add(streak.mul(0.35)).sub(0.32), 0, 1) as N).mul(u.dirt as N).mul(keep);
   const dirty: N = mix(base, color(DIRT), mask);
   return { col: mix(dirty, color(CHAR), u.burnt as N), mask };
 }
@@ -593,7 +593,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       ? new THREE.MeshPhysicalNodeMaterial({ metalness: metallic ? 0.55 : 0.0, roughness: metallic ? 0.34 : 0.42, clearcoat: metallic ? 0.9 : 0.75, clearcoatRoughness: 0.12 })
       : new THREE.MeshStandardNodeMaterial({ metalness: metallic ? 0.45 : 0.0, roughness: 0.3 }); // Low: no clearcoat layer, so a glossier base carries the reflection
     const base = cu(new THREE.Color(hex));
-    let wearCol: N = base, rustM: N = float(0), ageN: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -644,12 +644,14 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars
       const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
-      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(16, 0.7, 16)), 2) as N).mul(0.5).add(0.5);
+      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(9, 0.7, 9)), 2) as N).mul(0.5).add(0.5); // a few broad runs, not a comb
       const BA: N = boxA, BB: N = boxB;
       const inBox: N = (step(BA.x, pl0.y) as N).mul(step(pl0.y, BA.y.add(0.02))).mul(step(BB.x.sub(0.02), pl0.z)).mul(step(pl0.z, BB.y.add(0.02))).mul(BA.w);
       const fromTop: N = clamp(BA.y.sub(pl0.y).div(max(BA.y.sub(BA.x), float(0.1))), 0, 1); // 0 at the top edge, 1 at the floor
-      const streakAmt: N = mix(float(0.18), float(0.85).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert);
-      const streaks: N = smoothstep(float(0.5), float(0.78), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
+      // a vehicle with a box keeps its streaks in the box: above it (a coach's cream window band) the panels stay clean
+      aboveBox = (step(BA.y.add(0.02), pl0.y) as N).mul(BA.w);
+      const streakAmt: N = mix(float(0.18), float(0.5).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert).mul(float(1).sub(aboveBox));
+      const streaks: N = smoothstep(float(0.6), float(0.86), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
       // soot and diesel film along the top edge of the box, and dirty corner posts (hands, rain run-off)
       const soot: N = smoothstep(float(0.35), float(0.0), BA.y.sub(pl0.y)).mul(inBox).mul(float(0.55).add(n1.mul(0.45)));
       const cornerX: N = smoothstep(BA.z.mul(0.85), BA.z.mul(0.99), abs(pl0.x));
@@ -658,7 +660,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const grimeAll: N = clamp(streaks.add(soot.mul(0.8)).add(posts.mul(0.75)), 0, 0.9).mul(float(0.6).add((u.dirt as N).mul(0.6)));
       wearCol = mix(wearCol, color(0x3e352b), grimeAll);
     }
-    const g0 = grime(wearCol, u, 0.95, physical);
+    const g0 = grime(wearCol, u, 0.95, physical, float(1).sub(aboveBox.mul(0.75)));
     // road spray: a radial fan of dried mud thrown onto the arch lips (heaviest behind each wheel),
     // splash along the rockers, and grime packed into the door shut lines below the belt
     let spray: N = float(0);

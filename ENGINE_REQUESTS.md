@@ -439,3 +439,13 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 - **What:** when a fare boards, or the route voice changes, call `audio.preloadRoute(voice, passengerCastId?)` with the same `voice` and passenger cast id that `audio.routeCall` (request 23) will get.
 - **Why:** a call waits at most 0.8 s for its voice fragments, then plays the placeholder voice. A voice whose bank isn't resident yet missed that window on its first call; route-check B had one placeholder call out of five. With the preload, all five are stitched and audible.
 - **Fallback:** without it, a voice's first call can be the placeholder; the later calls are stitched.
+
+## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
+- **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
+- **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):
+  - When the model is longer than a car (`factory` model spec `L > 6`), place it in a kerb-aligned slot with clearance, not a car slot:
+    - Preferred: a **bus stop** (a stop sign plus kerb) from the sim's street furniture, if the sim has one within the search radius.
+    - Otherwise: a run of consecutive parked slots on the same lane and side whose combined length is ≥ `L + 1 m`. Take them all (`takenParked`), and centre the vehicle on the run.
+  - Pose: yaw along the lane tangent at the run's centre (not the first slot's yaw). Lateral offset from the kerb line = `W / 2 + 0.25 m`, so the kerb-side tyres sit in the gutter, not on the kerb.
+  - If no run fits within 60 m, return null (the mission can fall back), rather than a car slot.
+- **What vehicles can supply:** each model's `L` and `W` (and wheelbase) are in `src/vehicles/models.ts` `MODELS`. If it helps, I'll add `factory.dims(modelId) → { L, W, wheelbase }` on my branch. Tell me and I'll push it.
