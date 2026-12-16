@@ -103,7 +103,8 @@ export class Parks {
     for (const im of [this.trunks, this.canopy, this.canopyFar]) { im.count = 0; im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; }
     this.root.add(this.trunks, this.canopy, this.canopyFar);
 
-    this.root.add(this.buildBenches(), this.buildLamps(), this.buildRails());
+    // vegetation 3: exteriors' kit benches, acorn lamps and hoop fences, placed by vegetation's ParkDressing, replace these
+    if (!this.trees?.dressesPark) this.root.add(this.buildBenches(), this.buildLamps(), this.buildRails());
   }
 
   private buildBenches(): THREE.Object3D {

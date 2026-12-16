@@ -13,14 +13,18 @@ export interface Lamp {
   x: number; y: number; z: number;
   /** unit vector of the arm, pointing out over the roadway */
   ax: number; az: number;
-  /** 0 mercury vapour, 1 high-pressure sodium */
-  kind: 0 | 1;
+  /** 0 mercury vapour, 1 high-pressure sodium, 2 incandescent park globe (vegetation 3: dim, warm, all round) */
+  kind: 0 | 1 | 2;
   /** 0..1, when this fixture's photocell trips in the dusk wave */
   jitter: number;
 }
 
 /** reach of one fixture (m): the shader's window falls to zero here */
 export const LAMP_RANGE = 20;
+/** a park globe against a cobra head (a ~150 W lamp in an acorn refractor vs 400 W mercury) */
+export const INCANDESCENT_GAIN = 0.1;
+/** a park globe's reach (m): a pool round the post, not a street's worth */
+export const INCANDESCENT_RANGE = 10;
 export const LAMP_CELL = 8;
 export const LAMP_SLOTS = 4;
 /** lamp texture width (lamps per row); each lamp takes two texels */
@@ -39,6 +43,7 @@ export function lampWeight(l: Lamp, x: number, z: number) {
   const dx = x - l.x, dz = z - l.z, h = Math.max(1, l.y), d2 = dx * dx + dz * dz + h * h, d = Math.sqrt(d2);
   if (d > LAMP_RANGE + 8) return 0;
   const c = h / d;
+  if (l.kind === 2) return d > INCANDESCENT_RANGE + 4 ? 0 : INCANDESCENT_GAIN * (0.5 + 0.5 * c * c) * c / d2;
   return (0.05 + 0.95 * c * c) * c / d2;
 }
 
