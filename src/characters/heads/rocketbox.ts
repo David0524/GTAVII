@@ -256,6 +256,10 @@ const ICT_TRIM = typeof location !== 'undefined' && location.search.includes('ic
 const EDGE_DITHER = !(typeof location !== 'undefined' && location.search.includes('edgeblend')); // ?edgeblend: alpha blending (no visible fade with the skin material yet)
 const EDGE_FADE = (typeof location !== 'undefined' && location.search.includes('edgefade=') ? +new URLSearchParams(location.search).get('edgefade')! : 8) / 1000; // 8 mm: at 4 the dither's band read as a speckled necklace (Odessa, board 113); 12 read best but took Mei-lin's open seam ΔE from 8.4 to 10.2 (8 mm: 8.96)
 const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('neckdrop=') ? +new URLSearchParams(location.search).get('neckdrop')! : 10) / 1000;
+const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 22) / 1000;
+// ?droptaper: the drop tapered over ?dropw= mm (22). Smoother under short-necked jaws, but it opened 2 of our neck's edges on
+// Mi-sook in the seam test (tests/neck-seam.test.ts), so it is off
+const OLD_DROP = !(typeof location !== 'undefined' && location.search.includes('droptaper'));
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
 const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes('collargap=') ? +new URLSearchParams(location.search).get('collargap')! : 1.5) / 1000;
@@ -530,7 +534,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
         const tuck = packed ? COLLAR_TUCK * sm(rb + 0.009, rb, p[1]) : 0;
         // and its bottom few mm stretched down over our neck (NECK_DROP): wherever our neck stops short under the jaw (the
         // head-part cull), the head's edge still lands on skin we draw (Mi-sook's v3 identity opened a band at the front)
-        const drop = packed ? NECK_DROP * sm(rb + 0.006, rb - 0.002, p[1]) : 0;
+        const drop = packed ? NECK_DROP * (OLD_DROP ? sm(rb + 0.006, rb - 0.002, p[1]) : sm(rb + DROP_W, rb - 0.002, p[1])) : 0; // (?droptaper: tapered over ?dropw= mm, smoother under short-necked jaws; off, see OLD_DROP)
         if (r > 0) { const dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz) || 1; const y2 = p[1] - drop, r2 = drop > 0 ? (o.neck(p[0], y2, p[2]).r || r) : r; const tr = d + (r2 + 0.002 - tuck - d) * w; p = [cx + (dx / d) * tr, y2, cz + (dz / d) * tr]; if (packed && !NO_BODYSKIN) bodySk[v] = (o.neck(p[0], p[1], p[2]) as { sk?: Map<number, number> }).sk; const bnS = packed && BAND_NRM ? neckNrm(o.neck, p[0], y2, p[2]).n : undefined; if (bnS) { const k = Math.min(1, w * 1.3); let nx = nrmOut[v * 3] * (1 - k) + bnS[0] * k, ny = nrmOut[v * 3 + 1] * (1 - k) + bnS[1] * k, nz = nrmOut[v * 3 + 2] * (1 - k) + bnS[2] * k; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
     }
@@ -582,6 +586,9 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; below[v] = MP[v * 3 + 1] < RB[v] + ICT_TRIM ? 1 : 0; }
     const keep: number[] = [];
     for (let i = 0; i < idx0.length; i += 3) { const a = idx0[i], b = idx0[i + 1], c = idx0[i + 2]; if (below[a] && below[b] && below[c]) continue; keep.push(a, b, c); }
+    // the kept edge triangles' vertices under the trim line come up onto it: culled by whole triangles the edge was a
+    // sawtooth of small triangles hanging under the jaw (board 141, Gordon Whitlock at 85 mm). ?oldtrim
+    if (!(typeof location !== 'undefined' && location.search.includes('oldtrim'))) for (const v of keep) if (below[v]) pos[v * 3 + 1] = Math.max(pos[v * 3 + 1], RB[v] + ICT_TRIM + o.lift);
     idx0 = (idx0 instanceof Uint32Array ? Uint32Array : Uint16Array).from(keep) as typeof idx0;
   }
   if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
@@ -663,6 +670,8 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.colorNode = isCard.select(to.rgb, mix(mix(skinC.mul(cavity), hairC, hairM), seamC, fadeW));
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
+  // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 0), attribute('hedge', 'float')) as any;
   // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
   if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }
   // ?flatskin: head and body skin a flat 0.5 grey, so a step left at the seam is lighting/normals, not albedo

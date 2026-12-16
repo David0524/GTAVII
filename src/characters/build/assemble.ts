@@ -43,6 +43,8 @@ export interface Assembled {
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
 const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
+const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
+const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes('necknrm0');
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
 /** the strand hair LOD (hairNear) at LOD 0: off on Low (perf: 49-97 MB retained, the heap budget's largest new holder); set by the
  *  factory on the main thread and by its workers' init message */
@@ -149,6 +151,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const k = model.splitSrc[s];
     for (let c = 0; c < 4; c++) { sj[c] = model.skinJ[k * 4 + c]; sw[c] = model.skinW[k * 4 + c] / 255; }
     faceMasks(k, P, F, ff, masks);
+    // under an ICT head our own chin underside stays below its seam ring (it backs the head's edge: the seam test), but
+    // shaded as plain neck skin: with the face's masks (stubble, lips, brows) it showed under short-necked heads' jaws as
+    // light dotted shards (board 141: Gordon Whitlock, Gus Wilkie). ?oldsleeve keeps the masks
+    if (sleeve && F.part[k] === PART.head) masks.fill(0);
     const leg = F.part[k] === PART.legL || F.part[k] === PART.legR;
     let m: MatData;
     const gloved = !!outfit.gloves && (F.part[k] === PART.armL || F.part[k] === PART.armR) && F.armS[k] > 1.93;
@@ -191,6 +197,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     return v;
   };
   const cutY = opts.headCutY, ring = opts.headRing;
+  // an ICT head (headBand, no ring radius): our head part's face masks are dropped (skinVert). ?oldsleeve: before it
+  const sleeve = !!ring && opts.headBand !== undefined && !OLD_SLEEVE && !NECK_TUCK_OFF;
   const neckCut: number[] = [];
   const skinStart = mb.count, skinI0 = mb.indexCount;
   for (let i = 0; i < bodyIdx.length; i += 3) {
@@ -205,10 +213,31 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       // our own jaw underside and skull base lie almost flat just above the ring: a kept triangle reaching onto them
       // stuck out sideways under the stitched head as a flap (Delphine's sawtooth collar). Our head part never stays.
       if (ring && tuckBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => { const k = model.splitSrc[x]; return F.part[k] === PART.head && above(x, 0.003) && rbBack(P[k * 3], P[k * 3 + 2]) > 0.5; })) continue;
+      // under an ICT head none of our head part stays: where its seam ring rises under a short-necked head's chin our own
+      // chin underside fell below the ring and stayed, coarse, under the head's jaw as light and dark shards (board 141:
+      // Gordon Whitlock, Gus Wilkie). The head's edge drops onto our neck instead (rocketbox.ts NECK_DROP). ?oldsleeve keeps it
+      if (sleeve && [a, b, c].every((x) => F.part[model.splitSrc[x]] === PART.head)) continue;
     }
     mb.tri(skinVert(a), skinVert(b), skinVert(c));
   }
   smoothSkinNormals(mb, model, used, F, skinStart, skinI0);
+  // an ICT head over our neck: our neck's top under it keeps our hidden jaw's and skull base's normals (facing down and
+  // back), and where the head's neck ends high (under a short-necked head's chin) that strip lit as light and dark
+  // triangle teeth: the 'neck-stitch fragments' of board 141 (Gordon Whitlock, Gus Wilkie). From 15 mm under the ring up,
+  // its normals turn to the neck's own: radial, level. ?necknrm0
+  if (ring && opts.headBand !== undefined && !OLD_NECK_NRM) {
+    const arr = (mb as unknown as { nrm: { a: Float32Array } }).nrm.a, pa = (mb as unknown as { pos: { a: Float32Array } }).pos.a;
+    const ax = shape.joints[JI.neck_01 * 3], az = shape.joints[JI.neck_01 * 3 + 2];
+    for (let s = 0; s < used.length; s++) {
+      const v = used[s]; if (v < skinStart) continue;
+      const k = model.splitSrc[s], x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+      const t = Math.min(1, Math.max(0, (y - ring(x, z) + 0.015) / 0.012));
+      if (t <= 0) continue;
+      const dx = pa[v * 3] - ax, dz = pa[v * 3 + 2] - az, d = Math.hypot(dx, dz) || 1;
+      let nx = arr[v * 3] + (dx / d - arr[v * 3]) * t, ny = arr[v * 3 + 1] * (1 - t), nz = arr[v * 3 + 2] + (dz / d - arr[v * 3 + 2]) * t;
+      const l = Math.hypot(nx, ny, nz) || 1; arr[v * 3] = nx / l; arr[v * 3 + 1] = ny / l; arr[v * 3 + 2] = nz / l;
+    }
+  }
 
   mb.slot = 0;
   // --- eyes and teeth ---
