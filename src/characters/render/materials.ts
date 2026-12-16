@@ -9,7 +9,7 @@
  * Per-vertex data means every character shares one compiled pipeline per material.
  */
 import * as THREE from 'three/webgpu';
-import { SkinNodeMaterial } from './skinLighting';
+import { SkinNodeMaterial, catchDir, catchSize } from './skinLighting';
 import { HairNodeMaterial } from './hairLighting';
 import { eyeIsland, eyeColour } from '../heads/eyeUV';
 import {
@@ -28,6 +28,7 @@ export const charUniforms = {
 const KIND = { skin: 0, cloth: 1, leather: 2, eye: 3, teeth: 4, lens: 5, metal: 6, hosiery: 8, paper: 9, rubber: 10 };
 /** ?oldeye: the eye before board 130 (procedural iris streaks, no lid shadow or catch-light) */
 const OLD_EYE = typeof location !== 'undefined' && location.search.includes('oldeye');
+const OLD_CATCH = typeof location !== 'undefined' && location.search.includes('oldcatch');
 /** ?oldskin: skin before board 131 (noise-bump pores, even sine forehead lines, no T-zone or eyelid tint) */
 const OLD_SKIN = typeof location !== 'undefined' && location.search.includes('oldskin');
 
@@ -303,8 +304,20 @@ export function characterMaterial(): SkinNodeMaterial {
   m.clearcoatRoughnessNode = float(0.03);
   // the catch-light (skinLighting.ts eyeCatchNode): where the cornea's mirror direction meets a soft window up and to one side
   if (!OLD_EYE) {
-    const Rv = reflect(positionViewDirection.negate(), normalView), Lc = normalize(vec3(-0.16, 0.11, 0.98)); // (within the lids' opening: they hide all but +-0.2 of the eye's height)
-    m.eyeCatchNode = kind.equal(KIND.eye).select(smoothstep(0.988, 0.9965, dot(Rv, Lc)).mul(smoothstep(m0.y.mul(1.35), m0.y.mul(1.1), m0.x)), float(0));
+    const Rv = reflect(positionViewDirection.negate(), normalView);
+    const onCornea = smoothstep(m0.y.mul(1.35), m0.y.mul(1.1), m0.x);
+    if (OLD_CATCH) {
+      const Lc = normalize(vec3(-0.16, 0.11, 0.98)); // (within the lids' opening: they hide all but +-0.2 of the eye's height)
+      m.eyeCatchNode = kind.equal(KIND.eye).select(smoothstep(0.988, 0.9965, dot(Rv, Lc)).mul(onCornea), float(0));
+    } else {
+      // a soft window, wider than tall, round the dominant light's mirror direction (catchDir/catchSize: skinLighting.ts
+      // updateCatchLight): a rounded rectangle in the tangent plane, its edge fading over half its size (the hard disc of
+      // board 130 read as a sticker)
+      const Lc = catchDir, tx = normalize(vec3(Lc.z, 0, Lc.x.negate())), ty = Lc.cross(tx);
+      const d = Rv.sub(Lc.mul(dot(Rv, Lc))), u = dot(d, tx).div(catchSize.x), v = dot(d, ty).div(catchSize.y);
+      const r = pow(pow(abs(u), float(4)).add(pow(abs(v), float(4))), float(0.25));
+      m.eyeCatchNode = kind.equal(KIND.eye).select(float(1).sub(smoothstep(0.45, 1.15, r)).mul(step(0, dot(Rv, Lc))).mul(onCornea), float(0));
+    }
   }
   // subsurface (skin only): warm red transmission through thin parts (ears, nose, fingers)
   const isSkin = kind.equal(KIND.skin).or(kind.equal(KIND.hosiery));

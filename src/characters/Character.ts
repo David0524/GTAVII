@@ -322,7 +322,9 @@ export class Character {
       near.visible = false;
       let useNear = false;
       const wp = new THREE.Vector3();
-      main.onBeforeRender = (renderer, _scene, camera) => {
+      const prevBR = main.onBeforeRender;
+      main.onBeforeRender = (renderer, _scene, camera, ...rest) => {
+        prevBR.call(main, renderer, _scene, camera, ...rest);
         // metres per pixel at the character: strands (~0.5 mm) hold up while a pixel covers under ~1.1 mm
         const cam = camera as THREE.PerspectiveCamera;
         if (!cam.isPerspectiveCamera) return;

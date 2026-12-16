@@ -2692,3 +2692,12 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - **Occupants scene:** 51 maps hooked; 0 released before, 48 released now (`?lazyupload` gives the old behaviour: 3).
   - **Heads:** not uploaded early, because their colour space is set after loading. They load on demand anyway.
   - **Counters:** `globalThis.__charTexRelease` (hooked, released, repeats), also in the test report's `texRelease`.
+
+## Catch-light follows the light (board 134)
+
+- **Shape:** the fixed hard disc is now a soft window, wider than tall. It is a rounded rectangle (superellipse, p = 4) around the dominant light's mirror direction, and its edge fades over half its size.
+- **Direction:** `updateCatchLight` runs per frame from our character meshes and the baked heads' onBeforeRender. It aims at the brightest directional light when that light is on the viewer's side, pulled at most 60% away from the sky above the camera. The direction is clamped inside the lids' opening (y ≤ 0.06).
+- **Size and gain:** a sun window is smaller and slightly brighter; a sky window is broader.
+- **Strength:** about half of before. Measured as linear luminance above 0.3 summed over seed 12's eye band: 91 against 182. The on-screen peak is 227 against 241, with 7 pixels over 200 against a 64-pixel saturated disc.
+- **Comparison and tuning:** `?oldcatch` gives the old disc; `?eyecatch=k` sets the strength.
+- **Open:** deep-set or heavily lidded eyes show only a faint glint. There is no reflection of nearby lamps at night.
