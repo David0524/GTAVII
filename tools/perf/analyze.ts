@@ -154,6 +154,7 @@ for (const w of win) {
     interval: { p50: r1(med), p95: r1(q(iv, 0.95)), p99: r1(q(iv, 0.99)), worst: r1(Math.max(...iv)) },
     cpu: { p50: r1(cmed), p95: r1(q(cpu, 0.95)), p99: r1(q(cpu, 0.99)), worst: r1(Math.max(0, ...cpu)) },
     hitches: { count: hitches.length, rule: `loop CPU > ${r1(hitchCpu)} ms (3x median ${r1(cmed)}, min 16.7)`, intervalHitches: ivHitches, worst: hitches.sort((a, b) => b.cpu - a.cpu).slice(0, 8) },
+    nodeSetups: (() => { const ss = ((probe.setups ?? []) as [number, number, string][]).filter((x) => x[1] === w.i); const m = new Map<string, number>(); for (const [, , what] of ss) { const k = what.replace(/_\d+|#\d+|:\d+/g, '#'); m.set(k, (m.get(k) ?? 0) + 1); } return { count: ss.length, top: [...m].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([what, n]) => ({ what, n })) }; })(),
     shaderLinks: { count: links.length, totalMs: r1(links.reduce((a, l) => a + l[1], 0)), worst: r1(Math.max(0, ...links.map((l) => l[1]))), top: [...byWhat].sort((a, b) => b[1][1] - a[1][1]).slice(0, 10).map(([k, [n, ms]]) => ({ what: k, n, ms: r1(ms) })) },
     shaderLinkWait: { count: sh.length, totalMs: r1(sh.reduce((a, x) => a + x.dur, 0)), worst: r1(Math.max(0, ...sh.map((x) => x.dur))) },
     longTasks: { count: lt.length, totalMs: r1(lt.reduce((s, l) => s + l[1], 0)), worst: r1(Math.max(0, ...lt.map((l) => l[1]))) },
@@ -192,6 +193,7 @@ for (const [n, p] of Object.entries<any>(summary.phases)) {
   L.push(`## ${n}`, '', `Loop sections (mean ms/frame): ${p.sections.map(([k, v]: [string, number]) => `${k} ${v}`).join(' · ')}`, '');
   if (p.draws) L.push(`Draw calls p50 ${p.draws.callsP50} (max ${p.draws.callsMax}), triangles p50 ${(p.draws.trisP50 / 1e6).toFixed(2)} M`, '');
   if (p.hitches.worst.length) L.push('Worst hitches (t s into phase, rAF interval ms, loop CPU ms, top loop sections):', ...p.hitches.worst.map((h: any) => `- t=${(h.t / 1000).toFixed(1)} s · ${h.ms} ms · cpu ${h.cpu} · ${h.sections.join(', ')}`), '');
+  if (p.nodeSetups?.count) L.push(`Node-material setup() calls in play (node graphs rebuilt after the first frame): ${p.nodeSetups.count}`, ...p.nodeSetups.top.map((o: any) => `- ×${o.n} ${o.what}`), '');
   if (p.shaderLinks.count) L.push(`Blocking shader program links (getProgramParameter > 2 ms), by object [material]:`, ...p.shaderLinks.top.map((o: any) => `- ${o.ms} ms ×${o.n} ${o.what}`), '');
   if (p.worstTask) L.push(`Worst main-thread task: ${p.worstTask.ms} ms at t=${(p.worstTask.at / 1000).toFixed(1)} s. By src/ owner:`, ...p.worstTask.owner.map((o: any) => `- ${o.ms} ms ${o.f}`), '');
   if (p.longTaskSamples) L.push(`All long tasks (> ${LONG} ms), CPU samples by src/ owner:`, ...p.longTaskSamples.owner.map((o: any) => `- ${o.ms} ms ${o.f}`), '', 'by leaf:', ...p.longTaskSamples.leaf.slice(0, 8).map((o: any) => `- ${o.ms} ms ${o.f}`), '');

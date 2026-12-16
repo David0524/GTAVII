@@ -54,6 +54,16 @@
       const prev = P.cur; P.cur = { object, material: material || object.material };
       try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally { P.cur = prev; }
     };
+    // node-material setup calls in play (a material rebuilding its node graph after the first frame): which ones
+    P.setups = []; // [t, phase, what]
+    const NM = T.THREE && T.THREE.NodeMaterial;
+    if (NM && NM.prototype && typeof NM.prototype.setup === 'function') {
+      const su = NM.prototype.setup;
+      NM.prototype.setup = function (builder) {
+        try { if (T.screen === 'play') { const o = builder && builder.object; P.setups.push([performance.now(), phaseIdx(), `${o ? path(o) : '?'} [${this.name || this.type}]`]); } } catch { /* */ }
+        return su.apply(this, arguments);
+      };
+    }
     P.hooked = true;
   };
   P.links = []; // [t, ms, phase, what]
