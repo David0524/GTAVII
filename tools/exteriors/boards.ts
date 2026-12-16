@@ -77,4 +77,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'wu186', from: [-40.5, 1.65, -37.6], to: [-56, 0.95, -40.9], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'],
   },
+  /** Board 5d: 200 Fifth's 23rd St shopfronts from the north kerb, 6–14 m along the front: window neon, fascia boards,
+   *  blade signs, gold-leaf glass lettering, loft lettering above. */
+  storefronts_close: {
+    title: 'Board 5d: 200 Fifth shopfronts on 23rd St, eye height 6-14 m: neon, fascia boards, blades, lettering. LOW | HIGH | ULTRA',
+    building: 'f200', from: [-47.5, 1.65, -40.2], to: [-62, 3.2, -46.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
 };
