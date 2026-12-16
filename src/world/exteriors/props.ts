@@ -266,10 +266,28 @@ export function busstop(k: Kit, lod: 0 | 1 | 2) {
  *  ground (ENGINE_REQUESTS #7). */
 export function subway(k: Kit, lod: 0 | 1 | 2) {
   const W = 1.7, L = 4.6, x0 = -W / 2 - 0.05, x1 = W / 2 + 0.05, z0 = -L / 2, z1 = L / 2, H = 1.0;
-  // the well: steps fading into the dark
-  k.col = [0.05, 0.05, 0.05]; k.grime = 1; k.poly('paint', [[x0, 0.006, z1], [x1, 0.006, z1], [x1, 0.006, z0], [x0, 0.006, z0]], [0, 1, 0]);
-  const n = lod === 2 ? 0 : 6;
-  for (let i = 0; i < n; i++) { const z = z1 - 0.3 - i * 0.3, g = 0.3 * (1 - i / n) + 0.04; k.col = [g, g, g * 0.95]; k.poly('paint', [[x0 + 0.06, 0.008, z], [x1 - 0.06, 0.008, z], [x1 - 0.06, 0.008, z - 0.04], [x0 + 0.06, 0.008, z - 0.04]], [0, 1, 0]); }
+  // the well (contract with engine 7b: engine cuts the 1.7 × 4.6 m rect from the sidewalk and adds the colliders):
+  // 14 risers of 0.19 m with 0.28 m treads, the top nosing at the open end z = +2.3, the last riser at z = −1.34;
+  // a landing at y = −2.66 from there to the closed end z = −2.3; tiled side and end walls down to the landing.
+  // Under the ground plane, so nothing shows until the cut lands.
+  const hw = W / 2, R = STAIR.rise, T = STAIR.tread, N = STAIR.risers, yB = -R * N, zL = z1 - (N - 1) * T;
+  k.col = [0.36, 0.35, 0.33]; k.grime = 0.6;
+  for (let i = 0; i < N; i++) {
+    const zf = z1 - i * T, yt = -R * (i + 1); // riser i drops from −R·i to −R·(i+1) at zf; its tread runs back to zf − T
+    k.poly('paint', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
+    const zb = i === N - 1 ? z0 : zf - T;
+    k.poly('paint', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
+    if (lod === 0) { k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; } // steel nosing
+  }
+  // side and end walls: cream tile, dirtier toward the bottom
+  k.col = [0.62, 0.6, 0.52];
+  k.poly('paint', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  k.poly('paint', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  k.poly('paint', [[-hw, yB, z0], [hw, yB, z0], [hw, 0, z0], [-hw, 0, z0]], [0, 0, 1], [0.35, 0.35, 0.7, 0.7]);
+  if (lod < 2) { k.col = [0.22, 0.2, 0.17]; for (const sx of [-1, 1]) k.bar('paint', [sx * (hw - 0.05), 0.85 - 0.0, z1 + 0.1], [sx * (hw - 0.05), yB + 0.9, zL - 0.05], 0.045); } // handrails
+  void zL;
+  // until engine's sidewalk cut is in (setSubwayCut(true)), a dark plate stands in for the opening at ground level
+  if (!subwayCut) { k.col = [0.04, 0.04, 0.04]; k.grime = 1; k.poly('paint', [[x0, 0.006, z1], [x1, 0.006, z1], [x1, 0.006, z0], [x0, 0.006, z0]], [0, 1, 0]); }
   // railings: long sides and the closed end
   k.col = PAINT.transit; k.grime = 0.85;
   const runs: [[number, number], [number, number]][] = [[[x0, z1], [x0, z0]], [[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]]];
@@ -294,6 +312,12 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
 
 /** The slice's subway entrances: the 23rd Street BMT station's stairs at Broadway & 23rd (OSM entrance nodes;
  *  1974 positions PLAUSIBLE), [x, z, yaw] with local +z (the open end) toward the corner. */
+/** BMT stair profile shared with engine's cut and colliders (request 7b): risers, rise (m), tread (m); the top nosing at
+ *  local z = +2.3, the last riser at z = +2.3 − (risers − 1)·tread = −1.34, the landing at y = −risers·rise = −2.66. */
+/** engine sets this once the sidewalk holes are cut (request 7b), so the stand-in plate over the well goes */
+let subwayCut = false;
+export function setSubwayCut(on: boolean) { subwayCut = on; }
+export const STAIR = { risers: 14, rise: 0.19, tread: 0.28, width: 1.7, length: 4.6 };
 export const SLICE_SUBWAYS: [number, number, number][] = [[40.4, -43.6, 1.578 + Math.PI], [27.0, -53.5, 0.284], [47.4, -17.4, 1.578 + Math.PI]];
 /** Distance (m) from a world point to the nearest subway stair footprint (the 1.7 × 4.6 m well plus its 5 cm railing);
  *  0 inside. Placement rule (oversight): benches and other furniture ≥ 1.2 m from it, nothing inside. */
