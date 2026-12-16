@@ -198,6 +198,20 @@ export function warmPlan(q: Quality): [string, number][] {
   });
   return out;
 }
+/**
+ * Share tiers: the parked promotions' static cars (shared sets, see-through glass, no cabin) to warm, one per
+ * structure and paint over the whole roster (any model can be parked: perf's Low run promoted a bus).
+ * Other tiers: one per model the parked classes resolve to, both paints (the caller's list).
+ */
+export function staticWarmPlan(q: Quality): [string, number][] {
+  const out: [string, number][] = [], seen = new Set<string>();
+  if (!sharesMaterials(q)) return out;
+  MODELS.forEach((m, i) => {
+    const k = warmVariant(m, i);
+    for (const v of [k, otherPaint(m, k)]) { const sig = `${shareSig(m)}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); out.push([m.id, v]); } }
+  });
+  return out;
+}
 const WARM_KEEP: unknown[] = [];
 /** The warm provider's own budget: the engine's pass aborts at 6 s, shared with every other provider. */
 const WARM_BUDGET_MS = 2500;
@@ -303,9 +317,13 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       for (const [id, v] of warmPlan(q)) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
       BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
-      // targets, see-through glass); one per model the parked classes resolve to, both paints
-      const staticIds = new Set<string>();
-      for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
+      // targets, see-through glass). Share tiers: one per shared structure (staticWarmPlan); else per model, both paints
+      const statics0 = staticWarmPlan(q);
+      statics0.forEach(([id, v], i) => jobs.push(() => {
+        try { statics.push(createStaticCar(room, id, { x: 70 + (i % 4) * 7, y: 0, z: Math.floor(i / 4) * 9, yaw: 0 }, { variant: v, quality: q, merged: true, onGround: true, share: true })); } catch (e) { console.warn('[vehicles] warmup static', id, e); }
+      }));
+      const staticIds = new Set<string>(); // other tiers: by the parked classes' models
+      if (!statics0.length) for (const vc of ['sedan', 'hardtop', 'compact', 'wagon', 'taxi', 'step_van', 'box_truck'] as const) for (let k = 0; k < 4; k++) {
         try { staticIds.add(this.resolve(vc, k).modelId); } catch { /* class not on this roster */ }
       }
       [...staticIds].forEach((id, i) => {

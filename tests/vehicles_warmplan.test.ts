@@ -31,3 +31,17 @@ for (const q of ['low', 'medium'] as const) test(`the ${q} warm-up plan builds e
   assert.ok(plan.length <= 14, `one car per structure and paint, not per model (${plan.length})`);
   for (const id of ['butterfly', 'bancroft_cab']) assert.ok(plan.some(([m]) => m === id), `hero-warm model ${id} in the plan`);
 });
+
+test('the static-car warm-up covers every parked-promotion structure on the share tiers', async () => {
+  const { staticWarmPlan } = await import('../src/vehicles/index');
+  const { staticSetOptions } = await import('../src/vehicles/staticCar');
+  for (const q of ['low', 'medium'] as const) {
+    const key = (id: string, k: number) => { const spec = MODEL_BY_ID.get(id)!, v = variantOf(spec, k); return shareKey(q, staticSetOptions(spec, v, getAsset(spec, v).lod0) as never); };
+    const plan = staticWarmPlan(q), warmed = new Set(plan.map(([id, k]) => key(id, k)));
+    const missing: string[] = [], seen = new Set<string>();
+    for (const m of MODELS) for (let k = 0; k < 48; k++) { const kk = key(m.id, k); if (!warmed.has(kk) && !seen.has(kk)) { seen.add(kk); missing.push(`${m.id}/${k}`); } }
+    assert.deepEqual(missing, [], `${q}: static structures the warm-up misses`);
+    assert.ok(plan.length <= 16, `one static car per structure and paint (${plan.length})`);
+  }
+  assert.deepEqual(staticWarmPlan('high'), []);
+});
