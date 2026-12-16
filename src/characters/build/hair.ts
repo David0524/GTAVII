@@ -19,6 +19,11 @@ type V3 = [number, number, number];
 const OLD_CROP = typeof location !== 'undefined' && location.search.includes('oldcrop');
 const OLD_MOUSTACHE = typeof location !== 'undefined' && location.search.includes('oldmoustache');
 /** ?mousshell: the moustache as shells (before the cards; oversight on board 139: "a smudge is worse than none") */
+/** card hair (textured strand cards over the shells): off on Low, where without MSAA their alpha cut hard and white or
+ *  light hair read as spiky white blobs (oversight on interiors' mad_occupants_reshoot_v2, the cigar store at Low); the
+ *  shells alone are a solid cap there. setCardHair from the factory and the build worker */
+let CARD_HAIR = true;
+export function setCardHair(on: boolean) { CARD_HAIR = on; }
 const MOUS_ON = typeof location !== 'undefined' && /[?&]mous(&|=|$)/.test(location.search);
 const MOUS_SHELL = typeof location !== 'undefined' && location.search.includes('mousshell');
 const OLD_AFRO_EDGE = typeof location !== 'undefined' && location.search.includes('oldafroedge');
@@ -115,7 +120,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const st = STYLES[app.hair.style];
   const hat = ctx.outfit.hat;
   // hero/near LODs draw strand cards over a single scalp shell; crowds keep the shell stack
-  const cards = lod <= 1 && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
+  const cards = CARD_HAIR && lod <= 1 && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
   // under cards: a solid scalp, a mid and an outer volume shell (the cards carry the strands)
   // under cards a single scalp shell: stacked mid/outer shells showed as horizontal scan lines at
   // grazing angles (their layer edges); the cards carry the volume
@@ -134,8 +139,12 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     // On MakeHuman's hair helper (a bowl off the skull, ~200 vertices at this LOD) it stood off the head and showed below a
     // police cap's band at the back as a flap (board 120; oversight: hair off the skull is the floating-heads class). ?oldbuzz
     const buzzScalp = app.hair.style === 'buzz' && !(typeof location !== 'undefined' && location.search.includes('oldbuzz'));
-    const cap = buzzScalp ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
-    const Nh = buzzScalp ? F.normals.get('body')! : F.normals.get('helper-hair')!;
+    // Low (CARD_HAIR off): the shells grow from our own skull, not the MakeHuman hair helper, whose Low LODs (2-3, all
+    // body_low.bin keeps) are decimated into separate hanging strips that read as white spiky blobs (oversight, the cigar
+    // store at Low). A solid cap with the style's thickness; long hair loses its length on Low. Afros keep their grid.
+    const scalpCap = buzzScalp || (!CARD_HAIR && !st.sphere);
+    const cap = scalpCap ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
+    const Nh = scalpCap ? F.normals.get('body')! : F.normals.get('helper-hair')!;
     // buzz look (m1.w = 5, render/materials.ts): salt-and-pepper stubble dots over the skin, not a painted cap (oversight,
     // board 121)
     const buzzLook = buzzScalp && !cards && !OLD_BUZZ_LOOK;
@@ -325,7 +334,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           for (let c = 0; c < 3; c++) { pos[c] += (P[k * 3 + c] + dir[c] * o) * w; nrm[c] += Nh[k * 3 + c] * w; }
           for (let c = 0; c < 4; c++) { const ww = model.skinW[k * 4 + c]; if (ww) { js.push(model.skinJ[k * 4 + c]); ws.push((ww / 255) * w); } }
           // strand coordinates: around the head (u) and down from the crown (v), in metres
-          if (buzzScalp) {
+          if (scalpCap) {
             // on the body's closed head the atan2 seam at the back is inside the hair: triangles across it interpolated the
             // whole circle (a strip down the back). Around the x axis the wrap points down into the neck, where no hair is
             u += (P[k * 3] - hc[0]) * w;
@@ -354,7 +363,9 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, {
           cA: capCol, cB: ctx.strands ? capCol : tip,
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
-          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
+          // (Low, CARD_HAIR off: dense enough that every layer is solid, a cap with the cut's silhouette; at its usual density the
+          // outer layers' straight-strand noise cut hard into white strips without MSAA)
+          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (CARD_HAIR ? 1 : 3) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
           m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, buzzLook ? 5 : app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);

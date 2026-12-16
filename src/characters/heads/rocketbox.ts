@@ -259,6 +259,9 @@ const NECK_DROP = (typeof location !== 'undefined' && location.search.includes('
 const DROP_W = (typeof location !== 'undefined' && location.search.includes('dropw=') ? +new URLSearchParams(location.search).get('dropw')! : 22) / 1000;
 // ?droptaper: the drop tapered over ?dropw= mm (22). Smoother under short-necked jaws, but it opened 2 of our neck's edges on
 // Mi-sook in the seam test (tests/neck-seam.test.ts), so it is off
+const BAND_MM = (typeof location !== 'undefined' && location.search.includes('bandmm=') ? +new URLSearchParams(location.search).get('bandmm')! : 4) / 1000; // (ICT: 4 mm, was 14: deeper in, the band's pull folded it into light fins; on the 0.19 neck cut the stitch lies under most collars, board 143)
+const NO_STITCH = typeof location !== 'undefined' && location.search.includes('nostitch');
+const OLD_EDGE = typeof location !== 'undefined' && location.search.includes('oldedge');
 const OLD_DROP = !(typeof location !== 'undefined' && location.search.includes('droptaper'));
 const HIT_SLACK = (typeof location !== 'undefined' && location.search.includes('hitslack=') ? +new URLSearchParams(location.search).get('hitslack')! : 0) / 1000;
 const RING_CAP = typeof location !== 'undefined' && location.search.includes('ringcap=') ? +new URLSearchParams(location.search).get('ringcap')! : 1.0;
@@ -500,6 +503,11 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   const MP = new Float64Array(n * 3), RB = new Float64Array(n);
   for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } const q = fit.map(h.pos[v * 3], h.pos[v * 3 + 1], h.pos[v * 3 + 2]); MP[v * 3] = q[0]; MP[v * 3 + 1] = q[1]; MP[v * 3 + 2] = q[2]; RB[v] = fit.ringY(q[0], q[2]); }
   const mp = (v: number) => [MP[v * 3], MP[v * 3 + 1], MP[v * 3 + 2]];
+  // a neck baked long (neckCut 0.19: the 29 cast identities, board 143) takes the thin band; the older bakes (0.125, the
+  // seam-tested five) keep 14 mm, which their short necks need to land their edge on our neck (the seam test). Read from
+  // the bake's own depth: eye line to the neck's lowest point (head units, m), with ?bandmm= forcing a width for every head
+  const lmE = h.meta.landmarks, eyeYh = (lmE.LEye[1] + lmE.REye[1]) / 2;
+  const deepNeck = (typeof location !== 'undefined' && location.search.includes('bandmm=')) || eyeYh - h.meta.neckMinY > 0.16;
   const pos = new Float32Array(n * 3);
   // the stitched band takes our neck's own surface normal (lighting parity: with ICT's normals it lit brighter than the
   // skin under it, a visible band at the seam; ?bandnrm0 keeps ICT's)
@@ -510,10 +518,10 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     if ((v & 63) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } // (band vertices ray-cast our neck: check often)
     let p = mp(v);
     // neck stitch: the bottom 25 mm of the head's neck blends onto our neck surface
-    if (o.neck && !h.kind[v]) {
+    if (o.neck && !h.kind[v] && !NO_STITCH) {
       // band: 25 mm (ICT heads: 35 mm, matching assemble's lower trim of our neck, headBand)
       // (ICT: 14 mm, with the thin-window profile; our neck's teeth above it are tucked in by assemble)
-      const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : 0.014) : 0.025;
+      const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : deepNeck ? BAND_MM : 0.014) : 0.025;
       const rb = RB[v], w = sm(rb + band, rb, p[1]);
       // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
@@ -557,9 +565,17 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   if ((h.meta as { packed?: boolean }).packed && o.neck && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
-    const NB = 48, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;
+    const NB = OLD_EDGE ? 48 : 96, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;
     for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
-    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
+    // the dissolve starts from a smooth line over the edge, not each bin's lowest vertex: the edge's triangle teeth (the
+    // trim cuts by whole triangles) sit between their tips and valleys, and a fade measured from the tips kept them all
+    // (board 142: Jimmy Brannock, Janos Tibor). Upper envelope of the bin minima over +-2 bins, smoothed. ?oldedge
+    const env = new Float32Array(NB);
+    if (!OLD_EDGE) {
+      for (let b = 0; b < NB; b++) { let m = -Infinity; for (let k = -2; k <= 2; k++) { const x = low[(b + k + NB) % NB]; if (Number.isFinite(x)) m = Math.max(m, x); } env[b] = Number.isFinite(m) ? m : 0; }
+      for (let it = 0; it < 2; it++) { const e0 = Float32Array.from(env); for (let b = 0; b < NB; b++) env[b] = (e0[(b + NB - 1) % NB] + 2 * e0[b] + e0[(b + 1) % NB]) / 4; }
+    }
+    for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = OLD_EDGE ? Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]) : env[b]; edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
