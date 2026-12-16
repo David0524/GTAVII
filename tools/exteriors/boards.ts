@@ -88,7 +88,7 @@ export const BOARDS: Record<string, Board> = {
    *  (yaw 90°, pitch −4°). Low shows a flat grey wash where High is clear. Not a milestone board. */
   wu_inside_test: {
     title: 'Repro: 186 Fifth telegraph office, looking out at 23rd St, 22:00. LOW | HIGH | ULTRA',
-    building: 'wu186', from: [-34, 1.6, -12.5], to: [-44, 0.9, -12.5], times: ['22:00'],
+    building: 'wu186', from: [-34, 1.6, -12.5], to: [-34, 0.9, -22.5], times: ['22:00'],
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
   },
 };
