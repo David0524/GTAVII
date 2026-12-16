@@ -523,17 +523,18 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // into reach on the 8th and never looked again; the HUD showed 'Take the elevator' in the step's own capture)
     let ds = null;
     for (let k = 0; k <= 8 && !prompt; k++) { prompt = await ev(() => window.__T74.elevators?.prompt?.() ?? null); if (prompt || k === 8) break; const [x, z] = await pos(); ds = Math.hypot(bank.stand[0] - x, bank.stand[1] - z); const err = wrap(Math.atan2(bank.stand[0] - x, bank.stand[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(ds < 1.5 ? 110 : 200); await p.keyboard.up('w'); await sleep(300); }
-    if (!prompt) { const st = await ev(() => { const P = window.__T74.player.pos; return [P.x, P.y, P.z]; }); return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short${g.cap ? ', run cap reached before the walk' : ''}`}; last ${ds?.toFixed(2) ?? '-'} m from the stand point, y ${st[1].toFixed(2)} vs stop ${bank.fromY.toFixed(2)})` }; }
+    if (!prompt) { const st = await ev(() => { const P = window.__T74.player.pos; return [P.x, P.y, P.z]; }); return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (elevator phase ${await ev(() => window.__T74.elevators?.phase?.k ?? '?')}, busy ${await ev(() => !!window.__T74.elevators?.busy)}; walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short${g.cap ? ', run cap reached before the walk' : ''}`}; last ${ds?.toFixed(2) ?? '-'} m from the stand point, y ${st[1].toFixed(2)} vs stop ${bank.fromY.toFixed(2)})` }; }
     await tap('e'); await sleep(1200);
+    let picked = null;
     if (bank.n > 2) {
       // the floor choice (UI's choice list): the button whose text is the stop's label
-      const picked = await ev((label) => { const bs = [...document.querySelectorAll('.u-choices .ch-btn, .u-choices button')]; const b = bs.find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === label || x.textContent.trim().endsWith(label)); if (b) { b.click(); return b.textContent.trim(); } return bs.map((x) => x.textContent.trim()).join('|') || null; }, bank.label);
+      picked = await ev((label) => { const bs = [...document.querySelectorAll('.u-choices .ch-btn, .u-choices button')]; const b = bs.find((x) => x.textContent.trim().replace(/^\d+\.?\s*/, '') === label || x.textContent.trim().endsWith(label)); if (b) { b.click(); return b.textContent.trim(); } return bs.map((x) => x.textContent.trim()).join('|') || null; }, bank.label);
       if (!picked || picked.includes('|')) return { ok: false, notes: `elevator ${bank.id}: '${prompt}', floor ${bank.label} not in the choice (${picked})` };
     }
     for (let k = 0; k < 20; k++) { await sleep(500); if (!(await ev(() => window.__T74.elevators?.busy ?? false))) break; }
     const yNow = await ev(() => window.__T74.player.pos.y);
     const ok = Math.abs(yNow - bank.toY) < 1.2;
-    return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
+    return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ` did not arrive (elevator phase ${await ev(() => window.__T74.elevators?.phase?.k ?? '?')}, busy ${await ev(() => !!window.__T74.elevators?.busy)}, choice picked ${JSON.stringify(picked ?? null)})`}` };
   };
   const squareUp = async (ref) => {
     const d = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return { x: d.x, z: d.z, yaw: d.yaw ?? 0, px: P.x, pz: P.z }; return null; }, ref);
