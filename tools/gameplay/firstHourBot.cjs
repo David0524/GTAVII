@@ -418,7 +418,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // engine bc956dff (grounded down-velocity -1.5 -> -0.3 m/s for the subway ramp): walk off a kerb and down the BMT
     // well at 23rd St; per frame: y, ground gap (a ray from just under the feet), game t. Flag a float (gap > 0.06 m for
     // more than 0.15 game s) or a bounce (y rising > 0.03 m on the way down).
-    const legs = [{ name: 'kerb, Broadway side of 23rd St', from: [36, -40], to: [46, -40] }, { name: 'BMT well (40.4, -43.6) to the landing', from: [40.4, -38], to: [40.4, -47] }];
+    const legs = [{ name: 'kerb, Broadway side of 23rd St', from: [36, -40], to: [46, -40] }, { name: 'BMT well (40.4, -43.6), open west end to the landing', from: [37.0, -43.6], to: [42.2, -43.6] }];
     for (const L of legs) {
       await ev((f) => { const T = window.__T74; T.player.teleport(f[0], T.player.pos.y + 1.5, f[1], 0); }, L.from); await waitGame(2.5);
       await ev(() => { const T = window.__T74, R = T.RAPIER, W = T.physics?.world; window.__desc = []; const tick = () => { if (!window.__descOn) return; const P = T.player.pos; let gap = null;
