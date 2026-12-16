@@ -30,6 +30,8 @@ const ROUTES = ['34  CROSSTOWN', '42  CROSSTOWN', '6  AVENUE  UPTOWN', '7  AVENU
 
 /** Backlit signs (a coach's roll sign and route card) by day: lit, not as bright as with the lamps on. */
 const DAY_LIT = 0.6;
+/** A coach's cabin cards (riders, the cockpit) at night: tube-lit, well under a sign's 1.2. */
+const CABIN_LIT = 0.45;
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
 function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; emissive: boolean } {
@@ -108,7 +110,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.fillStyle = '#1d1c1a'; g.fillRect(62, 228, 68, 10); g.fillRect(74, 206, 44, 24); // driver's cap
       g.strokeStyle = '#151515'; g.lineWidth = 9; g.beginPath(); g.ellipse(110, 352, 74, 24, -0.15, 0, Math.PI * 2); g.stroke(); // the big flat wheel
       g.fillStyle = '#9a9888'; g.fillRect(392, 300, 40, 84); g.fillStyle = '#d8d2bc'; g.fillRect(398, 306, 28, 10); // fare box
-      return { c, emissive: false };
+      return { c, emissive: true };
     }
     case 'riders': {
       // the cabin seen through a coach's side glass: lit ceiling, seat backs, and riders (heads and shoulders)
@@ -132,7 +134,7 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
           if (r() < 0.25) { g.fillStyle = '#1d1c1a'; g.fillRect(x + dx - 32, 104, 64, 8); g.fillRect(x + dx - 22, 84, 44, 22); }
         }
       }
-      return { c, emissive: false };
+      return { c, emissive: true };
     }
     case 'operator': {
       const c = canvas(1024, 128), g = c.getContext('2d')!;
@@ -394,6 +396,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
     const dayLit = a.kind === 'destSign' || a.kind === 'route'; // backlit signs: on by day, brighter with the lamps
+    const cabin = a.kind === 'riders' || a.kind === 'busCab'; // the coach's fluorescent cabin: dark by day, a soft glow at night
     let m: THREE.Material;
     if (shared) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
     else {
@@ -403,7 +406,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
     if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : dayLit ? DAY_LIT : 0); }
-    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; }
+    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = CABIN_LIT; }
     geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
@@ -415,7 +418,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
   // the door pivots (Vehicle), so a group walk missed those and leaked them
   const setLit = (on: boolean) => {
     for (const l of lit) {
-      const v = on ? 1.2 : l.userData.dayLit ? DAY_LIT : 0;
+      const v = on ? (l.userData.litLevel ?? 1.2) : l.userData.dayLit ? DAY_LIT : 0;
       if (shared) bindNum(l, 'objEmis', v);
       else (l.material as THREE.MeshStandardNodeMaterial).emissiveIntensity = v;
     }
