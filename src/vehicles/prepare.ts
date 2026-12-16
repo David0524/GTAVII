@@ -24,8 +24,13 @@ interface Prep {
   hero: boolean;
 }
 
-/** Render objects switched on per prepare() call (a multi-material mesh counts one per group). */
-const BUDGET = 4;
+/**
+ * Render objects switched on per frame, shared by every prepared car (a multi-material mesh counts one per group).
+ * Each is a node build the next frame: ~10 ms on perf's swiftshader Low; 4 a car, two cars, made walk hitch (9.3.1).
+ */
+const BUDGET = 2;
+/** prepare() calls further apart than this are a new frame (the per-frame budget refills). */
+const FRAME_GAP_MS = 4;
 /** Prepared cars kept at once (the enter candidate changes as the player walks). */
 const MAX = 2;
 /** A prepared car nobody asked for again in this long is freed. */
@@ -42,6 +47,8 @@ const weight = (o: THREE.Object3D) => Math.max(1, ((o as THREE.Mesh).geometry?.g
 
 export class PreparedSpawns {
   private list: Prep[] = [];
+  private left = BUDGET;
+  private lastCall = -1e9;
 
   /** Damage-morph bakes stepped ahead of make(), per car key (a zone per step; the build follows once it is done). */
   private bakes = new Map<string, { it: Iterator<void | 'wait', void>; seen: number }>();
@@ -57,6 +64,8 @@ export class PreparedSpawns {
   /** Build (first call) and keep drawing the car for `modelId`/`variant` out of view; call once per frame. */
   prepare(world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant = 0): boolean {
     const now = performance.now();
+    if (now - this.lastCall > FRAME_GAP_MS) this.left = BUDGET;
+    this.lastCall = now;
     const key = `${modelId}|${variant}`;
     let p = this.list.find((x) => x.key === key && x.world === world && x.scene === scene);
     if (!p && this.bake && !this.baked.delete(key)) {
@@ -143,7 +152,8 @@ export class PreparedSpawns {
       return;
     }
     let n = 0;
-    while (p.queue.length && n < BUDGET) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
+    while (p.queue.length && n < this.left) { const o = p.queue.shift()!; o.visible = true; n += weight(o); }
+    this.left = Math.max(0, this.left - n);
   }
 
   private restore(p: Prep) {

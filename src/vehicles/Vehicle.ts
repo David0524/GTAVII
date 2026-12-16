@@ -168,7 +168,7 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
 /** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
-const HERO_STAGE_BUDGET = 4;
+const HERO_STAGE_BUDGET = 2;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
 /**
  * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
