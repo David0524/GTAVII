@@ -351,6 +351,7 @@ async function main() {
   const crowdFeed: NonNullable<typeof sim>['peds'][number][] = []; // street peds + interior occupants (their pose: sit/lie floor-root anchors), one array reused per frame
   afterTitle.then(() => createCharacterFactory({ quality: quality.name, renderer } as never)).then((f) => {
     chars = f;
+    f.setShadowWarm?.(queueShadowWarm); // characters cb13781b: new bodies, near-ring Characters (incl. LOD 0 upgrades), crowd template meshes
     // shared warm-up (render/warmup.ts): characters spawn one of each material variant into the warm group
     const fw = f as unknown as { warmup?(g: THREE.Group): (() => void) | Promise<() => void> };
     if (fw.warmup) registerWarmup('characters', (g) => fw.warmup!(g));
