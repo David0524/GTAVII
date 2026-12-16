@@ -29,9 +29,20 @@ import { RecBlend } from './recBlend';
 import { RAIN_SURFACES, RAIN_SHARE, CLOTH_K, recRainGain } from './rainRec';
 import { heightAt as gh } from '../../shared/terrain';
 import type { RadioSystem } from '../radio/radio';
+import { hyp, hyp3 } from '../core/hyp';
+/** Hour curves used per frame, built once (PERF: no per-frame array literals). */
+const CURVE_1: [number, number][] = [[0, 0], [4.5, 0], [5.5, 0.6], [6.5, 1], [8, 1], [9.5, 0.4], [10.5, 0], [24, 0]];
+const CURVE_2: [number, number][] = [[0, 0], [7, 0.1], [11.5, 0.5], [12.5, 1], [14, 0.6], [17, 0.5], [19, 0.7], [21, 0.2], [24, 0]];
+const CURVE_3: [number, number][] = [[0, 0], [17.9, 0], [18, 0.8], [20.5, 0.55], [22, 0.15], [23.5, 0], [24, 0]];
+const CURVE_4: [number, number][] = [[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]];
+const WALLA_BEDS = ['wallaL', 'wallaR'] as const;
+const RAIN_PARAMS = ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips'] as const;
+const RAIN_BED_KEYS = RAIN_SURFACES.map((s) => `rrain.${s}`), RAIN_REC_FAMS = RAIN_SURFACES.map((s) => `rec.rain.${s}`);
 
 /** The Flatiron Building's north tip (world origin: src/shared/geo.ts). */
 const FLATIRON = [0, 0] as const;
+const CHESS_HOURS: [number, number][] = [[0, 0], [8, 0], [9.5, 1], [18.5, 1], [20, 0], [24, 0]];
+const JAY_HOURS: [number, number][] = [[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]];
 /** The Flatiron corner wind, one knob: `strength` scales every term (gust depth and speed, the earlier whistle, the wind
  *  bed, buffeting; 0 = off, 1 = as heard in shots/audio/madison_ab.ogg), `radius` is how far from the prow it reaches (m). */
 export const FLATIRON_WIND = { strength: 1, radius: 70 };
@@ -84,7 +95,7 @@ export class Ambience {
   /** Occupied benches near the listener (sim): the nearest, and how many within 30 m. */
   private benchNear(x: number, z: number): { p: { x: number; z: number } | null; n: number } {
     let best: { x: number; z: number } | null = null, bd = Infinity, n = 0;
-    for (const b of this.benches.values()) { const d = Math.hypot(b.x - x, b.z - z); if (d < 30) n++; if (d < bd) { bd = d; best = b; } }
+    for (const b of this.benches.values()) { const d = hyp(b.x - x, b.z - z); if (d < 30) n++; if (d < bd) { bd = d; best = b; } }
     return { p: bd < 35 ? best : null, n };
   }
   /** Madison Square slice (oversight 2026-12-10): the Flatiron corner wind, summer-evening benches. false = the A side of the A/B. */
@@ -120,7 +131,7 @@ export class Ambience {
       const r = new Rng(bi * 2654435761); const ring = b.ring; const n = ring.length / 2;
       for (let k = 0; k < n; k++) {
         const x1 = ring[k * 2], z1 = ring[k * 2 + 1], x2 = ring[((k + 1) % n) * 2], z2 = ring[((k + 1) % n) * 2 + 1];
-        const L = Math.hypot(x2 - x1, z2 - z1); if (L < 7) continue;
+        const L = hyp(x2 - x1, z2 - z1); if (L < 7) continue;
         const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2; const ns = geo.nearestStreet(mx, mz, 22); if (!ns) continue;
         let nx = (z2 - z1) / L, nz = -(x2 - x1) / L; if ((mx - b.x) * nx + (mz - b.z) * nz < 0) { nx = -nx; nz = -nz; }
         const count = Math.floor(L / 9);
@@ -148,7 +159,7 @@ export class Ambience {
       const b = geo.buildings[bi]; if (b.floors < 3) continue; const ring = b.ring, n = ring.length / 2;
       let best = -1, bd = 1e9, bns: ReturnType<typeof geo.nearestStreet> = null;
       for (let k = 0; k < n; k++) { const ns = geo.nearestStreet(ring[k * 2], ring[k * 2 + 1], 25); if (ns && ns.d < bd) { bd = ns.d; best = k; bns = ns; } }
-      if (best < 0 || !bns) continue; const vx = ring[best * 2], vz = ring[best * 2 + 1], dl = Math.hypot(bns.px - vx, bns.pz - vz) || 1;
+      if (best < 0 || !bns) continue; const vx = ring[best * 2], vz = ring[best * 2 + 1], dl = hyp(bns.px - vx, bns.pz - vz) || 1;
       this.addEmitter({ kind: 'downspout', x: vx + (bns.px - vx) / dl * 0.15, y: 0.4, z: vz + (bns.pz - vz) / dl * 0.15, seed: bi * 31 + 7 });
     }
     geo.intersections.forEach((it, k) => {
@@ -190,20 +201,20 @@ export class Ambience {
     worklet('t74-walla', 'wallaR', 2, { seed: 22, talkers: this.env.q.wallaTalkers }, side(1));
     worklet('t74-walla', 'parkTalk', 2, { seed: 23, talkers: 5 }, () => { const p = this.nearestPark(); return [p.x, gh(p.x, p.z) + 1.3, p.z]; });
     // A bench conversation: two people a few metres off, toward the park's middle (only inside a park).
-    worklet('t74-walla', 'bench', 2, { seed: 25, talkers: 2 }, () => { const l = this.env.vm.listener.position, sb = this.benches.size ? this.benchNear(l[0], l[2]).p : null; if (sb) return [sb.x, gh(sb.x, sb.z) + 1.1, sb.z]; const p = this.nearestPark(); const dx = p.x - l[0], dz = p.z - l[2], d = Math.hypot(dx, dz) || 1; const x = l[0] + dx / d * 6, z = l[2] + dz / d * 6; return [x, gh(x, z) + 1.1, z]; });
+    worklet('t74-walla', 'bench', 2, { seed: 25, talkers: 2 }, () => { const l = this.env.vm.listener.position, sb = this.benches.size ? this.benchNear(l[0], l[2]).p : null; if (sb) return [sb.x, gh(sb.x, sb.z) + 1.1, sb.z]; const p = this.nearestPark(); const dx = p.x - l[0], dz = p.z - l[2], d = hyp(dx, dz) || 1; const x = l[0] + dx / d * 6, z = l[2] + dz / d * 6; return [x, gh(x, z) + 1.1, z]; });
     worklet('t74-rain', 'rain', 2, { seed: 24 });
   }
 
   /** A bird call: recorded (level-matched) or synthesized, see RecBlend. */
   private bird(fam: string, o: Parameters<Env['oneShot']>[1] = {}) { const p = this.blend.pick(fam); return this.env.oneShot(p.fam, { ...o, gain: (o?.gain ?? 1) * p.gain }); }
 
-  private dist2Park() { const [x, , z] = this.env.vm.listener.position, p = this.nearestPark(); return Math.hypot(p.x - x, p.z - z); }
+  private dist2Park() { const __p1 = this.env.vm.listener.position, x = __p1[0], z = __p1[2], p = this.nearestPark(); return hyp(p.x - x, p.z - z); }
   /** Memoised per listener position (PERF: called from several per-frame position callbacks, it allocated ~30 MB a
    *  route); no park at all: a scratch point 300 m east, reused. */
   private nearestPark(): { x: number; z: number } {
-    const [x, , z] = this.env.vm.listener.position; if (x === this.npX && z === this.npZ && this.npBest) return this.npBest;
+    const __p2 = this.env.vm.listener.position, x = __p2[0], z = __p2[2]; if (x === this.npX && z === this.npZ && this.npBest) return this.npBest;
     let best: { x: number; z: number } | null = null, bd = Infinity;
-    for (const p of this.parkCentroids) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
+    for (const p of this.parkCentroids) { const d = hyp(p.x - x, p.z - z); if (d < bd) { bd = d; best = p; } }
     if (!best) { this.npNone.x = x + 300; this.npNone.z = z; best = this.npNone; }
     this.npX = x; this.npZ = z; this.npBest = best; return best;
   }
@@ -219,7 +230,7 @@ export class Ambience {
    */
   private districtBeds(h: number, pw: number) {
     const m = this.mix, wd = this.env.clock.weekday, wk = wd >= 1 && wd <= 5 ? 1 : wd === 6 ? 0.35 : 0.1;
-    const dawn = curve([[0, 0], [4.5, 0], [5.5, 0.6], [6.5, 1], [8, 1], [9.5, 0.4], [10.5, 0], [24, 0]], h);
+    const dawn = curve(CURVE_1, h);
     const want: Record<string, number> = {
       // Levels set with the ambience check: the idling diesels and the arcade doorways must carry their block over the city bed.
       idle: (m.garment + 0.5 * m.fur) * dawn * wk * 3.2, // stems: was -33 LUFS under -17 traffic; a dawn dock carries (~-23)
@@ -228,7 +239,7 @@ export class Ambience {
     };
     const fam: Record<string, string> = { idle: 'bed.idle', arcade: 'bed.arcade', leaves: 'bed.leaves' };
     const at: Record<string, () => Vec3> = {
-      idle: () => this.canyonSide(1, 14), arcade: () => this.canyonSide(-1, -6), leaves: () => { const l = this.env.vm.listener.position, p = this.nearestPark(), d = Math.hypot(p.x - l[0], p.z - l[2]) || 1, r = Math.min(d, 14); const x = l[0] + (p.x - l[0]) / d * r, z = l[2] + (p.z - l[2]) / d * r; return [x, gh(x, z) + 6, z]; },
+      idle: () => this.canyonSide(1, 14), arcade: () => this.canyonSide(-1, -6), leaves: () => { const l = this.env.vm.listener.position, p = this.nearestPark(), d = hyp(p.x - l[0], p.z - l[2]) || 1, r = Math.min(d, 14); const x = l[0] + (p.x - l[0]) / d * r, z = l[2] + (p.z - l[2]) / d * r; return [x, gh(x, z) + 6, z]; },
     };
     for (const k of Object.keys(want)) {
       let b = this.beds[k];
@@ -261,11 +272,13 @@ export class Ambience {
   /** Tests: one recorded rain surface alone at weight 1.5 (the level match against rainSolo). */
   rainRecSolo: string | null = null;
   /** Recorded surface loops at their weights; returns the surfaces whose recording is playing. */
+  private rainOn = new Set<string>(); // reused each frame (the caller reads it at once)
+  private rainW: Record<string, number> = { puddle: 0, pavement: 0, metal: 0, canvas: 0 };
   private rainRec(W: Record<string, number>, rain: number, share = RAIN_SHARE): Set<string> {
-    const on = new Set<string>();
-    for (const s of RAIN_SURFACES) {
-      const w = W[s] ?? 0, b = this.env.recordings && rain > 0 && w > 0 ? this.recBed(`rrain.${s}`, `rec.rain.${s}`, 'weather', 4) : null;
-      if (b) { b.v.setGain(recRainGain(s, w, rain, share)); on.add(s); } else this.beds[`rrain.${s}`]?.v.setGain(0);
+    const on = this.rainOn; on.clear();
+    for (let i = 0; i < RAIN_SURFACES.length; i++) {
+      const s = RAIN_SURFACES[i], w = W[s] ?? 0, b = this.env.recordings && rain > 0 && w > 0 ? this.recBed(RAIN_BED_KEYS[i], RAIN_REC_FAMS[i], 'weather', 4) : null;
+      if (b) { b.v.setGain(recRainGain(s, w, rain, share)); on.add(s); } else this.beds[RAIN_BED_KEYS[i]]?.v.setGain(0);
     }
     return on;
   }
@@ -285,14 +298,17 @@ export class Ambience {
     const x = l[0] - c.az * d * sgn + c.ax * along, z = l[2] + c.ax * d * sgn + c.az * along; return [x, gh(x, z) + 1.2, z];
   }
 
+  // Re-aimed every frame on purpose: skipping repeats of the same target changed Chrome's rendered curve enough to move
+  // the calibrated synthesis umbrella 0.3 dB (realism-check E), so the per-frame call stays.
   private setParam(key: string, name: string, v: number) {
     const b = this.beds[key]; if (!b?.v.src || !b.node) return;
     b.node.parameters.get(name)?.setTargetAtTime(v, this.env.ctx.currentTime, 0.3);
   }
 
+
   private updateMix() {
     const { geo, map, canyon, clock } = this.env;
-    const [x, , z] = this.env.vm.listener.position;
+    const __p3 = this.env.vm.listener.position, x = __p3[0], z = __p3[2];
     const d = map.districts(x, z); const c = canyon.state;
     const ns = geo.nearestStreet(x, z, 60);
     const avenue = ns && (ns.street.w >= 17 || /Avenue|Broadway/.test(ns.street.n)) ? Math.max(0, 1 - ns.d / 40) : 0;
@@ -307,14 +323,14 @@ export class Ambience {
 
   // ------------------------------------------------------------------ emitters
   private updateField() {
-    const [lx, ly, lz] = this.env.vm.listener.position;
+    const __p4 = this.env.vm.listener.position, lx = __p4[0], ly = __p4[1], lz = __p4[2];
     const want = new Map<EmitterKind, { e: Emitter; d: number }[]>();
     const R = 80, k0x = Math.floor((lx - R) / 50), k1x = Math.floor((lx + R) / 50), k0z = Math.floor((lz - R) / 50), k1z = Math.floor((lz + R) / 50);
     for (let i = k0x; i <= k1x; i++) for (let j = k0z; j <= k1z; j++) {
       const a = this.grid.get(i * 100003 + j); if (!a) continue;
       for (const e of a) {
         if (e.slice && !this.slice) continue;
-        const d = Math.hypot(e.x - lx, e.y - ly, e.z - lz); const r = KIND_RADIUS[e.kind] * (this.active.has(e) ? 1.15 : 1);
+        const d = hyp3(e.x - lx, e.y - ly, e.z - lz); const r = KIND_RADIUS[e.kind] * (this.active.has(e) ? 1.15 : 1);
         if (d > r || !this.enabled(e)) continue;
         let l = want.get(e.kind); if (!l) want.set(e.kind, (l = [])); l.push({ e, d });
       }
@@ -328,7 +344,7 @@ export class Ambience {
 
   /** The game opens (or shuts) a hydrant at x, z: an emitter there if none is within 3 m. */
   hydrant(x: number, z: number, open: boolean) {
-    let e = this.emitters.find((m) => m.kind === 'hydrant' && Math.hypot(m.x - x, m.z - z) < 3);
+    let e = this.emitters.find((m) => m.kind === 'hydrant' && hyp(m.x - x, m.z - z) < 3);
     if (!e && open) { e = { kind: 'hydrant', x, y: 0.6, z, seed: Math.round(x * 7 + z * 13) >>> 0 }; this.addEmitter(e); }
     if (!e) return; const k = `${Math.round(e.x)},${Math.round(e.z)}`; if (open) this.openHydrants.add(k); else { this.openHydrants.delete(k); this.shut.add(k); }
     this.fieldT = 0;
@@ -390,13 +406,19 @@ export class Ambience {
   }
   private around2(minD: number, maxD: number, y = 1.5): Vec3 { const r = this.rng; this.rng = this.rng2; try { return this.around(minD, maxD, y); } finally { this.rng = r; } }
   private around(minD: number, maxD: number, y = 1.5): Vec3 {
-    const [x, , z] = this.env.vm.listener.position; const a = this.rng.next() * Math.PI * 2, d = this.rng.range(minD, maxD);
+    const __p5 = this.env.vm.listener.position, x = __p5[0], z = __p5[2]; const a = this.rng.next() * Math.PI * 2, d = this.rng.range(minD, maxD);
     const px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; return [px, gh(px, pz) + y, pz];
   }
 
+  /** A recorded-only species call (its own random stream rng3, so adding species doesn't shift the others' timeline). */
+  private birdSp(dt: number, key: string, rate: number, fam: string, ref: string, gain: number, d0: number, d1: number, y0: number, y1: number) {
+    if (!this.every(key, rate, dt)) return; const p = this.blend.recOnly(fam, ref); if (!p) return;
+    const r3 = this.rng3, r = this.rng; this.rng = r3; let at: Vec3; try { at = this.around(d0, d1, r3.range(y0, y1)); } finally { this.rng = r; }
+    this.env.oneShot(p.fam, { category: 'animal', gain: gain * p.gain, at, rate: r3.range(0.97, 1.03) });
+  }
   private events(dt: number) {
     const env = this.env, m = this.mix, h = env.clock.hour, wd = env.clock.weekday;
-    const [lx, , lz] = env.vm.listener.position;
+    const __p6 = env.vm.listener.position, lx = __p6[0], lz = __p6[2];
     // Distant sirens travelling the grid; the corner diffraction does the "bouncing off the canyons".
     if (this.every('siren', curve(CURVE.sirens, h) / 70, dt)) this.siren();
     // Garment District: carts, dock plates, rack wheels, on working weekdays.
@@ -418,7 +440,7 @@ export class Ambience {
     if (this.every('sparrow', day * (0.15 + m.park * 1.8), dt)) this.bird(this.rng.next() < 0.75 ? 'bird.sparrow' : 'bird.starling', { category: 'animal', gain: 0.45, at: this.around(8, 40, this.rng.range(3, 9)), rate: this.rng.range(0.92, 1.08) });
     if (this.every('pigeon', (1 - curve(CURVE.dark, h)) * 0.06 * (env.weather.kind === 'rain' ? 0.3 : 1), dt)) this.bird('bird.pigeon', { category: 'animal', gain: 0.35, at: this.around(6, 25, this.rng.range(5, 14)) });
     // Park tables: chess pieces set down and clocks punched; pigeons breaking into flight.
-    { const pd = curve([[0, 0], [8, 0], [9.5, 1], [18.5, 1], [20, 0], [24, 0]], h) * (env.weather.kind === 'rain' ? 0 : 1) * Math.max(0, 1 - this.dist2Park() / 120);
+    { const pd = curve(CHESS_HOURS, h) * (env.weather.kind === 'rain' ? 0 : 1) * Math.max(0, 1 - this.dist2Park() / 120);
       if (this.every('chess', pd * 0.5, dt)) { const p = this.nearestPark(), a = this.rng2.next() * 6.28, r = this.rng2.range(2, 12); const x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; env.oneShot('chess.clack', { category: 'emitter', gain: 0.6, at: [x, gh(x, z) + 0.8, z], rate: this.rng2.range(0.95, 1.05) }); }
       if (this.every('flutter', day * (0.01 + m.park * 0.06), dt)) env.oneShot('pigeon.flutter', { category: 'animal', gain: 0.5, at: this.around2(6, 30, this.rng2.range(0.5, 3)) }); }
     // Dawn chorus (late spring / summer): robins and doves start before first light, strongest in the parks' trees.
@@ -428,17 +450,16 @@ export class Ambience {
     // More species by hour, recorded only (June 1974, Midtown): cardinals and catbirds in the dawn chorus and the park
     // shrubs; grackles and blue jays by day in the trees; crows anywhere by day; herring gulls off the Hudson, more on
     // the West Side; and the mockingbird, which in June sings by day and, an unmated male under the streetlights, at night.
-    { const r3 = this.rng3, at3 = (a: number, b: number, y: [number, number]): Vec3 => { const r = this.rng; this.rng = r3; try { return this.around(a, b, r3.range(y[0], y[1])); } finally { this.rng = r; } };
-      const sp = (key: string, rate: number, fam: string, ref: string, gain: number, d: [number, number], y: [number, number]) => { if (!this.every(key, rate, dt)) return; const p = this.blend.recOnly(fam, ref); if (p) env.oneShot(p.fam, { category: 'animal', gain: gain * p.gain, at: at3(d[0], d[1], y), rate: r3.range(0.97, 1.03) }); };
-      const x8 = env.map.x('8th Avenue') ?? -880, west = Math.max(0, Math.min(1, (x8 + 300 - env.vm.listener.position[0]) / 900));
-      sp('cardinal', (chorus * 0.5 + day * 0.06) * (0.02 + m.park * 0.6), 'bird.cardinal', 'bird.robin', 0.4, [12, 50], [4, 12]);
-      sp('catbird', (chorus * 0.3 + day * 0.1) * m.park * 0.5, 'bird.catbird', 'bird.robin', 0.35, [6, 30], [1, 4]);
-      sp('grackle', day * (0.01 + m.park * 0.25), 'bird.grackle', 'bird.starling', 0.4, [10, 45], [5, 14]);
-      sp('jay', day * (curve([[0, 0], [6, 0.4], [9, 1], [12, 0.6], [18, 0.3], [24, 0]], h)) * m.park * 0.2, 'bird.jay', 'bird.starling', 0.45, [15, 60], [6, 14]);
-      sp('crow', day * (0.006 + m.park * 0.03), 'bird.crow', 'bird.pigeon', 0.5, [30, 140], [12, 40]);
-      sp('gull', day * (0.002 + 0.03 * west), 'bird.gull', 'bird.pigeon', 0.5, [40, 160], [25, 60]);
-      sp('mock', (chorus * 0.3 + day * 0.05) * m.park * 0.4, 'bird.mockingbird', 'bird.robin', 0.4, [10, 45], [4, 12]);
-      sp('mockNight', m.night * (env.weather.kind === 'rain' ? 0 : 1) * (0.002 + m.park * 0.02), 'bird.mockingbird', 'bird.robin', 0.35, [15, 60], [4, 10]); }
+    // (no per-frame closures or array literals here: PERF's allocation sampling; birdSp is a method, ranges are numbers)
+    { const x8 = env.map.x('8th Avenue') ?? -880, west = Math.max(0, Math.min(1, (x8 + 300 - env.vm.listener.position[0]) / 900));
+      this.birdSp(dt, 'cardinal', (chorus * 0.5 + day * 0.06) * (0.02 + m.park * 0.6), 'bird.cardinal', 'bird.robin', 0.4, 12, 50, 4, 12);
+      this.birdSp(dt, 'catbird', (chorus * 0.3 + day * 0.1) * m.park * 0.5, 'bird.catbird', 'bird.robin', 0.35, 6, 30, 1, 4);
+      this.birdSp(dt, 'grackle', day * (0.01 + m.park * 0.25), 'bird.grackle', 'bird.starling', 0.4, 10, 45, 5, 14);
+      this.birdSp(dt, 'jay', day * curve(JAY_HOURS, h) * m.park * 0.2, 'bird.jay', 'bird.starling', 0.45, 15, 60, 6, 14);
+      this.birdSp(dt, 'crow', day * (0.006 + m.park * 0.03), 'bird.crow', 'bird.pigeon', 0.5, 30, 140, 12, 40);
+      this.birdSp(dt, 'gull', day * (0.002 + 0.03 * west), 'bird.gull', 'bird.pigeon', 0.5, 40, 160, 25, 60);
+      this.birdSp(dt, 'mock', (chorus * 0.3 + day * 0.05) * m.park * 0.4, 'bird.mockingbird', 'bird.robin', 0.4, 10, 45, 4, 12);
+      this.birdSp(dt, 'mockNight', m.night * (env.weather.kind === 'rain' ? 0 : 1) * (0.002 + m.park * 0.02), 'bird.mockingbird', 'bird.robin', 0.35, 15, 60, 4, 10); }
     // Distant freight on the West Side line; at night, with the city quiet, it carries across the island.
     if (this.every('train', 0.0008 + 0.0025 * m.night, dt)) this.train();
     // Night: ship horns from the Hudson piers.
@@ -472,8 +493,8 @@ export class Ambience {
   private lastSig = new Map<object, number>();
 
   private siren() {
-    const env = this.env; const g = env.geo; const [lx, , lz] = env.vm.listener.position;
-    const cands = g.intersections.filter((i) => { const d = Math.hypot(i.x - lx, i.z - lz); return d > 250 && d < 900; });
+    const env = this.env; const g = env.geo; const __p7 = env.vm.listener.position, lx = __p7[0], lz = __p7[2];
+    const cands = g.intersections.filter((i) => { const d = hyp(i.x - lx, i.z - lz); return d > 250 && d < 900; });
     if (!cands.length) return;
     const it = cands[(this.rng.next() * cands.length) | 0]; const ns = g.nearestStreet(it.x, it.z, 20);
     const dx = ns ? ns.dx : 1, dz = ns ? ns.dz : 0, sp = this.rng.range(11, 17) * (this.rng.next() < 0.5 ? 1 : -1), dur = 35;
@@ -511,17 +532,17 @@ export class Ambience {
     });
   }
   /** A freight on the West Side line (12th Ave, the Hudson yards): far west of the listener, kilometres off. */
-  train() { const [, , lz] = this.env.vm.listener.position; const x = (this.env.map.x('8th Avenue') ?? -880) - 840; /* ~11th Ave */ this.env.oneShot('train.distant', { category: 'siren', gain: 6, at: [x, 6, lz + this.rng2.range(-400, 400)], wet: 2, occlude: false }); /* over the roofs, not through a kilometre of buildings */ this.stats.events.trainHeard = (this.stats.events.trainHeard ?? 0) + 1; }
+  train() { const __p8 = this.env.vm.listener.position, lz = __p8[2]; const x = (this.env.map.x('8th Avenue') ?? -880) - 840; /* ~11th Ave */ this.env.oneShot('train.distant', { category: 'siren', gain: 6, at: [x, 6, lz + this.rng2.range(-400, 400)], wet: 2, occlude: false }); /* over the roofs, not through a kilometre of buildings */ this.stats.events.trainHeard = (this.stats.events.trainHeard ?? 0) + 1; }
   /** Tests: every bed's gain right now (transition smoothness across the day). */
   bedGains(): Record<string, number> { return Object.fromEntries(Object.entries(this.beds).map(([k, b]) => [k, b.v?.gain ?? 0])); }
   /** Small chirping props (narrative's tin bird in a shop window): each chirps every 3-6 s, irregularly, quietly. */
   private props = new Map<string, { at: Vec3; next: number }>();
   tinBird(id: string, at: Vec3): () => void { this.props.set(id, { at, next: this.env.ctx.currentTime + this.rng2.range(0.5, 2) }); return () => { this.props.delete(id); }; }
   private updateProps() {
-    const env = this.env, now = env.ctx.currentTime, [lx, , lz] = env.vm.listener.position;
+    const env = this.env, now = env.ctx.currentTime, LP = env.vm.listener.position, lx = LP[0], lz = LP[2];
     for (const p of this.props.values()) {
       if (now < p.next) continue; p.next = now + this.rng2.range(3, 6);
-      if (Math.hypot(p.at[0] - lx, p.at[2] - lz) > 25) continue; // nobody hears it from across the street
+      if (hyp(p.at[0] - lx, p.at[2] - lz) > 25) continue; // nobody hears it from across the street
       // Tiny source: the level puts it under the street beyond ~6 m (tools/audio/props-check.ts measures it).
       env.oneShot('tin.bird', { category: 'footstep', gain: 0.12, at: p.at, rate: this.rng2.range(0.97, 1.03), priority: 4 }); this.stats.events.tinBird = (this.stats.events.tinBird ?? 0) + 1;
     }
@@ -542,7 +563,7 @@ export class Ambience {
     const env = this.env; let tp = performance.now();
     if ((this.mixT -= dt) <= 0) { this.mixT = 0.25; this.updateMix(); }
     tp = this.lap('mix', tp);
-    const [lx, , lz] = env.vm.listener.position;
+    const __p9 = env.vm.listener.position, lx = __p9[0], lz = __p9[2];
     const power = env.power(lx, lz);
     if (power !== this.lastPower) {
       if (power === 'off' || (power === 'dim' && this.lastPower === 'on')) env.oneShot('power.down', { category: 'bed', gain: power === 'off' ? 0.7 : 0.35, priority: 7 });
@@ -555,7 +576,7 @@ export class Ambience {
     if ((this.fieldT -= dt) <= 0) { this.fieldT = 0.5; this.updateField(); }
     tp = this.lap('field', tp);
     for (const e of this.active) {
-      if (e.kind === 'grating' && e.voice?.src) { const [r, a, s] = this.subway.gratingState(e.ref!); (e.voice.src as GratingHandle).set(r, a, s); }
+      if (e.kind === 'grating' && e.voice?.src) { const g = this.subway.gratingState(e.ref!); (e.voice.src as GratingHandle).set(g[0], g[1], g[2]); }
       // Condensate dripping off AC units onto the sidewalk below.
       else if (e.kind === 'ac' && env.live && (e.dripT = (e.dripT ?? this.rng.range(1, 6)) - dt) <= 0) {
         e.dripT = this.rng.range(2.5, 9);
@@ -573,7 +594,7 @@ export class Ambience {
     this.beds.hum.v.setGain(pw * (0.12 + 0.35 * m.dark + 0.4 * (m.eighth + m.deuce) * m.night));
     // The Flatiron's prow (world origin): Fifth and Broadway open into Madison Square and the wind comes down the
     // building's face and wraps its 6.5 m-wide nose: faster, deeper gusts, buffeting, and a whistle at lower speeds.
-    const corner = this.slice ? FLATIRON_WIND.strength * Math.max(0, 1 - Math.hypot(lx - FLATIRON[0], lz - FLATIRON[1]) / FLATIRON_WIND.radius) : 0;
+    const corner = this.slice ? FLATIRON_WIND.strength * Math.max(0, 1 - hyp(lx - FLATIRON[0], lz - FLATIRON[1]) / FLATIRON_WIND.radius) : 0;
     this.beds.wind.v.setGain((0.12 + 0.3 * m.park + 0.15 * (1 - m.enclosure) + 0.25 * corner) * (env.weather.kind === 'rain' ? 1.6 : env.weather.kind === 'overcast' ? 1.2 : 1));
     // Gusts: wind channelled between towers comes in deeper surges (height-to-width ratio of the canyon), and in the
     // strongest ones the building corners whistle.
@@ -586,22 +607,22 @@ export class Ambience {
       this.gust += (mean - this.gust) * dt / tau + sigma * Math.sqrt(2 * dt / tau) * this.rng2.bi() * 1.73;
       this.gust = Math.max(0.15, Math.min(2.6 + corner, this.gust));
       const wt = 1.6 - 0.4 * corner, wantWhistle = (hw > 1 || corner > 0.3) && this.gust > wt ? Math.min(1, (this.gust - wt) / 0.6) : 0; if (wantWhistle > 0 && this.whistle === 0) this.stats.events.whistle = (this.stats.events.whistle ?? 0) + 1; this.whistle = wantWhistle;
-      this.windH?.set(this.gust, this.whistle, corner); this.mixState.corner = +corner.toFixed(2); }
+      this.windH?.set(this.gust, this.whistle, corner); this.mixState.corner = Math.round(corner * 100) / 100; }
     // Crowds: sim pedestrian count near the listener, else the clock curve by district.
     const peds = env.peds.fromSim ? env.peds.near : curve(CURVE.peds, h) * (0.35 + 0.5 * m.avenue + 0.6 * m.herald + 0.3 * m.garment * curve(CURVE.garment, h) + 0.7 * (m.eighth + m.deuce) * m.night);
     const rainK = 1 - 0.75 * env.weather.rain;
     // Parks fill at lunch and on summer evenings regardless of the street pedestrian count.
-    const parkLife = m.park * Math.max(curve([[0, 0], [7, 0.1], [11.5, 0.5], [12.5, 1], [14, 0.6], [17, 0.5], [19, 0.7], [21, 0.2], [24, 0]], h), 0);
+    const parkLife = m.park * Math.max(curve(CURVE_2, h), 0);
     // Eased (~1.5 s): the sim's nearby-pedestrian count steps as people walk in and out of range (3.9 dB steps, weather-check H).
     this.crowdS += (Math.min(1, Math.max(peds * (1 - m.park * 0.5), parkLife)) * rainK - this.crowdS) * Math.min(1, dt / 1.5); const crowd = this.crowdS;
-    for (const k of ['wallaL', 'wallaR']) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * 1.1); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
+    for (const k of WALLA_BEDS) { this.beds[k].v.setGain(Math.min(1, 0.25 + crowd) * crowd * 1.1); this.setParam(k, 'density', Math.min(1, crowd * 1.2)); this.setParam(k, 'excite', Math.min(1, 0.2 + 0.6 * (m.eighth + m.deuce) * m.night + 0.2 * m.herald)); this.setParam(k, 'gain', 1); }
     // Adult park life by day: chess players and lunch crowds at the tables, someone talking on a bench; they drift in
     // through the morning and out in the evening (by the clock) and go under cover when it rains (eased over ~20 s).
     this.parkDry += ((env.weather.kind === 'rain' ? 0 : 1) - this.parkDry) * Math.min(1, dt / 20);
     // Summer evenings: benches stay taken after the chess players go, thinning as it gets dark (Madison Square at 8:30 p.m.
     // in June is people on benches, not an empty park); a winter evening is already dark, so the tail goes with it.
-    const parkEve = this.slice ? curve([[0, 0], [17.9, 0], [18, 0.8], [20.5, 0.55], [22, 0.15], [23.5, 0], [24, 0]], h) * (1 - 0.6 * m.night) : 0;
-    const parkDay = Math.max(curve([[0, 0], [7.5, 0], [9, 0.7], [12, 1], [14, 0.8], [18.5, 0.8], [20.5, 0], [24, 0]], h), parkEve) * this.parkDry;
+    const parkEve = this.slice ? curve(CURVE_3, h) * (1 - 0.6 * m.night) : 0;
+    const parkDay = Math.max(curve(CURVE_4, h), parkEve) * this.parkDry;
     this.beds.parkTalk.v.setGain(parkDay * 0.55); this.setParam('parkTalk', 'density', 0.5); this.setParam('parkTalk', 'excite', 0.35); this.setParam('parkTalk', 'gain', 1);
     // The sim's occupied benches, when it sends them (sitters near you, talk at the nearest); else the clock's guess.
     const bn = this.benches.size || this.simGusts ? this.benchNear(lx, lz).n : -1;
@@ -617,11 +638,11 @@ export class Ambience {
     tp = this.lap('district', tp);
     this.setParam('rain', 'intensity', rain * (inside ? 0.6 : 1));
     const rainEff = rain * (inside ? 0.6 : 1);
-    if (this.rainRecSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, 0); this.rainRec({ [this.rainRecSolo]: 1.5 }, rainEff, 1); }
-    else if (this.rainSolo) { for (const k of ['puddle', 'pavement', 'metal', 'canvas', 'leaves', 'roof', 'drips']) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); this.rainRec({}, 0); }
+    if (this.rainRecSolo) { for (const k of RAIN_PARAMS) this.setParam('rain', k, 0); this.rainRec({ [this.rainRecSolo]: 1.5 }, rainEff, 1); }
+    else if (this.rainSolo) { for (const k of RAIN_PARAMS) this.setParam('rain', k, k === this.rainSolo ? 1.5 : 0); this.setParam('rain', 'gain', 1); this.rainRec({}, 0); }
     else {
     // Surface weights (the synthesis's); a surface whose recording plays keeps sqrt(1 - share) of its power in synthesis.
-    const W: Record<string, number> = { puddle: 1, pavement: 1.2, metal: 0.3 + 1.2 * m.avenue * t.near, canvas: this.canvas * 1.5 };
+    const W = this.rainW; W.puddle = 1; W.pavement = 1.2; W.metal = 0.3 + 1.2 * m.avenue * t.near; W.canvas = this.canvas * 1.5;
     const recOn = this.rainRec(W, rain > 0.01 ? rainEff : 0);
     for (const k of RAIN_SURFACES) this.setParam('rain', k, W[k] * (recOn.has(k) ? Math.sqrt(1 - RAIN_SHARE) : 1));
     this.setParam('rain', 'canvas', Math.max(W.canvas * (recOn.has('canvas') ? Math.sqrt(1 - RAIN_SHARE) : 1), this.umbrellaSynth * 6.5)); /* the synthesis umbrella: canvas overhead (x6.5: the surface beds diluted x5 to +0.9 dB, realism-check E wants >= 1) */

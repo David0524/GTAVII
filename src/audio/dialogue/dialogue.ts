@@ -22,6 +22,7 @@ import type { Vec3 } from '../config';
 import { syllableScript, speakerVoice, readingTime, type SpeakerVoice } from './voice';
 import { hash } from '../vehicles/vehicles';
 import type { VoiceLibrary } from './voiceLibrary';
+import { hyp } from '../core/hyp';
 
 /** A street pool's contexts heard most (the harvest takes the next pick of each while the pool's bank is loaded). */
 const HARVEST_CONTEXTS = ['idle', 'greet', 'player_running', 'collision', 'horn'];
@@ -235,7 +236,7 @@ export class DialogueSystem {
     if (subtitle) this.fire('subtitle', { id: line.id, speaker, text, duration: Math.max(duration, readingTime(text)), channel: 'ambient', overheard: true, at: typeof at === 'function' ? at() : at });
   }
 
-  private dist(p: Vec3) { const l = this.env.vm.listener.position; return Math.hypot(p[0] - l[0], p[2] - l[2]); }
+  private dist(p: Vec3) { const l = this.env.vm.listener.position; return hyp(p[0] - l[0], p[2] - l[2]); }
   /** Stop every scene line now (skip, preempt, a cutscene ending): each pending play() resolves, subtitles end as cut. */
   cut() { for (const c of [...this.loadingLines]) c(); for (const f of [...this.pending]) f(true, 'cut'); }
   private pending = new Set<(cut: boolean, why: string) => void>();

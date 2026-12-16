@@ -26,7 +26,7 @@ type Room = 'concourse' | 'waiting';
 /** The terminal's crowd by the hour (0 closed .. 1 the evening rush). */
 export function gcCrowd(hour: number): number {
   const pts: [number, number][] = [[0, 0.12], [1.5, 0.05], [1.51, 0], [5.49, 0], [5.5, 0.15], [7, 0.6], [8.2, 1], [9.5, 0.45], [12, 0.5], [14, 0.4], [16.5, 0.75], [17.5, 1], [18.7, 0.85], [20, 0.4], [22, 0.25], [24, 0.12]];
-  for (let i = 1; i < pts.length; i++) if (hour <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return va + (vb - va) * (hour - a) / Math.max(1e-6, b - a); }
+  for (let i = 1; i < pts.length; i++) if (hour <= pts[i][0]) { const P = pts[i - 1], Q = pts[i], a = P[0], va = P[1], b = Q[0], vb = Q[1]; return va + (vb - va) * (hour - a) / Math.max(1e-6, b - a); }
   return 0.12;
 }
 

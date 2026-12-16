@@ -10,6 +10,7 @@
  */
 import type { Env } from '../env';
 import { Rng } from '../worklets/dsp';
+import { hyp } from '../core/hyp';
 
 interface DogView { id: number; species: string; x: number; y?: number; z: number; speed?: number; leashedTo?: number }
 export interface DogSim { on(type: string, cb: (e: any) => void): void; wildlife?: readonly unknown[] }
@@ -27,16 +28,16 @@ export class Dogs {
 
   update(dt: number) {
     this.t += dt; const W = this.sim?.wildlife; if (!W || !this.env.live) return;
-    const [lx, , lz] = this.env.vm.listener.position;
+    const __p1 = this.env.vm.listener.position, lx = __p1[0], lz = __p1[2];
     if ((this.scanT -= dt) <= 0) {
       this.scanT = 0.25; this.near.length = 0;
-      for (const w of W as DogView[]) if (w && w.species === 'dog' && Math.hypot(w.x - lx, w.z - lz) < 80) this.near.push(w);
+      for (const w of W as DogView[]) if (w && w.species === 'dog' && hyp(w.x - lx, w.z - lz) < 80) this.near.push(w);
       this.stats.dogs = this.near.length;
       if (this.near.length && !this.loaded) { this.loaded = true; void this.env.bank.loadGroup('dogs'); }
     }
     if (!this.near.length || this.inside()) return;
     for (const d of this.near) {
-      const dist = Math.hypot(d.x - lx, d.z - lz);
+      const dist = hyp(d.x - lx, d.z - lz);
       // Tags: a moving dog close by.
       if (dist < 12 && (d.speed ?? 0) > 0.3) {
         const due = this.jT.get(d.id) ?? this.t + this.rng.range(0.2, 1); if (this.t >= due) { this.jT.set(d.id, this.t + this.rng.range(0.6, 1.2)); this.stats.jingles++;

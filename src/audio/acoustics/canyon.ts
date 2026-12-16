@@ -15,6 +15,7 @@
  */
 import type { AcousticGeometry } from './geometry';
 import type { ReverbParams } from '../core/mixer';
+import { hyp } from '../core/hyp';
 
 export interface CanyonState {
   kind: 'street' | 'avenue' | 'intersection' | 'park' | 'open';
@@ -27,10 +28,16 @@ export interface CanyonState {
 }
 
 const MAXD = 150;
+/** Median by in-place insertion sort (a handful of rays: no copy, no comparator closure). */
+function med(v: number[]): number { if (!v.length) return MAXD; for (let i = 1; i < v.length; i++) { const x = v[i]; let j = i; while (j > 0 && v[j - 1] > x) { v[j] = v[j - 1]; j--; } v[j] = x; } return v[v.length >> 1]; }
+function mean(v: number[]): number { let s = 0; for (let i = 0; i < v.length; i++) s += v[i]; return v.length ? s / v.length : 0; }
+function hitFrac(v: number[]): number { let n = 0; for (let i = 0; i < v.length; i++) if (v[i] < MAXD) n++; return v.length ? n / v.length : 0; }
+function wall(d: number, h: number, frac: number): number { return d >= MAXD ? 0 : Math.min(0.9, (Math.atan2(h, d) / (Math.PI / 2)) * 1.5) * frac * 0.8; }
 
 export class CanyonAnalyzer {
   state: CanyonState = { kind: 'open', street: '', dL: 20, dR: 20, hL: 0, hR: 0, gL: 0, gR: 0, dF: MAXD, dB: MAXD, gF: 0, gB: 0, width: 40, height: 0, openness: 1, rt60: 0.5, wet: 0.05, flutter: 0, ax: 0, az: 1 };
   lastRays: { a: number; d: number; h: number }[] = [];
+  private side = { L: [] as number[], R: [] as number[], hL: [] as number[], hR: [] as number[] };
   constructor(private geo: AcousticGeometry, private rays: number) {}
 
   /** `rays` overrides the preset's count (gunfire analyses the shooter's canyon at full resolution on every preset). */
@@ -38,9 +45,10 @@ export class CanyonAnalyzer {
     const g = this.geo;
     const ns = g.nearestStreet(x, z, 80);
     const ax = ns ? ns.dx : 0, az = ns ? ns.dz : 1;
-    const side: { L: number[]; R: number[]; hL: number[]; hR: number[] } = { L: [], R: [], hL: [], hR: [] };
+    // Scratch reused per call (analyze runs several times a second: PERF's allocation sampling).
+    const side = this.side; side.L.length = 0; side.R.length = 0; side.hL.length = 0; side.hR.length = 0;
     let F = MAXD, B = MAXD, hF = 0, hB = 0, escaped = 0, sumH = 0, nh = 0;
-    this.lastRays.length = 0;
+    const nRays0 = this.lastRays.length;
     const N = rays;
     for (let k = 0; k < N; k++) {
       const a = (k / N) * Math.PI * 2;
@@ -49,17 +57,15 @@ export class CanyonAnalyzer {
       const dx = ax * ca - az * sa, dz = ax * sa + az * ca;
       const hit = g.raycast(x, z, dx, dz, MAXD);
       const d = hit ? hit.d : MAXD, h = hit ? hit.h : 0;
-      this.lastRays.push({ a: Math.atan2(dz, dx), d, h });
+      if (k < nRays0) { const r = this.lastRays[k]; r.a = Math.atan2(dz, dx); r.d = d; r.h = h; } else this.lastRays.push({ a: Math.atan2(dz, dx), d, h });
       if (!hit) { escaped++; } else { sumH += h; nh++; }
       if (Math.abs(sa) > 0.8) { if (sa > 0) { side.R.push(d); side.hR.push(h); } else { side.L.push(d); side.hL.push(h); } }
       else if (Math.abs(ca) > 0.92) { if (ca > 0) { if (d < F) { F = d; hF = h; } } else if (d < B) { B = d; hB = h; } }
     }
-    const med = (v: number[]) => { if (!v.length) return MAXD; const s = [...v].sort((p, q) => p - q); return s[s.length >> 1]; };
-    const mean = (v: number[]) => (v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0);
-    const hitFrac = (v: number[]) => (v.length ? v.filter((d) => d < MAXD).length / v.length : 0);
+    if (this.lastRays.length > N) this.lastRays.length = N;
+    const fL = hitFrac(side.L), fR = hitFrac(side.R); // before med sorts them (in place)
     const dL = med(side.L), dR = med(side.R), hL = mean(side.hL), hR = mean(side.hR);
-    const wall = (d: number, h: number, frac: number) => (d >= MAXD ? 0 : Math.min(0.9, (Math.atan2(h, d) / (Math.PI / 2)) * 1.5) * frac * 0.8);
-    const gL = wall(dL, hL, hitFrac(side.L)), gR = wall(dR, hR, hitFrac(side.R));
+    const gL = wall(dL, hL, fL), gR = wall(dR, hR, fR);
     const gF = F < MAXD ? wall(F, hF, 1) * 0.6 : 0, gB = B < MAXD ? wall(B, hB, 1) * 0.6 : 0;
     const openness = escaped / N;
     const W = Math.min(dL, 80) + Math.min(dR, 80);
@@ -77,7 +83,7 @@ export class CanyonAnalyzer {
     const park = g.inPark(x, z);
     const wide = ns ? ns.street.w >= 17 || /Avenue|Broadway/.test(ns.street.n) : false;
     let near = Infinity;
-    for (const it of g.intersections) { const d = Math.hypot(it.x - x, it.z - z); if (d < near) near = d; }
+    for (const it of g.intersections) { const d = hyp(it.x - x, it.z - z); if (d < near) near = d; }
     let kind: CanyonState['kind'] = wide ? 'avenue' : 'street';
     if (near < 14 && openness > 0.2) kind = 'intersection';
     if (park || (openness > 0.7 && nh < N * 0.3)) kind = park ? 'park' : 'open';

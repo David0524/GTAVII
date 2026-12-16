@@ -8,6 +8,7 @@
 import type { CityMap } from './cityMap';
 import type { StreetRec } from '../acoustics/geometry';
 import { Rng } from '../worklets/dsp';
+import { hyp } from '../core/hyp';
 
 export interface Line { id: string; pts: [number, number][]; len: number; cum: number[]; roadW: number; /** station centres (arclength) and whether express trains stop */ stations: { s: number; express: boolean }[] }
 export interface Grating { x: number; z: number; line: number; s: number; seed: number }
@@ -55,7 +56,7 @@ export class Subway {
     const pts: [number, number][] = [];
     for (const s of bw) for (let k = 0; k < s.p.length; k += 2) pts.push([s.p[k], s.p[k + 1]]);
     pts.sort((a, b) => a[1] - b[1]);
-    const thin: [number, number][] = []; for (const p of pts) if (!thin.length || Math.hypot(p[0] - thin[thin.length - 1][0], p[1] - thin[thin.length - 1][1]) > 30) thin.push(p);
+    const thin: [number, number][] = []; for (const p of pts) if (!thin.length || hyp(p[0] - thin[thin.length - 1][0], p[1] - thin[thin.length - 1][1]) > 30) thin.push(p);
     if (thin.length > 1) this.add('Broadway', thin.filter((p) => p[1] > map.z(42) - 20), 15);
     const x7 = map.x('7th Avenue') ?? -605, xL = map.x('Park Avenue South') ?? 298;
     this.add('42nd St', [[x7, map.z(42)], [xL + 150, map.z(42)]], 18);
@@ -75,7 +76,7 @@ export class Subway {
   }
 
   private add(id: string, pts: [number, number][], roadW: number) {
-    const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + hyp(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
     this.lines.push({ id, pts, len: cum[cum.length - 1], cum, roadW, stations: [] });
   }
 

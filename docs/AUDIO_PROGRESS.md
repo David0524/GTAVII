@@ -1303,6 +1303,48 @@ Measured with `tools/audio/audio-memory-check.ts` and `tools/audio/audio-alloc-c
 3. **At most 3 families load at once**, so decode and bake transients don't pile up while warming a district. Warm-up went from +112 to +58 MB of renderer, together with 1 and 2. Decoding recordings straight at their kept rate was tried and reverted: it saved about 11 MB but moved the puddle recording 1.8 dB off its synthesis match (realism-check H).
 4. **Sample rates stay as they are.** HF=1 shows 62 families at ≥ 32 kHz. Only 0.8 MB of them have nothing above 12 kHz (< −45 dB): guns, steps, glass, UI and paper all use the band.
 
+## Main-thread allocation churn (PERF: modal() 30.7 MB per route under the physics step, 2026-12-16)
+PERF's measure, reproduced in `tools/audio/audio-memory-check.ts` section 1b: V8's sampling heap profiler on the main isolate, objects already collected included, from before the AudioSystem exists to the end of 90 s at Herald Square on Low with the mock sim (40 cars, 120 pedestrians). Audio's share is every sample with a `/src/audio/` frame on its stack; the mock sim is excluded. `PROFILE_DETAIL=1` also splits each function's bytes by the builtin that allocated them.
+
+**Bakes are off the main thread.** The modal() bakes PERF saw were bakes asked for before init, or while no worker existed, and those baked inline. Now every bake goes to the worker (it respawns after its idle retirement). Inline bakes fell to 0, with 249 baked in the worker.
+
+**Why per-frame code allocated:**
+- *Tiering.* At 60 updates/s, over 90 s, the per-frame functions mostly sit in Maglev, V8's mid tier, and re-optimise there after each deopt (`--trace-opt`: 54 Maglev compiles of `update` methods, few reach TurboFan). At that tier a float that crosses a call or a generic store is boxed on the heap.
+- *`Math.hypot` is never inlined.* Node 22 microbench: about 80 B per call even in TurboFan, against 0 for `Math.sqrt(a*a + b*b)`.
+- *Array destructuring* (`const [x, , z] = pos`) goes through the iterator protocol, which allocates below TurboFan.
+- *`Array.prototype.sort`* copies into a scratch store on each call.
+
+**Changes** (behaviour identical; checked where stated):
+- `core/hyp.ts`: `hyp`/`hyp3` replace all 58 `Math.hypot` calls in audio.
+- Destructuring removed from per-frame paths: the listener position in vehicles, voices, ambience, vendors and dogs; the hour curves in cityMap and grandCentral; the manhole cells; the engine map walk.
+- The voice manager ranks voices with a stable insertion sort, the same order as `sort(byScore)`.
+- `Rng` keeps its state in a `Uint32Array(1)`: a uint32 above 2^30 is not a small integer to V8, so every draw boxed. The sequences are identical (checked over 100k draws for 7 seeds).
+- Ambience:
+  - The rain weights object, the recording key strings and the `Set` are reused; the `toFixed` string is gone; the literal arrays are hoisted.
+  - Tried and reverted: skipping `setTargetAtTime` when the target hasn't changed. Chrome rendered the curve differently enough to move the synthesis umbrella 0.3 dB (realism-check E: +0.8 dB against ≥ 1).
+- Vehicles: the top-K engines in scratch arrays; no per-frame closure; in-place velocity and position.
+- Footsteps: the top-K in scratch arrays.
+- Canyon analysis reuses its side arrays and ray objects. The median uses an in-place insertion sort, so there is no copy and no closures. gunfire's save/restore deep-copies the rays now.
+- Geometry at load:
+  - Edges go into typed arrays sized up front, with no per-edge closures.
+  - Street crossings come from an x-sorted sweep instead of all pairs, then are visited in all-pairs order. Output is bit-identical: all nine arrays and 379 intersections. It runs 3.4× faster (205 → 62 ms).
+  - Foreshadow solves each corner once.
+
+**Result** (sampled allocation, load + 90 s):
+
+| | Audio | Page total | Notes |
+|---|---|---|---|
+| Before | 395 MB | 604 MB | a run with the mock sim excluded: 383 of 595 |
+| After | 206 MB | 408 MB | final run, with the setParam skip reverted |
+
+Top audio functions after the changes: ambience `events` 23.8 MB, vehicles `update` 20.9, ambience `update` 17.4, foreshadow corners 10.5 (load), voices `update` 9.3, `applyParams` 7.5, ambience `place` 7.3 (load), canyon `analyze` 7.0.
+
+**What's left is not reachable from audio alone.** About 2/3 of what remains is boxed doubles in per-frame code at the Maglev tier. Reaching ≤ 20 MB per route needs one of two things:
+- the functions reach TurboFan and stay there (in a longer session they do; the 90 s harness is short); or
+- the scheduling code runs less often (ambience events and beds at 20 Hz instead of per frame). That changes event timelines, so it needs a listening pass first.
+
+The browser's own V8 flags are not ours to set.
+
 ## Grand Central: the Main Concourse and the main waiting room (interiors Phase 2 c546f410, 2026-12-10)
 `src/audio/world/grandCentral.ts` runs while the interior id is the concourse or the waiting room.
 - **Crowd by the terminal's day.** The walla follows the rushes:

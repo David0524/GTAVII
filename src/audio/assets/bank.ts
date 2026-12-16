@@ -53,7 +53,7 @@ interface ManifestItem { variants: { opus: string; aac: string; bytesOpus: numbe
 export class AssetBank {
   private entries = new Map<string, Entry>();
   private loading = new Map<string, Promise<void>>();
-  private worker: Worker | null = null; private nextId = 1; private workerOk = false; private idleT: ReturnType<typeof setTimeout> | null = null;
+  private worker: Worker | null = null; private nextId = 1; private workerFailed = false; private idleT: ReturnType<typeof setTimeout> | null = null;
   private pending = new Map<number, (r: { data?: Float32Array; ms?: number; error?: string }) => void>();
   private manifest: Record<string, ManifestItem> = {};
   private rng = new Rng(97);
@@ -63,13 +63,13 @@ export class AssetBank {
   recFamilies: string[] = [];
   /** Groups the scene wants right now (set by AudioSystem): never evicted, so wanted groups can't thrash each other. */
   wanted = new Set<string>();
-  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, workerRetired: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
+  stats = { residentBytes: 0, overBudgetBytes: 0, decodedBytes: 0, downloadedBytes: 0, bakeMs: 0, streamed: 0, baked: 0, evicted: 0, workerRetired: 0, bakesInline: 0, bakesWorker: 0, evictedList: [] as string[], codec: 'aac' as string, failures: [] as string[] };
 
   /** `rates`: bake rates [full band, the rest] (Low bakes at 32/24 kHz). */
   constructor(private ctx: BaseAudioContext, private budget: number, private baseUrl: string, private variants: number, private rates: [number, number] = [44100, 32000]) {}
 
   async init() {
-    this.workerOk = !!this.spawnWorker();
+    if (!this.worker) this.spawnWorker();
     try {
       const a = document.createElement('audio');
       this.codec = a.canPlayType('audio/webm; codecs="opus"') === 'probably' ? 'opus' : 'aac';
@@ -83,13 +83,17 @@ export class AssetBank {
   /** The bake worker is a V8 isolate of its own (~6-8 MB, more after a run of bakes): it goes after 15 s idle and comes
    *  back on the next bake (audio-memory-check). */
   private spawnWorker(): Worker | null {
-    try { const w = new BakeWorker(); w.onmessage = (e) => { const cb = this.pending.get(e.data.id); this.pending.delete(e.data.id); cb?.(e.data); if (!this.pending.size) this.idleLater(); }; this.worker = w; return w; } catch { this.worker = null; return null; }
+    try { const w = new BakeWorker(); w.onmessage = (e) => { const cb = this.pending.get(e.data.id); this.pending.delete(e.data.id); cb?.(e.data); if (!this.pending.size) this.idleLater(); }; this.worker = w; return w; } catch { this.worker = null; this.workerFailed = true; return null; }
   }
   private idleLater() { if (this.idleT) clearTimeout(this.idleT); this.idleT = setTimeout(() => { if (!this.pending.size && this.worker) { this.worker.terminate(); this.worker = null; this.stats.workerRetired++; } }, 15000); }
   private bake(family: string, seed: number, sr: number): Promise<Float32Array> {
-    if (!this.worker && this.workerOk) this.spawnWorker();
+    // Always in the worker (spawned on demand: before init, or after an idle retirement); inline on the main thread only
+    // where a worker can't be made at all. PERF found modal() and the DSP filters on the main thread under engine's
+    // fixed physics step: bakes asked for before init() had run inline.
+    if (!this.worker && !this.workerFailed) this.spawnWorker();
     if (this.idleT) { clearTimeout(this.idleT); this.idleT = null; }
-    if (!this.worker) { const t0 = performance.now(); const d = BAKERS[family].bake(seed, sr); this.stats.bakeMs += performance.now() - t0; return Promise.resolve(d); }
+    if (!this.worker) { this.stats.bakesInline++; const t0 = performance.now(); const d = BAKERS[family].bake(seed, sr); this.stats.bakeMs += performance.now() - t0; return Promise.resolve(d); }
+    this.stats.bakesWorker++;
     const id = this.nextId++;
     return new Promise((res, rej) => { this.pending.set(id, (r) => { if (r.data) { this.stats.bakeMs += r.ms ?? 0; res(r.data); } else rej(new Error(r.error)); }); this.worker!.postMessage({ id, family, seed, sr }); });
   }

@@ -41,6 +41,7 @@ import { readChunk, type ChunkData } from '../shared/chunkFormat';
 import { REGION } from '../shared/geo';
 import { loadTerrain, heightAt } from '../shared/terrain';
 import type { Env, OneShotOpts, Power, Weather } from './env';
+import { hyp, hyp3 } from './core/hyp';
 
 export type { Vec3, BusId, QualityName };
 export type { VendorHandle, VendorType } from "./world/vendors";
@@ -302,7 +303,7 @@ export class AudioSystem {
     for (const [area, st] of this.power) {
       let inside = false;
       if (area === 'all') inside = true;
-      else if (/^-?\d/.test(area)) { const [ax, az, r] = area.split(',').map(Number); inside = Math.hypot(x - ax, z - az) <= r; }
+      else if (/^-?\d/.test(area)) { const [ax, az, r] = area.split(',').map(Number); inside = hyp(x - ax, z - az) <= r; }
       else { const d = this.env.map.districts(x, z) as Record<string, number>; const k = area.toLowerCase().replace(/ district$/, '').replace(/eighth avenue|8th avenue/, 'eighth'); inside = (d[k] ?? 0) > 0.5; }
       if (inside && rank[st] > rank[worst]) worst = st;
     }
@@ -403,7 +404,7 @@ export class AudioSystem {
   private horses = 0; private hoofCount = 0;
   /** One hoof touchdown (also the entry point for tests and for horses not driven by the Horse class). */
   horseFootfall(e: HorseFootfall) {
-    if (!this.env?.live) return; const [lx, ly, lz] = this.vm.listener.position, d = Math.hypot(e.position[0] - lx, e.position[1] - ly, e.position[2] - lz); if (d > 80) return;
+    if (!this.env?.live) return; const __p1 = this.vm.listener.position, lx = __p1[0], ly = __p1[1], lz = __p1[2], d = hyp3(e.position[0] - lx, e.position[1] - ly, e.position[2] - lz); if (d > 80) return;
     const fam = HOOF_BY_SURFACE[e.surface] ?? 'hoof.hard', k = Math.max(0, Math.min(1, e.intensity));
     // Hind hooves are a little smaller and land a touch lighter; a gallop's strike is brighter.
     const rate = (e.hind ? 1.04 : 1) * (e.gait === 'gallop' ? 1.05 : 1) * this.env.rng.range(0.95, 1.05);
@@ -490,7 +491,7 @@ export class AudioSystem {
    */
   placeName(x: number, z: number): string {
     let best: { a: string; b: string } | null = null, bd = 160;
-    for (const it of this.geo.intersections) { const d = Math.hypot(it.x - x, it.z - z); if (d < bd) { bd = d; best = it; } }
+    for (const it of this.geo.intersections) { const d = hyp(it.x - x, it.z - z); if (d < bd) { bd = d; best = it; } }
     if (!best) return 'the area';
     const short = (n: string) => n.replace(/ Street$| Drive$/, '').replace(/^(\d+\w+) Avenue$/, '$1');
     const isAve = (n: string) => /Avenue|Broadway|Place/.test(n);
