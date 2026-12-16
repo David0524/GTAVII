@@ -310,7 +310,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     while (Date.now() < until) {
       await handleModals(); await lock();
       const t = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; const ts = (g?.aimTargets?.() ?? []).filter((x) => x.hostile && x.alive); ts.sort((a, b) => Math.hypot(a.chest[0] - P.x, a.chest[2] - P.z) - Math.hypot(b.chest[0] - P.x, b.chest[2] - P.z)); return ts[0] ? [ts[0].chest[0], ts[0].chest[2], ts.length] : null; });
-      if (!t) return done(true);
+      if (!t) { // no hostile left: his win, or he went down (fh23 M2.4 logged 'hostiles down' from the hospital screen)
+        const down = await ev(() => { const T = window.__T74, g = T.gameplay?.g; return T.screen !== 'play' || !!g?.pc?.downed || (g?.healthSys?.state?.(g?.player?.id)?.hp ?? 1) <= 0; }).catch(() => false);
+        F.down = !!down; return done(!down); }
       const [x, z] = await pos(); const err = wrap(Math.atan2(t[0] - x, t[1] - z) - await camYaw());
       if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
       const armed = await ev(() => { const g = window.__T74.gameplay?.g; return !!g && g.reg.weapon(g.pc.weapon).class !== 'melee'; });
@@ -321,7 +323,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       } else {
         // fists (Teddy in M1): close in, a light hit (tap V) to stagger, then a heavy (hold V 0.5 s) to knock the gun out
         if (dist > 2.0) { /* gameplay's melee assist reaches 2.2 m; two bodies stop about 1.6 m apart. Hold W and watch the gap (at 2 fps under software GL a short press barely moves him) */ await p.keyboard.down('w'); for (let k = 0; k < 16; k++) { await sleep(250); const q = await pos(); if (Math.hypot(t[0] - q[0], t[1] - q[1]) <= 1.9) break; } await p.keyboard.up('w'); continue; }
-        F.swings++; await tap('v', 120); await sleep(500); await p.keyboard.down('v'); await sleep(550); await p.keyboard.up('v'); await sleep(600);
+        // game-second holds (fh23 M2.4: at ~0.7 fps a 120 ms wall tap can fall between frames and never register)
+        F.swings++; await holdGame('v', 0.15); await waitGame(0.3); await holdGame('v', 0.55); await waitGame(0.4);
         // a gun on the floor: pick it up (E) if the prompt offers it
         const ctx = await ev(() => window.__T74.gameplay?.g?.contextAction?.()?.kind ?? null);
         if (ctx === 'pickUp') { await tap('e'); await sleep(800); }
@@ -496,6 +499,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     finally { await p.keyboard.up(key); }
     return +((await gameT()) - g0).toFixed(1);
   };
+  const waitGame = async (gs, wallCapS = Math.max(20, gs * 8)) => { const g0 = await gameT(), w0 = Date.now(); while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) await sleep(150); };
   const squareUp = async (ref) => {
     const d = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return { x: d.x, z: d.z, yaw: d.yaw ?? 0, px: P.x, pz: P.z }; return null; }, ref);
     if (!d) return 'no door';
@@ -697,7 +701,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         ok = await inCar(); notes += `; context ${offered ?? 'none'}` + (ok ? '; in the car (F)' : '; F did not get him in');
         break;
       }
-      case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
+      case 'combat': { ok = await fight(150); notes = `${ok ? 'hostiles down' : fightLog.down ? 'he went down: lost the fight' : 'fight timed out'}; fight ${JSON.stringify(fightLog)}`; break; }
       case 'enter_interior': {
         // a floor of the building he's in (interior.corwin_floor11): the elevator to that stop, as a player would
         const floorNo = /floor_?(\d+)/i.exec(o.ref ?? '')?.[1];
