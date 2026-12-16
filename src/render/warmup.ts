@@ -17,7 +17,7 @@ import type * as THREE from 'three/webgpu';
  */
 type Rep = { o: THREE.Object3D; vis: boolean; cull: boolean };
 
-export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: number, to?: number): void; restore(): void; count: number; classes: string[] } {
+export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: number, to?: number): void; restore(): void; count: number; classes: string[]; reps(): THREE.Object3D[] } {
   const seen = new Map<string, THREE.Object3D>();
   const visit = (o: THREE.Object3D, ancestorsVisible: boolean) => {
     const m = o as THREE.Mesh & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
@@ -40,6 +40,7 @@ export function warmClasses(scene: THREE.Scene, max = 400): { apply(from?: numbe
   return {
     count: reps.length,
     classes: [...seen.keys()],
+    reps: () => reps.map((r) => r.o),
     // a slice [from, to) of the representatives (9.3: the High arrival pass was one 205-class frame, a frozen card on
     // hardware); restore() undoes only what the last apply() touched
     apply(from = 0, to = reps.length) { applied = reps.slice(from, to); for (const r of applied) { r.vis = r.o.visible; r.cull = r.o.frustumCulled; r.o.visible = true; r.o.frustumCulled = false; } },

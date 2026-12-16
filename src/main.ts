@@ -1001,11 +1001,24 @@ async function main() {
       // a late pass draws only what its providers added (the scene's own classes were drawn by the full passes)
       g.visible = true; // the class walk skips hidden subtrees
       const set = pick ? warmClasses(g as unknown as THREE.Scene) : warmClasses(scene);
+      // PERF 9.3.1: with the group shown, every provider instance in it drew (~10k draws on High), not just the slice's
+      // representatives: an idle play slice cost a whole warm frame (CPU p95 73 -> 421 ms). Hide every renderable in the
+      // group; apply() shows a slice's reps (restore() hides them again). A rep's renderable ancestors stay shown so the
+      // rep is reachable (a handful of extra draws at most).
+      {
+        const R = (o: THREE.Object3D) => !!((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Line).isLine || (o as THREE.Sprite).isSprite);
+        g.traverse((o) => { if (o !== g && R(o)) o.visible = false; });
+        const reps = new Set<THREE.Object3D>(); g.traverse((o) => { if (R(o)) reps.add(o); });
+        for (const c of set.reps()) if (reps.has(c)) for (let a = c.parent; a && a !== g; a = a.parent) a.visible = true;
+      }
       g.visible = false;
       warm = { set, group: g, frames: 1, next: 0, n: 4, slices: 0, tag, done: () => { for (const d of ds ?? []) try { (d as (() => void) | undefined)?.(); } catch { /* provider's own */ } scene.remove(g); if (tag === 'arrival') arrivalWarmed = true; } };
       warmPending = false;
     });
   };
+  // debug (perf probes): start a full class pass now and read the running pass's progress
+  (debug as Record<string, unknown>).warmPass = { start: (tag = 'probe') => { if (!warm && !warmPending) startWarm(tag); }, state: () => warm && { tag: warm.tag, next: warm.next, count: warm.set.count, slices: warm.slices } };
+
   document.getElementById('loading')?.remove();
   if (params.get('sim') === '1') import('./sim/debug/SimDebugView').then((m) => m.attachSimDebug(scene, camera));
 
