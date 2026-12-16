@@ -514,14 +514,11 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const core: any = float(0.55).add(facing.pow(3).mul(0.25)).mul(radial); // <1 at the rim: a near-white lens keeps its gradient
   const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
   const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
-  // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a black blind with
-  // amber glyph blocks along its middle, so it reads as lettering at 20 m rather than a lit bar
+  // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a plain lit amber bar
+  // at LOD1, a touch dimmer than the lamp colour so it reads as a backlit blind rather than a cream panel (the
+  // lettering lives on the LOD0 atlas)
   const busSign: any = step(float(1.5), part).mul(step(float(2.4), p.y));
-  const gx: any = p.x.mul(11).add(0.5), cellOn: any = step(float(-0.15), mx_noise_float(vec3(gx.floor().mul(1.7), 0, 0)) as any);
-  // glyph strokes: column cells broken into rows by a second noise, so blocks read as letter strokes, not bars
-  const gy: any = p.y.mul(30).floor(), rowOn: any = step(float(-0.25), mx_noise_float(vec3(gx.floor().mul(1.7), gy.mul(2.3), 0.5)) as any);
-  const glyph: any = (step(float(0.22), gx.fract()) as any).mul(step(gx.fract(), float(0.82))).mul(cellOn).mul(rowOn);
-  const signK: any = mix(float(1), glyph.mul(1.1).add(0.04), busSign);
+  const signK: any = mix(float(1), float(0.72), busSign);
   m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK); // the sign box stays flat
 }
 
