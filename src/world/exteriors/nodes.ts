@@ -95,8 +95,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const n1: N = hash(floor(along.mul(3)).add(seed.mul(91)));
     const edge: N = smoothstep(0, float(0.08).add(n1.mul(0.12)), across).mul(smoothstep(1, float(0.92).sub(n1.mul(0.12)), across));
     const grain: N = hash(floor(along.mul(18)).add(floor(across.mul(9)).mul(7.7)).add(seed.mul(13))).mul(0.25).add(0.85);
-    const alb: N = vec3(...(def.color ?? [0.1, 0.098, 0.095])).mul(vc.r).mul(grain);
+    // photoscanned patch surface (PH road_damaged) in world metres when the set is loaded; tone = vc.r vs the road
+    const scan: N = maps ? texture(maps.albedo, positionWorld.xz.div(def.tile)).rgb.mul(0.55) : vec3(...(def.color ?? [0.1, 0.098, 0.095]));
+    const alb: N = scan.mul(vc.r).mul(grain);
     pm.colorNode = alb; pm.roughnessNode = float(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
+    if (maps) pm.normalNode = normalMap(texture(maps.normal, positionWorld.xz.div(def.tile)));
     pm.opacityNode = edge.mul(float(0.92));
     pm.emissiveNode = alb.mul(ctx.lampE);
     return pm;

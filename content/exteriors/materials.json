@@ -132,7 +132,7 @@
    "id": "asphalt_patched",
    "src": "polyhaven:road_damaged",
    "tile": 2.2,
-   "stage": "u3",
+   "stage": "road",
    "use": "patched and cracked asphalt near kerbs, trench patches over utility cuts"
   },
   {

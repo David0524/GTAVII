@@ -129,7 +129,7 @@ async function installRoad(lod: 0 | 1 | 2 = 0) {
     for (const [n, sz] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]] as const) g.setAttribute(n, new THREE.BufferAttribute(a[n], sz));
     g.setIndex(new THREE.BufferAttribute(a.index, 1)); g.computeBoundingSphere();
     const def = EXT_MATS[key];
-    const maps = def.set ? { albedo: await T.loadTexture(`${def.set}/albedo`), normal: await T.loadTexture(`${def.set}/normal`), orm: await T.loadTexture(`${def.set}/orm`) } : null;
+    const maps = def.set ? { albedo: await T.loadTexture(`${def.set}/albedo`), normal: await T.loadTexture(`${def.set}/normal`), orm: await T.loadTexture(`${def.set}/orm`) } : null; // roadpatch: the photoscan
     const mesh = new THREE.Mesh(g, buildExtMaterial(THREE, def, maps, { lampE, lightsOn })); mesh.name = `ext_${key}`; mesh.receiveShadow = true; mesh.renderOrder = 2;
     if (key === 'vault') { (mesh.material as any).polygonOffset = true; (mesh.material as any).polygonOffsetFactor = -4; (mesh.material as any).polygonOffsetUnits = -4; }
     group.add(mesh);

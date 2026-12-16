@@ -57,6 +57,18 @@ export function buildRoadDressing(streets: Street[], hf: HeightFn, bbox: [number
       }
       // a utility trench now and then, along the lane
       if (rand() < 0.5 && L > 20) { const s = rand() * (L - 15), o = (rand() * 2 - 1) * (half - 2); ribbon('roadpatch', ax, az, tx, tz, s, s + 8 + rand() * 12, o - 0.45, o + 0.45, [0.75, rand(), 0]); }
+      // crack-seal lines: thin tar ribbons wandering along the lanes (random walk across, 1974 maintenance)
+      for (let c = 0; c < Math.floor(L / 12); c++) {
+        let o = (rand() * 2 - 1) * (half - 1.5), s = rand() * (L - 8); const end = Math.min(L, s + 4 + rand() * 10);
+        while (s < end) { const step = 0.8 + rand() * 1.2, o2 = Math.max(-half + 1, Math.min(half - 1, o + (rand() * 2 - 1) * 0.35)); ribbon('roadgrime', ax, az, tx, tz, s, Math.min(end, s + step), (o + o2) / 2 - 0.03, (o + o2) / 2 + 0.03, [1.6, 0, 0], [0.5, 0.5]); s += step; o = o2; }
+      }
+      // oil-stain band down each lane centre (drips from idling cars and cabs): faint, ~1.1 m wide, both halves from the centre out
+      for (const lc of [-half / 2, half / 2]) { ribbon('roadgrime', ax, az, tx, tz, 0, L, lc, lc + 0.55, [0.45, 0, 0], [0, 1]); ribbon('roadgrime', ax, az, tx, tz, 0, L, lc, lc - 0.55, [0.45, 0, 0], [0, 1]); }
+      // litter in the gutters: paper scraps, a few per 10 m, bright patches (tone > 1)
+      for (const sd of [1, -1]) for (let s = rand() * 4; s < L; s += 1.5 + rand() * 5) {
+        const o = sd * (half - 0.15 - rand() * 0.5), w = 0.12 + rand() * 0.25;
+        ribbon('roadpatch', ax, az, tx, tz, s, s + w, o - w / 2, o + w / 2, [5 + rand() * 3, rand(), 0]);
+      }
       // manholes near the crown
       for (let s = 5 + rand() * 10; s < L - 1; s += 18 + rand() * 14) {
         const o = (rand() * 2 - 1) * 2.2, cx = ax + tx * s - tz * o, cz = az + tz * s + tx * o, R = 0.38, n = 14;

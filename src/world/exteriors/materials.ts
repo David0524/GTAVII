@@ -40,7 +40,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.76, 0.68], roughMul: 1.0 },
   terracotta_buff: { set: 'textures/exteriors/terracotta_glazed_buff', tile: 0.9, tint: [0.84, 0.76, 0.6], roughness: 0.55 },
   roadgrime: { set: null, tile: 1, color: [0.025, 0.022, 0.02], kind: 'roadgrime' },
-  roadpatch: { set: null, tile: 1, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
+  roadpatch: { set: 'textures/exteriors/asphalt_patched', tile: 2.2, color: [0.1, 0.098, 0.095], roughness: 0.85, kind: 'roadpatch' },
   manhole: { set: null, tile: 1, color: [0.07, 0.065, 0.06], roughness: 0.45, metalness: 0.55, kind: 'manhole' },
   clearglass: { set: null, tile: 1, color: [0.02, 0.022, 0.024], roughness: 0.04, kind: 'clear' },
   kiosk: { set: null, tile: 1, color: [0.1, 0.18, 0.11], roughness: 0.7 }, // flat newsstand green (the peeling-paint set read as camouflage at 10 m)
