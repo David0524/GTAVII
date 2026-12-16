@@ -357,6 +357,7 @@ export function evictFromSolids(S: SimCore) {
   if (!S.obsBig && !S.obstacles.length) return;
   for (const p of [...S.peds]) {
     if (!p.alive || !inSolid(S, p.x, p.z)) continue;
+    if (p.deliverV !== undefined) continue;
     if (!p.castId && !p.scriptId && !p.regular && !p.cop && !p.cop2 && !p.vendor) { despawnPed(S, p); continue; }
     if (p.state !== 'walk') continue;
     const len = S.net.walkLen[p.edge], s0 = p.s;
@@ -436,7 +437,7 @@ function clearOfObstacles(S: SimCore, p: Ped, now: boolean): boolean {
 function shedOverCap(S: SimCore, view: NonNullable<SimCore['view']>) {
   let best: Ped | null = null, bd = -1, hid: Ped | null = null, hd = -1;
   for (const p of S.peds) {
-    if (!p.alive || p.onRoad || p.castId || p.scriptId || p.goal || p.cop || p.cop2 || p.vendor || p.regular || p.incidentCar !== undefined || p.door !== undefined || p.arch.def.id === 'npc.dog_walker') continue; // (nobody mid-crossing; a dog walker takes the dog with them)
+    if (!p.alive || p.onRoad || p.castId || p.scriptId || p.goal || p.cop || p.cop2 || p.vendor || p.regular || p.incidentCar !== undefined || p.door !== undefined || p.deliverV !== undefined || p.arch.def.id === 'npc.dog_walker') continue; // (nobody mid-crossing; a dog walker takes the dog with them)
     const d = hyp(p.x - view.x, p.z - view.z);
     if (d > bd) { bd = d; best = p; }
     if (d > hd && d > 30 && pedOutOfView(S, p.x, p.z)) { hd = d; hid = p; }
@@ -1081,6 +1082,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     else if (then === 'loiter') { p.state = 'loiter'; p.timer = S.rng.range(20, 120) * (S.minute > 20 * 60 || S.minute < 5 * 60 ? 2 : 1); if (p.spot >= 0) p.yaw = g.spots[p.spot].heading; }
     else if (then === 'feed') { p.state = 'feed'; p.timer = S.rng.range(240, 600); }
     else if (then === 'bench') S.benchArrived?.(p);
+    else if (then === 'deliver') S.deliveryArrived?.(p);
     else if (then === 'queue' || then === 'watch') { p.state = then; p.timer = then === 'queue' ? S.rng.range(60, 150) : S.rng.range(25, 80); } // at a street vendor (vendors.ts)
     else if (then === 'waitBus') { p.state = 'waitBus'; p.timer = S.rng.range(60, 240); p.yaw = g.spots[p.spot].heading; }
     else if (then === 'hail') {
@@ -1097,7 +1099,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     if (S.obsBig) { FA[2] = d; freeAround(S, p); }
     p.x += FA[0] * sp * dt; p.z += FA[1] * sp * dt; p.yaw = Math.atan2(-FA[0], -FA[1]);
   }
-  if (p.jaywalking) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
+  if (p.jaywalking || p.roadLeg) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
 }
 
 /** bumped: stumbling, down, getting up, angry */
@@ -1148,6 +1150,7 @@ export function stepPeds(S: SimCore, dt0: number) {
       case 'vendor': case 'loiter': case 'hail': case 'waitBus': case 'cower': case 'pause': case 'queue': case 'watch': stepStanding(S, p, every); break;
       case 'waitCross': stepWaitCross(S, p, every); break;
       case 'free': stepFree(S, p, every); break;
+      case 'deliver': p.v = 0; break; // (a delivery driver at the door or the tailgate: deliveries.ts times it)
       case 'stumble': case 'down': case 'getUp': case 'angry': stepBumped(S, p, every); break;
       default: walk(S, p, every);
     }
@@ -1185,7 +1188,9 @@ function crowdAround(S: SimCore, p: Ped, every: number, mateId: number, passRoom
     if (pal) { if (ahead > 0 && ahead < 0.6 && Math.abs(side) < 0.45) speed = Math.min(speed, Math.max(0, q.v - 0.2)); continue; } // (never into a companion's back)
     // on top of each other where the band is too narrow to split sideways (corner taper): split along the path too,
     // the one with the higher id easing off (never stopping: a stop froze overlaps)
+    // (two crossing paths at a corner node close in from the side, outside the look-ahead box: the same, from 0.45 m)
     if (d < 0.3 && Math.abs(ahead) < 0.3 && p.id > q.id && q.state === 'walk') speed = Math.min(speed, want * 0.5);
+    else if (d < 0.45 && q.edge !== p.edge && ahead > -0.1 && ahead < 0.45 && p.id > q.id && q.state === 'walk') speed = Math.min(speed, want * 0.75);
     // on top of someone walking the same way (a narrow band can't split them sideways): one of them waits a beat
 
     if (ahead > 0 && ahead < 2.4 && Math.abs(side) < 0.75 + rad) {

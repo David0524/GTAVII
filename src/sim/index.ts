@@ -23,6 +23,7 @@ import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
 import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
+import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
 import { Memory, MEM_KINDS, type MemKind } from './memory';
@@ -254,6 +255,7 @@ export class Simulation {
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
+    core.deliveryArrived = (p) => driverArrived(core, p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
@@ -292,6 +294,29 @@ export class Simulation {
   private prof: Record<string, number> | null = null;
   startProfile(): void { this.prof = {}; }
   takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
+  /**
+   * Bus-zone kerbs within r of (x, z) (engine: Driving.placeRole puts long vehicles there before trying the parked
+   * runs). Each zone runs 25 m along the kerb, back from the stop point where the bus halts (the zone delivery stops
+   * and kerb pickups keep out of). The pose is the zone's centre on the parking line, 1.2 m in from the kerb; yaw is
+   * the direction of travel; side is +1 for the right kerb, -1 for a one-way's left kerb.
+   */
+  busStopsNear(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] {
+    const S = this.core, net = S.net, out: { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] = [], o = [0, 0, 0, 0];
+    for (const b of net.g.busStops) {
+      const L = net.g.links[b.link], len = net.len[b.link]; if (!L) continue;
+      const zl = Math.min(25, len), sc = Math.max(zl / 2, Math.min(len - zl / 2, b.s - zl / 2 + 2));
+      const side: 1 | -1 = L.laneIndex === 0 ? 1 : -1, lat = side * (L.width / 2 + 1.2);
+      sampleAt(L.pts, net.cum[b.link], sc, o);
+      const px = o[0] - o[3] * lat, pz = o[1] + o[2] * lat;
+      if (hyp(px - x, pz - z) > r) continue;
+      out.push({ x: px, z: pz, yaw: Math.atan2(-o[2], -o[3]), len: zl, lane: b.link, s: sc, side });
+    }
+    return out;
+  }
+  /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
+  deliveries() { return activeDeliveries(this.core); }
+  /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
+  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
@@ -314,6 +339,7 @@ export class Simulation {
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
     stepPeds(S, h);
+    stepDeliveries(S, h);
     lap('peds');
     bumpReactions(S, h);
     lap('bumps');
@@ -411,7 +437,7 @@ export class Simulation {
   private writeVehicleViews(alpha: number) {
     const S = this.core;
     const vs = this.vehicles as TrafficVehicleView[];
-    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '' });
+    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '', rearOpen: false });
     vs.length = S.vehicles.length;
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], o = vs[i];
@@ -421,6 +447,7 @@ export class Simulation {
       o.yaw = v.pyaw + dy * alpha; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
+      o.rearOpen = v.state === 'doubleParked' && v.stopKind === 'delivery';
     }
   }
   private writePedViews(alpha: number) {

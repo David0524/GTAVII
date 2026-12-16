@@ -22,7 +22,7 @@ import type { PedView, SimOptions } from './index';
 
 export interface Port { postMessage(msg: unknown, transfer?: Transferable[]): void; onmessage: ((ev: { data: any }) => void) | null }
 
-const VI = 5, VF = 5; // vehicles: ints id, vclass, lights, variant, state | floats x, y, z, yaw, speed
+const VI = 6, VF = 5; // vehicles: ints id, vclass, lights, variant, state, rearOpen | floats x, y, z, yaw, speed
 const PI_ = 9, PF = 6; // peds: ints id, archetype, state, variant, carry, onRoad, cast, brace, regular | floats x, y, z, yaw, speed, nerve
 const WI = 6, WF = 5; // wildlife: ints id, species, state, variant, banded, leashedTo (-1 none) | floats x, y, z, yaw, speed
 
@@ -47,7 +47,7 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         sim.update(m.dt, m.focus);
         const V: TrafficVehicleView[] = sim.vehicles, P: PedView[] = sim.peds, W: WildlifeView[] = sim.wildlife;
         const vi = new Int32Array(V.length * VI), vf = new Float32Array(V.length * VF);
-        V.forEach((v, k) => { vi.set([v.id, id(v.vclass), v.lights, v.variant, id(v.state)], k * VI); vf.set([v.x, v.y, v.z, v.yaw, v.speed], k * VF); });
+        V.forEach((v, k) => { vi.set([v.id, id(v.vclass), v.lights, v.variant, id(v.state), v.rearOpen ? 1 : 0], k * VI); vf.set([v.x, v.y, v.z, v.yaw, v.speed], k * VF); });
         const pi = new Int32Array(P.length * PI_), pf = new Float32Array(P.length * PF);
         P.forEach((p, k) => { pi.set([p.id, id(p.archetype), id(p.state), p.variant, id(p.carry ?? ''), p.onRoad ? 1 : 0, id(p.cast ?? ''), id(p.brace ?? ''), id(p.regular ?? '')], k * PI_); pf.set([p.x, p.y, p.z, p.yaw, p.speed, p.nerve], k * PF); });
         const wi = new Int32Array(W.length * WI), wf = new Float32Array(W.length * WF);
@@ -134,6 +134,8 @@ export class RemoteSimulation {
   setInteriorTier(tier: OccTier) { this.cmd('setInteriorTier', tier); }
   setCalendar(day: number, weekday: number) { this.cmd('setCalendar', day, weekday); }
   setCameraHeight(y: number) { this.cmd('setCameraHeight', y); }
+  /** Same as Simulation's: active mission markers and role cars (no new delivery stop within 40 m) */
+  setKeepClear(points: { x: number; z: number }[]) { this.cmd('setKeepClear', points); }
   /** A query on the host Simulation (parkedCars, nearestIntersections, spawnPolice, kill, ...): resolves with its result. */
   call<T = any>(method: string, ...args: unknown[]): Promise<T> {
     const id = this.nextId++;
@@ -147,9 +149,9 @@ export class RemoteSimulation {
     const T = this.table;
     this.time = m.time;
     const vn = m.vi.length / VI; const V = this.vehicles as TrafficVehicleView[];
-    while (V.length < vn) V.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '' });
+    while (V.length < vn) V.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '', rearOpen: false });
     V.length = vn;
-    for (let k = 0; k < vn; k++) { const o = V[k], a = k * VI, b = k * VF; o.id = m.vi[a]; o.vclass = T[m.vi[a + 1]] as VehicleClass; o.lights = m.vi[a + 2]; o.variant = m.vi[a + 3]; o.state = T[m.vi[a + 4]]; o.x = m.vf[b]; o.y = m.vf[b + 1]; o.z = m.vf[b + 2]; o.yaw = m.vf[b + 3]; o.speed = m.vf[b + 4]; }
+    for (let k = 0; k < vn; k++) { const o = V[k], a = k * VI, b = k * VF; o.id = m.vi[a]; o.vclass = T[m.vi[a + 1]] as VehicleClass; o.lights = m.vi[a + 2]; o.variant = m.vi[a + 3]; o.state = T[m.vi[a + 4]]; o.rearOpen = m.vi[a + 5] === 1; o.x = m.vf[b]; o.y = m.vf[b + 1]; o.z = m.vf[b + 2]; o.yaw = m.vf[b + 3]; o.speed = m.vf[b + 4]; }
     const pn = m.pi.length / PI_; const P = this.peds as PedView[];
     while (P.length < pn) P.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
     P.length = pn;

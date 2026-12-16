@@ -1967,3 +1967,47 @@ Engine replaced each subway well's 3 circles with 5 (r 1.0, every 0.92 m along t
 - **Det hash** (seed 7, 17:00): a21fdb72. It changes because of the new signal timing and because spawns are now kept out of furniture.
 
 **vs GTA V / VI / RDR2:** GTA's junction groups treat closely spaced intersections as one controller. Traffic never gets a green into a box it can't leave, which is why Rockstar's city doesn't lock up at short merges like Flatiron. RDR2 has no signals, but its townsfolk likewise never spawn inside props. Both now hold here.
+
+## Delivery stops: box trucks double-parked at the shops, a driver with a hand truck
+
+The reference is exteriors' DOCUMERICA frame (`shots/exteriors/wu_facade.jpg`): box trucks and step vans stand in the kerb lane with hazards on, the driver wheels cartons to a shop door, and traffic squeezes past. The plan is in `docs/DELIVERY_STOPS.md`; the code is in `src/sim/deliveries.ts`.
+
+- **Picking the stop:**
+  - Box trucks and step vans only (never garbage trucks), driving in the kerb lane within 300 m of the camera.
+  - The truck claims a free storefront spot on its kerb side, 20–70 m ahead on the same block, brakes beside it and double-parks with hazards on.
+  - The spot is marked taken (`SPOT_DELIVERY`).
+  - No stop in a bus zone or within 15–18 m of a corner. The siren-gutter kerb is never used: it's the far side of the parking lane, and +lat only.
+- **Time of day** (chance per truck per second): 0.16 from 07:00 to 11:00, 0.11 from 11:00 to 15:00, 0.04 from 05:00 to 07:00 and from 15:00 to 19:00, nothing at night.
+  - Further out, trucks keep the plain timed double-park.
+- **Limits:**
+  - per block: at most 1 stop on a street with 2 lanes or fewer, at most 2 on wider ones, and never two within 25 m;
+  - per tier: at most 3 active stops on Low (110 vehicles or fewer) and 8 on High, counted within 300 m of the camera.
+- **The driver** (`npc.delivery_driver`, only within 120 m of the camera; further out the stop is a timed 30–90 s dwell):
+  - He steps out behind the truck and makes 2–4 trips: tailgate → kerb → shop door (`carry 'hand_truck_loaded'`), 3–6 s at the door (state `deliver`), back with `carry 'hand_truck'`, then 4–7 s stacking the next load at the tailgate.
+  - After the last trip he walks to the kerb-side cab door and gets in, and the truck pulls out.
+  - The trips are capped at 150 s (45 s on a one-lane street).
+  - In the road beside the truck he is `onRoad`, so passing traffic treats him as a person in the road. On the sidewalk he free-steers round furniture, benches and wells.
+  - If he's scared off, culled or killed, the truck leaves 20 s later.
+  - He is never shed for the ped cap, culled or evicted. His `carry` doesn't time out like a shopping bag.
+- **Traffic** (existing logic): on a wide lane the truck hugs the parking lane and is passable; a narrow lane means a lane change, or a queue with horns and road rage.
+- **What the renderers get:**
+  - `TrafficVehicleView.rearOpen` (new, optional; carried through the worker as well);
+  - state `doublePark` with the hazard bit on;
+  - ped `carry` and state `deliver`;
+  - events `deliveryStart {id, x, z, spot}` and `deliveryEnd {id}`;
+  - `Simulation.deliveries()` for tests.
+- **Measured** (headless, 6 min at Madison Square, 10:00):
+  - seed 1974: 6 stops, up to 5 at once, a driver out on each near the camera;
+  - Low (90 vehicles): 4 stops, at most 3 at once.
+  - Sim step about 0.8–0.9 ms either way; the stop logic itself is a handful of records.
+- **New test assertion** (Madison Square, 10:00, 6 min): stops happen, drivers come out and stand at the door, the per-block limit is never broken, and no more than 8 are active. Seed 1974: 4 stops, 2 drivers, 58 samples of a driver standing at the door or tailgate, 0 per-block breaks.
+
+Fixes found on the way. Each was surfaced because the random stream shifted:
+- **A bus clipping the Flatiron island:** on a turn connector, a long vehicle's chord centre cut 0.55 m inside the curve, onto the kerb of the island that Broadway's left turn skirts. That turn was rare before the light fix.
+  - Buses and trucks in a junction now have their body centre on the path, blended in over the turn and none at either end.
+- **A siren unit clipping a truck's nose:** coming out of the gutter at a junction, the unit snapped back across in 0.5 s, faster than the 6 m swing that pathObstructed had checked. That cut in past the nose of a truck standing at the line.
+  - The swing now goes with speed.
+- **Walkers crossing at a corner node** from different sidewalks close in from the side, outside the look-ahead box. From 0.45 m the higher id eases off.
+- **Det hash** (seed 7, 17:00): f73d4246. Seeds 1974 and 7 PASS.
+
+**vs GTA V / VI / RDR2:** GTA V's delivery vans (Post Op, Gruppe 6, the Pißwasser beer trucks) double-park with hazards and a driver walks a hand truck to a shop door. That's the same beat, and our version ties it to real shopfronts, hours and block limits. RDR2's wagons unload at the general store with a worker carrying crates. In GTA VI's footage, delivery trucks block Vice City lanes and drivers swerve round them. Ours does the swerve, lane change and horn, and caps the stops so a block never jams.
