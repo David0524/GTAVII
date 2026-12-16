@@ -146,6 +146,7 @@ export interface PedGoal {
   /** goto: the sidewalk edge and arc position nearest the target (walk to the exact spot, not just the corner) */
   edge?: number; s?: number;
   waitRadius?: number; maxSpeed?: number; replanT?: number;
+  /** follow, target on my own block: where they stand along my edge (s), and that edge; I stop once abreast */ abreastS?: number; abreastE?: number;
 }
 export interface Block { link: number; s: number; until: number; owner?: number }
 export interface Threat { x: number; z: number; r: number; until: number }
