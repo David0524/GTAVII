@@ -387,30 +387,32 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
 export function fleetLiveryIndex(seed: number): number {
   return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
 }
-let atlas: THREE.CanvasTexture | null = null;
+const atlases = new Map<number, THREE.CanvasTexture>();
 /** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
 export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length;
 /**
- * Every fleet livery in one shared texture (512x128 a slot, ~3.4 MB with mips) for the instanced LOD1 boxes.
- * Drawn at half the decal's scale, redrawn once the period fonts load.
+ * Every fleet livery in one shared texture for the instanced LOD1 boxes: 512x128 a slot (~3.4 MB with mips),
+ * or 256x64 (~0.85 MB) when `half` (Low). Drawn at half or a quarter of the decal's scale, redrawn once the period fonts load.
  */
-export function fleetAtlas(): THREE.CanvasTexture {
-  if (atlas) return atlas;
-  if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return (atlas = t as unknown as THREE.CanvasTexture); } // headless tests
-  const W = 512, H = 128, c = canvas(W, H * FLEET_ATLAS_SLOTS), g = c.getContext('2d')!;
+export function fleetAtlas(half = false): THREE.CanvasTexture {
+  const key = half ? 1 : 0, hit = atlases.get(key);
+  if (hit) return hit;
+  if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; atlases.set(key, t as unknown as THREE.CanvasTexture); return t as unknown as THREE.CanvasTexture; } // headless tests
+  const W = half ? 256 : 512, H = half ? 64 : 128, c = canvas(W, H * FLEET_ATLAS_SLOTS), g = c.getContext('2d')!;
   const paint = () => {
     g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
     FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
   };
   paint();
-  atlas = new THREE.CanvasTexture(c);
-  atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
-  loadDecalFonts().then(() => { paint(); atlas!.needsUpdate = true; }).catch(() => {});
+  const atlas = new THREE.CanvasTexture(c);
+  atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = half ? 2 : 4;
+  atlases.set(key, atlas);
+  loadDecalFonts().then(() => { paint(); atlas.needsUpdate = true; }).catch(() => {});
   return atlas;
 }
 function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
   const name = brandName(id);
-  const phone = 'NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999));
+  const phone = 'NEW YORK, N.Y.  •  KLondike 5-' + (1000 + Math.floor(r() * 8999));
   g.textBaseline = 'middle'; g.textAlign = 'center';
   if (id === 'brand.mercys') {
     // red slab-serif caps and a red eight-point starburst sale tag
