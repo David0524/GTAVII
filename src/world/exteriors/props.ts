@@ -101,6 +101,20 @@ export function newsstand(k: Kit, lod: 0 | 1 | 2) {
     }
   } else {
     plate(k, 9, x0 + 0.5, 0.5, 1.0, 1.5, z0 - 0.002, -1);
+    // Low (iPhone): the same read in a dozen tris, no new texture or draw: one quad on the back wall showing a 4 × 2
+    // block of the magazine atlas, and each side shutter swung open with a 2 × 2 block on its face
+    const block = (q: [number, number, number][], u0: number, u1: number, v0: number, v1: number) => {
+      k.rgb = [1, 1, 1]; let i = 0; const uv: [number, number][] = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+      k.uvMap = () => uv[i++ % 4]; k.poly('papers', q, [0, 0, 1]); k.rgb = null; k.uvMap = null;
+    };
+    block([[x0 + 0.08, CT + 0.1, z0 + 0.06], [x1 - 0.08, CT + 0.1, z0 + 0.06], [x1 - 0.08, H - 0.12, z0 + 0.06], [x0 + 0.08, H - 0.12, z0 + 0.06]], 0, 1, 0, 0.5);
+    for (const sx of [-1, 1] as const) {
+      const hx = sx > 0 ? x1 : x0, ex = hx + sx * 0.75, ez = z1 + 0.27, y0 = CT - 0.05, y1 = H - 0.1;
+      k.col = G; k.grime = 0.8; k.strip('paint', [[hx, y0, z1], [ex, y0, ez]], [[hx, y1, z1], [ex, y1, ez]]); k.strip('paint', [[hx, y0, z1], [ex, y0, ez]], [[hx, y1, z1], [ex, y1, ez]], true); k.col = null;
+      const P = (f: number, y: number): [number, number, number] => [hx + (ex - hx) * f, y, z1 + (ez - z1) * f + 0.012];
+      const q: [number, number, number][] = sx > 0 ? [P(0.05, y0 + 0.08), P(0.95, y0 + 0.08), P(0.95, y1 - 0.08), P(0.05, y1 - 0.08)] : [P(0.95, y0 + 0.08), P(0.05, y0 + 0.08), P(0.05, y1 - 0.08), P(0.95, y1 - 0.08)];
+      block(q, sx > 0 ? 0 : 0.5, sx > 0 ? 0.5 : 1, 0, 0.5);
+    }
   }
   // a milk-crate stool and a tied bundle of tomorrow's papers on the sidewalk
   if (lod === 0) { k.col = [0.55, 0.12, 0.06]; k.grime = 0.6; k.box('paint', x1 + 0.25, x1 + 0.6, 0, 0.32, z1 - 0.2, z1 + 0.15, ['bottom']); k.col = [0.8, 0.78, 0.72]; k.box('paint', x0 - 0.65, x0 - 0.2, 0, 0.2, z1 - 0.1, z1 + 0.22, ['bottom']); }
