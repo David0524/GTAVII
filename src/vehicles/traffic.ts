@@ -201,7 +201,7 @@ export class TrafficRenderer {
     };
     for (const m of Object.values(this.mats)) fadeMask(m);
     wearTint(this.mats.paint as THREE.MeshStandardNodeMaterial);
-    fixedLook(this.mats.fixed as THREE.MeshStandardNodeMaterial);
+    fixedLook(this.mats.fixed as THREE.MeshStandardNodeMaterial, this.quality === 'low');
     // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
     reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
@@ -553,7 +553,7 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
 }
 
-function fixedLook(m: THREE.MeshStandardNodeMaterial) {
+function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = attribute('kind', 'float'), p: any = positionLocal;
   const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
@@ -583,7 +583,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial) {
   const lu: any = attribute('livUV', 'vec2'), li: any = attribute('instLivery', 'float');
   const inR: any = (step(float(0), lu.x) as any).mul(step(lu.x, float(1))).mul(step(float(0), lu.y)).mul(step(lu.y, float(1))).mul(step(float(-0.5), li));
   const N = FLEET_ATLAS_SLOTS;
-  const lt: any = texture(fleetAtlas(), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
+  const lt: any = texture(fleetAtlas(halfAtlas), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
   m.colorNode = mix(base, lt.rgb, lt.a.mul(inR));
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low

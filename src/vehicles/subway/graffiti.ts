@@ -140,7 +140,7 @@ export function paintCarCards(w: number, h: number, seed: number): HTMLCanvasEle
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d')!;
   const r = rng(seed * 31 + 5);
-  const ADS = ['ACE TYPEWRITER REPAIR — 7TH AVE', 'DR. KAPLAN — CORNS · BUNIONS · 34TH ST', 'LEARN TO TYPE IN 30 DAYS', 'NORWOOD RYE — THE CITY LOAF', 'GET YOUR HIGH SCHOOL DIPLOMA AT NIGHT', 'PALOMA CIGARETTES', 'CALL 212-555-0199 FOR A FREE ESTIMATE', 'SAVE AT EMPIRE BOROUGH SAVINGS', 'HALLORAN TRUCKS — BUILT FOR THE CITY', 'SPEND A WEEKEND IN THE CATSKILLS'];
+  const ADS = ['ACE TYPEWRITER REPAIR — 7TH AVE', 'DR. KAPLAN — CORNS · BUNIONS · 34TH ST', 'LEARN TO TYPE IN 30 DAYS', 'NORWOOD RYE — THE CITY LOAF', 'GET YOUR HIGH SCHOOL DIPLOMA AT NIGHT', 'PALOMA CIGARETTES', 'CALL KLONDIKE 5-0199 FOR A FREE ESTIMATE', 'SAVE AT EMPIRE BOROUGH SAVINGS', 'HALLORAN TRUCKS — BUILT FOR THE CITY', 'SPEND A WEEKEND IN THE CATSKILLS'];
   const cw = 260;
   for (let x = 0; x < w; x += cw) {
     g.fillStyle = pick(['#f0e6c8', '#d84a2c', '#2c4a7a', '#f5d03a', '#ffffff', '#3a6a3a'], r); g.fillRect(x + 4, 4, cw - 8, h - 8);
