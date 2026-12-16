@@ -412,9 +412,15 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
   loadDecalFonts().then(() => { paint(); atlas.needsUpdate = true; }).catch(() => {});
   return atlas;
 }
+/**
+ * Painted fleet numbers: only 555-0100..0199 is reserved for fiction, so liveries draw from that block,
+ * skipping narrative's allocations (0100 0105 0109 0122 0131 0133 0147 0151 0168 0176) and 0199 (subway ad).
+ */
+const NARRATIVE_LINES = new Set([100, 105, 109, 122, 131, 133, 147, 151, 168, 176, 199]);
+const LIVERY_LINES = Array.from({ length: 100 }, (_, k) => 100 + k).filter((n) => !NARRATIVE_LINES.has(n));
 function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
   const name = brandName(id);
-  const phone = 'NEW YORK, N.Y.  •  KLondike 5-' + (1000 + Math.floor(r() * 8999));
+  const phone = 'NEW YORK, N.Y.  •  KLondike 5-0' + LIVERY_LINES[Math.floor(r() * LIVERY_LINES.length)];
   g.textBaseline = 'middle'; g.textAlign = 'center';
   if (id === 'brand.mercys') {
     // red slab-serif caps and a red eight-point starburst sale tag
