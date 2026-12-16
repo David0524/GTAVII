@@ -20,6 +20,10 @@ import type { Simulation } from '../sim';
 import type { Gameplay } from '../gameplay';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS, updateHeroRing, HERO_RING, type Vehicle, type VehicleFactory, type VehicleClass } from '../vehicles';
 import { heightAt } from '../shared/terrain';
+import { MODEL_BY_ID } from '../vehicles/models';
+
+/** the id main.ts gives a parked car (renderer list, takenParked): from its kerb position */
+export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 + Math.round(z * 10);
 
 type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
@@ -150,30 +154,88 @@ export class Driving {
   }
 
   /**
-   * A mission's car (MissionRuntime vehicle_role.*, gameplay/narrative dr3): the role's class, parked in the nearest
-   * free kerb spot within 60 m of (x, z) (the parked-car slots: kerb-cleared, facing the traffic), unlocked with the
-   * keys in it. Returns its id; the same role returns the same car while it lives.
+   * A mission's car (MissionRuntime vehicle_role.*, gameplay/narrative dr3): the role's class, parked at a kerb near
+   * (x, z), unlocked with the keys in it. Returns its id; the same role returns the same car while it lives.
+   * Where (gameplay dr4 / oversight: a mission-critical role is never null; vehicles request 26: long vehicles):
+   *  1. the sim's parked slots round (x, z) (not only the ones drawn near the player), 60 m then 150 m then 300 m.
+   *     A car-length model takes the nearest slot. A longer one (L > 6 m) takes a run of consecutive occupied slots on
+   *     one lane and kerb whose span covers L + 1 m, centred on the run, yawed along it.
+   *  2. no slot: the nearest junction's arms, 18 m out, pushed to the kerb face by a ray (console.warn).
+   *  3. nothing at all: (x, z) itself (console.warn). Whatever the spot, the body is pushed off a kerb face to W/2 + 0.25.
    */
   private roleCars = new Map<string, Owned>();
   /** model: an exact model id (narrative's content/vehicle_roles.json), else the class's model for the slot's variant. */
   placeRole(role: string, vclass: string, x: number, z: number, model?: string): string | null {
     const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
-    let best: ParkedRef | null = null, bd = 60;
-    for (const q of this.d.parked()) { if (this.takenParked.has(q.id)) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
-    if (!best) return null;
-    this.takenParked.add(best.id);
-    const variant = best.variant;
-    const { modelId, pose } = this.spawnPlan({ kind: 'parked', p: { ...best, vclass } });
-    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, model ?? modelId, pose, variant);
+    const spot = this.roleSpot(vclass, x, z, model);
+    const modelId = model ?? this.d.factory.resolve(vclass as VehicleClass, spot.variant).modelId;
+    const spec = MODEL_BY_ID.get(modelId), W = spec?.W ?? 1.9;
+    const pose = { x: spot.x, y: heightAt(spot.x, spot.z) + 0.25, z: spot.z, yaw: spot.yaw };
+    this.clearKerb(pose, Math.max(1.35, W / 2 + 0.25));
+    for (const id of spot.taken) this.takenParked.add(id);
+    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, spot.variant);
     v.setParked(true);
     const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
-    this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, best.id);
+    this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, spot.taken);
     const g = this.d.gameplay();
     if (g && !g.cars.cars.get(v.id)) g.cars.add({ id: v.id, vclass, colour: `#${((v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}`, driver: null, x: pose.x, z: pose.z, locked: false });
     return v.id;
   }
+  /** push a pose sideways off a kerb face (rays left and right at wheel height) to `clear` from its centre */
+  private clearKerb(pose: { x: number; z: number; yaw: number }, clear: number) {
+    const rx = Math.cos(pose.yaw), rz = -Math.sin(pose.yaw), y0 = heightAt(pose.x, pose.z) + 0.06;
+    for (const side of [1, -1]) {
+      const hit = this.d.physics.ray(pose.x, y0, pose.z, rx * side, 0, rz * side, clear + 0.5);
+      if (hit !== null && hit < clear) { const push = clear - hit; pose.x -= rx * side * push; pose.z -= rz * side * push; }
+    }
+  }
+  private roleSpot(vclass: string, x: number, z: number, model?: string): { x: number; z: number; yaw: number; variant: number; taken: number[] } {
+    const L = model ? MODEL_BY_ID.get(model)?.L ?? 4.8 : vclass === 'bus' ? 12.2 : 4.8, long = L > 6;
+    const sim = this.d.sim;
+    if (sim) for (const R of [60, 150, 300]) {
+      const all = sim.parkedCars(x, z, R).map((c) => ({ ...c, id: parkedId(c.x, c.z) })).filter((c) => !this.takenParked.has(c.id));
+      if (!all.length) continue;
+      all.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+      if (!long) { const c = all[0]; return { x: c.x, z: c.z, yaw: c.yaw, variant: c.variant, taken: [c.id] }; }
+      for (const seed of all) {
+        const row = all.filter((c) => c.lane === seed.lane && c.side === seed.side).sort((a, b) => a.s - b.s);
+        const i0 = row.indexOf(seed);
+        // grow a window of consecutive slots (gaps under 8 m) round the seed until its span covers L + 1
+        for (let lo = Math.max(0, i0 - 3); lo <= i0; lo++) {
+          let span = 0, hi = lo;
+          for (; hi < row.length; hi++) {
+            if (hi > lo && row[hi].s - row[hi - 1].s > 8) break;
+            span = row[hi].s - row[lo].s + (row[lo].len + row[hi].len) / 2;
+            if (span >= L + 1) break;
+          }
+          if (hi >= row.length || span < L + 1 || hi < i0) continue;
+          const run = row.slice(lo, hi + 1), a = run[0], b = run[run.length - 1];
+          const yaw = Math.hypot(b.x - a.x, b.z - a.z) > 1 ? Math.atan2(-(b.x - a.x), -(b.z - a.z)) : seed.yaw;
+          // keep the slots' facing (the heading points with or against s): pick the run yaw closest to the seed's
+          const fy = Math.cos(yaw - seed.yaw) >= 0 ? yaw : yaw + Math.PI;
+          return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: fy, variant: seed.variant, taken: run.map((c) => c.id) };
+        }
+      }
+    }
+    // no parked slot: a junction arm, out from the corner, at the kerb
+    const js = sim?.nearestIntersections(x, z, 300, 4) ?? [];
+    let best: { x: number; z: number; yaw: number } | null = null, bd = Infinity;
+    for (const J of js) for (const ay of J.armYaw) {
+      const dx = -Math.sin(ay), dz = -Math.cos(ay), px = J.x + dx * (18 + L / 2), pz = J.z + dz * (18 + L / 2);
+      const d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = { x: px, z: pz, yaw: ay + Math.PI }; }
+    }
+    if (best) {
+      // slide right toward the kerb face (the car faces back toward the junction, kerb on its right)
+      const rx = Math.cos(best.yaw), rz = -Math.sin(best.yaw), hit = this.d.physics.ray(best.x, heightAt(best.x, best.z) + 0.06, best.z, rx, 0, rz, 12);
+      if (hit !== null && hit > 1.5) { best.x += rx * (hit - 1.5); best.z += rz * (hit - 1.5); }
+      console.warn(`[driving] placeRole ${vclass}: no free parked slot within 300 m of (${x.toFixed(0)}, ${z.toFixed(0)}); kerb by the junction at (${best.x.toFixed(0)}, ${best.z.toFixed(0)})`);
+      return { ...best, variant: 0, taken: [] };
+    }
+    console.warn(`[driving] placeRole ${vclass}: no parked slot or junction near (${x.toFixed(0)}, ${z.toFixed(0)}); placed at the point`);
+    return { x, z, yaw: 0, variant: 0, taken: [] };
+  }
   private roleOf = new Map<Owned, string>();
-  private roleSlot = new Map<Owned, number>();
+  private roleSlot = new Map<Owned, number[]>();
   /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
   releaseRole(role: string) {
     const o = this.roleCars.get(role); if (!o) return;
@@ -182,7 +244,7 @@ export class Driving {
     if (this.car === o) return;
     const k = this.cars.indexOf(o);
     // never driven away: the parked car that stood in that spot comes back
-    if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); if (slot !== undefined) this.takenParked.delete(slot); }
+    if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); for (const id of slot ?? []) this.takenParked.delete(id); }
   }
   /** the id of the car being driven */
   get drivingId(): string | null { return this.car?.v.id ?? null; }

@@ -135,6 +135,9 @@ export class MissionRuntime {
   private interiorsById: Map<string, { address: string; kind?: string }>;
   checkT = 0;
   private releaseCompanion: (() => void) | null = null;
+  /** a talk start's giver, kept from begin() until the first non-dialogue objective (or the mission ends) */
+  private heldGiver: (() => void) | null = null;
+  private releaseHeldGiver() { const r = this.heldGiver; this.heldGiver = null; r?.(); }
   /** cast id of the companion now walking with the player (kept across objectives when the same) */
   private companionWho: string | null = null;
 
@@ -168,6 +171,13 @@ export class MissionRuntime {
     if (m.acts?.length && !m.acts.includes(st.act)) return false;
     if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
     return true;
+  }
+
+  /** gameplay fh23: night_desk starts {marker:'interior.corwin_lobby', at:'loc.corwin_hotel'}. Asking only `at` (a loc,
+   *  never in where.ids) said no inside the lobby, so any of the refs given counts. */
+  inAnyInterior(refs: (string | undefined)[], p: ReturnType<MissionHost['player']>) {
+    const rs = refs.filter((r): r is string => !!r);
+    return rs.length ? rs.some((r) => this.inInterior(r, p)) : this.inInterior(undefined, p);
   }
 
   /** Is the player inside the interior `ref`? Exact when the host reports where (a tagged room or the hero itself); a
@@ -226,7 +236,7 @@ export class MissionRuntime {
     const cur = this.current(); if (cur && (cur.type === 'sneak' || cur.type === 'disguise')) this.host.stealthEnd?.();
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(cur);
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     this.host.state().missions[a.def.id] = 'available';
     this.host.clearCheckpoint?.();
     this.host.objective(null);
@@ -288,7 +298,7 @@ export class MissionRuntime {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
       } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && this.mainTalkNear(at, 40))) { this.begin(m); return; } }
-      else if (m.start.type === 'enter_interior' && this.inInterior(m.start.at ?? m.start.marker, p)) { if (!held) { this.begin(m); return; } }
+      else if (m.start.type === 'enter_interior' && this.inAnyInterior([m.start.marker, m.start.at], p)) { if (!held) { this.begin(m); return; } }
     }
   }
 
@@ -300,7 +310,9 @@ export class MissionRuntime {
   begin(m: MissionDef, fromObjective = 0) {
     this.carryOn.clear(m.id);
     if (fromObjective === 0 && !this.retrying) this.host.checkpoint?.();
-    const g = this.givers.get(m.id); if (g) { g.remove(); this.givers.delete(m.id); }
+    // gameplay dr4: a talk start's giver stays in the world through the opening dialogue objectives (M3: "Talk to Delroy"
+    // played to an empty kerb); enter() lets them go at the first objective that isn't a dialogue
+    const g = this.givers.get(m.id); if (g) { this.givers.delete(m.id); this.releaseHeldGiver(); this.heldGiver = g.remove; }
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
     this.host.missionBegin?.(m.id);
@@ -325,6 +337,7 @@ export class MissionRuntime {
     if (!objectiveActive(o as never, { flags: Object.keys(st.flags).filter((f) => st.flags[f]), choices: st.choices ?? {} })) { a.idx++; this.enter(); return; }
     a.t = 0; a.asked = false; a.leg = 0; a.sysTried = false; a.witTried = false; a.witLive = false;
     this.setCompanion(this.companionFor(a.def, a.idx));
+    if (o.type !== 'dialogue') this.releaseHeldGiver();
     const tgt = this.where(o.route?.length ? o.route[0] : o.to ?? o.herd?.to ?? o.at ?? o.marker);
     this.host.objective({ text: o.text ?? '', target: tgt ? { x: tgt.x, z: tgt.z, label: tgt.name } : undefined, mission: a.def.id, hint: o.hint, teach: o.teach });
     // repeatable side pieces: the first dialogue rotates through the pool by visit (gameplay rotate)
@@ -406,7 +419,7 @@ export class MissionRuntime {
     }
     switch (o.type) {
       case 'goto': done = near(o.radius ?? 15); break;
-      case 'enter_interior': done = this.inInterior(o.to ?? o.at ?? o.marker, p); break;
+      case 'enter_interior': done = this.inAnyInterior([o.to, o.marker, o.at], p); break;
       case 'wait':
         // once per objective: ask (UI waitPrompt) or, headless, skip after 2 s
         if (o.until && a.t > 2 && !a.asked && this.host.waitTo && !inWindow(this.host.clock().minutes, [o.until, o.until])) {
@@ -476,7 +489,7 @@ export class MissionRuntime {
     if (this.combatLive) { this.combatLive = false; this.host.combatEnd?.(); }
     this.endSystem(cur);
     // the escort lets go of the lead: the giver goes back to his start mark (UI board 16: Mayhew walked on after the fail card)
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const cps = a.def.checkpoints ?? [], reached = a.def.objectives.slice(0, a.idx + 1).map((o) => o.id).filter((id) => cps.includes(id));
     this.host.state().missions[a.def.id] = 'available';
     this.host.missionEnd({ result: 'failed', title: a.def.title, reason, lines: this.host.missionLines?.() });
@@ -513,7 +526,7 @@ export class MissionRuntime {
   resumeAt: { id: string; idx: number } | null = null;
 
   private finish(passed: boolean) {
-    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null;
+    this.releaseCompanion?.(); this.releaseCompanion = null; this.companionWho = null; this.releaseHeldGiver();
     const a = this.active!, r = a.def.rewards ?? {}, st = this.host.state();
     st.missions[a.def.id] = a.def.repeatable ? `done@${this.host.clock().date}` : 'done';
     this.host.clearCheckpoint?.(); this.retrying = false;
