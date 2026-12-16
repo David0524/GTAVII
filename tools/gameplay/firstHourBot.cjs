@@ -434,7 +434,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     for (const L of legs) {
       await ev((f) => { const T = window.__T74; T.player.teleport(f[0], T.player.pos.y + 1.5, f[1], 0); }, L.from); await waitGame(2.5);
       await ev(() => { const T = window.__T74, R = T.RAPIER, W = T.physics?.world; window.__desc = []; const tick = () => { if (!window.__descOn) return; const P = T.player.pos; let gap = null;
-          try { const hit = W?.castRay?.(new R.Ray({ x: P.x, y: P.y - 0.01, z: P.z }, { x: 0, y: -1, z: 0 }), 4, true); gap = hit ? +(hit.timeOfImpact ?? hit.toi ?? 0).toFixed(3) : 4; } catch {}
+          try { const hit = W?.castRay?.(new R.Ray({ x: P.x, y: P.y - 0.01, z: P.z }, { x: 0, y: -1, z: 0 }), 4, true); gap = hit ? +((hit.timeOfImpact ?? hit.toi ?? 0) - (T.player.footDrop ?? 0)).toFixed(3) : 4; } catch {} // engine a49a6777: the drawn foot drops by footDrop (capsule round on a ramp)
           window.__desc.push([+(T.gameplay?.g?.time ?? 0).toFixed(3), +P.x.toFixed(2), +P.y.toFixed(3), +P.z.toFixed(2), gap]); requestAnimationFrame(tick); }; window.__descOn = true; requestAnimationFrame(tick); });
       const [x, z] = await pos(); const err = wrap(Math.atan2(L.to[0] - x, L.to[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
       await holdGame('w', 6, () => ev((t) => { const P = window.__T74.player.pos; return Math.hypot(P.x - t[0], P.z - t[1]) < 0.8; }, L.to));
