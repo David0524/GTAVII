@@ -51,6 +51,10 @@ export interface Ped {
   castId?: string; scriptId?: string;
   /** a named slice regular (regulars.ts): kept on the street, never culled as crowd */
   regular?: string;
+  /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
+  jamT: number;
+  /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
+  bench?: any; directions?: any; door?: any; incidentCar?: any; walkFrom?: any;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;

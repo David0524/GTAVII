@@ -1667,3 +1667,40 @@ Board: `docs/madison_interiors_occupants.jpg` (12:30 weekday, seed 1974, High, r
   - The 5th / Broadway crossings at the prow can keep walkers waiting 90–120 s against a 90 s cycle: turning cars that have waited more than 6 s nudge through the walk phase. This is a crossing-tuning follow-up.
 
 **vs GTA V / VI / RDR2:** GTA V's street is anonymous; nobody is the same person tomorrow. RDR2's towns are where named regulars live: the Valentine doctor, the general store clerk, the sheriff's deputies on their rounds, each on a schedule. This brings that to one slice: a newsie who knows the cop's name, a shoeshine who calls out, and a patrolman who rings in, takes lunch at the stand and hands over at the change of shift. What RDR2 has that this lacks: regulars who remember the player (memory.ts can key on `regular` next), and spoken lines, which are audio's and narrative's.
+
+## Low allocation churn, pass 1 (perf 9.3)
+
+Perf measured 364–446 MB of sim allocation per Low route against a ≤ 50 MB target; the top items were peds.walk at 113 MB and traffic.lookAhead at 70 MB. This pass halves it, and runs stay bit-identical: a seed 7, 17:00, 90 s run hashes 4d50c562 before and after.
+
+Measured with V8's sampling heap profiler, garbage included, on a Low-sized sim (240 peds, 90 vehicles, 15:00, seed 1974), 60 s after a 10 s warm-up:
+
+| route | HEAD 82e7b08e | this pass |
+|---|---|---|
+| straight along W 22nd (the old probe) | 572 MB | 287 MB |
+| sweeping back and forth over 150 m (busier) | 1,142 MB | 434 MB |
+| `walk` on the sweep | 424 MB | 169 MB |
+| `lookAhead` on the sweep | 71 MB | 12 MB |
+
+What was allocating:
+- **Closures in hot functions.**
+  - Sites: walk's obstacle `query` callback, `fits`, `.some(([e]) => …)` and `vehicles.find(v => …)`; lookAhead's `consider` and its two grid queries; separatePeds' `nudge` and per-person query callback; pathObstructed's query; the `.find` in trafficClearForCrosswalk.
+  - Cost: any closure moves the captured locals (`p`, `goalR`, `myRight`, `speed`, …) into a heap context allocated on every call, and every number written to them allocates a HeapNumber.
+  - Fix: plain `cellsNear` loops (the same cells in the same order) and module-level helpers.
+- **Hidden-class splits.**
+  - Peds came in 4 shapes (`turnTo`/`turnNode`, `bench` and `regular` were added late), and new vehicles lacked `edgeD`/`edgeT`.
+  - Cost: wrong-map deopts sent walk back to unoptimized code, where every double operation allocates.
+  - Fix: every field is declared up front, so now one shape each. `jamT` is a real field now, not `(p as any)`.
+- **A module `let` holding doubles**: bandAt's `bLo`/`bHi`, written per walker per step, now a Float64Array.
+- **Per-step array rebuilds.**
+  - `rebuildOcc` sorted each lane with Array.sort, which allocates scratch; it's now an in-place insertion sort with the same total order.
+  - `S.sirens` / `S.contraActors` / `S.lcList` were rebuilt by filter/map every step; they're now reused and compacted in place.
+  - Every ped despawn rebuilt `S.peds` and every sidewalk's `onWalk` list; that's now in-place compaction.
+  - Per-vehicle `[...S.actors, ...S.sirens]` spreads are now indexed loops.
+- **View strings**: `` `act:${name}` `` per acting ped per frame is now cached. Ped views are declared with `pose`/`seat`/`brace` up front.
+
+Still open, about 290–430 MB a minute against 50 MB:
+- `walk` still accounts for about 160 MB a minute in optimized code. The likely cause is doubles loaded unboxed from Ped fields (`p.s`, `p.x`, `p.z`) being boxed again as arguments to non-inlined calls (`sampleAt`, `bandAt`, `cellsNear`, `vehicleInWay`), at about 23 per call.
+- Pass 2 is to change those call signatures to take the agent or a typed scratch, then `step`'s per-step loops, `periodBehaviour`'s closures (`stopHere`, `.find`, `.some`), and pathSamples.
+- Perf should re-measure its route on this head: their numbers and mine come from different routes.
+
+**vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. A browser game's GC pauses are the equivalent spike; this pass moves the sim toward that fixed-pool style without changing any behaviour.

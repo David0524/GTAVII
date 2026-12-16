@@ -88,6 +88,12 @@ export interface Witness { id: number; distance: number; saw: boolean; heard: bo
 /** Fixed internal timestep (s). */
 export const SIM_DT = 1 / 30;
 
+/** Drop dead agents in place (order kept). */
+function compactAlive<T extends { alive: boolean }>(a: T[]) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i].alive) a[n++] = a[i]; a.length = n; }
+/** 'act:<name>' strings, made once per name (a template string per acting ped per frame was garbage) */
+const ACT_STATE = new Map<string, string>();
+function actState(name: string) { let s = ACT_STATE.get(name); if (s === undefined) { s = 'act:' + name; ACT_STATE.set(name, s); } return s; }
+
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
   readonly peds: readonly PedView[] = [];
@@ -340,11 +346,13 @@ export class Simulation {
     recyclePedsAtEdge(S);
     for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && !p.castId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
     // compact
-    if (S.vehicles.some((v) => !v.alive)) S.vehicles = S.vehicles.filter((v) => v.alive);
-    if (S.peds.some((p) => !p.alive)) {
+    // (in place, order kept: a filter() per step made new arrays for the crowd and every sidewalk's list)
+    compactAlive(S.vehicles);
+    let deadP = false; for (let k = 0; k < S.peds.length; k++) if (!S.peds[k].alive) { deadP = true; break; }
+    if (deadP) {
       for (const p of S.peds) if (!p.alive) { S.pedById.delete(p.id); if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; }
-      S.peds = S.peds.filter((p) => p.alive);
-      for (const [k, l] of S.onWalk) { const f = l.filter((p) => p.alive && p.edge === k); S.onWalk.set(k, f); }
+      compactAlive(S.peds);
+      for (const [k, l] of S.onWalk) { let n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.alive && q.edge === k) l[n++] = q; } l.length = n; }
     }
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
     cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
@@ -398,7 +406,7 @@ export class Simulation {
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
     });
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
     ps.length = S.peds.length;
     S.peds.forEach((p, i) => {
       const o = ps[i];
@@ -408,7 +416,7 @@ export class Simulation {
       o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
-      o.state = p.state === 'act' ? `act:${p.actName}` : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
+      o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
     });
   }
 
