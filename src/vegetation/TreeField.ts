@@ -176,14 +176,14 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
-      // park furniture from exteriors' kit (optional import: absent until that stream merges)
-      const dress = new ParkDressing(this.quality.name);
-      await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn).then(() => {
-        if (!dress.dressed) return;
-        this.dressing = dress; this.root.add(dress.root);
-        // test path until the engine skips its own furniture: ?vegdress=1 hides the Parks benches, lamps and rails
-        if (new URLSearchParams(location.search).get('vegdress') === '1') this.root.parent?.children.forEach((c) => { if (c !== this.root && !(c as THREE.InstancedMesh).isInstancedMesh) c.visible = false; else if (c !== this.root && (c as THREE.InstancedMesh).count > 0 && !/tree/.test(c.name)) c.visible = false; });
-      }).catch((e) => console.warn('[vegetation] park dressing', e));
+      // park furniture from exteriors' kit: OFF by default until oversight accepts the furniture board (?vegdress=1 turns
+      // it on; then dressesPark is true and engine's Parks skips its own benches, lamps and rails)
+      if (new URLSearchParams(location.search).get('vegdress') === '1') {
+        const dress = new ParkDressing(this.quality.name);
+        await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn).then(() => {
+          if (dress.dressed) { this.dressing = dress; this.root.add(dress.root); }
+        }).catch((e) => console.warn('[vegetation] park dressing', e));
+      }
     }
     heap('4-ground');
     this.t = 0; this.complete = true;
