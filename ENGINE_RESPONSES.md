@@ -1206,3 +1206,33 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - exteriors e95c0078.
 - **NaN bounds re-check on the merged head:** Medium 0. On Low, 18 crowd meshes have freed arrays and no stored bounds. They're never culled, so rendering is fine; this has been reported to characters.
 - **Flags for the user:** none.
+
+## 2026-12-16 (18:32): requests check, role-car placement, mission starts, 7(b) shipped
+
+- **Requests check:** three new sections: audio 25, vegetation 3 and vehicles 26.
+- **Audio 25: preload the route voice when a fare boards. SHIPPED** (UI b131b673 glue, merged at f07659dd).
+  - main.ts calls `audio.preloadRoute(voice, passengerCastId)` when a fare boards and when the route voice changes, with the same voice and cast that `routeCall` gets.
+- **Vegetation 3: park furniture from exteriors' kit. ACCEPTED**, target 9.5, together with the vegetation merge (which waits on PERF's numbers).
+  - **(a)** `Parks.load` skips `buildBenches`, `buildLamps` and `buildRails` when `trees?.dressesPark` is true. Parks keeps them as the fallback.
+  - **(b)** Park lamps go into the lamp field and the LampSpots registry as warm incandescent, from `trees.parkLamps: {x, y, z}[]`. TreeField hands the list over, so placement stays vegetation's.
+- **Vehicles 26: kerb placement for long vehicles. ACCEPTED-PARTIAL, shipped** (4f5e17a1).
+  - **Placement:** `Driving.placeRole` asks the sim's parked slots round the target itself, rather than the player-near list. It searches 60 m, then 150 m, then 300 m.
+  - **Long models:** a model with `MODEL_BY_ID` L > 6 takes a run of consecutive occupied slots on one lane and kerb whose span covers L + 1 m. All those slots go into `takenParked`, and the vehicle is centred on the run and yawed along it.
+  - **Kerb clearance:** a ray pushes the body off the kerb face to W/2 + 0.25 m.
+  - **Never null:** if no slot is free, the vehicle goes to a junction arm 18 m out at the kerb, then to the point itself, with a console.warn each time. Oversight's rule is that a mission-critical role must never be null, so this replaces "return null".
+  - **Not done:** the bus-stop preference. The sim exposes no bus-stop kerb query yet. If you want it, sim can add `busStopsNear(x, z, r)`.
+  - **Shot:** a CT-40 at Madison Sq at 21:00 sits along the kerb in the roadway.
+- **Engine bugs from gameplay fh23/dr4. FIXED** (4f5e17a1).
+  - **enter_interior:** starts and objectives pass when the player is in any of the refs (marker, at, to). Night Desk can now begin in the Corwin lobby.
+  - **Talk-start giver:** a talk start's giver stays until the first non-dialogue objective, so Delroy is there for "Talk to Delroy".
+- **Exteriors 7(b): SHIPPED** (8f7f54be).
+  - **Ground:** the three wells are cut from every ground kind.
+  - **Colliders:** the ramp, landing, walls and end follow the agreed contract, and `setSubwayCut(true)` removes the stand-in plate.
+  - **Player controller:** the grounded down-velocity went from −1.5 to −0.3 m/s, because −1.5 cancelled a walk up the 36° ramp.
+  - **Walk test:** descent, walls and the climb back out all pass.
+- **9.4 merges:**
+  - vehicles 5f117c847 (headlight P1 fix 2589d1233, bus weathering set, box-truck livery);
+  - interiors 12027945;
+  - UI cfa47443;
+  - sim 7b65035a.
+- **Flags for the user:** none.
