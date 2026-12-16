@@ -13,7 +13,7 @@
 import { hyp } from './geom';
 import { WalkKind } from './laneFormat';
 import type { Network } from './network';
-import { Sig } from './network';
+import { PED_SPEED, Sig } from './network';
 
 export const enum SignalState {
   Dark = 0, Red = 1, Yellow = 2, Green = 3,
@@ -38,7 +38,6 @@ export interface SignalHead {
   street: string;
 }
 
-const PED_SPEED = 1.3;
 
 export function buildSignalHeads(net: Network): SignalHead[] {
   const g = net.g, out: SignalHead[] = [];

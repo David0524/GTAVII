@@ -16,7 +16,7 @@
  *    Simulation.vendorCommand / vendorNotice. Adults only.
  */
 import { inWindow, parseTime, type ArchetypeRt } from './archetypes';
-import { sampleAt, hyp, empty } from './geom';
+import { sampleAt, hyp } from './geom';
 import { SpotKind, WalkKind } from './laneFormat';
 import type { SimCore, Ped } from './state';
 import { despawnPed, spawnPedNear } from './peds';
@@ -557,13 +557,19 @@ export class Vendors {
   byKind() { const o: Record<string, number> = {}; for (const v of this.list.values()) o[v.kind] = (o[v.kind] ?? 0) + 1; return o; }
 
   private writeViews() {
-    const out = this.views; empty(out);
+    const out = this.views, S = this.S; let n = 0;
+    // (view objects and their crew arrays are reused in place; every field is present from the start, so they share one shape)
     for (const v of this.list.values()) {
-      out.push({
-        id: v.id, kind: v.kind, pedId: v.ped?.id ?? -1, crew: v.crew.map((q) => q.id), state: v.state, prop: v.def.prop,
-        cartX: v.cx, cartZ: v.cz, cartYaw: v.cyaw, open: v.state === 'open' || v.state === 'serving',
-        umbrella: v.def.rain === 'umbrella' && (this.S.weather === 'rain' || v.kind === 'hot_dog'), queue: v.queue.length, variant: v.dressVariant ?? v.variant, goods: v.goods, dress: v.dress, free: this.isFree(v.spot) || undefined,
-      });
+      const o = out[n] ?? (out[n] = { id: '', kind: 'coffee_van', pedId: -1, crew: [], state: 'open', prop: null, cartX: 0, cartZ: 0, cartYaw: 0, open: false, umbrella: false, queue: 0, variant: 0, goods: '', dress: undefined, free: undefined });
+      n++;
+      o.id = v.id; o.kind = v.kind; o.pedId = v.ped?.id ?? -1; o.state = v.state; o.prop = v.def.prop;
+      const cr = o.crew, src = v.crew;
+      for (let i = 0; i < src.length; i++) cr[i] = src[i].id;
+      while (cr.length > src.length) cr.pop();
+      o.cartX = v.cx; o.cartZ = v.cz; o.cartYaw = v.cyaw; o.open = v.state === 'open' || v.state === 'serving';
+      o.umbrella = v.def.rain === 'umbrella' && (S.weather === 'rain' || v.kind === 'hot_dog'); o.queue = v.queue.length;
+      o.variant = v.dressVariant ?? v.variant; o.goods = v.goods; o.dress = v.dress; o.free = this.isFree(v.spot) || undefined;
     }
+    while (out.length > n) out.pop();
   }
 }

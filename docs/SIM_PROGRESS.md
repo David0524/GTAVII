@@ -1812,3 +1812,63 @@ Oversight flagged Fifth Ave at 15:00 on the flatiron_wedge_hook board: 1–2 car
 - Seeds 1974 and 7 PASS. All four response runs arrive in 14–31 s.
 
 **vs GTA V / VI / RDR2:** GTA V's Los Santos daytime traffic is dense on boulevards and thin on side streets, which is the same split as here, and its delivery vans double-park with hazards on. GTA VI's trailers show Vice City avenues gridlocked. This pass gets the shape right (full avenues, trucks at the kerb, emptier side streets). Matching the 1974 reference also needs the higher budget, which is a render-cost call.
+
+## Low allocation churn, pass 3 (measured in Chromium)
+
+Perf's in-browser re-measure of pass 2 found the sim stream down 60% (368 → 147 MB over 137 s) but above the 50 MB target. Node's profile had drifted from Chrome's, so this pass profiles in the pre-installed Chromium with the CDP sampling heap profiler (Low, seed 1974, fixed route, 60 s), the same engine perf measures with.
+
+- **Closures:** an arrow anywhere in a function that captures its locals makes V8 allocate a context on every call, even when that branch never runs.
+  - `openCorner` (inlined into `bandAt`, 12 MB) and `stepWaitCross`: the rare callbacks moved into their own functions.
+  - Wildlife, subway and regulars: the grid-query closures became module callbacks.
+- **Boxed numbers at call boundaries:**
+  - `bandAtP(S, p)` reads `p.s` itself;
+  - `laneSignalAt(l, S)` and `walkAllowedQ` read the clock from the object;
+  - the crossing wait goes through `PW`, idm through `YA`, and the grid rebuild through `GQ` + `addQ`;
+  - `kerbLook` and `sirenYield` take the LOD beat instead of `dt`.
+- **Strings per pair:** `vehicleContacts` built a `${v.id}:${a.id}` key for every vehicle × actor every step. Now it does the geometry first.
+- **Splits:**
+  - stepVehicles' per-vehicle body is its own function, with `sirenYield` and `advanceLinks` split out of it;
+  - lookAhead is split into `laJunction`, `laConnector` and `laCorridor`;
+  - walk's tail is now `walkOn` / `carInWay`.
+
+  Rare branches still deoptimize after minutes of play (sirens, detours, goals), so each piece now re-optimizes on its own.
+- **View writers** (wildlife, vendors, regulars, police, vehicles, peds) reuse their objects in place with every field up front, using indexed loops.
+- **Result:** Chromium, MB per 60 s:
+
+  | window | before | after |
+  |---|---|---|
+  | after 10 s warm-up | 128 | 84 |
+  | steady, after 60 s | 69 | 44 |
+
+  No behaviour change: the det hashes are identical (6b6abf36 for peds and vehicles; 1966ca95 with wildlife, vendors, regulars, police and rng state). Seeds 1974 and 7 PASS.
+- **Left:** a long tail of 1–3 MB sites (spawnVehicles, crowdAround, projectOnPoly, placeVehicle, the `heightAt` call in the view writers, rng draws returning doubles), plus deopt warm-up in the first minute.
+
+**vs GTA V / VI / RDR2:** the native engines allocate their ambient population from fixed pools and never touch a garbage collector. This pass removes most of what's left of per-frame allocation in steady play. The first minute's deopt warm-up is a JS engine cost with no native equivalent.
+
+## Regulars follow-ups: prow crossings, walking round queued cars, hurried crossers, overnight door checks
+
+Oversight's order: the 5th / Broadway crossing starvation, walking round a car stopped across a crosswalk, hurried walkers against the light, then the overnight door checks.
+
+- **Prow crossings** (13:00, seed 1974, 8 min). A per-crossing timeline of edge 612 showed 12 people waiting through a whole Walk with nothing on the turning paths. There were three causes:
+  - **Each walker timed the Walk at their own pace** (down to 0.8 m/s), while the signal head times it at 1.3 m/s. On the 20–25 m Broadway / Fifth crossings a slow walker could be standing under a lit Walk and still not go. Now people go when their head shows Walk (`PED_SPEED` is shared with signals.ts). Turning cars still stop for anyone still out there.
+  - **Any siren within 40 m held the kerb**, including a unit parked on scene with its lights going, which covered an entire Walk. Now only a moving siren (> 2 m/s) holds it.
+  - **The "car has waited 6 s, it goes first" nudge** held walkers for car #6 for over two minutes. That car was turning across the opposing stream and couldn't go anyway (`box` / `conflict` / `yield`). Now it only holds them for a car waiting on the walkers alone.
+  - **A whole crowd stepping off at once** into the one coming the other way made people pass through each other at the far kerb (seed 7: 6 pairs, failing). Each person now steps off 0–2.5 s after the Walk comes up (per-person hash, no rng draw).
+  - **Result:**
+
+    | | before | after |
+    |---|---|---|
+    | worst wait per crossing | 52–120 s | 50–76 s, all inside the 90 s cycle |
+    | median wait | 21–55 s | 15–52 s |
+- **Round a car queued on its lane over the crosswalk.** The detour now covers a car stopped on its own lane (more than 3 s) as well as one in the junction.
+  - Walkers always pass its front, into the empty box, never the rear where the next car in the queue is. This is what deadlocked the bus the first time.
+  - A long vehicle that would take them more than 3 m off the crosswalk line: they wait.
+  - The step back onto the crosswalk is now always finished before the far kerb (one walker reached the end 1.6 m off a 0.6 m band).
+- **Hurried walkers against the light:** someone with an urgent goal (gameplay errands, the beat cop on his post) who is already waiting at the kerb crosses against the light after 3–6 s, but only in a clear gap. That means the strict check: nothing moving within 35 m on the approach and nothing turning across. They count as jaywalkers, so the walk code still stops them for a car in their way. Before, urgency was only checked when they reached the corner, which is how the cop once stood two minutes behind a truck.
+- **Overnight door checks:**
+  - They were tied to the beat's plain corners, which the call-box cut-across skips, and corners have no doors. Now the overnight man tries the shop doors along each long leg of the beat (one set midway, two on blocks over 75 m).
+  - Diagonal cuts get none: their midpoint is out in the junction, and his walk to it is what sent him wandering over the prow crosswalks.
+  - Overnight 03:00–08:00 on seeds 7 and 1974: 2 door checks, a ring, lunch and a chat each, against 0–1 checks before. The longest walking stall went from 512 to 108–131 s.
+- Det hashes change: these are behaviour changes. Seeds 1974 and 7 PASS (walkers passing through each other: 1 and 3, limit 5).
+
+**vs GTA V / VI / RDR2:** GTA V's peds famously wait at lights forever or cross straight into traffic. RDR2's town folk weave round wagons stopped in the street and hurry across between them. Here walkers go when the Walk shows, don't wait out a car that can't move, step round a car queued over the crosswalk, and only someone in a hurry takes a gap against the light. The patrolman now rattles doors along the block on the overnight, the way a 1974 foot post was actually walked.

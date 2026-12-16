@@ -12,7 +12,7 @@ import { edgeDistance } from '../shared/bounds';
 import { buildSignalHeads, writeSignalStates, type SignalHead } from './signals';
 export { SignalState, type SignalHead } from './signals';
 import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './laneFormat';
-import { AgentGrid, Network, Sig } from './network';
+import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
 import { walkDirections, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
@@ -91,9 +91,9 @@ export const SIM_DT = 1 / 30;
 /** Drop dead agents in place (order kept). */
 function buildGrids(S: SimCore) {
   S.pGrid.clear();
-  for (let i = 0; i < S.peds.length; i++) S.pGrid.add(S.peds[i].x, S.peds[i].z, i);
+  for (let i = 0; i < S.peds.length; i++) { const q = S.peds[i]; GQ[0] = q.x; GQ[1] = q.z; S.pGrid.addQ(i); }
   S.vGrid.clear();
-  for (let i = 0; i < S.vehicles.length; i++) S.vGrid.add(S.vehicles[i].x, S.vehicles[i].z, i);
+  for (let i = 0; i < S.vehicles.length; i++) { const q = S.vehicles[i]; GQ[0] = q.x; GQ[1] = q.z; S.vGrid.addQ(i); }
 }
 function keepOnEdge(l: Ped[], k: number) { let n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.alive && q.edge === k) l[n++] = q; } l.length = n; }
 function compactAlive<T extends { alive: boolean }>(a: T[]) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i].alive) a[n++] = a[i]; a.length = n; }
@@ -399,41 +399,62 @@ export class Simulation {
   }
 
   private writeViews(alpha: number) {
-    const S = this.core;
     this.wild.writeViews(alpha);
     this.writePolice();
-    const lerpYaw = (a: number, b: number) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * alpha; };
+    this.writeVehicleViews(alpha);
+    this.writePedViews(alpha);
+  }
+  private writeVehicleViews(alpha: number) {
+    const S = this.core;
     const vs = this.vehicles as TrafficVehicleView[];
     while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '' });
     vs.length = S.vehicles.length;
-    S.vehicles.forEach((v, i) => {
-      const o = vs[i];
+    for (let i = 0; i < S.vehicles.length; i++) {
+      const v = S.vehicles[i], o = vs[i];
       o.id = v.id; o.vclass = v.vclass; o.variant = v.variant; o.lights = v.lights;
       o.x = v.px + (v.x - v.px) * alpha; o.z = v.pz + (v.z - v.pz) * alpha; o.y = heightAt(o.x, o.z);
-      o.yaw = lerpYaw(v.pyaw, v.yaw); o.speed = v.v;
+      let dy = v.yaw - v.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; // (shortest-way yaw blend, inline: a call here boxed its doubles)
+      o.yaw = v.pyaw + dy * alpha; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
-    });
+    }
+  }
+  private writePedViews(alpha: number) {
+    const S = this.core;
     const ps = this.peds as PedView[];
     while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
     ps.length = S.peds.length;
-    S.peds.forEach((p, i) => {
-      const o = ps[i];
+    for (let i = 0; i < S.peds.length; i++) {
+      const p = S.peds[i], o = ps[i];
       o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
-      o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
+      let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+      o.yaw = p.pyaw + dy * alpha; o.speed = p.v; o.variant = p.variant;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
-    });
+    }
   }
 
   private writePolice() {
-    const out = this.policeViews; let n = 0;
-    for (const v of this.core.vehicles) if (v.cop && (!v.cop.role || v.cop.role === 'police')) { out[n++] = { id: v.cop.id, kind: 'car', x: v.x, z: v.z, yaw: v.yaw, speed: v.v, mode: v.cop.mode, siren: v.cop.siren, agentId: v.id }; }
-    for (const p of this.core.peds) if (p.cop2) { out[n++] = { id: p.cop2.id, kind: 'foot', x: p.x, z: p.z, yaw: p.yaw, speed: p.v, mode: p.cop2.mode, siren: false, agentId: p.id }; }
-    out.length = n;
+    const out = this.policeViews, S = this.core; let n = 0;
+    // (view objects reused in place, every field up front: one shape)
+    for (let i = 0; i < S.vehicles.length; i++) {
+      const v = S.vehicles[i], c = v.cop;
+      if (c && (!c.role || c.role === 'police')) {
+        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0 }); n++;
+        o.id = c.id; o.kind = 'car'; o.x = v.x; o.z = v.z; o.yaw = v.yaw; o.speed = v.v; o.mode = c.mode; o.siren = c.siren; o.agentId = v.id;
+      }
+    }
+    for (let i = 0; i < S.peds.length; i++) {
+      const p = S.peds[i], c = p.cop2;
+      if (c) {
+        const o = out[n] ?? (out[n] = { id: 0, kind: 'car', x: 0, z: 0, yaw: 0, speed: 0, mode: '', siren: false, agentId: 0 }); n++;
+        o.id = c.id; o.kind = 'foot'; o.x = p.x; o.z = p.z; o.yaw = p.yaw; o.speed = p.v; o.mode = c.mode; o.siren = false; o.agentId = p.id;
+      }
+    }
+    while (out.length > n) out.pop();
   }
   private policeViews: PoliceView[] = [];
   /** Police agents (cars also appear in `vehicles` as vclass 'police'; foot cops in `peds`). */
