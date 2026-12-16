@@ -18,6 +18,7 @@ import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { Voice } from '../core/voices';
 import { bufferSource, workletSource } from '../synth/live';
+import { hyp } from '../core/hyp';
 
 /** Types from content/vendors.json, plus the ice-cream truck from the brief. */
 export type VendorType = 'hot_dog' | 'pretzel_knish' | 'italian_ice' | 'nut_roaster' | 'coffee_cart' | 'fruit_stand' | 'flower_stand' | 'newsstand' | 'shoeshine' | 'peddler' | 'monte' | 'ice_cream_truck';
@@ -152,8 +153,8 @@ export class Vendors {
   /** A sim-timed call: same 30 m range and city-wide gap as self-timed calls. */
   private call(id: string) {
     const v = this.list.get(id); if (!v || !v.spec.call || !v.open) return;
-    const now = this.env.ctx.currentTime, [lx, , lz] = this.env.vm.listener.position;
-    if (Math.hypot(v.at[0] - lx, v.at[2] - lz) > CALL_RANGE || now - this.lastCall < CALL_GAP) return;
+    const now = this.env.ctx.currentTime, LP = this.env.vm.listener.position, lx = LP[0], lz = LP[2];
+    if (hyp(v.at[0] - lx, v.at[2] - lz) > CALL_RANGE || now - this.lastCall < CALL_GAP) return;
     this.lastCall = now; this.stats.calls++; void this.bark('vendor_calls', v.spec.call, () => [v.at[0], v.at[1] + 1.6, v.at[2]]);
   }
 
@@ -162,7 +163,7 @@ export class Vendors {
     const views = this.sim?.vendorViews; if (!views) return;
     for (const w of views) {
       const v = this.list.get(w.id); if (!v || !v.simDriven) continue;
-      const d = Math.hypot(w.cartX - v.at[0], w.cartZ - v.at[2]);
+      const d = hyp(w.cartX - v.at[0], w.cartZ - v.at[2]);
       v.speed = dt > 0 && d < 5 ? v.speed * 0.8 + 0.2 * (d / dt) : 0;
       v.at[0] = w.cartX; v.at[2] = w.cartZ; if (d > 0.01) v.at[1] = this.ground(w.cartX, w.cartZ);
       v.open = w.open; v.queue = w.queue ?? 0;
@@ -172,10 +173,10 @@ export class Vendors {
   update(dt: number) {
     if (!this.env.live) return;
     this.syncViews(dt);
-    const now = this.env.ctx.currentTime, r = this.env.rng; const [lx, , lz] = this.env.vm.listener.position;
+    const now = this.env.ctx.currentTime, r = this.env.rng; const __p1 = this.env.vm.listener.position, lx = __p1[0], lz = __p1[2];
     let loops = 0;
     for (const v of this.list.values()) {
-      const d = Math.hypot(v.at[0] - lx, v.at[2] - lz);
+      const d = hyp(v.at[0] - lx, v.at[2] - lz);
       // Cooking loops with hysteresis; the voice manager handles occlusion/virtualisation inside the ring.
       if (v.open && d < LOOP_IN && !v.loops.length && v.spec.loops.length) this.startLoops(v);
       else if (v.loops.length && (d > LOOP_OUT || !v.open)) this.stopLoops(v);
@@ -210,7 +211,7 @@ export class Vendors {
     for (const v of this.list.values()) {
       if (!v.open || v.type === 'ice_cream_truck') continue;
       const q = v.queue ?? (now - (v.lastSale ?? -1e9) < 20 ? 2 : 0); if (q < 2) continue;
-      if (Math.hypot(v.at[0] - lx, v.at[2] - lz) > 25) continue;
+      if (hyp(v.at[0] - lx, v.at[2] - lz) > 25) continue;
       if (q > bestQ) { bestQ = q; best = v; }
     }
     this.stats.queueWalla = best ? bestQ : 0;

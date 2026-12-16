@@ -13,6 +13,7 @@
 import type { Env } from '../env';
 import type { Vec3 } from '../config';
 import type { StreetRec, Intersection } from '../acoustics/geometry';
+import { hyp } from '../core/hyp';
 
 type Anchor =
   | { street: string } | { avenue: string; from: number; to: number } | { place: string | string[] }
@@ -80,12 +81,17 @@ export class Foreshadow {
   /** 'discovered' silences the before-lines; 'after' switches to the `<quest>_after` lines. */
   questState(id: string, state: 'before' | 'discovered' | 'after') { this.states.set(id, state); this.states.set(id.replace(/^mission\.side_/, ''), state); }
 
+  private corners = new Map<string, [number, number] | null>(); // places share corners: solve each pair once
   private intersection(a: string, b: string): [number, number] | null {
-    const A = norm(a), B = norm(b);
+    const A = norm(a), B = norm(b), key = `${A}|${B}`; // ordered: the first crossing found depends on which street is walked first
+    if (this.corners.has(key)) return this.corners.get(key)!;
+    const r = this.solveCorner(A, B); this.corners.set(key, r); return r;
+  }
+  private solveCorner(A: string, B: string): [number, number] | null {
     for (const it of this.inters()) if ((it.a === A && it.b === B) || (it.a === B && it.b === A)) return [it.x, it.z];
     // Not in the intersection table (e.g. where Broadway crosses at a shallow angle): intersect the two centrelines.
-    const segs = (n: string) => this.streets().filter((st) => st.n === n);
-    for (const s1 of segs(A)) for (const s2 of segs(B)) for (let i = 2; i < s1.p.length; i += 2) for (let j = 2; j < s2.p.length; j += 2) {
+    const segs = (n: string) => this.streets().filter((st) => st.n === n), SA = segs(A), SB = segs(B); // once (re-filtered per point: 8 MB at load)
+    for (const s1 of SA) for (const s2 of SB) for (let i = 2; i < s1.p.length; i += 2) for (let j = 2; j < s2.p.length; j += 2) {
       const ax = s1.p[i - 2], az = s1.p[i - 1], bx = s1.p[i], bz = s1.p[i + 1], cx = s2.p[j - 2], cz = s2.p[j - 1], dx = s2.p[j], dz = s2.p[j + 1];
       const den = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx); if (Math.abs(den) < 1e-9) continue;
       const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / den, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / den;
@@ -93,8 +99,8 @@ export class Foreshadow {
     }
     // Still nothing (the map's Broadway has a gap at Herald Square): the closest approach of the two, if within 80 m.
     let best: [number, number] | null = null, bd = 80;
-    for (const s1 of segs(A)) for (let i = 0; i < s1.p.length; i += 2) for (const s2 of segs(B)) for (let j = 0; j < s2.p.length; j += 2) {
-      const d = Math.hypot(s1.p[i] - s2.p[j], s1.p[i + 1] - s2.p[j + 1]); if (d < bd) { bd = d; best = [(s1.p[i] + s2.p[j]) / 2, (s1.p[i + 1] + s2.p[j + 1]) / 2]; }
+    for (const s1 of SA) for (let i = 0; i < s1.p.length; i += 2) for (const s2 of SB) for (let j = 0; j < s2.p.length; j += 2) {
+      const d = hyp(s1.p[i] - s2.p[j], s1.p[i + 1] - s2.p[j + 1]); if (d < bd) { bd = d; best = [(s1.p[i] + s2.p[j]) / 2, (s1.p[i + 1] + s2.p[j + 1]) / 2]; }
     }
     return best;
   }
@@ -116,7 +122,7 @@ export class Foreshadow {
         const ax = s.p[k - 2], az = s.p[k - 1], bx = s.p[k], bz = s.p[k + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
         const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); let px = ax + u * dx, pz = az + u * dz;
         if (zr) pz = Math.max(zr[0], Math.min(zr[1], pz));
-        const d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = [px, pz]; }
+        const d = hyp(px - x, pz - z); if (d < bd) { bd = d; best = [px, pz]; }
       }
     }
     return best;
@@ -128,12 +134,12 @@ export class Foreshadow {
     if ('street' in a) return this.nearestOn(a.street, x, z);
     if ('avenue' in a) return this.nearestOn(a.avenue, x, z, [a.from, a.to]);
     if (this.dynamic.has(context)) { const p = this.dynamic.get(context)!(); if (p) return [p[0], p[2]]; }
-    if ('place' in a) { let best: [number, number] | null = null, bd = Infinity; for (const id of [a.place].flat()) { const p = this.places.get(id); if (p) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = p; } } } return best; }
+    if ('place' in a) { let best: [number, number] | null = null, bd = Infinity; for (const id of [a.place].flat()) { const p = this.places.get(id); if (p) { const d = hyp(p[0] - x, p[1] - z); if (d < bd) { bd = d; best = p; } } } return best; }
     if ('vendor' in a) {
       let best: [number, number] | null = null, bd = Infinity;
       for (const v of this.vendorsAt(a.vendor)) {
-        if (a.nearAvenue) { const q = this.nearestOn(a.nearAvenue, v[0], v[2]); if (!q || Math.hypot(q[0] - v[0], q[1] - v[2]) > 30) continue; }
-        const d = Math.hypot(v[0] - x, v[2] - z); if (d < bd) { bd = d; best = [v[0], v[2]]; }
+        if (a.nearAvenue) { const q = this.nearestOn(a.nearAvenue, v[0], v[2]); if (!q || hyp(q[0] - v[0], q[1] - v[2]) > 30) continue; }
+        const d = hyp(v[0] - x, v[2] - z); if (d < bd) { bd = d; best = [v[0], v[2]]; }
       }
       return best;
     }
@@ -146,14 +152,14 @@ export class Foreshadow {
     if (!this.env.live || !this.entries.length || this.env.interior) return;
     if ((this.t -= dt) > 0) return; this.t = 2;
     const now = this.env.ctx.currentTime; if (now - this.lastAny < GAP) return;
-    const [x, , z] = this.env.vm.listener.position;
+    const __p1 = this.env.vm.listener.position, x = __p1[0], z = __p1[2];
     let pick: { context: string; at: [number, number]; d: number } | null = null;
     for (const e of this.entries) {
       const st = this.states.get(e.quest) ?? this.states.get(e.context.replace(/_after$/, '')) ?? 'before';
       if (st !== e.state) continue;
       if (now - (this.last.get(e.context) ?? -1e9) < PER_CONTEXT) continue;
       const at = this.anchor(e.context, x, z); if (!at) continue;
-      const d = Math.hypot(at[0] - x, at[1] - z); if (d > RANGE) continue;
+      const d = hyp(at[0] - x, at[1] - z); if (d > RANGE) continue;
       if (!pick || d < pick.d) pick = { context: e.context, at, d };
     }
     if (!pick) return;
