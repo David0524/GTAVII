@@ -99,7 +99,7 @@ function load(base: string, key: string) {
   let p = cache.get(key);
   if (!p) {
     const e = M[key];
-    p = e ? readGlb(base + e.file).then((scene) => { scene.traverse((o) => { o.userData.shared = true; const me = o as THREE.Mesh; if (me.isMesh) { me.castShadow = true; me.receiveShadow = true; } }); return scene; }).catch((err) => { console.warn('interiors: model', key, err); return null; }) : Promise.resolve(null);
+    p = e ? readGlb(base + e.file).then((scene) => { scene.traverse((o) => { o.userData.shared = true; const me = o as THREE.Mesh; if (me.isMesh) { me.castShadow = false; me.receiveShadow = false; }   /* baked-lit rooms: no shadow-pass draws for props (perf 9.4 gate: ShadowMaterial setups while outdoors) */ }); return scene; }).catch((err) => { console.warn('interiors: model', key, err); return null; }) : Promise.resolve(null);
     cache.set(key, p);
   }
   return p;

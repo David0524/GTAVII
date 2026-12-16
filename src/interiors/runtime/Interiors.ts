@@ -14,7 +14,8 @@ import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture } from './artCards';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, createCardMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
+import { atlasCard, releaseAtlasCard, syncCardAtlas, cardPlane, cardAtlasMaterial, cardAtlasSize } from './cardAtlas';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -81,6 +82,7 @@ export class Interiors {
     // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
     const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
     this.ultra = opts.quality === 'ultra' && !phone;
+    if (opts.quality === 'low' || phone) cardAtlasSize(1024);
     this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra, ssrMRT: opts.ssrMRT });
     if (opts.ssrMRT || opts.quality === 'low') this.glass = createGlassMaterial({ ssrMRT: !!opts.ssrMRT, low: opts.quality === 'low' });
     this.object.name = 'interiors';
@@ -166,6 +168,7 @@ export class Interiors {
     const t0 = performance.now();
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
+    if (typeof document !== 'undefined') syncCardAtlas();
     this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length;
     void now;
   }
@@ -395,12 +398,11 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    { const ct = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1); ct.needsUpdate = true; const cm = createCardMaterial(ct), card = new THREE.Mesh(this.cardGeo, cm); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card);
-      grp.userData.cardDispose = () => { cm.dispose(); ct.dispose(); }; }
+    if (typeof document !== 'undefined') { const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
-    return { grp, dispose: () => { g.dispose(); (grp.userData.cardDispose as () => void)(); } };
+    return { grp, dispose: () => g.dispose() };
   }
   async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
     const t0 = performance.now(), { grp, dispose } = this.standIns();
@@ -512,12 +514,13 @@ export class Interiors {
       for (const a of built.art) {
         if (a.when) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
-        const me = new THREE.Mesh(this.cardGeo, createCardMaterial(t)); me.name = `art_${a.id}`; me.scale.set(a.w, a.h, 1); me.matrixAutoUpdate = true;
+        const at = atlasCard(t); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
+        const me = new THREE.Mesh(cardPlane(at.uv), at.mat); me.name = `art_${a.id}`; me.scale.set(a.w, a.h, 1); me.matrixAutoUpdate = true;
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
-        me.userData.shared = true; group.add(me);
+        group.add(me);
       }
-      group.userData.cardsDispose = () => { group.traverse((o) => { if (o.name.startsWith('art_')) ((o as THREE.Mesh).material as THREE.Material).dispose(); }); for (const t of cardTex) releaseCardTexture(t); };
+      group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
     }
     // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
     const sh = this.opts.shafts, q = this.opts.quality as string;
