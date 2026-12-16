@@ -163,7 +163,7 @@ export interface SimCore {
   /** kerb rules (parking.ts): reservations for vendor vans */
   parking?: import('./parking').Parking;
   /** parked cars in the kerb parking lanes (parked.ts): kerb uses only where there's a gap */
-  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
+  parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1, parkedOnly?: boolean): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
   /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */

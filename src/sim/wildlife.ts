@@ -362,9 +362,10 @@ export class Wildlife {
       let tx = tr[0], tz = tr[1];
       for (let k = tr.length - 2; k >= 0; k -= 2) { tx = tr[k]; tz = tr[k + 1]; if (hyp(p.x - tx, p.z - tz) >= 1.2) break; }
       const dx = tx - d.x, dz = tz - d.z, dd = hyp(dx, dz);
-      const sp = Math.min(dd / dt, Math.max(0, p.v) + dd * 1.5, 3);
+      const sp = Math.min(dd / dt, Math.max(0, p.v) + dd * 1.5, Math.max(3, p.v + 0.8)); // (an owner hurrying over a crossing: the dog runs to keep up)
       if (dd > 0.05) { d.x += (dx / dd) * sp * dt; d.z += (dz / dd) * sp * dt; }
       if (dd > 6) { d.x = tx; d.z = tz; } // (the owner turned a corner: the leash pulls)
+      else { const lx = d.x - p.x, lz = d.z - p.z, ld = hyp(lx, lz); if (ld > 2.4) { d.x = p.x + (lx * 2.4) / ld; d.z = p.z + (lz * 2.4) / ld; } } // (the leash is 2.4 m)
       d.speed = sp; d.state = sp > 0.2 ? 'trot' : 'sniff'; d.y = groundY(d.x, d.z);
       if (sp > 0.2) d.yaw = Math.atan2(-dx, -dz);
     }

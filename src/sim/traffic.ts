@@ -185,6 +185,8 @@ function chooseRoute(S: SimCore, v: Vehicle) {
  */
 const FILL = 0.065; // vehicles per lane-metre at full density (about one per 15 m of every lane; denser gridlocks Herald Square at rush hour)
 const BAND = 20;
+/** daytime share of the fill by road kind: avenues fuller, side streets lighter (the total budget is the same) */
+const AVENUE_DAY = 1.45, STREET_DAY = 0.8;
 interface Field { x: number; z: number; R: number; lanes: number[]; laneM: Float32Array }
 let field: Field | null = null;
 function vehicleField(S: SimCore): Field {
@@ -239,7 +241,9 @@ export function spawnVehicles(S: SimCore, budget: number, full: boolean) {
     {
       const lanes = net.groups.get(L.group) ?? [lane];
       let n = 0, m = 0; for (const l of lanes) { n += S.occ[l].length; m += net.len[l]; }
-      if (n >= m * rho * vw * 1.1) continue;
+      // by day the avenues carry the city (1974 Fifth and Broadway jammed; the side streets lighter)
+      const roadF = S.minute >= 7 * 60 && S.minute < 19 * 60 ? (net.isAvenue(L.owner) ? AVENUE_DAY : STREET_DAY) : 1;
+      if (n >= m * rho * vw * 1.1 * roadF) continue;
     }
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'vehicle')) continue;
     const road = net.g.roads[L.owner];
@@ -413,9 +417,12 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
   return '';
 }
 
+/** A move that keeps a siren unit's gutter line past the queue at the line: straight on, or turning toward the gutter's own side. */
+function gutterKeep(turn: number, lat: number): boolean { return turn === Turn.Straight || (turn === Turn.Right && lat > 0) || (turn === Turn.Left && lat < 0); }
+
 /** A siren unit leaving the gutter swings back across the lane: not while someone is at the line beside it (its rear would sweep over them). */
 function gutterTurnBlocked(S: SimCore, v: Vehicle, c: number): boolean {
-  if (Math.abs(v.lat) < 1 || S.net.g.links[c].turn === Turn.Straight) return false; // straight on keeps the gutter line past them
+  if (Math.abs(v.lat) < 1 || gutterKeep(S.net.g.links[c].turn, v.lat)) return false; // straight on (or turning away on the gutter's own side) keeps the gutter line past them
   const len = S.net.len[v.link];
   for (const w of S.occ[v.link]) if (w !== v && len - w.s < w.len / 2 + 3 && Math.abs(w.s - v.s) < (w.len + v.len) / 2 + 1.5) return true;
   return false;

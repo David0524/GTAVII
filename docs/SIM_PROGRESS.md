@@ -1773,3 +1773,42 @@ Oversight flagged the corner crowds on exteriors' prow_plaza and wu_facade board
 - Prow corner group shape (groups of 6 or more): spread along the kerb divided by depth, median 1.74 → 1.40.
 
 **vs GTA V / VI / RDR2:** GTA V's corner crowds are known for standing in tidy lines that all face the road. RDR2's town crowds look around, turn to each other and step forward impatiently, and that is the model here: same density, more life.
+
+## Daytime traffic density: avenue weighting, trucks loading, vehicle budget
+
+Oversight flagged Fifth Ave at 15:00 on the flatiron_wedge_hook board: 1–2 cars where the 1974 reference shows a jam.
+
+- **Why it was thin:**
+  - The total vehicle count sits at the High budget (150 × 0.85 = 128 live) all day, spread evenly across every block in range.
+  - The business-day "No Standing 7 AM – 7 PM Except Trucks Loading" rule cleared every avenue kerb, so nothing was parked on Fifth at all.
+- **Avenues get the cars** (07:00–19:00): the per-block spawn cap is weighted ×1.45 on avenues and ×0.8 on side streets, so the same budget fills the avenues and thins the side streets.
+- **Trucks loading:** the "except trucks loading" half of the sign.
+  - About 60% of free right-kerb slots on one-way avenues and major streets hold a step van (48%), box truck (40%) or the odd cab (12%) through the business day.
+  - `ParkedCar.loading = true` is the hook for rear doors open and a hand truck.
+  - Left kerbs stay clear because they are the siren gutter.
+  - The delivery driver's schedule adds Madison Square (the toy and wholesale blocks) 06:00–18:30.
+- **Siren fixes found on the way:**
+  - Responder starts and arrival lanes no longer skip a street just because a truck is loading on it. `occupied(..., parkedOnly)` ignores loading slots; before, every avenue near a scene was ruled out and units started on the wrong side of the grid.
+  - A siren unit in the gutter turning toward its own side (a right turn from a right gutter) no longer waits for the car at the line beside it.
+  - Leashed dogs keep up with an owner hurrying over a crossing (hard 2.4 m leash).
+- **Vehicle budget, sim cost** (headless, update ms mean / p95):
+
+  | vehicles / peds | mean | p95 |
+  |---|---|---|
+  | 90 / 240 | 0.30 | 0.43 |
+  | 150 / 500 | 0.75 | 0.93 |
+  | 200 / 500 | 0.88 | 1.19 |
+  | 250 / 500 | 0.94 | 1.24 |
+
+  Traffic is about 1.4 µs per vehicle, so the sim can afford 250. The proposal to engine and perf is Low 90 → 110 and High 150 → 220, pending perf's render cost. `src/main.ts` is engine's file.
+- **Board camera** (15:00, seed 1974, in the view cone):
+
+  | budget | in view | on Fifth |
+  |---|---|---|
+  | 150 | 42–51 | 4–10 |
+  | 220 | 58–77 | 7–19 |
+
+  Plus 6 trucks loading at the kerbs.
+- Seeds 1974 and 7 PASS. All four response runs arrive in 14–31 s.
+
+**vs GTA V / VI / RDR2:** GTA V's Los Santos daytime traffic is dense on boulevards and thin on side streets, which is the same split as here, and its delivery vans double-park with hazards on. GTA VI's trailers show Vice City avenues gridlocked. This pass gets the shape right (full avenues, trucks at the kerb, emptier side streets). Matching the 1974 reference also needs the higher budget, which is a render-cost call.
