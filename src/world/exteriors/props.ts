@@ -286,19 +286,24 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   // a landing at y = −2.66 from there to the closed end z = −2.3; tiled side and end walls down to the landing.
   // Under the ground plane, so nothing shows until the cut lands.
   const hw = W / 2, R = STAIR.rise, T = STAIR.tread, N = STAIR.risers, yB = -R * N, zL = z1 - (N - 1) * T;
+  // well surfaces use the 'well' material: paint × grime, plus an after-dusk warm glow by distance to the nearest
+  // caged bulb (uv.x, metres): the bulbs' light baked in, no real lights (engine 7b)
+  const bulbs: [number, number, number][] = [[-hw + 0.02, -0.25, (z1 + zL) / 2], [-hw + 0.02, yB + 2.0, (zL + z0) / 2]];
+  k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), 0];
   k.col = [0.36, 0.35, 0.33]; k.grime = 0.6;
   for (let i = 0; i < N; i++) {
     const zf = z1 - i * T, yt = -R * (i + 1); // riser i drops from −R·i to −R·(i+1) at zf; its tread runs back to zf − T
-    k.poly('paint', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
     const zb = i === N - 1 ? z0 : zf - T;
-    k.poly('paint', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
-    if (lod === 0) { k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; } // steel nosing
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
+    if (lod === 0) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // steel nosing
   }
   // side and end walls: cream tile, dirtier toward the bottom
   k.col = [0.72, 0.7, 0.62];
-  k.poly('paint', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
-  k.poly('paint', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
-  k.poly('paint', [[-hw, yB, z0], [hw, yB, z0], [hw, 0, z0], [-hw, 0, z0]], [0, 0, 1], [0.35, 0.35, 0.7, 0.7]);
+  k.poly('well', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  k.poly('well', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  k.poly('well', [[-hw, yB, z0], [hw, yB, z0], [hw, 0, z0], [-hw, 0, z0]], [0, 0, 1], [0.35, 0.35, 0.7, 0.7]);
+  k.uvMap = null;
   if (lod < 2) { k.col = [0.22, 0.2, 0.17]; for (const sx of [-1, 1]) k.bar('paint', [sx * (hw - 0.05), 0.85 - 0.0, z1 + 0.1], [sx * (hw - 0.05), yB + 0.9, zL - 0.05], 0.045); } // handrails
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
   // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day

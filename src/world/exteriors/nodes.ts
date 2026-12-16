@@ -297,6 +297,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     sp.colorNode = vec3(1.0, 0.62, 0.3).mul(smoothstep(0.75, 0.0, q)).mul(vc.r).mul(ctx.lightsOn.mul(0.09));
     return sp;
   }
+  if (def.kind === 'well') {
+    // the stair well: vertex colour = paint × grime; after dusk a warm bulb glow falling off over ~2.5 m from the
+    // nearest caged bulb (uv.x = distance in metres), plus a faint glow by day (the well is out of the sky)
+    const wm = new THREE.MeshStandardNodeMaterial({ side });
+    const glow: N = smoothstep(2.6, 0.15, uv().x);
+    wm.colorNode = vc; wm.roughnessNode = float(def.roughness ?? 0.6); wm.metalnessNode = float(0);
+    wm.emissiveNode = vc.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(vc.mul(ctx.lampE));
+    return wm;
+  }
   if (def.kind === 'neon' && maps) {
     // window neon: additive glass tubes; the alpha is the tube (and its halo), the vertex colour the gas. Faint by day
     // (unlit tube glass and a weak glow against the daylight), full at night with the street lights wave
