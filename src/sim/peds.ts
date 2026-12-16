@@ -657,6 +657,45 @@ function trafficClearMidblock(S: SimCore, road: number, x: number, z: number): b
   return true;
 }
 
+/** Nobody steps out in front of a car inside its stopping distance (reaction 0.75 s, 7 m/s² braking, 3 m to spare):
+ *  the chase's gap check, which accepts a near-miss where the everyday one (trafficClearMidblock) waits for an empty street. */
+function noCarWithinStopping(S: SimCore, road: number, x: number, z: number, needT = 0): boolean {
+  for (const l of S.net.roadLanes[road]) for (const v of S.occ[l]) {
+    const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = (x - v.x) * fx + (z - v.z) * fz, side = Math.abs((x - v.x) * -fz + (z - v.z) * fx);
+    if (side > 14 || ahead < -3) continue; // (behind it, or on another street)
+    if (ahead < v.v * 0.75 + (v.v * v.v) / 14 + 3) return false;
+    if (needT > 0 && v.v > 0.5 && ahead / v.v < needT) return false; // (here before I'd be over)
+  }
+  return true;
+}
+/** Following someone who is across the street: over mid-block instead of round by the corner. A cop chasing does it
+ *  whenever the target is over there (a gap in the traffic, near-misses accepted); an escort only when they'd otherwise
+ *  fall more than ~8 m behind, and only into an empty street: otherwise they wait for the Walk, as a 1974 New Yorker
+ *  with a stranger in tow would. Never into a car's stopping distance. */
+function followAcross(S: SimCore, p: Ped): boolean {
+  const net = S.net, g = net.g, E = g.walkEdges[p.edge], G = p.goal!;
+  if ((p.state !== 'walk' && p.state !== 'hold') || E.kind !== WalkKind.Sidewalk || E.opposite < 0) return false;
+  const len = net.walkLen[p.edge]; if (p.s < 3 || p.s > len - 3) return false; // (at the corner: the crosswalk's right there)
+  const t = goalTarget(S, p); if (!t) return false;
+  const O = g.walkEdges[E.opposite], prT = projectOnPoly(O.pts, t.x, t.z), prMe = projectOnPoly(E.pts, t.x, t.z), prF0 = projectOnPoly(O.pts, p.x, p.z);
+  // (they've stepped off my sidewalk into the street between, or are on the far one; not at the block's end, where
+  //  they're on the crosswalk and I take it too)
+  if (prMe.d < 2.5 || prT.d > prF0.d - 1 || prMe.s < 4 || prMe.s > len - 4) return false;
+  // (an escort: only when waiting for the Walk would leave them more than ~8 m behind, i.e. the way round by the corner
+  //  is 8 m longer than straight over: 4 m or more from the corner; nearer it, the crosswalk)
+  const chase = !!G.urgent;
+  if (!chase && Math.min(p.s, len - p.s) < 4) return false;
+  const road = E.owner;
+  if (!noCarWithinStopping(S, road, p.x, p.z, chase ? 0 : g.roads[road].width / 1.6 + 1.5)) return false; // (an escort: a real gap, nothing arriving before they'd be over and a moment more)
+  const lenO = net.walkLen[E.opposite], prF = prF0;
+  if (prF.d > g.roads[road].width + 2 * (g.roads[road].sidewalk * 0.42 + 0.5) + 1.5) return false; // (a sidewalk that isn't just across)
+  const ts = Math.max(2, Math.min(lenO - 2, prF.s + Math.max(-6, Math.min(6, prT.s - prF.s)))); // (on a slant toward them, as people cut over)
+  sampleAt(O.pts, net.walkCum[E.opposite], ts, tmp);
+  p.toEdge = E.opposite; p.toS = ts; p.jaywalking = true; p.onRoad = true; p.path = []; G.replanT = 0; // (look again the moment they're over)
+  goFree(p, tmp[0], tmp[1], 'attach'); S.stats.jaywalks++;
+  S.emit('jaywalk', { id: p.id, x: p.x, z: p.z, midblock: true, follow: true });
+  return true;
+}
 function copNear(S: SimCore, x: number, z: number): boolean {
   let near = false;
   S.pGrid.query(x, z, 30, (i) => { if (S.peds[i].cop) near = true; });
@@ -1028,7 +1067,7 @@ function stepHold(S: SimCore, p: Ped, every: number) {
   const net = S.net, g = net.g, dt = DTS[every];
   p.v = 0;
   if (p.goal?.kind === 'escort' || p.goal?.kind === 'follow') { const sp = goalSpeed(S, p); if (sp > 0.05 && p.path.length) { const E = g.walkEdges[p.edge]; enterEdge(S, p, p.path.shift()!, p.dir > 0 ? E.b : E.a); p.state = 'walk'; } }
-  if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (replanHere(S, p) === true && goalSpeed(S, p) > 0.05) { p.state = 'walk'; } } // (same block: walk back along it to them; the path is empty then)
+  if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (followAcross(S, p)) return; if (replanHere(S, p) === true && goalSpeed(S, p) > 0.05) { p.state = 'walk'; } } // (same block: walk back along it to them; the path is empty then)
 }
 
 /** standing about (a stall, a loiter spot, a cab hail, a bus stop...) till the timer runs out */
@@ -1402,7 +1441,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   if (flee) { p.timer -= dt; if (p.timer <= 0) { p.state = 'walk'; } }
   // following someone: look again every couple of seconds, walking too, not only at the next corner (a companion handed
   // on facing away, before the player was there to aim at, walked the whole 285 m block away from them)
-  else if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (goalTarget(S, p)) replanHere(S, p); }
+  else if (p.goal?.kind === 'follow' && (p.goal.replanT = (p.goal.replanT ?? 0) - dt) <= 0) { p.goal.replanT = 2; if (goalTarget(S, p)) { if (followAcross(S, p)) return; replanHere(S, p); } }
   let want = flee ? p.fleeSpeed : p.speed * (p.onRoad ? 1.15 : 1);
   if (p.goal && !flee) want = +goalSpeed(S, p); // (+: a number for sure, so the loop below keeps speed unboxed)
   // local frame
@@ -1451,7 +1490,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   speed = CW[6]; goalR = CW[7]; myRight = CW[8];
   // a knot of walkers stalled on each other (two-way traffic in a narrow throat): after a few seconds people squeeze
   // past ("excuse me"): the body push keeps them apart while they edge through, so the corner always clears
-  { const jt = p.jamT; p.jamT = speed < 0.3 ? Math.min(jt + dt, 8) : Math.max(0, jt - dt * 2); if (jt > 6 && !p.mates && p.mate === undefined && !nose) speed = Math.max(speed, 0.3); }
+  { const jt = p.jamT; p.jamT = speed < 0.3 ? Math.min(jt + dt, 8) : Math.max(0, jt - dt * 2); if (jt > 6 && !p.mates && p.mate === undefined && !nose && want > 0.05) speed = Math.max(speed, 0.3); } // (not someone standing still on purpose: a companion waiting beside the player crept off and was turned back each re-plan)
   for (let i_a = 0, a_a = S.actors, a = a_a[0]; i_a < a_a.length; a = a_a[++i_a]) {
     // people make way: further ahead for someone running at them (crowds part for a sprinting player)
     const rx = a.x - p.x, rz = a.z - p.z, ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx;
@@ -1628,12 +1667,18 @@ function replanHere(S: SimCore, p: Ped): boolean | void {
   if (G.kind === 'follow') { const t = goalTarget(S, p); if (t) { tx = t.x; tz = t.z; } }
   if (G.kind === 'goto' && G.edge === p.edge && G.s !== undefined) { p.dir = G.s >= p.s ? 1 : -1; p.path = []; return; }
   const pr = projectOnPoly(E.pts, tx, tz);
-  if (G.kind !== 'goto' && pr.d < 8) { p.dir = pr.s >= p.s ? 1 : -1; p.path = []; return true; } // same block: just walk to them
+  if (G.kind === 'follow') G.abreastE = -1;
+  // same block: just walk to them (they're beside this sidewalk, not past its corner: there the projection clamps to
+  // the end, and walking to the node and back every re-plan was a shuffle at the corner)
+  if (G.kind !== 'goto' && pr.d < 8 && pr.s > 0.3 && pr.s < net.walkLen[p.edge] - 0.3) {
+    if (G.kind === 'follow') { G.abreastE = p.edge; G.abreastS = pr.s; G.replanT = Math.min(G.replanT ?? 0.5, 0.5); if (Math.abs(pr.s - p.s) < 0.6) { p.path = []; return true; } } // (abreast already: keep facing as I was, no turn on the spot)
+    p.dir = pr.s >= p.s ? 1 : -1; p.path = []; return true;
+  }
   const len = net.walkLen[p.edge], tn = nearestNode(S, tx, tz);
   const pa = walkPath(S, E.a, tn), pb = walkPath(S, E.b, tn);
   const cost = (path: number[]) => path.reduce((a, e) => a + net.walkLen[e], 0);
   const la = p.s + cost(pa), lb = len - p.s + cost(pb);
-  p.dir = la < lb ? -1 : 1;
+  p.dir = G.kind === 'follow' && Math.abs(la - lb) < 4 ? p.dir : la < lb ? -1 : 1; // (following: no about-turn for a couple of metres' difference; at a corner the two ways round cost nearly the same and the choice flipped each re-plan)
   replan(S, p, p.dir > 0 ? E.b : E.a);
 }
 function replan(S: SimCore, p: Ped, node: number) {
@@ -1657,8 +1702,8 @@ function replan(S: SimCore, p: Ped, node: number) {
     }
   }
   if (G.kind === 'follow') { // onto the sidewalk they stand on, not just its nearest corner (15 m along the next block, "arrived" at the corner and held)
-    let be = -1, bd = 25, bs = 0;
-    for (const e of S.net.sidewalksNear(tx, tz, 25, new Set())) { if (S.net.g.walkEdges[e].kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(S.net.g.walkEdges[e].pts, tx, tz); if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } }
+    let be = -1, bd = 3, bs = 0; // (standing on it: within 3 m; across the street or out in the road, the corner node nearest them instead)
+    for (const e of S.net.sidewalksNear(tx, tz, 6, new Set())) { if (S.net.g.walkEdges[e].kind !== WalkKind.Sidewalk || e === p.edge) continue; const pr = projectOnPoly(S.net.g.walkEdges[e].pts, tx, tz); if (pr.d > 1.5 && (pr.s < 0.3 || pr.s > S.net.walkLen[e] - 0.3)) continue; if (pr.d < bd) { bd = pr.d; be = e; bs = pr.s; } } // (past a sidewalk's end, on a crosswalk or in the road: not on that sidewalk; the corner node then)
     if (be >= 0) {
       const E = S.net.g.walkEdges[be];
       if (node === E.a || node === E.b) { p.path = [be]; return; }
@@ -1689,6 +1734,7 @@ function goalSpeed(S: SimCore, p: Ped): number {
   const t = goalTarget(S, p);
   if (!t) return base;
   const d = hyp(t.x - p.x, t.z - p.z), wait = G.waitRadius ?? 8, max = G.maxSpeed ?? 2.2;
+  if (G.kind === 'follow' && G.abreastE === p.edge && (G.abreastS! - p.s) * p.dir < 0.4) return 0; // (abreast of them on my block: stop, not on past and back: a target across the kerb can be further than 2.5 m and never reached)
   if (G.kind === 'follow') return d < 2.5 ? 0 : Math.min(max, d > 8 ? max : Math.max(hyp(t.vx, t.vz) + 0.3, (d - 2.5) * 0.45)); // ease in to ~2.5 m
   if (d > wait) return 0;
   const wp = G.waypoints?.[G.segment ?? 0];

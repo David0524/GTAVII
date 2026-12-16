@@ -2045,3 +2045,55 @@ Oversight asked why 2–7 "walking through" pairs show up at all (target 0–1).
 - Seeds 1974, 7 and 23 all PASS; walking-through is 0 on all three. Det hash (seed 7, 17:00) 23b22d4b, unchanged: no followers in that run.
 
 **vs GTA V / VI / RDR2:** GTA V's mission companions (Lamar, Franklin on foot) re-path constantly toward the player and teleport when they fall too far behind; RDR2's companions re-path and catch up at a jog, never teleporting. Ours now re-path every 2 s and catch up at up to 2.4 m/s, ending beside the player, which is RDR2's behaviour without the teleport. A catch-up jog animation for the 2.4 m/s pace is for characters.
+
+## Escort and foot-pursuit regression: no corner jitter from the 2 s re-plan
+
+Oversight asked whether af371c54's 2 s follow re-plan makes companions and foot cops jitter or oscillate at corners. The new probe `tools/sim/followProbe.ts` records a real walker's 150 s route (corners, crossings, waits at the kerb), replays it as the player, and runs a companion (`follow`) and a foot cop (`pursue`) behind it on seeds 1974, 7 and 23. It reports:
+- max lateral wobble: deviation from the 1 s chord while moving;
+- about-turns: heading flips over 120° within a second while moving;
+- the gap to the player.
+
+The first pass found four real oscillations. All are fixed:
+- **Past the corner** (the player just round it, or on the crosswalk): the "same block, walk straight to them" rule fired because the projection clamped to the edge's end. The follower walked to the node and back every re-plan. Same block now needs the target to project inside the edge.
+- **Onto the target's sidewalk**: a sidewalk only counts as theirs if they stand within 3 m of it, and never the follower's own edge. Otherwise the route goes to the corner node nearest them. With the player across the street or out in the road, it had chosen the follower's own sidewalk and bounced along it.
+- **Abreast but out of reach**: a target across the kerb can be more than 2.5 m away while level with the follower, so the follower crept past and was turned back (a ±0.5 m shuffle every 2 s). On the same block it now stops abreast of the target's point, refreshed every 0.5 s.
+- **Standing still on purpose**: the jam unstick (under 0.3 m/s for 6 s, push to 0.3) made a companion waiting beside the player creep off, and the next re-plan turned it back. Now it applies only to someone who wants to move.
+- Also: no about-turn when the two ways round differ by less than 4 m.
+
+| seed | player's own about-turns | escort wobble / about-turns / mean gap | foot pursuit wobble / about-turns / mean gap | before af371c54 (mean gap escort / pursuit) |
+|---|---|---|---|---|
+| 1974 | 2 | 0.79 m / 3 / 2.8 m | 1.32 m / 4 / 3.1 m | 117 m / 114 m (lost the player) |
+| 7 | 3 | 0.63 m / 10 / 3.8 m | 0.73 m / 8 / 4.1 m | 41 m / 24 m |
+| 23 | 2 | 0.97 m / 6 / 5.1 m | 1.13 m / 4 / 3.9 m | 18 m / 12 m |
+
+- **Max lateral wobble is 1.32 m**: a foot cop rounding a corner at 2.4 m/s, which is the turn's own geometry against a 1 s chord. Before the change it was 0.24–1.48 m.
+- The remaining about-turns are each explained: meeting the player head-on and turning to fall in behind; stepping back 2 m from the corner square to take the crosswalk; starting across after waiting for Walk while the player jaywalked.
+- Before af371c54, followers had fewer about-turns only because they walked away and lost the player.
+- Seeds 1974, 7 and 23 PASS (hand-off: 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
+
+**vs GTA V / VI / RDR2:** GTA V's escorts hug the player with frequent stop-start micro-corrections and teleport when out of sight; RDR2's companions turn smoothly and stop abreast of where you stand. Ours now catch up and stop abreast, with no shuffle at corners. Still missing: an escort that jaywalks with the player when the player jaywalks (it waits for the Walk sign).
+
+## Followers cross mid-block: foot cops with the target, escorts when there's a gap
+
+Oversight's rule:
+- A foot cop crosses mid-block whenever the target does, after a traffic-gap check, accepting near-misses.
+- An escort crosses only when waiting for Walk would leave them more than ~8 m behind, and only with a real gap. Otherwise they wait for Walk.
+- Nobody steps into a car's stopping distance.
+
+- `followAcross` runs at each follow re-plan, walking or holding. It triggers when the target has stepped off the follower's sidewalk into the street between, or is on the far one, and only 4 m or more from the block's end; nearer the corner they take the crosswalk. The follower then crosses on a slant toward the target, landing on the opposite sidewalk, and re-plans the moment it's over.
+- **Never into stopping distance** (`noCarWithinStopping`): every car on the street that is approaching or alongside must be farther than v·0.75 s + v²/(2·7 m/s²) + 3 m. While on the road the follower also stops for any car in its way (the jaywalkers' check).
+- **Foot cop**: the stopping-distance check only, so near-misses are possible.
+- **Escort**: also needs nothing to arrive before they'd be over plus 1.5 s (road width / 1.6 m/s + 1.5 s, about 8 s on a 10 m street). The "more than 8 m behind" condition is applied as a prediction: mid-block, at 4 m or more from the corner, the way round is at least 8 m longer than straight over.
+- `followProbe` has a scripted track (`TRACK=mid`): 12 m along a sidewalk, straight over mid-block, 40 m on along the far side. It also counts the follower's mid-block crossings and near-miss frames (the follower in the road within 2.2 m of a car doing over 1 m/s).
+
+| seed (TRACK=mid) | escort: crossed / mean gap / max gap | foot cop: crossed / mean gap / max gap | near-miss frames |
+|---|---|---|---|
+| 1974 | no gap in traffic → waited for Walk / 32.7 m / 49.6 m | 1 / 2.9 m / 4.8 m | 0 |
+| 7 | 1 / 2.4 m / 4.3 m | 1 / 3.0 m / 4.3 m | 0 |
+| 23 | no gap in traffic → waited for Walk / 33.7 m / 51.7 m | 1 / 3.0 m / 4.3 m | 0 |
+
+- Before this change the foot cop went round by the corner every time: mean gap 6–18 m, max up to 40 m.
+- On the recorded routes (crosswalks only) nothing changed: the same table as the regression above, with 0 mid-block crossings, since the walkers used crosswalks.
+- Seeds 1974, 7 and 23 PASS (hand-off 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
+
+**vs GTA V / VI / RDR2:** GTA V's foot cops run straight at you across traffic and get clipped by cars; RDR2's lawmen cut across streets mid-block when chasing and stop for wagons. Ours cross with the target but never step inside a car's stopping distance, so a chase across 23rd Street looks bold without anyone throwing themselves under a cab. Escorts waiting for the Walk sign in heavy traffic is a 1974 touch neither game has.
