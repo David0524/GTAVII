@@ -119,6 +119,13 @@ export class Network {
     return this.timeToGreen(j, ph, t) >= crossTime + 2;
   }
 
+  /** Seconds since this arm's crossing went red for traffic (its walk began), at clock.t; 0 if not red now. */
+  walkElapsed(j: number, arm: number, clock: { t: number }): number {
+    const J = this.g.junctions[j], ph = J.arms[arm].phase; if (ph < 0) return 0;
+    const t = clock.t; if (this.phaseState(j, ph, t) !== Sig.Red) return 0;
+    const p = J.phases[ph];
+    return J.cycle - p.green - p.yellow - this.timeToGreen(j, ph, t);
+  }
   roadName(r: number) { return this.g.names[this.g.roads[r].name]; }
   isAvenue(r: number) { return (this.g.roads[r].flags & RoadFlag.Avenue) !== 0; }
 }
@@ -130,6 +137,8 @@ export function cellsAround(m: Map<number, number[]>, x: number, z: number, r: n
 }
 
 /** (x, z, r) for AgentGrid.cellsNearQ */
+/** walking speed the pedestrian signals are timed for (m/s; the Walk sign shows while there's time to cross at it) */
+export const PED_SPEED = 1.3;
 /** scratch for walkAllowedQ: [crossing time] */
 export const NQ = new Float64Array(1);
 export const GQ = new Float64Array(3);
