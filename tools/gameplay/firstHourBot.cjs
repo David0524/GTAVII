@@ -404,7 +404,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     diag.push(row); try { fs.appendFileSync(diagFile, JSON.stringify(row) + '\n'); } catch {}
   };
   try { fs.writeFileSync(diagFile, ''); } catch {}
-  const diagTimer = setInterval(() => { void sampleDiag(); }, 60000);
+  const diagTimer = setInterval(() => { void sampleDiag(); }, Number(process.env.BOT_DIAG_S ?? 60) * 1000);
   try {
   await p.goto(`${BASE}${QS()}`, { timeout: 180000 });
   const titled = await p.waitForFunction(() => window.__T74 && window.__T74.screen === 'title', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
