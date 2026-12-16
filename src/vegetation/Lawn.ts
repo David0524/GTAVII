@@ -103,7 +103,7 @@ export class Lawns {
     // ---- tufts (High/Ultra)
     const R = TUFT_RADIUS[this.quality];
     if (R > 0 && tex.tuft) {
-      const W = 0.42, H = 0.32;
+      const W = 0.4, H = 0.22; // a mown, scruffy city lawn, not a meadow
       const a = new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0), b = a.clone().rotateY(Math.PI / 2);
       const tuft = new THREE.BufferGeometry();
       const merged = [a, b].map((x) => x.toNonIndexed());
@@ -141,7 +141,7 @@ export class Lawns {
     let n = 0; const up = new THREE.Vector3(0, 1, 0);
     const x0 = Math.floor((cam.x - R) / S), x1 = Math.ceil((cam.x + R) / S), z0 = Math.floor((cam.z - R) / S), z1 = Math.ceil((cam.z + R) / S);
     for (let i = x0; i <= x1 && n < tile.count; i++) for (let j = z0; j <= z1 && n < tile.count; j++) {
-      const h = hash1(i, j); if (h < 0.25) continue; // gaps
+      const h = hash1(i, j); if (h < 0.35) continue; // gaps
       const x = (i + hash1(j, i)) * S, z = (j + hash1(i * 3, j * 7)) * S;
       if (Math.hypot(x - cam.x, z - cam.z) > R || !this.lawnAt(x, z)) continue;
       const sc = 0.6 + h * 0.7;
