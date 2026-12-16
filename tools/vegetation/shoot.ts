@@ -17,7 +17,8 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 // reuse a dev server already on the port, else start one
 const up = await fetch(`http://localhost:${port}/${page0}`).then((r) => r.ok).catch(() => false);
 const server = up ? null : spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
-if (server) await new Promise<void>((res, rej) => { const t = setTimeout(() => rej(new Error('vite timeout')), 60000); server.stdout!.on('data', (d) => { if (String(d).includes('Local')) { clearTimeout(t); res(); } }); });
+if (server) { server.stdout!.resume(); server.stderr!.resume(); } // drain pipes; readiness is polled over HTTP below
+for (let i = 0; server && i < 120; i++) { if (await fetch(`http://localhost:${port}/${page0}`).then((r) => r.ok).catch(() => false)) break; await new Promise((r) => setTimeout(r, 500)); }
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   for (const s of shots) {
@@ -25,10 +26,24 @@ try {
     const page = await browser.newPage({ viewport: { width: W, height: Hh }, deviceScaleFactor: 1 });
     const logs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); }); page.on('pageerror', (e) => logs.push(String(e)));
     const t0 = Date.now();
-    await page.goto(`http://localhost:${port}/${page0}?webgl=1&nohud=1&${q}`, { timeout: 180000 });
-    await page.waitForFunction(() => (window as any).__veg?.ready, null, { timeout: 300000, polling: 500 });
+    const game = page0 === 'index.html';
+    await page.goto(game ? `http://localhost:${port}/?webgl=1&fresh=1&title=0&hud=0&minimap=0&camrel=1&timescale=0&${q}` : `http://localhost:${port}/${page0}?webgl=1&nohud=1&${q}`, { timeout: 180000 });
+    if (game) {
+      page.setDefaultTimeout(600000);
+      await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300000, polling: 1000 });
+      await page.evaluate(() => (window as any).__T74.whenIdle());
+      // trees: wait until the vegetation field has built its buckets (or give up: blob fallback)
+      await page.waitForFunction(() => { let f: any = null; (window as any).__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; }); return !f || f.stats.draws > 0; }, null, { timeout: 120000, polling: 1000 }).catch(() => undefined);
+      await page.evaluate(() => (window as any).__T74.frames.reset());
+    } else await page.waitForFunction(() => (window as any).__veg?.ready, null, { timeout: 300000, polling: 500 });
     await page.waitForTimeout(wait);
-    const stats = await page.evaluate(() => (window as any).__veg.stats);
+    const stats = await page.evaluate(() => {
+      const w = window as any;
+      if (!w.__T74) return w.__veg.stats;
+      let f: any = null; w.__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; });
+      const i = w.__T74.renderer.info.render, s = w.__T74.frames.summary();
+      return { veg: f?.stats ?? 'blob fallback', drawCalls: i.drawCalls, triangles: i.triangles, avgMs: +s.avg.toFixed(1), heapMB: Math.round(((performance as any).memory?.usedJSHeapSize ?? 0) / 1048576) };
+    });
     await page.screenshot({ path: path.join(outDir, `${name}.jpg`), type: 'jpeg', quality: 88 });
     console.log(name, `${((Date.now() - t0) / 1000).toFixed(0)}s`, JSON.stringify(stats));
     if (logs.length) console.log('  console:', logs.slice(0, 5).join(' | ').slice(0, 600));

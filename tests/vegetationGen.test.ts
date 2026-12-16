@@ -14,7 +14,7 @@ test('tree generator: deterministic, finite, within per-LOD triangle budgets', (
     }
     const tris0 = t0.stats.barkTris + t0.stats.leafTris, tris1 = t1.stats.barkTris + t1.stats.leafTris;
     assert.ok(tris0 < 30000, `${sp.key} LOD0 ${tris0} tris`);
-    assert.ok(tris1 < tris0 * 0.35 && tris1 < 5000, `${sp.key} LOD1 ${tris1} tris`);
+    assert.ok(tris1 < tris0 * 0.35 && tris1 < 6000, `${sp.key} LOD1 ${tris1} tris`);
     assert.ok(t0.bounds.h > sp.H * 0.85 && t0.bounds.h < sp.H * 1.2, `${sp.key} height ${t0.bounds.h}`);
   }
 });

@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  positionLocal, attribute, uniform, vec3, vec4, float, sin, instanceIndex, hash, texture, uv, mix, dot, max, pow, normalize,
+  positionLocal, attribute, uniform, vec3, vec4, float, sin, texture, uv, mix, dot, max, pow, normalize,
   cameraPosition, positionWorld, smoothstep, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
@@ -54,6 +54,11 @@ export class TreeKit {
   constructor(readonly quality: QualityName) { this.perSpecies = quality === 'low' ? 2 : quality === 'medium' ? 3 : 4; }
 
   async load(base: string, loadTex: (path: string) => Promise<THREE.Texture>) {
+    await this.loadSkeletons(base);
+    await this.loadTextures(loadTex);
+  }
+
+  async loadSkeletons(base: string) {
     const [meta, bin] = await Promise.all([
       fetch(`${base}vegetation/skeletons.json`).then((r) => r.json()),
       fetch(`${base}vegetation/skeletons.bin`).then((r) => r.arrayBuffer()),
@@ -64,6 +69,9 @@ export class TreeKit {
       const k = seen.get(v.kind) ?? 0; if (k >= this.perSpecies) continue; seen.set(v.kind, k + 1);
       this.variants.push({ kind: v.kind, seed: v.seed, nodes: unpackSkeleton(all.subarray(v.offset, v.offset + v.nodes * 5)) });
     }
+  }
+
+  async loadTextures(loadTex: (path: string) => Promise<THREE.Texture>) {
     await Promise.all(SPECIES.flatMap((sp) => (['leaf', 'bark'] as const).flatMap((part) => (['albedo', 'normal'] as const).map(async (map) => {
       const key = `${part}_${sp.key}_${map}`;
         const t = await loadTex(`vegetation/tex/${key}`);
@@ -95,7 +103,9 @@ export class TreeKit {
 
   private makeMaterials(sp: Species) {
     const U = vegUniforms;
-    const ph = hash(instanceIndex.add(sp.kind * 977)).mul(6.283);
+    // per-tree phase and tint come from the instanced iVar attribute (stable across re-sorts; instanceIndex is not)
+    const iVar = attribute('iVar', 'vec2');
+    const ph = iVar.x;
     const wa = attribute('windA', 'vec4'), wb = attribute('windB', 'vec4');
     const p = positionLocal;
     const H = float(sp.H);
@@ -117,7 +127,7 @@ export class TreeKit {
       }
       return p.add(off as ReturnType<typeof vec3>);
     };
-    const tint = hash(instanceIndex.add(sp.kind * 31 + 5));
+    const tint = iVar.y;
 
     // ---- bark
     const bark = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0 });
@@ -170,6 +180,30 @@ export class TreeKit {
     if (dbg === 'noemit') leaf.emissiveNode = null;
     void vec4;
     return { bark, leaf };
+  }
+
+  /** Unlit bake materials for impostors: albedo (with crown occlusion, no wind, no instance hue) and tree-space normals. */
+  private bakeMats = new Map<number, ReturnType<TreeKit['makeBakeMaterials']>>();
+  bakeMaterials(kind: number) {
+    let m = this.bakeMats.get(kind); if (!m) { m = this.makeBakeMaterials(kind); this.bakeMats.set(kind, m); }
+    return m;
+  }
+  private makeBakeMaterials(kind: number) {
+    const sp = SPECIES[kind], p = positionLocal;
+    const lA = this.tex.get(`leaf_${sp.key}_albedo`)!, bA = this.tex.get(`bark_${sp.key}_albedo`)!;
+    const tx = texture(lA, uv());
+    const rel = vec2(length(vec2(p.x, p.z)).div(sp.crownWidth * sp.H), p.y.sub(sp.H * 0.62).div(sp.H * 0.4));
+    const ao = mix(0.42, 1.0, smoothstep(0.15, 1.05, length(rel))).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
+    const mk = (color: THREE.Node, leaf: boolean) => {
+      const m = new THREE.MeshBasicNodeMaterial({ side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0 });
+      m.colorNode = color as never; if (leaf) m.opacityNode = tx.a;
+      return m;
+    };
+    const enc = normalLocal.mul(0.5).add(0.5);
+    return {
+      leafAlbedo: mk(tx.rgb.mul(ao), true), leafNormal: mk(enc, true),
+      barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
+    };
   }
 
   /** GPU bytes of the geometry built so far (positions, normals, uvs, wind, index) */

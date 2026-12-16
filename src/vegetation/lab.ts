@@ -58,6 +58,15 @@ else for (let x = -60; x <= 60; x += 11) for (let z = -60; z <= 60; z += 11) { c
 const field = new TreeField({ name: quality }, trees);
 await field.load(import.meta.env.BASE_URL, renderer);
 scene.add(field.root);
+if (P.get('vegdbg')?.startsWith('atlas') && field.impostors) {
+  // debug: show the impostor atlas full-screen (2D overlay camera)
+  const a = field.impostors.atlases.albedo!;
+  const ov = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: a, transparent: true }));
+  const os = new THREE.Scene(); os.background = new THREE.Color(0xff00ff); os.add(ov);
+  const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  renderer.setAnimationLoop(() => { renderer.render(os, oc); (window as unknown as { __veg: { ready: boolean } }).__veg = { ready: true } as never; });
+  await new Promise(() => undefined);
+}
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 5000);
 const H = Math.max(...kinds.map((k) => SPECIES[k].H)), spread = mode === 'single' ? (kinds.length - 1) * 22 : 0;
