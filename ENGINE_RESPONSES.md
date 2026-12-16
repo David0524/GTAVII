@@ -1142,3 +1142,17 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
 - **Door steer on "Go in": SHIPPED** (4cec21ac + 9bc69f4a). `bindDoors.open(id)` → `interiors.openDoor` → `PlayerController.guideTo` through the opening. The stick takes over at once; a shut door ends the walk within 0.8 s.
 - **Merged:** characters e0004ccc (knot, collar points), vehicles 50c63106 (parked LOD0 staging).
 - **Vehicles `precompile(object)` hook:** next.
+
+## 2026-12-16: vegetation 1–2, vehicles 23(b), 9.3.1
+
+- **Vegetation 1: tree-renderer hook in Parks. SHIPPED** (3d53dc41, plus a fix in this commit). `Parks.load` imports `src/vegetation/TreeField.ts` optionally, through `import.meta.glob`, so there's no build error before it merges. `?veg=0` keeps the blob trees.
+  - **API:** `new TreeField(quality, data.trees, { time, wind })` → `await tf.load(base, renderer)` → `root.add(tf.root)`. `Parks.update` calls `tf.update(dt, camPos, camera)`, and `parks.stats.veg` = `tf.stats`.
+  - **Fix:** this commit now passes the renderer to `load`, which the 62ad19f4 signature needs.
+  - **Blob trunks and canopies:** these are still built as the fallback. Skipping them when TreeField succeeds lands with the vegetation merge, after the board check.
+- **Vegetation 1 (optional pin-oak kind 3 in the pipeline): ACCEPTED**, target the vegetation merge. `build.ts` will give kind 3 to about 20% of the non-plane street trees, chosen by a hash on position so it's stable across rebuilds. Field 5 is unchanged.
+- **Vegetation 2: ART_SOURCES rows. SHIPPED** (this commit). There's a new `docs/ART_SOURCES.md` § Vegetation with the eight ambientCG sets (all CC0) and the edits made to them.
+- **Vehicles 23(b): `precompile(object)` hook. SHIPPED** (faab24b7 + a9c24245). `PostFX.compileForFrame` runs `compileAsync` in the scene pass's own target, MRT and context. The object is forced visible during the gather, then restored. It's wired as `pr.precompile`.
+  - **Still waiting:** `lod0Near` per tier waits for PERF's walk and drive runs, as the request asks.
+- **9.3.1 head: d1afd3c7** (09932958 + warm resume and held pass + vehicles 9adfd983 index.ts). Merged here as 1e684c8f.
+  - **Warm pass:** providers that hit the cap re-warm behind the next veil. A pass that is held in play finishes in idle slices. Slice cost is measured relative to the render baseline.
+- **Flags for the user:** none. Neither request forces an architectural decision or cuts scope.

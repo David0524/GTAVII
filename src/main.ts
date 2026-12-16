@@ -194,7 +194,7 @@ async function main() {
   });
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);
-  await parks.load(base + 'parks.json').catch((e) => console.warn('parks', e));
+  await parks.load(base + 'parks.json', renderer).catch((e) => console.warn('parks', e));
   scene.add(parks.root);
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
