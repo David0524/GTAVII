@@ -19,7 +19,7 @@ const up = await fetch(`http://localhost:${port}/${page0}`).then((r) => r.ok).ca
 const server = up ? null : spawn('npx', ['vite', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
 if (server) { server.stdout!.resume(); server.stderr!.resume(); } // drain pipes; readiness is polled over HTTP below
 for (let i = 0; server && i < 120; i++) { if (await fetch(`http://localhost:${port}/${page0}`).then((r) => r.ok).catch(() => false)) break; await new Promise((r) => setTimeout(r, 500)); }
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] });
 try {
   for (const s of shots) {
     const [name, q] = s.split('|');
@@ -37,6 +37,8 @@ try {
       await page.evaluate(() => (window as any).__T74.frames.reset());
     } else await page.waitForFunction(() => (window as any).__veg?.ready, null, { timeout: 300000, polling: 500 });
     await page.waitForTimeout(wait);
+    // settle the heap before reading it (usedJSHeapSize without a GC swings by tens of MB)
+    await page.evaluate(async () => { for (let i = 0; i < 3; i++) { (window as any).gc?.(); await new Promise((r) => setTimeout(r, 300)); } });
     const stats = await page.evaluate(() => {
       const w = window as any;
       if (!w.__T74) return w.__veg.stats;

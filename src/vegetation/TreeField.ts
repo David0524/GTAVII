@@ -111,6 +111,9 @@ export class TreeField {
     const impVariants = [...new Set(this.inst.map((i) => i.impVariant))];
     this.impostors = new Impostors(this.kit, this.quality.name, this.inst.length);
     this.impostors.bake(renderer, impVariants);
+    // heap: skeletons are no longer needed; on Low the full meshes existed only for the bake
+    this.kit.releaseSkeletons(); this.kit.releaseBakeMaterials();
+    if (this.lod.lod0 <= 0) this.kit.disposeLod('lod0');
     this.root.add(this.impostors.mesh);
     // ground under the trees (wear, pits); textures are small and optional: trees stand without them
     if (new URLSearchParams(location.search).get('vegground') !== '0') {

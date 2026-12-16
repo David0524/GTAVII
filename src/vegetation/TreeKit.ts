@@ -30,6 +30,14 @@ export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
 
 export interface TreeGeom { bark: THREE.BufferGeometry; leaves: THREE.BufferGeometry; mesh: TreeMesh }
 
+/** Compressed textures keep their mip data in the JS heap after upload; vegetation textures are never re-uploaded,
+ *  so release it (Low: ~13 MB of heap, High: ~40 MB). */
+function freeAfterUpload(t: THREE.Texture) {
+  const c = t as THREE.CompressedTexture;
+  if (!c.isCompressedTexture || !c.mipmaps?.length) return;
+  t.onUpdate = () => { c.mipmaps = c.mipmaps.map((m) => ({ ...m, data: new Uint8Array(0) })) as never; t.onUpdate = null; };
+}
+
 function toGeometry(m: MeshData): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.position, 3));
@@ -44,7 +52,7 @@ function toGeometry(m: MeshData): THREE.BufferGeometry {
 }
 
 export class TreeKit {
-  variants: { kind: number; seed: number; nodes: SkeletonNode[] }[] = [];
+  variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
   private geoms = new Map<string, TreeGeom>();
   private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial }>();
   private tex = new Map<string, THREE.Texture>();
@@ -76,8 +84,18 @@ export class TreeKit {
       const key = `${part}_${sp.key}_${map}`;
         const t = await loadTex(`vegetation/tex/${key}`);
       if (part === 'leaf') { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; }
+      freeAfterUpload(t);
       this.tex.set(key, t);
     }))));
+  }
+
+  /** Bake materials are used once, at load: dispose them (each is a compiled program the backend keeps). */
+  releaseBakeMaterials() { for (const m of this.bakeMats.values()) for (const mat of Object.values(m)) mat.dispose(); this.bakeMats.clear(); }
+  /** Drop skeletons once every needed mesh is built (JS heap: thousands of small node objects per variant). */
+  releaseSkeletons() { for (const v of this.variants) v.nodes = null; }
+  /** Dispose a built LOD (GPU buffers and the CPU copies), e.g. LOD0 on Low once the impostors are baked. */
+  disposeLod(lod: LodName) {
+    for (const [k, g] of this.geoms) if (k.endsWith(`:${lod}`)) { g.bark.dispose(); g.leaves.dispose(); this.geoms.delete(k); }
   }
 
   /** variant indices (into this.variants) for a species */
@@ -88,6 +106,7 @@ export class TreeKit {
     let g = this.geoms.get(key);
     if (!g) {
       const v = this.variants[variant], sp = SPECIES[v.kind];
+      if (!v.nodes) throw new Error(`vegetation: skeleton ${variant} already released`);
       const mesh = buildTree(sp, v.nodes, v.seed, LOD_OPTS[lod]);
       g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
       this.geoms.set(key, g);
