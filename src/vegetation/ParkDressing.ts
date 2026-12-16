@@ -36,8 +36,8 @@ export class ParkDressing {
     const lod = this.quality === 'ultra' ? 0 : this.quality === 'low' ? 2 : 1;
     const y = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
     const items: { id: string; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }[] = [];
-    // parks.json bench yaw points from the walk to the bench; the kit's sitter faces local +z, so turn it to face the walk
-    for (const [x, z, yaw] of data.benches ?? []) items.push({ id: 'bench', x, y: y(x, z), z, yaw: yaw + Math.PI, seed: Math.round(x * 7 + z) });
+    // parks.json benches face the walk since engine 6a074a97 (1.2 m clear of rails and stairs); the kit's sitter faces local +z
+    for (const [x, z, yaw] of data.benches ?? []) items.push({ id: 'bench', x, y: y(x, z), z, yaw, seed: Math.round(x * 7 + z) });
     for (const [x, z] of data.lamps ?? []) items.push({ id: 'parklamp', x, y: y(x, z), z, yaw: 0 });
     for (const [x0, z0, x1, z1] of data.rails ?? []) {
       const len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.5) continue;
