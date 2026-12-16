@@ -113,7 +113,11 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const coarse = model.indices('body', bodyLod);
     if (bodyLod === 0 || lod > 1 || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
     const fine = model.indices('body', bodyLod - 1), out: number[] = [];
-    const headish = (s: number) => { const pt = F.part[model.splitSrc[s]]; return pt === PART.head || pt === PART.neck; };
+    // (the fine/coarse seam's unshared edges open cracks, and a V-neck showed the body's inner back through them at the
+    // neck's base as dark spikes: oversight on board 141, the generated column. The fine region now runs down to 25 cm
+    // under the neck joint, chest level, under the garment's opening; ?neckseamlod: the seam at the neck's base)
+    const seamY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckseamlod') ? 1 : 0.25);
+    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && shape.pos[k * 3 + 1] > seamY); };
     const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0) >= 2;
     for (let i = 0; i < fine.length; i += 3) if (maj(fine, i)) out.push(fine[i], fine[i + 1], fine[i + 2]);
     for (let i = 0; i < coarse.length; i += 3) if (!maj(coarse, i)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
