@@ -328,6 +328,12 @@ def main():
         else:
             loc_ok(f"{sw}.start", st["at"])
             if st.get("who") and st["who"] not in cast: E(f"{sw}: start.who {st['who']} unknown")
+            # an auto side piece at a main mission's start would begin before that mission can be talked into (bot dr3)
+            if st.get("type") == "auto":
+                done = set(sp.get("requires", {}).get("missionsDone", []))
+                for mm in missions.values():
+                    if mm.get("start", {}).get("at") == st["at"] and mm["id"] not in done:
+                        E(f"{sw}: auto start at {st['at']} pre-empts {mm['id']}'s start there (move it or require it done)")
             if st["type"] == "enter_interior" and not st["at"].startswith("interior."): E(f"{sw}: enter_interior needs an interior id")
         oids = [o["id"] for o in sp.get("objectives", [])]
         if not oids: E(f"{sw}: no objectives")
@@ -422,6 +428,13 @@ def main():
     import usspell as _us
     for _w, _word, _s, _frozen in _us.run(False):
         (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
+
+    # every vehicle role used has a row in content/vehicle_roles.json (engine places and binds them, 35c6b2cd)
+    _vr = jl(C / "vehicle_roles.json")["roles"]
+    for _f in sorted(C.rglob("*.json")):
+        if _f.name == "vehicle_roles.json": continue
+        for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
+            if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
 
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)

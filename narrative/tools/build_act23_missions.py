@@ -181,7 +181,7 @@ M.append(mission(17, "mission.the_lease", "The Lease", 2, 6, D, "1974-07-24", ("
 M.append(mission(18, "mission.cold_storage", "Cold Storage", 2, 6, N, "1974-07-26", ("22:00", "03:00"), ["overcast"], 20, ["P1", "P5", "P4"],
   "char.eleni_varelas", [
    O("o1", "dialogue", "The plan, in the dark office", script="dlg.m18_plan"),
-   O("o2", "enter_vehicle", "Bring the truck round, W 30th St", vehicle="vehicle_role.box_truck"),
+   O("o2", "enter_vehicle", "Bring the truck around, W 30th St", vehicle="vehicle_role.box_truck"),
    O("o3", "deliver", "Bales to the garage, 39th & Ninth", item="item.fur_bales", to="W 39th St & 9th Ave"),
    O("o4", "switch_to", "(Teddy)", character=T, cut="transition"),
    O("o5", "dialogue", "Collection night. Something's wrong.", script="dlg.m18_teddy"),

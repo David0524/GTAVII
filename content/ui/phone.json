@@ -488,11 +488,11 @@
       "books": [
         "char.nick_varelas"
       ],
-      "note": "The night man brings the car round.",
+      "note": "The night man brings the car around.",
       "gate": "always",
       "calls": [
         {
-          "label": "Bring the car round",
+          "label": "Bring the car around",
           "type": "car",
           "effect": "vehicle.summon:varelas_car",
           "cost": 0,
