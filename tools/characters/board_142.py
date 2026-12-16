@@ -1,4 +1,4 @@
-# Board 142: the ICT neck stitch, before (board 141) / after, front and 3/4 at 85 mm, all 29. BEFORE=<dir> AFTER=<dir> python3 board_142.py out.jpg
+# Board 142/143: the ICT neck stitch, before / after, front and 3/4 at 85 mm, all 29. BEFORE=<dir> AFTER=<dir> python3 board_142.py out.jpg
 import os, sys, json, textwrap
 from PIL import Image, ImageDraw, ImageFont
 BEF, AFT = os.environ['BEFORE'], os.environ['AFTER']
@@ -8,13 +8,13 @@ W, CW, CH = 1800, 450, 600
 ROOT = os.path.dirname(os.path.abspath(__file__))
 spec = json.load(open(os.path.join(ROOT, 'ict_leads.json')))
 IDS = [k[5:] for k, v in spec.items() if k.startswith('cast_') and ('board 137' in v.get('status', '') or k == 'cast_carl_mayhew')]
-NOTES = json.load(open(os.path.join(ROOT, 'board_142_notes.json'))) if os.path.exists(os.path.join(ROOT, 'board_142_notes.json')) else {}
+NOTES = json.load(open(os.path.join(ROOT, os.environ.get('NOTES', 'board_142_notes.json')))) if os.path.exists(os.path.join(ROOT, os.environ.get('NOTES', 'board_142_notes.json'))) else {}
 def crop(p): return Image.open(p).convert('RGB').crop((150, 400, 750, 1200)).resize((CW, CH), Image.LANCZOS)
 def wrap(d, x, y, txt, width, fill=(210, 210, 210)):
     for i, l in enumerate(textwrap.wrap(txt, width)): d.text((x, y + i * 30), l, font=F, fill=fill)
     return y + 30 * len(textwrap.wrap(txt, width))
 head = Image.new('RGB', (W, 1220), (24, 24, 26)); d = ImageDraw.Draw(head)
-d.text((20, 12), '142  ICT neck stitch, all 29 at 85 mm: before (board 141) | after, front and 3/4', font=FB, fill=(240, 240, 240))
+d.text((20, 12), os.environ.get('TITLE', '142  ICT neck stitch, all 29 at 85 mm: before (board 141) | after, front and 3/4'), font=FB, fill=(240, 240, 240))
 y = 60
 for t in NOTES.get('_header', []): y = wrap(d, 20, y, t, 125) + 8
 panels = [head]
