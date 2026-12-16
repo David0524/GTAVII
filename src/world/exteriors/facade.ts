@@ -375,6 +375,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   bays?: (face: number) => BayEntry[] | null;
   /** clear glass on bays with a unit behind (false on boards until interiors' units are in the build) */
   clearGlass?: boolean;
+  /** also emit the 'shadow' proxy buffer (opt-in: draw it shadow-only, and stop the detailed meshes casting) */
+  shadowProxy?: boolean;
 } = {}): BuildResult {
   const k = new Kit();
   LOD = opts.lod ?? 0;
@@ -576,7 +578,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   }
   // shadow proxy (engine casts from this instead of the detailed meshes): each face as one wall quad up to the cornice
   // top, the cornice as one slab with its projection, the mansard as a sloped quad; a few tris per face
-  for (const face of spec.faces) {
+  for (const face of opts.shadowProxy ? spec.faces : []) {
     const { fr, L } = frameFor(face, oy); k.f = fr;
     const top = face.kind === 'party' ? spec.roofH : yc;
     k.grime = 1; k.wall('shadow', 0, L, face.kind === 'party' ? (face.from ?? 0) : -0.5, top, -0.05);
