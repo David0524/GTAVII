@@ -160,6 +160,7 @@ export class TrafficRenderer {
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
     headOn: new THREE.Color(0xfff0cc).multiplyScalar(2), headOff: new THREE.Color(0x8a8780),
     signOn: new THREE.Color(0xfff2d0).multiplyScalar(1.8), signOff: new THREE.Color(0xc8c4b8),
+    destDay: new THREE.Color(0xffc870).multiplyScalar(0.9), destNight: new THREE.Color(0xffc870).multiplyScalar(1.6), // a coach's roll sign band
     beacon: new THREE.Color(0xff2010).multiplyScalar(3), beaconOff: new THREE.Color(0x5a0a08),
   };
   private mats: { paint: THREE.Material; fixed: THREE.Material; lamp: THREE.Material };
@@ -233,7 +234,7 @@ export class TrafficRenderer {
       const gm = groundLightMats();
       const mk = (lodLevel: 1 | 2): ModelBatch => {
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
+          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
         const im = (geo0: THREE.BufferGeometry, mat: THREE.Material, colored: boolean, fadeable = true) => {
           const geo = geo0.clone(); // each mesh owns its geometry: the fade attribute is per mesh
@@ -316,8 +317,8 @@ export class TrafficRenderer {
       const flash = blink && (lt & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight)) !== 0;
       const tc = flash ? L.amber : lt & VehicleLights.Brake ? L.brake : lt & VehicleLights.Reverse ? L.reverse : lt & VehicleLights.Head ? L.tailRun : L.tailOff;
       const hc = lt & VehicleLights.Head ? L.headOn : L.headOff;
-      const police = MODEL_BY_ID.get(r.modelId)?.cls !== 'taxi'; // emergency beacons (cars and police bikes) follow the Siren bit
-      const sc = police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
+      const cls = MODEL_BY_ID.get(r.modelId)?.cls, police = cls !== 'taxi' && cls !== 'bus'; // emergency beacons (cars and police bikes) follow the Siren bit
+      const sc = cls === 'bus' ? (lt & VehicleLights.Head ? L.destNight : L.destDay) : police ? (lt & VehicleLights.Siren && blink ? L.beacon : L.beaconOff) : lt & VehicleLights.RoofLight ? L.signOn : L.signOff;
       A.tail.setXYZ(i, tc.r, tc.g, tc.b); A.head.setXYZ(i, hc.r, hc.g, hc.b); A.sign.setXYZ(i, sc.r, sc.g, sc.b);
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
@@ -513,7 +514,15 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   const core: any = float(0.55).add(facing.pow(3).mul(0.25)).mul(radial); // <1 at the rim: a near-white lens keeps its gradient
   const head: any = step(float(0.5), part).mul(step(part, float(1.5)));
   const ribs: any = mix((sin(p.y.mul(420)) as any).mul(0.12).add(0.94), (mx_noise_float(p.mul(160)) as any).mul(0.14).add(0.97), head);
-  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))); // the sign box stays flat
+  // a coach's roll sign (the only 'sign' part above 2.4 m; taxi signs and beacons sit lower): a black blind with
+  // amber glyph blocks along its middle, so it reads as lettering at 20 m rather than a lit bar
+  const busSign: any = step(float(1.5), part).mul(step(float(2.4), p.y));
+  const gx: any = p.x.mul(11).add(0.5), cellOn: any = step(float(-0.15), mx_noise_float(vec3(gx.floor().mul(1.7), 0, 0)) as any);
+  // glyph strokes: column cells broken into rows by a second noise, so blocks read as letter strokes, not bars
+  const gy: any = p.y.mul(30).floor(), rowOn: any = step(float(-0.25), mx_noise_float(vec3(gx.floor().mul(1.7), gy.mul(2.3), 0.5)) as any);
+  const glyph: any = (step(float(0.22), gx.fract()) as any).mul(step(gx.fract(), float(0.82))).mul(cellOn).mul(rowOn);
+  const signK: any = mix(float(1), glyph.mul(1.1).add(0.04), busSign);
+  m.colorNode = base.mul(core).mul(mix(ribs, float(1), step(float(1.5), part))).mul(signK); // the sign box stays flat
 }
 
 /**
