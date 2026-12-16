@@ -734,3 +734,13 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
   mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
   return mat;
 }
+
+/** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
+ *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
+ *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
+export function createCardMaterial(map: THREE.Texture): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial();
+  m.colorNode = texture(map).rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+  return m;
+}
