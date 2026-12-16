@@ -41,20 +41,20 @@ export const BOARDS: Record<string, Board> = {
    *  that has interiors' slice units (their branch merged locally); on this branch alone the glass shows an empty shell. */
   wu_telegraph: {
     title: 'Board 1c: 186 Fifth, the telegraph office through the Fifth Ave front (with interiors). LOW | HIGH | ULTRA',
-    building: 'wu186', from: [-23.5, 1.6, -25.5], to: [-33.5, 2.6, -13.5], times: ['15:00', '22:00'], weather: { '15:00': 'overcast' },
+    building: 'wu186', from: [-23.5, 1.6, -25.5], to: [-33.5, 2.6, -13.5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
   },
   /** Board 4: the prow plaza at 23rd & Fifth/Broadway: the BMT-stairs newsstand kiosk, hydrant, wire basket, road and kerb. */
   prow_plaza: {
     title: 'Board 4: the Flatiron prow plaza at 23rd St: newsstand kiosk, street props, road dressing. LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [-14, 1.6, -27], to: [-6, 1.2, -16], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    building: 'flatiron', from: [-14, 1.6, -27], to: [-6, 1.2, -16], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
   /** Board 2c: the Flatiron from the Worth Square island (~120 m, between 24th and 25th), the judging distance for its
    *  far detail (rustication, courses, cornice shadow line, reveals, the limestone/terracotta break). */
   flatiron_worth: {
     title: 'Board 2c: Flatiron from the Worth Square island (~120 m). LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [-16, 1.7, -135], to: [2, 40, -5], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    building: 'flatiron', from: [-16, 1.7, -135], to: [2, 40, -5], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200', 'b1107'],
   },
 };
