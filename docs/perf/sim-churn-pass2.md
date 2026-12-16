@@ -41,3 +41,16 @@ Method: the same as pass 2, over 132 / 137 s of play. The base and test ran on d
 | walk (peds.ts) | 28.1 | 19.6 |
 | snap (gameplay simAdapter.ts:90) | 25.8 | 21.1 (sent to gameplay) |
 | live after GC | 253.5 | 248.7 |
+
+## Pass 4 (0cad6421, which includes ee4a8492 and db0828ce, on engine 1316885d)
+
+Method: Low --heap, 136 s of play. Compared with pass 3, 1316885d+42cbff06.
+
+| | pass 3 | pass 4 |
+|---|---|---|
+| sim stream | 116.2 MB | 137.0 MB |
+| sum of the src/sim sites (top 400) | 113.1 | 133.1 |
+| walk | 19.6 | 14.6 |
+
+- The +20 MB is spread over about 30 sites at +0.5 to +2.6 MB each. Several are in code pass 4 didn't touch (writeViews, geom next, spawnPeds), which points to more sim activity plus run-to-run variance, not one regression. New in this build: clearOfObstacles (db0828ce), 1.1 MB.
+- walk is 14.6 MB, not the ~6 expected.

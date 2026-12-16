@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SourceMapConsumer } from 'source-map-js';
+const TOPN = Number(process.argv.find((a) => a.startsWith('--top='))?.slice(6) ?? 25);
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), UNDER = process.argv.find((a) => a.startsWith('--under='))?.slice(8);
 const [run, dist = 'dist-perf'] = args;
 type N = { callFrame: { functionName: string; url: string; lineNumber: number; columnNumber: number }; selfSize: number; id: number; children: N[] };
@@ -34,7 +35,7 @@ const STREAM: [RegExp, string][] = [[/src\/(world|engine|render|physics|camera|i
 const streams = new Map<string, number>();
 for (const [k, v] of owner) { const st = STREAM.find(([r]) => r.test(k))?.[1] ?? '(no src/ frame)'; streams.set(st, (streams.get(st) ?? 0) + v); }
 const L = [`# Allocations (sampled, incl. collected): ${path.basename(run)}`, '', `Total sampled ${MB(total)} MB from the first play phase to the end of the route.`, '', '## By stream (nearest src/ frame; src/mission counted as engine)', '', ...[...streams].sort((a, b) => b[1] - a[1]).map(([k, v]) => `- ${k}: ${MB(v)} MB`), '', '## By nearest src/ frame', '',
-  ...[...owner].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `- ${MB(v)} MB  ${k}`), '', '## By allocating function', '',
+  ...[...owner].sort((a, b) => b[1] - a[1]).slice(0, TOPN).map(([k, v]) => `- ${MB(v)} MB  ${k}`), '', '## By allocating function', '',
   ...[...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `- ${MB(v)} MB  ${k}`)];
 fs.writeFileSync(path.join(run, 'alloc.md'), L.join('\n') + '\n');
 console.log(L.join('\n'));
