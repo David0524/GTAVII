@@ -208,7 +208,8 @@ function heroWorker(): Worker | null {
   if (worker !== undefined) return worker;
   try {
     worker = typeof Worker !== 'undefined' ? new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' }) : null;
-    worker?.addEventListener('message', (e: MessageEvent<{ key: string; packed?: PackedModel; ms?: number; error?: string }>) => {
+    worker?.addEventListener('message', (e: MessageEvent<{ key: string; packed?: PackedModel; packed1?: PackedModel; ms?: number; error?: string }>) => {
+      if (e.data.key.startsWith('A|')) { assetArrived(e.data.key.slice(2), e.data.packed, e.data.packed1, e.data.error); return; }
       const w = waiters.get(e.data.key); if (!w) return;
       waiters.delete(e.data.key);
       if (e.data.error || !e.data.packed) { pending.delete(e.data.key); w.reject(e.data.error); return; }
@@ -220,6 +221,47 @@ function heroWorker(): Worker | null {
   } catch { worker = null; }
   return worker;
 }
+// ---- physics-car assets off the main thread: LOD0 (damage morphs baked) + LOD1 from the worker, so a car the player
+// walks up to (prepare) is not generated and baked on a frame (PERF 9.3.1 Low: a 144 ms walk frame, builder make/build)
+const assetWaits = new Map<string, { spec: ModelSpec; p: Promise<ModelAsset>; resolve: (a: ModelAsset) => void; reject: (e: unknown) => void }>();
+function assetArrived(key: string, p0?: PackedModel, p1?: PackedModel, error?: string) {
+  const w = assetWaits.get(key); if (!w) return;
+  assetWaits.delete(key);
+  const have = cache.get(key);
+  if (have) { w.resolve(have); return; } // generated here meanwhile (a spawn that could not wait)
+  if (error || !p0 || !p1) { w.reject(error ?? 'no asset'); return; }
+  const lod0 = unpackModel(p0), lod1 = unpackModel(p1);
+  const a: ModelAsset = { spec: w.spec, lod0, lod1, lod2: impostor(w.spec, lod0) };
+  cache.set(key, a);
+  // morphs came baked: unheld until a car takes it, so it joins the kept-morphs LRU like a released asset
+  morphed.add(a); idle.add(a);
+  if (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
+  w.resolve(a);
+}
+/**
+ * The asset with its damage morphs, built in the worker (no frame cost but the unpack); resolves at once when it
+ * is cached. Without a worker it is generated in an idle callback.
+ */
+export function requestAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall' | 'wheelStyle'>): Promise<ModelAsset> {
+  const key = assetKey(spec, v);
+  const have = cache.get(key);
+  if (have) return Promise.resolve(have);
+  const cur = assetWaits.get(key);
+  if (cur) return cur.p;
+  let resolve!: (a: ModelAsset) => void, reject!: (e: unknown) => void;
+  const p = new Promise<ModelAsset>((res, rej) => { resolve = res; reject = rej; });
+  const w = heroWorker();
+  if (w) {
+    assetWaits.set(key, { spec, p, resolve, reject });
+    w.postMessage({ key: 'A|' + key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, asset: true });
+  } else {
+    const run = () => { try { resolve(getAsset(spec, v)); } catch (e) { reject(e); } };
+    const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
+    if (ric) ric(run); else setTimeout(run, 0);
+  }
+  return p;
+}
+
 /** The hero mesh if it has been built, else null (and nothing is generated). */
 export function heroModelIfReady(spec: ModelSpec, v: TrimKey): GeneratedModel | null { return heroCache.get(heroKey(spec, v)) ?? null; }
 /**
