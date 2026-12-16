@@ -154,6 +154,13 @@ function otherPaint(m: (typeof MODELS)[number], k0: number) {
   for (let k = 0; k < 24; k++) if (variantOf(m, k).metallic !== a.metallic) return k;
   return k0;
 }
+/**
+ * What tells material structures apart within a class (gen/materials shareKey: a cargo box, a second paint, an own
+ * roof colour): the warm-up builds one car per signature and paint, so every shared set exists before play
+ * (all 10 structures on the roster; by class alone it missed the flatbeds').
+ */
+const structureSig = (m: (typeof MODELS)[number]) =>
+  [m.cls, !!m.cargo?.some((k) => k.kind === 'box' || k.kind === 'packer'), m.paint2 !== undefined, typeof m.roofColor === 'number'].join('|');
 const WARM_KEEP: unknown[] = [];
 /** The warm provider's own budget: the engine's pass aborts at 6 s, shared with every other provider. */
 const WARM_BUDGET_MS = 2500;
@@ -261,7 +268,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       MODELS.forEach((m, i) => {
         if (PASSENGER.has(m.cls)) return;
         const k = warmVariant(m, i);
-        for (const v of [k, otherPaint(m, k)]) { const sig = `${m.cls}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); jobs.push(car(m, v)); } }
+        for (const v of [k, otherPaint(m, k)]) { const sig = `${structureSig(m)}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); jobs.push(car(m, v)); } }
       });
       BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph

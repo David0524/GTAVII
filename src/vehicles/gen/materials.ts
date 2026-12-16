@@ -494,22 +494,29 @@ function sharedMats(q: Quality) {
 
 const VINYL_CACHE = new Map<number, THREE.Material>();
 function vinylMat(hex: number, scanned: boolean) {
+  // shared sets: the colour is a per-car value (a set per vinyl colour split structures: 38 keys on the roster, not 10)
+  if (rec) return vinylBuild(cu(new THREE.Color(hex)), scanned);
   const key = hex * 2 + (scanned ? 1 : 0);
   let m = VINYL_CACHE.get(key);
   if (!m) {
+    VINYL_CACHE.set(key, (m = vinylBuild(uniform(new THREE.Color(hex)), scanned)));
+    m.userData.shared = true; // one per colour, across cars
+  }
+  return m;
+}
+function vinylBuild(col: N, scanned: boolean) {
+  {
     const v = new THREE.MeshStandardNodeMaterial({ roughness: 0.78, metalness: 0 });
     // fine grain texture in the colour
     const g: N = mx_noise_float(positionLocal.mul(140));
-    v.colorNode = (uniform(new THREE.Color(hex)) as N).add(g.mul(0.012));
+    v.colorNode = col.add(g.mul(0.012));
     // pebbled vinyl grain
     if (scanned) {
       v.normalNode = bumpMap(tri('leatherH', 6).mul(0.0007).mul(near(0.8, 6)));
       v.roughnessNode = mix(float(0.62), float(0.86), tri('leatherR', 6));
     }
-    VINYL_CACHE.set(key, (m = withLodMask(v)));
-    m.userData.shared = true; // one per colour, across cars
+    return withLodMask(v);
   }
-  return m;
 }
 
 /**
@@ -1083,7 +1090,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   owned.push(shut);
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
-    paint, paint2, roof, vinyl: noRec(() => vinylMat(o.vinyl, physical)), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
+    paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
     white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!, webbing,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
@@ -1134,10 +1141,10 @@ export const sharesMaterials = (q: Quality) => SHARE_TIERS.has(q);
 const SHARED = new Map<string, { set: BuiltSet; nodes: N[]; sig: string; slot: Map<N, number> }>();
 let sigWarned = false;
 /** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
-function shareKey(q: Quality, o: SetOptions) {
+export function shareKey(q: Quality, o: SetOptions) {
   const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
   return [q, o.metallic, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, sh?.seams?.length ?? 0, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
-    o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.vinyl, o.seat !== undefined].join('|');
+    o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.seat !== undefined].join('|');
 }
 const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');
 /**
