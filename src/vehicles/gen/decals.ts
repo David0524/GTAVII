@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
+import { sharedDecalMaterial, bindTex, bindNum } from './objTex';
 import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
@@ -319,29 +320,42 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other'): { group: THREE.Group; lit: THREE.Material[]; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
-  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Material[] = [], geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
     const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : seed;
     const { c, emissive } = draw(a.kind, s);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-    const m = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on
-    if (emissive) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = practical ? 0.55 : 0.0; if (!practical) lit.push(m); }
+    let m: THREE.Material;
+    if (shared) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
+    else {
+      const own = new THREE.MeshStandardNodeMaterial({ map: tex, transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
+      if (emissive) { own.emissive = new THREE.Color(0xffffff); own.emissiveMap = tex; own.emissiveIntensity = practical ? 0.55 : 0.0; }
+      mats.push(own); m = own;
+    }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
+    if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : 0); }
+    if (emissive && !practical) lit.push(mesh);
     geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
     mesh.renderOrder = 2;
     group.add(mesh);
-    mats.push(m); texs.push(tex);
+    texs.push(tex);
   }
   // geometries are tracked here, not found by walking the group: door lettering is re-parented onto
   // the door pivots (Vehicle), so a group walk missed those and leaked them
-  return { group, lit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); for (const g of geos) g.dispose(); } };
+  const setLit = (on: boolean) => {
+    for (const l of lit) {
+      if (shared) bindNum(l, 'objEmis', on ? 1.2 : 0);
+      else (l.material as THREE.MeshStandardNodeMaterial).emissiveIntensity = on ? 1.2 : 0;
+    }
+  };
+  return { group, setLit, dispose() { for (const m of mats) m.dispose(); for (const t of texs) t.dispose(); for (const g of geos) g.dispose(); } };
 }
 
 /**
