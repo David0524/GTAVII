@@ -5,9 +5,9 @@
  * and the 1974 period behaviours: double-parked trucks, cabs cutting to the curb for fares,
  * buses at stops, horns.
  */
-import { projectOnPoly, sampleAt, hyp, empty } from './geom';
+import { projectOnPolyQ, sampleAt, hyp, empty } from './geom';
 import { LinkFlag, LinkKind, RoadFlag, Turn, type Link } from './laneFormat';
-import { Sig } from './network';
+import { Sig, GQ } from './network';
 import type { SimCore, Vehicle, Hail } from './state';
 import { vehDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
 import type { VehicleKind, ArchetypeRt } from './archetypes';
@@ -92,7 +92,7 @@ const mapTmp = [0, 0, 0, 0];
 function mapS(S: SimCore, from: number, s: number, to: number): number {
   const net = S.net;
   sampleAt(net.g.links[from].pts, net.cum[from], s, mapTmp);
-  return Math.max(0, Math.min(net.len[to], projectOnPoly(net.g.links[to].pts, mapTmp[0], mapTmp[1]).s));
+  return Math.max(0, Math.min(net.len[to], projectOnPolyQ(net.g.links[to].pts, mapTmp[0], mapTmp[1]).s));
 }
 
 /** Point at arc distance d ahead (d<0: behind) of the vehicle's position along its path. */
@@ -429,7 +429,9 @@ function gutterTurnBlocked(S: SimCore, v: Vehicle, c: number): boolean {
 }
 
 /** Any other vehicle's body within the swept path of connector c over its first 18 m (from the gutter offset)? */
-const obsPts: number[] = [], obsCand: Vehicle[] = [];
+/** (pathObstructed's sample points: a typed buffer, so pushing a double never boxes it or regrows a backing store) */
+let obsPts = new Float64Array(256);
+const obsCand: Vehicle[] = [];
 /** sample points (x, z, dirx, dirz every 2 m) along the first 18 m of a connector, cached per network and connector */
 const pathCaches = new WeakMap<object, Map<number, Float32Array>>();
 function pathSamples(S: SimCore, c: number, full = false): Float32Array {
@@ -449,18 +451,20 @@ function pathSamples(S: SimCore, c: number, full = false): Float32Array {
 }
 function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
   const exit = S.net.g.links[c].next[0], P = pathSamples(S, c, !!v.cop?.siren);
-  empty(obsPts);
+  if (obsPts.length < P.length / 2) obsPts = new Float64Array(P.length);
+  let np = 0;
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (let k = 0, s = 0; k < P.length; k += 4, s += 2) {
     // the offset decays over the first few metres of the connector
     const f = Math.max(0, 1 - s / 6), lat = v.lat * f;
     const px = P[k] - P[k + 3] * lat, pz = P[k + 1] + P[k + 2] * lat;
-    obsPts.push(px, pz);
+    obsPts[np++] = px; obsPts[np++] = pz;
     if (px < x0) x0 = px; if (px > x1) x1 = px; if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
   }
   // the vehicles near the path, once
   empty(obsCand);
-  const G = S.vGrid, nc = G.cellsNear((x0 + x1) / 2, (z0 + z1) / 2, hyp(x1 - x0, z1 - z0) / 2 + 9, laCells), gi = G.ids, gs = G.start, gcn = G.count;
+  GQ[0] = (x0 + x1) / 2; GQ[1] = (z0 + z1) / 2; GQ[2] = hyp(x1 - x0, z1 - z0) / 2 + 9;
+  const G = S.vGrid, nc = G.cellsNearQ(laCells), gi = G.ids, gs = G.start, gcn = G.count;
   for (let ci = 0; ci < nc; ci++) { const hh = laCells[ci]; for (let cj = gs[hh], ce = cj + gcn[hh]; cj < ce; cj++) { // (a loop, not a query callback: no closure per call)
     const w = S.vehicles[gi[cj]];
     if (!w || w === v || !w.alive || w.link === c || (w.link === v.link && Math.abs(v.lat) < 1) || (w.link === exit && Math.abs(w.lat) < 0.5 && w.lcT >= 1)) continue; // in the gutter, the lane's queue is being passed, not followed; (the exit lane's queue is followed, unless pulled aside or mid lane change into the swing)
@@ -471,7 +475,7 @@ function pathObstructed(S: SimCore, v: Vehicle, c: number): boolean {
   for (const w of obsCand) {
     // distance from each sample point to w's axis segment
     const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), h = w.len / 2, r = (w.wid + v.wid) / 2 + 0.3;
-    for (let k = 0; k < obsPts.length; k += 2) {
+    for (let k = 0; k < np; k += 2) {
       const rx = obsPts[k] - w.x, rz = obsPts[k + 1] - w.z;
       if (Math.abs(rx) > h + r || Math.abs(rz) > h + r) continue;
       const along = Math.max(-h, Math.min(h, rx * fx + rz * fz));
@@ -732,7 +736,7 @@ function laCorridor(S: SimCore, v: Vehicle, out: Obs) {
   const cx = v.x + fx * (corr / 2), cz = v.z + fz * (corr / 2);
   // (plain loops over the grid cells, no query callbacks: a closure would put this function's locals in a heap
   //  context, and number writes to them allocate)
-  { const G = S.pGrid, nc = G.cellsNear(cx, cz, corr / 2 + front + 2, laCells), gi = G.ids, gs = G.start, gc = G.count;
+  { GQ[0] = cx; GQ[1] = cz; GQ[2] = corr / 2 + front + 2; const G = S.pGrid, nc = G.cellsNearQ(laCells), gi = G.ids, gs = G.start, gc = G.count;
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
       const p = S.peds[gi[cj]]; if (!p.onRoad) continue;
       const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
@@ -741,7 +745,7 @@ function laCorridor(S: SimCore, v: Vehicle, out: Obs) {
   // in a junction: any other body on the path ahead (lane data can put a connector right beside a lane, e.g. at
   // Flatiron where Broadway crosses Fifth at a shallow angle; conflicts only cover connector pairs)
   if (L.kind !== LinkKind.Lane && v.cop?.siren) { // (siren units only: they take junctions fast and without permission)
-    const G = S.vGrid, nc = G.cellsNear(cx, cz, corr / 2 + front + 3, laCells), gi = G.ids, gs = G.start, gc = G.count;
+    GQ[0] = cx; GQ[1] = cz; GQ[2] = corr / 2 + front + 3; const G = S.vGrid, nc = G.cellsNearQ(laCells), gi = G.ids, gs = G.start, gc = G.count;
     for (let ci = 0; ci < nc; ci++) { const h = laCells[ci]; for (let cj = gs[h], ce = cj + gc[h]; cj < ce; cj++) {
       const w = S.vehicles[gi[cj]]; if (!w || w === v || !w.alive || w.link === v.link || w.link === L.next[0]) continue;
       const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
@@ -1066,7 +1070,7 @@ function pullSpotOnAPath(S: SimCore, v: Vehicle, lat: number): boolean {
         const K = net.g.links[k]; if (K.group === L.group && K.kind === LinkKind.Lane) continue;
         const p = K.pts; let near = false;
         for (let i = 0; i < p.length; i += 2) if (Math.abs(p[i] - px) < 40 && Math.abs(p[i + 1] - pz) < 40) { near = true; break; }
-        if (near && k !== v.link && projectOnPoly(p, px, pz).d < (K.width || 3) / 2 + 0.9) r = true;
+        if (near && k !== v.link && projectOnPolyQ(p, px, pz).d < (K.width || 3) / 2 + 0.9) r = true;
       }
     }
     m.set(v.link, r);

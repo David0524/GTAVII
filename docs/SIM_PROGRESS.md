@@ -1923,3 +1923,16 @@ Results:
 - **Det hash** (seed 7, 17:00): 57566595. It changes because walkers now step round benches and furniture differently.
 
 **vs GTA V / VI / RDR2:** this matches the props-as-navmesh-blockers approach: those peds never clip benches or stair railings, and they wait when a pavement is blocked. RDR2's townsfolk also queue up neatly beside a stall without standing in the doorway. The well-with-newsstand gap at Broadway is the kind of tight corner those games handle with a navmesh, and the gap search gives the same result on our graph.
+
+## Churn pass 4: walk and the obstacle helpers
+
+PERF's pass 3 result: the sim's allocation stream went from 167.8 to 116.2 MB per run (−68% over the three passes), with walk still the top site at 19.6 MB.
+
+Measured locally in Chromium on Low (seed 1974, 60 s after a 10 s warm-up):
+- **walk: 13.8 → 5.9 MB.** The new obstacle helpers (`clearOfObstacles`, `freeAround`) took their doubles as arguments, and every call boxed them. Their numbers now go through scratch arrays (OB, FA).
+- **pathObstructed:** its sample points are a typed buffer instead of a pushed array.
+- **Grid queries:** three `cellsNear(x, z, r)` calls in traffic now use GQ + `cellsNearQ`.
+- **projectOnPoly:** the hot callers (lane mapping, nearest sidewalk, the near-lane test) use `projectOnPolyQ`, which returns one shared result. projectOnPoly fell from 2.9 to 1.7 MB.
+- **Total:** 94.5 → 87–88 MB per 60 s (run-to-run noise is about ±1 MB).
+- No behaviour change: the det hash is still 57566595, and seeds 1974 and 7 PASS.
+- **What's left** is the long tail: stepVehicle, spawnVehicles and placeVehicle, the rng's `next` (a returned double that isn't inlined), and the view writers.

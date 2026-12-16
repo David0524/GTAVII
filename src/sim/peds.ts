@@ -4,7 +4,7 @@
  * checks, 1974 jaywalking (against the light and mid-block), loiter spots, vendors, beat cops,
  * subway entrances, cab hails, bus stops, and flee/cower reactions to threats.
  */
-import { projectOnPoly, sampleAt, sampleAtQ, SA, hyp, hash2, empty } from './geom';
+import { projectOnPoly, projectOnPolyQ, sampleAt, sampleAtQ, SA, hyp, hash2, empty } from './geom';
 import { GQ, NQ, PED_SPEED } from './network';
 import { JuncFlag, LinkKind, SpotKind, WalkKind, type WalkEdge } from './laneFormat';
 import { stepBumpState } from './bump';
@@ -342,14 +342,15 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   if (hyp(dx, dz) < 120 && S.rng.chance(0.6)) shopDebt.set(S, Math.min(12, (shopDebt.get(S) ?? 0) + 1)); // (back out of a shop in view: spawnPeds)
 }
 const shopDebt = new WeakMap<SimCore, number>();
-/** freeAround's direction (in and out) */
-const FA = new Float64Array(2);
+/** freeAround's direction (in and out), distance to the target (in) */
+const FA = new Float64Array(3);
 /**
  * Off the walk graph (to a vendor's queue, back to the sidewalk, to a stoop): round the big street furniture (r > 0.6:
  * a subway well, engine's newsstand) instead of through it. A target inside one moves out to its rim; heading into one, aim
  * past its near side; already inside (pushed there): out the shortest way.
  */
-function freeAround(S: SimCore, p: Ped, d: number) {
+function freeAround(S: SimCore, p: Ped) {
+  const d = FA[2];
   GQ[0] = p.x; GQ[1] = p.z; GQ[2] = 3.5; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count, nb = S.obsBase.length;
   for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce; cj++) {
     if (oIds[cj] >= nb) continue; // (furniture only: vendors' carts and stands are for queueing at)
@@ -365,8 +366,9 @@ function freeAround(S: SimCore, p: Ped, d: number) {
     FA[0] = ax / ad; FA[1] = az / ad;
   } }
 }
-/** clearOfObstacles' numbers: target (in: wanted lateral, out: the nearest free one), speed (in, out), myRight (in) */
-const OB = new Float64Array(3), IV = new Float64Array(32);
+/** clearOfObstacles' numbers: target (in: wanted lateral, out: the nearest free one), speed (in, out), myRight, then
+ *  fx, fz, loR, hiR, clearance (in; through here, not arguments: doubles passed to a call are boxed) */
+const OB = new Float64Array(8), IV = new Float64Array(32);
 /**
  * Sidewalk furniture across my way (band coordinates): every obstacle in the window blocks [ob - r - c, ob + r + c];
  * the target moves to the nearest point of [loR, hiR] that no interval covers. No free point: stop short of the
@@ -374,8 +376,8 @@ const OB = new Float64Array(3), IV = new Float64Array(32);
  * crowd and the crosswalk queue had their say), else the look-ahead. Returns whether a solid one (r >= 0.4: a subway
  * well, a newsstand, a bench, a mailbox) was in it.
  */
-function clearOfObstacles(S: SimCore, p: Ped, fx: number, fz: number, loR: number, hiR: number, c: number, now: boolean): boolean {
-  const target = OB[0], mr = OB[2], r0 = p.lat * p.dir;
+function clearOfObstacles(S: SimCore, p: Ped, now: boolean): boolean {
+  const target = OB[0], mr = OB[2], r0 = p.lat * p.dir, fx = OB[3], fz = OB[4], loR = OB[5], hiR = OB[6], c = OB[7];
   let n = 0, big = false, hit = false, stopAt = 1e9;
   GQ[0] = p.x + fx * (now ? 1 : 2); GQ[1] = p.z + fz * (now ? 1 : 2); GQ[2] = now ? 2.5 : 3; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count;
   for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce && n < 32; cj++) {
@@ -547,7 +549,7 @@ export function spawnPedAt(S: SimCore, x: number, z: number, reason: string) {
   if (S.peds.length >= Math.min(S.maxPeds, pedTarget(S) * 1.15)) return; // (a full street at this hour: they went another way)
   const near = S.net.sidewalksNear(x, z, 20, new Set());
   let best = -1, bd = 15, bs = 0;
-  for (const e of near) { const pr = projectOnPoly(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
+  for (const e of near) { const pr = projectOnPolyQ(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
   if (best < 0) return;
   const arch = S.reg.pick((a) => a.behaviour === 'walker' || a.behaviour === 'commuter', x, z, S.minute, S.rng.next());
   if (!arch) return;
@@ -564,7 +566,7 @@ export function spawnPedAt(S: SimCore, x: number, z: number, reason: string) {
 export function spawnPedNear(S: SimCore, x: number, z: number, arch: ArchetypeRt, r: number): Ped | null {
   const near = S.net.sidewalksNear(x, z, r, new Set());
   let best = -1, bd = r, bs = 0;
-  for (const e of near) { const pr = projectOnPoly(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
+  for (const e of near) { const pr = projectOnPolyQ(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
   if (best < 0) return null;
   const p = newPed(S, arch, best, Math.max(0.1, Math.min(bs, S.net.walkLen[best] - 0.1)));
   p.lat = 0; addPed(S, p);
@@ -1064,7 +1066,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
     p.v = 0; // wait for the car to pass
   } else {
     FA[0] = dx / d; FA[1] = dz / d;
-    if (S.obsBig) freeAround(S, p, d);
+    if (S.obsBig) { FA[2] = d; freeAround(S, p); }
     p.x += FA[0] * sp * dt; p.z += FA[1] * sp * dt; p.yaw = Math.atan2(-FA[0], -FA[1]);
   }
   if (p.jaywalking) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
@@ -1354,8 +1356,8 @@ function walk(S: SimCore, p: Ped, every: number) {
   //  every write of a number to one of them would allocate: the sim's churn)
   // (all of them at once: a well with a cart beside it leaves one gap, and stepping round each in turn walked into the
   //  other; big ones are stepped round quicker; no gap anywhere across the sidewalk: stop short)
-  OB[0] = goalR; OB[1] = speed; OB[2] = myRight;
-  const obsLat = clearOfObstacles(S, p, fx, fz, loR, hiR, 0.5, false) ? 1.8 : 0.9;
+  OB[0] = goalR; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.5;
+  const obsLat = clearOfObstacles(S, p, false) ? 1.8 : 0.9;
   goalR = OB[0]; speed = OB[1];
   goalR = Math.max(loR, Math.min(hiR, goalR));
   // a car stopped across the crosswalk (caught in the box, waiting on us): step out round the end of it, the way
@@ -1379,7 +1381,7 @@ function walk(S: SimCore, p: Ped, every: number) {
     const back = Math.max(cLo, Math.min(cHi, myRight)) - myRight, rem = Math.max(0.3, (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) - 0.6);
     myRight += Math.sign(back) * Math.min(Math.abs(back), dt * Math.max(0.9, (Math.abs(back) * Math.max(p.v, 0.5)) / rem));
   } else myRight = cl;
-  if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; clearOfObstacles(S, p, fx, fz, loR, hiR, 0.35, true); myRight = OB[0]; speed = OB[1]; }
+  if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.35; clearOfObstacles(S, p, true); myRight = OB[0]; speed = OB[1]; }
   p.lat = myRight * p.dir;
   VW[0] = p.x; VW[1] = p.z; VW[2] = fx; VW[3] = fz; VW[4] = 0.6 + p.v * 0.6;
   if (p.onRoad && vehicleInWayQ(S)) { speed = 0; p.v = 0; carInWay(S, p, E); }

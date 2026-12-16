@@ -100,6 +100,22 @@ export function projectOnPoly(p: Poly, x: number, z: number): { s: number; d: nu
   return { s: bs, d: best, side };
 }
 
+/** projectOnPoly into one shared result (the hot callers read it at once: no object per call). Don't hold it. */
+const PRJ = { s: 0, d: 0, side: 1 };
+export function projectOnPolyQ(p: Poly, x: number, z: number): { readonly s: number; readonly d: number; readonly side: number } {
+  let best = Infinity, bs = 0, side = 1, acc = 0;
+  for (let k = 2; k < p.length; k += 2) {
+    const ax = p[k - 2], az = p[k - 1], dx = p[k] - ax, dz = p[k + 1] - az;
+    const l2 = dx * dx + dz * dz || 1e-9, l = Math.sqrt(l2);
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+    const px = ax + dx * t, pz = az + dz * t, d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+    if (d < best) { best = d; bs = acc + t * l; side = (-dz * (x - px) + dx * (z - pz)) >= 0 ? 1 : -1; }
+    acc += l;
+  }
+  PRJ.s = bs; PRJ.d = best; PRJ.side = side;
+  return PRJ;
+}
+
 /** Segment intersection; returns [t, u] params or null. */
 export function segIntersect(ax: number, az: number, bx: number, bz: number, cx: number, cz: number, dx: number, dz: number): [number, number] | null {
   const rx = bx - ax, rz = bz - az, sx = dx - cx, sz = dz - cz;
