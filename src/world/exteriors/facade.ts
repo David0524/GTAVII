@@ -286,7 +286,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     if (LOD === 2) {
       const lit2 = (i * 7) % 3 === 0;
       k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
-      k.wall('shopglass', a, b, 0.0, h - 1.0, 0.0); k.rgb = null; k.uvMap = null; continue;
+      // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
+      k.wall('shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null; continue;
     }
     // bulkhead (split round a door)
     const Ed = entries?.[i]?.door ?? null;
@@ -411,7 +412,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         if (f.kind === 'shop') {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
-          k.rgb = glassRGB(true, 0.4, Math.max(0.2, L / 2), 99); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('shopglass', 0, L, 0.55, f.h - 1.0, -0.05); k.rgb = null; k.uvMap = null;
+          k.rgb = glassRGB(true, 0.4, Math.max(0.2, L / 2), 99); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('shopglass', 0, L, 0.55, f.h - 1.0, -0.36); k.rgb = null; k.uvMap = null;
         } else { k.grime = 0.85; k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h); }
         if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
         yy += f.h;
