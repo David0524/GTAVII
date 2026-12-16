@@ -105,3 +105,44 @@ Measured: 150.5 k triangles, 301 k vertices, 1,224 openings, 15 draws, 34.7 MB G
 - the prow is a 6.7 m flat face from the game footprint, where the real one is rounded to ~2 m;
 - no 1905 penthouse (the roof stops at ~82 m against LiDAR's 91.5 m);
 - no copper-green cornice patina.
+
+## Milestone: lived-in block (oversight, 2026-12-16)
+
+Oversight accepted prow_plaza and wu_facade as steps, not as meeting the bar: against the 1973 DOCUMERICA reference, density and wear are the misses. The items below are in oversight's order.
+
+**1. Street furniture kit v2** (`src/world/exteriors/props.ts`, 11e79398, ca16ccfa):
+- `Kit.lathe`: smooth-normal surfaces of revolution (turned cast iron).
+- A `paint` material: paint colour × grime in the vertex colour; value noise chips it to primer and rust, with a dirt film.
+- A builder for every furniture.json type:
+  - turned NYC hydrant with capped, chained nozzles;
+  - single-head meter with a dome dial (every sixth shows VIOLATION);
+  - FDNY ERS alarm pedestal (EMERGENCY: FIRE · POLICE, amber globe), the game's call box;
+  - open pedestal payphone, with a generic TELEPHONE header and no brand;
+  - bus-stop pole;
+  - USPS-blue mailbox;
+  - the three 23rd St BMT stair entrances: green railings, globe lamp posts, SUBWAY / BMT 23 STREET plates.
+- Plates come from `tools/exteriors/propsigns.py`.
+- The slice's 106 props, merged: Ultra 47.9k tris, High 35.4k, Low 6.9k, in 4 materials (4 draws).
+- Preview: `shots/exteriors/street_kit_lineup.png` (plain three.js, no paint shader). Board 5: `street_kit`.
+- Engine request 7: instance the kits in StreetFurniture, and cut a hole for the subway well. Until then the well is a dark plate.
+- Unverified: 1974 colours are PLAUSIBLE (aluminium-painted hydrants, a POLICE button on the alarm box in 1974); entrance orientation is a guess from the nearest street.
+
+**2. Newsstand** (29c98538):
+- 1970s sheet-steel stand: panel seams, scuffed kick plate, NEWS fascia with CANDY · CIGARS · GUM and ICE COLD SODA bands;
+- flap on struts; side shutters swung open and hung with magazines; a clip line;
+- weighted paper stacks; the vendor's stool and cash box;
+- parody tins: The Daily Ticker, Cola-Coma, Marlbrawl, TV Glued, Ghoul Menthols.
+- Previews: `shots/exteriors/newsstand_{front,back}_preview.png`.
+
+**3. Facade life** (8d8d1eef):
+- blinds in four period colours (holland or venetian), some crooked;
+- curtains as side drapes, café curtains, sheer nets, or newspaper taped over the glass, in five fabric colours;
+- gold-leaf loft lettering (original firms from brands.json, `tools/exteriors/upperletters.py`) on about one upper-floor window in 16. It's seeded from the window seed, so the rest of the dressing is unchanged.
+- Already present: AC units, paper signs, soot runs, ghost wall ad.
+
+**4. Storefront signage** (381432fc):
+- painted fascia boards on three bays in four (`tools/exteriors/storesigns.py`: generic trades plus Nadine's Infamous, Chock Full o' Nerves, Hoarder & Hart, Mr. Lucky's Lunch, Krause Hardware);
+- additive window neon in every third bay (BAR, BEER, OPEN, LIQUORS, COFFEE SHOP, Rhinegilt, Shuffler, PIZZA);
+- blade signs on every third pier.
+
+**Rig fix:** under the engine hook, the board now waits for every hero group in shot. Before this fix a frame could be captured before the Flatiron finished building; earlier hook boards have frames like that.
