@@ -123,7 +123,7 @@ export function genTelegraph(c: GenCtx) {
   // with the day's traffic rising off the platens, the clerk's coat on the rack in the corner
   for (let q = 0; q < 2; q++) {
     const x = cx0 + cl * (0.27 + q * 0.46), z = cz + 1.75;
-    k.model('steel_desk', x, 0, z, Math.PI); k.collider({ c: [x, 0.4, z], h: [1.0, 0.4, 0.47], yaw: 0, cover: true });
+    SL.tankerDesk(k, { x, z, yaw: Math.PI }); k.collider({ c: [x, 0.4, z], h: [1.0, 0.4, 0.47], yaw: 0, cover: true });
     k.glassContacts.push([x - 1.0, 0, z - 0.47, x + 1.0, 0.79, z + 0.47]);   // the model's top carries the desk things (validator support)
     D.typewriter(k, x - 0.35, 0.79, z - 0.05, Math.PI);
     if (!k.low) { k.model('stationery', x + 0.45, 0.79, z + 0.1, Math.PI + 0.3); k.model('stapler', x + 0.75, 0.79, z - 0.15, Math.PI - 0.5); k.model('clipboard', x + 0.2, 0.79, z - 0.2, Math.PI + 0.2); SL.ashtray(k, x - 0.8, 0.79, z + 0.15); D.paperStacks(k, x + 0.55, 0.79, z - 0.15, 2); }
@@ -182,7 +182,7 @@ export function genToyCenter(c: GenCtx) {
   }
   // the directory of showrooms at the back, lit, on a bronze stand; the guard's desk; the bridge sign
   k.box(W / 2 - 1.3, 0, D0 - 0.25, W / 2 + 1.3, 3.0, D0 - 0.05, BRONZE, { collide: true });
-  k.artSlot('sign', W / 2, 1.75, D0 - 0.26, 2.3, 2.3, 0, -1, undefined, undefined, 'int.mad.dir_toy'); { const a = k.art[k.art.length - 1]; if (a) a.text = ['INTERNATIONAL TOY CENTER · 200 FIFTH AVENUE', 'BLUEBIRD PLUSH CO. ......... 5', 'BRIGHTWELL NOVELTY CO. ..... 4', 'GEMINI MODEL ROCKETS ...... 15', 'HALYARD SPORTING GOODS ..... 6', 'HOLLIS HOBBY KITS .......... 3', 'MAPLE LEAF DOLL CORP. ...... 9', 'MERRIWEATHER DOLLS ........ 14', 'PARAGON PUZZLE CO. ........ 10', 'PEWTER DRUM TOYS ........... 7', 'PINWHEEL GAMES ............ 11', 'STARLING TRAINS INC. ...... 12', 'WHIRLIGIG MFG. CO. ......... 8'].join('|'); }
+  k.artSlot('sign', W / 2, 1.75, D0 - 0.26, 2.3, 2.3, 0, -1, undefined, undefined, 'int.mad.dir_toy'); { const a = k.art[k.art.length - 1]; if (a) a.text = ['INTERNATIONAL TOY CENTER · 200 FIFTH AVENUE', 'BRIGHTWELL NOVELTY CO. ..... 4', 'COTTONTAIL PLUSH CO. ....... 5', 'GEMINI MODEL ROCKETS ...... 15', 'HALYARD SPORTING GOODS ..... 6', 'MAPLE LEAF DOLL CORP. ...... 9', 'MERRIWEATHER DOLLS ........ 14', 'PARAGON PUZZLE CO. ........ 10', 'PEWTER DRUM TOYS ........... 7', 'PINWHEEL GAMES ............ 11', 'RIDGEWAY HOBBY KITS ........ 3', 'STARLING TRAINS INC. ...... 12', 'WHIRLIGIG MFG. CO. ......... 8'].join('|'); }
   k.light(W / 2, 2.0, D0 - 0.8, [1.0, 0.92, 0.78], 1.2, 'bulb');
   k.artSlot('sign', W / 2, 3.6, D0 - 0.03, 4.8, 0.45, 0, -1, undefined, undefined, 'int.mad.toy_lobby_letters'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'INTERNATIONAL TOY CENTER'; }
   C.pedestalDesk(k, { x: W / 2 + 2.6, z: 4.6, yaw: 0 }, 1.6, 0.7, tint(M.woodDark, '#4a3020'), { phone: true, lamp: true });

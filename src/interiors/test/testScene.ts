@@ -143,7 +143,7 @@ export async function runInteriorsTest() {
             // v6 (oversight mad_v5: "a frosted grey blur" at grazing angles): three square 90-degree faces of the engine city
             // captured from the window (front, left, right), placed as the walls of a cube round the eye, so a view along the
             // street out of a side bay lands on real street; only the cube's outer edges fade (3%) into the haze behind
-            const tt = minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, ey = c.box[1] + 1.5, lx = nz, lz = -nx;
+            const tt = minutes < 6 * 60 ? '2230' : minutes < 11 * 60 + 30 ? '0930' : minutes < 17 * 60 + 30 ? '1400' : minutes < 21 * 60 ? '1940' : '2230', D = 16, ey = c.box[1] + 1.5, lx = nz, lz = -nx;
             const hz = new THREE.Mesh(new THREE.PlaneGeometry(200, 90), new THREE.MeshBasicMaterial({ map: hazyFacade(), color: new THREE.Color(1, 0.97, 0.92).multiplyScalar(0.015 + 0.55 * day), toneMapped: true, fog: false }));
             hz.position.set(cx + nx * (D + 6), c.box[1] + 6, cz + nz * (D + 6)); hz.lookAt(cx, c.box[1] + 6, cz); holder.add(hz);
             for (const [face, ox, oz] of [['F', nx, nz], ['L', lx, lz], ['R', -lx, -lz]] as [string, number, number][]) {

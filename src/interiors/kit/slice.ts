@@ -297,3 +297,32 @@ export function officeDoor(k: Kit, f: Frame, w: number, h: number, wood: Mat, gl
   const [kx, kz] = toWorld(f, hw - 0.1, -0.07); k.cyl(kx, 1.01, kz, 0.028, 0.05, BRASS, 10);
   return { y: (gy0 + gy1) / 2, w: w - 0.2, h: gy1 - gy0 };
 }
+/** A 1970s steel "tanker" desk (oversight mad_v6: the clerk desks read as flat grey boxes): two pedestals with rounded
+ *  edges (box-file drawers on the left, a shallow and a deep one on the right), a pencil drawer between, a modesty panel,
+ *  a heavy top with a black rubber edge band and an inset linoleum surface, recessed chrome pulls, scuffed kick bases.
+ *  2.0 x 0.94 m, top at 0.79; frame as props (local -z faces the sitter). */
+export function tankerDesk(k: Kit, f: Frame, paint: Mat = tint(M.steel, '#7e867c'), lino: Mat = tint(M.linoGreen, '#5e6e60')) {
+  const body = { ...paint, wear: 0.45 } as Mat, dark = tint(M.black, '#2a2c28'), chromeP = tint(M.chrome, '#c8c8c0'), seg = k.low ? 2 : 4;
+  const hx = 1.0, hz = 0.47, pw = 0.42;
+  for (const s of [-1, 1]) {
+    const cx = s * (hx - pw / 2 - 0.02);
+    roundBox(k, f, cx, 0.06, 0.74, 0, pw / 2, hz - 0.03, 0.025, body, seg);
+    pbox(k, f, cx - pw / 2 + 0.03, 0, -hz + 0.07, cx + pw / 2 - 0.03, 0.06, hz - 0.06, dark, { occlude: false });   // recessed kick base
+    if (!k.low) pbox(k, f, cx - pw / 2 + 0.06, 0.012, -hz + 0.069, cx - pw / 2 + 0.22, 0.05, -hz + 0.07, tint(M.steel, '#9a9a90'), { occlude: false });   // a toe scuff worn to bare metal
+    const rows = s < 0 ? [[0.08, 0.3], [0.32, 0.52], [0.54, 0.72]] : [[0.08, 0.46], [0.48, 0.72]];
+    for (const [y0, y1] of rows) {
+      pbox(k, f, cx - pw / 2 + 0.025, y0 + 0.006, -hz + 0.02, cx + pw / 2 - 0.025, y1 - 0.006, -hz + 0.032, body, { occlude: false });   // drawer front, a shade proud
+      pbox(k, f, cx - 0.09, y1 - 0.075, -hz + 0.012, cx + 0.09, y1 - 0.055, -hz + 0.02, chromeP, { occlude: false });             // the pull
+      if (!k.low) pbox(k, f, cx - 0.035, y1 - 0.045, -hz + 0.017, cx + 0.035, y1 - 0.025, -hz + 0.02, tint(M.paper, '#e8e0c8'), { occlude: false });   // label holder card
+    }
+  }
+  const ix = hx - pw - 0.02;
+  pbox(k, f, -ix, 0.64, -hz + 0.04, ix, 0.735, hz - 0.04, body, { occlude: false });                                  // pencil drawer housing
+  pbox(k, f, -ix + 0.03, 0.648, -hz + 0.028, ix - 0.03, 0.727, -hz + 0.04, body, { occlude: false });
+  pbox(k, f, -0.12, 0.67, -hz + 0.02, 0.12, 0.685, -hz + 0.028, chromeP, { occlude: false });
+  pbox(k, f, -ix, 0.22, hz - 0.06, ix, 0.64, hz - 0.035, body, { occlude: false });                                    // modesty panel
+  // the top: a steel slab, the rubber edge band, the inset lino
+  roundBox(k, f, 0, 0.74, 0.765, 0, hx, hz, 0.035, body, seg);
+  roundBox(k, f, 0, 0.765, 0.788, 0, hx, hz, 0.03, tint(M.rubber, '#161614'), seg);
+  pbox(k, f, -hx + 0.025, 0.788, -hz + 0.025, hx - 0.025, 0.79, hz - 0.025, { ...lino, wear: 0.6 } as Mat, { occlude: false });
+}

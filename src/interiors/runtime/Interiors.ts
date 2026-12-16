@@ -22,7 +22,13 @@ export interface InteriorsOpts { quality: Quality; content: { interiors: unknown
    *  lightPropsByVolume); returns a disposer. When given, those cells get no cellLights point lights. */
   lightProps?: (cellMesh: THREE.Object3D, volume: NonNullable<CellOut['irradiance']>) => () => void;
   /** engine Ultra SSR: the materials write the scene pass's 'metalrough' MRT slot (set only when the pass declares it) */
-  ssrMRT?: boolean }
+  ssrMRT?: boolean;
+  /** engine (16 Dec): volumetric window shafts from built.shafts, High and Ultra. `make` is the engine's
+   *  render/lightShaft.ts lightShaft (passed in, so interiors needn't import an engine file); `gate` is the direct-sun
+   *  term 0..1. Capped per unit (6 High, 12 Ultra), the first windows of the street front first. */
+  shafts?: { gate(): number; make(spec: ShaftSpec): { mesh: THREE.Object3D; dispose(): void } } }
+/** engine lightShaft's spec (render/lightShaft.ts LightShaftSpec), the fields interiors fills */
+export interface ShaftSpec { from: [number, number, number]; dir: [number, number, number]; length: number; box: { w: number; h: number }; color: [number, number, number]; density: number; sunGated: boolean; gate: () => number }
 export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
@@ -495,6 +501,16 @@ export class Interiors {
         }
       }).finally(() => { modelsLoading = false; });
     }
+    // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
+    const sh = this.opts.shafts, q = this.opts.quality as string;
+    if (sh && built.shafts?.length && (q === 'high' || q === 'ultra')) {
+      const disp: (() => void)[] = [];
+      for (const s of built.shafts.slice(0, q === 'ultra' ? 12 : 6)) {
+        const o = sh.make({ from: s.from, dir: s.dir, length: s.length, box: { w: s.box[0], h: s.box[1] }, color: s.color, density: s.density, sunGated: true, gate: sh.gate });
+        o.mesh.traverse((c) => { c.userData.shared = true; }); group.add(o.mesh); disp.push(() => o.dispose());
+      }
+      group.userData.shaftsDispose = disp;
+    }
     this.object.add(group); group.updateMatrixWorld(true);
     const L: Live = { id, unit: e.u, b: e.b, built, group, matrix: m, inv: m.clone().invert(), cells, doors, look, colliders: null, requestedAt, readyAt: performance.now() };
     this.live.set(id, L);
@@ -507,6 +523,7 @@ export class Interiors {
     for (const d of L.doors) if (d.collider && this.world) this.world.removeCollider(d.collider, false);
     freeLightmap(L.id);
     for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
+    for (const d of (L.group.userData.shaftsDispose as (() => void)[] | undefined) ?? []) d();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     this.object.remove(L.group);
     this.live.delete(L.id);

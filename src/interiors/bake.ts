@@ -309,9 +309,15 @@ function bakeMesh(m: MeshArrays, c: CellOut, smp: Sampler): [number, number, num
   const fm = c.fill ?? 1, k = nv ? (0.2 * fm) / nv : 0;
   const FLOOR = [0.13 * fm, 0.12 * fm, 0.1 * fm];
   const fr = Math.max(sumR * k, FLOOR[0]), fg = Math.max(sumG * k, FLOOR[1]), fb = Math.max(sumB * k, FLOOR[2]);
+  // colour bleed in the vertex bake (oversight mad_v6: "no bounce colour from the wood"): the fill takes the hue of the
+  // cell's walls everywhere and of its floor on faces low down that look sideways or down (luminance kept, half strength),
+  // so a warm terrazzo and oak room fills warm and a green institution fills green. Ultra's lightmap does the same per texel.
+  const tn = albedoTints(m), hue = (t: [number, number, number]) => { const l = 0.3 * t[0] + 0.59 * t[1] + 0.11 * t[2]; return t.map((x) => 0.5 + 0.5 * x / Math.max(0.05, l)); };
+  const hw = hue(tn.wall), hf = hue(tn.floor);
   for (let v = 0; v < nv; v++) {
     const y = P[3 * v + 1], ao = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.35 + 0.65 * AO[v]);
-    L[4 * v] += fr * ao; L[4 * v + 1] += fg * ao; L[4 * v + 2] += fb * ao;
+    const wf = Math.max(0, 0.5 - 0.5 * N[3 * v + 1]) * Math.exp(-(y - b[1]) / 1.4), t0 = hw[0] + (hf[0] - hw[0]) * wf, t1 = hw[1] + (hf[1] - hw[1]) * wf, t2 = hw[2] + (hf[2] - hw[2]) * wf;
+    L[4 * v] += fr * ao * t0; L[4 * v + 1] += fg * ao * t1; L[4 * v + 2] += fb * ao * t2;
   }
   return [fr, fg, fb];
 }
