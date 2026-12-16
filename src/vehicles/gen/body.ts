@@ -1319,7 +1319,8 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
       const kind = end === 'front' ? 'glass' : g.backlight ?? 'glass';
       const pane: Slot = end === 'front' ? 'glassF' : 'glassB';
       const inFrame = Math.abs(xc) < 1 - fr && glassV(vc);
-      if (kind === 'glass') { if (g.splitWindshield && end === 'front' && Math.abs(xc) < 0.02) return 'trim'; return inFrame ? pane : end === 'back' ? pillarSlot(1) : 'roof'; }
+      // a split screen's centre post only between the panes (above the sign it showed as a black square)
+      if (kind === 'glass') { if (g.splitWindshield && end === 'front' && Math.abs(xc) < 0.02 && glassV(vc)) return 'trim'; return inFrame ? pane : end === 'back' ? pillarSlot(1) : 'roof'; }
       if (kind === 'twoWindows') return Math.abs(xc) > 0.06 && Math.abs(xc) < 0.82 && vc > 0.3 && vc < 0.88 ? pane : 'roof';
       return pillarSlot(1);
     }, { inside });
