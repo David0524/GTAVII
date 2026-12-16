@@ -157,7 +157,8 @@ export class Driving {
    * A mission's car (MissionRuntime vehicle_role.*, gameplay/narrative dr3): the role's class, parked at a kerb near
    * (x, z), unlocked with the keys in it. Returns its id; the same role returns the same car while it lives.
    * Where (gameplay dr4 / oversight: a mission-critical role is never null; vehicles request 26: long vehicles):
-   *  1. the sim's parked slots round (x, z) (not only the ones drawn near the player), 60 m then 150 m then 300 m.
+   *  0. a bus: the nearest free bus-stop zone (sim busStopsNear) at least L + 1 m long, 60 / 150 / 300 m.
+ *  1. the sim's parked slots round (x, z) (not only the ones drawn near the player), 60 m then 150 m then 300 m.
    *     A car-length model takes the nearest slot. A longer one (L > 6 m) takes a run of consecutive occupied slots on
    *     one lane and kerb whose span covers L + 1 m, centred on the run, yawed along it.
    *  2. no slot: the nearest junction's arms, 18 m out, pushed to the kerb face by a ray (console.warn).
@@ -192,6 +193,15 @@ export class Driving {
   private roleSpot(vclass: string, x: number, z: number, model?: string): { x: number; z: number; yaw: number; variant: number; taken: number[] } {
     const L = model ? MODEL_BY_ID.get(model)?.L ?? 4.8 : vclass === 'bus' ? 12.2 : 4.8, long = L > 6;
     const sim = this.d.sim;
+    // a bus (vehicles request 26, sim b4ed07d3 busStopsNear): the nearest free bus-stop zone long enough, centred in it
+    const isBus = (model ? MODEL_BY_ID.get(model)?.cls : vclass) === 'bus';
+    if (sim && isBus) for (const R of [60, 150, 300]) {
+      const zs = sim.busStopsNear(x, z, R).filter((b) => b.len >= L + 1 && !this.takenParked.has(parkedId(b.x, b.z)));
+      if (!zs.length) continue;
+      zs.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+      const b = zs[0];
+      return { x: b.x, z: b.z, yaw: b.yaw, variant: 0, taken: [parkedId(b.x, b.z)] };
+    }
     if (sim) for (const R of [60, 150, 300]) {
       const all = sim.parkedCars(x, z, R).map((c) => ({ ...c, id: parkedId(c.x, c.z) })).filter((c) => !this.takenParked.has(c.id));
       if (!all.length) continue;

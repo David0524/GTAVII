@@ -295,6 +295,7 @@ async function main() {
   /** their cast ids, newest first (route call-outs are spoken by the passenger) */
   const companionCast: string[] = [];
   let missions: MissionRuntime | null = null;
+  let keepClearT = 0, keepClearKey = '';
   let randomEvents: ReturnType<typeof bindRandomEvents> | null = null;
   let randomT = 0;
   // the arrival pass waits for vehicles' warm provider (vehicles 8b1ea442: all of its work behind the card)
@@ -1760,6 +1761,12 @@ async function main() {
     }
     prof.mark('interiors');
     if (missions && playing && !frozen) guard.run('missions', () => missions!.update(dt));
+    // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
+    if (missions && sim && (keepClearT -= dt) <= 0) {
+      keepClearT = 0.5;
+      const pts = missions.keepClearPoints(), key = pts.map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(';');
+      if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
+    }
     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
     for (const c of companions) guard.run('companions', () => {
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)
