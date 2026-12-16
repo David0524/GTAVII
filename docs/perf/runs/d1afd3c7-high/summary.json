@@ -1,0 +1,4025 @@
+{
+ "meta": {
+  "sha": "d1afd3c7",
+  "quality": "high",
+  "seed": "1974",
+  "qs": "",
+  "dist": "/tmp/claude-0/s/097328979608/scratchpad/wtd1afd3c7/dist-perf",
+  "when": "2026-12-16T11:00:03.467Z",
+  "notes": {
+   "intro": "cutscene capped at 60 s of real time, seeked to end; play after 485 s",
+   "dialogue": "lines ended: 0; subtitles seen in page: 173",
+   "start": "player at -2.2,0.2,-19.4",
+   "walk": "walked to -2,-26",
+   "diner": "b3665u1 (diner): live 1159 ms after the door walk; in shop at -40.4,0.1,0.5; inside=b3665u1/diner",
+   "dinerStats": "{\"live\":14,\"pending\":0,\"built\":15,\"buildMsAvg\":385.61333333331476,\"buildMsMax\":1021.3999999999069,\"streamMsAvg\":3807.9599999999855,\"streamMsMax\":14157.29999999993,\"visibleCells\":13,\"drawCalls\":91,\"cullMs\":0.09999999986030161,\"colliders\":985,\"lightmapMB\":0,\"installMsMax\":11.099999999976717,\"installMsLast\":1.3,\"lightmapJobs\":0,\"lightmapMsAvg\":0,\"lightmapMsMax\":0}",
+   "corwin": "live 4857 ms after the door walk; in room_9F at -272.5,37.3,-677.5; inside=interior.corwin_9f/hero",
+   "corwinStats": "{\"live\":13,\"pending\":0,\"built\":27,\"buildMsAvg\":383.27037037035484,\"buildMsMax\":1021.3999999999069,\"streamMsAvg\":3247.855555555546,\"streamMsMax\":14157.29999999993,\"visibleCells\":14,\"drawCalls\":69,\"cullMs\":0.4000000001396984,\"colliders\":1076,\"lightmapMB\":0,\"installMsMax\":11.099999999976717,\"installMsLast\":1.1,\"lightmapJobs\":0,\"lightmapMsAvg\":0,\"lightmapMsMax\":0}",
+   "drive": "entered compact v149278940 (vehicle:ferris) at -46,-30 via carjack, after a 4 s walk-up at 8 m (first pick gone); speed 4.3 m/s at -43,-30",
+   "crowd": "crossing at 0,-80 (92 peds in its 40 m cell, 439 sim peds); 74 peds within 40 m at phase start",
+   "heapAfterGcMB": "986.4"
+  },
+  "consoleErrors": [],
+  "phases": [
+   "boot",
+   "intro",
+   "dialogue",
+   "walk",
+   "diner",
+   "corwin",
+   "car-enter",
+   "drive",
+   "crowd"
+  ]
+ },
+ "backend": "webgl2",
+ "quality": "high",
+ "load": [
+  [
+   "main",
+   434.70000000006985
+  ],
+  [
+   "renderer",
+   467
+  ],
+  [
+   "physics+terrain",
+   544.4000000000233
+  ],
+  [
+   "manifest",
+   608.5
+  ],
+  [
+   "streets+lights",
+   1046.4000000000233
+  ],
+  [
+   "gameplay-imported",
+   1494.7000000000698
+  ],
+  [
+   "pbr ground",
+   1703.8000000000466
+  ],
+  [
+   "ui:title",
+   2055.5999999999767
+  ],
+  [
+   "first-frame",
+   4113.599999999977
+  ],
+  [
+   "shaders",
+   12893.400000000023
+  ],
+  [
+   "warm-title start (no providers)",
+   12915.20000000007
+  ],
+  [
+   "pbr facades",
+   13575.5
+  ],
+  [
+   "warm-title 41 classes in 4 slices",
+   19363.70000000007
+  ],
+  [
+   "title-ready",
+   20111.400000000023
+  ],
+  [
+   "gameplay-start",
+   20322.099999999977
+  ],
+  [
+   "missions",
+   20324.5
+  ],
+  [
+   "sim",
+   20378.300000000047
+  ],
+  [
+   "gameplay-content",
+   23040.900000000023
+  ],
+  [
+   "gameplay-core",
+   23060
+  ],
+  [
+   "gameplay",
+   23062.20000000007
+  ],
+  [
+   "interiors",
+   25825.599999999977
+  ],
+  [
+   "new-game",
+   36057.80000000005
+  ],
+  [
+   "castReady:crowd",
+   36058.90000000002
+  ],
+  [
+   "castReady:factory",
+   75125.09999999998
+  ],
+  [
+   "castReady:cast-heads",
+   83822.70000000007
+  ],
+  [
+   "characters-shaders",
+   90326.90000000002
+  ],
+  [
+   "characters",
+   90374.5
+  ],
+  [
+   "castReady:lead-built",
+   136955.70000000007
+  ],
+  [
+   "lead-compiled",
+   139443.09999999998
+  ],
+  [
+   "castReady:lead-drawn",
+   140743.90000000002
+  ],
+  [
+   "warm-arrival start (gunplay-fx, interiors, vehicles, characters)",
+   140744.20000000007
+  ],
+  [
+   "cutscene",
+   454497.70000000007
+  ],
+  [
+   "ui:cutscene",
+   454497.79999999993
+  ],
+  [
+   "warm-arrival held at slice 18: waiting for the veil (idle slices after 5 s)",
+   479836.1
+  ],
+  [
+   "ui:play",
+   517908.1
+  ],
+  [
+   "playable",
+   517908.5000000001
+  ]
+ ],
+ "heapAfterGcMB": 986.4,
+ "phases": {
+  "boot": {
+   "seconds": 32.5,
+   "frames": 70,
+   "interval": {
+    "p50": 50,
+    "p95": 2266.6,
+    "p99": 3683.2,
+    "worst": 4183.2
+   },
+   "cpu": {
+    "p50": 53.1,
+    "p95": 2059.8,
+    "p99": 3573.1,
+    "worst": 3573.1
+   },
+   "hitches": {
+    "count": 5,
+    "rule": "loop CPU > 159.3 ms (3x median 53.1, min 16.7)",
+    "intervalHitches": 27,
+    "worst": [
+     {
+      "t": 9851.5,
+      "ms": 3683.2,
+      "cpu": 3573.1,
+      "sections": [
+       "render submit 3523.5",
+       "player+physics+gameplay 42.3",
+       "input+ui 6.7"
+      ]
+     },
+     {
+      "t": 6168.3,
+      "ms": 4183.2,
+      "cpu": 2059.8,
+      "sections": [
+       "render submit 1931.3",
+       "player+physics+gameplay 112.1",
+       "atmosphere+env 12.4"
+      ]
+     },
+     {
+      "t": 12118.1,
+      "ms": 2266.6,
+      "cpu": 852.9,
+      "sections": [
+       "render submit 705",
+       "player+physics+gameplay 144.3",
+       "atmosphere+env 2.8"
+      ]
+     },
+     {
+      "t": 22151,
+      "ms": 1050,
+      "cpu": 260.1,
+      "sections": [
+       "sim 168.4",
+       "render submit 74.2",
+       "player+physics+gameplay 14.5"
+      ]
+     },
+     {
+      "t": 17701.2,
+      "ms": 2449.9,
+      "cpu": 170.4,
+      "sections": [
+       "render submit 141.3",
+       "player+physics+gameplay 14.3",
+       "atmosphere+env 13.9"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 47,
+    "totalMs": 4776.3,
+    "worst": 1652.3,
+    "top": [
+     {
+      "what": "Scene/world/chunk_-1_-1/Group/plugs [MeshStandardNodeMaterial]",
+      "n": 1,
+      "ms": 1652.3
+     },
+     {
+      "what": "Scene/world/chunk_-1_-1/Group/spill [MeshBasicNodeMaterial]",
+      "n": 1,
+      "ms": 1064
+     },
+     {
+      "what": "Shadow Map [ ID: 95 ]/world/chunk#_-1/Group/props [MeshStandardNodeMaterial]",
+      "n": 1,
+      "ms": 593
+     },
+     {
+      "what": "Scene/world/chunk_-1_-1/Group/buildings [MeshStandardNodeMaterial]",
+      "n": 1,
+      "ms": 348.5
+     },
+     {
+      "what": "Scene/parks/Mesh [MeshStandardNodeMaterial]",
+      "n": 3,
+      "ms": 257.9
+     },
+     {
+      "what": "Scene/streetFurniture/osmSignals/signalPoles [MeshStandardMaterial]",
+      "n": 1,
+      "ms": 148
+     },
+     {
+      "what": "Scene/streetFurniture/osmSignals/Mesh [MeshBasicNodeMaterial]",
+      "n": 3,
+      "ms": 101.4
+     },
+     {
+      "what": "Scene/storefronts/storefrontSigns [MeshStandardNodeMaterial]",
+      "n": 1,
+      "ms": 65.5
+     },
+     {
+      "what": "Scene/Mesh [MeshBasicNodeMaterial]",
+      "n": 2,
+      "ms": 58.4
+     },
+     {
+      "what": "Shadow Map [ ID: 95 ]/parks/Mesh [MeshStandardNodeMaterial]",
+      "n": 2,
+      "ms": 50.7
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 118,
+    "totalMs": 4777.4,
+    "worst": 1652.2
+   },
+   "longTasks": {
+    "count": 18,
+    "totalMs": 8486.2,
+    "worst": 3585.1
+   },
+   "gc": {
+    "count": 38,
+    "totalMs": 375.3,
+    "worst": 34,
+    "major": 8
+   },
+   "draws": {
+    "callsP50": 169,
+    "callsMax": 173,
+    "trisP50": 2601978
+   },
+   "heapMB": {
+    "start": 89.22,
+    "end": 718.26,
+    "max": 718.26
+   },
+   "sections": [
+    [
+     "render submit",
+     289
+    ],
+    [
+     "player+physics+gameplay",
+     24.2
+    ],
+    [
+     "sim",
+     14.1
+    ],
+    [
+     "atmosphere+env",
+     1.8
+    ],
+    [
+     "input+ui",
+     0.9
+    ],
+    [
+     "world streaming",
+     0.7
+    ],
+    [
+     "missions+companions+parked",
+     0.7
+    ],
+    [
+     "combat bodies+fx+crowd",
+     0.3
+    ],
+    [
+     "interiors",
+     0.2
+    ],
+    [
+     "audio",
+     0.2
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 7769.8
+    },
+    {
+     "f": "(anon) @ src/world/World.ts:146 [event-listener]",
+     "ms": 333.7
+    },
+    {
+     "f": "(anon) @ src/main.ts:174 [resolve-promise]",
+     "ms": 176.9
+    },
+    {
+     "f": "(anon) @ src/audio/index.ts:183 [resolve-promise]",
+     "ms": 171.9
+    },
+    {
+     "f": "(anon) @ src/world/Storefronts.ts:37 [resolve-promise]",
+     "ms": 170.3
+    },
+    {
+     "f": "(anon) http://localhost:33837/assets/main-DEjE8Ffx.js:0",
+     "ms": 128.5
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "WebGL2RenderingContext.getProgramParameter @ probe.js",
+      "ms": 4478.7
+     },
+     {
+      "f": "updateTexture @ node_modules/three/build/three.webgpu.js:33727",
+      "ms": 181.6
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 128.3
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 126
+     },
+     {
+      "f": "get @ node_modules/three/build/three.webgpu.js:34710",
+      "ms": 112.4
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 90.8
+     },
+     {
+      "f": "loadSurfaceTextures @ src/interiors/runtime/surfaceTextures.ts:52",
+      "ms": 80.6
+     },
+     {
+      "f": "wasm-function[297] @ 00bc1dde",
+      "ms": 74.9
+     },
+     {
+      "f": "computeBoundingSphere @ node_modules/three/build/three.core.js:19120",
+      "ms": 52.2
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 40.9
+     },
+     {
+      "f": "_setupBindings @ node_modules/three/build/three.webgpu.js:38104",
+      "ms": 35.2
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 31.8
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 6068.8
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 123.7
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 120.3
+     },
+     {
+      "f": "unpackGeometry @ src/vehicles/geoTransfer.ts:31",
+      "ms": 101
+     },
+     {
+      "f": "loadSurfaceTextures @ src/interiors/runtime/surfaceTextures.ts:52",
+      "ms": 80.6
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 40.9
+     },
+     {
+      "f": "create @ src/physics/Physics.ts:55",
+      "ms": 31.8
+     },
+     {
+      "f": "createRenderer @ src/engine/renderer.ts:6",
+      "ms": 29.5
+     },
+     {
+      "f": "frame @ src/ui/LoadingSkyline.ts:81",
+      "ms": 28.4
+     },
+     {
+      "f": "compactPieces @ src/physics/Physics.ts:29",
+      "ms": 25
+     },
+     {
+      "f": "update @ src/world/StreetFurniture.ts:180",
+      "ms": 15.9
+     },
+     {
+      "f": "place @ src/world/SignalHeads.ts:44",
+      "ms": 15.9
+     }
+    ],
+    "gcMs": 172.5
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "WebGL2RenderingContext.getProgramParameter @ probe.js",
+      "ms": 4478.7
+     },
+     {
+      "f": "buildStreets @ src/audio/acoustics/geometry.ts:90",
+      "ms": 429
+     },
+     {
+      "f": "(anonymous) @ src/interiors/runtime/surfaceTextures.ts:61",
+      "ms": 368.9
+     },
+     {
+      "f": "getImageData @ (native)",
+      "ms": 242.9
+     },
+     {
+      "f": "updateTexture @ node_modules/three/build/three.webgpu.js:33727",
+      "ms": 181.6
+     },
+     {
+      "f": "buildLampGrid @ src/world/lampField.ts:45",
+      "ms": 170.3
+     },
+     {
+      "f": "drawImage @ (native)",
+      "ms": 148.7
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 128.3
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 126
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 120.3
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 6180.1
+     },
+     {
+      "f": "pixels @ src/interiors/runtime/surfaceTextures.ts:39",
+      "ms": 430.2
+     },
+     {
+      "f": "buildStreets @ src/audio/acoustics/geometry.ts:90",
+      "ms": 429
+     },
+     {
+      "f": "(anonymous) @ src/interiors/runtime/surfaceTextures.ts:61",
+      "ms": 368.9
+     },
+     {
+      "f": "buildLampGrid @ src/world/lampField.ts:45",
+      "ms": 170.3
+     },
+     {
+      "f": "toGeometry @ src/world/World.ts:46",
+      "ms": 168
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 158.9
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 122.6
+     },
+     {
+      "f": "unpackGeometry @ src/vehicles/geoTransfer.ts:31",
+      "ms": 101
+     },
+     {
+      "f": "build @ src/world/Storefronts.ts:41",
+      "ms": 93.1
+     }
+    ],
+    "gcMs": 308.7
+   },
+   "worstTask": {
+    "ms": 3585.1,
+    "at": 6286.7,
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "WebGL2RenderingContext.getProgramParameter @ probe.js",
+      "ms": 2970.3
+     },
+     {
+      "f": "get @ node_modules/three/build/three.webgpu.js:34710",
+      "ms": 95.3
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 54.5
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 28.4
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 15.9
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 14.8
+     },
+     {
+      "f": "compactPieces @ src/physics/Physics.ts:29",
+      "ms": 10.2
+     },
+     {
+      "f": "generate @ node_modules/three/build/three.tsl.js:7041",
+      "ms": 9.1
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 3330.1
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 14.8
+     },
+     {
+      "f": "compactPieces @ src/physics/Physics.ts:29",
+      "ms": 10.2
+     },
+     {
+      "f": "(anonymous) @ src/main.ts:1430",
+      "ms": 3.4
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 2.3
+     },
+     {
+      "f": "frame @ src/ui/LoadingSkyline.ts:81",
+      "ms": 1.1
+     },
+     {
+      "f": "poll @ src/input/Input.ts:184",
+      "ms": 1.1
+     },
+     {
+      "f": "pump @ src/physics/Physics.ts:148",
+      "ms": 1.1
+     }
+    ],
+    "gcMs": 31.8
+   }
+  },
+  "intro": {
+   "seconds": 490.3,
+   "frames": 126,
+   "interval": {
+    "p50": 1050,
+    "p95": 3833.2,
+    "p99": 16382.7,
+    "worst": 292721.6
+   },
+   "cpu": {
+    "p50": 66.4,
+    "p95": 665.6,
+    "p99": 11040.5,
+    "worst": 228670.6
+   },
+   "hitches": {
+    "count": 32,
+    "rule": "loop CPU > 199.2 ms (3x median 66.4, min 16.7)",
+    "intervalHitches": 7,
+    "worst": [
+     {
+      "t": 399844.1,
+      "ms": 292721.6,
+      "cpu": 228670.6,
+      "sections": [
+       "render submit 228654",
+       "sim 6.1",
+       "audio 4.5"
+      ]
+     },
+     {
+      "t": 73173.9,
+      "ms": 16382.7,
+      "cpu": 11040.5,
+      "sections": [
+       "render submit 11023",
+       "audio 7.7",
+       "sim 4.5"
+      ]
+     },
+     {
+      "t": 17876,
+      "ms": 13282.7,
+      "cpu": 9802.4,
+      "sections": [
+       "render submit 8608.1",
+       "traffic 792.9",
+       "traffic: car lights 300.8"
+      ]
+     },
+     {
+      "t": 431192.9,
+      "ms": 5516.5,
+      "cpu": 3537.5,
+      "sections": [
+       "render submit 3522.9",
+       "audio 8.2",
+       "combat bodies+fx+crowd 2.3"
+      ]
+     },
+     {
+      "t": 406193.9,
+      "ms": 3833.2,
+      "cpu": 1636.8,
+      "sections": [
+       "render submit 1608.7",
+       "sim 12.1",
+       "audio 7"
+      ]
+     },
+     {
+      "t": 442709.1,
+      "ms": 4183.2,
+      "cpu": 1095.5,
+      "sections": [
+       "render submit 1065.2",
+       "traffic 9.9",
+       "world streaming 5.7"
+      ]
+     },
+     {
+      "t": 100139.4,
+      "ms": 6016.4,
+      "cpu": 665.6,
+      "sections": [
+       "render submit 630.4",
+       "sim 11",
+       "combat bodies+fx+crowd 9.4"
+      ]
+     },
+     {
+      "t": 414326.9,
+      "ms": 2349.9,
+      "cpu": 638.8,
+      "sections": [
+       "render submit 587",
+       "audio 27.3",
+       "sim 11.4"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 216,
+    "totalMs": 178532.1,
+    "worst": 12726.2,
+    "top": [
+     {
+      "what": "Scene/warmup/vehicle-warmup/vehicle:promenade/LOD/Mesh [veh-vinyl-flat-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 12726.2
+     },
+     {
+      "what": "vehicle:promenade/Object3D/Object3D/LOD/Group/Mesh [veh-whitewall-met-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 11492.6
+     },
+     {
+      "what": "vehicle-warmup/vehicle:hauler/LOD/Group/Group/veh-morph [veh-paint-met-worn-shaped-cab-see-trimhigh]",
+      "n": 2,
+      "ms": 11071.7
+     },
+     {
+      "what": "warmup/vehicle-warmup/vehicle:scoop/LOD/Group/Mesh [veh-interior-flat-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 10892
+     },
+     {
+      "what": "vehicle-warmup/vehicle:hauler/LOD/Group/Group/veh-morph [veh-shut-met-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 10857.1
+     },
+     {
+      "what": "warmup/vehicle-warmup/vehicle:hauler/LOD/Group/veh-morph [veh-paint-met-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 10310.6
+     },
+     {
+      "what": "warmup/vehicle-warmup/vehicle:ladder/LOD/Group/veh-morph [veh-chrome-flat-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 9862.8
+     },
+     {
+      "what": "Scene/warmup/vehicle-warmup/vehicle:ladder/LOD/Mesh [veh-chrome-flat-worn-shaped-cab-see-trimhigh]",
+      "n": 1,
+      "ms": 9110.5
+     },
+     {
+      "what": "warmup/vehicle-warmup/vehicle:courier/LOD/Group/Mesh [veh-glassF-flat-worn-shaped-trimhigh]",
+      "n": 1,
+      "ms": 8602.9
+     },
+     {
+      "what": "Scene/warmup/vehicle-warmup/vehicle:courier/LOD/Mesh [veh-interior-flat-worn-shaped-trimhigh]",
+      "n": 1,
+      "ms": 8261.5
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 642,
+    "totalMs": 178530.7,
+    "worst": 12726.3
+   },
+   "longTasks": {
+    "count": 108,
+    "totalMs": 279848.1,
+    "worst": 228676.6
+   },
+   "gc": {
+    "count": 548,
+    "totalMs": 9740.5,
+    "worst": 87.6,
+    "major": 21
+   },
+   "draws": {
+    "callsP50": 461,
+    "callsMax": 17434,
+    "trisP50": 3285462
+   },
+   "heapMB": {
+    "start": 571.23,
+    "end": 971,
+    "max": 1242.91
+   },
+   "sections": [
+    [
+     "render submit",
+     2128
+    ],
+    [
+     "sim",
+     7.9
+    ],
+    [
+     "traffic",
+     7.7
+    ],
+    [
+     "audio",
+     6.7
+    ],
+    [
+     "player+physics+gameplay",
+     5.7
+    ],
+    [
+     "traffic: car lights",
+     2.5
+    ],
+    [
+     "combat bodies+fx+crowd",
+     2.3
+    ],
+    [
+     "missions+companions+parked",
+     1.9
+    ],
+    [
+     "input+ui",
+     1.4
+    ],
+    [
+     "atmosphere+env",
+     0.7
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 272259.6
+    },
+    {
+     "f": "(anon) :-1",
+     "ms": 2612.1
+    },
+    {
+     "f": "_onMessage @ node_modules/three/examples/jsm/utils/WorkerPool.js:81 [event-listener]",
+     "ms": 1941.8
+    },
+    {
+     "f": "done @ node_modules/three/build/three.webgpu.js:22331 [user-callback]",
+     "ms": 1330.8
+    },
+    {
+     "f": "onImageLoad @ node_modules/three/build/three.core.js:46178 [event-listener]",
+     "ms": 1227.2
+    },
+    {
+     "f": "(anon) @ src/cinematics/content.ts:11 [resolve-promise]",
+     "ms": 855.1
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 162134.8
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 11722.3
+     },
+     {
+      "f": "texSubImage3D @ (native)",
+      "ms": 3321
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 2764.9
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 2749
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 1931.8
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 1451.7
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 1214.5
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 1129.3
+     },
+     {
+      "f": "generate @ node_modules/three/build/three.tsl.js:6286",
+      "ms": 951.1
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 950
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:12842",
+      "ms": 939.8
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 230417.5
+     },
+     {
+      "f": "(no src/ frame) getProgramParameter @ (native)",
+      "ms": 362.1
+     },
+     {
+      "f": "taubin @ src/characters/build/garments.ts:49",
+      "ms": 271.3
+     },
+     {
+      "f": "splitAtPlanes @ src/vehicles/gen/builder.ts:467",
+      "ms": 261.1
+     },
+     {
+      "f": "fitMhSteps @ src/characters/build/garmentFit.ts:246",
+      "ms": 249.7
+     },
+     {
+      "f": "(no src/ frame) texSubImage2D @ (native)",
+      "ms": 196.4
+     },
+     {
+      "f": "evaluate @ src/characters/body/BodyModel.ts:103",
+      "ms": 193
+     },
+     {
+      "f": "splitForInstancing @ src/vehicles/traffic.ts:21",
+      "ms": 148.7
+     },
+     {
+      "f": "weldNormals @ src/vehicles/gen/builder.ts:233",
+      "ms": 145.3
+     },
+     {
+      "f": "make @ src/vehicles/gen/builder.ts:386",
+      "ms": 139.6
+     },
+     {
+      "f": "build @ src/vehicles/gen/builder.ts:183",
+      "ms": 132.8
+     },
+     {
+      "f": "assemble @ src/characters/build/assemble.ts:49",
+      "ms": 132.8
+     }
+    ],
+    "gcMs": 7439.9
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 162171.1
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 11844.9
+     },
+     {
+      "f": "texSubImage3D @ (native)",
+      "ms": 3321
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 2784.2
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 2780.8
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 1955.6
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 1508.4
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 1242.8
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 1147.5
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 989.7
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 231024.7
+     },
+     {
+      "f": "(no src/ frame) getProgramParameter @ (native)",
+      "ms": 398.4
+     },
+     {
+      "f": "taubin @ src/characters/build/garments.ts:49",
+      "ms": 320.1
+     },
+     {
+      "f": "fitMhSteps @ src/characters/build/garmentFit.ts:246",
+      "ms": 295.1
+     },
+     {
+      "f": "splitAtPlanes @ src/vehicles/gen/builder.ts:467",
+      "ms": 261.1
+     },
+     {
+      "f": "writeAtlas @ src/characters/crowd/CrowdRenderer.ts:383",
+      "ms": 261.1
+     },
+     {
+      "f": "evaluate @ src/characters/body/BodyModel.ts:103",
+      "ms": 255.4
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 240.6
+     },
+     {
+      "f": "(no src/ frame) texSubImage2D @ (native)",
+      "ms": 196.4
+     },
+     {
+      "f": "push @ src/characters/build/MeshBuilder.ts:9",
+      "ms": 157.8
+     }
+    ],
+    "gcMs": 7573.9
+   },
+   "worstTask": {
+    "ms": 228676.6,
+    "at": 109732.5,
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 145218.7
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 11348.9
+     },
+     {
+      "f": "texSubImage3D @ (native)",
+      "ms": 3321
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 2657
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 2242.8
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 1860.3
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 1170.2
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 1103.2
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 199560.2
+     },
+     {
+      "f": "(anonymous) @ src/interiors/runtime/material.ts:32",
+      "ms": 10.2
+     },
+     {
+      "f": "direct @ src/characters/render/skinLighting.ts:54",
+      "ms": 6.8
+     },
+     {
+      "f": "direct @ src/characters/render/hairLighting.ts:32",
+      "ms": 5.7
+     },
+     {
+      "f": "(anonymous) @ src/vehicles/gen/materials.ts:92",
+      "ms": 4.5
+     },
+     {
+      "f": "(no src/ frame) getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 3.4
+     },
+     {
+      "f": "(no src/ frame) getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 3.4
+     },
+     {
+      "f": "vertexBufferCount @ src/render/vertexBuffers.ts:19",
+      "ms": 2.3
+     }
+    ],
+    "gcMs": 6196
+   }
+  },
+  "dialogue": {
+   "seconds": 29.9,
+   "frames": 20,
+   "interval": {
+    "p50": 1366.5,
+    "p95": 2266.6,
+    "p99": 2383.3,
+    "worst": 2383.3
+   },
+   "cpu": {
+    "p50": 65.5,
+    "p95": 421,
+    "p99": 423.7,
+    "worst": 423.7
+   },
+   "hitches": {
+    "count": 5,
+    "rule": "loop CPU > 196.5 ms (3x median 65.5, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 3406.4,
+      "ms": 2166.6,
+      "cpu": 423.7,
+      "sections": [
+       "render submit 387.6",
+       "sim 13.5",
+       "audio 11.2"
+      ]
+     },
+     {
+      "t": 28305.4,
+      "ms": 2266.6,
+      "cpu": 421,
+      "sections": [
+       "render submit 398.1",
+       "sim 6.8",
+       "audio 5.5"
+      ]
+     },
+     {
+      "t": 15739.2,
+      "ms": 2383.3,
+      "cpu": 417.9,
+      "sections": [
+       "render submit 394.6",
+       "sim 10",
+       "audio 5.4"
+      ]
+     },
+     {
+      "t": 21772.3,
+      "ms": 2066.6,
+      "cpu": 341.2,
+      "sections": [
+       "render submit 320",
+       "sim 10.3",
+       "audio 4.1"
+      ]
+     },
+     {
+      "t": 9356.2,
+      "ms": 1966.6,
+      "cpu": 308.1,
+      "sections": [
+       "render submit 289.3",
+       "sim 5.7",
+       "audio 4.3"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 0,
+    "totalMs": 0,
+    "worst": 0,
+    "top": []
+   },
+   "shaderLinkWait": {
+    "count": 0,
+    "totalMs": 0,
+    "worst": 0
+   },
+   "longTasks": {
+    "count": 21,
+    "totalMs": 3821.1,
+    "worst": 917.8
+   },
+   "gc": {
+    "count": 5,
+    "totalMs": 53.7,
+    "worst": 19.3,
+    "major": 0
+   },
+   "draws": {
+    "callsP50": 893,
+    "callsMax": 10699,
+    "trisP50": 7655671
+   },
+   "heapMB": {
+    "start": 979.86,
+    "end": 1018.93,
+    "max": 1018.93
+   },
+   "sections": [
+    [
+     "render submit",
+     114.6
+    ],
+    [
+     "sim",
+     8.8
+    ],
+    [
+     "audio",
+     6.7
+    ],
+    [
+     "player+physics+gameplay",
+     3.2
+    ],
+    [
+     "combat bodies+fx+crowd",
+     2.6
+    ],
+    [
+     "input+ui",
+     1.5
+    ],
+    [
+     "missions+companions+parked",
+     1.3
+    ],
+    [
+     "world streaming",
+     0.7
+    ],
+    [
+     "traffic",
+     0.5
+    ],
+    [
+     "interiors",
+     0.5
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 2872.7
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 128.2
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 99.8
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 193
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 160
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 138.5
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 102.2
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 86.3
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 78.3
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 59
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 47.7
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 40.9
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 37.5
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 36.3
+     },
+     {
+      "f": "project @ node_modules/three/build/three.webgpu.js:22111",
+      "ms": 35.2
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 1826.2
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 36.3
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 34.1
+     },
+     {
+      "f": "pump @ src/vehicles/gen/cavity.ts:160",
+      "ms": 26.1
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 20.4
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 19.3
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 18.2
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 13.6
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 11.4
+     },
+     {
+      "f": "dispose @ src/audio/synth/live.ts:44",
+      "ms": 10.2
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 10.2
+     },
+     {
+      "f": "sampleAt @ src/sim/geom.ts:22",
+      "ms": 7.9
+     }
+    ],
+    "gcMs": 32.9
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 195.2
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 160
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 138.5
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 104.4
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 102.2
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 86.3
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 78.3
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 59
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 47.7
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 42
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 1845.5
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 104.4
+     },
+     {
+      "f": "pump @ src/vehicles/gen/cavity.ts:160",
+      "ms": 38.6
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 37.5
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 21.6
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 20.4
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 19.3
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 19.3
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 13.6
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 13.6
+     }
+    ],
+    "gcMs": 39.7
+   },
+   "worstTask": {
+    "ms": 917.8,
+    "at": 29917.3,
+    "sampleMs": 1.1,
+    "leaf": [],
+    "owner": [],
+    "gcMs": 0
+   }
+  },
+  "walk": {
+   "seconds": 29.9,
+   "frames": 20,
+   "interval": {
+    "p50": 1466.6,
+    "p95": 2099.9,
+    "p99": 2166.5,
+    "worst": 2166.5
+   },
+   "cpu": {
+    "p50": 65.8,
+    "p95": 460.3,
+    "p99": 476.4,
+    "worst": 476.4
+   },
+   "hitches": {
+    "count": 5,
+    "rule": "loop CPU > 197.4 ms (3x median 65.8, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 9481.8,
+      "ms": 2099.9,
+      "cpu": 476.4,
+      "sections": [
+       "render submit 416.7",
+       "sim 24.7",
+       "player+physics+gameplay 14.5"
+      ]
+     },
+     {
+      "t": 22098,
+      "ms": 2033.2,
+      "cpu": 460.3,
+      "sections": [
+       "render submit 422.2",
+       "sim 13.8",
+       "audio 12.7"
+      ]
+     },
+     {
+      "t": 28647.7,
+      "ms": 2083.2,
+      "cpu": 445,
+      "sections": [
+       "render submit 407.1",
+       "audio 17.6",
+       "sim 9.3"
+      ]
+     },
+     {
+      "t": 15598.2,
+      "ms": 2016.5,
+      "cpu": 404.7,
+      "sections": [
+       "render submit 376.3",
+       "player+physics+gameplay 8.8",
+       "sim 6.5"
+      ]
+     },
+     {
+      "t": 3248.8,
+      "ms": 1883.3,
+      "cpu": 370.4,
+      "sections": [
+       "render submit 329.9",
+       "sim 11.8",
+       "audio 10"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 1,
+    "totalMs": 3.2,
+    "worst": 3.2,
+    "top": [
+     {
+      "what": "Scene/groundItems/item:flower_stand.a_dozen_roses/contactShadow [MeshBasicNodeMaterial]",
+      "n": 1,
+      "ms": 3.2
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 3,
+    "totalMs": 3.1,
+    "worst": 3.1
+   },
+   "longTasks": {
+    "count": 18,
+    "totalMs": 3703.1,
+    "worst": 680.7
+   },
+   "gc": {
+    "count": 5,
+    "totalMs": 43.8,
+    "worst": 12.3,
+    "major": 0
+   },
+   "draws": {
+    "callsP50": 1020,
+    "callsMax": 10736,
+    "trisP50": 7664314
+   },
+   "heapMB": {
+    "start": 1018.09,
+    "end": 1036.06,
+    "max": 1057.55
+   },
+   "sections": [
+    [
+     "render submit",
+     122.1
+    ],
+    [
+     "sim",
+     11.1
+    ],
+    [
+     "audio",
+     9.1
+    ],
+    [
+     "player+physics+gameplay",
+     4.8
+    ],
+    [
+     "combat bodies+fx+crowd",
+     2.7
+    ],
+    [
+     "input+ui",
+     2.4
+    ],
+    [
+     "missions+companions+parked",
+     0.9
+    ],
+    [
+     "traffic",
+     0.6
+    ],
+    [
+     "interiors",
+     0.6
+    ],
+    [
+     "atmosphere+env",
+     0.4
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 3472.4
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 116.4
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 217.9
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 194.1
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 128.3
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 111.2
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 89.7
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 85.1
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 52.2
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 46.5
+     },
+     {
+      "f": "get needsGeometryUpdate @ node_modules/three/build/three.webgpu.js:6118",
+      "ms": 44.3
+     },
+     {
+      "f": "createBiquadFilter @ (native)",
+      "ms": 39.7
+     },
+     {
+      "f": "_bindUniforms @ node_modules/three/build/three.webgpu.js:38141",
+      "ms": 37.5
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 37.5
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 1998.7
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 36.3
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 32.9
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 32.9
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 20.4
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 20.4
+     },
+     {
+      "f": "activeMs @ src/audio/world/recBlend.ts:19",
+      "ms": 18.2
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 13.6
+     },
+     {
+      "f": "worklet @ src/audio/synth/live.ts:41",
+      "ms": 11.4
+     },
+     {
+      "f": "sampleAt @ src/sim/geom.ts:22",
+      "ms": 10.2
+     },
+     {
+      "f": "(anonymous) @ src/main.ts:1717",
+      "ms": 9.1
+     },
+     {
+      "f": "stepVehicles @ src/sim/traffic.ts:1040",
+      "ms": 7.9
+     }
+    ],
+    "gcMs": 29.5
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 225.9
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 197.5
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 128.3
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 113.5
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 91.9
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 88.5
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 53.3
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 46.5
+     },
+     {
+      "f": "get needsGeometryUpdate @ node_modules/three/build/three.webgpu.js:6118",
+      "ms": 44.3
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 44.3
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2058.9
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 44.3
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 39.7
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 36.3
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 35.2
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 35.2
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 21.6
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 20.4
+     },
+     {
+      "f": "activeMs @ src/audio/world/recBlend.ts:19",
+      "ms": 18.2
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 15.9
+     }
+    ],
+    "gcMs": 29.5
+   },
+   "worstTask": {
+    "ms": 680.7,
+    "at": 29934.3,
+    "sampleMs": 1.1,
+    "leaf": [],
+    "owner": [],
+    "gcMs": 0
+   }
+  },
+  "diner": {
+   "seconds": 25.8,
+   "frames": 21,
+   "interval": {
+    "p50": 1166.6,
+    "p95": 2083.3,
+    "p99": 3166.5,
+    "worst": 3166.5
+   },
+   "cpu": {
+    "p50": 73.2,
+    "p95": 1080.8,
+    "p99": 1245.5,
+    "worst": 1245.5
+   },
+   "hitches": {
+    "count": 6,
+    "rule": "loop CPU > 219.6 ms (3x median 73.2, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 7549.8,
+      "ms": 3166.5,
+      "cpu": 1245.5,
+      "sections": [
+       "render submit 735.9",
+       "sim 192.6",
+       "player+physics+gameplay 172.8"
+      ]
+     },
+     {
+      "t": 3383.4,
+      "ms": 1933.3,
+      "cpu": 1080.8,
+      "sections": [
+       "render submit 1006.2",
+       "audio 24.2",
+       "combat bodies+fx+crowd 17.2"
+      ]
+     },
+     {
+      "t": 15882.9,
+      "ms": 2083.3,
+      "cpu": 747.1,
+      "sections": [
+       "render submit 668.8",
+       "audio 37.1",
+       "player+physics+gameplay 13.5"
+      ]
+     },
+     {
+      "t": 10316.4,
+      "ms": 1733.3,
+      "cpu": 443.7,
+      "sections": [
+       "render submit 416",
+       "audio 8.6",
+       "sim 7.3"
+      ]
+     },
+     {
+      "t": 19932.7,
+      "ms": 1583.3,
+      "cpu": 388.8,
+      "sections": [
+       "render submit 363.7",
+       "sim 7.2",
+       "player+physics+gameplay 6.6"
+      ]
+     },
+     {
+      "t": 24249.2,
+      "ms": 1516.6,
+      "cpu": 361.5,
+      "sections": [
+       "render submit 338.9",
+       "audio 8.6",
+       "sim 4.9"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 5,
+    "totalMs": 569.6,
+    "worst": 262.1,
+    "top": [
+     {
+      "what": "interiors/interior_interior.mad_telegraph/cell_interior.mad_telegraph/Group/Group/Mesh [CashRegister#_glass]",
+      "n": 2,
+      "ms": 499.6
+     },
+     {
+      "what": "interiors/interior_interior.mad_telegraph/cell_interior.mad_telegraph/Group/Group/Mesh [CashRegister#]",
+      "n": 1,
+      "ms": 48.4
+     },
+     {
+      "what": "interiors/interior_b3665/cell_floor0/Group/Group/Mesh [fern#|volume]",
+      "n": 2,
+      "ms": 21.6
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 15,
+    "totalMs": 569.3,
+    "worst": 262
+   },
+   "longTasks": {
+    "count": 25,
+    "totalMs": 6727.1,
+    "worst": 1250.2
+   },
+   "gc": {
+    "count": 9,
+    "totalMs": 158.2,
+    "worst": 41.5,
+    "major": 1
+   },
+   "draws": {
+    "callsP50": 507,
+    "callsMax": 531,
+    "trisP50": 3523784
+   },
+   "heapMB": {
+    "start": 1067.24,
+    "end": 995.36,
+    "max": 1067.24
+   },
+   "sections": [
+    [
+     "render submit",
+     200.1
+    ],
+    [
+     "sim",
+     19.9
+    ],
+    [
+     "player+physics+gameplay",
+     14.6
+    ],
+    [
+     "audio",
+     12.1
+    ],
+    [
+     "interiors",
+     5.4
+    ],
+    [
+     "input+ui",
+     4.8
+    ],
+    [
+     "combat bodies+fx+crowd",
+     2.8
+    ],
+    [
+     "missions+companions+parked",
+     1.1
+    ],
+    [
+     "traffic",
+     0.9
+    ],
+    [
+     "world streaming",
+     0.6
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 5551.8
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 97.1
+    },
+    {
+     "f": "(anon) @ src/characters/heads/rocketbox.ts:142 [resolve-promise]",
+     "ms": 52.1
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 40.7
+    },
+    {
+     "f": "(anon) @ src/interiors/runtime/Interiors.ts:94 [event-listener]",
+     "ms": 38.2
+    },
+    {
+     "f": "(anon) @ src/world/World.ts:146 [event-listener]",
+     "ms": 19.2
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 417.7
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 325.7
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 190.7
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 127.1
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 118
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 94.2
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 71.5
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 65.8
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 57.9
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 56.8
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 44.3
+     },
+     {
+      "f": "bindBuffer @ (native)",
+      "ms": 42
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2977.1
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 32.9
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 29.5
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 29.5
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 21.6
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 20.4
+     },
+     {
+      "f": "project @ src/main.ts:1175",
+      "ms": 20.4
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 19.3
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 15.9
+     },
+     {
+      "f": "fixedUpdate @ src/player/PlayerController.ts:75",
+      "ms": 14.8
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 13.6
+     },
+     {
+      "f": "pump @ src/vehicles/gen/cavity.ts:160",
+      "ms": 13.6
+     }
+    ],
+    "gcMs": 306.5
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 417.7
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 325.7
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 190.7
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 127.1
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 118
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 94.2
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 71.5
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 65.8
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 57.9
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 56.8
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2977.1
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 44.3
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 38.6
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 29.5
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 29.5
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 26.1
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 21.6
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 20.4
+     },
+     {
+      "f": "project @ src/main.ts:1175",
+      "ms": 20.4
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 19.3
+     }
+    ],
+    "gcMs": 334.8
+   },
+   "worstTask": {
+    "ms": 1250.2,
+    "at": 4511.2,
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 402.9
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 18.2
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 7.9
+     },
+     {
+      "f": "compact @ src/physics/Physics.ts:103",
+      "ms": 6.8
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 6.8
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 6.8
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 6.8
+     },
+     {
+      "f": "update @ src/ui/hud/ContextPrompt.ts:48",
+      "ms": 4.5
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 560.7
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 7.9
+     },
+     {
+      "f": "compact @ src/physics/Physics.ts:103",
+      "ms": 6.8
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 6.8
+     },
+     {
+      "f": "update @ src/ui/hud/ContextPrompt.ts:48",
+      "ms": 4.5
+     },
+     {
+      "f": "compactPieces @ src/physics/Physics.ts:29",
+      "ms": 4.5
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 3.4
+     },
+     {
+      "f": "fixedUpdate @ src/player/PlayerController.ts:75",
+      "ms": 2.3
+     }
+    ],
+    "gcMs": 246.3
+   }
+  },
+  "corwin": {
+   "seconds": 28.1,
+   "frames": 21,
+   "interval": {
+    "p50": 1300,
+    "p95": 2233.3,
+    "p99": 2383.3,
+    "worst": 2383.3
+   },
+   "cpu": {
+    "p50": 94.8,
+    "p95": 657.3,
+    "p99": 826,
+    "worst": 826
+   },
+   "hitches": {
+    "count": 6,
+    "rule": "loop CPU > 284.4 ms (3x median 94.8, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 25187.7,
+      "ms": 2233.3,
+      "cpu": 826,
+      "sections": [
+       "render submit 367.2",
+       "player+physics+gameplay 238.8",
+       "sim 112.7"
+      ]
+     },
+     {
+      "t": 3155.3,
+      "ms": 2383.3,
+      "cpu": 657.3,
+      "sections": [
+       "render submit 294",
+       "missions+companions+parked 215.5",
+       "sim 44.5"
+      ]
+     },
+     {
+      "t": 19288,
+      "ms": 1950,
+      "cpu": 503,
+      "sections": [
+       "render submit 455.7",
+       "sim 16.4",
+       "player+physics+gameplay 13.5"
+      ]
+     },
+     {
+      "t": 13821.5,
+      "ms": 2166.6,
+      "cpu": 465.5,
+      "sections": [
+       "render submit 420.2",
+       "player+physics+gameplay 16.5",
+       "combat bodies+fx+crowd 7.7"
+      ]
+     },
+     {
+      "t": 7271.7,
+      "ms": 1749.9,
+      "cpu": 355.9,
+      "sections": [
+       "render submit 315.6",
+       "player+physics+gameplay 26.3",
+       "sim 4.4"
+      ]
+     },
+     {
+      "t": 8971.6,
+      "ms": 1699.9,
+      "cpu": 348,
+      "sections": [
+       "render submit 171.2",
+       "sim 78.1",
+       "player+physics+gameplay 71.5"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 1,
+    "totalMs": 9,
+    "worst": 9,
+    "top": [
+     {
+      "what": "interiors/interior_b1385u4/cell_shop/Group/Group/Mesh [fern#|volume]",
+      "n": 1,
+      "ms": 9
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 2,
+    "totalMs": 9,
+    "worst": 9
+   },
+   "longTasks": {
+    "count": 24,
+    "totalMs": 6140.1,
+    "worst": 857.2
+   },
+   "gc": {
+    "count": 11,
+    "totalMs": 269.3,
+    "worst": 70.8,
+    "major": 2
+   },
+   "draws": {
+    "callsP50": 521,
+    "callsMax": 10650,
+    "trisP50": 3654574
+   },
+   "heapMB": {
+    "start": 999.29,
+    "end": 1037.17,
+    "max": 1129.63
+   },
+   "sections": [
+    [
+     "render submit",
+     123.9
+    ],
+    [
+     "player+physics+gameplay",
+     31.6
+    ],
+    [
+     "sim",
+     22.1
+    ],
+    [
+     "missions+companions+parked",
+     12.6
+    ],
+    [
+     "audio",
+     9.6
+    ],
+    [
+     "combat bodies+fx+crowd",
+     5.2
+    ],
+    [
+     "atmosphere+env",
+     3.8
+    ],
+    [
+     "input+ui",
+     2.8
+    ],
+    [
+     "interiors",
+     2.6
+    ],
+    [
+     "world streaming",
+     1.8
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 4525.5
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 545.9
+    },
+    {
+     "f": "(anon) @ src/world/World.ts:146 [event-listener]",
+     "ms": 205.6
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 55.1
+    },
+    {
+     "f": "(anon) @ src/interiors/runtime/Interiors.ts:94 [event-listener]",
+     "ms": 31.8
+    },
+    {
+     "f": "(anon) :-1",
+     "ms": 7.6
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 202
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 144.1
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 121.4
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 89.7
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 86.3
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 78.3
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 78.3
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 71.5
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 71.5
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 68.1
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 53.3
+     },
+     {
+      "f": "bindBuffer @ (native)",
+      "ms": 47.7
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2216.7
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 85.1
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 36.3
+     },
+     {
+      "f": "damageMorphSteps @ src/vehicles/gen/morphs.ts:108",
+      "ms": 35.2
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 35.2
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 31.8
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 29.5
+     },
+     {
+      "f": "hash3 @ src/vehicles/gen/morphs.ts:8",
+      "ms": 25
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 23.8
+     },
+     {
+      "f": "pullSpotOnAPath @ src/sim/traffic.ts:1006",
+      "ms": 21.6
+     },
+     {
+      "f": "scalpHairMeshSteps @ src/characters/heads/scalpHair.ts:36",
+      "ms": 18.2
+     },
+     {
+      "f": "draw @ src/vehicles/traffic.ts:267",
+      "ms": 17
+     }
+    ],
+    "gcMs": 370
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 206.6
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 145.3
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 122.6
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 107.8
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 90.8
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 86.3
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 80.6
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 78.3
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 74.9
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 73.8
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2260.9
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 109
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 88.5
+     },
+     {
+      "f": "toGeometry @ src/world/World.ts:46",
+      "ms": 86.3
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 36.3
+     },
+     {
+      "f": "damageMorphSteps @ src/vehicles/gen/morphs.ts:108",
+      "ms": 35.2
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 32.9
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 32.9
+     },
+     {
+      "f": "scalpHairMeshSteps @ src/characters/heads/scalpHair.ts:36",
+      "ms": 31.8
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 25
+     }
+    ],
+    "gcMs": 417.7
+   },
+   "worstTask": {
+    "ms": 857.2,
+    "at": 28078.3,
+    "sampleMs": 1.1,
+    "leaf": [],
+    "owner": [],
+    "gcMs": 0
+   }
+  },
+  "car-enter": {
+   "seconds": 21.5,
+   "frames": 11,
+   "interval": {
+    "p50": 1949.9,
+    "p95": 4449.9,
+    "p99": 4449.9,
+    "worst": 4449.9
+   },
+   "cpu": {
+    "p50": 180.7,
+    "p95": 3249.7,
+    "p99": 3249.7,
+    "worst": 3249.7
+   },
+   "hitches": {
+    "count": 2,
+    "rule": "loop CPU > 542.1 ms (3x median 180.7, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 15600.7,
+      "ms": 3983.2,
+      "cpu": 3249.7,
+      "sections": [
+       "render submit 3180.1",
+       "player+physics+gameplay 22.2",
+       "combat bodies+fx+crowd 21.7"
+      ]
+     },
+     {
+      "t": 21433.9,
+      "ms": 4449.9,
+      "cpu": 2980.1,
+      "sections": [
+       "render submit 2940.9",
+       "player+physics+gameplay 19.3",
+       "sim 7.5"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 4,
+    "totalMs": 82.1,
+    "worst": 37.9,
+    "top": [
+     {
+      "what": "Scene/crowd/character:ped:1017079074/SkinnedMesh [MeshSSSNodeMaterial]",
+      "n": 1,
+      "ms": 37.9
+     },
+     {
+      "what": "interiors/interior_b4914u22/cell_shop/Group/Group/Mesh [fern#|volume]",
+      "n": 1,
+      "ms": 20.2
+     },
+     {
+      "what": "interiors/interior_b4914u23/cell_back/Group/Group/Mesh [fern#|volume]",
+      "n": 1,
+      "ms": 17.9
+     },
+     {
+      "what": "Shadow Map [ ID: 95 ]/crowd/character:ped:1017079074/SkinnedMesh [MeshSSSNodeMaterial]",
+      "n": 1,
+      "ms": 6.1
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 12,
+    "totalMs": 81.8,
+    "worst": 37.8
+   },
+   "longTasks": {
+    "count": 16,
+    "totalMs": 9354.1,
+    "worst": 3256.4
+   },
+   "gc": {
+    "count": 37,
+    "totalMs": 875.7,
+    "worst": 71.8,
+    "major": 1
+   },
+   "draws": {
+    "callsP50": 691,
+    "callsMax": 1026,
+    "trisP50": 3760075
+   },
+   "heapMB": {
+    "start": 1058.83,
+    "end": 1245.16,
+    "max": 1245.16
+   },
+   "sections": [
+    [
+     "render submit",
+     662.5
+    ],
+    [
+     "player+physics+gameplay",
+     19.6
+    ],
+    [
+     "sim",
+     19.5
+    ],
+    [
+     "audio",
+     14
+    ],
+    [
+     "combat bodies+fx+crowd",
+     13.7
+    ],
+    [
+     "interiors",
+     3.6
+    ],
+    [
+     "world streaming",
+     2.4
+    ],
+    [
+     "input+ui",
+     2.3
+    ],
+    [
+     "missions+companions+parked",
+     2
+    ],
+    [
+     "traffic",
+     0.6
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 5098
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 199.5
+    },
+    {
+     "f": "(anon) @ src/audio/core/mixer.ts:52 [event-listener]",
+     "ms": 36.1
+    },
+    {
+     "f": "(anon) :-1",
+     "ms": 32.4
+    },
+    {
+     "f": "(anon) @ src/interiors/runtime/Interiors.ts:94 [event-listener]",
+     "ms": 17.5
+    },
+    {
+     "f": "(anon) @ src/audio/assets/bank.ts:70 [event-listener]",
+     "ms": 8.3
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 481.2
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 112.4
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 80.6
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 79.5
+     },
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 73.8
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 72.6
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 71.5
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 64.7
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 55.6
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 53.3
+     },
+     {
+      "f": "getHash @ node_modules/three/build/three.tsl.js:1488",
+      "ms": 49.9
+     },
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:12842",
+      "ms": 44.3
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2835.2
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 95.3
+     },
+     {
+      "f": "hash3 @ src/vehicles/gen/morphs.ts:8",
+      "ms": 43.1
+     },
+     {
+      "f": "damageMorphSteps @ src/vehicles/gen/morphs.ts:108",
+      "ms": 31.8
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 21.6
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 15.9
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 14.8
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 13.6
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 12.5
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 12.5
+     },
+     {
+      "f": "vertexTriangles @ src/vehicles/gen/builder.ts:529",
+      "ms": 12.5
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 10.2
+     }
+    ],
+    "gcMs": 341.6
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 481.2
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 112.4
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 80.6
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 79.5
+     },
+     {
+      "f": "getProgramParameter @ (native)",
+      "ms": 73.8
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 72.6
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 71.5
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 64.7
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 55.6
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 53.3
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2835.2
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 95.3
+     },
+     {
+      "f": "hash3 @ src/vehicles/gen/morphs.ts:8",
+      "ms": 43.1
+     },
+     {
+      "f": "packVertexBuffersSteps @ src/characters/render/meshes.ts:65",
+      "ms": 35.2
+     },
+     {
+      "f": "damageMorphSteps @ src/vehicles/gen/morphs.ts:108",
+      "ms": 31.8
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 21.6
+     },
+     {
+      "f": "toGeometry @ src/world/World.ts:46",
+      "ms": 17
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 15.9
+     },
+     {
+      "f": "creaseField @ src/characters/build/garmentFit.ts:466",
+      "ms": 15.9
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 14.8
+     }
+    ],
+    "gcMs": 359.8
+   },
+   "worstTask": {
+    "ms": 3256.4,
+    "at": 11761.3,
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "build @ node_modules/three/build/three.tsl.js:1851",
+      "ms": 458.5
+     },
+     {
+      "f": "getDataFromNode @ node_modules/three/build/three.webgpu.js:14596",
+      "ms": 106.7
+     },
+     {
+      "f": "removeChain @ node_modules/three/build/three.webgpu.js:13405",
+      "ms": 77.2
+     },
+     {
+      "f": "analyze @ node_modules/three/build/three.tsl.js:1729",
+      "ms": 77.2
+     },
+     {
+      "f": "_getChildren @ node_modules/three/build/three.tsl.js:1356",
+      "ms": 63.6
+     },
+     {
+      "f": "getNodeFromHash @ node_modules/three/build/three.webgpu.js:13471",
+      "ms": 55.6
+     },
+     {
+      "f": "getNodeType @ node_modules/three/build/three.tsl.js:1567",
+      "ms": 53.3
+     },
+     {
+      "f": "getHash @ node_modules/three/build/three.tsl.js:1488",
+      "ms": 49.9
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2191.7
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 3.4
+     },
+     {
+      "f": "fixed @ src/engine/Driving.ts:193",
+      "ms": 3.4
+     },
+     {
+      "f": "update @ src/vehicles/Vehicle.ts:1005",
+      "ms": 3.4
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 3.4
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 2.3
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 2.3
+     },
+     {
+      "f": "sampleContacts @ src/vehicles/physics.ts:338",
+      "ms": 2.3
+     }
+    ],
+    "gcMs": 282.6
+   }
+  },
+  "drive": {
+   "seconds": 34.5,
+   "frames": 23,
+   "interval": {
+    "p50": 1399.9,
+    "p95": 2399.9,
+    "p99": 2533.2,
+    "worst": 2533.2
+   },
+   "cpu": {
+    "p50": 105.7,
+    "p95": 581.9,
+    "p99": 714.7,
+    "worst": 714.7
+   },
+   "hitches": {
+    "count": 6,
+    "rule": "loop CPU > 317.1 ms (3x median 105.7, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 15318.1,
+      "ms": 2399.9,
+      "cpu": 714.7,
+      "sections": [
+       "render submit 679.2",
+       "player+physics+gameplay 12.2",
+       "sim 10.4"
+      ]
+     },
+     {
+      "t": 27434.2,
+      "ms": 2199.9,
+      "cpu": 581.9,
+      "sections": [
+       "render submit 555.6",
+       "audio 8",
+       "player+physics+gameplay 7.3"
+      ]
+     },
+     {
+      "t": 33067.4,
+      "ms": 2083.3,
+      "cpu": 469.1,
+      "sections": [
+       "render submit 407.9",
+       "player+physics+gameplay 35.7",
+       "audio 11.3"
+      ]
+     },
+     {
+      "t": 8801.7,
+      "ms": 2300,
+      "cpu": 451.5,
+      "sections": [
+       "render submit 402.3",
+       "sim 22",
+       "player+physics+gameplay 15"
+      ]
+     },
+     {
+      "t": 5018.5,
+      "ms": 2166.6,
+      "cpu": 420.3,
+      "sections": [
+       "render submit 278.2",
+       "player+physics+gameplay 69.5",
+       "sim 29.6"
+      ]
+     },
+     {
+      "t": 21401.2,
+      "ms": 2016.7,
+      "cpu": 383.1,
+      "sections": [
+       "render submit 355.8",
+       "audio 9.9",
+       "sim 6.2"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 2,
+    "totalMs": 13.9,
+    "worst": 8.4,
+    "top": [
+     {
+      "what": "Scene/interiors/interior_interior.mad_telegraph/cell_interior.mad_telegraph/props_notepads [office_notepads|volume]",
+      "n": 1,
+      "ms": 8.4
+     },
+     {
+      "what": "Scene/vehicle-traffic/Mesh [veh-anon-map-tr-po-add]",
+      "n": 1,
+      "ms": 5.5
+     }
+    ]
+   },
+   "shaderLinkWait": {
+    "count": 6,
+    "totalMs": 13.8,
+    "worst": 8.3
+   },
+   "longTasks": {
+    "count": 25,
+    "totalMs": 5529.3,
+    "worst": 834.4
+   },
+   "gc": {
+    "count": 7,
+    "totalMs": 135.7,
+    "worst": 41.3,
+    "major": 1
+   },
+   "draws": {
+    "callsP50": 727,
+    "callsMax": 10844,
+    "trisP50": 3870580
+   },
+   "heapMB": {
+    "start": 1263.56,
+    "end": 1085.11,
+    "max": 1295.45
+   },
+   "sections": [
+    [
+     "render submit",
+     152.5
+    ],
+    [
+     "player+physics+gameplay",
+     17.4
+    ],
+    [
+     "sim",
+     9.8
+    ],
+    [
+     "audio",
+     9.6
+    ],
+    [
+     "input+ui",
+     2.1
+    ],
+    [
+     "combat bodies+fx+crowd",
+     1.8
+    ],
+    [
+     "interiors",
+     1.3
+    ],
+    [
+     "missions+companions+parked",
+     1
+    ],
+    [
+     "traffic",
+     0.6
+    ],
+    [
+     "atmosphere+env",
+     0.5
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 7637.1
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 125
+    },
+    {
+     "f": "(anon) @ src/vehicles/assets.ts:208 [event-listener]",
+     "ms": 55.7
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 43.9
+    },
+    {
+     "f": "(anon) @ src/interiors/runtime/Interiors.ts:94 [event-listener]",
+     "ms": 21.2
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 298.5
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 231.5
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 141.9
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 123.7
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 114.6
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 82.9
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 69.2
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 63.6
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 56.8
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 55.6
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 54.5
+     },
+     {
+      "f": "_updateBindings @ node_modules/three/build/three.webgpu.js:8890",
+      "ms": 42
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2550.3
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 65.8
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 39.7
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 32.9
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 28.4
+     },
+     {
+      "f": "step @ src/vehicles/physics.ts:143",
+      "ms": 20.4
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 19.3
+     },
+     {
+      "f": "worklet @ src/audio/synth/live.ts:41",
+      "ms": 19.3
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 14.8
+     },
+     {
+      "f": "vert @ src/physics/Physics.ts:36",
+      "ms": 14.8
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 12.5
+     },
+     {
+      "f": "stepPeds @ src/sim/peds.ts:800",
+      "ms": 12.5
+     }
+    ],
+    "gcMs": 206.6
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 298.5
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 231.5
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 141.9
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 123.7
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 114.6
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 85.1
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 82.9
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 69.2
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 63.6
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 56.8
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 2550.3
+     },
+     {
+      "f": "cavitySteps @ src/vehicles/gen/cavity.ts:34",
+      "ms": 87.4
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 65.8
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 39.7
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 32.9
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 28.4
+     },
+     {
+      "f": "step @ src/vehicles/physics.ts:143",
+      "ms": 20.4
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 19.3
+     },
+     {
+      "f": "worklet @ src/audio/synth/live.ts:41",
+      "ms": 19.3
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 17
+     }
+    ],
+    "gcMs": 207.7
+   },
+   "worstTask": {
+    "ms": 834.4,
+    "at": 34482.6,
+    "sampleMs": 1.1,
+    "leaf": [],
+    "owner": [],
+    "gcMs": 0
+   }
+  },
+  "crowd": {
+   "seconds": 27.4,
+   "frames": 19,
+   "interval": {
+    "p50": 1366.6,
+    "p95": 2266.6,
+    "p99": 2633.2,
+    "worst": 2633.2
+   },
+   "cpu": {
+    "p50": 72.3,
+    "p95": 376.3,
+    "p99": 379,
+    "worst": 379
+   },
+   "hitches": {
+    "count": 5,
+    "rule": "loop CPU > 216.9 ms (3x median 72.3, min 16.7)",
+    "intervalHitches": 0,
+    "worst": [
+     {
+      "t": 9802.6,
+      "ms": 2266.6,
+      "cpu": 379,
+      "sections": [
+       "render submit 343.5",
+       "sim 13.4",
+       "player+physics+gameplay 9.3"
+      ]
+     },
+     {
+      "t": 3219.5,
+      "ms": 1883.3,
+      "cpu": 376.3,
+      "sections": [
+       "render submit 345",
+       "player+physics+gameplay 19.7",
+       "audio 3.9"
+      ]
+     },
+     {
+      "t": 15702.4,
+      "ms": 2066.6,
+      "cpu": 324.7,
+      "sections": [
+       "render submit 300",
+       "player+physics+gameplay 9",
+       "audio 6.2"
+      ]
+     },
+     {
+      "t": 27401.8,
+      "ms": 2033.1,
+      "cpu": 324.6,
+      "sections": [
+       "render submit 303.1",
+       "player+physics+gameplay 8.8",
+       "sim 4.6"
+      ]
+     },
+     {
+      "t": 21302.1,
+      "ms": 1949.9,
+      "cpu": 322.9,
+      "sections": [
+       "render submit 277.4",
+       "sim 19.4",
+       "player+physics+gameplay 16.7"
+      ]
+     }
+    ]
+   },
+   "shaderLinks": {
+    "count": 0,
+    "totalMs": 0,
+    "worst": 0,
+    "top": []
+   },
+   "shaderLinkWait": {
+    "count": 0,
+    "totalMs": 0,
+    "worst": 0
+   },
+   "longTasks": {
+    "count": 19,
+    "totalMs": 2746.6,
+    "worst": 382
+   },
+   "gc": {
+    "count": 5,
+    "totalMs": 48.9,
+    "worst": 15.1,
+    "major": 0
+   },
+   "draws": {
+    "callsP50": 709,
+    "callsMax": 10822,
+    "trisP50": 3977883
+   },
+   "heapMB": {
+    "start": 1078.25,
+    "end": 1112.83,
+    "max": 1112.83
+   },
+   "sections": [
+    [
+     "render submit",
+     110.7
+    ],
+    [
+     "player+physics+gameplay",
+     13.8
+    ],
+    [
+     "sim",
+     7.4
+    ],
+    [
+     "audio",
+     6.3
+    ],
+    [
+     "input+ui",
+     1.4
+    ],
+    [
+     "combat bodies+fx+crowd",
+     1
+    ],
+    [
+     "missions+companions+parked",
+     0.9
+    ],
+    [
+     "interiors",
+     0.6
+    ],
+    [
+     "atmosphere+env",
+     0.4
+    ],
+    [
+     "world streaming",
+     0.4
+    ]
+   ],
+   "loafScripts": [
+    {
+     "f": "update @ node_modules/three/build/three.webgpu.js:5083 [user-callback]",
+     "ms": 2399.3
+    },
+    {
+     "f": "(anon) :-1",
+     "ms": 37.6
+    },
+    {
+     "f": "pump @ src/vehicles/gen/cavity.ts:160 [user-callback]",
+     "ms": 27.5
+    },
+    {
+     "f": "(anon) @ src/characters/crowd/CrowdRenderer.ts:286 [event-listener]",
+     "ms": 9.9
+    }
+   ],
+   "longTaskSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 191.8
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 183.9
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 126
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 107.8
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 107.8
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 103.3
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 59
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 57.9
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 52.2
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 49.9
+     },
+     {
+      "f": "bindBufferBase @ (native)",
+      "ms": 39.7
+     },
+     {
+      "f": "_bindUniforms @ node_modules/three/build/three.webgpu.js:38141",
+      "ms": 35.2
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 1886.4
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 122.6
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 31.8
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 25
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 19.3
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 14.8
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 13.6
+     },
+     {
+      "f": "step @ src/vehicles/physics.ts:143",
+      "ms": 12.5
+     },
+     {
+      "f": "step @ src/sim/index.ts:244",
+      "ms": 11.4
+     },
+     {
+      "f": "gain @ src/audio/synth/live.ts:36",
+      "ms": 9.1
+     },
+     {
+      "f": "draw @ src/vehicles/traffic.ts:267",
+      "ms": 9.1
+     },
+     {
+      "f": "worklet @ src/audio/synth/live.ts:41",
+      "ms": 6.8
+     }
+    ],
+    "gcMs": 34.1
+   },
+   "phaseSamples": {
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 191.8
+     },
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 183.9
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 126
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 107.8
+     },
+     {
+      "f": "wasm-function[96] @ 00bc1dde",
+      "ms": 107.8
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 103.3
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 59
+     },
+     {
+      "f": "draw @ node_modules/three/build/three.webgpu.js:36607",
+      "ms": 57.9
+     },
+     {
+      "f": "addUniformUpdateRange @ node_modules/three/build/three.webgpu.js:26875",
+      "ms": 52.2
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 51.1
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 1886.4
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 122.6
+     },
+     {
+      "f": "blur3 @ src/vehicles/gen/cavity.ts:84",
+      "ms": 51.1
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 31.8
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 25
+     },
+     {
+      "f": "filter @ src/audio/synth/live.ts:37",
+      "ms": 19.3
+     },
+     {
+      "f": "loadFamily @ src/audio/assets/bank.ts:87",
+      "ms": 15.9
+     },
+     {
+      "f": "promote @ src/audio/core/voices.ts:228",
+      "ms": 14.8
+     },
+     {
+      "f": "setAgents @ src/characters/crowd/CrowdRenderer.ts:574",
+      "ms": 13.6
+     },
+     {
+      "f": "step @ src/vehicles/physics.ts:143",
+      "ms": 12.5
+     }
+    ],
+    "gcMs": 38.6
+   },
+   "worstTask": {
+    "ms": 382,
+    "at": 7550.8,
+    "sampleMs": 1.1,
+    "leaf": [
+     {
+      "f": "bufferSubData @ (native)",
+      "ms": 31.8
+     },
+     {
+      "f": "_renderObjectDirect @ node_modules/three/build/three.webgpu.js:26288",
+      "ms": 31.8
+     },
+     {
+      "f": "_update @ node_modules/three/build/three.webgpu.js:8906",
+      "ms": 20.4
+     },
+     {
+      "f": "get value @ node_modules/three/build/three.webgpu.js:11364",
+      "ms": 15.9
+     },
+     {
+      "f": "(anonymous) @ node_modules/three/build/three.tsl.js:5366",
+      "ms": 12.5
+     },
+     {
+      "f": "updateNode @ node_modules/three/build/three.webgpu.js:16571",
+      "ms": 11.4
+     },
+     {
+      "f": "updateByType @ node_modules/three/build/three.webgpu.js:27090",
+      "ms": 9.1
+     },
+     {
+      "f": "_bindUniforms @ node_modules/three/build/three.webgpu.js:38141",
+      "ms": 9.1
+     }
+    ],
+    "owner": [
+     {
+      "f": "r.renderObject @ src/render/vertexBuffers.ts:68",
+      "ms": 295.1
+     },
+     {
+      "f": "(anonymous) @ src/physics/Physics.ts:184",
+      "ms": 3.4
+     },
+     {
+      "f": "walk @ src/sim/peds.ts:928",
+      "ms": 3.4
+     },
+     {
+      "f": "upload @ src/main.ts:1619",
+      "ms": 2.3
+     },
+     {
+      "f": "update @ src/ui/hud/GameHud.ts:189",
+      "ms": 1.1
+     },
+     {
+      "f": "(anonymous) @ src/main.ts:1517",
+      "ms": 1.1
+     },
+     {
+      "f": "step @ src/vehicles/physics.ts:143",
+      "ms": 1.1
+     },
+     {
+      "f": "update @ src/physics/Physics.ts:92",
+      "ms": 1.1
+     }
+    ],
+    "gcMs": 6.8
+   }
+  }
+ }
+}
