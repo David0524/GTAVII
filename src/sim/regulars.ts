@@ -18,7 +18,7 @@
  * except where the cop's body is spawned.
  */
 import type { Ped, SimCore } from './state';
-import type { Vendors } from './vendors';
+import type { Vendors, VendorView } from './vendors';
 import { despawnPed, setPedGoal } from './peds';
 import { spawnPolice } from './police';
 import { Rng } from './geom';
@@ -59,6 +59,34 @@ export class Regulars {
   private acts = new Map<string, string>();
   private greetT = new Map<string, number>();
   views: RegularView[] = [];
+  private nv = 0;
+  /** the next view slot, reused in place (every field up front: one shape) */
+  private slot(): RegularView {
+    const vw = this.views;
+    return vw[this.nv++] ?? (vw[this.nv - 1] = { id: '', name: '', role: 'newsstand', pedId: 0, activity: '', x: 0, z: 0, shift: undefined });
+  }
+  private pushView(id: string, name: string, role: RegularView['role'], pedId: number, activity: string, x: number, z: number, shift: string | undefined) {
+    const o = this.slot();
+    o.id = id; o.name = name; o.role = role; o.pedId = pedId; o.activity = activity; o.x = x; o.z = z; o.shift = shift;
+  }
+  /** one vendor-backed regular (the newsstand / shoeshine): the shared body of step's two passes */
+  private vendorReg(def: { id: string; name: string }, v: VendorView | undefined, role: 'newsstand' | 'shoeshine', m: number, hr: number) {
+    const S = this.S;
+    if (!v) { this.acts.delete(def.id); return; }
+    const p = S.pedById.get(v.pedId); if (!p || !p.alive) return;
+    p.regular = def.id;
+    let a: string;
+    if (v.state === 'serving') a = role === 'shoeshine' ? 'shine' : 'sell';
+    else if (this.cop && !this.cop.leaving && this.acts.get(this.cop.def.id) === 'chat' && role === 'newsstand') a = 'chat';
+    else if (v.queue > 0) a = 'sell';
+    else if (role === 'newsstand' && m < (6 * 60 + 15)) a = 'bundles'; // cutting the twine on the morning bundles
+    else if (hr >= 12.75 && hr < 13.08) a = 'eat';
+    else if (hr >= 14.5 && hr < 16) a = 'read_paper';
+    else if (role === 'shoeshine') a = (Math.floor(S.t / 30) + hash(p.id, 31)) % 3 === 0 ? 'call_out' : 'idle'; // "Shine, mister?"
+    else a = 'idle';
+    this.setAct(def.id, p.id, a);
+    this.pushView(def.id, def.name, role, p.id, a, p.x, p.z, undefined);
+  }
   stats = { rings: 0, chats: 0, lunches: 0, doorChecks: 0, handovers: 0, greets: 0, loops: 0 };
 
   private rng = new Rng(0x23d5);
@@ -73,43 +101,34 @@ export class Regulars {
 
   step(_dt: number) {
     const S = this.S, f = S.focus, dPost = Math.hypot(f.x - BOX.x, f.z - BOX.z);
-    this.views = [];
+    this.nv = 0;
     // ---- the vendors (their bodies are the vendors system's; here they get a name and an activity)
     const vs = this.vendors.views;
-    const news = vs.find((v) => v.kind === 'newsstand' && Math.hypot(v.cartX - NEWS.x, v.cartZ - NEWS.z) < 8);
-    const shine = vs.find((v) => v.kind === 'shoeshine' && Math.hypot(v.cartX - 1.3, v.cartZ + 17.8) < 8);
+    let news: VendorView | undefined, shine: VendorView | undefined;
+    for (let i = 0; i < vs.length && !news; i++) { const v = vs[i]; if (v.kind === 'newsstand' && Math.hypot(v.cartX - NEWS.x, v.cartZ - NEWS.z) < 8) news = v; }
+    for (let i = 0; i < vs.length && !shine; i++) { const v = vs[i]; if (v.kind === 'shoeshine' && Math.hypot(v.cartX - 1.3, v.cartZ + 17.8) < 8) shine = v; }
     const m = S.minute % 1440, hr = m / 60;
-    for (const [def, v, role] of [[NEWSIE, news, 'newsstand'], [SHINE, shine, 'shoeshine']] as const) {
-      if (!v) { this.acts.delete(def.id); continue; }
-      const p = S.pedById.get(v.pedId); if (!p || !p.alive) continue;
-      p.regular = def.id;
-      let a: string;
-      if (v.state === 'serving') a = role === 'shoeshine' ? 'shine' : 'sell';
-      else if (this.cop && !this.cop.leaving && this.acts.get(this.cop.def.id) === 'chat' && role === 'newsstand') a = 'chat';
-      else if (v.queue > 0) a = 'sell';
-      else if (role === 'newsstand' && m < (6 * 60 + 15)) a = 'bundles'; // cutting the twine on the morning bundles
-      else if (hr >= 12.75 && hr < 13.08) a = 'eat';
-      else if (hr >= 14.5 && hr < 16) a = 'read_paper';
-      else if (role === 'shoeshine') a = (Math.floor(S.t / 30) + hash(p.id, 31)) % 3 === 0 ? 'call_out' : 'idle'; // "Shine, mister?"
-      else a = 'idle';
-      this.setAct(def.id, p.id, a);
-      this.views.push({ id: def.id, name: def.name, role, pedId: p.id, activity: a, x: p.x, z: p.z });
-    }
+    this.vendorReg(NEWSIE, news, 'newsstand', m, hr);
+    this.vendorReg(SHINE, shine, 'shoeshine', m, hr);
     // ---- the patrolman
     if (this.cop && (!this.cop.ped.alive || this.cop.ped.state === 'dead')) this.cop = null;
-    this.leaving = this.leaving.filter((b) => b.ped.alive && S.pedById.get(b.ped.id) === b.ped);
+    const lv = this.leaving; let ln = 0;
+    for (let i = 0; i < lv.length; i++) { const b = lv[i]; if (b.ped.alive && S.pedById.get(b.ped.id) === b.ped) lv[ln++] = b; }
+    lv.length = ln;
     if (dPost > OFF) {
-      for (const b of [this.cop, ...this.leaving]) if (b) despawnPed(S, b.ped);
-      this.cop = null; this.leaving = [];
+      if (this.cop) despawnPed(S, this.cop.ped);
+      for (let i = 0; i < lv.length; i++) despawnPed(S, lv[i].ped);
+      this.cop = null; lv.length = 0;
     } else if (dPost < ON || this.cop) {
       const sh = this.shiftNow();
       if (this.cop && COPS.indexOf(this.cop.def) !== sh && !this.cop.leaving) this.handover(sh);
       if (!this.cop && dPost < ON) this.cop = this.spawnCop(sh, null);
-      for (const b of this.cop ? [this.cop, ...this.leaving] : this.leaving) this.tickCop(b);
+      if (this.cop) this.tickCop(this.cop);
+      for (let i = 0; i < lv.length; i++) this.tickCop(lv[i]);
     }
-    for (const b of this.cop ? [this.cop, ...this.leaving] : this.leaving) {
-      this.views.push({ id: b.def.id, name: b.def.name, role: 'beat_cop', pedId: b.ped.id, activity: this.acts.get(b.def.id) ?? 'walk', x: b.ped.x, z: b.ped.z, shift: b.def.shift });
-    }
+    if (this.cop) { const b = this.cop; this.pushView(b.def.id, b.def.name, 'beat_cop', b.ped.id, this.acts.get(b.def.id) ?? 'walk', b.ped.x, b.ped.z, b.def.shift); }
+    for (let i = 0; i < lv.length; i++) { const b = lv[i]; this.pushView(b.def.id, b.def.name, 'beat_cop', b.ped.id, this.acts.get(b.def.id) ?? 'walk', b.ped.x, b.ped.z, b.def.shift); }
+    while (this.views.length > this.nv) this.views.pop();
     // ---- nods between regulars passing close
     for (let i = 0; i < this.views.length; i++) for (let j = i + 1; j < this.views.length; j++) {
       const a = this.views[i], b = this.views[j];

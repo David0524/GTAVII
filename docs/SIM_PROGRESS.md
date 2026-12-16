@@ -1812,3 +1812,35 @@ Oversight flagged Fifth Ave at 15:00 on the flatiron_wedge_hook board: 1–2 car
 - Seeds 1974 and 7 PASS. All four response runs arrive in 14–31 s.
 
 **vs GTA V / VI / RDR2:** GTA V's Los Santos daytime traffic is dense on boulevards and thin on side streets, which is the same split as here, and its delivery vans double-park with hazards on. GTA VI's trailers show Vice City avenues gridlocked. This pass gets the shape right (full avenues, trucks at the kerb, emptier side streets). Matching the 1974 reference also needs the higher budget, which is a render-cost call.
+
+## Low allocation churn, pass 3 (measured in Chromium)
+
+Perf's in-browser re-measure of pass 2 found the sim stream down 60% (368 → 147 MB over 137 s) but above the 50 MB target. Node's profile had drifted from Chrome's, so this pass profiles in the pre-installed Chromium with the CDP sampling heap profiler (Low, seed 1974, fixed route, 60 s), the same engine perf measures with.
+
+- **Closures:** an arrow anywhere in a function that captures its locals makes V8 allocate a context on every call, even when that branch never runs.
+  - `openCorner` (inlined into `bandAt`, 12 MB) and `stepWaitCross`: the rare callbacks moved into their own functions.
+  - Wildlife, subway and regulars: the grid-query closures became module callbacks.
+- **Boxed numbers at call boundaries:**
+  - `bandAtP(S, p)` reads `p.s` itself;
+  - `laneSignalAt(l, S)` and `walkAllowedQ` read the clock from the object;
+  - the crossing wait goes through `PW`, idm through `YA`, and the grid rebuild through `GQ` + `addQ`;
+  - `kerbLook` and `sirenYield` take the LOD beat instead of `dt`.
+- **Strings per pair:** `vehicleContacts` built a `${v.id}:${a.id}` key for every vehicle × actor every step. Now it does the geometry first.
+- **Splits:**
+  - stepVehicles' per-vehicle body is its own function, with `sirenYield` and `advanceLinks` split out of it;
+  - lookAhead is split into `laJunction`, `laConnector` and `laCorridor`;
+  - walk's tail is now `walkOn` / `carInWay`.
+
+  Rare branches still deoptimize after minutes of play (sirens, detours, goals), so each piece now re-optimizes on its own.
+- **View writers** (wildlife, vendors, regulars, police, vehicles, peds) reuse their objects in place with every field up front, using indexed loops.
+- **Result:** Chromium, MB per 60 s:
+
+  | window | before | after |
+  |---|---|---|
+  | after 10 s warm-up | 128 | 84 |
+  | steady, after 60 s | 69 | 44 |
+
+  No behaviour change: the det hashes are identical (6b6abf36 for peds and vehicles; 1966ca95 with wildlife, vendors, regulars, police and rng state). Seeds 1974 and 7 PASS.
+- **Left:** a long tail of 1–3 MB sites (spawnVehicles, crowdAround, projectOnPoly, placeVehicle, the `heightAt` call in the view writers, rng draws returning doubles), plus deopt warm-up in the first minute.
+
+**vs GTA V / VI / RDR2:** the native engines allocate their ambient population from fixed pools and never touch a garbage collector. This pass removes most of what's left of per-frame allocation in steady play. The first minute's deopt warm-up is a JS engine cost with no native equivalent.
