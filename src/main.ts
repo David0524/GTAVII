@@ -1392,7 +1392,11 @@ async function main() {
   void afterTitle.then(() => {
     missions = createMissions({
       streets, heroes: world.manifest.heroes, ui: uiEvents,
-      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, interior: insideKind, where: insideWhere }),
+      player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
+      // mission cars (gameplay/narrative dr3: "Get in Delroy's cab"): the role's class parked at the nearest kerb spot;
+      // roles name their class here until narrative ships a role table (cab → taxi, any other → sedan)
+      placeMissionVehicle: (role, x, z) => driving?.placeRole(role, /\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan', x, z) ?? null,
+      releaseMissionVehicle: (role) => driving?.releaseRole(role),
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,
       setObjective: (o) => { objective = o; },

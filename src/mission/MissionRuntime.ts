@@ -36,7 +36,9 @@ export interface WitnessSpec { name?: string; from?: string; to?: string; resolv
 export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
   /** systemic objectives run by a host system (gameplay's horse: herd, a `wait` with `calm`, an `escort` of an npc) */
   herd?: { from?: string; to?: string; radius?: number; lines?: Record<string, [string, string]>; [k: string]: unknown }; calm?: { target?: string; withinM?: number; [k: string]: unknown };
-  fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string }
+  fallbackType?: string; seconds?: number; pickup?: string; speed?: string; note?: string;
+  /** enter_vehicle: the mission's car ('vehicle_role.cab'), placed parked at `at` (or the start) when the mission begins */
+  vehicle?: string }
 export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string; choices?: { text: string; goto?: string; setFlags?: string[]; confirm?: string }[] }
 export type Status = 'locked' | 'available' | 'active' | 'done' | 'failed';
 export interface NarrativeState {
@@ -59,7 +61,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 export interface MissionHost {
   /** interior: the kind (null outdoors). where: the ids the point is in (hero id, tagged child unit, cell) and the child
    *  units tagged anywhere in that build, so 'interior.corwin_floor11' only counts on the 11th floor, not on 9F or the lobby */
-  player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] } };
+  player(): { x: number; z: number; lead: string; inCar: boolean; interior: string | null; where?: { ids: string[]; units: string[] }; /** the car being driven (enter_vehicle with a role) */ vehicleId?: string | null };
   clock(): { minutes: number; date: string };
   state(): NarrativeState;
   loadDialogue(id: string): Promise<{ lines: DialogueLine[] } | null>;
@@ -82,6 +84,10 @@ export interface MissionHost {
   companion?(castId: string): () => void;
   /** giver standing at a place, talkable; returns a remover */
   placeGiver?(castId: string, x: number, z: number): () => void;
+  /** a mission's car (vehicle_role.*) parked at a place: returns its vehicle id (null: none placed); idempotent per role */
+  placeMissionVehicle?(role: string, x: number, z: number): string | null;
+  /** the mission ended: take its car away unless the player is in it */
+  releaseMissionVehicle?(role: string): void;
   /** story beats for gameplay's pocketbook (g.storyEvent, 2cb4c6d3): a mission offered, a side piece found, a mission done */
   story?(kind: 'missionOpen' | 'missionDone' | 'sideFound', id: string): void;
   /** gameplay g.questState: a side piece discovered (player near its place) / resolved */
@@ -227,7 +233,22 @@ export class MissionRuntime {
     this.active = null;
     this.ended(a.def.id, 'abandoned');
   }
-  private ended(id: string, how: 'passed' | 'failed' | 'abandoned') { this.relocated = null; this.onEnded?.(id, how); }
+  private ended(id: string, how: 'passed' | 'failed' | 'abandoned') {
+    this.relocated = null;
+    for (const role of this.roleCars.keys()) this.host.releaseMissionVehicle?.(role);
+    this.roleCars.clear();
+    this.onEnded?.(id, how);
+  }
+  /** vehicle_role.* → the placed car's id, for the active mission (gameplay/narrative dr3: M3 "Get in Delroy's cab") */
+  private roleCars = new Map<string, string>();
+  private placeRoles(m: MissionDef) {
+    if (!this.host.placeMissionVehicle) return;
+    for (const o of m.objectives) {
+      if (o.type !== 'enter_vehicle' || !o.vehicle?.startsWith('vehicle_role.') || this.roleCars.has(o.vehicle)) continue;
+      const at = this.where(o.at ?? m.start.at ?? m.start.marker); if (!at) continue;
+      const id = this.host.placeMissionVehicle(o.vehicle, at.x, at.z); if (id) this.roleCars.set(o.vehicle, id);
+    }
+  }
 
   /** Givers to show and talk to (gameplay.bindTalk). */
   nearestTalkable(x: number, z: number, r: number) {
@@ -283,6 +304,7 @@ export class MissionRuntime {
     this.host.state().missions[m.id] = 'active';
     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0 };
     this.host.missionBegin?.(m.id);
+    this.placeRoles(m);
     for (const loc of m.locations ?? []) {
       const rec = this.placeRecs.get(loc); if (!rec) continue;
       this.host.discover(loc, rec.discovery?.notify ?? 'silent', m.id);
@@ -394,7 +416,7 @@ export class MissionRuntime {
         }
         done = !o.until || inWindow(this.host.clock().minutes, [o.until, o.until.replace(/:(\d\d)$/, (_m, mm) => `:${String(Math.min(59, +mm + 30)).padStart(2, '0')}`)]); break;
       case 'switch_to': { const who = o.character ?? o.target; done = !who || p.lead === who; break; }
-      case 'enter_vehicle': done = p.inCar; break;
+      case 'enter_vehicle': { const bound = o.vehicle ? this.roleCars.get(o.vehicle) : undefined; done = p.inCar && (!bound || p.vehicleId === bound); break; } // a bound role: that car only (gameplay dr3: any car passed)
       case 'sneak': case 'disguise': done = tgt ? near(o.radius ?? 12) : a.t > 3; break;
       case 'chase': if (o.witness) { done = this.witnessChase(a, o); break; } done = tgt ? near(o.radius ?? 20) : a.t > 3; break;
       case 'deliver': case 'follow': case 'escort': case 'evade': done = tgt ? near(o.radius ?? 20) : a.t > 3; break;

@@ -149,6 +149,43 @@ export class Driving {
     for (const k of this.prepPlans.keys()) if (!keep.has(k)) this.prepPlans.delete(k);
   }
 
+  /**
+   * A mission's car (MissionRuntime vehicle_role.*, gameplay/narrative dr3): the role's class, parked in the nearest
+   * free kerb spot within 60 m of (x, z) (the parked-car slots: kerb-cleared, facing the traffic), unlocked with the
+   * keys in it. Returns its id; the same role returns the same car while it lives.
+   */
+  private roleCars = new Map<string, Owned>();
+  placeRole(role: string, vclass: string, x: number, z: number): string | null {
+    const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
+    let best: ParkedRef | null = null, bd = 60;
+    for (const q of this.d.parked()) { if (this.takenParked.has(q.id)) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
+    if (!best) return null;
+    this.takenParked.add(best.id);
+    const variant = best.variant;
+    const { modelId, pose } = this.spawnPlan({ kind: 'parked', p: { ...best, vclass } });
+    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, variant);
+    v.setParked(true);
+    const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
+    this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, best.id);
+    const g = this.d.gameplay();
+    if (g && !g.cars.cars.get(v.id)) g.cars.add({ id: v.id, vclass, colour: `#${((v as unknown as { paint?: number }).paint ?? 0x777777).toString(16).padStart(6, '0')}`, driver: null, x: pose.x, z: pose.z, locked: false });
+    return v.id;
+  }
+  private roleOf = new Map<Owned, string>();
+  private roleSlot = new Map<Owned, number>();
+  /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
+  releaseRole(role: string) {
+    const o = this.roleCars.get(role); if (!o) return;
+    this.roleCars.delete(role); this.roleOf.delete(o);
+    const slot = this.roleSlot.get(o); this.roleSlot.delete(o);
+    if (this.car === o) return;
+    const k = this.cars.indexOf(o);
+    // never driven away: the parked car that stood in that spot comes back
+    if (k >= 0) { o.detachAudio?.(); o.v.dispose(); this.cars.splice(k, 1); if (slot !== undefined) this.takenParked.delete(slot); }
+  }
+  /** the id of the car being driven */
+  get drivingId(): string | null { return this.car?.v.id ?? null; }
+
   /** `use` on foot: try to get into the nearest car. Returns true if the player is now driving. */
   tryEnter(): boolean {
     const c = this.candidate(); if (!c) return false;
@@ -244,7 +281,7 @@ export class Driving {
     // cars left far behind go back to the pool
     for (let k = this.cars.length - 1; k >= 0; k--) {
       const c = this.cars[k]; if (c === this.car) continue;
-      if (c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+      if (!this.roleOf.has(c) && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
     }
   }
 
