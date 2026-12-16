@@ -15,6 +15,7 @@ import {
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
   mrt,
+  toneMappingExposure, atan,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -521,7 +522,13 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const uvF = attribute('uv', 'vec2');
   const filmCol = film(vec2(uvF.x.div(max(pat.y, float(0.1))), uvF.y.div(max(pat.y, float(0.1)).mul(0.42))), time).mul(pat.w);
   const pid = floor(pat.x.add(0.5));
-  mat.colorNode = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  const outC = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  // (oversight, 186 Fifth board: "the Low interior is blown out to flat white") the room is lamp lit at an absolute level, so
+  // it doesn't follow the street's night iris: above exposure 0.95 the output is scaled back. A luminance shoulder above 0.6
+  // keeps lit walls and desks apart before the filmic tonemap; the fixtures themselves (16) and films (27) stay bright
+  const lumO = dot(outC, vec3(0.3, 0.59, 0.11)), over = max(lumO.sub(0.6), float(0));
+  const shoulder = select(pid.equal(16).or(pid.equal(27)), float(1), float(0.6).add(over.div(float(1).add(over.div(0.9)))).div(max(lumO, float(0.6))));
+  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
   // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
   // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Opt-in (o.ssrMRT): a pass without that slot broke the material
   { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
@@ -532,7 +539,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
 
 /** Glass for display windows, doors, cases: low opacity, fresnel-ish reflection, dirt. */
 const ZERO4 = new THREE.Vector4(0, 1, 0, 0);
-export function createGlassMaterial(o: { ssrMRT?: boolean } = {}): THREE.MeshBasicNodeMaterial {
+export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker street reflection (oversight: never a mirror at street-level grazing angles) */ low?: boolean } = {}): THREE.MeshBasicNodeMaterial {
   const mat = new THREE.MeshBasicNodeMaterial();
   const light = attribute('light', 'vec4');
   // the window/sky colour by time of day (same uniform as the opaque material): decals in the window channel follow it
@@ -550,7 +557,15 @@ export function createGlassMaterial(o: { ssrMRT?: boolean } = {}): THREE.MeshBas
   const gSpec = pow(max(gRv.y, float(0)), float(10)).mul(clamp(gLum, 0, 1.5)).mul(1.5);
   // the window light term is capped (oversight mad_v1: a pane seen close up clipped to a white sheet): a period haze, not a blow-out
   const glassCol = vec3(0.55, 0.6, 0.58).mul(light.xyz.mul(lampPower).mul(0.4).add(min(light.w, float(1.1)).mul(0.42)).add(0.05)).add(vec3(0.5, 0.48, 0.45).mul(fres.mul(0.5))).add(vec3(1.0, 0.92, 0.78).mul(gSpec));
-  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)), 0, 0.85);
+  // (oversight, 186 Fifth board: "the glass shows almost no reflection of the street") a faint Fresnel reflection of the
+  // street on upright panes: the facades across (a band of lit and dark sashes), the sky above, the pavement below, all
+  // keyed to the window colour so it follows day, dusk and the sodium night. Analytic: no probe, no extra pass
+  const upright = float(1).sub(smoothstep(0.3, 0.6, abs(normalWorld.y)));
+  const azR = atan(gRv.x, gRv.z), sash = step(0.55, fract(azR.mul(38))).mul(step(0.45, fract(gRv.y.mul(26))));
+  const facing = winG.mul(mix(float(0.22), float(0.42), sash)).mul(mix(float(1), float(0.8), h21(floor(vec2(azR.mul(6), 1.3)))));
+  const reflC = select(gRv.y.greaterThan(0), mix(facing, winG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), winG.mul(0.1));
+  const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol, reflC, reflW);
+  const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
   // flickering with the film's 18 fps shutter. uv.x = 0 at the port .. 1 at the screen, uv.y = -1..1 across the face
   const patG = attribute('pat', 'vec4'), uvG = attribute('uv', 'vec2');
@@ -654,7 +669,7 @@ export function createGlassMaterial(o: { ssrMRT?: boolean } = {}): THREE.MeshBas
   const hNV = abs(dot(normalize(normalWorld), normalize(cameraPosition.sub(positionWorld))));
   const haloOp = pow(hNV, float(4)).mul(patG.y).mul(min(lampPower, float(1)));
   const haloCol = attribute('color', 'vec3').mul(lampPower.mul(1.3));
-  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassCol)))))))));
+  mat.colorNode = select(isHalo, haloCol, select(isBeam, vec3(0.8, 0.84, 0.92).mul(shutter), select(isGlint, vec3(1.0, 0.93, 0.8).mul(1.4), select(isWear, wearCol, select(isPud, pudCol, select(isSmoke, smokeCol, select(isPlastic, plCol, select(isPeel, peelCol, select(isNeon, neonCol, glassColR)))))))));
   mat.opacityNode = select(isHalo, haloOp, select(isBeam, beamOp, select(isGlint, glintOp, select(isWear, wearOp, select(isPud, pudOp, select(isSmoke, smokeOp, select(isPlastic, plOp, select(isPeel, peelOp, select(isNeon, neonOp, glassOp)))))))));
   mat.transparent = true; mat.depthWrite = false; mat.side = THREE.DoubleSide;
   // engine SSR: panes and puddles reflect (0.05); decals (wear lanes, stains, peel, halos, beams, glints) write matte
@@ -718,4 +733,14 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
   mat.blending = THREE.CustomBlending; mat.blendEquation = THREE.AddEquation; mat.blendSrc = THREE.DstColorFactor; mat.blendDst = THREE.OneFactor;
   mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
   return mat;
+}
+
+/** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
+ *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
+ *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
+export function createCardMaterial(map: THREE.Texture): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial();
+  m.colorNode = texture(map).rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+  return m;
 }

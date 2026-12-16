@@ -57,7 +57,7 @@ export const SLICE: Record<string, SliceHero> = {
     units: [
       { id: 'b4914s1', face: 1, from: -1, to: 1, kind: 'coffee_shop', door: 1, depth: 11.5, sees: [{ face: 0, from: 16, to: 18 }] },
       { id: 'b4914s2', face: 1, from: 2, to: 3, kind: 'clothing', door: 2 },
-      { id: 'interior.mad_toy_center', face: 1, from: 4, to: 6, kind: 'hero', hero: 'interior.mad_toy_center', door: 5, doorW: 1.6, depth: 18 },
+      { id: 'interior.mad_toy_center', face: 1, from: 4, to: 6, kind: 'hero', hero: 'interior.mad_toy_center', door: 5, doorW: 1.6, depth: 11.8 /* a neighbour's wall stands ~12 m back (engine merge, 16 Dec) */ },
       { id: 'b4914s3', face: 1, from: 7, to: 8, kind: 'newsstand', door: 8 },
       { id: 'b4914s4', face: 1, from: 9, to: 11, kind: 'florist', door: 10 },
       { id: 'b4914s5', face: 0, from: 0, to: 1, kind: 'beauty', door: 0 },

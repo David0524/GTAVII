@@ -326,3 +326,16 @@ export function tankerDesk(k: Kit, f: Frame, paint: Mat = tint(M.steel, '#7e867c
   roundBox(k, f, 0, 0.765, 0.788, 0, hx, hz, 0.03, tint(M.rubber, '#161614'), seg);
   pbox(k, f, -hx + 0.025, 0.788, -hz + 0.025, hx - 0.025, 0.79, hz - 0.025, { ...lino, wear: 0.6 } as Mat, { occlude: false });
 }
+/** A clear glass display case over a base (oversight mad_v7: "a foggy translucent cube"): four single side panes and a top
+ *  pane (no doubled box faces), bronze corner posts, a bronze rim round the top and the bottom, so it reads as a framed
+ *  case and the glass stays clear. Box [x0..x1, y0..y1, z0..z1] is the glazed volume. */
+export function glassCase(k: Kit, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, frame: Mat) {
+  const g = M.glass, h = y1 - y0, o = { glass: true } as const;
+  k.quad([x0, y0, z0], [x1 - x0, 0, 0], [0, h, 0], [0, 0, -1], g, o); k.quad([x1, y0, z1], [x0 - x1, 0, 0], [0, h, 0], [0, 0, 1], g, o);
+  k.quad([x0, y0, z1], [0, 0, z0 - z1], [0, h, 0], [-1, 0, 0], g, o); k.quad([x1, y0, z0], [0, 0, z1 - z0], [0, h, 0], [1, 0, 0], g, o);
+  k.quad([x0, y1, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], [0, 1, 0], g, o);
+  const t = 0.018;
+  for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) k.box(x - t, y0, z - t, x + t, y1, z + t, frame, { occlude: false });
+  for (const y of [y0, y1 - t]) { k.box(x0 - t, y, z0 - t, x1 + t, y + t, z0 + t, frame, { occlude: false }); k.box(x0 - t, y, z1 - t, x1 + t, y + t, z1 + t, frame, { occlude: false });
+    k.box(x0 - t, y, z0 + t, x0 + t, y + t, z1 - t, frame, { occlude: false }); k.box(x1 - t, y, z0 + t, x1 + t, y + t, z1 - t, frame, { occlude: false }); }
+}

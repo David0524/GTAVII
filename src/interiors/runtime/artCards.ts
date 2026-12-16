@@ -142,3 +142,18 @@ function drawCover(g: CanvasRenderingContext2D, W: number, H: number, title: str
     price(W * 0.95, H * 0.24, '#1a1a1a'); barcode();
   }
 }
+
+/** Runtime (engine 16 Dec: "the engine has no art-slot path; wire them on your side"): the card texture for an art slot
+ *  the code draws itself (copy in `text`, or a procedural letter board), else null (image-pack art). Refcounted: each live
+ *  interior acquires its cards and releases them on unload; a texture whose count reaches 0 is disposed and uncached. */
+const refs = new Map<THREE.Texture, number>();
+export function acquireCardTexture(a: { art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
+  const aspect = a.w / Math.max(0.05, a.h);
+  const t = a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
+  if (t) refs.set(t, (refs.get(t) ?? 0) + 1);
+  return t;
+}
+export function releaseCardTexture(t: THREE.Texture) {
+  const n = (refs.get(t) ?? 1) - 1; if (n > 0) { refs.set(t, n); return; }
+  refs.delete(t); for (const [k, v] of cache) if (v === t) cache.delete(k); t.dispose();
+}

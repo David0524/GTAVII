@@ -89,7 +89,7 @@ export function genTelegraph(c: GenCtx) {
   }
   // the public counter across the room: oak front in fielded panels, a marble top, brass grilles with three windows
   const cz = 6.2, cx0 = 1.2, cx1 = W - 0.6, cl = cx1 - cx0;
-  P.counter(k, { x: cx0, z: cz, yaw: 0 }, cl, { h: 1.05, d: 0.7, top: tint(M.marble, '#b8ab94'), front: OAK, kick: tint(M.black, '#1a1612') });
+  P.counter(k, { x: cx0, z: cz, yaw: 0 }, cl, { h: 1.05, d: 0.7, top: tint(M.marble, '#b8ab94'), front: { ...OAK, wear: 0.6 } as Mat, kick: tint(M.black, '#1a1612') });
   for (let x = cx0 + 0.1; x < cx1 - 0.1; x += 0.6) k.box(x, 0.2, cz - 0.015, x + 0.4, 0.85, cz, tint(OAK, '#6a4428'), { occlude: false });   // panels
   const wins = [cx0 + cl * 0.2, cx0 + cl * 0.5, cx0 + cl * 0.8];
   for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.42 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4); k.box(x - 0.008, inWin ? 1.85 : 1.05, cz + 0.08, x + 0.008, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // grille bars
@@ -153,7 +153,18 @@ export function genTelegraph(c: GenCtx) {
   // light: two rows of fluorescent tubes on the old ceiling, the counter's green-shaded lamps
   for (let z = 2.0; z < D0 - 0.8; z += 2.4) for (const x of [W * 0.3, W * 0.7]) P.fluorescent(k, x, z, H, 1.22, 2.2, Math.PI / 2, r.chance(0.12) ? 1 : 0);
   if (!k.low) for (const w of wins) C.bankersLamp(k, w + 0.3, cz + 0.5, 1.05, 0.6);
-  P.trashCan(k, 2.95, 2.2);
+  P.trashCan(k, 2.95, 2.2); P.trashCan(k, 0.55, 5.3);
+  // (oversight mad_v7: "still sparse") a wall rack of blank forms by the door, a fern in the front corner, the wall calendar
+  // and a holiday-rates card by the stair door; the counter front and the floor take scuffs
+  { const fx = x1 - 0.02, fz = 1.0;
+    k.box(fx - 0.14, 1.0, fz, fx, 1.75, fz + 0.9, tint(OAK, '#5a3a20'), { collide: true });
+    for (let r2 = 0; r2 < 3; r2++) for (let c2 = 0; c2 < 3; c2++) { const y = 1.04 + r2 * 0.24, z = fz + 0.04 + c2 * 0.28;
+      k.box(fx - 0.135, y, z, fx - 0.005, y + 0.012, z + 0.26, tint(OAK, '#3a2410'), { occlude: false });
+      if (!k.low) k.box(fx - 0.12, y + 0.012, z + 0.03, fx - 0.02, y + 0.05 + 0.03 * ((r2 + c2) % 3), z + 0.23, tint(M.paper, ['#f0e8d0', '#e8d8b8', '#f4d8c8'][(r2 + c2) % 3]), { occlude: false }); }
+    k.artSlot('sign', fx - 0.15, 1.85, fz + 0.45, 0.8, 0.14, -1, 0, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = 'TELEGRAM BLANKS'; }
+  C.pottedPalm(k, x1 - 0.45, WALL_T + 0.45, tint(M.chrome, '#8a6a3a'), 1.3);
+  k.artSlot('sign', x1 - 2.6, 1.55, D0 - 0.02, 0.42, 0.58, 0, -1, undefined, undefined, 'int.mad.notice_cal'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'DECEMBER 1974|S M T W T F S|1 2 3 4 5 6 7|8 9 10 11 12 13 14|15 16 17 18 19 20 21|22 23 24 25 26 27 28|29 30 31'; }
+  k.artSlot('sign', 4.2, 1.4, D0 - 0.02, 0.5, 0.62, 0, -1, undefined, undefined, 'int.mad.notice_holiday'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'HOLIDAY GREETINGS|Seasonal telegram|blanks 15 words|$1.95|Ask at any window'; }
   if (!k.low) { wornLane(k, W / 2 + 0.6, WALL_T + 0.3, W / 2, cz - 0.6, 1.6, 0); wornLane(k, 1.0, cz - 0.6, W - 1.0, cz - 0.6, 1.0, 0); }
   for (const x of [1.4, 3.9, 6.4]) k.slot('customer', x, 0, cz - 0.7, 0, { hours: ['08:00', '22:00'] });
 }
@@ -162,7 +173,7 @@ export function genTelegraph(c: GenCtx) {
 const MARB = tint(M.ashlar, '#cbbfa6'), MARB_DK = tint(M.marble, '#6e6252', { p: 3 }), BRONZE = tint(M.chrome, '#7a6038');
 export function genToyCenter(c: GenCtx) {
   const { k, unit: u, r } = c;
-  const W = u.w, D0 = Math.min(u.d, 18), H = 5.0, x0 = 0.12, x1 = W - 0.12;
+  const W = u.w, D0 = Math.min(u.d, 11.8), H = 5.0, x0 = 0.12, x1 = W - 0.12;
   const cell = k.cell('interior.mad_toy_center', [x0, 0, WALL_T, x1, H, D0], 0); k.fillOf(cell, 0.5, 0.9);
   k.floor(0, WALL_T, W, D0, 0, { ...tint(M.terrazzo, '#b0a48c', { p: 4 }), wear: 0.4 } as Mat);
   k.ceiling(0, WALL_T, W, D0, H, tint(M.ceilingPlaster, '#d8ccb4'));
@@ -177,7 +188,7 @@ export function genToyCenter(c: GenCtx) {
   for (let x = x0 + 2; x < x1 - 1; x += 2.4) for (let z = WALL_T + 2; z < D0 - 1; z += 2.4) k.box(x - 0.12, H - 0.35, WALL_T + 0.6, x + 0.12, H, D0 - 0.6, tint(M.plasterCream, '#d0c4ac'), { occlude: false });
   // the elevator banks: three cars a side in bronze frames, call buttons, floor dials
   for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) {
-    const z = 7.0 + q * 2.4;
+    const z = 5.2 + q * 2.0;
     SL.carDoors(k, { x: sx - 0.02 * nx, z, yaw: nx > 0 ? -Math.PI / 2 : Math.PI / 2 }, 1.1, 2.3, BRONZE, tint(M.marble, '#9a8c74'));
   }
   // the directory of showrooms at the back, lit, on a bronze stand; the guard's desk; the bridge sign
@@ -188,11 +199,10 @@ export function genToyCenter(c: GenCtx) {
   C.pedestalDesk(k, { x: W / 2 + 2.6, z: 4.6, yaw: 0 }, 1.6, 0.7, tint(M.woodDark, '#4a3020'), { phone: true, lamp: true });
   k.slot('guard', W / 2 + 2.6, 0, 5.3, Math.PI, { hours: ['07:00', '20:00'] });
   // vitrines down the middle: the season's toys on stepped shelves under glass (tin robots, a train set, dolls, bears)
-  for (const z of [4.4, 9.4]) {
+  for (const z of [3.4, 7.2]) {
     const vx = W / 2 - 1.1;
     SL.showcaseBase(k, vx, z, vx + 2.2, z + 0.9, 0.8, tint(M.woodDark, '#4a2c18'), BRONZE);
-    k.box(vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, M.glass, { glass: true, occlude: false });
-    k.box(vx, 1.7, z, vx + 2.2, 1.74, z + 0.9, BRONZE, { occlude: false });
+    SL.glassCase(k, vx + 0.05, 0.8, z + 0.05, vx + 2.15, 1.7, z + 0.85, BRONZE);
     SL.toyAssortment(k, vx + 0.08, 0.8, z + 0.06, 2.04, 0.78, z > 5 ? 3 : 0);   // the season's samples on felt risers, priced
   }
   // a tall bronze-and-glass wall case of sporting toys by the doors: bats racked upright, footballs, boxed sets on the shelves
@@ -208,11 +218,11 @@ export function genToyCenter(c: GenCtx) {
     } }
   // life: the mail chute by the directory, floor dials over the cars, an ashtray stand by each bank, the guard's paper
   SL.mailChute(k, W / 2 + 1.75, D0 - 0.02, 0, -1, H);
-  for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) SL.elevatorDial(k, sx, 2.66, 7.0 + q * 2.4, nx, 0, (q * 5 + 2) % 15, 15);
-  SL.standAshtray(k, x0 + 0.6, 12.5); SL.standAshtray(k, x1 - 0.6, 5.6); SL.standAshtray(k, x0 + 0.5, 2.9);
+  for (const [sx, nx] of [[x0 + 0.02, 1], [x1 - 0.02, -1]] as [number, number][]) for (let q = 0; q < 3; q++) SL.elevatorDial(k, sx, 2.66, 5.2 + q * 2.0, nx, 0, (q * 5 + 2) % 15, 15);
+  SL.standAshtray(k, x0 + 0.6, D0 - 1.2); SL.standAshtray(k, x1 - 0.6, 3.5); SL.standAshtray(k, x0 + 0.5, 4.15);
   // (oversight mad_v5: "sparse for a 1974 trade building") a waiting bench, the lobby clock, the morning's samples on a hand truck
-  P.bench(k, { x: x0 + 0.33, z: 5.7, yaw: Math.PI / 2 }, 2.2, tint(M.woodDark, '#4a2c18'));
-  k.model('wall_clock', x0 + 0.01, 3.55, 4.6, Math.PI / 2, 1.7);
+  P.bench(k, { x: x0 + 0.33, z: 3.85, yaw: Math.PI / 2 }, 2.2, tint(M.woodDark, '#4a2c18'));
+  k.model('wall_clock', x0 + 0.01, 3.55, 2.8, Math.PI / 2, 1.7);
   { const hf = { x: x1 - 1.5, z: D0 - 1.6, yaw: Math.PI / 2 + 0.35 }; D.handTruck(k, hf, 0.06, tint(M.paintRed, '#6a2a1a'));
     let y = 0.02; for (const [w, hh, col] of [[0.42, 0.36, '#a08060'], [0.38, 0.3, '#8a6a48'], [0.34, 0.28, '#b89a70']] as [number, number, string][]) { P.pbox(k, hf, -w / 2, y, -0.32, w / 2, y + hh, -0.07, tint(M.paper, col), { occlude: false }); if (!k.low) P.pbox(k, hf, -0.08, y + hh * 0.4, -0.322, 0.08, y + hh * 0.7, -0.32, M.paper, { occlude: false }); y += hh; }
     for (const [dx, dz, s0] of [[0.55, -0.2, 0.5], [0.6, 0.35, 0.44]]) { const cf = { x: hf.x - dx, z: hf.z + dz, yaw: 0.2 + dz }; P.pbox(k, cf, -s0 / 2, 0, -s0 / 2, s0 / 2, 0.38, s0 / 2, tint(M.paper, '#9a7a58'), { collide: 'cover' }); } }
@@ -220,8 +230,12 @@ export function genToyCenter(c: GenCtx) {
   // bronze pendants, a rug runner from the doors, potted palms either side of the directory
   // brighter pools under the pendants (oversight mad_v4: "dim and lifeless"), each with its soft reflection in the terrazzo
   for (let z = 3.0; z < D0 - 1.5; z += 4.0) { C.globePendant(k, W / 2, z, H, 1.1, BRONZE, 3.4); if (!k.low) { const R = 1.8; k.quad([W / 2 - R, 0.009, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.15 }, { glass: true, tess: 99, uv0: [-R, -R] }); } }
-  for (const x of [x0 + 0.9, x1 - 0.9]) for (let z = 6.0; z < D0 - 1.5; z += 4.8) C.sconce(k, x === x0 + 0.9 ? x0 + 0.03 : x1 - 0.03, 2.6, z + 2.4, x === x0 + 0.9 ? 1 : -1, 0, 1.4, BRONZE);   // bronze sconces between the cars
+  for (const x of [x0 + 0.9, x1 - 0.9]) for (const z of [6.2, 8.2]) C.sconce(k, x === x0 + 0.9 ? x0 + 0.03 : x1 - 0.03, 2.6, z, x === x0 + 0.9 ? 1 : -1, 0, 1.4, BRONZE);   // bronze sconces between the cars
   for (const x of [W / 2 - 2.0, W / 2 + 2.0]) C.pottedPalm(k, x, D0 - 0.8, BRONZE, 1.6);
+  for (const x of [x0 + 0.5, x1 - 1.2]) C.pottedPalm(k, x, WALL_T + 0.55, BRONZE, 1.4);   // the front corners
+  // the Toy Fair: buyers' posters on the front walls (February 1974, the trade's week at 200 Fifth)
+  k.artSlot('sign', x0 + 0.02, 1.75, 2.75, 0.62, 0.86, 1, 0, undefined, undefined, 'int.mad.notice_toyfair'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMERICAN TOY FAIR|FEB. 17 - 26, 1974|200 FIFTH AVENUE|Showrooms open 9 to 6|BUYERS WELCOME|Register at the desk'; }
+  k.artSlot('sign', x1 - 0.02, 1.75, 3.6, 0.62, 0.86, -1, 0, undefined, undefined, 'int.mad.notice_toyfair2'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NEW FOR 1975|Preview the season|Floors 3 to 15|Trade only|No children|under 16'; }
   if (!k.low) wornLane(k, W / 2, WALL_T + 0.3, W / 2, D0 - 1.0, 2.2, 0);
   for (let q = 0; q < 4; q++) k.slot('commuter', r.range(1.5, W - 1.5), 0, r.range(3.0, D0 - 3.0), r.range(0, 6.28), { hours: ['08:00', '19:00'] });
 }
