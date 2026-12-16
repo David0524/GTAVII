@@ -43,6 +43,8 @@ try {
       if (!o.isMesh || !o.geometry) return;
       const seen = new Set(); for (const a of Object.values(o.geometry.attributes) as any[]) seen.add(a.isInterleavedBufferAttribute ? a.data : a);
       if (seen.size > 8) over.push(`${o.name || o.type}:${seen.size}`);
+      // hair drops its CPU arrays after the first draw (characters' releaseAfterFirstDraw): precise bounds can't skin it
+      const pa = o.geometry.attributes.position; if (pa && (pa.isInterleavedBufferAttribute ? pa.data.array : pa.array).length === 0) return;
       if (o.isSkinnedMesh && o.skeleton) {
         const bones = o.skeleton.bones, head = bones.find((b: any) => /head$/i.test(b.name)); if (!head) return;
         let lo = Infinity; for (const b of bones) if (/foot|toe/i.test(b.name)) { b.getWorldPosition(w); lo = Math.min(lo, w.y); }
