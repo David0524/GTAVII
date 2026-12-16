@@ -522,7 +522,7 @@ export class CrowdRenderer {
     }
     if (m.type !== 'built') return;
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
-    if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5); if (hid) requestMhHair(hid); }
+    if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and

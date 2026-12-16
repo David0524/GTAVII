@@ -216,7 +216,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         const asset = await heads.load(id).catch(() => null);
         castHeads.set(e.id, asset ? { asset, tint: own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
         // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
-        const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5) : null;
+        const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
         const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
       })).then(() => undefined);
     },

@@ -122,7 +122,7 @@ export function faceMasks(k: number, P: Float32Array, F: Fields, ff: FaceFrame, 
   // moustache: from just over the lip seam (it drapes over the upper lip's edge) up to the nose base. (A fixed ellipse 14 mm over
   // the mouth, minus the whole lip mask and capped at the nose, left a 2 mm band once the seam was found right: board 133)
   if (ff.noseBase !== undefined) {
-    const lo = ff.mouth[1] + 0.002 * s, hi = ff.noseBase, cy = (lo + hi) / 2, hh = Math.max(0.005 * s, (hi - lo) / 2 + 0.002 * s);
+    const lo = ff.mouth[1] + 0.0035 * s, hi = ff.noseBase, cy = (lo + hi) / 2, hh = Math.max(0.005 * s, (hi - lo) / 2 + 0.002 * s);
     const mx = x / (0.029 * s), my = (y - cy - Math.abs(x) * 0.25) / hh; // the ends droop a little toward the corners
     out[4] = front > 0.035 * s ? (1 - sm(0.9, 1.25, Math.hypot(mx, my))) * sm(lo - 0.003 * s, lo, y + Math.abs(x) * 0.3) * (1 - sm(hi - 0.001 * s, hi + 0.0015 * s, y)) : 0;
   } else {

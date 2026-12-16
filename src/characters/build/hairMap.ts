@@ -6,7 +6,15 @@
 import type { HairStyle } from '../body/appearance';
 
 /** Which authored hair draws a style (null: keep our procedural hair). */
-export function mhHairFor(style: HairStyle, female: boolean): string | null {
+export function mhHairFor(style: HairStyle, female: boolean, glasses = false): string | null {
+  const id = mhHairForStyle(style, female);
+  // (both bobs and short03 hang a side-swept fringe over one eye: with spectacles the rim lay on the hair, a grey disc at 4 m,
+  // board 135b; long01 and short02 keep the eyes clear)
+  return glasses && id && EYE_FRINGE.has(id) ? (female ? 'long01' : 'short02') : id;
+}
+const EYE_FRINGE = new Set(['bob01', 'bob02', 'short03']);
+function mhHairForStyle(style: HairStyle, female: boolean): string | null {
+  const ov = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('npcmh') : null; if (ov) return ov; // (test: one authored hair for every near NPC)
   switch (style) {
     case 'bob': case 'pageboy': case 'flip': return 'bob02';
     case 'longStraight': case 'centerPart': return 'long01';
