@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -27,6 +27,7 @@ import zlib from 'node:zlib';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DOOR = arg('walkup', '') === 'door';
+const SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
 const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
@@ -265,6 +266,38 @@ try {
     const nNear = await ev(() => { const T = (window as any).__T74, P = T.player.pos; return (T.sim?.peds ?? []).filter((p: any) => Math.hypot(p.x - P.x, p.z - P.z) < 40).length; });
     await hold('KeyW', 7000); await hold('KeyS', 4000); await wait(4000);
     notes.crowd = `crossing at ${c ? `${c.x},${c.z} (${c.n} peds in its 40 m cell, ${c.total} sim peds)` : 'Herald Sq. default'}; ${nNear} peds within 40 m at phase start`;
+  }
+  // ------------------------------------------------------------ soak (--soak=MIN [--snaps=5,30]): long play for leaks
+  // a loop of walks between four Madison Sq. waypoints (streaming and actors stay live), a per-minute sample of actors,
+  // heap and the probe's frames, and a heap snapshot after a forced GC at each --snaps minute (heap-<m>.heapsnapshot)
+  if (SOAK > 0) {
+    await phase('soak');
+    const WP: [number, number, number][] = [[-2.2, -19.4, 0.26], [60, -120, 1.8], [-80, -160, 3.4], [-120, 20, 4.9]];
+    const t0 = Date.now(), snaps = new Set(SNAPS), samples: unknown[] = [];
+    let k = 0, lastMin = -1;
+    while (Date.now() - t0 < SOAK * 60000) {
+      const m = Math.floor((Date.now() - t0) / 60000);
+      if (m !== lastMin) {
+        lastMin = m;
+        samples.push(await ev((mm: number) => { const T = (window as any).__T74, me = (performance as any).memory; return { min: mm, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, heapMB: +(me.usedJSHeapSize / 1048576).toFixed(1), sceneChildren: T.renderer?.info?.render ? T.renderer.info.render.drawCalls : -1, geometries: T.renderer?.info?.memory?.geometries ?? -1, textures: T.renderer?.info?.memory?.textures ?? -1 }; }, m));
+        prog(`soak ${m} min ${JSON.stringify(samples[samples.length - 1])}`);
+        if (snaps.has(m) && m > 0) {
+          await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+          const ws = fs.createWriteStream(path.join(OUT, `heap-${m}.heapsnapshot`)); const on = (e: { chunk: string }) => { ws.write(e.chunk); };
+          cdp.on('HeapProfiler.addHeapSnapshotChunk', on); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+          await new Promise<void>((r) => ws.end(() => r())); prog(`soak snapshot at ${m} min`);
+        }
+      }
+      const w = WP[k++ % WP.length]; await groundTeleport(w[0], w[1], w[2]);
+      await hold('KeyW', 8000); await hold('KeyA', 600); await hold('KeyW', 6000); await wait(2000);
+    }
+    if (snaps.has(SOAK)) {
+      await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+      const ws = fs.createWriteStream(path.join(OUT, `heap-${SOAK}.heapsnapshot`)); const on = (e: { chunk: string }) => { ws.write(e.chunk); };
+      cdp.on('HeapProfiler.addHeapSnapshotChunk', on); await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+      await new Promise<void>((r) => ws.end(() => r())); prog(`soak snapshot at ${SOAK} min`);
+    }
+    notes.soak = JSON.stringify(samples);
   }
   await phase('end');
   await wait(500);
