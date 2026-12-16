@@ -12,7 +12,7 @@
 import * as THREE from 'three/webgpu';
 import {
   texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, positionLocal, cameraPosition,
-  length, sin, cameraViewMatrix, vec4, normalize,
+  length, sin, cameraViewMatrix, vec4, normalize, normalMap,
 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -31,14 +31,21 @@ export class Lawns {
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   constructor(private quality: QualityName) { this.root.name = 'vegetation:lawns'; }
 
-  async load(base: string) {
-    const b = await fetch(`${base}vegetation/lawns.bin`).then((r) => (r.ok ? r.arrayBuffer() : null));
-    if (!b) return;
-    const dv = new DataView(b); const n = dv.getUint32(0, true); let o = 4;
+  private walks: Area[] = [];
+  private static parse(b: ArrayBuffer | null): Area[] {
+    if (!b) return [];
+    const out: Area[] = [], dv = new DataView(b); const n = dv.getUint32(0, true); let o = 4;
     for (let k = 0; k < n; k++) {
       const minX = dv.getFloat32(o, true), minZ = dv.getFloat32(o + 4, true), w = dv.getUint16(o + 8, true), h = dv.getUint16(o + 10, true); o += 12;
-      this.areas.push({ minX, minZ, w, h, mask: new Uint8Array(b, o, w * h), ax: 0, ay: 0 }); o += w * h;
+      out.push({ minX, minZ, w, h, mask: new Uint8Array(b, o, w * h), ax: 0, ay: 0 }); o += w * h;
     }
+    return out;
+  }
+
+  async load(base: string) {
+    const get = (f: string) => fetch(`${base}vegetation/${f}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    const [lb, wb] = await Promise.all([get('lawns.bin'), get('walks.bin')]);
+    this.areas = Lawns.parse(lb); this.walks = Lawns.parse(wb).filter((a) => a.mask.some((v) => v > 0));
     for (const a of this.areas) for (let gx = Math.floor(a.minX / 50); gx <= Math.floor((a.minX + a.w) / 50); gx++) for (let gz = Math.floor(a.minZ / 50); gz <= Math.floor((a.minZ + a.h) / 50); gz++) {
       const key = `${gx},${gz}`; (this.grid.get(key) ?? this.grid.set(key, []).get(key)!).push(a);
     }
@@ -52,40 +59,61 @@ export class Lawns {
     return false;
   }
 
-  build(tex: { lawn: THREE.Texture; wear: THREE.Texture; tuft?: THREE.Texture }, wind?: { time: TslNode; wind: TslNode }) {
-    if (!this.areas.length) return;
-    // ---- pack the masks into one R8 texture (shelf packing, 1 px gutter)
+  /**
+   * Pack area masks into one RG8 texture (shelf packing, 1 px gutter). R = the mask, G = the mask box-blurred over
+   * ~3 m: G < 1 near an edge, which drives worn edges (lawn) and grime (walks).
+   */
+  private static pack(areas: Area[]) {
     const AW = 1024; let x = 0, y = 0, row = 0;
-    for (const a of [...this.areas].sort((p, q) => q.h - p.h)) {
+    for (const a of [...areas].sort((p, q) => q.h - p.h)) {
       if (x + a.w + 1 > AW) { x = 0; y += row + 1; row = 0; }
       a.ax = x; a.ay = y; x += a.w + 1; row = Math.max(row, a.h);
     }
     const AH = THREE.MathUtils.ceilPowerOfTwo(y + row + 1);
-    const atlas = new Uint8Array(AW * AH);
-    for (const a of this.areas) for (let j = 0; j < a.h; j++) atlas.set(a.mask.subarray(j * a.w, (j + 1) * a.w), (a.ay + j) * AW + a.ax);
-    const maskTex = new THREE.DataTexture(atlas, AW, AH, THREE.RedFormat, THREE.UnsignedByteType);
-    maskTex.magFilter = maskTex.minFilter = THREE.LinearFilter; maskTex.needsUpdate = true;
-
-    // ---- terrain-following grid per area (2 m), uv into the mask atlas
-    const pos: number[] = [], muv: number[] = [], idx: number[] = [];
-    const STEP = 2;
-    for (const a of this.areas) {
+    const data = new Uint8Array(AW * AH * 2);
+    for (const a of areas) {
+      const blur = Lawns.boxBlur(a.mask, a.w, a.h, 2, 2);
+      for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) {
+        const o = ((a.ay + j) * AW + a.ax + i) * 2;
+        data[o] = a.mask[j * a.w + i]; data[o + 1] = blur[j * a.w + i];
+      }
+    }
+    const tex = new THREE.DataTexture(data, AW, AH, THREE.RGFormat, THREE.UnsignedByteType);
+    tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    return { tex, AW, AH };
+  }
+  private static boxBlur(src: Uint8Array, w: number, h: number, r: number, passes: number) {
+    let a = Float32Array.from(src), b = new Float32Array(a.length);
+    for (let p = 0; p < passes; p++) {
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) { const x = i + k; if (x >= 0 && x < w) { s += a[j * w + x]; n++; } } b[j * w + i] = s / n; }
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) { const y = j + k; if (y >= 0 && y < h) { s += b[y * w + i]; n++; } } a[j * w + i] = s / n; }
+    }
+    return Uint8Array.from(a, (v) => Math.round(v));
+  }
+  /** terrain-following grid per area (2 m), uv into the mask atlas */
+  private static grid(areas: Area[], AW: number, AH: number, dy: number) {
+    const pos: number[] = [], muv: number[] = [], idx: number[] = [], STEP = 2;
+    for (const a of areas) {
       const nx = Math.ceil(a.w / STEP) + 1, nz = Math.ceil(a.h / STEP) + 1, base = pos.length / 3;
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const lx = Math.min(a.w, i * STEP), lz = Math.min(a.h, j * STEP), wx = a.minX + lx, wz = a.minZ + lz;
-        pos.push(wx, heightAt(wx, wz) + CURB_HEIGHT + 0.03, wz);
+        pos.push(wx, heightAt(wx, wz) + CURB_HEIGHT + dy, wz);
         muv.push((a.ax + lx) / AW, (a.ay + lz) / AH);
       }
-      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
-        const k = base + j * nx + i;
-        idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1);
-      }
+      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const k = base + j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     g.setAttribute('maskUv', new THREE.Float32BufferAttribute(muv, 2));
-    g.setIndex(idx); g.computeBoundingSphere();
+    g.setIndex(idx.length / 3 > 0 && pos.length / 3 > 65535 ? idx : idx); g.computeBoundingSphere();
+    return g;
+  }
+
+  build(tex: { lawn: THREE.Texture; wear: THREE.Texture; tuft?: THREE.Texture; paver?: THREE.Texture; paverN?: THREE.Texture }, wind?: { time: TslNode; wind: TslNode }) {
+    if (!this.areas.length) return;
+    const L = Lawns.pack(this.areas), g = Lawns.grid(this.areas, L.AW, L.AH, 0.03);
+    const maskTex = L.tex;
     for (const t of [tex.lawn, tex.wear]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const w = positionWorld.xz;
@@ -94,11 +122,35 @@ export class Lawns {
     const worn = texture(tex.wear, w.div(3.2)).rgb.mul(0.62);
     const n = mx_noise_float(vec3(w.x.mul(0.06), 0.5, w.y.mul(0.06))).add(mx_noise_float(vec3(w.x.mul(0.21), 3.1, w.y.mul(0.21))).mul(0.5));
     // the scan is a lush sunlit lawn: pull it down to a dusty city park in July (the engine's park green is ~0.16/0.24/0.10)
-    mat.colorNode = mix(lawn, worn, smoothstep(0.3, 0.75, n)).mul(vec3(0.6, 0.58, 0.42));
-    mat.opacityNode = texture(maskTex, attribute('maskUv', 'vec2')).r;
+    const m = texture(maskTex, attribute('maskUv', 'vec2'));
+    // worn edges: bare, trodden dirt where the lawn meets the walks (desire lines and corner-cutting), fading in ~3 m
+    const edge = smoothstep(0.95, 0.55, m.g).mul(smoothstep(-0.3, 0.4, mx_noise_float(vec3(w.x.mul(0.35), 7.7, w.y.mul(0.35)))));
+    // mown stripes: the Parks Department mower's passes, ~2.4 m wide, a few percent of brightness
+    const stripe = sin(w.x.mul(0.9).add(w.y.mul(1.1))).mul(0.5).add(0.5).mul(0.08).add(0.96);
+    // yellowed, sun-baked patches in open lawn
+    const dry = smoothstep(0.35, 0.7, mx_noise_float(vec3(w.x.mul(0.11), 13.3, w.y.mul(0.11))));
+    const turf = mix(lawn, lawn.mul(vec3(1.25, 1.1, 0.6)), dry.mul(0.5)).mul(stripe);
+    mat.colorNode = mix(mix(turf, worn, smoothstep(0.3, 0.75, n)), worn.mul(0.9), edge.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
+    mat.opacityNode = m.r;
     const overlay = new THREE.Mesh(g, mat);
     overlay.receiveShadow = true; overlay.name = 'vegetation:lawn'; overlay.renderOrder = -2;
     this.root.add(overlay);
+
+    // ---- park walks: hexagonal asphalt pavers (the Parks Department's hex block), grime toward the edges
+    if (this.walks.length && tex.paver) {
+      const W = Lawns.pack(this.walks), wg = Lawns.grid(this.walks, W.AW, W.AH, 0.02);
+      tex.paver.wrapS = tex.paver.wrapT = THREE.RepeatWrapping;
+      if (tex.paverN) tex.paverN.wrapS = tex.paverN.wrapT = THREE.RepeatWrapping;
+      const pm = new THREE.MeshStandardNodeMaterial({ alphaTest: 0.5, roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+      const puv = positionWorld.xz.div(1.6); // ~0.2 m hex side
+      const wm = texture(W.tex, attribute('maskUv', 'vec2'));
+      const grime = smoothstep(0.98, 0.6, wm.g).mul(0.45).add(mx_noise_float(vec3(positionWorld.x.mul(0.3), 2.2, positionWorld.z.mul(0.3))).mul(0.12));
+      pm.colorNode = texture(tex.paver, puv).rgb.mul(float(0.95).sub(grime)).mul(vec3(1.0, 0.98, 0.94));
+      if (tex.paverN) pm.normalNode = normalMap(texture(tex.paverN, puv), vec2(0.8, 0.8));
+      pm.opacityNode = wm.r;
+      const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
+      this.root.add(walk);
+    }
 
     // ---- tufts (High/Ultra)
     const R = TUFT_RADIUS[this.quality];
@@ -116,7 +168,9 @@ export class Lawns {
       const u = uv();
       const tuv = vec2(u.x.add(attribute('iTile', 'float')).div(4), u.y);
       const tx = texture(tex.tuft, tuv);
-      tm.colorNode = tx.rgb.mul(vec3(0.75, 0.72, 0.55));
+      // per-tuft colour: some yellowed and dry, some darker and lush (noise in world space)
+      const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
+      tm.colorNode = tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)));
       tm.opacityNode = tx.a;
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in
       // shrink toward the radius edge (no pop), sway the tips
@@ -144,6 +198,8 @@ export class Lawns {
       const h = hash1(i, j); if (h < 0.35) continue; // gaps
       const x = (i + hash1(j, i)) * S, z = (j + hash1(i * 3, j * 7)) * S;
       if (Math.hypot(x - cam.x, z - cam.z) > R || !this.lawnAt(x, z)) continue;
+      // trampled: thin out within ~1.5 m of a walk (the lawn edge is trodden bare)
+      if ((!this.lawnAt(x + 1.5, z) || !this.lawnAt(x - 1.5, z) || !this.lawnAt(x, z + 1.5) || !this.lawnAt(x, z - 1.5)) && h < 0.8) continue;
       const sc = 0.6 + h * 0.7;
       this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.02, z), this.q.setFromAxisAngle(up, h * 40), this.s.set(sc, sc * (0.7 + hash1(x, z) * 0.6), sc));
       t.setMatrixAt(n, this.m); tile.setX(n, Math.floor(hash1(z, x) * 4)); n++;

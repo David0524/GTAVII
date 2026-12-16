@@ -173,8 +173,8 @@ export class TreeField {
       // lawns: textured, mottled turf on every tier (one draw), grass tufts near the camera on High/Ultra
       const lawns = new Lawns(this.quality.name);
       await lawns.load(import.meta.env.BASE_URL)
-        .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo')]))
-        .then(([lawn, wear, tuft]) => { lawns.build({ lawn, wear, tuft }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
+        .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
+        .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
       // park furniture from exteriors' kit (optional import: absent until that stream merges)
       const dress = new ParkDressing(this.quality.name);
