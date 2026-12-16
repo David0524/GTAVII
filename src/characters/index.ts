@@ -14,6 +14,7 @@ import { ktx2Loader } from '../render/Textures';
 import { setStrandLod } from './build/assemble';
 import { mhHairFor } from './build/mhHair';
 import { setMhHairLoader } from './build/hairMap';
+import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
@@ -42,6 +43,8 @@ export interface CharacterFactory {
   spawnAsync(scene: THREE.Object3D, desc: CharacterDesc, o?: { signal?: AbortSignal }): Promise<Character>;
   createCrowdRenderer(maxInstances: number): { setAgents(list: readonly AgentView[]): void; object: THREE.Object3D; update?(dt: number, camera: THREE.Camera): void; dispose?(): void; /** template bake readiness (scene reveal): 'street' = every family drawable, 'pool' = all baked */ readiness(): ReturnType<CrowdRenderer['readiness']>; whenReady(level?: 'street' | 'pool'): Promise<void> };
   setGround(fn: GroundFn | null): void;
+  /** The engine's shadow-pass warm-up (queueShadowWarm): called on every new character and crowd template root before it is shown. */
+  setShadowWarm(fn: ((root: THREE.Object3D) => void) | null): void;
   /** Narrative archetypes (content/npc_archetypes/*.json): palette, wardrobe and props drive generation. */
   registerArchetypes(defs: ArchetypeDef[]): void;
   /** Narrative cast sheets (content/cast/*.json); spawn them with { hero: 'char.x' }. */
@@ -180,7 +183,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return { ch, finish: () => {
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
         ch.setGround(ground);
-    scene.add(ch.object);
+    scene.add(ch.object); shadowWarm(ch.object);
       } };
   };
   return {
@@ -223,6 +226,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       })).then(() => undefined);
     },
     setGround(fn) { ground = fn; },
+    setShadowWarm(fn) { setShadowWarmHook(fn); },
     async warmup(group) {
       // one of each material variant a session will meet, for the engine to compile off-scene
       const made: Character[] = [];
