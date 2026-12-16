@@ -73,11 +73,11 @@ const PAINT = {
 };
 const UP: [number, number, number] = [0, 1, 0];
 /** an atlas plate (propsigns.png tile k, 4×4) facing local +z (dir 1) or −z (dir −1), centred at s, from y0 to y1, at depth d */
-function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1) {
-  const u0 = (t % 4) / 4, v0 = 1 - (Math.floor(t / 4) + 1) / 4, a = s - w / 2, b = s + w / 2;
+function plate(k: Kit, t: number, s: number, w: number, y0: number, y1: number, d: number, dir: 1 | -1 = 1, band: [number, number] = [0, 1]) {
+  const u0 = (t % 4) / 4, a = s - w / 2, b = s + w / 2, vb = 1 - (Math.floor(t / 4) + 1) / 4, v0 = vb + band[0] * 0.25, vs = (band[1] - band[0]) * 0.25;
   k.rgb = [1, 1, 1];
-  if (dir > 0) { k.uvMap = (x, y) => [u0 + ((x - a) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * 0.25]; k.poly('propsigns', [[a, y0, d], [b, y0, d], [b, y1, d], [a, y1, d]], [0, 0, 1]); }
-  else { k.uvMap = (x, y) => [u0 + ((b - x) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * 0.25]; k.poly('propsigns', [[b, y0, d], [a, y0, d], [a, y1, d], [b, y1, d]], [0, 0, -1]); }
+  if (dir > 0) { k.uvMap = (x, y) => [u0 + ((x - a) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * vs]; k.poly('propsigns', [[a, y0, d], [b, y0, d], [b, y1, d], [a, y1, d]], [0, 0, 1]); }
+  else { k.uvMap = (x, y) => [u0 + ((b - x) / w) * 0.25, v0 + ((y - y0) / (y1 - y0)) * vs]; k.poly('propsigns', [[b, y0, d], [a, y0, d], [a, y1, d], [b, y1, d]], [0, 0, -1]); }
   k.rgb = null; k.uvMap = null;
 }
 /** a sphere by lathe (globes, finials) */
@@ -190,7 +190,7 @@ export function payphone(k: Kit, lod: 0 | 1 | 2) {
     k.strip('paint', bot, top); k.strip('paint', bot, top, true); // both faces, normals from the geometry
   }
   k.box('paint', -0.52, 0.52, 2.05, 2.3, -0.27, 0.28, []); // header
-  plate(k, 2, 0, 0.9, 2.08, 2.27, 0.281, 1);
+  plate(k, 2, 0, 0.9, 2.08, 2.27, 0.281, 1, [0.33, 0.72]);
   if (lod < 2) {
     k.col = PAINT.black; k.grime = 1;
     k.box('paint', -0.12, 0.12, 1.25, 1.75, -0.22, -0.1, ['back']); // set body
@@ -238,7 +238,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     k.col = [0.2, 0.65, 0.35]; k.grime = 1; k.lathe('paint', [x, 2.3, z1], UP, ball(0.15, lod === 2 ? 4 : 8), lod === 2 ? 8 : 14, [false, false]);
   }
   k.col = PAINT.transit; k.grime = 0.85; k.box('paint', x0, x1, 1.75, 2.15, z1 - 0.02, z1 + 0.02, []);
-  plate(k, 0, 0, W - 0.1, 1.77, 2.13, z1 + 0.021, 1); plate(k, 1, 0, W - 0.1, 1.77, 2.13, z1 - 0.021, -1);
+  plate(k, 0, 0, W - 0.1, 1.77, 2.13, z1 + 0.021, 1, [0.3, 0.72]); plate(k, 1, 0, 0.9, 1.77, 2.13, z1 - 0.021, -1, [0.12, 0.88]);
   plate(k, 0, 0, 0.5, 0.4, 0.9, z0 - 0.04, -1);
   k.col = null; k.grime = 1;
 }
