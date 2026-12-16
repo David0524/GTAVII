@@ -237,6 +237,16 @@ export class MissionRuntime {
   }
   talk(missionId: string) { const m = this.missions.get(missionId); if (m && !this.active && this.status(m.id) === 'available') this.begin(m); }
 
+  /** A main mission's talk start is available within `r` of a side piece's start spot (gameplay dr3: an auto side piece at the same
+   *  spot as a main mission's giver would start before the player could talk; main missions win there). */
+  private mainTalkNear(spot: { x: number; z: number }, r: number) {
+    for (const o of this.missions.values()) {
+      if (o.kind === 'side' || o.start.type !== 'talk' || this.status(o.id) !== 'available') continue;
+      const at = this.where(o.start.at ?? o.start.marker); if (!at) continue;
+      if (Math.hypot(at.x - spot.x, at.z - spot.z) < r) return true; // the giver stands inside the side piece's start radius
+    }
+    return false;
+  }
   /** Each frame (cheap; the availability scan runs twice a second). */
   update(dt: number) {
     const p = this.host.player();
@@ -256,7 +266,7 @@ export class MissionRuntime {
       if (m.start.type === 'talk') {
         if (d < 150 && !giver && this.host.placeGiver && m.start.who) this.givers.set(m.id, { remove: this.host.placeGiver(m.start.who, at.x, at.z), x: at.x, z: at.z });
         else if (d > 220 && giver) { giver.remove(); this.givers.delete(m.id); }
-      } else if (m.start.type === 'auto' && d < 40) { if (!held) { this.begin(m); return; } }
+      } else if (m.start.type === 'auto' && d < 40) { if (!held && !(m.kind === 'side' && this.mainTalkNear(at, 40))) { this.begin(m); return; } }
       else if (m.start.type === 'enter_interior' && this.inInterior(m.start.at ?? m.start.marker, p)) { if (!held) { this.begin(m); return; } }
     }
   }

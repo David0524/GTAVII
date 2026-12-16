@@ -119,3 +119,20 @@ test('enter_interior matches the room, not any interior within 60 m (M2 "11th fl
   assert.equal(run.rt.inInterior('interior.corwin_floor11', { ...at(), interior: null }), false, 'outdoors');
   assert.equal(run.rt.inInterior('interior.corwin_floor11', at()), true, 'host without where: old rule');
 });
+
+test('an auto side piece waits while a main mission talk start is available at the same spot (gameplay dr3)', () => {
+  const spot = [...placeRecs.keys()][0];
+  const mainM = { id: 'mission.t_main', title: 'Main', act: 1, start: { type: 'talk', who: 'char.giver', at: spot }, objectives: [{ id: 'o1', type: 'goto', at: spot, text: 'x' }] } as unknown as MissionDef;
+  const sideM = normalizeSide({ id: 'mission.t_side', title: 'Side', kind: 'side', where: spot, objectives: [{ id: 'o1', type: 'goto', at: spot, text: 'x' }] } as unknown as MissionDef);
+  const run = (withMain: boolean) => {
+    const st: NarrativeState = { act: 1, flags: {}, missions: withMain ? {} : { 'mission.t_main': 'done' }, relationships: {} };
+    const at = places.resolve(spot)!;
+    const host = { player: () => ({ x: at.x, z: at.z, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => ({ minutes: 720, date: '1974-06-21' }), state: () => st,
+      loadDialogue: async () => null, say: async () => {}, choose: async () => '0', objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, placeGiver: () => () => {} } as unknown as MissionHost;
+    const rt = new MissionRuntime(host, places, new Map([[mainM.id, mainM], [sideM.id, sideM]]), interiors, placeRecs);
+    rt.update(1);
+    return rt.active?.def.id ?? null;
+  };
+  assert.equal(run(true), null, 'side piece must not start while the main giver is available there');
+  assert.equal(run(false), 'mission.t_side', 'with the main mission done, the side piece starts');
+});
