@@ -67,6 +67,8 @@ import { startRace, stepRace, type RaceState } from './missions/race';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
+/** m in front of a call box's door where a caller stands (exteriors' pedestal model) */
+export const CALLBOX_USE_M = 0.5;
 /**
  * What the street remembers of each crime (sim memory.ts weights: reckless -1, theft -2, gunfire -3, robbed/assault -4,
  * killed -6). Null: nothing a passer-by holds against you (a bribe, a jumped turnstile, a gun on show is the police's
@@ -471,7 +473,7 @@ export class Gameplay {
     this.props.add({ id, type, x, y, z, yaw });
     const pd = PROP_DEFS[type], d = { id, c: [x, y + pd.half[1], z] as V3, h: pd.half, yaw, material: pd.material, enabled: true };
     this.world.add(d);
-    if (type === 'call_box') this.witnesses.addPoint({ id, kind: 'callbox', x, z, broken: false });
+    if (type === 'call_box') this.witnesses.addPoint({ id, kind: 'callbox', x: x + Math.sin(yaw) * CALLBOX_USE_M, z: z + Math.cos(yaw) * CALLBOX_USE_M, broken: false });
     if (type === 'newsstand' || type === 'trash_can') this.fire.addFlammable(id, x, z, 'paper');
     if (type === 'phone_booth') { this.phones.add({ id, x, z, broken: false }); this.witnesses.addPoint({ id, kind: 'payphone', x, z, broken: false }); }
     if (type === 'newsstand' || type === 'mailbox' || type === 'phone_booth' || type === 'trash_can') this.cover.add({ id, c: [x, y + d.h[1], z], half: d.h as [number, number, number], yaw, height: type === 'newsstand' || type === 'phone_booth' ? 'high' : 'low' });
@@ -491,7 +493,9 @@ export class Gameplay {
    */
   bindFurniture(items: FurnitureItem[], ground: (x: number, z: number) => number = (x, z) => heightAt(x, z) + CURB_HEIGHT) {
     this.furniture = new FurnitureStream(items); this.furnitureGround = ground;
-    for (const r of this.furniture.reportPoints()) this.addReportPoint({ id: r.id, kind: r.type === 'call_box' ? 'callbox' : 'payphone', x: r.x, z: r.z, broken: false });
+    // a call box's caller stands at its door, not in its column: exteriors' 1970s alarm pedestal faces local +z (the
+    // item's yaw, three's rotation.y) with the use point ~0.5 m out (exteriors, 12-16)
+    for (const r of this.furniture.reportPoints()) { const o = r.type === 'call_box' ? CALLBOX_USE_M : 0; this.addReportPoint({ id: r.id, kind: r.type === 'call_box' ? 'callbox' : 'payphone', x: r.x + Math.sin(r.yaw) * o, z: r.z + Math.cos(r.yaw) * o, broken: false }); }
     if (this.player) this.streamFurniture(true);
     return { reportPoints: this.furniture.reportPoints().length, props: this.furniture.specs.length };
   }
