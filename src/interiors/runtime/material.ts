@@ -15,6 +15,7 @@ import {
   positionWorld, normalWorld, normalView, positionViewDirection, mod, time, clamp, length, select, fwidth, cameraPosition, normalize, reflect,
   texture, sqrt, pow, exp, positionView, dFdx, dFdy, cos,
   mrt,
+  toneMappingExposure,
 } from 'three/tsl';
 import { albedoArray, detailArray, meanTex, slotIndex, SLOTS, loadSurfaceTextures, useUltraSlots } from './surfaceTextures';
 import { lmTextures } from './lightmaps';
@@ -521,7 +522,13 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const uvF = attribute('uv', 'vec2');
   const filmCol = film(vec2(uvF.x.div(max(pat.y, float(0.1))), uvF.y.div(max(pat.y, float(0.1)).mul(0.42))), time).mul(pat.w);
   const pid = floor(pat.x.add(0.5));
-  mat.colorNode = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  const outC = mix(select(pid.equal(16), emissive.add(albedo.mul(0.1)), select(pid.equal(27), filmCol, lit)), hazeCol, hz.mul(select(pid.equal(27), float(0.3), float(1))));
+  // (oversight, 186 Fifth board: "the Low interior is blown out to flat white") the room is lamp lit at an absolute level, so
+  // it doesn't follow the street's night iris: above exposure 0.95 the output is scaled back. A luminance shoulder above 0.6
+  // keeps lit walls and desks apart before the filmic tonemap; the fixtures themselves (16) and films (27) stay bright
+  const lumO = dot(outC, vec3(0.3, 0.59, 0.11)), over = max(lumO.sub(0.6), float(0));
+  const shoulder = select(pid.equal(16).or(pid.equal(27)), float(1), float(0.6).add(over.div(float(1).add(over.div(0.9)))).div(max(lumO, float(0.6))));
+  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
   // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
   // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Opt-in (o.ssrMRT): a pass without that slot broke the material
   { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
