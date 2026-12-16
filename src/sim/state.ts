@@ -178,6 +178,8 @@ export interface SimCore {
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */
   obstacles: { x: number; z: number; r: number }[]; obsGrid: AgentGrid; obsBase: { x: number; z: number; r: number }[];
+  /** any obstacle bigger than r 0.6 (wells, newsstands): free walkers steer round those */
+  obsBig: boolean;
   /** peds currently on each crosswalk edge */
   onWalk: Map<number, Ped[]>;
   srcLane: Int32Array;
@@ -226,6 +228,8 @@ export function newStats(): Stats {
 }
 
 /** Time-of-day density multipliers (minute of day -> 0..1). */
+/** spotOwner value for a standing spot taken by street furniture (a subway well, a mailbox): never a ped id */
+export const SPOT_FURNITURE = 0x7ffffff0;
 export function pedDensity(minute: number) {
   const h = minute / 60;
   if (h < 5) return 0.15; if (h < 6.5) return 0.3; if (h < 9.5) return 1.0; if (h < 16.5) return 0.85; if (h < 19.5) return 1.0; if (h < 22) return 0.65; return 0.35;

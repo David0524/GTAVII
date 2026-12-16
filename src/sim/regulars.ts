@@ -28,7 +28,7 @@ export interface RegularView { id: string; name: string; role: 'newsstand' | 'sh
 
 /** the post's waypoints (world x, z; on the sidewalks): park side east, cross, south side west past the prow, cross back */
 const BEAT: { x: number; z: number; tag?: 'news' | 'box' }[] = [
-  { x: 40.4, z: -43.6, tag: 'news' }, // the newsstand, Broadway / 23rd, park side
+  { x: 37.3, z: -42.6, tag: 'news' }, // the newsstand, Broadway / 23rd, park side (at its west end: the BMT well is beside it, 40.4, -43.6)
   { x: 126.9, z: -43.5 }, // Madison Ave corner
   { x: 126.8, z: -20.7 },
   { x: 47.4, z: -19.6 },
