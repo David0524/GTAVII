@@ -200,6 +200,20 @@ async function main() {
   const furniture = new StreetFurniture(quality);
   await furniture.load(base + 'furniture.json').catch((e) => console.warn('furniture', e));
   scene.add(furniture.root);
+  // exteriors request 7: exteriors' street prop kits replace the primitive furniture (instanced per type, kit LOD and
+  // material; the shared exteriors materials), once their materials resolve; ?propkits=0 keeps the primitives
+  if (world.heroes && params.get('propkits') !== '0') {
+    const xh = world.heroes;
+    void furniture.useKits(xh).then((r) => {
+      if (!r) return;
+      loadReport.mark(`prop kits: ${r.types.length} types, ${r.draws} draws, ${r.tris} tris per set`);
+      // their programs (instanced, per material) in the shared warm passes: one instance of each kit mesh
+      registerWarmup('propkits', (g) => {
+        const ms = furniture.kitMeshes().map((m) => { const c = new THREE.InstancedMesh(m.geometry, m.material, 1); c.setMatrixAt(0, new THREE.Matrix4()); c.castShadow = m.castShadow; c.receiveShadow = true; g.add(c); return c; });
+        return () => { for (const c of ms) { c.removeFromParent(); c.dispose(); } };
+      });
+    }).catch((e) => console.warn('[furniture] prop kits', e));
+  }
   // storefront signs from the interiors index (facade pass); ?signs=0 hides them for A/B. Off the critical path.
   const storefronts = new Storefronts(quality.name as never);
   if (params.get('signs') !== '0') void storefronts.load(base + 'interiors/index.json').then(() => scene.add(storefronts.root)).catch((e) => console.warn('storefronts', e));
@@ -650,6 +664,8 @@ async function main() {
       bindMissions();
       // breakable street props (gameplay request 23.6): a broken call box, payphone or hydrant disappears from the street
       x.g.on('propBroken', (e: { id: string }) => { furniture.setBroken(e.id, true); });
+      // exteriors request 7: a call box in use flashes its globe (gameplay witness {kind:'calling', via:'callbox'})
+      x.g.on('witness', (e: { kind?: string; via?: string; id?: string; duration?: number }) => { if (e.kind === 'calling' && e.via === 'callbox' && e.id) furniture.callboxCall(e.id, e.duration ?? 20); });
       // audio 21: a hydrant the player (or a script) opens or knocks over runs in the street's sound too
       x.g.on('geyser', (e: { at: number[]; on: boolean }) => { (audioGlue?.audio as unknown as { hydrant?(x: number, z: number, open: boolean): void } | undefined)?.hydrant?.(e.at[0], e.at[2], e.on); });
       // teaching layer (UI 3e4291cd): gameplay's first-need guesses and their completion

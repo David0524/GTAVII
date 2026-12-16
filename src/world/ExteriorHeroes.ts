@@ -124,8 +124,18 @@ export class ExteriorHeroes {
 
   private changed() { for (const cb of this.onHeroesChanged) try { cb(this.heroIds); } catch (e) { console.warn('heroesChanged listener', e); } }
 
-  /** One material per kit key and LOD, shared by every hero (textures from the tier's picker). */
-  private material(key: MatKey): Promise<THREE.Material> {
+  /** One material per kit key and LOD, shared by every hero and by the street prop kits (StreetFurniture; textures from
+   *  the tier's picker). `flash`: a separate 'globe' material whose glow is multiplied by that per-instance node. */
+  materialWith(key: MatKey, flash: unknown): Promise<THREE.Material> {
+    const def = EXT_MATS[key], tex = (b: string) => this.host.loadTexture(b);
+    return (async () => {
+      const maps = def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
+      return buildExtMaterial(THREE, def, maps, { lampE: this.host.lampE, lightsOn: this.host.lightsOn, flash, simpleGlass: this.host.lod === 2 }) as THREE.Material;
+    })();
+  }
+  /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
+  get lod() { return this.host.lod; }
+  material(key: MatKey): Promise<THREE.Material> {
     let p = this.mats.get(key);
     if (!p) {
       const def = EXT_MATS[key], tex = (b: string) => this.host.loadTexture(b);
