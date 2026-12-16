@@ -332,6 +332,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       // the hero body carries the cabin parts on the morphed mesh, other programs than LOD0's cabin
       for (const c of cars) if (HERO_WARM.includes(c.modelId)) { try { c.setHero(true, true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
       // panels: zero-morph stand-ins (after the damage and hero swaps, which set their own geometries)
+      if (sharesMaterials(q)) for (const c of cars) c.warmMismatch(); // the sets' replacement-panel paint (a worn car's odd door)
       for (const c of cars) if (!c.isHero) c.useMorphProxies(morphProxy);
       shardsFor(room); // the glass-shard and chrome-chip pools
       // everything on: all LOD levels, hidden effect sprites, empty instanced pools, nothing culled

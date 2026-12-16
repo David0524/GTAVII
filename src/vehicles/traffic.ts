@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, type Quality } from './gen/materials';
+import { bindTex, objTextureNode } from './gen/objTex';
 import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
@@ -8,7 +9,7 @@ import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, clamp, positionLocal, normalLocal, mx_noise_float } from 'three/tsl';
+import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, mx_noise_float } from 'three/tsl';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
 
 /**
@@ -207,9 +208,11 @@ export class TrafficRenderer {
       }
       this.dims.set(modelId, { minZ: fp.minZ, maxZ: fp.maxZ, halfW: fp.halfW, headY });
       const bake = shadowBake('traffic:' + modelId, fp);
-      const smat = shadowMaterial(bake.tex);
-      fadeMask(smat);
-      this.shadowMats.push(smat);
+      // share tiers: one shadow material for every model (each mesh samples its own bake), so a model first seen in
+      // play (a carjack's replacement) builds nothing; else one per model
+      let smat: THREE.Material;
+      if (sharesMaterials(this.quality)) smat = sharedTrafficShadow();
+      else { smat = shadowMaterial(bake.tex); fadeMask(smat); this.shadowMats.push(smat); }
       const shadowGeo = groundPlane(bake.w, bake.l, bake.cz);
       const poolGeo = headPoolGeometry(fp.minZ, fp.halfW);
       const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
@@ -235,6 +238,7 @@ export class TrafficRenderer {
         const att = { paint: ia(body, 'instPaint'), vinyl: ia(body, 'instVinyl'), wear: ia(body, 'instWear'), tail: ia(lamps, 'instTail'), head: ia(lamps, 'instHead'), sign: ia(lamps, 'instSign') };
         const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, fadeable: boolean) => { const m = im(geo, mat, false, fadeable); m.castShadow = false; m.renderOrder = -1; return m; };
         const shadow = flat(shadowGeo, smat, true);
+        if (sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
         const pool = flat(poolGeo, gm.head, false), brake = flat(glowGeo, gm.brake, false), tailGlow = flat(glowGeo, gm.tail, false);
         return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0 };
       };
@@ -458,6 +462,18 @@ const PROMO_GAP_MS = 250;
 function keyOf(it: TrafficInstance): string {
   const id = (it as TrafficInstance & { id?: number | string }).id;
   return id !== undefined ? 'i' + id : it.vclass + ':' + it.variant;
+}
+let trafficShadow: THREE.MeshBasicNodeMaterial | null = null;
+/** The share tiers' traffic contact shadow: black, alpha from the drawn mesh's own bake, faded per instance. */
+function sharedTrafficShadow() {
+  if (!trafficShadow) {
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    m.colorNode = vec4(0, 0, 0, (objTextureNode() as { a: unknown }).a as never);
+    fadeMask(m);
+    m.name = 'veh-shared-traffic-shadow'; m.userData.pinBuilds = true;
+    trafficShadow = m;
+  }
+  return trafficShadow;
 }
 /** Screen-door dissolve driven by the per-instance 'instFade' attribute (stays in the opaque pass). */
 function fadeMask(m: THREE.Material) {

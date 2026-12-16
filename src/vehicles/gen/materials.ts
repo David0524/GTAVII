@@ -131,7 +131,7 @@ export interface MaterialSet {
   /** A shared set draws each object with its car's values: call once with the car's root (no-op for own sets). */
   bind(root: THREE.Object3D): void;
 }
-type BuiltSet = MaterialSet & { paintBase: N; cav: { on: N } };
+type BuiltSet = MaterialSet & { paintBase: N; cav: { on: N }; mismatch: THREE.Material | null };
 
 const DIRT = new THREE.Color(0x4a3f33);
 const CHAR = new THREE.Color(0x1a1714);
@@ -1115,8 +1115,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   for (const m of owned) named(m, 'part');
   const wheelArray = array.map((m) => (m === s.rubber ? tyre : m === chrome && wheelChrome ? wheelChrome : m === s.trim && wheelTrim ? wheelTrim : m === s.white && whitewall ? whitewall : m));
   for (const m of [...array, ...wheelArray, ...owned]) withDamage(m);
+  // shared sets: the replacement-panel paint (wear mismatch, extraPaint) is part of the set, its colour a per-car
+  // value; made after extraPaint's time it was one material per car with a mismatched door (perf Low car-enter)
+  const mismatch = rec ? withDamage(makePaint(0x808080, false)) : null;
+  named(mismatch, 'mismatch');
   return {
-    array, bySlot, u, panes,
+    array, bySlot, u, panes, mismatch,
     wheelArray,
     setCavity(f: CavityField | null) {
       if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = 1; }
@@ -1165,7 +1169,7 @@ export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean 
   if (!base) {
     base = { set: fresh, nodes: r.made, sig, slot: new Map(r.made.map((n, i) => [n, i])) };
     SHARED.set(key, base);
-    for (const m of [...fresh.array, ...fresh.wheelArray]) m.userData.pinBuilds = true;
+    for (const m of [...fresh.array, ...fresh.wheelArray, ...(fresh.mismatch ? [fresh.mismatch] : [])]) m.userData.pinBuilds = true;
   } else if (base.sig !== sig) {
     // the key missed a structural difference: this car keeps its own set (correct, just not shared)
     if (!sigWarned) { sigWarned = true; console.warn('[vehicles] material set structure differs within share key', key); }
@@ -1193,12 +1197,14 @@ function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fres
   const panes = Object.fromEntries(Object.entries(b.panes).map(([k, p]) => [k, { cracked: h(p.cracked), broken: h(p.broken), hit: h(p.hit) }])) as MaterialSet['panes'];
   const lamps = Object.fromEntries(Object.entries(b.lamps).map(([k, n]) => [k, h(n)])) as MaterialSet['lamps'];
   const paint = h<THREE.Color>(b.paintBase), cavOn = h<number>(b.cav.on);
+  const mis = b.mismatch ? h<THREE.Color>((b.mismatch.userData as { base: N }).base) : null;
   if (discardFresh) fresh.dispose(); // this car's rebuild only supplied its values (and its extraPaint)
   return {
     array: b.array, wheelArray: b.wheelArray, bySlot: b.bySlot, u: mu, panes, lamps, headColor: h<THREE.Color>(b.headColor),
     setPaint(hex: number) { paint.value.setHex(hex); },
     setCavity(f: CavityField | null) { if (f) console.warn('[vehicles] cavity fields are per car: not on a shared material set'); cavOn.value = 0; },
-    extraPaint: fresh.extraPaint, // its own material; its uniforms read this car's values (the shared nodes)
+    // the set's replacement-panel paint in this car's colour (one per car, as Vehicle uses it); else its own material
+    extraPaint: mis ? (hex: number) => { mis.value.setHex(hex); return b.mismatch!; } : fresh.extraPaint,
     dispose() { /* shared materials stay for the next car of this structure */ },
     bind(root: THREE.Object3D) { root.userData.mv = vals; },
   };

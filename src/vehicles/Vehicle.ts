@@ -838,6 +838,14 @@ export class Vehicle implements Lightable {
     this.engine.cooling = TRIM[this.trim].cooling * (this.upgrades.includes('policeEngine') ? 1.2 : 1);
   }
   /** Body-shop respray (plates and the reported description stay the same). null = factory paint. */
+  /** Warm-up (share tiers): draw the set's replacement-panel paint on one panel, so its program is built before play. */
+  warmMismatch() {
+    if (this.mismatchPart) return;
+    const p = this.doors.length ? this.parts[this.doors[0].name] : this.parts.hood;
+    if (!p) return;
+    const arr = this.mats.array.slice(); arr[SLOTS.indexOf('paint')] = this.mats.extraPaint(this.variant.paint);
+    p.mesh.material = arr; this.mismatchPart = p.mesh;
+  }
   respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; } }
   /** Garage service: new shocks/tyres/brakes etc. Pass the parts to renew (default all wear items). */
   service(parts: (keyof Omit<Condition, 'mileage' | 'tyreType'>)[] = ['shocks', 'tyres', 'alignment', 'brakes', 'engine', 'radiator', 'battery']) {

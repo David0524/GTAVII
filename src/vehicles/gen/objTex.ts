@@ -28,6 +28,8 @@ function fallback() {
   }
   return blank;
 }
+/** A texture node that samples the drawn object's own bound texture (bindTex). */
+export function objTextureNode(): N { return objTexture(); }
 function objTexture(): N {
   const fb = fallback();
   return texture(fb).onObjectUpdate(({ object }: { object?: THREE.Object3D | null }) => (object && texOf.get(src(object))) ?? fb);
