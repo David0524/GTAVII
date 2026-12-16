@@ -36,7 +36,8 @@ export class ParkDressing {
     const lod = this.quality === 'ultra' ? 0 : this.quality === 'low' ? 2 : 1;
     const y = (x: number, z: number) => heightAt(x, z) + CURB_HEIGHT;
     const items: { id: string; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }[] = [];
-    for (const [x, z, yaw] of data.benches ?? []) items.push({ id: 'bench', x, y: y(x, z), z, yaw, seed: Math.round(x * 7 + z) });
+    // parks.json bench yaw points from the walk to the bench; the kit's sitter faces local +z, so turn it to face the walk
+    for (const [x, z, yaw] of data.benches ?? []) items.push({ id: 'bench', x, y: y(x, z), z, yaw: yaw + Math.PI, seed: Math.round(x * 7 + z) });
     for (const [x, z] of data.lamps ?? []) items.push({ id: 'parklamp', x, y: y(x, z), z, yaw: 0 });
     for (const [x0, z0, x1, z1] of data.rails ?? []) {
       const len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.5) continue;
@@ -44,21 +45,26 @@ export class ParkDressing {
       const inSlice = mx > SLICE.minX && mx < SLICE.maxX && mz > SLICE.minZ && mz < SLICE.maxZ;
       items.push({ id: inSlice && lod < 2 ? 'hoopfence' : 'hoopfence_card', x: x0, y: y(x0, z0), z: z0, yaw: Math.atan2(-(z1 - z0), x1 - x0), len, seed: Math.round(x0 * 3 + z0) });
     }
-    const kit = P.buildPlacedProps(items, lod);
-    const arrays = kit.finish() as Record<string, Arrays>;
+    // one kit per 300 m cell, so each cell's meshes frustum-cull on their own (all parks merged would always draw)
+    const cells = new Map<string, typeof items>();
+    for (const it of items) { const k = `${Math.floor(it.x / 300)},${Math.floor(it.z / 300)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(it); }
     const ctx = { lampE: float(0), lightsOn: lightsOn ?? float(0), simpleGlass: lod === 2 };
-    for (const [key, a] of Object.entries(arrays)) {
-      if (!a || !a.position || !(a.position as ArrayLike<number>).length) continue;
-      const def = M.EXT_MATS[key]; if (!def) continue;
+    const matCache = new Map<string, Promise<THREE.Material | null>>();
+    const material = (key: string) => matCache.get(key) ?? matCache.set(key, (async () => {
+      const def = M.EXT_MATS[key]; if (!def) return null;
       const maps = def.set ? await Promise.all([loadTex(`${def.set}/albedo`), loadTex(`${def.set}/normal`), loadTex(`${def.set}/orm`)]).then(([albedo, normal, orm]) => ({ albedo, normal, orm })).catch(() => null) : null;
-      const mat = N.buildExtMaterial(THREE, def, maps, ctx) as THREE.Material;
+      return N.buildExtMaterial(THREE, def, maps, ctx) as THREE.Material;
+    })()).get(key)!;
+    for (const cellItems of cells.values()) for (const [key, a] of Object.entries(P.buildPlacedProps(cellItems, lod).finish() as Record<string, Arrays>)) {
+      if (!a || !a.position || !(a.position as ArrayLike<number>).length) continue;
+      const mat = await material(key); if (!mat) continue;
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(a.position as number[], 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(a.normal as number[], 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv as number[], 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(a.color as number[], 3));
       const idx = a.index as ArrayLike<number>;
-      g.setIndex(new THREE.BufferAttribute(idx.length && (a.position as ArrayLike<number>).length / 3 > 65535 ? Uint32Array.from(idx) : Uint32Array.from(idx), 1));
+      g.setIndex(new THREE.BufferAttribute((a.position as ArrayLike<number>).length / 3 > 65535 ? Uint32Array.from(idx) : Uint16Array.from(idx), 1));
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, mat);
       mesh.castShadow = key !== 'globe'; mesh.receiveShadow = true; mesh.name = `vegetation:dress:${key}`;
@@ -67,5 +73,6 @@ export class ParkDressing {
     this.dressed = this.root.children.length > 0;
   }
 
+  /** meshes in view are what draw; this counts all built (cells x materials) */
   get draws() { return this.root.children.length; }
 }

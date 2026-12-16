@@ -237,8 +237,8 @@ export class TreeField {
     }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
-    draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0) + (this.dressing?.draws ?? 0);
-    if (this.dressing) per.dressTris = this.dressing.tris;
+    draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
+    if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }
