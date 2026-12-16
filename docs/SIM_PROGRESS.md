@@ -1704,3 +1704,48 @@ Still open, about 290–430 MB a minute against 50 MB:
 - Perf should re-measure its route on this head: their numbers and mine come from different routes.
 
 **vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. A browser game's GC pauses are the equivalent spike; this pass moves the sim toward that fixed-pool style without changing any behaviour.
+
+## Low allocation churn, pass 2
+
+The sweep route drops from 434 to about 176 MB a minute (1,142 before pass 1). Runs stay bit-identical: the seed 7, 17:00, 90 s hash is still 4d50c562.
+
+| measured the same way as pass 1 (sweep, 60 s after 10 s) | pass 1 | pass 2 |
+|---|---|---|
+| total | 434 MB | 176 MB |
+| `walk` (now `walk` + `crowdAround`) | 169 MB | 38 MB |
+| `index.step` (now `step` + `despawnFar`) | 43 MB | 6 MB |
+| iterator `next` / `values` | 37 MB | 11 MB |
+| `periodBehaviour` | 17 MB | under 2 MB |
+| `pathObstructed` | 11 MB | under 2 MB |
+| `stepPeds` | 17 MB | 2 MB |
+
+What pass 1's guess got wrong, and what was really going on:
+- **Most of the churn was deopt warm-up, not optimized code.**
+  - The hot functions (`walk`, `stepPeds`, `index.step`, `stepVehicles`) are big, and a branch they had never taken before deoptimizes them: walk deopted about 16 times in 70 s.
+  - After each deopt the function runs unoptimized for a while. At 240 walkers × 30 Hz that is thousands of calls, each allocating a HeapNumber for every double and an iterator result for every `for…of`.
+  - The proof: run with V8 tuned to re-optimize at once, and lookAhead / stepVehicles drop to a few MB.
+  - The fix is structural: split the big functions so a rare branch deoptimizes only its own small piece, which is optimized again sooner.
+    - `walk` → `walk` + `crowdAround` (the neighbour loop) + `decideCorner` + `kerbHold` + `walkChoices` (hail, jaywalk, goals).
+    - `stepPeds`' switch → `stepAct` / `stepHold` / `stepStanding` / `stepWaitCross` / `stepFree` / `stepBumped`.
+    - `index.step` → `step` + `buildGrids` + `despawnFar`.
+- **`arr.length = 0` frees the array's storage** in V8, so the next push allocates a new backing store.
+  - It was used on every reused scratch list: every lane's occupancy list in `rebuildOcc`, `pathObstructed`'s points and candidates, sirens, contra actors, view lists and more.
+  - A microbenchmark shows it plainly: about 1,050 scavenges against 1 for the same work.
+  - New `empty(a)` (geom.ts) pops to empty and keeps the storage.
+- **Closures capturing a function's locals.**
+  - `periodBehaviour`'s `stopHere` and `.some(w => …)` put `v`, `L` and `len` in a heap context allocated on every call, for every vehicle; the hail loop's `vehicles.find(w => … h …)` did the same for each hail.
+  - They are now module functions (`cabHails`, `stopHere`, `stopTaken`) and a plain loop.
+- **Numbers passed as arguments to calls that aren't inlined are boxed.**
+  - `sampleAt`, `AgentGrid.cellsNear`, `vehicleInWay`, `walk(dt)`, `lookAhead(t)` and `periodBehaviour(dt)` now take their numbers through typed scratch: `SA`, `GQ`, `VW`, `CW`, `DTS[every]`, `VDT[every]`, or read `S.t` themselves.
+  - The old signatures remain for other callers.
+- **`for…of` over arrays** in the hot functions is now an indexed loop (the same live length and order). Map entries are walked with `forEach` instead of `[k, v]` destructuring, and `const [, rV] = S.ringV` is now plain indexing.
+
+Still open, about 176 MB a minute in Node:
+- This Node build runs without Maglev; desktop Chrome has it on. The game's own number should come from perf's in-browser route.
+- What remains is spread thin: walk 24, lookAhead 10–18, crowdAround 11, writeViews 10, openCorner 6, and a long tail under 4 MB each.
+- Next steps:
+  - Split lookAhead (its siren / crosswalk / actor sections) the same way.
+  - Pre-size `writeViews`' views.
+  - Find what openCorner's 6 MB is: it allocates nothing itself, so it's probably being charged for its inlined caller's boxing.
+
+**vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. This pass gets the sim most of the way to that fixed-pool style without changing any behaviour. The rest of the gap is the JS engine's tiering, which a native engine doesn't have.

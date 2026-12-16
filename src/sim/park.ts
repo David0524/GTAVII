@@ -12,7 +12,7 @@
  */
 import { hiddenSpawn, type Ped, type SimCore } from './state';
 import { despawnPed, spawnPedNear } from './peds';
-import { projectOnPoly, sampleAt } from './geom';
+import { projectOnPoly, sampleAt, empty } from './geom';
 import { WalkKind } from './laneFormat';
 import type { ArchetypeRt } from './archetypes';
 
@@ -81,7 +81,7 @@ export class ParkLife {
     if (!this.checked) { this.checked = true; const n0 = this.benches.length; this.benches = this.benches.filter((b) => !this.inRoad(b.x, b.z)); this.droppedInRoad = n0 - this.benches.length; }
     if ((this.scanT -= dt) <= 0) {
       this.scanT = 1;
-      const f = S.focus; this.near.length = 0;
+      const f = S.focus; empty(this.near);
       this.benches.forEach((b, i) => { if ((b.x - f.x) ** 2 + (b.z - f.z) ** 2 < BENCH_R * BENCH_R) this.near.push(i); });
       // who's still there (despawned, culled, scared off)
       let seated = 0, walking = 0, taken = 0;

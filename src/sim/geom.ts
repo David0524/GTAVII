@@ -19,7 +19,15 @@ export function cumLengths(p: Poly): Float32Array {
 }
 
 /** Point + unit tangent at arc length s. Writes into out = [x, z, dx, dz]. */
-export function sampleAt(p: Poly, cum: ArrayLike<number>, s: number, out: number[] | Float64Array): void {
+export function sampleAt(p: Poly, cum: ArrayLike<number>, s: number, out: number[] | Float64Array): void { SA[0] = s; sampleAtQ(p, cum, out); }
+/** Empty a reused array, keeping its storage: `a.length = 0` makes V8 drop the backing store, so the next push
+ *  allocates a new one (per call, for every scratch list) */
+export function empty(a: unknown[]): void { while (a.length) a.pop(); }
+/** the distance for sampleAtQ (a double argument to a call that isn't inlined is boxed: one in a Float64Array isn't) */
+export const SA = new Float64Array(1);
+/** sampleAt with s in SA[0] (the hot loops) */
+export function sampleAtQ(p: Poly, cum: ArrayLike<number>, out: number[] | Float64Array): void {
+  let s = SA[0];
   const n = cum.length;
   if (n < 2) { out[0] = p[0]; out[1] = p[1]; out[2] = 1; out[3] = 0; return; }
   if (s <= 0) s = 0;
