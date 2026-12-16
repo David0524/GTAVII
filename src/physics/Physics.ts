@@ -26,27 +26,41 @@ type ChunkRec = { geo: ChunkGeometry | null; ox: number; oz: number; pieces: Phy
  * collapses. Positions come out in world coordinates (chunk origin added). Memory (perf P0, 2026-12-10): the render
  * geometry's position and index arrays were kept for the chunk's lifetime only for this; the pieces are ~35-45 % of them.
  */
+// compactPieces scratch, reused across calls (perf: 111 MB sampled per Low route came from per-vertex Map entries with
+// 49-bit double keys, which box, and growable number[]s). Sized for one piece: <= perTris * 3 distinct vertices.
+let wKeys = new Float64Array(0), wVals = new Int32Array(0), wStamp = new Uint32Array(0), wGen = 0;
+let sV = new Float32Array(0), sI = new Uint16Array(0), sByIdx = new Int32Array(0), sByGen = new Uint32Array(0), sGen = 0;
 export function compactPieces(pos: ArrayLike<number>, idx: ArrayLike<number>, ox: number, oz: number, perTris: number): PhysicsPiece[] {
   const out: PhysicsPiece[] = [], per = perTris * 3;
-  const map = new Map<number, number>(), byIdx = new Map<number, number>();
+  const maxV = Math.min(per, 65535);
+  let cap = 1; while (cap < maxV * 2) cap <<= 1;
+  if (wKeys.length < cap) { wKeys = new Float64Array(cap); wVals = new Int32Array(cap); wStamp = new Uint32Array(cap); }
+  if (sV.length < maxV * 3) sV = new Float32Array(maxV * 3);
+  if (sI.length < per) sI = new Uint16Array(per);
+  const nv = Math.floor(pos.length / 3);
+  if (sByIdx.length < nv) { sByIdx = new Int32Array(nv); sByGen = new Uint32Array(nv); sGen = 0; }
+  const mask = cap - 1;
   for (let s0 = 0; s0 < idx.length; s0 += per) {
     const s1 = Math.min(idx.length, s0 + per);
-    map.clear(); byIdx.clear();
-    const vs: number[] = [], ix: number[] = [];
+    // new generation: stale table slots read as empty without clearing
+    if (++wGen === 0xffffffff) { wStamp.fill(0); wGen = 1; }
+    if (++sGen === 0xffffffff) { sByGen.fill(0); sGen = 1; }
+    let n = 0, m = 0;
     const vert = (o: number) => {
-      let n = byIdx.get(o); if (n !== undefined) return n;
+      if (sByGen[o] === sGen) return sByIdx[o];
       const x = pos[o * 3], y = pos[o * 3 + 1], z = pos[o * 3 + 2];
       // 1 cm grid: x, z within +-327 m of the chunk origin (16 bits), y -655..655 m (17 bits); 49 bits in all (exact in a double)
       const key = (Math.round(x * 100) + 32768) * 8589934592 + (Math.round(y * 100) + 65536) * 65536 + (Math.round(z * 100) + 32768);
-      n = map.get(key);
-      if (n === undefined) { n = vs.length / 3; map.set(key, n); vs.push(x + ox, y, z + oz); }
-      byIdx.set(o, n); return n;
+      let h = (Math.imul((key % 4294967296) | 0, 0x9e3779b1) ^ Math.imul((key / 4294967296) | 0, 0x85ebca6b)) & mask, r = -1;
+      while (wStamp[h] === wGen) { if (wKeys[h] === key) { r = wVals[h]; break; } h = (h + 1) & mask; }
+      if (r < 0) { r = n++; wStamp[h] = wGen; wKeys[h] = key; wVals[h] = r; sV[r * 3] = x + ox; sV[r * 3 + 1] = y; sV[r * 3 + 2] = z + oz; }
+      sByGen[o] = sGen; sByIdx[o] = r; return r;
     };
     for (let k = s0; k + 2 < s1; k += 3) {
       const a = vert(idx[k]), b = vert(idx[k + 1]), c = vert(idx[k + 2]);
-      if (a !== b && b !== c && a !== c) ix.push(a, b, c);
+      if (a !== b && b !== c && a !== c) { sI[m++] = a; sI[m++] = b; sI[m++] = c; }
     }
-    if (ix.length) out.push({ v: new Float32Array(vs), i: new Uint16Array(ix) });
+    if (m) out.push({ v: sV.slice(0, n * 3), i: sI.slice(0, m) });
   }
   return out;
 }
