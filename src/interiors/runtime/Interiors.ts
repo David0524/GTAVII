@@ -551,6 +551,12 @@ export class Interiors {
       for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) (a as { array: ArrayLike<number> }).array = EMPTY_F32;
       if (g.index) (g.index as { array: ArrayLike<number> }).array = EMPTY_U32; me.onAfterRender = THREE.Object3D.prototype.onAfterRender; });
     for (const c of L.built.cells) { const cc = c as unknown as { opaque?: unknown; glass?: unknown; sun?: unknown; irradiance?: unknown }; cc.opaque = undefined; cc.glass = undefined; cc.sun = undefined; cc.irradiance = undefined; }
+    // perf (retainer from the soak snapshot): three's renderer keeps a RenderObject per drawn (mesh, lights) until the OBJECT
+    // fires 'dispose' (geometry.dispose() doesn't drop it), and a drawn mesh's .parent held the whole unit group. Fire it on
+    // every object of the unit, then detach them all
+    const objs: THREE.Object3D[] = []; L.group.traverse((o) => { objs.push(o); });
+    for (const o of objs) o.dispatchEvent({ type: 'dispose' } as never);
+    for (const o of objs) if (o !== L.group) o.removeFromParent();
     L.group.clear(); L.cells.length = 0;
     this.object.remove(L.group);
     this.live.delete(L.id);
