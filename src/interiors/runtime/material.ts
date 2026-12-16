@@ -193,7 +193,7 @@ function albedoNode(ultra = false) {
     });
     // 5 terrazzo (variant 2: marble)
     If(id.equal(5), () => {
-      If(variant.greaterThan(1.5), () => {
+      If(variant.greaterThan(1.5).and(variant.lessThan(3.5)), () => {
         // v5.1 (oversight: "contour lines on a topo map"): Carrara-like. Domain-warped ridged noise gives soft, branching veins;
         // their width varies along them and a low-frequency mask fades them out; a faint secondary web and a warm cloudy body.
         // variant 3 (bold, wainscot slabs): veins at twice the frequency and stronger, plus a warm sheen from the room
@@ -397,7 +397,9 @@ function albedoNode(ultra = false) {
       [26, 'wood_paneling', 0.8, 0, null], [13, 'metal_brushed', 0.6, 0, null],
       [3, 'wood_planks_good', 1.5, 1, () => pat.z.lessThan(0.55)], [3, 'wood_planks_worn', 1.5, 1, () => pat.z.greaterThanEqual(0.55)],
       // Ultra only (slotIndex is -1 elsewhere, so these entries drop out): later entries win
-      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5)],
+      [5, 'marble_beige', 2.6, 1, () => variant.greaterThan(1.5).and(variant.lessThan(2.5))], [5, 'marble_veined', 5.2, 1, () => variant.greaterThan(2.5).and(variant.lessThan(3.5))],
+      // variant 4: the period lobby terrazzo scan (oversight mad_v5: "procedural speckle"; large chips, low contrast), every tier
+      [5, 'terrazzo_lobby', 1.4, 1, () => variant.greaterThan(3.5)],
       [6, 'wallpaper_base', 1.0, 0, null], [0, 'enamel_paint', 1.5, 0, null], [14, 'vinyl_shiny', 0.3, 0, null],
       [13, 'metal_chrome', 0.6, 0, null], [13, 'metal_brass', 0.6, 0, () => c.r.greaterThan(c.b.mul(1.3))],   // warm-tinted chrome is the kit's brass
     ];
@@ -410,7 +412,7 @@ function albedoNode(ultra = false) {
     If(layer.greaterThanEqual(0), () => {
       // Ultra marble (oversight 10 Dec: "pale and low-contrast; check the slabs"): cut into 1.2 x 0.75 m slabs, each sampling
       // its own region of the scan (no two neighbours repeat their veins), with a fine dark seam between slabs
-      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)) : null;
+      const isMarble = ultra ? id.equal(5).and(variant.greaterThan(1.5)).and(variant.lessThan(3.5)) : null;
       const slab = vec2(1.2, 0.75), slabId = floor(uvv.div(slab)), slabF = fract(uvv.div(slab));
       const tuv = ultra ? select(isMarble!, uvv.div(tile).add(vec2(h21(slabId), h21(slabId.add(vec2(7.3, 1.9)))).mul(5.0)), uvv.div(tile)) : uvv.div(tile);
       const seamD = min(min(slabF.x, float(1).sub(slabF.x)).mul(slab.x), min(slabF.y, float(1).sub(slabF.y)).mul(slab.y));
@@ -426,9 +428,11 @@ function albedoNode(ultra = false) {
       const detailed = col.mul(mix(float(1), clamp(lumA.div(max(lumM, float(0.02))), 0.6, 1.4), select(id.equal(14), float(0.22), float(0.55))));   // leather: a fine grain, not blotches (oversight)
       // v4: terrazzo keeps its chip contrast (oversight: 'lost the polished-stone read')
       // v4 redo: variant 1 is the muted lobby terrazzo (finer tile, chips at 60%); hex mosaic grout pulled up so it reads at 2 m
-      const tz = select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55))));   // marble variants (Ultra scans) at their own contrast
+      const tz = select(variant.greaterThan(3.5), float(1.05), select(variant.greaterThan(2.5), float(0.62), select(variant.greaterThan(1.5), float(1.35), select(variant.greaterThan(0.5), float(0.6), float(1.55)))));   // marble variants (Ultra scans) at their own contrast
       const replacedC = select(id.equal(5), max(c.add(replaced.sub(c).mul(tz)), vec3(0.02)), select(id.equal(2), max(c.add(replaced.sub(c).mul(1.9)), vec3(0.02)), replaced));
       col.assign(select(mode.greaterThan(0.5), replacedC, detailed).mul(cavity).mul(seam));
+      // the lobby terrazzo's brass divider strips on a 1.5 m grid (cast-in-place terrazzo is poured in strip-divided panels)
+      If(id.equal(5).and(variant.greaterThan(3.5)), () => { col.assign(mix(vec3(0.34, 0.25, 0.12), col, lines(fract(uvv.div(1.5)), float(0.003)))); });
     });
     // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
     // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)

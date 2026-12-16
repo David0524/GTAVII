@@ -106,16 +106,30 @@ class Contacts {
     }
     return Math.max(0.3, f);
   }
+  /** Ultra lightmap only (oversight mad_v5: "show what Ultra buys: contact shadows under the counters and desks"): the
+   *  tight dark rim where a footprint meets the floor, a few cm wide, that the vertex bake's soft term can't resolve. */
+  tight(x: number, y: number, z: number) {
+    const list = this.grid.get(Math.floor(x * 2) * 100003 + Math.floor(z * 2)); if (!list) return 1;
+    let f = 1;
+    for (const i of list) {
+      const b = this.boxes[i], h = b[1] - y;
+      if (h < -0.02 || h > 0.95 || Math.min(b[3] - b[0], b[5] - b[2]) < 0.08) continue;
+      const d = Math.max(b[0] - x, x - b[3], b[2] - z, z - b[5]);   // signed distance to the footprint edge (negative inside)
+      const w = 0.05 + 0.09 * Math.max(0, h), t = Math.min(1, Math.max(0, (d + 0.01) / w)), k = h < 0.12 ? 0.55 : 0.32 / (1 + 2 * h);
+      f *= 1 - k * (1 - t * t * (3 - 2 * t));
+    }
+    return Math.max(0.25, f);
+  }
 }
 
 export function bake(cells: CellOut[], lights: LightOut[], portals: PortalOut[], o: BakeOpts): BakeState {
-  const state: BakeState = { samplers: new Map(), fills: o.fills ?? new Map(), occ: null, tints: o.tints ?? new Map() };
+  const state: BakeState = { samplers: new Map(), fills: o.fills ?? new Map(), occ: null, tints: o.tints ?? new Map(), con: null };
   // v4 (oversight: "props throw real shadows, not only contact shadows"): solid props of at least 25 cm in plan and
   // 10 cm tall also block lamp light in the occupancy grid, so desks, counters, gurneys and seat rows cast shadows
   const solid = (o.contacts ?? []).filter((b) => Math.min(b[3] - b[0], b[5] - b[2]) >= 0.25 && b[4] - b[1] >= 0.1);
   const occ = o.quality === 'low' ? null : o.quality === 'ultra' ? new Occupancy(o.bounds, o.occluders.concat(solid), 0.1, 20) : new Occupancy(o.bounds, o.occluders.concat(solid));
   state.occ = occ;
-  const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null;
+  const con = o.contacts && o.contacts.length ? new Contacts(o.contacts) : null; state.con = con;
   const aoRays = o.quality === 'high' || o.quality === 'ultra' ? 6 : o.quality === 'medium' ? 3 : 0;
   // expand tube lights into 3 point samples
   const pl: LightOut[] = [];
@@ -199,7 +213,7 @@ function albedoTints(m: MeshArrays): { floor: [number, number, number]; wall: [n
   return { floor: mean(f), wall: mean(w) };
 }
 /** Per-cell light functions and one-bounce fills from the vertex bake, reused by the Ultra lightmap (bakeLightmap). */
-export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null;
+export interface BakeState { samplers: Map<number, Sampler>; fills: Map<number, [number, number, number]>; occ: Occupancy | null; con?: Contacts | null;
   /** per cell: the mean albedo of its floor and of its walls (the Ultra lightmap's colour bleed) */
   tints: Map<number, { floor: [number, number, number]; wall: [number, number, number] }> }
 /** mode bit 1: direct light (out[0..3]); bit 2: ao (out[4]); bit 4: omnidirectional probe (no surface normal: every
@@ -364,7 +378,7 @@ export function* lightmapSteps(cells: CellOut[], st: BakeState, texel0 = 0.05, m
       for (let ch4 = 0; ch4 < 4; ch4++) o[ch4] = (D[(j0 * gw + i0) * 4 + ch4] * (1 - u) + D[(j0 * gw + i1) * 4 + ch4] * u) * (1 - w) + (D[(j1 * gw + i0) * 4 + ch4] * (1 - u) + D[(j1 * gw + i1) * 4 + ch4] * u) * w;
       const wf = tn ? Math.max(0, 0.5 - 0.5 * nq[1]) * Math.exp(-(y - b[1]) / 1.6) : 0, fill = tn ? [0, 1, 2].map((c2) => fill0[c2] * 3.0 * (0.3 + 1.8 * (wf * tn.floor[c2] + 0.5 * tn.wall[c2]))) : fill0;
       // Ultra balance: direct a little lower, the bounce higher and AO deeper (contact shadows under desks and cases read)
-      const ao = o[4] * o[4] * (2 - o[4]) * 0.5 + o[4] * 0.5, fa = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.2 + 0.8 * ao), dk = tn ? 0.82 : 1, idx = ((q.y + j) * W + q.x + i) * 4;
+      const ao = (o[4] * o[4] * (2 - o[4]) * 0.5 + o[4] * 0.5) * (st.con && n[1] > 0.5 ? st.con.tight(x, y, z) : 1), fa = (0.6 + 0.4 * Math.min(1, (y - b[1]) / 1.2)) * (0.2 + 0.8 * ao), dk = tn ? 0.82 : 1, idx = ((q.y + j) * W + q.x + i) * 4;
       F[idx] = o[0] * ao * dk + fill[0] * fa; F[idx + 1] = o[1] * ao * dk + fill[1] * fa; F[idx + 2] = o[2] * ao * dk + fill[2] * fa; F[idx + 3] = o[3] * ao;
     }
     // pad: copy the chart's edge texels one texel outward (rows, then columns incl. corners)

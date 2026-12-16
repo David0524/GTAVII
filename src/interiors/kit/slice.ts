@@ -249,3 +249,51 @@ export function showcaseBase(k: Kit, x0: number, z0: number, x1: number, z1: num
 /** Shelf stock for a tobacconist: a pipe-tobacco tin (round, a printed band), a pouch, a cigarette carton (no brands). */
 export function tobaccoTin(k: Kit, x: number, y: number, z: number, col: string) { k.cyl(x, y, z, 0.045, 0.07, tint(M.chrome, '#b0a890'), 12); k.cyl(x, y + 0.02, z, 0.0455, 0.03, tint(M.paper, col), 12); k.cyl(x, y + 0.07, z, 0.047, 0.008, tint(M.chrome, '#c8c0a8'), 12); }
 export function cigCarton(k: Kit, f: Frame, y: number, col: string) { pbox(k, f, 0, y, 0, 0.27, y + 0.055, 0.09, tint(M.paper, col), { occlude: false }); pbox(k, f, 0.02, y + 0.012, -0.002, 0.25, y + 0.042, 0, tint(M.paper, '#f4ecd8'), { occlude: false }); }
+
+/** An elevator car entrance (oversight mad_v5: "flat black voids"): a stone architrave standing proud of the wall, two
+ *  bronze leaves set back in it with three raised panels each and a polished meeting stile, a brass sill on the floor and
+ *  a call-button plate. Frame as props.elevatorDoors: the wall face at z 0, the room toward -z, x across the opening.
+ *  The floor dial goes over it separately (elevatorDial at y h + 0.36). */
+export function carDoors(k: Kit, f: Frame, w: number, h: number, bronze: Mat, stone: Mat) {
+  const hw = w / 2, lit = tint(bronze, '#d0aa6c'), dark = tint(bronze, '#8a6a40'), leaf = tint(bronze, '#a8854e');   // metal reads dark indoors: keep the patina mid-toned
+  // the architrave: jambs and head 9 cm proud, a fillet at the reveal, a cornice block over the head
+  pbox(k, f, -hw - 0.24, 0, -0.09, -hw, h + 0.24, 0, stone, { occlude: false }); pbox(k, f, hw, 0, -0.09, hw + 0.24, h + 0.24, 0, stone, { occlude: false });
+  pbox(k, f, -hw, h, -0.09, hw, h + 0.24, 0, stone, { occlude: false });
+  pbox(k, f, -hw - 0.3, h + 0.24, -0.12, hw + 0.3, h + 0.3, 0, stone, { occlude: false });
+  pbox(k, f, -hw - 0.005, 0, -0.095, -hw + 0.015, h, -0.06, lit, { occlude: false }); pbox(k, f, hw - 0.015, 0, -0.095, hw + 0.005, h, -0.06, lit, { occlude: false });   // bronze reveal strips
+  pbox(k, f, -hw, h - 0.02, -0.095, hw, h, -0.06, lit, { occlude: false });
+  // the leaves, 5 cm back from the architrave face, each with three raised panels in a darker patina and a lit rim
+  for (const s of [-1, 1]) {
+    const a = s < 0 ? -hw + 0.015 : 0.004, b = s < 0 ? -0.004 : hw - 0.015;
+    pbox(k, f, a, 0, -0.045, b, h - 0.02, -0.02, leaf, { occlude: false });
+    if (!k.low) for (const [y0, y1] of [[0.12, 0.62], [0.74, 1.52], [1.64, h - 0.14]]) {
+      pbox(k, f, a + 0.07, y0, -0.052, b - 0.07, y1, -0.045, lit, { occlude: false });
+      pbox(k, f, a + 0.09, y0 + 0.02, -0.058, b - 0.09, y1 - 0.02, -0.052, dark, { occlude: false });
+    }
+    pbox(k, f, s < 0 ? -0.02 : 0.004, 0, -0.056, s < 0 ? -0.004 : 0.02, h - 0.02, -0.045, lit, { occlude: false });   // the meeting stiles
+  }
+  pbox(k, f, -hw - 0.02, 0, -0.16, hw + 0.02, 0.008, -0.02, tint(BRASS, '#9a7a40'), { occlude: false });   // the sill
+  // the call plate: a brass escutcheon with up and down buttons (the up one lit)
+  pbox(k, f, hw + 0.36, 1.0, -0.012, hw + 0.46, 1.32, 0, BRASS, { occlude: false });
+  pbox(k, f, hw + 0.39, 1.2, -0.02, hw + 0.43, 1.24, -0.012, tint(M.bulb, '#ffc070', { e: 0.9 }), { occlude: false });
+  pbox(k, f, hw + 0.39, 1.08, -0.02, hw + 0.43, 1.12, -0.012, tint(M.enamelWhite, '#e8e0cc'), { occlude: false });
+  const [cx, cz] = toWorld(f, 0, -0.05); k.collider({ c: [cx, h / 2, cz], h: [hw + 0.24, h / 2, 0.06], yaw: f.yaw });
+}
+/** A stair or office door in a casing on the wall face (same frame): an oak leaf with two fielded lower panels, a reeded
+ *  glass light above lettered by the caller's art slot, a brass knob and kick plate. Returns the glass centre (local). */
+export function officeDoor(k: Kit, f: Frame, w: number, h: number, wood: Mat, glass: Mat) {
+  const hw = w / 2, dk = tint(wood, '#3a2414');
+  pbox(k, f, -hw - 0.1, 0, -0.04, -hw, h + 0.1, 0, wood, { occlude: false }); pbox(k, f, hw, 0, -0.04, hw + 0.1, h + 0.1, 0, wood, { occlude: false });
+  pbox(k, f, -hw - 0.14, h, -0.05, hw + 0.14, h + 0.16, 0, wood, { occlude: false });
+  pbox(k, f, -hw, 0, -0.03, hw, h, -0.005, wood, { occlude: false });
+  const gy0 = h * 0.5, gy1 = h - 0.14;
+  pbox(k, f, -hw + 0.1, gy0, -0.034, hw - 0.1, gy1, -0.03, glass, { occlude: false });
+  if (!k.low) for (const [y0, y1] of [[0.16, gy0 * 0.45], [gy0 * 0.52, gy0 - 0.1]]) for (const s of [-1, 1]) {
+    const a = s < 0 ? -hw + 0.1 : 0.04, b = s < 0 ? -0.04 : hw - 0.1;
+    pbox(k, f, a, y0, -0.036, b, y1, -0.03, dk, { occlude: false }); pbox(k, f, a + 0.03, y0 + 0.03, -0.042, b - 0.03, y1 - 0.03, -0.036, wood, { occlude: false });
+  }
+  pbox(k, f, -hw + 0.02, 0.02, -0.034, hw - 0.02, 0.22, -0.03, tint(BRASS, '#9a7a40'), { occlude: false });   // kick plate
+  pbox(k, f, hw - 0.12, 0.96, -0.036, hw - 0.08, 1.12, -0.03, BRASS, { occlude: false });                    // escutcheon
+  const [kx, kz] = toWorld(f, hw - 0.1, -0.07); k.cyl(kx, 1.01, kz, 0.028, 0.05, BRASS, 10);
+  return { y: (gy0 + gy1) / 2, w: w - 0.2, h: gy1 - gy0 };
+}
