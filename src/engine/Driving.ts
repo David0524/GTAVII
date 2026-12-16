@@ -155,7 +155,8 @@ export class Driving {
    * keys in it. Returns its id; the same role returns the same car while it lives.
    */
   private roleCars = new Map<string, Owned>();
-  placeRole(role: string, vclass: string, x: number, z: number): string | null {
+  /** model: an exact model id (narrative's content/vehicle_roles.json), else the class's model for the slot's variant. */
+  placeRole(role: string, vclass: string, x: number, z: number, model?: string): string | null {
     const have = this.roleCars.get(role); if (have && this.cars.includes(have)) return have.v.id;
     let best: ParkedRef | null = null, bd = 60;
     for (const q of this.d.parked()) { if (this.takenParked.has(q.id)) continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
@@ -163,7 +164,7 @@ export class Driving {
     this.takenParked.add(best.id);
     const variant = best.variant;
     const { modelId, pose } = this.spawnPlan({ kind: 'parked', p: { ...best, vclass } });
-    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, modelId, pose, variant);
+    const v = this.d.factory.spawn(this.d.physics.world, this.d.scene, model ?? modelId, pose, variant);
     v.setParked(true);
     const owned: Owned = { v, vclass }; this.cars.push(owned); this.wire(v); owned.detachAudio = this.d.attachAudio?.(v, vclass);
     this.roleCars.set(role, owned); this.roleOf.set(owned, role); this.roleSlot.set(owned, best.id);

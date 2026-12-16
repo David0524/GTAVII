@@ -30,6 +30,7 @@ import { followStep } from './engine/companionFollow';
 import { FrameGuard } from './engine/FrameGuard';
 import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
 /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
 const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
 import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
 import { castEntries } from './cinematics/content';
@@ -1394,8 +1395,12 @@ async function main() {
       streets, heroes: world.manifest.heroes, ui: uiEvents,
       player: () => ({ x: player.pos.x, z: player.pos.z, lead: party.activeId, inCar: !!driving?.driving, vehicleId: driving?.drivingId ?? null, interior: insideKind, where: insideWhere }),
       // mission cars (gameplay/narrative dr3: "Get in Delroy's cab"): the role's class parked at the nearest kerb spot;
-      // roles name their class here until narrative ships a role table (cab → taxi, any other → sedan)
-      placeMissionVehicle: (role, x, z) => driving?.placeRole(role, /\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan', x, z) ?? null,
+      placeMissionVehicle: (role, x, z) => {
+        // narrative's role table (class + exact model id, read by id so a models.ts reorder cannot swap cars); a role
+        // missing from it, or a model id vehicles no longer has, falls back to a class car
+        const r = VEHICLE_ROLES[role], model = r?.model && MODEL_BY_ID.has(r.model) ? r.model : undefined;
+        return driving?.placeRole(role, r?.class ?? (/\.cab$|_cab$/.test(role) ? 'taxi' : 'sedan'), x, z, model) ?? null;
+      },
       releaseMissionVehicle: (role) => driving?.releaseRole(role),
       clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }),
       state: () => narrativeState as never,

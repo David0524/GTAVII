@@ -11,6 +11,7 @@ import {
   type WBuilding, type WGround, type WPoi, type WPaint, type DoorRecC, type DoorStyle,
 } from '../../src/shared/chunkFormat.ts';
 import { RAW, OUT, ROOT, ensureDir, log } from './common.ts';
+import { stairClearance } from '../../src/world/exteriors/props.ts';
 import { dateBuilding, osmYear, type Dating } from './dating.ts';
 import { buildTerrain, encodeTerrain, rejected as terrainRejected } from './terrain.ts';
 import {
@@ -570,14 +571,30 @@ const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [
     }
   }
   // benches and lamps along park paths
+  const segDist = (p: P, r: number[]) => { const dx = r[2] - r[0], dz = r[3] - r[1], L2 = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((p[0] - r[0]) * dx + (p[1] - r[1]) * dz) / L2)); return Math.hypot(p[0] - r[0] - dx * t, p[1] - r[1] - dz * t); };
+  const benchClear = (p: P, ux: number, uz: number) => [-0.9, 0, 0.9].every((s) => {
+    const q: P = [p[0] + ux * s, p[1] + uz * s];
+    return stairClearance(q[0], q[1]) >= 1.2 && parksJson.rails.every((r) => Math.abs(r[0] - q[0]) > 8 && Math.abs(r[2] - q[0]) > 8 || segDist(q, r) >= 1.2);
+  });
   for (const l of parkPathLines) {
     let carry = 6, lampCarry = 12, side = 1;
     for (let k = 1; k < l.pts.length; k++) {
       const a = l.pts[k - 1], b2 = l.pts[k]; const L = Math.hypot(b2[0] - a[0], b2[1] - a[1]); if (L < 0.5) continue;
       const ux = (b2[0] - a[0]) / L, uz = (b2[1] - a[1]) / L, nx = -uz, nz = ux;
       for (let t = carry; t < L; t += 12) {
-        const off = l.half + 0.7, p: P = [a[0] + ux * t + nx * off * side, a[1] + uz * t + nz * off * side];
-        if (inAny(p, parkUnion) && !inBuilding(p) && inRegion(p)) parksJson.benches.push([+p[0].toFixed(2), +p[1].toFixed(2), +Math.atan2(nx * side, nz * side).toFixed(3)]);
+        // the bench sits beside the path and faces it (sitter faces local +z, so +z points back across the path);
+        // oversight's rule: the whole 1.8 m footprint >= 1.2 m from any park railing and any BMT stair footprint,
+        // nothing inside a stair. A blocked spot slides along the path (+-2, +-4 m) before it is dropped.
+        // Blocked on its side (a railing hugs that edge of the path): the same slides on the other side.
+        const off = l.half + 0.7;
+        place: for (const sd of [side, -side]) for (const dt of [0, 2, -2, 4, -4]) {
+          const tt = t + dt; if (tt < 0.9 || tt > L - 0.9) continue;
+          const p: P = [a[0] + ux * tt + nx * off * sd, a[1] + uz * tt + nz * off * sd];
+          if (!inAny(p, parkUnion) || inBuilding(p) || !inRegion(p)) { if (dt === 0) continue place; continue; }
+          if (!benchClear(p, ux, uz)) continue;
+          parksJson.benches.push([+p[0].toFixed(2), +p[1].toFixed(2), +Math.atan2(-nx * sd, -nz * sd).toFixed(3)]);
+          break place;
+        }
         side = -side; carry = t + 12 - L;
       }
       if (carry < 0) carry = 6;
@@ -698,7 +715,9 @@ const parksJson = { trees: [] as number[][], benches: [] as number[][], lamps: [
   // payphones and newsstands at subway entrances
   for (const e of osm) if (e.type === 'node' && e.tags?.railway === 'subway_entrance') {
     const p = nodes.get(e.id); if (!p || !inRegion(p)) continue;
-    const q: P = [p[0] + 2.5, p[1] + 1.5]; if (free(q) && rnd(p[0], p[1]) < 0.6) furn.items.push(['payphone', +q[0].toFixed(2), +q[1].toFixed(2), 0]);
+    // >= 1.2 m clear of the BMT stair footprint (exteriors stairClearance): slide east along the kerb line until it is
+    let q: P = [p[0] + 2.5, p[1] + 1.5]; for (let k = 0; k < 8 && stairClearance(q[0], q[1]) < 1.2; k++) q = [q[0] + 0.5, q[1]];
+    if (free(q) && stairClearance(q[0], q[1]) >= 1.2 && rnd(p[0], p[1]) < 0.6) furn.items.push(['payphone', +q[0].toFixed(2), +q[1].toFixed(2), 0]);
   }
   fs.writeFileSync(path.join(OUT, 'furniture.json'), JSON.stringify(furn));
   const count = (t: string) => furn.items.filter((i) => i[0] === t).length;
