@@ -20,3 +20,13 @@ Gate (Low):
 High (ferris compact): the car-enter worst frame is **1839 ms** (render submit), with 22 links and 143 setups.
 - links: crowd Physical, SSS and hairMH shadow (characters);
 - setups: 33 Shadow Map vehicle:ferris (prepare doesn't stage the shadow pass); 23 interiors MeshBasic; 9 interiors mad_prow_cigar ShadowMaterial.
+
+## e5129a2f A/B (Low, --walkup=door, interleaved on one machine, --no-trace)
+| run | live after GC MB | drive heap max | drive p95 ms |
+|---|---|---|---|
+| bc956dff #1 | 310.7 | 598 | 41 |
+| bc956dff − e5129a2f #1 | 311.4 | 409 | 35 |
+| bc956dff #2 | 307.5 | 574 | 34 |
+| bc956dff − e5129a2f #2 | 315.5 | 582 | 40 |
+
+The LOD1 change doesn't cost Low heap: 309.1 vs 313.5 MB mean. The drive heap max is GC-timing noise.
