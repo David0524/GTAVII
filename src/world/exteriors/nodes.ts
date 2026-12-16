@@ -55,6 +55,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     cm.opacityNode = clamp(F.mul(0.85).add(0.1), 0, 1);
     return cm;
   }
+  if (def.kind === 'spikes') {
+    // anti-pigeon spikes: a comb of fine wires cut from a card (alpha test), thinning toward the tips
+    const sp = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
+    const u: N = uv().x, v: N = clamp(uv().y, 0, 1);
+    const wire: N = smoothstep(0.5, 0.42, abs(fract(u.mul(16)).sub(0.5)).mul(float(1).add(v.mul(1.5)).mul(4)));
+    sp.colorNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])); sp.roughnessNode = float(def.roughness ?? 0.35); sp.metalnessNode = float(def.metalness ?? 0.8);
+    sp.opacityNode = wire; sp.emissiveNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])).mul(ctx.lampE);
+    return sp;
+  }
   if (def.kind === 'walkgrime') {
     // sidewalk film: 5 ft flag joints, gum spots, blotchy stains, kerb wear, all from metre uvs (u along, v out from kerb)
     const w = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });

@@ -203,6 +203,20 @@ function surround(k: Kit, h: Hole, opts: { lintel: number; band: number; proj: n
   }
   // sill with ears, sloped top approximated flat, drip shadow under it
   k.box('stone', h.s0 - b - 0.08, h.s1 + b + 0.08, h.y0 - 0.12, h.y0, 0, p + 0.07, ['back'], k.grime * 0.95, k.grime * 0.55);
+  // pigeon spikes on the sill (Ultra): a bristle strip along the front edge (a 1970s retrofit on half the sills)
+  if (LOD === 0 && ((h.s0 * 7.31) % 1) < 0.5) pigeonSpikes(k, h.s0 - b, h.s1 + b, h.y0, p + 0.03);
+}
+
+/** A strip of anti-pigeon spikes: a thin base rail and a row of fine wires fanned up (one bar each ~6 cm). */
+function pigeonSpikes(k: Kit, s0: number, s1: number, y: number, d: number) {
+  const g = k.grime; k.grime = 0.7;
+  k.box('wire', s0, s1, y, y + 0.012, d - 0.02, d + 0.02, ['back', 'bottom']);
+  // the wires: two crossed alpha-comb cards (the 'spikes' shader cuts ~16 wires per metre), 4 tris a strip
+  k.rgb = [1, 1, 1]; k.uvMap = (s2, yy) => [s2, (yy - y) / 0.1];
+  k.poly('spikes', [[s0, y + 0.01, d - 0.03], [s1, y + 0.01, d - 0.03], [s1, y + 0.1, d + 0.03], [s0, y + 0.1, d + 0.03]], [0, 0.5, 1]);
+  k.poly('spikes', [[s0, y + 0.01, d + 0.03], [s1, y + 0.01, d + 0.03], [s1, y + 0.1, d - 0.03], [s0, y + 0.1, d - 0.03]], [0, 0.5, 1]);
+  k.rgb = null; k.uvMap = null;
+  k.grime = g;
 }
 
 /** Corbelled brick cornice with terracotta frieze, modillions and a stone cap. */
@@ -221,6 +235,7 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
   k.grime = 0.8; k.box(CA, a, b, yc, yc + mh, 0, 0.22, ['back']);
   // cap: the projecting crown
   k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
+  if (LOD === 0) pigeonSpikes(k, a, b, y + h, proj - 0.06);
   k.grime = 1;
 }
 
