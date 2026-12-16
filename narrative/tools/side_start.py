@@ -60,7 +60,7 @@ START = {
  "three_am_phone": (A, "W 33rd St & 8th Ave"),
  "vendor_tipsters": (A, "W 34th St & 7th Ave"),
  "vito_again": (A, "W 23rd St & 8th Ave"),
- "wanted_1971": (A, "W 32nd St & 8th Ave"),   # the post office walls, off the station-house door (the_car starts there)
+ "wanted_1971": (A, "W 31st St & 8th Ave"),   # the 8th Ave end of the station-house block, off its door (the_car starts there); W 32nd does not cross 8th Ave (Penn/Garden block)
  "water_tank_radio": (A, "W 36th St & 9th Ave"),
  "weather_prophet": (T, "W 34th St & Broadway", "char.obadiah_vane"),
  "whispering_corner": (T, "interior.grand_central_concourse", "char.walter_feeney"),
