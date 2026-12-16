@@ -2,12 +2,14 @@
  * Who allocates? Reads alloc.json (tools/perf/run.ts --heap: CDP sampling heap profiler from the first play phase to the
  * end, including objects the GC already collected) and sums sampled bytes by allocating function (self) and by the
  * nearest src/ frame (owner), source-mapped through the unminified build.
- *   npx tsx tools/perf/alloc.ts perf-out/<run> [dist-perf]
+ *   npx tsx tools/perf/alloc.ts perf-out/<run> [dist-perf] [--under=fnName]
+ * --under=fn[@file]: allocation below every frame named fn (optionally only in that src file), split by its immediate callee and by the allocating leaf.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { SourceMapConsumer } from 'source-map-js';
-const [, , run, dist = 'dist-perf'] = process.argv;
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), UNDER = process.argv.find((a) => a.startsWith('--under='))?.slice(8);
+const [run, dist = 'dist-perf'] = args;
 type N = { callFrame: { functionName: string; url: string; lineNumber: number; columnNumber: number }; selfSize: number; id: number; children: N[] };
 const prof = JSON.parse(fs.readFileSync(path.join(run, 'alloc.json'), 'utf8')) as { head: N };
 const maps: Record<string, SourceMapConsumer | null> = {};
@@ -36,3 +38,17 @@ const L = [`# Allocations (sampled, incl. collected): ${path.basename(run)}`, ''
   ...[...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `- ${MB(v)} MB  ${k}`)];
 fs.writeFileSync(path.join(run, 'alloc.md'), L.join('\n') + '\n');
 console.log(L.join('\n'));
+
+if (UNDER) {
+  const tot = (n: N): number => n.selfSize + n.children.reduce((a, c) => a + tot(c), 0);
+  const kids = new Map<string, number>(), leaves = new Map<string, number>(); let all = 0;
+  const leafWalk = (n: N) => { if (n.selfSize) leaves.set(loc(n.callFrame).s, (leaves.get(loc(n.callFrame).s) ?? 0) + n.selfSize); n.children.forEach(leafWalk); };
+  const find = (n: N) => {
+    const [uf, ufile] = UNDER.split('@');
+    if (n.callFrame.functionName === uf && (!ufile || loc(n.callFrame).s.includes(ufile))) { all += tot(n); if (n.selfSize) kids.set('(self)', (kids.get('(self)') ?? 0) + n.selfSize); for (const c of n.children) { const k = loc(c.callFrame).s; kids.set(k, (kids.get(k) ?? 0) + tot(c)); } leafWalk(n); return; }
+    n.children.forEach(find);
+  };
+  find(prof.head);
+  const out = [``, `## Under ${UNDER}: ${MB(all)} MB`, '', 'By immediate callee:', ...[...kids].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `- ${MB(v)} MB  ${k}`), '', 'By allocating leaf:', ...[...leaves].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `- ${MB(v)} MB  ${k}`)];
+  console.log(out.join('\n'));
+}
