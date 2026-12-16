@@ -68,6 +68,31 @@
   };
   P.links = []; // [t, ms, phase, what]
   const path = (o) => { const n = []; for (let p = o, k = 0; p && k < 6; p = p.parent, k++) n.push(p.name || p.type); return n.reverse().join('/'); };
+  // WebGL object counts (create/delete) and live buffer bytes, for soak attribution of non-JS memory growth
+  if (globalThis.__perfGL) {
+  const G = (P.gl = { created: {}, deleted: {}, bufBytes: 0, texBytes: 0 });
+  const GP = WebGL2RenderingContext.prototype, bound = new Map(), bufSize = new WeakMap(), texSize = new WeakMap(), texBound = new Map();
+  for (const kind of ['Buffer', 'Texture', 'Framebuffer', 'Renderbuffer', 'VertexArray', 'Program', 'Shader']) {
+    const c = GP['create' + kind], d = GP['delete' + kind];
+    if (!c || !d) continue;
+    GP['create' + kind] = function (...a) { G.created[kind] = (G.created[kind] || 0) + 1; return c.apply(this, a); };
+    GP['delete' + kind] = function (o) {
+      if (o) { G.deleted[kind] = (G.deleted[kind] || 0) + 1;
+        if (kind === 'Buffer') { G.bufBytes -= bufSize.get(o) || 0; bufSize.delete(o); }
+        if (kind === 'Texture') { G.texBytes -= texSize.get(o) || 0; texSize.delete(o); } }
+      return d.call(this, o);
+    };
+  }
+  const bb = GP.bindBuffer; GP.bindBuffer = function (t, b) { bound.set(t, b); return bb.call(this, t, b); };
+  const bd = GP.bufferData; GP.bufferData = function (t, src, ...r) {
+    const b = bound.get(t); if (b) { const n = typeof src === 'number' ? src : (src?.byteLength ?? 0); G.bufBytes += n - (bufSize.get(b) || 0); bufSize.set(b, n); }
+    return bd.call(this, t, src, ...r);
+  };
+  const bt = GP.bindTexture; GP.bindTexture = function (t, x) { texBound.set(t, x); return bt.call(this, t, x); };
+  const addTex = (t, n) => { const x = texBound.get(t); if (x) { G.texBytes += n - (texSize.get(x) || 0); texSize.set(x, n); } };
+  const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); return ts2.call(this, t, lv, f, w, h); };
+  const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); return ts3.call(this, t, lv, f, w, h, d); };
+  }
   const gpp = WebGL2RenderingContext.prototype.getProgramParameter;
   WebGL2RenderingContext.prototype.getProgramParameter = function (prog, pname) {
     const t = performance.now(), r = gpp.call(this, prog, pname), ms = performance.now() - t;

@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--gc-every-min (soak: forced GC before each minute's sample)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -27,7 +27,7 @@ import zlib from 'node:zlib';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DOOR = arg('walkup', '') === 'door', CARPREF = arg('carpref', 'sedan'); // --carpref=wagon: the car class car-enter prefers
-const SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
+const GCMIN = process.argv.includes('--gc-every-min'), SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
 const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
@@ -47,6 +47,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
+if (SOAK > 0) await page.addInitScript('globalThis.__perfGL = true;'); // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));
@@ -279,7 +280,8 @@ try {
       const m = Math.floor((Date.now() - t0) / 60000);
       if (m !== lastMin) {
         lastMin = m;
-        samples.push(await ev((mm: number) => { const T = (window as any).__T74, me = (performance as any).memory; return { min: mm, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, heapMB: +(me.usedJSHeapSize / 1048576).toFixed(1), sceneChildren: T.renderer?.info?.render ? T.renderer.info.render.drawCalls : -1, geometries: T.renderer?.info?.memory?.geometries ?? -1, textures: T.renderer?.info?.memory?.textures ?? -1 }; }, m));
+        if (GCMIN) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage'); }
+        samples.push(await ev((mm: number) => { const T = (window as any).__T74, me = (performance as any).memory; return { min: mm, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, heapMB: +(me.usedJSHeapSize / 1048576).toFixed(1), sceneChildren: T.renderer?.info?.render ? T.renderer.info.render.drawCalls : -1, gl: (window as any).__perf?.gl ? { c: (window as any).__perf.gl.created, d: (window as any).__perf.gl.deleted, bufMB: +((window as any).__perf.gl.bufBytes / 1048576).toFixed(1), texMB: +((window as any).__perf.gl.texBytes / 1048576).toFixed(1) } : null, geometries: T.renderer?.info?.memory?.geometries ?? -1, textures: T.renderer?.info?.memory?.textures ?? -1 }; }, m));
         // process RSS by Chromium process type (the GPU process holds SwiftShader's buffers; the JS heap is in the renderer)
         try {
           const rss: Record<string, number> = {};
