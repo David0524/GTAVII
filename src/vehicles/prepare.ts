@@ -44,12 +44,12 @@ export class PreparedSpawns {
   private list: Prep[] = [];
 
   /** Damage-morph bakes stepped ahead of make(), per car key (a zone per step; the build follows once it is done). */
-  private bakes = new Map<string, { it: Iterator<void, void>; seen: number }>();
+  private bakes = new Map<string, { it: Iterator<void | 'wait', void>; seen: number }>();
 
   constructor(
     private readonly make: (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: Pose, variant: number) => Vehicle,
     /** The asset's damage-morph bake for this car, as steps (null: nothing to bake). */
-    private readonly bake?: (modelId: string, variant: number) => Iterator<void, void> | null,
+    private readonly bake?: (modelId: string, variant: number) => Iterator<void | 'wait', void> | null,
   ) {}
 
   /** Build (first call) and keep drawing the car for `modelId`/`variant` out of view; call once per frame. */
@@ -65,7 +65,12 @@ export class PreparedSpawns {
         b.seen = now;
         const t0 = performance.now();
         let done = false;
-        try { while (!(done = !!b.it.next().done) && performance.now() - t0 < BAKE_MS) { /* next zone */ } } catch (e) { console.warn('[vehicles] prepare bake', e); done = true; }
+        try {
+          for (;;) {
+            const r = b.it.next();
+            if ((done = !!r.done) || r.value === 'wait' || performance.now() - t0 >= BAKE_MS) break; // 'wait': the asset is still in the worker
+          }
+        } catch (e) { console.warn('[vehicles] prepare bake', e); done = true; }
         for (const [k, x] of this.bakes) if (x !== b && now - x.seen > STALE_MS) this.bakes.delete(k); // left half done: a spawn finishes it
         if (!done) return false;
         this.bakes.delete(key);
@@ -122,7 +127,7 @@ export class PreparedSpawns {
   private tick(p: Prep) {
     // spawn-time dings first: they swap in dented copies of the body and panels, and the copies are what must be built
     if (p.v.pendingDents > 0) { for (let k = 0; k < 3 && p.v.stepDents(); k++) { /* a dent is 3 stages */ } return; }
-    if (!p.queue.length && !p.hero && p.settle <= 0 && p.v.setHero(true)) {
+    if (!p.queue.length && !p.hero && p.settle <= 0 && p.v.setHero(true, true)) {
       // hero mesh in: its geometries are new render objects, staged like the first set (its dents replay first)
       p.hero = true; p.settle = 4; p.v.object.visible = true;
       p.v.object.traverse((o) => { if (isDrawable(o) && o.visible) { p.queue.push(o); o.visible = false; } });

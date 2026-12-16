@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
+import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
 import { morphProxy, disposeMorphProxies } from './gen/morphs';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
@@ -171,7 +171,16 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   };
   const prepared = new PreparedSpawns(make, (modelId, variant) => {
     const spec = MODEL_BY_ID.get(modelId);
-    return spec ? damageMorphBake(getAsset(spec, variantOf(spec, variant))) : null;
+    if (!spec) return null;
+    const v = variantOf(spec, variant);
+    if (hasAsset(spec, v)) return damageMorphBake(getAsset(spec, v));
+    // not generated yet: the worker builds it (morphs baked); the steps wait for it, then bake what is left (nothing)
+    let a: ReturnType<typeof getAsset> | null = null, failed = false;
+    requestAsset(spec, v).then((x) => { a = x; }, () => { failed = true; });
+    return (function* (): Generator<void | 'wait', void> {
+      while (!a && !failed) yield 'wait';
+      if (a) yield* damageMorphBake(a);
+    })();
   });
   // the warm-up's hero meshes, started now in the worker (the game makes its factory well before the warm passes)
   if (opts.renderer) MODELS.forEach((m, i) => { if (HERO_WARM.includes(m.id)) void requestHeroModel(m, variantOf(m, warmVariant(m, i))).catch(() => undefined); });
@@ -282,7 +291,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       }
       // hero detail where the worker already has it (prefetched when the factory was made; never waited for here):
       // the hero body carries the cabin parts on the morphed mesh, other programs than LOD0's cabin
-      for (const c of cars) if (HERO_WARM.includes(c.modelId)) { try { c.setHero(true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
+      for (const c of cars) if (HERO_WARM.includes(c.modelId)) { try { c.setHero(true, true); } catch (e) { console.warn('[vehicles] warmup hero', e); } }
       // panels: zero-morph stand-ins (after the damage and hero swaps, which set their own geometries)
       for (const c of cars) if (!c.isHero) c.useMorphProxies(morphProxy);
       shardsFor(room); // the glass-shard and chrome-chip pools

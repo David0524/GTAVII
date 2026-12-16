@@ -580,7 +580,7 @@ export async function runTestLot() {
     /** Resolve once every car's hero mesh has been built (worker), then apply the ring. */
     async heroReady() {
       await Promise.all([player, ...parked].map((v) => v.prefetchHero().catch(() => undefined)));
-      for (let k = 0; k < 8; k++) prerender();
+      for (let k = 0; k < 200; k++) prerender(); // each hero swap is staged over ~12 calls, one car at a time
       return heroGenTimes.slice();
     },
     /** UI thumbnail (renderThumbnailBlob) as a data URL, for the shot rig. */

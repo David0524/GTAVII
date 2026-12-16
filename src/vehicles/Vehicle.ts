@@ -167,6 +167,8 @@ function dentCopy(g: THREE.BufferGeometry): THREE.BufferGeometry {
 }
 
 /** How many cars besides the player get the hero mesh, per quality (phones: the player only). */
+/** Render objects a hero-swap stand-in batch switches on per call (a multi-material mesh counts one per group). */
+const HERO_STAGE_BUDGET = 4;
 export const HERO_RING: Record<Quality, number> = { low: 0, medium: 1, high: 3, ultra: 5 };
 /**
  * Give the hero mesh to the player car (priority via isPlayer) and the nearest `n` others within
@@ -177,10 +179,11 @@ export function updateHeroRing(cars: readonly Vehicle[], cam: THREE.Vector3, n: 
   // geometry upload, so promote at most one car per call
   let budget = 1;
   const ranked = cars.filter((c) => !c.isPlayer).map((c) => ({ c, d: c.object.position.distanceTo(cam) })).sort((a, b) => a.d - b.d);
-  for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && c.setHero(true)) budget--;
+  for (const c of cars) if (c.isPlayer && !c.isHero && budget > 0 && (c.setHero(true) || c.heroStaging)) budget--;
   ranked.forEach(({ c, d }, i) => {
     if (c.isHero) { if (d > 38 || i >= n + 1) c.setHero(false); }
-    else if (d < 30 && i < n && budget > 0 && c.setHero(true)) budget--;
+    else if (d < 30 && i < n && budget > 0 && (c.setHero(true) || c.heroStaging)) budget--;
+    else if (c.heroStaging && !(d < 30 && i < n)) c.setHero(false);
   });
 }
 
@@ -1004,6 +1007,7 @@ export class Vehicle implements Lightable {
   private tunedAt = handlingVersion();
   update(dt: number) {
     if (this.tunedAt !== handlingVersion()) { this.tunedAt = handlingVersion(); this.retune(); }
+    if (this.heroStageOld && --this.heroStageOld.frames <= 0) this.retireStage();
     const t0 = performance.now();
     this.t += dt;
     const ph = this.physics;
@@ -1586,16 +1590,19 @@ export class Vehicle implements Lightable {
    * tris) or back. Dents are replayed on the new mesh. Use updateHeroRing() rather than calling
    * this directly.
    */
-  setHero(on: boolean): boolean {
-    if (on === !!this.hero) return true;
+  setHero(on: boolean, now = false): boolean {
+    if (on === !!this.hero) { if (this.heroStage) this.endHeroStage(); return true; }
     const old = this.hero;
     if (on) {
       // never generate on the frame: use the mesh only once the worker has delivered it
       const ready = heroModelIfReady(this.asset.spec, this.variant);
       if (!ready) { void requestHeroModel(this.asset.spec, this.variant).catch(() => undefined); return false; }
+      // and never build its render objects on the frame either: stand-ins draw it first, a batch per call
+      if (!now && !this.stageHero(ready)) return false;
       holdHero(ready);
+      this.endHeroStage();
       this.hero = ready;
-    } else this.hero = null;
+    } else { if (this.heroStage) this.endHeroStage(); this.hero = null; }
     // gap grime and cavity occlusion (physical tiers, hero cars): one field per model, built off the frame
     this.cavUnsub?.(); this.cavUnsub = null;
     if (this.hero && this.quality !== 'low') {
@@ -1624,6 +1631,69 @@ export class Vehicle implements Lightable {
     this.refreshDamage(true);
     if (old) releaseHero(old); // after the swap: our meshes are off it
     return true;
+  }
+  /** Each mesh setHero re-points, with the geometry it gets from `g`. */
+  private lod0Swaps(g: GeneratedModel): [THREE.Mesh, THREE.BufferGeometry][] {
+    const out: [THREE.Mesh, THREE.BufferGeometry][] = [[this.bodyMesh, g.body]];
+    const hm = this.hoodPivot?.children[0] as THREE.Mesh | undefined;
+    if (hm && g.hood) out.push([hm, g.hood]);
+    for (const name of ['bumperF', 'bumperR'] as const) { const p = this.parts[name], ng = g[name]; if (p && ng) out.push([p.mesh, ng]); }
+    this.doors.forEach((d, i) => { const p = this.parts[d.name], ng = g.doors[i]?.geo; if (p && ng) out.push([p.mesh, ng]); });
+    if (this.steerMesh && g.steering) out.push([this.steerMesh, g.steering.geo]);
+    { const p = this.parts.trunk; if (p && g.trunkLid) out.push([p.mesh, g.trunkLid.geo]); }
+    this.wheelObjs.forEach((o, i) => {
+      const w = this.asset.lod0.wheels[i];
+      o.lod.levels[0].object.traverse((m) => { if ((m as THREE.Mesh).isMesh) out.push([m as THREE.Mesh, w.side > 0 ? g.wheelR : g.wheelL]); });
+    });
+    return out;
+  }
+  /**
+   * Hero swap staging. three builds a node graph per new material + geometry layout (morph targets by id) the first
+   * time it draws one, and caches it while any render object uses it: the swap re-points ~40 meshes at new
+   * geometries, which was 0.2-0.4 s in one frame on Low (perf's car-enter, the player's car a second after the
+   * carjack). Stand-ins (the car's own materials on the hero geometries) draw 400 m below a few per call; the swap
+   * then finds every graph built. They stay (hidden) a few frames after it, until the car's own meshes hold them.
+   */
+  private heroStage: { model: GeneratedModel; group: THREE.Group; queue: THREE.Mesh[]; settle: number } | null = null;
+  private heroStageOld: { group: THREE.Group; frames: number } | null = null;
+  /** A hero swap is being staged (updateHeroRing stages one car at a time). */
+  get heroStaging() { return !!this.heroStage; }
+  private stageHero(g: GeneratedModel): boolean {
+    let s = this.heroStage;
+    if (s && s.model !== g) { this.endHeroStage(); s = null; }
+    if (!s) {
+      const parent = this.object.parent; if (!parent) return true;
+      const group = new THREE.Group(); group.name = 'hero-stage';
+      group.position.copy(this.object.position); group.position.y -= 400; group.quaternion.copy(this.object.quaternion);
+      const queue: THREE.Mesh[] = [];
+      for (const [m, geo] of this.lod0Swaps(g)) {
+        if (m.geometry === geo) continue;
+        const sm = new THREE.Mesh(geo, m.material);
+        sm.receiveShadow = m.receiveShadow; sm.castShadow = false; sm.frustumCulled = false; sm.visible = false;
+        sm.updateMorphTargets(); group.add(sm); queue.push(sm);
+      }
+      parent.add(group); group.updateMatrixWorld(true);
+      holdHero(g);
+      s = this.heroStage = { model: g, group, queue, settle: 2 };
+    }
+    let n = 0;
+    while (s.queue.length && n < HERO_STAGE_BUDGET) { const m = s.queue.shift()!; m.visible = true; n += Math.max(1, m.geometry.groups.length || 1); }
+    if (n) return false; // that batch draws on the next frame
+    return --s.settle <= 0;
+  }
+  private endHeroStage() {
+    const s = this.heroStage; if (!s) return;
+    this.heroStage = null;
+    releaseHero(s.model);
+    this.retireStage();
+    for (const m of s.group.children) m.visible = false;
+    this.heroStageOld = { group: s.group, frames: 3 };
+  }
+  private retireStage() {
+    const o = this.heroStageOld; if (!o) return;
+    this.heroStageOld = null;
+    o.group.removeFromParent();
+    for (const m of o.group.children) m.dispatchEvent({ type: 'dispose' } as never); // three drops their render objects (geometry and materials are the car's)
   }
   /** Start building this car's hero mesh in the background (e.g. at spawn for the player). */
   prefetchHero() { return requestHeroModel(this.asset.spec, this.variant); }
@@ -2054,6 +2124,8 @@ export class Vehicle implements Lightable {
    */
   dispose(keepGpu = false) {
     this.disposed = true;
+    if (this.heroStage) this.endHeroStage();
+    this.retireStage();
     const fire = FIRE_HOSTS.get(this.scene);
     if (fire?.owner === this) { fire.owner = null; fire.light.intensity = 0; }
     this.cavUnsub?.(); this.cavUnsub = null;
