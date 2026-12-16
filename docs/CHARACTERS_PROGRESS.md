@@ -2701,3 +2701,28 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Strength:** about half of before. Measured as linear luminance above 0.3 summed over seed 12's eye band: 91 against 182. The on-screen peak is 227 against 241, with 7 pixels over 200 against a 64-pixel saturated disc.
 - **Comparison and tuning:** `?oldcatch` gives the old disc; `?eyecatch=k` sets the strength.
 - **Open:** deep-set or heavily lidded eyes show only a faint glint. There is no reflection of nearby lamps at night.
+
+## MakeHuman CC0 hair on near NPCs, hair shading, hats (board 135)
+
+- **Near NPCs:** a generated head at LOD 0–1 whose style has an authored MakeHuman CC0 hair now draws that hair. It is fitted to the body like the garment kits; no conform is needed, because our head is MakeHuman's. Our hair keeps only facial hair, brows and lashes (`assemble` option `noScalpHair`, `Assembled.scalpless`).
+  - **Loading:** hairs load on first need (`build/hairMap.ts`). The first near ped with a style starts the load and keeps our hair until it's ready.
+  - **Crowd path:** the near ring's worker drops our scalp only when the main thread already has that hair loaded (`mhHairs` in the build message).
+  - **Afro:** the full afro keeps our volume shells, because afro01 is a close crop.
+  - **Comparison:** `?oldnpchair`.
+- **Textures:** KTX2 ETC1S with alpha at 512/1024/2048, about 2.7 MB of GPU memory at 2048, against about 21 MB for the RGBA WebP master. These are derived CC0 files, logged in ASSETS.md.
+- **Shading** (`?oldmh` gives the board-132 material):
+  - **Highlights:** Kajiya-Kay with two shifted lobes from the scene's key light (`keyDirView`, set by `updateCatchLight`). The strand direction is the card bitangent in view space, and a shift texture jitters each strand's highlight.
+  - **Colour:** relative to each texture's own mean. The masters' means run from 0.004 to 0.35, and the fixed 0.12 made a blonde read brown.
+  - **Root to tip:** the `hdepth` attribute (distance off the scalp, from `strandDepth`) gives darker roots and lighter ends.
+  - **Breakup:** a per-strand tone, and the alpha breaks into strands on the silhouette.
+- **Hats:**
+  - `pressUnderHat` presses the authored hair under a hat's crown. The hat is found in the body mesh as the cloth skinned wholly to the head joint.
+  - A small hat placed for our fuller hair (pillbox, bellhop's cap) comes down onto the hair's top, at most 3 cm.
+  - Albertine's black shape on board 132 was her pillbox, swallowed by the hair's volume (`?nohatpress`).
+- **Cost:**
+  - **Build:** the 10-person occupants scene builds in 1.89 s against 1.72 s, synchronous on SwiftShader. In the engine the assemble runs in the worker, and the fit is sliced.
+  - **Triangles:** 124k → 100k.
+- **Open:**
+  - **Styles:** only ten authored styles, so several of ours map to the nearest (for example, a feathered cut gets a bob).
+  - **Shadow:** no hair self-shadow map.
+  - **Albertine:** a temple step remains on her grey hair.

@@ -28,6 +28,8 @@ export interface Assembled {
   /** Rest joints after the shoe lift (feed these to the skeleton). */
   joints: Float32Array;
   lift: number;
+  /** built with noScalpHair: the authored hair is the scalp (Character adds it) */
+  scalpless?: boolean;
   face: FaceFrame;
   stats: { tris: number; verts: number; hairTris: number; ms: number };
   /** opts.keepShape: the rest body (pre-lift) for fitting modelled garments (build/rbGarment.ts) */
@@ -46,7 +48,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
@@ -247,9 +249,9 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
   const capped = opts.headBand !== undefined;
-  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped }) : null;
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped, noScalp: !!opts.noScalpHair }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
-  const hairNear = STRAND_LOD && !opts.noStrands && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
+  const hairNear = STRAND_LOD && !opts.noStrands && !opts.noScalpHair && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 
   // --- shoe sole lift ---
   const lift = shoes.lift;
@@ -261,7 +263,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
-  return { fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
+  return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };
 }
 
 /** Skin normals computed in compact space (welded across UV seams), then gathered. */

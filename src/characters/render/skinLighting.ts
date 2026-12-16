@@ -115,6 +115,10 @@ const NIGHT_RIM = !(typeof location !== 'undefined' && location.search.includes(
 export const catchDir = uniform(new THREE.Vector3(-0.16, 0.11, 0.98).normalize());
 export const catchSize = uniform(new THREE.Vector2(0.07, 0.045));
 export const catchGain = uniform(1);
+/** the dominant directional light, view space, unclamped, and its colour x intensity (hair highlights: build/mhHair.ts);
+ *  a default key up and to the left when the scene has none */
+export const keyDirView = uniform(new THREE.Vector3(-0.35, 0.75, 0.55).normalize());
+export const keyColour = uniform(new THREE.Color(1, 0.97, 0.92));
 const sunsOf = new WeakMap<THREE.Object3D, THREE.DirectionalLight[]>();
 let catchFrame = -1;
 const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3();
@@ -122,7 +126,7 @@ const _l = new THREE.Vector3(), _u = new THREE.Vector3(), _t = new THREE.Vector3
  *  side of the face, else the sky above the camera; kept inside the lids' opening, where a reflection can show. ?oldcatch: the
  *  fixed window of board 130. */
 export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, frame: number) {
-  if (frame === catchFrame || OLD_CATCH) return; catchFrame = frame;
+  if (frame === catchFrame) return; catchFrame = frame;
   let ds = sunsOf.get(scene);
   if (!ds) { ds = []; scene.traverse((o) => { if ((o as THREE.DirectionalLight).isDirectionalLight) ds!.push(o as THREE.DirectionalLight); }); sunsOf.set(scene, ds); }
   let best: THREE.DirectionalLight | null = null, bi = 0;
@@ -137,10 +141,12 @@ export function updateCatchLight(scene: THREE.Object3D, camera: THREE.Camera, fr
     best.updateMatrixWorld(); best.target.updateMatrixWorld();
     _l.setFromMatrixPosition(best.matrixWorld).sub(_l.clone().setFromMatrixPosition(best.target.matrixWorld)).normalize().transformDirection(vi);
     // a sun behind the head reflects nowhere the viewer can see; the share of the light that is the sun's (vs the sky's fill)
+    keyDirView.value.copy(_l); keyColour.value.copy(best.color).multiplyScalar(Math.min(4, best.intensity));
     sunW = 0.6 * Math.min(1, Math.max(0, (_l.z + 0.1) / 0.5)) * Math.min(1, bi / (bi + eyeLight.value * 1.2 + 1e-3)); // (at most 0.6: a full pull put the glint off the visible cornea on half the faces)
     _t.lerp(_l, sunW).normalize();
   }
   const x = Math.min(0.3, Math.max(-0.3, _t.x)), y = Math.min(0.06, Math.max(-0.04, _t.y)); // (0.15 put a high sun under the upper lid)
+  if (OLD_CATCH) return;
   catchDir.value.set(x, y, Math.sqrt(Math.max(0.5, 1 - x * x - y * y))).normalize();
   // a broad sky window, soft and dimmer per area; a sun window smaller and a little brighter
   catchSize.value.set(0.09 - 0.03 * sunW, 0.056 - 0.018 * sunW);

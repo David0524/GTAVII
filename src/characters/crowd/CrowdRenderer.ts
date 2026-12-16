@@ -50,6 +50,7 @@ const MID_ERR = typeof location !== 'undefined' && location.search.includes('mid
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
 import { readyGarmentData } from '../build/rbGarment';
+import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import type { ArchetypeRegistry } from '../archetypes';
 
 export interface AgentView {
@@ -496,7 +497,7 @@ export class CrowdRenderer {
     st.nearLod = lod; this.stats.nearLod0 = [...this.agents.values()].filter((s) => (s.near || s.pending) && s.nearLod === 0).length + (lod === 0 ? 1 : 0);
     const post = (head: HeadAsset | null) => {
       st.head = head;
-      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
+      this.worker!.postMessage({ type: 'build', id: a.id, seed, archetype: a.archetype, lod, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
     };
     if (!this.heads) { post(null); return; }
     const used = new Set<string>();
@@ -520,6 +521,8 @@ export class CrowdRenderer {
       return;
     }
     if (m.type !== 'built') return;
+    // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
+    if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and
@@ -672,7 +675,7 @@ export class CrowdRenderer {
             if (n0 < max0) {
               st.upgrading = true;
               const head = st.head;
-              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null });
+              this.worker!.postMessage({ type: 'build', id: a.id, seed: st.seed, archetype: a.archetype, lod: 0, head: head ? { landmarks: head.meta.landmarks, neckMinY: head.meta.neckMinY, neckRing: head.meta.neckRing, face: head.meta.face, packed: !!(head.meta as { packed?: boolean }).packed } : null, mhHairs: !head && NPC_MH_HAIR ? mhHairsLoaded() : [] });
             }
           }
           st.near.object.position.set(a.x, a.y, a.z);

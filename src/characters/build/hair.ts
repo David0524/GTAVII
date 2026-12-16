@@ -71,7 +71,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
 
 /** ?oldbuzzlook: the grey buzz as the solid shell cap of board 121 */
 const OLD_BUZZ_LOOK = typeof location !== 'undefined' && location.search.includes('oldbuzzlook');
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -124,7 +124,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const s = ff.eyeDist / 0.064;
 
   // ---- scalp / hair shells on the hair helper --------------------------------------------------
-  if (app.hair.style !== 'bald' || app.hair.thinning < 0.95) {
+  if (!ctx.noScalp && (app.hair.style !== 'bald' || app.hair.thinning < 0.95)) {
     // a buzz cut grows from the head itself: the body's own head triangles and normals, cut at the hairline and the hat band.
     // On MakeHuman's hair helper (a bowl off the skull, ~200 vertices at this LOD) it stood off the head and showed below a
     // police cap's band at the back as a flap (board 120; oversight: hair off the skull is the floating-heads class). ?oldbuzz
@@ -360,7 +360,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   }
   }
 
-  if (cards) buildCards({ ...ctx, face: ff, app, strands: !!ctx.strands }, mb, hmap ?? headMap({ ...ctx, face: ff }));
+  if (cards && !ctx.noScalp) buildCards({ ...ctx, face: ff, app, strands: !!ctx.strands }, mb, hmap ?? headMap({ ...ctx, face: ff }));
 
   // ---- facial hair, brows (shells on the face) ---------------------------------------------------
   if (lod <= 2) {

@@ -10,6 +10,7 @@
  *   zoom=1, lod=n, seed=n, dbg=n|nobump
  */
 import * as THREE from 'three/webgpu';
+import { NPC_MH_HAIR, MH_HAIR_IDS, loadMhHair } from '../build/hairMap';
 import { normalGeometry, attribute, vec3, vec2, float, texture, uv } from 'three/tsl';
 import { createRenderer } from '../../engine/renderer';
 /** the test page's renderer (scene=warmup's compile and shadow pass) */
@@ -349,6 +350,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     done();
   } else if (scene === 'occupants') {
     // interior occupants (sim occupancy roles, npc.occupant.<role>): one of each work role; &bed=1 adds a ward patient in bed
+    // the authored hairs a near NPC takes (build/hairMap.ts): loaded before the spawns (the engine loads them on first need)
+    if (NPC_MH_HAIR) await Promise.all(MH_HAIR_IDS.map((h) => loadMhHair(h)));
     const ids = qp.get('roles')?.split(',') ?? ['staff_nurse', 'staff_doctor', 'staff_orderly', 'staff_teller', 'staff_usher', 'staff_desk_clerk', 'staff_bellhop', 'staff_desk_sergeant', 'staff_guard', 'public_patient_bed'];
     ids.forEach((id, i) => {
       const c = factory.spawn(world, { seed: num('seed', 7) * 97 + i * 31, archetype: id === 'staff_desk_sergeant' ? 'npc.beat_cop' : `npc.occupant.${id}` });

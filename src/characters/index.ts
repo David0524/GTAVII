@@ -13,6 +13,7 @@ import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
 import { setStrandLod } from './build/assemble';
 import { mhHairFor } from './build/mhHair';
+import { setMhHairLoader } from './build/hairMap';
 import { CROWD_KITS } from './wardrobe/kits';
 import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
@@ -136,6 +137,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return loadGarment(base + 'rbg/', id, { quality: opts.quality, renderer: ktx2 && opts.renderer ? opts.renderer : undefined, ktx2: maps }).catch((e) => console.warn('characters: garment', id, e));
     }));
   })();
+  // authored hairs (build/hairMap.ts): loaded on first need (a near NPC with that style), KTX2 when supported (2048 RGBA
+  // WebP is ~21 MB of VRAM each; ETC1S ~2.7 MB)
+  setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
@@ -212,7 +216,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
         castHeads.set(e.id, asset ? { asset, tint: own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
         // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
         const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5) : null;
-        const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: opts.renderer }).catch((err) => console.warn('characters: hair', hid, err));
+        const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
       })).then(() => undefined);
     },
     setGround(fn) { ground = fn; },
