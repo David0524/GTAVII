@@ -179,6 +179,8 @@ export class CrowdRenderer {
    *  last change (engine heap snapshot: ~9 MB resident after upload). Nothing reads it on the CPU afterwards; a lost
    *  context can't re-upload it. (texture.onUpdate never fired for this atlas under the WebGL2 backend.) */
   private poolDoneAt = -1;
+  /** added to agent yaw: π for the sim's convention (standing figures were drawn facing backwards: sim report) */
+  private yawOff = 0;
   /** a crowd mesh has been drawn since the atlas last changed (its upload happens in that draw) */
   private atlasDrawn = false;
   /** a real template mesh has drawn: the warm stand-ins go then (not at the first template's arrival: perf) */
@@ -228,8 +230,8 @@ export class CrowdRenderer {
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
   readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearUpgrades: 0, nearHeads: {} as Record<string, number> };
 
-  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean }) {
-    this.kits = !!opts.kits;
+  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
+    this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
     this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
     this.nearLod = opts.nearLod ?? 1;
@@ -674,7 +676,7 @@ export class CrowdRenderer {
             }
           }
           st.near.object.position.set(a.x, a.y, a.z);
-          st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
+          st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw + this.yawOff, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
           // continuous vendor/customer states (one-shots are started by trigger())
           const want = st.hold ?? stateAction(T.kind, a)?.near ?? '';
           if (want !== (st.nearAction ?? '')) {
@@ -719,12 +721,12 @@ export class CrowdRenderer {
         st.colTpl = T.index;
       }
       const o = i * 4, A0 = lod.attrs[0].array as Float32Array, A1 = lod.attrs[1].array as Float32Array, A2 = lod.attrs[2].array as Float32Array, A3 = lod.attrs[3].array as Float32Array, col = st.col;
-      A0[o] = a.x; A0[o + 1] = a.y; A0[o + 2] = a.z; A0[o + 3] = a.yaw;
+      A0[o] = a.x; A0[o + 1] = a.y; A0[o + 2] = a.z; A0[o + 3] = a.yaw + this.yawOff;
       A1[o] = TD.frameBase + off + f0; A1[o + 1] = TD.frameBase + off + f1; A1[o + 2] = fp - Math.floor(fp); A1[o + 3] = col[8];
       A2[o] = col[0]; A2[o + 1] = col[1]; A2[o + 2] = col[2]; A2[o + 3] = col[3];
       A3[o] = col[4]; A3[o + 1] = col[5]; A3[o + 2] = col[6]; A3[o + 3] = 0;
       if (T.kind === 'worker' && a.speed > 0.2 && carts < this.carts.instanceMatrix.count) {
-        this.cartM.makeRotationY(a.yaw).setPosition(a.x + Math.sin(a.yaw) * 0.9, a.y, a.z + Math.cos(a.yaw) * 0.9);
+        { const yw = a.yaw + this.yawOff; this.cartM.makeRotationY(yw).setPosition(a.x + Math.sin(yw) * 0.9, a.y, a.z + Math.cos(yw) * 0.9); }
         this.carts.setMatrixAt(carts++, this.cartM);
       }
     }

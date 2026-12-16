@@ -2682,3 +2682,13 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - **Comparison:** `?oldafroedge`.
 - **Side effect:** hair cards cut their side lengths at the mouth height, which is now about 8 mm higher on average.
 - **Open:** a flat, diagonal sideburn point remains at the afro's ear edge in 3/4 view.
+
+## Sim yaw convention, KTX2 mip release (perf)
+
+- **Yaw:** the sim's PedView and OccupantView yaw has forward = (−sin, −cos); ours is (sin, cos). The factory's crowd renderer now adds π, through `simYaw: true` on CrowdRenderer, at three places: the near ring's heading, the instanced yaw and the cart offset. Standing figures (occupants, kerb waiters, vendors, benches) were drawn facing backwards (sim report). Our own test scenes keep (sin, cos).
+- **KTX2 mips:** `releaseAfterUpload` was fixed in two ways.
+  - **Installed once per texture:** a repeat call wrapped the hook in a new closure, the chain perf saw.
+  - **Garment maps upload at preload** (`renderer.initTexture`). Every kit is preloaded so outfits can switch synchronously, but a map only uploaded, and dropped its mips, when something wearing it was drawn.
+  - **Occupants scene:** 51 maps hooked; 0 released before, 48 released now (`?lazyupload` gives the old behaviour: 3).
+  - **Heads:** not uploaded early, because their colour space is set after loading. They load on demand anyway.
+  - **Counters:** `globalThis.__charTexRelease` (hooked, released, repeats), also in the test report's `texRelease`.
