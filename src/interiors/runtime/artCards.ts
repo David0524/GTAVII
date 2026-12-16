@@ -66,7 +66,7 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
   const [title, ...rows] = text.split('|');
-  const fit = (t: string, px: number, maxW: number, font: string) => { g.font = `${font} ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`; const w = g.measureText(t).width; return w > maxW ? px * (maxW / w) : px; };
+  const fit = (t: string, px: number, maxW: number, font: string) => { const F = (q: number) => `${font} ${Math.round(q)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`; g.font = F(px); const w = g.measureText(t).width, out = w > maxW ? px * (maxW / w) : px; g.font = F(out); return out; };
   if (kind === 'mag') {
     drawCover(g, W, H, title, rows, rnd, null);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex);

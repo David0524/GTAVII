@@ -34,6 +34,8 @@ function sliceFront(c: GenCtx, cell: number, H: number, wall: Mat, doorMat: Mat)
   const d = fo.find((q) => q.kind === 'door')!, t = fo.find((q) => q.kind === 'transom');
   if (t) k.box(t.s0, t.y0, 0.06, t.s1, Math.min(t.y1, H - 0.05), 0.075, M.glass, { glass: true, occlude: false });
   streetWindows(k, cell, fo, H);
+  // sun shafts through each window (engine lightShaft, sunGated: drawn only while the sun is on that glass, by clock)
+  for (const q of fo) if (q.kind === 'window') k.shafts.push({ cell, from: [(q.s0 + q.s1) / 2, (q.y0 + Math.min(q.y1, H - 0.05)) / 2, WALL_T], normal: [0, 0, 1], dir: [0, -0.5, 0.866], length: 7, box: [q.s1 - q.s0, Math.min(q.y1, H - 0.05) - q.y0], color: [1.0, 0.92, 0.78], density: 0.035, sunGated: true });
   k.portalRect(cell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
   k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, cellA: cell, cellB: -1, mat: doorMat });
   return fo;
@@ -60,6 +62,7 @@ function sideGlass(k: Kit, cell: number, A: V2, B: V2, H: number, mat: Mat, bays
   for (const q of ops) {
     const P0: V2 = [A[0] + tx * q.s0, A[1] + tz * q.s0], P1: V2 = [A[0] + tx * q.s1, A[1] + tz * q.s1];
     k.portal(cell, -1, [[P0[0], q.y0, P0[1]], [P1[0], q.y0, P1[1]], [P1[0], q.y1, P1[1]], [P0[0], q.y1, P0[1]]]);
+    k.shafts.push({ cell, from: [(P0[0] + P1[0]) / 2, (q.y0 + q.y1) / 2, (P0[1] + P1[1]) / 2], normal: [-tz, 0, tx], dir: [-tz * 0.866, -0.5, tx * 0.866], length: 7, box: [q.s1 - q.s0, q.y1 - q.y0], color: [1.0, 0.92, 0.78], density: 0.035, sunGated: true });
     k.quad([P0[0], q.y0, P0[1]], [P1[0] - P0[0], 0, P1[1] - P0[1]], [0, q.y1 - q.y0, 0], [-tz, 0, tx], M.glass, { glass: true });
     k.obox((P0[0] + P1[0]) / 2 - tz * 0.06, q.y0 - 0.025, (P0[1] + P1[1]) / 2 + tx * 0.06, (q.s1 - q.s0) / 2 + 0.02, 0.025, 0.08, Math.atan2(-tz, tx), tint(M.marble, '#8a7a66'), { occlude: false });   // the sill, along the wall
   }
