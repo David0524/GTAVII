@@ -239,6 +239,7 @@ try {
       return 'no car entered';
     }, [pick.ids, DOOR] as [number[], boolean]);
     notes.drive = r;
+    notes.shadowWarm = JSON.stringify(await ev(() => (window as any).__T74?.shadowWarm?.stats ?? null)).slice(0, 300);
     await wait(1000);
     await phase('drive');
     await page.keyboard.down('KeyW');
