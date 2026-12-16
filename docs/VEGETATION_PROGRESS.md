@@ -69,6 +69,25 @@ low_far_2015       veg draws   5 tris      484 lod0   0 lod1   0 imp 242 | scene
 Since the V1 board: Low heap is down from +47 MB to +17 MB over the blobs (307 vs 290 MB, mid view). The plane
 LOD0 bark dropped from 13.8k to 9.4k tris.
 
+## Since the tier boards (2026-12-16, later)
+- **Heap, measured properly:** `performance.memory` is bucketed in Chromium, so the earlier +47/+17 MB deltas
+  were artefacts. `shoot.ts` now reads V8 heap plus ArrayBuffer backing stores over CDP after a GC. Against the
+  blob trees, Madison Sq mid view:
+  - Low: +6 MB (290.5 vs 284.3 MB);
+  - High: +43 MB (738 vs 695 MB).
+- **Tree-space vertex maths:** three applies the instance matrix before `positionNode`. Wind, girth and crown
+  occlusion now read the raw attributes, and the offsets go through a per-instance `iXf`. Crown AO had been
+  inactive in game.
+- **Layout and age:** park trees are kept along the walks and the lawns are open (Madison Sq: 538 to about 210
+  trees). 10% are veterans and 25% young fill, about 3.5× in trunk diameter. High is now about 0.33 M vegetation
+  tris. Board: `docs/vegetation/layout_age_1500.jpg`.
+- **Lawns:** a lawn mask baked from the chunks feeds a mottled CC0 turf overlay on every tier (one draw), plus grass
+  tufts near the camera on High (14 m) and Ultra (22 m). Tree pits are on a board. Board:
+  `docs/vegetation/grass_pits_1500.jpg`.
+- **Park furniture:** exteriors' kit, behind an optional import, merged per 300 m cell. The board is partial:
+  `docs/vegetation/park_dressing_partial.jpg`.
+- **Wind:** a 3-frame strip with a pixel diff, `docs/vegetation/wind_strip.jpg`.
+
 ## Honest limits and open items
 - **Low heap is still +17 MB over the blobs** (307 vs 290 MB; the stated live budget is ~300 MB, the gate 600). What
   remains is mostly 12 node materials (compiled programs) and the CPU copies of the LOD1 meshes. Next: one leaf and one bark
@@ -78,8 +97,8 @@ LOD0 bark dropped from 13.8k to 9.4k tris.
 - Impostors are horizontal views only (no top views). Looking down from a high roof will show it.
 - The pin oak uses a white-oak leaf scan, so its lobes are rounder than the pin oak's bristle-tipped lobes.
   The honey locust uses a pinnate sprig scan, not real locust leaflets.
-- Wind has not been checked in motion. It needs a video capture on a real GPU.
-- No grass blades yet: the lawn is the engine's flat ground plus our wear decals. Tree pits are not yet on a board.
+- Wind is checked in motion only as a 3-frame strip in the lab, not as a video on a real GPU.
+- Lamp and fence close-ups for the park furniture are still owed, and the engine still has to skip its own furniture (ENGINE_REQUESTS vegetation 3).
 - The reference is DOCUMERICA 551772 (Bryant Park, October 1973, public domain): crowd-level planes, not a
   single-tree close-up. A public-domain or CC0 single-plane photo is still to find; the Commons API was
   rate-limited from here.
