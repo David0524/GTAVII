@@ -1936,3 +1936,34 @@ Measured locally in Chromium on Low (seed 1974, 60 s after a 10 s warm-up):
 - **Total:** 94.5 → 87–88 MB per 60 s (run-to-run noise is about ±1 MB).
 - No behaviour change: the det hash is still 57566595, and seeds 1974 and 7 PASS.
 - **What's left** is the long tail: stepVehicle, spawnVehicles and placeVehicle, the rng's `next` (a returned double that isn't inlined), and the view writers.
+
+## Wells clean with engine's 5-circle footprint, and Flatiron's two lights in step
+
+Engine replaced each subway well's 3 circles with 5 (r 1.0, every 0.92 m along the railing), so the well is covered end to end. A few gaps were still letting people stand inside one:
+- **Spawning:** a new ped is never placed inside a solid (r ≥ 0.4) piece of furniture.
+- **After a load or a jump:** `evictFromSolids` runs once the crowd has spawned.
+  - Ordinary people found inside furniture are removed (this happens before the first frame is drawn).
+  - Cast, regulars and cops step along their sidewalk, 1.5 m at a time, until they're clear.
+- **Waiting to cross:** a crowd waiting at the kerb doesn't form inside a well or on a bench. A waiting slot inside one isn't used. A waiter pushed into one goes back to walking.
+- **Waiters on a hairline band:** a waiter who stopped a few centimetres past the kerb line of a very narrow sidewalk band (5 cm wide on the kerb side) is clamped back onto the sidewalk.
+
+| | before | after |
+|---|---|---|
+| walker samples inside a well, 4 min at 08:30 (seed 1974) | 1 (3 circles) | about 0 |
+| walker samples inside a well, 4 min at 08:30 (seed 7) | 4 (3 circles) | 2, first frame only |
+
+**Flatiron signals.** These changes shifted the random stream, and seed 7's off-peak Flatiron response failed: the first unit took 64 s against a 40 s target. The police car hadn't been slowed by pedestrians. It was parked in a Broadway queue that hadn't moved for 35 s.
+- **The cause:** Broadway and Fifth cross at J164 and meet West 24th at J182, with only a 3 m lane between the two lights.
+  - J164 feeds that lane in both of its phases, but J182's Fifth Avenue green overlapped Broadway's green for only about 6 s of each 90 s cycle.
+  - A car let in on green had nowhere to go past J182, so the "don't block the box" rule held the whole Broadway queue.
+- **The fix:** `Network.coordinateShortLinks()`.
+  - It applies wherever a lane under 8 m joins two signalled junctions. There are 4 in the map.
+  - The downstream light's green for that arm is timed off the upstream phases that feed it:
+    - fed by one phase: the downstream green starts with it;
+    - fed by two phases: the downstream green is centred on the changeover between them, so each gets roughly half.
+  - Broadway now gets about 16 s of overlap at Flatiron and Fifth about 23 s.
+  - Engine's signal heads come from the sim's phase state, so the lights you see match.
+- **Results:** seed 7's Flatiron response is back under target, and seeds 1974 and 7 PASS.
+- **Det hash** (seed 7, 17:00): a21fdb72. It changes because of the new signal timing and because spawns are now kept out of furniture.
+
+**vs GTA V / VI / RDR2:** GTA's junction groups treat closely spaced intersections as one controller. Traffic never gets a green into a box it can't leave, which is why Rockstar's city doesn't lock up at short merges like Flatiron. RDR2 has no signals, but its townsfolk likewise never spawn inside props. Both now hold here.

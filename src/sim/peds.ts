@@ -342,6 +342,28 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   if (hyp(dx, dz) < 120 && S.rng.chance(0.6)) shopDebt.set(S, Math.min(12, (shopDebt.get(S) ?? 0) + 1)); // (back out of a shop in view: spawnPeds)
 }
 const shopDebt = new WeakMap<SimCore, number>();
+/** inside a solid piece of furniture (r >= 0.4: a bench, a mailbox, a newsstand, a subway well), with a little room */
+function inSolid(S: SimCore, x: number, z: number): boolean {
+  GQ[0] = x; GQ[1] = z; GQ[2] = 2.5; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count;
+  for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce; cj++) { const o = S.obstacles[oIds[cj]]; if (o.r >= 0.4 && hyp(o.x - x, o.z - z) < o.r + 0.3) return true; } }
+  return false;
+}
+/**
+ * After a fresh spawn (load, a jump): nobody starts inside solid furniture. Ordinary people there are simply not
+ * there (out of sight: this runs before the first frame is drawn); regulars, cast and cops step along their sidewalk
+ * clear of it.
+ */
+export function evictFromSolids(S: SimCore) {
+  if (!S.obsBig && !S.obstacles.length) return;
+  for (const p of [...S.peds]) {
+    if (!p.alive || !inSolid(S, p.x, p.z)) continue;
+    if (!p.castId && !p.scriptId && !p.regular && !p.cop && !p.cop2 && !p.vendor) { despawnPed(S, p); continue; }
+    if (p.state !== 'walk') continue;
+    const len = S.net.walkLen[p.edge], s0 = p.s;
+    for (let k = 1; k <= 6; k++) { p.s = Math.max(0, Math.min(len, s0 + (k & 1 ? 1 : -1) * Math.ceil(k / 2) * 1.5)); placeOnEdge(S, p); if (!inSolid(S, p.x, p.z)) break; }
+    p.px = p.x; p.pz = p.z;
+  }
+}
 /** freeAround's direction (in and out), distance to the target (in) */
 const FA = new Float64Array(3);
 /**
@@ -473,6 +495,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     // personal space from the first frame: not on top of anyone already there or placed in this batch
     { const E = g.walkEdges[edge]; sampleAt(E.pts, net.walkCum[edge], s, tmp); const px = tmp[0] - tmp[3] * p.lat, pz = tmp[1] + tmp[2] * p.lat;
       let close = false; S.pGrid.query(px, pz, 0.8, (i) => { const q = S.peds[i]; if (q && q.alive && hyp(q.x - px, q.z - pz) < 0.8) close = true; });
+      if (!close && inSolid(S, px, pz)) close = true; // (never inside a bench, a newsstand or a subway well)
       for (let b = batch.length - 2; b >= 0 && !close; b -= 2) if (hyp(batch[b] - px, batch[b + 1] - pz) < 0.8) close = true;
       if (close) { sampleAt(E.pts, net.walkCum[edge], s, tmp); continue; }
       batch.push(px, pz); sampleAt(E.pts, net.walkCum[edge], s, tmp); }
@@ -664,8 +687,9 @@ function waitSlot(S: SimCore, p: Ped, cw: number, node: number) {
   for (let k = 0; k < S.actors.length; k++) { const a = S.actors[k]; if (a.kind === 'player' && hyp(a.x - p.x, a.z - p.z) < 12) { pl = a; break; } }
   const free = (ss: number, lat: number) => {
     for (let k = 0; k < slotTaken.length; k += 2) if (hyp(slotTaken[k] - ss, slotTaken[k + 1] - lat) < 0.62) return false;
-    if (pl) { sampleAt(E.pts, net.walkCum[p.edge], ss, tmp); if (hyp(tmp[0] - tmp[3] * lat - pl.x, tmp[1] + tmp[2] * lat - pl.z) < pl.radius + 0.6) return false; } // not where the player stands
-    return true;
+    sampleAt(E.pts, net.walkCum[p.edge], ss, tmp); const wx = tmp[0] - tmp[3] * lat, wz = tmp[1] + tmp[2] * lat;
+    if (pl && hyp(wx - pl.x, wz - pl.z) < pl.radius + 0.6) return false; // not where the player stands
+    return !inSolid(S, wx, wz); // (nor in a subway well, on a bench)
   };
   if (island) {
     for (let k = 0; k < 8; k++) {
@@ -1007,6 +1031,10 @@ function otherSidewalk(S: SimCore, p: Ped): number {
 function stepWaitCross(S: SimCore, p: Ped, every: number) {
   const net = S.net, g = net.g, dt = DTS[every];
   p.timer += dt; p.v = 0;
+  if (S.obsBig && p.edge >= 0 && S.net.g.walkEdges[p.edge].kind === WalkKind.Sidewalk && inSolid(S, p.x, p.z)) { p.state = 'walk'; p.slotS = -1; return; } // (jostled into a subway well or onto a bench: off it, and on)
+  if (p.edge >= 0 && g.walkEdges[p.edge].kind === WalkKind.Sidewalk && (p.lat < net.walkLo[p.edge] || p.lat > net.walkHi[p.edge])) { // (stopped a step over the kerb line on a hairline band: wait on the sidewalk)
+    p.lat = Math.max(net.walkLo[p.edge], Math.min(net.walkHi[p.edge], p.lat)); if ((p.slotS ?? -1) >= 0) p.slotLat = Math.max(net.walkLo[p.edge], Math.min(net.walkHi[p.edge], p.slotLat ?? 0)); placeOnEdge(S, p);
+  }
   if ((p.slotS ?? -1) >= 0) { // shuffle into the waiting slot along the sidewalk (a crowd at the kerb, not one stacked point)
     const ds = p.slotS! - p.s, dl = (p.slotLat ?? 0) - p.lat, d = hyp(ds, dl);
     if (d > 0.02) { const st = Math.min(d, dt * 0.9); p.s += (ds / d) * st; p.lat += (dl / d) * st; }
@@ -1224,7 +1252,7 @@ function kerbHold(S: SimCore, p: Ped, E: WalkEdge, flee: boolean, every: number)
       p.kerbT = 0; const node = p.dir > 0 ? E.b : E.a;
       p.turnTo = chooseNext(S, p, node, p.edge); p.turnNode = node; // (again: the crowd may have grown since)
       const t = p.turnTo ?? -1;
-      if (t >= 0 && g.walkEdges[t].kind === WalkKind.Crosswalk && !mayCross(S, p, t)) {
+      if (t >= 0 && g.walkEdges[t].kind === WalkKind.Crosswalk && !mayCross(S, p, t) && !inSolid(S, p.x, p.z)) { // (not standing in a subway well or on a bench)
         p.node = node; p.state = 'waitCross'; p.toEdge = t; p.timer = 0; p.v = 0; p.slotS = p.s; p.slotLat = p.lat; p.turnNode = -1;
         placeOnEdge(S, p); return true;
       }
