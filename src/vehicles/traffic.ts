@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
@@ -18,18 +18,20 @@ import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightM
  *  - fixed (vertex-coloured: chrome, glass, tyres, second colour, ...)
  *  - tail (lamps; instanceColor carries the brake state)
  */
+/** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint. */
+const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3 };
 interface SplitOpts { paint2?: number; roofColor?: ModelSpec['roofColor']; signWhite: boolean }
 function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position'), nrm = g.getAttribute('normal');
   const idx = g.index!;
-  const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
+  const out = { paint: [] as number[], fixed: [] as number[], fixedCol: [] as number[], fixedKind: [] as number[], tail: [] as number[], head: [] as number[], sign: [] as number[], vinyl: [] as number[] };
   const roofFixed = typeof spec.roofColor === 'number' ? spec.roofColor : spec.roofColor === 'paint2' ? spec.paint2 ?? 0xffffff : null;
   const c = new THREE.Color();
   const push = (arr: number[], i: number) => arr.push(pos.getX(i), pos.getY(i), pos.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i));
   for (const grp of g.groups) {
     const slot = SLOTS[grp.materialIndex!] as Slot;
     let target: 'paint' | 'fixed' | 'tail' | 'head' | 'sign' | 'vinyl';
-    let col: number | null = null;
+    let col: number | null = null, kind = 0;
     if (slot === 'paint' || (slot === 'roof' && roofFixed === null)) target = 'paint';
     else if (slot === 'vinyl') target = 'vinyl'; // per-instance colour: vinyl, or the paint when the car has none
     else if (slot === 'taillamp') target = 'tail';
@@ -38,12 +40,13 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     else {
       target = 'fixed';
       col = slot === 'paint2' ? spec.paint2 ?? 0xdddddd : slot === 'roof' ? roofFixed! : trafficSlotColor(slot) ?? 0x888888;
+      kind = KIND[slot] ?? (slot === 'paint2' || slot === 'roof' ? 4 : 0);
     }
     if (col !== null) c.setHex(col).convertSRGBToLinear();
     for (let k = grp.start; k < grp.start + grp.count; k++) {
       const i = idx.getX(k);
       push(out[target], i);
-      if (target === 'fixed') out.fixedCol.push(c.r, c.g, c.b);
+      if (target === 'fixed') { out.fixedCol.push(c.r, c.g, c.b); out.fixedKind.push(kind); }
     }
   }
   const mk = (a: number[], col?: number[]) => {
@@ -64,7 +67,9 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
     geo.setAttribute('part', new THREE.Float32BufferAttribute(part, 1));
     return geo;
   };
-  return { body: merged([out.paint, out.vinyl]), fixed: mk(out.fixed, out.fixedCol), lamps: merged([out.tail, out.head, out.sign]) };
+  const fixed = mk(out.fixed, out.fixedCol);
+  fixed.setAttribute('kind', new THREE.Float32BufferAttribute(out.fixedKind, 1));
+  return { body: merged([out.paint, out.vinyl]), fixed, lamps: merged([out.tail, out.head, out.sign]) };
 }
 
 /** A two-wheeler's LOD1 parts merged (frame, steering assembly, wheels) for instancing. */
@@ -187,6 +192,9 @@ export class TrafficRenderer {
     };
     for (const m of Object.values(this.mats)) fadeMask(m);
     wearTint(this.mats.paint as THREE.MeshStandardNodeMaterial);
+    fixedLook(this.mats.fixed as THREE.MeshStandardNodeMaterial);
+    // the street panorama the physics cars reflect: glass and chrome read as glass and chrome, paint has a sheen
+    reflective(this.mats.paint, 0.9); reflective(this.mats.fixed, 1.1);
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
   }
 
@@ -492,6 +500,26 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
   m.colorNode = mix(mix(attribute('instTail', 'vec3') as any, attribute('instHead', 'vec3'), step(float(0.5), part)), attribute('instSign', 'vec3'), step(float(1.5), part));
 }
 
+/**
+ * The fixed mesh by surface ('kind'): glass dark and glossy (the reflection does the work, as on the near cars),
+ * chrome a polished metal, wood panels with lengthwise planks and grain, second paint glossy like the paint.
+ */
+function fixedLook(m: THREE.MeshStandardNodeMaterial) {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const k: any = attribute('kind', 'float'), p: any = positionLocal;
+  const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
+  const glass = is(1), chrome = is(2), wood = is(3), paint2 = is(4);
+  // wood: planks along the car (~0.14 m), each a shade of its own, fine grain streaks along them
+  const plank: any = (p.y.mul(7).floor() as any);
+  const shade: any = (mx_noise_float(vec3(plank.mul(3.7), 0, 0)) as any).mul(0.18);
+  const grain: any = (mx_noise_float(vec3(p.z.mul(1.3), p.y.mul(55), p.x.mul(2))) as any).mul(0.5).add(0.5);
+  const f: any = p.y.mul(7).fract(), seam: any = smoothstep(float(0.0), float(0.07), (f.min(float(1).sub(f)) as any)); // 0 at a plank joint
+  const woodTint: any = (float(1.0).add(grain.mul(0.6)).add(shade) as any).mul(mix(float(0.55), float(1), seam));
+  m.colorNode = vec3(1, 1, 1).mul(mix(float(1), woodTint, wood)); // x the vertex colour (vertexColors)
+  m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
+  m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
+}
+
 function wearTint(m: THREE.MeshStandardNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const w: any = attribute('instWear', 'vec3');
@@ -507,6 +535,6 @@ function wearTint(m: THREE.MeshStandardNodeMaterial) {
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = attribute('part', 'float');
   m.colorNode = mix((attribute('instPaint', 'vec3') as any).mul(tint), attribute('instVinyl', 'vec3'), vin);
-  m.roughnessNode = mix(float(0.45), float(0.78), vin);
+  m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
 }
