@@ -49,6 +49,12 @@ export interface Ped {
   id: number; arch: ArchetypeRt; variant: number; alive: boolean;
   /** a scripted cast character placed by spawnPedAt (the renderer draws this hero, not the archetype); its script id */
   castId?: string; scriptId?: string;
+  /** a named slice regular (regulars.ts): kept on the street, never culled as crowd */
+  regular?: string;
+  /** seconds stalled in a knot of walkers (peds.ts: squeeze past after 6 s) */
+  jamT: number;
+  /** set by other modules (park bench, walkDirections, doors, incidents): declared so every ped has one shape */
+  bench?: any; directions?: any; door?: any; incidentCar?: any; walkFrom?: any;
   edge: number; s: number; dir: number; lat: number; latGoal: number;
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
@@ -158,6 +164,14 @@ export interface SimCore {
   parked?: { occupied(lane: number, s0: number, s1: number, side?: 1 | -1): boolean; nextAhead(lane: number, s: number, side: 1 | -1): number };
   /** threats reach the vendor layer too (vendors.ts) */
   onThreat?: (x: number, z: number, r: number) => void;
+  /** a wind gust round a corner (park.ts: the Flatiron prow): walkers within r slow into it (dx, dz: the way it blows), k 0..1 */
+  gust?: { x: number; z: number; r: number; dx: number; dz: number; k: number } | null;
+  /** storefront spot -> shop bay id (setShopBays) */
+  shopBay?: (spot: number) => string | undefined;
+  /** storefront spot -> the interiors unit behind its bay (null bays: none) */
+  shopUnit?: (spot: number) => string | undefined;
+  /** park.ts: someone walking in to a bench got there */
+  benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */
   sirenWant: Set<number>;
   /** static sidewalk obstacles peds step around (engine street furniture via setObstacles, plus hydrants) */

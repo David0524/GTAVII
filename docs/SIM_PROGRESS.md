@@ -1549,6 +1549,58 @@ the BEFORE frame were crossing with food).
 - **vs GTA V / VI / RDR2:** console open worlds budget their ped/vehicle spatial structures in fixed pools. This
   is the same discipline, so a phone tab doesn't pay for a city-sized grid.
 
+## Madison Square slice: park benches, dog walkers, the Flatiron's wind, the 23rd St crossing
+![heatmap](madison_slice_heatmap.png)
+![15:00](madison_slice_1500.jpg) ![20:50](madison_slice_2050.jpg)
+
+- **Park benches** (`park.ts`):
+  - Benches come from parks.json (480 benches). 21 that lie on a carriageway, such as Broadway through the Flatiron
+    triangle, are dropped.
+  - Benches within 110 m of the focus fill toward a share of seats by hour:
+
+    | Time | Seats taken |
+    |---|---|
+    | 07–10 | 15% |
+    | 10–12 | 30% |
+    | Lunch | 45% |
+    | 14–17 | 30% |
+    | Dusk to 20:30 | 45% |
+    | To 22:30 | 35% |
+    | Then | 8% |
+    | After midnight | 4% (lone `npc.loiterer`s) |
+
+  - Sitters stay 3–15 min, ×1.6 in the evening. At night nobody shares a bench with a stranger.
+  - A bench out of view is filled by seating someone directly. A bench in view gets a walk-in from a sidewalk point
+    with a clear straight path, never across a road.
+  - State `bench`; PedView `pose: 'sit'`, `seat: 0.45` (y stays the ground, as for interior occupants). Events
+    `benchSit` and `benchLeave`.
+  - 23rd St edge of the park: 28 seated at 13:00 and 19:00, 22 at 21:30, 5 at 23:00, 2 at 01:00. Over 20 min at
+    22:20 there were 42 sits and 24 leaves.
+- **Dog walkers:**
+  - `npc.dog_walker` (adult) on the park-side sidewalks: 3 in the morning and evening, 1 at midday, none 01:00–06:00.
+  - The dog is on a leash and treads the owner's own track 1.2 m behind, so it never swings out over the kerb.
+    WildlifeView `leashedTo` gives the owner's ped id.
+- **Flatiron prow wind:**
+  - Gusts every 15–40 s, lasting 3–6 s, blowing south off 23rd St with a swirl, within 70 m of the prow (3, −25).
+  - Walkers into the gust slow by up to 30%; walkers with it hurry.
+  - PedView `brace` is 'hat' for 1 in 5 and 'coat' for 2 in 5 while a gust blows. It is packed over the worker too.
+  - Event `windGust {x, z, strength, seconds}` for audio.
+- **The 23rd St crossing:**
+  - Crosswalk platoons come from the signal cycle: about 40 waiting in frame at 15:00.
+  - The newsstand is pinned at the 23rd St BMT stairs by Broadway every day.
+  - Riders now surface 20–40 s after a train stops, not 8 s, so they come up after audio's train sound.
+- **Storefront dwell:** window-shopping in the Madison Square area is 1.8× the street rate. `sim.setShopBays([{id, x, z}])`
+  maps storefront spots to exteriors / interiors bay ids, and `windowShop` events then carry `bay`.
+- **Fixes found on the way:**
+  - A contraflow unit now checks its curving path 2–10 m ahead, not just straight ahead of the bonnet.
+  - Cars don't pull out from the kerb sideways into a wrong-way unit alongside.
+  - Leashed dogs are exempt from the animal-on-road check while within 3 m of their owner.
+- **vs GTA V / VI / RDR2:**
+  - GTA V's park benches are scenario points, filled the same way by hour.
+  - RDR2's Saint Denis has dog walkers and leans into weather. The Flatiron's corner wind, with hats held on and pace
+    changed by the gust, is the kind of local, place-specific behaviour RDR2 is praised for.
+  - Train-timed surfacing ties sound to crowd, which GTA V doesn't do: its subway exits are a flat trickle.
+
 ## Known issues / next
 - [ ] Rush-hour gridlock margin: the longest standstill in the test is ~160 s at Herald Square / 34th St
       (deadlock cap 180 s) since the near field got denser; watch it after the integration pass.
@@ -1577,3 +1629,78 @@ the BEFORE frame were crossing with food).
 - [ ] Turn-arrow phases where 1974 practice had them; pedestrian countdown is implicit.
 - [ ] Clock-driven schedules once the engine clock exists (`setClock` already honoured).
 - [ ] Spatial-hash spot lookup (spots are sampled randomly, fine at current counts).
+
+## Madison slice interiors: role occupants
+
+Board: `docs/madison_interiors_occupants.jpg` (12:30 weekday, seed 1974, High, real pipeline with the interiors' slice anchors).
+
+- Telegraph office, 186 Fifth: two clerks behind the cage, plus customers at the counter (0–2; half the customer slots fill at lunch, about a third from 09 to 18).
+- Cigar store, 171 Fifth: the proprietor at the register. The 1–2 browsers at the magazine rack are waiting on interiors to add `browser` slots there; the role already fills at 55–75%.
+- Toy Center lobby, 1107 Broadway: a guard at the desk, plus 0–3 buyers (interiors' `commuter` / `buyer` / `visitor` slots).
+- occupancy.ts: `guard`, `commuter`, `browser`, `buyer` and `visitor` are now generic adult roles. The public roles count as non-staff and fill by hour.
+- Known issue, on the renderer side: standing figures are drawn turned 180°. The cigar clerk, the Toy Center guard and the telegraph customer all show it. Sim yaw has forward = (−sin, −cos), while the Animator's heading faces (sin, cos), and CrowdRenderer passes yaw through unconverted. Reported to characters. The slots and the sim are consistent.
+
+**vs GTA V / VI / RDR2:** GTA V's shop interiors hold one clerk and no customers. RDR2's stores keep a clerk plus the occasional browsing customer, scripted by time of day. This slice matches RDR2's shape: staff are always present, and customers come and go by hour, so the telegraph counter is busier at lunch than at 20:00. What it lacks next to RDR2 is the interaction: customers don't yet transact with the clerk (approach, wait, leave).
+
+## Slice regulars: the newsstand, the shoeshine, the 23rd St patrolman
+
+`src/sim/regulars.ts`. These are the same named people every day, each on a routine. `sim.regularViews` gives each one's {id, name, role, pedId, activity, x, z, shift}, and `PedView.regular` tags their bodies. Events: `regularActivity`, `regularGreet`, `regularShift` and `callBox`.
+
+- **Sal Ferrante, newsstand at the 23rd St BMT** (pinned stand). He cuts the twine on the bundles first thing, eats a sandwich at 12:45–13:05 when nobody's buying, and reads the afternoon paper in the 14:30–16:00 lull. He has a word with the patrolman on each lap.
+- **Earl Tibbs, shoeshine at the Flatiron prow, by the cigar store** (a new pin). He calls "Shine, mister?" when idle and shines while serving. Hours are 07–20, and he's closed in rain.
+- **The 23rd St post, three shifts**: Ptl. Stan Wojcik 00–08, Ptl. Dennis Garrity 08–16, Ptl. Ray Ortiz 16–24.
+  - Each has the same face every shift.
+  - The beat runs along the park side from the newsstand to Madison, back along the south side past the prow, then west toward 6th and back.
+  - He rings in at the prow call box (`use_callbox`) about every 4 real minutes, which is 2 game hours at the engine's 0.5 game min a second.
+  - He takes lunch at the stand: 12:30 on days, 20:30 on evenings, 04:30 overnight.
+  - At the change of shift the relief walks up to him wherever he is. They talk for 18 s, the old man goes down the subway, and the relief rings in.
+  - His spawn draws from his own rng, so the street's random stream is unchanged by him. The seed 7 wrong-way chase test caught that it wasn't.
+  - If gameplay hands him a goal, he works it and comes back to the post.
+- Probe at 11:30–21:30, seed 1974: 1 lunch, 1 newsstand chat, 2 rings, a handover at 16:00, 5 nods between regulars. Overnight, seed 7, 03:00–08:50: a ring, lunch, and the 08:00 handover at the prow.
+- Also in this batch:
+  - interiors' `slice_bays.json` loads at load(). `windowShop` now carries `bay` and `unit` (472 of 1,296 stops near the slice have a bay, 435 have an interior behind them).
+  - `trainArriving` carries the station's x/z.
+  - New `dogBark {id, x, z, cause: 'dog' | 'startle', at, leashedTo}` event (cooldown per dog, no rng draws).
+- Known issues:
+  - Overnight door checks rarely fire, because the call-box cut-throughs skip the plain waypoints.
+  - A walker mid-crossing waits behind a vehicle stopped on its own lane across the crosswalk (the cop once waited 2 min behind a service truck). Letting walkers go round it, and letting urgent walkers cross against the light, both broke the seed tests (a bus deadlock, and walkers passing through each other), so both are backed out and need a careful second pass.
+  - The 5th / Broadway crossings at the prow can keep walkers waiting 90–120 s against a 90 s cycle: turning cars that have waited more than 6 s nudge through the walk phase. This is a crossing-tuning follow-up.
+
+**vs GTA V / VI / RDR2:** GTA V's street is anonymous; nobody is the same person tomorrow. RDR2's towns are where named regulars live: the Valentine doctor, the general store clerk, the sheriff's deputies on their rounds, each on a schedule. This brings that to one slice: a newsie who knows the cop's name, a shoeshine who calls out, and a patrolman who rings in, takes lunch at the stand and hands over at the change of shift. What RDR2 has that this lacks: regulars who remember the player (memory.ts can key on `regular` next), and spoken lines, which are audio's and narrative's.
+
+## Low allocation churn, pass 1 (perf 9.3)
+
+Perf measured 364–446 MB of sim allocation per Low route against a ≤ 50 MB target; the top items were peds.walk at 113 MB and traffic.lookAhead at 70 MB. This pass halves it, and runs stay bit-identical: a seed 7, 17:00, 90 s run hashes 4d50c562 before and after.
+
+Measured with V8's sampling heap profiler, garbage included, on a Low-sized sim (240 peds, 90 vehicles, 15:00, seed 1974), 60 s after a 10 s warm-up:
+
+| route | HEAD 82e7b08e | this pass |
+|---|---|---|
+| straight along W 22nd (the old probe) | 572 MB | 287 MB |
+| sweeping back and forth over 150 m (busier) | 1,142 MB | 434 MB |
+| `walk` on the sweep | 424 MB | 169 MB |
+| `lookAhead` on the sweep | 71 MB | 12 MB |
+
+What was allocating:
+- **Closures in hot functions.**
+  - Sites: walk's obstacle `query` callback, `fits`, `.some(([e]) => …)` and `vehicles.find(v => …)`; lookAhead's `consider` and its two grid queries; separatePeds' `nudge` and per-person query callback; pathObstructed's query; the `.find` in trafficClearForCrosswalk.
+  - Cost: any closure moves the captured locals (`p`, `goalR`, `myRight`, `speed`, …) into a heap context allocated on every call, and every number written to them allocates a HeapNumber.
+  - Fix: plain `cellsNear` loops (the same cells in the same order) and module-level helpers.
+- **Hidden-class splits.**
+  - Peds came in 4 shapes (`turnTo`/`turnNode`, `bench` and `regular` were added late), and new vehicles lacked `edgeD`/`edgeT`.
+  - Cost: wrong-map deopts sent walk back to unoptimized code, where every double operation allocates.
+  - Fix: every field is declared up front, so now one shape each. `jamT` is a real field now, not `(p as any)`.
+- **A module `let` holding doubles**: bandAt's `bLo`/`bHi`, written per walker per step, now a Float64Array.
+- **Per-step array rebuilds.**
+  - `rebuildOcc` sorted each lane with Array.sort, which allocates scratch; it's now an in-place insertion sort with the same total order.
+  - `S.sirens` / `S.contraActors` / `S.lcList` were rebuilt by filter/map every step; they're now reused and compacted in place.
+  - Every ped despawn rebuilt `S.peds` and every sidewalk's `onWalk` list; that's now in-place compaction.
+  - Per-vehicle `[...S.actors, ...S.sirens]` spreads are now indexed loops.
+- **View strings**: `` `act:${name}` `` per acting ped per frame is now cached. Ped views are declared with `pose`/`seat`/`brace` up front.
+
+Still open, about 290–430 MB a minute against 50 MB:
+- `walk` still accounts for about 160 MB a minute in optimized code. The likely cause is doubles loaded unboxed from Ped fields (`p.s`, `p.x`, `p.z`) being boxed again as arguments to non-inlined calls (`sampleAt`, `bandAt`, `cellsNear`, `vehicleInWay`), at about 23 per call.
+- Pass 2 is to change those call signatures to take the agent or a typed scratch, then `step`'s per-step loops, `periodBehaviour`'s closures (`stopHere`, `.find`, `.some`), and pathSamples.
+- Perf should re-measure its route on this head: their numbers and mine come from different routes.
+
+**vs GTA V / VI / RDR2:** churn is invisible when it works. GTA V on PC is known for frame-time spikes during heavy crowd and traffic scenes, and RDR2 does its ambient population on a fixed-pool job system with no per-frame allocation. A browser game's GC pauses are the equivalent spike; this pass moves the sim toward that fixed-pool style without changing any behaviour.

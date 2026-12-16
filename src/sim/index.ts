@@ -24,6 +24,7 @@ import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
 import { Vendors, type VendorView } from './vendors';
+import { Regulars, type RegularView } from './regulars';
 import { Memory, MEM_KINDS, type MemKind } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
@@ -42,6 +43,7 @@ export type { OccSlot, OccTier, OccupantView } from './occupancy';
 import { policePedTick, removePolice, setCopGoal, spawnPolice as spawnCop, type PoliceGoal, type PoliceView } from './police';
 export type { PoliceGoal, PoliceView } from './police';
 export type { WildlifeView } from './wildlife';
+import { ParkLife } from './park';
 import { despawnVehicle, honk, rebuildOcc, spawnVehicles, stepVehicles, vehicleContacts } from './traffic';
 
 export type { ArchetypeDef } from './archetypes';
@@ -60,6 +62,12 @@ export interface PedView {
   carry: string;
   /** cast character id for a scripted agent (spawnPedAt): draw this hero instead of the archetype ('' for everyone else) */
   cast: string;
+  /** a named regular's id (regularViews), '' for the crowd */
+  regular: string;
+  /** seated on a park bench (state 'bench'): pose 'sit', seat height above y (y stays the ground, as interior occupants) */
+  pose?: 'sit'; seat?: number;
+  /** in the Flatiron's corner wind: holding a hat on / clutching a coat shut (while a gust blows; '' or absent otherwise) */
+  brace?: '' | 'hat' | 'coat';
   id: number; archetype: string;
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
 }
@@ -79,6 +87,12 @@ export interface Witness { id: number; distance: number; saw: boolean; heard: bo
 
 /** Fixed internal timestep (s). */
 export const SIM_DT = 1 / 30;
+
+/** Drop dead agents in place (order kept). */
+function compactAlive<T extends { alive: boolean }>(a: T[]) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i].alive) a[n++] = a[i]; a.length = n; }
+/** 'act:<name>' strings, made once per name (a template string per acting ped per frame was garbage) */
+const ACT_STATE = new Map<string, string>();
+function actState(name: string) { let s = ACT_STATE.get(name); if (s === undefined) { s = 'act:' + name; ACT_STATE.set(name, s); } return s; }
 
 export class Simulation {
   readonly vehicles: readonly TrafficVehicleView[] = [];
@@ -140,6 +154,18 @@ export class Simulation {
     // ground heights for agent y (engine-owned terrain; the engine normally loads it first)
     if (!terrainLoaded()) await loadTerrain(this.opts.terrainUrl ?? base + 'terrain.bin').catch(() => undefined);
     this.init(readLaneGraph(buf));
+    // park benches (parks.json [x, z, yaw]): park.ts seats people on them. Optional
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('parks.json') : await fetch(base + 'parks.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      this.setBenches(JSON.parse(new TextDecoder().decode(ab)).benches ?? []);
+    } catch { /* no parks data: empty benches */ }
+    // shop bays (interiors' slice_bays.json: id, x, z, unit, door): windowShop events carry the bay and the unit
+    // behind it. Optional (setShopBays can also feed them)
+    try {
+      const ab = this.opts.fetchBinary ? await this.opts.fetchBinary('interiors/slice_bays.json') : await fetch(base + 'interiors/slice_bays.json').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))));
+      const j = JSON.parse(new TextDecoder().decode(ab)); const bays = Array.isArray(j) ? j : j.bays;
+      if (Array.isArray(bays) && bays.length) this.setShopBays(bays);
+    } catch { /* no bay table */ }
     // hero interiors' street doors (interiors' index): their kerb is kept clear of parked cars. Optional: the sim
     // runs without it (setHeroDoors can also feed them)
     try {
@@ -152,6 +178,17 @@ export class Simulation {
   setHeroDoors(doors: { id?: string; x: number; z: number; yaw: number; width?: number }[]): void { // (id: a hotel's lobby door gets a cab rank)
     this.parked.setHeroDoors(doors); }
 
+  /** Shopfront bays (exteriors / interiors ids, world x, z of the window): each storefront spot takes the nearest bay
+   *  within 4 m, and `windowShop` events then carry `bay` (the Madison Square slice's ground-floor shops). */
+  setShopBays(bays: { id: string; x: number; z: number; unit?: string | null }[]): void {
+    const S = this.core, m = new Map<number, string>(), u = new Map<number, string>();
+    S.net.g.spots.forEach((q, i) => { if (q.kind !== 0) return; let best: typeof bays[number] | null = null, bd = 4; for (const b of bays) { const d = Math.hypot(b.x - q.x, b.z - q.z); if (d < bd) { bd = d; best = b; } } if (best) { m.set(i, best.id); if (best.unit) u.set(i, best.unit); } });
+    S.shopBay = (i) => m.get(i); S.shopUnit = (i) => u.get(i);
+  }
+  /** Park benches ([x, z, yaw] each, parks.json): loaded at load(); call to replace. */
+  setBenches(list: number[][]): void { this.pendingBenches = list; this.park?.setBenches(list); }
+  private pendingBenches: number[][] | null = null;
+  park!: ParkLife;
   /** Initialise from an already-parsed graph (tests, workers). */
   init(g: LaneGraph) {
     const net = (this.net = new Network(g));
@@ -198,12 +235,16 @@ export class Simulation {
     this.subway = new Subway(core);
     this.doors = new Doors(core);
     this.vendors = new Vendors(core, () => this.parking.dow);
+    this.regulars = new Regulars(core, this.vendors);
     this.parked = new ParkedCars(core, this.parking);
     core.parked = this.parked;
     core.onThreat = (x, z, r) => this.vendors.onThreat(x, z, r);
     core.doorArrived = (p, id) => this.doors.arrived(p, id);
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
+    this.park = new ParkLife(core, (id) => this.wild.leash(id));
+    core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
+    if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
       if (l.kind !== LinkKind.Lane || !net.isSignal(l.endJ)) return;
       const o = [0, 0, 0, 0]; sampleAt(l.pts, net.cum[i], net.len[i], o);
@@ -273,6 +314,7 @@ export class Simulation {
     vehicleContacts(S, this.contactCd);
     lap('contacts');
     this.wild.step(h);
+    this.park.step(h); this.park.stepWind(h);
     lap('wildlife');
     this.horses.step(h);
     lap('horses');
@@ -283,6 +325,7 @@ export class Simulation {
     this.doors.step(h);
     lap('doors');
     this.vendors.tickDay(); this.vendors.step(h);
+    this.regulars.step(h);
     lap('vendors');
     this.memory.step(h);
     lap('memory');
@@ -303,11 +346,13 @@ export class Simulation {
     recyclePedsAtEdge(S);
     for (const p of S.peds) if (p.alive && !p.goal && !p.cop2 && !p.castId && p.state !== 'dead' && p.state !== 'external' && !(p.vendor && p.state === 'vendor') && (p.x - S.focus.x) ** 2 + (p.z - S.focus.z) ** 2 > (rP + 20) ** 2) { despawnPed(S, p); S.stats.despawnedP++; }
     // compact
-    if (S.vehicles.some((v) => !v.alive)) S.vehicles = S.vehicles.filter((v) => v.alive);
-    if (S.peds.some((p) => !p.alive)) {
+    // (in place, order kept: a filter() per step made new arrays for the crowd and every sidewalk's list)
+    compactAlive(S.vehicles);
+    let deadP = false; for (let k = 0; k < S.peds.length; k++) if (!S.peds[k].alive) { deadP = true; break; }
+    if (deadP) {
       for (const p of S.peds) if (!p.alive) { S.pedById.delete(p.id); if (p.spot >= 0 && S.spotOwner[p.spot] === p.id) S.spotOwner[p.spot] = -1; }
-      S.peds = S.peds.filter((p) => p.alive);
-      for (const [k, l] of S.onWalk) { const f = l.filter((p) => p.alive && p.edge === k); S.onWalk.set(k, f); }
+      compactAlive(S.peds);
+      for (const [k, l] of S.onWalk) { let n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; if (q.alive && q.edge === k) l[n++] = q; } l.length = n; }
     }
     if (this.contactCd.size > 500) for (const [k, t] of this.contactCd) if (t < S.t) this.contactCd.delete(k);
     cullBehindView(S, h); cullPedsBehindView(S, h); feedEdgeLanes(S, h);
@@ -338,7 +383,7 @@ export class Simulation {
   private clearFar() {
     const S = this.core;
     for (const v of S.vehicles) if (hyp(v.x - S.focus.x, v.z - S.focus.z) > S.ringV[1]) despawnVehicle(S, v);
-    for (const p of S.peds) if (!p.castId && hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
+    for (const p of S.peds) if (!p.castId && !p.regular && hyp(p.x - S.focus.x, p.z - S.focus.z) > S.ringP[1]) despawnPed(S, p);
     S.vehicles = S.vehicles.filter((v) => v.alive);
     S.peds = S.peds.filter((p) => p.alive);
     for (const [k, l] of S.onWalk) S.onWalk.set(k, l.filter((p) => p.alive));
@@ -361,15 +406,17 @@ export class Simulation {
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
     });
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0 });
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
     ps.length = S.peds.length;
     S.peds.forEach((p, i) => {
       const o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       o.yaw = lerpYaw(p.pyaw, p.yaw); o.speed = p.v; o.variant = p.variant;
-      o.state = p.state === 'act' ? `act:${p.actName}` : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
+      if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
+      { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
+      o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
     });
   }
 
@@ -546,6 +593,9 @@ export class Simulation {
   private vendors!: Vendors;
   /** Vendors near the focus: stall/cart props and their state (engine renders the props, characters the people). */
   get vendorViews(): readonly VendorView[] { return this.vendors.views; }
+  /** The slice's named regulars (newsstand, shoeshine, the 23rd St patrolman): who, where, and what they're doing. */
+  get regularViews(): readonly RegularView[] { return this.regulars.views; }
+  regulars!: Regulars;
   /** Gameplay: the vendor was robbed etc. (`flee` | `cower`, optionally away from x,z). */
   vendorCommand(vendorId: string, cmd: { type: 'flee' | 'cower'; x?: number; z?: number }): boolean { return this.vendors.command(vendorId, cmd); }
   /** Gameplay notices: `cartOverturned` (right it, close 2 h), `vendorSale` (serve + make change), `monteFolded` (crew walks off). */

@@ -45,7 +45,12 @@ export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 
 
 const ID_BASE = 0x40000000; // (street peds count up from 1: no clash)
 /** roles with no staff_/public_/resident_ prefix that are still generic people (older interiors roles) */
-const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner']);
+const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner',
+  // the Madison Square slice (interiors' madison.ts): the Toy Center lobby's guard and its passing buyers / commuters,
+  // the cigar store's browsers at the magazine rack
+  'guard', 'commuter', 'browser', 'buyer', 'visitor']);
+/** generic roles that are the public (filled by the hour), not staff (always there on shift) */
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -95,7 +100,7 @@ export function residentSlot(slots: readonly OccSlot[], role: string, minute: nu
   }
   return best;
 }
-const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(role) || (GENERIC.has(role) && !/customer|patron|diner/.test(role));
+const isStaff = (role: string) => /^staff_/.test(role) || GENERIC_RESIDENT.test(role) || (GENERIC.has(role) && !GENERIC_PUBLIC.test(role));
 
 /**
  * How full a public role is at this hour (0..1). weekday: 0 = Sunday ... 5 = Friday (payday). The shapes:
@@ -116,6 +121,11 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'public_detainee': return night ? 0.55 : 0.3;
     case 'public_guest_lobby': return h >= 7 && h < 23 ? 0.4 : 0.1;
     case 'public_bar': return h >= 20 || h < 1 ? 0.7 : h >= 17 || h < 2 ? 0.55 : h >= 11 ? 0.25 : 0.05;
+    // the Madison slice's small rooms (oversight): 0-2 at the telegraph counter (3 slots), 1-2 at the cigar store's rack,
+    // 0-3 buyers through the Toy Center lobby (4 slots), busiest at lunch
+    case 'customer': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.2;
+    case 'browser': return h >= 11.5 && h < 14 || h >= 16.5 && h < 19 ? 0.75 : 0.55;
+    case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }

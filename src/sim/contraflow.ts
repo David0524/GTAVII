@@ -133,6 +133,16 @@ export function stepContraflow(S: SimCore, v: Vehicle, dt: number) {
     const rx = w.x - v.x, rz = w.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
     if (ahead > 0 && side < (w.wid + v.wid) / 2 + latTol) { const cl = Math.max(0, -(-Math.sin(w.yaw) * fx - Math.cos(w.yaw) * fz) * w.v); gap = Math.min(gap, ahead - (w.len + v.len) / 2 - cl * 1.2); } // (oncoming: its closing speed eats the gap)
   });
+  // the path itself, 2-10 m on (it curves back toward the exit lane: a truck pulled in at the kerb beside a bend isn't
+  // straight ahead of the bonnet, but the bend runs into it)
+  if (s >= 0) for (let a = 2; a <= 10; a += 2) {
+    const pp = [0, 0, 0, 0]; poseAt(s + a, pp);
+    S.vGrid.query(pp[0], pp[1], 6, (i) => {
+      const w = S.vehicles[i]; if (!w || w === v || !w.alive) return;
+      const rx = w.x - pp[0], rz = w.z - pp[1], al = Math.abs(rx * pp[2] + rz * pp[3]), sd = Math.abs(rx * pp[3] - rz * pp[2]);
+      if (al < (w.len + v.len) / 2 && sd < (w.wid + v.wid) / 2 + 0.2) gap = Math.min(gap, a - v.len / 2 - 0.5);
+    });
+  }
   S.pGrid.query(v.x + fx * 8, v.z + fz * 8, 10, (i) => {
     const p = S.peds[i]; if (!p || !p.onRoad) return;
     const rx = p.x - v.x, rz = p.z - v.z, ahead = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
