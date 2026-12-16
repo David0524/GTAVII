@@ -427,3 +427,14 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   2×2 cluster atlases, then graded; bark graded and resized. Everything is encoded to KTX2 under `public/vegetation/tex/`.
   The masters are rebuilt by `tools/vegetation/masters.py`.
 - **Fallback:** the sources are already logged in CREDITS.md.
+
+## From vegetation: 3. Park furniture from exteriors' kit (oversight queue item 4)
+- **What:** park benches, lamps and hoop fences from exteriors' kit (`src/world/exteriors/props.ts`, exteriors 3065bcb2),
+  placed by vegetation from parks.json (benches, lamps, rails). Please:
+  (a) In `Parks.load`, skip `buildBenches`, `buildLamps` and `buildRails` when `this.trees?.dressesPark` is true (TreeField
+      sets it once the kit loaded). Parks keeps them as the fallback.
+  (b) Add the 157 park lamps to the lamp field / LampSpots registry at y ≈ 3.4 (incandescent, warm), so the dusk pools
+      exist. If you prefer, TreeField can hand the list over: `trees.parkLamps: {x, y, z}[]`.
+- **Why:** oversight wants period benches, acorn lamps and hoop fences in the park, and exteriors owns the kit.
+  Lamp light is engine-owned.
+- **Fallback:** today's Parks furniture stays.
