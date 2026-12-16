@@ -37,3 +37,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Pin oak bark | ambientCG "Bark004" | ambientCG | CC0 |
 | Worn lawn under park trees | ambientCG "Ground003" | ambientCG | CC0 |
 | Tree-pit dirt | ambientCG "Ground102" | ambientCG | CC0 |
+| Park lawn | ambientCG "Grass006" | ambientCG | CC0 |
+| Grass tufts (blades) | ambientCG "Foliage008" | ambientCG | CC0 |

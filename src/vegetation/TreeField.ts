@@ -16,6 +16,7 @@ import { TreeKit, vegUniforms, type LodName } from './TreeKit';
 import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
 import { TreeGround } from './Ground';
+import { Lawns } from './Lawn';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
 
@@ -44,6 +45,9 @@ export class TreeField {
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
   ground: TreeGround | null = null;
+  lawns: Lawns | null = null;
+  /** true once trees, impostors, ground and lawns are all built (capture tools wait on it) */
+  complete = false;
 
   constructor(readonly quality: { name: QualityName }, private trees: number[][], opts?: { time?: TslNode; wind?: TslNode }) {
     this.root.name = 'vegetation'; this.root.userData.field = this; // capture tools read stats through the scene
@@ -155,14 +159,21 @@ export class TreeField {
       await Promise.all([lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/ground_dirt_albedo')])
         .then(([wear, dirt]) => { this.ground = new TreeGround(this.trees); this.ground.build({ wear, dirt }); this.root.add(this.ground.root); })
         .catch((e) => console.warn('[vegetation] ground textures', e));
+      // lawns: textured, mottled turf on every tier (one draw), grass tufts near the camera on High/Ultra
+      const lawns = new Lawns(this.quality.name);
+      await lawns.load(import.meta.env.BASE_URL)
+        .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo')]))
+        .then(([lawn, wear, tuft]) => { lawns.build({ lawn, wear, tuft }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
+        .catch((e) => console.warn('[vegetation] lawns', e));
     }
     heap('4-ground');
-    this.t = 0;
+    this.t = 0; this.complete = true;
   }
 
   update(dt: number, cam: THREE.Vector3) {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
+    this.lawns?.update(cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -211,7 +222,8 @@ export class TreeField {
     }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
-    draws += this.ground?.draws ?? 0;
+    draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0);
+    if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }
 }

@@ -88,5 +88,15 @@
   "src": "tools/vegetation/masters/ground_dirt_albedo.png",
   "out": "public/vegetation/tex/ground_dirt_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/tuft_albedo.png",
+  "out": "public/vegetation/tex/tuft_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/lawn_albedo.png",
+  "out": "public/vegetation/tex/lawn_albedo",
+  "kind": "color"
  }
 ]

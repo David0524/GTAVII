@@ -33,7 +33,7 @@ try {
       await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300000, polling: 1000 });
       await page.evaluate(() => (window as any).__T74.whenIdle());
       // trees: wait until the vegetation field has built its buckets (or give up: blob fallback)
-      await page.waitForFunction(() => { let f: any = null; (window as any).__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; }); return !f || f.stats.draws > 0; }, null, { timeout: 120000, polling: 1000 }).catch(() => undefined);
+      await page.waitForFunction(() => { let f: any = null; (window as any).__T74.scene.traverse((o: any) => { if (o.userData?.field) f = o.userData.field; }); return !f || f.complete; }, null, { timeout: 120000, polling: 1000 }).catch(() => undefined);
       await page.evaluate(() => (window as any).__T74.frames.reset());
     } else await page.waitForFunction(() => (window as any).__veg?.ready, null, { timeout: 300000, polling: 500 });
     await page.waitForTimeout(wait);
