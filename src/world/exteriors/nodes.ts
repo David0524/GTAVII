@@ -22,7 +22,7 @@ type N = any;
 export interface ExtMaps { albedo: N; normal: N; orm: N }
 export interface ExtCtx { lampE: N; lightsOn: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
-export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx) {
+export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
   const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, cameraPosition, normalWorld } = T;
   const vc: N = vertexColor();
@@ -45,39 +45,19 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   }
 
   if (def.kind === 'clear') {
-    // clear shop glass over a real interior (interiors' unit): transparent, Fresnel-weighted sky/street sheen, light grime
-    const cm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false });
+    // clear shop glass over an interiors unit. Units only stream within ~30 m of the player (out at 48 m), so far away
+    // there is nothing behind this glass: beyond ~45 m it becomes the interior-mapped shop room (opaque), and fades to
+    // clear with a Fresnel sheen as the camera comes inside ~32 m where the real room is live.
+    const room: any = buildExtMaterial(THREE, { ...def, kind: 'shop', color: [0, 0, 0], roughness: 0.06, litEmissive: [1.0, 0.8, 0.55], room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } }, null, ctx);
+    room.transparent = true; room.depthWrite = false;
+    const dist: N = positionWorld.sub(cameraPosition).length();
+    const far: N = smoothstep(32, 45, dist);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
-    cm.colorNode = vec3(...(def.color ?? [0.02, 0.022, 0.024])); cm.roughnessNode = float(def.roughness ?? 0.04); cm.metalnessNode = float(0);
-    cm.emissiveNode = sky.mul(F);
-    cm.opacityNode = clamp(F.mul(0.85).add(0.1), 0, 1);
-    return cm;
-  }
-  if (def.kind === 'spikes') {
-    // anti-pigeon spikes: a comb of fine wires cut from a card (alpha test), thinning toward the tips
-    const sp = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
-    const u: N = uv().x, v: N = clamp(uv().y, 0, 1);
-    const wire: N = smoothstep(0.5, 0.42, abs(fract(u.mul(16)).sub(0.5)).mul(float(1).add(v.mul(1.5)).mul(4)));
-    sp.colorNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])); sp.roughnessNode = float(def.roughness ?? 0.35); sp.metalnessNode = float(def.metalness ?? 0.8);
-    sp.opacityNode = wire; sp.emissiveNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])).mul(ctx.lampE);
-    return sp;
-  }
-  if (def.kind === 'walkgrime') {
-    // sidewalk film: 5 ft flag joints, gum spots, blotchy stains, kerb wear, all from metre uvs (u along, v out from kerb)
-    const w = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-    w.polygonOffset = true; w.polygonOffsetFactor = -3; w.polygonOffsetUnits = -3;
-    const u: N = uv().x, v: N = uv().y;
-    const jU: N = smoothstep(0.02, 0, abs(fract(u.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
-    const jV: N = smoothstep(0.02, 0, abs(fract(v.div(1.524)).sub(0.5).abs().sub(0.5))).mul(0.55);
-    const cell: N = floor(u.mul(6)).add(floor(v.mul(6)).mul(57.3));
-    const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
-    const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
-    const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
-    w.colorNode = vec3(...(def.color ?? [0.03, 0.028, 0.026]));
-    w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
-    return w;
+    room.emissiveNode = mix(sky.mul(F), room.emissiveNode, far);
+    room.opacityNode = mix(clamp(F.mul(0.85).add(0.1), 0, 1), float(1), far);
+    return room;
   }
   if (def.kind === 'roadgrime') {
     const g = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
