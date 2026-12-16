@@ -448,6 +448,18 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const gTop = floorsTop, gGround = spec.floors[0].h;
   k.heightGrime = (y) => (y > gTop - 8 ? 0.5 + 0.5 * Math.min(1, (gTop - y) / 8) : 1) * (y < gGround + 2 ? 0.58 + 0.42 * Math.max(0, y / (gGround + 2)) : 1);
   const lod0 = LOD;
+  // runs of consecutive 'corner' faces (a rounded corner or the prow): each face's arc offset and its run's length, so a
+  // window column can be cut across the middle of a long nose (the Flatiron prow has a window on every storey)
+  const runOf = new Map<FaceSpec, { off: number; len: number }>();
+  {
+    const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+    for (let i = 0; i < n; i++) {
+      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
+      const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
+      const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
+      for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }
+    }
+  }
   for (const face of spec.faces) {
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
@@ -470,7 +482,22 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
           k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 0); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('glass', 0, L, 0.55, f.h - 1.0, -0.36); // shades drawn (window glass, blind from the sill): a lit room traced per short segment glowed as a stretched checker (5b), an unlit one as a saturated sky-blue column (prow_plaza fa3a783d+) k.rgb = null; k.uvMap = null;
-        } else { k.grime = 0.85; k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h); }
+        } else {
+          // the nose of a long rounded run (the prow) carries a window on every storey, cut across the run's middle
+          const R = runOf.get(face), ww = Math.min(1.1, (f.w ?? 0.9) * 1.1), wy0 = yy + (f.sill ?? 0.8), wy1 = yy + Math.min(f.h - 0.35, f.head ?? 2.9);
+          const c = R && R.len > 1.4 ? R.len / 2 - R.off : NaN, s0 = Math.max(0, c - ww / 2), s1 = Math.min(L, c + ww / 2);
+          k.grime = 0.85;
+          if (!(s1 - s0 > 0.02)) k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h);
+          else {
+            const m = f.mat ?? 'brick', dIn = -0.14;
+            k.wall(m, 0, L, yy, wy0); k.wall(m, 0, L, wy1, yy + f.h); k.wall(m, 0, s0, wy0, wy1); k.wall(m, s1, L, wy0, wy1);
+            k.grime = 0.6; k.poly(f.trim ?? m, [[s0, wy0, 0], [s1, wy0, 0], [s1, wy0, dIn], [s0, wy0, dIn]], [0, 1, 0]); // sill bed
+            k.grime = 0.4; k.poly(f.trim ?? m, [[s0, wy1, dIn], [s1, wy1, dIn], [s1, wy1, 0], [s0, wy1, 0]], [0, -1, 0]); // head soffit
+            const fi = spec.floors.indexOf(f), seed = fract(fi * 0.618 + 0.31), lit = fract(fi * 0.377 + 0.2) < 0.2;
+            k.rgb = glassRGB(lit, seed, ww / 2, fract(seed * 7.7) < 0.5 ? (wy1 - wy0) * 0.6 : 99); k.uvMap = (s2, y) => [s2 - c, y - wy0];
+            k.wall('glass', s0, s1, wy0, wy1, dIn); k.rgb = null; k.uvMap = null;
+          }
+        }
         if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
         yy += f.h;
       }
