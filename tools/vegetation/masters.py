@@ -30,13 +30,13 @@ os.makedirs(OUT, exist_ok=True)
 SPECIES = {
     # London plane: big palmate leaves, few per cluster, alternate on stout twigs (LeafSet010 is maple-like: the
     # plane's leaf is the same palmate 3-5 lobed form)
-    'plane': ('LeafSet010', 'Bark009', 'alternate', (6, 8), 0.47, (0.62, 0.72, 0.5), (1.0, 1.0, 0.96)),
+    'plane': ('LeafSet010', 'Bark009', 'alternate', (6, 8), 0.47, (0.62, 0.72, 0.5), (0.42, 0.42, 0.36)),  # Bark009 is a pale scan: NYC planes read grey-buff with cream patches
     # American elm: small doubly serrate oval leaves, many per twig, two-ranked (distichous)
     'elm': ('LeafSet014', 'Bark001', 'distichous', (11, 15), 0.3, (0.55, 0.66, 0.45), (0.9, 0.88, 0.85)),
     # honey locust: pinnately compound leaves (LeafSet002 sprigs read as the locust's leaflet rows)
     'locust': ('LeafSet002', 'Bark006', 'pinnate', (6, 9), 0.5, (0.78, 0.86, 0.6), (0.7, 0.68, 0.66)),
     # pin oak: lobed oak leaves, alternate, clustered at twig ends (LeafSet016 lobes are rounder than a pin oak's)
-    'pinoak': ('LeafSet016', 'Bark004', 'terminal', (7, 10), 0.34, (0.5, 0.62, 0.42), (0.85, 0.85, 0.85)),
+    'pinoak': ('LeafSet016', 'Bark004', 'terminal', (7, 10), 0.34, (0.5, 0.62, 0.42), (0.6, 0.6, 0.6)),
 }
 
 

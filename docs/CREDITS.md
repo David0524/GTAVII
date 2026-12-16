@@ -35,3 +35,5 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Elm bark | ambientCG "Bark001" | ambientCG | CC0 |
 | Honey locust bark | ambientCG "Bark006" | ambientCG | CC0 |
 | Pin oak bark | ambientCG "Bark004" | ambientCG | CC0 |
+| Worn lawn under park trees | ambientCG "Ground003" | ambientCG | CC0 |
+| Tree-pit dirt | ambientCG "Ground102" | ambientCG | CC0 |

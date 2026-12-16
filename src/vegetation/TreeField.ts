@@ -15,6 +15,7 @@ import { SPECIES, speciesByKind } from './gen/species';
 import { TreeKit, vegUniforms, type LodName } from './TreeKit';
 import { loadTexture } from '../render/Textures';
 import { Impostors } from './Impostors';
+import { TreeGround } from './Ground';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
 
@@ -23,7 +24,7 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
   ultra: { lod0: 80, lod1: 200, far: 1600, shadowLod1: true },
   high: { lod0: 45, lod1: 120, far: 1400, shadowLod1: true },
   medium: { lod0: 30, lod1: 80, far: 900, shadowLod1: false },
-  low: { lod0: 0, lod1: 55, far: 700, shadowLod1: false },
+  low: { lod0: 0, lod1: 40, far: 700, shadowLod1: false },
 };
 
 interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number }
@@ -42,6 +43,7 @@ export class TreeField {
   private lod: (typeof TREE_LOD)[QualityName];
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
+  ground: TreeGround | null = null;
 
   constructor(readonly quality: { name: QualityName }, private trees: number[][], opts?: { time?: TslNode; wind?: TslNode }) {
     this.root.name = 'vegetation'; this.root.userData.field = this; // capture tools read stats through the scene
@@ -110,6 +112,13 @@ export class TreeField {
     this.impostors = new Impostors(this.kit, this.quality.name, this.inst.length);
     this.impostors.bake(renderer, impVariants);
     this.root.add(this.impostors.mesh);
+    // ground under the trees (wear, pits); textures are small and optional: trees stand without them
+    if (new URLSearchParams(location.search).get('vegground') !== '0') {
+      const lt = (p: string) => loadTexture(renderer, p, { quality: this.quality.name });
+      await Promise.all([lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/ground_dirt_albedo')])
+        .then(([wear, dirt]) => { this.ground = new TreeGround(this.trees); this.ground.build({ wear, dirt }); this.root.add(this.ground.root); })
+        .catch((e) => console.warn('[vegetation] ground textures', e));
+    }
     this.t = 0;
   }
 
@@ -164,6 +173,7 @@ export class TreeField {
     }
     const ni = this.impostors?.count ?? 0;
     if (ni) { draws += 1; tris += ni * 2; per.impostor = ni; }
+    draws += this.ground?.draws ?? 0;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }
 }

@@ -78,5 +78,15 @@
   "src": "tools/vegetation/masters/bark_pinoak_normal.png",
   "out": "public/vegetation/tex/bark_pinoak_normal",
   "kind": "normal"
+ },
+ {
+  "src": "tools/vegetation/masters/ground_wear_albedo.png",
+  "out": "public/vegetation/tex/ground_wear_albedo",
+  "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/ground_dirt_albedo.png",
+  "out": "public/vegetation/tex/ground_dirt_albedo",
+  "kind": "color"
  }
 ]
