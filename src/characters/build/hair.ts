@@ -19,6 +19,7 @@ type V3 = [number, number, number];
 const OLD_CROP = typeof location !== 'undefined' && location.search.includes('oldcrop');
 const OLD_MOUSTACHE = typeof location !== 'undefined' && location.search.includes('oldmoustache');
 /** ?mousshell: the moustache as shells (before the cards; oversight on board 139: "a smudge is worse than none") */
+const MOUS_ON = typeof location !== 'undefined' && /[?&]mous(&|=|$)/.test(location.search);
 const MOUS_SHELL = typeof location !== 'undefined' && location.search.includes('mousshell');
 const OLD_AFRO_EDGE = typeof location !== 'undefined' && location.search.includes('oldafroedge');
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -372,11 +373,14 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     // a moustache (alone or with sideburns) is strand cards in the scalp hair's colour and card texture, combed down and
     // out over the lip with soft card alpha: as shells it read as a dark smudge on the lip (oversight, seed 15)
     const mousCards = lod <= 1 && !OLD_MOUSTACHE && !MOUS_SHELL && (fh === 'moustache' || fh === 'moustacheSideburns');
+    // generated moustaches are OFF until they read as hair (oversight on board 140: "a smudge is worse than none"): no
+    // moustache shells or cards; sideburns stay. ?mous: the cards (dev), ?mousshell / ?oldmoustache: the shells
+    const mousOff = (fh === 'moustache' || fh === 'moustacheSideburns') && !MOUS_ON && !MOUS_SHELL && !OLD_MOUSTACHE;
     const want = (m: number[]) => {
       const beard = fh === 'beard' ? m[2] : fh === 'goatee' ? m[2] * (1 - sm(0.025 * s, 0.035 * s, Math.abs(0))) : 0;
       const mous = fh === 'moustache' || fh === 'moustacheSideburns' || fh === 'horseshoe' || fh === 'beard' || fh === 'goatee' ? m[4] : 0;
       const side = fh === 'sideburns' || fh === 'moustacheSideburns' || fh === 'beard' ? m[5] : 0;
-      return { beard: Math.max(beard, mousCards ? 0 : mous, side), brow: m[1], mous };
+      return { beard: Math.max(beard, mousCards || mousOff ? 0 : mous, side), brow: m[1], mous };
     };
     const masks = [0, 0, 0, 0, 0, 0, 0];
     const cache = new Map<number, { beard: number; brow: number; mous: number }>();
@@ -387,7 +391,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const T = Uint32Array.from(headTris);
     const Nb = F.normals.get('body')!;
     const groups: { field: Field; th: number; layers: number; density: number; freq: number; color: [number, number, number]; sub: number }[] = [];
-    if (fh !== 'none' && fh !== 'stubble' && !(mousCards && fh === 'moustache')) groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0055, layers: lod === 0 ? 4 : fh === 'beard' ? 2 : 3, density: fh === 'beard' ? 1 : OLD_MOUSTACHE ? 0.92 : 0.8, freq: fh === 'beard' ? 900 : OLD_MOUSTACHE ? 1300 : 2400, color: lin(app.facialHairColor), sub: 1 }); // (a moustache: three sparser layers, the skin showing between strands; at 0.92 it read as a black blob, board 133)
+    if (fh !== 'none' && fh !== 'stubble' && !((mousCards || mousOff) && fh === 'moustache')) groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0055, layers: lod === 0 ? 4 : fh === 'beard' ? 2 : 3, density: fh === 'beard' ? 1 : OLD_MOUSTACHE ? 0.92 : 0.8, freq: fh === 'beard' ? 900 : OLD_MOUSTACHE ? 1300 : 2400, color: lin(app.facialHairColor), sub: 1 }); // (a moustache: three sparser layers, the skin showing between strands; at 0.92 it read as a black blob, board 133)
     if (false) groups.push({ field: (k) => mOf(k).brow - 0.45, th: 0.0018, layers: lod === 0 ? 3 : 2, density: 0.9, freq: 1400, color: lin(app.facialHairColor).map((c) => c * 0.85) as [number, number, number], sub: 2 });
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
@@ -418,7 +422,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
       }
     }
-    if (mousCards) {
+    if (mousCards && !mousOff) {
       // roots scattered by area over the moustache mask (its weight thins them toward the edges)
       const rng = new Rng((app.seed ^ 0x6d6f7573) >>> 0);
       // light (grey, white, blond) hair: 0.55x the width at 1.8x the count, so the cards read as fine strands; at full width
