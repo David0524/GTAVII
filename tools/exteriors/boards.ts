@@ -64,4 +64,17 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [35.2, 1.65, -37.6], to: [41.5, 0.9, -43.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
+  /** Board 5b: eye height ~6 m from the FDNY alarm pedestal and ~8 m from the payphone at 22nd St & Broadway (the
+   *  slice's closest pair; furniture.json puts no meter near either). */
+  street_kit_close: {
+    title: 'Board 5b: alarm box and payphone at 22nd St & Broadway, eye height ~6 m. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [30.5, 1.65, 52.8], to: [27.7, 1.2, 47.3], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
+  /** Board 5c: the parking-meter row on W 23rd St west of Fifth, from 4.5 m along the kerb. */
+  street_meters: {
+    title: 'Board 5c: parking meters on W 23rd St, eye height ~4.5 m. LOW | HIGH | ULTRA',
+    building: 'wu186', from: [-40.5, 1.65, -37.6], to: [-56, 0.95, -40.9], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'],
+  },
 };
