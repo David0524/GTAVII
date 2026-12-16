@@ -358,6 +358,21 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
+    }
+    // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
+    if (!gated && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
+      const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
+      for (let c = 0; c < cards; c++) {
+        const e = (i * 5 + c * 7 + Math.round(L * 7)) % 16, cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
+        let c0 = c === 0 ? a + 0.12 + ((i * 13) % 5) * 0.08 : b - 0.12 - cw;
+        if (door && c0 + cw > door.s - door.w / 2 - 0.1 && c0 < door.s + door.w / 2 + 0.1) c0 = c0 < door.s ? Math.max(a + 0.05, door.s - door.w / 2 - 0.15 - cw) : Math.min(b - 0.05 - cw, door.s + door.w / 2 + 0.15);
+        if (c0 < a + 0.03 || c0 + cw > b - 0.03) continue;
+        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(e % 4) / 4 + ((s2 - c0) / cw) * 0.25, 1 - (Math.floor(e / 4) + 1) / 4 + ((y - cy0) / cw) * 0.25];
+        k.wall('winsigns', c0, c0 + cw, cy0, cy0 + cw, glassD + 0.006); k.rgb = null; k.uvMap = null;
+      }
+    }
+    if (gated) {
+      // (gate drawn above)
     } else if (i % 3 === 2) {
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const e = (i + Math.round(L * 3)) % 8, nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
@@ -383,6 +398,17 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
         k.wall('lettering', l2, l2 + lw2, ly2, ly2 + lh2, out + 0.004); k.rgb = null; k.uvMap = null; }
       k.grime = 0.7; k.bar('iron', [a + 0.05, ya - 0.6, 0.05], [a + 0.05, ya - drop, out - 0.05], 0.025); k.bar('iron', [b - 0.05, ya - 0.6, 0.05], [b - 0.05, ya - drop, out - 0.05], 0.025);
     }
+  }
+  // a brass Siamese standpipe connection on the first pier (FDNY: two hose inlets on a Y body, chained caps), LOD0/1
+  if (LOD < 2 && edges.length > 1) {
+    const sx = edges[0] + 0.55, B: [number, number, number] = [0.5, 0.38, 0.16];
+    k.col = B; k.grime = 0.7;
+    k.lathe('paint', [sx, 0.35, 0.12], [0, 0, 1], [[0.07, 0], [0.07, 0.06], [0.09, 0.08], [0.09, 0.12]], 10, [false, false]); // wall flange and body
+    for (const dx of [-1, 1]) {
+      const dir: [number, number, number] = [dx * 0.5, 0.25, 0.83]; const l = Math.hypot(...dir), u: [number, number, number] = [dir[0] / l, dir[1] / l, dir[2] / l];
+      k.lathe('paint', [sx, 0.38, 0.22], u, [[0.05, 0], [0.05, 0.14], [0.065, 0.15], [0.065, 0.2], [0.03, 0.21]], 10, [false, true]);
+    }
+    k.col = null; k.grime = 1;
   }
   // sign fascia band across the whole front (painted sheet metal over the old lintel), a drip cap on top
   k.grime = 0.75; k.box('shopfront', edges[0] - pier / 2, edges[edges.length - 1] + pier / 2, h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6);

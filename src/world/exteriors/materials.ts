@@ -61,6 +61,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   neon: { set: null, tile: 1, png: 'textures/exteriors/signs/neon.png', kind: 'neon' }, // window neon: tube mask in alpha, colour in the vertex colour
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
+  winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
   propsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/propsigns.png', roughness: 0.45 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };

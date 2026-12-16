@@ -12,6 +12,7 @@
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
 import { Kit, frame } from './kit';
+import { SLICE_CLUTTER } from './curbClutter';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
 const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
@@ -344,6 +345,36 @@ export function stairClearance(x: number, z: number): number {
   return best;
 }
 
+/** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
+export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 14, G: [number, number, number] = [0.42, 0.43, 0.41];
+  k.col = G; k.grime = 0.7;
+  const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
+  if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);
+  prof.push([0.27, 0.74], [0.275, 0.76]);
+  k.lathe('paint', [0, 0, 0], UP, prof, seg, [true, false]);
+  const lidOff = seed % 4 === 1;
+  if (lidOff) { k.lathe('paint', [0.38, 0, 0.1], [0.8, 0.6, 0], [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [true, true]); }
+  else k.lathe('paint', [0, 0.76, 0], UP, lod === 2 ? [[0.29, 0], [0.04, 0.1]] : [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [lod < 2, true]);
+  if (lod === 0) { for (const sx of [-1, 1]) k.bar('paint', [sx * 0.27, 0.62, -0.05], [sx * 0.27, 0.62, 0.05], 0.02); k.bar('paint', [-0.04, lidOff ? 0 : 0.88, 0], [0.04, lidOff ? 0 : 0.88, 0], 0.02); }
+  if (lidOff && lod < 2) { k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.lathe('paint', [0, 0.7, 0], UP, [[0.25, 0], [0.18, 0.12], [0.02, 0.16]], seg, [false, false]); } // a bag bulging out
+  k.col = null; k.grime = 1;
+}
+
+/** Black plastic garbage bags heaped at the curb (2–4, lumpy, knotted tops). */
+export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 8 : 10;
+  k.col = [0.025, 0.025, 0.028]; k.grime = 1;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
+    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.25 : 0;
+    const prof: [number, number][] = lod === 2 ? [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]] : [[0.0, 0], [r * 0.8, 0.03], [r, h * 0.3], [r * 0.92, h * 0.65], [r * 0.45, h * 0.88], [0.06, h], [0.09, h + 0.06], [0.0, h + 0.1]];
+    const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
+    k.lathe('paint', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
+  }
+  k.col = null;
+}
+
 /** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
  *  two on the back, 1.8 m long. Local: the sitter faces +z. */
 export function bench(k: Kit, lod: 0 | 1 | 2) {
@@ -412,12 +443,12 @@ export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new
   return k;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
   const k = new Kit(); let n = 0;
-  for (const [type, x, z, yaw] of items) {
+  for (const [type, x, z, yaw] of [...items, ...SLICE_CLUTTER]) {
     const b = PROP_BUILDERS[type]; if (!b) continue;
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)
