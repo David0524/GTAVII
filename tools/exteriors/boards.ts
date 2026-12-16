@@ -84,4 +84,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'f200', from: [-47.5, 1.65, -40.2], to: [-62, 3.2, -46.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
+  /** Repro (interiors' report): inside 186 Fifth's telegraph office looking out of the 23rd St side window at 22:00
+   *  (yaw 90°, pitch −4°). Low shows a flat grey wash where High is clear. Not a milestone board. */
+  wu_inside_test: {
+    title: 'Repro: 186 Fifth telegraph office, looking out at 23rd St, 22:00. LOW | HIGH | ULTRA',
+    building: 'wu186', from: [-34, 1.6, -12.5], to: [-44, 0.9, -12.5], times: ['22:00'],
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
+  },
 };
