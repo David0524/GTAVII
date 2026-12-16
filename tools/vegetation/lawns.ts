@@ -43,7 +43,7 @@ const inside = (p: Poly, x: number, z: number) => {
 };
 const parts: Buffer[] = [], wparts: Buffer[] = []; let n = 0, cells = 0, wcells = 0;
 for (const p of parks) {
-  if ((p.maxX - p.minX) * (p.maxZ - p.minZ) < 150) continue;
+  if ((p.maxX - p.minX) * (p.maxZ - p.minZ) < 6) continue; // small beds too (e.g. beside the 23rd St subway wells)
   const minX = Math.floor(p.minX), minZ = Math.floor(p.minZ), w = Math.ceil(p.maxX) - minX, h = Math.ceil(p.maxZ) - minZ;
   const near = cuts.filter((q) => q.maxX >= p.minX && q.minX <= p.maxX && q.maxZ >= p.minZ && q.minZ <= p.maxZ);
   const mask = new Uint8Array(w * h), walk = new Uint8Array(w * h);
