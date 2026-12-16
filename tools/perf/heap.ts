@@ -180,3 +180,22 @@ out.push(...[...groups].sort((a, b) => b[1].s - a[1].s).slice(0, 18).map(([k, r]
 fs.writeFileSync(path.join(path.dirname(file), 'heap.md'), out.join('\n') + '\n');
 fs.writeFileSync(path.join(path.dirname(file), 'heap.json'), JSON.stringify({ totalMB: +MB(total), arrayBuffersMB: +MB(totalAb), unattributedMB: +MB(un.s), streams: Object.fromEntries(streams), owners: rows }, null, 1));
 console.log(out.slice(0, 40).join('\n'));
+
+// --path=<substring>: shortest strong-edge paths from the GC roots to Object3Ds whose name contains <substring>
+// (which object keeps them alive: read the first non-scene hop)
+const PATHQ = process.argv.find((a) => a.startsWith('--path='))?.slice(7);
+if (PATHQ) {
+  const prev = new Int32Array(N).fill(-1), prevE = new Int32Array(N).fill(-1); prev[0] = 0;
+  const q = new Int32Array(N); let qh = 0, qt = 0; q[qt++] = 0;
+  while (qh < qt) { const i = q[qh++]; for (let e = first[i]; e < first[i + 1]; e += EF) { if (weak(e)) continue; const t = to(e); if (prev[t] !== -1) continue; prev[t] = i; prevE[t] = e; q[qt++] = t; } }
+  const hits: number[] = []; for (let i = 0; i < N; i++) if (isObj(i) && OBJ3D.test(name(i)) && objName(i).includes(PATHQ) && prev[i] !== -1) hits.push(i);
+  const seen = new Set<string>(); const lines: string[] = [`## Retainer paths to Object3D named *${PATHQ}* (${hits.length} live)`, ''];
+  for (const h of hits) {
+    const hop: string[] = []; for (let i = h; i !== 0 && hop.length < 40; i = prev[i]) { const nm = objName(i); hop.push(`${type(i) === 'object' ? name(i) : type(i)}${nm ? `"${nm}"` : ''} .${ename(prevE[i]) || '[]'}`); }
+    const key = hop.slice(1).map((s) => s.replace(/"[^"]*"/g, '')).join(' <- ');
+    if (seen.has(key)) continue; seen.add(key);
+    lines.push('- ' + hop.join(' <- '));
+    if (seen.size >= 6) break;
+  }
+  console.log(lines.join('\n'));
+}
