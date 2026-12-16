@@ -1143,7 +1143,7 @@ let sigWarned = false;
 /** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
 export function shareKey(q: Quality, o: SetOptions) {
   const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
-  return [q, o.metallic, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, sh?.seams?.length ?? 0, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
+  return [q, o.metallic, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, !!sh?.seams?.length, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
     o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.seat !== undefined].join('|');
 }
 const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');

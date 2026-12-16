@@ -30,7 +30,8 @@ import { VendorProps } from './props/VendorProps';
 import { StreetProps } from './props/streetProps';
 import { moddedVariant } from './mods';
 import { createStaticCar, type StaticCarOptions } from './staticCar';
-import { pinVehicleBuilds, preloadCompressedTextures } from './gen/materials';
+import { pinVehicleBuilds, preloadCompressedTextures, sharesMaterials } from './gen/materials';
+import { TRUCK_CAB } from './gen/body';
 import { resolve } from './registry';
 import type { TrafficInstance, VehicleClass } from '../shared/traffic';
 import { loadDecalFonts } from './gen/decals';
@@ -156,11 +157,47 @@ function otherPaint(m: (typeof MODELS)[number], k0: number) {
 }
 /**
  * What tells material structures apart within a class (gen/materials shareKey: a cargo box, a second paint, an own
- * roof colour): the warm-up builds one car per signature and paint, so every shared set exists before play
- * (all 10 structures on the roster; by class alone it missed the flatbeds').
+ * roof colour): the non-share tiers' warm-up builds one non-passenger car per signature and paint (by class alone it
+ * missed the flatbeds').
  */
 const structureSig = (m: (typeof MODELS)[number]) =>
   [m.cls, !!m.cargo?.some((k) => k.kind === 'box' || k.kind === 'packer'), m.paint2 !== undefined, typeof m.roofColor === 'number'].join('|');
+/**
+ * Share tiers: what decides a car's material structure (gen/materials shareKey), from the spec alone (no asset to
+ * generate): passenger or not, cab glass, doors, a cargo box (step and mail vans: the body), a second paint, an own
+ * roof colour. With the paint, one car per signature builds every shared set (8 on the roster, 11 cars; was ~30 by
+ * model and class, and the 2.5 s budget cut the vans on Low: perf run K entered one and built its set then).
+ */
+const shareSig = (m: (typeof MODELS)[number]) => {
+  const P = PASSENGER.has(m.cls);
+  return [P, P || (TRUCK_CAB.has(m.cls) && !!m.trim.doors), P || !!m.trim.doors, m.trim.doors ?? 0,
+    !!m.cargo?.some((k) => k.kind === 'box' || k.kind === 'packer') || m.cls === 'stepvan' || m.cls === 'mail',
+    m.paint2 !== undefined, typeof m.roofColor === 'number'].join('|');
+};
+/**
+ * The physics cars the warm-up builds, in order, as [model, variant]. Share tiers: one per material structure and
+ * paint, hero-warm models first (their hero meshes are shown too). Other tiers: passenger models in both paints,
+ * then one per (structure, paint) for the rest.
+ */
+export function warmPlan(q: Quality): [string, number][] {
+  const out: [string, number][] = [], seen = new Set<string>();
+  if (sharesMaterials(q)) {
+    const order = MODELS.map((m, i) => ({ m, i })).sort((a, b) => +HERO_WARM.includes(b.m.id) - +HERO_WARM.includes(a.m.id));
+    for (const { m, i } of order) {
+      const k = warmVariant(m, i);
+      const hero = HERO_WARM.includes(m.id); // always: their hero meshes (a cab's partition and meter) are warmed too
+      for (const v of [k, otherPaint(m, k)]) { const sig = `${shareSig(m)}|${variantOf(m, v).metallic}`; if ((hero || !seen.has(sig)) && !out.some(([id, w]) => id === m.id && w === v)) { seen.add(sig); out.push([m.id, v]); } }
+    }
+    return out;
+  }
+  MODELS.forEach((m, i) => { if (PASSENGER.has(m.cls)) { const k = warmVariant(m, i); out.push([m.id, k], [m.id, otherPaint(m, k)]); } });
+  MODELS.forEach((m, i) => {
+    if (PASSENGER.has(m.cls)) return;
+    const k = warmVariant(m, i);
+    for (const v of [k, otherPaint(m, k)]) { const sig = `${structureSig(m)}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); out.push([m.id, v]); } }
+  });
+  return out;
+}
 const WARM_KEEP: unknown[] = [];
 /** The warm provider's own budget: the engine's pass aborts at 6 s, shared with every other provider. */
 const WARM_BUDGET_MS = 2500;
@@ -263,13 +300,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       let slot = 0;
       const at = () => { const k = slot++; return { x: (k % 8) * 7, y: 0.4, z: Math.floor(k / 8) * 9, yaw: 0 }; };
       const car = (m: (typeof MODELS)[number], v: number) => () => { try { cars.push(make(world, room, m.id, at(), v, { warm: true })); } catch (e) { console.warn('[vehicles] warmup', m.id, e); } };
-      MODELS.forEach((m, i) => { if (PASSENGER.has(m.cls)) { const k = warmVariant(m, i); jobs.push(car(m, k), car(m, otherPaint(m, k))); } });
-      const seen = new Set<string>();
-      MODELS.forEach((m, i) => {
-        if (PASSENGER.has(m.cls)) return;
-        const k = warmVariant(m, i);
-        for (const v of [k, otherPaint(m, k)]) { const sig = `${structureSig(m)}|${variantOf(m, v).metallic}`; if (!seen.has(sig)) { seen.add(sig); jobs.push(car(m, v)); } }
-      });
+      for (const [id, v] of warmPlan(q)) { const m = MODEL_BY_ID.get(id); if (m) jobs.push(car(m, v)); }
       BIKES.forEach((b, i) => jobs.push(() => { try { bikes.push(this.spawnBike(world, room, b.id, { x: -6, y: 0.4, z: i * 3, yaw: 0 }, 0)); } catch (e) { console.warn('[vehicles] warmup', b.id, e); } }));
       // parked cars promoted to LOD0 (TrafficRenderer.lod0Near) are merged static cars: their own programs (no morph
       // targets, see-through glass); one per model the parked classes resolve to, both paints
