@@ -105,8 +105,24 @@ export class Physics {
   /** Advance physics; `fixed` runs once per fixed step (before world.step) for kinematic controllers. */
   update(dt: number, fixed: (h: number) => void) {
     this.acc = Math.min(this.acc + dt, 0.25);
-    while (this.acc >= this.step) { fixed(this.step); this.world.step(); this.acc -= this.step; }
+    while (this.acc >= this.step) { fixed(this.step); this.stepWorld(); this.acc -= this.step; }
   }
+  private stepsSinceMap = 0;
+  /**
+   * world.step() without Rapier's per-step JS map resync (perf, PERF 2026-12-16: 180-240 MB per Low route). World.step
+   * runs the pipeline and then mapNewSoftBodies(): forEachRigidBodyHandle / forEachColliderHandle call a JS closure per
+   * body and per collider from wasm, and unmapRemoved* build getAll() arrays, every step, for thousands of static
+   * colliders. Everything here is created and removed through the JS API, which keeps those maps in sync itself
+   * (createCollider/createRigidBody map.set, remove unmaps, body removal unmaps its colliders), so the resync finds
+   * nothing. It still runs every 2 s as a safety net. ?rapiermap restores the per-step resync.
+   */
+  private stepWorld() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = this.world as any;
+    if (Physics.fullMap || !w.physicsPipeline || ++this.stepsSinceMap >= 120) { this.stepsSinceMap = 0; this.world.step(); return; }
+    w.physicsPipeline.step(w.gravity, w.integrationParameters, w.islands, w.broadPhase, w.narrowPhase, w.bodies, w.colliders, w.softBodies, w.impulseJoints, w.multibodyJoints, w.ccdSolver, undefined, undefined);
+  }
+  static fullMap = typeof location !== 'undefined' && location.search.includes('rapiermap');
   /** 0..1 interpolation factor between the last two fixed steps (for smooth rendering). */
   get alpha() { return this.acc / this.step; }
 
