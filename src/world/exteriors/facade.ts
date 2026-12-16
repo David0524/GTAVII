@@ -102,9 +102,10 @@ function wallWithHoles(k: Kit, m: MatKey, s0: number, s1: number, y0: number, y1
 }
 
 /** Per-window dressing: lit room, room seed, blind (fraction of the pane covered from the top), window AC unit. */
-export interface WinDress { lit: boolean; seed: number; blind: number; ac: boolean; streak: number }
+export interface WinDress { lit: boolean; seed: number; blind: number; ac: boolean; streak: number; /** storey index (0 = ground) */ floor?: number }
 
 /** Pack a glass vertex colour: r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom height (m) / 3. */
+const fract = (v: number) => v - Math.floor(v);
 const glassRGB = (lit: boolean, seed: number, halfW: number, blindBottom: number): [number, number, number] =>
   [(lit ? 0.5 : 0) + Math.min(0.49, seed * 0.49), halfW, Math.max(0, blindBottom) / 3];
 
@@ -156,6 +157,16 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
+  // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
+  // window seed so the rest of the dressing is unchanged (upperletters atlas, 2 × 4 tiles of 2:1)
+  if (LOD < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06) {
+    const e = Math.floor(fract(win.seed * 31.7) * 8), lw = Math.min(0.95, (h.s1 - h.s0) - 2 * ft - 0.06), lh = lw / 2;
+    const ly0 = gy0 + Math.max(0.08, (mid - gy0 - lw / 2) / 2), lx0 = cx - lw / 2, u0 = (e % 2) * 0.5, v0 = 1 - (Math.floor(e / 2) + 1) * 0.25;
+    if (lw > 0.4 && ly0 + lh < top - ft) {
+      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [u0 + ((s2 - lx0) / lw) * 0.5, v0 + ((y - ly0) / lh) * 0.25];
+      k.wall('upperletters', lx0, lx0 + lw, ly0, ly0 + lh, fd - fz - 0.006); k.rgb = null; k.uvMap = null;
+    }
+  }
   // a paper FOR RENT / OFFICE SPACE sign taped in ~5% of windows (signs atlas row 3)
   if (LOD < 2 && !h.arch && win.seed > 0.95 && !win.lit) {
     const t = Math.floor((win.seed - 0.95) * 60) % 3, sw = Math.min(0.55, (h.s1 - h.s0) * 0.6), y0p = h.y0 + 0.25, sx0 = cx - sw / 2;
@@ -447,7 +458,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       }
       topHoles = hs;
       const WM: MatKey = f.mat ?? 'brick';
-      const dress = (): WinDress => ({ lit: rand() < 0.16, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.22, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0 });
+      const dress = (): WinDress => ({ lit: rand() < 0.16, seed: rand(), blind: rand() < 0.55 ? 0.15 + rand() * 0.75 : 0, ac: fi >= 2 && rand() < 0.22, streak: rand() < 0.85 ? 0.35 + rand() * 0.65 : 0, floor: fi });
       // oriel bays: their openings move out onto the oriel's front; the main wall behind is solid
       const orielBays = f.oriel ? (face.oriels ?? []).filter((b) => b < n) : [];
       const inOriel = (h: Hole) => orielBays.some((b) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);

@@ -170,17 +170,29 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const fig: N = max(body, head).mul(lit).mul(step(fract(seed.mul(3.3)), 0.16)).mul(step(tP, tHit));
       interior = mix(interior, interior.mul(0.07), fig);
     }
-    // blinds (pane plane): pale holland blinds or venetian slats, backlit when the room is lit
-    const blindC: N = vec3(0.72, 0.66, 0.52).mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
+    // blinds (pane plane): holland blinds in four period colours (cream, faded green, white, tobacco), or venetian slats;
+    // some hang crooked; backlit when the room is lit
+    const bk: N = fract(seed.mul(3.1));
+    const blindBase: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
+    const blindC: N = blindBase.mul(select(seed.greaterThan(0.6), float(0.85).add(step(0.5, fract(py.mul(20))).mul(0.15)), float(1)));
     const blindE: N = blindC.mul(lit.mul(warm).mul(0.55).add(Eamb.mul(2)));
-    const inBlind: N = step(blindY, py);
-    // curtains at the sides (a plane 8 cm in), folds as a sine, lined fabric glows when lit
-    const cx: N = px.add(vx.mul(float(0.08).div(vz.negate())));
-    const hasCurt: N = step(0.62, fract(seed.mul(7.3)));
-    const inCurt: N = step(halfW.mul(0.62), abs(cx)).mul(hasCurt);
-    const curtC: N = mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.5, fract(seed.mul(13.7)))).mul(sin(cx.mul(38)).mul(0.18).add(0.82));
+    const crook: N = px.div(max(halfW, 0.2)).mul(fract(seed.mul(11.3)).sub(0.5).mul(0.16)).mul(step(0.7, fract(seed.mul(4.7))));
+    const inBlind: N = step(blindY.add(crook), py);
+    // curtains (a plane 8 cm in): none, side drapes, a cafe curtain across the lower pane, sheer nets, or newspaper
+    // taped over the glass (the SRO and the vacant floor); five fabric colours with sine folds; lined fabric glows when lit
+    const cx: N = px.add(vx.mul(float(0.08).div(vz.negate()))), ck: N = fract(seed.mul(7.3));
+    const fab: N = fract(seed.mul(13.7));
+    const curtBase: N = mix(mix(mix(vec3(0.42, 0.12, 0.08), vec3(0.5, 0.4, 0.18), step(0.2, fab)), mix(vec3(0.22, 0.3, 0.38), vec3(0.55, 0.5, 0.42), step(0.6, fab)), step(0.4, fab)), vec3(0.3, 0.42, 0.22), step(0.85, fab));
+    const curtC: N = curtBase.mul(sin(cx.mul(38)).mul(0.18).add(0.82));
     const curtE: N = curtC.mul(lit.mul(warm).mul(0.45).add(Eamb.mul(2)));
-    if (!isShop) interior = mix(mix(interior, curtE, inCurt), blindE, inBlind);
+    const side: N = step(halfW.mul(0.62), abs(cx)).mul(step(0.45, ck)).mul(step(ck, 0.65));
+    const cafe: N = step(py, 0.72).mul(step(0.65, ck)).mul(step(ck, 0.78));
+    const inCurt: N = max(side, cafe);
+    const net: N = step(0.78, ck).mul(step(ck, 0.9));
+    const netC: N = vec3(0.78, 0.77, 0.72).mul(sin(cx.mul(90)).mul(0.06).add(0.94)).mul(lit.mul(warm).mul(0.35).add(Eamb.mul(2)));
+    const newsp: N = step(0.965, ck);
+    const paperC: N = vec3(0.55, 0.53, 0.48).mul(step(0.5, fract(py.mul(9).add(step(0.5, fract(px.mul(2.2))).mul(0.5)))).mul(0.18).add(0.72)).mul(lit.mul(warm).mul(0.25).add(Eamb.mul(2.5)));
+    if (!isShop) interior = mix(mix(mix(mix(interior, netC, net.mul(0.7)), curtE, inCurt), paperC, newsp), blindE, inBlind);
     // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
     const cosT: N = clamp(vz.negate(), 0, 1);
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosT), 5)));
