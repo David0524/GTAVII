@@ -192,6 +192,18 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   // game seconds (gameplay's clock): waits that mean game time must not use the wall clock (WebGL here runs ~2 fps)
   const gameT = () => ev(() => window.__T74.gameplay?.g?.time ?? performance.now() / 1000).catch(() => 0);
+  // a door by its interior id: walk to it, the use key, then straight through until inside (up to 12 s)
+  // line up square to a door before walking in (fh17: the bot came along the facade and pushed diagonally into the
+  // jamb: door open, no leaf collider, rays toward the door hit the city's brick at 0 m). Door yaw gives the normal.
+  // hold a key for `gs` GAME seconds (fh22: fps fell to 0.7 by the sleep step, and a 2.6 s wall hold was under 2 s of
+  // walking), wall-capped; stops early when `until()` resolves true. Returns game seconds held.
+  const holdGame = async (key, gs, until = null, wallCapS = Math.max(20, gs * 8)) => {
+    const g0 = await gameT(), w0 = Date.now(); await p.keyboard.down(key);
+    try { while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) { await sleep(250); if (until && await until()) break; } }
+    finally { await p.keyboard.up(key); }
+    return +((await gameT()) - g0).toFixed(1);
+  };
+  const waitGame = async (gs, wallCapS = Math.max(20, gs * 8)) => { const g0 = await gameT(), w0 = Date.now(); while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) await sleep(150); };
   const pos = () => ev(() => { const P = window.__T74.player.pos; return [P.x, P.z]; });
   const lock = async () => { if (!(await ev(() => !!document.pointerLockElement))) { await p.mouse.click(640, 360); await sleep(300); } };
   const tap = async (k, ms = 120) => { await p.keyboard.down(k); await sleep(ms); await p.keyboard.up(k); };
@@ -523,18 +535,6 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     const ok = Math.abs(yNow - bank.toY) < 1.2;
     return { ok, notes: `elevator ${bank.id}: '${prompt}' → ${bank.label} (y ${bank.fromY.toFixed(1)} → ${yNow.toFixed(1)})${ok ? '' : ' did not arrive'}` };
   };
-  // a door by its interior id: walk to it, the use key, then straight through until inside (up to 12 s)
-  // line up square to a door before walking in (fh17: the bot came along the facade and pushed diagonally into the
-  // jamb: door open, no leaf collider, rays toward the door hit the city's brick at 0 m). Door yaw gives the normal.
-  // hold a key for `gs` GAME seconds (fh22: fps fell to 0.7 by the sleep step, and a 2.6 s wall hold was under 2 s of
-  // walking), wall-capped; stops early when `until()` resolves true. Returns game seconds held.
-  const holdGame = async (key, gs, until = null, wallCapS = Math.max(20, gs * 8)) => {
-    const g0 = await gameT(), w0 = Date.now(); await p.keyboard.down(key);
-    try { while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) { await sleep(250); if (until && await until()) break; } }
-    finally { await p.keyboard.up(key); }
-    return +((await gameT()) - g0).toFixed(1);
-  };
-  const waitGame = async (gs, wallCapS = Math.max(20, gs * 8)) => { const g0 = await gameT(), w0 = Date.now(); while ((await gameT()) - g0 < gs && Date.now() - w0 < wallCapS * 1000) await sleep(150); };
   const squareUp = async (ref) => {
     const d = await ev((ref) => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; if (!g?.doors) return null; const S = g.doors.chunkSize ?? 200; for (let i = Math.floor(P.x / S) - 2; i <= Math.floor(P.x / S) + 2; i++) for (let j = Math.floor(P.z / S) - 2; j <= Math.floor(P.z / S) + 2; j++) for (const d of (g.doors.doorsForChunk?.(i, j) ?? [])) if (d.id === ref) return { x: d.x, z: d.z, yaw: d.yaw ?? 0, px: P.x, pz: P.z }; return null; }, ref);
     if (!d) return 'no door';
