@@ -380,6 +380,34 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
   g.restore();
 }
 /** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
+/**
+ * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
+ * instanced trucks look it up in the shared atlas, so a truck keeps its name when it drops to LOD1.
+ */
+export function fleetLiveryIndex(seed: number): number {
+  return Math.floor(rng(seed * 7919 + 'fleet'.length)() * FLEET_LIVERIES.length);
+}
+let atlas: THREE.CanvasTexture | null = null;
+/** Slots in the fleet atlas, top to bottom in canvas space (one per FLEET_LIVERIES entry). */
+export const FLEET_ATLAS_SLOTS = FLEET_LIVERIES.length;
+/**
+ * Every fleet livery in one shared texture (512x128 a slot, ~3.4 MB with mips) for the instanced LOD1 boxes.
+ * Drawn at half the decal's scale, redrawn once the period fonts load.
+ */
+export function fleetAtlas(): THREE.CanvasTexture {
+  if (atlas) return atlas;
+  if (typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return (atlas = t as unknown as THREE.CanvasTexture); } // headless tests
+  const W = 512, H = 128, c = canvas(W, H * FLEET_ATLAS_SLOTS), g = c.getContext('2d')!;
+  const paint = () => {
+    g.clearRect(0, 0, W, H * FLEET_ATLAS_SLOTS);
+    FLEET_LIVERIES.forEach((id, k) => { g.save(); g.translate(0, k * H); g.scale(W / 1024, H / 256); fleetLivery(g, id, rng(k * 131 + 17)); g.restore(); });
+  };
+  paint();
+  atlas = new THREE.CanvasTexture(c);
+  atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4;
+  loadDecalFonts().then(() => { paint(); atlas!.needsUpdate = true; }).catch(() => {});
+  return atlas;
+}
 function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
   const name = brandName(id);
   const phone = 'NEW YORK, N.Y.  •  CHelsea 3-' + (4000 + Math.floor(r() * 5999));

@@ -2,6 +2,8 @@ import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
+import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS } from './gen/decals';
+import { sMid } from './gen/spec';
 import { getAsset, hasAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
@@ -9,7 +11,7 @@ import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float } from 'three/tsl';
+import { texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float } from 'three/tsl';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
 
 /**
@@ -138,7 +140,7 @@ function mergeGrouped(gs: THREE.BufferGeometry[]): THREE.BufferGeometry {
 interface ModelBatch {
   body: THREE.InstancedMesh; fixed: THREE.InstancedMesh; lamps: THREE.InstancedMesh;
   /** per-instance attributes: paint and vinyl colours on the body; tail, head and sign colours on the lamps */
-  att: { paint: THREE.InstancedBufferAttribute; vinyl: THREE.InstancedBufferAttribute; wear: THREE.InstancedBufferAttribute; tail: THREE.InstancedBufferAttribute; head: THREE.InstancedBufferAttribute; sign: THREE.InstancedBufferAttribute };
+  att: { liv: THREE.InstancedBufferAttribute; paint: THREE.InstancedBufferAttribute; vinyl: THREE.InstancedBufferAttribute; wear: THREE.InstancedBufferAttribute; tail: THREE.InstancedBufferAttribute; head: THREE.InstancedBufferAttribute; sign: THREE.InstancedBufferAttribute };
   /** Contact shadow (one quad per car); ground light pools (own counts: only cars with lamps lit). */
   shadow: THREE.InstancedMesh; pool: THREE.InstancedMesh; brake: THREE.InstancedMesh; tailGlow: THREE.InstancedMesh;
   meshes: THREE.InstancedMesh[]; n: number; np: number; nb: number; nt: number;
@@ -154,7 +156,7 @@ export class TrafficRenderer {
   private batches = new Map<string, [ModelBatch, ModelBatch]>();
   private dims = new Map<string, ModelDims>();
   private shadowMats: THREE.Material[] = [];
-  private resolveCache = new Map<string, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number] }>();
+  private resolveCache = new Map<string, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number]; livery: number }>();
   private lampCols = {
     brake: new THREE.Color(0xff2a10).multiplyScalar(2.2), tailRun: new THREE.Color(0xc01808), tailOff: new THREE.Color(0x4a0806),
     reverse: new THREE.Color(0xffffff).multiplyScalar(1.6), amber: new THREE.Color(0xff9a20).multiplyScalar(2),
@@ -246,11 +248,13 @@ export class TrafficRenderer {
           this.object.add(m);
           return m;
         };
+        liveryUV(parts.fixed, spec);
         const body = im(parts.body, this.mats.paint, false), fixed = im(parts.fixed, this.mats.fixed, false), lamps = im(parts.lamps, this.mats.lamp, false);
+        const liv = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances).fill(-1), 1); liv.setUsage(THREE.DynamicDrawUsage); fixed.geometry.setAttribute('instLivery', liv);
         body.name = 'traffic-paint';
         lamps.castShadow = false; // small and emissive: nothing to gain in the shadow pass
         const ia = (m: THREE.InstancedMesh, name: string) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances * 3), 3); x.setUsage(THREE.DynamicDrawUsage); m.geometry.setAttribute(name, x); return x; };
-        const att = { paint: ia(body, 'instPaint'), vinyl: ia(body, 'instVinyl'), wear: ia(body, 'instWear'), tail: ia(lamps, 'instTail'), head: ia(lamps, 'instHead'), sign: ia(lamps, 'instSign') };
+        const att = { liv, paint: ia(body, 'instPaint'), vinyl: ia(body, 'instVinyl'), wear: ia(body, 'instWear'), tail: ia(lamps, 'instTail'), head: ia(lamps, 'instHead'), sign: ia(lamps, 'instSign') };
         const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, fadeable: boolean) => { const m = im(geo, mat, false, fadeable); m.castShadow = false; m.renderOrder = -1; return m; };
         const shadow = flat(shadowGeo, smat, true);
         if (sharesMaterials(this.quality)) bindTex(shadow, bake.tex);
@@ -271,7 +275,8 @@ export class TrafficRenderer {
       const spec = MODEL_BY_ID.get(x.modelId);
       const v = spec ? variantOf(spec, variant) : null;
       const paint = new THREE.Color(x.paint);
-      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0] };
+      const boxed = spec?.cls === 'boxtruck' && spec.cargo?.[0]?.kind === 'box';
+      r = { modelId: x.modelId, paint, vinyl: v && v.vinyl !== 'none' ? new THREE.Color(v.vinylColor) : paint, wear: v ? [v.dirt, v.wear.rust, v.wear.age] : [0.3, 0, 0], livery: boxed && v ? fleetLiveryIndex(v.seed) : -1 };
       this.resolveCache.set(k, r);
     }
     return r;
@@ -304,7 +309,7 @@ export class TrafficRenderer {
       }
       const A = b.att;
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
-      A.wear.setXYZ(i, r.wear[0], r.wear[1], r.wear[2]);
+      A.wear.setXYZ(i, r.wear[0], r.wear[1], r.wear[2]); A.liv.setX(i, r.livery);
       const lt = it.lights;
       if (pools && idx >= 0 && fade > 0.5) {
         const key = 'traffic:' + idx;
@@ -526,6 +531,28 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
  * The fixed mesh by surface ('kind'): glass dark and glossy (the reflection does the work, as on the near cars),
  * chrome a polished metal, wood panels with lengthwise planks and grain, second paint glossy like the paint.
  */
+/**
+ * 'livUV' on the fixed geometry: the cargo box's side panels mapped onto the LOD0 fleet decal's rect (gen/body:
+ * 80% of the box length at 4:1, centred, 0.1 m above the box middle), mirrored per side so the name reads
+ * front to back on both. Everything else gets -1 (no livery). The faces are planar, so per-vertex UVs
+ * interpolate exactly.
+ */
+function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
+  const pos = geo.getAttribute('position'), nrm = geo.getAttribute('normal'), kind = geo.getAttribute('kind');
+  const uv = new Float32Array(pos.count * 2).fill(-1);
+  const c = spec?.cls === 'boxtruck' ? spec.cargo?.[0] : undefined;
+  if (c && c.kind === 'box' && nrm && kind) {
+    const mid = sMid(spec!), zc = (c.s0 + c.s1) / 2 - mid, w = (c.s1 - c.s0) * 0.8, h = Math.min(w / 4, (c.y1 - c.y0) * 0.6), yc = (c.y0 + c.y1) / 2 + 0.1;
+    for (let i = 0; i < pos.count; i++) {
+      const nx = nrm.getX(i), x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (Math.abs(kind.getX(i) - 4) > 0.5 || Math.abs(nx) < 0.7 || Math.abs(x) < c.hw - 0.15 || y < c.y0 - 0.05 || y > c.y1 + 0.05) continue;
+      const sx = Math.sign(nx);
+      uv[i * 2] = 0.5 - sx * (z - zc) / w; uv[i * 2 + 1] = (y - yc) / h + 0.5;
+    }
+  }
+  geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
+}
+
 function fixedLook(m: THREE.MeshStandardNodeMaterial) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = attribute('kind', 'float'), p: any = positionLocal;
@@ -550,7 +577,14 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial) {
   const rib: any = (smoothstep(float(0.06), float(0.0), rf) as any).add(smoothstep(float(0.94), float(1.0), rf));
   const ribLit: any = (smoothstep(float(0.06), float(0.1), rf) as any).mul(smoothstep(float(0.16), float(0.1), rf));
   const ribK: any = mix(float(1), float(1).sub(rib.mul(0.45)).add(ribLit.mul(0.12)), side);
-  m.colorNode = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
+  const base: any = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
+  // a box truck's fleet livery from the shared atlas: 'livUV' maps the box-side panel onto the LOD0 decal's rect
+  // (outside it, or on any other part, it is -1), 'instLivery' picks the slot (-1 none); canvas rows run top-down
+  const lu: any = attribute('livUV', 'vec2'), li: any = attribute('instLivery', 'float');
+  const inR: any = (step(float(0), lu.x) as any).mul(step(lu.x, float(1))).mul(step(float(0), lu.y)).mul(step(lu.y, float(1))).mul(step(float(-0.5), li));
+  const N = FLEET_ATLAS_SLOTS;
+  const lt: any = texture(fleetAtlas(), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
+  m.colorNode = mix(base, lt.rgb, lt.a.mul(inR));
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
