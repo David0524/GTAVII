@@ -67,6 +67,11 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   if (hero && injector) {
     await page.addScriptTag({ path: injector });
     const lodN = q.quality === 'ultra' ? 0 : q.quality === 'high' ? 1 : 2;
+    if (useHook) { // engine's hook builds the heroes in its worker as chunks stream: wait for every group in shot
+      const need = JSON.stringify([board.building, ...(board.alsoInstall ?? [])]);
+      try { await page.waitForFunction(`(() => { const ids = window.__T74.world.heroes?.heroIds; return !!ids && ${need}.every((i) => ids.has(i)); })()`, null, { timeout: 420000, polling: 1000 }); }
+      catch { console.warn(`[board] ${q.quality} ${q.time}: heroes still missing after 7 min (have ${await page.evaluate('[...(window.__T74.world.heroes?.heroIds ?? [])].join()')})`); }
+    }
     heroStats = useHook ? await page.evaluate(`(async () => ({ hook: true, heroes: [...(window.__T74.world.heroes?.heroIds ?? [])], props: await window.__EXT.installProps(${lodN}) }))()`) : await page.evaluate(`(async () => { const others = ${JSON.stringify(board.alsoInstall ?? [])}; const r = await window.__EXT.install(${JSON.stringify(board.building)}, ${lodN}, ${board.clearGlass ? 'true' : 'false'}); for (const o of others) await window.__EXT.install(o, ${lodN}); const road = await window.__EXT.installRoad(${lodN}); const props = await window.__EXT.installProps(${lodN}); return { ...r, road, props }; })()`);
     await page.waitForTimeout(1500); // KTX2 transcode + first frames
   }
