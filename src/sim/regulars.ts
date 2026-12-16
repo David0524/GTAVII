@@ -51,7 +51,7 @@ const RING_EVERY = 240;
 /** the shift change: seconds of talk */
 const HANDOVER = 18;
 
-interface Beat { def: typeof COPS[number]; ped: Ped; wp: number; activity: string; rangT: number; chatLoop: number; loop: number; lunch: boolean; leaving: boolean }
+interface Beat { def: typeof COPS[number]; ped: Ped; wp: number; activity: string; rangT: number; chatLoop: number; loop: number; lunch: boolean; leaving: boolean; /** overnight: 1 = heading for the next shop doors along this leg (mx, mz), 2 = tried them; stop k of n, the leg from (sx, sz) */ mid: number; mx: number; mz: number; k: number; n: number; sx: number; sz: number }
 
 export class Regulars {
   private cop: Beat | null = null;
@@ -152,7 +152,7 @@ export class Regulars {
     const p = S.pedById.get(r.agentId)!;
     p.regular = def.id; r.cop.mode = 'idle'; // (idle: policePedTick leaves him to the post; a gameplay goal takes him off it)
     p.variant = hash(sh + 1, 7411) % 1000; // the same face every shift
-    const b: Beat = { def, ped: p, wp, activity: 'walk', rangT: at ? -1e9 : S.t - (hash(sh, 5) % 200), chatLoop: -1, loop: 0, lunch: false, leaving: false };
+    const b: Beat = { def, ped: p, wp, activity: 'walk', rangT: at ? -1e9 : S.t - (hash(sh, 5) % 200), chatLoop: -1, loop: 0, lunch: false, leaving: false, mid: 0, mx: 0, mz: 0, k: 0, n: 0, sx: 0, sz: 0 };
     if (at) { this.act(b, 'chat', HANDOVER); b.wp = 4; } // (the relief: a word with the old man where they meet, then the box to ring in)
     else this.goNext(b, (wp + 1) % BEAT.length); // (he's standing on this one already)
     return b;
@@ -176,8 +176,21 @@ export class Regulars {
   }
 
   private goNext(b: Beat, wp: number) {
-    b.wp = wp; const P = BEAT[wp];
-    setPedGoal(this.S, b.ped, { kind: 'goto', x: P.x, z: P.z, speed: 1.05 + (hash(b.ped.id, 77) % 20) / 100, urgent: true }); // (an amble: a patrolman's pace; his own post, so he crosses on his own judgement when the road's clear)
+    b.wp = wp; const P = BEAT[wp], p = b.ped;
+    // overnight, a long leg along the shopfronts: first to the doors midway along it (the crossings and the cut
+    // across to the box have none)
+    const dx = Math.abs(P.x - p.x);
+    b.mid = COPS.indexOf(b.def) === 0 && dx > 40 && Math.abs(P.z - p.z) < 5 ? 1 : 0; // (along one block: a diagonal cut's midpoint is out in the junction)
+    if (b.mid) { b.n = dx > 75 ? 2 : 1; b.k = 1; b.sx = p.x; b.sz = p.z; this.nextDoors(b); } // (a long block: two sets of doors, at its thirds)
+    else this.walkTo(b, P.x, P.z);
+  }
+  private nextDoors(b: Beat) {
+    const P = BEAT[b.wp], f = b.k / (b.n + 1);
+    b.mid = 1; b.mx = b.sx + (P.x - b.sx) * f; b.mz = b.sz + (P.z - b.sz) * f;
+    this.walkTo(b, b.mx, b.mz);
+  }
+  private walkTo(b: Beat, x: number, z: number) {
+    setPedGoal(this.S, b.ped, { kind: 'goto', x, z, speed: 1.05 + (hash(b.ped.id, 77) % 20) / 100, urgent: true }); // (an amble: a patrolman's pace; his own post, so he crosses on his own judgement when the road's clear)
     this.setAct(b.def.id, b.ped.id, 'walk');
   }
   private act(b: Beat, name: string, sec: number) {
@@ -196,6 +209,10 @@ export class Regulars {
       if (b.wp === -3) { b.wp = -4; setPedGoal(S, p, { kind: 'goto', x: NEWS.x, z: NEWS.z, speed: 1.3, then: 'subway' }); this.setAct(b.def.id, p.id, 'walk'); return; }
       return;
     }
+    // overnight: at the shop doors midway along the leg, tries them; then on to the waypoint
+    if (b.mid === 1 && Math.hypot(p.x - b.mx, p.z - b.mz) < 6) { b.mid = 2; this.stats.doorChecks++; this.act(b, 'check_door', 6); return; } // (rattles the shop doors)
+    if (b.mid === 2 && b.wp >= 0) { if (b.k < b.n) { b.k++; this.nextDoors(b); } else { b.mid = 0; this.walkTo(b, BEAT[b.wp].x, BEAT[b.wp].z); } return; }
+    if (b.mid === 1 && b.wp >= 0) { this.walkTo(b, b.mx, b.mz); return; } // (a goal that ended short of the doors)
     // arrived at a waypoint (or just back from an act there)
     const P = b.wp >= 0 ? BEAT[b.wp] : null;
     if (P && Math.hypot(p.x - P.x, p.z - P.z) < 6) {
@@ -205,7 +222,6 @@ export class Regulars {
         if (!b.lunch && m / 60 >= lunchHr && m / 60 < lunchHr + 3) { b.lunch = true; this.stats.lunches++; this.act(b, 'eat', 75); return; } // (a sandwich and a coffee at the stand)
         if (b.chatLoop !== b.loop) { b.chatLoop = b.loop; this.stats.chats++; this.act(b, 'chat', 25 + (hash(b.loop, p.id) % 25)); return; }
       }
-      if (COPS.indexOf(b.def) === 0 && !P.tag && (b.loop + b.wp) % 2 === 0 && this.acts.get(b.def.id) !== 'check_door') { this.stats.doorChecks++; this.act(b, 'check_door', 6); return; } // (overnight: rattles the shop doors)
       // the box is due: cut across to it; else the next leg
       let next = (b.wp + 1) % BEAT.length;
       if (S.t - b.rangT >= RING_EVERY) next = 4;
