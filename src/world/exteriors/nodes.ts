@@ -104,7 +104,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
     const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4])).mul(seed.mul(0.6).add(0.6));
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
-    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(0.32).add(vec3(0.02, 0.02, 0.022)), sky, F);
+    // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
+    // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
+    const isShopS = def.kind === 'shop';
+    const bands: N = isShopS ? step(0.5, fract(uv().y.mul(1.7))).mul(0.35).add(0.65).mul(smoothstep(-0.4, 0.6, uv().y).mul(0.6).add(0.4)) : float(1);
+    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).add(vec3(0.02, 0.02, 0.022)), sky, F);
     return m;
   }
   if (def.kind === 'window' || def.kind === 'shop') {
