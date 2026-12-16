@@ -4,7 +4,10 @@
  * that family audible, the listener standing still on W 39th St east of Eighth Ave (scene shootout_8th). Every
  * scheduled arrival (direct = d/343 s after the trigger, then each echo) must show a peak within -0.5/+1.5 ms that
  * stands 6 dB over the 4 ms before it. The constant output latency (limiter lookahead and panner) is measured on
- * the direct arrival. Arrivals within 1.5 ms of an earlier one can't be told apart and aren't scored.
+ * the direct arrival. An arrival within 4.5 ms after an earlier one has that one in its background window, so this
+ * detector can't score it. Rendered dry (reverb return muted): the canyon early-reflection layer adds discrete taps
+ * of its own, which sat in the background window of two magnum echoes (2026-12-16). Those taps are the listener's
+ * walls, not the shooter's image sources.
  *
  *   npx tsx tools/audio/gun-check.ts
  */
@@ -21,7 +24,7 @@ async function main() {
   await p.waitForFunction(() => (window as any).__T74AUDIO?.ready);
   let fails = 0, totalScored = 0, totalFound = 0, ctrlN = 0, ctrlHits = 0; const T0 = 0.5;
   for (const c of CASES) {
-    const res = await p.evaluate(([e]) => (window as any).__T74AUDIO.render('shootout_8th', { seconds: 2.5, still: true, only: '^test\\.click', events: [e] }),
+    const res = await p.evaluate(([e]) => (window as any).__T74AUDIO.render('shootout_8th', { seconds: 2.5, still: true, only: '^test\\.click', dry: true, events: [e] }),
       [{ t: T0, play: `gun:${c.tier}:click`, offset: c.off }] as const);
     const shot = res.shots[0]; if (!shot) { console.log(`${c.tier}: no shot fired`); fails++; continue; }
     const buf = Buffer.from(res.pcm, 'base64'); const f = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
@@ -39,7 +42,7 @@ async function main() {
     for (const a of arr) {
       if (a.what === 'direct') continue;
       if (a.t > n / sr - 0.05) continue;
-      if (times.some((u) => u < a.t && a.t - u < 0.0015)) { lines.push(`    ${a.what.padEnd(26)} +${((a.t - arr[0].t) * 1000).toFixed(1)} ms  (within 1.5 ms of another arrival; not scored)`); continue; }
+      if (times.some((u) => u < a.t && a.t - u < 0.0045)) { lines.push(`    ${a.what.padEnd(26)} +${((a.t - arr[0].t) * 1000).toFixed(1)} ms  (within 4.5 ms after another arrival, inside the detector's background window; not scored)`); continue; }
       scored++; const pk = peakNear(a.t); if (pk) found++;
       // Control: the same test 7 ms later, where nothing is scheduled (skipped if an arrival is near).
       const tc = a.t + 0.007; if (!times.some((u) => Math.abs(u - tc) < 0.005)) { ctrlN++; if (peakNear(tc)) ctrlHits++; }

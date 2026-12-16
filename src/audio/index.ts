@@ -353,6 +353,18 @@ export class AudioSystem {
     if (buf) this.routeStats.stitched++; else this.routeStats.placeholder++;
     const l = this.vm.listener.position; this.dialogue.system.bark(text, () => [l[0], l[1], l[2]] as Vec3, speaker, true, m?.line.emotion ?? 'neutral', buf);
   }
+  /**
+   * The UI calls this when a fare boards (or the route voice changes): the voice's call fragments start loading then,
+   * so the first call is stitched in time (a call waits at most 0.8 s for its fragments before the placeholder).
+   */
+  async preloadRoute(voice: string, passenger?: string) {
+    this.routePool ??= fetch(this.baseUrl + 'content/barks/route_calls.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const pool = await this.routePool; const lines: CallLine[] = pool?.lines ?? []; const table: Record<string, string> = pool?.voiceByPassenger ?? {};
+    const speaker = passenger && speakersFor(voice, table).includes(passenger) ? passenger : ROUTE_DEFAULT_SPEAKER[voice] ?? 'npc.cab_fare_businessman';
+    const want: { speaker: string; emotion?: string; text: string }[] = [];
+    for (const l of lines) if (l.context === voice) { const sp = splitCall(l.text); if (sp) { for (const p of sp.parts) if (p) want.push({ speaker, emotion: l.emotion, text: p }); } else want.push({ speaker, emotion: l.emotion, text: l.text }); }
+    await this.preloadLines(want);
+  }
   private routePool: Promise<{ lines: CallLine[]; voiceByPassenger: Record<string, string> } | null> | null = null;
   routeStats = { stitched: 0, placeholder: 0 };
   /** Narrative's wind-up tin bird in a shop window (the tin_birds stranger's tell): chirps every 3-6 s, audible within
@@ -509,7 +521,7 @@ export class AudioSystem {
   foley(action: 'vault' | 'climb' | 'land' | 'roll' | 'ragdoll' | 'cloth' | 'fence', at: Vec3, intensity = 0.7) {
     const fam = action === 'fence' ? 'fence.rattle' : `foley.${action}`; const k = Math.max(0, Math.min(1, intensity));
     // The fence rattle is the whole panel shaking: louder than a step, but measured to sit ~7 dB over the loudest surface (footstep-check).
-    const trim = action === 'fence' ? 0.18 : action === 'climb' ? 0.5 : 1;
+    const trim = action === 'fence' ? 0.126 : action === 'climb' ? 0.35 : 1; // x0.7 (-3.1 dB): it had drifted to 11.1 dB over (limit 10)
     this.oneShot(fam, { category: action === 'ragdoll' ? 'impact' : 'footstep', at, gain: (0.35 + 0.65 * k) * trim, rate: 1.06 - 0.12 * k, priority: 7 });
   }
 

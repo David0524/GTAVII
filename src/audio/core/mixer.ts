@@ -141,6 +141,8 @@ export class Mixer {
 
   /** Inside a building: exterior ambience through walls and glass. amount 0 = street, 1 = deep inside. */
   /** `deep` (0..1): an interior deep inside its block (Grand Central's concourse): another 14 dB down, the low-pass halved. */
+  /** Tests: the reverb return's gain (1 = normal). */
+  setReverbReturn(g: number) { this.reverbOut.gain.value = g; }
   setExterior(amount: number, deep = 0) {
     const t = this.ctx.currentTime, a = Math.max(0, Math.min(1, amount)), d = Math.max(0, Math.min(1, deep)) * a;
     this.extFilter.frequency.setTargetAtTime(20000 * Math.pow(650 / 20000, a) * (1 - 0.5 * d), t, 0.12);
