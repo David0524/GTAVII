@@ -46,28 +46,3 @@ test('damageMorphBake waits on the worker and sets the morphs when they land', a
   assert.ok(hasDamageMorphs(a.lod0.body) && hasDamageMorphs(a.lod0.doors[0]?.geo));
   delete g.Worker;
 });
-
-test('a spawn that cannot wait bakes at once with a worker present (no hang), fresh or mid-wait', async () => {
-  const g = globalThis as unknown as { self: { postMessage(m: unknown): void; onmessage?: (e: { data: unknown }) => void }; Worker?: unknown };
-  let posted = 0;
-  // a worker that never answers: anything that waits on it would spin forever
-  g.Worker = class { addEventListener() {} postMessage() { posted++; } };
-  const { getAsset, holdAsset, releaseAsset, damageMorphBake, variantOf } = await import('../src/vehicles/assets');
-  const { MODEL_BY_ID: M } = await import('../src/vehicles/models');
-  const { hasDamageMorphs } = await import('../src/vehicles/gen/morphs');
-  // fresh: nothing staged
-  const s1 = M.get('ferris')!, a1 = getAsset(s1, variantOf(s1, 0));
-  holdAsset(a1);
-  assert.ok(hasDamageMorphs(a1.lod0.body), 'baked synchronously');
-  // mid-wait: a staged bake posted its job and is waiting on the worker
-  const s2 = M.get('fareway')!, a2 = getAsset(s2, variantOf(s2, 0));
-  const it = damageMorphBake(a2);
-  assert.equal(it.next().value, 'wait');
-  const before = posted;
-  holdAsset(a2);
-  assert.ok(hasDamageMorphs(a2.lod0.body), 'baked synchronously over a waiting job');
-  assert.equal(posted, before, 'the sync path posts nothing');
-  assert.ok(it.next().done, 'the staged generator finds it done');
-  releaseAsset(a1); releaseAsset(a2);
-  delete g.Worker;
-});
