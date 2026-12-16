@@ -675,11 +675,21 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     switch (o.type) {
       case 'dialogue': { for (let i = 0; i < 40 && (await objective())?.idx === o.idx && (await objective())?.mission === o.mission; i++) { await handleModals(); await sleep(1500); } notes = `dialogue ${((Date.now() - before) / 1000).toFixed(0)} s`; break; }
       case 'enter_vehicle': {
-        const car = await ev(() => { const g = window.__T74.gameplay?.g, P = window.__T74.player.pos; let best = null, bd = 80; for (const c of g?.cars?.cars?.values?.() ?? []) { const d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; best = [c.x, c.z]; } } return best; });
+        // the cars a player can get into are the engine's (Driving.candidate: own cars, stopped non-police traffic, parked
+        // cars); dr3 walked to a gameplay record in the road ('to the car (reached)', no car prompt)
+        const car = await ev(() => { const T = window.__T74, D = T.driving, P = T.player.pos; if (!D) return null; let best = null, bd = 80;
+          const consider = (x, z, kind) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = [x, z, kind]; } };
+          for (const o of D.cars ?? []) { const q = o.v?.object?.position; if (q) consider(q.x, q.z, 'own'); }
+          for (const v of T.sim?.vehicles ?? []) if (v.speed < 1 && v.vclass !== 'police' && v.vclass !== 'bus') consider(v.x, v.z, 'traffic');
+          try { for (const q of D.d?.parked?.() ?? []) if (!D.takenParked?.has?.(q.id)) consider(q.x, q.z, 'parked'); } catch {}
+          return best; });
         if (car) { const r = await goTo(car, 2.2, 120, o.id); notes = `to the car (${r.ok ? 'reached' : `${r.d?.toFixed(1)} m short`})`; }
         if (o.vehicle) notes += `; wants ${o.vehicle} (the runtime accepts any car: done = p.inCar)`;
         const inCar = () => ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle);
-        const offered = await ev(() => { const c = window.__T74.gameplay?.g?.contextAction?.(); return c ? `${c.kind}: ${c.label}` : null; });
+        if (car) notes += ` (${car[2]})`; else notes = 'no enterable car within 80 m (own, stopped traffic, parked)';
+        // close the last metre until the engine offers the car (ENTER_R 3.2 m less the body), then the car key
+        for (let k = 0; k < 6 && car && !(await ev(() => !!window.__T74.driving?.nearestCar?.())); k++) { const [x, z] = await pos(); const err = wrap(Math.atan2(car[0] - x, car[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await holdGame('w', 0.6); }
+        const offered = await ev(() => { const n = window.__T74.driving?.nearestCar?.(); const c = window.__T74.gameplay?.g?.contextAction?.(); return `${n ? `car ${n.kind} '${n.label}'` : 'no car offered'}${c ? `, gameplay ${c.kind}: ${c.label}` : ''}`; });
         // F: the car key (GTA V on PC); the get-in plays out in game seconds (dr2: 2.5 s wall at <1 fps was not enough)
         await tap('f'); { const g0 = await gameT(), w0 = Date.now(); while (!(await inCar()) && (await gameT()) - g0 < 4 && Date.now() - w0 < 40000) await sleep(500); }
         ok = await inCar(); notes += `; context ${offered ?? 'none'}` + (ok ? '; in the car (F)' : '; F did not get him in');
