@@ -415,8 +415,8 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       for (const c of centers) {
         const x = sx * c;
         head.push([x, h.y, hz - 0.03]);
-        if (lod === 1) { // round lamps stay round (an 8-sided lens) so the face reads the same across the swap
-          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 8, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
+        if (lod === 1) { // round lamps stay round (a 12-sided lens) so the face reads the same across the swap
+          if (h.kind === 'quadRound' || h.kind === 'dualRound') b.add('headlamp', new THREE.CylinderGeometry(h.size / 2, h.size / 2, 0.03, 12, 1, false).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, h.y, hz - 0.02));
           else b.box('headlamp', x, h.y, hz - 0.02, h.size, h.size, 0.03);
           continue;
         }
