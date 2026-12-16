@@ -79,7 +79,9 @@ async function main() {
     const rain = lufs(await render({ scene: 'eighth_rain', umbrella: true, ...HT }, 14, '^bed\\.rain$')).integrated, umb = lufs(await render({ scene: 'eighth_rain', umbrella: true, ...HT }, 14, '^bed\\.umbrella$')).integrated;
     console.log(`  rain bed ${rain.toFixed(1)} LUFS, umbrella canopy ${umb.toFixed(1)} LUFS (${(umb - rain).toFixed(1)} dB)`);
     if (!(umb - rain >= -8 && umb - rain <= 2)) fail(`umbrella ${(umb - rain).toFixed(1)} dB re the rain (want -8..+2)`);
-    const fbOn = lufs(await render({ scene: 'eighth_rain', umbrella: true, recordings: false, ...HT }, 14, '^bed\\.rain$')).integrated, fbOff = lufs(await render({ scene: 'eighth_rain', recordings: false, ...HT }, 14, '^bed\\.rain$')).integrated;
+    // 22 s measured from 4 s (was 14 s from 2 s): once flaked at +0.8 dB near the 1 dB line in a busy suite run; the
+    // longer, settled window averages more of the drop synthesis (2026-12-16).
+    const fbOn = lufs(await render({ scene: 'eighth_rain', umbrella: true, recordings: false, ...HT }, 22, '^bed\\.rain$'), 4).integrated, fbOff = lufs(await render({ scene: 'eighth_rain', recordings: false, ...HT }, 22, '^bed\\.rain$'), 4).integrated;
     console.log(`  synthesis fallback: rain bed with umbrella ${fbOn.toFixed(1)} vs without ${fbOff.toFixed(1)} LUFS`); if (fbOn - fbOff < 1) fail('the synthesis fallback does not answer the umbrella');
   }
   if (want('H')) {

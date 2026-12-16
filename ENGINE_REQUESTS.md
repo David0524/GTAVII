@@ -248,3 +248,8 @@ engine branch. Format: `## From <team>: N. Title` with what, why and the fallbac
 - **What:** when the player opens or closes an umbrella, call `audio.setUmbrella(open: boolean)`. Indoors needs nothing; audio already mutes it there.
 - **Why:** rain on the canopy over the head comes from a CC0 field recording, about 3 dB under the rain bed around it. With recordings off, the rain synthesis's canvas surface stands in. Measured by tools/audio/realism-check.ts E.
 - **Fallback:** without the call, no umbrella layer plays. Everything else in the rain is unchanged.
+
+## From audio: 25. Preload the route voice when a fare boards
+- **What:** when a fare boards, or the route voice changes, call `audio.preloadRoute(voice, passengerCastId?)` with the same `voice` and passenger cast id that `audio.routeCall` (request 23) will get.
+- **Why:** a call waits at most 0.8 s for its voice fragments, then plays the placeholder voice. A voice whose bank isn't resident yet missed that window on its first call; route-check B had one placeholder call out of five. With the preload, all five are stitched and audible.
+- **Fallback:** without it, a voice's first call can be the placeholder; the later calls are stitched.

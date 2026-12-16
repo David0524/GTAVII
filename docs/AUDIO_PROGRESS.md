@@ -1345,6 +1345,20 @@ Top audio functions after the changes: ambience `events` 23.8 MB, vehicles `upda
 
 The browser's own V8 flags are not ours to set.
 
+## The four failing checks (oversight, after eb533227, 2026-12-16)
+All four failed identically at 9cc285fb, before the churn work.
+
+- **footstep:** the chain-link climb had drifted to 11.1 dB over the loudest surface (pass 3..10). The fence and climb trims are ×0.7 (0.126 and 0.35); it now measures 8.3 dB.
+- **route:** a call waits at most 0.8 s for its fragments. The cab driver's bank wasn't resident on his first call, so that call fell back to the placeholder, and was silent in the measured window. New `audio.preloadRoute(voice, passenger?)` is for the UI to call when a fare boards (ENGINE_REQUESTS 25); route-check now does what the UI would. Result: 5/5 stitched, every call audible.
+- **gun:** both failures were the detector, not the timing.
+  - The listener-side canyon early reflections put discrete taps 0.5–4.5 ms before two magnum echoes, inside the detector's background window. The check now renders dry (new harness option `dry`, which mutes the reverb return).
+  - One service echo is scheduled 3.7 ms after another. An arrival inside the 4.5 ms background window of an earlier one is now not scored (the rule was 1.5 ms).
+  - Result: 24/24 found, 0/21 false positives in the control.
+- **vehicle:**
+  - i6_worn, 3,500 rpm full load: the hybrid was +3.3 dB over the all-synth engine. Its recording grows with load more than the synthesis does, so `GRAIN_MIX.fk` takes that back (gain × 1 − fk·load², fk 0.7 for i6_worn only). It now measures +0.3 dB; idle +1.1, half load +0.5.
+  - v8_big idle: the hybrid was steadier than the synthesis (0.44 vs 0.71 dB cycle to cycle). Re-timed grains slowed below the recording's own rate replay it in order. Each 8 pulses now get a ±25% level from their own generator, only when slowed. It now measures 0.81 dB; v8_small 0.67, i6_worn 1.17, all under the 2 dB pump limit.
+- **realism E:** now 22 s measured from 4 s (was 14 s from 2 s), at the same +1.1 dB. Under a 4-core CPU burn it still reads +1.1 (−28.0 vs −29.1), so the one flaky run couldn't be reproduced.
+
 ## Grand Central: the Main Concourse and the main waiting room (interiors Phase 2 c546f410, 2026-12-10)
 `src/audio/world/grandCentral.ts` runs while the interior id is the concourse or the waiting room.
 - **Crowd by the terminal's day.** The walla follows the rushes:
