@@ -390,15 +390,23 @@ export function hoopfence(k: Kit, lod: 0 | 1 | 2, _seed = 0, len = 3) {
   k.col = null; k.grime = 1;
 }
 
+/** The hoop fence as one alpha card per run (vegetation: Low and beyond ~30 m): 2 tris per straight run of any length. */
+export function hoopfenceCard(k: Kit, len = 3) {
+  k.rgb = null; k.uvMap = (s2, y) => [s2, y];
+  k.poly('hoopcard', [[0, 0, 0], [len, 0, 0], [len, 0.5, 0], [0, 0.5, 0]], [0, 0, 1]); // 5 cm headroom over the hoop crowns
+  k.uvMap = null;
+}
+
 /** One prop for another stream (vegetation's park dressing): id, world position (y = ground there), yaw (three's
  *  rotation.y: local +z → (sin yaw, cos yaw)), and for the hoop fence the run length along local +x. */
-export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | keyof typeof PROP_BUILDERS; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }
+export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | 'hoopfence_card' | keyof typeof PROP_BUILDERS; x: number; y: number; z: number; yaw: number; len?: number; seed?: number }
 /** Build placed props into one Kit (merge per material: one draw per material), e.g. buildPlacedProps(items, lod).finish(). */
 export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new Kit()): Kit {
   for (const it of items) {
     const c = Math.cos(it.yaw), s = Math.sin(it.yaw);
     k.f = frame(it.x, it.y, it.z, c, -s, s, c);
     if (it.id === 'hoopfence') hoopfence(k, lod, it.seed ?? 0, it.len ?? 3);
+    else if (it.id === 'hoopfence_card') hoopfenceCard(k, it.len ?? 3);
     else PROP_BUILDERS[it.id]?.(k, lod, it.seed ?? 0);
   }
   return k;
