@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--gc-every-min (soak: forced GC before each minute's sample)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--gc-every-min (soak: forced GC before each minute's sample)] [--skip=21 (clock skip via gameplay wait(h))] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -27,7 +27,7 @@ import zlib from 'node:zlib';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DOOR = arg('walkup', '') === 'door', CARPREF = arg('carpref', 'sedan'); // --carpref=wagon: the car class car-enter prefers
-const GCMIN = process.argv.includes('--gc-every-min'), SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
+const SKIPH = +arg('skip', '0') || 0, GCMIN = process.argv.includes('--gc-every-min'), SOAK = +arg('soak', '0') || 0, SNAPS = arg('snaps', '5,30').split(',').map(Number);
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const TRACE = !process.argv.includes('--no-trace'), HEAP = process.argv.includes('--heap');
 const ALL = ['boot', 'intro', 'dialogue', 'walk', 'diner', 'corwin', 'car-enter', 'drive', 'crowd'];
@@ -267,6 +267,16 @@ try {
     const nNear = await ev(() => { const T = (window as any).__T74, P = T.player.pos; return (T.sim?.peds ?? []).filter((p: any) => Math.hypot(p.x - P.x, p.z - P.z) < 40).length; });
     await hold('KeyW', 7000); await hold('KeyS', 4000); await wait(4000);
     notes.crowd = `crossing at ${c ? `${c.x},${c.z} (${c.n} peds in its 40 m cell, ${c.total} sim peds)` : 'Herald Sq. default'}; ${nNear} peds within 40 m at phase start`;
+  }
+  // ------------------------------------------------------------ skip (--skip=H): a clock skip of H hours via gameplay's
+  // wait() (the same timeAdvanced -> advanceClock path as sleep, without the bed check or the autosave); --skip-save also
+  // autosaves first if gameplay exposes it. LoAF/long-task attribution and the CPU profile of this phase name the stall.
+  if (SKIPH > 0) {
+    await phase('skip');
+    await wait(2000);
+    notes.skip = String(await ev((h: number) => { const g = (window as any).__T74?.gameplay?.g; if (!g?.wait) return 'no gameplay.g.wait'; const t = performance.now(); const r = g.wait(h); return `wait(${h}) returned ${JSON.stringify(r)?.slice(0, 80)} in ${(performance.now() - t).toFixed(0)} ms (synchronous part)`; }, SKIPH));
+    prog(`skip ${notes.skip}`);
+    await wait(15000);
   }
   // ------------------------------------------------------------ soak (--soak=MIN [--snaps=5,30]): long play for leaks
   // a loop of walks between four Madison Sq. waypoints (streaming and actors stay live), a per-minute sample of actors,
