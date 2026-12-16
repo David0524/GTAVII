@@ -51,6 +51,20 @@ await withServer(async (base) => {
     await shot('1_at_cover', await ev(page, STATE));
     await page.waitForTimeout(1500);
     await shot('2_at_cover_later', await ev(page, STATE));
+    // a vehicle's side (the bus in fh23): the nearest car cover, the lead beside it, then the offer against the screen
+    // every 100 ms for 3 s, so a flicker or a lag between gameplay's answer and the prompt shows up
+    const vmoved = await ev(page, `const T = window.__T74, g = T.gameplay.g, P = T.player; const me = P.pos; let best = null, bd = 1e9;
+      for (const c of g.cover.points) { const o = g.cover.objects && g.cover.objects.get(c.obj); if (!o || !o.vehicle) continue; const d = Math.hypot(c.x - me.x, c.z - me.z); if (d < bd) { bd = d; best = c; } }
+      if (!best) return 'no vehicle cover'; P.teleport(best.x + best.nx * 0.8, me.y, best.z + best.nz * 0.8, P.heading); return { car: best.obj, was: Math.round(bd) };`);
+    log.push('vehicle ' + JSON.stringify(vmoved)); console.log(name, 'vehicle', JSON.stringify(vmoved));
+    const samples: string[] = [];
+    for (let k = 0; k < 30; k++) {
+      const s = await ev(page, `const g = window.__T74.gameplay.g, ca = g.contextAction(), ctx = document.querySelector('.u-hud .u-ctx'), cs = getComputedStyle(ctx), tb = document.querySelector('.tc-id-ctx');
+        return (ca ? ca.kind : '-') + '/' + (ctx.classList.contains('on') ? 'on' : 'off') + '@' + (+cs.opacity).toFixed(2) + (tb ? '/btn:' + tb.textContent.trim() : '');`);
+      samples.push(String(s)); await page.waitForTimeout(100);
+    }
+    log.push('vehicle samples ' + samples.join(' ')); console.log(name, 'vehicle samples', samples.join(' '));
+    await shot('3_vehicle', await ev(page, STATE));
     fs.writeFileSync(path.join(OUT, `${TAG}_${name}.log`), log.join('\n') + '\n');
     await ctx.close();
   }
