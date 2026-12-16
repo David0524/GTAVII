@@ -76,6 +76,9 @@ export class Physics {
   private queue: { c: ChunkRec; pieces: (() => RAPIER.Collider)[] | null; done: RAPIER.Collider[] }[] = [];
   /** Triangles per trimesh piece: small enough that one Rapier BVH build stays well under the frame budget. */
   static PIECE_TRIS = 6000;
+  /** pump()'s budget while a chunk within sync's nowR still waits for colliders */
+  static URGENT_MS = 8;
+  private urgent = false;
   /** recent piece build times (ms), for the perf report */
   readonly pieceMs: number[] = [];
   radius = 320;
@@ -179,7 +182,14 @@ export class Physics {
     // nearest first
     const dist = new Map(list.map((e) => [e.c, e.d]));
     this.queue.sort((a, b) => (dist.get(a.c) ?? 1e9) - (dist.get(b.c) ?? 1e9));
-    if (nowR > 0) for (const j of [...this.queue]) if ((dist.get(j.c) ?? 1e9) <= nowR) this.finish(j, Infinity);
+    // PERF 9.4 gate (car-enter teleport, Low): building every chunk within nowR at once was a 99 ms task. Now only the
+    // chunk the focus stands in builds at once (the ground under the player/car); the rest of nowR is urgent: first in
+    // the queue (it is sorted nearest first) and pump() spends 8 ms a frame on it instead of the caller's budget
+    this.urgent = false;
+    if (nowR > 0) for (const j of [...this.queue]) {
+      const d = dist.get(j.c) ?? 1e9;
+      if (d === 0) this.finish(j, Infinity); else if (d <= nowR) this.urgent = true;
+    }
     this.syncPosts(x, z);
     this.count();
   }
@@ -187,6 +197,7 @@ export class Physics {
   /** Build queued collider pieces until `budgetMs` is spent (at least one piece per call while work remains). */
   pump(budgetMs = 4) {
     const t0 = performance.now();
+    if (this.urgent) budgetMs = Math.max(budgetMs, Physics.URGENT_MS);
     // compact one waiting chunk per call (a few ms on a full chunk) when no collider build is waiting
     if (!this.queue.length && this.compactQ.length) { this.compact(this.compactQ[0]); return; }
     if (!this.queue.length) return;
