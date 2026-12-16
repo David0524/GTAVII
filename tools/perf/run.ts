@@ -54,7 +54,7 @@ page.on('pageerror', (e) => consoleErr.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300)); });
 const cdp: CDPSession = await page.context().newCDPSession(page);
 const traceChunks: string[] = [];
-if (TRACE) {
+if (TRACE && !(data as { hung?: boolean }).hung) {
   // keep only what analyze.ts reads (the full trace of a High run is > 512 MB of JSON)
   const KEEP = /^(RunTask|ThreadControllerImpl::RunTask|Commit|GLES2::ReadPixels|GLES2Implementation::GetProgramiv|GLES2Implementation::GetShaderiv|MinorGC|MajorGC|thread_name|perf:.*)$/;
   cdp.on('Tracing.dataCollected', (e: any) => {
@@ -228,7 +228,9 @@ try {
         await wait(200);
       }
     } else await wait(4000);
-    const r = !pick ? 'no driving or no stopped car' : await ev(([ids, DOOR]: [number[], boolean]) => {
+    // hang guard (vehicles a792fd3b5 P0: a sync spawn spun forever): car-enter must answer within 180 s
+    const hang = new Promise<string>((res) => setTimeout(() => res('HANG'), 180000));
+    const r = !pick ? 'no driving or no stopped car' : await Promise.race([hang, ev(([ids, DOOR]: [number[], boolean]) => {
       const T = (window as any).__T74, D = T.driving, P = T.player.pos;
       for (const id of ids) {
         const v = (T.sim?.vehicles ?? []).find((u: any) => u.id === id); if (!v) continue;
@@ -237,8 +239,9 @@ try {
         if (D.tryEnter()) return `entered ${v.vclass} v${v.variant} (${D.car?.v?.object?.name ?? '?'}) at ${v.x.toFixed(0)},${v.z.toFixed(0)} via ${D.lastEnter}, after a 4 s walk-up ${DOOR ? 'to the driver door from 8 m' : 'at 8 m'}${id === ids[0] ? '' : ' (first pick gone)'}`;
       }
       return 'no car entered';
-    }, [pick.ids, DOOR] as [number[], boolean]);
+    }, [pick.ids, DOOR] as [number[], boolean])]);
     notes.drive = r;
+    if (r === 'HANG') { prog('HANG: car-enter did not return in 180 s (page unresponsive)'); throw new Error('car-enter HANG'); }
     notes.shadowWarm = JSON.stringify(await ev(() => (window as any).__T74?.shadowWarm?.stats ?? null)).slice(0, 300);
     await wait(1000);
     await phase('drive');
@@ -368,11 +371,11 @@ try {
 }
 
 // ------------------------------------------------------------ collect
-const data = await ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; });
+const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
 const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';
-if (TRACE) {
+if (TRACE && !(data as { hung?: boolean }).hung) {
   const done = new Promise<void>((r) => cdp.once('Tracing.tracingComplete', () => r()));
   await cdp.send('Tracing.end'); await done;
   if (profPhase && profPhase !== 'end') profiles[profPhase] = (await cdp.send('Profiler.stop')).profile;
@@ -381,6 +384,7 @@ if (TRACE) {
   fs.writeFileSync(traceFile, zlib.gzipSync('{"traceEvents":[' + traceChunks.join(',') + ']}'));
   prog(`trace ${traceChunks.length} events`);
 }
-await browser.close(); stop();
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop();
+if ((data as { hung?: boolean }).hung || notes.drive === 'HANG') process.exitCode = 3;
 prog(`wrote ${OUT}`);
 console.log(JSON.stringify(meta.notes, null, 1));
