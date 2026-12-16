@@ -360,3 +360,7 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
 
 ## From exteriors: 5. Board capture on real WebGPU
 - **What:** headless WebGPU on SwiftShader renders near-black here. Can engine provide a GPU runner, or confirm that WebGL2 + `ultrapost=1` is the accepted proxy for boards?
+
+## From exteriors: 6. Stacked LiDAR part 4915 extruded from the ground (200 Fifth)
+- **What:** building 4915 (chunk -1_-1, x -62.5..-46.4, z -87.3..-64.0, h 65.7 m) has `minHeight 0`. It is a rooftop mass that sits on 4914 (h 61), but it is extruded from street level, so its walls with windows stand inside 4914's volume: about 14 m behind the Fifth Ave front, through interiors' Toy Center lobby. 4916 beside it already has `minHeight 61`. Fix: clamp 4915 `minHeight` to 61 in the pipeline. More generally, clamp any part that lies inside a taller-footprint sibling to the host's roof.
+- **Fallback:** none on the exteriors side. A cut rect would also delete the above-roof part.
