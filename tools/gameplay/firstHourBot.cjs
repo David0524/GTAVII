@@ -277,6 +277,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           last = np; lastT = Date.now();
         }
       }
+      // never measured (fh21: the run cap had passed, so 'Infinity m short'): say so, with where he actually is
+      if (best === Infinity) { const [x, z] = await pos(); return { ok: false, d: Math.hypot(target[0] - x, target[1] - z), stuck, cap: true }; }
       return { ok: false, d: best, stuck };
     } finally { await p.keyboard.up('w'); await p.keyboard.up('Shift'); }
   };
@@ -383,8 +385,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}; contextLost ${JSON.stringify(await ev(() => window.__T74?.contextLost ?? null).catch(() => null))}`);
   await p.getByText('New game', { exact: true }).first().click().catch(() => {});
-  await sleep(3000);
-  await step('intro scene', (await screen()) === 'cutscene' || (await screen()) === 'play', 'New game clicked');
+  // fh16-21 judged this 3 s after the click, on the load card (date, time, place, progress bar: luminance 3 by design);
+  // wait for the scene itself and say how long the card held
+  const tClick = Date.now();
+  const intro = await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 1000 }).then(() => true).catch(() => false);
+  await sleep(1500);
+  await step('intro scene', intro, `New game clicked; load card held ${((Date.now() - tClick) / 1000).toFixed(0)} s wall, screen now ${await screen()}`);
   await handleModals();
   const inPlay = await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await lock();
@@ -448,8 +454,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     if (bank.from === bank.to) return { ok: true, notes: `already on the bed's floor (${bank.label})` };
     const g = await goTo(bank.stand, 0.6, 60, null);
     let prompt = null;
-    for (let k = 0; k < 8 && !prompt; k++) { prompt = await ev(() => window.__T74.elevators?.prompt?.() ?? null); if (!prompt) { const [x, z] = await pos(); const err = wrap(Math.atan2(bank.stand[0] - x, bank.stand[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(200); await p.keyboard.up('w'); await sleep(300); } }
-    if (!prompt) return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short`})` };
+    // nudge onto the stand point (engine REACH is 1.1 m), checking after every nudge including the last (fh21 nudged
+    // into reach on the 8th and never looked again; the HUD showed 'Take the elevator' in the step's own capture)
+    let ds = null;
+    for (let k = 0; k <= 8 && !prompt; k++) { prompt = await ev(() => window.__T74.elevators?.prompt?.() ?? null); if (prompt || k === 8) break; const [x, z] = await pos(); ds = Math.hypot(bank.stand[0] - x, bank.stand[1] - z); const err = wrap(Math.atan2(bank.stand[0] - x, bank.stand[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await p.keyboard.down('w'); await sleep(ds < 1.5 ? 110 : 200); await p.keyboard.up('w'); await sleep(300); }
+    if (!prompt) { const st = await ev(() => { const P = window.__T74.player.pos; return [P.x, P.y, P.z]; }); return { ok: false, notes: `elevator ${bank.id}: no prompt at the doors (walk ${g.ok ? 'reached' : `${g.d?.toFixed(1)} m short${g.cap ? ', run cap reached before the walk' : ''}`}; last ${ds?.toFixed(2) ?? '-'} m from the stand point, y ${st[1].toFixed(2)} vs stop ${bank.fromY.toFixed(2)})` }; }
     await tap('e'); await sleep(1200);
     if (bank.n > 2) {
       // the floor choice (UI's choice list): the button whose text is the stop's label
