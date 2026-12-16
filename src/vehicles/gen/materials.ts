@@ -454,7 +454,8 @@ export function setVehicleEnvironmentIntensity(k: number) {
   vehEnvK = k;
   for (const [m, base] of envMats) m.envMapIntensity = base * k;
 }
-function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
+/** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */
+export function reflective<T extends THREE.Material>(m: T, intensity = 1): T {
   const sm = m as unknown as THREE.MeshStandardMaterial;
   envMats.set(sm, intensity);
   sm.envMap = vehEnv; sm.envMapIntensity = intensity * vehEnvK;
