@@ -320,6 +320,7 @@ export function recyclePedsAtEdge(S: SimCore) {
 }
 export function cullPedsBehindView(S: SimCore, dt: number) {
   const view = S.view; if (!view || !S.peds.length) return;
+  if (S.peds.length > S.maxPeds) shedOverCap(S, view);
   const target = pedTarget(S);
   // over the hour's crowd (trains emptying, buses, cab fares, scenes all add people; nobody leaves on their own):
   // ordinary walkers out of sight go home, so 11 pm is quieter than noon even under a busy station
@@ -341,6 +342,24 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   if (hyp(dx, dz) < 120 && S.rng.chance(0.6)) shopDebt.set(S, Math.min(12, (shopDebt.get(S) ?? 0) + 1)); // (back out of a shop in view: spawnPeds)
 }
 const shopDebt = new WeakMap<SimCore, number>();
+/**
+ * maxPeds is a hard ceiling on everyone in S.peds: regulars, police, vendors, cast and scene people count against it
+ * (oversight, 9.4: the renderer is sized pool + occupants). Over it, ordinary walkers go: the farthest one out of
+ * sight first, the farthest one at all once 3 over (a fade-distance pop beats a renderer overflow). Never cast,
+ * script, cops, vendors, regulars, incident drivers or anyone on an errand. One per step, so a burst (a train
+ * emptying) drains over a second or two.
+ */
+function shedOverCap(S: SimCore, view: NonNullable<SimCore['view']>) {
+  let best: Ped | null = null, bd = -1, hid: Ped | null = null, hd = -1;
+  for (const p of S.peds) {
+    if (!p.alive || p.onRoad || p.castId || p.scriptId || p.goal || p.cop || p.cop2 || p.vendor || p.regular || p.incidentCar !== undefined || p.door !== undefined || p.arch.def.id === 'npc.dog_walker') continue; // (nobody mid-crossing; a dog walker takes the dog with them)
+    const d = hyp(p.x - view.x, p.z - view.z);
+    if (d > bd) { bd = d; best = p; }
+    if (d > hd && d > 30 && pedOutOfView(S, p.x, p.z)) { hd = d; hid = p; }
+  }
+  const p = hid ?? (S.peds.length > S.maxPeds + 2 ? best : null);
+  if (p) { despawnPed(S, p); S.stats.despawnedP++; }
+}
 
 export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   const net = S.net, g = net.g;
@@ -465,7 +484,7 @@ function assignGoal(S: SimCore, p: Ped) {
 function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * pedDensity(S.minute) * (S.weather === 'rain' ? 0.6 : 1)); }
 /** A ped appears at the kerb nearest (x,z): cab drop-offs, bus alighting. */
 export function spawnPedAt(S: SimCore, x: number, z: number, reason: string) {
-  if (S.peds.length >= pedTarget(S) * 1.15) return; // (a full street at this hour: they went another way)
+  if (S.peds.length >= Math.min(S.maxPeds, pedTarget(S) * 1.15)) return; // (a full street at this hour: they went another way)
   const near = S.net.sidewalksNear(x, z, 20, new Set());
   let best = -1, bd = 15, bs = 0;
   for (const e of near) { const pr = projectOnPoly(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
