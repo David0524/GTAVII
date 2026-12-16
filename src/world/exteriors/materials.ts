@@ -14,7 +14,7 @@ export interface ExtMat {
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard';
+  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'well';
   /** a plain RGBA image (atlas) instead of a KTX2 set */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
@@ -61,6 +61,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   neon: { set: null, tile: 1, png: 'textures/exteriors/signs/neon.png', kind: 'neon' }, // window neon: tube mask in alpha, colour in the vertex colour
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
+  well: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.6, kind: 'well' }, // subway stair well: paint × grime, after-dusk glow from the caged bulbs (uv.x = distance)
   propsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/propsigns.png', roughness: 0.45 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
