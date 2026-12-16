@@ -121,11 +121,11 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   }
   const inset = depth; // glass plane
   // jambs: darker toward the back (contact occlusion the GTAO pass refines)
-  k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -inset], [h.s0, h.y1, -inset], [h.s0, h.y1, 0]], [1, 0, 0], [g0, g0 * 0.6, g0 * 0.6, g0]);
-  k.poly(wallMat, [[h.s1, h.y0, -inset], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -inset]], [-1, 0, 0], [g0 * 0.6, g0, g0, g0 * 0.6]);
+  k.poly(wallMat, [[h.s0, h.y0, 0], [h.s0, h.y0, -inset], [h.s0, h.y1, -inset], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.35, g0 * 0.35, g0 * 0.8]);
+  k.poly(wallMat, [[h.s1, h.y0, -inset], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -inset]], [-1, 0, 0], [g0 * 0.35, g0 * 0.8, g0 * 0.8, g0 * 0.35]);
   const r = (h.s1 - h.s0) / 2, cx = h.s0 + r;
   if (!h.arch) {
-    k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -inset], [h.s1, h.y1, -inset], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.7, g0 * 0.5, g0 * 0.5, g0 * 0.7]);
+    k.poly(wallMat, [[h.s0, h.y1, 0], [h.s0, h.y1, -inset], [h.s1, h.y1, -inset], [h.s1, h.y1, 0]], [0, -1, 0], [g0 * 0.45, g0 * 0.25, g0 * 0.25, g0 * 0.45]);
   } else {
     const N = 10, front: [number, number, number][] = [], back: [number, number, number][] = [];
     for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); const p = [cx + r * Math.cos(t), h.y1 + r * Math.sin(t)]; front.push([p[0], p[1], 0]); back.push([p[0], p[1], -inset]); }
@@ -234,7 +234,7 @@ function cornice(k: Kit, s0: number, s1: number, y: number, h: number, proj: num
   for (let s = a + 0.25; LOD === 0 && s < b - 0.2; s += 0.55) { k.grime = 0.7; k.box(CA, s, s + 0.16, yc, yc + mh, 0.2, proj - 0.05, ['back']); }
   k.grime = 0.8; k.box(CA, a, b, yc, yc + mh, 0, 0.22, ['back']);
   // cap: the projecting crown
-  k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.6);
+  k.grime = 0.9; k.box(CA, a - 0.02, b + 0.02, yc + mh, y + h, 0, proj, ['back'], 0.95, 0.25);
   if (LOD === 0) pigeonSpikes(k, a, b, y + h, proj - 0.06);
   k.grime = 1;
 }
@@ -483,7 +483,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // string course above this floor (stone), wrapping the corner by its projection
       if (f.courseAbove) {
         const ch = f.courseAbove, ext0 = face.hipA ? 0.08 : 0, ext1 = face.hipB ? 0.08 : 0;
-        k.grime = 0.85; k.box(f.trim ?? 'stone', -ext0, L + ext1, y1 - ch, y1, 0, 0.08, ['back'], 0.95, 0.6);
+        k.grime = 0.85; k.box(f.trim ?? 'stone', -ext0, L + ext1, y1 - ch, y1, 0, ch > 0.3 ? 0.16 : 0.08, ['back'], 0.95, 0.3);
         // baked occlusion under the course (reads under overcast, no sun needed): a soft dark band on the wall below,
         // on the piers only so it never films glass
         if (LOD < 2) {

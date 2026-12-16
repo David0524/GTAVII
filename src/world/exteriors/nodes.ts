@@ -256,9 +256,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
       const v: N = uv().y, cv: N = fract(v.div(0.55)), course: N = floor(v.div(0.55));
-      const hj: N = step(cv, 0.07);
+      const hj: N = step(cv, 0.12); // wide enough to survive the mips: the banding has to read at a few hundred metres
       const vj: N = step(fract(uv().x.div(1.2).add(fract(course.mul(0.5)))), 0.02);
-      alb = alb.mul(float(1).sub(max(hj.mul(0.6), vj.mul(0.35))));
+      alb = alb.mul(float(1).sub(max(hj.mul(0.7), vj.mul(0.35))));
     }
     if (def.kind === 'gate') {
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));

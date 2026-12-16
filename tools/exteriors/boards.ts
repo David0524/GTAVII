@@ -50,4 +50,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [-14, 1.6, -27], to: [-6, 1.2, -16], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
+  /** Board 2c: the Flatiron from the Worth Square island (~120 m, between 24th and 25th), the judging distance for its
+   *  far detail (rustication, courses, cornice shadow line, reveals, the limestone/terracotta break). */
+  flatiron_worth: {
+    title: 'Board 2c: Flatiron from the Worth Square island (~120 m). LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [-16, 1.7, -135], to: [2, 40, -5], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200', 'b1107'],
+  },
 };
