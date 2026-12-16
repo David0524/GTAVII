@@ -234,7 +234,7 @@ Status as of the engine merge at a24eda4. Already answered by the engine, so **n
   - Worth considering in prepareNext: only prepare a car the player is heading toward (velocity · direction > 0.5), or one near which the player has stopped.
 - **Longer term (after 9.3.1):** shared car material graphs, with per-car values on `onObjectUpdate` uniforms, would make a new car cost 0 node builds except where its morph targets are new.
 
-## From vehicles: 25. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
+## From vehicles: 26. Kerb placement for long vehicles (buses, box trucks): `placeRole` takes a car slot
 - **Bug (oversight, gameplay-visible):** `Driving.placeRole('board', 'bus', x, z, 'ct40')` near Madison Sq took the nearest parked-car slot (a ~5 m slot on Broadway's diagonal kerb). The 12.2 m CT-40 then sat across the kerb and over the sidewalk (board shots/vehicles/bus_madison_sq.jpg, 15:00 row). Box trucks (6.5–8 m) do the same in tight rows.
 - **Ask**, in `src/engine/Driving.ts` (engine's file; vehicles doesn't touch it):
   - When the model is longer than a car (`factory` model spec `L > 6`), place it in a kerb-aligned slot with clearance, not a car slot:
