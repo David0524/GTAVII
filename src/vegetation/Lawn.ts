@@ -106,7 +106,9 @@ export class Lawns {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     g.setAttribute('maskUv', new THREE.Float32BufferAttribute(muv, 2));
-    g.setIndex(idx.length / 3 > 0 && pos.length / 3 > 65535 ? idx : idx); g.computeBoundingSphere();
+    // world-scale uv (normalMap's derivative tangent frame reads the uv attribute)
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((v, i) => (i % 3 === 1 ? [] : [v / 1.6])), 2));
+    g.setIndex(idx); g.computeBoundingSphere();
     return g;
   }
 

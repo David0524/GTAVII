@@ -45,9 +45,11 @@ export class ParkDressing {
       const inSlice = mx > SLICE.minX && mx < SLICE.maxX && mz > SLICE.minZ && mz < SLICE.maxZ;
       items.push({ id: inSlice && lod < 2 ? 'hoopfence' : 'hoopfence_card', x: x0, y: y(x0, z0), z: z0, yaw: Math.atan2(-(z1 - z0), x1 - x0), len, seed: Math.round(x0 * 3 + z0) });
     }
-    // one kit per 300 m cell, so each cell's meshes frustum-cull on their own (all parks merged would always draw)
+    // one kit per cell, so each cell's meshes frustum-cull on their own (all parks merged would always draw); cells are
+    // large (draws = visible cells x kit materials): 900 m on Low (draws matter most on phones), 600 m elsewhere
+    const CELL = this.quality === 'low' ? 900 : 600;
     const cells = new Map<string, typeof items>();
-    for (const it of items) { const k = `${Math.floor(it.x / 300)},${Math.floor(it.z / 300)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(it); }
+    for (const it of items) { const k = `${Math.floor(it.x / CELL)},${Math.floor(it.z / CELL)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(it); }
     const ctx = { lampE: float(0), lightsOn: lightsOn ?? float(0), simpleGlass: lod === 2 };
     const matCache = new Map<string, Promise<THREE.Material | null>>();
     const material = (key: string) => matCache.get(key) ?? matCache.set(key, (async () => {
