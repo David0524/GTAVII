@@ -5,30 +5,14 @@
  */
 import { MODEL_BY_ID } from './models';
 import { generate } from './gen/body';
-import { addDamageMorphs, DMG_P, DMG_N, type Extents } from './gen/morphs';
-import { BufferAttribute, BufferGeometry } from 'three/webgpu';
+import { addDamageMorphs } from './gen/morphs';
 import { packModel } from './geoTransfer';
 import { strHash } from './gen/rng';
 
 declare const self: DedicatedWorkerGlobalScope;
-type MorphJob = { geos: { position: Float32Array; normal: Float32Array; index: Uint16Array | Uint32Array | null }[]; e: Extents; seed: number };
-self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; asset?: boolean; morphs?: MorphJob }>) => {
+self.onmessage = (e: MessageEvent<{ key: string; specId: string; v: { vinyl: 'none' | 'full' | 'landau'; whitewall: boolean; wheelStyle: never }; heroSub?: number; asset?: boolean }>) => {
   const { key, specId, v } = e.data;
   try {
-    if (e.data.morphs) {
-      // an asset generated on the main thread (traffic, parked) becomes a physics car's: its panels' zone morphs only
-      const { geos, e: ext, seed } = e.data.morphs, out: { p: Float32Array[]; n: Float32Array[] }[] = [], tr: ArrayBuffer[] = [];
-      for (const x of geos) {
-        const g = new BufferGeometry();
-        g.setAttribute('position', new BufferAttribute(x.position, 3)); g.setAttribute('normal', new BufferAttribute(x.normal, 3));
-        if (x.index) g.setIndex(new BufferAttribute(x.index, 1));
-        addDamageMorphs(g, ext, seed);
-        const p = DMG_P.map((n) => g.getAttribute(n).array as Float32Array), nn = DMG_N.map((n) => g.getAttribute(n).array as Float32Array);
-        out.push({ p, n: nn }); tr.push(...p.map((a) => a.buffer as ArrayBuffer), ...nn.map((a) => a.buffer as ArrayBuffer));
-      }
-      self.postMessage({ key, morphs: out }, tr);
-      return;
-    }
     const spec = MODEL_BY_ID.get(specId)!;
     const t0 = performance.now();
     if (e.data.asset) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
-import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
+import { addDamageMorphs, damageMorphSteps, stripDamageMorphs } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
 import { unpackModel, type PackedModel } from './geoTransfer';
@@ -124,74 +124,27 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
 const morphed = new WeakSet<ModelAsset>();
 /** Bake the four damage-zone morphs into the asset's LOD0 panels (once per asset; physics cars only). */
 export function ensureDamageMorphs(a: ModelAsset) {
-  if (morphed.has(a)) return;
-  // a spawn that cannot wait: bake here (a worker bake still under way is ignored when it lands)
-  if (morphJobs.has(a)) { morphJobs.delete(a); bakeHere(a); return; }
   const it = damageMorphBake(a);
   while (!it.next().done) { /* the rest of the bake now */ }
 }
-function bakeHere(a: ModelAsset) {
-  const l = a.lod0, seed = strHash(a.spec.id) % 97;
-  for (const g of panels(l)) addDamageMorphs(g, l, seed);
-  morphed.add(a);
-}
-const baking = new Map<ModelAsset, Generator<void | 'wait', void>>();
-/** Worker morph bakes in flight, by asset (assets.ts M| jobs); the generator waits on `done`. */
-const morphJobs = new Map<ModelAsset, { id: string; done: boolean }>();
-const morphJobById = new Map<string, ModelAsset>();
-let morphJobSeq = 0;
+const baking = new Map<ModelAsset, Generator<void, void>>();
 /**
- * The same bake for prepared spawns: in the worker where there is one (PERF 9.4 Low: a zone step was 22-30 ms on
- * the main thread, the walk and car-enter spikes), stepped as 'wait' until the zone morphs come back; without a
- * worker, a zone at a time on this thread. The spawn finds the morphs done. A bake under way is shared.
+ * The same bake a zone at a time (a few ms a step), for prepared spawns: step it over frames before the car is made,
+ * and the spawn finds the morphs done. A bake already under way is shared (ensureDamageMorphs finishes it).
  */
-export function damageMorphBake(a: ModelAsset): Generator<void | 'wait', void> {
+export function damageMorphBake(a: ModelAsset): Generator<void, void> {
   const cur = baking.get(a);
   if (cur) return cur;
-  const w = heroWorker();
-  const it = (function* (): Generator<void | 'wait', void> {
+  const it = (function* () {
     try {
       if (morphed.has(a)) return;
       const l = a.lod0, seed = strHash(a.spec.id) % 97;
-      if (w) {
-        let job = morphJobs.get(a);
-        if (!job) {
-          job = { id: `M|${++morphJobSeq}`, done: false };
-          morphJobs.set(a, job); morphJobById.set(job.id, a);
-          const geos = panels(l).map((g) => ({
-            position: (g.getAttribute('position').array as Float32Array).slice(),
-            normal: (g.getAttribute('normal').array as Float32Array).slice(),
-            index: g.index ? (g.index.array as Uint16Array | Uint32Array).slice() : null,
-          }));
-          w.postMessage({ key: job.id, morphs: { geos, e: { minZ: l.minZ, maxZ: l.maxZ, halfW: l.halfW, height: l.height }, seed } }, geos.flatMap((x) => [x.position.buffer, x.normal.buffer, ...(x.index ? [x.index.buffer] : [])]));
-        }
-        while (!job.done && morphJobs.get(a) === job && !morphed.has(a)) yield 'wait';
-        if (morphed.has(a)) return;
-        if (job.done) return; // morphArrived set them (and marked the asset)
-        // the job was dropped (worker error): bake here, a zone a step
-      }
       for (const g of panels(l)) yield* damageMorphSteps(g, l, seed);
       morphed.add(a);
     } finally { baking.delete(a); }
   })();
   baking.set(a, it);
   return it;
-}
-function morphArrived(key: string, morphs?: { p: Float32Array[]; n: Float32Array[] }[], error?: string) {
-  const a = morphJobById.get(key); if (!a) return;
-  morphJobById.delete(key);
-  const job = morphJobs.get(a);
-  if (!job || job.id !== key) return; // superseded (baked here meanwhile)
-  morphJobs.delete(a);
-  if (error || !morphs || morphed.has(a)) { if (error) console.warn('[vehicles] morph worker', error); return; }
-  const ps = panels(a.lod0);
-  ps.forEach((g, i) => {
-    const m = morphs[i]; if (!m) return;
-    m.p.forEach((arr, k) => g.setAttribute(DMG_P[k], new THREE.BufferAttribute(arr, 3)));
-    m.n.forEach((arr, k) => g.setAttribute(DMG_N[k], new THREE.BufferAttribute(arr, 3)));
-  });
-  morphed.add(a);
-  job.done = true;
 }
 const panels = (l: GeneratedModel) => [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null].filter((g): g is THREE.BufferGeometry => !!g);
 
@@ -257,7 +210,6 @@ function heroWorker(): Worker | null {
     worker = typeof Worker !== 'undefined' ? new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' }) : null;
     worker?.addEventListener('message', (e: MessageEvent<{ key: string; packed?: PackedModel; packed1?: PackedModel; ms?: number; error?: string }>) => {
       if (e.data.key.startsWith('A|')) { assetArrived(e.data.key.slice(2), e.data.packed, e.data.packed1, e.data.error); return; }
-      if (e.data.key.startsWith('M|')) { morphArrived(e.data.key, (e.data as { morphs?: { p: Float32Array[]; n: Float32Array[] }[] }).morphs, e.data.error); return; }
       const w = waiters.get(e.data.key); if (!w) return;
       waiters.delete(e.data.key);
       if (e.data.error || !e.data.packed) { pending.delete(e.data.key); w.reject(e.data.error); return; }
