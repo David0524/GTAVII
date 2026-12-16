@@ -280,6 +280,15 @@ try {
       if (m !== lastMin) {
         lastMin = m;
         samples.push(await ev((mm: number) => { const T = (window as any).__T74, me = (performance as any).memory; return { min: mm, peds: T.sim?.peds?.length ?? -1, vehicles: T.sim?.vehicles?.length ?? -1, heapMB: +(me.usedJSHeapSize / 1048576).toFixed(1), sceneChildren: T.renderer?.info?.render ? T.renderer.info.render.drawCalls : -1, geometries: T.renderer?.info?.memory?.geometries ?? -1, textures: T.renderer?.info?.memory?.textures ?? -1 }; }, m));
+        // process RSS by Chromium process type (the GPU process holds SwiftShader's buffers; the JS heap is in the renderer)
+        try {
+          const rss: Record<string, number> = {};
+          for (const line of execSync("ps -eo rss=,args= | grep chrome-headless-shell | grep -v grep", { encoding: 'utf8' }).trim().split('\n')) {
+            const m2 = line.trim().match(/^(\d+)\s+(.*)$/); if (!m2) continue;
+            const ty = m2[2].match(/--type=([\w-]+)/)?.[1] ?? 'browser'; rss[ty] = +(((rss[ty] ?? 0) + +m2[1] / 1024)).toFixed(0);
+          }
+          (samples[samples.length - 1] as Record<string, unknown>).rssMB = rss;
+        } catch { /* ps missing */ }
         prog(`soak ${m} min ${JSON.stringify(samples[samples.length - 1])}`);
         if (snaps.has(m) && m > 0) {
           await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
