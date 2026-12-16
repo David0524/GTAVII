@@ -172,6 +172,26 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.font = `96px ${GOTHIC}`; g.fillText(`ENGINE ${10 + Math.floor(r() * 80)}`, 256, 168);
       return { c, emissive: false };
     }
+    case 'rollDoor': {
+      // an aluminium roll-up door: ~0.3 m slats with a shadowed joint and a lit top lip, a centre pull handle and
+      // strap, a stencilled line, scuffs where the forklifts and dollies hit; opaque, so it covers the box end
+      const c = canvas(512, 512), g = c.getContext('2d')!;
+      g.fillStyle = '#b9bab4'; g.fillRect(0, 0, 512, 512);
+      const n = 9, sh = 512 / n;
+      for (let k = 0; k < n; k++) {
+        const y = k * sh, gr = g.createLinearGradient(0, y, 0, y + sh);
+        gr.addColorStop(0, '#d2d3cd'); gr.addColorStop(0.15, '#c3c4be'); gr.addColorStop(0.85, '#a9aaa4'); gr.addColorStop(1, '#6e6f6a');
+        g.fillStyle = gr; g.fillRect(0, y, 512, sh);
+        g.fillStyle = '#4a4a46'; g.fillRect(0, y + sh - 3, 512, 3);
+      }
+      for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(70,62,52,${0.08 + r() * 0.18})`; const x = r() * 512, y = 380 + r() * 130; g.fillRect(x, y, 6 + r() * 40, 2 + r() * 5); } // scuffs low down
+      g.fillStyle = 'rgba(80,70,58,0.25)'; g.fillRect(0, 470, 512, 42); // road grime along the sill
+      g.fillStyle = '#3a3a38'; g.fillRect(236, 440, 40, 14); g.fillRect(250, 300, 12, 150); // handle and strap
+      g.fillStyle = '#2a2a28'; g.font = `600 30px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('NO RIDERS  •  KEEP BACK 50 FT', 256, 120, 470);
+      g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
+      return { c, emissive: false };
+    }
     case 'mail': {
       const c = canvas(1024, 256), g = c.getContext('2d')!;
       g.fillStyle = '#1f3566'; g.fillRect(0, 150, 1024, 46);

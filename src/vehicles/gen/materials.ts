@@ -644,14 +644,14 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars
       const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
-      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(16, 0.7, 16)), 2) as N).mul(0.5).add(0.5);
+      const streakN: N = (mx_fractal_noise_float(pl0.mul(vec3(9, 0.7, 9)), 2) as N).mul(0.5).add(0.5); // a few broad runs, not a comb
       const BA: N = boxA, BB: N = boxB;
       const inBox: N = (step(BA.x, pl0.y) as N).mul(step(pl0.y, BA.y.add(0.02))).mul(step(BB.x.sub(0.02), pl0.z)).mul(step(pl0.z, BB.y.add(0.02))).mul(BA.w);
       const fromTop: N = clamp(BA.y.sub(pl0.y).div(max(BA.y.sub(BA.x), float(0.1))), 0, 1); // 0 at the top edge, 1 at the floor
       // a vehicle with a box keeps its streaks in the box: above it (a coach's cream window band) the panels stay clean
       aboveBox = (step(BA.y.add(0.02), pl0.y) as N).mul(BA.w);
-      const streakAmt: N = mix(float(0.18), float(0.85).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert).mul(float(1).sub(aboveBox));
-      const streaks: N = smoothstep(float(0.5), float(0.78), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
+      const streakAmt: N = mix(float(0.18), float(0.5).mul(float(1).sub(fromTop.mul(0.55))), inBox).mul(vert).mul(float(1).sub(aboveBox));
+      const streaks: N = smoothstep(float(0.6), float(0.86), streakN).mul(streakAmt).mul(clamp((u.dirt as N).mul(1.3).add(0.15), 0, 1));
       // soot and diesel film along the top edge of the box, and dirty corner posts (hands, rain run-off)
       const soot: N = smoothstep(float(0.35), float(0.0), BA.y.sub(pl0.y)).mul(inBox).mul(float(0.55).add(n1.mul(0.45)));
       const cornerX: N = smoothstep(BA.z.mul(0.85), BA.z.mul(0.99), abs(pl0.x));

@@ -5,7 +5,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -740,7 +740,14 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (m.cls === 'garbage' || m.cls === 'boxtruck') {
     const c = m.cargo?.[0];
     if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });
-    if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
+    if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) {
+      // a box truck's sides are its billboard: the livery fills ~80% of the box at the canvas's 4:1, so the name
+      // reads from across the street (it was a 0.5 m strip, stretched 7:1)
+      const box = m.cls === 'boxtruck', w = (c.s1 - c.s0) * (box ? 0.8 : 0.6), h = box ? Math.min(w / 4, (c.y1 - c.y0) * 0.6) : 0.5;
+      decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2 + (box ? 0.1 : 0), Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w, h });
+    }
+    // the box's rear: a roll-up door (slats, a pull handle, the stencilled no-riders line)
+    if (c && c.kind === 'box') decals.push({ kind: 'rollDoor', pos: [0, (c.y0 + c.y1) / 2 - 0.05, Z(c.s1) + 0.012], normal: [0, 0, 1], w: c.hw * 2 - 0.16, h: c.y1 - c.y0 - 0.2 });
   }
   if (m.cls === 'stepvan') for (const sx of [1, -1]) decals.push({ kind: 'fleet', pos: [sx * (halfW(3.6) + 0.006), 1.75, Z(3.6)], normal: [sx, 0, 0], w: 2.6, h: 0.55 });
 

@@ -543,7 +543,14 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial) {
   const woodTint: any = (float(1.0).add(grain.mul(0.6)).add(shade) as any).mul(mix(float(0.55), float(1), seam));
   // the vertex colour read here (not vertexColors: that multiplies after, and the grille bars must lift a near-black panel)
   m.vertexColors = false;
-  m.colorNode = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)), vec3(0.42, 0.42, 0.4), bars);
+  // a cargo box's sides (second paint above 1.7 m: only boxes reach it): vertical ribs every ~0.64 m, a shadowed
+  // post with a lit edge beside it, so the box reads as built panels at LOD1 rather than one flat slab
+  const side: any = smoothstep(float(0.6), float(0.85), (normalLocal.x as any).abs()).mul(paint2).mul(step(float(1.7), p.y));
+  const rf: any = p.z.div(0.64).fract();
+  const rib: any = (smoothstep(float(0.06), float(0.0), rf) as any).add(smoothstep(float(0.94), float(1.0), rf));
+  const ribLit: any = (smoothstep(float(0.06), float(0.1), rf) as any).mul(smoothstep(float(0.16), float(0.1), rf));
+  const ribK: any = mix(float(1), float(1).sub(rib.mul(0.45)).add(ribLit.mul(0.12)), side);
+  m.colorNode = mix((attribute('color', 'vec3') as any).mul(mix(float(1), woodTint, wood)).mul(ribK), vec3(0.42, 0.42, 0.4), bars);
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
