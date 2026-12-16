@@ -16,6 +16,7 @@ import { buildCards, CARD_STYLES, cardHairline, headMap } from './hairCards';
 
 type V3 = [number, number, number];
 const OLD_CROP = typeof location !== 'undefined' && location.search.includes('oldcrop');
+const OLD_MOUSTACHE = typeof location !== 'undefined' && location.search.includes('oldmoustache');
 const OLD_AFRO_EDGE = typeof location !== 'undefined' && location.search.includes('oldafroedge');
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -380,7 +381,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const T = Uint32Array.from(headTris);
     const Nb = F.normals.get('body')!;
     const groups: { field: Field; th: number; layers: number; density: number; freq: number; color: [number, number, number]; sub: number }[] = [];
-    if (fh !== 'none' && fh !== 'stubble') groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0045, layers: lod === 0 ? 4 : 2, density: fh === 'beard' ? 1 : 0.92, freq: fh === 'beard' ? 900 : 1300, color: lin(app.facialHairColor), sub: 1 });
+    if (fh !== 'none' && fh !== 'stubble') groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0055, layers: lod === 0 ? 4 : fh === 'beard' ? 2 : 3, density: fh === 'beard' ? 1 : OLD_MOUSTACHE ? 0.92 : 0.8, freq: fh === 'beard' ? 900 : OLD_MOUSTACHE ? 1300 : 2400, color: lin(app.facialHairColor), sub: 1 }); // (a moustache: three sparser layers, the skin showing between strands; at 0.92 it read as a black blob, board 133)
     if (false) groups.push({ field: (k) => mOf(k).brow - 0.45, th: 0.0018, layers: lod === 0 ? 3 : 2, density: 0.9, freq: 1400, color: lin(app.facialHairColor).map((c) => c * 0.85) as [number, number, number], sub: 2 });
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
@@ -406,7 +407,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           mergeSkin(js, ws, sj, sw);
           const nl = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
           // thinning out over the region's outer edge (it ended as a cut-out shape)
-          return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, { cA: g.color, cB: g.color, m0: [h, g.density * sm(0, 0.3, fv), g.freq, app.hair.texture], m1: [KIND.hair, g.sub, app.hair.grey, 0] }, [u, vv]);
+          return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, { cA: g.color, cB: g.color, m0: [h, g.density * sm(0, OLD_MOUSTACHE || fh === 'beard' ? 0.3 : 0.5, fv), g.freq, app.hair.texture], m1: [KIND.hair, g.sub, app.hair.grey, 0] }, [u, vv]);
         });
         for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
       }

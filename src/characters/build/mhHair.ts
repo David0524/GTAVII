@@ -52,7 +52,8 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   // and on the silhouette: where a card turns edge-on the alpha breaks into strands too (the outline read as a hard shell)
   const nv = abs(dot(normalView, positionViewDirection));
   const sil = OLD_MH ? float(1) : mix(smoothstep(0.3, 0.7, fib), float(1), smoothstep(0.12, 0.45, nv));
-  pm.opacityNode = t.a.mul(mix(smoothstep(0.35, 0.75, fib), float(1), smoothstep(0.0, 1.0, tip))).mul(sil);
+  const feath = OLD_MH ? float(1) : mix(smoothstep(0.25, 0.8, fib), float(1), attribute('hfeather', 'float').clamp(0, 1));
+  pm.opacityNode = t.a.mul(mix(smoothstep(0.35, 0.75, fib), float(1), smoothstep(0.0, 1.0, tip))).mul(sil).mul(feath);
   pm.alphaTest = 0.12; // coverage carries the soft card edges (a hard 0.32 cut tore the hairline)
   pm.alphaToCoverage = true;
   // matte between the strand highlights (it read as moulded plastic at 0.62 with the full dielectric specular)
@@ -83,7 +84,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
 /** The fitted hair as a skinned mesh on the character's skeleton; `positions` already lifted and conformed. */
 export function mhHairMesh(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4) { return runToEnd(mhHairMeshSteps(g, fit, positions, colour, grey, skeleton, bindMatrix)); }
 /** mhHairMesh sliced for the staged build (slice.ts) */
-export function* mhHairMeshSteps(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, depth?: Float32Array): Generator<void, THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshPhysicalNodeMaterial>> {
+export function* mhHairMeshSteps(g: GarmentAsset, fit: FitResult, positions: Float32Array, colour: string, grey: number, skeleton: THREE.Skeleton, bindMatrix: THREE.Matrix4, depth?: Float32Array, feather?: Float32Array): Generator<void, THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshPhysicalNodeMaterial>> {
   let t0 = performance.now();
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -93,6 +94,7 @@ export function* mhHairMeshSteps(g: GarmentAsset, fit: FitResult, positions: Flo
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
   geo.setAttribute('hdepth', new THREE.BufferAttribute(depth ?? new Float32Array(positions.length / 3).fill(0.6), 1));
+  geo.setAttribute('hfeather', new THREE.BufferAttribute(feather ?? new Float32Array(positions.length / 3).fill(1), 1));
   // tip: 0 on the open boundary (welded by position), rising to 1 two edge-rings in (flood over the mesh)
   {
     const n = positions.length / 3, I = g.idx, key = new Map<string, number>(), wid = new Int32Array(n);
@@ -189,5 +191,22 @@ export function strandDepth(hair: Float32Array, head: Float32Array): Float32Arra
   for (let it = 0; it < 4; it++) for (let t = 0; t < NT; t++) for (let p = 0; p < NP; p++) { const b = t * NP + p; if (Number.isFinite(R[b])) continue; let s = 0, n = 0; for (const [dt, dp] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const tt = t + dt; if (tt < 0 || tt >= NT) continue; const v = R[tt * NP + (p + dp + NP) % NP]; if (Number.isFinite(v)) { s += v; n++; } } if (n) R[b] = s / n; }
   const out = new Float32Array(hair.length / 3);
   for (let v = 0; v < out.length; v++) { const [b, r] = bin(hair[v * 3], hair[v * 3 + 1], hair[v * 3 + 2]); out[v] = Number.isFinite(R[b]) ? Math.min(1, Math.max(0, (r - R[b]) / 0.04)) : 0.6; }
+  return out;
+}
+
+/**
+ * A feathered front hairline for authored hair (the hfeather attribute, 0 at the hairline, 1 from 15 mm above it): per 1 cm
+ * column across the face, the lowest hair vertex in front of the head's centre is the hairline there. The shader breaks the
+ * alpha into strands below 1 (seed 12's cut read as a helmet with a hard hairline: oversight on board 135).
+ */
+export function frontFeather(pos: Float32Array, centre: number[]): Float32Array {
+  const n = pos.length / 3, low = new Map<number, number>(), out = new Float32Array(n).fill(1);
+  const col = (x: number) => Math.round((x - centre[0]) / 0.01);
+  for (let v = 0; v < n; v++) { if (pos[v * 3 + 2] < centre[2] + 0.03 || pos[v * 3 + 1] < centre[1] - 0.04) continue; const c = col(pos[v * 3]); low.set(c, Math.min(low.get(c) ?? Infinity, pos[v * 3 + 1])); }
+  for (let v = 0; v < n; v++) {
+    if (pos[v * 3 + 2] < centre[2] + 0.02) continue;
+    const y0 = low.get(col(pos[v * 3])); if (y0 === undefined) continue;
+    const t = Math.min(1, Math.max(0, (pos[v * 3 + 1] - y0) / 0.015)); out[v] = t * t * (3 - 2 * t);
+  }
   return out;
 }

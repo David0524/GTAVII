@@ -2759,3 +2759,21 @@ The cap is a 1970s bell crown (`?oldcap` compares):
 - **Engine report (hair CPU release):** `releaseAfterFirstDraw` emptied the arrays but left their counts, so later bounds came out NaN. Bounds are now computed first and the counts zeroed. Draws read the index, and hair still draws after 2 s.
 - **ICT bakes:** the 28 new cast identities and Carl were baked from `tools/characters/ict_cast29.py` candidates (specs in `ict_leads.json`). They are not reviewed or boarded yet; that waits until items (a)–(h) are done, per oversight.
   - **Already seen:** Carl shows the ICT neck stitch fragments at his jaw in 3/4 view.
+- **Moustache (d):**
+  - Three sparser layers at LOD 1 (density 0.8), finer vertical strands (2,400 per metre), and an edge feathered over half the region. The bottom edge sits 3.5 mm over the seam (`?oldmoustache`).
+  - **Open:** still shell strands, not strand-textured cards.
+- **Glasses (e):** rims now have 40/32/16 segments at LOD 0/1/2+ (12 at LOD 1 read as 12-sided).
+- **Seed 9's grey disc (f):** her glasses rim lay over the side-swept fringe of the authored bob, which hangs over one eye. Both bobs and short03 do this, so with spectacles they map to long01 (women) or short02 (men), which keep the eyes clear. `?npcmh=<id>` forces one authored hair on every near NPC, for tests.
+- **Seed 12's hairline (g):** the grey brim under the authored front was our scalp tint, shaped for our own hairline. Under authored hair it now stays 3 cm inside that line. The authored hairline's alpha also breaks into strands over its first 15 mm (`frontFeather`, the `hfeather` attribute).
+- **Board:** 138.
+
+## Near-ring cloth (oversight item h; board 139)
+
+- **Cause:** procedural garments at the near ring's LOD 1 were cut from the body's LOD 3. Coats shredded into flaps, and lapels and ties into shards.
+- **Fix:** LOD 1 now cuts from the body's LOD 2, as LOD 0 does, and drapes the same way (120 Taubin passes, shoulder caps, chest shave). `?oldclothlod` compares.
+- **Sleeves:** now draped to just above a pinned wrist, with up to 6 mm shaved (`?armdrape0`).
+- **Cost:** +3k triangles per near pedestrian. Crowd templates are unchanged.
+- **Open:**
+  - **Women's jackets:** no shave on a bust, so seed 4's bellhop prints abdominals.
+  - **Trousers:** legs aren't draped, so thighs show.
+  - **Next for cloth:** a bust-safe lower shave, a trouser leg drape, and crease normals at near range.

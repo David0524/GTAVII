@@ -160,7 +160,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       m = { cA: skinBase, cB: lin('#6a4a38'), m0: [0, 0, 0, 0], m1: [KIND.hosiery, outfit.hosiery, app.skin.melanin, 0] };
     } else {
       const red = app.skin.redness * (F.part[k] === PART.head ? 1 : 0.5);
-      const sc = Math.min(1, Math.max(0, scalp(k) / 0.012)) * (1 - app.hair.thinning * 0.6);
+      const sc = Math.min(1, Math.max(0, (scalp(k) - (opts.noScalpHair ? 0.03 : 0)) / 0.012)) * (1 - app.hair.thinning * 0.6); // (under authored hair the tint stays 3 cm inside our hairline: its edge showed as a grey brim under the authored hairline, seed 12 on board 135)
       // toward the hair's colour, but never lighter than the skin: white hair over dark skin painted a pale patch at the temples (Odessa)
       const tone = sc > 0 ? skinBase.map((c, i) => c + (Math.min(hairLin[i] * 0.7, c * 1.05) - c) * sc * 0.85) as [number, number, number] : skinBase;
       m = { cA: tone, cB: [red, app.skin.freckles, app.skin.ageSpots], m0: [masks[0], masks[1], masks[2] * stubble, masks[8]], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };

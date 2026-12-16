@@ -81,7 +81,7 @@ self.onmessage = async (e: MessageEvent) => {
     } } } : {};
     // (near-ring peds: card hair only, no strand LOD: perf, High heap). A generated head whose style has an authored hair the
     // main thread has loaded (m.mhHairs): ours keeps facial hair, brows and lashes, the Character adds the authored scalp
-    const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
+    const hid = mhHairFor(appearance.hair.style, appearance.sex < 0.5, !!outfit.glasses), mh = !fit && m.lod <= 1 && !!hid && (m.mhHairs ?? []).includes(hid);
     const mho = mh ? { noScalpHair: true, keepShape: true } : {};
     const asm = assemble(model, shape, appearance, outfit, m.lod, false, fit ? { ...kit, noStrands: true, headCutY: fit.cutY, headRing: fit.ringY, ...(m.head.packed ? { headBand: 0.022 } : { headRingR: fit.ringR, headAxis: fit.neckAxis }), headFace: headFaceExtents({ meta: m.head }, fit) } : { ...kit, ...mho, noStrands: true });
     const transfer: Transferable[] = [];

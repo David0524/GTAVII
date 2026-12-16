@@ -19,7 +19,7 @@ import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
 import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
-import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth } from './build/mhHair';
+import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
 import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
@@ -164,7 +164,7 @@ export class Character {
    *  loaded (asking for it starts the load; until then our shells and cards) */
   private get npcMhHair(): string | null {
     if (!NPC_MH_HAIR || this.lod > 1 || this.desc.hero || this.desc.overrides?.rbHead || this.desc.overrides?.ourHair) return null;
-    const id = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5);
+    const id = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses);
     return id && requestMhHair(id) && readyGarment(id) ? id : null;
   }
   private get noStrands() { return !(this.desc.hero || this.desc.overrides?.rbHead || (typeof location !== 'undefined' && location.search.includes('npcstrands'))); }
@@ -280,7 +280,7 @@ export class Character {
     // a generated head built without its scalp hair (asm.scalpless): the authored hair, fitted to this body like the garments
     // (our head is MakeHuman's, so it sits on the scalp without a conform), pressed under a hat, with its root-to-tip depth
     if (!rb && this.asm.scalpless && this.asm.fitBody) {
-      const hid = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5), mg3 = hid ? readyGarment(hid) : undefined;
+      const hid = mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses), mg3 = hid ? readyGarment(hid) : undefined;
       if (mg3) {
         tag('npc hair fit');
         const fit = yield* fitGarmentSteps(mg3, { ...this.asm.fitBody, skinJ: this.model.skinJ, skinW: this.model.skinW }, {});
@@ -291,7 +291,7 @@ export class Character {
         const M = this.asm.main, hv: number[] = [];
         for (let v = 0; v < M.position.length / 3; v++) if (Math.round(M.m1[v * 4]) === KIND.skin && M.skinIndex[v * 4] === JI.Head && M.skinWeight[v * 4] > 0.6) hv.push(M.position[v * 3], M.position[v * 3 + 1], M.position[v * 3 + 2]);
         tag('npc hair mesh');
-        const mh = yield* mhHairMeshSteps(mg3, fit, lp, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, hv.length > 300 ? strandDepth(lp, Float32Array.from(hv)) : undefined);
+        const mh = yield* mhHairMeshSteps(mg3, fit, lp, this.appearance.hair.color, this.appearance.hair.grey, skeleton, main.bindMatrix, hv.length > 300 ? strandDepth(lp, Float32Array.from(hv)) : undefined, frontFeather(lp, [this.asm.face.headCenter[0], this.asm.face.browY + this.asm.lift, this.asm.face.headCenter[2]]));
         mh.name = 'hairMH';
         this.meshes.push(mh);
         yield; // (npc hair mesh)
@@ -315,7 +315,7 @@ export class Character {
         // authored card hair (MakeHuman CC0, build/mhHair.ts) where the style has one and it is loaded: fitted to our
         // body, conformed to the head's scalp like ours; it replaces both our card LODs (?ourcards keeps ours), so ours
         // is only conformed without it (it was built and thrown away: ~70 ms of the hair stage)
-        const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5));
+        const mhId = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || ((this.desc.overrides?.mhHair as string | undefined) ?? mhHairFor(this.appearance.hair.style, this.appearance.sex < 0.5, !!this.outfit.glasses));
         const mg2 = mhId && !(typeof location !== 'undefined' && /ourcards|[?&]locks/.test(location.search)) ? readyGarment(mhId) : undefined;
         if (mg2 && this.asm.fitBody) {
           tag('hair fit');
