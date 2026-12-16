@@ -22,7 +22,7 @@ import { TeachCards, GhostThumbs, WitnessMarks, PickupMarks } from './Onboarding
 import { CombatFeedback } from './CombatFeedback';
 import { uiSettings, type Mode3, type UiSettingsData } from '../settings/uiSettings';
 import { radioLine } from './radio';
-import { callout, voicedCallout, routeVoice, type CallLine } from '../map/Route';
+import { callout, voicedCallout, routeVoice, RoutePreload, type CallLine } from '../map/Route';
 const CALLS = Object.values(import.meta.glob<{ lines: CallLine[]; voiceByPassenger?: Record<string, string> }>('/content/barks/route_calls.json', { eager: true, import: 'default' }))[0];
 const CALL_POOL = CALLS?.lines ?? [];
 const VOICES = CALLS?.voiceByPassenger ?? {};
@@ -47,6 +47,7 @@ export class GameHud {
   private css(sel: string, prop: 'opacity' | 'width', v: string) { const k = `${sel}|${prop}`; if (this.styleCache.get(k) !== v) { this.styleCache.set(k, v); this.q(sel).style[prop] = v; } }
   private shown = new Map<string, number>(); // element -> seconds left for dynamic visibility
   private last: Record<string, string> = {};
+  private routePre = new RoutePreload();
   private notes: HTMLElement;
   private sub: HTMLElement;
   private subT = 0;
@@ -305,6 +306,9 @@ export class GameHud {
     }
 
     // the route: next turn
+    // a fare boards (or the voice changes): audio loads that voice now, so the driver's first turn isn't the placeholder
+    { const pv = this.host.player(), v = p.inVehicle ? routeVoice(VOICES, pv.companion, pv.quest) : null, pre = this.routePre.tick(v);
+      if (pre) this.host.commit?.('audio:route_preload', { voice: pre }); }
     this.turnCallout(p.x, p.z, p.inVehicle);
 
   }

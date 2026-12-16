@@ -160,3 +160,17 @@ export function routeVoice(table: Record<string, string>, companion?: string, qu
   if (!companion) return null;
   return table[companion] ?? table.default ?? 'fare';
 }
+
+/** Audio's route-voice preload (ENGINE_REQUESTS 25, audio fae39b95): a call waits at most 0.8 s for its voice fragments,
+ *  so the first call of a voice whose bank isn't resident fell back to the placeholder. The moment a fare boards (the
+ *  voice resolves in a vehicle) or the voice changes, ask once for it to load, before the first turn is called. */
+export class RoutePreload {
+  private last: string | null = null;
+  /** Call every frame with the current route voice (null on foot or driving alone); returns the voice to preload when it
+   *  just became (or changed to) a speaking voice, else null. Getting out and back in with the same fare preloads again. */
+  tick(voice: string | null): string | null {
+    if (voice === this.last) return null;
+    this.last = voice;
+    return voice;
+  }
+}
