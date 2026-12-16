@@ -188,7 +188,8 @@ export class TreeKit {
     // cards seen edge-on smear (anisotropic mips, sliver triangles): fade them out by the true face normal
     const faceN = normalize(cross(dFdx(positionView), dFdy(positionView)));
     const edge = smoothstep(0.08, 0.3, abs(dot(faceN, normalize(positionView))));
-    const alpha = tx.a.mul(float(1).add(mip.mul(0.28))).mul(edge);
+    // mid-distance breakup (oversight: "cotton-ball" crowns at 20-60 m): a gentle boost only, so sky gaps survive the mips
+    const alpha = tx.a.mul(float(1).add(mip.mul(0.14))).mul(edge);
     leaf.opacityNode = alpha;
     leaf.maskShadowNode = alpha.greaterThan(0.5);
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker

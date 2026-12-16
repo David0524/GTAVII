@@ -38,7 +38,7 @@ export interface LodOpts {
   leafKeep: number;
 }
 export const LOD0: LodOpts = { minR: 0.012, segPerM: 55, minSeg: 3, maxSeg: 12, stride: 1, leafKeep: 1 };
-export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.28 };
+export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.36 };
 
 /** mulberry32: small, fast, good enough for geometry */
 export function rng(seed: number) {
