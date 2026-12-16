@@ -189,9 +189,9 @@ export function toyAssortment(k: Kit, x0: number, y: number, z0: number, len: nu
   const col = (i: number) => TOY_COLS[(i + seed) % TOY_COLS.length];
   if (k.low) {   // Low (oversight reshoot v2: "an empty case is a regression"): one box per toy, boxed sets and tin robots in silhouette
     let n = 0;
-    for (let r = 0; r < rows; r++) { const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, per = Math.max(3, Math.floor(len / 0.3));
-      for (let q = 0; q < per; q++) { const x = x0 + (q + 0.5) * (len / per), tall = (q + r + seed) % 3 === 0, c = tint(M.paintRed, col(q + r * 3));
-        k.box(x - 0.07, yy, zc - 0.05, x + 0.07, yy + (tall ? 0.2 : 0.08), zc + 0.05, c, { occlude: false }); n++; } }
+    // a painted impostor per riser row (artCards toyRowTexture, alpha-cut), facing front and back: two quads a row
+    for (let r = 0; r < rows; r++) { const yy = y + r * 0.1 + (r === 0 ? 0.004 : 0), zc = z0 + (r + 0.5) * rd, hh = 0.24;
+      for (const nz of [-1, 1]) { k.artSlot('sign', x0 + len / 2, yy + hh / 2, zc + nz * 0.002, len, hh, 0, nz, undefined, undefined, 'int.mad.toyrow'); const a = k.art[k.art.length - 1]; if (a) a.text = `${seed}:${r}`; n++; } }
     return n;
   }
   const kinds = ['robot', 'car', 'box', 'tops', 'yoyo', 'soldiers', 'blocks', 'model'];

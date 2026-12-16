@@ -92,7 +92,7 @@ export function genTelegraph(c: GenCtx) {
   P.counter(k, { x: cx0, z: cz, yaw: 0 }, cl, { h: 1.05, d: 0.7, top: tint(M.marble, '#b8ab94'), front: { ...OAK, wear: 0.6 } as Mat, kick: tint(M.black, '#1a1612') });
   for (let x = cx0 + 0.1; x < cx1 - 0.1; x += 0.6) k.box(x, 0.2, cz - 0.015, x + 0.4, 0.85, cz, tint(OAK, '#6a4428'), { occlude: false });   // panels
   const wins = [cx0 + cl * 0.2, cx0 + cl * 0.5, cx0 + cl * 0.8];
-  for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.42 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4); k.box(x - 0.008, inWin ? 1.85 : 1.05, cz + 0.08, x + 0.008, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // grille bars
+  for (let x = cx0; x <= cx1 + 0.01; x += k.low ? 0.16 : 0.08) { const inWin = wins.some((w) => Math.abs(x - w) < 0.4), bw = k.low ? 0.014 : 0.008; k.box(x - bw, inWin ? 1.85 : 1.05, cz + 0.08, x + bw, 2.3, cz + 0.095, BRASS, { occlude: false }); }   // Low: half as many, thicker (oversight reshoot v3: 'no bars on Low')   // grille bars
   k.box(cx0, 2.3, cz + 0.05, cx1, 2.42, cz + 0.12, BRASS, { occlude: false });
   for (const w of wins) { k.box(w - 0.42, 1.05, cz + 0.05, w + 0.42, 1.1, cz + 0.12, BRASS, { occlude: false }); k.box(w - 0.42, 1.8, cz + 0.05, w + 0.42, 1.86, cz + 0.12, BRASS, { occlude: false }); }
   ['TELEGRAMS', 'WIRE MONEY HOME', 'MONEY ORDERS'].forEach((t, i) => { k.artSlot('sign', wins[i], 2.55, cz + 0.04, 0.8, 0.18, 0, -1, undefined, undefined, 'int.mad.telegraph_window'); const a = k.art[k.art.length - 1]; if (a) a.text = t; });

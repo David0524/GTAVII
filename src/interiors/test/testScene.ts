@@ -195,7 +195,7 @@ export async function runInteriorsTest() {
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
-        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
+        const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ alphaTest: 0.5, map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
         else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         holder.add(me);
