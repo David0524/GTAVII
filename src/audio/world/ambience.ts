@@ -79,7 +79,7 @@ export class Ambience {
     sim.on('windGust', (e: { strength?: number; seconds?: number }) => { this.simGusts = true; this.simGust = { until: this.env.ctx.currentTime + Math.max(1, e.seconds ?? 4), k: Math.max(0, Math.min(1, e.strength ?? 0.7)) }; this.gustKick = true; this.stats.events.simGust = (this.stats.events.simGust ?? 0) + 1; });
     sim.on('benchSit', (e: { id: number; x: number; z: number }) => { this.benches.set(e.id, { x: e.x, z: e.z }); });
     sim.on('benchLeave', (e: { id: number }) => { this.benches.delete(e.id); });
-    sim.on('trainArriving', (e: { line: string; name: string; dir: 'uptown' | 'downtown' }) => { this.subway.arrive(e.line, e.name, e.dir, (n) => this.env.map.z(n)); });
+    sim.on('trainArriving', (e: { line: string; name: string; dir: 'uptown' | 'downtown'; x?: number; z?: number }) => { this.subway.arrive(e.line, e.name, e.dir, (n) => this.env.map.z(n), e.z); });
   }
   /** Occupied benches near the listener (sim): the nearest, and how many within 30 m. */
   private benchNear(x: number, z: number): { p: { x: number; z: number } | null; n: number } {

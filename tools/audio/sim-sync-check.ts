@@ -32,7 +32,7 @@ async function main() {
     emit('windGust', { x: 3, z: -25, strength: 1, seconds: 5 }); let peak = 0, tPeak = -1; const t0 = performance.now();
     for (let i = 0; i < 60; i++) { if (amb.gust > peak) peak = amb.gust; if (tPeak < 0 && amb.gust >= 1.8) tPeak = (performance.now() - t0) / 1000; await wait(0.1); } // tPeak: first reaches 1.8
     // B
-    const stops0 = sw.stats.stops; emit('trainArriving', { station: 'x', name: '23rd St', line: 'broadway', dir: 'uptown', train: 1 });
+    const stops0 = sw.stats.stops; emit('trainArriving', { station: 'x', name: '23rd St', line: 'broadway', dir: 'uptown', train: 1, x: 25, z: -31 }); // with the station's x/z (sim 82e7b08e)
     const li = sw.lines.findIndex((l: any) => l.id === 'Broadway'), tr = sw.trains[sw.trains.length - 1], z0 = sw.at(li, tr.s)[1]; let stopAt = -1; const t1 = performance.now();
     for (let i = 0; i < 160 && stopAt < 0; i++) { await wait(0.1); if (sw.stats.stops > stops0) stopAt = (performance.now() - t1) / 1000; }
     const z1 = sw.at(li, tr.s)[1];

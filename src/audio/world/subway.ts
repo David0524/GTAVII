@@ -34,10 +34,11 @@ export class Subway {
   private simLines = new Set<number>();
   /** The sim's `trainArriving` {line: 'eighth'|'seventh'|'sixth'|'broadway'|'lexington', name: '23rd St', dir}: a local
    *  pulls into that station now, so its brakes and dwell are heard where the sim's riders surface 20-40 s later. */
-  arrive(line: string, stationName: string, dir: 'uptown' | 'downtown', streetZ: (n: number) => number) {
-    const id = SIM_LINE[line], n = parseInt(/(\d+)/.exec(stationName ?? '')?.[1] ?? ''); if (!id || !n) return false;
+  arrive(line: string, stationName: string, dir: 'uptown' | 'downtown', streetZ: (n: number) => number, z?: number) {
+    // The station's own z when the sim sends it (sim 82e7b08e); else the street number in its name.
+    const id = SIM_LINE[line], n = parseInt(/(\d+)/.exec(stationName ?? '')?.[1] ?? ''); if (!id || (!n && typeof z !== 'number')) return false;
     const li = this.lines.findIndex((l) => l.id === id); if (li < 0) return false; this.simLines.add(li); this.stats.simArrivals++;
-    return this.spawnToward(id, streetZ(n), 50, 7, dir);
+    return this.spawnToward(id, typeof z === 'number' && isFinite(z) ? z : streetZ(n), 50, 7, dir);
   }
   /** Station stops (Madison Square slice; false: the A side, trains run straight through as before). */
   stations = true;
