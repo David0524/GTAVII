@@ -65,5 +65,10 @@
   "start": {
     "type": "auto",
     "at": "loc.penn_hack_stand"
+  },
+  "requires": {
+    "missionsDone": [
+      "mission.hack"
+    ]
   }
 }
