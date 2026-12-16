@@ -60,7 +60,7 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
  *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  bbox: [-4.05, 24.95, -16.45, 45.75],
+  bbox: [-4.6, 25.5, -17.0, 46.3],
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
     { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
@@ -82,7 +82,7 @@ HERO_BUILDINGS.flatiron = {
 /** The 1905 penthouse (22nd storey), set back on the roof. */
 HERO_BUILDINGS.flatiron_ph = {
   id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
-  bbox: [-4.05, 24.95, -16.45, 45.75], base: 81.7,
+  bbox: [-4.6, 25.5, -17.0, 46.3], base: 81.7,
   floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
   cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
   roofH: 5.3, reveal: 0.18, roof: FLAT_PH,

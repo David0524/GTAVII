@@ -12,7 +12,7 @@ import { HERO_BUILDINGS, HERO_GROUPS, SHELL_HEIGHT } from '../../src/world/exter
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { buildExtMaterial } from '../../src/world/exteriors/nodes';
 import { buildRoadDressing, buildSidewalkDressing, type Street } from '../../src/world/exteriors/road';
-import { buildSliceProps } from '../../src/world/exteriors/props';
+import { buildSliceProps, setSubwayCut } from '../../src/world/exteriors/props';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 // interiors' slice.ts (src/interiors/slice.ts on their branch): board.ts copies it here (or a stub) before bundling
 // @ts-ignore: generated, gitignored
@@ -147,6 +147,8 @@ async function installProps(lod: 0 | 1 | 2 = 0) {
   await loadTerrain('data/terrain.bin');
   const items = (await (await fetch('data/furniture.json')).json()).items as [string, number, number, number][];
   const bbox: [number, number, number, number] = [-130, 175, -135, 75];
+  // engine's hook cuts the BMT wells out of the sidewalk (7b): drop the stand-in plate over them, or it lids the stair
+  if (T.world?.heroes) setSubwayCut(true);
   const { kit, count } = buildSliceProps(items, heightAt, bbox, lod);
   const arrays = kit.finish(), st = kit.stats();
   const lampE = T.world.propMat.emissiveNode ?? TSL.vec3(0), lightsOn = T.lampUniforms.on;
