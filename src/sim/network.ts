@@ -63,6 +63,51 @@ export class Network {
       } else this.crosswalkOfJunctionArm.set(e.owner * 16 + e.arm, i);
     });
     this.phaseStart = g.junctions.map((j) => { let t = 0; return j.phases.map((p) => { const s = t; t += p.green + p.yellow + p.allRed; return s; }); });
+    this.coordinateShortLinks();
+  }
+
+  /**
+   * Closely spaced signals (a lane under 8 m between two signalled junctions: Flatiron, where Broadway and Fifth
+   * merge between 23rd and 24th, and three others): the downstream arm's green follows the upstream phases that feed
+   * the short lane. The pipeline's offsets ignored this, so a car let in on green had no room past the next line and
+   * waited in the box (Broadway at Flatiron got ~6 s of each 90 s cycle and queued back past 25th). Fed by one
+   * phase: start with it (plus a second to cross). Fed by two: centre the downstream green on their changeover, so each
+   * gets about half. Idempotent (offsets are written onto the graph's junctions; upstream ones are settled first).
+   */
+  private coordinateShortLinks() {
+    const g = this.g, J = g.junctions;
+    const pairs: { u: number; d: number; arm: number; feed: Set<number> }[] = [];
+    const key = new Map<string, (typeof pairs)[number]>();
+    g.links.forEach((L, l) => {
+      if (L.kind !== LinkKind.Lane || this.len[l] > 8 || L.startJ < 0 || L.endJ < 0 || L.startJ === L.endJ) return;
+      if (!this.isSignalled(L.startJ) || !this.isSignalled(L.endJ) || J[L.startJ].cycle !== J[L.endJ].cycle) return;
+      const k = L.startJ + '>' + L.endJ + ':' + L.endArm;
+      let pr = key.get(k); if (!pr) { pr = { u: L.startJ, d: L.endJ, arm: L.endArm, feed: new Set() }; key.set(k, pr); pairs.push(pr); }
+    });
+    if (!pairs.length) return;
+    // which upstream phases feed each short lane: the stop-line phase of every lane whose connector leads into it
+    g.links.forEach((L) => {
+      if (L.kind !== LinkKind.Lane || L.endJ < 0) return;
+      for (const c of L.next) { const out = g.links[c].next[0]; if (out === undefined) continue; const O = g.links[out];
+        const pr = key.get(O.startJ + '>' + O.endJ + ':' + O.endArm); if (!pr || pr.u !== L.endJ || this.len[out] > 8) continue;
+        const ph = J[L.endJ].arms[L.endArm].phase; if (ph >= 0) pr.feed.add(ph); }
+    });
+    const done = new Set<number>();
+    for (let pass = 0; pass < 4; pass++) for (const pr of pairs) {
+      if (done.has(pr.d) || !pr.feed.size) continue;
+      if (pairs.some((q) => q.d === pr.u && !done.has(q.u) && q.u !== pr.d && !done.has(pr.u) && pass < 3)) continue; // settle the upstream junction first
+      const U = J[pr.u], D = J[pr.d], pd = D.arms[pr.arm].phase; if (pd < 0) continue;
+      const fs = [...pr.feed].sort((a, b) => a - b);
+      let start: number;
+      if (fs.length === 1) start = U.offset + this.phaseStart[pr.u][fs[0]] + 1;
+      else { // the changeover into a fed phase from another fed phase
+        const n = U.phases.length; let f2 = fs[1];
+        for (const f of fs) if (pr.feed.has((f + n - 1) % n)) { f2 = f; break; }
+        start = U.offset + this.phaseStart[pr.u][f2] - D.phases[pd].green / 2 + 1;
+      }
+      D.offset = (((start - this.phaseStart[pr.d][pd]) % D.cycle) + D.cycle) % D.cycle;
+      done.add(pr.d);
+    }
   }
 
   private addCell(m: Map<number, number[]>, x: number, z: number, id: number) {
