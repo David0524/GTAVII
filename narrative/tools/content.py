@@ -429,6 +429,13 @@ def main():
     for _w, _word, _s, _frozen in _us.run(False):
         (W if _frozen else E)(f"spelling: {_w}: '{_word}' -> '{_us.us(_word)}'")
 
+    # every vehicle role used has a row in content/vehicle_roles.json (engine places and binds them, 35c6b2cd)
+    _vr = jl(C / "vehicle_roles.json")["roles"]
+    for _f in sorted(C.rglob("*.json")):
+        if _f.name == "vehicle_roles.json": continue
+        for _r in sorted(set(re.findall(r"vehicle_role\.[a-z_]+", _f.read_text()))):
+            if _r not in _vr: E(f"{_f.relative_to(C)}: {_r} has no row in vehicle_roles.json")
+
     for x in warns: print("WARN ", x)
     for x in errs: print("ERROR", x)
     print(f"{len(archs)} archetypes, {len(pools)} bark pools ({sum(len(x['lines']) for x in pools.values())} lines), {len(acts_doc)} activities, {len(missions)}/{len(planned)} missions, {len(dialogue)} dialogue scripts, {len(triggers)} triggers, "
