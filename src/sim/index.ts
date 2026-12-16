@@ -294,8 +294,29 @@ export class Simulation {
   private prof: Record<string, number> | null = null;
   startProfile(): void { this.prof = {}; }
   takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
+  /**
+   * Bus-zone kerbs within r of (x, z) (engine: Driving.placeRole puts long vehicles there before trying the parked
+   * runs). Each zone runs 25 m along the kerb, back from the stop point where the bus halts (the zone delivery stops
+   * and kerb pickups keep out of). The pose is the zone's centre on the parking line, 1.2 m in from the kerb; yaw is
+   * the direction of travel; side is +1 for the right kerb, -1 for a one-way's left kerb.
+   */
+  busStopsNear(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] {
+    const S = this.core, net = S.net, out: { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] = [], o = [0, 0, 0, 0];
+    for (const b of net.g.busStops) {
+      const L = net.g.links[b.link], len = net.len[b.link]; if (!L) continue;
+      const zl = Math.min(25, len), sc = Math.max(zl / 2, Math.min(len - zl / 2, b.s - zl / 2 + 2));
+      const side: 1 | -1 = L.laneIndex === 0 ? 1 : -1, lat = side * (L.width / 2 + 1.2);
+      sampleAt(L.pts, net.cum[b.link], sc, o);
+      const px = o[0] - o[3] * lat, pz = o[1] + o[2] * lat;
+      if (hyp(px - x, pz - z) > r) continue;
+      out.push({ x: px, z: pz, yaw: Math.atan2(-o[2], -o[3]), len: zl, lane: b.link, s: sc, side });
+    }
+    return out;
+  }
   /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
   deliveries() { return activeDeliveries(this.core); }
+  /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
+  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;

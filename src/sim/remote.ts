@@ -134,6 +134,8 @@ export class RemoteSimulation {
   setInteriorTier(tier: OccTier) { this.cmd('setInteriorTier', tier); }
   setCalendar(day: number, weekday: number) { this.cmd('setCalendar', day, weekday); }
   setCameraHeight(y: number) { this.cmd('setCameraHeight', y); }
+  /** Same as Simulation's: active mission markers and role cars (no new delivery stop within 40 m) */
+  setKeepClear(points: { x: number; z: number }[]) { this.cmd('setKeepClear', points); }
   /** A query on the host Simulation (parkedCars, nearestIntersections, spawnPolice, kill, ...): resolves with its result. */
   call<T = any>(method: string, ...args: unknown[]): Promise<T> {
     const id = this.nextId++;

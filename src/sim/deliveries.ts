@@ -15,7 +15,19 @@ import { despawnPed, spawnPedNear } from './peds';
 
 /** spotOwner value for a storefront taken by a delivery (not a ped id; anything >= 0 reads as taken) */
 export const SPOT_DELIVERY = 0x7fffffe0;
-const NEAR_R = 300, DRIVER_R = 120;
+const NEAR_R = 300, DRIVER_R = 120, KEEP_CLEAR = 40;
+/** what the driver carries out and back: a carton on his shoulder until characters' hand-truck prop and clips land
+ *  (then 'hand_truck_loaded' / 'hand_truck') */
+export const DRIVER_CARRY = { loaded: 'box', empty: '' };
+/** an active mission marker or role car (gameplay's keep-clear points, vehicle actors) within 40 m: no new stop there */
+function missionNear(S: SimCore, x: number, z: number): boolean {
+  if (S.keepClear) for (const k of S.keepClear) if (hyp(k.x - x, k.z - z) < KEEP_CLEAR) return true;
+  for (const a of S.actors) if (a.kind === 'vehicle' && hyp(a.x - x, a.z - z) < KEEP_CLEAR) return true;
+  // (nor beside a live siren run or a wrong-way pursuit: nobody pulls in to unload with a chase coming down the street)
+  for (const a of S.sirens) if (hyp(a.x - x, a.z - z) < KEEP_CLEAR * 2) return true;
+  for (const a of S.contraActors) if (hyp(a.x - x, a.z - z) < KEEP_CLEAR * 2) return true;
+  return false;
+}
 
 interface Delivery {
   v: Vehicle; spot: number; ped: Ped | null;
@@ -74,6 +86,7 @@ export function tryDelivery(S: SimCore, v: Vehicle, L: Link): boolean {
     const dd = s - v.s; if (dd < bd) { bd = dd; best = i; bs = s; }
   }
   if (best < 0) return false;
+  { const q = net.g.spots[best]; if (missionNear(S, q.x, q.z) || missionNear(S, v.x, v.z)) return false; } // (oversight: mission routes stay clear)
   S.spotOwner[best] = SPOT_DELIVERY;
   v.stopLink = v.link; v.stopAt = bs; v.stopKind = 'delivery'; v.kerb = 1; v.dpDone = true; v.dvDone = true;
   all.push({ v, spot: best, ped: null, phase: 0, trips: 0, leg: 0, timer: 0, tgx: 0, tgz: 0, kx: 0, kz: 0, cx: 0, cz: 0 });
@@ -146,7 +159,7 @@ export function stepDeliveries(S: SimCore, dt: number) {
       const p = camD < DRIVER_R && driverArch && S.peds.length < S.maxPeds + 4 ? spawnPedNear(S, d.tgx, d.tgz, driverArch, 25) : null;
       if (!p) { d.phase = 9; v.dwell = Math.min(v.dwell, 30 + S.rng.next() * 60); continue; }
       p.x = p.px = d.tgx; p.z = p.pz = d.tgz; p.y = 0; p.onRoad = true; p.speed = 1.0 + S.rng.next() * 0.2;
-      p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = 'hand_truck_loaded'; p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)
+      p.deliverV = v.id; p.kx = d.kx; p.kz = d.kz; p.carry = DRIVER_CARRY.loaded; p.carryUntil = Infinity; // (not a shopping bag: it doesn't run out)
       d.ped = p; d.trips = 2 + S.rng.int(3); d.leg = 0; d.phase = 2;
       v.dwell = d.timer + 60; // (the driver decides when it ends; d.timer caps the trips, this is the backstop)
       goTo(p, d.kx, d.kz, true);
@@ -179,9 +192,9 @@ export function driverArrived(S: SimCore, p: Ped) {
 }
 /** the stand at the door or the tailgate is over */
 function nextLeg(d: Delivery, p: Ped) {
-  if (d.leg === 1) { d.leg = 2; p.carry = 'hand_truck'; goTo(p, d.kx, d.kz, false); return; }
+  if (d.leg === 1) { d.leg = 2; p.carry = DRIVER_CARRY.empty; goTo(p, d.kx, d.kz, false); return; }
   // at the tailgate
   d.trips--;
-  if (d.trips > 0) { d.leg = 0; p.carry = 'hand_truck_loaded'; goTo(p, d.kx, d.kz, true); return; }
+  if (d.trips > 0) { d.leg = 0; p.carry = DRIVER_CARRY.loaded; goTo(p, d.kx, d.kz, true); return; }
   d.leg = 4; d.phase = 3; p.carry = undefined; goTo(p, d.cx, d.cz, true);
 }

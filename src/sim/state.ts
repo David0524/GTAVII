@@ -174,6 +174,8 @@ export interface SimCore {
   shopBay?: (spot: number) => string | undefined;
   /** storefront spot -> the interiors unit behind its bay (null bays: none) */
   shopUnit?: (spot: number) => string | undefined;
+  /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
+  keepClear?: { x: number; z: number }[];
   /** deliveries.ts: a delivery driver reached a way point */
   deliveryArrived?: (p: Ped) => void;
   /** park.ts: someone walking in to a bench got there */
