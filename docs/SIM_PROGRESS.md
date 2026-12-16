@@ -1889,3 +1889,37 @@ The crowd renderer is sized pool + occupant budget, so that excess could push in
 - **Det hash** (det.mts, seed 7, 17:00): 37e193f6. It changes because the population is trimmed at the limit. Seeds 1974 and 7 PASS.
 
 **vs GTA V / VI / RDR2:** this is the same population-budget approach as those games: one ped budget shared by ambient and scripted people, with ambient peds culled first and far from the camera. Mission and story people are never culled.
+
+## Benches and subway wells are solid (engine asks after the subway shot)
+
+In the review of `shots/engine/propkits_subway_low.jpg`, a walker passed through a park bench, and people stood inside the railing of a 23rd St BMT well. Engine's `furniture.obstacles()` now carries each well as 3 circles of r 1.0. Measured headless over 4 minutes at the three wells, 08:30, cycling the camera between them: 1,085 walker samples landed inside a well before the changes (60 people, all at the Broadway / 23rd well).
+
+There were three causes:
+- **One obstacle at a time.** The step-around handled each obstacle in turn, and the last one checked won. At Broadway, Sal's pinned newsstand sits kerbside beside the well, leaving one gap on the building side. Stepping round the well put walkers in the newsstand's circle, and stepping round the newsstand put them back in the well.
+- **Overrides after the step.** The corner taper, the crowd and the crosswalk queue could move a walker sideways after the obstacle step had run.
+- **Free walking ignored furniture.** People walking off the walk graph (to a vendor's queue, back to the sidewalk, to a stoop) never looked at furniture.
+
+Fixes (peds.ts, index.ts, vendors.ts, regulars.ts):
+- **All obstacles together (`clearOfObstacles`).** Every obstacle in the look-ahead blocks its stretch of the sidewalk. The walker heads for the nearest point no obstacle covers, and stops short if the sidewalk is blocked all the way across.
+  - Solid ones (r ≥ 0.4: wells, newsstands, benches, mailboxes) are stepped round twice as fast.
+  - After everything else has had its say, a final check makes sure nobody ends up inside one.
+- **Free walking (`freeAround`).** People walking off the graph steer past the near side of big street furniture (r > 0.6: wells, engine's newsstands), never through it. A target that lands inside one moves out to its edge.
+  - Vendors' own carts are left out: their customers queue at them.
+- **Benches are obstacles.** Each 1.8 × 0.5 m seat is two r 0.4 circles along its local x. Sitters ('bench') and people walking over to sit ('free') don't step round obstacles, so there's no exclusion list.
+- **Standing spots.** Any standing spot within an obstacle's radius + 0.5 m (r ≥ 0.3) is marked taken by the furniture (`SPOT_FURNITURE`), so loiterers, vendors, scenes and bus waits skip it.
+  - The slice's pinned newsstand is the exception: Sal sets it out beside the BMT stairs, as at the real corner.
+- **The beat cop's newsstand stop** was the well's own centre (40.4, -43.6). It's now at the stand's west end (37.3, -42.6).
+
+Results:
+
+| | before | after |
+|---|---|---|
+| walker samples inside a well (seed 1974) | 1,085 | 1 |
+| walker samples inside a well (seed 7) | not measured | 4 |
+| walker samples inside a bench footprint (Madison Square, 12:30, 480 benches, 4 min) | 229 | 0 |
+
+- What's left at the wells is people clipping the corners of the railed rectangle, which the circles don't cover.
+- Seeds 1974 and 7 PASS.
+- **Det hash** (seed 7, 17:00): 57566595. It changes because walkers now step round benches and furniture differently.
+
+**vs GTA V / VI / RDR2:** this matches the props-as-navmesh-blockers approach: those peds never clip benches or stair railings, and they wait when a pavement is blocked. RDR2's townsfolk also queue up neatly beside a stall without standing in the doorway. The well-with-newsstand gap at Broadway is the kind of tight corner those games handle with a navmesh, and the gap search gives the same result on our graph.

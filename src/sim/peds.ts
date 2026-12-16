@@ -342,6 +342,66 @@ export function cullPedsBehindView(S: SimCore, dt: number) {
   if (hyp(dx, dz) < 120 && S.rng.chance(0.6)) shopDebt.set(S, Math.min(12, (shopDebt.get(S) ?? 0) + 1)); // (back out of a shop in view: spawnPeds)
 }
 const shopDebt = new WeakMap<SimCore, number>();
+/** freeAround's direction (in and out) */
+const FA = new Float64Array(2);
+/**
+ * Off the walk graph (to a vendor's queue, back to the sidewalk, to a stoop): round the big street furniture (r > 0.6:
+ * a subway well, engine's newsstand) instead of through it. A target inside one moves out to its rim; heading into one, aim
+ * past its near side; already inside (pushed there): out the shortest way.
+ */
+function freeAround(S: SimCore, p: Ped, d: number) {
+  GQ[0] = p.x; GQ[1] = p.z; GQ[2] = 3.5; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count, nb = S.obsBase.length;
+  for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce; cj++) {
+    if (oIds[cj] >= nb) continue; // (furniture only: vendors' carts and stands are for queueing at)
+    const o = S.obstacles[oIds[cj]]; if (o.r <= 0.6) continue;
+    const R = o.r + 0.35;
+    { const tx = p.tx - o.x, tz = p.tz - o.z, td = hyp(tx, tz); if (td < R) { const k = (R + 0.05) / (td || 1); p.tx = o.x + (td ? tx : 1) * k; p.tz = o.z + (td ? tz : 0) * k; } }
+    const rx = o.x - p.x, rz = o.z - p.z, rd = hyp(rx, rz);
+    if (rd < R - 0.05) { p.x = o.x - (rx / (rd || 1)) * R; p.z = o.z - (rz / (rd || 1)) * R; continue; }
+    const fx = FA[0], fz = FA[1], ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx;
+    if (ahead <= 0 || ahead > Math.min(d, 3) + R || Math.abs(side) >= R) continue;
+    // aim at the point beside it on my side: its rim plus a little, square to my heading
+    const s = side > 0 ? -1 : 1, ax = o.x + -fz * s * (R + 0.1) - p.x, az = o.z + fx * s * (R + 0.1) - p.z, ad = hyp(ax, az) || 1;
+    FA[0] = ax / ad; FA[1] = az / ad;
+  } }
+}
+/** clearOfObstacles' numbers: target (in: wanted lateral, out: the nearest free one), speed (in, out), myRight (in) */
+const OB = new Float64Array(3), IV = new Float64Array(32);
+/**
+ * Sidewalk furniture across my way (band coordinates): every obstacle in the window blocks [ob - r - c, ob + r + c];
+ * the target moves to the nearest point of [loR, hiR] that no interval covers. No free point: stop short of the
+ * nearest one ahead. `now`: only what I'm alongside or about to touch (the last word after the corner taper, the
+ * crowd and the crosswalk queue had their say), else the look-ahead. Returns whether a solid one (r >= 0.4: a subway
+ * well, a newsstand, a bench, a mailbox) was in it.
+ */
+function clearOfObstacles(S: SimCore, p: Ped, fx: number, fz: number, loR: number, hiR: number, c: number, now: boolean): boolean {
+  const target = OB[0], mr = OB[2], r0 = p.lat * p.dir;
+  let n = 0, big = false, hit = false, stopAt = 1e9;
+  GQ[0] = p.x + fx * (now ? 1 : 2); GQ[1] = p.z + fz * (now ? 1 : 2); GQ[2] = now ? 2.5 : 3; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count;
+  for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce && n < 32; cj++) {
+    const o = S.obstacles[oIds[cj]]; if (now && o.r < 0.4) continue;
+    const rx = o.x - p.x, rz = o.z - p.z, ahead = rx * fx + rz * fz, ob = r0 + (rx * -fz + rz * fx);
+    if (now ? Math.abs(ahead) > o.r + 0.4 : ahead <= -o.r - 0.2 || ahead >= 2.2 + o.r * 1.4) continue;
+    if (Math.abs(ob - mr) < o.r + 0.45 + (now ? 0 : 1)) hit = true; // (in my way, or near enough that its neighbour might be)
+    IV[n++] = ob - o.r - c; IV[n++] = ob + o.r + c;
+    if (o.r >= 0.4) big = true;
+    if (ahead > 0) stopAt = Math.min(stopAt, ahead - o.r);
+  } }
+  if (!hit) return false;
+  // the nearest free point to the target: the target itself, or an interval's edge
+  let best = NaN, bd = 1e9;
+  for (let k = -2; k < n; k += 2) {
+    const cand = k < 0 ? target : IV[k], cand2 = k < 0 ? target : IV[k + 1];
+    for (let e = 0; e < 2; e++) {
+      const x = Math.max(loR, Math.min(hiR, e ? cand2 : cand)); let free = true;
+      for (let m = 0; m < n; m += 2) if (x > IV[m] + 1e-6 && x < IV[m + 1] - 1e-6) { free = false; break; }
+      if (free && Math.abs(x - target) < bd) { bd = Math.abs(x - target); best = x; }
+    }
+  }
+  if (best === best) OB[0] = best;
+  else if (stopAt < 0.6) OB[1] = 0;
+  return big;
+}
 /**
  * maxPeds is a hard ceiling on everyone in S.peds: regulars, police, vendors, cast and scene people count against it
  * (oversight, 9.4: the renderer is sized pool + occupants). Over it, ordinary walkers go: the farthest one out of
@@ -1003,7 +1063,9 @@ function stepFree(S: SimCore, p: Ped, every: number) {
   } else if (p.jaywalking && vehicleInWay(S, p.x, p.z, dx / d, dz / d, 0.6 + sp * 0.6)) {
     p.v = 0; // wait for the car to pass
   } else {
-    p.x += (dx / d) * sp * dt; p.z += (dz / d) * sp * dt; p.yaw = Math.atan2(-dx, -dz);
+    FA[0] = dx / d; FA[1] = dz / d;
+    if (S.obsBig) freeAround(S, p, d);
+    p.x += FA[0] * sp * dt; p.z += FA[1] * sp * dt; p.yaw = Math.atan2(-FA[0], -FA[1]);
   }
   if (p.jaywalking) { p.onRoad = true; p.y = 0; } else { p.onRoad = false; p.y = SIDEWALK_Y; }
 }
@@ -1290,15 +1352,11 @@ function walk(S: SimCore, p: Ped, every: number) {
   // static obstacles (hydrants, mailboxes, newsstands, trash baskets...): step around them, no stopping
   // (a plain loop, not a query callback: a closure here would put this function's locals in a heap context, and
   //  every write of a number to one of them would allocate: the sim's churn)
-  { GQ[0] = p.x + fx * 1.5; GQ[1] = p.z + fz * 1.5; GQ[2] = 2.5; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count;
-    for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce; cj++) {
-      const o = S.obstacles[oIds[cj]];
-      const rx = o.x - p.x, rz = o.z - p.z, ahead = rx * fx + rz * fz, side = rx * -fz + rz * fx;
-      if (ahead > -0.2 && ahead < 2.6 && Math.abs(side) < o.r + 0.45) {
-        const ob = myRight + side, passR = ob + o.r + 0.5, passL = ob - o.r - 0.5; // band coordinates; pass on the nearer side that fits
-        goalR = Math.abs(passR - myRight) < Math.abs(passL - myRight) && passR <= hiR ? passR : passL >= loR ? passL : passR;
-      }
-    } } }
+  // (all of them at once: a well with a cart beside it leaves one gap, and stepping round each in turn walked into the
+  //  other; big ones are stepped round quicker; no gap anywhere across the sidewalk: stop short)
+  OB[0] = goalR; OB[1] = speed; OB[2] = myRight;
+  const obsLat = clearOfObstacles(S, p, fx, fz, loR, hiR, 0.5, false) ? 1.8 : 0.9;
+  goalR = OB[0]; speed = OB[1];
   goalR = Math.max(loR, Math.min(hiR, goalR));
   // a car stopped across the crosswalk (caught in the box, waiting on us): step out round the end of it, the way
   // people do, rather than both sides waiting for ever
@@ -1312,7 +1370,7 @@ function walk(S: SimCore, p: Ped, every: number) {
     if (S.net.g.links[dv.link].kind === LinkKind.Lane) { const fr = vfx * -fz + vfz * fx; gR = cR + (fr >= 0 ? ext : -ext); if (Math.abs(gR) > 3) gR = NaN; } // (one queued on its lane over the crosswalk: round its front, into the empty box, never the rear where the next car in the queue sits; a long one too far out of the crosswalk: wait for it)
     if (gR === gR) { goalR = gR; if (goalR < r0 + side) dLo = Math.min(0, goalR - loR); else dHi = Math.max(0, goalR - hiR); }
   }
-  myRight += Math.sign(goalR - myRight) * Math.min(Math.abs(goalR - myRight), dt * 0.9);
+  myRight += Math.sign(goalR - myRight) * Math.min(Math.abs(goalR - myRight), dt * obsLat);
   bandAtP(S, p, xing); // corners: taper the band to the path (narrow, but never a single file)
   const cLo = p.dir > 0 ? BAND[0] : -BAND[1], cHi = p.dir > 0 ? BAND[1] : -BAND[0], cl = Math.max(cLo + dLo, Math.min(cHi + dHi, myRight));
   // (back onto the crosswalk at a walk once round it; anywhere else the band is the band)
@@ -1321,6 +1379,7 @@ function walk(S: SimCore, p: Ped, every: number) {
     const back = Math.max(cLo, Math.min(cHi, myRight)) - myRight, rem = Math.max(0.3, (p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s) - 0.6);
     myRight += Math.sign(back) * Math.min(Math.abs(back), dt * Math.max(0.9, (Math.abs(back) * Math.max(p.v, 0.5)) / rem));
   } else myRight = cl;
+  if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; clearOfObstacles(S, p, fx, fz, loR, hiR, 0.35, true); myRight = OB[0]; speed = OB[1]; }
   p.lat = myRight * p.dir;
   VW[0] = p.x; VW[1] = p.z; VW[2] = fx; VW[3] = fz; VW[4] = 0.6 + p.v * 0.6;
   if (p.onRoad && vehicleInWayQ(S)) { speed = 0; p.v = 0; carInWay(S, p, E); }

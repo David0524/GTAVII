@@ -16,7 +16,7 @@ import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
 import { walkDirections, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
-import { newStats, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
+import { newStats, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
 import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
@@ -193,7 +193,11 @@ export class Simulation {
     S.shopBay = (i) => m.get(i); S.shopUnit = (i) => u.get(i);
   }
   /** Park benches ([x, z, yaw] each, parks.json): loaded at load(); call to replace. */
-  setBenches(list: number[][]): void { this.pendingBenches = list; this.park?.setBenches(list); }
+  setBenches(list: number[][]): void {
+    this.pendingBenches = list; this.park?.setBenches(list);
+    this.benchObs = list.flatMap(([x, z, yaw]) => [-0.5, 0.5].map((d) => ({ x: x + Math.cos(yaw) * d, z: z - Math.sin(yaw) * d, r: 0.4 })));
+    if (this.core) this.applyObstacles();
+  }
   private pendingBenches: number[][] | null = null;
   park!: ParkLife;
   /** Initialise from an already-parsed graph (tests, workers). */
@@ -211,7 +215,7 @@ export class Simulation {
     const core: SimCore = {
       net, rng: new Rng(this.opts.seed), reg, t: 0, minute: this.minute, weather: this.weather,
       vehicles: [], peds: [], occ: g.links.map(() => []), occDirty: [],
-      pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], sirenWant: new Set(), onWalk: new Map(), srcLane,
+      pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, sirenWant: new Set(), onWalk: new Map(), srcLane,
       actors: [], blocks: [], threats: [], closedRoads: new Map(), hails: [], spotOwner: new Int32Array(g.spots.length).fill(-1),
       focus: { x: 0, z: 0 }, maxVehicles: this.opts.maxVehicles, maxPeds: this.opts.maxPeds,
       ringV: [rOutV * 0.6, rOutV], view: null, ringP: [rOutP * 0.6, rOutP], densityHook: this.densityHook,
@@ -977,10 +981,25 @@ export class Simulation {
    * trash baskets, call boxes, phone booths, sign posts...). Replaces the previous list; the sim's own
    * hydrants are always included. r = footprint radius (m).
    */
-  setObstacles(list: { x: number; z: number; r: number }[]) {
+  setObstacles(list: { x: number; z: number; r: number }[]) { this.extObs = list; this.applyObstacles(); }
+  private extObs: { x: number; z: number; r: number }[] = [];
+  /** park benches as walk obstacles: two r 0.4 circles along each 1.8 x 0.5 m seat (its local x). The sitters and
+   *  whoever is walking over to sit are in 'bench' / 'free', which don't step round obstacles. */
+  private benchObs: { x: number; z: number; r: number }[] = [];
+  private applyObstacles() {
     const S = this.core;
-    S.obsBase = [...this.hydrantObs, ...list]; S.obstacles = [...S.obsBase];
+    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs]; S.obstacles = [...S.obsBase];
     S.obsGrid.clear(); S.obstacles.forEach((o, i) => S.obsGrid.add(o.x, o.z, i));
+    S.obsBig = S.obsBase.some((o) => o.r > 0.6);
+    (this.vendors as unknown as { obsDirty?: boolean } | undefined) && ((this.vendors as unknown as { obsDirty: boolean }).obsDirty = true); // (its carts join again)
+    // standing spots (loiterers, vendors, scenes, bus waits) inside furniture are taken by it: nobody stands in a
+    // subway well or a mailbox (the slice's pinned newsstand excepted: Sal sets it out beside the BMT stairs).
+    const sp = S.net.g.spots;
+    for (let i = 0; i < sp.length; i++) {
+      if (S.spotOwner[i] === SPOT_FURNITURE) S.spotOwner[i] = -1;
+      if (S.spotOwner[i] >= 0 || this.vendors?.pinned(i)) continue;
+      for (const o of S.obsBase) if (o.r >= 0.3 && hyp(sp[i].x - o.x, sp[i].z - o.z) < o.r + 0.5) { S.spotOwner[i] = SPOT_FURNITURE; break; }
+    }
   }
   private hydrantObs: { x: number; z: number; r: number }[] = [];
   setClock(minutesSinceMidnight: number): void { this.minute = ((minutesSinceMidnight % 1440) + 1440) % 1440; }
