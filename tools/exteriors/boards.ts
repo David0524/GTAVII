@@ -79,6 +79,42 @@ export const BOARDS: Record<string, Board> = {
   },
   /** Board 5d: 200 Fifth's 23rd St shopfronts from the north kerb, 6–14 m along the front: window neon, fascia boards,
    *  blade signs, gold-leaf glass lettering, loft lettering above. */
+  /** interiors' live unit b4914s5 (beauty) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
+  live_s5_2m: {
+    title: 'Live unit b4914s5 (beauty), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
+    building: 'f200', from: [-100.5, 1.6, -44.3], to: [-100.5, 1.15, -46.4], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
+  live_s5_8m: {
+    title: 'Live unit b4914s5 (beauty), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
+    building: 'f200', from: [-95.0, 1.65, -40.5], to: [-100.5, 1.3, -46.3], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** interiors' live unit b4914s6 (pawn) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
+  live_s6_2m: {
+    title: 'Live unit b4914s6 (pawn), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
+    building: 'f200', from: [-93.0, 1.6, -44.3], to: [-93.0, 1.15, -46.4], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
+  live_s6_8m: {
+    title: 'Live unit b4914s6 (pawn), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
+    building: 'f200', from: [-87.5, 1.65, -40.5], to: [-93.0, 1.3, -46.3], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** interiors' live unit b4914s8 (bodega) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
+  live_s8_2m: {
+    title: 'Live unit b4914s8 (bodega), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
+    building: 'f200', from: [-78.1, 1.6, -44.3], to: [-78.1, 1.15, -46.4], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
+  live_s8_8m: {
+    title: 'Live unit b4914s8 (bodega), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
+    building: 'f200', from: [-72.6, 1.65, -40.5], to: [-78.1, 1.3, -46.3], times: ['15:00', '20:50'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
   storefronts_close: {
     title: 'Board 5d: 200 Fifth shopfronts, west end of 23rd St: cards, cans and bags, standpipe, blades, painted signs. LOW | HIGH | ULTRA',
     building: 'f200', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
