@@ -21,7 +21,7 @@ import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
-const WALLPAPER = tint(M.wallpaper, '#8a6a4a');
+const WALLPAPER = tint(M.wallpaper, '#6e4e36');   // photoreal pass: smoke-browned
 const NICOTINE = tint(M.plasterCream, '#b89a68');
 
 export function genArden(c: GenCtx) {
@@ -31,8 +31,9 @@ export function genArden(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
+  k.fillOf(lobby, 0.12);   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
-  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#8e8470'), wall: WALLPAPER, ceiling: M.tin }, {}, { skip: ['z0', 'z1'] });
+  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5e4c', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
   k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
@@ -85,9 +86,16 @@ export function genArden(c: GenCtx) {
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.84, 0.6], 2.6, 'shade'); }
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.72, 0.44], 2.2, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, [1.0, 0.62, 0.32], 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
-  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.86, 0.62], 2.0, 'shade'); } // green shades over the bar, pooling on the bar top
+  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.74, 0.46], 2.8, 'shade'); }
+  // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
+  // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
+  for (const z of [bz0 + 1.3, bz1 - 1.3]) {
+    k.box(x0 + 0.55, H - 0.06, z - 0.62, x0 + 0.75, H, z + 0.62, tint(M.enamelWhite, '#b8b4a4'), { occlude: false });
+    for (const dx of [-0.05, 0.05]) k.box(x0 + 0.65 + dx - 0.02, H - 0.1, z - 0.58, x0 + 0.65 + dx + 0.02, H - 0.06, z + 0.58, M.tube, { occlude: false });
+    k.light(x0 + 0.65, H - 0.2, z, [0.82, 0.96, 0.84], 1.8, 'tube', undefined, undefined, true);
+  } // green shades over the bar, pooling on the bar top
   // ------------------------------------------------ art pass v2 (9 Dec, GTA VI / RDR2 saloon bar): the bar's brass foot rail and
   // leather bead, a ceiling fan over the tables, water stains on the tin, peeling paper, a sagging sofa and a tired plant
   {
