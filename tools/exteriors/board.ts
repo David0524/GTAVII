@@ -99,7 +99,8 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
         e.meshes++; e.tris += n * inst; if (o.castShadow) { e.casters++; e.casterTris += n * inst; }
       });
       const top = Object.entries(owners).sort((a, b) => b[1].tris - a[1].tris).slice(0, 25).map(([k, v]) => ({ owner: k, ...v, tris: Math.round(v.tris), casterTris: Math.round(v.casterTris) }));
-      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes };
+      const aq = T.autoq; const autoq = aq ? { level: aq.level, name: aq.levels && aq.levels[aq.level] ? aq.levels[aq.level].name : null } : null; // engine: autoq rungs differ per tier in localStorage
+      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes, autoq };
     })()`;
     (stats as any).probe = await page.evaluate(probeJs);
     // PROBE_LOOP=N: N more captures a few seconds apart with the sim running (oversight: how often a draw spike happens,
@@ -110,8 +111,8 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       for (let k = 0; k < nLoop; k++) {
         await page.waitForTimeout(Number(process.env.PROBE_GAP_MS ?? 3000));
         const p: any = await page.evaluate(probeJs);
-        loop.push({ k, t: Date.now(), drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
-        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles}`);
+        loop.push({ k, t: Date.now(), autoq: p.autoq, drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
+        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles} autoq ${JSON.stringify(p.autoq)}`);
       }
       (stats as any).probeLoop = loop;
     }
