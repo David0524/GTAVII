@@ -21,3 +21,10 @@ Now: traffic is instanced per model × band (LOD1 near, LOD2 beyond 60/110/160 m
 - **Extra:** zero per-frame allocations (setInstances, handoff.filter, lit sets); proof by allocation-timeline A/B.
 
 Order: L2, then L1, then the L3 board.
+
+## Update 19:19
+- **a30358b78, L2 parked skip** (?parkskip=0).
+  - Self-measured on High, Madison 21:50, parked setInstances ms over 120 frames: off min/median/mean/max 0.5/0.8/1.40/29.2; on 0.0/0.0/0.24/19.9; 113/120 frames skipped.
+  - The GPU upload saving isn't in that figure; PERF measures it.
+  - Same commit: two cost-neutral HDR-audit shader changes.
+- **b1008008a, hero byte cap:** 64 MB on High and Ultra (?herocap=0).
