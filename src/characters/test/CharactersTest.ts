@@ -528,7 +528,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
       const wv = num('walk', 0), hd = yaw + (spin ? t * 0.6 : 0);
       c.setLocomotion({ velocity: [Math.sin(hd) * wv, 0, Math.cos(hd) * wv], grounded: true, heading: hd, mode: w?.crouch ? 'crouch' : 'walk' });
       if (qp.has('present')) { const ch = c.jointWorld('spine_03'); c.setHandTarget('r', ch.clone().add(new THREE.Vector3(-0.12, -0.05, 0.32)), 1); c.setHandTarget('l', ch.clone().add(new THREE.Vector3(0.12, -0.05, 0.32)), 1); }
-      c.update(dt);
+      // ?bindpose: no animation, every skeleton at its bind pose (does a defect come from posing or from the bind mesh)
+      if (qp.has('bindpose')) c.object.traverse((o) => { const sk = (o as THREE.SkinnedMesh).skeleton; if ((o as THREE.SkinnedMesh).isSkinnedMesh && sk) sk.pose(); });
+      else c.update(dt);
     }
     report.updateMs = chars.map((c) => +c.lastUpdateMs.toFixed(3));
     if ((globalThis as any).__conform) report.conform = (globalThis as any).__conform;

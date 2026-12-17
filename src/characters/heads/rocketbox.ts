@@ -274,6 +274,7 @@ const CUT_FACE_NRM = typeof location !== 'undefined' && location.search.includes
 const NRM_UP_W = typeof location !== 'undefined' && location.search.includes('nrmupw=') ? +new URLSearchParams(location.search).get('nrmupw')! / 1000 : 0.065;
 const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0;
 const BAND_OFF = (typeof location !== 'undefined' && location.search.includes('bandoff=') ? +new URLSearchParams(location.search).get('bandoff')! : 2) / 1000;
+const BAND_PLAT = (typeof location !== 'undefined' && location.search.includes('bandplat=') ? +new URLSearchParams(location.search).get('bandplat')! : 0) / 1000;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
   const f = h.meta.face;
@@ -541,7 +542,11 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
       // band: 25 mm (ICT heads: 35 mm, matching assemble's lower trim of our neck, headBand)
       // (ICT: 14 mm, with the thin-window profile; our neck's teeth above it are tucked in by assemble)
       const band = (h.meta as { packed?: boolean }).packed ? (OLD_NECK ? 0.035 : deepNeck ? BAND_MM : 0.014) : 0.025;
-      const rb = RB[v], w = sm(rb + band, rb, p[1]);
+      // (ICT: the full pull holds up past our neck's level top, BAND_PLAT, then fades: fading from the ring, the band's upper
+      // part fell back toward ICT's thinner neck while our neck (to ring + 10 mm) stayed full width, and showed through the
+      // head there: ?bandgap counted 582 of 2837 band vertices inside our skin, by up to 30 mm, Jimmy)
+      const plat = (h.meta as { packed?: boolean }).packed && !OLD_NECK ? BAND_PLAT : 0;
+      const rb = RB[v], w = sm(rb + plat + band, rb + plat, p[1]);
       // ICT: below the ring the head's own neck carries on down our neck (ICT_TRIM), laid 1 mm over our surface: its
       // edge ends on our skin or under the collar, never in the air (oversight board 97 seam test, test/seamCheck.ts)
       const packed = (h.meta as { packed?: boolean }).packed && !OLD_NECK;
@@ -574,6 +579,17 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     pos[v * 3] = p[0]; pos[v * 3 + 1] = p[1] + o.lift; pos[v * 3 + 2] = p[2];
   }
   if (NRM_DBG) { const hist: Record<string, number> = {}; for (let v = 0; v < n; v++) { if (h.kind[v] || !(bandW[v] > 0)) continue; let bi = 0; for (let c = 1; c < 4; c++) if (h.sw[v * 4 + c] > h.sw[v * 4 + bi]) bi = c; const key = `${skeleton.bones[h.sj[v * 4 + bi]]?.name}:${(h.sw[v * 4 + bi]).toFixed(1)}`; hist[key] = (hist[key] ?? 0) + 1; } console.log('CHAR bandw', JSON.stringify(hist)); }
+  // ?bandgap: the head's band over our neck as the sampler sees it (m): band vertices' distance from the neck axis minus our
+  // neck's radius there (negative: the head's vertex is inside our skin)
+  if (o.neck && typeof location !== 'undefined' && location.search.includes('bandgap')) {
+    const g: number[] = [];
+    for (let v = 0; v < n; v++) { if (h.kind[v] || !(bandW[v] > 0.05)) continue; const x = pos[v * 3], y = pos[v * 3 + 1] - o.lift, z = pos[v * 3 + 2], s2 = o.neck(x, y, z); if (!(s2.r > 0)) continue; g.push(Math.hypot(x - s2.cx, z - s2.cz) - s2.r); }
+    g.sort((a2, b2) => a2 - b2); const q = (f: number) => (g[Math.floor(f * (g.length - 1))] * 1000).toFixed(2);
+    const bins = new Map<string, [number, number]>();
+    for (let v = 0; v < n; v++) { if (h.kind[v] || !(bandW[v] > 0.05)) continue; const x = pos[v * 3], y = pos[v * 3 + 1] - o.lift, z = pos[v * 3 + 2], s2 = o.neck(x, y, z); if (!(s2.r > 0)) continue; const gap = Math.hypot(x - s2.cx, z - s2.cz) - s2.r; const key = `y${Math.round((y - RB[v]) * 500) * 2}mm w${bandW[v].toFixed(1)}`; const e = bins.get(key) ?? [0, 0]; e[0]++; if (gap < 0) e[1]++; bins.set(key, e); }
+    console.log('CHAR bandgap bins', JSON.stringify([...bins].filter(([, e]) => e[1] > 5).sort((a2, b2) => b2[1][1] - a2[1][1]).slice(0, 14)));
+    console.log('CHAR bandgap mm', g.length, 'min', q(0), 'p5', q(0.05), 'p50', q(0.5), 'p95', q(0.95), 'neg', g.filter((x) => x < 0).length);
+  }
   if (NRM_DBG) console.log('CHAR nrmup', JSON.stringify(NRM_DBG), 'packed', !!(h.meta as { packed?: boolean }).packed, 'neck', !!o.neck);
   if (performance.now() - t0 > 2) { yield; t0 = performance.now(); } 
   const fade = new Float32Array(n);
