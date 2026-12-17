@@ -21,6 +21,10 @@ import type { ExtMat } from './materials';
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
+/** the sky a pane reflects, by day and by night: neutral (an overcast sky is grey, a touch blue), not a film cast. The day
+ *  value was a mauve (0.2, 0.16, 0.26) matched to faded 1970s slides; the user's direction: content from the photos, colour
+ *  from the light (and engine's neutral HDR chain) */
+const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
 /** see the 'clear' glass branch: interiors' window displays pending */
 export const CLEAR_HOLDS_ROOM = true;
 export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
@@ -68,7 +72,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const far: N = CLEAR_HOLDS_ROOM ? float(1) : smoothstep(32, 45, dist);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
-    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
@@ -159,7 +163,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const lit: N = step(0.5, vc.r), seed: N = vc.r.sub(lit.mul(0.5)).div(0.49);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
-    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
     // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
     // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
@@ -277,7 +281,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // Fresnel reflection: sky above the horizon (dusk violet → night blue with the lights wave), dark street below
     const cosT: N = clamp(vz.negate(), 0, 1);
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(cosT), 5)));
-    const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
+    const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
     const street: N = vec3(0.02, 0.018, 0.016).add(ctx.lightsOn.mul(0.03));
     const refl: N = mix(street, sky, smoothstep(-0.05, 0.25, vy.negate()));
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
