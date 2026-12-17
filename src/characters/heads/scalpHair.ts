@@ -20,6 +20,7 @@ const lin = (h: string) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, 
 const CAP_DARK_K = typeof location !== 'undefined' && location.search.includes('capk=') ? +new URLSearchParams(location.search).get('capk')! : 11;
 const CAP_NAPE = typeof location !== 'undefined' && location.search.includes('capnape');
 const OLD_CAP = typeof location !== 'undefined' && location.search.includes('oldcap');
+const OLD_TAPER = typeof location !== 'undefined' && location.search.includes('oldtaper');
 interface ShellSpec { w: Uint8Array; layers: number; thick: (up: number, w: number) => number; density: (w: number) => number; freq: number; clump: 0 | 2; brow: boolean }
 
 /**
@@ -41,7 +42,9 @@ export function* scalpHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead
   const specs: ShellSpec[] = [{
     w: h.hair, layers: [6, 4, 3, 2][Math.min(lod, 3)],
     // ~1 cm for a close crop, growing with volume (an afro's crown rises most)
-    thick: (up, w) => ((0.008 + 0.004 * up) + app.hair.volume * 0.05 * (0.5 + 0.5 * up)) * w,
+    // (a short crop is tapered: its volume is on top, close over the ears and at the nape. Even half volume at and below the eyes,
+    // Delphine's flared out over her ears and ended in a straight bowl line at the nape, board 158. ?oldtaper)
+    thick: (up, w) => ((0.008 + 0.004 * up) + app.hair.volume * 0.05 * (app.hair.style === 'afroShort' && !OLD_TAPER ? (0.1 + 0.9 * up) * up : 0.5 + 0.5 * up)) * w,
     density: (w) => Math.min(1, w ** 1.3) * (coily ? 1.1 : 1), freq: coily ? 3000 : 1800, clump: coily ? 2 : 0, brow: false,
   }];
   // straight short styles lie on the scalp (slicked back, side part): a slim shell, no afro volume
