@@ -47,11 +47,13 @@ for (const p of parks) {
   const minX = Math.floor(p.minX), minZ = Math.floor(p.minZ), w = Math.ceil(p.maxX) - minX, h = Math.ceil(p.maxZ) - minZ;
   const near = cuts.filter((q) => q.maxX >= p.minX && q.minX <= p.maxX && q.maxZ >= p.minZ && q.minZ <= p.maxZ);
   const mask = new Uint8Array(w * h), walk = new Uint8Array(w * h);
+  const narrow = Math.min(p.maxX - p.minX, p.maxZ - p.minZ) < 6;
   const nearPlaza = near.filter((q) => !(q as { bld?: boolean }).bld);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = minX + i + 0.5, z = minZ + j + 0.5;
     if (inside(p, x, z) && !near.some((q) => inside(q, x, z))) { mask[j * w + i] = 255; cells++; }
-    else if (nearPlaza.some((q) => inside(q, x, z))) { walk[j * w + i] = 255; wcells++; }
+    // walks: plaza in a lawn's box, but not for narrow beds (their box is mostly the sidewalk beside them, e.g. 23rd St wells)
+    else if (!narrow && nearPlaza.some((q) => inside(q, x, z))) { walk[j * w + i] = 255; wcells++; }
   }
   const head = Buffer.alloc(12); head.writeFloatLE(minX, 0); head.writeFloatLE(minZ, 4); head.writeUInt16LE(w, 8); head.writeUInt16LE(h, 10);
   parts.push(head, Buffer.from(mask)); wparts.push(head, Buffer.from(walk)); n++;
