@@ -235,6 +235,27 @@ export function releaseIdleAssets(keep = 0) { while (idle.size > keep) stripMorp
 const heroIdle = new Map<string, GeneratedModel>();
 const heroKeyOf = new WeakMap<GeneratedModel, string>();
 let HERO_KEEP = 8;
+/**
+ * PERF 15x: High/Ultra also cap the unshown heroes' bytes (CPU arrays), 64 MB: bytes are what the budget is about and
+ * a bus hero is ~4x a coupe's. 0 = count cap only (`?herocap=0`, and Low/Medium).
+ */
+let HERO_BYTES = 0;
+const HEROCAP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('herocap') !== '0'; } catch { return true; } })();
+const heroBytesOf = new WeakMap<GeneratedModel, number>();
+let heroIdleBytes = 0;
+function bytesOf(g: GeneratedModel): number {
+  let b = heroBytesOf.get(g);
+  if (b === undefined) {
+    b = 0;
+    for (const x of geosOf(g)) {
+      for (const a of Object.values(x.attributes)) b += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+      for (const list of Object.values(x.morphAttributes)) for (const a of list) b += (a as THREE.BufferAttribute).array?.byteLength ?? 0;
+      b += x.index?.array.byteLength ?? 0;
+    }
+    heroBytesOf.set(g, b);
+  }
+  return b;
+}
 function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const take = (x: unknown) => {
@@ -247,14 +268,15 @@ function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
 }
 function heroIdleAdd(g: GeneratedModel) {
   const k = heroKeyOf.get(g); if (!k) return;
-  heroIdle.delete(k); heroIdle.set(k, g);
+  if (heroIdle.delete(k)) heroIdleBytes -= bytesOf(g);
+  heroIdle.set(k, g); heroIdleBytes += bytesOf(g);
   // (PERF 30-min soak: heroCache 103 MB in 793 GPU buffers) an unshown hero keeps only its CPU arrays: every GPU
   // buffer is freed now, not at eviction, and three uploads them again if a car takes the mesh back (~15 MB, one car
   // at a time through the hero ring). GPU-resident hero memory is then the shown heroes only.
   for (const x of geosOf(g)) x.dispose();
-  while (heroIdle.size > HERO_KEEP) {
+  while (heroIdle.size > HERO_KEEP || (HERO_BYTES > 0 && heroIdleBytes > HERO_BYTES && heroIdle.size > 1)) {
     const [k0, g0] = heroIdle.entries().next().value!;
-    heroIdle.delete(k0);
+    heroIdle.delete(k0); heroIdleBytes -= bytesOf(g0);
     if (heroCache.get(k0) === g0) heroCache.delete(k0);
   }
 }
@@ -265,14 +287,17 @@ function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); her
  */
 export function setVehicleCacheBudget(q: 'low' | 'medium' | 'high' | 'ultra') {
   HERO_KEEP = q === 'low' ? 3 : q === 'medium' ? 4 : 8;
+  HERO_BYTES = HEROCAP && (q === 'high' || q === 'ultra') ? 64 * 1024 * 1024 : 0;
   IDLE_KEEP = q === 'low' ? 2 : 4;
   while (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
   const any = heroIdle.values().next().value; if (any) heroIdleAdd(any); // trims to the new budget
 }
 /** Hero meshes in the cache, and how many no car shows (tests and the heap report). */
 export function heroCacheSize() { return { cached: heroCache.size, idle: heroIdle.size }; }
+/** Bytes (CPU arrays) the unshown hero meshes keep (tests and the heap report). */
+export function heroIdleBytesNow() { return heroIdleBytes; }
 /** A car shows this hero mesh. Pair with releaseHero. */
-export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k) heroIdle.delete(k); holds.set(g, (holds.get(g) ?? 0) + 1); }
+export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k && heroIdle.delete(k)) heroIdleBytes -= bytesOf(g); holds.set(g, (holds.get(g) ?? 0) + 1); }
 /** No car shows the hero mesh any more: free its GPU copy and three's morph texture (the mesh stays cached for reuse). */
 export function releaseHero(g: GeneratedModel) {
   const n = (holds.get(g) ?? 0) - 1;
