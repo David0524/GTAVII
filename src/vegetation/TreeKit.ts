@@ -177,9 +177,10 @@ export class TreeKit {
       // carries the texture; large-scale patches come from world-space noise (no tiling at trunk scale).
       const q = positionLocal.mul(vec3(1.6, 0.55, 1.6));
       const n1 = mx_noise_float(q), n2 = mx_noise_float(q.mul(2.3).add(7.1));
-      const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.78, 0.74, 0.6), buff = vec3(0.55, 0.47, 0.36);
+      const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.68, 0.66, 0.58), buff = vec3(0.52, 0.46, 0.37);
       const patch = mix(mix(olive, buff, smoothstep(-0.15, 0.15, n2)), cream, smoothstep(0.25, 0.4, n1));
-      barkCol = barkCol.mul(patch).mul(2.1);
+      // (was x2.1: sunlit trunks under the canopy read bleached, like dead wood, oversight 2026-12-17)
+      barkCol = barkCol.mul(patch).mul(1.6);
     }
     bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
