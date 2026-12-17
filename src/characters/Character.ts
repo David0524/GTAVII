@@ -302,7 +302,7 @@ export class Character {
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
-    const hopts = { neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
