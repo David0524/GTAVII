@@ -111,6 +111,10 @@
     try { const c = P.cur, m = c && c.material; if (c) linkOf.set(prog, `${path(c.object)} [${m ? (m.name || m.type) : '?'}]`); } catch { /* */ }
     P.linksIssued = (P.linksIssued || 0) + 1; return lpo.call(this, prog);
   };
+  // audio starts (AudioBufferSourceNode / media elements): does sound begin before the picture? [t, kind]
+  P.audioStarts = [];
+  try { const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (P.audioStarts.length < 2000) P.audioStarts.push([performance.now(), 'buffer']); return st.apply(this, a); }; } catch { /* */ }
+  try { const pl = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function (...a) { P.audioStarts.push([performance.now(), 'media:' + String(this.currentSrc || this.src).split('/').pop()]); return pl.apply(this, a); }; } catch { /* */ }
   const gpp = WebGL2RenderingContext.prototype.getProgramParameter;
   WebGL2RenderingContext.prototype.getProgramParameter = function (prog, pname) {
     const t = performance.now(), r = gpp.call(this, prog, pname), ms = performance.now() - t;
