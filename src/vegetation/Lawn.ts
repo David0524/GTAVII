@@ -12,7 +12,7 @@
 import * as THREE from 'three/webgpu';
 import {
   texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, positionLocal, cameraPosition,
-  length, sin, cameraViewMatrix, vec4, normalize, normalMap,
+  length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max,
 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
@@ -64,22 +64,24 @@ export class Lawns {
    * Pack area masks into one RG8 texture (shelf packing, 1 px gutter). R = the mask, G = the mask box-blurred over
    * ~3 m: G < 1 near an edge, which drives worn edges (lawn) and grime (walks).
    */
-  private static pack(areas: Area[]) {
+  private static pack(areas: Area[], extra?: (a: Area) => Uint8Array) {
+    const C = extra ? 4 : 2;
     const AW = 1024; let x = 0, y = 0, row = 0;
     for (const a of [...areas].sort((p, q) => q.h - p.h)) {
       if (x + a.w + 1 > AW) { x = 0; y += row + 1; row = 0; }
       a.ax = x; a.ay = y; x += a.w + 1; row = Math.max(row, a.h);
     }
     const AH = THREE.MathUtils.ceilPowerOfTwo(y + row + 1);
-    const data = new Uint8Array(AW * AH * 2);
+    const data = new Uint8Array(AW * AH * C);
     for (const a of areas) {
-      const blur = Lawns.boxBlur(a.mask, a.w, a.h, 2, 2);
+      const blur = Lawns.boxBlur(a.mask, a.w, a.h, 2, 2), b = extra?.(a);
       for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) {
-        const o = ((a.ay + j) * AW + a.ax + i) * 2;
+        const o = ((a.ay + j) * AW + a.ax + i) * C;
         data[o] = a.mask[j * a.w + i]; data[o + 1] = blur[j * a.w + i];
+        if (b) { data[o + 2] = b[j * a.w + i]; data[o + 3] = 255; }
       }
     }
-    const tex = new THREE.DataTexture(data, AW, AH, THREE.RGFormat, THREE.UnsignedByteType);
+    const tex = new THREE.DataTexture(data, AW, AH, extra ? THREE.RGBAFormat : THREE.RGFormat, THREE.UnsignedByteType);
     tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
     return { tex, AW, AH };
   }
@@ -133,7 +135,9 @@ export class Lawns {
     // yellowed, sun-baked patches in open lawn
     const dry = smoothstep(0.35, 0.7, mx_noise_float(vec3(w.x.mul(0.11), 13.3, w.y.mul(0.11))));
     const turf = mix(lawn, lawn.mul(vec3(1.25, 1.1, 0.6)), dry.mul(0.5)).mul(stripe);
-    mat.colorNode = mix(mix(turf, worn, smoothstep(0.3, 0.75, n)), worn.mul(0.9), edge.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
+    // a bare soil lip right at the edge (~0.3 m, where the alpha-tested mask fades): turf trodden off the kerb line
+    const lipL = smoothstep(0.82, 0.58, m.r).mul(smoothstep(-0.5, 0.2, mx_noise_float(vec3(w.x.mul(1.3), 5.5, w.y.mul(1.3)))));
+    mat.colorNode = mix(mix(mix(turf, worn, smoothstep(0.3, 0.75, n)), worn.mul(0.9), edge.mul(0.85)), worn.mul(0.75), lipL.mul(0.9)).mul(vec3(0.6, 0.58, 0.42));
     mat.opacityNode = m.r;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
@@ -142,15 +146,51 @@ export class Lawns {
 
     // ---- park walks: hexagonal asphalt pavers (the Parks Department's hex block), grime toward the edges
     if (this.walks.length && tex.paver) {
-      const W = Lawns.pack(this.walks), wg = Lawns.grid(this.walks, W.AW, W.AH, 0.02);
+      // B: is there lawn within a cell (only the lawn side of a walk gets the soil lip, not the sidewalk side)
+      const nearLawn = (a: Area) => {
+        const out = new Uint8Array(a.w * a.h);
+        for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) {
+          if (!a.mask[j * a.w + i]) continue;
+          let c = 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) c += this.lawnAt(a.minX + i + 0.5 + di, a.minZ + j + 0.5 + dj) ? 1 : 0;
+          out[j * a.w + i] = c ? 255 : 0;
+        }
+        return Lawns.boxBlur(out, a.w, a.h, 1, 1);
+      };
+      const W = Lawns.pack(this.walks, nearLawn), wg = Lawns.grid(this.walks, W.AW, W.AH, 0.02);
       tex.paver.wrapS = tex.paver.wrapT = THREE.RepeatWrapping;
       if (tex.paverN) tex.paverN.wrapS = tex.paverN.wrapT = THREE.RepeatWrapping;
       const pm = new THREE.MeshStandardNodeMaterial({ alphaTest: 0.5, roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
       const puv = positionWorld.xz.div(1.6); // ~0.2 m hex side
       const wm = texture(W.tex, attribute('maskUv', 'vec2'));
       const grime = smoothstep(0.98, 0.6, wm.g).mul(0.45).add(mx_noise_float(vec3(positionWorld.x.mul(0.3), 2.2, positionWorld.z.mul(0.3))).mul(0.12));
-      pm.colorNode = texture(tex.paver, puv).rgb.mul(float(0.95).sub(grime)).mul(vec3(1.0, 0.98, 0.94));
-      if (tex.paverN) pm.normalNode = normalMap(texture(tex.paverN, puv), vec2(0.8, 0.8));
+      const pw = positionWorld.xz, pn = tex.paverN ? texture(tex.paverN, puv) : null;
+      // joints: the normal map's z drops in the gaps between blocks (median 0.92 there, 0.98 on the tops)
+      const joint = pn ? smoothstep(0.975, 0.9, pn.b) : float(0);
+      // soil lip: soil kicked out of the lawn onto the first ~1 m of pavers, packed into the joints first
+      // the walk mask's own bilinear ramp gives a ~0.5 m band at the edge; B says that edge is a lawn (not a sidewalk)
+      const lip = smoothstep(0.97, 0.6, wm.r).mul(smoothstep(0.2, 0.6, wm.b)).mul(smoothstep(-0.45, 0.35, mx_noise_float(vec3(pw.x.mul(0.9), 4.4, pw.y.mul(0.9)))));
+      const soilAmt = clamp(lip.mul(joint.mul(0.5).add(0.6)), 0, 0.9);
+      const soil = texture(tex.wear, pw.div(3.2)).rgb.mul(vec3(0.95, 0.78, 0.55));
+      // weeds in the joints: patchy, mostly near the edges where feet don't grind them out (June: fresh green)
+      const weedPatch = smoothstep(0.15, 0.55, mx_noise_float(vec3(pw.x.mul(1.7), 9.1, pw.y.mul(1.7))));
+      const weed = joint.mul(weedPatch).mul(smoothstep(0.98, 0.7, wm.g).mul(0.7).add(0.3)).mul(0.9);
+      const weedCol = mix(vec3(0.07, 0.11, 0.03), vec3(0.13, 0.16, 0.05), mx_noise_float(vec3(pw.x.mul(6.0), 1.3, pw.y.mul(6.0))).mul(0.5).add(0.5));
+      // fallen leaves: a few per square metre, drifted toward the edges; one ellipse per 0.2 m cell, faded with distance
+      const LC = 0.2, cell = floor(pw.div(LC)), cid = vec3(cell.x, cell.y, 0);
+      const r0 = mx_cell_noise_float(cid), r1 = mx_cell_noise_float(cid.add(vec3(0, 0, 17))), r2 = mx_cell_noise_float(cid.add(vec3(0, 0, 31)));
+      const leafP = smoothstep(0.98, 0.6, wm.g).mul(0.05).add(0.006).add(lip.mul(0.04));
+      const lc = fract(pw.div(LC)).sub(vec2(r1.mul(0.4).add(0.3), r2.mul(0.4).add(0.3)));
+      const ang = r1.mul(6.283), ca = sin(ang.add(1.5708)), sa = sin(ang);
+      // a curled leaf, not a coin: narrow ellipse, one side pinched
+      const le0 = vec2(dot(lc, vec2(ca, sa)), dot(lc, vec2(sa.negate(), ca))), le = le0.mul(vec2(float(5.5).add(le0.y.mul(9)), 8.5));
+      const camD = length(positionWorld.sub(cameraPosition));
+      const leaf = r0.lessThan(leafP).select(smoothstep(1.0, 0.75, length(le)), float(0)).mul(smoothstep(30, 14, camD));
+      const leafCol = mix(vec3(0.17, 0.13, 0.06), vec3(0.11, 0.12, 0.05), r2).mul(r1.mul(0.4).add(0.8)); // dry plane / locust litter, dull
+      const paverCol = texture(tex.paver, puv).rgb.mul(float(0.95).sub(grime)).mul(vec3(1.0, 0.98, 0.94));
+      pm.colorNode = mix(mix(mix(paverCol, soil, soilAmt), weedCol, weed), leafCol, leaf.mul(0.9));
+      if (typeof location !== 'undefined' && location.search.includes('vegdbg=lip')) pm.colorNode = vec3(wm.b, soilAmt, weed);
+      pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));
+      if (tex.paverN) pm.normalNode = normalMap(pn as never, vec2(0.8, 0.8).mul(float(1).sub(soilAmt.mul(0.7)).sub(leaf.mul(0.8))));
       pm.opacityNode = wm.r;
       applyLampLight(pm as never);
       const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
