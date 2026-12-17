@@ -41,6 +41,8 @@ const noise2 = Fn(([p]: [N]) => {
   const a = h21(i), b = h21(i.add(vec2(1, 0))), c = h21(i.add(vec2(0, 1))), d = h21(i.add(vec2(1, 1)));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 });
+/** x15 lever 2' kill switch: ?intLite=0 restores the always-evaluated wear, stain and scuff noise */
+const LITE = typeof location === 'undefined' || new URLSearchParams(location.search).get('intLite') !== '0';
 const fbm = Fn(([p]: [N]) => noise2(p).mul(0.55).add(noise2(p.mul(2.7)).mul(0.3)).add(noise2(p.mul(7.1)).mul(0.15)));
 /** grout/line mask: 1 on tile, 0 in a line of width w (in cell units) */
 const lines = Fn(([f, w]: [N, N]) => {
@@ -443,23 +445,50 @@ function albedoNode(ultra = false) {
       // the lobby terrazzo's brass divider strips on a 1.5 m grid (cast-in-place terrazzo is poured in strip-divided panels)
       If(id.equal(5).and(variant.greaterThan(3.5)), () => { col.assign(mix(vec3(0.34, 0.25, 0.12), col, lines(fract(uvv.div(1.5)), float(0.003)))); });
     });
-    // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
-    // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
+    if (!LITE) {
+      // wear/grime: low-frequency world-space blotches + darker toward the floor (pat.z = amount)
+      // wrapped before hashing (h21's sin breaks down at Manhattan-scale coordinates in float32 → per-pixel speckle)
+      const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
+      const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
+      const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
+      // water stains on ceilings and upper walls: tide-marked rings (dark edge, paler centre) that grow with wear (grade)
+      const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
+      const sp = mod(positionWorld.xz, float(41)).mul(0.55);
+      const blob = fbm(sp.add(vec2(13.1, 7.7)));
+      const amt = smoothstep(0.55, 0.95, pat.z);           // only worn and derelict surfaces carry stains
+      const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));   // v3: soft tide marks, not cut-outs
+      const inner = smoothstep(0.6, 0.78, blob);
+      const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
+      // fallen plaster (derelict): lath-brown patches with a pale broken edge
+      const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
+      const stained = mix(col.mul(float(1).sub(wear)), col.mul(vec3(0.72, 0.6, 0.42)), stain);
+      return mix(stained, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6));   // peeling: a soft darker patch, not a hole
+    }
+    // x15 lever 2' (PERF: interiors are fragment-bound): the same terms, each computed only where it can show. Grime needs
+    // wear (pat.z), the stains a worn ceiling, the fallen plaster a derelict one; 12 noise lookups a pixel were paid
+    // everywhere. Identical output where a term is zero; ?intLite=0 restores the old path
     const wp = mod(positionWorld.xz.add(positionWorld.y.mul(0.37)), float(37));
-    const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
-    const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
-    // water stains on ceilings and upper walls: tide-marked rings (dark edge, paler centre) that grow with wear (grade)
-    const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
-    const sp = mod(positionWorld.xz, float(41)).mul(0.55);
-    const blob = fbm(sp.add(vec2(13.1, 7.7)));
-    const amt = smoothstep(0.55, 0.95, pat.z);           // only worn and derelict surfaces carry stains
-    const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));   // v3: soft tide marks, not cut-outs
-    const inner = smoothstep(0.6, 0.78, blob);
-    const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
-    // fallen plaster (derelict): lath-brown patches with a pale broken edge
-    const lath = ceilingish.mul(step(0.97, pat.z)).mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
-    const stained = mix(col.mul(float(1).sub(wear)), col.mul(vec3(0.72, 0.6, 0.42)), stain);
-    return mix(stained, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6));   // peeling: a soft darker patch, not a hole
+    const res = vec3(col).toVar();
+    If(pat.z.greaterThan(0.001), () => {
+      const grime = fbm(wp.mul(0.9)).mul(0.6).add(fbm(wp.mul(4.3)).mul(0.4));
+      const wear = pat.z.mul(smoothstep(0.35, 0.85, grime)).mul(0.35);
+      res.assign(col.mul(float(1).sub(wear)));
+      If(pat.z.greaterThan(0.55).and(normalWorld.y.lessThan(-0.4)), () => {
+        const ceilingish = smoothstep(-0.4, -0.8, normalWorld.y);
+        const sp = mod(positionWorld.xz, float(41)).mul(0.55);
+        const blob = fbm(sp.add(vec2(13.1, 7.7)));
+        const amt = smoothstep(0.55, 0.95, pat.z);
+        const ring = smoothstep(0.52, 0.63, blob).mul(float(1).sub(smoothstep(0.65, 0.8, blob)));
+        const inner = smoothstep(0.6, 0.78, blob);
+        const stain = ceilingish.mul(amt).mul(ring.mul(0.32).add(inner.mul(0.1)));
+        res.assign(mix(res, col.mul(vec3(0.72, 0.6, 0.42)), stain));
+        If(pat.z.greaterThanEqual(0.97), () => {
+          const lath = ceilingish.mul(smoothstep(0.7, 0.82, fbm(sp.mul(1.7).add(3.3))));
+          res.assign(mix(res, col.mul(vec3(0.62, 0.5, 0.38)), lath.mul(0.6)));
+        });
+      });
+    });
+    return res;
   })();
 }
 
@@ -495,7 +524,9 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   const isPol = (o.ultra ? floor(pat.x.add(0.5)).equal(5).or(floor(pat.x.add(0.5)).equal(1)).or(floor(pat.x.add(0.5)).equal(4)) : floor(pat.x.add(0.5)).equal(5)).and(normalWorld.y.greaterThan(0.7));   // Ultra: waxed tile and lino shine too
   const vy = clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1);
   const scuff = (Fn(() => fbm(mod(positionWorld.xz, float(29)).mul(0.6)))()).mul(0.5).add(0.5);
-  const polish = select(isPol, float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(scuff).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55))), float(0));   // marble (variant 2) polished higher
+  const polishOf = (sc: N) => float(1).sub(vy).pow(3).mul(float(1).sub(pat.z.mul(0.85))).mul(sc).mul(select(pat.y.greaterThan(1.5), float(0.85), float(0.55)));   // marble (variant 2) polished higher
+  // x15 lever 2': the scuff noise only on polished floors (it was evaluated on every pixel)
+  const polish = LITE ? Fn(() => { const p = float(0).toVar(); If(isPol, () => { p.assign(polishOf(fbm(mod(positionWorld.xz, float(29)).mul(0.6)).mul(0.5).add(0.5))); }); return p; })() : select(isPol, polishOf(scuff), float(0));
   const mirrorAdd = select(floor(pat.x.add(0.5)).equal(17), albedo.mul(lampPower.mul(0.16).add(0.04)), vec3(0));   // antiqued mirrors carry the room's light
   // Ultra (photoreal slice): a gloss term from the scans' own roughness and normals, so polished marble, vinyl, chrome,
   // brass and enamel catch the room's light at grazing angles (a fresnel sheen on the baked lamp + window light; metals

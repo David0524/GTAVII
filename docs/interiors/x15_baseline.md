@@ -25,3 +25,16 @@ Findings:
    interiors via `cam=`), not in the gallery.
 3. Proposed extra lever: **fragment cost of the interior material per tier**. Profile which branches cost (pattern detail
    noise, the light loop, the Ultra/High extras), then gate the expensive ones by tier or distance; prove with ΔE00 < 1.
+
+## Lever 2', branch 1: wear / stain / scuff noise behind real branches (kill switch `?intLite=0`)
+Grime (2 fbm), ceiling stains (1 fbm), fallen plaster (1 fbm) and the floor-polish scuff (1 fbm) were evaluated on every pixel
+and multiplied by zero on most. Each now runs only where it can show (wear > 0; worn ceilings; derelict ceilings; polished
+floors). High, interleaved pairs (off → on), frame ms median:
+
+| view | off | on | ΔE00 mean / p95 / max |
+|---|---|---|---|
+| diner | 517, 533 | 467, 500 | 0 / 0 / 0 |
+| Corwin lobby | 717, 717 | 683, 667 | 0 / 0 / 0 |
+| Penn concourse | 367, 383 | 367, 350 | 0 / 0 / 0 |
+
+About 5–10% of the SwiftShader frame, pixel-identical. Needs the hardware `?bench` check before it counts toward the 4%.
