@@ -21,7 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
-import { dressPenn, dressPennV3, pennCopy, stationBench, stationBin, shoeshineStand, luggageSits, floorBed, lightbox, carDisplay, graffiti, waterStreaks } from './pennDress';
+import { dressPenn, dressPennV3, pennCopy, stationBench, stationBin, shoeshineStand, luggageSits, floorBed, carDisplay, fashionBank, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
@@ -133,13 +133,13 @@ function genPennStationBody(c: GenCtx) {
   const bx = (mx0 + mx1) / 2, bz = mz0 + 20;
   const dw = 4.4, dh = 1.2, dy1 = yC + 3.15, dy0 = dy1 - dh;
   k.box(bx - dw / 2 - 0.08, dy0 - 0.08, bz - 0.16, bx + dw / 2 + 0.08, dy1 + 0.06, bz + 0.16, tint(M.chrome, '#9a968a'), { occlude: false });   // the brushed frame
-  k.box(bx - dw / 2, dy0, bz - 0.17, bx + dw / 2, dy1, bz + 0.17, tint(M.bulb, '#fff2d8', { e: 1.4 }), { occlude: false });   // the lit diffuser
+  k.box(bx - dw / 2, dy0, bz - 0.17, bx + dw / 2, dy1, bz + 0.17, tint(M.bulb, '#ffd898', { e: 1.4 }), { occlude: false });   // the lit diffuser (~3200 K, yellowed acrylic)
   for (let row = 0; row < 6; row++) for (let q = 0; q < 24; q++) r.chance(0.7);
   for (const sx of [-1.8, 1.8]) k.tube([bx + sx, dy1 + 0.06, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
   for (const nz of [-1, 1]) {
     k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + nz * 0.175, dw - 0.06, dh - 0.06, 0, nz, undefined, undefined, 'int.penn.litsign_map');
     const a = k.art[k.art.length - 1]; if (a) a.text = nz < 0 ? 'AMBLETRAK|ROUTES FROM PENNSYLVANIA STATION' : 'AMBLETRAK · LI RAILWAY|WHERE THE TRAINS GO';
-    for (const sx of [-1.4, 1.4]) k.light(bx + sx, dy0 - 0.25, bz + nz * 0.6, [1.0, 0.92, 0.78], 1.6, 'bulb', undefined, undefined, true);   // the panel's spill on the floor
+    for (const sx of [-1.4, 1.4]) k.light(bx + sx, dy0 - 0.25, bz + nz * 0.6, [1.0, 0.8, 0.55], 1.6, 'bulb', undefined, undefined, true);   // the panel's spill on the floor
   }
   { const cx = bx + dw / 2 + 1.4, cy = yC + 2.55;
     k.tube([cx, cy + 0.34, bz], [cx, yC + HC, bz], 0.012, M.steel, 4);
@@ -257,7 +257,10 @@ function genPennStationBody(c: GenCtx) {
   });
   // photoreal pass (oversight 11:26): the east wall's posters are big backlit lightboxes (refs 556703/556706); the roll
   // the old poster drew is still drawn so later rolls hold. The car display stands in the open bay between the columns
-  for (let z = mz0 + 10, n = 0; z < mz1 - 6; z += 8, n++) { r.pick(S.AMBIENT); lightbox(k, mx1, yC + 1.6, z, -1, 0, 1.5, 1.9, n); }
+  for (let z = mz0 + 10; z < mz1 - 6; z += 8) r.pick(S.AMBIENT);   // the rolls the old wall posters drew
+  // photoreal pass (oversight v4: "one continuous bright fashion bank, edge to edge, above the shopfronts", ref 556703):
+  // the east wall carries a high run of 2 m backlit fashion panels from end to end, broken only over Nadine's counter sign
+  fashionBank(k, mx1, yC + 2.22, yC + 3.12, mz0 + 1.2, mz1 - 1.2, [[hz - 2.8, hz + 2.8]]);
   k.at(yC, () => carDisplay(k, 21, 32.5, 0));
   // m09 (oversight: "posters, timetables"): the west wall between the ticket windows and the lockers gets two backlit ad frames
   // and a glazed timetable board

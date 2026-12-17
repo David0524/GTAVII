@@ -262,6 +262,21 @@ function posterCardTexture(text: string, aspect: number): THREE.Texture {
   else if (style === 'bottle') { g.beginPath(); g.moveTo(cx - R * 0.12, cy - R * 1.2); g.lineTo(cx + R * 0.12, cy - R * 1.2); g.lineTo(cx + R * 0.14, cy - R * 0.6); g.quadraticCurveTo(cx + R * 0.45, cy - R * 0.4, cx + R * 0.42, cy); g.lineTo(cx + R * 0.42, cy + R * 1.1); g.lineTo(cx - R * 0.42, cy + R * 1.1); g.lineTo(cx - R * 0.42, cy); g.quadraticCurveTo(cx - R * 0.45, cy - R * 0.4, cx - R * 0.14, cy - R * 0.6); g.closePath(); g.fill(); g.fillStyle = fg; g.fillRect(cx - R * 0.42, cy + R * 0.1, R * 0.84, R * 0.4); }
   else if (style === 'cup') { g.beginPath(); g.moveTo(cx - R * 0.6, cy - R * 0.3); g.lineTo(cx + R * 0.6, cy - R * 0.3); g.lineTo(cx + R * 0.45, cy + R * 0.7); g.lineTo(cx - R * 0.45, cy + R * 0.7); g.closePath(); g.fill(); g.beginPath(); g.arc(cx + R * 0.66, cy + R * 0.1, R * 0.22, -1.4, 1.4); g.stroke(); for (const dx of [-0.25, 0, 0.25]) { g.beginPath(); g.moveTo(cx + dx * R, cy - R * 0.5); g.quadraticCurveTo(cx + dx * R + R * 0.15, cy - R * 0.8, cx + dx * R, cy - R * 1.1); g.lineWidth = R * 0.06; g.stroke(); } }
   else if (style === 'plane') { g.beginPath(); g.ellipse(cx, cy, R * 1.1, R * 0.16, -0.2, 0, 6.283); g.fill(); g.beginPath(); g.moveTo(cx - R * 0.1, cy); g.lineTo(cx - R * 0.5, cy + R * 0.8); g.lineTo(cx - R * 0.25, cy + R * 0.8); g.lineTo(cx + R * 0.3, cy); g.fill(); g.beginPath(); g.moveTo(cx - R * 0.2, cy - R * 0.05); g.lineTo(cx - R * 0.55, cy - R * 0.7); g.lineTo(cx - R * 0.32, cy - R * 0.7); g.lineTo(cx + R * 0.2, cy - R * 0.1); g.fill(); }
+  else if (style === 'figure') {
+    // a 1970s fashion lightbox (Penn ref NARA 556703): standing figures in long coats and wide trousers, posed, in silhouette
+    // on the lit field, a hat or a scarf here and there; wide cards get a row of them
+    const n = W > H * 1.6 ? 3 : 1, fh = H * 0.62, top = H * 0.2;
+    for (let i = 0; i < n; i++) {
+      const fx = n === 1 ? cx : W * (0.22 + i * 0.28) + (rnd() - 0.5) * W * 0.04, lean = (rnd() - 0.5) * 0.12, col = i % 2 ? ac : fg;
+      g.save(); g.translate(fx, top); g.rotate(lean); g.fillStyle = col;
+      g.beginPath(); g.ellipse(0, fh * 0.06, fh * 0.045, fh * 0.06, 0, 0, 6.283); g.fill();                              // head
+      if (rnd() < 0.5) { g.beginPath(); g.ellipse(0, fh * 0.015, fh * 0.11, fh * 0.022, 0, 0, 6.283); g.fill(); }      // a wide hat brim
+      g.beginPath(); g.moveTo(-fh * 0.08, fh * 0.13); g.lineTo(fh * 0.08, fh * 0.13); g.lineTo(fh * 0.15, fh * 0.72); g.lineTo(-fh * 0.15, fh * 0.72); g.closePath(); g.fill();   // the coat
+      g.fillRect(-fh * 0.1, fh * 0.72, fh * 0.08, fh * 0.26); g.fillRect(fh * 0.03, fh * 0.72, fh * 0.08, fh * 0.26);  // flared legs
+      g.fillStyle = bg; g.fillRect(-fh * 0.012, fh * 0.2, fh * 0.024, fh * 0.5);                                         // the coat's front edge
+      g.restore();
+    }
+  }
   else if (style === 'frank') { g.beginPath(); g.ellipse(cx, cy, R * 1.0, R * 0.3, -0.15, 0, 6.283); g.fill(); g.fillStyle = '#c8602a'; g.beginPath(); g.ellipse(cx, cy - R * 0.04, R * 1.15, R * 0.13, -0.15, 0, 6.283); g.fill(); g.strokeStyle = '#f0d020'; g.lineWidth = R * 0.05; g.beginPath(); for (let q = 0; q <= 8; q++) g.lineTo(cx - R * 0.8 + q * R * 0.2, cy - R * 0.06 + (q % 2 ? -1 : 1) * R * 0.05 + q * R * 0.03); g.stroke(); }
   else { for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(cx - R, cy + R * (q * 0.45 - 0.3)); g.lineTo(cx, cy + R * (q * 0.45 - 0.8)); g.lineTo(cx + R, cy + R * (q * 0.45 - 0.3)); g.lineWidth = R * 0.2; g.stroke(); } }
   const font = (px: number, w = '900') => `${w} ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`;
@@ -333,9 +348,9 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
   const H = 320, W = Math.max(64, Math.min(1536, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const [title = 'ROUTES', sub = ''] = text.split('|');
-  const bg = g.createRadialGradient(W / 2, H * 0.55, H * 0.2, W / 2, H * 0.55, W * 0.7); bg.addColorStop(0, '#fff8e8'); bg.addColorStop(1, '#e8d8b8');
+  const bg = g.createRadialGradient(W / 2, H * 0.55, H * 0.2, W / 2, H * 0.55, W * 0.7); bg.addColorStop(0, '#f2cc84'); bg.addColorStop(1, '#c8984e');   // ~3200 K backlight through yellowed acrylic
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#1e3e78'; g.fillRect(0, 0, W, H * 0.17);
+  g.fillStyle = '#2e3550'; g.fillRect(0, 0, W, H * 0.17);
   g.fillStyle = '#fff4e0'; g.font = `bold ${Math.round(H * 0.11)}px Helvetica, Arial, sans-serif`; g.textBaseline = 'middle'; g.fillText(title, W * 0.025, H * 0.087);
   g.font = `${Math.round(H * 0.06)}px Helvetica, Arial, sans-serif`; g.textAlign = 'right'; g.fillText(sub, W * 0.975, H * 0.087); g.textAlign = 'left';
   // the network in map units (x 0..1 west-east, y 0..1 north-south), lines [colour, stations]
