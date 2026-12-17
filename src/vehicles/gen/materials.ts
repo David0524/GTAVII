@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, pmremTexture, reflectVector, pow } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 
@@ -450,8 +450,20 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   vehEnv = t;
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
+const lacquerK = uniform(1);
+/**
+ * The clearcoat's reflection without the clearcoat lighting model (Medium `?vehphys=fake`): the car panorama at the
+ * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
+ * key-light highlights stay on the base specular lobe.
+ */
+function lacquerLobe(weight: N, rough: N): N | null {
+  if (!vehEnv) return null;
+  const nv: N = (normalView as N).dot(positionViewDirection).clamp(0, 1);
+  const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(nv), 5)));
+  return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(F).mul(weight).mul(lacquerK);
+}
 export function setVehicleEnvironmentIntensity(k: number) {
-  vehEnvK = k;
+  vehEnvK = k; lacquerK.value = k;
   for (const [m, base] of envMats) m.envMapIntensity = base * k;
 }
 /** Register a material for the car reflection panorama (the instanced traffic and parked proxies use it too). */
@@ -567,7 +579,9 @@ const VEHPHYS = (() => { try { return new URLSearchParams(globalThis.location?.s
 const MEDIUM_STANDARD = VEHPHYS === '0';
 /** `?vehphys=std`: Medium keeps every physical-tier feature (wear, grime, edges, cabin) but paints with MeshStandard
  * (no clearcoat lobe): isolates what the clearcoat itself costs to link, against what the features cost. */
-const MEDIUM_STD_CLASS = VEHPHYS === 'std';
+const MEDIUM_STD_CLASS = VEHPHYS === 'std' || VEHPHYS === 'fake';
+/** `?vehphys=fake`: std plus a faked lacquer layer (lacquerLobe). */
+const MEDIUM_FAKE = VEHPHYS === 'fake';
 function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
@@ -811,6 +825,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         pm.clearcoatNode = (pm.clearcoatNode as N).mul(float(1).sub(dust.mul(0.75)));
         pm.clearcoatRoughnessNode = mix(pm.clearcoatRoughnessNode as N, float(0.45), dust);
       }
+    }
+    if (q === 'medium' && MEDIUM_FAKE) {
+      const pm = p as THREE.MeshPhysicalNodeMaterial; // the clearcoat nodes were built above (unused by Standard)
+      const lobe = pm.clearcoatNode ? lacquerLobe(pm.clearcoatNode as N, pm.clearcoatRoughnessNode as N) : null;
+      if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
     (p as unknown as { userData: { base: typeof base } }).userData.base = base;
