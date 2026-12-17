@@ -85,42 +85,79 @@ export function registerWarmup(id: string, provider: WarmProvider) { warmProvide
  */
 export const SHADOW_WARM_LAYER = 30;
 type ShadowCaster = THREE.Object3D & { isMesh?: boolean; castShadow: boolean };
-interface ShadowJob { root: THREE.Object3D; meshes: ShadowCaster[]; inScene: boolean }
+interface ShadowJob { root: WeakRef<THREE.Object3D>; meshes: WeakRef<ShadowCaster>[]; inScene: boolean; urgent: boolean; seq: number }
 interface CascadeHost { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] }
 
 export class ShadowWarmer {
+  // PERF heap diff 05e75c7f: the queue held 37 MB of geometry on Low (no shadows: jobs never ran, roots never freed).
+  // Now: nothing is queued while shadows are off, a job holds its root and meshes weakly (a released root can be
+  // collected while it waits), and a job is gone as soon as its meshes are drawn or its root has left the scene.
   private jobs: ShadowJob[] = [];
   private live: { o: THREE.Object3D; mask: number; vis: boolean; cull: boolean }[] = [];
   private moved: { root: THREE.Object3D; parent: THREE.Object3D | null } | null = null;
-  readonly stats = { queued: 0, warmed: 0, frames: 0 };
-  constructor(private scene: THREE.Scene, private cascades: () => CascadeHost | null, public perFrame = 4) {}
+  private seq = 0;
+  readonly stats = { queued: 0, warmed: 0, frames: 0, dropped: 0 };
+  /** `enabled`: whether the renderer draws shadows at all (Low doesn't); `focus`: where the player is (the camera by
+   *  default), for the nearest-first order */
+  constructor(private scene: THREE.Scene, private cascades: () => CascadeHost | null, public perFrame = 4,
+    private enabled: () => boolean = () => true, private focus: () => THREE.Vector3 | null = () => null) {}
 
-  add(root: THREE.Object3D) {
-    const meshes: ShadowCaster[] = [];
-    root.traverse((o) => { const m = o as ShadowCaster; if (m.isMesh && m.castShadow) meshes.push(m); });
+  /** Queue `root`'s shadow casters. `urgent` (the car the player is walking up to, a staged car) goes first. */
+  add(root: THREE.Object3D, urgent = false) {
+    if (!this.enabled()) return;
+    const meshes: WeakRef<ShadowCaster>[] = [];
+    root.traverse((o) => { const m = o as ShadowCaster; if (m.isMesh && m.castShadow) meshes.push(new WeakRef(m)); });
     if (!meshes.length) return;
+    const old = this.jobs.find((j) => j.root.deref() === root);
+    if (old) { old.urgent ||= urgent; old.meshes = meshes; return; }
     let top: THREE.Object3D = root; while (top.parent) top = top.parent;
-    this.jobs.push({ root, meshes, inScene: top === this.scene }); this.stats.queued += meshes.length;
+    // off-scene roots are staged for imminent use (vehicles' prepared cars): those go first too
+    this.jobs.push({ root: new WeakRef(root), meshes, inScene: top === this.scene, urgent: urgent || top !== this.scene, seq: this.seq++ });
+    this.stats.queued += meshes.length;
   }
+  /** Move `root`'s job (if queued) to the front: the walk-up / prepare target. */
+  prioritise(root: THREE.Object3D) { const j = this.jobs.find((x) => x.root.deref() === root); if (j) j.urgent = true; else this.add(root, true); }
   get pending() { return this.jobs.reduce((n, j) => n + j.meshes.length, 0); }
+  get jobCount() { return this.jobs.length; }
 
-  /** Before the frame's render: up to perFrame meshes of the first job cast into the shadow pass only. */
+  private drop(i: number) { this.stats.dropped += this.jobs[i].meshes.length; this.jobs.splice(i, 1); }
+  /** the next job: urgent first, then nearest the focus, then oldest; dead and removed jobs are dropped on the way */
+  private next(): ShadowJob | null {
+    const f = this.focus(); let best = -1, bestK = Infinity;
+    for (let i = this.jobs.length - 1; i >= 0; i--) {
+      const j = this.jobs[i], root = j.root.deref();
+      if (!root || !j.meshes.length) { this.drop(i); continue; }
+      let top: THREE.Object3D = root; while (top.parent) top = top.parent;
+      if (j.inScene && top !== this.scene) { this.drop(i); continue; } // queued in the scene and since removed
+      let k = j.seq * 1e-6;
+      if (!j.urgent) { const e = root.matrixWorld.elements; k += 1e3 + (f ? Math.hypot(e[12] - f.x, e[13] - f.y, e[14] - f.z) : 0); }
+      if (k < bestK) { bestK = k; best = i; }
+    }
+    return best >= 0 ? this.jobs[best] : null;
+  }
+
+  /** Before the frame's render: up to a budget of meshes (more while the queue is long) cast into the shadow pass only. */
   begin() {
-    while (this.jobs.length && !this.jobs[0].meshes.length) this.jobs.shift();
-    const job = this.jobs[0]; if (!job) return;
+    if (!this.jobs.length) return;
+    if (!this.enabled()) { for (let i = this.jobs.length - 1; i >= 0; i--) this.drop(i); return; } // shadows went off (tier change)
     const host = this.cascades(); const lights = host?.lights; if (!lights?.length) return; // the CSM builds its cascades on the first shadowed frame
+    const job = this.next(); if (!job) return;
+    const root = job.root.deref()!;
     for (const l of lights) { const cl = l.shadow.camera.layers; if (!cl.isEnabled(SHADOW_WARM_LAYER)) { cl.enable(0); cl.enable(SHADOW_WARM_LAYER); } l.shadow.needsUpdate = true; }
-    // a root queued in the scene and since removed (disposed, released) is dropped, not drawn
-    let top: THREE.Object3D = job.root, shown = true;
-    for (let o: THREE.Object3D | null = job.root.parent; o; o = o.parent) { top = o; if (!o.visible) shown = false; }
-    if (job.inScene && top !== this.scene) { this.stats.queued -= job.meshes.length; this.jobs.shift(); return; }
-    const pick = new Set(job.meshes.splice(0, this.perFrame));
+    let top: THREE.Object3D = root, shown = true;
+    for (let o: THREE.Object3D | null = root.parent; o; o = o.parent) { top = o; if (!o.visible) shown = false; }
+    // PERF a5b2c0c8: at 4 a frame the High car-enter queue (262 meshes) hadn't drained; a long queue takes more a frame
+    const pending = this.pending, budget = pending > 96 ? this.perFrame * 4 : pending > 32 ? this.perFrame * 2 : this.perFrame;
+    const pick = new Set<THREE.Object3D>();
+    while (pick.size < budget && job.meshes.length) { const m = job.meshes.shift()!.deref(); if (m) pick.add(m); }
+    if (!job.meshes.length) this.jobs.splice(this.jobs.indexOf(job), 1); // done: no reference kept past this frame
+    if (!pick.size) return;
     // off-scene, or under a hidden group (showing that group would show its other children): the root goes under the
     // scene for this frame, world transform kept
-    if (top !== this.scene || !shown) { this.moved = { root: job.root, parent: job.root.parent }; this.scene.attach(job.root); }
+    if (top !== this.scene || !shown) { this.moved = { root, parent: root.parent }; this.scene.attach(root); }
     // the root shows for this frame (on no layer itself); every node under it is on no layer but the picks
-    this.hold(job.root, 0);
-    job.root.traverse((o) => { if (o !== job.root) this.hold(o, pick.has(o as ShadowCaster) ? 1 << SHADOW_WARM_LAYER : 0); });
+    this.hold(root, 0);
+    root.traverse((o) => { if (o !== root) this.hold(o, pick.has(o) ? 1 << SHADOW_WARM_LAYER : 0); });
     this.stats.warmed += pick.size; this.stats.frames++;
   }
   private hold(o: THREE.Object3D, mask: number) {
@@ -137,4 +174,6 @@ export class ShadowWarmer {
 let shadowWarmer: ShadowWarmer | null = null;
 export function setShadowWarmer(w: ShadowWarmer | null) { shadowWarmer = w; }
 /** Queue `root`'s shadow casters for the shadow-pass warm-up (no-op before the engine sets one up, or without shadows). */
-export function queueShadowWarm(root: THREE.Object3D) { shadowWarmer?.add(root); }
+export function queueShadowWarm(root: THREE.Object3D, urgent = false) { shadowWarmer?.add(root, urgent); }
+/** Warm `root` next (the car the player is walking up to). */
+export function prioritiseShadowWarm(root: THREE.Object3D) { shadowWarmer?.prioritise(root); }

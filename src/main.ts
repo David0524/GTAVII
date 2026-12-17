@@ -137,8 +137,11 @@ async function main() {
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
   // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
-  const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null);
-  setShadowWarmer(shadowWarm); setVehicleShadowWarm(queueShadowWarm); // vehicles e84a0355c: prepared (staged) cars, and again on hero-mesh swap
+  // Low draws no shadows: nothing is queued (PERF heap diff 05e75c7f); nearest the camera first, staged cars before all
+  const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null,
+    4, () => renderer.shadowMap.enabled, () => camera.position);
+  // vehicles e84a0355c: prepared (staged, 400 m under their spots) cars and the hero-mesh swap: the walk-up target, so first
+  setShadowWarmer(shadowWarm); setVehicleShadowWarm((r: THREE.Object3D) => queueShadowWarm(r, true));
   if (params.has('ao')) facadeUniforms.aoStrength.value = Number(params.get('ao'));
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)

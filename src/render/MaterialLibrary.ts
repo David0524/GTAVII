@@ -79,7 +79,7 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
   const set = (id: string) => sets.get(id) ?? sets.set(id, (async () => {
     const info = (await index()).get(id);
     if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
-    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality })));
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false })));
     // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
   })()).get(id)!;

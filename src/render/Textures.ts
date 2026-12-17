@@ -33,12 +33,35 @@ const metaCache = new Map<string, Promise<{ kind: TextureKind; tiers: number[] }
 const meta = (base: string) => metaCache.get(base) ?? metaCache.set(base, fetch(`${base}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(base)!;
 
 /** Load a texture by encoder base path (relative to BASE_URL or absolute). */
-export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[] }): Promise<THREE.Texture> {
+/**
+ * A KTX2 texture's transcoded mips stay on the CPU after the GPU has them (three keeps `mipmaps[].data`). PERF heap
+ * diff 05e75c7f: +10.9 MB of them on Low, reached from exteriors' ORM aoNode. Once uploaded (onUpdate), the data goes
+ * (sizes kept); a texture never uploaded keeps it (MaterialLibrary assembles its arrays from these, then drops them
+ * itself). ?keepcpu keeps everything, as in MaterialLibrary.
+ */
+function releaseAfterUpload(t: THREE.Texture) {
+  const c = t as THREE.CompressedTexture;
+  if (!c.isCompressedTexture || typeof location !== 'undefined' && location.search.includes('keepcpu')) return;
+  const prev = t.onUpdate;
+  t.onUpdate = (tex: THREE.Texture) => {
+    prev?.call(t, tex);
+    if (c.mipmaps?.length) c.mipmaps = c.mipmaps.map((m) => ({ ...m, data: new Uint8Array(0) })) as never;
+    t.onUpdate = null;
+  };
+}
+
+export async function loadTexture(renderer: THREE.Renderer, base: string, o: { quality: QualityName; kind?: TextureKind; fallbackExt?: string[]; /** false: a source that is never drawn (MaterialLibrary's array layers): keep its CPU data, no GPU copy */ upload?: boolean }): Promise<THREE.Texture> {
   const url = /^(https?:)?\//.test(base) ? base : `${import.meta.env.BASE_URL}${base}`;
   const m = await meta(url), kind = m?.kind ?? o.kind ?? 'color';
   const finish = (t: THREE.Texture) => {
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.quality === 'low' ? 2 : 8;
+    if (o.upload !== false) {
+      releaseAfterUpload(t);
+      // upload now rather than on first draw, so the CPU copy goes now: a material not yet drawn (a hero round the
+      // corner) held its maps' data indefinitely (PERF 05e75c7f: 5 MB of them on Low after the release above)
+      if ((t as THREE.CompressedTexture).isCompressedTexture) try { (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t); } catch { /* uploads on first draw instead */ }
+    }
     return t;
   };
   if (m) {
