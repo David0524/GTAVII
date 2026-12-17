@@ -357,8 +357,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
     const lit = (i * 7) % 3 === 0, gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618) % 1);
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
+    // shopRoomNode's room is 3.1 m high (ceiling at uv y 2.55): keep the glass inside it (tall shop storeys shift down)
+    const ry = 0.55 + Math.max(0, gTop - 0.55 - 2.4);
     const GM: MatKey = unit && clear ? 'clearglass' : 'shopglass';
-    k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - mid, y - 0.55];
+    k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - mid, y - ry];
     if (door) {
       const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1);
       if (d0 - a > 0.25) k.wall(GM, a, d0 - 0.05, 0.55, gTop, glassD);
@@ -379,11 +381,12 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
         k.wall(GM, l0 + 0.1, l1 - 0.1, 0.9, dh - 0.12, glassD + 0.005); k.rgb = null; k.uvMap = null;
         k.box('iron', l0 + 0.15, l1 - 0.15, 1.0, 1.04, glassD + 0.02, glassD + 0.06, []); // push bar
       }
-      k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - mid, y - 0.55];
+      k.rgb = shopRGB(lit, seed, hw, E?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - mid, y - ry];
     } else {
       k.wall(GM, a, b, 0.55, gTop, glassD);
     }
-    k.wall(GM, a, b, gTop + 0.08, h - 1.05, glassD);
+    // the transom looks into the room's top band (above the ceiling line the trace has no room: it read as a white band)
+    { const t0 = gTop + 0.08, t1 = h - 1.05; k.uvMap = (s2, y) => [s2 - mid, 2.0 + ((y - t0) / Math.max(0.1, t1 - t0)) * 0.42]; k.wall(GM, a, b, t0, t1, glassD); }
     k.rgb = null; k.uvMap = null;
     k.grime = 0.6;
     k.box('shopfront', a, b, gTop, gTop + 0.08, glassD, glassD + 0.06, ['back']);
