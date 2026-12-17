@@ -9,6 +9,7 @@ import { chromium, type Page } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { distCaption } from './distCheck';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
@@ -17,6 +18,7 @@ const quality = opt('quality', 'high'), t = opt('t', '14:00'), port = +opt('port
 const W = +opt('w', '1280'), H = +opt('h', '720');
 
 async function withPage<T>(fn: (p: Page) => Promise<T>): Promise<T> {
+  console.log(distCaption(ROOT));   // refuses a stale dist/ (oversight rig check)
   const server = spawn(path.join(ROOT, 'node_modules/.bin/vite'), ['preview', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'pipe', detached: true });
   await new Promise((r) => setTimeout(r, 2500));
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

@@ -10,6 +10,7 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { distCaption } from './distCheck';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
@@ -17,6 +18,7 @@ const opt = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return
 const [q, out] = args;
 const quality = opt('quality', 'high'), t = opt('t', '22:40'), settle = +opt('settle', '5000'), runs = +opt('runs', '1'), port = +opt('port', '4176');
 
+const caption = distCaption(ROOT); console.log(caption);   // refuses a stale dist/ (oversight rig check)
 const server = spawn(path.join(ROOT, 'node_modules/.bin/vite'), ['preview', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -36,7 +38,7 @@ try {
       requestAnimationFrame(step);
     })`) as Record<string, unknown>;
     if (run === 0 && out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); await page.screenshot({ path: out }); }
-    console.log(JSON.stringify({ run, quality, ...m }));
+    console.log(JSON.stringify({ run, quality, ...m, caption }));
     await page.close();
   }
 } finally { await browser.close(); try { process.kill(-server.pid!, 'SIGTERM'); } catch { server.kill(); } }
