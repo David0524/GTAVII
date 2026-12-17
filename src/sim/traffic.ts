@@ -1143,6 +1143,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     if (!v.alive) continue;
     const every = lodV(S, v);
     if (every > 1 && ((v.id + tick) % every)) continue;
+    v.lodN = every; v.lodT = S.t;
     stepVehicle(S, v, every);
   }
 }

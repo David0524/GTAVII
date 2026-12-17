@@ -2143,3 +2143,50 @@ The sim never put a truck over a crosswalk, before or after. Parked cars are 9.0
 - Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) 98739299.
 
 **vs GTA V / VI / RDR2:** GTA V's peds are pushed through railings and phone booths by crowds and recover by clipping; RDR2 is strict, so people walk round hitching posts. Ours now never end a step inside a stair well's railing. Delivery trucks keep hydrant and crosswalk clearances. GTA V's scripted vans park anywhere, hydrants included.
+
+## 15× pass: sim CPU per frame, simulation LOD, the worker path
+
+Oversight's ask: 15× less sim CPU on the main thread, with no visible change in view.
+
+**Baseline** (Node, Madison Sq walk loop at 60 fps, 120 s after a 20 s warm-up, 12:30, seed 1974; two runs each):
+
+| tier | agents | sim ms/frame | p95 | p99 | peds | traffic | separate | GC |
+|---|---|---|---|---|---|---|---|---|
+| High | 500 peds / 150 cars | 0.414–0.418 | 0.95 | 1.4 | 0.33 ms/step | 0.23 | 0.06 | 1.8% of CPU |
+| Low | 240 / 90 | 0.190 | 0.46 | 0.76 | 0.13 | 0.12 | 0.02 | — |
+
+The profile is flat. The biggest self-time functions are crowdAround 9%, stepPeds 6.5%, walk 4.8%, clearOfObstacles 4.1% and writePedViews 3.6%; the rest are 3% or less.
+
+**Simulation LOD: tried, mostly not kept.** Off-screen walkers at 5 Hz and 2.5 Hz with contact avoidance only, in-view walkers 20–40 m at 15 Hz, and off-screen cars at 10/5 Hz cut ped time about 10%. Traffic time did not drop: most cars at Madison Sq are within 40 m or in view. The gate also failed with these settings:
+- 405 pairs of walkers passing through each other, with the separation pass skipped for 5 Hz walkers;
+- 56 such pairs with separation kept;
+- sidewalk spacing p10 at 0.67 m against a 0.68 m limit;
+- 6 car overlaps on seed 23 with the in-view car rates.
+
+Each failure was a real visible defect, so the tests stay as they are. A version that passed all three seeds (crossers at full rate, crowded walkers every 2nd step) measured 0.415–0.421 ms/frame, no better than the baseline. Most walkers within 70 m of a camera at Madison Sq are near, crowded or crossing, so there is little left to thin out. The tier changes are dropped and the sim's behaviour is as at 6f57d24a.
+
+**Kept:**
+- **Views interpolate over each agent's own LOD beat.** The existing every-2nd/3rd/4th-step walkers and cars used to lerp over one 33 ms step and then hold, so they moved in small jumps. Now they glide. This changes views only, not the sim (`lodN`/`lodT` on Ped and Vehicle).
+- **`onSidewalk` (bump nudges) reuses its Set and tuple.**
+- **The worker host packs views with direct indexed writes.** It used to build an array literal per agent per frame; pack time went from 0.21 to 0.14 ms/frame on High.
+
+**Allocation audit** (V8 sampling heap profiler including collected objects, High, 60 s): about 4 MB/s, or 64 KB/frame. Nearly all of it is boxed doubles from number-valued fields and the `Math.*` returns in stepVehicle, walk, writePedViews, nudge, separatePeds and crowdAround. That is spread over hundreds of sites. Young-generation GC costs 1.8% of sim CPU, so going to zero allocations (struct-of-arrays in typed arrays) would save under 2%. It is not worth the rewrite.
+
+**The 15×: run the sim in the worker.** `src/sim/sim.worker.ts` + `RemoteSimulation` (src/sim/remote.ts) have been worker-ready since task 16 and are checked every gate: max view error 7.5e-5 m and the same events on both paths. Measured over an in-process port pair:
+
+| tier | main thread, sim in main (now) | main thread, sim in worker (`apply` only) | worker side: sim + pack |
+|---|---|---|---|
+| High | 0.414–0.418 ms/frame | **0.025 ms/frame (≈16.6×)** | 0.58 + 0.14 |
+| Low | 0.190 | **0.012 (≈15.8×)** | 0.29 + 0.10 |
+
+Nothing changes in view. Total CPU across threads goes up by the pack, about 0.1 ms/frame. The engine side:
+- `new Worker(new URL('./sim/sim.worker.ts', import.meta.url), { type: 'module' })` + `new RemoteSimulation(worker, opts)`;
+- the setters are fire-and-forget `cmd`s;
+- queries (`parkedCars`, `busStopsNear`, `spawnPolice`…) become `call()` promises;
+- views arrive one frame late.
+
+That is engine's call; it is recommended to engine and perf.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) b80645f0. It changed from 98739299 because the hash covers the views, which now interpolate per agent; the sim's own steps are unchanged.
+
+**vs GTA V / VI / RDR2:** GTA V runs its ambient population on worker threads with heavy distance LOD. Off-screen peds are deleted outright, and that shows as cars vanishing when you turn round. RDR2 keeps a small set of fully simulated agents near the player and aggregates the rest. We kept every agent simulated with full steering (crowds don't clip or conga), so the cost moves off the main thread rather than being cut away. That is the same trade GTA VI is expected to make with its denser crowds.
