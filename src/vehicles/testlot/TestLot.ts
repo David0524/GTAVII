@@ -18,7 +18,7 @@ import { SubwayTrain } from '../subway/SubwayTrain';
 import { DriverAssist, TOUCH_DEFAULTS, PAD_DEFAULTS } from '../assist';
 import { ZONES } from '../gen/morphs';
 import { setVehicleEnvironment, setVehicleEnvironmentIntensity, setCavityDebug } from '../gen/materials';
-import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
+import { vehicleEnvironmentTexture, setVehicleEnvironmentLamps, updateVehicleEnvironmentCenter, type VehLamp } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { TrafficHandoff } from '../handoff';
 import { SHADOW_ONLY_LAYER } from '../traffic';
@@ -617,6 +617,8 @@ export async function runTestLot() {
       world.createCollider(RAPIER.ColliderDesc.cylinder(h / 2, 0.065).setTranslation(x, y0 + h / 2, z));
       return y0;
     },
+    /** The city's lamp heads in the car reflections (engine: lampsOf(poles)), centred on (x, z). */
+    envLamps(lamps: VehLamp[] | null, x = 0, z = 0) { setVehicleEnvironmentLamps(lamps); updateVehicleEnvironmentCenter(x, 0, z); },
     /** Test dressing: a 1970s cobra-head street lamp (8.4 m, arm toward +x) with a warm sodium spot, for night boards. */
     addStreetLamp(x: number, z: number, intensity = 900, hex = 0xffb070) {
       const y0 = this.addPole(x, z, 8.4);

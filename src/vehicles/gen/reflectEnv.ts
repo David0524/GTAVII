@@ -91,7 +91,28 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
  * head's angular size; plus the pools they throw on the asphalt.
  */
 function streetLamps(f: Float32Array, W: number, H: number) {
-  const add = (az: number, elev: number, rad: number, c: [number, number, number], k: number) => {
+  const add = lampSplat(f, W, H);
+  const SODIUM: [number, number, number] = [1, 0.55, 0.22], MERCURY: [number, number, number] = [0.78, 0.86, 1];
+  if (worldLamps && lampCenter) {
+    // the city's real heads near the player (engine: StreetLights lampsOf), world-aligned like the env map:
+    // three's equirect u = atan2(z, x) / 2pi + 0.5, so the splat's azimuth is atan2(dz, dx) + pi
+    const c = lampCenter, near: { d: number; l: VehLamp }[] = [];
+    for (const l of worldLamps) { const d = Math.hypot(l.x - c.x, l.z - c.z); if (d < LAMP_R) near.push({ d, l }); }
+    near.sort((a, b) => a.d - b.d);
+    for (const { d, l } of near.slice(0, 64)) {
+      const dx = l.x - c.x, dz = l.z - c.z, up = l.y - c.y, az = Math.atan2(dz, dx) + Math.PI;
+      const dist = Math.max(1, Math.hypot(d, up)), col = l.kind === 1 ? SODIUM : MERCURY;
+      add(az, Math.atan2(up, Math.max(0.5, d)), 0.35 / dist, col, 700);
+      add(az, Math.atan2(up, Math.max(0.5, d)), 2.2 / dist, col, 4);
+      add(az, -Math.atan2(1.0, Math.max(1, d)), 4 / Math.max(4, d), col, 0.35);
+    }
+    return;
+  }
+  procLamps(add, SODIUM, MERCURY);
+}
+type Splat = (az: number, elev: number, rad: number, c: [number, number, number], k: number) => void;
+function lampSplat(f: Float32Array, W: number, H: number): Splat {
+  return (az, elev, rad, c, k) => {
     const cx = (((az / (Math.PI * 2)) % 1) + 1) % 1 * W, cy = (1 - elev / (Math.PI / 2)) * (H / 2); // top-down row
     const rx = Math.max(1.2, rad * W / (Math.PI * 2) / Math.max(0.2, Math.cos(elev))), ry = Math.max(1.2, rad * H / Math.PI);
     for (let y = Math.floor(cy - ry * 3); y <= Math.ceil(cy + ry * 3); y++) {
@@ -104,7 +125,9 @@ function streetLamps(f: Float32Array, W: number, H: number) {
       }
     }
   };
-  const SODIUM: [number, number, number] = [1, 0.55, 0.22], MERCURY: [number, number, number] = [0.78, 0.86, 1];
+}
+/** The test lot (no city): a generic street's heads, both kerbs every 30 m. */
+function procLamps(add: Splat, SODIUM: [number, number, number], MERCURY: [number, number, number]) {
   let i = 0;
   for (const side of [1, -1]) for (let s = -165; s <= 165; s += 30) {
     const along = s + (side > 0 ? 0 : 15), lat = 3 * side, up = 7, d = Math.hypot(along, lat);
@@ -118,6 +141,40 @@ function streetLamps(f: Float32Array, W: number, H: number) {
 }
 
 let envState: { renderer: THREE.Renderer; rt: THREE.RenderTarget; night: boolean } | null = null;
+
+/** A street-lamp head in world space; kind 1 = sodium, 0 = mercury (engine: StreetLights `lampsOf`). */
+export interface VehLamp { x: number; y: number; z: number; kind: number }
+const LAMP_R = 180, REBAKE_M = 100;
+let worldLamps: VehLamp[] | null = null;
+let lampCenter: { x: number; y: number; z: number } | null = null;
+let rebakePending = false;
+/** Test hook: the lamp layer alone into an empty panorama (rows bottom-up, as uploaded). */
+export function lampLayerForTest(W: number, H: number): Float32Array { const f = new Float32Array(W * H * 4); streetLamps(f, W, H); return f; }
+/** Give the reflections the city's lamp heads (once, after the streets are placed; null = back to the generic street). */
+export function setVehicleEnvironmentLamps(lamps: VehLamp[] | null) {
+  worldLamps = lamps && lamps.length ? lamps : null;
+  lampCenter = null; dataCache.delete(1);
+}
+/**
+ * Per frame, cheap: the player's position. The night panorama is rebuilt from the lamps around it when the player
+ * has moved REBAKE_M (idle-time build of the floats, then one PMREM filter into the same target; never per frame).
+ */
+export function updateVehicleEnvironmentCenter(x: number, y: number, z: number) {
+  if (!worldLamps) return;
+  if (lampCenter && Math.hypot(x - lampCenter.x, z - lampCenter.z) < REBAKE_M) return;
+  if (rebakePending) return;
+  lampCenter = { x, y: y + 1.0, z }; // a car's body height
+  dataCache.delete(1);
+  if (!envState?.night) return; // built ahead at dusk (prepareVehicleEnvironment) or when the night comes on
+  rebakePending = true;
+  const run = () => {
+    rebakePending = false;
+    if (!envState?.night) return;
+    try { toPmrem(envState.renderer, 1, envState.rt); } catch (e) { console.warn('[vehicles] lamp rebake', e); }
+  };
+  const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(run, { timeout: 2000 }); else setTimeout(run, 0);
+}
 const dataCache = new Map<number, { f: Float32Array; W: number; H: number }>();
 /** Build a panorama's floats ahead of use, when the main thread is idle (the night one, as dusk comes on). */
 export function prepareVehicleEnvironment(night: number) {
