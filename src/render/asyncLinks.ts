@@ -27,7 +27,7 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number> };
 }
 
 type Backend = {
@@ -42,7 +42,7 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode, byMaterial: {} };
   const inFlight = new Map<Promise<unknown>, number>();
   const queue: unknown[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
@@ -122,6 +122,8 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   backend.createRenderPipeline = function (ro, promises) {
     if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
     queue.push(ro); stats.queued++; count();
+    // per-material tally of queued links (PERF: which classes reach the queue, to trim the warm list)
+    const m = (ro as { material?: THREE.Material }).material, k = m ? m.name || m.type : '?'; stats.byMaterial[k] = (stats.byMaterial[k] ?? 0) + 1;
   };
   return links;
 }
