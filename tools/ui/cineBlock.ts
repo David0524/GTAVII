@@ -146,8 +146,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const run = (m: Mark, side: number) => { const a: XZ = [r2(runIn[0] + right[0] * side), r2(runIn[1] + right[1] * side)], b: XZ = [r2(mouth[0] + (m.at[0] - mouth[0]) * 0.62), r2(mouth[1] + (m.at[1] - mouth[1]) * 0.62)];
       return { keys: [{ t: 0, x: a[0], y: Y, z: a[1], heading: r2(facing(a, m.at)) }, { t: 2.4, x: b[0], y: Y, z: b[1], heading: r2(facing(a, m.at)) }, { t: 5, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(b, m.at)) }],
         clips: [{ t: 0, clip: 'Jog_Fwd_Loop', loop: true }, { t: 2.2, clip: 'Walk_Loop', blend: 0.5, loop: true }, { t: 4.8, clip: 'idle_relaxed', blend: 0.4, loop: true }], lips: 'auto' }; };
-    // both sightlines checked against the column grid (s1's first spot had them behind the column at 1/19, s6's behind 9/28)
-    const cam = W(6, 32), s6cam = W(17, 44);
+    // both sightlines checked against the column grid (s1's first spot had them behind the column at 1/19)
+    const cam = W(6, 32), s6cam = W(13, 40);   // s6 south of the retail island (12.6..23.4 / 42..50.5: a lens inside it is pushed out onto the actors), between the 9/37 and 9/28 columns
     return {
       film: { grade: 'fluorescent', exposureEV: -0.1 }, interior: 'interior.penn_station_concourse', anchor: { x: mid[0], z: mid[1] },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
