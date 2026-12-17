@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { HERO_BUILDINGS, HERO_GROUPS } from './exteriors/buildings';
-import { EXT_MATS } from './exteriors/materials';
+import { EXT_MATS, extAtlas } from './exteriors/materials';
 import { buildExtMaterial } from './exteriors/nodes';
 import type { Arrays, MatKey } from './exteriors/kit';
 import type { HeroCut, Rect } from './heroCut';
@@ -148,7 +148,7 @@ export class ExteriorHeroes {
     if (!p) {
       const def = EXT_MATS[key], tex = (b: string) => this.host.loadTexture(b);
       p = (async () => {
-        const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null }
+        const maps = def.png ? { albedo: await (extAtlas(def, (b) => this.host.loadTexture(b)) ?? (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })()), normal: null, orm: null }
           : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
         return buildExtMaterial(THREE, def, maps, this.ctx({})) as THREE.Material;
       })();
