@@ -35,6 +35,8 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
+/** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
+const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 14 : 14) || 14;
 
 interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
@@ -494,6 +496,7 @@ export class Interiors {
       const vol = (i: number) => { const c = built.cells[i]; const p = c.variant ? built.cells.find((q) => q.id === c.variant!.of) : c; return p?.irradiance ?? c.irradiance ?? null; };
       if (!lp) group.userData.dayLights = cellLights(built, meshes);
       void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => {
+        group.userData.propsDirty = true;
         group.updateMatrixWorld(true);
         if (lp && this.live.get(id)?.group === group) {
           const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
@@ -614,6 +617,11 @@ export class Interiors {
 
   // ------------------------------------------------------------------ per-frame interior state
   private tickInterior(L: Live, dt: number, player: { x: number; y: number; z: number }) {
+    // storefront LOD (15x pass): a unit's placed prop models draw only while the player is within PROP_NEAR of its door (or
+    // inside it); from the street beyond that the room's baked shell, cards and glass carry it. Hysteresis 2 m.
+    { const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z, d = Math.hypot(dx, dz);
+      const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
+      if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
     const open = isOpen(L.unit.hours, this.clockMin);
     const shop = !isCoreKind(L.unit.kind);
