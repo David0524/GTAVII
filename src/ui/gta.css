@@ -1057,3 +1057,7 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 @keyframes vl-creep { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
 .t74-veil .vl-rule i { position: relative; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .t74-veil.card .vl-rule b { animation: none; } }
+/* 15x pass: the minimap updates at 15 Hz (MiniMap.HZ) and the compositor tweens its layers between updates, so the main
+   thread restyles it a quarter as often and the motion stays smooth. One update interval, linear: the next update lands
+   as the tween ends. */
+.t74-minimap .t74-mm-base, .t74-minimap .t74-mm-icon, .t74-minimap .t74-mm-star, .t74-minimap .t74-mm-n, .t74-minimap .t74-mm-player { transition: transform 67ms linear; }

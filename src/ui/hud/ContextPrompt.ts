@@ -9,7 +9,7 @@
 import type { UiHost, TouchContext } from '../../shared/uiHost';
 import { glyph } from '../Prompts';
 import type { ButtonAction } from '../../input/Input';
-import { esc } from '../util';
+import { esc, setClass } from '../util';
 
 export type PromptView = TouchContext & { key?: ButtonAction };
 /**
@@ -58,7 +58,7 @@ export class ContextPrompt {
 
   update() {
     const h = this.host, c = contextPromptFor(h, h.input.promptStyle);
-    if (!c) { if (this.el.classList.contains('on')) this.el.classList.remove('on'); this.key = ''; return; }
+    if (!c) { setClass(this.el, 'on', false); this.key = ''; return; }
     const style = h.input.promptStyle, touch = style === 'touch';
     const k = `${c.kind}|${c.label}|${c.alt?.label ?? ''}|${c.key ?? ''}|${style}`;
     if (k !== this.key) {
@@ -68,10 +68,10 @@ export class ContextPrompt {
     const p = c.at ? h.project?.(c.at.x, c.at.y + 0.45, c.at.z) ?? null : null;
     const W = innerWidth, H = innerHeight;
     const anchored = !!p && p.x > 40 && p.x < W - 40 && p.y > 40 && p.y < H - 60;
-    this.el.classList.toggle('anchored', anchored);
-    this.el.classList.toggle('touch', touch);
-    if (anchored) this.el.style.transform = `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)`;
-    else this.el.style.transform = '';
+    setClass(this.el, 'anchored', anchored);
+    setClass(this.el, 'touch', touch);
+    const tr = anchored ? `translate(${p!.x.toFixed(1)}px, ${p!.y.toFixed(1)}px)` : '';
+    if (this.el.style.transform !== tr) this.el.style.transform = tr;
     // never over the lead (oversight, batch 9): a target behind the lead puts the marker on the lead's body, so the key
     // and verb step out to the lead's side, the marker staying on the target
     let beside = false;
@@ -89,11 +89,11 @@ export class ContextPrompt {
         }
       }
     }
-    this.el.classList.toggle('beside', beside);
+    setClass(this.el, 'beside', beside);
     // holding toward the alt verb: the alt line's keycap fills clockwise (gameplay useHold, 0.45 s)
     const hp = h.useHold?.()?.progress ?? 0;
-    this.el.style.setProperty('--hold', String(Math.max(0, Math.min(1, hp))));
-    this.el.classList.toggle('holding', hp > 0.02);
-    if (!this.el.classList.contains('on')) this.el.classList.add('on');
+    const hv = Math.max(0, Math.min(1, hp)).toFixed(3); if (this.el.style.getPropertyValue('--hold') !== hv) this.el.style.setProperty('--hold', hv);
+    setClass(this.el, 'holding', hp > 0.02);
+    setClass(this.el, 'on', true);
   }
 }
