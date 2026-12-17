@@ -215,14 +215,16 @@ def paint(strokes, size, style, col, w, rng, drip=0.0, drip_len=(10, 40), halo=0
 def clip_margin(tile, m=M):
     k = Image.new('L', tile.size, 0); ImageDraw.Draw(k).rectangle([m, m, tile.size[0] - 1 - m, tile.size[1] - 1 - m], fill=255)
     tile.putalpha(ImageChops.multiply(tile.getchannel('A'), k)); return tile
-def bubble(strokes, size, rad, rng, fill=(46, 47, 50), rim=(168, 172, 176)):
+def bubble(strokes, size, rad, rng, fill=(46, 47, 50), rim=(168, 172, 176), throw=False):
     """bubble letters: each letter's outline is drawn as wobbly pen strokes along offset curves (no font outlines), then filled"""
     W, H = size; cv = Image.new('RGBA', (W * SS, H * SS), (0, 0, 0, 0)); d = ImageDraw.Draw(cv)
     def disc(x, y, r, c): d.ellipse([x * SS - r * SS, y * SS - r * SS, x * SS + r * SS, y * SS + r * SS], fill=c)
     # strokes arrive grouped per letter in order; group by x gap is unnecessary: outline+fill each stroke group sequentially
     for grp in strokes:
         paths = [resample(cr(st), .8) for st in grp]
+        loops = []
         for p in paths:  # dark backing, slightly fat
+            if throw: break
             for x, y in p: disc(x, y, rad + 2.3, fill + (255,))
         for p in paths:
             n = len(p); wob = Wob(rng, 3, 2, 9); wob2 = Wob(rng, 3, 2, 9); L = []; R = []
@@ -236,11 +238,25 @@ def bubble(strokes, size, rad, rng, fill=(46, 47, 50), rim=(168, 172, 176)):
             capE = cap(e, -ty / dd, tx / dd, -1); s0 = p[0]; b = p[min(n - 1, 2)]; tx, ty = b[0] - s0[0], b[1] - s0[1]; dd = math.hypot(tx, ty) or 1
             capS = cap(s0, ty / dd, -tx / dd, -1)
             loop = L + capE + R[::-1] + capS + [L[0]]; m = len(loop)
+            if throw: loops.append(resample(loop, .7)); continue
             for i, (x, y) in enumerate(loop):
                 disc(x, y, 1.65 + .3 * math.sin(i * .11) + rng.uniform(-.12, .12), rim + (255,))
+        if throw:  # throw-up: thin dark line either side of a coloured wobbly outline, interior emptied, then partly filled
+            for lp in loops:
+                for x, y in lp: disc(x, y, 2.1, (34, 32, 32, 255))
+            for lp in loops:
+                for i, (x, y) in enumerate(lp): disc(x, y, 1.25, rim + (255,))
+            for p in paths:
+                for x, y in p: disc(x, y, rad - 2.6, (0, 0, 0, 0))
+            for p in paths:
+                wf = Wob(rng, 2, 3, 9); off = rng.uniform(-.3, .3)
+                for i, (x, y) in enumerate(p):
+                    if wf(i / max(1, len(p) - 1)) + off > .0 and rng.random() < .93: disc(x, y, rad - 3.4, fill + (200,))
+            continue
         for p in paths:
             for x, y in p: disc(x, y, rad - 3.0, fill + (255,))
     big = cv.resize((W, H), Image.LANCZOS)
+    if throw: return big.filter(ImageFilter.GaussianBlur(.7))
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sa = big.getchannel('A').filter(ImageFilter.GaussianBlur(2.2)); sa = ImageChops.offset(sa, 4, 5).point(lambda v: int(v * .35)); sh.putalpha(sa)
     out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.alpha_composite(sh); out.alpha_composite(big); return out
 
@@ -372,80 +388,103 @@ def over(dst, tile, x, y):
 def cloud(cx, cy, rx, ry, rng):
     ph = rng.uniform(0, 6.28); k = rng.randint(5, 8)
     return [[(cx + rx * (1 + .14 * math.sin(k * a + ph)) * math.cos(a), cy + ry * (1 + .14 * math.sin(k * a + ph)) * math.sin(a)) for a in [i * 6.283 * 1.04 / 40 for i in range(42)]]]
-def mk_tag(rng, name, H, kind, col, ang, faded=False, big=False, scrib=False):
-    st = layout(name, H, rng, sloppy=rng.uniform(.035, .07), slant=rng.uniform(-.05, .38), track=rng.uniform(-.12, .12), rotj=rng.uniform(3, 10), wander=rng.uniform(.04, .15))
+def chain(sts, H, rng):
+    """connect letter strokes into loopy runs of handwriting (little curls where the pen travels between letters)"""
+    out = []; cur = []
+    for st in sts:
+        if cur and rng.random() < .8 and math.hypot(st[0][0] - cur[-1][0], st[0][1] - cur[-1][1]) < H * .5:
+            a = cur[-1]; b = st[0]; dx, dy = b[0] - a[0], b[1] - a[1]
+            cur += [(a[0] + dx * .3 + rng.gauss(0, H * .04), a[1] + dy * .3 - H * rng.uniform(.06, .14)), (a[0] + dx * .65 + H * .04, a[1] + dy * .6 - H * rng.uniform(0, .06))]
+            cur += st
+        else:
+            if cur: out.append(cur)
+            cur = list(st)
+    if cur: out.append(cur)
+    return out
+def mk_tag(rng, name, H, kind, col, ang, faded=False, big=False, thin=True):
+    st = layout(name, H, rng, sloppy=rng.uniform(.04, .08), slant=rng.uniform(-.05, .4), track=rng.uniform(-.2, .05), rotj=rng.uniform(4, 11), wander=rng.uniform(.05, .16))
+    if thin: st = chain(st, H, rng)
     b = bbox(st); w0 = b[2] - b[0]; r = rng.random()
-    if r < .3: st += swoosh(b[0] - 2, b[2] + rng.uniform(0, 8), b[3] + H * .18, rng, H * .1)
-    elif r < .42: st += crown((b[0] + b[2]) / 2 - w0 * .2, b[1] - H * .3, w0 * .35, H * .3, rng)
-    elif r < .5: st += starsk(b[2] + H * .3, b[1] + H * .2, H * .22, rng)
-    elif r < .56 and not big: st += scribble_ring((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, w0 * .6, H * .62, rng, 1.2)
-    elif r < .62 and scrib: st += [[(b[0], b[3] + H * .25 + k * H * .08), (b[2], b[3] + H * .2 + k * H * .08 + rng.gauss(0, 2))] for k in range(2)]
+    if r < .16: st += swoosh(b[0] - 2, b[2] + rng.uniform(0, 8), b[3] + H * .18, rng, H * .1)
+    elif r < .22: st += crown((b[0] + b[2]) / 2 - w0 * .2, b[1] - H * .3, w0 * .35, H * .3, rng)
+    elif r < .27: st += starsk(b[2] + H * .3, b[1] + H * .2, H * .22, rng)
     b = bbox(st); st = xform(st, 1, ang, 0, 0, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); b = bbox(st)
-    if kind == 'marker': w = min(4.4, max(2.0, H * .10)); halo = 1; dl = (3, max(5, H * .5)); dp = .1
-    elif kind == 'paint': w = min(9, max(3.0, H * .19)); halo = 1; dl = (4, max(6, H * .9)); dp = .2
-    else: w = min(24, max(3.4, H * .21)); halo = max(1.2, H * .055); dl = (5, max(8, H * (1.5 if big else .9))); dp = .55 if big else .22
-    padx = int(w + halo * 7 + 6); pady = int(w + halo * 7 + 6); bot = int(dl[1] + 10) if kind != 'marker' or big else int(dl[1] + 6)
+    if not thin:
+        if kind == 'paint': w = min(9, max(3.0, H * .19)); halo = 1; dl = (4, max(6, H * .9)); dp = .2
+        else: w = min(24, max(3.4, H * .21)); halo = max(1.2, H * .055); dl = (5, max(8, H * 1.5)); dp = .85
+    elif kind == 'marker': w = min(3.8, max(1.5, .8 + H * .035)); halo = 1; dl = (3, max(5, H * .45)); dp = .12
+    else: w = min(6, max(2.2, 1 + H * .06)); halo = 1.6; dl = (4, max(8, H * .8)); dp = .3
+    padx = int(w + halo * 7 + 6); pady = padx; bot = int(dl[1] + 8)
     tw = int(b[2] - b[0]) + 2 * padx; th = int(b[3] - b[1]) + pady + bot
     st = xform(st, 1, 0, padx - b[0], pady - b[1])
-    tile = paint(st, (tw, th), kind, col, w, rng, drip=dp * (1.6 if big else 1), drip_len=dl, halo=halo, blob=.3, press=.32, ymax=th - 1, spk=.8 if kind == 'spray' else 0)
+    tile = paint(st, (tw, th), kind, col, w, rng, drip=dp, drip_len=dl, halo=halo, blob=.3, press=.4 if thin else .32, ymax=th - 1, spk=.8 if kind == 'spray' else 0)
+    if thin:  # slightly soft edges: ~1 px blur on marker, more on spray (alpha boosted so hairlines stay)
+        bl = rng.uniform(.8, 1.2) if kind == 'marker' else rng.uniform(1.3, 1.9)
+        tile.putalpha(tile.getchannel('A').filter(ImageFilter.GaussianBlur(bl)).point(lambda v: min(255, int(v * 1.35))))
     if faded:
-        a = tile.getchannel('A'); a1 = a.filter(ImageFilter.GaussianBlur(rng.uniform(.7, 1.5))); a2 = ImageChops.offset(a1, rng.randint(-2, 2), rng.randint(2, 4))
-        a = ImageChops.lighter(a1.point(lambda v: int(v * .85)), a2.point(lambda v: int(v * .5))); f = rng.uniform(.26, .4)
-        grey = tuple(int(c * .45 + g * .55) for c, g in zip(col, (156, 150, 142))); tile = Image.new('RGBA', tile.size, grey + (0,)); tile.putalpha(a.point(lambda v: int(v * f * 1.15)))
+        a = tile.getchannel('A'); a1 = a.filter(ImageFilter.GaussianBlur(rng.uniform(.9, 1.7))); a2 = ImageChops.offset(a1, rng.randint(-3, 3), rng.randint(2, 5))
+        a = ImageChops.lighter(a1.point(lambda v: int(v * .85)), a2.point(lambda v: int(v * .5))); f = rng.uniform(.2, .35)
+        grey = tuple(int(c * .45 + g * .55) for c, g in zip(col, (156, 150, 142))); tile = Image.new('RGBA', tile.size, grey + (0,)); tile.putalpha(a.point(lambda v: int(min(255, v * f * 1.2))))
     return tile
-def place(T, tile, rng, cx=None, ycen=None, slot=None):
-    tw, th = tile.size; cx = rng.uniform(0, BW) if cx is None else cx
-    if slot is not None: cx = slot[0]; ycen = slot[1]
-    ymin = 6; ymax = BH - 6 - th
-    y = int(rng.uniform(ymin, max(ymin, ymax))) if ycen is None else int(min(max(ymin, ycen - th / 2), max(ymin, ymax)))
-    over(T, tile, int(cx - tw / 2), y)
-def grime_chunk(rng, n, kind):
-    """soft smudges on a 3x wide canvas (so the blur wraps), returns an L mask of band width"""
+def throwup(rng, name, H, col, fillc, rad):
+    """big bubble-outline throw-up: wobbly coloured outline, thin dark edge lines, partial fill"""
+    st = layout(name, H, rng, sloppy=.03, slant=.12, track=.34, rotj=4, wander=.06); gs = GROUP_SIZES[:]
+    b = bbox(st); pad = int(rad + 8); st = xform(st, 1, 0, pad - b[0], pad - b[1]); k = 0; grp = []
+    for n in gs: grp.append(st[k:k + n]); k += n
+    return bubble(grp, (int(b[2] - b[0]) + 2 * pad, int(b[3] - b[1]) + 2 * pad), rad, rng, fill=fillc, rim=col, throw=True)
+def place(T, tile, cx, ycen):
+    tw, th = tile.size; y = int(min(max(6, ycen - th / 2), max(6, BH - 6 - th))); over(T, tile, int((cx % BW) - tw / 2), y)
+def grime_chunk(rng, n, kind, ctrs):
+    """soft smudges around the clusters on a 3x wide canvas (so the blur wraps), returns an L mask of band width"""
     g = Image.new('L', (3 * BW, BH), 0); d = ImageDraw.Draw(g)
     for _ in range(n):
-        x = rng.uniform(0, BW); y = rng.uniform(-10, BH + 10)
+        c = rng.choice(ctrs); x = (c[0] + rng.gauss(0, 55)) % BW; y = min(BH + 10, max(-10, c[1] + rng.gauss(0, 45)))
         for o in (0, BW, 2 * BW):
             if kind == 'blob':
-                rx = rng.uniform(14, 72); ry = rng.uniform(7, 30); d.ellipse([x + o - rx, y - ry, x + o + rx, y + ry], fill=int(255 * rng.uniform(.09, .22)))
+                rx = rng.uniform(12, 50); ry = rng.uniform(6, 22); d.ellipse([x + o - rx, y - ry, x + o + rx, y + ry], fill=int(255 * rng.uniform(.08, .18)))
             elif kind == 'streak':
-                L = rng.uniform(30, 130); w = rng.uniform(2, 6); d.rectangle([x + o, y, x + o + w, y + L], fill=int(255 * rng.uniform(.09, .2)))
+                L = rng.uniform(25, 100); w = rng.uniform(2, 5); d.rectangle([x + o, y, x + o + w, y + L], fill=int(255 * rng.uniform(.08, .16)))
             elif kind == 'wipe':
-                L = rng.uniform(30, 120); d.line([x + o, y, x + o + L, y + rng.uniform(-8, 8)], fill=int(255 * rng.uniform(.1, .2)), width=int(rng.uniform(6, 16)))
-    g = g.filter(ImageFilter.GaussianBlur({'blob': rng.uniform(6, 11), 'streak': 2.2, 'wipe': 4}[kind]))
-    return g.crop((BW, 0, 2 * BW, BH))
-def band(seed, wts, n_small, n_faded, bigs, mix, grime_kinds, target, n_clouds, n_col=6):
-    rng = random.Random(seed); T = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); Gm = Image.new('L', (BW, BH), 0)
-    names = []
+                L = rng.uniform(30, 100); d.line([x + o, y, x + o + L, y + rng.uniform(-8, 8)], fill=int(255 * rng.uniform(.08, .16)), width=int(rng.uniform(6, 14)))
+    g = g.filter(ImageFilter.GaussianBlur({'blob': rng.uniform(6, 10), 'streak': 2.2, 'wipe': 4}[kind]))
+    return g.crop((BW, 0, 2 * BW), BH) if False else g.crop((BW, 0, 2 * BW, BH))
+def band(seed, wts, ncl, n_small, n_faded, large, throws, fat, grime, n_clouds):
+    rng = random.Random(seed); T = Image.new('RGBA', (BW, BH), (0, 0, 0, 0))
+    ctrs = [((i + .5) * BW / ncl + rng.uniform(-45, 45), rng.uniform(85, 175)) for i in range(ncl)]
+    def spot(sx=60, sy=46):
+        c = rng.choice(ctrs); return c[0] + rng.gauss(0, sx), min(222, max(34, c[1] + rng.gauss(0, sy)))
+    mix = dict(wts); mix['red'] = 5
     for _ in range(n_clouds):  # light outlined bubble clouds, as on the reference wall
-        cx = rng.uniform(0, BW); cy = rng.uniform(50, 205); rx = rng.uniform(26, 48); ry = rng.uniform(14, 24)
-        t = paint(cloud(rx + 8, ry + 8, rx, ry, rng), (int(rx * 2 + 16), int(ry * 2 + 16)), 'marker', (150, 152, 160), 1.8, rng, press=.3)
-        t.putalpha(t.getchannel('A').point(lambda v: int(v * .55))); over(T, t, int(cx - rx), int(cy - ry))
-    for _ in range(n_faded):  # buffed / faded older ones: alpha .25-.4, greyish, smeared
-        c, k = pickcol(rng, rng.choice([wts, wts, COLW])); H = rng.triangular(16, 40, 24); over_t = mk_tag(rng, a_name(rng), H, rng.choice(['marker', 'spray', 'paint']), c, rng.uniform(-14, 14), faded=True); place(T, over_t, rng)
-    sx = [(i + rng.random()) / n_small * BW for i in range(n_small)]; sy = [(i + rng.random()) / n_small * (BH - 20) + 12 for i in range(n_small)]; rng.shuffle(sy)
-    for i in range(n_small):
-        c, k = pickcol(rng, wts); H = rng.triangular(10, 30, 14); kind = rng.choices(['marker', 'spray', 'paint'], mix)[0]
-        place(T, mk_tag(rng, a_name(rng), H, kind, c, rng.uniform(-16, 16), scrib=True), rng, slot=(sx[i], sy[i]))
-    for _ in range(n_col):  # fewer, larger, muted colour tags
-        c, k = pickcol(rng, COLW); place(T, mk_tag(rng, a_name(rng), rng.uniform(26, 42), rng.choice(['spray', 'spray', 'paint']), c, rng.uniform(-12, 12)), rng)
-    for name, H, kind, c, cx, cy, ang in bigs:  # larger drippy pieces
-        place(T, mk_tag(rng, name, H, kind, c, ang, big=True), rng, cx=cx, ycen=cy)
-    for i in range(rng.randint(5, 8)):  # a few quick marker tags on top of everything
-        c, k = pickcol(rng, {'black': 4, 'navy': 1}); place(T, mk_tag(rng, a_name(rng), rng.uniform(13, 24), 'marker', c, rng.uniform(-12, 12)), rng)
-    G = Image.new('RGBA', (BW, BH), (0, 0, 0, 0)); gcol = (72, 60, 48)
-    def total():
-        U = Image.new('RGBA', (BW, BH), gcol + (0,)); U.putalpha(Gm); U.alpha_composite(T); return U
-    kinds = list(grime_kinds); it = 0
-    while coverage(total(), 10) < target and it < 80:
-        Gm = ImageChops.lighter(Gm, grime_chunk(rng, 5, kinds[it % len(kinds)])); it += 1
-    U = total(); U2 = Image.new('RGBA', (BW, BH), (60, 50, 40, 0)); U2.putalpha(grime_chunk(rng, 5, 'wipe').point(lambda v: int(v * .7))); U.alpha_composite(U2)
+        cx, cy = spot(); rx = rng.uniform(26, 44); ry = rng.uniform(13, 22)
+        t = paint(cloud(rx + 8, ry + 8, rx, ry, rng), (int(rx * 2 + 16), int(ry * 2 + 16)), 'marker', (150, 152, 160), 1.6, rng, press=.3)
+        t.putalpha(t.getchannel('A').point(lambda v: int(v * .5))); place(T, t, cx, cy)
+    for i in range(n_faded):  # half-buffed ghosts: alpha .2-.35, greyed, smeared
+        c, k = pickcol(rng, mix); cx, cy = spot(60, 44) if i % 4 else (rng.uniform(0, BW), rng.uniform(40, 215))
+        place(T, mk_tag(rng, a_name(rng), rng.triangular(18, 62, 30), rng.choice(['marker', 'marker', 'spray']), c, rng.uniform(-14, 14), faded=True), cx, cy)
+    for name, H, c, fc, rad, ci in throws:  # big throw-ups, each sitting in a cluster
+        place(T, throwup(rng, name, H, c, fc, rad), ctrs[ci][0], ctrs[ci][1])
+    for name, H, kind, c, ci, ang, thin in fat:
+        place(T, mk_tag(rng, name, H, kind, c, ang, big=True, thin=thin), ctrs[ci][0], ctrs[ci][1] + 20)
+    for name, H, c, ci, ang in large:  # one or two large loopy marker handstyles
+        place(T, mk_tag(rng, name, H, 'marker', c, ang), ctrs[ci][0], ctrs[ci][1] - 10)
+    for i in range(n_small):  # varied sizes: tiny, medium, a few bigger
+        c, k = pickcol(rng, mix); r = rng.random()
+        H = rng.uniform(18, 27) if r < .6 else rng.uniform(30, 44) if r < .93 else rng.uniform(50, 60)
+        cx, cy = spot() if rng.random() < .88 else (rng.uniform(0, BW), rng.uniform(30, 225))
+        place(T, mk_tag(rng, a_name(rng), H, 'spray' if (k == 'red' or rng.random() < .1) else 'marker', c, rng.uniform(-16, 16)), cx, cy)
+    Gm = Image.new('L', (BW, BH), 0)
+    for kd, n in grime: Gm = ImageChops.lighter(Gm, grime_chunk(rng, n, kd, ctrs))
+    U = Image.new('RGBA', (BW, BH), (72, 60, 48, 0)); U.putalpha(Gm); U.alpha_composite(T)
     k = Image.new('L', (BW, BH), 0); ImageDraw.Draw(k).rectangle([0, 6, BW - 1, BH - 1 - 6], fill=255); U.putalpha(ImageChops.multiply(U.getchannel('A'), k))
     return U
-RA = (230, 150, 0)
-bandA = band(1973, {'black': 50, 'brown': 20, 'navy': 30}, 46, 18, [
-    ('KRUZ', 66, 'spray', (150, 58, 50), 250, 122, -5), ('WEXO 3', 46, 'spray', (190, 136, 72), 735, 130, 4)], [.5, .32, .18], ['blob', 'streak', 'wipe'], .40, 6, 5)
-bandB = band(4417, {'black': 38, 'brown': 32, 'navy': 30}, 40, 24, [
-    ('BAKO', 64, 'spray', (28, 27, 28), 500, 128, 3), ('ZIPA 9', 46, 'spray', (92, 70, 100), 940, 120, -6)], [.38, .28, .34], ['blob', 'blob', 'wipe', 'streak'], .46, 9, 7)
+RED = (150, 60, 52); SILV = (176, 178, 176)
+bandA = band(1973, {'black': 45, 'navy': 30, 'brown': 25}, 5, 20, 10,
+             [('SKEE 4', 70, (28, 28, 30), 0, -3)], [('KRUZ', 78, RED, (150, 60, 52), 12, 2), ('ZIPA', 52, SILV, (120, 122, 122), 8, 4)], [],
+             [('blob', 2), ('streak', 2), ('wipe', 2)], 2)
+bandB = band(4417, {'black': 38, 'navy': 30, 'brown': 32}, 5, 18, 12,
+             [('NOBU 61', 66, (30, 38, 70), 3, 4), ('TIMO', 56, (66, 46, 34), 0, -5)], [('VADO', 74, SILV, (110, 112, 112), 11, 2)],
+             [('BAKO', 56, 'spray', (28, 27, 28), 1, 3, False)],
+             [('blob', 3), ('streak', 2), ('wipe', 2)], 2)
 img = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
 for i, c in enumerate(cells):
     img.alpha_composite(c, ((i % 4) * 256, (i // 4) * 256))
