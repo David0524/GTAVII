@@ -251,6 +251,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
   // out and turn when stuck. Returns like goTo.
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
+  // a point `ahead` metres along a flat [x0, z0, x1, z1, ...] polyline from the projection of (x, z) onto its nearest segment
+  const lookAhead = (pts, x, z, ahead) => {
+    let bs = 0, bt = 0, bd = Infinity;
+    for (let i = 0; i + 3 < pts.length; i += 2) { const ax = pts[i], az = pts[i + 1], dx = pts[i + 2] - ax, dz = pts[i + 3] - az, L2 = dx * dx + dz * dz || 1e-9;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), d = Math.hypot(ax + dx * t - x, az + dz * t - z); if (d < bd) { bd = d; bs = i; bt = t; } }
+    let left = ahead, i = bs, t = bt;
+    while (i + 3 < pts.length) { const ax = pts[i], az = pts[i + 1], dx = pts[i + 2] - ax, dz = pts[i + 3] - az, L = Math.hypot(dx, dz), rest = L * (1 - t);
+      if (rest >= left) { const u = t + left / (L || 1e-9); return [ax + dx * u, az + dz * u]; } left -= rest; i += 2; t = 0; }
+    return [pts[pts.length - 2], pts[pts.length - 1]];
+  };
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
     const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
@@ -273,7 +283,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // the route is flat [x0, z0, x1, z1, ...] (MapModel.route.pts); dr10 read it as pairs, never followed a street and drove
         // a straight line into a building 454 m short. Aim at the first route point 12 m past the nearest one.
         const pts = await route().catch(() => null); let aim = target;
-        if (Array.isArray(pts) && pts.length >= 4) { let bi = 0, bdd = Infinity; for (let i = 0; i < pts.length; i += 2) { const dd = Math.hypot(pts[i] - x, pts[i + 1] - z); if (dd < bdd) { bdd = dd; bi = i; } } for (let i = bi; i < pts.length; i += 2) { if (Math.hypot(pts[i] - x, pts[i + 1] - z) > 12) { aim = [pts[i], pts[i + 1]]; break; } } }
+        // look-ahead on the polyline (dr17: the nearest VERTEX could be behind the car between two far-apart corners, and the aim
+        // flipped between (-593,-743) and (-546,-744) as the cab moved): project onto the nearest segment, then walk 15 m on
+        if (Array.isArray(pts) && pts.length >= 4) aim = lookAhead(pts, x, z, 15) ?? aim;
         const gNow = await gameT(), vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / Math.max(0.02, gNow - prevG); prev = [x, z]; prevG = gNow;
         // heading from the car body, not its motion (dr12: the route began 2.5 rad behind the cab; steering by motion at
         // walking pace circled into a wall). The body's local z axis, flipped once if motion says forward is -z.
