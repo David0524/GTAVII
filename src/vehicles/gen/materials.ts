@@ -558,6 +558,12 @@ let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
 /** Dev view: paint shows the cavity mask (red = recess, blue = open panel). */
 const cavDebug = uniform(0);
 export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: number }).value = on ? 1 : 0; }
+/**
+ * A/B flag `?vehphys=0`: Medium cars on Low's standard material model (no MeshPhysical clearcoat), for PERF's link
+ * and frame A/B (New Game freeze: Medium car materials linked at 10-13 s each on SwiftShader against ~1 s on Low).
+ * Off by default; whether Medium keeps physical is oversight's call on the A/B board.
+ */
+const MEDIUM_STANDARD = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehphys') === '0'; } catch { return false; } })();
 function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
@@ -582,7 +588,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const beltU = cu(sh?.belt ?? 0.9);
   const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
   const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
-  const physical = q !== 'low', ultra = q === 'ultra';
+  const physical = q !== 'low' && !(q === 'medium' && MEDIUM_STANDARD), ultra = q === 'ultra';
   const owned: THREE.Material[] = [];
   // cavity field (gaps, recesses): a neutral placeholder until the car's field is built
   const cavTex = cuTex3D(NEUTRAL_CAV ??= neutralCavity()); // shared sets: each car's own field, per drawn object
