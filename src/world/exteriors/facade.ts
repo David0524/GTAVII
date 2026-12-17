@@ -356,7 +356,8 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
-    const lit = (i * 7) % 3 === 0, gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
+    const lit = (i * 7) % 3 !== 1, // two bays in three open with the lights up at 20:50; the rest shut, display lit
+      gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
