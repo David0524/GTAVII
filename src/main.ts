@@ -74,7 +74,7 @@ import { Party } from './player/Party';
 import { SaveManager } from './save/SaveManager';
 import type { SaveData } from './save/schema';
 import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } from './world/Clock';
-import { buildStreetLights, placeStreetLights, setStreetLightsOn } from './world/StreetLights';
+import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { applyLampLight, setLampGrid, lampUniforms } from './render/lampLight';
@@ -199,6 +199,7 @@ async function main() {
   ]);
   scene.add(skyline);
   const streetLights = buildStreetLights(streets);
+  if (params.has('poleshadow')) setPoleShadowRadius(Number(params.get('poleshadow')) || 0); // ?poleshadow=<m>: pole cells within it cast (default 200, 0 = none, 1e9 = all)
   // vehicles request 18: the poles are solid (cars took the lamps' line straight through them). Ø 24 cm, 8 m tall, from the kerb top
   physics.addPosts(placeStreetLights(streets).map((p) => ({ x: p.x, y: p.y, z: p.z, r: 0.12, h: 8 })));
   physics.addStatic(subwayStairBoxes()); // exteriors 7(b): the BMT stair flights in the cut wells
@@ -1645,6 +1646,7 @@ async function main() {
     storefronts.update(dt, camera.position, lightsOnLevel);
     setStreetLightsOn(light.lightsOn);
     guard.run('lamp spots', () => lampSpots.update(dt, camera.position, light.lightsOn));
+    updateStreetLightShadows(streetLights, camera.position);
     renderer.toneMappingExposure = light.exposure * expMul;
     { const f = mode === 'onfoot' ? body.object.position : camera.position; atmosphere.followFocus(f.x, f.y, f.z); }
     postUniforms.bloomStrength.value = 0.12 + 0.38 * light.lightsOn;
