@@ -16,7 +16,7 @@ import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
-import { acquireKit, ensureKits, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { acquireKit, ensureKits, kitStats, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
@@ -62,6 +62,8 @@ export interface CharacterBuild {
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
+/** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
+const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
 const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 45 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -202,14 +204,20 @@ export class Character {
   private waitForKit(id: string) {
     if (this.kitWait === id) return;
     this.kitWait = id;
+    // a character never yet seen (a sync spawn) stays hidden until its kit lands, up to KIT_HIDE_MS (oversight: a late swap
+    // beats an invisible character); one already on screen (a wardrobe change) keeps our pieces until then
+    if (!this.everShown && !OLD_KIT_HIDE) this.kitHideUntil = performance.now() + KIT_HIDE_MS;
     void ensureKits([id]).then(() => {
-      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; return; }
+      const show = () => { this.kitHideUntil = 0; };
+      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; show(); return; }
       this.kitWait = null;
       const adopted = this.adoptKits();
-      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) return;
-      this.build(); this.applyHands();
+      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) { show(); return; }
+      this.build(); this.applyHands(); show();
     });
   }
+  /** performance.now() until which the character is hidden for its kit (0: shown); set once it has been drawn */
+  private kitHideUntil = 0; private everShown = false; private hiddenForKit = false;
   private deferredPending = false;
   private deferredPrebuilt: Assembled | undefined;
   /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
@@ -848,6 +856,12 @@ export class Character {
   private emit(type: string, e: any) { for (const cb of this.listeners[type] ?? []) cb(e); }
 
   update(dt: number) {
+    if (this.kitHideUntil || this.hiddenForKit) {
+      if (this.kitHideUntil && performance.now() > this.kitHideUntil) { this.kitHideUntil = 0; kitStats.capHits++; console.warn(`[characters] ${this.object.name}: kit not loaded within ${KIT_HIDE_MS} ms: shown on our pieces until it lands`); }
+      const hide = this.kitHideUntil > 0;
+      if (hide !== this.hiddenForKit) { this.hiddenForKit = hide; for (const m of this.meshes) m.visible = !hide; }
+    }
+    if (!this.hiddenForKit) this.everShown = true;
     const t0 = performance.now();
     dt = Math.min(dt, 0.1);
     if (this.ride) {

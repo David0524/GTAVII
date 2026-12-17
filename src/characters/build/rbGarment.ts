@@ -83,7 +83,8 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
  * loaded up to the pool size (tier-sized), least recently released evicted first: maps, materials and cache entry. */
 let kitLoader: ((id: string) => Promise<GarmentAsset>) | null = null, kitPool = 4;
 const kitLoads = new Map<string, Promise<GarmentAsset | null>>(), kitRefs = new Map<string, number>(), kitIdle: string[] = [];
-export const kitStats = { loads: 0, evictions: 0 };
+/** capHits: sync-spawned characters shown on our pieces because their kit took longer than the hide cap (Character) */
+export const kitStats = { loads: 0, evictions: 0, capHits: 0 };
 export function setKitLoader(fn: (id: string) => Promise<GarmentAsset>, pool: number) { kitLoader = fn; kitPool = pool; }
 /** loads these kits' maps (once each); failures warn and resolve */
 export function ensureKits(ids: readonly (string | null | undefined)[]): Promise<void> {
