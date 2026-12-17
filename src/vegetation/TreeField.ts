@@ -36,7 +36,9 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
   low: { lod0: 0, lod1: 30, far: 700, shadowLod1: false },
 };
 
-interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number }
+interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
+/** Low: 2-4 overlapping park crowns drawn far away as one widened impostor card (overdraw, oversight 2026-12-17) */
+interface Cluster { leader: Inst; x: number; z: number; sw: number; s: number }
 interface Bucket { variant: number; lod: LodName; bark: THREE.InstancedMesh; leaves: THREE.InstancedMesh; n: number; iVar: THREE.InstancedBufferAttribute; iXf: THREE.InstancedBufferAttribute }
 
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -149,9 +151,10 @@ export class TreeField {
       const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
       const impVariant = vs[vs.indexOf(variant) % Math.min(2, vs.length)];
-      this.inst.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
+      this.inst.push({ cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
       count.set(`${variant}`, (count.get(`${variant}`) ?? 0) + 1);
     }
+    if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
     for (const [vk, n] of count) {
       const variant = Number(vk), kind = this.kit.variants[variant].kind, mats = this.kit.materials(kind);
@@ -214,6 +217,27 @@ export class TreeField {
     this.t = 0; this.complete = true;
   }
 
+  /** greedy: biggest park trees lead; up to 3 neighbours whose crowns overlap heavily join (centres < 0.7 (rA + rB)) */
+  private cluster() {
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegclk') : null;
+    const CLUSTER_K = q ? Number(q) : 0.9;
+    const G = 12, grid = new Map<string, Inst[]>();
+    for (const it of this.inst) if (it.park) { const k = `${Math.floor(it.x / G)},${Math.floor(it.z / G)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(it); }
+    for (const L of [...this.inst].filter((i) => i.park).sort((a, b) => b.s - a.s)) {
+      if (L.cl) continue;
+      const near: Inst[] = [], gx = Math.floor(L.x / G), gz = Math.floor(L.z / G);
+      for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) for (const o of grid.get(`${i},${j}`) ?? []) {
+        if (o !== L && !o.cl && Math.hypot(o.x - L.x, o.z - L.z) < CLUSTER_K * (o.cr + L.cr)) near.push(o);
+      }
+      if (!near.length) continue;
+      const mem = [L, ...near.sort((a, b) => Math.hypot(a.x - L.x, a.z - L.z) - Math.hypot(b.x - L.x, b.z - L.z)).slice(0, 3)];
+      const cx = mem.reduce((t, m) => t + m.x, 0) / mem.length, cz = mem.reduce((t, m) => t + m.z, 0) / mem.length;
+      const half = Math.max(...mem.map((m) => Math.hypot(m.x - cx, m.z - cz) + m.cr));
+      const cl: Cluster = { leader: L, x: cx, z: cz, sw: L.sw * Math.min(2.2, half / L.cr), s: Math.max(...mem.map((m) => m.s)) };
+      for (const m of mem) m.cl = cl;
+    }
+  }
+
   update(dt: number, cam: THREE.Vector3) {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
@@ -227,6 +251,11 @@ export class TreeField {
     const imp = this.impostors; imp?.begin(); const sh = this.shadows; sh?.begin();
     for (const it of this.inst) {
       const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > far) continue;
+      if (it.cl && imp && Math.hypot(it.cl.x - cam.x, it.cl.z - cam.z) > lod1 + 10) {
+        // far cluster: the leader draws one widened card at the cluster's centre, the others draw nothing
+        if (it.cl.leader === it) imp.add(it.impVariant, it.cl.x, it.y - 0.05 * it.s, it.cl.z, it.yaw, it.cl.s, it.cl.sw, it.tint);
+        continue;
+      }
       if (d > lod1 && imp) { imp.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint); continue; }
       const lod: LodName = d <= lod0 ? 'lod0' : 'lod1';
       if ((lod === 'lod1' || this.proxyAll) && sh) sh.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint);
