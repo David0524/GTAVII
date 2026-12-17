@@ -16,7 +16,7 @@ import {
   attribute, positionGeometry, normalGeometry, texture, float, vec2, vec3, mix, smoothstep, step, fract, abs, sin, cos, Fn, If, uniform,
   mx_noise_float, mx_worley_noise_float, bumpMap, max, min, floor, dot, length, clamp, atan, pow, normalize, normalMap, normalView, fwidth, positionViewDirection, log2,
   dFdx, dFdy, positionView, cameraViewMatrix, reflect, vec4, sqrt, normalViewGeometry, cross, sign, modelViewMatrix, tangentLocal,
-  frontFacing,
+  frontFacing, output,
 } from 'three/tsl';
 
 /** Global character look controls (heat drives sweat; set by the engine's weather/time). */
@@ -302,7 +302,12 @@ export function characterMaterial(): SkinNodeMaterial {
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide });
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
   m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
-  if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = frontFacing.select(normalView.mul(0.5).add(0.5), vec3(1, 1, 0)); } // (back faces yellow)
+  // ?nrmview: view-space normals, our skin's back faces yellow. ?neckdbg (with the head's red-to-blue dissolve, rocketbox.ts):
+  // our skin's back faces pure yellow (255, 255, 0) over the normal shading. A skin back face in view is always a hole (our
+  // neck's inside through the head's edge dissolve, board 148); tools/characters/neck-backfaces.ts counts them, gate 0
+  const backSkin = float(frontFacing.select(float(0), float(1))).mul(kind.equal(KIND.skin).select(float(1), float(0)));
+  if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = mix(normalView.mul(0.5).add(0.5), vec3(1, 1, 0), backSkin); }
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = mix(output, vec4(1, 1, 0, 1), backSkin);
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by

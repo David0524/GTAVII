@@ -43,6 +43,7 @@ export interface Assembled {
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
 const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
+const LT_HEAD_MM = typeof location !== 'undefined' && location.search.includes('ltheadmm=') ? +new URLSearchParams(location.search).get('ltheadmm')! : 0;
 const OLD_NECK_TOP = typeof location !== 'undefined' && location.search.includes('oldnecktop');
 const OLD_HEAD_CULL = typeof location !== 'undefined' && location.search.includes('oldheadcull');
 const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
@@ -204,7 +205,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     if (LT && isSkin && ring) {
       if (!ltDone) ltInit(ring);
       const top = ring(px, pz) + opts.headBand!;
-      if (py > top || (F.part[k] === PART.head && py > ring(px, pz) - 0.01)) {
+      if (py > top || (F.part[k] === PART.head && py > ring(px, pz) + LT_HEAD_MM / 1000)) {
         const rMax = ltR[ltBin(px, pz)], dx = px - ltAx, dz = pz - ltAz, d = Math.hypot(dx, dz) || 1;
         if (rMax > 0 && d > rMax) { px = ltAx + (dx / d) * rMax; pz = ltAz + (dz / d) * rMax; }
         py = Math.min(py, top);
