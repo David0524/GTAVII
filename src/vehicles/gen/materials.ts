@@ -617,6 +617,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       ? new THREE.MeshPhysicalNodeMaterial({ metalness: metallic ? 0.55 : 0.0, roughness: metallic ? 0.34 : 0.42, clearcoat: metallic ? 0.9 : 0.75, clearcoatRoughness: 0.12 })
       : new THREE.MeshStandardNodeMaterial({ metalness: metallic ? 0.45 : 0.0, roughness: 0.3 }); // Low: no clearcoat layer, so a glossier base carries the reflection
     const base = cu(new THREE.Color(hex));
+    // metallic is a per-car value, not a graph switch: metallic and solid paints share one program
+    const metK: N = cu(metallic ? 1 : 0);
+    p.metalnessNode = cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial ? 0.55 : 0.45) : 0);
     let wearCol: N = base, rustM: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
@@ -785,10 +788,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const pl: N = positionLocal;
     const rough0: N = cu(physical ? (metallic ? 0.34 : 0.42) : 0.3);
     // metallic flake: sparse bright specks that lower the roughness (faded with distance)
-    const flake: N = !metallic ? float(0)
-      : texTier === '2k' && physical
+    const flake: N = metK.mul(texTier === '2k' && physical
         ? ((triplanarTexture(texture(flakeTexture()) as N, null, null, float(1.2)) as N).r as N).mul(2.2).mul(near(1.0, 7))
-        : (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5));
+        : (smoothstep(float(0.55), float(0.8), mx_noise_float(pl.mul(700))) as N).mul(near(0.6, 5)));
     // wet: water darkens the paint and the dirt, the clearcoat sharpens, beads stand on the panels
     const upF: N = smoothstep(float(-0.2), float(0.8), normalWorld.y);
     const cells: N = mx_worley_noise_float(pl.mul(85));
@@ -801,7 +803,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = float(metallic ? 0.95 : 0.9).mul(float(1).sub(clamp(ageN.mul(0.9), 0, 0.9))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
+      pm.clearcoatNode = (cu(metallic ? 0.95 : 0.9) as N).mul(float(1).sub(clamp(ageN.mul(0.9), 0, 0.9))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).mul(near(1, 6)) : float(0);
@@ -813,7 +815,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         // glint individually under a streetlight. Solid colours keep a flat base.
         const peelU: N = (mx_fractal_noise_float(pl.mul(48), 2) as N).mul(0.00016).add((mx_noise_float(pl.mul(210)) as N).mul(0.00003)).mul(near(1.5, 14));
         pm.clearcoatNormalNode = bumpMap(peelU.add(bead.mul(0.0012).mul(near(1, 8))));
-        const facet: N = metallic ? (mx_noise_float(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)) : float(0);
+        const facet: N = metK.mul((mx_noise_float(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)));
         pm.normalNode = bumpMap(facet.add(bubbles));
         // dust: a dry film on the up-facing panels of cars that stand outside (age, dirt), blotchy,
         // washed off where it's wet; dulls the clearcoat and greys the colour
@@ -1157,7 +1159,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // Name every material by slot and structure (no digits: engine's warm-up class key strips them). Engine's warm-up
   // (render/warmup.ts) draws one mesh per object/material-name/attribute class, so the names must split exactly where
   // the shader code does: two cars of one structure share every program (per-car values are uniforms).
-  const flags = `${o.metallic ? 'met' : 'flat'}${wearOn ? '-worn' : ''}${sh ? '-shaped' : ''}${o.cabin ? '-cab' : ''}${see ? '-see' : ''}${o.interior !== undefined ? '-trim' : ''}${q}`;
+  const flags = `paint${wearOn ? '-worn' : ''}${sh ? '-shaped' : ''}${o.cabin ? '-cab' : ''}${see ? '-see' : ''}${o.interior !== undefined ? '-trim' : ''}${q}`;
   const named = (m: THREE.Material | null, tag: string) => { if (m && !m.name) m.name = `veh-${tag}-${flags}`; };
   for (const [slot, m] of Object.entries(bySlot)) named(m, slot.replace(/\d/g, 'x'));
   named(chrome, 'chrome'); named(tyre, 'tyre'); named(wheelChrome, 'wheelchrome'); named(wheelTrim, 'wheeltrim'); named(whitewall, 'whitewall');
@@ -1196,7 +1198,7 @@ let sigWarned = false;
 /** What shapes the graphs (everything else is a per-car value). The signature check below catches anything missed. */
 export function shareKey(q: Quality, o: SetOptions) {
   const sh = o.wear?.shape, wearOn = !!o.wear && (o.wear.age > 0 || o.wear.rust > 0);
-  return [q, o.metallic, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, !!sh?.seams?.length, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
+  return [q, wearOn, !!o.wear, !!sh, !!sh?.wheel, !!sh?.box, !!sh?.seams?.length, !!sh?.screen, !!o.cabin, o.seeThroughGlass ?? false,
     o.interior !== undefined, typeof o.roof === 'number' ? 'own' : o.roof, o.paint2 !== undefined, o.seat !== undefined].join('|');
 }
 const matSig = (b: BuiltSet) => [...b.array, ...b.wheelArray].map((m) => `${m.type}${m.transparent ? 't' : ''}`).join(',');
