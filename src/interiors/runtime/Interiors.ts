@@ -36,7 +36,7 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
 /** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
-const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 14 : 14) || 14;
+const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
 
 interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
@@ -617,7 +617,7 @@ export class Interiors {
 
   // ------------------------------------------------------------------ per-frame interior state
   private tickInterior(L: Live, dt: number, player: { x: number; y: number; z: number }) {
-    // storefront LOD (15x pass): a unit's placed prop models draw only while the player is within PROP_NEAR of its door (or
+    // storefront LOD (15x pass): a unit's placed prop models draw only while the player is within PROP_NEAR (20 m) of its door (or
     // inside it); from the street beyond that the room's baked shell, cards and glass carry it. Hysteresis 2 m.
     { const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z, d = Math.hypot(dx, dz);
       const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
