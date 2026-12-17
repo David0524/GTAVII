@@ -183,6 +183,11 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const D = float(6).add(h1(seed.add(2)).mul(2)), HW = halfW.add(0.6), Y0 = sill.sub(0.55), Y1 = max(sill.add(2.55), gTop.add(0.15));
     const dir = vec3(view.x, view.y, max(view.z, 0.04));
     const org = vec3(px, py, 0);
+    // v5.1 (exteriors: sparkle on the goods and halos in the reflection on WebGL2/SwiftShader, where the traced uvs give
+    // the sampler no usable derivatives): mip levels come from the real distance instead. A screen pixel spans ~PIX m per
+    // metre of path; lodAt(t, texels per metre) is the level whose texels match the footprint at trace depth t.
+    const viewDist = cameraPosition.sub(positionWorld).length(), PIX = 0.0013;
+    const lodAt = (t: N, tpm: number) => max(float(0), viewDist.add(t).mul(PIX * tpm).log2().add(0.5));
     // room faces
     const tSide = select(dir.x.greaterThan(0), HW.sub(org.x), HW.negate().sub(org.x)).div(dir.x.add(select(dir.x.greaterThan(0), 1e-4, -1e-4)));
     const tFloorCeil = select(dir.y.greaterThan(0), Y1.sub(org.y), Y0.sub(org.y)).div(dir.y.add(select(dir.y.greaterThan(0), 1e-4, -1e-4)));
@@ -263,7 +268,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const row = (zd: number, uOff: N, keep: number, yOff: number, clearHero: boolean) => {
         const t = float(zd).div(dir.z), q = org.add(dir.mul(t)), b = bedY.add(yOff), xm = q.x;   // labels read right way round: only the hero and the sign mirror
         const vIn = q.y.sub(b).div(1.2).clamp(0, 1), cy = cat.add(1).mul(RH).sub(PAD).sub(vIn.mul(RH - 2 * PAD));
-        const tg = texture(atlas, vec2(xm.div(4.0).add(uOff), float(1).sub(cy.div(AH))));
+        const tg = texture(atlas, vec2(xm.div(4.0).add(uOff), float(1).sub(cy.div(AH)))).level(lodAt(t, 256));
         const seg = floor(xm.div(0.42).add(uOff.mul(9.5))), kept = step(h1(seg.add(seed.mul(53.1)).add(zd * 7)), float(keep));
         let occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(b, q.y)).mul(step(q.y, b.add(1.2))).mul(step(abs(q.x), HW.sub(0.2))).mul(kept).mul(has).mul(step(t, tCur));
         if (clearHero) occ = occ.mul(step(heroW * 0.6, abs(xm.sub(heroX.mul(m)))));
@@ -279,7 +284,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       // the hero piece: its own cell of the atlas's hero row, 1.4 m tall, off-centre (mirrored per bay)
       { const t = float(1.15).div(dir.z), q = org.add(dir.mul(t)), hu = q.x.sub(heroX.mul(m)).div(heroW).add(0.5);
         const vIn = q.y.sub(bedY).div(heroH).clamp(0, 1), cy = float(RH - PAD).sub(vIn.mul(RH - 2 * PAD));
-        const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH))));
+        const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH)))).level(lodAt(t, 100));
         const occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(0, hu)).mul(step(hu, 1)).mul(step(bedY, q.y)).mul(step(q.y, bedY.add(heroH))).mul(has).mul(step(t, tCur));
         room = mix(room, tg.rgb.mul(frontLit).mul(1.05), occ); tCur = select(occ.greaterThan(0.5), t, tCur); }
       row(0.62, seed.mul(0.91).add(0.63), 0.34, 0, true);   // a few things at the front, clear of the hero
@@ -303,7 +308,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const st = streetStrip();
     const skyC = o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy));
     let refl: N = skyC;
-    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).bias(float(1.5)); const isSky = smoothstep(22, 29, fy);
+    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).level(max(float(2), viewDist.add(tO).mul(PIX * 17).log2().add(1.5))); const isSky = smoothstep(22, 29, fy);
       refl = mix(s4.rgb.mul(1.05), o.sky ? skyC : s4.rgb.mul(1.05), isSky); }
     refl = refl.mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
