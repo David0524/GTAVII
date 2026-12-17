@@ -83,6 +83,25 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
     const t = (window as any).__T74; const s = t.frames.summary(); const i = t.renderer.info.render;
     return { backend: t.backend, quality: t.quality, avg: s.avg, p95: s.p95, drawCalls: i.drawCalls, triangles: i.triangles, gpuMem: t.renderer.info.memory };
   });
+  // ?probe (env PROBE=1): a per-owner breakdown for perf questions: visible meshes, tris, shadow casters grouped by the
+  // scene's top-level children, plus every shadow-casting light (oversight 17 Dec: High at night heavier than Ultra)
+  if (process.env.PROBE) {
+    (stats as any).probe = await page.evaluate(`(() => {
+      const T = window.__T74, sc = T.scene, owners = {}, lights = [];
+      const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      sc.traverse((o) => {
+        if (o.isLight && o.castShadow && vis(o)) lights.push({ type: o.type, name: o.name || '', map: o.shadow && o.shadow.mapSize ? o.shadow.mapSize.x : 0, cascades: o.shadow && o.shadow.cascades ? o.shadow.cascades : undefined });
+        if (!o.isMesh || !vis(o)) return;
+        let top = o; while (top.parent && top.parent !== sc) top = top.parent;
+        const key = (top.name || top.type) + (top.userData && top.userData.hero ? ':' + top.userData.hero : '');
+        const g = o.geometry, n = g ? (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3 : 0, inst = o.isInstancedMesh ? o.count : 1;
+        const e = owners[key] || (owners[key] = { meshes: 0, tris: 0, casters: 0, casterTris: 0 });
+        e.meshes++; e.tris += n * inst; if (o.castShadow) { e.casters++; e.casterTris += n * inst; }
+      });
+      const top = Object.entries(owners).sort((a, b) => b[1].tris - a[1].tris).slice(0, 25).map(([k, v]) => ({ owner: k, ...v, tris: Math.round(v.tris), casterTris: Math.round(v.casterTris) }));
+      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes };
+    })()`);
+  }
   // hide every overlay (subtitles, prompts, minimap canvas): keep only the largest canvas, the 3D view
   await page.evaluate(() => {
     const cs = [...document.querySelectorAll('canvas')] as HTMLCanvasElement[];
