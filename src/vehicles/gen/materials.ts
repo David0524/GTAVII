@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { min, fwidth, normalView, uniform, mix, smoothstep, color, float, vec2, vec3, positionLocal, positionView, normalLocal, normalWorld, positionViewDirection, materialEmissive, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_float, clamp, fract, abs, sin, time, step, atan, length, max, bumpMap, select, interleavedGradientNoise, screenCoordinate, triplanarTexture } from 'three/tsl';
 import { SLOTS, type Slot } from './builder';
-import { texture, texture3D, uv, attribute, Fn, pmremTexture, reflectVector, pow } from 'three/tsl';
+import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
 
@@ -414,6 +414,11 @@ function meterFace(): THREE.Texture | null {
  * raised lettering band, kerb scuffs on the shoulder, and road dust that follows the car's dirt.
  */
 function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel: N; age?: N }) {
+  const o = tyreOut(ext);
+  tyre.normalNode = bumpMap(o.h); tyre.colorNode = o.col; tyre.roughnessNode = o.rough;
+}
+/** The tyre's look as outputs (colour, roughness, bump height): tyreDetail, and a branch of the uber trim material. */
+function tyreOut(ext?: { dirt: N; wheel: N; age?: N }): UberOut {
   const p: N = positionLocal;
   const side: N = abs(normalLocal.x);
   const crown: N = float(1).sub(smoothstep(float(0.35), float(0.75), side));
@@ -462,9 +467,45 @@ function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel
       sideH = sideH.sub(craze.mul(0.00025));
     }
   }
-  tyre.normalNode = bumpMap(mix(sideH, treadH.mul(0.006), crown).add(rub.mul(0.0007)).mul(near(1, 9)));
-  tyre.colorNode = mix(sideCol, mix(color(0x0b0b0b), color(0x181818), treadH), crown);
-  tyre.roughnessNode = mix(sideR, mix(float(0.97), float(0.86), treadH), crown).mul(mix(float(0.85), float(1.1), tri('rubberR', 9)));
+  return {
+    h: mix(sideH, treadH.mul(0.006), crown).add(rub.mul(0.0007)).mul(near(1, 9)),
+    col: mix(sideCol, mix(color(0x0b0b0b), color(0x181818), treadH), crown),
+    rough: mix(sideR, mix(float(0.97), float(0.86), treadH), crown).mul(mix(float(0.85), float(1.1), tri('rubberR', 9))),
+    metal: float(0),
+  };
+}
+
+// ------------------------------------------------------------------ uber materials (one program for many slots)
+/** One slot's look: base colour, roughness, metalness, optional bump height (metres) and emission. */
+type UberOut = { col: N; rough: N; metal: N; h?: N; emis?: N };
+/**
+ * Materials for several slots that all draw with ONE program: every material carries the same node graph, a chain of
+ * branches on its own slot number (a material uniform, `vehSlot`), so the branch is uniform per draw (textures and the
+ * bump's derivatives stay legal in WGSL, a draw runs only its slot's branch). Same node objects on every material, so
+ * three also shares the node build. Each output gets its own branch chain and calls the slot factories afresh: no
+ * temporary is shared between two branches (it would be declared in the first one's scope).
+ * Factories run when the program builds: they may only read uniforms made beforehand (record mode slots them then).
+ */
+function uberMaterials(slots: (() => UberOut)[], opts: { emissive?: boolean } = {}): THREE.MeshStandardNodeMaterial[] {
+  const slot: N = materialReference('vehSlot', 'float');
+  const chain = (pick: (o: UberOut) => N, init: () => N) => Fn(() => {
+    const v = init().toVar();
+    let c = If(slot.lessThan(1.5), () => { v.assign(pick(slots[0]())); });
+    for (let k = 1; k < slots.length; k++) { const kk = k; c = c.ElseIf(slot.lessThan(kk + 1.5), () => { v.assign(pick(slots[kk]())); }); }
+    return v;
+  })() as N;
+  const cr = chain((o) => vec4(o.col, o.rough), () => vec4(0, 0, 0, 1));
+  const metal = chain((o) => o.metal, () => float(0));
+  const h = chain((o) => o.h ?? float(0), () => float(0));
+  const emis = opts.emissive ? chain((o) => o.emis ?? vec3(0, 0, 0), () => vec3(0, 0, 0)) : null;
+  const nrm = bumpMap(h);
+  return slots.map((_, k) => {
+    const m = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
+    (m as unknown as { vehSlot: number }).vehSlot = k + 1; // never 0: three's cache key reduces numbers to on/off
+    m.colorNode = cr.xyz; m.roughnessNode = cr.w; m.metalnessNode = metal; m.normalNode = nrm;
+    if (emis) m.emissiveNode = emis;
+    return m;
+  });
 }
 
 // ------------------------------------------------------------------ vehicle reflection environment
@@ -532,17 +573,29 @@ function sharedMats(q: Quality) {
     chrome.roughnessNode = float(0.11).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12));
     chrome.normalNode = bumpMap(smoothstep(float(0.78), float(0.9), pit).mul(0.00025).mul(near(0.8, 4)));
     if (q === 'ultra') chrome.color.copy(CHROME_F0);
-    // grille: egg-crate bars (raised, catching light at the edges)
-    const grille = shared.grille as THREE.MeshStandardNodeMaterial;
-    const gx: N = abs(fract(p.x.mul(1 / 0.034)).sub(0.5)), gy: N = abs(fract(p.y.mul(1 / 0.028)).sub(0.5));
-    const bars: N = max(smoothstep(float(0.36), float(0.44), gx), smoothstep(float(0.36), float(0.44), gy));
-    grille.colorNode = mix(color(0x050505), color(0x2e2d2b), bars);
-    grille.roughnessNode = mix(float(0.75), float(0.35), bars);
-    grille.normalNode = bumpMap(bars.mul(0.004).mul(near(1, 10)));
-    tyreDetail(shared.tyre as THREE.MeshStandardNodeMaterial);
+    // the opaque non-reflective trims: one program (uberMaterials)
+    const flat = (hex: number, rough: number, metal: number) => (): UberOut => ({ col: color(hex), rough: float(rough), metal: float(metal) });
+    const grille = (): UberOut => {
+      // grille: egg-crate bars (raised, catching light at the edges)
+      const q0: N = positionLocal;
+      const gx: N = abs(fract(q0.x.mul(1 / 0.034)).sub(0.5)), gy: N = abs(fract(q0.y.mul(1 / 0.028)).sub(0.5));
+      const bars: N = max(smoothstep(float(0.36), float(0.44), gx), smoothstep(float(0.36), float(0.44), gy));
+      return { col: mix(color(0x050505), color(0x2e2d2b), bars), rough: mix(float(0.75), float(0.35), bars), metal: float(0.3), h: bars.mul(0.004).mul(near(1, 10)) };
+    };
+    const wood = (): UberOut => {
+      // woodgrain: long streaks along the body with knots, framed lighter edges come from geometry
+      const g: N = (mx_noise_float(positionLocal.mul(vec3(18, 30, 0.6))) as N).mul(0.5).add(0.5);
+      const streak: N = (sin(positionLocal.y.mul(140).add(g.mul(6))) as N).mul(0.5).add(0.5);
+      return { col: mix(color(0x5a341a), color(0x8a5a32), streak.mul(0.6).add(g.mul(0.4))), rough: float(0.5), metal: float(0) };
+    };
+    const [trim, rubber, under, white, grilleM, interior, satin, tyre, woodM] = uberMaterials([
+      flat(0x1c1d1e, 0.55, 0.2), flat(0x141414, 0.92, 0), flat(0x0d0c0b, 1, 0), flat(0xe6e3da, 0.6, 0), grille,
+      flat(0x171310, 0.95, 0), flat(0xa9a7a2, 0.42, 1), () => tyreOut(), wood]);
+    Object.assign(shared, { trim, rubber, under, white, grille: grilleM, interior, satin, tyre, wood: woodM });
   }
   for (const k of Object.keys(shared)) if (k !== '_q') { const m = withDamage(withLodMask(shared[k as Slot] as THREE.Material)); m.userData.shared = true; }
   reflective(shared.chrome!);
+  if (q !== 'low') return shared; // wood is one of the uber trims
   // Woodgrain: long streaks along the body with knots, framed lighter edges come from geometry.
   const wood = new THREE.MeshStandardNodeMaterial({ roughness: 0.5, metalness: 0 });
   const g: N = (mx_noise_float(positionLocal.mul(vec3(18, 30, 0.6))) as N).mul(0.5).add(0.5);
