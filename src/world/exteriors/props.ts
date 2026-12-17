@@ -300,10 +300,10 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
     const zb = i === N - 1 ? z0 : zf - T;
     k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
-    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // steel nosing
+    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.5, 0.49, 0.45]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.06, zf + 0.004, ['back', 'bottom']); k.col = [0.16, 0.15, 0.14]; k.box('paint', -hw + 0.12, hw - 0.12, yt + 0.004, yt + 0.006, zf - 0.055, zf - 0.02, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // worn-bright steel nosing with an abrasive strip on it
   }
   // side and end walls: cream tile, dirtier toward the bottom
-  k.col = [0.86, 0.85, 0.8]; // white glazed tile
+  k.col = [0.93, 0.93, 0.9]; // white glazed tile
   alongZ = true; plain = false;
   k.poly('well', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
   k.poly('well', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
@@ -317,6 +317,23 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     alongZ = true; plain = true; k.strip('well', foot, cap); k.strip('well', foot, cap, true);
   }
   alongZ = false; plain = true; k.poly('well', [[-hw, yB, z0 + 0.003], [hw, yB, z0 + 0.003], [hw, yB + 0.22, z0 + 0.003], [-hw, yB + 0.22, z0 + 0.003]], [0, 0, 1]);
+  // a dark green accent band 1.3–1.45 m over the nosings (the period stations' coloured course), following the stair
+  // line and level along the landing; plain (no tile grid)
+  k.col = [0.08, 0.24, 0.16]; k.grime = 0.85; plain = true;
+  for (const sx of [-1, 1] as const) {
+    const lo: [number, number, number][] = [], hi: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const zz = i === N ? z0 : z1 - i * T, yy = -R * Math.min(i, N); if (yy + 1.3 > -0.02) continue; lo.push([sx * (hw - 0.004), yy + 1.3, zz]); hi.push([sx * (hw - 0.004), Math.min(-0.01, yy + 1.45), zz]); }
+    if (lo.length > 1) { alongZ = true; k.strip('well', lo, hi); k.strip('well', lo, hi, true); }
+  }
+  alongZ = false; k.poly('well', [[-hw, yB + 1.3, z0 + 0.004], [hw, yB + 1.3, z0 + 0.004], [hw, yB + 1.45, z0 + 0.004], [-hw, yB + 1.45, z0 + 0.004]], [0, 0, 1]);
+  // the landing: a cast-iron drain grate along the end wall, a crumpled paper, a coffee cup
+  k.uvMap = null;
+  if (lod < 2) {
+    k.grime = 0.7; k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.012, z0 + 0.03, z0 + 0.2, ['bottom', 'back']);
+    k.col = [0.82, 0.8, 0.72]; k.grime = 0.9; k.lathe('paint', [0.3, yB, z0 + 0.55], [0.3, 0.2, 0.93], [[0.035, 0], [0.045, 0.1]], 8, [true, false]); // cup on its side
+    k.box('papers', -0.45, -0.25, yB, yB + 0.06, z0 + 0.4, z0 + 0.62, ['bottom']); // crumpled paper
+  }
+  k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), (alongZ ? d : sx) + (plain ? 100 : 0)];
   k.col = [0.72, 0.7, 0.62];
   k.uvMap = null;
   if (lod < 2) { // handrails on the stair pitch, 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
