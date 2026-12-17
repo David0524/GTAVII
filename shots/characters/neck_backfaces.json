@@ -1,17 +1,21 @@
 {
  "w": 900,
  "h": 1200,
- "extra": "&ltheadmm=-10",
+ "extra": "&nocap",
  "view": "p50 q=1",
  "heads": {
-  "jimmy_brannock": 51,
-  "gus_wilkie": 12,
-  "howard_lisle": 33
+  "janos_tibor": 57,
+  "carl_mayhew": 2,
+  "howard_lisle": 27,
+  "claudette_bijou": 45,
+  "bernard_ostrow": 26
  },
  "inFrame": {
-  "jimmy_brannock": 386,
-  "gus_wilkie": 13,
-  "howard_lisle": 37
+  "janos_tibor": 549,
+  "carl_mayhew": 427,
+  "howard_lisle": 27,
+  "claudette_bijou": 49,
+  "bernard_ostrow": 467
  },
- "fails": 3
+ "fails": 5
 }
