@@ -66,6 +66,9 @@ try {
   await page.evaluate(`[...document.querySelectorAll('button')].find((b) => /^new game$/i.test(b.textContent.trim())).click()`);
   const t0 = Date.now();
   console.log('clicked New game');
+  // NG_PROFILE=<file>: a CPU profile of the main thread from New Game until the card lifts (what the long tasks are)
+  const prof = process.env.NG_PROFILE ? await page.context().newCDPSession(page) : null;
+  if (prof) { await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 2000 }); await prof.send('Profiler.start'); }
   let opened = false;
   while (Date.now() - t0 < BUDGET) {
     await page.waitForTimeout(5000);
@@ -78,6 +81,7 @@ try {
     if (s.ready && s.opening) { opened = true; break; }
   }
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  if (prof) { const { profile } = await prof.send('Profiler.stop') as { profile: unknown }; (await import('node:fs')).writeFileSync(process.env.NG_PROFILE!, JSON.stringify(profile)); }
   // the longest tasks between New Game and the card lifting (ms)
   const lt = await Promise.race([page.evaluate(`(() => { const m = window.__T74.load.marks; const a = (m.find((x) => x[0] === 'new-game') || [0, 0])[1], b = (m.find((x) => x[0] === 'castReady:ready') || [0, Infinity])[1]; const l = window.__longTasks.filter((x) => x[0] >= a && x[0] <= b); return { n: l.length, over1s: l.filter((x) => x[1] > 1000).length, top: l.sort((p, q) => q[1] - p[1]).slice(0, 10).map((x) => (x[0] / 1000).toFixed(1) + 's:' + x[1] + 'ms') }; })()`), new Promise((r) => setTimeout(() => r(null), 30_000))]);
   console.log('long tasks under the card', JSON.stringify(lt));
