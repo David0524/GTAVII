@@ -156,6 +156,7 @@ interface ModelDims { minZ: number; maxZ: number; halfW: number; headY: number }
 export class TrafficRenderer {
   readonly object = new THREE.Group();
   private batches = new Map<string, [ModelBatch, ModelBatch]>();
+  private builtFrame = -1;
   private dims = new Map<string, ModelDims>();
   private shadowMats: THREE.Material[] = [];
   private resolveCache = new Map<string, { modelId: string; paint: THREE.Color; vinyl: THREE.Color; wear: [number, number, number]; livery: number }>();
@@ -328,6 +329,9 @@ export class TrafficRenderer {
     const draw = (it: TrafficInstance, idx: number, fade: number) => {
       const r = this.resolved(it.vclass, it.variant);
       if (!this.ready(r.modelId)) return;
+      // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
+      // first seen together comes in over a few frames (PERF Corwin, Low: 32-42 ms in setInstances)
+      if (!this.batches.has(r.modelId)) { if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; }
       const far = camera ? (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 > d2 : false;
       const b = this.batch(r.modelId, far ? 1 : 0);
       if (b.n >= this.maxInstances) return;
@@ -386,8 +390,8 @@ export class TrafficRenderer {
       for (const m of b.meshes) {
         m.count = b.n;
         if (b.n) {
-          m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
-          for (const k in m.geometry.attributes) { const x = m.geometry.attributes[k] as THREE.InstancedBufferAttribute; if (x.isInstancedBufferAttribute) x.needsUpdate = true; }
+          upload(m.instanceMatrix, b.n); if (m.instanceColor) upload(m.instanceColor, b.n);
+          for (const k in m.geometry.attributes) { const x = m.geometry.attributes[k] as THREE.InstancedBufferAttribute; if (x.isInstancedBufferAttribute) upload(x, b.n); }
         }
         m.visible = b.n > 0;
       }
@@ -395,11 +399,11 @@ export class TrafficRenderer {
         // drawn with the batch even when none is open (one instance at zero scale): its program builds with the batch's
         if (!b.nr && b.n) b.rear.setMatrixAt(0, ZERO_M);
         b.rear.count = Math.max(b.nr, b.n ? 1 : 0); b.rear.visible = b.n > 0;
-        if (b.n) b.rear.instanceMatrix.needsUpdate = true;
+        if (b.n) upload(b.rear.instanceMatrix, b.rear.count);
       }
       for (const [m, n] of [[b.pool, b.np], [b.brake, b.nb], [b.tailGlow, b.nt]] as [THREE.InstancedMesh, number][]) {
         m.count = n; m.visible = n > 0;
-        if (n) m.instanceMatrix.needsUpdate = true;
+        if (n) upload(m.instanceMatrix, n);
       }
     }
     this.lastMs = performance.now() - t0;
@@ -582,6 +586,10 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
  * interpolate exactly.
  */
 const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+/** Uploads only the live instances (the buffers are sized for maxInstances). */
+function upload(a: THREE.BufferAttribute, n: number) {
+  a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true;
+}
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
 export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }
