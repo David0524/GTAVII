@@ -327,7 +327,9 @@ function albedoNode(ultra = false) {
       const band = smoothstep(-0.25, 0.55, r.y).mul(0.55).add(0.35);
       // the authored tint now scales it (oversight Arden v4: "the mirror reads as a pale plaster wall"): the kit's default
       // mirror colour (#8f9490) is 1, so untinted mirrors are as before; a smoked bar mirror tints down to ~0.2
-      const tintK = min(c.div(vec3(0.561, 0.58, 0.565)), vec3(1.2));
+      // only a clearly darkened tint counts (oversight sweep, 17 Dec): the grades' value shift (0.74-1) and light tints leave
+      // mirrors exactly as before; a smoked tint (ratio luminance under ~0.6) blends in fully
+      const rM = min(c.div(vec3(0.561, 0.58, 0.565)), vec3(1)), tintK = mix(vec3(1), rM, float(1).sub(smoothstep(0.55, 0.75, dot(rM, vec3(0.3, 0.59, 0.11)))));
       col.assign(vec3(0.62, 0.58, 0.5).mul(band).mul(float(1).sub(fox.mul(0.55))).mul(fbm(uvv.mul(1.3)).mul(0.2).add(0.85)).mul(tintK));
     });
     // 18 baize felt
@@ -572,7 +574,9 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const reflC = select(gRv.y.greaterThan(0), mix(facing, winG.mul(0.75), smoothstep(0.18, 0.5, gRv.y)), winG.mul(0.1));
   // the authored tint scales the pane (oversight Arden v4: booth panes "flat white cards"): the kit's default glass colour
   // (#9fb0aa) is 1, so untinted panes are as before; a smoky pane darkens its body and, less, its reflection
-  const tintG = min(attribute('color', 'vec3').div(vec3(0.624, 0.69, 0.667)), vec3(1.2));
+  // only a clearly darkened tint counts (oversight sweep, 17 Dec): grade value shifts and light tints leave panes exactly as
+  // before (no brightening); smoky panes (ratio luminance under ~0.6) blend in fully
+  const rG = min(attribute('color', 'vec3').div(vec3(0.624, 0.69, 0.667)), vec3(1)), tintG = mix(vec3(1), rG, float(1).sub(smoothstep(0.55, 0.75, dot(rG, vec3(0.3, 0.59, 0.11)))));
   const reflW = upright.mul(min(fres.mul(0.45).add(0.05), float(o.low ? 0.16 : 0.32))), glassColR = mix(glassCol.mul(tintG), reflC.mul(tintG.add(0.5).div(1.5)), reflW);
   const glassOp = clamp(fres.mul(0.55).add(0.12).add(dirt.mul(0.12)).add(gSpec.mul(0.6)).add(reflW.mul(0.35)), 0, 0.85);
   // 28 projector beam (v3): a pale shaft through the haze, brightest near the port, soft at its edges, dust motes drifting,
