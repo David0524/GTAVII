@@ -355,9 +355,12 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default, ...((d: unknown) => (Array.isArray(d) ? d : (d as { characters: unknown[] }).characters))((await import('./fixtures/cast_side.json')).default)] as CastEntry[];
     await factory.registerCast(all);
     const ids = qp.get('ids')?.split(',') ?? ['char.carl_mayhew', 'char.odessa_pruitt', 'char.walter_hollis', 'char.vic_prentiss', 'char.delroy_tate', 'char.anna_moretti', 'char.bernard_ostrow', 'char.manny_soto', 'char.mi_sook_baek'];
+    // &cine=1: cutscene detail (factory.preloadCine first)
+    const cine = qp.has('cine');
+    if (cine) { const t = performance.now(); await factory.preloadCine(ids); report.cinePreloadMs = Math.round(performance.now() - t); }
     // &async=1: factory.spawnAsync (staged build); the report lists each build stage's main-thread ms
     for (const id of ids) {
-      const d = { seed: 1, hero: id, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
+      const d = { seed: 1, hero: id, cine, overrides: qp.has('plain') ? { rbHead: false, rbGarment: false } : {} };
       const c = qp.has('async') ? await factory.spawnAsync(world, d) : factory.spawn(world, d);
       chars.push(c);
       if (qp.has('async')) { (report.stages ??= {})[id] = (c.stats as { stagesMs?: number[] }).stagesMs; (report.stageTags ??= {})[id] = (c.stats as { stagesTag?: string[] }).stagesTag; }
@@ -453,7 +456,10 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
     const idles: Record<string, string> = { 'char.teddy_arce': 'idle_relaxed', 'char.delphine_moore': 'idle_relaxed', 'char.nick_varelas': 'idle_pockets' };
     // wset=a,b,c: a wardrobe set per lead (ours or gameplay's named sets, e.g. teddy.desk,delphine.day,nick.suit)
     const wsets = qp.get('wset')?.split(',');
-    for (const [i, hero] of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'].entries()) { const c = factory.spawn(world, { seed: 1, hero, act, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
+    // &cine=1: cutscene detail (factory.preloadCine, then { cine: true }): on Low the full body, 1024 heads, kits, card hair
+    const leadIds = ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas'], cine = qp.has('cine');
+    if (cine) { const t = performance.now(); await factory.preloadCine(leadIds); report.cinePreloadMs = Math.round(performance.now() - t); }
+    for (const [i, hero] of leadIds.entries()) { const c = factory.spawn(world, { seed: 1, hero, act, cine, overrides: JSON.parse(qp.get('ov') ?? '{}') }); if (wsets?.[i]) c.setWardrobe(wsets[i]); c.animator.setIdle(idles[hero]); chars.push(c); }
     // acts=a,b,c: a looping act per lead (gameplay poses: hands_up, flag_down, cower, phone)
     qp.get('acts')?.split(',').forEach((a, i) => { if (a && chars[i]) chars[i].act(a); });
     // props=i:id[@bone],...: cutscene props on lead i (Character.attachProp)

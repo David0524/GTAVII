@@ -71,6 +71,16 @@ export interface CharacterFactory {
   warmup(group: THREE.Object3D): Promise<() => void>;
   /** Rocketbox head library (null on Low). */
   readonly heads: HeadLibrary | null;
+  /**
+   * Cine LOD: loads what `{ hero, cine: true }` spawns of these cast ids need for hero detail. Call it during the card before
+   * a cutscene. On Low: the full body, their heads (1024 KTX2 maps, LOD1 where indexed), their kits at 1K KTX2, authored hair.
+   * Other tiers build heroes at full detail already and resolve at once. A cine spawn before it resolves builds at the tier's
+   * usual detail (warned).
+   */
+  preloadCine(castIds: readonly string[]): Promise<void>;
+  /** After the cutscene: drops the Low cine pipeline (the full body model, about 10 MB of JS heap, and its head library).
+   *  Characters still alive keep what they were built from; the next preloadCine loads it again. No-op on other tiers. */
+  releaseCine(): void;
 }
 
 /**
@@ -157,6 +167,49 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const cast = new Map<string, CastEntry>();
   const castHeads = new Map<string, { asset: HeadAsset; tint: [number, number, number] } | null>(), castHeadIds = new Set<string>();
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
+  // ---- cine LOD (oversight, approved): a cutscene's cast in shot at hero detail on every tier. On Low that is a second hero
+  // pipeline, loaded only when a cutscene asks (preloadCine): the full body (kits, authored hair, card hair and the ICT neck
+  // stitch all key on its vertex ids; body_low renumbers them), heads with 1024 KTX2 maps, kits at 1K KTX2. ?nocine: off
+  const lowCine = opts.quality === 'low' && !(typeof location !== 'undefined' && location.search.includes('nocine'));
+  const CINE_LOD = typeof location !== 'undefined' && /[?&]cinelod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('cinelod')! : 1;
+  type CineCore = { body: BodyModel; heads: HeadLibrary; ktx2: Awaited<typeof ktx2P>; rbg: { garments: { id: string; ktx2?: string[] }[] } };
+  let cineCoreP: Promise<CineCore> | null = null, cineBody: BodyModel | null = null;
+  const cineHeads = new Map<string, { asset: HeadAsset; tint?: [number, number, number]; ourHair: boolean } | null>(), cineReady = new Set<string>(), cineWarned = new Set<string>();
+  const cineCore = () => (cineCoreP ??= (async () => {
+    const ktx2 = opts.renderer ? await ktx2Loader(opts.renderer).catch((e) => { console.warn('characters: cine KTX2 unavailable', e); return null; }) : null;
+    const [b, lib, rbg] = await Promise.all([BodyModel.load(base + 'body.bin'), new HeadLibrary(base + 'rb/', ktx2, 1024).init(), fetch(base + 'rbg/index.json').then((r) => r.json() as Promise<CineCore['rbg']>).catch(() => ({ garments: [] }) as CineCore['rbg'])]);
+    cineBody = b;
+    return { body: b, heads: lib, ktx2, rbg };
+  })());
+  const releaseCine = () => { cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
+  const preloadCine = async (ids: readonly string[]) => {
+    if (!lowCine) return;
+    const { heads: lib, ktx2, rbg } = await cineCore();
+    const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
+    const ownHair = new Set(lib.index.filter((h) => h.ownHair).map((h) => h.id));
+    await Promise.all(ids.map(async (id) => {
+      if (cineReady.has(id)) return;
+      const b = HEROES[id]?.() ?? (cast.has(id) ? castBuild(cast.get(id)!) : null);
+      if (!b) { console.warn(`characters: preloadCine: unknown cast ${id}`); return; }
+      const lead = leadOf(id);
+      // the same head the tiers above give them: the lead's, their own baked identity, else a pool match
+      const own = (lead ? lib.lead(`lead_${lead}`) : lib.lead(`lead_cast_${id.replace(/^char\./, '')}`))?.id;
+      const hid = own ?? lib.pick(b.appearance, ownHair) ?? lib.pick(b.appearance, ownHair, true);
+      const asset = hid ? await lib.load(lib.lod1(hid)).catch((e) => { console.warn('characters: cine head', hid, e); return null; }) : null;
+      const packed = !!(asset?.meta as { packed?: boolean } | undefined)?.packed;
+      cineHeads.set(id, !asset ? null : lead ? { asset, ourHair: !lib.lead(`lead_${lead}`)?.ownHair }
+        : { asset, tint: own ? tintFor(asset, b.appearance.skin.tone, 0.6, 1.6) : tintFor(asset, b.appearance.skin.tone), ourHair: !!own || (!packed && !asset.hair) });
+      const jobs: Promise<unknown>[] = [];
+      // their kit (the outfit they're spawned in) at 1K KTX2
+      const kit = b.outfit.modelled?.id;
+      if (kit) jobs.push(loadGarment(base + 'rbg/', kit, { quality: 'medium', renderer, ktx2: rbg.garments.find((g) => g.id === kit)?.ktx2 }).catch((e) => console.warn('characters: cine kit', kit, e)));
+      // their authored card hair, for their own baked head
+      const mh = own && !lead ? mhHairFor(b.appearance.hair.style, b.appearance.sex < 0.5, !!b.outfit?.glasses) : null;
+      if (mh) jobs.push(loadGarment(base + 'rbh/', mh, { quality: 'medium', renderer, ktx2: ['c'] }).catch((e) => console.warn('characters: cine hair', mh, e)));
+      await Promise.all(jobs);
+      cineReady.add(id);
+    }));
+  };
   // the build worker for spawnAsync (the crowd's buildWorker, its own instance): assembles cast bodies off the main thread
   let castWorker: Worker | null = null, castSeq = 0;
   const castWaiting = new Map<number, { res: (r: any) => void; rej: (e: Error) => void }>();
@@ -181,7 +234,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       castWorker!.postMessage({ type: 'assemble', id, ...req });
     });
   };
-  const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void } => {
+  const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void; cine: boolean } => {
       const hero = desc.hero ? HEROES[desc.hero] ?? (cast.has(desc.hero) ? () => castBuild(cast.get(desc.hero!)!) : undefined) : undefined;
       if (desc.hero && !hero) console.warn(`characters: unknown hero ${desc.hero}`);
       const build = hero?.();
@@ -193,22 +246,30 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const ch0 = desc.hero && !lh ? castHeads.get(desc.hero) : undefined;
       // the sheet's hair, not the pool head's painted hair: our strand cards over the face, as on the leads (ICT shells keep their own)
       if (ch0 && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: ch0.asset, headTint: ch0.tint, ourHair: ch0.asset.meta.lead?.startsWith('lead_cast_') || (!(ch0.asset.meta as { packed?: boolean }).packed && !ch0.asset.hair), ...desc.overrides } };
+      // cine on Low: the preloaded head on the full body; everything else on Low keeps our pieces (a kit a cutscene loaded is
+      // in the shared garment cache, and must not dress the open-world Low lead)
+      const cine = lowCine && !!desc.cine && !!desc.hero && cineReady.has(desc.hero) && !!cineBody;
+      if (lowCine && desc.cine && desc.hero && !cine && !cineWarned.has(desc.hero)) { cineWarned.add(desc.hero); console.warn(`characters: cine spawn of ${desc.hero} before preloadCine resolved: Low detail`); }
+      const chc = cine ? cineHeads.get(desc.hero!) : undefined;
+      if (chc && desc.overrides?.rbHead === undefined) desc = { ...desc, overrides: { rbHead: chc.asset, ...(chc.tint ? { headTint: chc.tint } : {}), ourHair: chc.ourHair, ...desc.overrides } };
+      if (opts.quality === 'low' && !cine && desc.overrides?.rbGarment === undefined) desc = { ...desc, overrides: { ...desc.overrides, rbGarment: false } };
       if (desc.overrides?.rbHead === false) { const { rbHead: _x, ...rest } = desc.overrides; void _x; desc = { ...desc, overrides: rest }; }
       const forceLod = typeof location !== 'undefined' && /[?&]lod=\d/.test(location.search) ? +new URLSearchParams(location.search).get('lod')! : null; // test: ?lod=N for every spawn
-      const ch = new Character(body, anims, desc, { lod: forceLod ?? (hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype), deferBuild: defer });
+      const ch = new Character(cine ? cineBody! : body, anims, desc, { lod: forceLod ?? (cine ? CINE_LOD : hero ? heroLod : pedLod), build, heat: charUniforms.heat.value, outfitCtx: archetypes.outfitContext(desc.archetype), deferBuild: defer });
       return { ch, finish: () => {
       if (build && desc.act) ch.setWardrobe(`act${desc.act}`);
         ch.setGround(ground);
     scene.add(ch.object); shadowWarm(ch.object);
-      } };
+      }, cine };
   };
   return {
-    quality: opts.quality, body, anims, heads,
+    quality: opts.quality, body, anims, heads, preloadCine, releaseCine,
     spawn(scene, desc) { const r = spawnImpl(scene, desc, false); r.finish(); return r.ch; },
     async spawnAsync(scene, desc, o) {
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
-      if (!(await r.ch.buildAsync(o?.signal, remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
+      // a cine body on Low is the full model; the worker holds body_low: assemble it here
+      if (!(await r.ch.buildAsync(o?.signal, r.cine ? undefined : remoteAssemble))) throw new DOMException('characters: spawnAsync aborted', 'AbortError');
       r.finish(); return r.ch;
     },
     createCrowdRenderer(max) { return new CrowdRenderer(body, anims, { max, quality: opts.quality, ground: () => ground, archetypes, bodyUrl: base + bodyFile, nearLod: pedLod, heads, kits: opts.quality !== 'low' && !/[?&]kits=0/.test(globalThis.location?.search ?? ''), simYaw: true }); },
