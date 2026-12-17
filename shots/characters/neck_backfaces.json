@@ -1,0 +1,17 @@
+{
+ "w": 900,
+ "h": 1200,
+ "extra": "&ltheadmm=-10",
+ "view": "p50 q=1",
+ "heads": {
+  "jimmy_brannock": 51,
+  "gus_wilkie": 12,
+  "howard_lisle": 33
+ },
+ "inFrame": {
+  "jimmy_brannock": 386,
+  "gus_wilkie": 13,
+  "howard_lisle": 37
+ },
+ "fails": 3
+}
