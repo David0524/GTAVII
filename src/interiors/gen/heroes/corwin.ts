@@ -82,7 +82,26 @@ export function genCorwin(c: GenCtx) {
       const w = 0.4 + hh(z, 2) * 0.9, y0 = 0.95 + hh(z, 3) * 0.2; smokeStain(k, wx, z, wx, Math.min(zb, z + w), nx, 0, y0, y0 + 0.4 + hh(z, 4) * 0.5);   // soft-edged (glass-pass decal)
     }
   };
-  grimeX(x0, 1, WALL_T + 0.1, zl - 0.1); grimeX(cx, -1, WALL_T + 0.1, zl - 0.1, [cz0 + 0.2, cz1 - 0.2]);
+  grimeX(x0, 1, WALL_T + 0.1, zl - 0.1); grimeX(cx - 0.15, -1, WALL_T + 0.1, zl - 0.1, [cz0 + 0.2, cz1 - 0.2]);
+  // photoreal pass step 2 (ref NARA 552647, the 1972 residential-hotel desk): a dark stained, panelled counter front under
+  // the window with a scuffed kick plate; through the window, a small TV glowing on the clerk's table and a calendar by the
+  // pigeonholes; taped notices either side of the window
+  { const fx = cx - 0.15, WD = tint(M.woodDark, '#3a2416'), WL = tint(M.woodDark, '#4e3220'), za = cz0 + 0.3, zb = cz1 - 0.3, n = 3, pw = (zb - za) / n;
+    k.box(fx - 0.05, 0.0, za, fx - 0.004, 1.03, zb, WD, { occlude: false });
+    for (let i = 0; i < n; i++) { const z0 = za + i * pw + 0.09, z1 = za + (i + 1) * pw - 0.09; k.box(fx - 0.065, 0.22, z0, fx - 0.05, 0.92, z1, WL, { occlude: false }); k.box(fx - 0.07, 0.25, z0 + 0.03, fx - 0.065, 0.89, z1 - 0.03, WD, { occlude: false }); }
+    k.box(fx - 0.07, 0.0, za, fx - 0.05, 0.12, zb, tint(M.black, '#1a1410'), { occlude: false });   // kick plate, scuffed by shoes
+    for (let i = 0; i < 7; i++) { const z = za + 0.2 + ((i * 0.618) % 1) * (zb - za - 0.4); k.box(fx - 0.072, 0.03, z, fx - 0.07, 0.1, z + 0.05 + (i % 3) * 0.03, tint(M.chrome, '#6a6458'), { occlude: false }); }
+    // the clerk's TV: a small portable on a side table, screen toward the window, its blue flicker on the room
+    const tx = x1 - 0.55, tz = cz1 - 0.45;
+    k.box(tx - 0.3, 0, tz - 0.3, tx + 0.3, 0.72, tz + 0.3, tint(M.wood, '#5a3a22'), { collide: 'cover' });
+    k.box(tx - 0.17, 0.72, tz - 0.2, tx + 0.15, 1.0, tz + 0.2, tint(M.enamelWhite, '#c8c0a8'));
+    k.box(tx - 0.175, 0.76, tz - 0.15, tx - 0.17, 0.96, tz + 0.13, tint(M.bulb, '#b8c8e0', { e: 1.1 }), { occlude: false });
+    k.tube([tx, 1.0, tz - 0.08], [tx + 0.05, 1.22, tz - 0.2], 0.004, M.chrome, 4); k.tube([tx, 1.0, tz + 0.08], [tx + 0.05, 1.22, tz + 0.2], 0.004, M.chrome, 4);
+    k.light(tx - 0.6, 0.95, tz, [0.62, 0.72, 1.0], 0.55, 'bulb', undefined, undefined, true);
+    k.artSlot('notice', x1 - 0.025, 1.55, cz1 - 0.12, 0.2, 0.3, -1, 0, undefined, undefined, 'int.corwin.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OCTOBER 1974|S M T W T F S|1 2 3 4 5|6 7 8 9 10 11 12|13 14 15 16 17 18 19'; }
+    for (const [zz, t] of [[cz0 + 0.05, 'NO VISITORS|AFTER 10 PM|THE MANAGEMENT'], [cz1 + 0.12, 'NO COOKING|IN ROOMS|NO HOT PLATES|THE MANAGEMENT']] as [number, string][]) {
+      k.artSlot('notice', fx - 0.012, 1.6, zz, 0.21, 0.28, -1, 0, undefined, undefined, 'int.corwin.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  }
   // photoreal pass: the desk's key light, a banker's lamp with a green glass shade on the lobby side of the counter
   { const lx = cx - 0.2, lz = cz0 + 1.75, BR = tint(M.chrome, '#a88450');
     k.cyl(lx, 1.05, lz, 0.07, 0.02, BR, 12); k.cyl(lx, 1.07, lz, 0.008, 0.28, BR, 6);
@@ -164,7 +183,7 @@ export function genCorwin(c: GenCtx) {
     k.artSlot('notice', x + nx * 0.004, y, z + nz * 0.004, w, h, nx, nz, undefined, undefined, `int.corwin_notice_${id === 'rent_due' ? 'rent' : id}`);   // narrative's ingested notices (c422ac6e)
   };
   notice(cx - 0.155 - 0.004, 2.45, (cz0 + cz1) / 2, -1, 0, 0.3, 0.22, 'no_visitors');   // NO VISITORS AFTER 11 P.M. (text via narrative's prompt queue)
-  notice(cx - 0.155 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');            // RENT DUE MONDAYS IN ADVANCE
+  notice(cx - 0.15 - 0.072 - 0.004, 0.75, cz0 + 0.6, -1, 0, 0.22, 0.28, 'rent_due');   // on the panelled counter front (photoreal pass)            // RENT DUE MONDAYS IN ADVANCE
   for (let q = 0; q < 14; q++) { const bx = r.range(x0 + 0.8, cx - 0.8), bz = r.range(WALL_T + 0.8, zl - 0.8), br = r.range(0.015, 0.035); k.cyl(bx, 0.0136, bz, br, 0.001, M.black, 6); } // cigarette burns
   // dead potted palm by the door: brown fronds drooping over a cracked pot
   const px = x0 + 0.5, pz = WALL_T + 0.7;
