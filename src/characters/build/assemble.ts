@@ -43,6 +43,8 @@ export interface Assembled {
 /** lod: 0 hero, 1 near crowd, 2 mid, 3 far. ultraSkin uses the full-resolution skin at LOD0 (cutscenes). */
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
 const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
+const OLD_NECK_TOP = typeof location !== 'undefined' && location.search.includes('oldnecktop');
+const OLD_HEAD_CULL = typeof location !== 'undefined' && location.search.includes('oldheadcull');
 const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
 const OLD_NECK_NRM = typeof location !== 'undefined' && location.search.includes('necknrm0');
 const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.includes('oldneck');
@@ -149,6 +151,24 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     return Math.min(1, Math.max(0, (-(z - az) / d + 0.35) / 0.6));
   };
   const bandAt = (x: number, z: number) => (tuckBand === undefined ? 0.03 : opts.headBand !== undefined ? tuckBand : 0.03 + (tuckBand - 0.03) * rbBack(x, z));
+  // the level neck top (ICT): our neck's own radius round the neck axis, from neck (not head part) skin between 1 cm under
+  // the ring and the band's top, 32 bins. Head-part vertices kept in the band (our chin underside) and vertices snapped
+  // down to the top go no further out than it: snapped straight down, a chin underside's vertices stayed forward and
+  // stood out under the head's jaw as a flat slab (Gus Wilkie, Gordon Whitlock at 50 mm)
+  const LT = !!opts.headRing && opts.headBand !== undefined && !OLD_NECK_TOP && !NECK_TUCK_OFF;
+  const ltAx = shape.joints[JI.neck_01 * 3], ltAz = shape.joints[JI.neck_01 * 3 + 2], LTB = 32, ltR = new Float32Array(LTB);
+  const ltBin = (x: number, z: number) => Math.floor(((Math.atan2(x - ltAx, z - ltAz) + Math.PI) / (2 * Math.PI)) * LTB) % LTB;
+  let ltDone = false;
+  const ltInit = (ring: NonNullable<typeof opts.headRing>) => {
+    ltDone = true;
+    for (let k = 0; k < F.n; k++) {
+      if (F.part[k] !== PART.neck) continue;
+      const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2], r0 = ring(x, z);
+      if (y < r0 - 0.01 || y > r0 + opts.headBand!) continue;
+      const b = ltBin(x, z); ltR[b] = Math.max(ltR[b], Math.hypot(x - ltAx, z - ltAz));
+    }
+    for (let it = 0; it < LTB; it++) for (let b = 0; b < LTB; b++) if (!ltR[b]) ltR[b] = Math.max(ltR[(b + 1) % LTB], ltR[(b + LTB - 1) % LTB]);
+  };
   const skinVert = (s: number) => {
     let v = used[s];
     if (v >= 0) return v;
@@ -177,7 +197,19 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     }
     const isSkin = m.m1[0] === KIND.skin || m.m1[0] === KIND.hosiery;
     let px = P[k * 3], pz = P[k * 3 + 2];
-    const py = P[k * 3 + 1];
+    let py = P[k * 3 + 1];
+    // an ICT head: our neck's top is a level edge at the band (ring + headBand), its vertices above it snapped down, not
+    // a stepped line of whole triangles dropped. The steps' valleys sat under the head's edge dissolve, which then showed
+    // our neck's inside (board 148: the dark fringe; ?nrmview&nohead). ?oldnecktop
+    if (LT && isSkin && ring) {
+      if (!ltDone) ltInit(ring);
+      const top = ring(px, pz) + opts.headBand!;
+      if (py > top || (F.part[k] === PART.head && py > ring(px, pz) - 0.01)) {
+        const rMax = ltR[ltBin(px, pz)], dx = px - ltAx, dz = pz - ltAz, d = Math.hypot(dx, dz) || 1;
+        if (rMax > 0 && d > rMax) { px = ltAx + (dx / d) * rMax; pz = ltAz + (dz / d) * rMax; }
+        py = Math.min(py, top);
+      }
+    }
     // (the neck conform for a substituted head is already in `shape`)
     // an ICT head stitched over our neck (headBand without a ring radius): our neck runs up to headBand above the ring
     // with a triangle-stepped top edge, which poked through the head's thinner neck as a sawtooth collar in close-ups.
@@ -213,14 +245,19 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const above = (x: number, h: number) => { const k = model.splitSrc[x]; return ring ? P[k * 3 + 1] > ring(P[k * 3], P[k * 3 + 2]) + h : F.part[k] === PART.head || P[k * 3 + 1] > cutY; };
       // fully past the seam, or reaching beyond the conformed band (it would poke through the head)
       const keepCut = () => { if (!ring) return; const ks = [a, b, c].map((x) => model.splitSrc[x]); if (ks.every((k) => P[k * 3 + 1] < ring(P[k * 3], P[k * 3 + 2]) + 0.1)) for (const k of ks) neckCut.push(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]); };
-      if ([a, b, c].every((x) => above(x, 0.003)) || (ring && [a, b, c].some((x) => { const k = model.splitSrc[x]; return above(x, bandAt(P[k * 3], P[k * 3 + 2])); }))) { keepCut(); continue; }
+      const levelTop = ring && opts.headBand !== undefined && !OLD_NECK_TOP && !NECK_TUCK_OFF;
+      if ([a, b, c].every((x) => above(x, levelTop ? opts.headBand! : 0.003)) || (ring && !levelTop && [a, b, c].some((x) => { const k = model.splitSrc[x]; return above(x, bandAt(P[k * 3], P[k * 3 + 2])); }))) { keepCut(); continue; }
       // our own jaw underside and skull base lie almost flat just above the ring: a kept triangle reaching onto them
       // stuck out sideways under the stitched head as a flap (Delphine's sawtooth collar). Our head part never stays.
-      if (ring && tuckBand !== undefined && !NECK_TUCK_OFF && [a, b, c].some((x) => { const k = model.splitSrc[x]; return F.part[k] === PART.head && above(x, 0.003) && rbBack(P[k * 3], P[k * 3 + 2]) > 0.5; })) continue;
+      // (ICT, level top: rbBack is 1 all round there, so this cut our whole neck front low as steps; snapped instead)
+      if (ring && tuckBand !== undefined && !NECK_TUCK_OFF && !levelTop && [a, b, c].some((x) => { const k = model.splitSrc[x]; return F.part[k] === PART.head && above(x, 0.003) && rbBack(P[k * 3], P[k * 3 + 2]) > 0.5; })) continue;
       // under an ICT head none of our head part stays: where its seam ring rises under a short-necked head's chin our own
       // chin underside fell below the ring and stayed, coarse, under the head's jaw as light and dark shards (board 141:
       // Gordon Whitlock, Gus Wilkie). The head's edge drops onto our neck instead (rocketbox.ts NECK_DROP). ?oldsleeve keeps it
-      if (sleeve && [a, b, c].every((x) => F.part[model.splitSrc[x]] === PART.head)) continue;
+      // ...but only above the ring: culled below it they opened holes under the head's edge dissolve, which showed our
+      // neck's inside (back faces) as a dark fringe at 50 mm (board 148, ?nrmview). Below the ring they stay, shaded radial
+      // (the neck normals below). ?oldheadcull: all of them culled
+      if (sleeve && [a, b, c].every((x) => F.part[model.splitSrc[x]] === PART.head) && (OLD_HEAD_CULL || (!levelTop && [a, b, c].some((x) => above(x, 0))))) continue; // (level top: snapped down with the rest)
     }
     mb.tri(skinVert(a), skinVert(b), skinVert(c));
   }

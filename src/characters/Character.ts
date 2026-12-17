@@ -78,8 +78,10 @@ const SIT_RECLINE: [number, number][] = [[JI.spine_01, -0.2], [JI.spine_02, -0.2
 export const FOOT_IK_MAX_STEP = 0.45;
 
 const MH_HAIR_OUT = -(typeof location !== 'undefined' && location.search.includes('hairout=') ? +new URLSearchParams(location.search).get('hairout')! : 3) / 1000;
-/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm) */
-const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : 22) / 1000;
+/** our neck's reach above a baked (ICT) head's seam ring, tucked under its neck (m; ?ictband= mm). 10 mm with assemble's
+ *  level top (board 148: at 22 mm, now that the top is no longer cut low in steps, our neck stood out of the head's
+ *  narrower neck under the chin as a flat slab; ?oldnecktop restores 22 with the stepped cut) */
+const ICT_BAND = (typeof location !== 'undefined' && location.search.includes('ictband=') ? +new URLSearchParams(location.search).get('ictband')! : typeof location !== 'undefined' && location.search.includes('oldnecktop') ? 22 : 10) / 1000;
 export class Character {
   readonly object = new THREE.Group();
   readonly desc: CharacterDesc;
