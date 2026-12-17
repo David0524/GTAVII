@@ -15,7 +15,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
-import { goodsAtlas, GOODS_CAT, GOODS_ROWS } from './goodsAtlas';
+import { goodsAtlas, GOODS_CAT, GOODS_ROWS, HERO_CELLS } from './goodsAtlas';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -169,7 +169,8 @@ const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4,
  *   lit      0..1 (shop open and powered)        daylight 0..1
  */
 export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind: N; lit: N; daylight: N; /** glass reflection over the room (default 1; 0 if the caller layers its own) */ glass?: N;
-  /** py of the bottom of the glass (default 0): the display bed sits on it, the floor 0.55 m below */ sill?: N; /** py of the top of the glass (default 2.4): the ceiling clears it */ top?: N }): N {
+  /** py of the bottom of the glass (default 0): the display bed sits on it, the floor 0.55 m below */ sill?: N; /** py of the top of the glass (default 2.4): the ceiling clears it */ top?: N;
+  /** the sky radiance seen in the upper glass (vec3; the engine's env/sky probe); a daylight gradient if absent */ sky?: N }): N {
   return Fn(() => {
     const { px, py, view, halfW, seed, kind, lit, daylight } = o, glassAmt = o.glass ?? float(1);
     const k = floor(kind.add(0.5));
@@ -246,60 +247,68 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const tTop = bedY.sub(org.y).div(min(dir.y, float(-1e-4))), pT = org.add(dir.mul(tTop));
       const onTop = step(dir.y, -1e-4).mul(step(zF, pT.z)).mul(step(pT.z, zB)).mul(step(abs(pT.x), HW.sub(0.1))).mul(has);
       const tFr = zF.div(dir.z), pF = org.add(dir.mul(tFr)), onFront = step(pF.y, bedY).mul(step(Y0, pF.y)).mul(step(abs(pF.x), HW.sub(0.1))).mul(has);
-      const cloth = mix(vec3(0.24, 0.05, 0.06), mix(vec3(0.08, 0.12, 0.2), vec3(0.16, 0.14, 0.1), step(0.66, h1(seed.add(3.3)))), step(0.4, h1(seed.add(8.1))));
+      const cH = h1(seed.add(8.1)), cloth = select(cH.lessThan(0.25), vec3(0.24, 0.05, 0.06), select(cH.lessThan(0.5), vec3(0.08, 0.12, 0.2), select(cH.lessThan(0.75), vec3(0.1, 0.18, 0.1), vec3(0.3, 0.26, 0.2))));   // crimson, navy, green or oatmeal per bay
       const tPlat = select(onFront.greaterThan(0.5), tFr, tTop), platHit = onFront.add(onTop).clamp(0, 1).mul(step(tPlat, tHit));
       const platC = cloth.mul(select(onFront.greaterThan(0.5), float(0.75), sin(pT.x.mul(17).add(pT.z.mul(5))).mul(0.06).add(1.0))).mul(frontLit.mul(1.4));
       room = mix(room, platC, platHit);
       let tCur: N = select(platHit.greaterThan(0.5), tPlat, tHit);
-      // one row of goods: a vertical plane at depth zd, the atlas row scaled to hM metres tall and uW metres per tile,
-      // shifted per bay, with gaps where the bay's hash says a stretch is empty; drawn back to front
-      const row = (zd: number, hM: N, uW: N, uOff: N, gapK: number, xMin: N, xMax: N, yOff = 0) => {
-        const t = float(zd).div(dir.z), q = org.add(dir.mul(t)), b = bedY.add(yOff);
-        const vIn = q.y.sub(b).div(hM).clamp(0, 1), cy = cat.add(1).mul(RH).sub(PAD).sub(vIn.mul(RH - 2 * PAD));
-        const tg = texture(atlas, vec2(q.x.div(uW).add(uOff), float(1).sub(cy.div(AH))));
-        const seg = floor(q.x.div(0.7).add(uOff.mul(7))), gap = step(gapK, h1(seg.add(seed.mul(53.1)).add(zd * 7)));
-        const occ = smoothstep(0.35, 0.65, tg.a).mul(step(b, q.y)).mul(step(q.y, b.add(hM))).mul(step(xMin, q.x)).mul(step(q.x, xMax)).mul(gap).mul(has).mul(step(t, tCur));
-        room = mix(room, tg.rgb.mul(frontLit).mul(mix(0.8, 1.0, float(zd < 1 ? 1 : 0))), occ);
+      // v4 (oversight: "confetti; real windows use 8-20 larger pieces, a hero 3-5x the rest, product scale, negative space;
+      // neighbouring bays must differ"): goods at true scale (the atlas band is 1.2 m; bottles ~0.3 m, shoes ~0.3 m),
+      // most of each row left empty, one hero piece from the atlas's hero row, the whole layout mirrored per bay
+      const m = select(h1(seed.add(47)).greaterThan(0.5), float(1), float(-1));
+      const heroX = mix(-0.55, 0.55, h1(seed.add(13))).mul(HW.sub(0.7)), heroH = 1.4, heroW = heroH * ((1024 / HERO_CELLS) / (RH - 2 * PAD));
+      const row = (zd: number, uOff: N, keep: number, yOff: number, clearHero: boolean) => {
+        const t = float(zd).div(dir.z), q = org.add(dir.mul(t)), b = bedY.add(yOff), xm = q.x;   // labels read right way round: only the hero and the sign mirror
+        const vIn = q.y.sub(b).div(1.2).clamp(0, 1), cy = cat.add(1).mul(RH).sub(PAD).sub(vIn.mul(RH - 2 * PAD));
+        const tg = texture(atlas, vec2(xm.div(4.0).add(uOff), float(1).sub(cy.div(AH))));
+        const seg = floor(xm.div(0.42).add(uOff.mul(9.5))), kept = step(h1(seg.add(seed.mul(53.1)).add(zd * 7)), float(keep));
+        let occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(b, q.y)).mul(step(q.y, b.add(1.2))).mul(step(abs(q.x), HW.sub(0.2))).mul(kept).mul(has).mul(step(t, tCur));
+        if (clearHero) occ = occ.mul(step(heroW * 0.6, abs(xm.sub(heroX.mul(m)))));
+        room = mix(room, tg.rgb.mul(frontLit).mul(zd < 1 ? 1.0 : 0.85), occ);
         tCur = select(occ.greaterThan(0.5), t, tCur);
-        if (yOff > 0) {   // the glass shelf it stands on: a bright edge line, a dark bracket shadow under it
-          const sh = step(xMin, q.x).mul(step(q.x, xMax)).mul(has).mul(step(t, tCur));
-          room = mix(room, vec3(0.75, 0.78, 0.76).mul(frontLit.mul(1.6)), sh.mul(step(abs(q.y.sub(b).add(0.006)), 0.008)));
-          room = mix(room, room.mul(0.6), sh.mul(step(q.y, b.sub(0.014))).mul(step(b.sub(0.06), q.y)));
+        if (yOff > 0) {   // the riser it stands on: a cloth-covered step, its top edge catching the light
+          const rs = step(abs(q.x), HW.sub(0.2)).mul(has).mul(step(q.y, b)).mul(step(bedY, q.y)).mul(step(t, tCur));
+          room = mix(room, cloth.mul(frontLit.mul(1.15)).mul(select(step(b.sub(0.015), q.y).greaterThan(0.5), float(1.3), float(0.85))), rs);
+          tCur = select(rs.greaterThan(0.5), t, tCur);
         }
       };
-      const w0 = HW.sub(0.15).negate(), w1 = HW.sub(0.15);
-      // a tiered stand at the back: three glass shelves (0, 0.42, 0.84 m) of the shop's goods, the gaps differing per tier
-      for (const [ty, k2] of [[0, 0], [0.6, 1]] as [number, number][]) row(1.75, mix(0.55, 0.75, h1(seed.add(11 + k2))), mix(2.9, 3.8, h1(seed.add(12 + k2))), seed.mul(0.71).add(k2 * 0.29), 0.45 + k2 * 0.1, w0.mul(0.8), w1.mul(0.8), ty);   // v3.1 (exteriors: 'small and busy at street distance'): two shelves, bigger and sparser
-      const heroX = mix(-0.5, 0.5, h1(seed.add(13))).mul(HW.sub(0.6)), heroW = float(0.75);
-      row(1.25, float(1.6), float(2.3), seed.mul(0.53).add(0.37), 0.0, heroX.sub(heroW), heroX.add(heroW));   // the hero piece, larger, off-centre
-      row(1.0, mix(0.7, 0.95, h1(seed.add(14))), mix(3.6, 4.6, h1(seed.add(15))), seed.mul(0.37).add(0.21), 0.55, w0, w1);   // the middle row
-      row(0.55, mix(0.32, 0.5, h1(seed.add(16))), mix(2.6, 3.4, h1(seed.add(17))), seed.mul(0.91).add(0.63), 0.5, w0, w1);   // small things at the front
-      // price cards along the front edge (white, a red figure line) and one sign card leaning on the platform
-      const tC2 = float(0.36).div(dir.z), qc = org.add(dir.mul(tC2)), cell = floor(qc.x.div(0.32).add(seed.mul(5))), cx2 = fract(qc.x.div(0.32).add(seed.mul(5)));
-      const card = step(0.45, h1(cell.add(seed.mul(17)))).mul(step(0.42, cx2)).mul(step(cx2, 0.6)).mul(step(bedY, qc.y)).mul(step(qc.y, bedY.add(0.045))).mul(has).mul(step(tC2, tCur));
-      room = mix(room, mix(vec3(0.92, 0.9, 0.84), vec3(0.7, 0.1, 0.08), step(0.4, fract(qc.y.sub(bedY).div(0.045))).mul(step(fract(qc.y.sub(bedY).div(0.045)), 0.62))).mul(frontLit.mul(1.2)), card);
-      const sX = mix(-0.6, 0.6, h1(seed.add(19))).mul(HW.sub(0.5)), tS = float(0.42).div(dir.z), qs = org.add(dir.mul(tS));
-      const sv = qs.y.sub(bedY).div(0.24), su = qs.x.sub(sX).div(0.36).add(0.5);
+      row(1.6, seed.mul(0.71), 0.4, 0.3, false);   // the back riser, 0.3 m up
+      // the hero piece: its own cell of the atlas's hero row, 1.4 m tall, off-centre (mirrored per bay)
+      { const t = float(1.15).div(dir.z), q = org.add(dir.mul(t)), hu = q.x.sub(heroX.mul(m)).div(heroW).add(0.5);
+        const vIn = q.y.sub(bedY).div(heroH).clamp(0, 1), cy = float(RH - PAD).sub(vIn.mul(RH - 2 * PAD));
+        const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH))));
+        const occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(0, hu)).mul(step(hu, 1)).mul(step(bedY, q.y)).mul(step(q.y, bedY.add(heroH))).mul(has).mul(step(t, tCur));
+        room = mix(room, tg.rgb.mul(frontLit).mul(1.05), occ); tCur = select(occ.greaterThan(0.5), t, tCur); }
+      row(0.62, seed.mul(0.91).add(0.63), 0.34, 0, true);   // a few things at the front, clear of the hero
+      // price cards by the front goods (white, a red figure line) and one sign card leaning on the bed, mirrored with the layout
+      const tC2 = float(0.4).div(dir.z), qc = org.add(dir.mul(tC2)), xc = qc.x.mul(m), cell = floor(xc.div(0.55).add(seed.mul(5))), cx2 = fract(xc.div(0.55).add(seed.mul(5)));
+      const card = step(0.62, h1(cell.add(seed.mul(17)))).mul(step(0.42, cx2)).mul(step(cx2, 0.6)).mul(step(bedY, qc.y)).mul(step(qc.y, bedY.add(0.05))).mul(has).mul(step(tC2, tCur));
+      room = mix(room, mix(vec3(0.92, 0.9, 0.84), vec3(0.7, 0.1, 0.08), step(0.4, fract(qc.y.sub(bedY).div(0.05))).mul(step(fract(qc.y.sub(bedY).div(0.05)), 0.62))).mul(frontLit.mul(1.2)), card);
+      const sX = heroX.negate().mul(0.8).add(mix(-0.3, 0.3, h1(seed.add(19)))).mul(m), tS = float(0.45).div(dir.z), qs = org.add(dir.mul(tS));
+      const sv = qs.y.sub(bedY).div(0.2), su = qs.x.sub(sX).div(0.3).add(0.5);
       const sign = step(0, sv).mul(step(sv, 1)).mul(step(0, su)).mul(step(su, 1)).mul(has).mul(step(tS, tCur));
       const ink = step(0.55, sv).mul(step(sv, 0.75)).mul(step(0.1, su)).mul(step(su, 0.9)).add(step(0.3, sv).mul(step(sv, 0.42)).mul(step(0.2, su)).mul(step(su, 0.8)));
-      room = mix(room, mix(vec3(0.94, 0.9, 0.78), vec3(0.62, 0.08, 0.06), ink.clamp(0, 1)).mul(frontLit.mul(1.25)), sign);
+      const cardC = mix(vec3(0.94, 0.9, 0.78), vec3(0.95, 0.82, 0.3), step(0.5, h1(seed.add(23)))), inkC = mix(vec3(0.62, 0.08, 0.06), vec3(0.08, 0.1, 0.3), step(0.6, h1(seed.add(24))));
+      room = mix(room, mix(cardC, inkC, ink.clamp(0, 1)).mul(frontLit.mul(1.25)), sign);
     }
-    // ---- the glass: the street behind the viewer mirrored in it (a facade across the street with its window grid, sky
-    // above, pavement below), fresnel-weighted, strongest by day; kept below the facade's own brightness
-    // v3.1 (exteriors: "a uniform brown wall, like a print"): each bay mirrors its own stretch of the street (the facade
-    // shifted and toned per bay, brick / limestone / buff, its own window pitch and roofline with sky above it), the
-    // sunlit pavement and kerb at the bottom of the pane, the glass a touch softer
-    const tO = float(16).div(dir.z), fy = py.sub(Y0).add(dir.y.mul(tO)), fx = px.add(dir.x.mul(tO)).add(seed.mul(23.7));
+    // ---- the glass (v4, oversight: "a print"): what a shop window mirrors by day, by height of the reflected point across
+    // the street: bright sky in the upper glass (most of the reflectance), the opposite facades darker in the middle band,
+    // pavement and cars dark at the bottom (the room shows through there). Each pane is a hair out of plane (a tilt per
+    // pane, a slow ripple), so the image breaks between panes; each bay mirrors its own stretch of street.
+    const pane = floor(px.div(1.1)).add(seed.mul(31)), tilt = h1(pane).sub(0.5).mul(0.025), ripple = sin(py.mul(5.3).add(px.mul(0.9)).add(seed.mul(17))).mul(0.005);
+    const rdy = dir.y.add(tilt).add(ripple), rdx = dir.x.add(h1(pane.add(5)).sub(0.5).mul(0.04)).add(ripple);
+    const tO = float(30).div(dir.z), fy = py.sub(Y0).add(rdy.mul(tO)), fx = px.add(rdx.mul(tO)).add(seed.mul(23.7));
     const pitch = mix(2.4, 3.4, h1(seed.add(31))), fwx = fract(fx.div(pitch)), fwy = fract(fy.div(3.3));
     const facadeWin = smoothstep(0.62, 0.55, fwx).mul(smoothstep(0.3, 0.37, fwy)).mul(smoothstep(0.85, 0.78, fwy));
-    const tone = h1(seed.add(29)), facadeBase = mix(mix(vec3(0.4, 0.24, 0.18), vec3(0.5, 0.48, 0.44), step(0.4, tone)), vec3(0.52, 0.44, 0.32), step(0.75, tone));
-    const facadeC = mix(facadeBase, vec3(0.2, 0.21, 0.23), facadeWin.mul(h1(floor(fx.div(pitch)).add(floor(fy.div(3.3)).mul(13))).mul(0.6).add(0.4)));
-    const skyC = mix(vec3(0.5, 0.56, 0.64), vec3(0.62, 0.68, 0.76), smoothstep(10, 30, fy)), paveC = mix(vec3(0.42, 0.4, 0.36), vec3(0.3, 0.29, 0.27), smoothstep(0, 1.2, fy));
-    const roof = mix(7, 16, h1(floor(fx.div(11)).add(seed.mul(3.1))));
-    const refl = select(fy.lessThan(1.2), paveC, select(fy.lessThan(roof), facadeC, skyC)).mul(mix(0.06, 1.0, daylight));
-    // plate glass in front of a dim shop mirrors the bright street (exteriors: ~6% at 30 degrees read as no reflection): a
-    // daylight base of 0.26 falling to 0.06 at night, then the fresnel rise toward grazing
-    const fres = mix(float(0.06), float(0.2), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55));
-    return mix(room, refl, fres.clamp(0, 0.7).mul(glassAmt));
+    const tone = h1(seed.add(29)), facadeBase = mix(mix(vec3(0.4, 0.24, 0.18), vec3(0.5, 0.48, 0.44), step(0.4, tone)), vec3(0.52, 0.44, 0.32), step(0.75, tone)).mul(0.6);
+    const facadeC = mix(facadeBase, vec3(0.1, 0.11, 0.12), facadeWin.mul(0.7));
+    const skyC = (o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy))).mul(1.05);
+    const streetC = mix(vec3(0.06, 0.06, 0.06), vec3(0.14, 0.13, 0.12), smoothstep(0.2, 2.2, fy));   // kerb, cars, shadowed pavement
+    const roof = mix(5, 12, h1(floor(fx.div(14)).add(seed.mul(3.1))));   // the far side of the avenue (~30 m): sky in the upper glass
+    const refl = select(fy.lessThan(2.2), streetC, select(fy.lessThan(roof), facadeC, skyC)).mul(mix(0.08, 1.0, daylight));
+    const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
+    // reflection adds light; the room is dimmed only a little, so dark reflections let it through
+    return room.mul(float(1).sub(fres.mul(0.45))).add(refl.mul(fres));
+
   })();
 }
