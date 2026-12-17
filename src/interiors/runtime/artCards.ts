@@ -392,10 +392,59 @@ function goodsRowTexture(row: number, text: string, aspect: number): THREE.Textu
   const src = goodsAtlasCanvas() ?? undefined;
   const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
-  if (src) {
+  if (row === 11) { g.save(); const sxF = W / (H * aspect); g.scale(sxF, 1); drawFacings(g, H * aspect, H, hashStr(text)); g.restore(); }   // drawn at true aspect, squeezed if the canvas is capped
+  else if (src) {
     const bandH = GOODS_RH * (0.5 / 1.2), sw = Math.min(GOODS_W, GOODS_W * (0.5 * aspect) / 4.0), sx = (hashStr(text) % 1000) / 1000 * (GOODS_W - sw);
     const r = Math.max(1, Math.min(10, row)), sy = (r + 1) * GOODS_RH - 10 - bandH;
     g.drawImage(src, sx, sy, sw, bandH, 0, 0, W, H);
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
+
+/**
+ * Row 11, shelf facings (oversight, slice review: "bodega shelves read as tiny cubes"; the window row 2 is sparse by
+ * design): a grocery shelf packed edge to edge, the way a 1974 bodega stocked it. Cereal and soap boxes stand tall, cans
+ * sit two high, jars and bottles fill in, in runs of 2-6 of the same product with its label facing out. The goods take
+ * 70-95% of the card's height (the gap to the shelf above). Drawn per card from its text seed, so no two shelves match.
+ */
+function drawFacings(g: CanvasRenderingContext2D, W: number, H: number, seed: number) {
+  let h = seed || 1; const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; };
+  const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
+  const GROCERY = ['PEP-UP', 'COLA-COMA', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES'];   // grocery names from goodsAtlas.BRANDS (registered)
+  const COLS = ['#c8281e', '#e8c040', '#2a5a9a', '#3a8a4a', '#e07020', '#f4f0e0', '#7a1a4a', '#1e3e78', '#d8c060', '#8a1a1a'];
+  const side = (x: number, y: number, w: number, hh: number, col: string) => {
+    g.fillStyle = col; g.fillRect(x, y, w, hh);
+    const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, 'rgba(0,0,0,0.35)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.1)'); gr.addColorStop(0.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.4)');
+    g.fillStyle = gr; g.fillRect(x, y, w, hh);
+  };
+  const label = (x: number, y: number, w: number, hh: number, bg: string, fg: string, t: string) => {
+    g.fillStyle = bg; g.fillRect(x, y, w, hh); g.fillStyle = fg;
+    g.font = `bold ${Math.max(6, Math.round(hh * 0.42))}px "Arial Narrow", Helvetica, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.save(); g.translate(x + w / 2, y + hh / 2); const tw = g.measureText(t).width; if (tw > w * 0.9) g.scale(w * 0.9 / tw, 1); g.fillText(t, 0, 0); g.restore();
+  };
+  const base = H - 1;
+  for (let x = rnd() * 6; x < W - 4;) {
+    const kind = Math.floor(rnd() * 5), col = pick(COLS), brand = pick(GROCERY), run = 2 + Math.floor(rnd() * 5);
+    for (let n = 0; n < run && x < W - 4; n++) {
+      if (kind === 0 || kind === 1) {   // a tall box (cereal, soap powder, crackers)
+        const bw = H * (kind ? 0.34 : 0.46), bh = H * (kind ? 0.72 : 0.9);
+        side(x, base - bh, bw, bh, col); label(x + bw * 0.08, base - bh * 0.85, bw * 0.84, bh * 0.26, n % 2 ? '#ffffff' : '#f4ecd8', col, brand);
+        g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(x, base - bh, bw, 2); x += bw + 1;
+      } else if (kind === 2) {   // cans, two high
+        const cw = H * 0.22, ch = H * 0.36;
+        for (const y0 of [base - ch, base - 2 * ch - 1]) { side(x, y0, cw, ch, '#b8b8b0'); label(x + 1, y0 + ch * 0.18, cw - 2, ch * 0.64, col, '#f4f0e0', brand); g.fillStyle = '#8a8a84'; g.fillRect(x, y0, cw, 2); }
+        x += cw + 1;
+      } else if (kind === 3) {   // jars with lids
+        const jw = H * 0.26, jh = H * 0.46;
+        side(x, base - jh, jw, jh, pick(['#c86a2a', '#8a1a1a', '#d8c060', '#5a3a1a'])); g.fillStyle = '#c8c8c0'; g.fillRect(x + jw * 0.08, base - jh - H * 0.05, jw * 0.84, H * 0.05);
+        label(x + jw * 0.1, base - jh * 0.7, jw * 0.8, jh * 0.4, '#f4ecd8', '#1a1a1a', brand); x += jw + 2;
+      } else {   // bottles (ketchup, soda, bleach)
+        const bw = H * 0.2, bh = H * (0.6 + rnd() * 0.25), sh = bh * 0.62, nk = bw * 0.36, glass = pick(['#8a1a12', '#2a4a22', '#e8e8e0', '#5a3412']);
+        side(x, base - sh, bw, sh, glass); side(x + (bw - nk) / 2, base - bh, nk, bh - sh + 2, glass);
+        g.fillStyle = pick(['#c8a040', '#b01a12', '#f4f0e0']); g.fillRect(x + (bw - nk) / 2 - 1, base - bh - 2, nk + 2, H * 0.04);
+        label(x + bw * 0.06, base - sh * 0.8, bw * 0.88, sh * 0.4, '#f4ecd8', '#1a1a1a', brand); x += bw + 2;
+      }
+    }
+    if (rnd() < 0.12) x += H * (0.3 + rnd() * 0.6);   // a gap where stock sold through
+  }
 }

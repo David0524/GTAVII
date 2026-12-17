@@ -499,10 +499,24 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
     const bot = r.range(0.55, 0.9), m = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), cx = x + 0.0175, lean = ((x * 37.1) % 1 - 0.5) * 0.012;
     const [hx, hz] = toWorld(f, cx, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
     const hk = (a: number) => toWorld(f, cx, a); if (!k.low) { const [ax, az] = hk(-0.2), [bx2, bz2] = hk(0.2); k.tube([ax, 1.56, az], [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube([bx2, 1.56, bz2], [hx, 1.62, hz], 0.003, M.chrome, 3); }   // wire shoulders
-    pbox(k, f, cx - 0.016 + lean, 1.48, -0.22, cx + 0.016 + lean, 1.56, 0.22, m, { occlude: false }); pbox(k, f, cx - 0.014 + lean, 1.56, -0.12, cx + 0.014 + lean, 1.59, 0.12, m, { occlude: false });   // shoulders, stepped to a slope
-    pbox(k, f, cx - 0.018 + lean, bot + 0.05, -0.2, cx + 0.018 + lean, 1.48, 0.2, m, { occlude: false });                // the body (plain box: racks hold dozens)
-    pbox(k, f, cx - 0.014 + lean, bot, -0.19, cx + 0.014 + lean, bot + 0.06, 0.19, m, { occlude: false });                 // the hem
-    if (!k.low) for (const sz of [-1, 1]) pbox(k, f, cx - 0.012 + lean, Math.max(bot + 0.1, 0.95), sz * 0.25 - 0.035, cx + 0.012 + lean, 1.5, sz * 0.25 + 0.035, m, { occlude: false });   // sleeves at the sides
+    // v2 drape (oversight: "a curved hem, a slight sway on the rack, a fabric normal scan"): one lofted shell per garment
+    // instead of stacked boxes, so it's fewer vertices. The shell is a sloped shoulder, a body that flares a touch to the hem,
+    // and folds that deepen toward a curved hem (the sides drop lower than the middle). The garment swings from its hook
+    // by a hash of its slot (no rolls), and Pat.Fabric carries the scanned weave normal on High.
+    const sw = lean * 4 + Math.sin(x * 91.7) * 0.012, ph = (x * 13.37) % 6.283;
+    const S = k.low ? 6 : 12, prof: [number, number, number][] = [[bot, 0.205, 0.017], [bot + 0.14, 0.198, 0.022], [(bot + 1.48) / 2, 0.19, 0.026], [1.44, 0.2, 0.026], [1.53, 0.215, 0.022], [1.585, 0.125, 0.015]];
+    const rings = (k.low ? [prof[0], prof[2], prof[4], prof[5]] : prof).map(([y, W, T], i) => {
+      const fold = Math.max(0, (1.3 - y) / (1.3 - bot)), ring: [number, number, number][] = [];
+      for (let j = 0; j < S; j++) {
+        const a = (j / S) * Math.PI * 2, s2 = Math.sin(a), z = W * (1 + fold * 0.06) * s2;
+        const yy = i === 0 ? y - 0.012 * Math.abs(s2) + 0.008 * Math.sin(ph + s2 * 3) : y;   // the hem: sides a touch lower, a little uneven
+        const lx = cx + sw * (1.6 - yy) + T * Math.cos(a) * (1 + fold * 0.7 * Math.sin(s2 * 7.5 + ph));   // sway from the hook; folds deepen down the body
+        const [wx, wz] = toWorld(f, lx, z); ring.push([wx, yy, wz]);
+      }
+      return ring;
+    });
+    k.loft(rings, m, { capStart: true, capEnd: true, flip: true });
+    if (!k.low) for (const sz of [-1, 1]) { const sy0 = Math.max(bot + 0.1, 0.95), sl = sw * (1.6 - (sy0 + 1.5) / 2); pbox(k, f, cx - 0.01 + sl, sy0, sz * 0.215 - 0.03, cx + 0.01 + sl, 1.5, sz * 0.215 + 0.025, m, { occlude: false }); }   // sleeves at the sides, close to the body, swinging with it
   }
   k.collider({ c: [toWorld(f, len / 2, 0)[0], 0.85, toWorld(f, len / 2, 0)[1]], h: [len / 2, 0.85, 0.28], yaw: f.yaw, cover: true });
 }
