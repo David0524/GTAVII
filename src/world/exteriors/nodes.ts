@@ -311,6 +311,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
+  if (def.kind === 'nosing') {
+    // steel stair nosing: bright and polished in the middle where feet land, dull and dark toward the walls, a faint
+    // glow from the well's bulbs (the steps' edge lines must read at 23:00)
+    const nm = new THREE.MeshStandardNodeMaterial({ side });
+    const xw: N = abs(uv().x); // box uv = kit-local s on the top and front faces: across the stair, 0 mid-flight (wells are baked in world space)
+    const pol: N = smoothstep(0.85, 0.2, xw);
+    nm.colorNode = vc.mul(pol.mul(0.5).add(0.6)); nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.55), float(0.22), pol);
+    nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.03), float(0.22), ctx.lightsOn)).add(vc.mul(ctx.lampE));
+    return nm;
+  }
   if (def.kind === 'bag') {
     // polyethylene refuse bags: not black but very dark green/grey with a gloss; crinkle as roughness and tone folds
     // (cheap: value noise on the world position), a little dust low down
@@ -365,17 +375,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
     const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
     const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
-    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.38).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
+    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.5).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
     // per tread: its own tone (hash of the riser index from world height), dirt in the corners, gum spots
     const tIdx: N = floor(yW.div(0.19)), tTone: N = hash(tIdx.mul(17.3)).mul(0.25).add(0.82);
     const corner: N = smoothstep(0.5, 0.85, abs(along)).mul(0.55);
     const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
     const gum: N = step(0.94, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
     const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
-    const albW: N = mix(tile, tread, isTread);
-    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.75).sub(wear), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness wm.metalnessNode = float(0);
+    const riserF: N = mix(float(0.72), float(1), step(0.5, normalWorld.y)); // risers stand in their own shadow
+    const albW: N = mix(tile, tread.mul(riserF), isTread);
+    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.75).sub(wear), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness
+    wm.metalnessNode = float(0);
     const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
-    wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
+    // treads face the bulbs (overhead): they take more of the glow than the walls do
+    wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(1), float(1.7), isTread.mul(step(0.5, normalWorld.y)))).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
   }
   if (def.kind === 'neon' && maps) {

@@ -297,10 +297,13 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   k.col = [0.36, 0.35, 0.33]; k.grime = 0.6;
   for (let i = 0; i < N; i++) {
     const zf = z1 - i * T, yt = -R * (i + 1); // riser i drops from −R·i to −R·(i+1) at zf; its tread runs back to zf − T
-    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
-    const zb = i === N - 1 ? z0 : zf - T;
-    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
-    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.5, 0.49, 0.45]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.06, zf + 0.004, ['back', 'bottom']); k.col = [0.16, 0.15, 0.14]; k.box('paint', -hw + 0.12, hw - 0.12, yt + 0.004, yt + 0.006, zf - 0.055, zf - 0.02, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // worn-bright steel nosing with an abrasive strip on it
+    // step definition (board 6b): the riser darker than the tread and darkest at its foot (grime per corner: bl, br, tr,
+    // tl); on the tread, dirt banks up at the back against the next riser, the front by the nosing is scuffed cleaner
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1], [0.3, 0.3, 0.46, 0.46]); // riser faces up the stair (+z)
+    const zb = i === N - 1 ? z0 : zf - T, last = i === N - 1;
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0], last ? 0.6 : [0.72, 0.72, 0.4, 0.4]); // tread (the last one is the landing)
+    if (lod === 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.66, 0.64, 0.6]; k.box('nosing', -hw, hw, yt - 0.014, yt + 0.004, zf - 0.075, zf + 0.006, ['back', 'bottom', 'left', 'right']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // Low: the bright nosing alone
+    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.66, 0.64, 0.6]; k.box('nosing', -hw, hw, yt - 0.014, yt + 0.004, zf - 0.075, zf + 0.006, ['back', 'bottom']); k.col = [0.16, 0.15, 0.14]; k.box('paint', -hw + 0.12, hw - 0.12, yt + 0.004, yt + 0.006, zf - 0.055, zf - 0.02, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // worn-bright steel nosing with an abrasive strip on it
   }
   // side and end walls: cream tile, dirtier toward the bottom
   k.col = [0.93, 0.93, 0.9]; // white glazed tile
