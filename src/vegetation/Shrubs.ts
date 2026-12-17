@@ -9,7 +9,7 @@
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, vec2, fract, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
+import { texture, uv, vec2, fract, dot, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
@@ -70,7 +70,14 @@ export class Shrubs {
     const cardMat = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
     const tx = texture(leafTex, uv());
     const tint = attribute('shade', 'float');
-    cardMat.colorNode = tx.rgb.mul(vec3(0.62, 0.74, 0.5)).mul(mix(float(0.7), float(1.05), tint));
+    // per-leaf variation (oversight: cards read slightly glossy and uniform): a card-level hash plus leaf-scale noise in
+    // atlas space shifts value and hue (yellower / bluer leaves), and the scan's baked highlights are compressed
+    const jit = attribute('jit', 'float'), ln = mx_noise_float(vec3(uv().mul(14), jit.mul(31)));
+    const lum = dot(tx.rgb, vec3(0.2126, 0.7152, 0.0722));
+    const leaf = SHRUB_FLATCORE ? tx.rgb : tx.rgb.mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
+      .mul(mix(vec3(1.06, 1.04, 0.86), vec3(0.9, 0.97, 1.08), jit.add(ln.mul(0.5)).clamp(0, 1)))
+      .mul(float(0.86).add(jit.mul(0.18)).add(ln.mul(0.08)));
+    cardMat.colorNode = leaf.mul(vec3(0.62, 0.74, 0.5)).mul(mix(float(0.7), float(1.05), tint));
     cardMat.opacityNode = tx.a;
     cardMat.normalNode = normalViewGeometry;
     // a little sway in the outer cards (shared wind uniforms)
@@ -88,8 +95,8 @@ export class Shrubs {
     applyLampLight(coreMat as never);
 
     // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
-    const boxMat = cardMat.clone(); boxMat.colorNode = tx.rgb.mul(vec3(0.42, 0.55, 0.4)).mul(mix(float(0.65), float(1.0), tint));
-    const tallMat = cardMat.clone(); tallMat.colorNode = tx.rgb.mul(vec3(0.75, 0.86, 0.6)).mul(mix(float(0.7), float(1.05), tint));
+    const boxMat = cardMat.clone(); boxMat.colorNode = leaf.mul(vec3(0.42, 0.55, 0.4)).mul(mix(float(0.65), float(1.0), tint));
+    const tallMat = cardMat.clone(); tallMat.colorNode = leaf.mul(vec3(0.75, 0.86, 0.6)).mul(mix(float(0.7), float(1.05), tint));
     const mats = [cardMat, cardMat, boxMat, tallMat];
     // mulch under every clump: dark bed soil with leaf flecks, so the clumps sit in the ground (oversight)
     const mulchMat = new THREE.MeshLambertNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
@@ -112,7 +119,7 @@ export class Shrubs {
   private static template(seed: number, nCards: number, cardScale = 1) {
     const rnd = mul(seed * 7 + 3);
     const core = mergeVertices(new THREE.IcosahedronGeometry(0.5, 1).deleteAttribute('uv').scale(0.92, 0.85, 0.88).translate(0, 0.45, 0)); core.computeVertexNormals();
-    const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], idx: number[] = [];
+    const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], jits: number[] = [], idx: number[] = [];
     const hulls = LEAF_HULLS.elm[4];
     for (let i = 0; i < nCards; i++) {
       // Fibonacci points on the upper ~85% of an ellipsoid shell, jittered; flat bottom stays tucked into the core
@@ -126,12 +133,13 @@ export class Shrubs {
       tu = tu.multiplyScalar(Math.cos(roll)).add(bu.multiplyScalar(Math.sin(roll))).normalize();
       const tv = new THREE.Vector3().crossVectors(cn, tu);
       const size = (0.22 + rnd() * 0.09) * cardScale, tile = Math.floor(rnd() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
+      const cj = rnd();
       const hull = hulls[tile], base = pos.length / 3, sh = 0.4 + 0.6 * Math.max(0, out.y * 0.5 + 0.5);
       for (let k = 0; k < hull.length; k += 2) {
         const u = hull[k], vv = hull[k + 1];
         const p = c.clone().addScaledVector(tu, (u - 0.5) * size).addScaledVector(tv, (vv - 0.5) * size);
         const vn = cn.clone().multiplyScalar(0.35).add(p.clone().sub(new THREE.Vector3(0, 0.45, 0)).normalize().multiplyScalar(0.65)).normalize();
-        pos.push(p.x, p.y, p.z); nrm.push(vn.x, vn.y, vn.z); uvs.push(tu0 + u * 0.5, tv0 + vv * 0.5); shade.push(sh);
+        pos.push(p.x, p.y, p.z); nrm.push(vn.x, vn.y, vn.z); uvs.push(tu0 + u * 0.5, tv0 + vv * 0.5); shade.push(sh); jits.push(cj);
       }
       for (let k = 1; k + 1 < hull.length / 2; k++) idx.push(base, base + k, base + k + 1);
     }
@@ -140,6 +148,7 @@ export class Shrubs {
     cards.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     cards.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     cards.setAttribute('shade', new THREE.Float32BufferAttribute(shade, 1));
+    cards.setAttribute('jit', new THREE.Float32BufferAttribute(jits, 1));
     cards.setIndex(idx); cards.computeBoundingSphere();
     return { core, cards };
   }
