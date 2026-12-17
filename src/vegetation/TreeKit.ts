@@ -23,7 +23,15 @@ export const vegUniforms = {
   sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
   /** global foliage multiplier (grade hook; June 1974 summer green) */
   leafTint: uniform(new THREE.Color(1, 1, 1)),
+  /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
+  lod1Tone: uniform(new THREE.Vector3(0.8, 0.7, 1.4)),
+  impTone: uniform(new THREE.Vector3(1.3, 1.0, 4.5)),
 };
+
+if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
+  const v = new URLSearchParams(location.search).get(k)?.split(',').map(Number);
+  if (v?.length === 3 && v.every(Number.isFinite)) (u.value as THREE.Vector3).set(v[0], v[1], v[2]);
+}
 
 export type LodName = 'lod0' | 'lod1';
 export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
@@ -222,7 +230,11 @@ export class TreeKit {
     // LOD1 leaves no longer cast shadows (light-facing proxies do), so they lose the crown's self-shadowing and read
     // lighter than LOD0 at the switch: a darker twin stands in for it
     const leafFar = leaf.clone() as THREE.MeshLambertNodeMaterial;
-    leafFar.colorNode = albedo.mul(0.8);
+    // per-channel tone match to LOD0, measured (tools/vegetation/deltae.py, lab plane, same framing): colour and the
+    // translucency term both, since LOD1's larger cards show more lit, more saturated outer faces
+    const LOD1_TONE = U.lod1Tone;
+    leafFar.colorNode = albedo.mul(LOD1_TONE);
+    leafFar.emissiveNode = (leaf.emissiveNode as ReturnType<typeof vec3>).mul(LOD1_TONE);
     return { bark, leaf, leafFar };
   }
 

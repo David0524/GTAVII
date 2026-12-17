@@ -176,9 +176,9 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
-      // park furniture from exteriors' kit: OFF by default until oversight accepts the furniture board (?vegdress=1 turns
-      // it on; then dressesPark is true and engine's Parks skips its own benches, lamps and rails)
-      if (new URLSearchParams(location.search).get('vegdress') === '1') {
+      // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
+      // dressesPark is true and engine's Parks skips its own benches, lamps and rails
+      if (!new URLSearchParams(location.search).has('novegdress')) {
         const dress = new ParkDressing(this.quality.name);
         await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined).then(() => {
           if (dress.dressed) { this.dressing = dress; this.root.add(dress.root); }
