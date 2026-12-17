@@ -246,16 +246,18 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     await p.keyboard.down('w');
     try {
       while (Date.now() < until && Date.now() < deadline && (await gameT()) - gStart < budgetS) {
         await sleep(250);
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
         if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) };
+        // the route is flat [x0, z0, x1, z1, ...] (MapModel.route.pts); dr10 read it as pairs, never followed a street and drove
+        // a straight line into a building 454 m short. Aim at the first route point 12 m past the nearest one.
         const pts = await route().catch(() => null); let aim = target;
-        if (Array.isArray(pts) && pts.length > 1) { const nxt = pts.find((q) => Math.hypot(q[0] - x, q[1] - z) > 12); if (nxt) aim = nxt; }
-        const vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / 0.25; prev = [x, z];
+        if (Array.isArray(pts) && pts.length >= 4) { let bi = 0, bdd = Infinity; for (let i = 0; i < pts.length; i += 2) { const dd = Math.hypot(pts[i] - x, pts[i + 1] - z); if (dd < bdd) { bdd = dd; bi = i; } } for (let i = bi; i < pts.length; i += 2) { if (Math.hypot(pts[i] - x, pts[i + 1] - z) > 12) { aim = [pts[i], pts[i + 1]]; break; } } }
+        const gNow = await gameT(), vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / Math.max(0.02, gNow - prevG); prev = [x, z]; prevG = gNow;
         if (sp < 0.4) { if (++stuck >= 8) { stuck = 0; await p.keyboard.up('w'); await p.keyboard.down('s'); await p.keyboard.down(flip > 0 ? 'a' : 'd'); await sleep(1400); await p.keyboard.up('s'); await p.keyboard.up('a'); await p.keyboard.up('d'); await p.keyboard.down('w'); } continue; }
         stuck = 0;
         const err = wrap(Math.atan2(aim[0] - x, aim[1] - z) - Math.atan2(vx, vz));
@@ -263,6 +265,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
         await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
         if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
+        // a player lifts off for a corner (sp is m per game second)
+        if (Math.abs(err) > 0.5 && sp > 9) await p.keyboard.up('w'); else await p.keyboard.down('w');
         lastErr = err;
         if (Date.now() - tLog > 5000) { tLog = Date.now(); trace.push({ x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), err: +err.toFixed(2), flip, key: lastKey, routed: aim !== target }); }
       }
