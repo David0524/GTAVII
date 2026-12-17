@@ -109,6 +109,9 @@ await withServer(async (base) => {
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frac = args.includes('--frac') ? Number(args[args.indexOf('--frac') + 1]) : 0.55;
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + Math.max(0.05, info.durs[i] * frac)]);
+  // --prime: film the first frame once more before the real ones and throw it away (the first frame after the load can
+  // miss a below-grade interior: m09's first frame showed the street from underneath, the second the concourse)
+  if (args.includes('--prime') && frames.length) frames.unshift([`prime_${frames[0][0]}`, frames[0][1]]);
   if (args.includes('--nohide')) await page.evaluate(() => { const h = (window as any).__T74.ui.cinema.host, o = h.cutsceneSet?.bind(h); if (o) { h.cutsceneSet = () => o(null); o(null); } });
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
@@ -116,10 +119,10 @@ await withServer(async (base) => {
   for (const [name, t0] of frames) {
     // answering a choice hold rebuilds the timeline (its branch shot goes in), so each shot's time is looked up now, not
     // from the list made before the pick (an "s6" frame landed inside s5a)
-    const sid = /^\d+_(.+)$/.exec(name)?.[1];
+    const sid = /^(?:prime_)?\d+_(.+)$/.exec(name)?.[1];
     const fresh = sid ? await page.evaluate((id) => { const c = (window as any).__T74.ui.cinema; const i = c.tl.shots.findIndex((s: any) => s.id === id); return i < 0 ? null : [c.tl.shotStart[i], c.tl.shots[i].durationSec] as [number, number]; }, sid) : null;
     const t = fresh ? fresh[0] + Math.max(0.05, fresh[1] * frac) : t0;
-    if (holds.has(name.replace(/^\d+_/, ''))) {
+    if (holds.has(name.replace(/^(?:prime_)?\d+_/, ''))) {
       // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
       const st = fresh ? fresh[0] : info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
