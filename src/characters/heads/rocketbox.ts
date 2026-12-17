@@ -752,7 +752,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // ?ictdbg=eye: the ICT eye texels in magenta (are the eyeballs drawn, and where)
   if (typeof location !== 'undefined' && location.search.includes('ictdbg=eye') && packed) m.colorNode = mix(m.colorNode as any, vec3(1, 0, 1), smoothstep(0.12, 0.08, to.r));
   // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to
-  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 0), attribute('hedge', 'float')) as any;
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 1), attribute('hedge', 'float')) as any; // (magenta, not red: a red shirt read as the head in the stitch gate)
   // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
   if (typeof location !== 'undefined' && location.search.includes('nrmview')) { (m as any).outputNode = vec4(normalView.mul(0.5).add(0.5), 1); }
   if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }

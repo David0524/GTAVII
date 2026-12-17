@@ -599,5 +599,6 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   m.specularIntensityNode = float(0.3);
   sharedHair = m;
   void max; void min; void cos; void pow; void normalize; void length;
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = vec4(0, 1, 1, 1); // (the stitch gate: hair cyan, it hangs over necks)
   return m;
 }

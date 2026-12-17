@@ -16,7 +16,7 @@ import { SLICE_MS, runToEnd } from '../slice';
 import { fastTangentsSteps } from '../render/tangents';
 import * as THREE from 'three/webgpu';
 import { readContainer, formatReady } from '../format';
-import { faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
+import { vec4, faceDirection, attribute, texture, positionGeometry, normalGeometry, normalView, normalMap, positionView, dFdx, dFdy, cross, dot, sign, length, fwidth, cos, atan, fract, floor, step, mix, max, mx_noise_float, smoothstep, sin, pow, abs, vec3, float, normalize, uv as uvNode } from 'three/tsl';
 import { fabricMaps } from '../render/materials';
 import { JOINTS } from '../rig';
 import { loadTexture, type QualityName } from '../../render/Textures';
@@ -84,6 +84,7 @@ export function garmentMaterial(g: GarmentAsset) {
     const mh = g.meta.kind === 'mh';
     const mm = new THREE.MeshPhysicalNodeMaterial({ map: g.maps.c, normalMap: g.maps.n, roughnessMap: g.maps.r, roughness: g.maps.r ? 1 : 0.85, metalness: 0, side: mh ? THREE.DoubleSide : THREE.FrontSide });
     if (!mh) mm.normalScale.set(1, -1); // 3ds Max (DirectX-style) green channel
+    if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (mm as any).outputNode = vec4(0, 1, 1, 1); // (the stitch gate: garments cyan)
     if (mh && g.fab) {
       // detail layers over the garment's own maps:
       //  - fabric micro-relief (CC0 Poly Haven scans, triplanar in rest pose, 0.27 m tiles) by fabric:

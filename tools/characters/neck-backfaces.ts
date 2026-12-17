@@ -62,11 +62,11 @@ const lab = (r: number, g: number, b: number) => {
 };
 for (let i = 0; i < ids.length; i++) {
   const { px, bpp, w, h } = decodePNG(fs.readFileSync(outs[i]));
-  // only yellow within R px of the head's own pixels (?neckdbg paints it red fading to blue: green low): skin under a
+  // only yellow within R px of the head's own pixels (?neckdbg paints it magenta fading to blue): skin under a
   // garment that shows its back face at a collar edge or a shoulder is a garment-fit issue, not the stitch
   const R = Math.round(20 * W / 900), N = w * h, head = new Uint8Array(N), near = new Uint8Array(N), tmpm = new Uint8Array(N);
   const yellow = (k: number) => { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; return r > 170 && g > 165 && Math.abs(r - g) < 14 && b < g * 0.6; }; // (tone mapped: pure yellow lands near (230, 226, 106))
-  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = g < 30 && (r - g > 120 || b - g > 120) ? 1 : 0; /* (saturated: a red shirt in shadow is not the head) */ }
+  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = g < 40 && b - g > 110 && (r - g > 110 || r < 60) ? 1 : 0; /* (saturated: a red shirt in shadow is not the head) */ }
   // dilate (separable box max)
   for (let y = 0; y < h; y++) { let c = 0; for (let x = -R; x < w; x++) { if (x + R < w && head[y * w + x + R]) c++; if (x - R - 1 >= 0 && head[y * w + x - R - 1]) c--; if (x >= 0) tmpm[y * w + x] = c > 0 ? 1 : 0; } }
   for (let x = 0; x < w; x++) { let c = 0; for (let y = -R; y < h; y++) { if (y + R < h && tmpm[(y + R) * w + x]) c++; if (y - R - 1 >= 0 && tmpm[(y - R - 1) * w + x]) c--; if (y >= 0) near[y * w + x] = c > 0 ? 1 : 0; } }
@@ -86,7 +86,7 @@ for (let i = 0; i < ids.length; i++) {
       const mean = (y0: number, y1: number) => { const a = [0, 0, 0]; for (let y = y0; y <= y1; y++) { const L = lab(q[(y * w + x) * qb], q[(y * w + x) * qb + 1], q[(y * w + x) * qb + 2]); a[0] += L[0]; a[1] += L[1]; a[2] += L[2]; } const nn = y1 - y0 + 1; return a.map((v) => v / nn); };
       // below the seam: our skin only (?neckdbg paints garments cyan, the head red-blue, back faces yellow)
       let skinBelow = true;
-      for (let y = yb + 1; y <= yb + o + span && skinBelow; y++) { const k = y * w + x, r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; if (head[k] || yellow(k) || (r < 60 && g > 170 && b > 170)) skinBelow = false; }
+      for (let y = yb + 1; y <= yb + o + span && skinBelow; y++) { const k = y * w + x, r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; if (head[k] || yellow(k) || (g > 185 && b > 185 && r < g - 35)) skinBelow = false; }
       if (!skinBelow) continue;
       // the head's own shading runs on a gradient toward the seam (the jaw turning away): a smooth skin would carry it on,
       // so the head side is extrapolated linearly from 2-8 px above to 3 px below the seam and compared there with our
@@ -101,10 +101,12 @@ for (let i = 0; i < ids.length; i++) {
     // noise is not)
     const dE = Math.hypot(med(dLs), med(dEs), med(dBs));
     tone[ids[i]] = { dE: +dE.toFixed(2), dL: +med(dLs).toFixed(2), cols: dEs.length };
-    if (dE >= 4) toneFails++;
+    // (under 40 columns of our skin at the seam (a collar covers it) the step is not measured: n/a, never a pass by default)
+    if (dEs.length < 40) tone[ids[i]].dE = NaN;
+    else if (dE >= 4) toneFails++;
   }
   res[ids[i]] = n; if (n > 0) fails++;
-  console.log(`${n > 0 || tone[ids[i]].dE >= 4 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame)  tone step dE ${tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
+  console.log(`${n > 0 || tone[ids[i]].dE >= 4 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame)  tone step dE ${Number.isNaN(tone[ids[i]].dE) ? 'n/a' : tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
 }
 console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${toneFails} with a tone step dE >= 4 across the seam`);
 fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails, tone, toneFails }, null, 1));
