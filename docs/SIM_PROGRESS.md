@@ -2097,3 +2097,17 @@ Oversight's rule:
 - Seeds 1974, 7 and 23 PASS (hand-off 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
 
 **vs GTA V / VI / RDR2:** GTA V's foot cops run straight at you across traffic and get clipped by cars; RDR2's lawmen cut across streets mid-block when chasing and stop for wagons. Ours cross with the target but never step inside a car's stopping distance, so a chase across 23rd Street looks bold without anyone throwing themselves under a cab. Escorts waiting for the Walk sign in heavy traffic is a 1974 touch neither game has.
+
+## Delivery stops from the kerb, with the open rear (and evening drops)
+
+Oversight's ask: reshoot the delivery board from a kerb angle now that engine draws the open rear (vehicles 3e1d09a0a, engine 6ffedc55), at 15:00 and 20:50 on High and Low, hazards on and the driver larger in frame.
+
+- **Evening drops.** Delivery trucks used to stop at 18:30–19:00 (the delivery driver's schedule) and no stop started after 19:00, so there was nothing to shoot at 20:50. The driver now has a third window, 19:00–21:30, on Madison Square, and stops start at 0.04 per eligible truck-second (the late-afternoon rate). These are beer, linen and produce drops to the bars and restaurants on 23rd. In a headless run at 20:50 near the Flatiron there are now 3–7 trucks within 300 m and 4 stops with a driver in 6 minutes. Before: 0 trucks.
+- **Board** (`docs/shots/delivery_kerb_*.jpg`). The camera stands at eye height on the sidewalk, 5–7 m behind the tailgate on the kerb side. The script picks the first spot whose sightline to the open rear clears every parked car and stopped vehicle, and shoots once the driver is within 3.5 m of the rear doors.
+  - `high_1500`: The Daily Ticker box truck, cartons visible, the driver at the tailgate. `high_1500_hazard` is the frame with the amber lamp lit.
+  - `low_1500`: a Kaplowitz Hangers box truck, the driver walking back from the door.
+  - `low_2038`: a Komodo Color box truck at dusk, the amber hazard lit, the driver at the tailgate. At 20:50 on Low no stop came up near the camera in 25 sim minutes (Low runs about half the traffic and only 3 stops at once), so this run starts at 20:35 and the frame lands at about 20:38.
+  - `high_2050_REAR_DRAWN_CLOSED`: the sim truck (id 1695, `rearOpen` true, double-parked, lights Head|Hazard) is drawn with its doors shut, and a queued car partly blocks the view. Reported to engine. The same model and livery draws open on Low, and at High at 15:00. A guess: the High-tier promotion of near cars with their headlights on draws a LOD0 car that the rear-door quad doesn't follow.
+- Seeds 1974, 7 and 23 PASS. The det hash (seed 7, 17:00) is now ff4749f7: the extra schedule window changes the archetype draw.
+
+**vs GTA V / VI / RDR2:** GTA V's delivery vans double-park with their doors shut and nobody unloading; its "box truck with a guy and a hand truck" is a scenario prop placed at fixed spots. RDR2's freight wagons do unload at stores, by day only. Ours stop on any commercial block near the player from early morning to 21:30, hazards blinking, rear open, the driver going between tailgate and shop door. Still missing: the hand truck (the driver carries a carton until characters' prop and clips land), and the 20:50 High frame, which waits on the render fix.

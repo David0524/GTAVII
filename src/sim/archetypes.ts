@@ -80,7 +80,7 @@ export const BUILTIN_ARCHETYPES: ArchetypeDef[] = [
   // Drivers (vehicle archetypes)
   { id: 'npc.driver_private', behaviour: 'driver', vehicle: 'car', density: { day: 1, night: 0.6 }, barks: 'barks.driver', params: { patience: 6, aggression: 0.4 } },
   { id: 'npc.cab_driver', behaviour: 'driver', vehicle: 'cab', props: ['cab'], density: { day: 0.8, night: 1 }, barks: 'barks.cabbie', params: { patience: 3, aggression: 0.8 } },
-  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }, { from: '06:00', to: '18:30', area: 'Madison Square', activity: 'deliver' }], // (the toy and wholesale blocks round the Flatiron and 200 Fifth: trucks all day)
+  { id: 'npc.delivery_driver', behaviour: 'driver', vehicle: 'truck', props: ['truck'], schedule: [{ from: '05:00', to: '19:00', area: 'Garment District', activity: 'deliver' }, { from: '06:00', to: '18:30', area: 'Madison Square', activity: 'deliver' }, { from: '19:00', to: '21:30', area: 'Madison Square', activity: 'deliver' }], // (evening: beer and linen drops to the bars and restaurants on 23rd; the toy and wholesale blocks round the Flatiron and 200 Fifth: trucks all day)
     density: { day: 0.45, night: 0.08 }, barks: 'barks.trucker', params: { patience: 5, aggression: 0.5 } },
   { id: 'npc.bus_driver', behaviour: 'driver', vehicle: 'bus', props: ['bus'], density: { day: 0.35, night: 0.12 }, barks: 'barks.bus', params: { patience: 8, aggression: 0.2 } },
 ];

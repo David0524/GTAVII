@@ -58,6 +58,8 @@ export function deliveryRate(minute: number): number {
   if (minute >= 7 * 60 && minute < 11 * 60) return 0.16;
   if (minute >= 11 * 60 && minute < 15 * 60) return 0.11;
   if ((minute >= 5 * 60 && minute < 7 * 60) || (minute >= 15 * 60 && minute < 19 * 60)) return 0.04;
+  // evening drops to bars and restaurants (beer, linen, the late produce run) until 21:30
+  if (minute >= 19 * 60 && minute < 21 * 60 + 30) return 0.04;
   return 0;
 }
 export function deliveryCap(S: SimCore): number { return S.maxVehicles <= 110 ? 3 : 8; }

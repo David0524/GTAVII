@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-16T23:11:27.706Z",
+  "generated": "2026-12-17T01:14:31.349Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.866,
-      "p95": 1.151,
-      "max": 55.521
+      "avg": 0.985,
+      "p95": 1.276,
+      "max": 54.982
     },
     "failures": {
       "vehOffRoad": 0,
@@ -240,9 +240,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.248,
-      "p95": 0.387,
-      "max": 18.682
+      "avg": 0.24,
+      "p95": 0.436,
+      "max": 18.866
     },
     "failures": {
       "vehOffRoad": 0,
