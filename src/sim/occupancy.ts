@@ -44,14 +44,18 @@ export interface OccupantView {
 export type OccTier = 'low' | 'medium' | 'high';
 export const OCC_BUDGET: Record<OccTier, number> = { low: 10, medium: 20, high: 40 };
 
+/** what a traveller holds (characters' carry ids; a suitcase id is asked of characters: the briefcase stands in) */
+const TRAVELER_BAGS = ['briefcase', 'newspaper', 'briefcase', ''];
 const ID_BASE = 0x40000000; // (street peds count up from 1: no clash)
 /** roles with no staff_/public_/resident_ prefix that are still generic people (older interiors roles) */
 const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', 'soda_jerk', 'resident', 'clerk', 'bartender', 'waiter', 'cook', 'patron', 'diner',
   // the Madison Square slice (interiors' madison.ts): the Toy Center lobby's guard and its passing buyers / commuters,
   // the cigar store's browsers at the magazine rack
-  'guard', 'commuter', 'browser', 'buyer', 'visitor']);
+  'guard', 'commuter', 'browser', 'buyer', 'visitor',
+  // Penn concourse (interiors' M09 slots): travellers on the benches and in the LIRR line, the ticket clerks serving it
+  'traveler', 'ticket_clerk']);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -127,6 +131,8 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'customer': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.2;
     case 'browser': return h >= 11.5 && h < 14 || h >= 16.5 && h < 19 ? 0.75 : 0.55;
     case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
+    // Penn's waiting room by the hour: rush hours busy, late night a few seated and sleeping (22:40 in M09), never empty
+    case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }
@@ -134,6 +140,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
 /** Adult archetype for a role: uniformed police roles wear the beat cop's uniform; everyone else gets an
  *  occupant archetype the crowd renderer can give its own templates ('npc.occupant.<role>'), general clothes until it does. */
 export function archetypeFor(role: string): string {
+  if (role === 'traveler') return 'npc.commuter'; // (interiors: the commuter with luggage)
   if (/^staff_(desk_sergeant|officer_desk|holding_guard|property_clerk)$/.test(role)) return 'npc.beat_cop';
   return `npc.occupant.${role}`;
 }
@@ -187,7 +194,7 @@ export class InteriorOccupancy {
       this.pick(H, cam);
       for (const p of H.people.values()) if (p.shown) {
         const s = p.slot;
-        this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: '',
+        this.views.push({ id: p.id, archetype: archetypeFor(s.role), variant: p.variant, x: p.x, y: p.y, z: p.z, yaw: p.yaw, speed: p.speed, state: p.state, carry: s.role === 'traveler' ? TRAVELER_BAGS[strHash(s.id) % TRAVELER_BAGS.length] : '',
           interior: H.id, slot: s.id, role: s.role, pose: s.pose ?? 'stand', tag: s.tag ?? '', booth: !!s.booth, order: p.order, seat: s.seat });
       }
     }
