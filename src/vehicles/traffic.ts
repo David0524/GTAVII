@@ -11,7 +11,7 @@ import { createStaticCar } from './staticCar';
 import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
-import { texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float, positionViewDirection, pow } from 'three/tsl';
+import { texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, uv, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, type Footprint, type LightCandidate } from './lighting';
 
 /**
@@ -276,7 +276,7 @@ export class TrafficRenderer {
       const door = spec ? rearDoorQuad(spec) : null;
       const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
         const parts = spec
-          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
+          ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
         const im = (geo0: THREE.BufferGeometry, mat: THREE.Material, colored: boolean, fadeable = true) => {
           const geo = geo0.clone(); // each mesh owns its geometry: the fade attribute is per mesh
@@ -826,10 +826,18 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   // (oversight round 2: still read as black holes) a sky gradient down each pane: bright sky at the top of the glass,
   // the darker street and building band reflected low, brighter again toward grazing
   const skyK: any = clamp((pow(float(1).sub(nv), float(2)) as any).mul(0.55).add(smoothstep(float(0.95), float(1.5), positionLocal.y as any).mul(0.45)).add(smoothstep(float(1.6), float(2.4), positionLocal.y as any).mul(0.25)).add(smoothstep(float(0.2), float(0.9), normalLocal.y as any).mul(0.3)).add(0.12), 0, 1);
-  const glassCol: any = mix(vec3(0.06, 0.065, 0.07), vec3(0.5, 0.55, 0.62), skyK);
+  // glass as LOD0 reads it (oversight round 3, side by side at 25-35 m): the dark cabin through it, plus the reflection
+  // weighted by Fresnel (about 0.1 face-on, rising toward grazing); the reflected ray's horizon is a sharp line, the
+  // street and buildings below it dark, the sky above it brighter toward the zenith
+  const ry: any = (reflectVector as any).y;
+  const above: any = smoothstep(float(-0.015), float(0.03), ry);
+  const street: any = mix(vec3(0.03, 0.033, 0.036), vec3(0.07, 0.066, 0.062), smoothstep(float(-0.5), float(-0.03), ry));
+  const sky: any = mix(vec3(0.42, 0.47, 0.54), vec3(0.62, 0.67, 0.74), smoothstep(float(0.05), float(0.6), ry));
+  const fres: any = float(0.1).add((pow(float(1).sub(nv), float(3)) as any).mul(0.75));
+  const glassCol: any = mix(vec3(0.018, 0.02, 0.022), mix(street, sky, above), fres.mul(mix(float(0.85), float(1.1), skyK)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
-  const body: any = mix(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), glassCol, glass);
+  const body: any = mix(roadGrime(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), plain), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.aoNode = lod1AO();
@@ -875,10 +883,22 @@ function wearTint(m: THREE.MeshStandardNodeMaterial) {
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = attribute('part', 'float');
-  m.colorNode = mix((attribute('instPaint', 'vec3') as any).mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), attribute('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
+  m.colorNode = mix(roadGrime((attribute('instPaint', 'vec3') as any).mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), float(0.6).add(w.x.mul(0.4))), attribute('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
   m.aoNode = lod1AO();
+}
+
+/**
+ * Road grime up the lower doors (oversight round 3): a dusty grey-brown film that thickens toward the sills and the
+ * wheel arches' spray line, on upright and lower faces, broken by a soft noise so it reads as film, not a band.
+ */
+function roadGrime(col: any, k: any): any {
+  const p: any = positionLocal, n: any = normalLocal;
+  const up: any = smoothstep(float(0.85), float(0.12), p.y);
+  const brk: any = (mx_noise_float(vec3(p.z.mul(2.3), p.y.mul(5.0), p.x.sign().mul(1.7))) as any).mul(0.25).add(0.85);
+  const side: any = smoothstep(float(0.2), float(0.7), (n.x as any).abs().add(n.z.abs().mul(0.6)));
+  return mix(col, vec3(0.3, 0.27, 0.23), clamp(up.mul(brk).mul(side).mul(0.55).mul(k), 0, 0.6));
 }
 
 /**
@@ -890,5 +910,5 @@ function lod1AO(): any {
   const p: any = positionLocal, n: any = normalLocal;
   const band: any = smoothstep(float(0.1), float(0.75), p.y);
   const down: any = smoothstep(float(-0.7), float(-0.15), n.y);
-  return mix(float(0.28), float(1), band).mul(mix(float(0.4), float(1), down));
+  return mix(float(0.16), float(1), band).mul(mix(float(0.3), float(1), down));
 }
