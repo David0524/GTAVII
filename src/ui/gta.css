@@ -1043,3 +1043,17 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
 /* the context prompt is there the frame gameplay offers the verb (oversight P1, gameplay fh23): it faded in over .15 s,
    which on a slow frame read as "offered, nothing on screen" at the moment it mattered. In at once, out with the fade. */
 .u-hud .u-ctx.on { transition: none; }
+
+/* the period card runs on the compositor (P0 live 3a883d02, "frozen on the 8:15 P.M. card"): its fade-in waits .7 s (a
+   quick load never shows it) as a CSS animation, and under the solid rule a faint creep eases forward on its own for
+   90 s, so with the main thread busy the card still breathes. The solid bar (castReady progress) stops at 96 % until the
+   cast is ready (veilCard.ts). Transform and opacity only. */
+.t74-veil .vl-card { transition: none; }
+.t74-veil.card .vl-card { animation: vl-in .6s ease-out .7s both; }
+@keyframes vl-in { from { opacity: 0; } to { opacity: 1; } }
+.t74-veil .vl-rule { position: relative; }
+.t74-veil .vl-rule b { position: absolute; inset: 0; background: rgba(233,226,208,.32); transform: scaleX(.04); transform-origin: left; will-change: transform; }
+.t74-veil.card .vl-rule b { animation: vl-creep 90s cubic-bezier(.12, .62, .25, 1) .7s both; }
+@keyframes vl-creep { from { transform: scaleX(.04); } to { transform: scaleX(.92); } }
+.t74-veil .vl-rule i { position: relative; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .t74-veil.card .vl-rule b { animation: none; } }
