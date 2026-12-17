@@ -336,7 +336,14 @@ async function main() {
     });
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
-    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400, { parked: true }); // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1)
+    // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1). Not on WebGL without KHR_parallel_shader_compile
+    // (9.4 HOLD, PERF b8db09f0): there the promotion's work stretched every blocking link of the New Game route, 2.6 s
+    // of LINK_STATUS reads in all (max 57 ms) without it against 109 s (max 17 s) with it, a tiny 6k program taking
+    // 11 s. Every hardware Chrome has the extension; software GL (SwiftShader) keeps the instanced parked cars.
+    // ?parkedlod0=1|0 forces it either way.
+    const be = (renderer as unknown as { backend: { isWebGPUBackend?: boolean; parallel?: unknown } }).backend;
+    const parkedLod0 = params.get('parkedlod0') === '1' || (params.get('parkedlod0') !== '0' && (!!be.isWebGPUBackend || !!be.parallel));
+    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400, { parked: parkedLod0 });
     scene.add(pr.object); parked = pr;
     // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
     // before the promotion shows it; without post-processing the plain compile is the frame's context
