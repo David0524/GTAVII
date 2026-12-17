@@ -41,7 +41,7 @@ import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign } from '../runtime/artCards';
-import { atlasCard, cardPlane, syncCardAtlas, cardAtlasSize, cardAtlasInfo } from '../runtime/cardAtlas';
+import { atlasCard, cardPlane, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
 import { isCoreKind } from '../indexFormat';
@@ -221,13 +221,16 @@ export async function runInteriorsTest() {
       for (const d of built.doors) { if ((d.street && !params.has('streetDoors')) || (Math.abs(d.hinge[1]) < 1 && Math.hypot(d.hinge[0] - pick.u.door.t, d.hinge[2] - 1.5) < 2.5)) continue; /* ground floor only: upper-floor flat doors above the entry stayed hidden */ const g = new THREE.Group(); g.position.set(...d.hinge); g.rotation.y = d.yaw + d.swing * (params.has('doorsOpen') ? 1.5 : 0); /* closed by default, as in game: open leaves read as floating slabs on boards */ const me = new THREE.Mesh(geom(d.mesh, lmMat), matI); me.userData.lmLayer = -1; me.userData.interior = look; g.add(me); holder.add(g); }
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
+      const nearCards = useAtlas && params.has('near') ? (() => { if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
+        return nearAtlasBegin(built.art.filter((a) => !(a.when && (a.when.show ?? 'before') !== story) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t)); })() : new Map();
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         if (useAtlas) {
           if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
-          const pg = cardPlane(at.uv), sh = a.shade ?? 1; pg.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pg.getAttribute('position').count * 3).fill(sh), 3));   // the runtime's per-card shade
-          const me = new THREE.Mesh(pg, at.mat); me.scale.set(a.w, a.h, 1);
+          const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
+          const pg = cardPlane((nearAt ?? at).uv), sh = a.shade ?? 1; pg.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pg.getAttribute('position').count * 3).fill(sh), 3));   // the runtime's per-card shade
+          const me = new THREE.Mesh(pg, (nearAt ?? at).mat); me.scale.set(a.w, a.h, 1);
           if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
           else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
           holder.add(me); continue;

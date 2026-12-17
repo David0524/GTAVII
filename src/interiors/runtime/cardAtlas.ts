@@ -33,10 +33,10 @@ function newPage(lit = false): Page {
  *  (lit signs: letters glow, the ground stays dark). */
 export function cardAtlasMaterial(lit = false): THREE.MeshBasicNodeMaterial { return (pages.find((p) => p.lit === lit) ?? newPage(lit)).mat; }
 
-function place(p: Page, w: number, h: number): Rect | null {
-  if (w > SIZE || h > SIZE) return null;
-  if (p.x + w > SIZE) { p.x = 0; p.y += p.row + PAD; p.row = 0; }
-  if (p.y + h > SIZE) return null;
+function place(p: Page, w: number, h: number, S = SIZE): Rect | null {
+  if (w > S || h > S) return null;
+  if (p.x + w > S) { p.x = 0; p.y += p.row + PAD; p.row = 0; }
+  if (p.y + h > S) return null;
   const r = { x: p.x, y: p.y, w, h }; p.x += w + PAD; p.row = Math.max(p.row, h); return r;
 }
 function draw(e: Entry) {
@@ -79,3 +79,41 @@ export function cardPlane(uv: [number, number, number, number]): THREE.PlaneGeom
   for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) ? uv[2] : uv[0], a.getY(i) ? uv[3] : uv[1]);
   return g;
 }
+
+/*
+ * Near page (9.5 prototype; oversight, card512 A/B: "Low saves the memory without soft lettering at a shop door"). With 512
+ * pages (Low), the paper cards of the ONE unit the camera is inside are re-packed at full size into a single 1024 page; on
+ * leaving, the page shrinks back to 4x4. The page and its material are made once and kept (the material is warmed with
+ * the rest), so entering a shop compiles nothing; only the texture is re-allocated. Lit signs stay on their 512 page
+ * (large glowing letters, not small print). Peak on Low inside a shop: one 1024 page + two 512 pages, still under the old
+ * two 1024 pages.
+ */
+const NEAR = 1024;
+let nearPg: Page | null = null;
+/** true when card pages are small enough that the near page is worth it (Low) */
+export function nearAtlasEnabled(): boolean { return SIZE < 1024; }
+function nearPageOf(): Page {
+  if (nearPg) return nearPg;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 4; const g = cv.getContext('2d')!;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.name = 'interiors.cardAtlas.near';
+  return (nearPg = { lit: false, cv, g, tex, mat: createCardMaterial(tex, false), x: 0, y: 0, row: 0, live: 0, dirty: false });
+}
+/** the near page's material, for the warm-up (so the first shop entered builds nothing) */
+export function nearAtlasMaterial(): THREE.MeshBasicNodeMaterial { return nearPageOf().mat; }
+/** Pack these (paper) card textures into the near page at full size; returns their material and UV rects. Cards that
+ *  don't fit are left out (the caller keeps them on their normal page). */
+export function nearAtlasBegin(texs: THREE.Texture[]): Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }> {
+  const p = nearPageOf(), out = new Map<THREE.Texture, { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] }>();
+  p.cv.width = p.cv.height = NEAR; p.x = p.y = p.row = 0;   // resizing clears the canvas
+  for (const t of texs) {
+    const img = t.image as (CanvasImageSource & { width: number; height: number }) | undefined; if (!img?.width) continue;
+    const s = Math.min(1, (NEAR / 4) / Math.max(img.width, img.height)), w = Math.max(4, Math.round(img.width * s)), h = Math.max(4, Math.round(img.height * s));
+    const r = place(p, w, h, NEAR); if (!r) continue;
+    p.g.drawImage(img, r.x, r.y, r.w, r.h);
+    out.set(t, { mat: p.mat, uv: [r.x / NEAR, 1 - (r.y + r.h) / NEAR, (r.x + r.w) / NEAR, 1 - r.y / NEAR] });
+  }
+  p.tex.dispose(); p.tex.needsUpdate = true;   // new size: the GPU texture is re-created
+  return out;
+}
+/** Shrink the near page back to 4x4 (frees its GPU memory). */
+export function nearAtlasEnd() { if (!nearPg || nearPg.cv.width === 4) return; nearPg.cv.width = nearPg.cv.height = 4; nearPg.tex.dispose(); nearPg.tex.needsUpdate = true; }
