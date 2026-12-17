@@ -535,7 +535,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the choice hold: the card on the ledge beside the untouched crullers (interiors 0c27b020's cine_m02_crullers box,
         // lid up against the grille), from the lobby side, the box frame-right and the room for the list on the left; Teddy
         // soft through the grille behind
-        s7: { durationSec: 2.4, camera: { keys: fixCam([r2(ledge[0] + 1.12), r2(ledge[1] + 0.5), r2(ledge[2] + 0.36)], [ledge[0], ledge[1], r2(ledge[2] + 0.12)], 85, 2.4, [0, 0, 0.01]) }, // 1.25 m back (at 0.8 m the box lid filled the frame) actors: { teddy: T({ look: [{ t: 0, at: ledge, blend: 0 }] }), odessa: O(), prentiss: P() } },
+        s7: { durationSec: 2.4, camera: { keys: fixCam([r2(ledge[0] + 1.12), r2(ledge[1] + 0.5), r2(ledge[2] + 0.36)], [ledge[0], ledge[1], r2(ledge[2] + 0.12)], 85, 2.4, [0, 0, 0.01]) } /* 1.25 m back: at 0.8 m the box lid filled the frame */, actors: { teddy: T({ look: [{ t: 0, at: ledge, blend: 0 }] }), odessa: O(), prentiss: P() } },
         s8a: { camera: { keys: shot('close', teddy, prentiss, S, 85, 3.6, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 1.6, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
