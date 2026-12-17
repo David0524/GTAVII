@@ -163,13 +163,19 @@ try {
     notes.dialogue = `lines ended: ${await ev(() => (window as any).__T74.lines.length)}; subtitles seen in page: ${await ev(() => document.body.innerText.length)}`;
     // which named characters are in the scene at the start (gameplay 12-17: Mayhew missing from M1 on High): id, shown,
     // world-visible (every ancestor visible), distance from the player
-    notes.cast = JSON.stringify(await ev(() => {
+    // named characters in the scene: every object whose name holds a char.<id> (bodies, companions, cutscene actors),
+    // shown (every ancestor visible) and distance from the player; plus the party (companions) and mission state
+    const castAt = async () => JSON.stringify(await ev(() => {
       const T = (window as any).__T74, P = T.player.pos, out: Record<string, string> = {};
-      T.scene.traverse((o: any) => { const m = /^character:(char\.[\w.-]+)/.exec(o.name ?? ''); if (!m) return;
+      T.scene.traverse((o: any) => { const m = /(char\.[a-z0-9_]+)/.exec(o.name ?? ''); if (!m || out[m[1]]?.startsWith('shown')) return;
         let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
-        const w = o.getWorldPosition(new T.THREE.Vector3()); out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m`; });
-      return out;
+        const w = o.getWorldPosition(new T.THREE.Vector3()); out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m (${String(o.name).slice(0, 40)})`; });
+      let party: unknown = null; try { party = (T.party?.members ?? T.party?.list ?? []).map?.((m: any) => m.id ?? m.charId ?? m.name); } catch { /* */ }
+      let mission: unknown = null; try { const g = T.gameplay?.g; mission = g?.missions?.active?.map?.((m: any) => `${m.id}:${m.objective ?? m.step ?? ''}`) ?? g?.mission?.id ?? null; } catch { /* */ }
+      return { cast: out, party, mission };
     }));
+    notes.cast = await castAt();
+    await wait(8000); notes.cast8s = await castAt(); // Mayhew 'approaches from the Fifth Ave side' (mission start): again 8 s later
   }
   // gameplay up? (title skip paths may not have it)
   const pos = await ev(() => { const p = (window as any).__T74.player.pos; return [p.x, p.y, p.z]; });
