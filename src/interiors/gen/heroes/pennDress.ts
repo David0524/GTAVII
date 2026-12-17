@@ -129,12 +129,13 @@ export function dressPenn(k: Kit, g: PennGeom) {
   litterAt(k, bx - 5, bz + 2.2, bx + 5, bz + 8.6, yC, 0.16);
   // concrete planters at the ends of the waiting rows, a fern in each (CC0 scanned crown on Medium+, procedural on Low)
   k.at(yC, () => { for (const sx of [-6, 6]) for (const dz of [3.0, 7.4]) { const px = bx + sx, pz = bz + dz; k.box(px - 0.6, 0, pz - 0.6, px + 0.6, 0.5, pz + 0.6, tint(M.concrete, '#8a847a'), { collide: 'cover' }); k.box(px - 0.66, 0.5, pz - 0.66, px + 0.66, 0.56, pz + 0.66, tint(M.concrete, '#9a948a'), { occlude: false }); CV.pottedPalm(k, px, pz, tint(M.concrete, '#6a645a'), 1.7); } });
-  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + 0.47, bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
+  for (let q = 0; q < lowN(k, 3); q++) { const sx = k.wr.pick([-1, 1]), row = k.wr.int(0, 2); paperLitter(k, bx + sx * 3.0 + k.wr.range(0.3, 2.9), yC + (row ? 0 : 0.47), bz + 3.0 + row * 2.2 + k.wr.range(-0.08, 0.08)); }   // on the bench seats (random spots floated off them)
   // benches facing the track gates, between the stair heads (people wait for the track call here)
   k.at(yC, () => {
     for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9
-      const z = mz1 - 9.2 - row * 2.2; stationBench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038'));
-      k.benchSlots('traveler', { x: cx, z, yaw: Math.PI }, 3.0, { prio: row ? 3 : 2 });   // m09: waiting for the track call
+      const z = mz1 - 9.2 - row * 2.2;
+      if (row) luggageSits(k, cx - 1.5, z, 7 + Math.round(cx));   // photoreal pass: the second row is people on their cases
+      else { stationBench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038')); k.benchSlots('traveler', { x: cx, z, yaw: Math.PI }, 3.0, { prio: 2 }); }   // m09: waiting for the track call
       if (r.chance(0.6)) luggage(k, cx + r.pick([-1.75, 1.75]), z);
     }
   });
@@ -481,4 +482,71 @@ export function shoeshineStand(k: Kit, x: number, z: number, art?: (x: number, y
   for (let q = 0; q < 4; q++) k.cyl(x - 1.5 + q * 0.09, 0.34, z - 0.12, 0.03, 0.03, tint(M.black, ['#1a1a1a', '#3a2010', '#5a3a1a', '#1a1a1a'][q]), 8);
   k.cyl(x - 1.35, 0, z + 0.5, 0.17, 0.42, LEATHER, 10, { collide: true });
   art?.(x + 0.62, 1.95, z);
+}
+
+/**
+ * Photoreal pass (NARA 556705: "suitcases are used for seats"): a luggage island where a bench row was: two hard cases
+ * laid flat and stacked (a 0.4 m seat), a duffel, a shopping bag, and a sit slot on each stack (root at the floor, seat 0.4, as benchSlots).
+ * Local hash only.
+ */
+export function luggageSits(k: Kit, x: number, z: number, seed: number) {
+  for (let q = 0; q < 3; q++) {
+    const h = hb(x + q, z, seed), sx = x - 1.1 + q * 1.1 + (h - 0.5) * 0.3, yaw = (h - 0.5) * 0.6;
+    const c1 = tint(M.fabricBrown, BAGS[(seed + q) % BAGS.length]), c2 = tint(M.fabricBrown, BAGS[(seed + q + 2) % BAGS.length]);
+    if (q === 1 && seed % 2) {   // a duffel and a shopping bag, nobody on them
+      k.tube([sx - 0.3, 0.15, z], [sx + 0.3, 0.15, z], 0.15, c1, 8); k.box(sx + 0.35, 0, z + 0.1, sx + 0.6, 0.38, z + 0.25, tint(M.paper, '#c8a878'), { occlude: false });
+      continue;
+    }
+    G.bb(k, { x: sx, z, yaw }, -0.34, 0, -0.23, 0.34, 0.2, 0.23, c1, 0.02, { collide: 'cover' });
+    G.bb(k, { x: sx + 0.02, z: z + 0.01, yaw: yaw + 0.1 }, -0.3, 0.2, -0.2, 0.3, 0.38, 0.2, c2, 0.02);
+    k.box(sx - 0.07, 0.38, z - 0.02, sx + 0.07, 0.4, z + 0.02, M.black, { occlude: false });   // the handle
+    k.slot('traveler', sx, 0, z, yaw, { pose: 'sit', seat: 0.4, prio: 3, tag: 'luggage_sit' });
+  }
+}
+/** A sleeper's floor bed (1974 Penn at night): flattened cartons, a rolled coat for a pillow, a bag and a bottle. */
+export function floorBed(k: Kit, x: number, z: number) {
+  k.box(x - 1.0, 0, z - 0.4, x + 1.0, 0.02, z + 0.4, tint(M.paper, '#a8865a'), { occlude: false });
+  k.box(x - 0.95, 0.02, z - 0.3, x - 0.1, 0.035, z + 0.36, tint(M.paper, '#9a7a50'), { occlude: false });
+  k.tube([x - 0.9, 0.1, z - 0.25], [x - 0.9, 0.1, z + 0.25], 0.08, tint(M.fabricBrown, '#4a4038'), 8);
+  k.box(x + 1.05, 0, z - 0.2, x + 1.35, 0.4, z + 0.05, tint(M.paper, '#d8d0c0'), { occlude: false });
+  k.cyl(x + 1.2, 0, z + 0.3, 0.035, 0.26, tint(M.glass, '#3a5a2a'), 8);
+}
+
+const LIGHTBOX_BRANDS = ['mercys', 'hoarder_hart', 'komodo_color', 'pan_amity', 'gambles', 'cola_coma', 'marlbrawl', 'rhinegilt'];
+/**
+ * Photoreal pass (oversight 11:26, ref NARA 556703/556706: "large backlit ad lightboxes on the walls"): a steel-framed
+ * lightbox flush on an axis-aligned wall (normal nx, nz), the brand poster on an emitter page, a warm stable light in
+ * front so the box lights its patch of floor. Brands from the registered copy only.
+ */
+export function lightbox(k: Kit, x: number, y: number, z: number, nx: number, nz: number, w: number, h: number, n: number) {
+  const along = nx !== 0 ? 'z' : 'x', d = 0.12;
+  const bx0 = nx < 0 ? x - d : nx > 0 ? x : x - w / 2 - 0.06, bx1 = nx < 0 ? x : nx > 0 ? x + d : x + w / 2 + 0.06;
+  const bz0 = nz < 0 ? z - d : nz > 0 ? z : z - w / 2 - 0.06, bz1 = nz < 0 ? z : nz > 0 ? z + d : z + w / 2 + 0.06;
+  void along;
+  k.box(bx0, y - h / 2 - 0.06, bz0, bx1, y + h / 2 + 0.06, bz1, tint(M.steel, '#2a2a28'), { occlude: false });
+  const fx = x + nx * (d + 0.004), fz = z + nz * (d + 0.004);
+  k.artSlot('poster', fx, y, fz, w, h, nx, nz, undefined, undefined, 'int.penn.litsign_poster');
+  const b = BRAND_COPY[LIGHTBOX_BRANDS[((n % LIGHTBOX_BRANDS.length) + LIGHTBOX_BRANDS.length) % LIGHTBOX_BRANDS.length]];
+  const a = k.art[k.art.length - 1]; if (a) a.text = `${b[0]}|${b[1]}|${b[2]}`;
+  k.light(x + nx * 0.7, y + 0.2, z + nz * 0.7, [1.0, 0.9, 0.74], 1.3, 'bulb', undefined, undefined, true);
+}
+/**
+ * Photoreal pass (ref NARA 556703: "new car display" on the open concourse): a carpeted turntable plinth with a chrome
+ * edge, uplights at the corners and a lit dealer sign; a 'prop' marker 'display_car' where engine/vehicles parks a
+ * static hero car (interiors has no car mesh).
+ */
+export function carDisplay(k: Kit, x: number, z: number, yaw: number) {
+  k.cyl(x, 0, z, 2.9, 0.18, tint(M.carpetRed, '#6a1a1a'), 24, { collide: 'cover' });
+  k.cyl(x, 0.17, z, 2.95, 0.025, M.chrome, 24);
+  k.cyl(x, 0, z, 3.0, 0.03, tint(M.black, '#1a1a18'), 24);
+  for (let q = 0; q < 4; q++) {
+    const a = yaw + Math.PI / 4 + q * Math.PI / 2, lx = x + Math.cos(a) * 3.3, lz = z + Math.sin(a) * 3.3;
+    k.cyl(lx, 0, lz, 0.12, 0.22, tint(M.black, '#222220'), 10, { collide: true }); k.cyl(lx, 0.22, lz, 0.09, 0.01, tint(M.bulb, '#fff4dc', { e: 2.2 }), 10);
+    k.light(lx, 0.6, lz, [1.0, 0.94, 0.82], 1.5, 'bulb', undefined, undefined, true);
+  }
+  const sx = x - Math.sin(yaw) * 3.4, sz = z - Math.cos(yaw) * 3.4;
+  k.box(sx - 0.04, 0, sz - 0.04, sx + 0.04, 1.1, sz + 0.04, M.chrome, { collide: true });
+  k.box(sx - 0.7, 1.1, sz - 0.05, sx + 0.7, 1.5, sz + 0.05, tint(M.black, '#1a1a18'));
+  for (const nz of [-1, 1]) { k.artSlot('sign', sx, 1.3, sz + nz * 0.052, 1.3, 0.32, 0, nz, undefined, undefined, 'int.penn.litsign'); const a = k.art[k.art.length - 1]; if (a) a.text = 'THE NEW 1975 MODELS · SEE THEM HERE'; }
+  k.marker('prop', x, 0.2, z, 'display_car', { yaw });
 }

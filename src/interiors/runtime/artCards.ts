@@ -37,6 +37,8 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
 export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
+  if (/\.litsign_map(_|$)/.test(art)) return routeMapTexture(text, aspect);
+  if (/\.litsign_poster(_|$)/.test(art)) return posterCardTexture(text, aspect);   // a backlit ad lightbox: the poster on an emitter page
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
   if (isPosterArt(art)) return posterCardTexture(text, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
@@ -319,5 +321,34 @@ function flapBoardTexture(text: string, aspect: number): THREE.Texture {
     }
   });
   const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,30,20,0.18)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);   // grime toward the bottom
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+}
+
+/**
+ * '*.litsign_map': the backlit route map on the 1974 Penn concourse (NARA 556704, Pickerell, Apr 1974): a cream panel lit
+ * from behind, a title bar, the railroad drawn as bold coloured lines with station dots and names. Text "TITLE|SUBTITLE".
+ */
+function routeMapTexture(text: string, aspect: number): THREE.Texture {
+  const key = `map:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 320, W = Math.max(64, Math.min(1536, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const [title = 'ROUTES', sub = ''] = text.split('|');
+  const bg = g.createRadialGradient(W / 2, H * 0.55, H * 0.2, W / 2, H * 0.55, W * 0.7); bg.addColorStop(0, '#fff8e8'); bg.addColorStop(1, '#e8d8b8');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1e3e78'; g.fillRect(0, 0, W, H * 0.17);
+  g.fillStyle = '#fff4e0'; g.font = `bold ${Math.round(H * 0.11)}px Helvetica, Arial, sans-serif`; g.textBaseline = 'middle'; g.fillText(title, W * 0.025, H * 0.087);
+  g.font = `${Math.round(H * 0.06)}px Helvetica, Arial, sans-serif`; g.textAlign = 'right'; g.fillText(sub, W * 0.975, H * 0.087); g.textAlign = 'left';
+  // the network in map units (x 0..1 west-east, y 0..1 north-south), lines [colour, stations]
+  const P: Record<string, [number, number]> = { MONTREAL: [0.62, 0.08], ALBANY: [0.58, 0.32], BUFFALO: [0.28, 0.3], CHICAGO: [0.04, 0.42], BOSTON: [0.93, 0.3], PROVIDENCE: [0.88, 0.38], 'NEW HAVEN': [0.74, 0.47], 'NEW YORK': [0.66, 0.55], 'MONTAUK': [0.95, 0.52], PHILADELPHIA: [0.56, 0.66], HARRISBURG: [0.4, 0.63], PITTSBURGH: [0.2, 0.6], BALTIMORE: [0.48, 0.75], WASHINGTON: [0.43, 0.82], RICHMOND: [0.42, 0.94], 'NEWPORT NEWS': [0.56, 0.95] };
+  const L: [string, string[]][] = [['#c8281e', ['BOSTON', 'PROVIDENCE', 'NEW HAVEN', 'NEW YORK', 'PHILADELPHIA', 'BALTIMORE', 'WASHINGTON', 'RICHMOND', 'NEWPORT NEWS']], ['#1e3e78', ['NEW YORK', 'ALBANY', 'BUFFALO', 'CHICAGO']], ['#2a7a3a', ['ALBANY', 'MONTREAL']], ['#e0901c', ['PHILADELPHIA', 'HARRISBURG', 'PITTSBURGH', 'CHICAGO']], ['#7a3a8a', ['NEW YORK', 'MONTAUK']]];
+  const mx = (p: [number, number]) => W * 0.05 + p[0] * W * 0.9, my = (p: [number, number]) => H * 0.24 + p[1] * H * 0.7;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [c, st] of L) { g.strokeStyle = c; g.lineWidth = H * 0.028; g.beginPath(); st.forEach((n, i) => { const p = P[n]; i ? g.lineTo(mx(p), my(p)) : g.moveTo(mx(p), my(p)); }); g.stroke(); }
+  g.font = `bold ${Math.round(H * 0.045)}px Helvetica, Arial, sans-serif`;
+  for (const [n, p] of Object.entries(P)) {
+    const big = n === 'NEW YORK'; g.fillStyle = '#fff'; g.strokeStyle = '#1a1a1a'; g.lineWidth = H * 0.008;
+    g.beginPath(); g.arc(mx(p), my(p), H * (big ? 0.03 : 0.018), 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#1a1a1a'; g.fillText(n, mx(p) + H * 0.03, my(p) - H * 0.035);
+  }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
 }
