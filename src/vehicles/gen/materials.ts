@@ -1386,6 +1386,8 @@ export function createMaterialSet(q: Quality, o: SetOptions & { share?: boolean 
     try { own = buildSet(q, o); } finally { rec = null; }
     return carView({ set: own, slot: new Map(r2.made.map((n, i) => [n, i])) }, r2.vals, own, false);
   }
+  // a set another car already draws: staged promotions must not hide its materials (traffic.ts promote)
+  if (base.set !== fresh) for (const m of [...base.set.array, ...base.set.wheelArray, ...(base.set.mismatch ? [base.set.mismatch] : [])]) if (m) m.userData.shareReused = true;
   return carView(base, r.vals, fresh, base.set !== fresh);
 }
 /** One car's view of a shared set: the shared materials, handles on its own values. */
