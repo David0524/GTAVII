@@ -85,6 +85,10 @@ export interface SimOptions {
   terrainUrl?: string;
   /** sim steps a second (default 30; Low may run 20, perf's 15x lever 4): views interpolate between steps */
   simHz?: number;
+  /** Low tier's off-screen walker cut (perf 15x lever c), 0..1: the share of ordinary walkers taken out of the street
+   *  where the camera can't see it (out of view, more than 40 m off, and not where the camera is turning). In view and
+   *  within 40 m all round nothing changes. 0 (default) = off; setOffscreenCut is the runtime kill switch. */
+  offscreenCut?: number;
 }
 
 /** One agent that could notice an event (see Simulation.perceive). */
@@ -224,7 +228,7 @@ export class Simulation {
       vehicles: [], peds: [], occ: g.links.map(() => []), occDirty: [],
       pGrid: new AgentGrid(4), vGrid: new AgentGrid(8), obstacles: [], obsGrid: new AgentGrid(4), obsBase: [], obsBig: false, sirenWant: new Set(), onWalk: new Map(), srcLane,
       actors: [], blocks: [], threats: [], closedRoads: new Map(), hails: [], spotOwner: new Int32Array(g.spots.length).fill(-1),
-      focus: { x: 0, z: 0 }, maxVehicles: this.opts.maxVehicles, maxPeds: this.opts.maxPeds,
+      focus: { x: 0, z: 0 }, maxVehicles: this.opts.maxVehicles, maxPeds: this.opts.maxPeds, offCut: Math.max(0, Math.min(0.9, this.opts.offscreenCut ?? 0)), viewPred: null,
       ringV: [rOutV * 0.6, rOutV], view: null, ringP: [rOutP * 0.6, rOutP], densityHook: this.densityHook,
       emit: (type, e) => this.fire(type, e), stats: newStats(), nextId: 1, pedById: new Map(),
       busStopOf: new Map(g.busStops.map((b) => [b.link, b])), crossConns, lcList: [], sirens: [], contraActors: [], preds: g.links.map(() => []),
@@ -463,7 +467,7 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0.5, onRoad: false, carry: '', cast: '', regular: '', x: 0.5, y: 0.5, z: 0.5, yaw: 0.5, turnTo: 0.5, speed: 0.5, state: '', variant: 0.5, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
     ps.length = S.peds.length;
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
@@ -1011,8 +1015,21 @@ export class Simulation {
    */
   setView(x: number, z: number, fwdX: number, fwdZ: number, fovDeg = 75, fadeDist = 60) {
     const l = hyp(fwdX, fwdZ) || 1;
+    const S = this.core;
+    if (S && S.offCut) {
+      // where the camera will look in a second at the rate it's turning (the off-screen cut keeps that side full)
+      const yaw = Math.atan2(fwdZ, fwdX), t = S.t;
+      if (this.vYawT >= 0 && t > this.vYawT) { let dy = yaw - this.vYaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; this.vRate = this.vRate * 0.5 + 0.5 * dy / (t - this.vYawT); }
+      if (t !== this.vYawT) { this.vYaw = yaw; this.vYawT = t; }
+      const ahead = yaw + Math.max(-Math.PI / 2, Math.min(Math.PI / 2, this.vRate * 1.0));
+      const pv = S.viewPred ?? (S.viewPred = { dx: 0, dz: 0 }); pv.dx = Math.cos(ahead); pv.dz = Math.sin(ahead);
+    }
     this.core.view = { x, z, dx: fwdX / l, dz: fwdZ / l, cosHalf: Math.cos((fovDeg / 2) * Math.PI / 180), fade: fadeDist };
   }
+  private vYaw = 0; private vYawT = -1; private vRate = 0;
+  /** Off-screen walker cut (see SimOptions.offscreenCut): 0 turns it off (kill switch); the street refills from out
+   *  of sight over the next seconds. */
+  setOffscreenCut(f: number) { this.opts.offscreenCut = f; if (this.core) { this.core.offCut = Math.max(0, Math.min(0.9, f || 0)); if (!this.core.offCut) this.core.viewPred = null; } }
   /**
    * Static sidewalk obstacles pedestrians step around (engine street furniture: mailboxes, newsstands,
    * trash baskets, call boxes, phone booths, sign posts...). Replaces the previous list; the sim's own

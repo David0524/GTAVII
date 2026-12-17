@@ -2275,3 +2275,41 @@ Oversight: make the police-response and ram checks robust to random-stream shift
   - ram bystander overlaps 2/17.
 - Not to be enabled without sub-stepped kerb clearance and 30 Hz crowd separation.
 - At 30 Hz, seeds 1974, 7 and 23 PASS with det hash a763d7aa, unchanged.
+- Oversight dropped 20 Hz (quality loss).
+
+## 15× levers 2 and (c): one hidden class per agent; off-screen walker cut measured and left off
+
+**Lever 2 (allocation):** one fix, the big one.
+- Several ped fields (lodN/lodT, goHold, faceYaw, cutTurn, yawGoal, the delivery driver's deliverV/kx/kz/roadLeg) and vehicle lodN/lodT/_chain were added after spawn, in whatever order a ped's life set them.
+- Each order is a new V8 hidden class. Over a minute the hot loops (writePedViews, crowdAround, walk, separatePeds, stepPeds) saw more than 4 and went megamorphic, and every number read through a megamorphic load is boxed.
+- They are now declared in newPed / the vehicle literal, with values that mean the same (0 where the code tests truthiness or uses `?? 0`, undefined where it tests undefined). Peds now have 1 hidden class (was 4 live, many over time); vehicles have 1.
+- Logic is unchanged.
+
+| Node, Madison Sq walk, 60 fps loop | before | after |
+|---|---|---|
+| High ms/frame | 0.70–0.75 | 0.40–0.41 |
+| Low ms/frame | 0.353–0.355 | 0.187–0.193 |
+| writePedViews per call (478 peds) | 0.245 ms, 107 KB | 0.023 ms, 2.4 KB |
+| sampled allocation, 60 s High | 1376 MB | 183 MB (7.5× less) |
+
+The cutscene and turn work had quietly regressed the sim from the 0.414 ms 15×-pass figure to about 0.72. That regression is gone, and High is back at the 15×-pass figure.
+
+**Lever 3 (off-screen tick LOD):** nothing new. The existing tiers stay: off-screen walkers step every 2nd (under 70 m) or 3rd step, and nothing near or crowded is LOD'd. Wider tiers failed the spacing gate in the 15× pass (patch kept out of the tree). With lever 2, the remaining per-ped cost no longer justifies another try.
+
+**Lever (c): Low's off-screen walker cut.** It is in the tree behind `SimOptions.offscreenCut` (0..0.9, default 0 = off) and `Simulation.setOffscreenCut(f)` (the kill switch; also on RemoteSimulation).
+- How it works:
+  - The cut zone is out of view, more than 40 m off, and not in the cone the camera is turning toward (its turn rate times 1 s).
+  - Walkers there count as 1/(1−cut) in the spawner's band caps, the hour's target and the cull, so the zone thins and nothing else should change.
+  - Within 40 m all round, a whip-turn always finds a full street.
+- Proof (`npx tsx tools/sim/offcut.ts --cut 0.5` → docs/perf/offcut_proof.json, seed 1974, Low preset, same rig):
+  - In frustum within 60 m, 5 frames 3 s apart, median off → on:
+    - rush hour: 23rd St 53 → 58, Madison 45 → 40;
+    - night: 23rd St 41 → 41, Madison 30 → 22.
+  - 360° pan at 60 and 180 °/s: people appearing in view within 50 m who weren't in the sim a frame before: 0 → 0 (one case 0 → 1).
+  - CPU: Low 0.143 → 0.136 ms/frame (5%). Off-screen walkers already step at LOD 2–3, and at rush hour Low's pool sits at its 240 cap either way.
+- Verdict: it **fails** oversight's "in-view density unchanged" bar. Walkers entering the view come from the thinned sides, so night Madison drops 27%. It saves 5%. It stays off. Recommend not enabling it.
+
+**vs GTA V / VI / RDR2:**
+- GTA V and RDR2 cut off-screen population hard on consoles and refill on turn, and the thinning shows when you swing the camera at night.
+- We keep the full street, and the sim costs about 0.2 ms a frame on Low (Node) without it.
+- GTA VI's dense crowds will need the same honesty: thin only where nobody can ever see, or not at all.

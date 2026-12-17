@@ -9,7 +9,7 @@ import { GQ, NQ, PED_SPEED } from './network';
 import { JuncFlag, LinkKind, SpotKind, WalkKind, type WalkEdge } from './laneFormat';
 import { stepBumpState } from './bump';
 import type { SimCore, Ped, PedGoal } from './state';
-import { pedDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse } from './state';
+import { pedDensity, viewWeight, hiddenSpawn, edgeDistanceCoarse, inOffCut } from './state';
 import type { ArchetypeRt } from './archetypes';
 import { edgeDistance, EDGE } from '../shared/bounds';
 
@@ -261,6 +261,7 @@ function newPed(S: SimCore, arch: ArchetypeRt, edge: number, s: number): Ped {
     laneF: undefined, hug: undefined, space: 0.6, latGoalT: -1, mate: undefined, mateSide: undefined, mates: undefined, grpNode: undefined, grpEdge: undefined,
     crowded: false, kerbT: 0, jamT: 0, turnTo: undefined, turnNode: undefined, detourV: undefined, detourT: undefined, castId: undefined, scriptId: undefined, regular: undefined, bench: undefined, directions: undefined, door: undefined, incidentCar: undefined, walkFrom: undefined, slotS: -1, slotLat: 0, leanS: -1, leanL: 0, crossNext: -1, yOff: undefined, bumpCd: undefined, bumpPrev: undefined, bumpResponse: undefined,
     vendor: undefined, carry: undefined, carryUntil: undefined, buyCd: undefined, memKind: undefined, memT: undefined, greetCd: undefined, grudge: undefined, grudgeT: undefined, forgive: undefined,
+    lodN: 0, lodT: 0, goHold: 0, faceYaw: undefined, cutTurn: undefined, yawGoal: undefined, deliverV: undefined, roadLeg: false, kx: undefined, kz: undefined, // (set later in some lives: declared here, or each new order of them is a new hidden class and the hot loops go megamorphic: every number read then boxes)
   };
   // where across the sidewalk: slow walkers browse along the shop windows, a few keep to the kerb, the rest keep
   // right (two-way flow), fast ones nearer the middle where they can pass
@@ -383,15 +384,15 @@ export function recyclePedsAtEdge(S: SimCore) {
 export function cullPedsBehindView(S: SimCore, dt: number) {
   const view = S.view; if (!view || !S.peds.length) return;
   if (S.peds.length > S.maxPeds) shedOverCap(S, view);
-  const target = pedTarget(S);
+  const target = pedTarget(S), nEff = pedCountEff(S);
   // over the hour's crowd (trains emptying, buses, cab fares, scenes all add people; nobody leaves on their own):
   // ordinary walkers out of sight go home, so 11 pm is quieter than noon even under a busy station
-  if (S.peds.length > target * 1.08 && S.rng.chance(Math.min(1, dt * 8))) {
+  if (nEff > target * 1.08 && S.rng.chance(Math.min(1, dt * 8))) {
     const p = S.peds[S.rng.int(S.peds.length)];
     if (p.alive && !p.castId && (p.state === 'walk' || p.state === 'waitCross') && !p.goal && !p.cop2 && !p.cop && !p.vendor && !p.carry && p.mate === undefined && !p.mates
       && hyp(p.x - view.x, p.z - view.z) > 30 && pedOutOfView(S, p.x, p.z) && !headingWithView(S, p)) { despawnPed(S, p); S.stats.despawnedP++; return; }
   }
-  if (S.peds.length < target * 0.95 || !S.rng.chance(dt * 4)) return;
+  if (nEff < target * 0.95 || !S.rng.chance(dt * 4)) return;
   const p = S.peds[S.rng.int(S.peds.length)];
   if (!p.alive || p.castId || p.state !== 'walk' || p.goal || p.cop2 || p.vendor || p.carry || p.mate !== undefined || p.mates) return; // (company stays company; cast never)
   const dx = p.x - view.x, dz = p.z - view.z, d = hyp(dx, dz);
@@ -514,10 +515,10 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
   S.ringP[0] = R * 0.6; S.ringP[1] = R;
   const dens = pedDensity(S.minute) * (S.weather === 'rain' ? 0.6 : 1);
   const target = pedTarget(S);
-  let n = S.peds.length;
+  let n = pedCountEff(S);
   if (n >= target || !F.edges.length) return;
-  const nb = F.walkM.length, occ = new Float32Array(nb);
-  for (const p of S.peds) { const b = Math.floor(hyp(p.x - S.focus.x, p.z - S.focus.z) / BAND_P); if (b < nb) occ[b]++; }
+  const nb = F.walkM.length, occ = new Float32Array(nb), cutW = S.offCut && S.view ? 1 / (1 - S.offCut) : 1;
+  for (const p of S.peds) { const b = Math.floor(hyp(p.x - S.focus.x, p.z - S.focus.z) / BAND_P); if (b < nb) occ[b] += cutW !== 1 && offCutWalker(p) && inOffCut(S, p.x, p.z) ? cutW : 1; }
   const rho = FILL_P * dens * Math.max(1, S.maxPeds / POOL_BASE);
   const batch: number[] = [];
   // walkers the behind-view cull took (shopDebt) come back out of a shop in view: the pool stays the same size and the
@@ -540,7 +541,8 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3))) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
     if (occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
-    occ[band]++;
+    const cw = cutW !== 1 && inOffCut(S, tmp[0], tmp[1]) ? cutW : 1; // (a walker out where the cut thins counts for more)
+    occ[band] += cw;
     if (S.densityHook && S.rng.next() > S.densityHook(tmp[0], tmp[1], 'ped')) continue;
     // crowds thicken toward the playable edge (BOUNDARIES layer 3)
     const ramp = Math.max(0, Math.min(1, 1 - edgeDistanceCoarse(tmp[0], tmp[1], edgeDistance) / EDGE.RAMP));
@@ -594,7 +596,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
       if (arch.behaviour === 'loiterer' || (arch.behaviour === 'commuter' && S.rng.chance(0.4))) assignGoal(S, p);
       else if (n + 2 < target && S.rng.chance(groupChance(S.minute))) n += spawnGroup(S, p, tmp[0], tmp[1]);
     }
-    n++; budget--;
+    n += cw; budget--;
   }
 }
 
@@ -631,9 +633,22 @@ function assignGoal(S: SimCore, p: Ped) {
 
 /** The hour's crowd (and the weather's). */
 function pedTarget(S: SimCore): number { return Math.round(S.maxPeds * pedDensity(S.minute) * (S.weather === 'rain' ? 0.6 : 1)); }
+/** how many people the street counts as holding: with the off-screen cut on, each walker in the cut zone stands for
+ *  1 / (1 - cut) of them, so spawning, the hour's target and the cull see the same street as with the cut off and only
+ *  the zone nobody sees thins (in view nothing changes: the band caps still find it as full as ever) */
+function pedCountEff(S: SimCore): number {
+  if (!S.offCut || !S.view) return S.peds.length;
+  const w = 1 / (1 - S.offCut) - 1; let n = S.peds.length;
+  for (let i = 0; i < S.peds.length; i++) { const p = S.peds[i]; if (offCutWalker(p) && inOffCut(S, p.x, p.z)) n += w; }
+  return n;
+}
+/** the kind of person the off-screen cut takes: an ordinary walker (no cast, regulars, cops, vendors, company, errands) */
+function offCutWalker(p: Ped): boolean {
+  return p.state === 'walk' && !p.castId && !p.regular && !p.goal && !p.cop2 && !p.cop && !p.vendor && !p.carry && p.mate === undefined && !p.mates && p.deliverV === undefined;
+}
 /** A ped appears at the kerb nearest (x,z): cab drop-offs, bus alighting. */
 export function spawnPedAt(S: SimCore, x: number, z: number, reason: string) {
-  if (S.peds.length >= Math.min(S.maxPeds, pedTarget(S) * 1.15)) return; // (a full street at this hour: they went another way)
+  if (S.peds.length >= S.maxPeds || pedCountEff(S) >= pedTarget(S) * 1.15) return; // (a full street at this hour: they went another way)
   const near = S.net.sidewalksNear(x, z, 20, new Set());
   let best = -1, bd = 15, bs = 0;
   for (const e of near) { const pr = projectOnPolyQ(S.net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }

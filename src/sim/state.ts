@@ -33,6 +33,8 @@ export interface Vehicle {
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
   /** LOD beat: stepped every lodN sim steps, last at sim time lodT (views interpolate over the beat) */
   lodN?: number; lodT?: number;
+  /** horn chain this car joined (incidents.ts) */
+  _chain?: { c: number; d: number; t: number };
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
   dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
@@ -211,6 +213,8 @@ export interface SimCore {
   hails: Hail[]; spotOwner: Int32Array;
   focus: { x: number; z: number };
   maxVehicles: number; maxPeds: number;
+  /** off-screen walker cut 0..1 (SimOptions.offscreenCut) and where the camera is turning to (setView) */
+  offCut: number; viewPred: { dx: number; dz: number } | null;
   ringV: [number, number]; ringP: [number, number];
   /** Camera (engine `setView`): position, unit forward on the ground and cos of half the horizontal FOV. */
   view: { x: number; z: number; dx: number; dz: number; cosHalf: number; fade: number } | null;
@@ -274,6 +278,17 @@ export function edgeDistanceCoarse(x: number, z: number, exact: (x: number, z: n
   const i = Math.round(x / 10), j = Math.round(z / 10), k = (i + 4096) * 8192 + (j + 4096);
   let d = edgeGrid.get(k); if (d === undefined) { d = exact(i * 10, j * 10); edgeGrid.set(k, d); }
   return d;
+}
+/** In the off-screen cut zone (SimOptions.offscreenCut): out of view (with the hiddenSpawn margin), more than 40 m
+ *  from the camera, and not in the cone it's turning toward. Always false with the cut off. */
+export function inOffCut(S: { view: SimCore['view']; offCut: number; viewPred: SimCore['viewPred'] }, x: number, z: number): boolean {
+  const v = S.view; if (!S.offCut || !v) return false;
+  const dx = x - v.x, dz = z - v.z, d2 = dx * dx + dz * dz;
+  if (d2 <= 1600) return false;
+  const d = Math.sqrt(d2), lim = v.cosHalf - 0.15;
+  if ((dx * v.dx + dz * v.dz) / d >= lim) return false;
+  const pv = S.viewPred; if (pv && (dx * pv.dx + dz * pv.dz) / d >= lim) return false;
+  return true;
 }
 export function hiddenSpawn(S: { view: SimCore['view'] }, x: number, z: number, minOut: number): boolean {
   const v = S.view; if (!v) return false;
