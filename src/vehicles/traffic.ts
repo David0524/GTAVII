@@ -144,6 +144,11 @@ interface ModelBatch {
   /** Contact shadow (one quad per car); ground light pools (own counts: only cars with lamps lit). */
   shadow: THREE.InstancedMesh; pool: THREE.InstancedMesh; brake: THREE.InstancedMesh; tailGlow: THREE.InstancedMesh;
   meshes: THREE.InstancedMesh[]; n: number; np: number; nb: number; nt: number;
+  /**
+   * Near band shadow casters on the shadow-only layer (the LOD1 meshes don't cast): the LOD1 shape for cars within
+   * CAST_NEAR of the camera (their silhouette is visible in the contact shadow), the far band's LOD2 shape beyond.
+   */
+  casters?: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; nn: number; nf: number };
   /** Box trucks and step vans: the open rear (sim `rearOpen`, delivery stops), one quad over the doors; nr open. */
   rear: THREE.InstancedMesh | null; nr: number;
 }
@@ -263,7 +268,7 @@ export class TrafficRenderer {
       const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
       const gm = groundLightMats();
       const door = spec ? rearDoorQuad(spec) : null;
-      const mk = (lodLevel: 1 | 2): ModelBatch => {
+      const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
         const parts = spec
           ? splitForInstancing({ paint2: spec.paint2, roofColor: spec.roofColor, signWhite: spec.cls !== 'icecream' && (spec.cls === 'taxi' || spec.cls === 'bus' || !!getAsset(spec, { vinyl: 'none', whitewall: false, wheelStyle: spec.wheelStyle }).lod1.beacon) }, withWheels(spec, lodLevel))
           : splitForInstancing({ paint2: bike!.paint2, signWhite: !!bike!.police }, bikeGeometry(bike!));
@@ -291,9 +296,25 @@ export class TrafficRenderer {
         const pool = flat(poolGeo, gm.head, false), brake = flat(glowGeo, gm.brake, false), tailGlow = flat(glowGeo, gm.tail, false);
         let rear: THREE.InstancedMesh | null = null;
         if (door) { rear = new THREE.InstancedMesh(door, rearOpenMaterial(), this.maxInstances); rear.count = 0; rear.frustumCulled = false; rear.castShadow = false; rear.name = 'traffic-rear-open'; this.object.add(rear); }
-        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0 };
+        // near band: the shadow pass draws the far band's coarse shape (one draw, LOD2 tris) on the shadow-only layer;
+        // the LOD1 meshes no longer cast. Off: ?vehcast=lod1.
+        let casters: ModelBatch['casters'];
+        if (far && spec && LOD2_CAST && body.castShadow) {
+          const mkC = (geos: THREE.BufferGeometry[], name: string) => {
+            const c = new THREE.InstancedMesh(positionsOnly(geos), casterMaterial(), this.maxInstances);
+            const fa = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances).fill(1), 1); fa.setUsage(THREE.DynamicDrawUsage);
+            c.geometry.setAttribute('instFade', fa);
+            c.count = 0; c.frustumCulled = false; c.castShadow = true; c.receiveShadow = false;
+            c.layers.set(SHADOW_ONLY_LAYER); c.name = name;
+            this.object.add(c); return c;
+          };
+          casters = { near: mkC([body.geometry, fixed.geometry], 'traffic-caster-near'), far: mkC([far.body.geometry, far.fixed.geometry], 'traffic-caster'), nn: 0, nf: 0 };
+          body.castShadow = fixed.castShadow = false;
+        }
+        return { body, fixed, lamps, att, shadow, pool, brake, tailGlow, meshes: [body, fixed, lamps, shadow], n: 0, np: 0, nb: 0, nt: 0, rear, nr: 0, casters };
       };
-      b = [mk(1), mk(2)];
+      const farB = mk(2);
+      b = [mk(1, farB), farB];
       this.batches.set(modelId, b);
     }
     return b[lod];
@@ -320,7 +341,7 @@ export class TrafficRenderer {
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
     this.lastT = t0; this.frame++;
-    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; }
+    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
     const pools = groundLightLevel() > 0.02;
     const d2 = this.lod2Distance * this.lod2Distance;
     const blink = Math.floor(t0 / 380) % 2 === 0;
@@ -342,6 +363,12 @@ export class TrafficRenderer {
         m.setMatrixAt(i, this._m);
         const fa = m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute | undefined;
         if (fa) fa.setX(i, fade >= 0 ? fade : m === b.shadow ? -fade : 0);
+      }
+      if (b.casters) {
+        const C = b.casters, nearC = !camera || (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 < CAST_NEAR * CAST_NEAR;
+        const m = nearC ? C.near : C.far, j = nearC ? C.nn++ : C.nf++;
+        m.setMatrixAt(j, this._m);
+        (m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute).setX(j, fade >= 0 ? fade : 0);
       }
       const A = b.att;
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
@@ -394,6 +421,13 @@ export class TrafficRenderer {
           for (const k in m.geometry.attributes) { const x = m.geometry.attributes[k] as THREE.InstancedBufferAttribute; if (x.isInstancedBufferAttribute) upload(x, b.n); }
         }
         m.visible = b.n > 0;
+      }
+      if (b.casters) {
+        const C = b.casters;
+        for (const [m, n] of [[C.near, C.nn], [C.far, C.nf]] as [THREE.InstancedMesh, number][]) {
+          m.count = n; m.visible = n > 0;
+          if (n) { upload(m.instanceMatrix, n); upload(m.geometry.getAttribute('instFade') as THREE.InstancedBufferAttribute, n); }
+        }
       }
       if (b.rear) {
         // drawn with the batch even when none is open (one instance at zero scale): its program builds with the batch's
@@ -515,7 +549,7 @@ export class TrafficRenderer {
 
   dispose() {
     this.unpromoteAll();
-    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow]) { m.geometry.dispose(); m.dispose(); }
+    for (const pair of this.batches.values()) for (const b of pair) for (const m of [...b.meshes, b.pool, b.brake, b.tailGlow, ...(b.casters ? [b.casters.near, b.casters.far] : [])]) { m.geometry.dispose(); m.dispose(); }
     for (const m of this.shadowMats) m.dispose();
     Object.values(this.mats).forEach((m) => m.dispose());
     this.object.removeFromParent();
@@ -589,6 +623,36 @@ const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
 /** Uploads only the live instances (the buffers are sized for maxInstances). */
 function upload(a: THREE.BufferAttribute, n: number) {
   a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true;
+}
+/**
+ * The layer only shadow cameras see: engine's SHADOW_ONLY_LAYER (render/warmup.ts, fa0de6a8; = 30). Every cascade
+ * (and the single sun map) enables 0 and 30 from its first shadowed frame; no other camera sees 30.
+ */
+export const SHADOW_ONLY_LAYER = 30;
+/** Inside this distance (m) a near-band car casts with its own LOD1 shape (oversight gate: contact shadows within ~8 m). */
+const CAST_NEAR = 15;
+const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcast') !== 'lod1'; } catch { return true; } })();
+let casterMat: THREE.MeshBasicNodeMaterial | null = null;
+/** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
+function casterMaterial() {
+  if (!casterMat) { casterMat = new THREE.MeshBasicNodeMaterial(); fadeMask(casterMat); casterMat.name = 'veh-shared-caster'; casterMat.userData.vehShadow = true; casterMat.userData.pinBuilds = true; }
+  return casterMat;
+}
+/** One position-only geometry from several (indexed or not): a shadow caster needs nothing else. */
+function positionsOnly(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  let nv = 0, ni = 0;
+  for (const g of geos) { const n = g.getAttribute('position').count; nv += n; ni += g.index ? g.index.count : n; }
+  const pos = new Float32Array(nv * 3), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let v = 0, i = 0;
+  for (const g of geos) {
+    const p = g.getAttribute('position'), n = p.count;
+    for (let k = 0; k < n; k++) { pos[(v + k) * 3] = p.getX(k); pos[(v + k) * 3 + 1] = p.getY(k); pos[(v + k) * 3 + 2] = p.getZ(k); }
+    if (g.index) for (let k = 0; k < g.index.count; k++) idx[i++] = g.index.getX(k) + v; else for (let k = 0; k < n; k++) idx[i++] = v + k;
+    v += n;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setIndex(new THREE.BufferAttribute(idx, 1));
+  return out;
 }
 const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
 /** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */

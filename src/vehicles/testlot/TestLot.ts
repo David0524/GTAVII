@@ -21,6 +21,7 @@ import { setVehicleEnvironment, setVehicleEnvironmentIntensity, setCavityDebug }
 import { vehicleEnvironmentTexture } from '../gen/reflectEnv';
 import { VehicleLights, type VehicleClass } from '../../shared/traffic';
 import { TrafficHandoff } from '../handoff';
+import { SHADOW_ONLY_LAYER } from '../traffic';
 import { CarLightPool, updateCarLights, setGroundLightLevel , setRoadWetness, setWetMask } from '../lighting';
 import { VENDOR_SPECS, type VendorPropId } from '../props/vendorModels';
 import type { VendorView } from '../props/VendorProps';
@@ -99,6 +100,7 @@ export async function runTestLot() {
   sun.position.set(-40, 60, 25);
   sun.castShadow = quality.shadows;
   sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); // as engine's cascades: shadow-only casters (traffic LOD2)
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 200 });
   sun.shadow.bias = -0.0004;
   const hemi = new THREE.HemisphereLight(0xbcc4d8, 0x4a3e34, 1.1);
@@ -626,7 +628,7 @@ export async function runTestLot() {
       lens.position.set(x + 2.45, y0 + 8.21, z); scene.add(lens);
       const sp = new THREE.SpotLight(hex, intensity, 30, 1.05, 0.6, 2);
       sp.position.set(x + 2.45, y0 + 8.2, z); sp.target.position.set(x + 2.45, y0, z);
-      sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0005;
+      sp.castShadow = true; sp.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0005;
       scene.add(sp, sp.target);
       return sp;
     },
