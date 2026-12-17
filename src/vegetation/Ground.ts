@@ -14,13 +14,37 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 
+const DECALCLIP = typeof location !== 'undefined' && location.search.includes('novegdecalclip') ? 0 : 1; // ?novegdecalclip: unclipped (A/B)
 const RINGS = typeof location !== 'undefined' && location.search.includes('novegrings') ? 0 : 1; // ?novegrings: no dirt ring / roots
 export const isStreetTree = (h: number) => h < 13;
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
 export class TreeGround {
   readonly root = new THREE.Group();
+  private wear: THREE.InstancedMesh | null = null;
+  private mask: THREE.DataTexture | null = null; private maskData: Uint8Array | null = null; private maskCols = 1;
   constructor(private trees: number[][]) { this.root.name = 'vegetation:ground'; }
+
+  /** bake each park decal's lawn mask (texel centre -> decal local -> world, through its own instance matrix) */
+  clipToLawn(lawnAt: (x: number, z: number) => boolean) {
+    if (!this.wear || !this.mask || !this.maskData || DECALCLIP === 0) return;
+    const MS = 16, W = this.maskCols * MS, m = new THREE.Matrix4(), v = new THREE.Vector3();
+    let clipped = 0;
+    for (let i = 0; i < this.wear.count; i++) {
+      this.wear.getMatrixAt(i, m);
+      const ox = (i % this.maskCols) * MS, oy = Math.floor(i / this.maskCols) * MS; let any = false;
+      for (let py = 0; py < MS; py++) for (let px = 0; px < MS; px++) {
+        // the shader maps uv 0..1 onto texels 1..MS-1 of the cell; CircleGeometry uv -> local (x, -z) after rotateX(-90)
+        const u = (px + 0.5 - 1) / (MS - 2), w = (py + 0.5 - 1) / (MS - 2);
+        v.set((u - 0.5) * 2, 0, -(w - 0.5) * 2).applyMatrix4(m);
+        const ok = lawnAt(v.x, v.z); if (!ok) any = true;
+        this.maskData[(oy + py) * W + ox + px] = ok ? 255 : 0;
+      }
+      if (any) clipped++;
+    }
+    this.mask.needsUpdate = true; this.clipped = clipped;
+  }
+  clipped = 0;
 
   build(tex: { wear: THREE.Texture; wearN?: THREE.Texture; dirt: THREE.Texture }) {
     const park = this.trees.filter((t) => !isStreetTree(t[2])), street = this.trees.filter((t) => isStreetTree(t[2]));
@@ -33,6 +57,7 @@ export class TreeGround {
       const seed = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1);
       disc.setAttribute('iSeed', seed);
       const radA = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1); disc.setAttribute('iRad', radA);
+      disc.setAttribute('iCell', new THREE.InstancedBufferAttribute(Float32Array.from(park, (_, i) => i), 1));
       const mat = new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const wuv = positionWorld.xz.div(3.2);
       // shaded, trodden soil under the crown: the wear scan's value only (its ochre read as yellow spots from above)
@@ -60,7 +85,16 @@ export class TreeGround {
       }
       ridge = ridge.mul(RINGS) as never;
       mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.085, 0.068, 0.05), bare.mul(0.8)), vec3(0.2, 0.175, 0.145), ridge.mul(0.6)); // roots: weathered bark, lighter than the soil (lifted for overcast)
-      mat.opacityNode = max(max(wearA, bare.mul(0.95)), ridge.mul(0.9)).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
+      // lawn mask per decal (clipToLawn): 16 px cells in one R8 atlas, white until the lawns load; keeps the worn soil,
+      // ring and ridges off the walks, rails and sidewalks at edge trees
+      const cols = Math.ceil(Math.sqrt(park.length)), MS = 16;
+      this.maskData = new Uint8Array(cols * MS * cols * MS).fill(255);
+      this.mask = new THREE.DataTexture(this.maskData, cols * MS, cols * MS, THREE.RedFormat, THREE.UnsignedByteType);
+      this.mask.magFilter = this.mask.minFilter = THREE.LinearFilter; this.mask.needsUpdate = true; this.maskCols = cols;
+      const cell = attribute('iCell', 'float'), cxy = vec2(cell.mod(cols), floor(cell.div(cols)));
+      const muv = cxy.mul(MS).add(1).add(uv().mul(MS - 2)).div(cols * MS);
+      const lawnMask = smoothstep(0.25, 0.75, texture(this.mask, muv).r);
+      mat.opacityNode = max(max(wearA, bare.mul(0.95)), ridge.mul(0.9)).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45))).mul(lawnMask);
       applyLampLight(mat as never);
       const wear = new THREE.InstancedMesh(disc, mat, park.length);
       park.forEach(([x, z, , cr], i) => {
@@ -69,6 +103,7 @@ export class TreeGround {
         wear.setMatrixAt(i, m); seed.setX(i, hash1(x * 7, z * 5)); radA.setX(i, rad);
       });
       wear.receiveShadow = true; wear.renderOrder = -1; wear.name = 'vegetation:wear'; wear.computeBoundingSphere();
+      this.wear = wear;
       this.root.add(wear);
     }
 

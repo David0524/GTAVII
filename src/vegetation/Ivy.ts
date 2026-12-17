@@ -4,11 +4,12 @@
  *   atlas   tools/vegetation/ivy.py from ambientCG LeafSet017 (CC0): climbing sprigs (tiles 0, 1), ground mats (2, 3)
  *   hoops   per Madison rail side facing north (-z) or under a crown: sparse 0.6-1.4 m patches, a climbing card on the
  *           hoop line (0.3-0.45 m, the hoops are 0.45 m) plus a low mat at its foot
- *   lamps   park lamps within 6 m of a tree: four climbing cards around the post base (0.6-0.9 m), outside its plinth
+ *   lamps   park lamps within 6 m of a tree: three curved sleeves of climbing sprays (35-60 cm) around the post, outside
+ *           its plinth, and a low leafy skirt at the foot
  *   draw    one merged mesh, hidden when the camera is far from the park. ?novegivy turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, vec2, float, attribute, uv, normalize, cameraViewMatrix, vec4 } from 'three/tsl';
+import { texture, vec2, attribute, uv, normalize, cameraViewMatrix, vec4 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
@@ -28,10 +29,10 @@ export class Ivy {
     const shaded = (x: number, z: number, r = 6) => trees.some(([tx, tz, h]) => h >= 13 && Math.abs(tx - x) < r && Math.abs(tz - z) < r && Math.hypot(tx - x, tz - z) < r);
     const pos: number[] = [], uvs: number[] = [], til: number[] = [], idx: number[] = [];
     // a vertical card from (x0,z0) to (x1,z1), bottom at the ground, tile t
-    const card = (x0: number, z0: number, x1: number, z1: number, h: number, t: number) => {
-      const b = pos.length / 3, y0 = heightAt(x0, z0) + CURB_HEIGHT - 0.01, y1 = heightAt(x1, z1) + CURB_HEIGHT - 0.01;
+    const card = (x0: number, z0: number, x1: number, z1: number, h: number, t: number, u0 = 0, u1 = 1, lift = 0) => {
+      const b = pos.length / 3, y0 = heightAt(x0, z0) + CURB_HEIGHT - 0.01 + lift, y1 = heightAt(x1, z1) + CURB_HEIGHT - 0.01 + lift;
       pos.push(x0, y0, z0, x1, y1, z1, x1, y1 + h, z1, x0, y0 + h, z0);
-      uvs.push(0, 0, 1, 0, 1, 1, 0, 1); til.push(t, t, t, t);
+      uvs.push(u0, 0, u1, 0, u1, 1, u0, 1); til.push(t, t, t, t);
       idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     };
     rails.forEach(([ax, az, bx, bz], k) => {
@@ -54,10 +55,19 @@ export class Ivy {
     lamps.forEach(([x, z], k) => {
       if (!inSlice(x, z) || !shaded(x, z)) return;
       const rnd = mul(k * 131 + 3); if (rnd() > 0.6) return;
-      const h = 0.6 + rnd() * 0.3, a0 = rnd() * 6.28;
+      // climbing sprays: curved sleeves hugging the post (outside its plinth: kit parklamp, r 0.22 to 8 cm, 0.17-0.19 with flutes to 0.5 m), so the atlas keeps its aspect
+      // (a 0.5 m tile over ~0.35 m of arc) and the stems climb 35-60 cm; a low leafy skirt where the post meets the soil
+      const a0 = rnd() * 6.28;
+      for (let i = 0; i < 3; i++) {
+        const ac = a0 + (i / 3) * Math.PI * 2 + (rnd() - 0.5) * 0.6, span = 1.7 + rnd() * 0.5, r = 0.205 + i * 0.012, h = 0.4 + rnd() * 0.25, t = (i + Math.floor(rnd() * 2)) % 2;
+        for (let k = 0; k < 4; k++) {
+          const aa = ac - span / 2 + (span * k) / 4, ab = ac - span / 2 + (span * (k + 1)) / 4;
+          card(x + Math.cos(aa) * r, z + Math.sin(aa) * r, x + Math.cos(ab) * r, z + Math.sin(ab) * r, h, t, k / 4, (k + 1) / 4);
+        }
+      }
       for (let i = 0; i < 4; i++) {
-        const a = a0 + (i / 4) * Math.PI * 2 + (rnd() - 0.5) * 0.5, c = Math.cos(a), s = Math.sin(a), r = 0.2, w = 0.17; // outside the cast-iron base (~0.15 m radius)
-        card(x + c * r - s * w, z + s * r + c * w, x + c * r + s * w, z + s * r - c * w, h, i % 2);
+        const a = a0 + 0.8 + (i / 4) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 0.31, w = 0.2;
+        card(x + c * r - s * w, z + s * r + c * w, x + c * r + s * w, z + s * r - c * w, 0.14, 2 + (i % 2));
       }
       this.patches++;
     });
@@ -70,8 +80,9 @@ export class Ivy {
     g.setIndex(idx); g.computeBoundingSphere();
     const mat = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
     const t = attribute('tile', 'float'), u0 = uv(), col = t.mod(2), row = t.div(2).floor();
-    // atlas 2x2, flipped at encode: image row 0 at the top (v near 1)
-    const tx = texture(tex, vec2(col.add(u0.x).div(2), float(1).sub(row.add(1).div(2)).add(u0.y.div(2))));
+    // atlas 2x2 sampled in image orientation (v = image y / height, row 0 at v 0): a tile's bottom edge is v = (row+1)/2.
+    // The first version assumed a flip at encode and sampled the wrong half upside down, so almost no texel passed alphaTest.
+    const tx = texture(tex, vec2(col.add(u0.x).div(2), row.add(1).div(2).sub(u0.y.div(2))));
     mat.colorNode = tx.rgb; mat.opacityNode = tx.a;
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(0.3, 1, 0.2, 0)).xyz);
     applyLampLight(mat as never);

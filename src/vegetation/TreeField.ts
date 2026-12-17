@@ -209,6 +209,7 @@ export class TreeField {
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
       this.lawns?.setTrees(this.trees.filter((t) => t[2] >= 13).map((t) => [t[0], t[1]]));
+      if (this.lawns) this.ground?.clipToLawn((x: number, z: number) => this.lawns!.lawnAt(x, z)); // decals stay off walks and pavement
       // weeds at the rail bases (High/Ultra, inside the tuft radius): ?novegrailweeds
       if (this.lawns) await fetch(`${this.dataBase}parks.json`).then((r) => r.json()).then((d) => this.lawns!.setRails(d.rails ?? [])).catch(() => undefined);
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
@@ -352,7 +353,7 @@ export class TreeField {
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
     if (this.ivy) { per.ivyPatches = this.ivy.patches; per.ivyTris = this.ivy.tris; }
     if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
-    if (this.roots) { per.rootTrees = this.roots.count; per.rootSkipped = this.roots.skipped; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
+    if (this.roots) { per.rootTrees = this.roots.count; per.rootSkipped = this.roots.skipped; if (this.ground) per.decalsClipped = this.ground.clipped; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
     if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;

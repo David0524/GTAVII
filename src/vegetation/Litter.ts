@@ -92,8 +92,8 @@ export class LitterDrift {
       const base = pos.length / 3, col = c % 4, row = Math.floor(c / 4);
       for (let i = 0; i < 4; i++) {
         pos.push(P[i].x, P[i].y, P[i].z); if (low) cur.ctr.push(ctr[0], ctr[1], ctr[2], ctr[3]);
-        // atlas: textures are flipped at encode, so image row 0 is at the top (v near 1)
-        uvs.push((col + U[i][0]) / 4, 1 - (row + 1) / 4 + U[i][1] / 4);
+        // atlas in image orientation (v = image y / height; KTX2 encode does not flip): U[1] is image up
+        uvs.push((col + U[i][0]) / 4, (row + 1) / 4 - U[i][1] / 4);
         // the bitangent (image up) is rebuilt in the shader as cross(normal, tangent): true for flat and lifted quads
         nrm.push(N.x, N.y, N.z); tan.push(T.x, T.y, T.z); void B;
       }
