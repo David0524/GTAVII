@@ -229,6 +229,7 @@ export class GameHud {
     if (this.minimap.el.classList.contains('dim') === mmOn) this.minimap.el.classList.toggle('dim', !mmOn);
     if (mmOn) this.minimap.draw({ x: p.x, z: p.z, yaw: uiSettings.get('minimapOrientation') === 'north' ? 0 : p.yaw, heading: p.heading ?? p.yaw, speed: p.speed, inVehicle: p.inVehicle, heat, objective: obj, t: this.t }, dt);
     this.model.discovery.tick(p.x, p.z);
+    this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
 
     if (this.subT > 0 && (this.subT -= dt) <= 0) this.sub.style.opacity = '0';
