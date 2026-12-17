@@ -47,11 +47,25 @@ export function serveSimulation(port: Port, make: (opts: SimOptions) => Promise<
         sim.update(m.dt, m.focus);
         const V: TrafficVehicleView[] = sim.vehicles, P: PedView[] = sim.peds, W: WildlifeView[] = sim.wildlife;
         const vi = new Int32Array(V.length * VI), vf = new Float32Array(V.length * VF);
-        V.forEach((v, k) => { vi.set([v.id, id(v.vclass), v.lights, v.variant, id(v.state), v.rearOpen ? 1 : 0], k * VI); vf.set([v.x, v.y, v.z, v.yaw, v.speed], k * VF); });
+        // (direct indexed writes: an array literal per agent for .set() made ~700 short-lived arrays a frame)
+        for (let k = 0; k < V.length; k++) {
+          const v = V[k], a = k * VI, b = k * VF;
+          vi[a] = v.id; vi[a + 1] = id(v.vclass); vi[a + 2] = v.lights; vi[a + 3] = v.variant; vi[a + 4] = id(v.state); vi[a + 5] = v.rearOpen ? 1 : 0;
+          vf[b] = v.x; vf[b + 1] = v.y; vf[b + 2] = v.z; vf[b + 3] = v.yaw; vf[b + 4] = v.speed;
+        }
         const pi = new Int32Array(P.length * PI_), pf = new Float32Array(P.length * PF);
-        P.forEach((p, k) => { pi.set([p.id, id(p.archetype), id(p.state), p.variant, id(p.carry ?? ''), p.onRoad ? 1 : 0, id(p.cast ?? ''), id(p.brace ?? ''), id(p.regular ?? '')], k * PI_); pf.set([p.x, p.y, p.z, p.yaw, p.speed, p.nerve], k * PF); });
+        for (let k = 0; k < P.length; k++) {
+          const p = P[k], a = k * PI_, b = k * PF;
+          pi[a] = p.id; pi[a + 1] = id(p.archetype); pi[a + 2] = id(p.state); pi[a + 3] = p.variant; pi[a + 4] = id(p.carry ?? ''); pi[a + 5] = p.onRoad ? 1 : 0;
+          pi[a + 6] = id(p.cast ?? ''); pi[a + 7] = id(p.brace ?? ''); pi[a + 8] = id(p.regular ?? '');
+          pf[b] = p.x; pf[b + 1] = p.y; pf[b + 2] = p.z; pf[b + 3] = p.yaw; pf[b + 4] = p.speed; pf[b + 5] = p.nerve;
+        }
         const wi = new Int32Array(W.length * WI), wf = new Float32Array(W.length * WF);
-        W.forEach((w, k) => { wi.set([w.id, id(w.species), id(w.state), w.variant, w.banded ? 1 : 0, w.leashedTo ?? -1], k * WI); wf.set([w.x, w.y, w.z, w.yaw, w.speed], k * WF); });
+        for (let k = 0; k < W.length; k++) {
+          const w = W[k], a = k * WI, b = k * WF;
+          wi[a] = w.id; wi[a + 1] = id(w.species); wi[a + 2] = id(w.state); wi[a + 3] = w.variant; wi[a + 4] = w.banded ? 1 : 0; wi[a + 5] = w.leashedTo ?? -1;
+          wf[b] = w.x; wf[b + 1] = w.y; wf[b + 2] = w.z; wf[b + 3] = w.yaw; wf[b + 4] = w.speed;
+        }
         const sig: Uint8Array = sim.signalStates();
         const sigCopy = new Uint8Array(sig);
         const msg = {

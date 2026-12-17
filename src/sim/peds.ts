@@ -92,17 +92,55 @@ function bandAtQ(S: SimCore, e: number, toCross: 0 | 1 | 2) {
 }
 /** The nearest point on a sidewalk's walking band (people standing about never end up in the road or a wall). */
 const clampTmp = [0, 0, 0, 0];
+const OSW: [number, number] = [0, 0], oswNear = new Set<number>();
+/** (writes OSW and returns it: no tuple or Set per call; read both before the next call) */
 function onSidewalk(S: SimCore, x: number, z: number): [number, number] {
   const net = S.net; let best = -1, bd = 6, bs = 0;
-  for (const e of net.sidewalksNear(x, z, 6, new Set())) { if (net.g.walkEdges[e].kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
-  if (best < 0) return [NaN, NaN]; // no sidewalk near: the caller keeps the old position
+  oswNear.clear(); net.sidewalksNear(x, z, 6, oswNear);
+  for (const e of oswNear) { if (net.g.walkEdges[e].kind !== WalkKind.Sidewalk) continue; const pr = projectOnPoly(net.g.walkEdges[e].pts, x, z); if (pr.d < bd) { bd = pr.d; best = e; bs = pr.s; } }
+  if (best < 0) { OSW[0] = NaN; OSW[1] = NaN; return OSW; } // no sidewalk near: the caller keeps the old position
   const E = net.g.walkEdges[best]; sampleAt(E.pts, net.walkCum[best], bs, clampTmp);
   const nx = -clampTmp[3], nz = clampTmp[2]; // lat axis
   bandAt(S, best, bs); // corners: the band tapers to the path, like walkers'
   const off = (x - clampTmp[0]) * nx + (z - clampTmp[1]) * nz;
   const o = Math.max(Math.min(BAND[0], 0), Math.min(Math.max(BAND[1], 0), off));
-  return [clampTmp[0] + nx * o, clampTmp[1] + nz * o];
+  OSW[0] = clampTmp[0] + nx * o; OSW[1] = clampTmp[1] + nz * o; return OSW;
 }
+/**
+ * Never end a step inside a big piece of street furniture (r > 0.6: a subway stair's railed well, engine's newsstand):
+ * on a sidewalk, the lateral that walks past it at body clearance, the nearest one free of every such footprint at
+ * this s inside the band. The look-ahead (clearOfObstacles) steers round them; this is the last word when a jostle,
+ * the corner taper or a slow drift alongside would put someone through the railing (exteriors' board 6). No free lateral:
+ * left as is (the look-ahead stops them short).
+ */
+const SOLID_BODY = 0.25;
+function outOfSolidLat(S: SimCore, p: Ped) {
+  if (!S.obsBig) return;
+  const net = S.net, E = net.g.walkEdges[p.edge];
+  if (!E || E.kind !== WalkKind.Sidewalk) return;
+  sampleAt(E.pts, net.walkCum[p.edge], p.s, solTmp);
+  const tx = solTmp[2], tz = solTmp[3], nx = -tz, nz = tx, x0 = solTmp[0], z0 = solTmp[1];
+  GQ[0] = x0 + nx * p.lat; GQ[1] = z0 + nz * p.lat; GQ[2] = 3.6; const OG = S.obsGrid, nc = OG.cellsNearQ(cellBuf), oIds = OG.ids, oSt = OG.start, oCnt = OG.count, nb = S.obsBase.length;
+  let n = 0, inside = false;
+  for (let ci = 0; ci < nc; ci++) { const h = cellBuf[ci]; for (let cj = oSt[h], ce = cj + oCnt[h]; cj < ce && n < 30; cj++) {
+    if (oIds[cj] >= nb) continue; // (furniture only: carts and stands are for queueing at)
+    const o = S.obstacles[oIds[cj]]; if (o.r <= 0.6) continue;
+    const R = o.r + SOLID_BODY, a = (o.x - x0) * tx + (o.z - z0) * tz; if (Math.abs(a) >= R) continue;
+    const hw = Math.sqrt(R * R - a * a), ob = (o.x - x0) * nx + (o.z - z0) * nz;
+    SIV[n++] = ob - hw; SIV[n++] = ob + hw;
+    if (p.lat > ob - hw && p.lat < ob + hw) inside = true;
+  } }
+  if (!inside) return;
+  bandAtP(S, p);
+  let best = NaN, bd = 1e9;
+  for (let k = 0; k < n; k++) {
+    const c = Math.max(BAND[0], Math.min(BAND[1], SIV[k] + (k & 1 ? 1e-3 : -1e-3)));
+    let free = true; for (let m = 0; m < n; m += 2) if (c > SIV[m] && c < SIV[m + 1]) { free = false; break; }
+    if (free && Math.abs(c - p.lat) < bd) { bd = Math.abs(c - p.lat); best = c; }
+  }
+  if (best === best) p.lat = best;
+}
+const solTmp = [0, 0, 0, 0], SIV = new Float64Array(30);
 const FIXED = new Set(['vendor', 'dead', 'external', 'act', 'hold', 'bench', 'stumble', 'down', 'getUp', 'angry']);
 /** Push one person (mx, mz) metres, keeping them on their sidewalk band (separatePeds). */
 function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
@@ -119,14 +157,15 @@ function nudge(S: SimCore, p: Ped, mx: number, mz: number) {
       else if (p.state === 'waitCross' && len > 6 && openCorner(net, p.dir > 0 ? E.b : E.a)) p.s = p.dir > 0 ? Math.min(p.s, len - WAIT_BACK) : Math.max(p.s, WAIT_BACK); // jostled, but not into the corner where everyone walks through
       bandAtP(S, p); // corners taper, like walkers
       p.lat = Math.max(BAND[0], Math.min(BAND[1], p.lat + dr));
+      outOfSolidLat(S, p);
       if (p.state === 'waitCross') { p.slotS = p.s; p.slotLat = p.lat; }
       placeOnEdge(S, p);
     } else if (p.state === 'free' && (p.then === 'bench' || p.then === 'feed')) { p.x += mx; p.z += mz; // (crossing the park's lawn to a bench: not pulled back onto a sidewalk)
     } else {
-      const [x, z] = onSidewalk(S, p.x + mx, p.z + mz);
+      const sw = onSidewalk(S, p.x + mx, p.z + mz), x = sw[0], z = sw[1];
       if (Number.isNaN(x)) return;
       p.x = x; p.z = z;
-      if (p.state === 'free' && !p.jaywalking) { const [tx, tz] = onSidewalk(S, p.tx + mx, p.tz + mz); if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two
+      if (p.state === 'free' && !p.jaywalking) { const sw = onSidewalk(S, p.tx + mx, p.tz + mz), tx = sw[0], tz = sw[1]; if (!Number.isNaN(tx)) { p.tx = tx; p.tz = tz; } } // two stepping to one point: give them two
     }
   }
 const sepCells: number[] = [];
@@ -1241,7 +1280,7 @@ export function stepPeds(S: SimCore, dt0: number) {
     if (every > 1 && (((p.mate ?? p.id) + tick) % every)) continue; // (a group steps on its leader's beat: companions stay abreast)
     const dt = dt0 * every;
     lodCheap = lod === 1 || lod === 4;
-    p.px = p.x; p.pz = p.z; p.pyaw = p.yaw;
+    p.px = p.x; p.pz = p.z; p.pyaw = p.yaw; p.lodN = every; p.lodT = S.t; // (the views interpolate over the beat)
     p.jayCd -= dt; p.hailCd -= dt;
     if (p.carry && S.t > (p.carryUntil ?? 0)) { if (S.rng.chance(0.35)) S.emit('litter', { x: p.x, z: p.z, item: 'wrapper', from: p.carry }); p.carry = ''; }
     if (p.goal?.until !== undefined && S.t > p.goal.until && p.state !== 'dead') setPedGoal(S, p, null);
@@ -1531,6 +1570,7 @@ function walk(S: SimCore, p: Ped, every: number) {
   } else myRight = cl;
   if (obsLat > 1) { OB[0] = myRight; OB[1] = speed; OB[2] = myRight; OB[3] = fx; OB[4] = fz; OB[5] = loR; OB[6] = hiR; OB[7] = 0.35; clearOfObstacles(S, p, true); { const dm = OB[0] - myRight; myRight += Math.sign(dm) * Math.min(Math.abs(dm), dt * 2); } speed = OB[1]; } // (out of a post's clearance at a sidestep's pace: squeezed into it by a jam, the snap out landed on whoever was beside)
   p.lat = myRight * p.dir;
+  if (S.obsBig && !p.onRoad) outOfSolidLat(S, p);
   VW[0] = p.x; VW[1] = p.z; VW[2] = fx; VW[3] = fz; VW[4] = 0.6 + p.v * 0.6;
   if (p.onRoad && vehicleInWayQ(S)) { speed = 0; p.v = 0; carInWay(S, p, E); }
   else if (p.detourT !== undefined && p.detourT > S.t + 1e8) p.detourT = S.t + 2.5; // (past it: a moment more, then back in)

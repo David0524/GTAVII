@@ -1236,3 +1236,22 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - UI cfa47443;
   - sim 7b65035a.
 - **Flags for the user:** none.
+
+## 2026-12-17 — exteriors 8 and 9
+
+- **Exteriors 8: Storefronts signs on hero fronts in `heroSignSlots`. ACCEPTED**, target 9.5 (after the P0 link fix and the post-gate merge).
+  - Inside a hero footprint, `Storefronts` asks `heroSignSlots(spec, oy)` for the bay slots instead of the generic street-front plan. Each board sits at the slot centre with the slot yaw.
+  - Text fits the slot: the font size is chosen so the measured text width ≤ 0.92 × `width`, and the board width = `width`. Bays that already carry an exteriors fascia skip the engine sign.
+  - API sketch: `storefronts.useHeroSlots((heroId) => heroSignSlots(spec, oy) | null)`. No change needed on exteriors' side.
+- **Exteriors 9: rooftop clutter from `roofset`. ACCEPTED-PARTIAL**, target 9.5, measured against the 15× budget first.
+  - Far ring (beyond the near chunks): `roofset` at Low (about 250 tris a roof) replaces the box bulkhead and cylinder tower, merged to one 'roofkit' draw per chunk.
+  - Near the heroes: High only if the chunk's triangle budget holds with it (A/B with PERF). Otherwise Low everywhere.
+  - Not taken: per-part instancing through PROP_BUILDERS (the merge is cheaper in draws).
+- **Flags for the user:** none. Neither request is an architecture change or a scope cut.
+
+## 2026-12-17 (b) — exteriors 10
+
+- **Exteriors 10: photo mode below the terrain. SHIPPED** (this commit).
+  - `?camfree=1` turns off FlyCamera's `heightAt + 0.4` clamp, so a `?cam=` at the BMT landing (y ≈ −1.06) stays in the well for board 6c.
+  - Not taken: clamping to collision geometry in photo mode. The flag is enough for boards, and gameplay cameras are unaffected.
+- **Flags for the user:** none.

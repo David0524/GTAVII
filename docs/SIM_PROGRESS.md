@@ -2097,3 +2097,96 @@ Oversight's rule:
 - Seeds 1974, 7 and 23 PASS (hand-off 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
 
 **vs GTA V / VI / RDR2:** GTA V's foot cops run straight at you across traffic and get clipped by cars; RDR2's lawmen cut across streets mid-block when chasing and stop for wagons. Ours cross with the target but never step inside a car's stopping distance, so a chase across 23rd Street looks bold without anyone throwing themselves under a cab. Escorts waiting for the Walk sign in heavy traffic is a 1974 touch neither game has.
+
+## Delivery stops from the kerb, with the open rear (and evening drops)
+
+Oversight's ask: reshoot the delivery board from a kerb angle now that engine draws the open rear (vehicles 3e1d09a0a, engine 6ffedc55), at 15:00 and 20:50 on High and Low, hazards on and the driver larger in frame.
+
+- **Evening drops.** Delivery trucks used to stop at 18:30–19:00 (the delivery driver's schedule) and no stop started after 19:00, so there was nothing to shoot at 20:50. The driver now has a third window, 19:00–21:30, on Madison Square, and stops start at 0.04 per eligible truck-second (the late-afternoon rate). These are beer, linen and produce drops to the bars and restaurants on 23rd. In a headless run at 20:50 near the Flatiron there are now 3–7 trucks within 300 m and 4 stops with a driver in 6 minutes. Before: 0 trucks.
+- **Board** (`docs/shots/delivery_kerb_*.jpg`). The camera stands at eye height on the sidewalk, 5–7 m behind the tailgate on the kerb side. The script picks the first spot whose sightline to the open rear clears every parked car and stopped vehicle, and shoots once the driver is within 3.5 m of the rear doors.
+  - `high_1500`: The Daily Ticker box truck, cartons visible, the driver at the tailgate. `high_1500_hazard` is the frame with the amber lamp lit.
+  - `low_1500`: a Kaplowitz Hangers box truck, the driver walking back from the door.
+  - `low_2038`: a Komodo Color box truck at dusk, the amber hazard lit, the driver at the tailgate. At 20:50 on Low no stop came up near the camera in 25 sim minutes (Low runs about half the traffic and only 3 stops at once), so this run starts at 20:35 and the frame lands at about 20:38.
+  - `high_2050_REAR_DRAWN_CLOSED`: the sim truck (id 1695, `rearOpen` true, double-parked, lights Head|Hazard) is drawn with its doors shut, and a queued car partly blocks the view. Reported to engine. The same model and livery draws open on Low, and at High at 15:00. A guess: the High-tier promotion of near cars with their headlights on draws a LOD0 car that the rear-door quad doesn't follow.
+- Seeds 1974, 7 and 23 PASS. The det hash (seed 7, 17:00) is now ff4749f7: the extra schedule window changes the archetype draw.
+
+**vs GTA V / VI / RDR2:** GTA V's delivery vans double-park with their doors shut and nobody unloading; its "box truck with a guy and a hand truck" is a scenario prop placed at fixed spots. RDR2's freight wagons do unload at stores, by day only. Ours stop on any commercial block near the player from early morning to 21:30, hazards blinking, rear open, the driver going between tailgate and shop door. Still missing: the hand truck (the driver carries a carton until characters' prop and clips land), and the 20:50 High frame, which waits on the render fix.
+
+## Subway railings, delivery slot clearances, wide vehicles side by side in dual turns
+
+**Peds through the 23rd St BMT railing** (exteriors, boards 6/6b). Engine already passes each railed well as five r 1.0 circles (`StreetFurniture.obstacles`), and the look-ahead (`clearOfObstacles`) steers round them. People still ended up inside the rail in two ways:
+- walking along its long side, drifting in as their lateral eased toward the corner;
+- shoved in by the crowd push (`nudge`).
+
+New `outOfSolidLat` is the last word on a sidewalk, run after the walk step and after every crowd push. The footprints of big furniture (r > 0.6: wells, engine's newsstand), plus 0.25 m of body, block an interval of lateral at this s. If the walker is in one, it moves to the nearest free lateral inside the band. Probe (`well7`), 4 minutes at the two BMT entrances, a person counted inside the 1.8 × 4.7 m rect:
+
+| seed | before | after |
+|---|---|---|
+| 1974, 15:00 | 110 samples, 29 people | 0 |
+| 7, 15:00 | — | 0 |
+| 23, 08:30 | — | 0 |
+
+**Delivery slots** (oversight: never on a crosswalk, a hydrant zone or a bus stop). New `slotClear` in `tryDelivery` checks the truck's footprint where it will stand. It rejects the stop if:
+- a crosswalk stripe is within 5 m;
+- a kerb hydrant is within 15 ft (4.6 m) of the truck's ends along the kerb;
+- a bus-stop zone is within 3 m.
+
+Measured over 79 stops (3 seeds × 4 places, 15 min each), from the truck outline:
+- crosswalk stripes: min 20.4 m, p10 25.1 m;
+- hydrants: min 5.3 m (was 2.6 m: trucks stood beside hydrants);
+- bus-stop zones: min 24.3 m.
+
+The sim never put a truck over a crosswalk, before or after. Parked cars are 9.0 m or more from stripes, kerb loading trucks 8.4 m or more, parked trucks 8.4 m or more (all 4,446 map-wide). So vehicles' test frame with a box truck on the stripes wasn't sim placement.
+
+**Wide vehicles side by side in a dual turn** (seed 7 after the change above). Off Broadway's diagonal at 23rd (−20, −127), the lane-1 turn ends in a 2.9 m stub lane. A truck stopped at s 0.1 of that stub still has its tail across the junction, and a step van on the parallel lane-2 turn ran into it. The wide-swing check (`wideOf`) only looked at vehicles on the neighbouring connectors. New `wideTail` also counts anyone on the lane(s) just after a neighbouring connector whose body is still over the box. It applies when either vehicle is long, or both are wide, and never to a siren unit.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) 98739299.
+
+**vs GTA V / VI / RDR2:** GTA V's peds are pushed through railings and phone booths by crowds and recover by clipping; RDR2 is strict, so people walk round hitching posts. Ours now never end a step inside a stair well's railing. Delivery trucks keep hydrant and crosswalk clearances. GTA V's scripted vans park anywhere, hydrants included.
+
+## 15× pass: sim CPU per frame, simulation LOD, the worker path
+
+Oversight's ask: 15× less sim CPU on the main thread, with no visible change in view.
+
+**Baseline** (Node, Madison Sq walk loop at 60 fps, 120 s after a 20 s warm-up, 12:30, seed 1974; two runs each):
+
+| tier | agents | sim ms/frame | p95 | p99 | peds | traffic | separate | GC |
+|---|---|---|---|---|---|---|---|---|
+| High | 500 peds / 150 cars | 0.414–0.418 | 0.95 | 1.4 | 0.33 ms/step | 0.23 | 0.06 | 1.8% of CPU |
+| Low | 240 / 90 | 0.190 | 0.46 | 0.76 | 0.13 | 0.12 | 0.02 | — |
+
+The profile is flat. The biggest self-time functions are crowdAround 9%, stepPeds 6.5%, walk 4.8%, clearOfObstacles 4.1% and writePedViews 3.6%; the rest are 3% or less.
+
+**Simulation LOD: tried, mostly not kept.** Off-screen walkers at 5 Hz and 2.5 Hz with contact avoidance only, in-view walkers 20–40 m at 15 Hz, and off-screen cars at 10/5 Hz cut ped time about 10%. Traffic time did not drop: most cars at Madison Sq are within 40 m or in view. The gate also failed with these settings:
+- 405 pairs of walkers passing through each other, with the separation pass skipped for 5 Hz walkers;
+- 56 such pairs with separation kept;
+- sidewalk spacing p10 at 0.67 m against a 0.68 m limit;
+- 6 car overlaps on seed 23 with the in-view car rates.
+
+Each failure was a real visible defect, so the tests stay as they are. A version that passed all three seeds (crossers at full rate, crowded walkers every 2nd step) measured 0.415–0.421 ms/frame, no better than the baseline. Most walkers within 70 m of a camera at Madison Sq are near, crowded or crossing, so there is little left to thin out. The tier changes are dropped and the sim's behaviour is as at 6f57d24a.
+
+**Kept:**
+- **Views interpolate over each agent's own LOD beat.** The existing every-2nd/3rd/4th-step walkers and cars used to lerp over one 33 ms step and then hold, so they moved in small jumps. Now they glide. This changes views only, not the sim (`lodN`/`lodT` on Ped and Vehicle).
+- **`onSidewalk` (bump nudges) reuses its Set and tuple.**
+- **The worker host packs views with direct indexed writes.** It used to build an array literal per agent per frame; pack time went from 0.21 to 0.14 ms/frame on High.
+
+**Allocation audit** (V8 sampling heap profiler including collected objects, High, 60 s): about 4 MB/s, or 64 KB/frame. Nearly all of it is boxed doubles from number-valued fields and the `Math.*` returns in stepVehicle, walk, writePedViews, nudge, separatePeds and crowdAround. That is spread over hundreds of sites. Young-generation GC costs 1.8% of sim CPU, so going to zero allocations (struct-of-arrays in typed arrays) would save under 2%. It is not worth the rewrite.
+
+**The 15×: run the sim in the worker.** `src/sim/sim.worker.ts` + `RemoteSimulation` (src/sim/remote.ts) have been worker-ready since task 16 and are checked every gate: max view error 7.5e-5 m and the same events on both paths. Measured over an in-process port pair:
+
+| tier | main thread, sim in main (now) | main thread, sim in worker (`apply` only) | worker side: sim + pack |
+|---|---|---|---|
+| High | 0.414–0.418 ms/frame | **0.025 ms/frame (≈16.6×)** | 0.58 + 0.14 |
+| Low | 0.190 | **0.012 (≈15.8×)** | 0.29 + 0.10 |
+
+Nothing changes in view. Total CPU across threads goes up by the pack, about 0.1 ms/frame. The engine side:
+- `new Worker(new URL('./sim/sim.worker.ts', import.meta.url), { type: 'module' })` + `new RemoteSimulation(worker, opts)`;
+- the setters are fire-and-forget `cmd`s;
+- queries (`parkedCars`, `busStopsNear`, `spawnPolice`…) become `call()` promises;
+- views arrive one frame late.
+
+That is engine's call; it is recommended to engine and perf.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) b80645f0. It changed from 98739299 because the hash covers the views, which now interpolate per agent; the sim's own steps are unchanged.
+
+**vs GTA V / VI / RDR2:** GTA V runs its ambient population on worker threads with heavy distance LOD. Off-screen peds are deleted outright, and that shows as cars vanishing when you turn round. RDR2 keeps a small set of fully simulated agents near the player and aggregates the rest. We kept every agent simulated with full steering (crowds don't clip or conga), so the cost moves off the main thread rather than being cut away. That is the same trade GTA VI is expected to make with its denser crowds.

@@ -9,6 +9,7 @@ import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
 import { mhHairFor } from '../build/hairMap';
 import { assemble, setStrandLod } from '../build/assemble';
+import { setCardHair } from '../build/hair';
 import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
 import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
@@ -26,7 +27,7 @@ let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   if (m.type === 'kits') { for (const g of m.kits as GarmentAsset[]) kits.set(g.meta.id, g); return; }
-  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); model = await BodyModel.load(m.url); (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
+  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) setCardHair(false); model = await BodyModel.load(m.url); (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
   if (m.type === 'anims') {
     try {
       lib = await AnimLibrary.load(m.url); registerAuthored(lib);

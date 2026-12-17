@@ -171,7 +171,7 @@ const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
  *  cap as the occupants: LOD 1's coarse face read as flat facets at conversation range (oversight on board 125) */
 const NEAR_LOD0_R = qn('nearlod0r', 4);
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
-const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
+const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
 
 export class CrowdRenderer {
   readonly object = new THREE.Group();
@@ -302,7 +302,7 @@ export class CrowdRenderer {
         const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
-      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false });
+      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
       // the template bakes need the animation library in the worker too
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
@@ -746,7 +746,7 @@ export class CrowdRenderer {
       A3[o] = col[4]; A3[o + 1] = col[5]; A3[o + 2] = col[6]; A3[o + 3] = 0;
       // the hand cart only for a garment worker of the sim's own (not a walker wearing a borrowed worker template while the
       // pool bakes: a row of unattended racks on the Flatiron plaza, oversight's prow_plaza board; sim, engine)
-      st.cartOk ??= familyOf(a.archetype) === 'worker';
+      st.cartOk ??= familyOf(a.archetype) === 'worker' && !/delivery/.test(a.archetype); // (delivery drivers wear the worker look, but no garment rack: sim)
       if (T.kind === 'worker' && st.cartOk && a.speed > 0.2 && carts < this.carts.instanceMatrix.count) {
         { const yw = a.yaw + this.yawOff; this.cartM.makeRotationY(yw).setPosition(a.x + Math.sin(yw) * 0.9, a.y, a.z + Math.cos(yw) * 0.9); }
         this.carts.setMatrixAt(carts++, this.cartM);

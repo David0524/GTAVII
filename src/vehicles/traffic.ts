@@ -4,7 +4,7 @@ import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './g
 import { bindTex, objTextureNode } from './gen/objTex';
 import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
-import { getAsset, hasAsset, variantOf } from './assets';
+import { getAsset, hasAsset, requestAsset, variantOf } from './assets';
 import type { ModelSpec } from './gen/spec';
 import { MODEL_BY_ID } from './models';
 import { createStaticCar } from './staticCar';
@@ -209,6 +209,24 @@ export class TrafficRenderer {
     lampColours(this.mats.lamp as THREE.MeshBasicNodeMaterial);
   }
 
+  /**
+   * Whether a model's batch exists or can be made without generating geometry here: a model never seen before
+   * has its two trims (the base, and the vinyl trim LOD1 draws) built in the worker first, and its instances wait
+   * a frame or two (PERF a5b2c0c8 Low, Corwin: 270 ms frame, builder extractRegions/make on the main thread).
+   */
+  private ready(modelId: string): boolean {
+    if (this.batches.has(modelId)) return true;
+    const spec = MODEL_BY_ID.get(modelId);
+    if (!spec) return true; // bikes: small, built here
+    const vinyl: 'none' | 'full' | 'landau' = spec.vinylChance > 0 ? (spec.cls === 'coupe' ? 'landau' : 'full') : 'none';
+    let ok = true;
+    for (const v of [{ vinyl: 'none' as const, whitewall: false, wheelStyle: spec.wheelStyle }, { vinyl, whitewall: false, wheelStyle: spec.wheelStyle }]) {
+      if (hasAsset(spec, v)) continue;
+      ok = false; void requestAsset(spec, v).catch(() => undefined);
+    }
+    return ok;
+  }
+
   private batch(modelId: string, lod: 0 | 1): ModelBatch {
     let b = this.batches.get(modelId);
     if (!b) {
@@ -301,6 +319,7 @@ export class TrafficRenderer {
     const step = this.fadeTime > 0 ? dt / this.fadeTime : 1e9;
     const draw = (it: TrafficInstance, idx: number, fade: number) => {
       const r = this.resolved(it.vclass, it.variant);
+      if (!this.ready(r.modelId)) return;
       const far = camera ? (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 > d2 : false;
       const b = this.batch(r.modelId, far ? 1 : 0);
       if (b.n >= this.maxInstances) return;
@@ -316,7 +335,9 @@ export class TrafficRenderer {
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
       A.wear.setXYZ(i, r.wear[0], r.wear[1], r.wear[2]); A.liv.setX(i, r.livery);
       // delivery stop: the rear doors open over the instance and over its LOD0 car alike (same transform)
-      if (b.rear && fade > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
+      // (a promoted car comes in with fade < 0, the instance masked under its LOD0 car: the quad still draws, 2 cm
+      // behind the LOD0 car's closed doors; engine repro: High 20:50, box_truck 1695 drawn shut)
+      if (b.rear && Math.abs(fade) > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
       const lt = it.lights;
       if (pools && idx >= 0 && fade > 0.5) {
         const key = 'traffic:' + idx;
@@ -415,9 +436,10 @@ export class TrafficRenderer {
       const spec = MODEL_BY_ID.get(r.modelId);
       if (!spec) continue; // two-wheelers stay instanced
       try {
-        // a trim the instances never drew: its geometry this frame, the car the next (~40 ms + the build otherwise)
+        // a trim the instances never drew: built in the worker (PERF 9.4 Low walk: ~40 ms of builder work on the main
+        // thread when it was generated here); the next car meanwhile, this one once it has landed
         const v = variantOf(spec, x.it.variant);
-        if (!hasAsset(spec, v)) { getAsset(spec, v); break; }
+        if (!hasAsset(spec, v)) { void requestAsset(spec, v).catch(() => undefined); continue; }
         const car = createStaticCar(this.object, r.modelId, { x: x.it.x, y: x.it.y - STAGE_DEPTH, z: x.it.z, yaw: x.it.yaw }, { variant: x.it.variant, quality: this.quality, merged: true, onGround: true, share: true });
         const hidden = new Set<THREE.Material>();
         car.object.traverse((o) => {
@@ -465,6 +487,7 @@ export class TrafficRenderer {
       const d2 = (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2;
       if (d2 > r2) return;
       const r = this.resolved(it.vclass, it.variant);
+      if (!this.ready(r.modelId)) return;
       this.batch(r.modelId, 0);
       const d = this.dims.get(r.modelId)!;
       const s = Math.sin(it.yaw), c = Math.cos(it.yaw);

@@ -6,6 +6,9 @@ import type { UiHost, StreetRec } from './shared/uiHost';
 import { Emitter, type UiEvents } from './shared/uiEvents';
 import { installVertexBufferGuard } from './render/vertexBuffers';
 import { createRenderer } from './engine/renderer';
+import { installAsyncLinks } from './render/asyncLinks';
+import { installShadowDepthOnly, shadowDepthOnlyStats } from './render/shadowDepthOnly';
+import { installNodeBuildStats } from './render/nodeBuildStats';
 import { PRESETS } from './engine/quality';
 import { adapterFacts, benchVerdict, cacheKey, loadVerdict, median, pickTier, saveVerdict, SCALED_RES, to1080, ultraGates } from './engine/tier';
 import { World } from './world/World';
@@ -121,6 +124,15 @@ async function main() {
   const quality = { ...PRESETS[tier.name] };
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio, { timestamps: tier.bench });
+  // P0 2026-12-17: in the main loop's render a new pipeline links without blocking (its object draws once linked, a frame
+  // or a few later) instead of freezing the frame: the card, the warm passes, the opening and play alike. One-shot
+  // renders elsewhere keep three's synchronous links. ?asynclink=hidden: only behind the title/veil/card and on warm
+  // slices; ?asynclink=0: off
+  const linkMode = params.get('asynclink') ?? 'loop';
+  const links = installAsyncLinks(renderer, linkMode === '0' ? 'off' : 'scoped');
+  // opaque materials draw depth-only shadow programs (vehicles 9bc7a67e6, renderer-wide; ?shadowcolor: three's own)
+  installShadowDepthOnly(renderer);
+  const nodeBuilds = installNodeBuildStats(renderer);
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
@@ -320,7 +332,7 @@ async function main() {
     });
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
-    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400);
+    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400, { parked: true }); // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1)
     scene.add(pr.object); parked = pr;
     // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
     // before the promotion shows it; without post-processing the plain compile is the frame's context
@@ -996,10 +1008,10 @@ async function main() {
   let hudT = 0, frameCount = 0, syncT = 0, titleReady = false, heldFrames = 0, heldW = 0, heldH = 0;
   const uiRef: { ui?: Awaited<ReturnType<typeof bootUi>> } = {};
   const debug = {
-    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
+    backend, quality: quality.name, get tier() { return { name: quality.name, why: tier.why, facts, bench: { ...tierBench, samples: tierBench.samples.length }, rung: autoq ? autoq.levels[autoq.level].name : null, passes: gpuPasses?.text() ?? null }; }, seed: runSeed, get standInSeen() { return standInSeen; }, castReady, postfx, registerWarmup, frames, world, renderer, scene, camera, load: loadReport, physics, player, party, input, RAPIER, sim, get missions() { return missions; }, get shops() { return { doors: doorsOfShops(), spot: shopSpot }; }, get driving() { return driving; }, get interiors() { return interiors; }, get audio() { return audioGlue?.audio; }, get gameplay() { return gp; }, get elevators() { return elevators; }, get host() { return host; }, get orbit() { return orbit; }, get frameGuard() { return guard; }, get contextLost() { return contextLost; }, get randomEvents() { return randomEvents; }, get rest() { return { spot: restSpot, atHome: restAtHome, busy: restBusy, prompt: elevPrompt }; }, worldClock, loadTexture: (base: string, q: 'low' | 'medium' | 'high' | 'ultra' = quality.name as never) => loadTexture(renderer, base, { quality: q }), get uiEvents() { return uiEvents; }, get elevatorBanks() { return elevDebug; }, get body() { return body; }, get combatants() { return combatants; }, get gunFx() { return gunFx; }, get carLights() { return carLights; }, get groundItems() { return groundItems; }, storefronts, lampUniforms, lampSpots, shadowWarm, links, nodeBuilds, shadowDepthOnly: shadowDepthOnlyStats, parkedModelW: (vc: string, v: number) => parkedModelW?.(vc, v), windowsNear: (x: number, z: number, r: number) => world.windowsNear(x, z, r), get cutHold() { return cutHold; }, get fly() { return fly; }, get crowd() { return crowd; }, atmosphere, vbGuard, prof, get autoq() { return autoq; }, director, THREE, get saves() { return saves; },
     get mode() { return mode; }, setMode, lines: lineLog, get screen() { return uiRef.ui?.state ?? 'loading'; }, get ui() { return uiRef.ui; },
     /** Resolves when every chunk the current view wants is resident and has been drawn once. */
-    whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
+    whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
@@ -1891,7 +1903,8 @@ async function main() {
         // every class drawn in idle slices: finish here (the closing all-classes frame is only drawn behind a veil)
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
-      try { shadowWarm.begin(); if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); }
+      const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
+      try { shadowWarm.begin(); if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); }
       finally {
         shadowWarm.end();
         if (w) {
@@ -1901,7 +1914,8 @@ async function main() {
             // SwiftShader renders take ~1 s, which held every slice at one class, ~200 slices on Low after vehicles 9adfd983)
             const ms = performance.now() - r0 - (w.baseMs ?? renderBaseMs); w.next += w.n; w.slices++; w.sinceBase++;
             w.n = ms < 12 ? Math.min(w.n * 2, 64) : ms > 24 ? Math.max(1, w.n >> 1) : w.n;
-          } else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices`); w.done(); warm = null; }
+          } else if (links.pending() > 0) { /* the pass counts as drawn once its links are in (they run off the main thread) */ }
+          else if (--w.frames === 0) { loadReport.mark(`warm-${w.tag} ${w.set.count} classes in ${w.slices} slices (${links.stats.started} links off the main thread)`); w.done(); warm = null; }
         } else {
           const ms = performance.now() - r0;
           if (baseFrame && warm) { warm.baseMs = warm.baseMs === undefined ? ms : warm.baseMs * 0.5 + ms * 0.5; warm.sinceBase = 0; }

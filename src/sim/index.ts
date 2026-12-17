@@ -232,6 +232,7 @@ export class Simulation {
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core;
     this.parking = new Parking(core);
+    core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
@@ -442,9 +443,10 @@ export class Simulation {
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], o = vs[i];
       o.id = v.id; o.vclass = v.vclass; o.variant = v.variant; o.lights = v.lights;
-      o.x = v.px + (v.x - v.px) * alpha; o.z = v.pz + (v.z - v.pz) * alpha; o.y = heightAt(o.x, o.z);
+      const va = v.lodN && v.lodN > 1 ? Math.min(1, ((S.t - (v.lodT ?? S.t)) / SIM_DT + alpha) / v.lodN) : alpha;
+      o.x = v.px + (v.x - v.px) * va; o.z = v.pz + (v.z - v.pz) * va; o.y = heightAt(o.x, o.z);
       let dy = v.yaw - v.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; // (shortest-way yaw blend, inline: a call here boxed its doubles)
-      o.yaw = v.pyaw + dy * alpha; o.speed = v.v;
+      o.yaw = v.pyaw + dy * va; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
       o.rearOpen = v.state === 'doubleParked' && v.stopKind === 'delivery';
@@ -457,11 +459,11 @@ export class Simulation {
     ps.length = S.peds.length;
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / SIM_DT + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      o.yaw = p.pyaw + dy * alpha; o.speed = p.v; o.variant = p.variant;
+      o.yaw = p.pyaw + dy * pa; o.speed = p.v; o.variant = p.variant;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;

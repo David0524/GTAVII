@@ -87,7 +87,11 @@ export interface VehicleFactory {
   createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
   /** A parked car as scenery (no physics): interiors' garage lift, set dressing. */
   createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, opts?: StaticCarOptions): ReturnType<typeof createStaticCar>;
-  createTrafficRenderer(maxInstances: number): {
+  /**
+   * `parked: true` for the parked-car renderer (cars that never move): its nearest cars are drawn as LOD0 static
+   * cars (TrafficRenderer.lod0Near, by tier: Low 3, Medium 4, High 6, Ultra 8; set lod0Near to override).
+   */
+  createTrafficRenderer(maxInstances: number, opts?: { parked?: boolean }): {
     /** lit: the CarLightPool after assign(), so cars holding a real light skip their ground pools. */
     setInstances(list: readonly TrafficInstance[], camera?: THREE.Vector3, lit?: { litHead: Set<string>; litRear: Set<string> }): void;
     /** Real-light requests for nearby traffic (feed to updateCarLights' extra list). */
@@ -261,7 +265,12 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
     createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
     createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
-    createTrafficRenderer(max) { return new TrafficRenderer(max, q); },
+    createTrafficRenderer(max, o = {}) {
+      const r = new TrafficRenderer(max, q);
+      // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
+      if (o.parked) r.lod0Near = q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8;
+      return r;
+    },
     spawnBike(world, scene, modelId, pose, variant = 0) {
       const spec = BIKE_BY_ID.get(modelId);
       if (!spec) throw new Error(`unknown two-wheeler "${modelId}"`);

@@ -9,9 +9,10 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute } from 'three/tsl';
+import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
+import { applyLampLight } from '../render/lampLight';
 
 export const isStreetTree = (h: number) => h < 13;
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -32,10 +33,12 @@ export class TreeGround {
       disc.setAttribute('iSeed', seed);
       const mat = new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const wuv = positionWorld.xz.div(3.2);
-      mat.colorNode = texture(tex.wear, wuv).rgb.mul(vec3(0.52, 0.53, 0.46)); // the scan is sunlit and bright: shade it to sit in the lawn
+      // shaded, trodden soil under the crown: the wear scan's value only (its ochre read as yellow spots from above)
+      mat.colorNode = vec3(0.085, 0.066, 0.045).mul(dot(texture(tex.wear, wuv).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).clamp(0.6, 1.4));
       const r = length(uv().sub(0.5)).mul(2); // 0 centre .. 1 rim
       const n = mx_noise_float(vec3(positionWorld.x.mul(0.45), attribute('iSeed', 'float').mul(17), positionWorld.z.mul(0.45))).mul(0.35);
-      mat.opacityNode = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.92);
+      mat.opacityNode = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.92).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
+      applyLampLight(mat as never);
       const wear = new THREE.InstancedMesh(disc, mat, park.length);
       park.forEach(([x, z, , cr], i) => {
         const rad = Math.max(2.2, cr * 0.75) * (0.85 + hash1(x, z) * 0.3);
@@ -52,6 +55,7 @@ export class TreeGround {
       const dirtGeo = new THREE.PlaneGeometry(W - 2 * k, W - 2 * k).rotateX(-Math.PI / 2).translate(0, 0.006, 0);
       const dirtMat = new THREE.MeshLambertNodeMaterial();
       dirtMat.colorNode = texture(tex.dirt, positionWorld.xz.div(1.3)).rgb.mul(vec3(0.42, 0.38, 0.34)); // damp, darker than the scan
+      applyLampLight(dirtMat as never);
       const dirt = new THREE.InstancedMesh(dirtGeo, dirtMat, street.length);
       // granite edging (4 kerb stones) and, on flagged trees, an iron guard (4 posts + top rail, 45 cm)
       const stone = mergeGeometries([

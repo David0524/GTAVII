@@ -18,6 +18,7 @@ import { Impostors } from './Impostors';
 import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
 import { ParkDressing } from './ParkDressing';
+import { LitterDrift } from './Litter';
 import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
@@ -51,6 +52,7 @@ export class TreeField {
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
+  litter: LitterDrift | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   private dataBase = '';
@@ -104,7 +106,11 @@ export class TreeField {
     };
     this.trees = this.trees.filter(([x, z, h]) => {
       if (h < 13) return true; // street tree
-      const d = near(x, z), keep = d < 10 ? 0.92 : d < 16 ? 0.55 : 0.22;
+      // Madison Square is heavily canopied, most of all its south (23rd St, z > -150) and west (Fifth Ave, x < 60) halves:
+      // keep nearly every tree there; elsewhere walk-side planting still dominates (oversight 2026-12-17)
+      const inMad = x > -20 && x < 140 && z > -280 && z < -30;
+      const sw = inMad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
+      const d = near(x, z), keep = Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
       return hash1(x * 19, z * 23) < keep;
     });
   }
@@ -126,7 +132,8 @@ export class TreeField {
       const age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
-      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1);
+      // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
+      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
       const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
@@ -142,7 +149,7 @@ export class TreeField {
         const iVar = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iVar.setUsage(THREE.DynamicDrawUsage);
         const iXf = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iXf.setUsage(THREE.DynamicDrawUsage);
         g.bark.setAttribute('iVar', iVar); g.leaves.setAttribute('iVar', iVar); g.bark.setAttribute('iXf', iXf); g.leaves.setAttribute('iXf', iXf);
-        const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, mats.leaf, n);
+        const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, lod === 'lod1' ? mats.leafFar : mats.leaf, n);
         for (const im of [bark, leaves]) {
           im.count = 0; im.frustumCulled = false; im.receiveShadow = true;
           // LOD1 shadows come from light-facing impostor cards (shadowProxy); ?vegshadow=proxy also moves LOD0 to them
@@ -176,11 +183,18 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
-      // park furniture from exteriors' kit: OFF by default until oversight accepts the furniture board (?vegdress=1 turns
-      // it on; then dressesPark is true and engine's Parks skips its own benches, lamps and rails)
-      if (new URLSearchParams(location.search).get('vegdress') === '1') {
+      // litter and leaf drift along the park fences (one draw, every tier)
+      if (!new URLSearchParams(location.search).has('noveglitter')) {
+        const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), lt('vegetation/tex/litter_nr'), sides])
+          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(d.rails ?? [], { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined); this.litter = l; this.root.add(l.root); })
+          .catch((e) => console.warn('[vegetation] litter', e));
+      }
+      // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
+      // dressesPark is true and engine's Parks skips its own benches, lamps and rails
+      if (!new URLSearchParams(location.search).has('novegdress')) {
         const dress = new ParkDressing(this.quality.name);
-        await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn).then(() => {
+        await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined).then(() => {
           if (dress.dressed) { this.dressing = dress; this.root.add(dress.root); }
         }).catch((e) => console.warn('[vegetation] park dressing', e));
       }
@@ -193,6 +207,8 @@ export class TreeField {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
     this.lawns?.update(cam);
+    this.dressing?.update(dt, cam);
+    this.litter?.update(dt, cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -245,6 +261,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
+    if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }

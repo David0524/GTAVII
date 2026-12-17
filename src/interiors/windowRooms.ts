@@ -140,3 +140,84 @@ export function pushWindow(out: { position: number[]; normal: number[]; wuv: num
   const cx = tan[1] * 0 - tan[2] * 1, cz = tan[0] * 1 - tan[1] * 0; // tan x up
   if (cx * nrm[0] + cz * nrm[2] > 0) out.index.push(v, v + 1, v + 2, v, v + 2, v + 3); else out.index.push(v, v + 2, v + 1, v, v + 3, v + 2);
 }
+
+/** Shop kinds for the street-level shop glass (exteriors pack kindId into vertex colour b = 0.5 + kindId / 64, from
+ *  public/data/interiors/slice_bays.json `kindId`). 0 = generic shop. Append only: ids are baked into exteriors' buffers. */
+export const SHOP_KIND_ID: Record<string, number> = {
+  bar: 1, barber: 2, beauty: 3, bodega: 4, clothing: 5, coffee_shop: 6, deli: 7, diner: 8, florist: 9, laundromat: 10, liquor: 11,
+  newsstand: 12, office_lobby: 13, pawn: 14, pool_hall: 15, shoe_repair: 16, tailor: 17, 'interior.mad_telegraph': 18,
+  'interior.mad_toy_center': 19, 'interior.mad_prow_cigar': 20, hardware: 21, jewelry: 22, drugstore: 23,
+};
+// per kind: fluorescent (1) or incandescent (0); stock hue (rgb); counter depth (m); 0 = no counter (lobbies)
+const KIND_FLUO = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1];
+const KIND_HUE: [number, number, number][] = [[0.6, 0.5, 0.4], [0.5, 0.3, 0.15], [0.7, 0.7, 0.72], [0.8, 0.6, 0.7], [0.85, 0.55, 0.25], [0.35, 0.4, 0.55], [0.55, 0.4, 0.3], [0.8, 0.7, 0.5], [0.7, 0.3, 0.25],
+  [0.3, 0.6, 0.3], [0.85, 0.85, 0.85], [0.6, 0.45, 0.2], [0.85, 0.8, 0.65], [0.7, 0.65, 0.55], [0.75, 0.65, 0.3], [0.25, 0.4, 0.3], [0.45, 0.3, 0.2], [0.45, 0.4, 0.45], [0.55, 0.45, 0.3], [0.8, 0.3, 0.25], [0.55, 0.35, 0.2],
+  [0.5, 0.5, 0.45], [0.8, 0.7, 0.4], [0.7, 0.75, 0.8]];
+const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4, 0, 2.6, 0, 2.0, 2.8, 6.2, 0, 2.4, 2.6, 2.4, 3.0];
+
+/**
+ * A street-level shop seen through its glass (exteriors' shop bays with no live interior; oversight 17 Dec: "flat
+ * boxes"): a box trace in the bay's tangent space through a 6-8 m deep, 3.1 m high room the width of the bay (plus a
+ * little), with a dark back wall, stocked shelving to 2.2 m on the side and back walls (hashed stock in the kind's palette),
+ * a counter across the room at the kind's depth with goods on top, a lino or board floor, the ceiling with its lamp
+ * strip. Lit by ceiling lamps when open (warm incandescent or cool fluorescent by kind), with a falloff into depth; a dim
+ * night light when shut; daylight from the front. Returns the radiance behind the glass (exteriors add Fresnel and grime).
+ *   px, py   the point on the glass in metres: along the bay from its centre, up from the bulkhead (y = 0 at 0.55 m)
+ *   view     tangent-space view direction (x along the facade, y up, z into the room), normalised
+ *   halfW    half the bay's glass width (m)      seed  0..1 per bay      kind  SHOP_KIND_ID (float)
+ *   lit      0..1 (shop open and powered)        daylight 0..1
+ */
+export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind: N; lit: N; daylight: N }): N {
+  return Fn(() => {
+    const { px, py, view, halfW, seed, kind, lit, daylight } = o;
+    const k = floor(kind.add(0.5));
+    const pick = <T,>(arr: T[], f: (v: T) => N): N => { let r: N = f(arr[0]); for (let i = 1; i < arr.length; i++) r = select(k.equal(i), f(arr[i]), r); return r; };
+    const fluo = pick(KIND_FLUO, (v) => float(v)), hue = pick(KIND_HUE, (v) => vec3(v[0], v[1], v[2])), cz = pick(KIND_COUNTER, (v) => float(v));
+    const D = float(6).add(h1(seed.add(2)).mul(2)), HW = halfW.add(0.6), Y0 = float(-0.55), Y1 = float(2.55);
+    const dir = vec3(view.x, view.y, max(view.z, 0.04));
+    const org = vec3(px, py, 0);
+    // room faces
+    const tSide = select(dir.x.greaterThan(0), HW.sub(org.x), HW.negate().sub(org.x)).div(dir.x.add(select(dir.x.greaterThan(0), 1e-4, -1e-4)));
+    const tFloorCeil = select(dir.y.greaterThan(0), Y1.sub(org.y), Y0.sub(org.y)).div(dir.y.add(select(dir.y.greaterThan(0), 1e-4, -1e-4)));
+    const tBack = D.div(dir.z);
+    // the counter: a box face at depth cz, from the floor to 1.0 m, across the middle 80% of the room; its top
+    const hasC = step(0.5, cz), tC = cz.div(dir.z), pC = org.add(dir.mul(tC));
+    const cHit = hasC.mul(step(pC.y, float(0.45))).mul(step(abs(pC.x), HW.mul(0.8)));   // y 0.45 = 1.0 m above floor (floor at -0.55)
+    let tHit: N = min(min(tSide, tFloorCeil), tBack);
+    tHit = select(cHit.greaterThan(0.5).and(tC.lessThan(tHit)), tC, tHit);
+    const p = org.add(dir.mul(tHit));
+    const onCounter = cHit.mul(step(abs(tHit.sub(tC)), 1e-3));
+    const isBack = float(1).sub(onCounter).mul(step(abs(tHit.sub(tBack)), 1e-3));
+    const isFloor = float(1).sub(onCounter).mul(step(abs(tHit.sub(tFloorCeil)), 1e-3)).mul(step(dir.y, 0));
+    const isCeil = float(1).sub(onCounter).mul(step(abs(tHit.sub(tFloorCeil)), 1e-3)).mul(step(0, dir.y));
+    const isSide = float(1).sub(onCounter).sub(isBack).sub(isFloor).sub(isCeil).clamp(0, 1);
+    // surfaces: walls warm grey, back wall darker, floor lino checks or boards, ceiling pale
+    const wall = mix(vec3(0.42, 0.38, 0.32), vec3(0.5, 0.5, 0.46), h1(seed.add(5))).mul(isBack.mul(0.7).add(isSide));
+    const checks = step(0.5, fract(floor(p.x.mul(3.3)).add(floor(p.z.mul(3.3))).mul(0.5)));
+    const floorC = mix(mix(vec3(0.3, 0.22, 0.15), vec3(0.35, 0.3, 0.26), fluo), vec3(0.55, 0.52, 0.48), checks.mul(fluo).mul(0.5)).mul(isFloor);
+    const ceilC = vec3(0.6, 0.57, 0.5).mul(isCeil);
+    let col: N = wall.add(floorC).add(ceilC);
+    // shelving: on side and back walls below 2.2 m above the floor (y < 1.65), shelves every 0.4 m with hashed stock
+    const shelfY = p.y.sub(Y0), onShelfWall = isSide.add(isBack).mul(step(shelfY, 2.2)).mul(step(0.15, shelfY)).mul(step(0.5, float(1).sub(isBack.mul(step(abs(p.x), 0.5)))));   // the back wall's middle is a doorway to the stockroom
+    const along = select(isSide.greaterThan(0.5), p.z, p.x), row = floor(shelfY.div(0.4)), cell = floor(along.div(0.18));
+    const h = h1(cell.add(row.mul(17.3)).add(seed.mul(91))), stockH = fract(shelfY.div(0.4));
+    const stock = step(stockH, mix(0.45, 0.85, h)).mul(step(0.15, h));
+    const stockCol = hue.mul(mix(0.55, 1.25, h1(cell.mul(3.1).add(row)))).add(vec3(h1(cell.add(1.7)), h1(cell.add(2.3)), h1(cell.add(3.9))).mul(0.18));
+    const plank = step(0.9, stockH);
+    col = mix(col, mix(stockCol, vec3(0.32, 0.22, 0.14), plank), onShelfWall.mul(stock.add(plank).clamp(0, 1)));
+    col = mix(col, vec3(0.05, 0.04, 0.035), isBack.mul(step(abs(p.x), 0.5)).mul(step(shelfY, 2.1)));   // the stockroom doorway
+    // the counter: dark wood front with a lighter top band, a register or goods on top
+    const cFront = mix(vec3(0.24, 0.15, 0.09), vec3(0.4, 0.3, 0.22), step(0.38, pC.y)).mul(mix(0.9, 1.05, step(0.5, fract(pC.x.mul(1.4)))));
+    col = mix(col, cFront, onCounter);
+    // light: ceiling lamps when open (falloff into depth), a dim night light when shut, daylight from the front
+    const lampC = mix(vec3(1.0, 0.74, 0.46), vec3(0.86, 0.96, 0.92), fluo);
+    const depthFall = float(1).div(float(1).add(p.z.mul(0.34).pow(2)));
+    const pool = float(1).div(float(1).add(p.sub(vec3(0, 2.4, D.mul(0.45))).length().mul(0.55).pow(2)));
+    const open = lit.clamp(0, 1);
+    const lampLight = lampC.mul(pool.mul(0.9).add(0.12)).mul(open).mul(depthFall.mul(0.75).add(0.25));
+    const nightLight = vec3(0.05, 0.04, 0.03).mul(float(1).sub(open)).mul(depthFall);
+    const dayIn = vec3(0.5, 0.48, 0.44).mul(daylight).mul(depthFall).mul(0.28);
+    const lampTube = isCeil.mul(step(abs(p.x), 0.06)).mul(open).mul(mix(1.6, 2.4, fluo));   // the lamp strip down the ceiling
+    return col.mul(lampLight.add(nightLight).add(dayIn)).add(lampC.mul(lampTube));
+  })();
+}

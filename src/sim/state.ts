@@ -31,6 +31,8 @@ export interface Vehicle {
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat: stepped every lodN sim steps, last at sim time lodT (views interpolate over the beat) */
+  lodN?: number; lodT?: number;
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
   dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
@@ -59,6 +61,8 @@ export interface Ped {
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
   x: number; z: number; y: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat (see Vehicle) */
+  lodN?: number; lodT?: number;
   /** Free-movement target (jaywalk, stepping to a spot, boarding). */
   tx: number; tz: number; toEdge: number; toS: number;
   spot: number; goalSpot: number; jayCd: number; hailCd: number; hail: Hail | null;
@@ -179,6 +183,8 @@ export interface SimCore {
   shopUnit?: (spot: number) => string | undefined;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
+  /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
+  hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
   /** deliveries.ts: a delivery driver reached a way point */
   deliveryArrived?: (p: Ped) => void;
   /** park.ts: someone walking in to a bench got there */

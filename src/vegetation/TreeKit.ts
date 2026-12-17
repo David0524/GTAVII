@@ -23,7 +23,19 @@ export const vegUniforms = {
   sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
   /** global foliage multiplier (grade hook; June 1974 summer green) */
   leafTint: uniform(new THREE.Color(1, 1, 1)),
+  /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
+  lod1Tone: uniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
+  impTone: uniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
 };
+
+if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
+  const v = new URLSearchParams(location.search).get(k)?.split(',').map(Number);
+  if (v?.length === 3 && v.every(Number.isFinite)) (u.value as THREE.Vector3).set(v[0], v[1], v[2]);
+}
+
+const qp = (k: string, d: number) => (typeof location !== 'undefined' && new URLSearchParams(location.search).has(k) ? Number(new URLSearchParams(location.search).get(k)) : d);
+const PINOAK_LOD1_SAT = qp('posat', 0.7);
+const PINOAK_LOD1_GAIN = qp('pogain', 1.25); // measured with tools/vegetation/lodtone.py (?posat / ?pogain to tune)
 
 export type LodName = 'lod0' | 'lod1';
 export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
@@ -54,7 +66,7 @@ function toGeometry(m: MeshData): THREE.BufferGeometry {
 export class TreeKit {
   variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
   private geoms = new Map<string, TreeGeom>();
-  private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial }>();
+  private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial; leafFar: THREE.MeshLambertNodeMaterial }>();
   private tex = new Map<string, THREE.Texture>();
   /** variants per species used on this tier */
   readonly perSpecies: number;
@@ -107,7 +119,7 @@ export class TreeKit {
     if (!g) {
       const v = this.variants[variant], sp = SPECIES[v.kind];
       if (!v.nodes) throw new Error(`vegetation: skeleton ${variant} already released`);
-      const mesh = buildTree(sp, v.nodes, v.seed, LOD_OPTS[lod]);
+      const mesh = buildTree(sp, v.nodes, v.seed, typeof location !== 'undefined' && location.search.includes('vegquads') ? { ...LOD_OPTS[lod], hullK: 0 } : LOD_OPTS[lod]) /* ?vegquads: full-quad leaf cards (A/B) */;
       g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
       this.geoms.set(key, g);
     }
@@ -165,9 +177,10 @@ export class TreeKit {
       // carries the texture; large-scale patches come from world-space noise (no tiling at trunk scale).
       const q = positionLocal.mul(vec3(1.6, 0.55, 1.6));
       const n1 = mx_noise_float(q), n2 = mx_noise_float(q.mul(2.3).add(7.1));
-      const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.78, 0.74, 0.6), buff = vec3(0.55, 0.47, 0.36);
+      const olive = vec3(0.32, 0.31, 0.24), cream = vec3(0.68, 0.66, 0.58), buff = vec3(0.52, 0.46, 0.37);
       const patch = mix(mix(olive, buff, smoothstep(-0.15, 0.15, n2)), cream, smoothstep(0.25, 0.4, n1));
-      barkCol = barkCol.mul(patch).mul(2.1);
+      // (was x2.1: sunlit trunks under the canopy read bleached, like dead wood, oversight 2026-12-17)
+      barkCol = barkCol.mul(patch).mul(1.6);
     }
     bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), vec2(1.2, 1.2));
@@ -188,7 +201,8 @@ export class TreeKit {
     // cards seen edge-on smear (anisotropic mips, sliver triangles): fade them out by the true face normal
     const faceN = normalize(cross(dFdx(positionView), dFdy(positionView)));
     const edge = smoothstep(0.08, 0.3, abs(dot(faceN, normalize(positionView))));
-    const alpha = tx.a.mul(float(1).add(mip.mul(0.28))).mul(edge);
+    // mid-distance breakup (oversight: "cotton-ball" crowns at 20-60 m): a gentle boost only, so sky gaps survive the mips
+    const alpha = tx.a.mul(float(1).add(mip.mul(0.14))).mul(edge);
     leaf.opacityNode = alpha;
     leaf.maskShadowNode = alpha.greaterThan(0.5);
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
@@ -218,7 +232,18 @@ export class TreeKit {
     if (dbg === 'alpha') { leaf.colorNode = vec3(0); leaf.emissiveNode = vec3(tx.a); leaf.opacityNode = float(1); }
     if (dbg === 'noemit') leaf.emissiveNode = null;
     void vec4;
-    return { bark, leaf };
+    // LOD1 leaves no longer cast shadows (light-facing proxies do), so they lose the crown's self-shadowing and read
+    // lighter than LOD0 at the switch: a darker twin stands in for it
+    const leafFar = leaf.clone() as THREE.MeshLambertNodeMaterial;
+    // per-channel tone match to LOD0, measured (tools/vegetation/deltae.py, lab plane, same framing): colour and the
+    // translucency term both, since LOD1's larger cards show more lit, more saturated outer faces
+    const LOD1_TONE = U.lod1Tone;
+    // per-species LOD1 gain (measured: the pin oak's LOD1 reads darker than its LOD0, unlike the other species)
+    const speciesGain = sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1, speciesSat = sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1;
+    const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x.mul(speciesSat)).mul(LOD1_TONE.y).mul(speciesGain);
+    leafFar.colorNode = tone(albedo as never);
+    leafFar.emissiveNode = tone(leaf.emissiveNode as ReturnType<typeof vec3>);
+    return { bark, leaf, leafFar };
   }
 
   /** Unlit bake materials for impostors: albedo (with crown occlusion, no wind, no instance hue) and tree-space normals. */
@@ -240,7 +265,8 @@ export class TreeKit {
     };
     const enc = normalLocal.mul(0.5).add(0.5);
     return {
-      leafAlbedo: mk(tx.rgb.mul(ao), true), leafNormal: mk(enc, true),
+      // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
+      leafAlbedo: mk(tx.rgb.mul(ao).mul(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1), true), leafNormal: mk(enc, true),
       barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
     };
   }
