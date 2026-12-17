@@ -14,7 +14,7 @@
  * about one window in six (STYLE_GUIDE §3). No textures.
  */
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth } from 'three/tsl';
+import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp } from 'three/tsl';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -167,9 +167,9 @@ const KIND_COUNTER = [2.4, 2.8, 0, 0, 2.2, 3.2, 2.0, 2.4, 2.6, 2.2, 0, 2.4, 1.4,
  *   halfW    half the bay's glass width (m)      seed  0..1 per bay      kind  SHOP_KIND_ID (float)
  *   lit      0..1 (shop open and powered)        daylight 0..1
  */
-export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind: N; lit: N; daylight: N }): N {
+export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind: N; lit: N; daylight: N; /** glass reflection over the room (default 1; 0 if the caller layers its own) */ glass?: N }): N {
   return Fn(() => {
-    const { px, py, view, halfW, seed, kind, lit, daylight } = o;
+    const { px, py, view, halfW, seed, kind, lit, daylight } = o, glassAmt = o.glass ?? float(1);
     const k = floor(kind.add(0.5));
     const pick = <T,>(arr: T[], f: (v: T) => N): N => { let r: N = f(arr[0]); for (let i = 1; i < arr.length; i++) r = select(k.equal(i), f(arr[i]), r); return r; };
     const fluo = pick(KIND_FLUO, (v) => float(v)), hue = pick(KIND_HUE, (v) => vec3(v[0], v[1], v[2])), cz = pick(KIND_COUNTER, (v) => float(v));
@@ -218,6 +218,36 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const nightLight = vec3(0.05, 0.04, 0.03).mul(float(1).sub(open)).mul(depthFall);
     const dayIn = vec3(0.5, 0.48, 0.44).mul(daylight).mul(depthFall).mul(0.28);
     const lampTube = isCeil.mul(step(abs(p.x), 0.06)).mul(open).mul(mix(1.6, 2.4, fluo));   // the lamp strip down the ceiling
-    return col.mul(lampLight.add(nightLight).add(dayIn)).add(lampC.mul(lampTube));
+    // ---- day depth (oversight 17 Dec, wu_facade: "grey, flat, no depth by day"). Window light dies off fast into the room,
+    // so the back goes dark; each fixture throws its own pool; the back third is dimmer still
+    const dayFall = exp(p.z.mul(-0.55)), sunPatch = isFloor.mul(smoothstep(1.6, 0.2, p.z)).mul(0.5);
+    const dayIn2 = vec3(0.62, 0.6, 0.55).mul(daylight).mul(dayFall.mul(0.55).add(sunPatch));
+    const pools = (zf: number) => float(1).div(float(1).add(p.sub(vec3(0, Y1.sub(0.15), D.mul(zf))).length().mul(1.25).pow(2)));
+    const lampPools = lampC.mul(pools(0.22).add(pools(0.52)).add(pools(0.82)).mul(0.85).add(0.06)).mul(open).mul(depthFall.mul(0.5).add(0.5));
+    const backDim = mix(float(1), float(0.5), smoothstep(D.mul(0.4), D, p.z));
+    const dayMix = smoothstep(0.15, 0.7, daylight);   // by night the old lamp model stands (accepted), by day the depth model
+    let room: N = mix(col.mul(lampLight.add(nightLight).add(dayIn)), col.mul(lampPools.add(nightLight).add(dayIn2)).mul(backDim), dayMix).add(lampC.mul(lampTube));
+    // ---- the window display: a cloth-covered riser 0.8 m in, goods standing on it (boxes, bottles, a dress form), dark
+    // against the room, their faces and tops catching the window light
+    const tD = float(0.8).div(dir.z), pD = org.add(dir.mul(tD)), cellD = floor(pD.x.div(0.55)), xl = fract(pD.x.div(0.55)).sub(0.5).mul(2);
+    const hD = h1(cellD.add(seed.mul(37.1))), wD = mix(0.45, 0.95, h1(cellD.add(seed.mul(11.3)).add(4.2))), riserTop = Y0.add(0.42);
+    const topY = riserTop.add(mix(0.22, 1.15, hD)).sub(xl.mul(xl).mul(0.22).mul(step(0.82, hD)));   // the tall ones round over (a form, a vase)
+    const occ = step(0.4, hD).mul(step(abs(xl), wD)).mul(step(pD.y, topY)).mul(step(riserTop, pD.y));
+    const riser = step(pD.y, riserTop).mul(step(Y0, pD.y)).mul(step(abs(pD.x), HW.sub(0.1)));
+    const dispHit = occ.add(riser).clamp(0, 1).mul(step(tD, tHit));
+    const goodsC = mix(vec3(0.3, 0.28, 0.26), hue, 0.7).mul(mix(0.45, 1.0, h1(cellD.add(9.1)))).mul(mix(0.55, 1.0, pD.y.sub(riserTop).div(max(topY.sub(riserTop), float(0.05))).clamp(0, 1)));   // shaded toward the riser
+    const rim = smoothstep(0.06, 0.0, topY.sub(pD.y)).mul(occ);   // the top edge catching the light from the street
+    const frontLit = daylight.mul(0.55).add(lampC.mul(open).mul(0.3).x).add(0.04);
+    const dispC = mix(vec3(0.16, 0.12, 0.1).mul(frontLit), goodsC.mul(frontLit).mul(mix(0.85, 1.0, abs(xl))), occ).add(vec3(0.9, 0.86, 0.78).mul(rim).mul(daylight).mul(0.45));
+    room = mix(room, dispC, dispHit);
+    // ---- the glass: the street behind the viewer mirrored in it (a facade across the street with its window grid, sky
+    // above, pavement below), fresnel-weighted, strongest by day
+    const tO = float(16).div(dir.z), fy = py.add(dir.y.mul(tO)).add(0.55), fx = px.add(dir.x.mul(tO));
+    const facadeWin = step(fract(fx.div(2.7)), 0.55).mul(step(0.35, fract(fy.div(3.3)))).mul(step(fract(fy.div(3.3)), 0.8));
+    const facadeC = mix(vec3(0.4, 0.33, 0.28), vec3(0.24, 0.24, 0.25), facadeWin);
+    const skyC = vec3(0.66, 0.72, 0.8), paveC = vec3(0.3, 0.29, 0.27);
+    const refl = select(fy.lessThan(0), paveC, select(fy.lessThan(h1(floor(fx.div(9)).add(seed)).mul(10).add(12)), facadeC, skyC)).mul(mix(0.06, 1.0, daylight));
+    const fres = float(0.07).add(float(1).sub(dir.z).pow(4).mul(0.55)).mul(mix(0.35, 1.0, daylight));
+    return mix(room, refl, fres.clamp(0, 0.6).mul(glassAmt));
   })();
 }
