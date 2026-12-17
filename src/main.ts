@@ -77,7 +77,7 @@ import { worldClock, clockLabel, tickClock, setTime, advance as advanceClock } f
 import { buildStreetLights, placeStreetLights, setStreetLightsOn, updateStreetLightShadows, setPoleShadowRadius } from './world/StreetLights';
 import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
-import { applyLampLight, setLampGrid, lampUniforms } from './render/lampLight';
+import { applyLampLight, setLampGrid, lampUniforms, lampIrradiance } from './render/lampLight';
 import { groundSkyView } from './render/GroundMaterial';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
@@ -217,7 +217,7 @@ async function main() {
   if (params.get('heroes') !== '0') world.heroes = new ExteriorHeroes({
     lod: quality.name === 'ultra' ? 0 : quality.name === 'low' ? 2 : 1,
     loadTexture: (b) => loadTexture(renderer, b, { quality: quality.name as never }),
-    lampE: world.propMat.emissiveNode, lightsOn: lampUniforms.on, parent: world.root, base,
+    lampE: world.propMat.emissiveNode, lampAt: (n) => lampIrradiance(n).mul(1 / Math.PI), lightsOn: lampUniforms.on, parent: world.root, base,
   });
   if (world.heroes) { const xh = world.heroes; registerWarmup('exteriors', (g, ctx) => xh.warm(g, ctx.signal)); }
   const parks = new Parks(quality);

@@ -27,6 +27,9 @@ export interface HeroHost {
   loadTexture(base: string): Promise<THREE.Texture>;
   /** the street-lamp field for exteriors' materials (the prop material's emissive: vertexColor · E / pi) and the lights-on wave */
   lampE: any; lightsOn: any;
+  /** ENGINE_REQUESTS 11a (exteriors): the lamp field's E/π for a given world normal (pass the normal-mapped one, so brick
+   *  and sill relief catch the street lamps); same scale as lampE without the vertex colour */
+  lampAt?: (normal: any) => any;
   parent: THREE.Object3D;
   base: string; // data/ url base
 }
@@ -130,8 +133,13 @@ export class ExteriorHeroes {
     const def = EXT_MATS[key], tex = (b: string) => this.host.loadTexture(b);
     return (async () => {
       const maps = def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
-      return buildExtMaterial(THREE, def, maps, { lampE: this.host.lampE, lightsOn: this.host.lightsOn, flash, simpleGlass: this.host.lod === 2 }) as THREE.Material;
+      return buildExtMaterial(THREE, def, maps, this.ctx({ flash })) as THREE.Material;
     })();
+  }
+  /** the material context for exteriors' buildExtMaterial (lampAt rides along for ExtCtx.lampAt, request 11a) */
+  private ctx(extra: { flash?: unknown }) {
+    const c = { lampE: this.host.lampE, lightsOn: this.host.lightsOn, lampAt: this.host.lampAt, simpleGlass: this.host.lod === 2, ...extra };
+    return c as Parameters<typeof buildExtMaterial>[3];
   }
   /** The tier's kit LOD (Ultra 0, High/Medium 1, Low 2). */
   get lod() { return this.host.lod; }
@@ -142,7 +150,7 @@ export class ExteriorHeroes {
       p = (async () => {
         const maps = def.png ? { albedo: await (async () => { const t = await new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}${def.png}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })(), normal: null, orm: null }
           : def.set ? await (async () => { const [albedo, normal, orm] = await Promise.all([tex(`${def.set}/albedo`), tex(`${def.set}/normal`), tex(`${def.set}/orm`)]); return { albedo, normal, orm }; })() : null;
-        return buildExtMaterial(THREE, def, maps, { lampE: this.host.lampE, lightsOn: this.host.lightsOn, simpleGlass: this.host.lod === 2 }) as THREE.Material;
+        return buildExtMaterial(THREE, def, maps, this.ctx({})) as THREE.Material;
       })();
       this.mats.set(key, p);
     }
