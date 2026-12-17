@@ -28,7 +28,11 @@ const POSES: Record<string, [number, number, number, number, number]> = {
   south: [-1.7, 1.75, -22, 175, 2],    // down 5th Ave past the Flatiron
   aerial: [-2, 45, -40, 0, -30],       // above 5th Ave north of the start, looking north (LOD, skyline, distant shadows)
 };
-const POSESEL = arg('poses', Object.keys(POSES).join(',')).split(',');
+// --parked: the sim runs (parked cars are the sim's), the crowd and the moving traffic are hidden at every shot, and the
+// computed pose 'carlamp' frames the parked car nearest the start that stands within 5 m of a street lamp (oversight's
+// key frame for car materials at night), 6 m off its side at eye height
+const PARKED = process.argv.includes('--parked');
+const POSESEL = arg('poses', Object.keys(POSES).join(',') + (PARKED ? ',carlamp' : '')).split(',');
 fs.mkdirSync(OUT, { recursive: true });
 const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0).padStart(4)} s] ${m}`);
 
@@ -47,10 +51,33 @@ const meta: Record<string, unknown> = { quality: QUALITY, dist: DIST, qs: QS, si
 try {
   const ultra = QUALITY === 'ultra' ? '&ultrapost=1' : '';
   const [x, y, z, yaw, pitch] = POSES[POSESEL[0]];
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=1974&time=${TIMES[0]}:00&timescale=0&autoq=0&adaptive=0&hud=0&sim=0&sound=0&cam=${x},${y},${z},${yaw},${pitch}${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=1974&time=${TIMES[0]}:00&timescale=0&autoq=0&adaptive=0&hud=0${PARKED ? '' : '&sim=0'}&sound=0&cam=${x},${y},${z},${yaw},${pitch}${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]));
   prog('ready');
+  if (PARKED) {
+    const cl = await ev(async () => {
+      const T = (window as any).__T74, lamps = T.lampSpots?.lamps ?? [];
+      let cars = T.sim.call ? await T.sim.call('parkedCars', -2, -19, 150) : T.sim.parkedCars(-2, -19, 150);
+      cars = [...(await cars)].sort((a: any, b: any) => Math.hypot(a.x + 2, a.z + 19) - Math.hypot(b.x + 2, b.z + 19));
+      for (const c of cars) for (const l of lamps) if (Math.hypot(l.x - c.x, l.z - c.z) < 5) {
+        // stand 6 m off the car's side (the street side or the kerb side, whichever is nearer the lamp's other side), look at it
+        const sx = Math.cos(c.yaw), sz = -Math.sin(c.yaw), cx = c.x + 6 * sx, cz = c.z + 6 * sz;
+        const yaw = (Math.atan2(-(c.x - cx), -(c.z - cz)) * 180) / Math.PI;
+        return { pose: [cx, (c.y ?? 0) + 1.6, cz, yaw, -6], car: { id: c.id, vclass: c.vclass, variant: c.variant, x: c.x, z: c.z }, lamp: { x: l.x, z: l.z }, nCars: cars.length, nLamps: lamps.length };
+      }
+      return { error: 'no parked car within 5 m of a lamp', nCars: cars.length, nLamps: lamps.length };
+    });
+    meta.carlamp = cl; prog(`carlamp ${JSON.stringify(cl)}`);
+    if ((cl as any).pose) POSES.carlamp = (cl as any).pose; else POSESEL.splice(POSESEL.indexOf('carlamp'), 1);
+  }
+  // moving actors off (both TrafficRenderers hold a 'traffic-paint' mesh; the moving one is added to the scene first)
+  const hideActors = () => ev(() => {
+    const T = (window as any).__T74; if (T.crowd?.object) T.crowd.object.visible = false;
+    const tr = T.scene.children.filter((o: any) => o.getObjectByName?.('traffic-paint'));
+    if (tr.length >= 2) tr[0].visible = false;
+    return tr.length;
+  });
   // the frame only: every DOM overlay (HUD, minimap, prompts) hidden, the canvas kept
   await ev(() => { const st = document.createElement('style'); st.textContent = 'body * { visibility: hidden !important } canvas { visibility: visible !important }'; document.head.appendChild(st); });
   for (const hh of TIMES) {
@@ -62,6 +89,7 @@ try {
       const [x, y, z, yaw, pitch] = POSES[pn];
       await ev(([x, y, z, yaw, pitch]: number[]) => (window as any).__T74.setCamera(x, y, z, yaw, pitch), [x, y, z, yaw, pitch]);
       await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]));
+      if (PARKED) await hideActors();
       await wait(SETTLE);
       for (const k of [0, 1]) {
         const f = `${pn}-${String(hh).padStart(2, '0')}-${k}.png`;
