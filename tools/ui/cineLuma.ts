@@ -26,7 +26,8 @@ await withServer(async (base) => {
   const t0 = Date.now();
   await page.goto(url);
   // wait until the cutscene is actually running (the ?play= path starts it once the UI is up)
-  await page.waitForFunction(() => { const c = (window as any).__T74?.ui?.cinema; return !!(c && c.tl && c.t > 0); }, null, { timeout: 600_000, polling: 250 });
+  // from the moment the scene exists (its warm-up hold keeps t at 0 behind black until the world is drawn)
+  await page.waitForFunction(() => { const c = (window as any).__T74?.ui?.cinema; return !!(c && c.tl && c.playing); }, null, { timeout: 600_000, polling: 250 });
   const startedAfter = (Date.now() - t0) / 1000;
   const trace: unknown[] = [];
   for (let i = 0; i < seconds; i++) {
@@ -35,6 +36,7 @@ await withServer(async (base) => {
       const pp = T.postfx as any;
       return {
         t: +c.t.toFixed(2), shot: c.tl.shots[c.tl.shotIndexAt(c.t)]?.id ?? null, playing: T.ui.state,
+        warm: c.warmUntil > 0, fade: (document.querySelector('.cine-fade') as HTMLElement | null)?.style.opacity ?? null,
         exposure: pp?.exposure ?? pp?.state?.exposure ?? pp?.uniforms?.exposure?.value ?? null,
         cast: (c.host.actors?.list?.() ?? []).map((a: any) => `${a.id}:${a.meshes}`).join(' '),
         sub: (document.querySelector('.cine-sub') as HTMLElement | null)?.innerText?.slice(0, 40) ?? '',
