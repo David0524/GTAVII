@@ -387,6 +387,7 @@ const OLD_HAIR = typeof location !== 'undefined' && location.search.includes('ol
 const tex2D = texture; // (hairMaterial shadows `texture` with the hair-texture attribute)
 /** rb: a Rocketbox face merged into this draw (leads keep our hair): vertices with sub 5 use its textures. */
 export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean; /** the Rocketbox eye island is untinted and recoloured (rocketbox.ts eyeColour) */ eyes?: boolean }
+const OLD_SHEEN = typeof location !== 'undefined' && location.search.includes('oldsheen');
 const OLD_PUFF = typeof location !== 'undefined' && location.search.includes('oldpuff');
 export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   if (sharedHair && !rb) return sharedHair;
@@ -539,8 +540,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
     // grey and white hair: a broader, weaker highlight. Unpigmented fibres scatter more inside; a sharp strong R lobe on
     // light hair read as silver plastic (board 82: Nick, Odessa, Mayhew). Off-white, not chrome.
     const lightHair = OLD_HAIR ? float(0) : max(lightK, m1.z.mul(0.8));
-    m.hairRoughnessNode = mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)).add(lightHair.mul(0.1));
-    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture))).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
+    // coily hair keeps a faint broad sheen on the coils (dark coily hair at 0.55 x and 0.78 roughness read as a flat black mass
+    // from behind, Delphine on board 158/159). ?oldsheen
+    const coilSheen = OLD_SHEEN ? float(0) : coily.select(float(1), float(0));
+    m.hairRoughnessNode = mix(mix(float(rb?.pomade ? 0.24 : 0.34), float(0.78), smoothstep(0.4, 0.9, texture)), float(0.6), coilSheen).add(lightHair.mul(0.1));
+    m.hairSpecularNode = float(rb?.pomade ? 1.7 : 1).mul(mix(mix(float(1), float(0.55), smoothstep(0.4, 0.9, texture)), float(0.95), coilSheen)).mul(rootShell.mul(-0.8).add(1)).mul(mix(float(1), float(0.5), lightHair));
     m.hairWeightNode = sub.equal(5).select(float(0), float(1));
   }
   if (rb) {
