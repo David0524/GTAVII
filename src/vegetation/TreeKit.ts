@@ -14,10 +14,16 @@ import {
   cameraPosition, positionWorld, smoothstep, mx_noise_float, length, clamp, dFdx, dFdy, log2, normalMap, vec2, normalLocal, normalViewGeometry, positionView, cross, abs,
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
-import { buildTree, unpackSkeleton, LOD0, LOD1, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
+import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
 import type { QualityName } from '../render/textureTiers';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
+/** A/B switches: ?vegquads full-quad leaf cards, ?vegbark=full the pre-15x LOD0 bark tubes */
+function abOpts(o: LodOpts, lod: string): LodOpts {
+  if (typeof location === 'undefined') return o;
+  const q = location.search;
+  return { ...o, ...(q.includes('vegquads') ? { hullK: 0 as const } : {}), ...(lod === 'lod0' && q.includes('vegbark=full') ? LOD0_FULL_BARK : {}) };
+}
 export const vegUniforms = {
   time: uniform(0), wind: uniform(1),
   sunDir: uniform(new THREE.Vector3(0.3, 0.8, 0.2)), sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
@@ -119,7 +125,7 @@ export class TreeKit {
     if (!g) {
       const v = this.variants[variant], sp = SPECIES[v.kind];
       if (!v.nodes) throw new Error(`vegetation: skeleton ${variant} already released`);
-      const mesh = buildTree(sp, v.nodes, v.seed, typeof location !== 'undefined' && location.search.includes('vegquads') ? { ...LOD_OPTS[lod], hullK: 0 } : LOD_OPTS[lod]) /* ?vegquads: full-quad leaf cards (A/B) */;
+      const mesh = buildTree(sp, v.nodes, v.seed, abOpts(LOD_OPTS[lod], lod));
       g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
       this.geoms.set(key, g);
     }

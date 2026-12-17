@@ -24,14 +24,21 @@ import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
 
 /** LOD radii (m): full mesh to lod0, reduced mesh to lod1, impostors to far. Low has no full mesh. */
-export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean }> = {
-  ultra: { lod0: 80, lod1: 200, far: 1600, shadowLod1: true },
-  high: { lod0: 45, lod1: 120, far: 1400, shadowLod1: true },
-  medium: { lod0: 30, lod1: 80, far: 900, shadowLod1: false },
-  low: { lod0: 0, lod1: 40, far: 700, shadowLod1: false },
+// proxyLod0: LOD0 trees cast through the light-facing impostor proxies too (High: -1.4 M shadow-pass tris at the
+// Madison mid view, frame mean-colour dE00 0.87; near-path dappling is softer, so Ultra keeps real casters)
+// radii (15x directive, 2026-12-17): ultra 80/200 -> 60/150, high 45/120 -> 35/80, medium lod1 80 -> 60, low 40 -> 30;
+// ?veglodold=1 restores the old radii for A/B
+export const TREE_LOD_OLD: Record<QualityName, { lod0: number; lod1: number }> = { ultra: { lod0: 80, lod1: 200 }, high: { lod0: 45, lod1: 120 }, medium: { lod0: 30, lod1: 80 }, low: { lod0: 0, lod1: 40 } };
+export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean; proxyLod0?: boolean }> = {
+  ultra: { lod0: 60, lod1: 150, far: 1600, shadowLod1: true },
+  high: { lod0: 35, lod1: 80, far: 1400, shadowLod1: true, proxyLod0: true },
+  medium: { lod0: 30, lod1: 60, far: 900, shadowLod1: true, proxyLod0: true },
+  low: { lod0: 0, lod1: 25, far: 700, shadowLod1: false }, // 25 m + impostor clusters: Low back to +1% fragments vs the pre-canopy baseline
 };
 
-interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number }
+interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
+/** Low: 2-4 overlapping park crowns drawn far away as one widened impostor card (overdraw, oversight 2026-12-17) */
+interface Cluster { leader: Inst; x: number; z: number; sw: number; s: number }
 interface Bucket { variant: number; lod: LodName; bark: THREE.InstancedMesh; leaves: THREE.InstancedMesh; n: number; iVar: THREE.InstancedBufferAttribute; iXf: THREE.InstancedBufferAttribute }
 
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -48,7 +55,9 @@ export class TreeField {
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
   private shadows: Impostors | null = null;
-  private proxyAll = typeof location !== 'undefined' && new URLSearchParams(location.search).get('vegshadow') === 'proxy';
+  // ?vegshadow=proxy forces LOD0 onto the proxies, ?vegshadow=real forces real LOD0 casters (A/B)
+  private shadowParam = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegshadow') : null;
+  private get proxyAll() { return this.shadowParam === 'proxy' || (!!this.lod?.proxyLod0 && this.shadowParam !== 'real'); }
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
@@ -62,7 +71,9 @@ export class TreeField {
   constructor(readonly quality: { name: QualityName }, private trees: number[][], opts?: { time?: TslNode; wind?: TslNode }) {
     this.root.name = 'vegetation'; this.root.userData.field = this; // capture tools read stats through the scene
     this.kit = new TreeKit(quality.name);
-    this.lod = TREE_LOD[quality.name];
+    const l1 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglod1') : null;
+    this.lod = typeof location !== 'undefined' && location.search.includes('veglodold') ? { ...TREE_LOD[quality.name], ...TREE_LOD_OLD[quality.name] } : TREE_LOD[quality.name];
+    if (l1) this.lod = { ...this.lod, lod1: Number(l1) }; // ?veglod1=<m>: LOD1 radius override (tuning)
     // share the engine's park wind/time uniforms when given (one clock for every swaying thing)
     if (opts?.time) { (vegUniforms as { time: unknown }).time = opts.time; this.sharedTime = true; }
     if (opts?.wind) (vegUniforms as { wind: unknown }).wind = opts.wind;
@@ -104,13 +115,16 @@ export class TreeField {
       for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) for (const q of grid.get(`${i},${j}`) ?? []) best = Math.min(best, Math.hypot(q[0] - x, q[1] - z));
       return best;
     };
+    const oldThin = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
     this.trees = this.trees.filter(([x, z, h]) => {
       if (h < 13) return true; // street tree
       // Madison Square is heavily canopied, most of all its south (23rd St, z > -150) and west (Fifth Ave, x < 60) halves:
       // keep nearly every tree there; elsewhere walk-side planting still dominates (oversight 2026-12-17)
       const inMad = x > -20 && x < 140 && z > -280 && z < -30;
       const sw = inMad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
-      const d = near(x, z), keep = Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
+      const d = near(x, z);
+      // ?vegcanopy=0: the pre-canopy thinning (baseline for the 15x accounting)
+      const keep = oldThin ? (d < 10 ? 0.92 : d < 16 ? 0.55 : 0.22) : Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
       return hash1(x * 19, z * 23) < keep;
     });
   }
@@ -124,6 +138,7 @@ export class TreeField {
     await this.kit.loadTextures((path) => loadTexture(renderer, path, { quality: this.quality.name }));
     heap('1-textures');
     const count = new Map<string, number>();
+    const oldCanopy = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
     for (const [x, z, h, r, kind] of this.trees) {
       const sp = speciesByKind(kind), vs = this.kit.variantsOf(sp.kind);
       const variant = vs[Math.floor(hash1(x * 3, z) * vs.length) % vs.length];
@@ -133,14 +148,15 @@ export class TreeField {
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
       // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
-      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
+      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.12 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
       const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
       const impVariant = vs[vs.indexOf(variant) % Math.min(2, vs.length)];
-      this.inst.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
+      this.inst.push({ cr: sp.crownWidth * sp.H * sw * 0.5, park, x, y: heightAt(x, z) + CURB_HEIGHT, z, s, sw, yaw: hash1(z, x * 7) * Math.PI * 2, lean: hash1(x, z * 3) * 0.05, leanDir: hash1(z * 5, x) * Math.PI * 2, variant, impVariant, phase: hash1(x * 13, z * 3) * 6.283, tint: hash1(z * 11, x * 17), thick });
       count.set(`${variant}`, (count.get(`${variant}`) ?? 0) + 1);
     }
+    if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
     for (const [vk, n] of count) {
       const variant = Number(vk), kind = this.kit.variants[variant].kind, mats = this.kit.materials(kind);
@@ -203,6 +219,28 @@ export class TreeField {
     this.t = 0; this.complete = true;
   }
 
+  /** greedy: biggest park trees lead; up to 3 neighbours whose crowns overlap heavily join (centres < 0.7 (rA + rB)) */
+  private clusterMargin = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegclm') ? Number(new URLSearchParams(location.search).get('vegclm')) : 5;
+  private cluster() {
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegclk') : null;
+    const CLUSTER_K = q ? Number(q) : 0.9;
+    const G = 12, grid = new Map<string, Inst[]>();
+    for (const it of this.inst) if (it.park) { const k = `${Math.floor(it.x / G)},${Math.floor(it.z / G)}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(it); }
+    for (const L of [...this.inst].filter((i) => i.park).sort((a, b) => b.s - a.s)) {
+      if (L.cl) continue;
+      const near: Inst[] = [], gx = Math.floor(L.x / G), gz = Math.floor(L.z / G);
+      for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) for (const o of grid.get(`${i},${j}`) ?? []) {
+        if (o !== L && !o.cl && Math.hypot(o.x - L.x, o.z - L.z) < CLUSTER_K * (o.cr + L.cr)) near.push(o);
+      }
+      if (!near.length) continue;
+      const mem = [L, ...near.sort((a, b) => Math.hypot(a.x - L.x, a.z - L.z) - Math.hypot(b.x - L.x, b.z - L.z)).slice(0, 3)];
+      const cx = mem.reduce((t, m) => t + m.x, 0) / mem.length, cz = mem.reduce((t, m) => t + m.z, 0) / mem.length;
+      const half = Math.max(...mem.map((m) => Math.hypot(m.x - cx, m.z - cz) + m.cr));
+      const cl: Cluster = { leader: L, x: cx, z: cz, sw: L.sw * Math.min(2.2, half / L.cr), s: Math.max(...mem.map((m) => m.s)) };
+      for (const m of mem) m.cl = cl;
+    }
+  }
+
   update(dt: number, cam: THREE.Vector3) {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
@@ -216,6 +254,11 @@ export class TreeField {
     const imp = this.impostors; imp?.begin(); const sh = this.shadows; sh?.begin();
     for (const it of this.inst) {
       const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > far) continue;
+      if (it.cl && imp && Math.hypot(it.cl.x - cam.x, it.cl.z - cam.z) > lod1 + this.clusterMargin) {
+        // far cluster: the leader draws one widened card at the cluster's centre, the others draw nothing
+        if (it.cl.leader === it) imp.add(it.impVariant, it.cl.x, it.y - 0.05 * it.s, it.cl.z, it.yaw, it.cl.s, it.cl.sw, it.tint);
+        continue;
+      }
       if (d > lod1 && imp) { imp.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint); continue; }
       const lod: LodName = d <= lod0 ? 'lod0' : 'lod1';
       if ((lod === 'lod1' || this.proxyAll) && sh) sh.add(it.impVariant, it.x, it.y - 0.05 * it.s, it.z, it.yaw, it.s, it.sw, it.tint);
