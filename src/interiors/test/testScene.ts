@@ -40,7 +40,8 @@ import { buildInterior } from '../build';
 import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
-import { artCardTexture, slatCardTexture } from '../runtime/artCards';
+import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign } from '../runtime/artCards';
+import { atlasCard, cardPlane, syncCardAtlas, cardAtlasSize, cardAtlasInfo } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
 import { isCoreKind } from '../indexFormat';
@@ -50,6 +51,10 @@ const CORWIN_START = { x: -296, z: -673.5, deg: 0 };
 export async function runInteriorsTest() {
   const params = new URLSearchParams(location.search);
   const quality = qualityFromUrl();
+  // &atlas=1: cards go through the runtime card atlas at the tier's page size (512 Low, 2048 otherwise; &atlasSize= overrides),
+  // as in the game, instead of the gallery's own placeholder art (perf 9.4 Low texture gate A/B)
+  const useAtlas = params.has('atlas');
+  if (useAtlas) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
   const app = document.getElementById('app')!;
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
   const scene = new THREE.Scene();
@@ -218,6 +223,15 @@ export async function runInteriorsTest() {
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
+        if (useAtlas) {
+          if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);   // after any Interiors ctor has set its own
+          const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
+          const pg = cardPlane(at.uv), sh = a.shade ?? 1; pg.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pg.getAttribute('position').count * 3).fill(sh), 3));   // the runtime's per-card shade
+          const me = new THREE.Mesh(pg, at.mat); me.scale.set(a.w, a.h, 1);
+          if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
+          else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
+          holder.add(me); continue;
+        }
         const title = (!a.art && a.brand && CAL_NAME[a.brand]) || (a.art ?? a.brand ?? a.use).replace(/^(int|brand)\./, '').split('_').slice(-2).join(' ').toUpperCase();   // exact brand name lines where narrative gave one
         const me = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), new THREE.MeshBasicMaterial({ alphaTest: 0.5, map: a.text && a.art ? slatArt(a.art, a.text, a.w / Math.max(0.05, a.h)) : a.brand && a.use === 'calendar' && (!a.art || a.art === 'int.hoarder_hart_calendar_old') ? giveawayCalendar(a.brand, title, a.w / Math.max(0.05, a.h), a.art === 'int.hoarder_hart_calendar_old') : placeholderArt(a.brand && !a.art && a.use === 'sign' ? 'poster' : a.use, title, a.w / Math.max(0.05, a.h), a.art) }));
         if (a.shade !== undefined) (me.material as THREE.MeshBasicMaterial).color.setScalar(a.shade * 0.74);   // as the runtime card material: the room's light on the paper
@@ -255,7 +269,7 @@ export async function runInteriorsTest() {
       const col = pass(scene, camera).getTextureNode('output');
       post.outputNode = col.add(bloom(min(vec4(col), vec4(3, 3, 3, 1)), 1, 0.45, 1.2).mul(+(params.get('bloomK') ?? 0.38)));
     }
-    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}`; frames.push(16); });
+    renderer.setAnimationLoop(() => { fly.update(1 / 60); if (useAtlas) syncCardAtlas(); if (post) post.render(); else renderer.render(scene, camera); const i = renderer.info.render; hud.textContent = `${label}\ndraws ${i.drawCalls}${useAtlas ? `  card atlas ${cardAtlasInfo().size}² x${cardAtlasInfo().pages}` : ''}`; frames.push(16); });
     debug.ready = true;
     return;
   }
