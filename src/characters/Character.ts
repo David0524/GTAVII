@@ -26,6 +26,7 @@ import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFac
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
+import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -187,10 +188,11 @@ export class Character {
     this.deferredPending = false;
     // the body and garments assembled in the build worker (factory.spawnAsync): the heaviest stage leaves the main thread
     if (!this.deferred && remote) {
-      const r = await remote(this.assembleRequest());
+      // a worker that fails, errors or stalls must not lose the character (P0: Mayhew never appeared): the same build on
+      // the main thread instead, with a loud warning
+      const r = await remote(this.assembleRequest()).catch((e) => { console.warn(`[characters] ${this.object.name}: worker assemble failed (${(e as Error)?.message ?? e}); building on the main thread`); return null; });
       if (signal?.aborted) { this.dispose(); return false; }
-      this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null;
-      this.deferred = this.buildSteps(r.asm);
+      if (r) { this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null; this.deferred = this.buildSteps(r.asm); }
     }
     const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
     this.deferred = null;
@@ -198,11 +200,19 @@ export class Character {
     // the tag is module-wide (several builds interleave): cleared before each slice, this build's last one if unset
     let last = 'body';
     const step = () => { tag(''); return it.next(); };
+    // stages share a task up to SLICE_MS (one stage per task starved behind slow frames: ~60 stages at a few fps on
+    // SwiftShader High left Mayhew unbuilt 30 s into play, P0); past the deadline the rest runs in one go, since a hitch is
+    // better than a named character who isn't there
+    const SLICE_MS = 6, deadline = performance.now() + BUILD_DEADLINE_MS;
+    let slice = performance.now();
     for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
       stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
-      await new Promise((res) => setTimeout(res, 0));
+      const now = performance.now();
+      if (now - slice < SLICE_MS || now > deadline) continue;
+      await new Promise((res) => setTimeout(res, 0)); slice = performance.now();
       if (signal?.aborted) { this.dispose(); return false; }
     }
+    if (performance.now() > deadline) console.warn(`[characters] ${this.object.name}: staged build past ${BUILD_DEADLINE_MS} ms; finished in one task`);
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
     (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
     (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
@@ -244,7 +254,7 @@ export class Character {
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
     // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
@@ -902,14 +912,18 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     this.skeleton.dispose();
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;
   }
 }
+
+/** a staged build (buildAsync) finishes in one task once it has run this long (?builddeadline= ms) */
+const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {

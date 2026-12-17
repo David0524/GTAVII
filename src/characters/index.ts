@@ -159,15 +159,27 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const heroLod = opts.quality === 'low' ? 2 : 0, pedLod = opts.quality === 'low' ? 2 : 1;
   // the build worker for spawnAsync (the crowd's buildWorker, its own instance): assembles cast bodies off the main thread
   let castWorker: Worker | null = null, castSeq = 0;
-  const castWaiting = new Map<number, (r: any) => void>();
+  const castWaiting = new Map<number, { res: (r: any) => void; rej: (e: Error) => void }>();
+  /** ms before a cast assemble is given up to the main thread (?casttimeout=; SwiftShader High assembles in ~1-2 s) */
+  const CAST_TIMEOUT = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('casttimeout')) : NaN; return Number.isFinite(v) && v > 0 ? v : 8000; })();
   const remoteAssemble = typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.search.includes('noasyncworker')) ? undefined : (req: object) => {
     if (!castWorker) {
       castWorker = new Worker(new URL('./crowd/buildWorker.ts', import.meta.url), { type: 'module' });
-      castWorker.onmessage = (e) => { const m = e.data; if (m.type === 'assembled') { castWaiting.get(m.id)?.(m); castWaiting.delete(m.id); } };
+      castWorker.onmessage = (e) => {
+        const m = e.data, w = castWaiting.get(m.id);
+        if (m.type === 'assembled') { w?.res(m); castWaiting.delete(m.id); }
+        else if (m.type === 'assembleFailed') { w?.rej(new Error(`worker: ${m.error}`)); castWaiting.delete(m.id); }
+      };
+      // a worker that dies (load error, uncaught throw) fails every waiting build, and the next spawn starts a new one
+      castWorker.onerror = (e) => { console.warn('[characters] cast worker error', e.message); for (const w of castWaiting.values()) w.rej(new Error(`worker error: ${e.message}`)); castWaiting.clear(); castWorker?.terminate(); castWorker = null; };
       castWorker.postMessage({ type: 'init', url: base + bodyFile, strands: opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')) });
     }
     const id = ++castSeq;
-    return new Promise<any>((res) => { castWaiting.set(id, res); castWorker!.postMessage({ type: 'assemble', id, ...req }); });
+    return new Promise<any>((res, rej) => {
+      const t = setTimeout(() => { if (castWaiting.delete(id)) rej(new Error(`no reply in ${CAST_TIMEOUT} ms`)); }, CAST_TIMEOUT);
+      castWaiting.set(id, { res: (r) => { clearTimeout(t); res(r); }, rej: (e) => { clearTimeout(t); rej(e); } });
+      castWorker!.postMessage({ type: 'assemble', id, ...req });
+    });
   };
   const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void } => {
       const hero = desc.hero ? HEROES[desc.hero] ?? (cast.has(desc.hero) ? () => castBuild(cast.get(desc.hero!)!) : undefined) : undefined;

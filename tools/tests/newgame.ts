@@ -32,6 +32,7 @@ try {
   page.on('console', (m) => {
     const t = m.text();
     if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) fail.push(`console: ${t.slice(0, 200)}`);
+    if (/\[characters\]|characters:/.test(t)) console.log(`  console: ${t.slice(0, 300)}`);
   });
   // NG_EMU=1: a stand-in KHR_parallel_shader_compile (SwiftShader has none, every hardware Chrome does) so the bot runs
   // the non-blocking link path (src/render/asyncLinks.ts); COMPLETION_STATUS reads true 3 frames after the link
@@ -66,6 +67,28 @@ try {
   console.log('links', JSON.stringify(await Promise.race([page.evaluate('window.__T74.links?.stats'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   if (!opened) fail.push(`the card was still up ${secs} s after New game (budget ${BUDGET / 1000} s)`);
   else console.log(`opening reached ${secs} s after New game`);
+  // NG_CAST=1 (P0 2026-12-17, Mayhew absent at play): skip the opening to play, then the mission's named companion must be
+  // in the scene within NG_CAST_S seconds (default 30) of being asked for. Every tier: NG_Q=low|medium|high|ultra
+  if (opened && process.env.NG_CAST === '1') {
+    const want = process.env.NG_CAST_ID ?? 'char.carl_mayhew', castBudget = Number(process.env.NG_CAST_S ?? 30) * 1000, tc = Date.now();
+    const probe = () => Promise.race([page.evaluate(`(() => { const T = window.__T74; const named = []; T.scene?.traverse((o) => { const m = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (m) named.push(m[1]); });
+      if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }
+      return { screen: T.screen, named, log: T.companionLog ?? null, now: performance.now(), fps: T.prof?.fps ?? null }; })()`), new Promise((r) => setTimeout(() => r(null), 20_000))]) as Promise<{ screen: string; named: string[]; log: { id: string; asked: number; shown?: number; error?: string }[] | null; now: number } | null>;
+    let s: Awaited<ReturnType<typeof probe>> = null, seen = false;
+    // the play screen first (the cutscene is skipped), then the companion budget from its request
+    for (let deadline = Date.now() + 300_000; Date.now() < deadline; ) {
+      await page.waitForTimeout(2000); s = await probe(); if (!s) continue;
+      // the cutscene's own actor carries the same name: only the play screen's companion (asked for by the mission) counts
+      const req = s.log?.find((x) => x.id === want);
+      if (s.screen !== 'cutscene' && req && s.named.includes(want)) { seen = true; break; }
+      if (req && s.now - req.asked > castBudget) break;
+      if (req?.error) break;
+    }
+    const req = s?.log?.find((x) => x.id === want);
+    console.log(`fps ${JSON.stringify((s as { fps?: unknown } | null)?.fps ?? null)}`);
+    console.log(`cast check ${want}: ${seen ? 'in scene' : 'ABSENT'}; screen ${s?.screen}; named ${JSON.stringify(s?.named)}; request ${req ? (req.shown ? `shown ${((req.shown - req.asked) / 1000).toFixed(1)} s after asked` : req.error ? `error ${req.error}` : `pending ${(((s!.now) - req.asked) / 1000).toFixed(1)} s`) : 'never asked'} (${((Date.now() - tc) / 1000).toFixed(0)} s after opening)`);
+    if (!seen) fail.push(`${want} not in the scene ${castBudget / 1000} s after the companion request (${req ? (req.error ?? 'pending') : 'never asked'})`);
+  }
 } finally {
   await browser.close();
   try { process.kill(-server.pid!); } catch { /* gone */ }
