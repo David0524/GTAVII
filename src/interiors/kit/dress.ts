@@ -61,17 +61,17 @@ export function barTopClutter(k: Kit, f: Frame, len: number, y: number) {
 export function phoneBooth(k: Kit, f: Frame, label = 'phone booth') {
   // a 1940s oak booth, hollow (oversight Arden v3: "a black box"): panelled sides and back, glazed upper sides, a bifold glass
   // door on the front, the roof with a lit bulb, a shelf, the payphone and a directory on its chain
-  const OAK = tint(M.woodDark, '#5a3a22'), FR = tint(M.woodDark, '#3a2414');
+  const OAK = tint(M.woodDark, '#5a3a22'), FR = tint(M.woodDark, '#3a2414'), PANE = tint(M.glass, '#3a3e3a');   // dim, smoky panes (the bulb shows behind)
   k.collider({ c: [...(() => { const [cx, cz] = toWorld(f, 0, 0); return [cx, 1.1, cz] as [number, number, number]; })()], h: [0.45, 1.1, 0.45], yaw: f.yaw });
   bb(k, f, -0.45, 0, 0.4, 0.45, 2.2, 0.45, OAK, 0.01);                                    // back
   for (const sx of [-1, 1]) { bb(k, f, sx * 0.45 - 0.025, 0, -0.45, sx * 0.45 + 0.025, 1.0, 0.45, OAK, 0.01); bb(k, f, sx * 0.45 - 0.025, 1.0, -0.45, sx * 0.45 + 0.025, 1.06, 0.45, FR, 0.005);
-    bb(k, f, sx * 0.45 - 0.012, 1.06, -0.4, sx * 0.45 + 0.012, 1.95, 0.4, M.glass, 0.003, { glass: true }); bb(k, f, sx * 0.45 - 0.025, 1.95, -0.45, sx * 0.45 + 0.025, 2.2, 0.45, OAK, 0.01); }
+    bb(k, f, sx * 0.45 - 0.012, 1.06, -0.4, sx * 0.45 + 0.012, 1.95, 0.4, PANE, 0.003, { glass: true }); bb(k, f, sx * 0.45 - 0.025, 1.95, -0.45, sx * 0.45 + 0.025, 2.2, 0.45, OAK, 0.01); }
   bb(k, f, -0.47, 2.2, -0.47, 0.47, 2.28, 0.47, FR, 0.015);                               // roof
   bb(k, f, -0.45, 0, -0.45, 0.45, 0.03, 0.45, FR, 0.005);                                  // floor
   for (const sx of [-1, 1]) {   // the bifold door: two leaves, wood rails and stiles round glass, one leaf folded in a little
     const ang = sx > 0 ? 0.25 : 0; const lf = { x: toWorld(f, sx * 0.21, -0.45)[0], z: toWorld(f, sx * 0.21, -0.45)[1], yaw: f.yaw + ang * sx };
     bb(k, lf, -0.2, 0.05, -0.02, 0.2, 0.9, 0.02, OAK, 0.006); bb(k, lf, -0.2, 0.9, -0.02, -0.17, 2.1, 0.02, FR, 0.004); bb(k, lf, 0.17, 0.9, -0.02, 0.2, 2.1, 0.02, FR, 0.004);
-    bb(k, lf, -0.2, 2.07, -0.02, 0.2, 2.15, 0.02, FR, 0.004); bb(k, lf, -0.17, 0.9, -0.006, 0.17, 2.07, 0.006, M.glass, 0.002, { glass: true });
+    bb(k, lf, -0.2, 2.07, -0.02, 0.2, 2.15, 0.02, FR, 0.004); bb(k, lf, -0.17, 0.9, -0.006, 0.17, 2.07, 0.006, PANE, 0.002, { glass: true });
   }
   bb(k, f, -0.12, 2.12, -0.05, 0.12, 2.2, 0.05, tint(M.bulb, '#fff0c8', { e: 1.4 }), 0.02);   // the bulb's frosted shade
   bb(k, f, -0.3, 0.95, 0.2, 0.3, 0.98, 0.4, OAK, 0.005);                                  // shelf

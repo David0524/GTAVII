@@ -1382,3 +1382,12 @@ Accepted by oversight at 8a883f55 (17 Dec). Follow-ups, for later:
 - push the table pool to about 4 stops over the room (now about 3);
 - brand cards less red at distance;
 - Ultra visibility at low exposure: a dimmer warm reflection probe so SSR has something to pick up on the floor.
+
+## Hotel Arden lobby + bar, reference-led photoreal pass (17 Dec)
+
+References: `docs/interiors/arden_photoreal_refs.md` (NARA DOCUMERICA 547376, 546676, 547794, 556440; LoC Margolies 1972;
+all labelled US substitutes, no rights-clear NYC hotel-bar interior was found). Boards `arden_photoreal_v0`..`v4`.
+Accepted by oversight at v4 (9f860ea2) with the mirror/glass must-fix (crop `arden_mirror_glass_fix.jpg`): the mirror
+pattern (17) and the glass pass now honour the authored tint as a ratio to the kit default (untinted is unchanged); the
+bar mirror is smoked (~0.2), the booth panes dim.
+Follow-ups: bottle rim highlights from the green tubes; a less uniform top-shelf bottle row.
