@@ -119,7 +119,7 @@ export class TreeKit {
     if (!g) {
       const v = this.variants[variant], sp = SPECIES[v.kind];
       if (!v.nodes) throw new Error(`vegetation: skeleton ${variant} already released`);
-      const mesh = buildTree(sp, v.nodes, v.seed, LOD_OPTS[lod]);
+      const mesh = buildTree(sp, v.nodes, v.seed, typeof location !== 'undefined' && location.search.includes('vegquads') ? { ...LOD_OPTS[lod], hullK: 0 } : LOD_OPTS[lod]) /* ?vegquads: full-quad leaf cards (A/B) */;
       g = { bark: toGeometry(mesh.bark), leaves: toGeometry(mesh.leaves), mesh };
       this.geoms.set(key, g);
     }
