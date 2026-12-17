@@ -109,13 +109,13 @@ await withServer(async (base) => {
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frac = args.includes('--frac') ? Number(args[args.indexOf('--frac') + 1]) : 0.55;
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + Math.max(0.05, info.durs[i] * frac)]);
-  // --prime: film the first frame once more before the real ones and throw it away (the first frame after the load can
-  // miss a below-grade interior: m09's first frame showed the street from underneath, the second the concourse)
-  if (args.includes('--prime') && frames.length) frames.unshift([`prime_${frames[0][0]}`, frames[0][1]]);
   if (args.includes('--nohide')) await page.evaluate(() => { const h = (window as any).__T74.ui.cinema.host, o = h.cutsceneSet?.bind(h); if (o) { h.cutsceneSet = () => o(null); o(null); } });
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
+  // --prime: film the first frame once more before the real ones and throw it away (the first frame after the load can
+  // miss a below-grade interior: m09's first frame showed the street from underneath, the second the concourse)
+  if (args.includes('--prime') && frames.length) frames.unshift([`prime_${frames[0][0]}`, frames[0][1]]);
   for (const [name, t0] of frames) {
     // answering a choice hold rebuilds the timeline (its branch shot goes in), so each shot's time is looked up now, not
     // from the list made before the pick (an "s6" frame landed inside s5a)
