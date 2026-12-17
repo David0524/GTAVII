@@ -22,11 +22,11 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const mixHex = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(',')})`;
-  // sky: pale warm haze at the horizon, deeper blue overhead (dusk: orange to indigo)
+  // sky: near-neutral haze at the horizon (not a period print's cream; HDR audit), deeper blue overhead
   const sky = g.createLinearGradient(0, 0, 0, H / 2);
   sky.addColorStop(0, mixHex([150, 178, 214], [40, 52, 96], night));
-  sky.addColorStop(0.75, mixHex([214, 216, 212], [214, 132, 80], night));
-  sky.addColorStop(1, mixHex([246, 236, 214], [236, 168, 104], night));
+  sky.addColorStop(0.75, mixHex([210, 216, 222], [214, 132, 80], night));
+  sky.addColorStop(1, mixHex([238, 238, 234], [236, 168, 104], night));
   g.fillStyle = sky; g.fillRect(0, 0, W, H / 2);
   // facades: two walls (azimuth 90 and 270 degrees), up to ~55 degrees, lower toward the street ends
   const horizon = H / 2;
@@ -60,9 +60,9 @@ function panoramaData(night: number): { f: Float32Array; W: number; H: number } 
   }
   // ground: asphalt, a kerb line and sidewalks toward the walls, darker straight down
   const ground = g.createLinearGradient(0, H / 2, 0, H);
-  ground.addColorStop(0, mixHex([92, 86, 78], [30, 28, 30], night)); ground.addColorStop(0.25, mixHex([58, 54, 50], [18, 17, 19], night)); ground.addColorStop(1, mixHex([28, 26, 24], [8, 8, 9], night));
+  ground.addColorStop(0, mixHex([86, 85, 82], [30, 28, 30], night)); ground.addColorStop(0.25, mixHex([55, 54, 52], [18, 17, 19], night)); ground.addColorStop(1, mixHex([27, 26, 25], [8, 8, 9], night));
   g.fillStyle = ground; g.fillRect(0, H / 2, W, H / 2);
-  g.fillStyle = mixHex([120, 114, 104], [36, 34, 34], night);
+  g.fillStyle = mixHex([116, 114, 110], [36, 34, 34], night);
   for (const cx of [W * 0.25, W * 0.75]) g.fillRect(cx - W * 0.12, H / 2, W * 0.24, 10); // sidewalks at the walls' feet
   // to HDR: the canvas is 8-bit; real sky is several times brighter than a lit facade, and that
   // range is what makes a sharp highlight run along the body lines. Sky pixels (above the
