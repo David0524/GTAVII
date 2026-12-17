@@ -10,12 +10,13 @@
  * The rows are canvases today (decals riderRow); characters' baked seated-rider atlas replaces them later.
  */
 import * as THREE from 'three/webgpu';
+import { cabinDaylightNode } from './materials';
 import { texture, vec2, vec3, vec4, float, positionLocal, cameraPosition, modelWorldMatrixInverse, materialEmissive, mix, step, smoothstep, select, min, fract, floor, clamp, mx_noise_float } from 'three/tsl';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** Card-relative layout (metres). Rows: riders' centrelines in from the card; the box: far wall, ceiling, floor. */
-export const BUS_CABIN = { nearRow: 0.36, farRowIn: 0.42, ceilAbove: 0.14, floorBelow: 0.62, pillar: 1.12, tubeIn: 0.22 };
+export const BUS_CABIN = { nearRow: 0.36, farRowIn: 0.42, ceilAbove: 0.14, floorBelow: 0.62, pillar: 1.12, tubeIn: 0.22, dayLight: 0.28, nightLit: 1.8 };
 
 function rowTexture(c: HTMLCanvasElement) {
   const t = new THREE.CanvasTexture(c);
@@ -89,8 +90,11 @@ export function busInteriorMaterial(w: number, h: number, depth: number, rows: [
   const fr = row(far, depth - C.farRowIn), nr = row(near, C.nearRow);
   col = mix(col, fr.c, fr.a);
   col = mix(col, nr.c, nr.a);
-  m.colorNode = col;
-  m.emissiveNode = col.mul(materialEmissive);
+  // by day the cabin only gets what comes in through the windows: about a quarter of the street's light on the
+  // card (which is shaded as if it faced the street); at night the tubes light it (emissive, decals setLit)
+  m.colorNode = col.mul(BUS_CABIN.dayLight);
+  // the tubes stay on by day (a running coach), but against daylight they add little
+  m.emissiveNode = col.mul(materialEmissive).mul(float(1).sub((cabinDaylightNode() as N).mul(0.8)));
   m.name = 'bus-cabin';
   return { material: m, textures: [near, far] };
 }

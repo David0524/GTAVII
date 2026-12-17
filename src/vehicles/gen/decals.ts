@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
 import { sharedDecalMaterial, bindTex, bindNum } from './objTex';
-import { busInteriorMaterial } from './busInterior';
+import { busInteriorMaterial, BUS_CABIN } from './busInterior';
 import { brandName, brandLivery, FLEET_LIVERIES, TANKER_LIVERIES } from '../brands';
 
 /**
@@ -572,13 +572,13 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
   const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
     const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
-    const deep = !shared && a.kind === 'riders'; // High/Ultra cabin in depth: no flat card to paint
+    const deep = deepCabin && a.kind === 'riders'; // High/Ultra cabin in depth (its own material, shared sets or not): no flat card to paint
     const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -586,7 +586,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
     const dayLit = a.kind === 'destSign' || a.kind === 'route'; // backlit signs: on by day, brighter with the lamps
     const cabin = a.kind === 'riders' || a.kind === 'busCab'; // the coach's fluorescent cabin: dark by day, a soft glow at night
     let m: THREE.Material;
-    if (shared) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
+    if (shared && !deep) m = sharedDecalMaterial(emissive); // one material for every car's decals; the mesh brings its texture
     else if (deep) {
       // High/Ultra: the cabin in depth across to the far side's card (busInterior); the flat card is the fallback
       const cab = busInteriorMaterial(a.w, a.h, Math.abs(a.pos[0]) * 2, [riderRow(s * 3 + 1), riderRow(s * 3 + 2, 0.72)]);
@@ -598,8 +598,9 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
       mats.push(own); m = own;
     }
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.h), m);
-    if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : dayLit ? DAY_LIT : 0); }
-    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = CABIN_LIT; }
+    if (deep) mesh.userData.ownMat = true;
+    else if (shared) { bindTex(mesh, tex); if (emissive) bindNum(mesh, 'objEmis', practical ? 0.55 : dayLit ? DAY_LIT : 0); }
+    if (emissive && !practical) { lit.push(mesh); if (dayLit) mesh.userData.dayLit = true; if (cabin) mesh.userData.litLevel = deep ? BUS_CABIN.nightLit : CABIN_LIT; }
     geos.push(mesh.geometry);
     mesh.position.set(...a.pos);
     mesh.lookAt(a.pos[0] + a.normal[0], a.pos[1] + a.normal[1], a.pos[2] + a.normal[2]);
@@ -612,7 +613,7 @@ export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' 
   const setLit = (on: boolean) => {
     for (const l of lit) {
       const v = on ? (l.userData.litLevel ?? 1.2) : l.userData.dayLit ? DAY_LIT : 0;
-      if (shared) bindNum(l, 'objEmis', v);
+      if (shared && !l.userData.ownMat) bindNum(l, 'objEmis', v);
       else (l.material as THREE.MeshStandardNodeMaterial).emissiveIntensity = v;
     }
   };

@@ -641,6 +641,8 @@ function vinylBuild(col: N, scanned: boolean) {
  * Replace with the engine's probes when they land (setCabinDaylight(0) disables it).
  */
 const cabinDay = uniform(1);
+/** The cabin daylight level (1 by day … 0.15 at night) as a node, for cabins lit their own way (the coach's interior). */
+export function cabinDaylightNode() { return cabinDay; }
 export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
 /**
  * The cabin fill's per-car colour (a uniform, so every trim colour shares a program). Dark trims (a cab's black vinyl)
