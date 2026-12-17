@@ -91,6 +91,8 @@ try {
       await ev(([x, y, z, yaw, pitch]: number[]) => (window as any).__T74.setCamera(x, y, z, yaw, pitch), [x, y, z, yaw, pitch]);
       await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]));
       if (PARKED) { const h = await hideActors(); if (!meta.actors) { meta.actors = h; prog(`actors ${JSON.stringify(h).slice(0, 1500)}`); } }
+      // async links (engine P0): draws are skipped until their pipeline links, so wait for an empty link queue first
+      await ev(async () => { const T = (window as any).__T74, t0 = performance.now(); while (performance.now() - t0 < 120_000) { const p = typeof T.links?.pending === 'function' ? T.links.pending() : (T.links?.stats?.pending ?? 0); if (!p) break; await new Promise((r) => setTimeout(r, 250)); } });
       await wait(SETTLE);
       for (const k of [0, 1]) {
         const f = `${pn}-${String(hh).padStart(2, '0')}-${k}.png`;
