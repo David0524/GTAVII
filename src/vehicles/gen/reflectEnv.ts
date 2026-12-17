@@ -13,7 +13,8 @@ import * as THREE from 'three/webgpu';
  *  - a bright gap at the street ends near the horizon; a dark asphalt ground with kerb lines.
  * Drawn procedurally (ours, no licence). Seeded, so every run is identical.
  */
-export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): THREE.Texture {
+/** The street panorama as linear HDR floats (bottom-up rows), day (0) or night (1: lit windows, the street lamps). */
+function panoramaData(night: number): { f: Float32Array; W: number; H: number } {
   const W = 1024, H = 512;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d')!;
@@ -79,11 +80,76 @@ export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): 
     const o = ((H - 1 - y) * W + x2) * 4;
     f[o] = lin(img[i]) * k; f[o + 1] = lin(img[i + 1]) * k; f[o + 2] = lin(img[i + 2]) * k; f[o + 3] = 1;
   }
+  if (night > 0.5) streetLamps(f, W, H);
+  return { f, W, H };
+}
+
+/**
+ * Night: the street's lamps in the panorama, so chrome, glass and the clearcoat pick up hot points and
+ * streaks at night instead of a dimmed day street. Cobra heads on both kerbs (3 m in over the road, 7 m over a
+ * car's roofline) every 30 m down the street, sodium with an odd mercury head, as HDR discs sized to the
+ * head's angular size; plus the pools they throw on the asphalt.
+ */
+function streetLamps(f: Float32Array, W: number, H: number) {
+  const add = (az: number, elev: number, rad: number, c: [number, number, number], k: number) => {
+    const cx = (((az / (Math.PI * 2)) % 1) + 1) % 1 * W, cy = (1 - elev / (Math.PI / 2)) * (H / 2); // top-down row
+    const rx = Math.max(1.2, rad * W / (Math.PI * 2) / Math.max(0.2, Math.cos(elev))), ry = Math.max(1.2, rad * H / Math.PI);
+    for (let y = Math.floor(cy - ry * 3); y <= Math.ceil(cy + ry * 3); y++) {
+      if (y < 0 || y >= H) continue;
+      for (let x = Math.floor(cx - rx * 3); x <= Math.ceil(cx + rx * 3); x++) {
+        const e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+        if (e > 9) continue;
+        const w = Math.exp(-e * 1.5) * k, o = ((H - 1 - y) * W + ((x % W) + W) % W) * 4;
+        f[o] += c[0] * w; f[o + 1] += c[1] * w; f[o + 2] += c[2] * w;
+      }
+    }
+  };
+  const SODIUM: [number, number, number] = [1, 0.55, 0.22], MERCURY: [number, number, number] = [0.78, 0.86, 1];
+  let i = 0;
+  for (const side of [1, -1]) for (let s = -165; s <= 165; s += 30) {
+    const along = s + (side > 0 ? 0 : 15), lat = 3 * side, up = 7, d = Math.hypot(along, lat);
+    const az = Math.atan2(lat, along), elev = Math.atan2(up, d), dist = Math.hypot(d, up);
+    const col = (i++ % 5 === 2) ? MERCURY : SODIUM;
+    add(az, elev, 0.35 / dist, col, 700); // the lamp head (0.7 m lens), hot
+    add(az, elev, 2.2 / dist, col, 4); // its glow in the haze
+    // the pool on the road under it (below the horizon)
+    add(az, -Math.atan2(1.2, d), 4 / Math.max(4, d), col, 0.35);
+  }
+}
+
+let envState: { renderer: THREE.Renderer; rt: THREE.RenderTarget; night: boolean } | null = null;
+const dataCache = new Map<number, { f: Float32Array; W: number; H: number }>();
+/** Build a panorama's floats ahead of use, when the main thread is idle (the night one, as dusk comes on). */
+export function prepareVehicleEnvironment(night: number) {
+  const key = night > 0.5 ? 1 : 0;
+  if (dataCache.has(key)) return;
+  const run = () => { if (!dataCache.has(key)) dataCache.set(key, panoramaData(key)); };
+  const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+  if (ric) ric(run, { timeout: 4000 }); else setTimeout(run, 0);
+}
+function toPmrem(renderer: THREE.Renderer, night: number, rt: THREE.RenderTarget | null): THREE.RenderTarget {
+  const key = night > 0.5 ? 1 : 0;
+  const { f, W, H } = dataCache.get(key) ?? panoramaData(key);
+  dataCache.delete(key); // the floats are uploaded below; rebuilt (idle) if the light changes back
   const tex = new THREE.DataTexture(f, W, H, THREE.RGBAFormat, THREE.FloatType);
   tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.LinearSRGBColorSpace;
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
   const pm = new THREE.PMREMGenerator(renderer as THREE.WebGPURenderer);
-  const env = pm.fromEquirectangular(tex).texture;
+  const out = pm.fromEquirectangular(tex, rt as never) as unknown as THREE.RenderTarget;
   tex.dispose(); pm.dispose();
-  return env;
+  return out;
+}
+export function vehicleEnvironmentTexture(renderer: THREE.Renderer, night = 0): THREE.Texture {
+  const rt = toPmrem(renderer, night, null);
+  envState = { renderer, rt, night: night > 0.5 };
+  return rt.texture;
+}
+/**
+ * Day or night panorama in the same texture (re-filtered into the same render target, so no car material
+ * rebuilds). Called from setVehicleEnvironmentIntensity as the street lights come on and go off.
+ */
+export function setVehicleEnvironmentNight(on: boolean) {
+  if (!envState || envState.night === on) return;
+  envState.night = on;
+  try { toPmrem(envState.renderer, on ? 1 : 0, envState.rt); } catch (e) { console.warn('[vehicles] night panorama', e); }
 }

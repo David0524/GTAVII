@@ -4,6 +4,7 @@ import { SLOTS, type Slot } from './builder';
 import { texture, texture3D, uv, attribute, Fn, If, vec4, materialReference, pmremTexture, reflectVector, pow } from 'three/tsl';
 import { neutralCavity, type CavityField } from './cavity';
 import { DMG_P, DMG_N } from './morphs';
+import { setVehicleEnvironmentNight, prepareVehicleEnvironment } from './reflectEnv';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -537,6 +538,9 @@ function lacquerLobe(weight: N, rough: N): N | null {
   return (pmremTexture(vehEnv, reflectVector, rough) as N).rgb.mul(F).mul(weight).mul(lacquerK);
 }
 export function setVehicleEnvironmentIntensity(k: number) {
+  // the street lights' panorama once they are mostly on (engine: k = 1 - 0.88 lightsOn), with some hysteresis
+  if (k < 0.5) setVehicleEnvironmentNight(true); else if (k > 0.62) setVehicleEnvironmentNight(false);
+  if (k < 0.9 && k >= 0.5) prepareVehicleEnvironment(1); // dusk: the night floats (8 MB, freed on upload) at idle
   vehEnvK = k; lacquerK.value = k;
   for (const [m, base] of envMats) m.envMapIntensity = base * k;
 }
@@ -1238,9 +1242,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const dustOut = (metal: number, rough: number, col: number, bump: boolean) => (): UberOut => {
       const pw: N = positionLocal;
       const rr: N = length(pw.yz);
-      const nW: N = (mx_fractal_noise_float(vec3(atan(pw.y, pw.z).mul(3), rr.mul(30), pw.x.mul(20)), 3) as N).mul(0.5).add(0.5);
+      // brake dust: thick toward the rim and in a fine speckle; the cap's centre stays bright (big blotches
+      // over the dome read as a grey blob at night)
+      const nW: N = (mx_fractal_noise_float(vec3(atan(pw.y, pw.z).mul(10), rr.mul(90), pw.x.mul(60)), 2) as N).mul(0.5).add(0.5);
       const rimD: N = smoothstep((wheelU as N).y.mul(0.45), (wheelU as N).y.mul(0.95), rr);
-      const dust: N = clamp(rimD.mul(0.85).add(nW.mul(0.45)).sub(0.1), 0, 1).mul(clamp((u.dirt as N).mul(1.4).add((u.age as N).mul(0.5)).add(0.15), 0, 0.95));
+      const dust: N = clamp(rimD.mul(0.85).add(nW.mul(0.45).mul(rimD.mul(0.8).add(0.2))).sub(0.1), 0, 1).mul(clamp((u.dirt as N).mul(1.4).add((u.age as N).mul(0.5)).add(0.15), 0, 0.95));
       return {
         col: mix(color(col), color(0x3a3027), dust.mul(0.85)), rough: mix(float(rough), float(0.85), dust), metal: mix(float(metal), float(0.2), dust),
         h: bump ? chromeH(pw, freckOf(pw)) : undefined,
