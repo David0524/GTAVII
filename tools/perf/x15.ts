@@ -61,16 +61,11 @@ let bootBytes = 0, bootReqs = 0, counting = true;
 await cdp.send('Network.enable');
 cdp.on('Network.loadingFinished', (e: { encodedDataLength: number }) => { if (counting) { bootBytes += e.encodedDataLength; bootReqs++; } });
 
-// GC pauses from the trace (MinorGC / MajorGC on the renderer main thread), collected per window
-// (trace events arrive in batches, so windows are matched afterwards by the x15:<view>:s / :e user-timing marks)
-const gcEv: { ts: number; dur: number; name: string }[] = [], marks = new Map<string, number>();
-cdp.on('Tracing.dataCollected', (e: any) => {
-  for (const v of e.value) {
-    if ((v.name === 'MinorGC' || v.name === 'MajorGC') && v.ph === 'X') gcEv.push({ ts: v.ts, dur: (v.dur ?? 0) / 1000, name: v.name });
-    else if (v.name.startsWith('x15:') && !marks.has(v.name)) marks.set(v.name, v.ts);
-  }
-});
-await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordContinuously', includedCategories: ['devtools.timeline', 'v8', 'blink.user_timing'] } } as never);
+// GC pauses: a trace per measurement window (devtools.timeline + v8: MinorGC / MajorGC on the renderer main thread)
+let gcEv: { dur: number; name: string }[] = [];
+cdp.on('Tracing.dataCollected', (e: any) => { for (const v of e.value) if ((v.name === 'MinorGC' || v.name === 'MajorGC') && v.ph === 'X') gcEv.push({ dur: (v.dur ?? 0) / 1000, name: v.name }); });
+const traceOn = async () => { gcEv = []; await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['v8'] } } as never); };
+const traceOff = async () => { const done = new Promise<void>((r) => cdp.once('Tracing.tracingComplete', () => r())); await cdp.send('Tracing.end'); await Promise.race([done, new Promise((r) => setTimeout(r, 20000))]); return gcEv; };
 
 // per-thread CPU (clock ticks -> ms) of every chrome process, grouped as main / workers / compositor / gpu / other
 const HZ = 100;
@@ -96,7 +91,8 @@ const threadTicks = () => {
   }
   return t;
 };
-const group = (k: string) => k.startsWith('renderer:CrRendererMain') ? 'main' : k.startsWith('renderer:') && /Worker/i.test(k) ? 'workers'
+// the renderer's main thread keeps the process name (chrome-headless-shell); the audio worklet runs on its own thread
+const group = (k: string) => /^renderer:(CrRendererMain|chrome-headless)/.test(k) ? 'main' : /^renderer:.*(Audio)/i.test(k) ? 'audio' : k.startsWith('renderer:') && /Worker/i.test(k) ? 'workers'
   : k.startsWith('renderer:') ? 'renderer-other' : k.startsWith('gpu-process:') ? 'gpu' : 'other';
 
 const results: Record<string, unknown> = {};
@@ -107,10 +103,11 @@ const measure = async (name: string, settle = 3000) => {
   await wait(settle);
   const f0 = await ev(() => { const P = (window as any).__perf; return { frames: P.frames.length, fb: P.fb ? P.fb.perFrame.length : 0, sections: P.sections.length }; });
   const th0 = threadTicks(), w0 = Date.now();
-  const ts0 = await ev((n: string) => { performance.mark(`x15:${n}:s`); return performance.now(); }, name);
+  await traceOn();
+  const ts0 = await ev(() => performance.now());
   await wait(WINDOW);
   const th1 = threadTicks(), wall = Date.now() - w0;
-  await ev((n: string) => performance.mark(`x15:${n}:e`), name);
+  const gcs = await traceOff();
   const r = await ev(([f0, ts0]: [{ frames: number; fb: number; sections: number }, number]) => {
     const P = (window as any).__perf, T = (window as any).__T74, R = T.renderer;
     const fr = P.frames.slice(f0.frames), iv = fr.map((x: number[]) => x[1]).sort((a: number, b: number) => a - b), cpu = fr.map((x: number[]) => x[2]).filter((x: number) => x >= 0).sort((a: number, b: number) => a - b);
@@ -139,7 +136,7 @@ const measure = async (name: string, settle = 3000) => {
   const total = Object.values(cpuMs).reduce((a, b) => a + b, 0);
   const res = { ...r, wallMs: wall, cpuPerFrameMs: perFrame, cpuTotalPerFrameMs: +(total / n).toFixed(2), cpuPct: +((100 * total) / wall).toFixed(0),
     threadsMs: Object.fromEntries(Object.entries(detail).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => [k, +v.toFixed(0)])),
-    gc: null as null | { n: number; ms: number; maxMs: number; major: number } };
+    gc: { n: gcs.length, ms: +gcs.reduce((a, g) => a + g.dur, 0).toFixed(1), maxMs: +Math.max(0, ...gcs.map((g) => g.dur)).toFixed(1), major: gcs.filter((g) => g.name === 'MajorGC').length } };
   results[name] = res;
   prog(`${name}: p50 ${r.p50?.toFixed(1)} p95 ${r.p95?.toFixed(1)} · cpu/frame ${JSON.stringify(perFrame)} total ${res.cpuTotalPerFrameMs} · draws ${r.glDraws} fb ${r.fbBinds} tris ${r.triangles}`);
   if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}.png`) });
@@ -188,12 +185,9 @@ try {
     while (Date.now() - t0 < 600_000) { st = await ev(() => (window as any).__T74.host.benchmark.state()); if (st.done) break; await wait(2000); }
     results.bench = st?.rows ?? null; notes.benchReport = st?.report?.slice(0, 6000) ?? 'bench did not finish in 600 s';
     prog(`bench ${st?.done ? 'done' : 'TIMEOUT'} ${st?.rows?.length ?? 0} rows`);
-    // extra subtractive cases the bench lacks: shadow maps off (the CSM pass), measured as baseline / off / baseline
-    const b1 = await measure('bench-base', 2000);
-    await ev(() => { const T = (window as any).__T74; T.renderer.shadowMap.enabled = false; for (const l of T.atmosphere.csm?.lights ?? []) l.castShadow = false; if (T.atmosphere.sun) T.atmosphere.sun.castShadow = false; });
-    const b2 = await measure('bench-noshadow', 5000);
-    await ev(() => { const T = (window as any).__T74; T.renderer.shadowMap.enabled = true; for (const l of T.atmosphere.csm?.lights ?? []) l.castShadow = true; if (T.atmosphere.sun) T.atmosphere.sun.castShadow = true; });
-    notes.shadowCase = `p50 ${b1.p50} -> ${b2.p50}; total cpu/frame ${b1.cpuTotalPerFrameMs} -> ${b2.cpuTotalPerFrameMs}; gpu ${b1.cpuPerFrameMs.gpu} -> ${b2.cpuPerFrameMs.gpu}`;
+    // cases the runtime bench lacks (shadow maps, the post stack at boot, audio) are separate boots of the day view:
+    // --views=day --qs=shadows=0 | post=0 | sound=0 (a runtime castShadow toggle leaves CachedCSM's passes in place)
+    await measure('bench-base', 2000);
     await wait(4000);
   }
   await ev(() => { const T = (window as any).__T74; T.worldClock.scale = 0; T.setMode('onfoot'); });
@@ -261,13 +255,6 @@ try {
   } catch { /* */ }
 } catch (e) {
   notes.error = String(e); prog(`ERROR ${e}`);
-}
-try { const done = new Promise<void>((r) => cdp.once('Tracing.tracingComplete', () => r())); await cdp.send('Tracing.end'); await Promise.race([done, wait(20000)]); } catch { /* */ }
-// GC pauses per window, matched by the window's trace marks
-for (const [name, r] of Object.entries(results)) {
-  const s = marks.get(`x15:${name}:s`), e = marks.get(`x15:${name}:e`); if (s == null || e == null || !r || typeof r !== 'object' || !('gc' in r)) continue;
-  const gcs = gcEv.filter((g) => g.ts >= s && g.ts <= e);
-  (r as { gc: unknown }).gc = { n: gcs.length, ms: +gcs.reduce((a, g) => a + g.dur, 0).toFixed(1), maxMs: +Math.max(0, ...gcs.map((g) => g.dur)).toFixed(1), major: gcs.filter((g) => g.name === 'MajorGC').length };
 }
 const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), windowMs: WINDOW, distBytes: sizes, notes, consoleErrors: consoleErr.slice(0, 30) };
 fs.writeFileSync(path.join(OUT, 'x15.json'), JSON.stringify({ meta, results }, null, 1));

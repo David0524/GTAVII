@@ -20,12 +20,13 @@ const QUALITY = arg('quality', 'high'), DIST = arg('dist', 'dist-perf'), QS = ar
 const [W, H] = arg('size', '960x540').split('x').map(Number);
 const OUT = path.resolve(ROOT, arg('out', `perf-out/ab-${QUALITY}`));
 const TIMES = arg('times', '13,20,23').split(',').map(Number);
-// poses: [x, height above ground, z, yaw deg (0 = north/-Z, +90 = west/-X), pitch deg]
+// poses: [x, y (absolute; the start's street is at y ~ 0), z, yaw deg (0 = north/-Z, +90 = west/-X), pitch deg]. All over
+// 5th Ave / E 23rd street space near the start (the gameplay camera at play start sits at -1.7, 1.75, -16.5, yaw -5)
 const POSES: Record<string, [number, number, number, number, number]> = {
-  north: [-2, 1.7, -10, 0, 2],        // up 5th Ave from E 23rd
-  east: [-2, 1.7, -19, -90, 2],       // across to Madison Sq. Park
-  south: [-2, 1.7, -25, 180, 4],      // down to the Flatiron and the 23rd St crossing
-  aerial: [-2, 40, 40, 0, -25],       // over the start, looking north (LOD, skyline, shadows at distance)
+  north: [-1.7, 1.75, -16.5, -5, -4],  // the start's own gameplay view: up 5th Ave, Madison Sq. Park on the right
+  east: [-1.7, 1.75, -19.4, -90, 0],   // across E 23rd toward the park
+  south: [-1.7, 1.75, -22, 175, 2],    // down 5th Ave past the Flatiron
+  aerial: [-2, 45, -40, 0, -30],       // above 5th Ave north of the start, looking north (LOD, skyline, distant shadows)
 };
 const POSESEL = arg('poses', Object.keys(POSES).join(',')).split(',');
 fs.mkdirSync(OUT, { recursive: true });
@@ -46,11 +47,12 @@ const meta: Record<string, unknown> = { quality: QUALITY, dist: DIST, qs: QS, si
 try {
   const ultra = QUALITY === 'ultra' ? '&ultrapost=1' : '';
   const [x, y, z, yaw, pitch] = POSES[POSESEL[0]];
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=1974&time=${TIMES[0]}:00&timescale=0&autoq=0&adaptive=0&hud=0&sim=0&sound=0&cam=${x},${y},${z},${yaw},${pitch}&camrel=1${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=1974&time=${TIMES[0]}:00&timescale=0&autoq=0&adaptive=0&hud=0&sim=0&sound=0&cam=${x},${y},${z},${yaw},${pitch}${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]));
   prog('ready');
-  await ev(() => { for (const el of document.querySelectorAll<HTMLElement>('body > *:not(#app)')) el.style.visibility = 'hidden'; });
+  // the frame only: every DOM overlay (HUD, minimap, prompts) hidden, the canvas kept
+  await ev(() => { const st = document.createElement('style'); st.textContent = 'body * { visibility: hidden !important } canvas { visibility: visible !important }'; document.head.appendChild(st); });
   for (const hh of TIMES) {
     // run the clock over the hour (its listeners fire: lights, lamps), then freeze
     await ev((m: number) => { const C = (window as any).__T74.worldClock; C.minutes = m; C.scale = 1; }, hh * 60 - 2);
@@ -58,10 +60,7 @@ try {
     await ev(() => { const C = (window as any).__T74.worldClock; C.scale = 0; });
     for (const pn of POSESEL) {
       const [x, y, z, yaw, pitch] = POSES[pn];
-      await ev(([x, y, z, yaw, pitch]: number[]) => {
-        const T = (window as any).__T74, R = T.RAPIER, hit = T.physics.world.castRay(new R.Ray({ x, y: 80, z }, { x: 0, y: -1, z: 0 }), 160, true);
-        const g = 80 - (hit?.timeOfImpact ?? 80); T.setCamera(x, g + y, z, yaw, pitch);
-      }, [x, y, z, yaw, pitch]);
+      await ev(([x, y, z, yaw, pitch]: number[]) => (window as any).__T74.setCamera(x, y, z, yaw, pitch), [x, y, z, yaw, pitch]);
       await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]));
       await wait(SETTLE);
       for (const k of [0, 1]) {
