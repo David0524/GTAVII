@@ -277,7 +277,7 @@ function clockCardTexture(text: string): THREE.Texture {
   const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d')!, c = S / 2, R = S * 0.48;
   g.fillStyle = '#f4f2ea'; g.beginPath(); g.arc(c, c, R, 0, 6.283); g.fill();
   g.fillStyle = '#141414'; for (let q = 0; q < 60; q++) { const big = q % 5 === 0; g.save(); g.translate(c, c); g.rotate(q * 0.10472); g.fillRect(-(big ? 4 : 1.5), -R * 0.93, big ? 8 : 3, R * (big ? 0.18 : 0.07)); g.restore(); }
-  g.font = 'bold 11px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('STANDARD ELECTRIC TIME', c, c + R * 0.38);
+  g.font = 'bold 11px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('STANDARD ELECTRO-TIME', c, c + R * 0.38);
   const [h, m] = text.split(':').map(Number), hand = (a: number, len: number, w: number, col: string) => { g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = col; g.fillRect(-w / 2, -R * len, w, R * len + R * 0.12); g.restore(); };
   hand(((h % 12) + m / 60) * 0.5236, 0.55, 10, '#141414'); hand(m * 0.10472, 0.82, 7, '#141414'); hand(((m * 7) % 60) * 0.10472, 0.86, 2.5, '#c8281e');
   g.fillStyle = '#141414'; g.beginPath(); g.arc(c, c, 7, 0, 6.283); g.fill();

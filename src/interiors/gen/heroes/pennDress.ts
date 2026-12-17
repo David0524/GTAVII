@@ -170,7 +170,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   k.artSlot('sign', nx, yC + 2.62, nz - 1.11, 2.8, 0.3, 0, -1, undefined, 'brand.ny_tomes');
   // the counter front: a price board and the evening headline bills clipped to it; front pages face up on the stacks
   k.artSlot('notice', nx + 0.72, yC + 0.6, nz - 0.81, 0.5, 0.56, 0, -1, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'PRICES|DAILY PAPERS 15¢|SUNDAY 50¢|MAGAZINES 60¢ - $1.25|CIGARETTES 55¢|GUM · MINTS 10¢|NO CHANGE FOR PHONE'; }
-  for (const [dx, t] of [[-0.75, 'DAILY TICKER|CITY BORROWS AGAIN|FINAL'], [-0.15, 'THE EVENING STAR|SUBWAY FARE: 35¢?|LATE CITY']] as [number, string][]) { k.artSlot('notice', nx + dx, yC + 0.6, nz - 0.81, 0.46, 0.56, 0, -1, undefined, undefined, 'int.penn.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  for (const [dx, t] of [[-0.75, 'DAILY TICKER|CITY BORROWS AGAIN|FINAL'], [-0.15, 'THE EVENING BEACON|SUBWAY FARE: 35¢?|LATE CITY']] as [number, string][]) { k.artSlot('notice', nx + dx, yC + 0.6, nz - 0.81, 0.46, 0.56, 0, -1, undefined, undefined, 'int.penn.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   stackTops.forEach(([sx, sy, yaw], q) => { k.artSlot('notice', sx, yC + sy, nz - 0.55, 0.32, 0.22, 0, 0, undefined, undefined, 'int.penn.notice', { yaw: Math.PI + yaw }); const a = k.art[k.art.length - 1]; if (a) a.text = PENN_HEADS[q % PENN_HEADS.length]; });
   k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 1.5, 'tube');   // v4: a focal point among the dead troffer runs
   for (const dx of [-0.7, 0.6]) k.slot('browser', nx + dx, yC, nz - 1.45, 0, { prio: 2, hours: ['06:00', '00:30'] });   // m09: reading the headlines (facing the stand, +z)
@@ -236,9 +236,9 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   // v3.2 (oversight: "real wear has no edges"): lanes, patches and puddles are shader decals in the glass pass (Pat.Wear:
   // a noisy Gaussian across the lane, matte at grazing angles; Pat.Puddle: a noisy outline, fresnel reflection)
   let ly = 0.0012;
-  const lane = (ax: number, az: number, bx2: number, bz2: number, w: number) => {
+  const lane = (ax: number, az: number, bx2: number, bz2: number, w: number, buffed = false) => {
     const dx = bx2 - ax, dz = bz2 - az, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, px = -uz * w, pz = ux * w;
-    k.quad([ax - px / 2, yC + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
+    k.quad([ax - px / 2, yC + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: buffed ? 1 : 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
   };
   const [cx, cz] = g.conn;
   for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 3.0);
@@ -248,6 +248,11 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   // m09 (oversight: "grime and scuff variation"): short heel scuffs and cart tracks between the lanes
   for (let q = 0; q < lowN(k, 40); q++) { const hh = (s2: number) => { const v = Math.sin(q * 91.7 + s2 * 311.7) * 43758.5453; return v - Math.floor(v); }; const x = mx0 + 2 + hh(1) * (mx1 - mx0 - 4), z = mz0 + 3 + hh(2) * (mz1 - mz0 - 9), pr = 0.25 + hh(3) * 0.65, a = hh(4) * 3.1; lane(x - Math.cos(a) * pr / 2, z - Math.sin(a) * pr / 2, x + Math.cos(a) * pr / 2, z + Math.sin(a) * pr / 2, 0.12 + hh(5) * 0.18); }   // local hash: the shared stream stays as blocked
   for (let q = 0; q < lowN(k, 16); q++) { const x = r.range(mx0 + 3, mx1 - 3), z = r.range(mz0 + 4, mz1 - 7), pr = r.range(1.2, 3.0), a = r.range(0, 3.1); lane(x - Math.cos(a) * pr / 2, z - Math.sin(a) * pr / 2, x + Math.cos(a) * pr / 2, z + Math.sin(a) * pr / 2, pr * 0.8); }
+  // m09 (oversight: "broad tonal variation"): buffed pale fans where the machines turn at the two mouths and round the
+  // information booth, and wide dark bands down the main runs (the polish walked off), first so the narrow lanes sit on them
+  const [cxm, czm] = g.conn, px7 = (pass.x0 + pass.x1) / 2;
+  for (const [ax, az, bx2, bz2, w] of [[cxm - 3, czm + 2.2, cxm + 3, czm + 2.6, 4.5], [px7 - 3, mz1 - 3.2, px7 + 3, mz1 - 3.6, 4.0], [cxm + 6, czm + 9, cxm + 13, czm + 11, 3.2]] as number[][]) lane(ax, az, bx2, bz2, w, true);
+  lane(cxm, czm + 1, px7, mz1 - 1, 6.5); lane(cxm + 1, czm + 1, mx1 - 4, mz0 + 2.5, 5.0); lane(mx0 + 2, mz0 + 6, mx0 + 2, mz1 - 6, 3.0);
   // puddles at the two mouths (tracked-in rain)
   for (const [px, pz, R] of [[cx, cz + 1.6, 1.3], [(pass.x0 + pass.x1) / 2 - 0.6, mz1 - 2.0, 1.6], [cx + 3.2, cz + 3.4, 0.8]] as [number, number, number][])
     k.quad([px - R, yC + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
@@ -354,8 +359,8 @@ export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: num
 /** Invented 1974 newsstand titles (no real mastheads): "MASTHEAD|cover line|cover line". */
 const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
   'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'PLAIN DEALER\'S HOME|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
-  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'WORKBENCH WEEKLY|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'MONEYWISE|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'MECHANIX ILLUSTRATED|Fix Your Own Brakes'];
-const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING STAR|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'NEW YORK TOMES|FORD ON INFLATION', 'THE EVENING STAR|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
+  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'WORKBENCH WEEKLY|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'MONEYWISE|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'MECHANIX MONTHLY|Fix Your Own Brakes'];
+const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING BEACON|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'NEW YORK TOMES|FORD ON INFLATION', 'THE EVENING BEACON|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */
 const BRAND_COPY: Record<string, [string, string, string]> = {
   cola_coma: ['COLA COMA', 'The pause that sedates', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Come to where the fight is', 'chevron'],
@@ -366,11 +371,11 @@ const BRAND_COPY: Record<string, [string, string, string]> = {
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };
 const PENN_SIGNS: Record<string, string> = {
-  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMTRAK · LIRR >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
-  'int.penn_amtrak_tickets': 'AMTRAK · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLAND RAIL ROAD · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
+  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMTRAX · LI RAILWAY >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
+  'int.penn_amtrak_tickets': 'AMTRAX · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLE RAILWAY · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
   'int.penn_information': 'INFORMATION', 'int.penn_police_post': 'POLICE · TRANSIT AUTHORITY',
   'int.penn_track_0': 'TRACKS 13 · 14 vv', 'int.penn_track_1': 'TRACKS 15 · 16 vv', 'int.penn_track_2': 'TRACKS 17 · 18 vv',
-  'int.penn_departures_board': 'AMTRAK · LIRR   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LIRR)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LIRR)~17|11:22~RONKONKOMA (LIRR)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT OWL)~12|12:30~BABYLON (LIRR)~18',
+  'int.penn_departures_board': 'AMTRAX · LI RAILWAY   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LI RWY)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LI RWY)~17|11:22~RONKONKOMA (LI RWY)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT OWL)~12|12:30~BABYLON (LI RWY)~18',
 };
 /**
  * m09 (oversight 17 Dec: "blank black slabs", "posters on the columns"): the Penn art slots from index `from` get their copy.
@@ -388,6 +393,6 @@ export function pennCopy(k: Kit, from: number) {
   }
 }
 
-const TIMETABLES = ['LIRR|PORT WASHINGTON|9:52  10:22|10:52  11:22|11:52  12:22A|2:10A',
-  'LIRR|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMTRAK|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT OWL|12:05A',
-  'LIRR|HUNTINGTON|10:52  11:49|12:49A|WEEKENDS|SEE FOLDER'];
+const TIMETABLES = ['LI RAILWAY|PORT WASHINGTON|9:52  10:22|10:52  11:22|11:52  12:22A|2:10A',
+  'LI RAILWAY|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMTRAX|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT OWL|12:05A',
+  'LI RAILWAY|HUNTINGTON|10:52  11:49|12:49A|WEEKENDS|SEE FOLDER'];

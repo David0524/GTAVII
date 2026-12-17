@@ -101,7 +101,7 @@ function genPennStationBody(c: GenCtx) {
   const jx0 = vx0, jx1 = sBot;
   k.room(jx0, vz0, jx1, vz1, yC, yC + 2.8, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
     { z0: [{ s0: 0.4, s1: jx1 - jx0 - 0.4, y0: yC, y1: yC + 2.5 }], z1: [{ s0: 0.4, s1: jx1 - jx0 - 0.4, y0: yC, y1: yC + 2.5 }] }, { collide: true, skip: ['x1'] });
-  k.artSlot('sign', jx0 + 0.03, yC + 2.2, sz, 1.6, 0.35, 1, 0, undefined, undefined, 'int.penn_wayfinding');   // ← IND 8 AV SUBWAY · AMTRAK · LIRR →
+  k.artSlot('sign', jx0 + 0.03, yC + 2.2, sz, 1.6, 0.35, 1, 0, undefined, undefined, 'int.penn_wayfinding');   // ← IND 8 AV SUBWAY · AMTRAX · LI RAILWAY →
   P.fluorescent(k, (jx0 + jx1) / 2, sz, yC + 2.8, 1.22, 1.5, 0);
   // ------------------------------------------------ IND Eighth Avenue mezzanine (under the avenue) and platform (child)
   const ind = indPlatform(c, ent, jx0, jx1, yC);
@@ -133,7 +133,7 @@ function genPennStationBody(c: GenCtx) {
   for (const sx of [-1.25, 1.25]) k.tube([bx + sx, dy1 + 0.05, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
   k.artSlot('sign', bx, (dy0 + dy1) / 2, bz - 0.18, dw, dh, 0, -1, undefined, undefined, 'int.penn_departures_board');
   // m09: the board is lettered both faces (the 7th Ave side reads ARRIVALS), and a double-faced clock hangs beside it
-  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + 0.18, dw, dh, 0, 1, undefined, undefined, 'int.penn.litsign_board'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMTRAK · LIRR   ARRIVALS|10:38~FROM WASHINGTON · PHILADELPHIA~ON TIME|10:44~FROM BABYLON (LIRR)~18|10:59~FROM BOSTON · NEW HAVEN~20 LATE|11:12~FROM RONKONKOMA (LIRR)~17|11:30~FROM HARRISBURG~11|11:47~FROM HUNTINGTON (LIRR)~19|12:15~FROM WASHINGTON (NIGHT OWL)~40 LATE|12:40~FROM BAY SHORE (LIRR)~20'; }
+  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + 0.18, dw, dh, 0, 1, undefined, undefined, 'int.penn.litsign_board'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMTRAX · LI RAILWAY   ARRIVALS|10:38~FROM WASHINGTON · PHILADELPHIA~ON TIME|10:44~FROM BABYLON (LI RWY)~18|10:59~FROM BOSTON · NEW HAVEN~20 LATE|11:12~FROM RONKONKOMA (LI RWY)~17|11:30~FROM HARRISBURG~11|11:47~FROM HUNTINGTON (LI RWY)~19|12:15~FROM WASHINGTON (NIGHT OWL)~40 LATE|12:40~FROM BAY SHORE (LI RWY)~20'; }
   { const cx = bx + dw / 2 + 1.4, cy = yC + 2.55;
     k.tube([cx, cy + 0.34, bz], [cx, yC + HC, bz], 0.012, M.steel, 4);
     k.box(cx - 0.36, cy - 0.36, bz - 0.07, cx + 0.36, cy + 0.36, bz + 0.07, tint(M.black, '#1a1a18'), { occlude: false });
@@ -147,8 +147,16 @@ function genPennStationBody(c: GenCtx) {
     k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
     for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
-    k.artSlot('sign', (t0 + t1) / 2, yC + 2.52, mz0 + 0.81, Math.min(4, t1 - t0 - 0.4), 0.36, 0, 1, undefined, undefined, art);
-    k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'LIRR ticket windows' : 'Amtrak ticket windows');
+    // m09 (oversight: "a blank band reads as greybox"): the whole fascia is lettered, the operator over the middle windows
+    // and route boards over the rest, one lit panel per pair of windows
+    { const n = Math.max(1, Math.floor((t1 - t0) / 3.2)), mid = Math.floor(n / 2), pitch = (t1 - t0) / n;
+      const ROUTES = ['WINDOWS 1 · 2 · COMMUTATION', 'PORT WASHINGTON · GREAT NECK', 'BABYLON · MONTAUK · PATCHOGUE', 'HUNTINGTON · PORT JEFFERSON', 'RONKONKOMA · GREENPORT', 'HEMPSTEAD · WEST HEMPSTEAD', 'FAR ROCKAWAY · LONG BEACH', 'REFUNDS · LOST TICKETS', 'WINDOWS 15 · 16 · RESERVATIONS'];
+      for (let q = 0; q < n; q++) {
+        if (q === mid) { k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, Math.min(pitch - 0.3, 4), 0.36, 0, 1, undefined, undefined, art); continue; }
+        k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign');
+        const a = k.art[k.art.length - 1]; if (a) a.text = ROUTES[(q - (q > mid ? 1 : 0)) % ROUTES.length];
+      } }
+    k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'Long Isle Railway ticket windows' : 'Amtrax ticket windows');
   }
   // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
   k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
@@ -217,7 +225,7 @@ function genPennStationBody(c: GenCtx) {
       k.artSlot('poster', mx0 + 0.076, yC + 1.65, z, 1.04, 1.34, 1, 0, undefined, S.AMBIENT[Math.round(z) % S.AMBIENT.length]);
     } else {
       k.box(mx0, yC + 1.0, z - 0.75, mx0 + 0.06, yC + 2.1, z + 0.75, tint(M.steel, '#3a3a36'), { occlude: false });
-      for (const [dz, t] of [[-0.37, 'LIRR|LAST TRAINS|BABYLON 1:40A|HUNTINGTON 12:49A|PT WASH 2:10A'], [0.37, 'AMTRAK|TO WASHINGTON|METROLINER|HOURLY 6A-9P|NIGHT OWL 12:05A']] as [number, string][]) {
+      for (const [dz, t] of [[-0.37, 'LI RAILWAY|LAST TRAINS|BABYLON 1:40A|HUNTINGTON 12:49A|PT WASH 2:10A'], [0.37, 'AMTRAX|TO WASHINGTON|METROFLYER|HOURLY 6A-9P|NIGHT OWL 12:05A']] as [number, string][]) {
         k.artSlot('notice', mx0 + 0.062, yC + 1.55, z + dz, 0.68, 1.0, 1, 0, undefined, undefined, 'int.penn.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
     }
   }

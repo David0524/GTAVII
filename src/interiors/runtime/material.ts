@@ -608,7 +608,8 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
   const wGraze = float(1).sub(gvy).pow(3);
   const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
-  const wearCol = vec3(0.26, 0.245, 0.215).mul(litG);
+  // pat.z > 0.5: buffed rather than worn (Penn m09: "lighter patches near the doors"): a pale polished tone, same soft edges
+  const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(litG);
   // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
   // fresnel reflection of the lit room (low roughness), a thin wet darkening ring at the edge
   const isPud = floor(patG.x.add(0.5)).equal(31);
