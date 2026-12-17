@@ -26,11 +26,14 @@ import type { Node as TslNode } from 'three/webgpu';
 /** LOD radii (m): full mesh to lod0, reduced mesh to lod1, impostors to far. Low has no full mesh. */
 // proxyLod0: LOD0 trees cast through the light-facing impostor proxies too (High: -1.4 M shadow-pass tris at the
 // Madison mid view, frame mean-colour dE00 0.87; near-path dappling is softer, so Ultra keeps real casters)
+// radii (15x directive, 2026-12-17): ultra 80/200 -> 60/150, high 45/120 -> 35/80, medium lod1 80 -> 60, low 40 -> 30;
+// ?veglodold=1 restores the old radii for A/B
+export const TREE_LOD_OLD: Record<QualityName, { lod0: number; lod1: number }> = { ultra: { lod0: 80, lod1: 200 }, high: { lod0: 45, lod1: 120 }, medium: { lod0: 30, lod1: 80 }, low: { lod0: 0, lod1: 40 } };
 export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean; proxyLod0?: boolean }> = {
-  ultra: { lod0: 80, lod1: 200, far: 1600, shadowLod1: true },
-  high: { lod0: 45, lod1: 120, far: 1400, shadowLod1: true, proxyLod0: true },
-  medium: { lod0: 30, lod1: 80, far: 900, shadowLod1: false },
-  low: { lod0: 0, lod1: 40, far: 700, shadowLod1: false },
+  ultra: { lod0: 60, lod1: 150, far: 1600, shadowLod1: true },
+  high: { lod0: 35, lod1: 80, far: 1400, shadowLod1: true, proxyLod0: true },
+  medium: { lod0: 30, lod1: 60, far: 900, shadowLod1: false },
+  low: { lod0: 0, lod1: 30, far: 700, shadowLod1: false },
 };
 
 interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number }
@@ -66,7 +69,7 @@ export class TreeField {
   constructor(readonly quality: { name: QualityName }, private trees: number[][], opts?: { time?: TslNode; wind?: TslNode }) {
     this.root.name = 'vegetation'; this.root.userData.field = this; // capture tools read stats through the scene
     this.kit = new TreeKit(quality.name);
-    this.lod = TREE_LOD[quality.name];
+    this.lod = typeof location !== 'undefined' && location.search.includes('veglodold') ? { ...TREE_LOD[quality.name], ...TREE_LOD_OLD[quality.name] } : TREE_LOD[quality.name];
     // share the engine's park wind/time uniforms when given (one clock for every swaying thing)
     if (opts?.time) { (vegUniforms as { time: unknown }).time = opts.time; this.sharedTime = true; }
     if (opts?.wind) (vegUniforms as { wind: unknown }).wind = opts.wind;
