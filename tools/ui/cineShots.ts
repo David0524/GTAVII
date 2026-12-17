@@ -43,7 +43,10 @@ await withServer(async (base) => {
   // play the mission's clock is already there); without it every scene filmed at the New Game window, 20:15
   const sceneTime = (() => { try { return (JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', id + '.json'), 'utf8')) as { time?: string }).time; } catch { return undefined; } })();
   if (sceneTime) log('time', sceneTime);
-  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}`);
+  // ?asynclink=0: three's synchronous pipeline links, so a drawn frame is a complete frame. Engine's async links (P0
+  // 2026-12-17) skip an object's draw until its pipeline is linked and trickle links on SwiftShader, and a paused scene
+  // doesn't render, so every still since that merge came out an empty canvas (cineLuma keeps async links: it measures play)
+  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}&asynclink=0`);
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
@@ -106,7 +109,7 @@ await withServer(async (base) => {
       const poses: Record<string, number> = {}; for (const o of near) poses[o.pose] = (poses[o.pose] ?? 0) + 1;
       return { total: all.length, shown: sim.occ?.shown?.() ?? null, near: near.length, poses, all: all.slice(0, 24).map((o) => ({ role: o.role, slot: o.slot, pose: o.pose, x: +o.x.toFixed(1), y: +o.y.toFixed(1), z: +o.z.toFixed(1), d: a ? +Math.hypot(o.x - a.x, o.z - a.z).toFixed(1) : null })) };
     });
-    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); log('occupants', JSON.stringify(occ)); await browser.close(); return;
+    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); log('occupants', JSON.stringify(occ)); log('render', JSON.stringify(await page.evaluate(() => { const T = (window as any).__T74, r = T.renderer; return { calls: r?.info?.render?.calls, frame: r?.info?.render?.frame, tris: r?.info?.render?.triangles, links: T.links?.pending?.(), idle: T.world?.idle, canvas: [r?.domElement?.width, r?.domElement?.height], mode: T.mode, screen: T.screen }; }))); log('errors', JSON.stringify(errs.slice(0, 12))); await browser.close(); return;
   }
   if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
   const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
