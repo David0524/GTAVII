@@ -599,6 +599,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const mid: XZ = [(delroy.at[0] + teddy.at[0]) / 2, (delroy.at[1] + teddy.at[1]) / 2];
     // the insert: Delroy's hand tapping out the routes in the air, 0.45 m off his shoulder line toward Teddy (mid-way was past reach)
     const hands: V3 = [r2(delroy.at[0] - 0.45), r2(g + 1.08), r2(delroy.at[1] + 0.12)];
+    const drop: V3 = [r2(mid[0] + 0.05), r2(g + 1.0), r2(mid[1] + 0.12)]; // s7: the hand-off point between them
     const d = (extra: Record<string, unknown> = {}) => actor(delroy, teddy, 'Idle_Talking_Loop', 'teddy', extra);
     const t = (extra: Record<string, unknown> = {}) => actor(teddy, delroy, 'idle_relaxed', 'delroy', extra);
     return {
@@ -624,10 +625,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the rules, one finger each: a medium that pans a touch with his hand
         s5: { camera: { keys: shot('medium', delroy, teddy, S, 40, 10, { drift: 0.25 }) }, actors: { delroy: d({ expr: [{ t: 0, name: 'brow_raise', w: 0.35, blend: 0 }] }), teddy: t() } },
         s6: { camera: { keys: shot('close', delroy, teddy, S, 85, 4.9) }, actors: { delroy: d({ expr: [{ t: 0, name: 'brow_furrow', w: 0.4, blend: 0.3 }] }), teddy: t() } },
-        // insert: the keys drop into Teddy's palm: his hand comes up under Delroy's (it hung at his side, and the lens looked
-        // down past it onto the pavement); across the pair at hand height, the cabs soft behind
-        s7: { durationSec: 2, camera: { keys: [{ t: 0, pos: [r2(hands[0] + 0.05), r2(hands[1] + 0.06), r2(hands[2] + 0.8)], look: [hands[0], r2(hands[1] - 0.06), hands[2]], lensMm: 85, focusM: 0.8, fStop: 2.8 }, { t: 2, pos: [r2(hands[0] + 0.05), r2(hands[1] + 0.05), r2(hands[2] + 0.76)], look: [hands[0], r2(hands[1] - 0.08), hands[2]], lensMm: 85, focusM: 0.77, fStop: 2.8, ease: 'linear' }] },
-          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: hands, blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }] }), teddy: t({ ik: [{ t: 0, chain: 'hand_r', at: [r2(hands[0] - 0.04), r2(hands[1] - 0.14), hands[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }], look: [{ t: 0, at: hands, blend: 0 }] }) } },
+        // insert: the keys drop into Teddy's palm, both hands at a point between them both can reach (Teddy stands 1.35 m off:
+        // his hand stopped short of Delroy's, measured with cineShots --diag joints), 1.6 m back so the 85 mm frame holds
+        // both hands rather than 11 cm of pavement
+        s7: { durationSec: 2, camera: { keys: [{ t: 0, pos: [r2(drop[0] + 0.1), r2(drop[1] + 0.12), r2(drop[2] + 1.6)], look: [drop[0], r2(drop[1] + 0.05), drop[2]], lensMm: 85, focusM: 1.6, fStop: 2.8 }, { t: 2, pos: [r2(drop[0] + 0.1), r2(drop[1] + 0.11), r2(drop[2] + 1.55)], look: [drop[0], r2(drop[1] + 0.03), drop[2]], lensMm: 85, focusM: 1.55, fStop: 2.8, ease: 'linear' }] },
+          actors: { delroy: d({ ik: [{ t: 0, chain: 'hand_r', at: [r2(drop[0] + 0.06), r2(drop[1] + 0.12), drop[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }] }), teddy: t({ ik: [{ t: 0, chain: 'hand_r', at: [r2(drop[0] - 0.04), drop[1], drop[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }], look: [{ t: 0, at: drop, blend: 0 }] }) } },
         // Delroy walks off toward Eighth (west, down 32nd); Teddy to the driver's door; hands back to play
         s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -736], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
           actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 1.2, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 5), z: r2(kerb[1] - 7), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
