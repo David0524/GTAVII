@@ -102,7 +102,7 @@ await withServer(async (base) => {
       // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
       const st = fresh ? fresh[0] : info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
-      log('seek', name, '(hold)'); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); const done = (why: string) => { clearInterval(iv); (window as any).__idleWhy = why; res(); }; void T.whenIdle().then(() => done('idle')); setTimeout(() => done('timeout'), 90_000); }), st + 0.05);
+      log('seek', name, '(hold)'); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); (window as any).__idleWhy = ''; void T.whenIdle().then(() => { clearInterval(iv); (window as any).__idleWhy ||= 'idle'; res(); }); setTimeout(() => { clearInterval(iv); (window as any).__idleWhy ||= 'timeout'; res(); }, 90_000); }), st + 0.05);
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
       const up = await page.waitForFunction(() => (window as any).__T74.ui.cinema.awaitingChoice && !!document.querySelector('.u-choices .ch-btn'), null, { timeout: 120_000, polling: 250 }).then(() => true, () => false);
       await page.waitForTimeout(900);
@@ -115,7 +115,7 @@ await withServer(async (base) => {
     }
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
-    log('seek', name); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); const done = (why: string) => { clearInterval(iv); (window as any).__idleWhy = why; res(); }; void T.whenIdle().then(() => done('idle')); setTimeout(() => done('timeout'), 90_000); }), t); log('  ' + await page.evaluate(() => (window as any).__idleWhy));
+    log('seek', name); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); (window as any).__idleWhy = ''; void T.whenIdle().then(() => { clearInterval(iv); (window as any).__idleWhy ||= 'idle'; res(); }); setTimeout(() => { clearInterval(iv); (window as any).__idleWhy ||= 'timeout'; res(); }, 90_000); }), t); log('  ' + await page.evaluate(() => (window as any).__idleWhy));
     await page.evaluate((tt) => new Promise<void>((res) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); requestAnimationFrame(() => requestAnimationFrame(() => { c.seek(tt); c.setPaused(true); res(); })); }), t);
     await page.waitForTimeout(400);
     const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 }); log(`  shot ${Date.now() - ts} ms, paused=${await page.evaluate(() => (window as any).__T74.ui.cinema.paused)}`);
