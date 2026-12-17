@@ -23,7 +23,7 @@ import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
-import { TrafficRenderer } from './traffic';
+import { TrafficRenderer, parkedLod0Near } from './traffic';
 import { shardsFor } from './shards';
 import { PreparedSpawns } from './prepare';
 import { VendorProps } from './props/VendorProps';
@@ -268,7 +268,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     createTrafficRenderer(max, o = {}) {
       const r = new TrafficRenderer(max, q);
       // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
-      if (o.parked) r.lod0Near = q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8;
+      if (o.parked) r.lod0Near = parkedLod0Near(q);
       return r;
     },
     spawnBike(world, scene, modelId, pose, variant = 0) {
