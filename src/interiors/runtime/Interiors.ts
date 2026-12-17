@@ -15,7 +15,7 @@ import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
-import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasBegin, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
+import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize, nearAtlasEnabled, nearAtlasStart, nearAtlasStep, nearAtlasEnd, nearAtlasMaterial } from './cardAtlas';
 import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
@@ -58,7 +58,7 @@ const NEAR_ON = typeof location === 'undefined' || new URLSearchParams(location.
 
 export class Interiors {
   /** the unit whose paper cards are on the near page (Low) */
-  private nearId: string | null = null;
+  private nearId: string | null = null; private nearReady = false; private nearMsAcc = 0;
   private readonly tmpSun = new THREE.Vector3();
   readonly object = new THREE.Group();
   readonly ready: Promise<void>;
@@ -71,14 +71,14 @@ export class Interiors {
   private pending = new Map<string, { seq: number; at: number }>();
   private workers: Worker[] = []; private busy: number[] = []; private queue: string[] = []; private seq = 0;
   private seqToId = new Map<number, string>();
-  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
+  private mat: ReturnType<typeof createInteriorMaterial>; private ultra = false; private glass = createGlassMaterial(); private sunMat: THREE.MeshBasicNodeMaterial | null = null; private tmpPl = new THREE.Vector3(); private tmpDir = new THREE.Vector3(); private readonly cardGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count * 3).fill(1), 3)); return g; })(); private tmpIn = new THREE.Vector3();
   private power: PowerState[] = [];
   private world: RAPIER.World | null = null;
   private clockMin = 12 * 60;
   private base: string;
   camera: THREE.Camera | null = null;
   /** debug / measurement */
-  stats = { live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0, lightmapJobs: 0, lightmapMsAvg: 0, lightmapMsMax: 0 };
+  stats = { nearMs: 0, nearSwaps: 0, live: 0, pending: 0, built: 0, buildMsAvg: 0, buildMsMax: 0, streamMsAvg: 0, streamMsMax: 0, visibleCells: 0, drawCalls: 0, cullMs: 0, colliders: 0, lightmapMB: 0, installMsMax: 0, installMsLast: 0, lightmapJobs: 0, lightmapMsAvg: 0, lightmapMsMax: 0 };
   /** true when the camera is inside an interior and no street portal is in view (engine may cull the exterior) */
   exteriorHidden = false;
   readonly onBuilt = new Set<(id: string, b: BuiltInterior) => void>();
@@ -176,9 +176,24 @@ export class Interiors {
       const target = inCam ? 1 : 1 - 0.55 * day; viewAdapt.value += (target - viewAdapt.value) * Math.min(1, dt * 2.5); }
     // 9.5 near card page (Low): the unit the camera is inside gets its paper cards at full size; ?intNear=0 turns it off
     { const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inC = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
-      const want = NEAR_ON && nearAtlasEnabled() ? inC?.interiorId ?? null : null;
-      if (want !== this.nearId) { const prev = this.nearId ? this.live.get(this.nearId) : undefined; (prev?.group.userData.cardsNear as ((on: boolean) => void) | undefined)?.(false); nearAtlasEnd();
-        this.nearId = want; const L = want ? this.live.get(want) : undefined; (L?.group.userData.cardsNear as ((on: boolean) => void) | undefined)?.(true); } }
+      // inside a unit, or (oversight: the player at the threshold reading the window cards) within 3 m of a unit's frontage on
+      // the street side and facing it
+      let want: string | null = NEAR_ON && nearAtlasEnabled() ? inC?.interiorId ?? null : null;
+      if (NEAR_ON && nearAtlasEnabled() && !want && cam && this.camera) {
+        const fwd = this.camera.getWorldDirection(this.tmpDir); let best = 3;
+        for (const L of this.live.values()) {
+          const u = L.unit, ax = cam.x - u.ox, az = cam.z - u.oz, s0 = Math.max(0, Math.min(u.w, ax * u.ux + az * u.uz));
+          const px = u.ox + u.ux * s0, pz = u.oz + u.uz * s0, dx = px - cam.x, dz = pz - cam.z, d = Math.hypot(dx, dz);
+          if (d < best && d > 1e-3 && (dx * fwd.x + dz * fwd.z) / d > 0.5 && (ax * u.nx + az * u.nz) < 0.5) { best = d; want = L.id; }   // facing it, and not behind the frontage line
+        }
+      }
+      type NearFn = ((m: Map<THREE.Texture, unknown> | null) => void) | undefined;
+      if (want !== this.nearId) { const prev = this.nearId ? this.live.get(this.nearId) : undefined; if (this.nearReady) (prev?.group.userData.cardsNear as NearFn)?.(null); nearAtlasEnd();
+        this.nearId = want; this.nearReady = false; this.nearMsAcc = 0; const L = want ? this.live.get(want) : undefined; (L?.group.userData.cardsNearStart as (() => void) | undefined)?.(); }
+      // pack ~3 ms a frame (oversight: spread the entry cost over 2-3 frames); swap the meshes when the page is complete
+      if (this.nearId && !this.nearReady) { const tn = performance.now(), m = nearAtlasStep(3); this.nearMsAcc += performance.now() - tn;
+        if (m) { const L = this.live.get(this.nearId); const t1 = performance.now(); (L?.group.userData.cardsNear as NearFn)?.(m); this.nearMsAcc += performance.now() - t1; this.nearReady = true;
+          this.stats.nearMs = +this.nearMsAcc.toFixed(2); this.stats.nearSwaps++; } } }
     for (const L of this.live.values()) {
       const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z;
       if (Math.hypot(dx, dz) > STREAM_OUT && inside?.interiorId !== L.id && !this.insideBox(L, player) && !this.ensured.has(L.id)) this.unload(L);
@@ -576,7 +591,10 @@ export class Interiors {
       };
       meshCards(null);
       // 9.5 near page (cardAtlas.ts): Low re-packs this unit's paper cards at full size while the camera is inside it
-      group.userData.cardsNear = (on: boolean) => meshCards(on ? nearAtlasBegin(entries.filter((e) => !e.lit).map((e) => e.t)) : null);
+      // start: begin packing this unit's paper cards (time-sliced by nearAtlasStep in update); apply: re-mesh onto the near page
+      // (or back onto the normal pages with null)
+      group.userData.cardsNearStart = () => nearAtlasStart(entries.filter((e) => !e.lit).map((e) => e.t));
+      group.userData.cardsNear = (m: Map<THREE.Texture, CardE['at']> | null) => meshCards(m);
       group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
     }
     // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
@@ -602,7 +620,7 @@ export class Interiors {
     freeLightmap(L.id);
     for (const d of (L.group.userData.lightPropsDispose as (() => void)[] | undefined) ?? []) d();
     for (const d of (L.group.userData.shaftsDispose as (() => void)[] | undefined) ?? []) d();
-    if (this.nearId === L.id) { this.nearId = null; nearAtlasEnd(); }
+    if (this.nearId === L.id) { this.nearId = null; this.nearReady = false; nearAtlasEnd(); }
     (L.group.userData.cardsDispose as (() => void) | undefined)?.();
     L.group.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); else if ((o as THREE.Mesh).isMesh && !o.userData.shared) (o as THREE.Mesh).geometry.dispose(); });
     // perf soak 3a883d02 (cell_stair +16.5 MB, never entered): drop the CPU arrays too, so an outside reference to the group,

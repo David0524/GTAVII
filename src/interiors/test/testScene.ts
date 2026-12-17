@@ -41,7 +41,7 @@ import type { BuildingIdx, UnitRec } from '../indexFormat';
 import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type InteriorLook, screenLook, dayLampLook, filmUniforms, houseLights, HOUSE_UP } from '../runtime/material';
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture, acquireCardTexture, isLitSign } from '../runtime/artCards';
-import { atlasCard, cardPlane, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin } from '../runtime/cardAtlas';
+import { atlasCard, cardPlane, syncCardAtlas, cardAtlasSize, cardAtlasInfo, nearAtlasBegin, nearAtlasStart, nearAtlasStep } from '../runtime/cardAtlas';
 import type { MeshArrays } from '../spec';
 import { hm, isOpen } from '../catalog';
 import { isCoreKind } from '../indexFormat';
@@ -222,7 +222,13 @@ export async function runInteriorsTest() {
       // gallery only (oversight v4.1): placeholder art in the art slots so boards don't show blank rectangles. The engine
       // draws the real generated art; here each slot gets a period-flavoured card titled from its art id or use
       const nearCards = useAtlas && params.has('near') ? (() => { if (!cardAtlasInfo().pages) cardAtlasSize((+(params.get('atlasSize') ?? 0) || (quality.name === 'low' ? 512 : 2048)) as 512 | 1024 | 2048);
-        return nearAtlasBegin(built.art.filter((a) => !(a.when && (a.when.show ?? 'before') !== story) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t)); })() : new Map();
+        const texs = built.art.filter((a) => !(a.when && (a.when.show ?? 'before') !== story) && !isLitSign(a.art)).map((a) => acquireCardTexture(a)).filter((t): t is THREE.Texture => !!t);
+        // timing hook (oversight: time the repack + upload on entry): re-run the repack; the upload lands on the next render
+        (window as unknown as { __nearRepack: () => number }).__nearRepack = () => { const t0 = performance.now(); nearAtlasBegin(texs); return performance.now() - t0; };
+        // the runtime's sliced path: one nearAtlasStep(3) per call, ms of that call and whether the page is complete
+        (window as unknown as { __nearStart: () => void }).__nearStart = () => nearAtlasStart(texs);
+        (window as unknown as { __nearStep: () => [number, boolean] }).__nearStep = () => { const t0 = performance.now(), m = nearAtlasStep(3); return [performance.now() - t0, !!m]; };
+        return nearAtlasBegin(texs); })() : new Map();
       for (const a of built.art) {
         if (a.when && (a.when.show ?? 'before') !== story) continue;
         if (useAtlas) {
