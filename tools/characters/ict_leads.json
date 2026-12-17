@@ -297,7 +297,8 @@
    "sigma": 6,
    "strength": 0.85
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "neckSubdiv": 2
  },
  "cast_mi_sook_baek": {
   "c": [
@@ -362,7 +363,8 @@
    "naso": 1.0,
    "undereye": 1.0,
    "jaw": 1.0
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_mei_lin_chow": {
   "c": [
@@ -424,7 +426,8 @@
    "bridge": 1.3,
    "midface": 1.1,
    "cheek": 0.9
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_albertine_cho": {
   "c": [
@@ -486,7 +489,8 @@
    "bridge": 0.8,
    "midface": 0.5,
    "cheek": 0.6
-  }
+  },
+  "neckSubdiv": 2
  },
  "cast_odessa_pruitt": {
   "c": [
@@ -541,7 +545,8 @@
    "sigma": 6,
    "strength": 1.15
   },
-  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye"
+  "status": "cast identity v2 (oversight board 89: distinct, adult): candidate grid over 20 modes, chosen by eye",
+  "neckSubdiv": 2
  },
  "cast_carl_mayhew": {
   "c": [
@@ -597,7 +602,8 @@
    "strength": 0.85
   },
   "status": "cast identity v2, shipped on board 137 (the ICT neck stitch was since reworked; checked at his jaw)",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_howard_lisle": {
   "c": [
@@ -653,7 +659,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_ruth_calloway": {
   "c": [
@@ -709,7 +716,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_augie_lomax": {
   "c": [
@@ -765,7 +773,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_eleni_varelas": {
   "c": [
@@ -821,7 +830,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_jung_ho_baek": {
   "c": [
@@ -887,7 +897,8 @@
    "undereye": 1.0,
    "jaw": 1.0
   },
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_walter_hollis": {
   "c": [
@@ -943,7 +954,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_bernard_ostrow": {
   "c": [
@@ -999,7 +1011,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_gus_wilkie": {
   "c": [
@@ -1055,7 +1068,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_pat_kearney": {
   "c": [
@@ -1111,7 +1125,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_jimmy_brannock": {
   "c": [
@@ -1167,7 +1182,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_sam_feld": {
   "c": [
@@ -1223,7 +1239,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_lonnie_gage": {
   "c": [
@@ -1279,7 +1296,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye; re-picked C (board 146, oversight)",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_rita_haines": {
   "c": [
@@ -1335,7 +1353,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_claudette_bijou": {
   "c": [
@@ -1391,7 +1410,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye; re-picked D (board 146, oversight)",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_nora_finch": {
   "c": [
@@ -1447,7 +1467,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_ricky_vail": {
   "c": [
@@ -1503,7 +1524,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_gordon_whitlock": {
   "c": [
@@ -1559,7 +1581,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_harold_cho": {
   "c": [
@@ -1622,7 +1645,8 @@
    "midface": 0.5,
    "cheek": 0.7
   },
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_pier17_detective": {
   "c": [
@@ -1678,7 +1702,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_lou_ferraro": {
   "c": [
@@ -1734,7 +1759,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_myrna_pelletier": {
   "c": [
@@ -1790,7 +1816,8 @@
    "strength": 1.15
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_marty_fence": {
   "c": [
@@ -1846,7 +1873,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_janos_tibor": {
   "c": [
@@ -1902,7 +1930,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 3 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_augustus_kitt": {
   "c": [
@@ -1958,7 +1987,8 @@
    "strength": 0.85
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_ezekiel_barber": {
   "c": [
@@ -2014,7 +2044,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_otto_krause": {
   "c": [
@@ -2070,7 +2101,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 0 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_ignatz_hallisey": {
   "c": [
@@ -2126,7 +2158,8 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 2 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  },
  "cast_walter_feeney": {
   "c": [
@@ -2182,6 +2215,7 @@
    "strength": 1.0
   },
   "status": "cast identity (board 137): candidate 1 of 4 from tools/characters/ict_cast29.py (sex, age, build from the sheet; other modes seeded), chosen by eye",
-  "neckCut": 0.15
+  "neckCut": 0.15,
+  "neckSubdiv": 2
  }
 }
