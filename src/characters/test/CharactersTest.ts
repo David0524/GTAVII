@@ -33,9 +33,15 @@ const weaponTest = new Map<Character, { at?: [number, number, number]; crouch?: 
 
 export async function runCharactersTest() {
   const scene = qp.get('scene') ?? 'lineup';
+  // ?progsize: every shader source the page compiles, in order (the program-size scene reads them per mesh)
+  const shaderLog: { type: number; len: number }[] = [];
+  if (qp.has('progsize') && typeof WebGL2RenderingContext !== 'undefined') {
+    const P = WebGL2RenderingContext.prototype, ss = P.shaderSource, gp = P.getShaderParameter;
+    P.shaderSource = function (sh, src) { const frag = (gp.call(this, sh, this.SHADER_TYPE) as number) === this.FRAGMENT_SHADER; shaderLog.push({ type: frag ? 1 : 0, len: src.length }); if (frag) ((globalThis as { __frags?: string[] }).__frags ??= []).push(src); return ss.call(this, sh, src); };
+  }
   const { renderer, backend } = await createRenderer(document.getElementById('app')!, 1);
   testRenderer = renderer;
-  const world = new THREE.Scene();
+  const world = new THREE.Scene(); (window as unknown as { __charScene?: THREE.Scene }).__charScene = world;
   world.background = new THREE.Color(0x2a2522);
   world.fog = new THREE.Fog(0x2a2522, 60, 260);
   const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 400);
@@ -88,6 +94,43 @@ export async function runCharactersTest() {
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'progsize') {
+    // ?scene=progsize&progsize=1&ids=char.x,...: per mesh, the programs its first compile adds (fragment / vertex chars) and
+    // its material type: the heavy links engine's stats name (garment kits, duty belt, skin SSS). A program shared with an
+    // earlier mesh adds nothing. &arch=npc.beat_cop,... adds archetype peds; &seeds=11,12 generated ones
+    const castAll = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default] as CastEntry[];
+    await factory.registerCast(castAll);
+    const descs: { seed: number; hero?: string; archetype?: string }[] = [
+      ...(qp.get('arch') ?? 'npc.beat_cop').split(',').filter(Boolean).map((a, i) => ({ seed: 11475 + i, archetype: a })),
+      ...(qp.get('seeds') ?? '11').split(',').filter(Boolean).map((x) => ({ seed: +x })),
+      ...(qp.get('ids') ?? 'char.teddy_arce,char.delphine_moore,char.carl_mayhew').split(',').filter(Boolean).map((h) => ({ seed: 1, hero: h })),
+    ];
+    camera.position.set(0, 1.5, 4); camera.lookAt(0, 1.2, 0);
+    // &lights=N: N extra point lights (the game's street lamps): programs grow per light where lighting code is inlined
+    for (let i = 0; i < num('lights', 0); i++) { const l = new THREE.PointLight(0xffc488, 2, 12, 2); l.position.set(i - 2, 3, 2); world.add(l); }
+    const rows: Record<string, unknown>[] = [];
+    for (const d of descs) {
+      const ch = factory.spawn(world, d);
+      const meshes: THREE.Mesh[] = []; ch.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+      for (const m of meshes) {
+        const n0 = shaderLog.length;
+        await (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(m, camera, world).catch(() => undefined);
+        const add = shaderLog.slice(n0), mat = m.material as THREE.Material;
+        rows.push({ who: (d.hero ?? d.archetype ?? `ped ${d.seed}`), mesh: m.name || '(body)', mat: mat.type, matName: mat.name, progs: add.filter((x) => x.type === 1).length, fragK: +(add.filter((x) => x.type === 1).reduce((a, x) => a + x.len, 0) / 1000).toFixed(1), vertK: +(add.filter((x) => x.type === 0).reduce((a, x) => a + x.len, 0) / 1000).toFixed(1) });
+      }
+      if (!qp.has('show')) ch.object.visible = false; // &show: leave them drawn (a check of what was compiled)
+    }
+    // baselines: three's own materials on a sphere, in the same scene (what our graphs add is the difference)
+    for (const [name, M] of [['MeshStandardNodeMaterial', THREE.MeshStandardNodeMaterial], ['MeshPhysicalNodeMaterial', THREE.MeshPhysicalNodeMaterial], ['MeshSSSNodeMaterial', THREE.MeshSSSNodeMaterial]] as const) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.1), new (M as unknown as new () => THREE.Material)()); world.add(m);
+      const n0 = shaderLog.length;
+      await (renderer as unknown as { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<void> }).compileAsync(m, camera, world).catch(() => undefined);
+      const add = shaderLog.slice(n0); rows.push({ who: 'baseline', mesh: 'sphere', mat: name, progs: add.filter((x) => x.type === 1).length, fragK: +(add.filter((x) => x.type === 1).reduce((a2, x) => a2 + x.len, 0) / 1000).toFixed(1) });
+      m.removeFromParent();
+    }
+    report.progsize = { rows, totalFrag: shaderLog.filter((x) => x.type === 1).length, totalFragK: +(shaderLog.filter((x) => x.type === 1).reduce((a, x) => a + x.len, 0) / 1000).toFixed(1) };
+    console.log('CHAR progsize ' + JSON.stringify(report.progsize));
+  }
   else if (scene === 'churn') {
     // ?scene=churn&n=8&k=12: spawn n peds (pool heads), draw, dispose, k times. The shared skin material's 'dispose' listeners
     // are one per live RenderObject drawn with it: they must return to the baseline after each release (?oldrelease: the leak)

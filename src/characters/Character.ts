@@ -8,6 +8,7 @@ import { dutyBelt } from './build/dutyBelt';
 import { shellCardsSteps } from './build/shellCards';
 import { stageTag, tag } from './slice';
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { BodyModel } from './body/BodyModel';
 import { generateAppearance, dutyFit, type Appearance } from './body/appearance';
 import { buildSkeleton } from './body/skeleton';
@@ -432,7 +433,13 @@ export class Character {
       tag('kit mesh'); yield;
       this.meshes.push(yield* garmentMeshSteps(ga, fit, this.asm.lift, this.skirt?.skeleton ?? skeleton, main.bindMatrix, this.outfit.modelled?.ownColour ? undefined : outfitSlotColour(this.outfit), this.outfit.modelled?.ownColour ? undefined : outfitSlotPattern(this.outfit)));
       this.garmentFit = fit.stats;
-      if (uniformTrims) this.meshes.push(uniformTrims);
+      // the trims join the body's geometry (same material, skeleton and attributes): as their own mesh they linked a second
+      // copy of the body program (the same code with its functions emitted in another order: 54k chars on the test set,
+      // 140k in the game, engine's link stats "dutyBelt"). ?oldbelt: the separate mesh
+      if (uniformTrims) {
+        const merged = OLD_BELT ? null : mergeGeometries([main.geometry, uniformTrims.geometry], false);
+        if (merged) { main.geometry.dispose(); main.geometry = merged; uniformTrims.geometry.dispose(); } else this.meshes.push(uniformTrims);
+      }
       this.asm.stats.tris += ga.idx.length / 3;
     }
     // one interleaved vertex buffer per mesh (WebGPU's 8-buffer pipeline limit: see packVertexBuffers)
@@ -975,6 +982,7 @@ export function yieldTask(): Promise<void> {
   }
   return new Promise((r) => setTimeout(r, 0));
 }
+const OLD_BELT = typeof location !== 'undefined' && location.search.includes('oldbelt');
 /** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
 const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
 
