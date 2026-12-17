@@ -17,10 +17,20 @@ import {
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
 import { applyLampLight } from '../render/lampLight';
+import { vegUniforms } from './TreeKit';
 import type { Node as TslNode } from 'three/webgpu';
 
 interface Area { minX: number; minZ: number; w: number; h: number; mask: Uint8Array; ax: number; ay: number }
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+/**
+ * Sky fill under the canopy: the engine's ambient leaves crown-shadowed turf near black, and dappled shade should
+ * still carry the sky (oversight 2026-12-17). A cool fill proportional to albedo and daylight, until Baked GI v1.
+ */
+const skyFill = (albedo: TslNode) => {
+  const sc = vegUniforms.sunColor as unknown as TslNode;
+  const day = smoothstep(0.05, 0.6, dot(sc as never, vec3(0.2126, 0.7152, 0.0722)));
+  return (albedo as never as ReturnType<typeof vec3>).mul(vec3(0.55, 0.66, 0.85)).mul(day.mul(1.0));
+};
 export const TUFT_RADIUS: Record<QualityName, number> = { ultra: 22, high: 14, medium: 0, low: 0 };
 // weeds in the paver joints get form (tiny tufts) within this radius on High/Ultra; JS = their scatter grid
 const JR = 8, JS = 0.3;
@@ -113,7 +123,15 @@ export class Lawns {
         pos.push(wx, heightAt(wx, wz) + CURB_HEIGHT + dy, wz);
         muv.push((a.ax + lx) / AW, (a.ay + lz) / AH);
       }
-      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const k = base + j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
+      // only quads whose mask footprint (plus a cell of border for the bilinear edge) has any coverage: area boxes
+      // overlap heavily, and empty quads still rasterise and discard (overdraw 3.9 -> ~1 on the lawn, profile 2026-12-17)
+      const any = (i: number, j: number) => {
+        for (let y = j * STEP - 1; y <= (j + 1) * STEP; y++) for (let x = i * STEP - 1; x <= (i + 1) * STEP; x++) {
+          if (x >= 0 && y >= 0 && x < a.w && y < a.h && a.mask[y * a.w + x] > 0) return true;
+        }
+        return false;
+      };
+      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { if (!any(i, j)) continue; const k = base + j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -158,6 +176,7 @@ export class Lawns {
     const wornAmt = smoothstep(0.45, 0.9, n.add(mx_noise_float(vec3(w.x.mul(0.5), 6.1, w.y.mul(0.5))).mul(0.35))).mul(mix(float(0.45), float(1), smoothstep(0.98, 0.7, m.g))).mul(float(1).sub(far.mul(0.6)));
     mat.colorNode = mix(mix(mix(turf, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
     mat.opacityNode = m.r;
+    mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
     overlay.receiveShadow = true; overlay.name = 'vegetation:lawn'; overlay.renderOrder = -2;
@@ -213,6 +232,7 @@ export class Lawns {
       pm.roughnessNode = max(float(0.85), soilAmt.add(weed).mul(0.95));
       if (tex.paverN) pm.normalNode = normalMap(pn as never, vec2(0.8, 0.8).mul(float(1).sub(soilAmt.mul(0.7)).sub(leaf.mul(0.8))));
       pm.opacityNode = wm.r;
+      pm.emissiveNode = skyFill(pm.colorNode as TslNode) as never;
       applyLampLight(pm as never);
       const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
       this.root.add(walk);
@@ -238,6 +258,7 @@ export class Lawns {
       const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
       tm.colorNode = tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)));
       tm.opacityNode = tx.a;
+      tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never;
       applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in
       // shrink toward the radius edge (no pop), sway the tips

@@ -16,6 +16,7 @@
  * windB. Trunk vertices have pivots at their own position (no limb sway).
  */
 import type { Species } from './species';
+import { LEAF_HULLS } from './hulls';
 
 export interface MeshData {
   position: Float32Array; normal: Float32Array; uv: Float32Array;
@@ -36,9 +37,11 @@ export interface LodOpts {
   stride: number;
   /** leaf cards: keep this fraction, scaled up by 1/sqrt(fraction) to hold coverage */
   leafKeep: number;
+  /** leaf-card hull vertices (src/vegetation/gen/hulls.ts): 6 for LOD0, 4 for LOD1 (a quad's triangle count) */
+  hullK?: 0 | 4 | 6; // 0 = the full quad
 }
-export const LOD0: LodOpts = { minR: 0.012, segPerM: 55, minSeg: 3, maxSeg: 12, stride: 1, leafKeep: 1 };
-export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.36 };
+export const LOD0: LodOpts = { minR: 0.012, segPerM: 55, minSeg: 3, maxSeg: 12, stride: 1, leafKeep: 1, hullK: 6 };
+export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.36, hullK: 4 };
 
 /** mulberry32: small, fast, good enough for geometry */
 export function rng(seed: number) {
@@ -330,13 +333,17 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       const tile = Math.floor(rand() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const wA = [pa[0], pa[1], pa[2], phA], wB = [twig[0], twig[1], twig[2], rand() * 6.283];
       const base = leaves.pos.length / 3;
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
-        const p = add(c0, add(mul(tu, sx * hw), mul(tv, sy * hh)));
+      // the card is the cluster's hull (a 6-gon fitted to the atlas tile, tools/vegetation/hulls.py), not the full quad:
+      // ~half the fragments rasterised and discarded (leaf overdraw was the top vegetation cost, profile 2026-12-17)
+      const hull = (lod.hullK ? LEAF_HULLS[sp.key]?.[lod.hullK]?.[tile] : null) ?? [0, 0, 1, 0, 1, 1, 0, 1];
+      for (let k = 0; k < hull.length; k += 2) {
+        const u = hull[k], v = hull[k + 1];
+        const p = add(c0, add(mul(tu, (u * 2 - 1) * hw), mul(tv, (v * 2 - 1) * hh)));
         // bent normal: blend the card normal with the crown's outward direction (volume shading)
         const vn = norm(add(mul(cn, 0.35), mul(norm(sub(p, cc)), 0.65)));
-        leaves.v(p, vn, tu0 + (sx > 0 ? 0.5 : 0), tv0 + (sy > 0 ? 0.5 : 0), wA, wB);
+        leaves.v(p, vn, tu0 + u * 0.5, tv0 + v * 0.5, wA, wB);
       }
-      leaves.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      for (let k = 1; k + 1 < hull.length / 2; k++) leaves.idx.push(base, base + k, base + k + 1);
       cards++;
     }
   }
@@ -345,7 +352,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
   return {
     bark: bark.done(), leaves: leaves.done(),
     bounds: { cx: cc[0], cy: cc[1], cz: cc[2], r: Math.hypot(w / 2, maxY / 2) + sp.card, h: maxY + sp.card * 0.5, w: w + sp.card },
-    stats: { nodes: nodes.length, tips, chains: chains.length, barkTris, leafTris: cards * 2, cards },
+    stats: { nodes: nodes.length, tips, chains: chains.length, barkTris, leafTris: leaves.idx.length / 3, cards },
   };
 }
 

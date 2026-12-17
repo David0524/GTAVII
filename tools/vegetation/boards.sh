@@ -6,7 +6,7 @@ OUT=${1:?out dir}; TIERS=${2:-"ultra high low"}; TIMES=${3:-"15:00 20:15"}
 declare -A CAM=(
   [close]="33.3,1.7,-141.7,-54.5,22"     # under a plane (40.3, -146.7), looking up into the crown
   [mid]="40,1.7,-160,30,6"               # inside the park, along the lawn
-  [far]="60,170,-320,180,-45"           # elevated, ~230 m from the park centre: street-level 250 m sightlines are blocked by the canyon
+  [far]="60,230,-330,180,-52"           # elevated over the rooftops (Low framed a parapet at 170 m): the whole park in frame on every tier
 )
 shots=()
 for q in $TIERS; do for v in ${VIEWS:-close mid far}; do for t in $TIMES; do

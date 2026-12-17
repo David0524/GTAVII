@@ -112,10 +112,14 @@ export class Impostors {
     const U = vegUniforms;
     const ip = attribute('iPos', 'vec4'), is = attribute('iSize', 'vec4');
     const p = positionLocal;
-    // cylindrical billboard around the trunk axis
+    // billboard around the trunk axis, tilted toward an elevated camera about mid-crown: from a rooftop an upright card is
+    // foreshortened and lit like a wall (a dark streak); tilting 80% of the way to spherical keeps the crown over the trunk
     const toCam = normalize(vec2(cameraPosition.x.sub(ip.x), cameraPosition.z.sub(ip.z)));
     const right = vec3(toCam.y, 0, toCam.x.negate());
-    const world = ip.xyz.add(right.mul(p.x.mul(is.x))).add(vec3(0, p.y.mul(is.y), 0));
+    const mid = ip.xyz.add(vec3(0, is.y.mul(0.5), 0));
+    const d = normalize(cameraPosition.sub(mid));
+    const upT = normalize(vec3(0, 1, 0).sub(d.mul(d.y.mul(0.8))));
+    const world = mid.add(right.mul(p.x.mul(is.x))).add(upT.mul(p.y.sub(0.5).mul(is.y)));
     const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, side: THREE.DoubleSide });
     mat.positionNode = world;
     // camera azimuth in the tree's frame -> continuous frame coordinate
