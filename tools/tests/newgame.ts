@@ -43,6 +43,20 @@ try {
     P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
     P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
   })()` });
+  // NG_GLTIME=1: GL-level timing, independent of asyncLinks' own accounting (9.4 HOLD bisect): blocking status reads,
+  // compiles and links in total and at worst, and the longest gaps between animation frames, until the opening
+  if (process.env.NG_GLTIME === '1') await page.addInitScript({ content: `(() => {
+    const P = WebGL2RenderingContext.prototype, G = window.__glt = { gpp: 0, gppMax: 0, gppN: 0, gsp: 0, comp: 0, link: 0, linkN: 0, gaps: [], last: 0 };
+    const wrap = (k, f) => { const o = P[k]; P[k] = function (...a) { const t = performance.now(); try { return o.apply(this, a); } finally { f(performance.now() - t, a); } }; };
+    G.slow = []; const gas = P.getAttachedShaders, gss = P.getShaderSource, gst = P.getShaderParameter;
+    wrap('getProgramParameter', function (ms, a) { G.gpp += ms; G.gppN++; G.gppMax = Math.max(G.gppMax, ms); if (ms > 500) { try { const gl = window.__gltCtx; const sh = gas.call(gl, a[0]).map((x) => gss.call(gl, x)); G.slow.push({ ms: Math.round(ms), src: sh }); G.slow.sort((x, y) => y.ms - x.ms); G.slow.length = Math.min(G.slow.length, 6); } catch (e) { G.slow.push({ ms, err: String(e) }); } } });
+    if (${process.env.NG_GLFINISH === '1'}) { G.fin = 0; G.finMax = 0; const gp0 = P.getProgramParameter, fin = P.finish; P.getProgramParameter = function (pr, q) { if (q === 0x8B82) { const t = performance.now(); fin.call(this); const ms = performance.now() - t; G.fin += ms; G.finMax = Math.max(G.finMax, ms); } return gp0.call(this, pr, q); }; }
+    const gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { const c = gc.call(this, k, o); if (k === 'webgl2' && c && !window.__gltCtx) window.__gltCtx = c; return c; };
+    wrap('getShaderParameter', (ms) => { G.gsp += ms; });
+    wrap('compileShader', (ms) => { G.comp += ms; });
+    wrap('linkProgram', (ms) => { G.link += ms; G.linkN++; });
+    const tick = (t) => { if (G.last && t - G.last > 1000) { G.gaps.push(Math.round(t - G.last)); G.gaps.sort((a, b) => b - a); G.gaps.length = Math.min(G.gaps.length, 10); } G.last = t; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  })()` });
   await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}${process.env.NG_PARAMS ? `&${process.env.NG_PARAMS}` : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
   // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
@@ -64,6 +78,8 @@ try {
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
   console.log(marks.join('\n'));
+  if (process.env.NG_GLTIME === '1' && process.env.NG_GLSRC) { const sl = await page.evaluate('JSON.stringify(window.__glt.slow)'); (await import('node:fs')).writeFileSync(process.env.NG_GLSRC, sl as string); }
+  if (process.env.NG_GLTIME === '1') console.log('gl', JSON.stringify(await Promise.race([page.evaluate('(({last, slow, ...g}) => g)(window.__glt)'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   console.log('links', JSON.stringify(await Promise.race([page.evaluate('window.__T74.links?.stats'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   if (!opened) fail.push(`the card was still up ${secs} s after New game (budget ${BUDGET / 1000} s)`);
   else console.log(`opening reached ${secs} s after New game`);
