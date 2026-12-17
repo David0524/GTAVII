@@ -304,7 +304,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const tO = float(30).div(dir.z), fy0 = py.sub(Y0).add(dir.y.mul(tO)), fx0 = px.add(dir.x.mul(tO));
     const rate = max(fwidth(fx0), fwidth(fy0)), calm = float(1).sub(smoothstep(0.25, 0.9, rate));
     const pane = floor(px.div(1.1)).add(seed.mul(31)), tilt = h1(pane).sub(0.5).mul(0.025).mul(calm), ripple = sin(py.mul(5.3).add(px.mul(0.9)).add(seed.mul(17))).mul(0.005).mul(calm);
-    const rdy = dir.y.add(tilt).add(ripple), rdx = dir.x.add(h1(pane.add(5)).sub(0.5).mul(0.04).mul(calm)).add(ripple);
+    const rdy = dir.y.add(tilt).add(ripple), rdx = dir.x.add(h1(pane.add(5)).sub(0.5).mul(0.04).mul(calm));   // no horizontal ripple: x is the fast axis
     const fy = py.sub(Y0).add(rdy.mul(tO)), fx = px.add(rdx.mul(tO)).add(seed.mul(23.7));
     const pitch = mix(2.4, 3.4, h1(seed.add(31))), fwx = fract(fx.div(pitch)), fwy = fract(fy.div(3.3));
     const facadeWin = smoothstep(0.62, 0.55, fwx).mul(smoothstep(0.3, 0.37, fwy)).mul(smoothstep(0.85, 0.78, fwy));
@@ -315,7 +315,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const roof = mix(mix(5, 12, h1(floor(fx.div(14)).add(seed.mul(3.1)))), float(8.5), smoothstep(1.5, 5, rate));   // the far side of the avenue (~30 m): sky in the upper glass
     // soft band edges (exteriors: a sparkling dotted row at the roofline): blend widths follow the screen-space rate of fy,
     // and the window grid fades out before it aliases
-    const fw = rate.mul(1.5).add(0.15), aaWin = float(1).sub(smoothstep(0.3, 0.9, rate.mul(3.3).div(pitch)));
+    const fw = rate.mul(1.5).add(0.15), aaWin = float(1).sub(smoothstep(0.1, 0.3, rate.div(pitch)));   // the grid is gone once a pixel spans a tenth-to-third of a bay
     const facadeCa = mix(facadeBase, facadeC, aaWin);
     const refl = mix(mix(streetC, facadeCa, smoothstep(float(2.2).sub(fw), float(2.2).add(fw), fy)), skyC, smoothstep(roof.sub(fw), roof.add(fw), fy)).mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
