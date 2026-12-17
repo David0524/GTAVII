@@ -269,6 +269,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
       const r = new TrafficRenderer(max, q);
       // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
       if (o.parked) r.lod0Near = parkedLod0Near(q);
+      if (o.parked) r.object.name = 'vehicle-parked'; // perf probes split parked from moving traffic by owner
       return r;
     },
     spawnBike(world, scene, modelId, pose, variant = 0) {
