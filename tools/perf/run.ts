@@ -47,7 +47,8 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
-if (SOAK > 0) await page.addInitScript('globalThis.__perfGL = true;'); // GL object counters only on soaks (they wrap hot GL calls)
+if (SOAK > 0) await page.addInitScript('globalThis.__perfGL = true;');
+if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));

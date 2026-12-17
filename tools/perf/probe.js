@@ -40,6 +40,8 @@
     const m = performance.memory; if (m) P.heap.push([performance.now(), +(m.usedJSHeapSize / 1048576).toFixed(2), phaseIdx()]);
     const r = window.__T74 && window.__T74.renderer && window.__T74.renderer.info && window.__T74.renderer.info.render;
     if (r) P.draws.push([performance.now(), r.drawCalls ?? r.calls ?? 0, r.triangles ?? 0, phaseIdx()]);
+    // vehicles' parked LOD0 promotion (static-car:<model> roots): [t, promoted, shown, phase], with --promo only
+    if (globalThis.__perfPromo && window.__T74 && window.__T74.scene) { let n = 0, live = 0; window.__T74.scene.traverse((o) => { if (o.name && o.name.startsWith('static-car:')) { n++; if (o.visible) live++; } }); (P.promo = P.promo || []).push([performance.now(), n, live, phaseIdx()]); }
   }, 1000);
   // hook the game's FrameProfile (main loop sections) once __T74 is up
   const hook = () => {
