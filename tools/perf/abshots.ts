@@ -9,7 +9,7 @@
  *        [--times=13,20,23] [--poses=north,east,south,aerial] [--qs=extra=1]
  */
 import { chromium } from 'playwright';
-import { spawn } from 'node:child_process';
+import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
@@ -36,6 +36,11 @@ const POSESEL = arg('poses', Object.keys(POSES).join(',') + (PARKED ? ',carlamp'
 fs.mkdirSync(OUT, { recursive: true });
 const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0).padStart(4)} s] ${m}`);
 
+
+// build provenance (oversight 12-17 rig check): the served dist's build time and the worktree commit/tree it was built from
+const buildInfo = (() => { try { const d = path.resolve(ROOT, DIST), wt = path.dirname(d); const g = (a: string) => execSync(`git -C ${wt} ${a}`, { encoding: 'utf8' }).trim();
+  return { dist: d, distBuilt: fs.statSync(path.join(d, 'index.html')).mtime.toISOString(), head: g('rev-parse HEAD'), tree: g('log -1 --format=%T'), dirty: g('status --porcelain --untracked-files=no').length > 0 }; } catch (e) { return { error: String(e).slice(0, 120) }; } })();
+console.error('[build] ' + JSON.stringify(buildInfo));
 const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
 const server = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
@@ -47,7 +52,7 @@ page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
 const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A) => page.evaluate(fn as never, a as never) as Promise<T>;
 const wait = (ms: number) => page.waitForTimeout(ms);
-const meta: Record<string, unknown> = { quality: QUALITY, dist: DIST, qs: QS, size: [W, H], settleMs: SETTLE, poses: POSES, times: TIMES, when: new Date().toISOString(), shots: [] as unknown[] };
+const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, dist: DIST, qs: QS, size: [W, H], settleMs: SETTLE, poses: POSES, times: TIMES, when: new Date().toISOString(), shots: [] as unknown[] };
 try {
   const ultra = QUALITY === 'ultra' ? '&ultrapost=1' : '';
   const [x, y, z, yaw, pitch] = POSES[POSESEL[0]];

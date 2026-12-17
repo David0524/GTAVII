@@ -38,6 +38,11 @@ const distDir = path.resolve(ROOT, DIST), sizes: Record<string, number> = {};
 const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { const x = path.extname(e.name).slice(1) || '-'; if (x === 'map') continue; sizes[x] = (sizes[x] ?? 0) + fs.statSync(p).size; } } };
 walk(distDir);
 
+
+// build provenance (oversight 12-17 rig check): the served dist's build time and the worktree commit/tree it was built from
+const buildInfo = (() => { try { const d = path.resolve(ROOT, DIST), wt = path.dirname(d); const g = (a: string) => execSync(`git -C ${wt} ${a}`, { encoding: 'utf8' }).trim();
+  return { dist: d, distBuilt: fs.statSync(path.join(d, 'index.html')).mtime.toISOString(), head: g('rev-parse HEAD'), tree: g('log -1 --format=%T'), dirty: g('status --porcelain --untracked-files=no').length > 0 }; } catch (e) { return { error: String(e).slice(0, 120) }; } })();
+console.error('[build] ' + JSON.stringify(buildInfo));
 const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
 const server = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
 const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
@@ -264,7 +269,7 @@ try {
 } catch (e) {
   notes.error = String(e); prog(`ERROR ${e}`);
 }
-const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), windowMs: WINDOW, distBytes: sizes, notes, consoleErrors: consoleErr.slice(0, 30) };
+const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), windowMs: WINDOW, distBytes: sizes, notes, consoleErrors: consoleErr.slice(0, 30) };
 fs.writeFileSync(path.join(OUT, 'x15.json'), JSON.stringify({ meta, results }, null, 1));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop();
 prog(`wrote ${OUT}/x15.json`);
