@@ -578,6 +578,7 @@ async function main() {
   // ---------------------------------------------------------------- interiors (streamed within ~30 m of the player)
   /** every mission dialogue line as it ended (settleLine): the first-hour bot reads __T74.lines for held lines */
   const lineLog: { t: number; script: string; line: string; how: string; readingSecs: number; clipSecs?: number }[] = [];
+  let cineFlags = new Set<string>(); // cutscene decor flags (cutsceneFlags), read by the interiors' story state
   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
   // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
   let insideWhere: { ids: string[]; units: string[] } | undefined;
@@ -624,7 +625,8 @@ async function main() {
     await it.ready;
     // story-state decor (interiors c25f4773, narrative foreshadow.json): flags and quest state from the narrative save
     it.setWorldState({
-      flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id],
+      // a cutscene's own decor flags (UI cutsceneFlags: cine.m02_crullers, cine.m22_lobby) ride on top, never saved
+      flag: (id) => cineFlags.has(id) || !!(narrativeState.flags as Record<string, unknown>)[id],
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
@@ -1161,6 +1163,7 @@ async function main() {
           const weap = w ? { equipped: held === w, ammo: wd?.ammo ? { loaded: L.loaded.get(w) ?? 0, spare: g.inv.reserve(l.id, w) } : undefined, state: (held === w && w !== 'weapon.fists' ? 'visible' : 'hidden') as 'visible' | 'hidden' } : { state: 'hidden' as const };
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
+    cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
     cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2], marks: st.crowd === 'marks' && st.marks ? st.marks.flatMap((m) => [m.x, m.z]) : null, m2: (st.markRadius ?? 3.5) ** 2 } : null; },
     witnesses: () => {
       const marks = (gp?.g as unknown as { witnessMarks?(): ReturnType<NonNullable<UiHost['witnesses']>> } | undefined)?.witnessMarks?.();
