@@ -27,6 +27,8 @@ const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^
  * still carry the sky (oversight 2026-12-17). A cool fill proportional to albedo and daylight, until Baked GI v1.
  */
 const BREAKUP = typeof location !== 'undefined' && new URLSearchParams(location.search).has('noveglawnbreak') ? 0 : 1;
+const EDGES = typeof location !== 'undefined' && location.search.includes('novegedges') ? 0 : 1; // ?novegedges: no trampled/bare path edges
+const PATCHY = typeof location !== 'undefined' && location.search.includes('novegpatch') ? 0 : 1; // ?novegpatch: no 5-15 m patchiness
 const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
@@ -205,14 +207,22 @@ export class Lawns {
     const clump = clumpA.mul(0.6).add(clumpB.mul(0.4)).sub(0.35).mul(2.2).clamp(-1, 1);
     const clumpAmt = smoothstep(4, 10, camD).mul(float(1).sub(smoothstep(40, 90, camD))).mul(BREAKUP);
     const turf0 = mix(lawn, lawn.mul(vec3(1.12, 1.05, 0.78)), dry.mul(0.45)).mul(stripe);
-    const turf = turf0.mul(float(1).add(clump.mul(0.22).mul(clumpAmt))).mul(mix(vec3(1), vec3(1.06, 1.0, 0.82), clump.max(0).mul(clumpAmt).mul(0.6)));
+    // low-frequency patchiness, 5-15 m: lusher darker swales and drier lighter rises (lawn scan at a large scale, subtle)
+    const lf = texture(tex.lawn, w.div(23).add(0.71)).g.add(texture(tex.lawn, w.div(9.5).add(0.33)).g.mul(0.5)).sub(0.42).mul(2.4).clamp(-1, 1).mul(PATCHY);
+    const turf1 = turf0.mul(float(1).add(clump.mul(0.22).mul(clumpAmt))).mul(mix(vec3(1), vec3(1.06, 1.0, 0.82), clump.max(0).mul(clumpAmt).mul(0.6)));
+    const turf = turf1.mul(mix(vec3(0.84, 0.9, 0.86), vec3(1.12, 1.06, 0.86), lf.mul(0.5).add(0.5)));
     // a bare soil lip right at the edge (~0.3 m, where the alpha-tested mask fades): turf trodden off the kerb line
     // damp soil ~sRGB (70, 58, 45) after the lawn grade below (which multiplies by 0.6/0.58/0.42); the scan's ochre dropped
     const damp = vec3(0.10, 0.072, 0.062).mul(clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
     const lipL = smoothstep(0.82, 0.58, m.r).mul(smoothstep(-0.5, 0.2, mx_noise_float(vec3(w.x.mul(1.3), 5.5, w.y.mul(1.3)))));
     // worn turf: finer breakup, and mostly along the walks (edge) rather than in mid-lawn spots; calmer far away
     const wornAmt = smoothstep(0.45, 0.9, n.add(mx_noise_float(vec3(w.x.mul(0.5), 6.1, w.y.mul(0.5))).mul(0.35))).mul(mix(float(0.45), float(1), smoothstep(0.98, 0.7, m.g))).mul(float(1).sub(far.mul(0.6)));
-    mat.colorNode = mix(mix(mix(turf, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.66, 0.64, 0.46)); // lawn grade (was 0.6/0.58/0.42: read too dark under overcast and at dusk)
+    // path edges: trampled thin turf with bare packed soil showing in patches (0.1-0.4 m) and small clumps, not a tint
+    const edgeZone = smoothstep(0.97, 0.62, m.g).mul(EDGES);
+    const bareN = dot(texture(tex.wear, w.div(0.55).add(0.17)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).add(mx_noise_float(vec3(w.x.mul(1.9), 2.2, w.y.mul(1.9))).mul(0.35));
+    const bare = edgeZone.mul(smoothstep(1.02, 1.3, bareN.add(edgeZone.mul(0.25))));
+    const trampled = mix(turf, turf.mul(vec3(1.08, 1.0, 0.78)).mul(0.92), edgeZone.mul(0.6));
+    mat.colorNode = mix(mix(mix(mix(trampled, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.45)), damp.mul(1.1), bare.mul(0.9)), damp, lipL.mul(0.85)).mul(vec3(0.66, 0.64, 0.46)); // lawn grade (was 0.6/0.58/0.42: read too dark under overcast and at dusk)
     mat.opacityNode = m.r;
     mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
