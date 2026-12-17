@@ -88,13 +88,18 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // oversight 12-17: since engine's async links (0ded4a8a), a SwiftShader still can be empty or part-drawn while pipelines
     // link. whenIdle() waits for links.pending() === 0 (and streaming); wait for it, capped at 30 s wall, and say if it didn't settle
     const settled = await Promise.race([p.evaluate(() => (window.__T74?.whenIdle ? window.__T74.whenIdle().then(() => true) : 'no whenIdle')), sleep(30000).then(() => false)]).catch(() => false);
+    // UI's veil (.t74-veil.on: black by design until the cast is drawn; engine's warm passes run behind it) can still be up
+    // after screen says 'cutscene': ~18 s wall on SwiftShader High (burst on 9.3.4). Wait for it to lift, up to 60 s, and
+    // never call a veiled frame "black" (fh26's luminance-0 opening frame was the veil)
+    let veil = await ev(() => !!document.querySelector('.t74-veil.on')).catch(() => false);
+    for (let k = 0; veil === true && k < 30; k++) { await sleep(2000); veil = await ev(() => !!document.querySelector('.t74-veil.on')).catch(() => false); }
     const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null);
     const file = `${String(++shotN).padStart(2, '0')}_${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 40)}.jpg`;
     if (!r) return { file: null, lum: null };
     fs.writeFileSync(path.join(OUT, file), Buffer.from(r.data, 'base64'));
     // luminance of the middle of the frame (HUD-free band), via an <img> in the page
     const lum = await ev(async (b64) => { const img = new Image(); img.src = 'data:image/jpeg;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d'); g.drawImage(img, 0, img.height * 0.2, img.width, img.height * 0.5, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return s / (d.length / 4); }, r.data);
-    return { file, lum: typeof lum === 'number' ? +lum.toFixed(1) : null, settled: settled === true ? true : settled };
+    return { file, lum: typeof lum === 'number' ? +lum.toFixed(1) : null, settled: settled === true ? true : settled, veil: veil === true };
   };
   const checks = () => ev(() => {
     const T = window.__T74, g = T.gameplay?.g, cam = T.camera, V = cam.position.constructor;
@@ -176,7 +181,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       if (!still) issues.splice(i, 1); else { delete issues[i].recheck; issues[i].what += ` (still hidden two frames later: ${JSON.stringify(still)})`; }
     }
     { const held = await ev(() => { const o = window.__sayOpen; return o ? { s: +(performance.now() / 1000 - o.t).toFixed(0), who: o.speaker, text: (o.text || '').slice(0, 50), id: `${o.scriptId}/${o.lineId}` } : null; }); if (held && held.s > 40) issues.push({ owner: 'engine/audio (dialogue)', what: `the same line for ${held.s} s: ${held.id} "${held.who}: ${held.text}" (say() never returned)` }); }
-    if (s.lum !== null && s.lum < 12) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND}${s.settled === true ? ', links settled' : `, links NOT settled in 30 s: may be the async-link rig effect`})` });
+    if (s.lum !== null && s.lum < 12 && !s.veil) issues.push({ owner: 'engine', what: `3D view black (luminance ${s.lum}, ${BACKEND}${s.settled === true ? ', links settled' : `, links NOT settled in 30 s: may be the async-link rig effect`})` });
     const e = errs.splice(0); if (e.length) issues.push({ owner: 'engine', what: `${e.length} console/page errors: ${e[0]}` });
     // fh17: 'computeBoundingBox(): ... NaN' from 'in play' on: name the geometries with NaN positions, once per run
     if (e.some((x) => /NaN/.test(x)) && !nanProbed) { nanProbed = true; const bad = await ev(() => { const T = window.__T74, out = []; T.scene.traverse((o) => { const pa = o.geometry?.attributes?.position; if (!pa) return; const a = pa.array; for (let i = 0; i < a.length; i++) if (Number.isNaN(a[i])) { let n = o, path = []; while (n && path.length < 5) { path.push(n.name || n.type); n = n.parent; } out.push({ name: o.name || o.type, path: path.join(' < '), verts: pa.count, firstNaN: i }); break; } }); return out.slice(0, 12); }).catch((x) => String(x).slice(0, 80));
