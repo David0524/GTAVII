@@ -118,7 +118,7 @@ try {
   // ------------------------------------------------------------ boot
   // without the intro phases the route starts in play (?title=0), for quick partial runs
   const skipTitle = !PHASES.includes('intro') && !PHASES.includes('dialogue');
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:30&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}${process.argv.includes("--notime") ? "" : "&time=12:30"}&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   if (skipTitle) { await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 }); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 120_000))])); }
   else await page.waitForFunction(() => ((window as any).__T74?.load.marks ?? []).some(([m]: [string]) => m === 'title-ready'), undefined, { timeout: 300_000 });
   prog('title ready');
