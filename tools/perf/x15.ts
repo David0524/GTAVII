@@ -173,7 +173,7 @@ try {
   counting = false;
   notes.boot = JSON.stringify({ ttfpMs: ttfp, bootMB: +(bootBytes / 1048576).toFixed(1), requests: bootReqs, marks: await ev(() => ((window as any).__T74.load.marks ?? []).slice(-12)) });
   prog(`first playable ${ttfp} ms, ${(bootBytes / 1048576).toFixed(1)} MB in ${bootReqs} requests`);
-  await wait(5000);
+  await wait(20000); // streaming, first-sight compiles and the post-boot GC settle before the first window
   // ---------------------------------------------------------- idle: on foot at the start, nothing pressed
   if (VIEWS.includes('idle')) await measure('idle', 4000);
   // the start's gameplay camera becomes the fixed view (photo mode copies the camera pose), recorded for the A/B board
