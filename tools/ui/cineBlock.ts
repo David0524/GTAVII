@@ -180,8 +180,11 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
             delphine: D({ look: [{ t: 0, at: chest, blend: 0 }, { t: 2.2, at: { actor: 'teddy' }, blend: 0.5 }], expr: [{ t: 1.0, name: 'lip_press', w: 0.3, blend: 0.5 }] }) } },
         // the two of them small in the long hall, walking to 7th Ave; the lens opens out 1.5x; the act card over it, then play
         s6: { camera: { toGameplay: true, keys: [
-          { t: 0, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [mid[0], r2(Y + 1.2), mid[1]], lensMm: 60, focusM: 24, fStop: 4 },
-          { t: 7, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [r2(mid[0] + exitDir[0] * 6), r2(Y + 1.2), r2(mid[1] + exitDir[1] * 6)], lensMm: 40, focusM: 18, fStop: 4, ease: 'inOut' },
+          // the look rides the pair's midpoint on their walk's timing (a look out ahead of them put Teddy on the ray back to
+          // the lens, and the player's unblock cheated the camera up to his chest)
+          { t: 0, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [mid[0], r2(Y + 1.2), mid[1]], lensMm: 60, focusM: 20, fStop: 4 },
+          { t: 0.6, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [mid[0], r2(Y + 1.2), mid[1]], lensMm: 58, focusM: 20, fStop: 4, ease: 'linear' },
+          { t: 6.8, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [r2(mid[0] + exitDir[0] * 8.5), r2(Y + 1.2), r2(mid[1] + exitDir[1] * 8.5)], lensMm: 40, focusM: 13, fStop: 4, ease: 'linear' },
           { t: 8, pos: [0, 0, 0], look: [0, 0, 0] }] },
           actors: { delphine: { ...walk(del, 0.6), look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }, teddy: { ...walk(teddy, 0.6), look: [{ t: 0, at: { actor: 'delphine' }, blend: 0 }] } },
           cards: [{ t: 5.4, text: 'HEAT', label: 'ACT TWO', style: 'title', seconds: 2.4 }] },

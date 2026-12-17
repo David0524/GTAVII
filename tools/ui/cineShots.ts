@@ -53,7 +53,15 @@ await withServer(async (base) => {
       const scene: any[] = []; T.scene.traverse((o: any) => { if (o.userData?.cineActor || /cine/i.test(o.name ?? '')) scene.push({ name: o.name, p: o.position.toArray().map((v: number) => +v.toFixed(2)), vis: o.visible }); });
       return { t: c.t, shot: c.tl.shots[c.tl.shotIndexAt(c.t)].id, cam: cam.position.toArray().map((v: number) => +v.toFixed(2)), dirCam: T.director.camera?.position?.toArray?.().map((v: number) => +v.toFixed(2)), pose: c.pose && { pos: c.pose.pos, look: c.pose.look, lens: c.pose.lensMm }, sameCam: T.director.camera === cam, owner: T.director.currentOwner, hasActorsHost: !!T.ui.cinema.host?.actors, actors: T.ui.cinema.host?.actors?.list?.(), cards: [...document.querySelectorAll('.cine-card')].map((e) => e.className + ' :: ' + e.textContent), standins: scene.slice(0, 10), player: T.player.pos };
     });
-    log(JSON.stringify(d, null, 1)); await browser.close(); return;
+    // what pulls the lens in (CinematicPlayer.unblock): every cameraRay hit from the look point back toward the pose
+    const rays = await page.evaluate(() => {
+      const c = (window as any).__T74.ui.cinema, h = c.host, p = c.pose; if (!p || !h.cameraRay) return null;
+      const L = Math.hypot(p.pos[0] - p.look[0], p.pos[1] - p.look[1], p.pos[2] - p.look[2]), d = [0, 1, 2].map((i) => (p.pos[i] - p.look[i]) / L);
+      const hits: unknown[] = []; let from = 0.35;
+      for (let k = 0; k < 8 && from < L; k++) { const hit = h.cameraRay([0, 1, 2].map((i) => p.look[i] + d[i] * from), d, L - from); if (hit === null) break; const at = from + hit; hits.push({ at: +at.toFixed(2), p: [0, 1, 2].map((i) => +(p.look[i] + d[i] * at).toFixed(2)) }); from = at + 0.3; }
+      return { L: +L.toFixed(2), pulledIn: c.pulledIn, hits };
+    });
+    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); await browser.close(); return;
   }
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
