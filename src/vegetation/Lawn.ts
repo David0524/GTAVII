@@ -143,13 +143,20 @@ export class Lawns {
     // mown stripes: the Parks Department mower's passes, ~2.4 m wide, a few percent of brightness
     const stripe = sin(w.x.mul(0.9).add(w.y.mul(1.1))).mul(0.5).add(0.5).mul(0.08).add(0.96);
     // yellowed, sun-baked patches in open lawn
-    const dry = smoothstep(0.35, 0.7, mx_noise_float(vec3(w.x.mul(0.11), 13.3, w.y.mul(0.11))));
-    const turf = mix(lawn, lawn.mul(vec3(1.25, 1.1, 0.6)), dry.mul(0.5)).mul(stripe);
+    // distance calm-down: from above (rooftops, 230 m board) the lawn variation read as yellow paint blotches; past ~30 m
+    // the patches lose contrast and saturation toward the mean turf (oversight 2026-12-17)
+    const far = smoothstep(25, 140, length(positionWorld.sub(cameraPosition)));
+    // dry turf: finer and irregular (two octaves, ~4 m and ~1.5 m), a mild straw shift, not big round spots
+    const dryN = mx_noise_float(vec3(w.x.mul(0.27), 13.3, w.y.mul(0.27))).add(mx_noise_float(vec3(w.x.mul(0.7), 2.9, w.y.mul(0.7))).mul(0.45));
+    const dry = smoothstep(0.35, 0.8, dryN).mul(float(1).sub(far.mul(0.7)));
+    const turf = mix(lawn, lawn.mul(vec3(1.12, 1.05, 0.78)), dry.mul(0.45)).mul(stripe);
     // a bare soil lip right at the edge (~0.3 m, where the alpha-tested mask fades): turf trodden off the kerb line
     // damp soil ~sRGB (70, 58, 45) after the lawn grade below (which multiplies by 0.6/0.58/0.42); the scan's ochre dropped
     const damp = vec3(0.10, 0.072, 0.062).mul(clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
     const lipL = smoothstep(0.82, 0.58, m.r).mul(smoothstep(-0.5, 0.2, mx_noise_float(vec3(w.x.mul(1.3), 5.5, w.y.mul(1.3)))));
-    mat.colorNode = mix(mix(mix(turf, worn, smoothstep(0.3, 0.75, n)), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
+    // worn turf: finer breakup, and mostly along the walks (edge) rather than in mid-lawn spots; calmer far away
+    const wornAmt = smoothstep(0.45, 0.9, n.add(mx_noise_float(vec3(w.x.mul(0.5), 6.1, w.y.mul(0.5))).mul(0.35))).mul(mix(float(0.45), float(1), smoothstep(0.98, 0.7, m.g))).mul(float(1).sub(far.mul(0.6)));
+    mat.colorNode = mix(mix(mix(turf, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
     mat.opacityNode = m.r;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
