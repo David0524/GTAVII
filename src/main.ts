@@ -1169,6 +1169,7 @@ async function main() {
     cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
     // a cutscene holds its first frame behind black until the world round its camera is drawn (UI, oversight P1)
     sceneReady: () => world.idle && links.pending() === 0 && frameCount > 3,
+    pendingLinks: () => links.pending(),
     cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2], marks: st.crowd === 'marks' && st.marks ? st.marks.flatMap((m) => [m.x, m.z]) : null, m2: (st.markRadius ?? 3.5) ** 2 } : null; },
     witnesses: () => {
       const marks = (gp?.g as unknown as { witnessMarks?(): ReturnType<NonNullable<UiHost['witnesses']>> } | undefined)?.witnessMarks?.();
