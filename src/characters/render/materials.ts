@@ -74,7 +74,12 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const layer = (L < 18 ? floor(u1.z.sub(1).div(3)) : floor(u1.z.sub(1))).max(0);
   // u1.z's fraction: the T-zone mask x 0.9 (build/assemble.ts, face.ts faceMasks); skin's m0.w: the eyelid mask. (Two masks
   // packed in one fraction decoded wrong between vertices: triangular patches on the forehead)
-  const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w;
+  const tZone = fract(u1.z).div(0.9).clamp(0, 1), lidM = m0.w.max(0);
+  // skin's negative m0.w: the neck band under a baked (ICT) head (Character.ts, 0 far below → 1 at the stitch). There our
+  // skin takes the head's seam colour flat: no strip detail, no tone noise, half the pores. The head's own band fades to
+  // that same flat colour from above, so the two meet at one colour and one texture (the light band at the stitch, boards
+  // 141-142, was our speckled, darker detail against the head's flattened seam colour)
+  const neckBand = m0.w.negate().clamp(0, 1);
   // keep a 1-texel margin inside each tile so mips/filtering don't bleed between neighbours
   const tv = float(1).sub(u1.y).clamp(0.002, 0.998);
   // (two mips softer for the albedo detail: the strip's tiles carry pixel-level noise that read as speckle, not pores, at 85 mm,
@@ -142,7 +147,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(kind.equal(KIND.skin), () => {
       // tone variation, redness, lips, brows, stubble, freckles, age spots
       const melanin = m1.y;
-      const base = cA.mul(mix(0.94, 1.06, nLow)).mul(skinDetail).toVar();
+      const base = cA.mul(mix(mix(0.94, 1.06, nLow), float(1), neckBand)).mul(mix(skinDetail, vec3(1), neckBand)).toVar();
       base.assign(mix(base, base.mul(vec3(1.06, 0.9, 0.9)), cB.x.mul(0.35).mul(smoothstep(0.3, 0.8, nLow))));
       const lips = m0.x;
       base.assign(mix(base, base.mul(vec3(0.78, 0.52, 0.52)).mul(mix(1.1, 0.85, melanin)), lips.mul(0.85)));
@@ -270,7 +275,7 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fLine = OLD_SKIN ? sin(p.y.mul(900)).mul(0.5).add(0.5) : pow(abs(sin(p.y.mul(620).add(fWarp))), float(5)).mul(smoothstep(0.35, 0.7, mx_noise_float(vec3(p.x.mul(22), p.y.mul(60), 9)).mul(0.5).add(0.5))).mul(-1).add(1);
       const forehead = uvA.x.mul(smoothstep(0.35, 0.8, age)).mul(fLine).mul(OLD_SKIN ? 1 : 0.6);
       const crows = uvA.y.mul(smoothstep(0.3, 0.75, age)).mul(sin(atan(p.y.mul(100), abs(p.x).mul(100)).mul(40)).mul(0.5).add(0.5));
-      h.assign(pores.add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
+      h.assign(pores.mul(float(1).sub(neckBand.mul(0.5))).add(forehead.mul(0.9)).add(crows.mul(0.7)).add(nMid.mul(0.15).mul(age)));
     });
     If(kind.equal(KIND.cloth), () => {
       // creases where garments bend (uv from the builder: strength, ring coordinate): broken,
@@ -296,6 +301,7 @@ export function characterMaterial(): SkinNodeMaterial {
   const m = new SkinNodeMaterial({ side: THREE.DoubleSide });
   const { color: col, roughness: rough, height: h, kind, m0, m1 } = surfaceNodes();
   m.colorNode = typeof location !== 'undefined' && location.search.includes('flatskin') ? kind.equal(KIND.skin).select(vec3(0.5), col) : col;
+  if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = normalView.mul(0.5).add(0.5); }
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by

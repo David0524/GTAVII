@@ -12,7 +12,7 @@ import { releaseAfterUpload } from '../render/releaseTexture';
 import { fastTangentsSteps } from '../render/tangents';
 import { SLICE_MS, runToEnd } from '../slice';
 import * as THREE from 'three/webgpu';
-import { frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
+import { vec4, frontFacing, screenCoordinate, fract, sin, step, texture, uv, attribute, float, vec2, vec3, uniform, normalMap, normalView, positionViewDirection, reflect, pow, max, mix, dot, smoothstep, parallaxUV } from 'three/tsl';
 import { SkinNodeMaterial, updateCatchLight } from '../render/skinLighting';
 import { readContainer, formatReady } from '../format';
 import type { GeoArrays } from '../build/MeshBuilder';
@@ -348,7 +348,7 @@ function ySlices(T: number[], y0: number, y1: number) {
   for (let i = 0; i < T.length; i += 9) { const lo = at(Math.min(T[i + 1], T[i + 4], T[i + 7]) - 1e-6), hi = at(Math.max(T[i + 1], T[i + 4], T[i + 7]) + 1e-6); for (let k = lo; k <= hi; k++) sl[k].push(i); }
   return (y: number) => sl[at(y)];
 }
-export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array; skinIndex?: Uint16Array; skinWeight?: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
+export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array; m1: Float32Array; normal?: Float32Array; skinIndex?: Uint16Array; skinWeight?: Float32Array }, lift: number, y0: number, y1: number, base: ReturnType<typeof neckSampler>, cut?: Float32Array) {
   const P = g.position, I = g.index, T: number[] = [], TV: number[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
@@ -364,7 +364,7 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
     for (let j = 0; j < 9; j++) T.push(cut[i + j]);
     TV.push(-1, -1, -1); // (positions only: no skin to sample)
   }
-  const SJ = g.skinIndex, SW = g.skinWeight;
+  const SJ = g.skinIndex, SW = g.skinWeight, NG = typeof location !== 'undefined' && location.search.includes('facenrm') ? undefined : g.normal;
   const slice = ySlices(T, y0, y1);
   return (x: number, y: number, z: number) => {
     const s = base(x, y, z), dx0 = x - s.cx, dz0 = z - s.cz, l = Math.hypot(dx0, dz0) || 1, dx = dx0 / l, dz = dz0 / l;
@@ -399,6 +399,16 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
         for (let i = 0; i < TV.length; i++) { const vv = TV[i]; if (vv < 0) continue; const d2 = (P[vv * 3] - hx) ** 2 + (P[vv * 3 + 1] - lift - y) ** 2 + (P[vv * 3 + 2] - hz) ** 2; if (d2 < bd) { bd = d2; bvx = vv; } }
         if (bvx >= 0) add(bvx, 1); else sk = undefined;
       }
+    }
+    // the normal our skin is drawn with at the hit (its vertex normals, barycentric), not the triangle's face normal: our
+    // neck's top is shaded radial and level under the head (assemble's neck normals) and smooth below, and the head's band
+    // took the faceted, upward-tilted face normals, so it lit lighter than the skin it lies on (?nrmdbg view, the band
+    // left after the colour match). ?facenrm: the face normal
+    if (best > 0 && bn && NG && TV[bt] >= 0) {
+      const bw = [1 - bu - bv, bu, bv]; let nx = 0, ny = 0, nz = 0;
+      for (let k = 0; k < 3; k++) { const vv = TV[bt + k]; nx += NG[vv * 3] * bw[k]; ny += NG[vv * 3 + 1] * bw[k]; nz += NG[vv * 3 + 2] * bw[k]; }
+      const nl = Math.hypot(nx, ny, nz);
+      if (nl > 1e-6 && (nx * bn[0] + ny * bn[1] + nz * bn[2]) / nl > 0.2) bn = [nx / nl, ny / nl, nz / nl];
     }
     return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn, sk } : s;
   };
@@ -734,6 +744,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // ?neckdbg: the head's mesh in red, fading to blue with its edge dissolve (hedge): which draw a neck fragment belongs to
   if (typeof location !== 'undefined' && location.search.includes('neckdbg')) m.colorNode = mix(vec3(0, 0, 1), vec3(1, 0, 0), attribute('hedge', 'float')) as any;
   // ?headlike: the head shaded like the body (no normal map, full skin weight): which term makes the seam band differ
+  if (typeof location !== 'undefined' && location.search.includes('nrmview')) { (m as any).outputNode = vec4(normalView.mul(0.5).add(0.5), 1); }
   if (typeof location !== 'undefined' && location.search.includes('headlike')) { m.normalNode = normalView as any; m.skinWeightNode = isCard.select(float(0), float(1)); }
   // ?flatskin: head and body skin a flat 0.5 grey, so a step left at the seam is lighting/normals, not albedo
   if (typeof location !== 'undefined' && location.search.includes('flatskin')) m.colorNode = isCard.select(to.rgb, vec3(0.5));
@@ -753,7 +764,11 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.alphaToCoverage = true;
   m.normalNode = isCard.select(normalView, normalMap(tn));
   // the neck (the 6.5 cm fade band above the seam) is matte: lit at 0.5 the nape under the hairline glowed (Teddy at 85 mm)
-  m.roughnessNode = isCard.select(float(0.65), packed ? to.r : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), attribute('hfade', 'float').mul(0.85)));
+  // packed heads' seam band: the ICT roughness (glossier than our neck's 0.64) moves to our skin's along the same fade as the
+  // colour. With matched albedo (?flatskin) the head's edge still read lighter than our neck under it: its specular
+  // (board 146 follow-up). ?oldseamrough: the ICT roughness to the edge
+  const OLD_SEAM_ROUGH = typeof location !== 'undefined' && location.search.includes('oldseamrough');
+  m.roughnessNode = isCard.select(float(0.65), packed ? (OLD_SEAM_ROUGH || !bodyLin ? to.r : mix(to.r, float(0.64), smoothstep(0, 1, attribute('hfade', 'float')))) : mix(mix(mix(float(0.5), float(0.8), hairM), float(0.12), eyeW), float(0.7), attribute('hfade', 'float').mul(0.85)));
   // warm transmission through ears and nose, like our own skin shader; none on the cards
   // scaled by the skin's own colour, so darker skin doesn't glow orange
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));

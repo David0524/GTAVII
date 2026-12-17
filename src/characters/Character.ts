@@ -260,7 +260,9 @@ export class Character {
     // visible band under the collar in close-ups). Over the 12 cm below the stitch, take the head's measured neck colour
     // (with its tint) and shed our redness and sheen.
     if (rb && this.rbFit) {
-      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1;
+      const g = main.geometry, P = g.attributes.position, A = g.attributes.cA, B = g.attributes.cB, M1 = g.attributes.m1, M0 = g.attributes.m0;
+      // (packed heads: the band also sheds our skin detail, materials.ts neckBand; ?oldneckband: colour only)
+      const band = packedRB && !(typeof location !== 'undefined' && location.search.includes('oldneckband'));
       const tint = (this.desc.overrides?.headTint as [number, number, number] | undefined) ?? [1, 1, 1];
       const nl = rb.meta.neckRGB.map((c, i) => ((c / 255) <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4) * tint[i]);
       const y1 = this.rbFit.neckBottom + this.asm.lift, y0 = y1 - 0.12;
@@ -270,8 +272,9 @@ export class Character {
         const w = Math.min(1, (y - y0) / (y1 - y0)), ws = w * w * (3 - 2 * w);
         A.setXYZ(v, A.getX(v) + (nl[0] - A.getX(v)) * ws, A.getY(v) + (nl[1] - A.getY(v)) * ws, A.getZ(v) + (nl[2] - A.getZ(v)) * ws);
         B.setX(v, B.getX(v) * (1 - ws)); M1.setW(v, M1.getW(v) * (1 - 0.7 * ws));
+        if (band && M0 && M0.getW(v) <= 0) M0.setW(v, -ws);
       }
-      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true;
+      if (A) A.needsUpdate = true; if (B) B.needsUpdate = true; if (M1) M1.needsUpdate = true; if (band && M0) M0.needsUpdate = true;
     }
     if (hair) hair.name = 'hair';
     this.meshes = hair ? [main, hair] : [main];
