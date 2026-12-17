@@ -18,6 +18,9 @@ export { SKIRT_BONES };
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _ax = new THREE.Vector3();
 
+/** the most a hem travels out (m): for collision, and for the hips' inertia. ?oldskirtcap: the angle limits alone */
+const HEM_FLARE = 0.26, HEM_SWING = 0.12;
+const OLD_SKIRT_CAP = typeof location !== 'undefined' && location.search.includes('oldskirtcap');
 export class SkirtBones {
   readonly bones: THREE.Bone[] = [];
   readonly skeleton: THREE.Skeleton;
@@ -26,6 +29,8 @@ export class SkirtBones {
   private vel = new Float32Array(SKIRT_BONES * 2);
   private kneeRest: [THREE.Vector3, THREE.Vector3];
   private len: number;
+  /** the hem's depth under the pivot (m): flare and swing are limited by how far the hem travels, not by angle */
+  private hem: number; private capOut: number; private capSwing: number;
   private prevPos = new THREE.Vector3(); private prevVel = new THREE.Vector3(); private started = false;
   private frameQ = new THREE.Quaternion();
   private pts: Float32Array; private ptsJ: Uint8Array; private joints: number[]; private jm: THREE.Matrix4[];
@@ -52,6 +57,13 @@ export class SkirtBones {
     this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...this.bones.map((b) => b.matrixWorld.clone().invert())]);
     this.kneeRest = (['l', 'r'] as const).map((s) => this.joint(body, `calf_${s}`, new THREE.Vector3())) as [THREE.Vector3, THREE.Vector3];
     this.len = Math.max(0.2, -(this.kneeRest[0].y + this.kneeRest[1].y) / 2);
+    // each skirt bone is one rigid segment hip to hem: an angle that clears a striding knee swung a floor-length hem out
+    // ~0.47 m, a cone (exteriors board 5d, Ultra: a cream long skirt ballooning; mh_women_top_skirt walking). The hem may
+    // travel at most HEM_FLARE out for collision and HEM_SWING for inertia; knee-length skirts keep about their old limits
+    let hmin = Infinity; for (const h of skin.heights) hmin = Math.min(hmin, h);
+    this.hem = Math.max(this.len, skin.pivot[1] - hmin);
+    this.capOut = OLD_SKIRT_CAP ? this.maxOut : Math.min(this.maxOut, Math.atan2(HEM_FLARE, this.hem));
+    this.capSwing = OLD_SKIRT_CAP ? 0.35 : Math.min(0.35, Math.atan2(HEM_SWING, this.hem));
     this.pts = Float32Array.from(skin.pts); for (let i = 1; i < this.pts.length; i += 3) this.pts[i] += lift;
     this.ptsJ = skin.ptsJ; this.joints = [...new Set(skin.ptsJ)]; this.jm = body.map(() => new THREE.Matrix4());
   }
@@ -99,7 +111,7 @@ export class SkirtBones {
     // between cloth blended across them. Raise the lower one (never lower: the collision clearance stays).
     // One pass from the collision targets, not iterated: iterating cascades a lifted knee's push round the whole hem (a disc).
     // Capped at maxOut: cloth rides up over a high knee rather than the skirt lifting as a rigid cone.
-    for (let k = 0; k < B; k++) tOut[k] = Math.min(this.maxOut, tOut[k]);
+    for (let k = 0; k < B; k++) tOut[k] = Math.min(this.capOut, tOut[k]);
     const raw = Float32Array.from(tOut);
     for (let k = 0; k < B; k++) tOut[k] = Math.max(raw[k], raw[(k + 1) % B] - this.maxStep, raw[(k + B - 1) % B] - this.maxStep);
     for (let k = 0; k < B; k++) {
@@ -110,7 +122,7 @@ export class SkirtBones {
         const wgt = Math.max(0, Math.cos(Math.atan2(kn[i].x, kn[i].z) - th)) ** 2;
         side += wgt * ((kn[i].x - this.kneeRest[i].x) * tx + (kn[i].z - this.kneeRest[i].z) * tz);
       }
-      tOut[k] -= Math.max(-0.35, Math.min(0.35, (acc.x * ux + acc.z * uz) * this.inertia));
+      tOut[k] -= Math.max(-this.capSwing, Math.min(this.capSwing, (acc.x * ux + acc.z * uz) * this.inertia));
       tSide[k] = Math.atan2(side * 0.5, this.len) - Math.max(-0.25, Math.min(0.25, (acc.x * tx + acc.z * tz) * this.inertia * 0.6));
     }
     for (let k = 0; k < B; k++) {
