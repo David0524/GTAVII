@@ -1562,7 +1562,7 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   if (m.sillY > 0.4) b.latheX('under', [[rim * 0.99, -w / 2 + 0.004], [0.001, -w / 2 + 0.004]], segs, [0, 0, 0], mir, w);
   const style = o.wheelStyle;
   if (o.lod === 1) { // shallow disc in the cover colour, plus the whitewall: LOD1 must read like LOD0 at 40 m
-    b.latheX(style === 'fullcover' || style === 'wire' || style === 'hubcap' || style === 'dogdish' || style === 'mag' ? 'chrome' : 'trim', [[rim, w / 2], [rim * 0.6, w / 2 + 0.025], [0.001, w / 2 + 0.04]], segs, [0, 0, 0], mir, -w);
+    b.latheX(style === 'fullcover' || style === 'wire' || style === 'hubcap' || style === 'dogdish' || style === 'mag' || m.cls === 'bus' ? 'chrome' : 'trim', [[rim, w / 2], [rim * 0.6, w / 2 + 0.025], [0.001, w / 2 + 0.04]], segs, [0, 0, 0], mir, -w);
     if (o.whitewall) b.latheX('white', [[rim + 0.012, w / 2 + 0.004], [R - 0.04, w / 2 + 0.004]], segs, [0, 0, 0], mir, -w);
     return b.build();
   }
@@ -1578,8 +1578,8 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
     b.latheX('trim', [[rim, face - 0.005], [rim * 0.9, face + 0.004], [rim * 0.55, face + 0.012], [0.001, face + 0.012]], segs, [0, 0, 0], mir, -w);
     const cr = style === 'dogdish' ? rim * 0.5 : rim * 0.72;
     b.latheX('chrome', [[cr, face + 0.012], [cr * 0.8, face + 0.03], [cr * 0.3, face + 0.04], [0.001, face + 0.041]], segs, [0, 0, 0], mir, -w);
-  } else { // truck steel: deep dish with a hub
-    b.latheX('trim', [[rim, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
+  } else { // truck steel: deep dish with a hub (a coach's is bright steel)
+    b.latheX(m.cls === 'bus' ? 'chrome' : 'trim', [[rim, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
   }
   return b.build();
 }
@@ -1663,6 +1663,19 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
     for (let k = 0; k < 5; k++) {
       const t = (k / 5) * Math.PI * 2, rr = rim * 0.38;
       b.add('chrome', new THREE.CylinderGeometry(0.011, 0.013, 0.02, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(mir ? -(face + 0.016) : face + 0.016, Math.cos(t) * rr, Math.sin(t) * rr));
+    }
+  } else if (m.cls === 'bus') {
+    // a coach's disc wheel: bright steel, dished in to a raised hub, eight hand holes, ten lug nuts on the hub
+    b.latheX('chrome', [[rim * 0.93, face - 0.01], [rim * 0.85, face - 0.035], [rim * 0.5, face - 0.045], [rim * 0.36, face - 0.02], [rim * 0.3, face + 0.02], [0.001, face + 0.03]], segs, [0, 0, 0], mir, -w);
+    for (let k = 0; k < 8; k++) {
+      const t = (k / 8) * Math.PI * 2 + Math.PI / 8, rr = rim * 0.66;
+      const hole = new THREE.CylinderGeometry(rim * 0.075, rim * 0.075, 0.006, 14).rotateZ(Math.PI / 2);
+      hole.scale(1, 1.5, 1); hole.rotateX(t);
+      b.add('under', hole, new THREE.Matrix4().makeTranslation(mir ? -(face - 0.036) : face - 0.036, Math.cos(t) * rr, Math.sin(t) * rr));
+    }
+    for (let k = 0; k < 10; k++) {
+      const t = (k / 10) * Math.PI * 2, rr = rim * 0.24;
+      b.add('chrome', new THREE.CylinderGeometry(0.013, 0.015, 0.03, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(mir ? -(face + 0.03) : face + 0.03, Math.cos(t) * rr, Math.sin(t) * rr));
     }
   } else {
     b.latheX('trim', [[rim * 0.93, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);

@@ -788,6 +788,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const posts: N = cornerX.mul(cornerZ).mul(inBox).mul(float(0.5).add(n1.mul(0.5)));
       const grimeAll: N = clamp(streaks.add(soot.mul(0.8)).add(posts.mul(0.75)), 0, 0.9).mul(float(0.6).add((u.dirt as N).mul(0.6)));
       wearCol = mix(wearCol, color(0x3e352b), grimeAll);
+      // city soot on the tops (roof, hood, a coach's roof above the clean window band): settled in blotches
+      // and thicker toward the panel edges where rain leaves it, by the vehicle's dirt
+      const topN: N = (mx_fractal_noise_float(pl0.mul(vec3(4.2, 3, 2.6)).add(3.1), 3) as N).mul(0.5).add(0.5);
+      const roofSoot: N = smoothstep(float(0.6), float(0.92), normalLocal.y).mul(smoothstep(float(1.15), float(1.4), pl0.y)).mul(smoothstep(float(0.2), float(0.8), topN)).mul(clamp((u.dirt as N).mul(0.42).add((u.age as N).mul(0.14)), 0, 0.45));
+      wearCol = mix(wearCol, color(0x4c463c), roofSoot);
     }
     const g0 = grime(wearCol, u, 0.95, physical, float(1).sub(aboveBox.mul(0.75)));
     // road spray: a radial fan of dried mud thrown onto the arch lips (heaviest behind each wheel),
