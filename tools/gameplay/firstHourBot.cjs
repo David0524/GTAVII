@@ -32,7 +32,12 @@ const path = require('path');
 const [W, OUT, BACKEND = 'webgl', CAP_MIN = '45', QUALITY = ''] = process.argv.slice(2);
 // BOT_SEED: one seed for the run (sim spawns, gameplay Rng, economy) once main.ts reads ?seed; quoted in every report
 const SEED = Number(process.env.BOT_SEED ?? 1974) >>> 0;
-const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY ? `quality=${QUALITY}` : '', process.env.BOT_DPR ? `dpr=${process.env.BOT_DPR}` : '', `seed=${SEED}`, extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
+// oversight 2026-12-17: the live New Game freeze (P0) slipped past the bots because they started at quality=low, dpr=0.5.
+// A first-hour run now starts as a player does (no quality or dpr override; tools/tests/newgame.ts's criteria);
+// BOT_PLAYER_START=0 keeps the old start. Scenario runs (drive, descent, m1fail) keep their overrides.
+const PLAYER_START = process.env.BOT_PLAYER_START ? process.env.BOT_PLAYER_START === '1' : !process.env.BOT_SCENARIO;
+const NG_BUDGET_S = Number(process.env.NG_BUDGET_S ?? 330);
+const QS = (extra = '') => { const q = [BACKEND === 'webgl' ? 'webgl=1' : '', QUALITY && !PLAYER_START ? `quality=${QUALITY}` : '', process.env.BOT_DPR && !PLAYER_START ? `dpr=${process.env.BOT_DPR}` : '', `seed=${SEED}`, extra].filter(Boolean).join('&'); return q ? `?${q}` : ''; };
 if (!W || !OUT) { console.error('usage: firstHourBot.cjs <built checkout> <out dir> [webgl|webgpu] [minutes]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 4300 + Math.floor(Math.random() * 300);
@@ -62,7 +67,9 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const cdp = await p.context().newCDPSession(p);
   let errs = [];
   p.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 180)));
-  p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 180)); });
+  const ngFails = []; // newgame.ts's console criteria, judged on the New game step
+  p.on('console', (m) => { const t = m.text(); if (m.type() === 'error') errs.push('console: ' + t.slice(0, 180)); if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) ngFails.push(`console: ${t.slice(0, 200)}`); });
+  p.on('pageerror', (e) => ngFails.push(`page error: ${String(e).slice(0, 300)}`));
   // which resources fail (the console line has no URL): the first of each, by path
   const badUrls = new Set(); p.on('response', (r) => { if (r.status() >= 400) { const u = r.url().replace(/^https?:\/\/[^/]+/, ''); if (!badUrls.has(u)) { badUrls.add(u); errs.push(`http ${r.status()} ${u.slice(0, 160)}`); } } });
   const t0 = Date.now(), el = () => (Date.now() - t0) / 1000, log = (s) => console.log(`[${el().toFixed(0)}s] ${s}`);
@@ -446,13 +453,24 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   await wrapLines();
   await sleep(2500);
   await step('title', titled, `backend ${await ev(() => window.__T74?.backend)}; contextLost ${JSON.stringify(await ev(() => window.__T74?.contextLost ?? null).catch(() => null))}`);
-  await p.getByText('New game', { exact: true }).first().click().catch(() => {});
+  // the menu's own button, clicked from inside the page (the title warm can keep the main thread busy), as newgame.ts does
+  const ngErr0 = ngFails.length;
+  await p.getByText(/^new game$/i).first().waitFor({ timeout: 600000 }).catch(() => {});
+  const clicked = await ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim())); if (!b) return false; b.click(); return true; });
   // fh16-21 judged this 3 s after the click, on the load card (date, time, place, progress bar: luminance 3 by design);
-  // wait for the scene itself and say how long the card held
+  // wait for the scene itself and say how long the card held. Player start: newgame.ts's pass = castReady:ready and an
+  // opening mark inside NG_BUDGET_S, no GL_INVALID / device lost / page error.
   const tClick = Date.now();
-  const intro = await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 1000 }).then(() => true).catch(() => false);
+  const ngState = () => ev(() => { const T = window.__T74, m = (T.load?.marks ?? []).map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable'), screen: T.screen }; });
+  let ng = null;
+  while (Date.now() - tClick < (PLAYER_START ? NG_BUDGET_S : 600) * 1000) { await sleep(5000); const s = await ngState(); if (s && !s.__err) { ng = s; if (s.ready && s.opening && ['cutscene', 'play'].includes(s.screen)) break; } }
+  const ngSecs = ((Date.now() - tClick) / 1000).toFixed(0);
+  const ngMarks = await ev(() => (window.__T74.load?.marks ?? []).filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => `${x[0]} @${(x[1] / 1000).toFixed(1)}s`));
+  const ngNew = ngFails.slice(ngErr0);
+  const intro = !!clicked && !!ng?.ready && !!ng?.opening && ['cutscene', 'play'].includes(ng?.screen) && (!PLAYER_START || ngNew.length === 0);
   await sleep(1500);
-  await step('intro scene', intro, `New game clicked; load card held ${((Date.now() - tClick) / 1000).toFixed(0)} s wall, screen now ${await screen()}`);
+  await step(PLAYER_START ? 'New game (player start: no quality/dpr override)' : 'intro scene', intro, `${clicked ? 'menu New game clicked' : 'NO New game button'}; card held ${ngSecs} s wall (budget ${PLAYER_START ? NG_BUDGET_S : 600}); castReady ${ng?.ready ? 'ready' : 'NOT ready'}; opening ${ng?.opening ? 'yes' : 'no'}; screen ${ng?.screen}; quality ${await ev(() => window.__T74.quality)}${ngNew.length ? `; ${ngNew.slice(0, 3).join(' | ')}` : ''}; marks ${Array.isArray(ngMarks) ? ngMarks.join(', ') : '(busy)'}`, intro ? {} : { owner: 'engine' });
+  if (!intro && PLAYER_START && !['cutscene', 'play'].includes(ng?.screen)) { const extra = await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false); log(`  (past the budget: opening ${extra ? `reached ${((Date.now() - tClick) / 1000).toFixed(0)} s after the click` : 'never reached'})`); }
   await handleModals();
   const inPlay = await p.waitForFunction(() => window.__T74.screen === 'play', null, { timeout: 600000, polling: 2000 }).then(() => true).catch(() => false);
   await lock();
