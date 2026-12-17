@@ -19,3 +19,6 @@ Context (exteriors' probe, wu_facade, High 21:50: 1349 draws, 10.06 M tris): ext
    - PERF measures it.
 
 Order: 3, then 1, then 2.
+
+## Correction from exteriors (19:48)
+Their wu_facade baseline (1349 draws / 10.06 M tris), the loop and the spike/5-frame tables came from a stale dist (built 09:49), not c40e6139. They are valid only for that build. The HLOD array counts (16 draws / 24.6k vs 112 / 183k) are rig-independent. Rig fixed in 029062d9; re-measure pending.
