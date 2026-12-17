@@ -12,6 +12,7 @@
  * Printed matter is an atlas (tools/exteriors/papers.py, the game's parody mastheads and headlines).
  */
 import { Kit, frame } from './kit';
+import { SLICE_CLUTTER } from './curbClutter';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
 const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
@@ -299,10 +300,10 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1]); // riser faces up the stair (+z)
     const zb = i === N - 1 ? z0 : zf - T;
     k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0]); // tread (the last one is the landing)
-    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.18, 0.18, 0.17]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.05, zf + 0.004, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // steel nosing
+    if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.5, 0.49, 0.45]; k.box('paint', -hw, hw, yt - 0.012, yt + 0.004, zf - 0.06, zf + 0.004, ['back', 'bottom']); k.col = [0.16, 0.15, 0.14]; k.box('paint', -hw + 0.12, hw - 0.12, yt + 0.004, yt + 0.006, zf - 0.055, zf - 0.02, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // worn-bright steel nosing with an abrasive strip on it
   }
   // side and end walls: cream tile, dirtier toward the bottom
-  k.col = [0.86, 0.85, 0.8]; // white glazed tile
+  k.col = [0.93, 0.93, 0.9]; // white glazed tile
   alongZ = true; plain = false;
   k.poly('well', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
   k.poly('well', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
@@ -316,13 +317,43 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     alongZ = true; plain = true; k.strip('well', foot, cap); k.strip('well', foot, cap, true);
   }
   alongZ = false; plain = true; k.poly('well', [[-hw, yB, z0 + 0.003], [hw, yB, z0 + 0.003], [hw, yB + 0.22, z0 + 0.003], [-hw, yB + 0.22, z0 + 0.003]], [0, 0, 1]);
+  // a dark green accent band 1.3–1.45 m over the nosings (the period stations' coloured course), following the stair
+  // line and level along the landing; plain (no tile grid)
+  k.col = [0.08, 0.24, 0.16]; k.grime = 0.85; plain = true;
+  for (const sx of [-1, 1] as const) {
+    const lo: [number, number, number][] = [], hi: [number, number, number][] = [];
+    for (let i = 0; i <= N; i++) { const zz = i === N ? z0 : z1 - i * T, yy = -R * Math.min(i, N); if (yy + 1.3 > -0.02) continue; lo.push([sx * (hw - 0.004), yy + 1.3, zz]); hi.push([sx * (hw - 0.004), Math.min(-0.01, yy + 1.45), zz]); }
+    if (lo.length > 1) { alongZ = true; k.strip('well', lo, hi); k.strip('well', lo, hi, true); }
+  }
+  alongZ = false; k.poly('well', [[-hw, yB + 1.3, z0 + 0.004], [hw, yB + 1.3, z0 + 0.004], [hw, yB + 1.45, z0 + 0.004], [-hw, yB + 1.45, z0 + 0.004]], [0, 0, 1]);
+  // the landing: a cast-iron drain grate along the end wall, a crumpled paper, a coffee cup
+  k.uvMap = null;
+  if (lod < 2) {
+    k.grime = 0.7; k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.012, z0 + 0.03, z0 + 0.2, ['bottom', 'back']);
+    k.col = [0.82, 0.8, 0.72]; k.grime = 0.9; k.lathe('paint', [0.3, yB, z0 + 0.55], [0.3, 0.2, 0.93], [[0.035, 0], [0.045, 0.1]], 8, [true, false]); // cup on its side
+    k.box('papers', -0.45, -0.25, yB, yB + 0.06, z0 + 0.4, z0 + 0.62, ['bottom']); // crumpled paper
+  }
+  k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), (alongZ ? d : sx) + (plain ? 100 : 0)];
   k.col = [0.72, 0.7, 0.62];
   k.uvMap = null;
-  if (lod < 2) { k.col = [0.22, 0.2, 0.17]; for (const sx of [-1, 1]) k.bar('paint', [sx * (hw - 0.05), 0.85 - 0.0, z1 + 0.1], [sx * (hw - 0.05), yB + 0.9, zL - 0.05], 0.045); } // handrails
+  if (lod < 2) { // handrails on the stair pitch, 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
+    k.col = [0.22, 0.2, 0.17];
+    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85;
+    for (const sx of [-1, 1]) {
+      const x = sx * (hw - 0.06);
+      k.bar('paint', [x, yt, zt], [x, yb2, zb], 0.045);
+      k.bar('paint', [x, -R * (0.3 / T) - 0.05, zt], [x, yt + 0.04, zt], 0.06); // newel
+      k.bar('paint', [x, yb2, zb], [x, yb2, z0 + 0.06], 0.045); k.bar('paint', [x, yb2, z0 + 0.06], [sx * (hw - 0.01), yb2, z0 + 0.06], 0.045); // level run and return
+    }
+  }
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
   // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day
   k.col = [1.0, 0.85, 0.6]; k.grime = 1;
-  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.06, 0], [0.07, 0.05], [0.05, 0.1], [0.0, 0.12]], lod === 2 ? 6 : 10, [true, false]);
+  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) {
+    k.col = [1.0, 0.85, 0.6]; k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.04, 0], [0.045, 0.03], [0.032, 0.07], [0.0, 0.08]], lod === 2 ? 6 : 10, [true, false]); // a 40 W lamp, 9 cm
+    if (lod < 2) { k.col = [0.12, 0.11, 0.1]; for (let c = 0; c < 4; c++) { const a = (c / 4) * Math.PI * 2; k.bar('paint', [-hw + 0.02, yy + Math.cos(a) * 0.055, zz + Math.sin(a) * 0.055], [-hw + 0.1, yy + Math.cos(a) * 0.03, zz + Math.sin(a) * 0.03], 0.008); } } // wire cage
+  }
+  k.col = [1.0, 0.85, 0.6];
   k.col = [0.62, 0.6, 0.52];
   void zL;
   // until engine's sidewalk cut is in (setSubwayCut(true)), a dark plate stands in for the opening at ground level
@@ -370,6 +401,36 @@ export function stairClearance(x: number, z: number): number {
   return best;
 }
 
+/** The galvanized steel garbage can of the 1970s curb: ribbed, two side handles, a domed lid (sometimes off, leaning). */
+export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const seg = lod === 2 ? 6 : lod === 1 ? 10 : 14, G: [number, number, number] = [0.42, 0.43, 0.41];
+  k.col = G; k.grime = 0.7;
+  const prof: [number, number][] = [[0.24, 0], [0.25, 0.02]];
+  if (lod < 2) for (const y of [0.18, 0.38, 0.58]) prof.push([0.25, y - 0.02], [0.26, y], [0.25, y + 0.02]);
+  prof.push([0.27, 0.74], [0.275, 0.76]);
+  k.lathe('paint', [0, 0, 0], UP, prof, seg, [true, false]);
+  const lidOff = seed % 4 === 1;
+  if (lidOff) { k.lathe('paint', [0.38, 0, 0.1], [0.8, 0.6, 0], [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [true, true]); }
+  else k.lathe('paint', [0, 0.76, 0], UP, lod === 2 ? [[0.29, 0], [0.04, 0.1]] : [[0.29, 0], [0.29, 0.03], [0.22, 0.07], [0.04, 0.1]], seg, [lod < 2, true]);
+  if (lod === 0) { for (const sx of [-1, 1]) k.bar('paint', [sx * 0.27, 0.62, -0.05], [sx * 0.27, 0.62, 0.05], 0.02); k.bar('paint', [-0.04, lidOff ? 0 : 0.88, 0], [0.04, lidOff ? 0 : 0.88, 0], 0.02); }
+  if (lidOff && lod < 2) { k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.lathe('paint', [0, 0.7, 0], UP, [[0.25, 0], [0.18, 0.12], [0.02, 0.16]], seg, [false, false]); } // a bag bulging out
+  k.col = null; k.grime = 1;
+}
+
+/** Black plastic garbage bags heaped at the curb (2–4, lumpy, knotted tops). */
+export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 8 : 10;
+  k.col = [0.025, 0.025, 0.028]; k.grime = 1;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
+    const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.25 : 0;
+    const prof: [number, number][] = lod === 2 ? [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]] : [[0.0, 0], [r * 0.8, 0.03], [r, h * 0.3], [r * 0.92, h * 0.65], [r * 0.45, h * 0.88], [0.06, h], [0.09, h + 0.06], [0.0, h + 0.1]];
+    const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
+    k.lathe('paint', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
+  }
+  k.col = null;
+}
+
 /** The Madison Square Park bench: three cast-iron end frames (bars), green-painted oak slats, three on the seat and
  *  two on the back, 1.8 m long. Local: the sitter faces +z. */
 export function bench(k: Kit, lod: 0 | 1 | 2) {
@@ -382,7 +443,15 @@ export function bench(k: Kit, lod: 0 | 1 | 2) {
     if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
   }
   k.col = SLAT; k.grime = 0.85;
-  for (let i = 0; i < 3; i++) { const z = 0.2 - i * 0.16; k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, lod === 2 ? ['bottom'] : []); }
+  // seat slats in thirds: the middle of each sitting place worn darker and smoother by use (chips to primer and rust
+  // come from the 'paint' shader); Low keeps one box per slat
+  for (let i = 0; i < 3; i++) {
+    const z = 0.2 - i * 0.16;
+    if (lod === 2) { k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); continue; }
+    const cuts = [-L / 2, -0.55, -0.15, 0.15, 0.55, L / 2];
+    for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.045, 0.12, 0.065] : SLAT; k.grime = j % 2 === 1 ? 0.75 : 0.85; k.box('paint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
+    k.col = SLAT; k.grime = 0.85;
+  }
   for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('paint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
   if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
   k.col = null; k.grime = 1;
@@ -430,7 +499,7 @@ export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | 'hoopf
 export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new Kit()): Kit {
   for (const it of items) {
     const c = Math.cos(it.yaw), s = Math.sin(it.yaw);
-    k.f = frame(it.x, it.y, it.z, c, -s, s, c);
+    k.f = frame(it.x, it.y, it.z, c, -s, s, c); k.resetState();
     if (it.id === 'hoopfence') hoopfence(k, lod, it.seed ?? 0, it.len ?? 3);
     else if (it.id === 'hoopfence_card') hoopfenceCard(k, it.len ?? 3);
     else PROP_BUILDERS[it.id]?.(k, lod, it.seed ?? 0);
@@ -438,22 +507,22 @@ export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new
   return k;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
   const k = new Kit(); let n = 0;
-  for (const [type, x, z, yaw] of items) {
+  for (const [type, x, z, yaw] of [...items, ...SLICE_CLUTTER]) {
     const b = PROP_BUILDERS[type]; if (!b) continue;
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)
     const c = Math.cos(yaw), s = Math.sin(yaw);
     k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c);
-    b(k, lod, n); n++;
+    k.resetState(); b(k, lod, n); n++;
   }
   for (const [x, z, yaw] of SLICE_SUBWAYS) {
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
-    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); subway(k, lod); n++;
+    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); k.resetState(); subway(k, lod); n++;
   }
   return { kit: k, count: n };
 }

@@ -115,7 +115,8 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   if (LOD === 2) {
     // flush glass on the solid wall: the window grid, no reveal
     const r2 = (h.s1 - h.s0) / 2, c2 = h.s0 + r2;
-    k.rgb = glassRGB(win.lit, win.seed, r2, 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
+    // the blind bottom (m above the sill) rides in the vertex colour as on the higher tiers: Low draws it as a flat band
+    k.rgb = glassRGB(win.lit, win.seed, r2, win.blind > 0 ? (h.y1 - h.y0) * (1 - win.blind) : 99); k.uvMap = (s, y) => [s - c2, y - h.y0];
     k.wall('glass', h.s0, h.s1, h.y0, h.y1, 0.015);
     if (h.arch) { const N = 6, arc: [number, number, number][] = [], base: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([c2 + r2 * Math.cos(t), h.y1 + r2 * Math.sin(t), 0.015]); base.push([c2 + r2 * Math.cos(t), h.y1, 0.015]); } k.strip('glass', base, arc); }
     k.rgb = null; k.uvMap = null; return;
@@ -157,6 +158,13 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
+  // window-light spill on the wall round a lit window (additive, night only): a quad 0.7 m beyond the opening, uv from the
+  // window centre, vertex colour r = strength, g/b = half width / half height of the opening
+  if (LOD < 2 && win.lit) {
+    const hw2 = (h.s1 - h.s0) / 2, hh2 = (top - h.y0) / 2, cy = h.y0 + hh2, m2 = 0.75;
+    k.rgb = [0.6 + win.seed * 0.4, hw2, hh2]; k.uvMap = (s2, y) => [s2 - cx, y - cy];
+    k.wall('spill', h.s0 - m2, h.s1 + m2, h.y0 - m2, top + m2 * 0.6, 0.004); k.rgb = null; k.uvMap = null;
+  }
   // gold-leaf loft lettering (a firm's name and trade) on ~1 in 16 upper-floor windows, floors 2–6; picked from the
   // window seed so the rest of the dressing is unchanged (upperletters atlas, 2 × 4 tiles of 2:1)
   if (LOD < 2 && !h.arch && win.floor !== undefined && win.floor >= 1 && win.floor <= 5 && !ac && fract(win.seed * 97.3) < 0.06) {
@@ -358,6 +366,21 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.grime = 0.85; k.box('gate', a, b, 0.0, h - 1.2, -0.06, -0.02, ['back']);
       k.grime = 0.6; k.box('iron', a - 0.03, b + 0.03, h - 1.2, h - 1.0, -0.06, 0.05, ['back']);
       k.box('iron', a, a + 0.05, 0.0, h - 1.2, -0.07, 0.0, ['back']); k.box('iron', b - 0.05, b, 0.0, h - 1.2, -0.07, 0.0, ['back']);
+    }
+    // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
+    if (!gated && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
+      const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
+      for (let c = 0; c < cards; c++) {
+        const e = (i * 5 + c * 7 + Math.round(L * 7)) % 16, cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
+        let c0 = c === 0 ? a + 0.12 + ((i * 13) % 5) * 0.08 : b - 0.12 - cw;
+        if (door && c0 + cw > door.s - door.w / 2 - 0.1 && c0 < door.s + door.w / 2 + 0.1) c0 = c0 < door.s ? Math.max(a + 0.05, door.s - door.w / 2 - 0.15 - cw) : Math.min(b - 0.05 - cw, door.s + door.w / 2 + 0.15);
+        if (c0 < a + 0.03 || c0 + cw > b - 0.03) continue;
+        k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(e % 4) / 4 + ((s2 - c0) / cw) * 0.25, 1 - (Math.floor(e / 4) + 1) / 4 + ((y - cy0) / cw) * 0.25];
+        k.wall('winsigns', c0, c0 + cw, cy0, cy0 + cw, glassD + 0.006); k.rgb = null; k.uvMap = null;
+      }
+    }
+    if (gated) {
+      // (gate drawn above)
     } else if (i % 3 === 2) {
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
       const e = (i + Math.round(L * 3)) % 8, nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
@@ -383,6 +406,17 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
         k.wall('lettering', l2, l2 + lw2, ly2, ly2 + lh2, out + 0.004); k.rgb = null; k.uvMap = null; }
       k.grime = 0.7; k.bar('iron', [a + 0.05, ya - 0.6, 0.05], [a + 0.05, ya - drop, out - 0.05], 0.025); k.bar('iron', [b - 0.05, ya - 0.6, 0.05], [b - 0.05, ya - drop, out - 0.05], 0.025);
     }
+  }
+  // a brass Siamese standpipe connection on the first pier (FDNY: two hose inlets on a Y body, chained caps), LOD0/1
+  if (LOD < 2 && edges.length > 1) {
+    const sx = edges[0] + 0.55, B: [number, number, number] = [0.5, 0.38, 0.16];
+    k.col = B; k.grime = 0.7;
+    k.lathe('paint', [sx, 0.35, 0.12], [0, 0, 1], [[0.07, 0], [0.07, 0.06], [0.09, 0.08], [0.09, 0.12]], 10, [false, false]); // wall flange and body
+    for (const dx of [-1, 1]) {
+      const dir: [number, number, number] = [dx * 0.5, 0.25, 0.83]; const l = Math.hypot(...dir), u: [number, number, number] = [dir[0] / l, dir[1] / l, dir[2] / l];
+      k.lathe('paint', [sx, 0.38, 0.22], u, [[0.05, 0], [0.05, 0.14], [0.065, 0.15], [0.065, 0.2], [0.03, 0.21]], 10, [false, true]);
+    }
+    k.col = null; k.grime = 1;
   }
   // sign fascia band across the whole front (painted sheet metal over the old lintel), a drip cap on top
   k.grime = 0.75; k.box('shopfront', edges[0] - pier / 2, edges[edges.length - 1] + pier / 2, h - 1.0, h - 0.08, 0, 0.16, ['back'], 0.8, 0.6);
@@ -414,7 +448,20 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   const gTop = floorsTop, gGround = spec.floors[0].h;
   k.heightGrime = (y) => (y > gTop - 8 ? 0.5 + 0.5 * Math.min(1, (gTop - y) / 8) : 1) * (y < gGround + 2 ? 0.58 + 0.42 * Math.max(0, y / (gGround + 2)) : 1);
   const lod0 = LOD;
+  // runs of consecutive 'corner' faces (a rounded corner or the prow): each face's arc offset and its run's length, so a
+  // window column can be cut across the middle of a long nose (the Flatiron prow has a window on every storey)
+  const runOf = new Map<FaceSpec, { off: number; len: number }>();
+  {
+    const F = spec.faces, n = F.length, cornerLen = (f: FaceSpec) => Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]);
+    for (let i = 0; i < n; i++) {
+      if (F[i].kind !== 'corner' || F[(i - 1 + n) % n].kind === 'corner') continue;
+      const run: FaceSpec[] = []; for (let j = i; F[j % n].kind === 'corner' && run.length < n; j++) run.push(F[j % n]);
+      const len = run.reduce((t, f) => t + cornerLen(f), 0); let off = 0;
+      for (const f of run) { runOf.set(f, { off, len }); off += cornerLen(f); }
+    }
+  }
   for (const face of spec.faces) {
+    k.resetState();
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
     if (face.kind === 'party') {
@@ -432,12 +479,31 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // short (rounded-corner) segments: solid storeys in each storey's material, courses and cornice wrap round
       let yy = 0;
       for (const f of spec.floors) {
+        k.resetState();
         if (f.kind === 'shop') {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
-          k.rgb = glassRGB(true, 0.4, Math.max(0.2, L / 2), 99); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('shopglass', 0, L, 0.55, f.h - 1.0, -0.36); k.rgb = null; k.uvMap = null;
-        } else { k.grime = 0.85; k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h); }
-        if (f.courseAbove) { k.grime = 0.85; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back'], 0.95, 0.6); }
+          k.rgb = glassRGB(false, 0.4, Math.max(0.2, L / 2), 0); k.uvMap = (s2, y) => [s2 - L / 2, y - 0.55]; k.wall('glass', 0, L, 0.55, f.h - 1.0, -0.36);
+          // shades drawn (window glass, blind from the sill): a lit room traced per short segment glowed as a stretched checker (5b), an unlit one as a saturated sky-blue column (prow_plaza fa3a783d+)
+          k.rgb = null; k.uvMap = null; // (a comment once swallowed this reset: the glass colour leaked onto the round above the shop and blackened the prow)
+        } else {
+          // the nose of a long rounded run (the prow) carries a window on every storey, cut across the run's middle
+          const R = runOf.get(face), ww = Math.min(1.1, (f.w ?? 0.9) * 1.1), wy0 = yy + (f.sill ?? 0.8), wy1 = yy + Math.min(f.h - 0.35, f.head ?? 2.9);
+          const c = R && R.len > 1.4 ? R.len / 2 - R.off : NaN, s0 = Math.max(0, c - ww / 2), s1 = Math.min(L, c + ww / 2);
+          k.grime = 0.97; // the narrow round reads darker than the flat fronts at street distance: keep it clean
+          if (!(s1 - s0 > 0.02)) k.wall(f.mat ?? 'brick', 0, L, yy, yy + f.h);
+          else {
+            const m = f.mat ?? 'brick', dIn = -0.14;
+            k.wall(m, 0, L, yy, wy0); k.wall(m, 0, L, wy1, yy + f.h); k.wall(m, 0, s0, wy0, wy1); k.wall(m, s1, L, wy0, wy1);
+            k.grime = 0.6; k.poly(f.trim ?? m, [[s0, wy0, 0], [s1, wy0, 0], [s1, wy0, dIn], [s0, wy0, dIn]], [0, 1, 0]); // sill bed
+            k.grime = 0.4; k.poly(f.trim ?? m, [[s0, wy1, dIn], [s1, wy1, dIn], [s1, wy1, 0], [s0, wy1, 0]], [0, -1, 0]); // head soffit
+            const fi = spec.floors.indexOf(f), seed = fract(fi * 0.618 + 0.31), lit = fract(fi * 0.377 + 0.2) < 0.2;
+            k.rgb = glassRGB(lit, seed, ww / 2, fract(seed * 7.7) < 0.5 ? (wy1 - wy0) * 0.6 : 99); k.uvMap = (s2, y) => [s2 - c, y - wy0];
+            k.wall('glass', s0, s1, wy0, wy1, dIn); k.rgb = null; k.uvMap = null;
+          }
+        }
+        // courses wrap the round: no end caps between segments (they stacked into dark slivers), a lighter underside
+        if (f.courseAbove) { k.grime = 0.95; k.box(f.trim ?? 'stone', -0.02, L + 0.02, yy + f.h - f.courseAbove, yy + f.h, 0, 0.08, ['back', 'left', 'right'], 1.0, 0.8); }
         yy += f.h;
       }
       cornice(k, 0, L, floorsTop, spec.cornice.h, spec.cornice.proj, 0.03, 0.03, spec.cornice);
@@ -449,6 +515,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const centers = edges.slice(0, -1).map((e) => e + bw / 2);
     let y = 0; let topHoles: Hole[] = [];
     for (let fi = 0; fi < spec.floors.length; fi++) {
+      k.resetState();
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
       if (f.kind === 'shop') {
         shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', opts.bays?.(spec.faces.indexOf(face)) ?? null, opts.clearGlass ?? true);

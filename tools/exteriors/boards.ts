@@ -81,7 +81,28 @@ export const BOARDS: Record<string, Board> = {
    *  blade signs, gold-leaf glass lettering, loft lettering above. */
   storefronts_close: {
     title: 'Board 5d: 200 Fifth shopfronts on 23rd St, eye height 6-14 m: neon, fascia boards, blades, lettering. LOW | HIGH | ULTRA',
-    building: 'f200', from: [-47.5, 1.65, -40.2], to: [-62, 3.2, -46.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    building: 'f200', from: [-44.5, 1.8, -39.6], to: [-60, 4.6, -46.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** Repro (interiors' report): inside 186 Fifth's telegraph office looking out of the 23rd St side window at 22:00
+   *  (yaw 90°, pitch −4°). Low shows a flat grey wash where High is clear. Not a milestone board. */
+  wu_inside_test: {
+    title: 'Repro: 186 Fifth telegraph office, looking out at 23rd St, 22:00. LOW | HIGH | ULTRA',
+    building: 'wu186', from: [-34, 1.6, -12.5], to: [-34, 0.9, -22.5], times: ['22:00'],
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['flatiron', 'f200'], clearGlass: true,
+  },
+  /** Board 6: the 23rd St BMT stair well in game (engine's 7b cut), from the open end looking down the flight:
+   *  tile, treads and nosings, the caged bulbs' baked glow after dusk. */
+  subway_well: {
+    title: 'Board 6: 23rd St BMT stair well, in game: tile, treads, bulb glow. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [35.9, 1.9, -43.4], to: [41.5, -1.7, -43.6], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
+  /** Board 6b: inside the 23rd St well, mid-flight at eye height, looking down the stair to the landing (treads,
+   *  nosings, wear and gum, tile, the bulb falloff). Shoot with --only high/low at 15:00 and 23:00. */
+  subway_flight: {
+    title: 'Board 6b: 23rd St BMT stair, mid-flight looking down: treads, tile, bulb falloff. LOW | HIGH',
+    building: 'flatiron', from: [39.2, 0.95, -43.6], to: [42.9, -2.3, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
 };

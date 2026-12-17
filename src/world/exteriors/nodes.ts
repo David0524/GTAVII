@@ -143,13 +143,26 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
-    const warm: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4])).mul(seed.mul(0.6).add(0.6));
     m.colorNode = vec3(0.02, 0.02, 0.02); m.roughnessNode = float(0.1); m.metalnessNode = float(0);
     // Low has no room trace: a flat lit pane reads as a white panel under the night iris, so it's dimmer than the traced
     // rooms (0.22 windows, 0.12 shops), and shops get shelf bands and a darker floor so a 4 m bay isn't one flat block
     const isShopS = def.kind === 'shop';
     const bands: N = isShopS ? step(0.5, fract(uv().y.mul(1.7))).mul(0.35).add(0.65).mul(smoothstep(-0.4, 0.6, uv().y).mul(0.6).add(0.4)) : float(1);
-    m.emissiveNode = mix(warm.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).add(vec3(0.02, 0.02, 0.022)), sky, F);
+    // per-window variety with no extra draws (oversight: a flat lit/unlit grid is the most procedural read on iPhone):
+    // a colour temperature per window (incandescent / warm / cool fluorescent), the pane's own reflectance, and a
+    // holland or venetian blind band from the packed blind height, backlit when the room is lit
+    const tk: N = fract(seed.mul(7.31));
+    const temp: N = mix(mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.78, 0.5), step(0.45, tk)), vec3(0.8, 0.9, 1.0), step(0.85, tk));
+    const paneDay: N = vec3(0.02, 0.02, 0.022).mul(fract(seed.mul(13.7)).mul(0.8).add(0.6));
+    let pane: N = temp.mul(lit).mul(ctx.lightsOn).mul(isShopS ? 0.12 : 0.22).mul(bands).mul(seed.mul(0.5).add(0.75)).add(paneDay);
+    if (!isShopS) {
+      const blindY: N = vc.b.mul(3), inBlind: N = step(blindY, uv().y);
+      const bk: N = fract(seed.mul(3.1));
+      const blindC: N = mix(mix(vec3(0.72, 0.66, 0.52), vec3(0.25, 0.34, 0.22), step(0.4, bk)), mix(vec3(0.8, 0.79, 0.74), vec3(0.42, 0.3, 0.19), step(0.85, bk)), step(0.65, bk));
+      const blindE: N = blindC.mul(lit.mul(ctx.lightsOn).mul(temp).mul(0.1).add(vec3(0.035, 0.035, 0.035).mul(float(1).sub(ctx.lightsOn.mul(0.85)))));
+      pane = mix(pane, blindE, inBlind);
+    }
+    m.emissiveNode = mix(pane, sky, F);
     return m;
   }
   if (def.kind === 'window' || def.kind === 'shop') {
@@ -275,29 +288,41 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
+  if (def.kind === 'spill') {
+    // window-light spill on the wall round a lit window: an additive warm glow, uv = (s, y) from the window centre in
+    // units of its half size (vertex colour g, b), brightest at the reveal and gone ~0.7 m out; only after dusk
+    const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    sp.polygonOffset = true; sp.polygonOffsetFactor = -2; sp.polygonOffsetUnits = -2;
+    const q: N = vec2(abs(uv().x).sub(vc.g).max(0), abs(uv().y).sub(vc.b).max(0)).length();
+    sp.colorNode = vec3(1.0, 0.62, 0.3).mul(smoothstep(0.75, 0.0, q)).mul(vc.r).mul(ctx.lightsOn.mul(0.09));
+    return sp;
+  }
   if (def.kind === 'well') {
     // the stair well: vertex colour = paint × grime; after dusk a warm bulb glow falling off over ~2.5 m from the
     // nearest caged bulb (uv.x = distance in metres), plus a faint glow by day (the well is out of the sky)
     // walls (vertical): white 3 × 6 in. subway tile, running bond, grey grout, water stains running down from the joints,
     // dirtier toward the bottom (vertex grime); treads (horizontal): worn smooth and lighter in the middle of the flight
     const wm = new THREE.MeshStandardNodeMaterial({ side });
-    const glow: N = smoothstep(2.6, 0.15, uv().x);
+    // two caged 40 W bulbs, not a lightbox: inverse-square from the nearest bulb (uv.x = metres), hot on the nearby tile,
+    // dim by the landing and in the corners (corner AO from the vertex grime, darker toward the bottom)
+    const dB: N = uv().x, glow: N = float(1).div(dB.div(0.45).pow(2).add(1));
     const plainF: N = step(50, uv().y), along: N = uv().y.sub(plainF.mul(100)), yW: N = positionWorld.y, isTread: N = plainF; // treads, risers, base course: no tile
     const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
-    const grout: N = max(smoothstep(0.06, 0.0, fract(yW.div(0.0762))), smoothstep(0.04, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs()));
+    const grout: N = max(smoothstep(0.035, 0.0, fract(yW.div(0.0762))), smoothstep(0.022, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs())); // fine joints: 3 mm grout on 76 × 152 mm tile
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
     const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
     const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
-    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.22).mul(step(0.5, normalWorld.y)); // worn treads, not risers
+    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.38).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
     // per tread: its own tone (hash of the riser index from world height), dirt in the corners, gum spots
     const tIdx: N = floor(yW.div(0.19)), tTone: N = hash(tIdx.mul(17.3)).mul(0.25).add(0.82);
-    const corner: N = smoothstep(0.55, 0.85, abs(along)).mul(0.35);
+    const corner: N = smoothstep(0.5, 0.85, abs(along)).mul(0.55);
     const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
     const gum: N = step(0.94, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
     const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
     const albW: N = mix(tile, tread, isTread);
-    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.25), float(0.8), grout), float(0.75).sub(wear), isTread); wm.metalnessNode = float(0);
-    wm.emissiveNode = albW.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(albW.mul(ctx.lampE));
+    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.75).sub(wear), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness wm.metalnessNode = float(0);
+    const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
+    wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
   }
   if (def.kind === 'neon' && maps) {
@@ -336,7 +361,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     };
     const q: N = uv().add(vec2(positionWorld.x.mul(0.37), positionWorld.z.mul(0.53)));
     const n: N = vn(q.mul(9)).mul(0.6).add(vn(q.mul(31)).mul(0.4));
-    const chip: N = smoothstep(0.7, 0.74, n), primer: N = smoothstep(0.62, 0.66, n).sub(chip);
+    const chip: N = smoothstep(0.78, 0.81, n), primer: N = smoothstep(0.72, 0.75, n).sub(chip); // sparser: the light steel payphone read as dalmatian spots (board 5b)
     const rust: N = mix(vec3(0.17, 0.075, 0.035), vec3(0.09, 0.05, 0.035), vn(q.mul(55)));
     const film: N = vn(q.mul(2.5)).mul(0.25).add(0.75);
     const alb: N = mix(mix(vc.mul(film), vec3(0.32, 0.3, 0.27), primer.mul(0.7)), rust, chip);
@@ -366,7 +391,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.roughnessNode = rough;
     m.metalnessNode = max(float(def.metalness ?? 0), orm.b);
     m.aoNode = orm.r;
-    m.emissiveNode = alb.mul(ctx.lampE);
+    // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
+    // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)
+    m.emissiveNode = alb.mul(ctx.lampE).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)));
     return m;
   }
   const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));
