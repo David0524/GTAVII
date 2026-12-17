@@ -338,6 +338,11 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
 
   // ---------------------------------------------------------------- cargo modules
   for (const c of m.cargo ?? []) cargo(b, c, Z, lod);
+  // mud flaps behind the rear wheels of trucks with a body on the frame
+  if (lod === 0 && m.cargo?.some((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed' || c.kind === 'tank')) {
+    const sR = m.sF + m.wheelbase + m.wheelR + 0.14, xR = (m.trackR ?? m.track) / 2;
+    for (const sx of [-1, 1]) b.box('rubber', sx * xR, 0.42, Z(sR), m.dualRear ? 0.55 : 0.32, 0.58, 0.015);
+  }
   if (m.frameRails) {
     const f = m.frameRails;
     const len = f.s1 - f.s0;
@@ -1463,7 +1468,25 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
   const ribs = lod === 0 ? c.ribs ?? 0 : 0;
   for (let i = 1; i < ribs; i++) {
     const s = lerp(c.s0 + 0.1, c.kind === 'packer' ? c.s1 - 1.5 : c.s1 - 0.1, i / ribs);
-    for (const sx of [-1, 1]) b.box(c.ribSlot ?? 'trim', sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z(s), 0.025, c.y1 - c.y0 - 0.04, 0.05);
+    for (const sx of [-1, 1]) b.box(c.ribSlot ?? 'trim', sx * (c.hw + 0.018), (c.y0 + c.y1) / 2, Z(s), 0.036, c.y1 - c.y0 - 0.04, 0.06);
+  }
+  if (c.kind === 'box' && lod === 0 && c.y1 - c.y0 > 1.6) {
+    // a van body's build (oversight: the promoted box read as a plain box): a bottom rail, a rub rail at mid
+    // height and a top rail on each side, roof-edge marker lamps (amber along the sides, red ID lamps at the rear),
+    // rear corner posts with door hinges and a grab handle
+    const len = c.s1 - c.s0, zc = Z((c.s0 + c.s1) / 2), h = c.y1 - c.y0;
+    for (const sx of [-1, 1]) {
+      b.box('trim', sx * (c.hw + 0.03), c.y0 + 0.07, zc, 0.06, 0.14, len - 0.02);
+      b.box('trim', sx * (c.hw + 0.03), c.y0 + h * 0.42, zc, 0.05, 0.08, len - 0.1);
+      b.box('trim', sx * (c.hw + 0.02), c.y1 - 0.05, zc, 0.04, 0.1, len - 0.02);
+      for (const t of [0.04, 0.5, 0.96]) b.box('indicator', sx * (c.hw + 0.035), c.y1 - 0.16, Z(lerp(c.s0, c.s1, t)), 0.03, 0.05, 0.1);
+      b.box('trim', sx * (c.hw - 0.05), (c.y0 + c.y1) / 2, Z(c.s1) + 0.035, 0.1, h, 0.07); // corner post
+      for (const t of [0.12, 0.38, 0.62, 0.88]) b.box('chrome', sx * (c.hw - 0.12), lerp(c.y0, c.y1, t), Z(c.s1) + 0.05, 0.1, 0.07, 0.03); // hinges
+      b.box('taillamp', sx * (c.hw - 0.05), c.y1 - 0.12, Z(c.s1) + 0.075, 0.07, 0.06, 0.02); // rear corner markers
+    }
+    for (const x of [-0.18, 0, 0.18]) b.box('taillamp', x, c.y1 - 0.1, Z(c.s1) + 0.04, 0.1, 0.05, 0.02); // ID lamps
+    b.box('trim', 0, c.y1 - 0.04, Z(c.s1) + 0.035, c.hw * 2, 0.08, 0.06); // rear header
+    b.box('chrome', c.hw - 0.2, c.y0 + 0.65, Z(c.s1) + 0.06, 0.03, 0.5, 0.03); // grab handle
   }
   if (c.kind === 'box') { // rear door seam + hinges + latch bar
     b.box('trim', 0, (c.y0 + c.y1) / 2, Z(c.s1) + 0.012, 0.02, c.y1 - c.y0 - 0.08, 0.02);
