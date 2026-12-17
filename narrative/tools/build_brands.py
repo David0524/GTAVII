@@ -112,7 +112,7 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "_", s.lower().replace("&", " ")).strip("_")
 
 
-ALIAS = {"Western Reunion Telegrams": "Western Reunion", "Moretti & Sons": "Moretti & Sons Wholesale Florists"}
+ALIAS = {"Western Reunion Telegrams": "Western Reunion", "Moretti & Sons": "Moretti & Sons Wholesale Florists", "Nadine's hot dogs": "Nadine's Infamous"}
 
 
 KEEP_ID = {"Halvorsen": "brand.mercer"}   # renamed 3 Dec (was Mercer, a real defunct carmaker); id kept so references hold

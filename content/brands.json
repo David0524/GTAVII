@@ -524,7 +524,9 @@
       "joke": "'Nadine's Infamous: the frank they talk about.'",
       "art": "Green and yellow sign, drawn fresh.",
       "status": "available",
-      "ids": []
+      "ids": [
+        "shop.penn_nadine_franks"
+      ]
     },
     {
       "id": "brand.hoarder_hart",
@@ -1423,19 +1425,6 @@
       "status": "original",
       "ids": [
         "shop.penn_coffee"
-      ]
-    },
-    {
-      "id": "brand.nadine_s_hot_dogs",
-      "real": "(original)",
-      "name": "Nadine's hot dogs",
-      "category": "food_counter",
-      "similarity": null,
-      "joke": "",
-      "art": "",
-      "status": "original",
-      "ids": [
-        "shop.penn_nadine_franks"
       ]
     },
     {
