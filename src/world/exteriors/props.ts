@@ -461,7 +461,7 @@ export interface PropPlacement { id: 'bench' | 'parklamp' | 'hoopfence' | 'hoopf
 export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new Kit()): Kit {
   for (const it of items) {
     const c = Math.cos(it.yaw), s = Math.sin(it.yaw);
-    k.f = frame(it.x, it.y, it.z, c, -s, s, c);
+    k.f = frame(it.x, it.y, it.z, c, -s, s, c); k.resetState();
     if (it.id === 'hoopfence') hoopfence(k, lod, it.seed ?? 0, it.len ?? 3);
     else if (it.id === 'hoopfence_card') hoopfenceCard(k, it.len ?? 3);
     else PROP_BUILDERS[it.id]?.(k, lod, it.seed ?? 0);
@@ -480,11 +480,11 @@ export function buildSliceProps(items: [string, number, number, number][], hf: (
     // local +z (front) rotated by yaw about +y: three's rotation maps z → (sin yaw, cos yaw); s axis = (cos yaw, -sin yaw)
     const c = Math.cos(yaw), s = Math.sin(yaw);
     k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c);
-    b(k, lod, n); n++;
+    k.resetState(); b(k, lod, n); n++;
   }
   for (const [x, z, yaw] of SLICE_SUBWAYS) {
     if (x < bbox[0] || x > bbox[1] || z < bbox[2] || z > bbox[3]) continue;
-    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); subway(k, lod); n++;
+    const c = Math.cos(yaw), s = Math.sin(yaw); k.f = frame(x, hf(x, z) + kerb, z, c, -s, s, c); k.resetState(); subway(k, lod); n++;
   }
   return { kit: k, count: n };
 }

@@ -461,6 +461,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     }
   }
   for (const face of spec.faces) {
+    k.resetState();
     LOD = Math.max(lod0, spec.minLod ?? 0, face.minLod ?? 0) as 0 | 1 | 2;
     const { fr, L } = frameFor(face, oy); k.f = fr;
     if (face.kind === 'party') {
@@ -478,6 +479,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // short (rounded-corner) segments: solid storeys in each storey's material, courses and cornice wrap round
       let yy = 0;
       for (const f of spec.floors) {
+        k.resetState();
         if (f.kind === 'shop') {
           // the rounded corners carry shop glass too (the prow shop wraps the nose): plate glass over a bulkhead, fascia
           k.grime = 0.7; k.wall(f.mat ?? 'brick_paint', 0, L, -0.5, 0.55); k.wall(f.mat ?? 'brick_paint', 0, L, f.h - 1.0, f.h);
@@ -513,6 +515,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const centers = edges.slice(0, -1).map((e) => e + bw / 2);
     let y = 0; let topHoles: Hole[] = [];
     for (let fi = 0; fi < spec.floors.length; fi++) {
+      k.resetState();
       const f = spec.floors[fi], y0 = y, y1 = y + f.h; y = y1;
       if (f.kind === 'shop') {
         shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', opts.bays?.(spec.faces.indexOf(face)) ?? null, opts.clearGlass ?? true);
