@@ -174,6 +174,11 @@ export interface ActorHost {
   props?(): string[];
   /** World position of a joint, for look and IK targets. */
   joint?(id: string, joint: string): [number, number, number] | null;
+  /** Before the first frame: load the cast's cutscene (hero) detail (characters preloadCine), so the speaking cast draw at
+   *  High on every tier (oversight). */
+  preload?(castIds: string[]): Promise<void>;
+  /** After the scene, once its bodies are gone or handed off: drop that detail again (characters releaseCine). */
+  release?(): void;
 }
 /**
  * The film pipeline under a cutscene (RENDER_TARGET_GTA6 film row, engine + UI). Cinematics calls set() every frame
