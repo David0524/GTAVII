@@ -232,7 +232,13 @@ export function typewriter(k: Kit, x: number, y: number, z: number, yaw: number)
   bb(k, f, -0.1, y + 0.17, 0.07, 0.1, y + 0.32, 0.075, M.paper, 0.001);
 }
 export function litter(k: Kit, x0: number, z0: number, x1: number, z1: number, y: number, n: number) {
-  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) k.obox(x, y + 0.002, z, k.wr.range(0.05, 0.14), 0.002, k.wr.range(0.04, 0.1), k.wr.range(0, 3), r < 0.25 ? M.newsprint : M.paper); else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
+  for (let q = 0; q < lowN(k, n); q++) { const x = k.wr.range(x0, x1), z = k.wr.range(z0, z1), r = k.wr.next(); if (r < 0.5) {
+      // oversight (Penn v3: "flat white squares"): the same three rolls, but a sheet folded in half with one leaf lifted off
+      // the crease (newsprint), or a crumpled ball of three wads (paper), never a flat square
+      const hx = k.wr.range(0.05, 0.14), hz = k.wr.range(0.04, 0.1), yaw = k.wr.range(0, 3), c = Math.cos(yaw), s = Math.sin(yaw);
+      if (r < 0.25) { const ox = c * hx * 0.5, oz = -s * hx * 0.5; k.obox(x - ox, y + 0.003, z - oz, hx * 0.5, 0.0025, hz, yaw, tint(M.newsprint, '#cfc8b4')); k.obox(x + ox * 0.9, y + 0.012, z + oz * 0.9, hx * 0.45, 0.0025, hz * 0.96, yaw + 0.06, tint(M.newsprint, '#e0dacb')); }
+      else { const w = 0.011 + hz * 0.1; for (let i = 0; i < 5; i++) { const a = yaw + i * 1.3, d = w * (i ? 0.9 : 0); k.obox(x + Math.cos(a) * d, y + w * (i ? 0.45 : 0.75), z - Math.sin(a) * d, w * (i ? 0.8 : 1.0), w * (i ? 0.45 : 0.75), w * (i ? 0.5 : 0.9), a * 1.7, tint(M.paper, ['#d8d2c4', '#bdb5a4', '#cac2b0', '#e2dccf', '#b0a894'][i]), { occlude: false }); } }
+    } else if (r < 0.75) k.cyl(x, y, z, 0.03, 0.11, k.wr.pick([M.paintRed, M.chrome, M.enamelWhite]), 6); else k.box(x, y, z, x + 0.015, y + 0.005, z + 0.04, WM.stuffing, { occlude: false }); }
 }
 
 // ---------------------------------------------------------------- garment-district carts and floor (Arden/Varelas v3)

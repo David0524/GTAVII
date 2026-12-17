@@ -464,23 +464,44 @@ export function shoeshineStand(k: Kit, x: number, z: number, art?: (x: number, y
   k.box(x - 0.6, 0, z - 1.3, x + 0.7, 0.45, z + 1.3, OAK, { collide: 'cover' });
   k.box(x - 0.95, 0, z - 1.3, x - 0.6, 0.22, z + 1.3, DARK, { collide: 'cover' });
   k.box(x - 0.62, 0.43, z - 1.3, x - 0.58, 0.45, z + 1.3, BRASS, { occlude: false });                 // brass nosing
+  // oversight (v3: "reads as boxes"): 1970s shine chairs: a fluted oak pedestal, a deep padded seat and a tall padded back
+  // in oxblood vinyl with tufted buttons, curved oak arms on turned posts, brass foot-rest posts with shoe-sole plates
+  const BUTTON = tint(M.vinylBrown, '#3a0e0a');
   for (const dz of [-0.62, 0.62]) {
     const cz = z + dz, y = 0.45;
-    k.box(x - 0.05, y + 0.38, cz - 0.3, x + 0.45, y + 0.48, cz + 0.3, LEATHER);                         // seat cushion
-    k.box(x - 0.05, y, cz - 0.28, x + 0.45, y + 0.38, cz + 0.28, DARK);                                  // seat base
-    k.box(x + 0.4, y + 0.48, cz - 0.3, x + 0.55, y + 1.25, cz + 0.3, LEATHER);                           // high back
-    k.box(x + 0.4, y + 1.25, cz - 0.32, x + 0.58, y + 1.32, cz + 0.32, DARK);                            // crest rail
-    for (const s of [-1, 1]) {
-      k.box(x - 0.05, y + 0.5, cz + s * 0.3 - 0.03, x + 0.5, y + 0.72, cz + s * 0.3 + 0.03, DARK);      // arms
-      k.cyl(x - 0.52, y - 0.2, cz + s * 0.1, 0.018, 0.22, BRASS, 6);                                     // foot-rest posts
-      k.box(x - 0.6, y + 0.02, cz + s * 0.1 - 0.04, x - 0.44, y + 0.05, cz + s * 0.1 + 0.04, BRASS);    // shoe plates
+    k.cyl(x + 0.18, y, cz, 0.22, 0.3, DARK, 12);                                                           // pedestal
+    k.cyl(x + 0.18, y + 0.3, cz, 0.3, 0.04, OAK, 12);                                                      // its cap
+    G.bb(k, { x: x + 0.15, z: cz, yaw: 0 }, -0.26, y + 0.34, -0.29, 0.26, y + 0.48, 0.29, LEATHER, 0.05);   // padded seat
+    G.bb(k, { x: x + 0.15, z: cz, yaw: 0 }, -0.2, y + 0.47, -0.25, 0.2, y + 0.5, 0.25, LEATHER, 0.03);     // seat crown
+    G.bb(k, { x: x + 0.47, z: cz, yaw: 0 }, -0.07, y + 0.48, -0.3, 0.07, y + 1.28, 0.3, LEATHER, 0.06);    // padded back
+    k.box(x + 0.52, y + 0.46, cz - 0.31, x + 0.56, y + 1.32, cz + 0.31, OAK);                              // the back's oak shell
+    G.bb(k, { x: x + 0.5, z: cz, yaw: 0 }, -0.06, y + 1.28, -0.33, 0.07, y + 1.36, 0.33, OAK, 0.03);      // crest rail
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) k.cyl(x + 0.395, y + 0.72 + j * 0.3, cz - 0.18 + i * 0.18, 0.014, 0.012, BUTTON, 6);   // tufting
+    for (const s2 of [-1, 1]) {
+      const az = cz + s2 * 0.33;
+      k.cyl(x - 0.08, y + 0.34, az, 0.022, 0.36, OAK, 8);                                                  // turned arm post
+      k.tube([x - 0.12, y + 0.72, az], [x + 0.12, y + 0.76, az], 0.035, OAK, 8);                          // curved arm: front sweep
+      k.tube([x + 0.12, y + 0.76, az], [x + 0.46, y + 0.82, az], 0.032, OAK, 8);                          // and back to the shell
+      k.cyl(x - 0.12, y + 0.7, az, 0.04, 0.05, OAK, 8);                                                    // the scroll at the hand
+      const fz = cz + s2 * 0.11;
+      k.cyl(x - 0.52, y - 0.22, fz, 0.016, 0.3, BRASS, 8);                                                 // foot-rest post
+      k.cyl(x - 0.52, y + 0.08, fz, 0.026, 0.02, BRASS, 8);
+      G.bb(k, { x: x - 0.55, z: fz, yaw: 0 }, -0.13, y + 0.1, -0.045, 0.1, y + 0.125, 0.045, BRASS, 0.02);   // shoe-sole plate
+      k.box(x - 0.66, y + 0.125, fz - 0.035, x - 0.6, y + 0.17, fz + 0.035, BRASS, { occlude: false });   // toe stop
     }
   }
-  // shiner's box and stool on the floor in front
+  // the shiner's box: a slant-top kit box with a foot-rest, tins of polish, a brush, a dauber and a rag over the edge
   k.box(x - 1.55, 0, z - 0.25, x - 1.15, 0.32, z + 0.05, DARK, { collide: 'cover' });
   k.box(x - 1.57, 0.32, z - 0.27, x - 1.13, 0.34, z + 0.07, OAK);
-  for (let q = 0; q < 4; q++) k.cyl(x - 1.5 + q * 0.09, 0.34, z - 0.12, 0.03, 0.03, tint(M.black, ['#1a1a1a', '#3a2010', '#5a3a1a', '#1a1a1a'][q]), 8);
-  k.cyl(x - 1.35, 0, z + 0.5, 0.17, 0.42, LEATHER, 10, { collide: true });
+  G.bb(k, { x: x - 1.35, z: z - 0.1, yaw: 0 }, -0.05, 0.34, -0.09, 0.05, 0.37, 0.09, BRASS, 0.01);        // the box's own foot-rest
+  for (let q = 0; q < 3; q++) { k.cyl(x - 1.5 + q * 0.07, 0.34, z + 0.0, 0.03, 0.022, tint(M.chrome, '#a8a090'), 10); k.cyl(x - 1.5 + q * 0.07, 0.362, z + 0.0, 0.031, 0.006, tint(M.paintRed, ['#1a1a1a', '#6a2a10', '#c8a050'][q]), 10); }
+  G.bb(k, { x: x - 1.22, z: z - 0.2, yaw: 0.3 }, -0.08, 0.34, -0.025, 0.08, 0.37, 0.025, tint(M.wood, '#8a5a30'), 0.01);   // brush back
+  k.box(x - 1.29, 0.37, z - 0.215, x - 1.15, 0.39, z - 0.185, tint(M.black, '#2a2018'), { occlude: false });               // bristles
+  k.box(x - 1.58, 0.12, z - 0.2, x - 1.555, 0.34, z - 0.02, tint(M.fabricBrown, '#b8a888'), { occlude: false });          // the rag hung over the edge
+  k.box(x - 1.58, 0.33, z - 0.2, x - 1.48, 0.345, z - 0.02, tint(M.fabricBrown, '#b8a888'), { occlude: false });
+  // footstool for the customer's parcels / the shiner's low stool: a round padded top on three splayed legs
+  for (let q = 0; q < 3; q++) { const a = q * 2.09; k.tube([x - 1.35 + Math.cos(a) * 0.16, 0, z + 0.5 + Math.sin(a) * 0.16], [x - 1.35 + Math.cos(a) * 0.1, 0.36, z + 0.5 + Math.sin(a) * 0.1], 0.014, M.chrome, 6); }
+  k.cyl(x - 1.35, 0.36, z + 0.5, 0.17, 0.07, LEATHER, 12, { collide: true });
   art?.(x + 0.62, 1.95, z);
 }
 
