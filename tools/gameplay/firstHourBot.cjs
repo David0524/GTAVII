@@ -798,7 +798,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // the cars a player can get into are the engine's (Driving.candidate: own cars, stopped non-police traffic, parked
         // cars); dr3 walked to a gameplay record in the road ('to the car (reached)', no car prompt)
         // a bound role (engine 35c6b2cd: vehicle_role.* is placed at the start and only that car passes): walk to that one
-        const role = o.vehicle && /^vehicle_role\./.test(o.vehicle) ? await ev((r) => { const o2 = window.__T74.driving?.roleCars?.get?.(r); const q = o2?.v?.object?.position; return q ? [q.x, q.z, `role ${r}`] : null; }, o.vehicle) : null;
+        // dr15 (eb95f5dc): 2.4 m from the cab, the engine's candidate (nearest by edge distance) was a stopped traffic car;
+        // F took it ('Take the car') and a witness ran for the call box. Walk to the cab's driver door, as a player would.
+        const role = o.vehicle && /^vehicle_role\./.test(o.vehicle) ? await ev((r) => { const o2 = window.__T74.driving?.roleCars?.get?.(r); if (!o2?.v?.object) return null; let q = o2.v.object.position; try { q = o2.v.entryPoints().doors.find((e) => e.seat === 'driver')?.door ?? q; } catch {} return [q.x, q.z, `role ${r}`]; }, o.vehicle) : null;
+        const isRole = () => o.vehicle && role ? ev((r) => { const D = window.__T74.driving; const c = D?.candidate?.(); return !!c && c.kind === 'own' && c.o === D.roleCars?.get?.(r); }, o.vehicle).then((v) => v === true) : Promise.resolve(true);
         const car = role ?? await ev(() => { const T = window.__T74, D = T.driving, P = T.player.pos; if (!D) return null; let best = null, bd = 80;
           const consider = (x, z, kind) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; best = [x, z, kind]; } };
           for (const o of D.cars ?? []) { const q = o.v?.object?.position; if (q) consider(q.x, q.z, 'own'); }
@@ -810,9 +813,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const inCar = () => ev(() => !!window.__T74.driving?.driving || !!window.__T74.gameplay?.g?.pc?.vehicle);
         if (car) notes += ` (${car[2]})`; else notes = 'no enterable car within 80 m (own, stopped traffic, parked)';
         // close the last metre until the engine offers the car (ENTER_R 3.2 m less the body), then the car key
-        for (let k = 0; k < 6 && car && !(await ev(() => !!window.__T74.driving?.nearestCar?.())); k++) { const [x, z] = await pos(); const err = wrap(Math.atan2(car[0] - x, car[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await holdGame('w', 0.6); }
+        for (let k = 0; k < 8 && car && !((await ev(() => !!window.__T74.driving?.nearestCar?.())) && await isRole()); k++) { const [x, z] = await pos(); if (Math.hypot(car[0] - x, car[1] - z) < 0.6) break; const err = wrap(Math.atan2(car[0] - x, car[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await holdGame('w', 0.4); }
         const offered = await ev(() => { const n = window.__T74.driving?.nearestCar?.(); const c = window.__T74.gameplay?.g?.contextAction?.(); return `${n ? `car ${n.kind} '${n.label}'` : 'no car offered'}${c ? `, gameplay ${c.kind}: ${c.label}` : ''}`; });
         // F: the car key (GTA V on PC); the get-in plays out in game seconds (dr2: 2.5 s wall at <1 fps was not enough)
+        const rightCar = await isRole();
+        if (!rightCar) { notes += `; context ${offered ?? 'none'}; the car on offer is not ${o.vehicle} at its driver door: F not pressed (a player here would take the wrong car)`; ok = false; break; }
         await tap('f'); { const g0 = await gameT(), w0 = Date.now(); while (!(await inCar()) && (await gameT()) - g0 < 4 && Date.now() - w0 < 40000) await sleep(500); }
         ok = await inCar(); notes += `; context ${offered ?? 'none'}` + (ok ? '; in the car (F)' : '; F did not get him in');
         break;
