@@ -74,7 +74,14 @@ await withServer(async (base) => {
       for (let k = 0; k < 8 && from < L; k++) { const hit = h.cameraRay([0, 1, 2].map((i) => p.look[i] + d[i] * from), d, L - from); if (hit === null) break; const at = from + hit; hits.push({ at: +at.toFixed(2), p: [0, 1, 2].map((i) => +(p.look[i] + d[i] * at).toFixed(2)) }); from = at + 0.3; }
       return { L: +L.toFixed(2), pulledIn: c.pulledIn, hits };
     });
-    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); await browser.close(); return;
+    // the cast's real joints (aiming inserts: where a chest or a hand actually is on this body, on this ground)
+    const joints = await page.evaluate(() => {
+      const c = (window as any).__T74.ui.cinema, A = c.host.actors; if (!A?.joint || !c.tl) return null;
+      const out: Record<string, unknown> = {};
+      for (const id of c.tl.actorIds) { const j: Record<string, unknown> = {}; for (const n of ['Head', 'neck_01', 'spine_03', 'spine_02', 'pelvis', 'hand_r', 'foot_l']) { const q = A.joint(id, n); if (q) j[n] = q.map((v: number) => +v.toFixed(2)); } out[id] = j; }
+      return out;
+    });
+    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); await browser.close(); return;
   }
   if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
   const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
