@@ -103,10 +103,13 @@ function streetLamps(f: Float32Array, W: number, H: number) {
     near.sort((a, b) => a.d - b.d);
     for (const { d, l } of near.slice(0, 64)) {
       const dx = l.x - c.x, dz = l.z - c.z, up = l.y - c.y, az = Math.atan2(dz, dx) + Math.PI;
-      const dist = Math.max(1, Math.hypot(d, up)), col = l.kind === 1 ? SODIUM : MERCURY;
-      add(az, Math.atan2(up, Math.max(0.5, d)), 0.35 / dist, col, 700);
-      add(az, Math.atan2(up, Math.max(0.5, d)), 2.2 / dist, col, 4);
-      add(az, -Math.atan2(1.0, Math.max(1, d)), 4 / Math.max(4, d), col, 0.35);
+      // one panorama serves every car within REBAKE_M of the bake point, so a head next to that point is drawn as
+      // if NEAR_D off: at 1-3 m its haze glow (2.2/dist rad) covered the whole sphere at 4x and every car's side
+      // glass within 100 m went flat orange-white
+      const dh = Math.max(NEAR_D, d), dist = Math.hypot(dh, up), col = l.kind === 1 ? SODIUM : MERCURY;
+      add(az, Math.atan2(up, dh), 0.35 / dist, col, 700);
+      add(az, Math.atan2(up, dh), 2.2 / dist, col, 4);
+      add(az, -Math.atan2(1.0, dh), 4 / dh, col, 0.35);
     }
     return;
   }
@@ -151,6 +154,8 @@ let envState: { renderer: THREE.Renderer; rt: THREE.RenderTarget; night: boolean
 /** A street-lamp head in world space; kind 1 = sodium, 0 = mercury (engine: StreetLights `lampsOf`). */
 export interface VehLamp { x: number; y: number; z: number; kind: number }
 const LAMP_R = 180, REBAKE_M = 100;
+/** The nearest a lamp head is drawn from the bake point (m): a typical car-to-head distance on a lit street. */
+const NEAR_D = 8;
 let worldLamps: VehLamp[] | null = null;
 let lampCenter: { x: number; y: number; z: number } | null = null;
 let rebakePending = false;

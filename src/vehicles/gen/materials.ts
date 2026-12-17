@@ -526,6 +526,8 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
 const lacquerK = uniform(1);
+/** The sky's share of car reflections, 1 by day to ~0.12 with the street lights on (engine's env level), as a node. */
+export function vehicleSkyNode(): N { return lacquerK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
 /**

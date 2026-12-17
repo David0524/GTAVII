@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
-import { trafficSlotColor, sharesMaterials, reflective, type Quality } from './gen/materials';
+import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
 import { bindTex, objTextureNode } from './gen/objTex';
 import { fleetAtlas, fleetLiveryIndex, FLEET_ATLAS_SLOTS, rearOpenTexture, REAR_TEX } from './gen/decals';
 import { sMid } from './gen/spec';
@@ -195,6 +195,14 @@ export class TrafficRenderer {
    * box truck beside the camera is promoted before a coupe further off. createTrafficRenderer sets it.
    */
   moving = false;
+  /**
+   * Parked renderer (PERF 15x, L2): the last full pass's inputs. While the list, the promotions, the lamp state and
+   * the night pools are unchanged and the camera has moved less than `slack` (the distance to the nearest LOD or
+   * shadow-caster band edge), the instance buffers already hold this frame: no matrices, no uploads. `?parkskip=0`.
+   */
+  private still = { n: -1, num: new Float64Array(0), vc: [] as string[], cx: 0, cz: 0, slack: -1, pools: false, promo: '', dirty: true };
+  /** Frames the parked renderer skipped (PERF probes). */
+  skipped = 0;
   private lastPromo = -1e9;
   private promo = new Map<string, { car: ReturnType<typeof createStaticCar>; live: boolean; settle: number; hidden: THREE.Material[]; compiling: boolean }>();
   /**
@@ -347,7 +355,6 @@ export class TrafficRenderer {
     const dt = this.lastT < 0 ? 1e9 : Math.min(0.25, (t0 - this.lastT) / 1000);
     const first = this.lastT < 0;
     this.lastT = t0; this.frame++;
-    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
     const pools = groundLightLevel() > 0.02;
     const d2 = this.lod2Distance * this.lod2Distance;
     const blink = Math.floor(t0 / 380) % 2 === 0;
@@ -355,10 +362,13 @@ export class TrafficRenderer {
     const step = this.fadeTime > 0 ? dt / this.fadeTime : 1e9;
     const draw = (it: TrafficInstance, idx: number, fade: number) => {
       const r = this.resolved(it.vclass, it.variant);
-      if (!this.ready(r.modelId)) return;
+      if (!this.ready(r.modelId)) { S.dirty = true; return; }
       // at most one new model batch per frame (two LODs of meshes, geometry clones, bakes): a street of models
       // first seen together comes in over a few frames (PERF Corwin, Low: 32-42 ms in setInstances)
-      if (!this.batches.has(r.modelId)) { if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; }
+      if (!this.batches.has(r.modelId)) { S.dirty = true; if (this.builtFrame === this.frame) return; this.builtFrame = this.frame; }
+      if (fade > 0 && fade < 1 || fade < 0 && fade > -1 || idx < 0) S.dirty = true; // dithering in or out
+      if (it.lights & (VehicleLights.Hazard | VehicleLights.IndicatorLeft | VehicleLights.IndicatorRight | VehicleLights.Siren)) S.dirty = true; // blinks
+      if (camera) { const d = Math.hypot(it.x - camera.x, it.z - camera.z); slack = Math.min(slack, Math.abs(d - this.lod2Distance), Math.abs(d - CAST_NEAR)); }
       const far = camera ? (it.x - camera.x) ** 2 + (it.z - camera.z) ** 2 > d2 : false;
       const b = this.batch(r.modelId, far ? 1 : 0);
       if (b.n >= this.maxInstances) return;
@@ -404,6 +414,9 @@ export class TrafficRenderer {
     };
     if (this.lod0Near > 0 && camera) this.promote(list, camera);
     else if (this.promo.size) this.unpromoteAll();
+    if (!this.moving && PARK_SKIP && camera && !lit && this.unchanged(list, camera, pools)) { this.skipped++; this.lastMs = performance.now() - t0; return; }
+    const S = this.still; S.dirty = this.moving || !PARK_SKIP || !camera || !!lit; let slack = 1e9;
+    for (const pair of this.batches.values()) for (const b of pair) { b.n = 0; b.np = 0; b.nb = 0; b.nt = 0; b.nr = 0; if (b.casters) { b.casters.nn = 0; b.casters.nf = 0; } }
     // live instances: new keys (sim view id, else class+variant) dither in over fadeTime
     list.forEach((it, idx) => {
       const key = keyOf(it);
@@ -451,7 +464,32 @@ export class TrafficRenderer {
         if (n) upload(m.instanceMatrix, n);
       }
     }
+    if (!S.dirty && camera) this.remember(list, camera, pools, slack);
+    else S.n = -1;
     this.lastMs = performance.now() - t0;
+  }
+
+  /** The promotions' state as a short key (at most lod0Near entries): a car going live changes its instance's fade. */
+  private promoKey() { let k = ''; for (const [key, p] of this.promo) if (p.live) k += key + ','; return k; }
+  private remember(list: readonly TrafficInstance[], cam: THREE.Vector3, pools: boolean, slack: number) {
+    const S = this.still, n = list.length;
+    if (S.num.length < n * 6) S.num = new Float64Array(Math.max(64, n * 6 * 1.5) | 0);
+    S.vc.length = n;
+    for (let i = 0; i < n; i++) {
+      const it = list[i], o = i * 6;
+      S.num[o] = it.x; S.num[o + 1] = it.y; S.num[o + 2] = it.z; S.num[o + 3] = it.yaw; S.num[o + 4] = lightsKey(it); S.num[o + 5] = it.variant;
+      S.vc[i] = it.vclass;
+    }
+    S.n = n; S.cx = cam.x; S.cz = cam.z; S.slack = slack - 0.05; S.pools = pools; S.promo = this.promoKey();
+  }
+  private unchanged(list: readonly TrafficInstance[], cam: THREE.Vector3, pools: boolean): boolean {
+    const S = this.still, n = list.length;
+    if (S.n !== n || pools !== S.pools || Math.hypot(cam.x - S.cx, cam.z - S.cz) >= S.slack) return false;
+    for (let i = 0; i < n; i++) {
+      const it = list[i], o = i * 6;
+      if (it.x !== S.num[o] || it.y !== S.num[o + 1] || it.z !== S.num[o + 2] || it.yaw !== S.num[o + 3] || lightsKey(it) !== S.num[o + 4] || it.variant !== S.num[o + 5] || it.vclass !== S.vc[i]) return false;
+    }
+    return this.promoKey() === S.promo;
   }
 
   private promote(list: readonly TrafficInstance[], cam: THREE.Vector3) {
@@ -547,7 +585,7 @@ export class TrafficRenderer {
   }
 
   /** Drop instances by sim view id at once, with no dither-out (a promoted car's physics body replaces it). */
-  cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); }
+  cut(ids: Iterable<number | string>) { for (const id of ids) this.fades.delete('i' + id); this.still.n = -1; }
 
   /**
    * Real-light requests for traffic near the camera (headlamps on, or braking), for CarLightPool.
@@ -660,6 +698,10 @@ function upload(a: THREE.BufferAttribute, n: number) {
 export const SHADOW_ONLY_LAYER = 30;
 /** Inside this distance (m) a near-band car casts with its own LOD1 shape (oversight gate: contact shadows within ~8 m). */
 const CAST_NEAR = 15;
+/** The lamp bits plus a delivery stop's open rear (both change what the instance draws). */
+const lightsKey = (it: TrafficInstance) => it.lights + ((it as { rearOpen?: boolean }).rearOpen ? 1 << 20 : 0);
+/** PERF 15x L2 kill switch: `?parkskip=0` rebuilds the parked instances every frame. */
+const PARK_SKIP = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkskip') !== '0'; } catch { return true; } })();
 const LOD2_CAST = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehcast') !== 'lod1'; } catch { return true; } })();
 let casterMat: THREE.MeshBasicNodeMaterial | null = null;
 /** The near-band shadow casters' material: depth only (never drawn in a colour pass), dithered with the fade. */
@@ -834,7 +876,10 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const street: any = mix(vec3(0.03, 0.033, 0.036), vec3(0.07, 0.066, 0.062), smoothstep(float(-0.5), float(-0.03), ry));
   const sky: any = mix(vec3(0.42, 0.47, 0.54), vec3(0.62, 0.67, 0.74), smoothstep(float(0.05), float(0.6), ry));
   const fres: any = float(0.1).add((pow(float(1).sub(nv), float(3)) as any).mul(0.75));
-  const glassCol: any = mix(vec3(0.018, 0.02, 0.022), mix(street, sky, above), fres.mul(mix(float(0.85), float(1.1), skyK)));
+  // (HDR audit) the reflection is painted into the albedo, so the scene's lights light it: at night, with the sky
+  // dark, only the street band and a trace of sky stay (else the street lamps lit a day sky in every pane)
+  const day: any = vehicleSkyNode();
+  const glassCol: any = mix(vec3(0.018, 0.02, 0.022), mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   const body: any = mix(roadGrime(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), plain), glassCol, glass);
@@ -866,7 +911,8 @@ function lod1Weather(amount: any): any {
   const sill: any = (smoothstep(float(1.05), float(0.35), p.y) as any).mul(0.45);
   const sf: any = p.z.div(1.15).fract();
   const seam: any = (smoothstep(float(0.012), float(0.0), (sf.min(float(1).sub(sf)) as any)) as any).mul(upright).mul(step(float(0.6), p.y));
-  return float(1).add(broad).add(roof).add(rim).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
+  const day: any = vehicleSkyNode(); // the roof's sky and the sky rim fade with the sky (HDR audit: lamp-lit at night)
+  return float(1).add(broad).add(roof.add(rim).mul(mix(float(0.15), float(1), day))).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
 }
 
 function wearTint(m: THREE.MeshStandardNodeMaterial) {
