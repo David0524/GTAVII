@@ -18,3 +18,20 @@ embedder) after two forced GCs at route end. SwiftShader: relative numbers only.
   (357.9 / 425.1, heapdiff doc), so two pairs cannot resolve a 10 MB rule. Resolving it needs a heap-snapshot diff
   by owner (vehicles classes only), which is far less noisy than the total.
 Per-run tables: runs/ab-e7/.
+
+## Heap owner diff (oversight rule: ≤ 10 MB in vehicles classes)
+Method: run.ts Low `--heap --walkup=door --carpref=sedan`, snapshot after forced GC, heap.ts `--abpath=. --by-owner`. B = a5b2c0c8 + e7ba1263d + da0199826 (hd-e7-1/2) vs A = a5b2c0c8 (hd-a5b2-1/2). All four snapshots were parsed by the same heap.ts.
+
+| MB | e7 #1 | e7 #2 | a5 #1 | a5 #2 | Δ mean |
+|---|---|---|---|---|---|
+| vehicles heroCache | 123.2 | 76.9 | 61.5 | 75.7 | **+31.5** |
+| vehicles cache$3 | 22.2 | 23.1 | 18.3 | 19.4 | +3.8 |
+| vehicles idle / holds / READY / Vehicle | 12.1 | 8.0 | 11.2 | 9.2 | −0.2 |
+| **vehicles total** | **157.5** | **108.0** | **91.0** | **104.3** | **+35.1** |
+| CDP precise total | 500.6 | 453.7 | 357.9 | 425.1 | +85.7 |
+
+**FAIL on this base: +35 MB in vehicles classes.** Nearly all of it is heroCache: run 1 holds 896 hero buffers against about 450. ShadowWarmer (55–64 MB) and CompressedTexture (12.6 MB) are also in these snapshots, but they are base (a5b2c0c8) costs that 6d3aa28f already removed.
+
+a5b2c0c8 has no hero LRU (d575ea822). Next: the same pair on 6d3aa28f + e7 + da (+ the parked-promotion commits, flag off), against hd-6d3a-1/2.
+
+Corwin worst-frame attribution (hd-e7 CPU profiles, frames > 3× median; frame-to-profile alignment is approximate): of a 123–131 ms frame, render (PostFX.render ← renderObject) is 73–77 ms, and vehicles traffic.ts:304 `setInstances` → :315 `draw` → :351 is 32–42 ms. The ~200 ms frames fall mostly in native/GL time, with no src/ function over 40 ms.
