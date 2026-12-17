@@ -241,7 +241,8 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
     k.quad([ax - px / 2, yC + ly, az - pz / 2], [dx, 0, dz], [px, 0, pz], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Wear, p: w / 2, wear: buffed ? 1 : 0, e: L } as Mat, { glass: true, tess: 99, uv0: [0, -w / 2] }); ly += 0.0004;
   };
   const [cx, cz] = g.conn;
-  for (const gx of g.gates) lane(cx, cz, gx, mz1 - 5.6, 3.0);
+  for (const gx of g.gates) { lane(cx, cz, gx, mz1 - 5.6, 3.0); lane(cx, cz, gx, mz1 - 5.6, 1.3); }   // photoreal pass: a darker worn core down each main run
+  lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 1.6);
   lane(cx, cz, (pass.x0 + pass.x1) / 2, mz1 - 0.2, 3.6);
   lane(cx - 1.5, cz, cx + 12, cz + 2.2, 3.0);                                                   // toward the LIRR windows
   lane(cx + 4, mz0 + 2.05, mx1 - 6.5, mz0 + 2.05, 2.4);                                         // the queue strip at the windows
@@ -385,7 +386,7 @@ const PENN_SIGNS: Record<string, string> = {
 export function pennCopy(k: Kit, from: number) {
   for (let i = from; i < k.art.length; i++) {
     const a = k.art[i]; if (a.text) continue;
-    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.litsign_board' : 'int.penn.litsign'; continue; }
+    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.flapboard' : 'int.penn.litsign'; continue; }
     const b = a.brand && BRAND_COPY[a.brand.replace(/^brand\./, '')];
     if (b && a.use === 'poster') { a.art = 'int.penn.poster'; a.text = `${b[0]}|${b[1]}|${b[2]}`; }
     else if (b && a.use === 'sign') { a.art = 'int.penn.litsign'; a.text = b[0] + (a.w / a.h > 7 ? `  ·  ${b[1].toUpperCase()}` : ''); }

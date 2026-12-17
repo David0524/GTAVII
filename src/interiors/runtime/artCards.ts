@@ -36,6 +36,7 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
  */
 export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
+  if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
   if (isPosterArt(art)) return posterCardTexture(text, aspect);
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
@@ -282,4 +283,40 @@ function clockCardTexture(text: string): THREE.Texture {
   hand(((h % 12) + m / 60) * 0.5236, 0.55, 10, '#141414'); hand(m * 0.10472, 0.82, 7, '#141414'); hand(((m * 7) % 60) * 0.10472, 0.86, 2.5, '#c8281e');
   g.fillStyle = '#141414'; g.beginPath(); g.arc(c, c, 7, 0, 6.283); g.fill();
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
+
+/**
+ * A 1970s split-flap departures board (Penn photoreal pass, oversight 17 Dec: "split-flap texture and real wear"): a
+ * header painted on the frame; each row a run of individual flaps (dark grey, a hinge gap across the middle, white
+ * condensed characters, the time and track in yellow), flaps a shade apart in tone, the odd one sitting a hair proud or
+ * stuck mid-turn showing the top of the next character, dust settled along the top edges, the frame scuffed.
+ * text = "TITLE|time~destination~track|...". Not lit: the board's own downlights carry it.
+ */
+function flapBoardTexture(text: string, aspect: number): THREE.Texture {
+  const key = `flap:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 640, W = Math.max(256, Math.min(2048, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const rnd = mkRnd(text), [title, ...rows] = text.split('|');
+  g.fillStyle = '#16171a'; g.fillRect(0, 0, W, H);   // the frame
+  for (let q = 0; q < 40; q++) { g.fillStyle = `rgba(150,140,120,${0.03 + rnd() * 0.05})`; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 30, 1 + rnd() * 2); }   // scuffs on the frame
+  const hh = H * 0.11; g.fillStyle = '#e8e4d8'; g.font = `bold ${Math.round(hh * 0.62)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(title.replace(/\s+/g, ' '), W * 0.025, hh * 0.6, W * 0.95);
+  g.fillStyle = 'rgba(232,228,216,0.4)'; g.fillRect(W * 0.025, hh * 1.05, W * 0.95, 2);
+  const rh = (H - hh * 1.3) / Math.max(rows.length, 1), cols = Math.floor(W / (rh * 0.62)), cw = (W * 0.95) / cols, x0 = W * 0.025;
+  const F = (px: number) => `bold ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, sans-serif`;
+  rows.forEach((row, i) => {
+    const [tm = '', dest = '', tr = ''] = row.split('~'), y = hh * 1.3 + i * rh, fh = rh * 0.86;
+    const line = (tm.padEnd(6) + dest).slice(0, cols - 3).padEnd(cols - 3) + tr.padStart(3);
+    for (let c = 0; c < cols; c++) {
+      const fx = x0 + c * cw, tone = 24 + Math.floor(rnd() * 12), proud = rnd() < 0.04 ? 1.5 : 0;
+      g.fillStyle = `rgb(${tone},${tone},${tone + 2})`; g.fillRect(fx + 1, y + proud, cw - 2, fh);
+      const gr = g.createLinearGradient(0, y, 0, y + fh); gr.addColorStop(0, 'rgba(255,255,255,0.06)'); gr.addColorStop(0.48, 'rgba(0,0,0,0)'); gr.addColorStop(0.52, 'rgba(0,0,0,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0.03)'); g.fillStyle = gr; g.fillRect(fx + 1, y + proud, cw - 2, fh);
+      const ch = line[c] ?? ' ', yellow = c < 5 || c >= cols - 3;
+      if (ch !== ' ') { g.fillStyle = yellow ? '#e8c050' : '#ecebe4'; g.font = F(fh * 0.78); g.textAlign = 'center'; g.fillText(ch, fx + cw / 2, y + fh * 0.53 + proud); }
+      g.fillStyle = 'rgba(0,0,0,0.85)'; g.fillRect(fx + 1, y + fh * 0.5 - 0.75 + proud, cw - 2, 1.5);   // the hinge gap
+      if (rnd() < 0.012) { g.fillStyle = '#2a2a2c'; g.fillRect(fx + 1, y + fh * 0.18, cw - 2, fh * 0.32); g.fillStyle = 'rgba(236,235,228,0.7)'; g.fillRect(fx + cw * 0.3, y + fh * 0.2, cw * 0.4, fh * 0.06); }   // stuck mid-turn
+      g.fillStyle = 'rgba(160,150,130,0.12)'; g.fillRect(fx + 1, y + proud, cw - 2, 1.5);   // dust on the top edge
+    }
+  });
+  const vg = g.createLinearGradient(0, 0, 0, H); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,30,20,0.18)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);   // grime toward the bottom
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
 }

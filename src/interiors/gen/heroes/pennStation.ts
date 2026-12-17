@@ -56,7 +56,7 @@ function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: num
     const q = k.rng.next();
     if (blockDead(i, j)) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
     else {
-      P.fluorescent(k, x, z, y, 1.22, 1.55, 0, !k.low && q < 0.02 ? 0.35 : 0);   // one or two ballast-sick tubes, a slow subtle flicker (High)
+      P.fluorescent(k, x, z, y, 1.22, 1.9, 0, !k.low && q < 0.02 ? 0.35 : 0);   // one or two ballast-sick tubes, a slow subtle flicker (High)
       // m09 (oversight: "no specular on the terrazzo"): the tube's streaked reflection in the polished floor (Pat.Glint), duller
       // where the traffic has worn the polish off (pat.z), none on Low
       if (floorY !== undefined && !k.low) { const R = 1.5; k.quad([x - R, floorY + 0.007, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.45 + 0.4 * hash2(x, z) }, { glass: true, tess: 99, uv0: [-R, -R] }); }
@@ -114,7 +114,7 @@ function genPennStationBody(c: GenCtx) {
   k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
   // ------------------------------------------------ main concourse
   const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
-  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.3);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.22);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
   k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
   const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
   k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -133,7 +133,7 @@ function genPennStationBody(c: GenCtx) {
   for (const sx of [-1.25, 1.25]) k.tube([bx + sx, dy1 + 0.05, bz], [bx + sx, yC + HC, bz], 0.02, M.steel, 4);
   k.artSlot('sign', bx, (dy0 + dy1) / 2, bz - 0.18, dw, dh, 0, -1, undefined, undefined, 'int.penn_departures_board');
   // m09: the board is lettered both faces (the 7th Ave side reads ARRIVALS), and a double-faced clock hangs beside it
-  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + 0.18, dw, dh, 0, 1, undefined, undefined, 'int.penn.litsign_board'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMBLETRAK · LI RAILWAY   ARRIVALS|10:38~FROM WASHINGTON · PHILADELPHIA~ON TIME|10:44~FROM BABYLON (LI RWY)~18|10:59~FROM BOSTON · NEW HAVEN~20 LATE|11:12~FROM RONKONKOMA (LI RWY)~17|11:30~FROM HARRISBURG~11|11:47~FROM HUNTINGTON (LI RWY)~19|12:15~FROM WASHINGTON (NIGHT HERON)~40 LATE|12:40~FROM BAY SHORE (LI RWY)~20'; }
+  k.artSlot('sign', bx, (dy0 + dy1) / 2, bz + 0.18, dw, dh, 0, 1, undefined, undefined, 'int.penn.flapboard'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'AMBLETRAK · LI RAILWAY   ARRIVALS|10:38~FROM WASHINGTON · PHILADELPHIA~ON TIME|10:44~FROM BABYLON (LI RWY)~18|10:59~FROM BOSTON · NEW HAVEN~20 LATE|11:12~FROM RONKONKOMA (LI RWY)~17|11:30~FROM HARRISBURG~11|11:47~FROM HUNTINGTON (LI RWY)~19|12:15~FROM WASHINGTON (NIGHT HERON)~40 LATE|12:40~FROM BAY SHORE (LI RWY)~20'; }
   { const cx = bx + dw / 2 + 1.4, cy = yC + 2.55;
     k.tube([cx, cy + 0.34, bz], [cx, yC + HC, bz], 0.012, M.steel, 4);
     k.box(cx - 0.36, cy - 0.36, bz - 0.07, cx + 0.36, cy + 0.36, bz + 0.07, tint(M.black, '#1a1a18'), { occlude: false });
@@ -145,7 +145,20 @@ function genPennStationBody(c: GenCtx) {
     if (t1 - t0 < 1.2) continue;   // m09: the Amtrak run has no room on this frontage (it drew a negative-width sign)
     k.at(yC, () => G.bb(k, { x: (t0 + t1) / 2, z: mz0 + 0.4, yaw: 0 }, -(t1 - t0) / 2, 0, -0.35, (t1 - t0) / 2, 1.05, 0.35, tint(M.formicaCream, '#b8ae96'), 0.02, { collide: 'cover' }));
     k.box(t0, yC + 1.05, mz0 + 0.74, t1, yC + 2.3, mz0 + 0.76, M.glass, { glass: true, occlude: false });
-    for (let x = t0 + 0.6; x < t1; x += 1.6) { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, M.steel, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); }
+    // photoreal pass (oversight 17 Dec: "brass grilles, worn counters, stacked timetables"): each window a brass frame and
+    // grille, a brass money trough let into the counter, the Formica rubbed pale where elbows and coins go, timetable
+    // folders stacked beside it and a pamphlet rack on the pier between windows (local hash: the shared rolls stay put)
+    const BRASS = tint(M.chrome, '#a8884a'), hz = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let x = t0 + 0.6; x < t1; x += 1.6) {
+      k.box(x - 0.36, yC + 1.08, mz0 + 0.77, x + 0.36, yC + 1.11, mz0 + 0.8, BRASS, { occlude: false }); k.box(x - 0.36, yC + 1.6, mz0 + 0.77, x + 0.36, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
+      for (const dx of [-0.36, 0.33]) k.box(x + dx, yC + 1.08, mz0 + 0.77, x + dx + 0.03, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
+      k.box(x - 0.16, yC + 1.045, mz0 + 0.62, x + 0.16, yC + 1.052, mz0 + 0.76, BRASS, { occlude: false });   // the money trough
+      k.box(x - 0.42, yC + 1.0505, mz0 + 0.15, x + 0.42, yC + 1.0515, mz0 + 0.7, tint(M.formicaCream, '#cfc6ae'), { occlude: false });   // rubbed pale in front of the window
+      if (!k.low) for (let q = 0; q < 2; q++) { const sx2 = x + (q ? 0.5 : -0.62), n = 3 + Math.floor(hz(x, q) * 4); for (let t = 0; t < n; t++) k.box(sx2, yC + 1.052 + t * 0.006, mz0 + 0.3 + hz(x + t, q) * 0.02, sx2 + 0.1, yC + 1.057 + t * 0.006, mz0 + 0.52, tint(M.paper, ['#e8e0cc', '#d8c890', '#c8d8e8', '#e8c8b8'][Math.floor(hz(x * 3, q + t) * 4)]), { occlude: false }); }   // stacked timetable folders
+      if (x + 1.6 < t1) { const rx = x + 0.8;   // a pamphlet rack on the pier between windows
+        k.box(rx - 0.18, yC + 1.15, mz0 + 0.76, rx + 0.18, yC + 1.75, mz0 + 0.79, BRASS, { occlude: false });
+        for (let rr = 0; rr < 3; rr++) for (let cc = 0; cc < 2; cc++) { k.box(rx - 0.16 + cc * 0.17, yC + 1.18 + rr * 0.19, mz0 + 0.79, rx - 0.01 + cc * 0.17, yC + 1.34 + rr * 0.19, mz0 + 0.8, tint(M.paper, ['#e8e0cc', '#c8281e', '#2a5a9a', '#e8c040', '#3a8a4a', '#f4f0e8'][(rr * 2 + cc + Math.floor(x)) % 6]), { occlude: false }); k.box(rx - 0.16 + cc * 0.17, yC + 1.18 + rr * 0.19, mz0 + 0.8, rx - 0.01 + cc * 0.17, yC + 1.26 + rr * 0.19, mz0 + 0.805, tint(M.paper, '#f4f0e8'), { occlude: false }); } }
+      { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, BRASS, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); } }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
     // m09 (oversight: "a blank band reads as greybox"): the whole fascia is lettered, the operator over the middle windows
     // and route boards over the rest, one lit panel per pair of windows
@@ -161,6 +174,12 @@ function genPennStationBody(c: GenCtx) {
   // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
   k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
   k.marker('wait', bx - 3.0, yC + 0.45, bz + 3.0, 'waiting-room bench under the board (catch your breath)');
+  // photoreal pass: wire litter baskets between the waiting rows and by the gates, half full, a paper or two on top
+  k.at(yC, () => { for (const [wx, wz] of [[bx + 1.6, bz + 4.1], [bx - 4.2, bz + 6.3], [bx + 7.2, bz + 5.2], [mx0 + 8.5, mz1 - 11.2], [mx0 + 26.5, mz1 - 11.2]] as [number, number][]) {
+    k.cyl(wx, 0, wz, 0.22, 0.74, tint(M.paintDarkGreen, '#2a3a2c'), 12, { collide: 'cover' }); k.cyl(wx, 0.74, wz, 0.235, 0.03, tint(M.steel, '#4a5048'), 12);
+    k.cyl(wx, 0.7, wz, 0.2, 0.01, tint(M.black, '#141210'), 12);
+    k.box(wx - 0.08, 0.71, wz - 0.05, wx + 0.06, 0.8, wz + 0.04, tint(M.newsprint, '#d8d0bc'), { occlude: false }); k.box(wx + 0.02, 0.71, wz - 0.1, wx + 0.12, 0.76, wz, tint(M.paper, '#c8281e'), { occlude: false });
+  } });
   k.slot('sleeper', bx + 3.0, yC + 0.45, bz + 5.2, Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 }); k.slot('sleeper', bx - 3.0, yC + 0.45, bz + 7.4, -Math.PI / 2, { pose: 'lie', tag: 'sleeper', hours: ['22:00', '05:30'], prio: 1 });   // stretched out on the benches (root = the seat top)
   // track gates on the far wall: stair heads down to the platforms, closed off by folding gates at night
   for (let q = 0; q < 3; q++) {
