@@ -18,7 +18,7 @@ const entries = new Map<THREE.Texture, Entry>();
 const PAD = 2;
 
 /** Low tier / phones: 1024 pages (4 MB each instead of 16). Call before the first card. */
-export function cardAtlasSize(s: 1024 | 2048) { if (!pages.length) SIZE = s; }
+export function cardAtlasSize(s: 512 | 1024 | 2048) { if (!pages.length) SIZE = s; }   // 512: Low (perf 9.4 Low texture gate)
 
 function newPage(lit = false): Page {
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const g = cv.getContext('2d')!;
