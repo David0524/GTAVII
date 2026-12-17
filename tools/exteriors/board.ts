@@ -134,7 +134,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   return { ...stats, hero: heroStats };
 }
 
-let serverPid = 0;
+let serverPid = 0; let distInfo = '';
 const stopServer = () => { try { if (serverPid) process.kill(-serverPid, 'SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stopServer);
 async function main() {
@@ -144,7 +144,8 @@ async function main() {
     const dist = path.join(ROOT, 'dist/index.html');
     const stale = !fs.existsSync(dist) || execSync(`find src public index.html -newer dist/index.html -print -quit`, { cwd: ROOT }).toString().trim() !== '';
     if (stale && process.env.NOBUILD !== '1') { console.log('[board] dist stale: vite build'); execSync('npx vite build --logLevel error', { cwd: ROOT, stdio: 'inherit' }); }
-    console.log('[board] serving dist built', fs.statSync(dist).mtime.toISOString(), 'tree', execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim());
+    distInfo = `dist ${fs.statSync(dist).mtime.toISOString().slice(0, 16).replace('T', ' ')}Z, tree ${execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim()}`;
+    console.log('[board] serving', distInfo);
   }
   const injector = noHero ? null : bundleInjector();
   const port = await new Promise<number>((res) => { const srv = net.createServer(); srv.listen(0, () => { const p = (srv.address() as net.AddressInfo).port; srv.close(() => res(p)); }); });
@@ -173,7 +174,7 @@ async function main() {
   try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ }
   // compose: rows = times, cols = HIGH | ULTRA
   const outFile = path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.jpg`);
-  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, board.title, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
+  execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), outFile, `${board.title}   [${distInfo}]`, JSON.stringify(tiles), ...(board.ref ? [path.join(ROOT, board.ref), board.refCaption ?? ''] : [])], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: '3' } });
   fs.writeFileSync(path.join(tag ? SCRATCH : OUT, `${boardId}${tag ? '_' + tag : ''}.json`), JSON.stringify({ board: boardId, cam, date: new Date().toISOString(), forceWebGL, views: report, logs: logs.slice(0, 80) }, null, 2));
   console.log('board →', path.relative(ROOT, outFile));
 }
