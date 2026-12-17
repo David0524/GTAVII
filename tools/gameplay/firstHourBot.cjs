@@ -253,7 +253,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, wedges = 0, reversing = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
@@ -279,17 +279,21 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           const e0 = wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH), k = (e0 * flip > 0) ? 'd' : 'a';
           reversing = true; await p.keyboard.up('w'); await p.keyboard.up('a'); await p.keyboard.up('d');
           await p.keyboard.down('s'); await holdGame(k, 2.5); await p.keyboard.up('s'); reversing = false;
-          await p.keyboard.down('w'); await holdGame(k === 'a' ? 'd' : 'a', 2); continue;
+          await p.keyboard.down('w'); await holdGame(k === 'a' ? 'd' : 'a', 2); lastBody = null; continue;
         }
         // back off in game seconds (dr14: a 1.4 s wall reverse was under one frame at 0.5 fps; the cab sat on full throttle
         // against a wall for ~180 game s until the engine stalled hot). Three tries per wedge, alternating lock, then rest.
         if (sp < 0.4) { if (++stuck >= 4) { stuck = 0; wedges++; await p.keyboard.up('w'); await p.keyboard.up('a'); await p.keyboard.up('d');
           if (wedges % 4 === 0) { await waitGame(6); } else { await p.keyboard.down('s'); await holdGame(wedges % 2 ? 'a' : 'd', 2.5); await p.keyboard.up('s'); }
-          await p.keyboard.down('w'); } continue; }
+          await p.keyboard.down('w'); } lastBody = null; continue; }
         stuck = 0;
         const err = wrap(Math.atan2(aim[0] - x, aim[1] - z) - (bodyH ?? Math.atan2(vx, vz)));
         // which key reduces the error: if the last correction made it worse, the mapping is the other way round
-        if (lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
+        // which key turns which way: measured from the body's own yaw rate while moving forward on one key (dr16: the old
+        // guess from the error flipped after a crash and steered the cab away for 150 game s). Locked after 3 agreeing samples.
+        if (bodyH !== null && lastBody !== null && lastKey && !reversing && sp > 2) { const dB = wrap(bodyH - lastBody); if (Math.abs(dB) > 0.03) { const sgn = Math.sign(dB) * (lastKey === 'a' ? 1 : -1); if (!flipLocked) { flipVotes += sgn; if (Math.abs(flipVotes) >= 3) { flip = Math.sign(flipVotes); flipLocked = true; } else flip = sgn; } } }
+        else if (bodyH === null && lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
+        lastBody = bodyH;
         await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
         if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
         // a player lifts off for a corner (sp is m per game second)
