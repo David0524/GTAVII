@@ -31,3 +31,7 @@ export function distance(m: number, metric = false) {
 }
 /** Manhattan blocks: ~80 m north-south. Period speech: "three blocks". */
 export function blocks(m: number) { const b = Math.max(1, Math.round(m / 80)); return b === 1 ? 'a block' : `${b} blocks`; }
+
+/** Set or clear a class only when it changes: classList.add/remove/toggle rewrite the attribute (and queue a mutation and
+ *  a style check) even when nothing changes, which in a per-frame path is work every frame for nothing (15x pass). */
+export function setClass(el: Element, name: string, on: boolean) { if (el.classList.contains(name) !== on) el.classList.toggle(name, on); }
