@@ -80,8 +80,8 @@ export const BOARDS: Record<string, Board> = {
   /** Board 5d: 200 Fifth's 23rd St shopfronts from the north kerb, 6–14 m along the front: window neon, fascia boards,
    *  blade signs, gold-leaf glass lettering, loft lettering above. */
   storefronts_close: {
-    title: 'Board 5d: 200 Fifth shopfronts on 23rd St, eye height 6-14 m: neon, fascia boards, blades, lettering. LOW | HIGH | ULTRA',
-    building: 'f200', from: [-44.5, 1.8, -39.6], to: [-60, 4.6, -46.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    title: 'Board 5d: 200 Fifth shopfronts, west end of 23rd St: cards, cans and bags, standpipe, blades, painted signs. LOW | HIGH | ULTRA',
+    building: 'f200', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** Repro (interiors' report): inside 186 Fifth's telegraph office looking out of the 23rd St side window at 22:00
