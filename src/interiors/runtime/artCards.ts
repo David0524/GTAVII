@@ -3,6 +3,7 @@
  * not image-pack art). Engine: for an art slot whose id is in ART_TEXT with kind 'letterboard' (isProceduralArt), use
  * artCardTexture(id, w / h) instead of looking for an image. Main thread (canvas). Cached per id and aspect.
  */
+import { goodsAtlas, GOODS_W, GOODS_RH } from '../goodsAtlas';
 import * as THREE from 'three/webgpu';
 import { ART_TEXT } from '../artText';
 
@@ -37,6 +38,7 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
 export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
+  { const gm = /\.goods_row(\d+)/.exec(art); if (gm) return goodsRowTexture(+gm[1], text, aspect); }
   if (/\.litsign_map(_|$)/.test(art)) return routeMapTexture(text, aspect);
   if (/\.litsign_poster(_|$)/.test(art)) return posterCardTexture(text, aspect);   // a backlit ad lightbox: the poster on an emitter page
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
@@ -377,4 +379,23 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
     g.fillStyle = '#1a1a1a'; g.fillText(n, mx(p) + H * 0.03, my(p) - H * 0.035);
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+}
+
+/**
+ * '*.goods_rowN' (oversight, slice sidewalk review: display goods read as primitives): a slice of the shop-window goods
+ * atlas (goodsAtlas.ts: painted, labelled parody packaging on a transparent ground), row N, at true scale (a row is 4.0 m
+ * across and 1.2 m tall; the card shows the bottom `h` of it, h from the card's aspect at 0.5 m tall). The text seeds
+ * where along the row the slice starts, so neighbouring windows differ. Alpha-cut on the card material.
+ */
+function goodsRowTexture(row: number, text: string, aspect: number): THREE.Texture {
+  const key = `goods:${row}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const atlas = goodsAtlas(); const src = atlas?.image as HTMLCanvasElement | undefined;
+  const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  if (src) {
+    const bandH = GOODS_RH * (0.5 / 1.2), sw = Math.min(GOODS_W, GOODS_W * (0.5 * aspect) / 4.0), sx = (hashStr(text) % 1000) / 1000 * (GOODS_W - sw);
+    const r = Math.max(1, Math.min(10, row)), sy = (r + 1) * GOODS_RH - 10 - bandH;
+    g.drawImage(src, sx, sy, sw, bandH, 0, 0, W, H);
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
 }

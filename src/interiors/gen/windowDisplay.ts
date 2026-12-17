@@ -10,6 +10,8 @@ import * as G from '../kit/propsGap';
 import { facadeOpenings } from '../facade';
 import { WALL_T, type GenCtx } from './common';
 
+const ROW: Record<string, number> = { beauty: 1, barber: 1, bodega: 2, clothing: 3, tailor: 3, garment_showroom: 3, fur_showroom: 3, florist: 5, newsstand: 6, pawn: 7, shoe_repair: 8, toy_store: 9, jeweler: 10 };
+const HERO = new Set(['beauty', 'barber', 'clothing', 'tailor', 'garment_showroom', 'fur_showroom']);
 const SKIP = new Set(['diner', 'coffee_shop', 'bar', 'laundromat', 'hero', 'deli']);
 export const isSliceShopUnit = (id: string) => /^b\d+s\d+$/.test(id);
 
@@ -26,11 +28,12 @@ export function windowDisplay(c: GenCtx) {
     k.box(xa, y - 0.04, z0, xb, y, z1, SH, { collide: false });                      // the shelf
     k.box(xa, y - 0.42, z1 - 0.03, xb, y - 0.04, z1, SH, { occlude: false });         // its apron down to the floor side
     k.box(xa + 0.02, y, z0 + 0.02, xb - 0.02, y + 0.004, z1 - 0.02, CLOTH, { occlude: false });   // display cloth
-    const n = Math.max(2, Math.floor((xb - xa) / 0.38));
-    for (let i = 0; i < n; i++) {
-      const x = xa + (i + 0.5) * ((xb - xa) / n), v = hh(wi, i), zc = z0 + 0.17, t = y + 0.004;
-      goods(c.unit.kind, x, t, zc, v, i);
-    }
+    // v2 (oversight, sidewalk review: primitives): the goods are a slice of the painted, labelled goods atlas (the same art
+    // exteriors' shop rooms use), alpha-cut on a card standing on the shelf; a modelled hero piece or two in front where the
+    // kind has one (wig stands, dress forms)
+    const row = ROW[u.kind] ?? 2;
+    k.artSlot('packaging', (xa + xb) / 2, y + 0.004 + 0.25, z0 + 0.22, xb - xa - 0.06, 0.5, 0, -1, undefined, undefined, `int.slice.goods_row${row}`); { const a = k.art[k.art.length - 1]; if (a) { a.text = `${u.id}:${wi}`; a.shade = 0.95; } }
+    if (HERO.has(u.kind)) for (const fx of [0.18, 0.82]) { const x = xa + (xb - xa) * fx, v = hh(wi, fx * 10); if (xb - xa > 1.2 || fx < 0.5) goods(u.kind, x, y + 0.004, z0 + 0.1, v, fx < 0.5 ? 0 : 2); }
     const mid = (xa + xb) / 2;
     k.artSlot('notice', mid + (xb - xa) * 0.32, t0(y) + 0.08, z1 - 0.06, 0.12, 0.08, 0, -1, undefined, undefined, 'int.slice.price'); { const a = k.art[k.art.length - 1]; if (a) a.text = ['$1.98', 'SALE', '$4.95', '79c'][wi % 4]; }
     k.light(mid, Math.min(q.y1 - 0.15, sill + 1.3), WALL_T + 0.5, [1.0, 0.82, 0.58], 0.9, 'bulb', undefined, undefined, true);

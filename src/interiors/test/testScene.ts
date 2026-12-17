@@ -118,6 +118,7 @@ export async function runInteriorsTest() {
       const step = Math.max(1, Math.floor(list.length / 30));
       const byId = params.get('unit'); let pick = list[(n * step) % Math.max(1, list.length)];
       if (byId) for (const e of interiors.allUnits()) if (e.u.id === byId) pick = { b: e.b, u: e.u };
+      if (params.has('slice') && pick) pick = { b: pick.b, u: { ...pick.u, id: `b${pick.b.id}s9${n}` } };   // ?slice: review a generic unit as a slice shop (window displays, gen/windowDisplay.ts)
       holder.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); }); holder.clear();
       if (!pick) { label = `no units of kind ${kind}`; return null; }
       const cr = await fetch(`${base}chunks/${pick.b.i}_${pick.b.j}.bin`).then((r) => r.arrayBuffer()).then(readChunk);
@@ -234,6 +235,7 @@ export async function runInteriorsTest() {
         const [x0, y0, z0, x1, , z1] = vc.box, ex = oppC ? x1 - 0.35 : x0 + 0.35, ez = oppC ? z1 - 0.35 : z0 + 0.35, tx = oppC ? x0 : x1, tz = oppC ? z0 : z1;
         fset(ex, y0 + +(params.get('ceye') ?? 1.6), ez, Math.atan2(-(tx - ex), -(tz - ez)) + THREE.MathUtils.degToRad(+(params.get('cyaw') ?? 0)), THREE.MathUtils.degToRad(+(params.get('cpitch') ?? -9.2)));   // ceye/cyaw/cpitch: framing overrides
       } else if (view === 'cam' && cp) fset(cp[0], cp[1], cp[2], THREE.MathUtils.degToRad(cp[3]), THREE.MathUtils.degToRad(cp[4] ?? 0));
+      else if (view.startsWith('sidewalk:')) fset(pick.u.w / 2, 1.6, -(+view.slice(9) || 2), Math.PI, THREE.MathUtils.degToRad(-4));   // ?view=sidewalk:d: the shopfront from d m out on the sidewalk, as players see it
       else if (view === 'back') fset(Math.min(pick.u.w - 0.6, Math.max(0.6, pick.u.w * 0.75)), 1.65, pick.u.d - 1.0, 0.25 * (pick.u.w > 3 ? 1 : 0), -0.1);
       else fset(pick.u.door.t, 1.6, Math.min(1.8, pick.u.d * 0.18), Math.PI, -0.12);
       label = `${kind} #${n}  b${pick.b.id} ${pick.b.address ?? ''}  ${pick.b.year} use ${pick.b.use} style ${pick.b.style}  ${pick.u.w.toFixed(1)}x${pick.u.d.toFixed(1)} m  ${pick.b.district}  ${interiors.index.streets[pick.u.street] ?? ''}\nbuild ${ms.toFixed(0)} ms (${params.has('mainBuild') ? 'main thread' : 'worker'}, ${quality.name})  verts ${built.stats.verts} tris ${tris} cells ${built.cells.length} slots ${built.slots.length} markers ${built.markers.length} colliders ${built.colliders.length}  [${backend}]${vIssues ? `\nvalidator: floating ${vIssues.filter((i) => i.kind === 'floating').length}  scale ${vIssues.filter((i) => i.kind === 'scale').length}  camera ${vIssues.filter((i) => i.kind === 'camera').length}` : ''}`;

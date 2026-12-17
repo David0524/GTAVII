@@ -14,7 +14,7 @@ export const HERO_CELLS = 11;
 /** per SHOP_KIND_ID: 0 none, 1 bottles, 2 cans and boxes, 3 dress forms and hats, 4 cakes, 5 flowers, 6 magazines,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry */
 export { GOODS_CAT, FALLBACK_KINDS, fallbackShopKind } from './shopKinds';
-const W = 1024, RH = 160, PAD = 10;
+export const GOODS_W = 1024, GOODS_RH = 160; const W = GOODS_W, RH = GOODS_RH, PAD = 10;
 let tex: THREE.CanvasTexture | null = null;
 
 const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CRONY', 'GLENFUDDLE', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES', 'ZEPHYRTONE', 'RADIOLUX', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // registered in brands.json (narrative e93b39d94); some are deliberate parodies

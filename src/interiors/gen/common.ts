@@ -61,7 +61,24 @@ export function wallMatFor(c: GenCtx, kind: InteriorKind): Mat {
     default: return r.pick([M.plasterCream, M.plasterGreen, M.brickPainted, M.panelingLight, M.plasterYellow]);
   }
 }
-export function ceilingMatFor(c: GenCtx): Mat { if (c.k.grade >= 4) return c.era === 'modern' ? M.ceilingPlaster : M.tin; return c.era === 'modern' ? (c.k.wr.chance(0.6) ? M.acoustic : M.ceilingPlaster) : c.era === 'deco' ? M.ceilingPlaster : M.tin; }
+/** Goods strips on a run of shelves (oversight, slice sidewalk review: "untextured boxes"): on each level a card cut from
+ *  the painted, labelled goods atlas (row `row`) stands at the back of the shelf facing the aisle, at true scale, and a
+ *  row of paper price tags along the shelf edge. Local hash only (no shared-stream rolls). Levels as P.shelves draws them. */
+export function goodsStrips(k: Kit, f: { x: number; z: number; yaw: number }, len: number, o: { h: number; d: number; levels: number; row: number; seed: string }) {
+  const nx = -Math.sin(f.yaw), nz = -Math.cos(f.yaw), lv = o.levels, step = (o.h - 0.25) / lv;
+  for (let l = 0; l < lv; l++) {
+    const y = 0.12 + l * step, ch = Math.min(0.5, step - 0.04);
+    if (ch < 0.12) continue;
+    const [cx, cz] = P.toWorld(f, len / 2, o.d * 0.82);
+    k.artSlot('packaging', cx, y + ch / 2, cz, len - 0.04, ch, nx, nz, undefined, undefined, `int.shelf.goods_row${o.row}`); { const a = k.art[k.art.length - 1]; if (a) a.text = `${o.seed}:${l}`; }
+    for (let x = 0.15; x < len - 0.1; x += 0.36) {
+      const [tx, tz] = P.toWorld(f, x, -0.004), hv = Math.sin(x * 31.7 + l * 7.3 + f.x) * 43758.5; const v = hv - Math.floor(hv);
+      k.obox(tx, y - 0.04, tz, 0.022, 0.014, 0.002, f.yaw, tint(M.paper, v < 0.2 ? '#e8b030' : '#f0ece0'));
+    }
+  }
+}
+export function ceilingMatFor(c: GenCtx): Mat { return tint(ceilingBase(c), '#b4ac9c'); }   // slice sidewalk review: the shop ceiling was a blown-out white slab under the tubes
+function ceilingBase(c: GenCtx): Mat { if (c.k.grade >= 4) return c.era === 'modern' ? M.ceilingPlaster : M.tin; return c.era === 'modern' ? (c.k.wr.chance(0.6) ? M.acoustic : M.ceilingPlaster) : c.era === 'deco' ? M.ceilingPlaster : M.tin; }
 export function floorMatFor(c: GenCtx, kind: InteriorKind): Mat {
   const r = c.r;
   if (c.k.grade >= 4 && c.k.wr.chance(0.7)) return c.k.wr.pick([M.terrazzo, M.marble, M.carpetRed]);

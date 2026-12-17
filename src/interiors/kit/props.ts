@@ -254,7 +254,12 @@ function goodsColour(r: number, kind: string): Mat {
 export function displayCase(k: Kit, f: Frame, len: number, o: { h?: number; d?: number; goods?: 'jewelry' | 'deli' | 'pastry' | 'watches' | 'candy' | 'cigars'; base?: Mat } = {}) {
   const h = o.h ?? 1.0, d = o.d ?? 0.65, base = o.base ?? M.woodDark;
   pbox(k, f, 0, 0, 0, len, 0.55, d, base, { collide: 'cover' });
-  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, M.paper);
+  const jewel = (o.goods ?? 'jewelry') === 'jewelry' || o.goods === 'watches';
+  pbox(k, f, 0, 0.55, 0.02, len, 0.58, d - 0.02, jewel ? tint(M.fabricBrown, '#3a1018') : M.paper);   // jewelry/watches on dark velvet
+  if (jewel && len > 0.5) {   // slice sidewalk review ("the cases are empty grey slabs"): the painted goods atlas's jewelry row standing at the back of the case, under the glass
+    const [cx, cz] = toWorld(f, len / 2, d - 0.1);
+    k.artSlot('packaging', cx, 0.58 + 0.16, cz, len - 0.1, 0.3, -Math.sin(f.yaw), -Math.cos(f.yaw), undefined, undefined, 'int.case.goods_row10'); { const a = k.art[k.art.length - 1]; if (a) a.text = `${f.x.toFixed(1)}:${f.z.toFixed(1)}`; }
+  }
   // glass front (sloped look via a front pane + top pane), chrome edges
   pbox(k, f, 0, 0.58, 0, len, h, 0.012, M.glass, { glass: true, occlude: false });
   pbox(k, f, 0, h - 0.012, 0, len, h, d, M.glass, { glass: true, occlude: false });

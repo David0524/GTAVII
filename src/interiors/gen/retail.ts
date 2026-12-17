@@ -52,7 +52,12 @@ export function genPawn(c: GenCtx) {
   if (clearOfDoor(s, s.x0 + 0.5, s.x0 + 0.5 + Math.max(1, s.x1 - s.x0 - 2), s.z1 - 1.4)) P.displayCase(k, wallFrame(s, 'z1', 0.5, 1.4), Math.max(1, s.x1 - s.x0 - 2), { goods: 'watches' });   // a shallow pawnshop has no room for the back L
   const of = wallFrame(s, opp(side), 0.8, 0.4);
   P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4 });
-  for (let a = 0.6; a < D - 1; a += 0.55) { const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0); k.obox(wx, 2.65, wz, 0.18, 0.5, 0.05, of.yaw, r.pick([M.wood, M.woodLight, M.paintRed, M.black])); }
+  for (let a = 0.6; a < D - 1; a += 0.55) {   // guitars hung by the neck (slice sidewalk review: they were flat boards): lower and upper bouts, waist, sound hole, neck, headstock
+    const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0), gm = r.pick([M.wood, M.woodLight, M.paintRed, M.black]), cy = Math.min(2.4, c.H - 1.0);
+    k.obox(wx, cy, wz, 0.19, 0.19, 0.05, of.yaw, gm); k.obox(wx, cy + 0.27, wz, 0.14, 0.13, 0.05, of.yaw, gm); k.obox(wx, cy + 0.15, wz, 0.12, 0.06, 0.05, of.yaw, gm);
+    k.obox(wx, cy + 0.06, wz, 0.045, 0.045, 0.052, of.yaw, tint(M.black, '#0a0806'));
+    k.obox(wx, cy + 0.62, wz, 0.025, 0.24, 0.02, of.yaw, tint(M.woodDark, '#2a1a10')); k.obox(wx, cy + 0.9, wz, 0.04, 0.06, 0.018, of.yaw, tint(M.woodDark, '#2a1a10'));
+  }
   // window display: watches, a guitar, a typewriter
   for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + r.range(0.1, 0.45), 0.8, r.pick([M.chrome, M.wood, M.black, M.paintGrey]));
   k.box(s.x0, 2.3, s.z0 + 0.05, s.x1, 2.35, s.z0 + 0.1, M.steel, { occlude: false }); // security gate rail
