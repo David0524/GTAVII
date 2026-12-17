@@ -101,8 +101,14 @@ export const BOARDS: Record<string, Board> = {
   /** Board 6b: inside the 23rd St well, mid-flight at eye height, looking down the stair to the landing (treads,
    *  nosings, wear and gum, tile, the bulb falloff). Shoot with --only high/low at 15:00 and 23:00. */
   subway_flight: {
-    title: 'Board 6b: 23rd St BMT stair, mid-flight looking down: treads, tile, bulb falloff, nosings. LOW | HIGH | ULTRA',
-    building: 'flatiron', from: [39.75, 0.15, -43.6], to: [42.7, -2.66, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
+    title: 'Board 6b: 23rd St BMT stair from the top step, eye 1.6 m, looking down ~30 deg: treads, tile, tags, bulbs. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [38.3, 1.41, -43.6], to: [41.3, -0.32, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+    ref: 'references/img/documerica_548271.jpg', refCaption: 'PD reference: DOCUMERICA 548271, 116th St station walls, May 1973 (NARA). Not this stair: period tile, tag density, grime',
+  },
+  subway_up: {
+    title: 'Board 6c: 23rd St BMT stair from the landing, eye 1.6 m, looking up to the street: risers, rails, tags, daylight. LOW | HIGH | ULTRA',
+    building: 'flatiron', from: [42.2, -1.06, -43.6], to: [38.1, 0.6, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
     ref: 'references/img/documerica_548271.jpg', refCaption: 'PD reference: DOCUMERICA 548271, 116th St station walls, May 1973 (NARA). Not this stair: period tile, tag density, grime',
   },

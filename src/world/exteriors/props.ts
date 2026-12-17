@@ -335,26 +335,45 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   }
   alongZ = false;
   { const ye = [yB, yB + 0.3, yB + 0.62, yB + 0.64, yB + 1.2, yB + 1.22, 0]; for (let j = 0; j + 1 < ye.length; j++) k.poly('well', [[-hw, ye[j], z0], [hw, ye[j], z0], [hw, ye[j + 1], z0], [-hw, ye[j + 1], z0]], [0, 0, 1], [ye[j], ye[j], ye[j + 1], ye[j + 1]].map((y) => G(y, z0))); }
-  // 1974: tags in marker and spray, a torn poster in its frame, the enamel signs, a painted EXIT arrow (subwaygraf atlas,
-  // 4 × 2 cells; invented names). Side walls: u runs to the viewer's right (−z on the left wall, +z on the right)
-  if (lod < 2) {
-    const decal = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w0: number, hh0 = w0) => {
-      const sc = cell === 5 || cell === 6 ? 1 : 0.72, w = w0 * sc, hh = hh0 * sc; // tags and the poster smaller: they read oversized from the stair
-      const u0 = (cell % 4) / 4, v0 = 1 - (Math.floor(cell / 4) + 1) / 2;
-      if (sx === 0) { const y0 = yB + h, y1 = y0 + hh; k.uvMap = (x, y) => [u0 + ((x - (c - w / 2)) / w) * 0.25, v0 + ((y - y0) / hh) * 0.5]; k.grime = G(y0, z0) * 1.15;
-        k.poly('subwaygraf', [[c - w / 2, y0, z0 + 0.006], [c + w / 2, y0, z0 + 0.006], [c + w / 2, y1, z0 + 0.006], [c - w / 2, y1, z0 + 0.006]], [0, 0, 1]); return; }
-      const y0 = Math.min(ys(c) + h, -0.04 - hh), y1 = y0 + hh, xw = sx * (hw - 0.006), za = c + w / 2, zb3 = c - w / 2;
-      k.uvMap = (_x, y, d) => [u0 + (sx < 0 ? (za - d) / w : (d - zb3) / w) * 0.25, v0 + ((y - y0) / hh) * 0.5]; k.grime = G(y0, c) * 1.15;
-      k.poly('subwaygraf', sx < 0 ? [[xw, y0, za], [xw, y0, zb3], [xw, y1, zb3], [xw, y1, za]] : [[xw, y0, zb3], [xw, y0, za], [xw, y1, za], [xw, y1, zb3]], [-sx, 0, 0]);
-    };
+  // 1974 (DOCUMERICA 548271): subwaygraf atlas, 4 × 4 cells of 256: 0–3 single tags (hand-drawn strokes), 4 poster,
+  // 5 BMT sign, 6 NO SMOKING, 7 EXIT arrow; rows 2 and 3 are seamless 4:1 bands of dense small tags. Every decal is
+  // level (world up): side walls get u to the viewer's right (−z on the left wall, +z on the right)
+  {
     const um0 = k.uvMap; k.col = [1, 1, 1];
-    decal(0, -1, 1.25, 0.95, 0.7); decal(4, -1, -0.35, 0.95, 0.62); decal(1, -1, -1.85, 0.5, 0.6);
-    decal(2, 1, 0.75, 0.95, 0.65); decal(3, 1, -0.55, 1.15, 0.5); decal(7, 1, -1.75, 1.35, 0.45);
-    decal(5, 0, -0.35, 1.62, 0.5); decal(6, 0, 0.45, 0.95, 0.36);
-    // the 1973 density (DOCUMERICA 548271): smaller tags crowding the walls between the big ones, at reachable height
-    const more: [number, -1 | 0 | 1, number, number, number][] = [[2, -1, 1.85, 0.75, 0.42], [0, -1, 0.55, 1.05, 0.38], [3, -1, 0.15, 0.6, 0.32], [7, -1, -1.2, 1.1, 0.3], [0, -1, -1.3, 0.55, 0.35],
-      [1, 1, 1.6, 0.7, 0.45], [0, 1, 0.15, 0.6, 0.4], [2, 1, -0.15, 1.1, 0.34], [1, 1, -1.2, 0.7, 0.4], [3, 1, 1.15, 1.0, 0.3], [2, 0, -0.6, 0.5, 0.45], [0, 0, 0.55, 0.45, 0.4], [3, 0, 0.0, 1.05, 0.3]];
-    for (const [cell, sx, c, h, w] of more) decal(cell, sx, c, h, w);
+    const quad = (sx: -1 | 0 | 1, c0: number, c1: number, y0: number, y1: number, uv: (t: number, v: number) => [number, number], g: number) => {
+      k.grime = g;
+      if (sx === 0) { k.uvMap = (x, y) => uv((x - c0) / (c1 - c0), (y - y0) / (y1 - y0)); k.poly('subwaygraf', [[c0, y0, z0 + 0.006], [c1, y0, z0 + 0.006], [c1, y1, z0 + 0.006], [c0, y1, z0 + 0.006]], [0, 0, 1]); return; }
+      const xw = sx * (hw - 0.006); // c0 < c1 in z
+      k.uvMap = (_x, y, d) => uv(sx < 0 ? (c1 - d) / (c1 - c0) : (d - c0) / (c1 - c0), (y - y0) / (y1 - y0));
+      k.poly('subwaygraf', sx < 0 ? [[xw, y0, c1], [xw, y0, c0], [xw, y1, c0], [xw, y1, c1]] : [[xw, y0, c0], [xw, y0, c1], [xw, y1, c1], [xw, y1, c0]], [-sx, 0, 0]);
+    };
+    const cellUV = (cell: number) => (t: number, v: number): [number, number] => [(cell % 4) / 4 + t * 0.25, 1 - (Math.floor(cell / 4) + 1) / 4 + v * 0.25];
+    // the dense tag layer: level 0.55 m bands in 1.1 m columns stepping down with the stair (rows 2 and 3, 2.2 m period),
+    // on every tier: on Low this is the wall's whole tag-and-grime layer
+    const band = (row: 2 | 3, sx: -1 | 1, za: number, zb4: number, h: number, phase: number) => {
+      const zm = (za + zb4) / 2, y0 = Math.max(yB + 0.25, ys(zm) + h), y1 = Math.min(-0.05, y0 + 0.55);
+      if (y1 - y0 < 0.2) return;
+      const u0 = phase, u1 = phase + (zb4 - za) / 2.2; // stays inside 0..1: the atlas is clamped, not repeated
+      quad(sx, za, zb4, y0, y1, (t, v) => [u0 + (u1 - u0) * t, 1 - (row + 1) / 4 + v * 0.25 * ((y1 - y0) / 0.55)], G(y0, zm) * 1.1);
+    };
+    for (const sx of [-1, 1] as const) {
+      const step = 1.1;
+      for (let z = z0 + 0.05, i = 0; z < z1 - 0.3; z += step, i++) {
+        const za = z, zb4 = Math.min(z1 - 0.2, z + step);
+        band(sx < 0 ? 2 : 3, sx, za, zb4, 0.32, ((i + (sx < 0 ? 0 : 1)) % 2) * 0.5);
+        band(sx < 0 ? 3 : 2, sx, za, zb4, 0.9, ((i + (sx < 0 ? 1 : 0)) % 2) * 0.5);
+      }
+    }
+    quad(0, -hw + 0.05, hw - 0.05, yB + 0.3, yB + 0.3 + 0.42, (t, v) => [0.1 + t * 0.7, 1 - 3 / 4 + v * 0.25], G(yB + 0.5, z0) * 1.1);
+    if (lod < 2) {
+      // the few large pieces, the poster, the enamel signs, the EXIT arrow
+      const one = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number) => {
+        const y0 = sx === 0 ? yB + h : Math.min(ys(c) + h, -0.04 - w); quad(sx, c - w / 2, c + w / 2, y0, y0 + w, cellUV(cell), G(y0, sx === 0 ? z0 : c) * 1.15);
+      };
+      one(0, -1, 1.0, 1.0, 0.55); one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
+      one(2, 1, 0.6, 1.0, 0.5); one(3, 1, -0.7, 1.05, 0.42); one(7, 1, -1.8, 1.35, 0.4);
+      one(5, 0, -0.35, 1.62, 0.5); one(6, 0, 0.45, 0.95, 0.36);
+    }
     k.uvMap = um0; k.grime = 0.8;
   }
   // a dark base course along the foot of both side walls, following the stair line, and across the end wall
