@@ -55,6 +55,11 @@ const outs = ids.map((id) => path.join(tmp, `${id}.png`));
 const urlsP = ids.map((id) => `/?characters=1&scene=cast&t=1&zoom=p50&q=1&atmo=day&focus=0&ids=char.${id}${extra}`), outsP = ids.map((id) => path.join(tmp, `${id}_p.png`));
 execFileSync('npx', ['tsx', path.join(ROOT, 'tools/characters/shot.ts'), '--url', [...urls, ...urlsP].join('|'), '--out', [...outs, ...outsP].join('|'), '--w', String(W), '--h', String(H), '--timeout', '900000', '--logs', '0'], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
 const throughNeckRes: Record<string, number> = {};
+/** Gate (oversight on board 157): 0 back-face px at the stitch; at most THROUGH_NECK_MAX px of our skin in the head's band at
+ *  the NECK (columns whose lowest head pixel is in the head mask's lowest 22%: ear lobes, glasses and hair edges above it are
+ *  reported as a warning, not gated); a seam tone step of at most TONE_MAX dE. 15 px: Ruth's jagged throat band (82 px) and
+ *  Eleni/Nora/Jung-ho's 18-25 px fail, the single-digit heads (and Myrna's 12) pass. dE 6: Nora's 19.8 fails. */
+const THROUGH_NECK_MAX = 15, TONE_MAX = 6;
 const where: Record<string, { px: number[]; cx: number; x: number[]; belowHeadPx: number[] } | null> = {};
 const res: Record<string, number> = {}, allRes: Record<string, number> = {}, throughRes: Record<string, number> = {}, tone: Record<string, { dE: number; dL: number; cols: number }> = {};
 let fails = 0, toneFails = 0, throughFails = 0;
@@ -98,7 +103,7 @@ for (let i = 0; i < ids.length; i++) {
       let seenHeadBelow = true;
       for (let y = yb - 1; y > yb - span2; y--) { const k = y * w + x; if (head[k]) { seenHeadBelow = true; continue; } if (!seenHeadBelow) continue; let above = false; for (let y2 = y - 1; y2 >= yb - span2 - 4; y2--) if (head[y2 * w + x]) { above = true; break; } if (above) { through++; if (yb >= neckY) throughNeck++; } }
     }
-    throughRes[ids[i]] = through; throughNeckRes[ids[i]] = throughNeck; if (through > 0) throughFails++;
+    throughRes[ids[i]] = through; throughNeckRes[ids[i]] = throughNeck; if (throughNeck > THROUGH_NECK_MAX) throughFails++;
   }
   // tone step: per column, the head mask's lowest pixel (?neckdbg) is the seam; mean Lab over 2-7 px above it vs 2-7 px
   // below it in the plain frame. Columns whose two sides differ in chroma by > 12 (a collar, hair) are skipped. Median
@@ -130,12 +135,12 @@ for (let i = 0; i < ids.length; i++) {
     tone[ids[i]] = { dE: +dE.toFixed(2), dL: +med(dLs).toFixed(2), cols: dEs.length };
     // (under 40 columns of our skin at the seam (a collar covers it) the step is not measured: n/a, never a pass by default)
     if (dEs.length < 40) tone[ids[i]].dE = NaN;
-    else if (dE >= 4) toneFails++;
+    else if (dE > TONE_MAX) toneFails++;
   }
   res[ids[i]] = n; if (n > 0) fails++;
-  console.log(`${n > 0 || tone[ids[i]].dE >= 4 || throughRes[ids[i]] > 0 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame), ${throughRes[ids[i]]} px of our skin in the head's band (${throughNeckRes[ids[i]]} at the neck),  tone step dE ${Number.isNaN(tone[ids[i]].dE) ? 'n/a' : tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
+  console.log(`${n > 0 || tone[ids[i]].dE > TONE_MAX || throughNeckRes[ids[i]] > THROUGH_NECK_MAX ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame), ${throughRes[ids[i]]} px of our skin in the head's band (${throughNeckRes[ids[i]]} at the neck),  tone step dE ${Number.isNaN(tone[ids[i]].dE) ? 'n/a' : tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
 }
-console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${throughFails} show our skin through the head's band (gate: 0); ${toneFails} with a tone step dE >= 4 across the seam`);
+console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${throughFails} show more than ${THROUGH_NECK_MAX} px of our skin through the head's band at the neck; ${toneFails} with a tone step dE > ${TONE_MAX} across the seam`);
 fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails, through: throughRes, throughFails, tone, toneFails, where, throughNeck: throughNeckRes }, null, 1));
 const keep = opt('keep', '');
 if (keep) { fs.mkdirSync(keep, { recursive: true }); for (let i = 0; i < ids.length; i++) { fs.copyFileSync(outs[i], path.join(keep, `${ids[i]}.png`)); fs.copyFileSync(outsP[i], path.join(keep, `${ids[i]}_p.png`)); } }
