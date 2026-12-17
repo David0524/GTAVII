@@ -94,7 +94,8 @@
   };
   const bt = GP.bindTexture; GP.bindTexture = function (t, x) { texBound.set(t, x); return bt.call(this, t, x); };
   const addTex = (t, n) => { const x = texBound.get(t); if (x) { G.texBytes += n - (texSize.get(x) || 0); texSize.set(x, n); } };
-  const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); return ts2.call(this, t, lv, f, w, h); };
+  G.tex2d = {}; // 'WxH lvN fF' -> [count, approx MB]: which 2D textures hold the bytes
+  const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); { const k = `${w}x${h} lv${lv} f${f}${t === 0x8513 ? ' cube' : ''}`; const e = (G.tex2d[k] = G.tex2d[k] || [0, 0]); e[0]++; e[1] = +(e[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1) * (t === 0x8513 ? 6 : 1)) / 1048576).toFixed(1); } return ts2.call(this, t, lv, f, w, h); };
   const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); const x = texBound.get(t); if (x) { G.arrays.set(x, { w, h, d, lv, f, filled: 0 }); } return ts3.call(this, t, lv, f, w, h, d); };
   // texture arrays: allocated (texStorage3D) vs filled (layers written by texSubImage3D / compressedTexSubImage3D)
   G.arrays = new Map();
