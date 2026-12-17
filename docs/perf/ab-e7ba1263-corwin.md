@@ -35,3 +35,16 @@ Method: run.ts Low `--heap --walkup=door --carpref=sedan`, snapshot after forced
 a5b2c0c8 has no hero LRU (d575ea822). Next: the same pair on 6d3aa28f + e7 + da (+ the parked-promotion commits, flag off), against hd-6d3a-1/2.
 
 Corwin worst-frame attribution (hd-e7 CPU profiles, frames > 3× median; frame-to-profile alignment is approximate): of a 123–131 ms frame, render (PostFX.render ← renderObject) is 73–77 ms, and vehicles traffic.ts:304 `setInstances` → :315 `draw` → :351 is 32–42 ms. The ~200 ms frames fall mostly in native/GL time, with no src/ function over 40 ms.
+
+## Heap owner diff on 6d3aa28f (with the hero LRU): PASS
+B is 6d3aa28f + e7ba1263d + da0199826 + 15070a6b8 + 94a270cbf (parked promotion, flag off; local f189d6e3), runs hd-pp-1/2. A is 6d3aa28f (hd-6d3a-1/2). Method as above.
+
+| MB | B #1 | B #2 | A #1 | A #2 | Δ mean |
+|---|---|---|---|---|---|
+| heroCache | 20.3 | 20.6 | 45.2 | 21.5 | −12.9 |
+| cache$3 | 22.8 | 29.5 | 21.2 | 17.1 | +7.0 |
+| idle / holds / READY / Vehicle | 4.9 | 7.7 | 11.2 | 9.9 | −4.3 |
+| **vehicles total** | **48.0** | **57.8** | **77.6** | **48.5** | **−10.2** |
+| CDP precise total | 316.9 | 318.5 | 351.6 | 256.9 | +13.5 (A spread 95 MB) |
+
+With d575ea822's LRU in the base, e7ba1263d + da0199826 cost nothing in vehicles classes (−10 MB, within noise). cache$3 is +7 MB.
