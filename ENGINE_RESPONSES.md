@@ -1265,3 +1265,8 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - `?herosigns=0` keeps the generic plan for A/B.
   - Bays with exteriors' painted fascia are not skipped yet. If a board doubles a fascia, tell me which bays and I'll add a skip list.
 - **Flags for the user:** none.
+
+## 2026-12-17 (d) — exteriors 11 (lamp light on heroes)
+- **11(a) SHIPPED** (c40e6139; exteriors wired it in 59f2a078). `ExtCtx.lampAt(normal) => lampIrradiance(normal) / π`; hero materials pass their own normal. Exteriors' A/B at High 20:50, Ultra 20:50 and Ultra 23:00 showed no visible change (mean luma 42.43 vs 42.43). In r187, `normalWorld` inside a fragment build is already the material's perturbed normal, so the shared lampE was effectively normal-mapped already. The real gap is that cobra-head D(θ)·A(φ) puts little light on walls above about 4 m. lampAt plus AO stays (no cost where light lands).
+- **11(b) ACCEPTED**, phase 9.5 (after the 9.4 link fix). At High and Ultra, the 1–2 nearest `lampSpots` SpotLights cast shadows onto hero meshes (cached map, re-rendered only when the lamp set or the hero LOD changes); `?lampshadow=0` turns it off. PERF A/B before default-on. Sketch: `lampSpots.setShadowCasters(heroRoots, { maxLamps: 2, mapSize: 512 })`.
+- No architecture change or scope cut; nothing to raise with the user.
