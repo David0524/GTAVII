@@ -104,7 +104,11 @@
   const bt = GP.bindTexture; GP.bindTexture = function (t, x) { texBound.set(t, x); return bt.call(this, t, x); };
   const addTex = (t, n) => { const x = texBound.get(t); if (x) { G.texBytes += n - (texSize.get(x) || 0); texSize.set(x, n); } };
   G.tex2d = {}; // 'WxH lvN fF' -> [count, approx MB]: which 2D textures hold the bytes
-  const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); { const k = `${w}x${h} lv${lv} f${f}${t === 0x8513 ? ' cube' : ''}`; const e = (G.tex2d[k] = G.tex2d[k] || [0, 0]); e[0]++; e[1] = +(e[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1) * (t === 0x8513 ? 6 : 1)) / 1048576).toFixed(1);
+  // compressed allocations: who calls (the JS stack at texStorage2D, top src frames), for textures three's hook never names
+  G.compressedBy = {};
+  const callSite = () => { const st = (new Error().stack || '').split('\n').slice(2).map((l) => l.trim()).filter((l) => !/probe\.js|three\.(webgpu|core|tsl)/.test(l)).slice(0, 4).map((l) => l.replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/(assets\/)?/, '(').replace(/\?[^:)]*/, '')).join(' <- '); return st || '(three only)'; };
+  const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); { if (f >= 0x8c00 && f !== 35907 && f !== 32856) { const cs = `${w}x${h} f${f} :: ${callSite()}`; G.compressedBy[cs] = (G.compressedBy[cs] || 0) + 1; }
+    const k = `${w}x${h} lv${lv} f${f}${t === 0x8513 ? ' cube' : ''}`; const e = (G.tex2d[k] = G.tex2d[k] || [0, 0]); e[0]++; e[1] = +(e[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1) * (t === 0x8513 ? 6 : 1)) / 1048576).toFixed(1);
     // owner: the object/material drawing when the texture is first allocated (three uploads on first use, inside renderObject)
     try { const c = P.cur, m = c && c.material, o = c ? `${path(c.object).split('/').slice(0, 3).join('/')} [${m ? (m.name || m.type) : '?'}]` : '(outside renderObject)'; const q = (G.texOwner = G.texOwner || {}); const r = (q[o] = q[o] || [0, 0]); r[0]++; r[1] = +(r[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1)) / 1048576).toFixed(1); } catch { /* */ } } return ts2.call(this, t, lv, f, w, h); };
   const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); const x = texBound.get(t); if (x) { G.arrays.set(x, { w, h, d, lv, f, filled: 0 }); } return ts3.call(this, t, lv, f, w, h, d); };
