@@ -26,7 +26,8 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const QUALITY = arg('quality', 'low'), DIST = arg('dist', 'dist-perf'), SEED = arg('seed', '1974'), QS = arg('qs', '');
 const WINDOW = +arg('window', '8') * 1000, SHOTS = process.argv.includes('--shots');
-const VIEWS = arg('views', 'idle,day,dusk,night,crowd,drive,diner,bench').split(',');
+const CUT = arg('cut', ''); // --cut=<cutscene id>: boot straight into that cutscene (?play=) and measure it as the 'cutscene' view
+const VIEWS = CUT ? ['cutscene'] : arg('views', 'idle,day,dusk,night,crowd,drive,diner,bench').split(',');
 const sha = arg('sha', '') || (() => { try { return execSync('git rev-parse --short=8 HEAD', { cwd: ROOT }).toString().trim(); } catch { return 'unknown'; } })();
 const OUT = path.resolve(ROOT, arg('out', `perf-out/x15-${sha}-${QUALITY}`));
 fs.mkdirSync(OUT, { recursive: true });
@@ -158,8 +159,15 @@ const setClock = async (hh: number) => {
 try {
   const ultra = QUALITY === 'ultra' ? '&ultrapost=1' : '';
   const tNav = Date.now();
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:58&autoq=0&adaptive=0&hud=0&title=0${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}&time=12:58&autoq=0&adaptive=0&hud=0${CUT ? `&play=${CUT}` : '&title=0'}${ultra}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
+  if (CUT) {
+    await page.waitForFunction(() => (window as any).__T74?.screen === 'cutscene', undefined, { timeout: 300_000 });
+    prog(`cutscene ${CUT} playing`); await wait(8000); // past the first-sight compiles of its opening shots
+    await measure('cutscene', 0);
+    notes.cut = `${CUT}; screen after ${await ev(() => (window as any).__T74.screen)}`;
+    throw new Error('cutscene view done');
+  }
   await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]));
   const ttfp = Date.now() - tNav;
   counting = false;
