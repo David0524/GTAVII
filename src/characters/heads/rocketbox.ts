@@ -641,6 +641,27 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
       const l = Math.hypot(nrmOut[v * 3], nrmOut[v * 3 + 1], nrmOut[v * 3 + 2]) || 1; nrmOut[v * 3] /= l; nrmOut[v * 3 + 1] /= l; nrmOut[v * 3 + 2] /= l;
     }
   }
+  // packed heads: the neck between the jaw and the stitched band, its normals smoothed with their neighbours (4 passes).
+  // On a short neck the band's pull folds ICT's neck under the jaw, and neighbouring vertices kept very different normals:
+  // a zigzag of light and dark triangles under the chin, flat grey or not (Gordon, the tone step on board 150). The band's
+  // own vertices (on our neck's normals) stay pinned. ?nobandsmooth
+  if ((h.meta as { packed?: boolean }).packed && o.neck && !(typeof location !== 'undefined' && location.search.includes('nobandsmooth'))) {
+    const sk = h.idx.subarray(0, h.meta.skinIdx), wv = new Float32Array(n);
+    let any = false;
+    for (let v = 0; v < n; v++) { if (h.kind[v]) continue; const y = MP[v * 3 + 1], rb = RB[v]; wv[v] = sm(rb + 0.055, rb + 0.035, y) * (bandW[v] > 0 ? 0.6 : 1); if (wv[v] > 0) any = true; } // (the band too, lighter: its normals came from two sources, our neck's vertex normals or the cut's radial level, alternating vertex to vertex into a zigzag under Gordon's jaw)
+    if (any) {
+      // welded by position: UV seams split vertices, and copies smoothed apart left a straight line down the band
+      const canon = new Int32Array(n), seen = new Map<string, number>();
+      for (let v = 0; v < n; v++) { const key = `${Math.round(MP[v * 3] * 1e4)},${Math.round(MP[v * 3 + 1] * 1e4)},${Math.round(MP[v * 3 + 2] * 1e4)}`; const c0 = seen.get(key); if (c0 === undefined) { seen.set(key, v); canon[v] = v; } else canon[v] = c0; }
+      const acc = new Float32Array(n * 3);
+      for (let it = 0; it < 4; it++) {
+        acc.fill(0);
+        for (let i = 0; i < sk.length; i += 3) for (let e = 0; e < 3; e++) { const a2 = canon[sk[i + e]], b2 = canon[sk[i + (e + 1) % 3]]; if (!(wv[a2] > 0) && !(wv[b2] > 0)) continue; for (let c = 0; c < 3; c++) { acc[a2 * 3 + c] += nrmOut[b2 * 3 + c]; acc[b2 * 3 + c] += nrmOut[a2 * 3 + c]; } }
+        for (let v = 0; v < n; v++) { if (canon[v] !== v) continue; const k = wv[v] * 0.8; if (!(k > 0)) continue; const al = Math.hypot(acc[v * 3], acc[v * 3 + 1], acc[v * 3 + 2]); if (!(al > 0)) continue; let x = nrmOut[v * 3] + (acc[v * 3] / al - nrmOut[v * 3]) * k, y = nrmOut[v * 3 + 1] + (acc[v * 3 + 1] / al - nrmOut[v * 3 + 1]) * k, z = nrmOut[v * 3 + 2] + (acc[v * 3 + 2] / al - nrmOut[v * 3 + 2]) * k; const l = Math.hypot(x, y, z) || 1; nrmOut[v * 3] = x / l; nrmOut[v * 3 + 1] = y / l; nrmOut[v * 3 + 2] = z / l; }
+        for (let v = 0; v < n; v++) { const c0 = canon[v]; if (c0 !== v && wv[c0] > 0) { nrmOut[v * 3] = nrmOut[c0 * 3]; nrmOut[v * 3 + 1] = nrmOut[c0 * 3 + 1]; nrmOut[v * 3 + 2] = nrmOut[c0 * 3 + 2]; } }
+      }
+    }
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));

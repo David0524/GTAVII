@@ -484,6 +484,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else { const w = n * gap; camera.fov = 26; camera.position.set(0, 1.2, Math.max(5.5, w * 1.12 + 1.5)); camera.lookAt(0, 0.92, 0); camera.updateProjectionMatrix(); }
   // cam=x,y,z,tx,ty,tz[,fov]: explicit framing (boards)
   if (qp.get('cam')) { const c = qp.get('cam')!.split(',').map(Number); camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); if (c[6]) camera.fov = c[6]; camera.updateProjectionMatrix(); }
+  // ?meshes: list the focus character's meshes (name, material type); ?hidemesh=a,b: hide meshes whose name contains one
+  if (qp.has('meshes') || qp.get('hidemesh')) { const hide = (qp.get('hidemesh') ?? '').split(',').filter(Boolean); const c = chars[num('focus', 0)]; c?.object.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; if (qp.has('meshes')) console.log('CHAR mesh', m.name, (m.material as THREE.Material).type, (m.geometry.index?.count ?? 0) / 3); if (hide.some((h) => m.name.includes(h))) m.visible = false; }); }
   // hair height: the top of the hair draw (bind-pose bounds, idle pose is close) above the head joint (m): the coily crop's measure
   const hairSub = new Map<Character, number>();
   const hairTop = (c: Character) => { try {
