@@ -26,6 +26,9 @@ import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
 type CardExtra = { label?: string; sub?: string } | undefined;
+/** The warm-up hold lets go once the shader backlog is down to this many programs (the picture came in at ~28 on High). */
+const WARM_LINKS_OK = 10;
+
 export interface PlayOptions { onEnd?: (skipped: boolean) => void; startAt?: number; paused?: boolean }
 /** How the player asks the UI for a choice (the UI's Choices overlay: untimed, ≤ 4, large buttons). */
 export type AskChoice = (choices: { id: string; text: string }[], resolve: (id: string) => void) => void;
@@ -210,9 +213,11 @@ export class CinematicPlayer {
       // the cast's materials are only submitted for compiling once the renderer first meets them, so 'nothing pending' at
       // the very start means nothing yet: hold at least 1.2 s, then need ready for 0.5 s straight, by the wall clock (frame
       // counts ran out in two real frames: update can run more than once a frame; the trace then drew nothing for 9 s)
-      const now = performance.now();
-      if (this.host.sceneReady?.()) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
+      // ready = the world drawn (sceneReady) or the shader backlog down to a few programs, whichever first (oversight)
+      const now = performance.now(), pending = this.host.pendingLinks?.() ?? Infinity;
+      if (this.host.sceneReady?.() || pending <= WARM_LINKS_OK) { if (!this.readySince) this.readySince = now; } else this.readySince = 0;
       if (now < this.warmUntil && (now - this.warmT0 < 1200 || !this.readySince || now - this.readySince < 500)) { this.apply(0); return; } // the camera on shot one, so it streams
+      if (now >= this.warmUntil) console.warn(`cutscene ${this.scene?.id ?? ''}: warm-up hold hit its 20 s cap with ${Number.isFinite(pending) ? pending : '?'} shader programs still pending`);
       this.warmUntil = 0; this.warmFadeT = performance.now();
     }
     const t0 = this.t;
