@@ -37,3 +37,14 @@ Frame ms (min/median/max), SwiftShader 1280×720, 22:40:
 - **New lever 2' goes first:** profile the uber material's fragment branches (noise/fbm, light loop, High extras) and gate them by tier and distance. Kill switch: ?intLite=0.
 - **Corrections:** cell meshes already frustum-cull, and lever 2 must be measured in-game.
 - **PERF caveat:** SwiftShader exaggerates fragment cost relative to a GPU. The pixel-scaling and Low-vs-High ratios hold as relative evidence, but the per-branch savings need a hardware check before being counted toward the budget.
+
+## Update 18:46: lever 2' branch 1 (b4e1e3bd, ?intLite=0)
+- The grime / ceiling stains / fallen plaster / floor scuff noise now only runs where it can show.
+- A/B on High, SwiftShader, interleaved pairs, median frame ms, off → on:
+  - diner 517, 533 → 467, 500;
+  - Corwin 717, 717 → 683, 667;
+  - Penn 367, 383 → 367, 350.
+- CIEDE2000 0/0/0 at all three views (pixel-identical).
+- About 5–10% of the proxy frame. Pending a hardware ?bench before it counts.
+- Next: the surface-texture block, the pattern chain and fade ladder, the haze exp and the shoulder.
+- PERF re-measures on the first engine head that carries it.
