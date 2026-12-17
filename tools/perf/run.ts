@@ -170,12 +170,16 @@ try {
       T.scene.traverse((o: any) => { const m = /(char\.[a-z0-9_]+)/.exec(o.name ?? ''); if (!m || out[m[1]]?.startsWith('shown')) return;
         let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
         const w = o.getWorldPosition(new T.THREE.Vector3()); out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m (${String(o.name).slice(0, 40)})`; });
-      let party: unknown = null; try { party = (T.party?.members ?? T.party?.list ?? []).map?.((m: any) => m.id ?? m.charId ?? m.name); } catch { /* */ }
-      let mission: unknown = null; try { const g = T.gameplay?.g; mission = g?.missions?.active?.map?.((m: any) => `${m.id}:${m.objective ?? m.step ?? ''}`) ?? g?.mission?.id ?? null; } catch { /* */ }
+      // gameplay's getters (12-17): T.party.activeId is the lead; T.missions.active = { def, idx, leg, busy }
+      let party: unknown = null; try { party = T.party?.activeId ?? null; } catch { /* */ }
+      let mission: unknown = null; try { const a = T.missions?.active; mission = a ? `${a.def.id}/${a.def.objectives[a.idx]?.id} leg ${a.leg ?? '-'}${a.busy ? ' busy' : ''}` : null; } catch { /* */ }
       return { cast: out, party, mission };
     }));
     notes.cast = await castAt();
-    await wait(8000); notes.cast8s = await castAt(); // Mayhew 'approaches from the Fifth Ave side' (mission start): again 8 s later
+    // Mayhew is M1's companion: spawned by the cast build worker after the mission's begin (no timeout on that promise);
+    // gameplay: no character:char.carl_mayhew:* root 30 s after begin means missing, not renamed
+    await wait(8000); notes.cast8s = await castAt();
+    await wait(22000); notes.cast30s = await castAt();
   }
   // gameplay up? (title skip paths may not have it)
   const pos = await ev(() => { const p = (window as any).__T74.player.pos; return [p.x, p.y, p.z]; });
