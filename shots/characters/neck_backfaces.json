@@ -4,53 +4,214 @@
  "extra": "",
  "view": "p50 q=1",
  "heads": {
+  "carl_mayhew": 5,
+  "howard_lisle": 5,
+  "ruth_calloway": 0,
+  "augie_lomax": 2,
   "eleni_varelas": 0,
-  "lou_ferraro": 3,
-  "gordon_whitlock": 3,
   "jung_ho_baek": 0,
   "walter_hollis": 0,
-  "ezekiel_barber": 0
+  "bernard_ostrow": 0,
+  "gus_wilkie": 11,
+  "pat_kearney": 3,
+  "jimmy_brannock": 12,
+  "sam_feld": 22,
+  "lonnie_gage": 1,
+  "rita_haines": 2,
+  "claudette_bijou": 23,
+  "nora_finch": 0,
+  "ricky_vail": 26,
+  "gordon_whitlock": 3,
+  "harold_cho": 0,
+  "pier17_detective": 0,
+  "lou_ferraro": 3,
+  "myrna_pelletier": 0,
+  "marty_fence": 0,
+  "janos_tibor": 38,
+  "augustus_kitt": 3,
+  "ezekiel_barber": 0,
+  "otto_krause": 19,
+  "ignatz_hallisey": 0,
+  "walter_feeney": 0
  },
  "inFrame": {
+  "carl_mayhew": 347,
+  "howard_lisle": 5,
+  "ruth_calloway": 0,
+  "augie_lomax": 317,
   "eleni_varelas": 0,
-  "lou_ferraro": 5,
-  "gordon_whitlock": 42,
   "jung_ho_baek": 0,
   "walter_hollis": 111,
-  "ezekiel_barber": 0
+  "bernard_ostrow": 385,
+  "gus_wilkie": 11,
+  "pat_kearney": 3,
+  "jimmy_brannock": 323,
+  "sam_feld": 35,
+  "lonnie_gage": 1,
+  "rita_haines": 2,
+  "claudette_bijou": 25,
+  "nora_finch": 0,
+  "ricky_vail": 29,
+  "gordon_whitlock": 42,
+  "harold_cho": 0,
+  "pier17_detective": 0,
+  "lou_ferraro": 5,
+  "myrna_pelletier": 0,
+  "marty_fence": 0,
+  "janos_tibor": 433,
+  "augustus_kitt": 3,
+  "ezekiel_barber": 0,
+  "otto_krause": 35,
+  "ignatz_hallisey": 31,
+  "walter_feeney": 0
  },
- "fails": 2,
+ "fails": 16,
  "tone": {
+  "carl_mayhew": {
+   "dE": 0.4,
+   "dL": 0.38,
+   "cols": 184
+  },
+  "howard_lisle": {
+   "dE": 0.9,
+   "dL": -0.78,
+   "cols": 163
+  },
+  "ruth_calloway": {
+   "dE": 1.26,
+   "dL": 0.47,
+   "cols": 70
+  },
+  "augie_lomax": {
+   "dE": 0.99,
+   "dL": 0.63,
+   "cols": 153
+  },
   "eleni_varelas": {
-   "dE": 15.09,
+   "dE": null,
    "dL": 14.94,
    "cols": 19
   },
-  "lou_ferraro": {
-   "dE": 1.83,
-   "dL": -0.63,
-   "cols": 27
+  "jung_ho_baek": {
+   "dE": null,
+   "dL": 6.92,
+   "cols": 25
+  },
+  "walter_hollis": {
+   "dE": null,
+   "dL": 4.14,
+   "cols": 19
+  },
+  "bernard_ostrow": {
+   "dE": 0.55,
+   "dL": -0.54,
+   "cols": 162
+  },
+  "gus_wilkie": {
+   "dE": 0.57,
+   "dL": -0.2,
+   "cols": 144
+  },
+  "pat_kearney": {
+   "dE": 1.94,
+   "dL": 1.2,
+   "cols": 55
+  },
+  "jimmy_brannock": {
+   "dE": 1.22,
+   "dL": -0.58,
+   "cols": 129
+  },
+  "sam_feld": {
+   "dE": 1.11,
+   "dL": 0.7,
+   "cols": 55
+  },
+  "lonnie_gage": {
+   "dE": 3,
+   "dL": 2.9,
+   "cols": 75
+  },
+  "rita_haines": {
+   "dE": 1.72,
+   "dL": 1.28,
+   "cols": 84
+  },
+  "claudette_bijou": {
+   "dE": 1.31,
+   "dL": 0.2,
+   "cols": 124
+  },
+  "nora_finch": {
+   "dE": 1.73,
+   "dL": -1.55,
+   "cols": 92
+  },
+  "ricky_vail": {
+   "dE": 0.33,
+   "dL": -0.21,
+   "cols": 178
   },
   "gordon_whitlock": {
    "dE": 6.7,
    "dL": 5.73,
    "cols": 89
   },
-  "jung_ho_baek": {
-   "dE": 7.01,
-   "dL": 6.92,
-   "cols": 25
+  "harold_cho": {
+   "dE": 1.41,
+   "dL": 0.58,
+   "cols": 44
   },
-  "walter_hollis": {
-   "dE": 10.94,
-   "dL": 4.14,
-   "cols": 19
+  "pier17_detective": {
+   "dE": null,
+   "dL": -0.5,
+   "cols": 32
+  },
+  "lou_ferraro": {
+   "dE": null,
+   "dL": -0.63,
+   "cols": 27
+  },
+  "myrna_pelletier": {
+   "dE": 6.87,
+   "dL": 6.57,
+   "cols": 41
+  },
+  "marty_fence": {
+   "dE": 2.15,
+   "dL": 0.9,
+   "cols": 40
+  },
+  "janos_tibor": {
+   "dE": 4.09,
+   "dL": 2.47,
+   "cols": 147
+  },
+  "augustus_kitt": {
+   "dE": null,
+   "dL": -3.78,
+   "cols": 37
   },
   "ezekiel_barber": {
-   "dE": 50.46,
+   "dE": null,
    "dL": 49.45,
    "cols": 9
+  },
+  "otto_krause": {
+   "dE": 0.9,
+   "dL": 0.58,
+   "cols": 164
+  },
+  "ignatz_hallisey": {
+   "dE": 1.5,
+   "dL": 1.43,
+   "cols": 73
+  },
+  "walter_feeney": {
+   "dE": 3.36,
+   "dL": 3.03,
+   "cols": 74
   }
  },
- "toneFails": 5
+ "toneFails": 3
 }
