@@ -137,6 +137,26 @@ export function genCorwin(c: GenCtx) {
     if (q === 0) { k.box(x0 + 0.01, 1.5, z - 0.4, x0 + 0.04, 2.2, z + 0.4, tint(M.wood, '#8a6a3a'), { occlude: false }); k.box(x0 + 0.04, 1.56, z - 0.34, x0 + 0.045, 2.14, z + 0.34, tint(M.fabricOlive, '#7a8a6a'), { occlude: false }); k.artSlot('photo', x0 + 0.046, 1.85, z, 0.68, 0.58, 1, 0, undefined, undefined, 'int.corwin_lobby_picture'); }
     else k.box(x0 + 0.01, 1.55, z - 0.3, x0 + 0.015, 2.1, z + 0.3, tint(NICOTINE, '#d8c8a0'), { occlude: false }); // paler patch where a picture hung
   }
+  // photoreal pass step 3 (ref NARA 552647: the old man at the scarred table under the notices): a square oak table against
+  // the left wall past the sofas, two spindle-back chairs, an ashtray, a folded paper and a coffee cup; a resident's seat
+  if (zl - 1.2 > WALL_T + 8.2) {
+    const tx = x0 + 0.62, tz = Math.min(zl - 2.2, WALL_T + 8.8), OAK = tint(M.wood, '#6a4a2c'), SCAR = tint(M.wood, '#8a6a46'), CH = tint(M.wood, '#4e3420');
+    k.box(tx - 0.4, 0.72, tz - 0.4, tx + 0.4, 0.76, tz + 0.4, OAK, { collide: 'cover' });
+    for (const [a, b] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) k.box(tx + a - 0.025, 0, tz + b - 0.025, tx + a + 0.025, 0.72, tz + b + 0.025, OAK, { occlude: false });
+    for (let i = 0; i < 5; i++) k.box(tx - 0.3 + i * 0.13, 0.7605, tz - 0.28 + ((i * 0.618) % 1) * 0.5, tx - 0.22 + i * 0.13, 0.7608, tz - 0.27 + ((i * 0.618) % 1) * 0.5, SCAR, { occlude: false });   // scratches in the varnish
+    k.cyl(tx + 0.12, 0.76, tz - 0.15, 0.06, 0.02, tint(M.glass, '#7a6a4a'), 10);   // glass ashtray
+    k.box(tx - 0.25, 0.76, tz - 0.05, tx + 0.05, 0.768, tz + 0.18, tint(M.newsprint, '#d4ccb6'), { occlude: false });   // the folded evening paper
+    k.cyl(tx + 0.18, 0.76, tz + 0.2, 0.04, 0.09, tint(M.enamelWhite, '#e8e0d0'), 10);   // coffee cup
+    const chair = (cx2: number, cz2: number, fx: number, fz: number) => {
+      k.box(cx2 - 0.21, 0.43, cz2 - 0.21, cx2 + 0.21, 0.46, cz2 + 0.21, CH, { collide: 'cover' });
+      for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.box(cx2 + a - 0.018, 0, cz2 + b - 0.018, cx2 + a + 0.018, 0.43, cz2 + b + 0.018, CH, { occlude: false });
+      const bx = cx2 - fx * 0.2, bz = cz2 - fz * 0.2, px = Math.abs(fz), pz = Math.abs(fx);   // the back, opposite the facing
+      for (const s2 of [-0.18, -0.06, 0.06, 0.18]) k.box(bx + px * s2 - 0.012, 0.46, bz + pz * s2 - 0.012, bx + px * s2 + 0.012, 0.9, bz + pz * s2 + 0.012, CH, { occlude: false });
+      k.box(bx - px * 0.21 - 0.02, 0.88, bz - pz * 0.21 - 0.02, bx + px * 0.21 + 0.02, 0.94, bz + pz * 0.21 + 0.02, CH, { occlude: false });
+    };
+    chair(tx + 0.62, tz, -1, 0); chair(tx, tz - 0.68, 0, 1);
+    k.slot('resident_lobby', tx + 0.62, 0, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46, tag: 'reading', prio: 2 });
+  }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
   for (let q = 0; q < 2; q++) { const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break; for (const dz of [-0.45, 0.45]) k.slot('resident_lobby', x0 + 0.55, 0, z + dz, Math.PI / 2, { seat: 0.45, pose: 'sit', tag: q ? 'reading' : 'smoking' }); }
   k.slot('resident_lobby', x0 + 1.3, 0, WALL_T + 0.75, Math.PI * 0.8, { pose: 'sit', seat: 0.45 }); k.slot('resident_lobby', x0 + 2.5, 0, WALL_T + 0.8, -Math.PI * 0.8, { pose: 'sit', seat: 0.45 });
