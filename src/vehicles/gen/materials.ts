@@ -563,7 +563,11 @@ export function setCavityDebug(on: boolean) { (cavDebug as unknown as { value: n
  * and frame A/B (New Game freeze: Medium car materials linked at 10-13 s each on SwiftShader against ~1 s on Low).
  * Off by default; whether Medium keeps physical is oversight's call on the A/B board.
  */
-const MEDIUM_STANDARD = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehphys') === '0'; } catch { return false; } })();
+const VEHPHYS = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('vehphys'); } catch { return null; } })();
+const MEDIUM_STANDARD = VEHPHYS === '0';
+/** `?vehphys=std`: Medium keeps every physical-tier feature (wear, grime, edges, cabin) but paints with MeshStandard
+ * (no clearcoat lobe): isolates what the clearcoat itself costs to link, against what the features cost. */
+const MEDIUM_STD_CLASS = VEHPHYS === 'std';
 function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint' | 'paint2' | number; metallic: boolean; vinyl: number; dirt: number; seat?: number; interior?: number; seeThroughGlass?: boolean; wear?: WearOptions; cabin?: CabinWear }): BuiltSet {
   if (q === 'low') crossfade = false; // phones: no always-on discard
   // light trims (cream, white vinyl) clip in sun: cap the albedo near 0.75 so the grain and seams hold
@@ -595,7 +599,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const cavMin = v3u(), cavSize = cu(new THREE.Vector3(1, 1, 1)), cavOn = cu(0), cavOff = cu(0.075);
 
   const makePaint = (hex: number, metallic: boolean) => {
-    const p = physical
+    const p = physical && !(q === 'medium' && MEDIUM_STD_CLASS)
       ? new THREE.MeshPhysicalNodeMaterial({ metalness: metallic ? 0.55 : 0.0, roughness: metallic ? 0.34 : 0.42, clearcoat: metallic ? 0.9 : 0.75, clearcoatRoughness: 0.12 })
       : new THREE.MeshStandardNodeMaterial({ metalness: metallic ? 0.45 : 0.0, roughness: 0.3 }); // Low: no clearcoat layer, so a glossier base carries the reflection
     const base = cu(new THREE.Color(hex));
