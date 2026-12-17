@@ -363,6 +363,8 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
         band(sx < 0 ? 2 : 3, sx, za, zb4, 0.32, ((i + (sx < 0 ? 0 : 1)) % 2) * 0.5);
         band(sx < 0 ? 3 : 2, sx, za, zb4, 0.9, ((i + (sx < 0 ? 1 : 0)) % 2) * 0.5);
         band(sx < 0 ? 2 : 3, sx, za, zb4, 1.5, ((i + 1) % 2) * 0.5); // above the green course: small tags up to ~2 m (reference density)
+        // DOCUMERICA 548271 runs to ~2.6-3 m: a fourth, sparser band (every other column) for the reach-up pieces
+        if (i % 2 === (sx < 0 ? 0 : 1)) band(sx < 0 ? 3 : 2, sx, za, zb4, 2.1, 0.25);
       }
     }
     quad(0, -hw + 0.05, hw - 0.05, yB + 0.3, yB + 0.3 + 0.42, (t, v) => [0.1 + t * 0.7, 1 - 3 / 4 + v * 0.25], G(yB + 0.5, z0) * 1.1);
