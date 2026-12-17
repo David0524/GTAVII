@@ -270,6 +270,8 @@ const COLLAR_GAP = (typeof location !== 'undefined' && location.search.includes(
 const NRM_DBG = typeof location !== 'undefined' && location.search.includes('nrmdbg') ? { v: 0, f: 0, r: 0, n: 0 } : null;
 /** ?nrmprofile: our neck's normal from the profile where the ray finds no triangle (off: it lit a bright crescent at the front V cut) */
 const NRM_PROFILE = typeof location !== 'undefined' && location.search.includes('nrmprofile');
+const CUT_FACE_NRM = typeof location !== 'undefined' && location.search.includes('cutfacenrm');
+const NRM_UP_W = typeof location !== 'undefined' && location.search.includes('nrmupw=') ? +new URLSearchParams(location.search).get('nrmupw')! / 1000 : 0.065;
 const NRM_UP = typeof location !== 'undefined' && location.search.includes('nrmup=') ? +new URLSearchParams(location.search).get('nrmup')! : 0;
 const COLLAR_TUCK = (typeof location !== 'undefined' && location.search.includes('collartuck=') ? +new URLSearchParams(location.search).get('collartuck')! : 1.6) / 1000;
 export function headFaceExtents(h: { meta: Pick<HeadAsset['meta'], 'face'> & Partial<Pick<HeadAsset['meta'], 'landmarks'>> }, fit: ReturnType<typeof fitHead>) {
@@ -410,6 +412,10 @@ export function builtNeckSampler(g: { position: Float32Array; index: Uint32Array
       const nl = Math.hypot(nx, ny, nz);
       if (nl > 1e-6 && (nx * bn[0] + ny * bn[1] + nz * bn[2]) / nl > 0.2) bn = [nx / nl, ny / nl, nz / nl];
     }
+    // a hit on our neck under the head (the cut, positions only: no vertex normals): radial and level, as our neck's top
+    // is shaded (assemble's neck normals). Its face normals were the hidden jaw's and skull base's facets: easing the head's
+    // neck toward them (?nrmup) blotched faces. ?cutfacenrm: the face normal
+    if (best > 0 && bn && TV[bt] < 0 && !CUT_FACE_NRM) bn = [dx, 0, dz];
     return best > 0 ? { r: best, cx: s.cx, cz: s.cz, n: bn, sk } : s;
   };
 }
@@ -544,7 +550,7 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
       // step at the dissolve (Odessa at 85 mm, flat grey skin and no head shadow: still there; oversight 'neck patch')
       if (packed && BAND_NRM && w <= 0 && NRM_UP > 0) {
         if (NRM_DBG) NRM_DBG.v++;
-        const f = sm(rb + 0.065, rb + 0.01, p[1]) * NRM_UP;
+        const f = sm(rb + NRM_UP_W, rb + Math.min(0.01, NRM_UP_W * 0.3), p[1]) * NRM_UP;
         if (f > 0) { const s1 = neckNrm(o.neck, p[0], p[1], p[2]); /* our real neck (and jaw) under the head at this height: assemble's neckCut */ if (NRM_DBG) { NRM_DBG.f++; if (s1.r > 0) NRM_DBG.r++; if (s1.n) NRM_DBG.n++; } if (s1.r > 0 && s1.n) { let nx = nrmOut[v * 3] * (1 - f) + s1.n[0] * f, ny = nrmOut[v * 3 + 1] * (1 - f) + s1.n[1] * f, nz = nrmOut[v * 3 + 2] * (1 - f) + s1.n[2] * f; const nl = Math.hypot(nx, ny, nz) || 1; nrmOut[v * 3] = nx / nl; nrmOut[v * 3 + 1] = ny / nl; nrmOut[v * 3 + 2] = nz / nl; } }
       }
       if (w > 0) {
