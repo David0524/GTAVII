@@ -431,7 +431,7 @@ async function main() {
   /** the cast sheets' pool heads are in (Mayhew speaks with his own face, not the generated one) */
   let castHeads = false;
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
-  const prebuilt = new Map<string, { p: Promise<Awaited<ReturnType<CharacterFactory['spawnAsync']>>>; ac: AbortController; done: boolean }>();
+  const prebuilt = new Map<string, { p: Promise<Awaited<ReturnType<CharacterFactory['spawnAsync']>>>; ac: AbortController; done: boolean; slot: 'companion' | null }>();
   let prebuildIds: string[] = [], prebuildT0 = 0;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
    *  factory failed for good (the gate then opens on the stand-in rather than hold the card forever) */
@@ -495,17 +495,29 @@ async function main() {
   };
   // the opening mission's named cast, built hidden behind the castReady card so they stand there when play starts (oversight:
   // Mayhew's first line played to an empty pavement for 12 s on High). companion()/spawnCast() take a prebuilt body first.
+  // cine LOD in play (oversight, after board 153): the active named companion and a named speaker get the cutscene detail on
+  // Low (full body, their own head and kit) instead of the faceted Low head, one companion plus one speaker at a time.
+  // characters' factory.preloadCine / { cine: true } (bbf68d16); other tiers already build them at hero detail.
+  // OPT-IN (?playcine=1) until named characters' pipelines can jump the engine's link queue (src/render/asyncLinks.ts): on
+  // SwiftShader Low the cine head and kit waited ~45 s behind the queue after play started, the body drawing without them.
+  const PLAY_CINE = params.get('playcine') === '1';
+  const cineSlots = { companion: 0, speaker: 0 }, CINE_MAX = { companion: PLAY_CINE ? 1 : 0, speaker: PLAY_CINE ? 1 : 0 };
+  const cineDesc = (castId: string, seed: number, slot: keyof typeof cineSlots | null) => ({ seed, hero: castId, ...((slot ? { cine: true } : {}) as object) });
+  const takeCine = (slot: keyof typeof cineSlots) => (cineSlots[slot] < CINE_MAX[slot] ? (cineSlots[slot]++, slot) : null);
+  const preCine = (castId: string, slot: string | null) => (slot ? (chars as unknown as { preloadCine?(ids: string[]): Promise<void> }).preloadCine?.([castId])?.catch(() => undefined) : undefined) ?? Promise.resolve();
   const prebuildCast = (castId: string) => {
     if (!chars || prebuilt.has(castId)) return;
-    const ac = new AbortController(), e = { p: null as unknown as Promise<Spawned>, ac, done: false };
-    e.p = spawnStaged({ seed: 11, hero: castId }, ac.signal).then((ch) => { ch.object.visible = false; e.done = true; return ch; });
+    const slot = takeCine('companion') as 'companion' | null, ac = new AbortController(), e = { p: null as unknown as Promise<Spawned>, ac, done: false, slot };
+    e.p = preCine(castId, slot).then(() => spawnStaged(cineDesc(castId, 11, slot), ac.signal)).then((ch) => {
+      ch.object.visible = false; e.done = true; return ch;
+    });
     e.p.catch((err) => { e.done = true; if ((err as Error)?.name !== 'AbortError') console.error(`[characters] prebuild ${castId} failed`, err); });
     prebuilt.set(castId, e);
   };
   /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
-  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => {
+  const castBody = (castId: string, seed: number, signal: AbortSignal, slot: keyof typeof cineSlots | null = null): Promise<Spawned> => {
     const pre = prebuilt.get(castId);
-    if (!pre) return spawnStaged({ seed, hero: castId }, signal);
+    if (!pre) return preCine(castId, slot).then(() => spawnStaged(cineDesc(castId, seed, slot), signal));
     prebuilt.delete(castId);
     signal.addEventListener('abort', () => pre.ac.abort());
     return pre.p.then((ch) => { if (signal.aborted) throw new DOMException('aborted', 'AbortError'); ch.object.visible = true; return ch; });
@@ -1522,7 +1534,9 @@ async function main() {
         const rec: (typeof companionLog)[number] = { id: castId, asked: performance.now() }; companionLog.push(rec);
         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
-        castBody(castId, 11, ac.signal).then((ch) => {
+        // the prebuilt body already holds the companion's cine slot
+        const slot = prebuilt.has(castId) ? prebuilt.get(castId)!.slot : takeCine('companion');
+        castBody(castId, 11, ac.signal, slot).then((ch) => {
           clearTimeout(late);
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
@@ -1530,16 +1544,19 @@ async function main() {
           c = { ch, vx: 0, vz: 0 }; companions.push(c);
         }).catch((e) => { clearTimeout(late); if ((e as Error)?.name !== 'AbortError') { rec.error = String((e as Error)?.message ?? e); console.error(`[characters] companion ${castId} failed to build`, e); } });
         // released (fail, abandon, finish): he walks off rather than popping out beside the lead (oversight: below the bar)
-        return () => { companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
+        return () => { if (slot) cineSlots.companion--; companionCast.splice(companionCast.indexOf(castId), 1); ac.abort(); if (c) { companions.splice(companions.indexOf(c), 1); leaving.push({ ch: c.ch, t: 0 }); } };
       },
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
         const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
-        castBody(castId, 7, ac.signal).then((c) => {
+        // a placed named character is someone the player walks up to and talks with: the speaker's cine slot on Low
+        // (one at a time; a second waits for none and builds at the tier's usual detail)
+        const slot = prebuilt.has(castId) ? null : takeCine('speaker');
+        castBody(castId, 7, ac.signal, slot).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
           ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });
-        return () => { ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
+        return () => { if (slot) cineSlots.speaker--; ac.abort(); clearInterval(tick); if (ch) { ch.object.removeFromParent(); ch.dispose(); } };
       },
     });
     loadReport.mark('missions');

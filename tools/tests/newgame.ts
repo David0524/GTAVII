@@ -43,7 +43,7 @@ try {
     P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
     P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
   })()` });
-  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
+  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}${process.env.NG_QS ? '&' + process.env.NG_QS : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
   // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
   await page.getByText(/^new game$/i).first().waitFor({ timeout: 600_000 });
@@ -71,9 +71,9 @@ try {
   // in the scene within NG_CAST_S seconds (default 30) of being asked for. Every tier: NG_Q=low|medium|high|ultra
   if (opened && process.env.NG_CAST === '1') {
     const want = process.env.NG_CAST_ID ?? 'char.carl_mayhew', castBudget = Number(process.env.NG_CAST_S ?? 30) * 1000, tc = Date.now();
-    const probe = () => Promise.race([page.evaluate(`(() => { const T = window.__T74; const named = []; T.scene?.traverse((o) => { const m = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (m) { let g = o.parent; while (g && g.parent && g.parent !== T.scene) g = g.parent; named.push(g && g !== T.scene && g.name ? m[1] + '@' + g.name : m[1]); } });
+    const probe = () => Promise.race([page.evaluate(`(() => { const T = window.__T74; const named = [], detail = {}; T.scene?.traverse((o) => { const m = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (m) { let g = o.parent; while (g && g.parent && g.parent !== T.scene) g = g.parent; let tris = 0; o.traverse((q) => { if (q.isMesh && q.geometry) tris += (q.geometry.index ? q.geometry.index.count : q.geometry.attributes.position.count) / 3; }); named.push((g && g !== T.scene && g.name ? m[1] + '@' + g.name : m[1]) + (o.visible ? '' : '(hidden)')); detail[m[1]] = Math.round(tris); } });
       if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }
-      return { screen: T.screen, named, log: T.companionLog ?? null, now: performance.now(), fps: T.prof?.fps ?? null }; })()`), new Promise((r) => setTimeout(() => r(null), 20_000))]) as Promise<{ screen: string; named: string[]; log: { id: string; asked: number; shown?: number; error?: string }[] | null; now: number } | null>;
+      return { screen: T.screen, named, detail, log: T.companionLog ?? null, now: performance.now(), fps: T.prof?.fps ?? null }; })()`), new Promise((r) => setTimeout(() => r(null), 20_000))]) as Promise<{ screen: string; named: string[]; detail: Record<string, number>; log: { id: string; asked: number; shown?: number; error?: string }[] | null; now: number } | null>;
     let s: Awaited<ReturnType<typeof probe>> = null, seen = false;
     // the play screen first (the cutscene is skipped), then the companion budget from its request
     for (let deadline = Date.now() + 300_000; Date.now() < deadline; ) {
@@ -87,6 +87,9 @@ try {
     const req = s?.log?.find((x) => x.id === want);
     console.log(`fps ${JSON.stringify((s as { fps?: unknown } | null)?.fps ?? null)}`);
     console.log(`cast check ${want}: ${seen ? 'in scene' : 'ABSENT'}; screen ${s?.screen}; named ${JSON.stringify(s?.named)}; request ${req ? (req.shown ? `shown ${((req.shown - req.asked) / 1000).toFixed(1)} s after asked` : req.error ? `error ${req.error}` : `pending ${(((s!.now) - req.asked) / 1000).toFixed(1)} s`) : 'never asked'} (${((Date.now() - tc) / 1000).toFixed(0)} s after opening)`);
+    console.log(`cast tris ${JSON.stringify(s?.detail ?? {})}`);
+    // NG_SHOT=<png>: the play frame with the companion in it
+    if (process.env.NG_SHOT && seen) { await page.waitForTimeout(3000); await page.screenshot({ path: process.env.NG_SHOT }).catch(() => undefined); }
     if (!seen) fail.push(`${want} not in the scene ${castBudget / 1000} s after the companion request (${req ? (req.error ?? 'pending') : 'never asked'})`);
   }
 } finally {
