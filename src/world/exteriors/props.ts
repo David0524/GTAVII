@@ -442,10 +442,10 @@ export function bench(k: Kit, lod: 0 | 1 | 2) {
     k.bar('paint', [x, 0.42, -0.24], [x, 0.86, -0.36], 0.035); // back upright, raked
     if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
     if (lod < 2) { // soil-dark feet and the grimy joint where the bearer meets the legs
-      const c = k.col, g = k.grime; k.col = [0.028, 0.03, 0.026]; k.grime = 0.6;
+      const c0: typeof k.col = k.col, g0 = k.grime; k.col = [0.028, 0.03, 0.026]; k.grime = 0.6;
       for (const fz of [0.22, -0.22]) k.bar('paint', [x, 0, fz], [x, 0.07, fz * 0.98], 0.046);
       k.bar('paint', [x, 0.4, 0.2], [x, 0.445, 0.2], 0.045); k.bar('paint', [x, 0.4, -0.2], [x, 0.445, -0.2], 0.045);
-      k.col = c; k.grime = g;
+      k.col = c0; k.grime = g0;
     }
   }
   k.col = SLAT; k.grime = 0.85;
