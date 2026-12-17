@@ -51,6 +51,8 @@ const CLIMB = { arm: 0.8, pitch: -8 * DEG, tin: 0.25, tout: 0.4 };
 const LADDER = { arm: 1.2, pitch: 12 * DEG, follow: 8 };
 const FALL = { after: 0.35, arm: 1.0, pitch: -10 * DEG, kv: 4, dipT: 0.12 };
 const DROP_HOLD = 0.2;
+/** Feet this far under the terrain height count as below grade (a subway well, an areaway): the terrain floor is off. */
+const BELOW_GRADE = 0.5;
 /** Close quarters (indoors, a wall behind): with a short arm the default -3° pitch loses the feet (gameplay pass 9).
  *  Tilt down just enough that a point `feet` m below the head sits inside `edge` of the lower frame half; max 20°. */
 const CLOSE = { feet: 1.6, edge: 0.85, max: 20 * DEG, rate: 30 * DEG };
@@ -299,7 +301,11 @@ export class ThirdPersonCamera {
     pos.copy(origin).addScaledVector(dirArm, Math.min(this.armLen, lens));
     // landing dip
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
-    pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    // terrain floor: only while the lead is at grade. heightAt knows nothing of subway wells or areaway stairs cut through
+    // the sidewalk, so below grade it pinned the lens at street level and the feet left the frame (gameplay ds3, BMT well
+    // at 40.4,-43.6: lens held at y 0.33 with the lead on the landing at -2.5). Below grade the arm's collider cast keeps
+    // the lens out of the slab and walls.
+    if (feet.y > heightAt(feet.x, feet.z) - BELOW_GRADE) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
     this.camera.position.copy(pos);
     if (this.lensT > 0) {
       this.lensT -= dt;
