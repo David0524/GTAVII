@@ -98,4 +98,11 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [35.9, 1.9, -43.4], to: [41.5, -1.7, -43.6], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
   },
+  /** Board 6b: inside the 23rd St well, mid-flight at eye height, looking down the stair to the landing (treads,
+   *  nosings, wear and gum, tile, the bulb falloff). Shoot with --only high/low at 15:00 and 23:00. */
+  subway_flight: {
+    title: 'Board 6b: 23rd St BMT stair, mid-flight looking down: treads, tile, bulb falloff. LOW | HIGH',
+    building: 'flatiron', from: [39.2, 0.95, -43.6], to: [42.9, -2.3, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+  },
 };

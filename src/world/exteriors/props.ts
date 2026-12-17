@@ -319,7 +319,16 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   alongZ = false; plain = true; k.poly('well', [[-hw, yB, z0 + 0.003], [hw, yB, z0 + 0.003], [hw, yB + 0.22, z0 + 0.003], [-hw, yB + 0.22, z0 + 0.003]], [0, 0, 1]);
   k.col = [0.72, 0.7, 0.62];
   k.uvMap = null;
-  if (lod < 2) { k.col = [0.22, 0.2, 0.17]; for (const sx of [-1, 1]) k.bar('paint', [sx * (hw - 0.05), 0.85 - 0.0, z1 + 0.1], [sx * (hw - 0.05), yB + 0.9, zL - 0.05], 0.045); } // handrails
+  if (lod < 2) { // handrails on the stair pitch, 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
+    k.col = [0.22, 0.2, 0.17];
+    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85;
+    for (const sx of [-1, 1]) {
+      const x = sx * (hw - 0.06);
+      k.bar('paint', [x, yt, zt], [x, yb2, zb], 0.045);
+      k.bar('paint', [x, -R * (0.3 / T) - 0.05, zt], [x, yt + 0.04, zt], 0.06); // newel
+      k.bar('paint', [x, yb2, zb], [x, yb2, z0 + 0.06], 0.045); k.bar('paint', [x, yb2, z0 + 0.06], [sx * (hw - 0.01), yb2, z0 + 0.06], 0.045); // level run and return
+    }
+  }
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
   // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day
   k.col = [1.0, 0.85, 0.6]; k.grime = 1;

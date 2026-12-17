@@ -303,7 +303,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // walls (vertical): white 3 × 6 in. subway tile, running bond, grey grout, water stains running down from the joints,
     // dirtier toward the bottom (vertex grime); treads (horizontal): worn smooth and lighter in the middle of the flight
     const wm = new THREE.MeshStandardNodeMaterial({ side });
-    const glow: N = smoothstep(2.6, 0.15, uv().x);
+    // two caged 40 W bulbs, not a lightbox: inverse-square from the nearest bulb (uv.x = metres), hot on the nearby tile,
+    // dim by the landing and in the corners (corner AO from the vertex grime, darker toward the bottom)
+    const dB: N = uv().x, glow: N = float(1).div(dB.div(0.45).pow(2).add(1));
     const plainF: N = step(50, uv().y), along: N = uv().y.sub(plainF.mul(100)), yW: N = positionWorld.y, isTread: N = plainF; // treads, risers, base course: no tile
     const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
     const grout: N = max(smoothstep(0.06, 0.0, fract(yW.div(0.0762))), smoothstep(0.04, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs()));
@@ -319,7 +321,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
     const albW: N = mix(tile, tread, isTread);
     wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.25), float(0.8), grout), float(0.75).sub(wear), isTread); wm.metalnessNode = float(0);
-    wm.emissiveNode = albW.mul(vec3(1.0, 0.78, 0.5)).mul(glow).mul(mix(float(0.12), float(0.7), ctx.lightsOn)).add(albW.mul(ctx.lampE));
+    const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
+    wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
   }
   if (def.kind === 'neon' && maps) {
