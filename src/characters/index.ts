@@ -12,6 +12,7 @@
 import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
 import { ktx2Loader } from '../render/Textures';
 import { setStrandLod } from './build/assemble';
+import { setCardHair } from './build/hair';
 import { mhHairFor } from './build/mhHair';
 import { setMhHairLoader } from './build/hairMap';
 import { setShadowWarmHook, shadowWarm } from './render/shadowWarm';
@@ -96,6 +97,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
   // strand hair (the leads, the cast in close-ups): Ultra only (oversight on board 132: measured on board 136; Medium/High keep
   // cards and the authored hairs, inside their heap budget). ?nostrands: off on Ultra too (A/B)
+  // Low: no card hair, the shells alone (?lowcards keeps them)
+  setCardHair(opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')));
   setStrandLod(opts.quality === 'ultra' && !(typeof location !== 'undefined' && location.search.includes('nostrands')));
   // every network chain starts at once (engine load-time profiling: the serial awaits each waited
   // behind a frame on slow devices): body + anims, fabric maps, skin strip, head library + lead heads
@@ -143,7 +146,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   })();
   // authored hairs (build/hairMap.ts): loaded on first need (a near NPC with that style), KTX2 when supported (2048 RGBA
   // WebP is ~21 MB of VRAM each; ETC1S ~2.7 MB)
-  setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
+  // (Low: no authored hair either: its cards cut hard there too; the loader stays unset, so none ever loads)
+  if (opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards'))) setMhHairLoader(async (id) => { const k = await ktx2P; return loadGarment(base + 'rbh/', id, { quality: opts.quality, renderer: k && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }); });
   const [[body, anims], , , { heads, leadHeads }] = await Promise.all([coreP, fabricP, skinsP, headsP, garmentsP, hairStrandsReady()]);
   registerAuthored(anims);
   const leadOf = (hero: string) => (/teddy/.test(hero) ? 'teddy' : /delphine/.test(hero) ? 'delphine' : /nick/.test(hero) ? 'nick' : '');
