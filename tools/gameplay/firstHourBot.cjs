@@ -331,7 +331,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // dr22: 0.25 s taps could not hold 12 m/s on the avenue's downhill grade (17-19 m/s), and at ~1 control update per game s
         // the cab overshot the lane into a kerbside pole: 10 m/s straight, and brake in proportion to the overspeed
         const vCap = Math.abs(err) > 0.5 ? 5 : Math.abs(err) > 0.2 ? 8 : 10;
-        if (spW > Math.max(vCap + 2, 7)) { await p.keyboard.up('w'); await holdGame('s', Math.min(1.2, 0.15 * (spW - vCap))); }
+        if (spW > Math.max(vCap + 2, 7)) { await p.keyboard.up('w');
+          // dr23: S held past the stop is reverse (the cab stopped, then the reverse-and-turn branch spun it). Release as soon as
+          // the car's own speed is under the cap or below 2 m/s, whichever first
+          await holdGame('s', Math.min(1.2, 0.15 * (spW - vCap)), () => ev((c) => { const v = window.__T74.driving?.car?.v; const sv = Math.abs(v?.speed ?? 0); return !v || sv < c || sv < 2; }, vCap).then((r) => r === true).catch(() => true)); }
         else if (spW > vCap) await p.keyboard.up('w'); else await p.keyboard.down('w');
         // steer in pulses sized to the error (dr21: a key held a whole loop iteration, 0.5-1 game s here, overshot and weaved)
         await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
