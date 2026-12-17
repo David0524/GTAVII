@@ -47,7 +47,7 @@ function once<T extends THREE.Material>(key: string, f: () => T): T {
 /** Decal lettering: `emissive` decals (lit signs) are opaque and glow by the mesh's objEmis; the rest blend. */
 export function sharedDecalMaterial(emissive: boolean) {
   return once(emissive ? 'decal-lit' : 'decal', () => {
-    const m = new THREE.MeshStandardNodeMaterial({ transparent: !emissive, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
+    const m = new THREE.MeshStandardNodeMaterial({ transparent: !emissive, roughness: emissive ? 0.5 : 0.4, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: emissive });
     const t = objTexture();
     m.colorNode = t;
     if (emissive) m.emissiveNode = t.rgb.mul(objNum('objEmis', 0));

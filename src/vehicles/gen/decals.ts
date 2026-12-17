@@ -315,9 +315,33 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       const c = canvas(1024, 256), g = c.getContext('2d')!;
       const id = FLEET_LIVERIES[Math.floor(r() * FLEET_LIVERIES.length)];
       fleetLivery(g, id, r);
+      signWriterWear(g, 1024, 256, r);
       return { c, emissive: false };
     }
   }
+}
+
+/**
+ * Sign-writer enamel after a few years of washes (oversight): the lettering a touch faded toward the base, pin chips
+ * and short horizontal scuffs at loading height, and the odd brushed-out edge. Only removes paint (destination-out).
+ */
+function signWriterWear(g: CanvasRenderingContext2D, W: number, H: number, r: () => number) {
+  g.save();
+  g.globalCompositeOperation = 'destination-out';
+  const fade = g.createLinearGradient(0, 0, 0, H);
+  fade.addColorStop(0, 'rgba(0,0,0,0.04)'); fade.addColorStop(1, 'rgba(0,0,0,0.16)');
+  g.fillStyle = fade; g.fillRect(0, 0, W, H);
+  for (let k = 0; k < 260; k++) { // pin chips, denser low down
+    const y = H * Math.pow(r(), 0.6), a = 0.5 + r() * 0.5;
+    g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.ellipse(r() * W, y, 0.6 + r() * 2.2, 0.5 + r() * 1.4, r() * 3, 0, Math.PI * 2); g.fill();
+  }
+  g.lineCap = 'round';
+  for (let k = 0; k < 14; k++) { // scuffs from the loading dock
+    const x = r() * W, y = H * (0.55 + r() * 0.45), l = 20 + r() * 90;
+    g.strokeStyle = `rgba(0,0,0,${0.25 + r() * 0.4})`; g.lineWidth = 0.8 + r() * 2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (r() - 0.5) * 4); g.stroke();
+  }
+  g.restore();
 }
 
 /** Maker badges (brands.json art notes; all drawn fresh, never the real marks). */

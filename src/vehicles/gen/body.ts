@@ -1380,6 +1380,8 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
 // ======================================================================= cargo modules
 /** Stake-side height above a flatbed deck (m). */
 export const FLAT_STAKE = 0.55;
+/** Height of a box body's rub rail above its floor: clear below the side lettering (fleet decal). */
+export function boxRubRail(c: CargoSpec): number { const h = c.y1 - c.y0, w = (c.s1 - c.s0) * 0.8, dh = Math.min(w / 4, h * 0.6); return Math.max(0.2, h / 2 + 0.1 - dh / 2 - 0.08); }
 function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1) {
   if (c.kind === 'ladder') {
     // two rails with rungs, rising from y0 at s1 (base) to y1 at s0 (tip)
@@ -1468,17 +1470,20 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
   const ribs = lod === 0 ? c.ribs ?? 0 : 0;
   for (let i = 1; i < ribs; i++) {
     const s = lerp(c.s0 + 0.1, c.kind === 'packer' ? c.s1 - 1.5 : c.s1 - 0.1, i / ribs);
-    for (const sx of [-1, 1]) b.box(c.ribSlot ?? 'trim', sx * (c.hw + 0.018), (c.y0 + c.y1) / 2, Z(s), 0.036, c.y1 - c.y0 - 0.04, 0.06);
+    // ~4.5 cm standoff, 5 cm face: in the body's colour family (painted aluminium), subtle vertical lines, not bars
+    for (const sx of [-1, 1]) b.box(c.ribSlot ?? c.slot, sx * (c.hw + 0.022), (c.y0 + c.y1) / 2, Z(s), 0.045, c.y1 - c.y0 - 0.04, 0.05);
   }
   if (c.kind === 'box' && lod === 0 && c.y1 - c.y0 > 1.6) {
     // a van body's build (oversight: the promoted box read as a plain box): a bottom rail, a rub rail at mid
     // height and a top rail on each side, roof-edge marker lamps (amber along the sides, red ID lamps at the rear),
     // rear corner posts with door hinges and a grab handle
     const len = c.s1 - c.s0, zc = Z((c.s0 + c.s1) / 2), h = c.y1 - c.y0;
+    const RUB = boxRubRail(c);
     for (const sx of [-1, 1]) {
-      b.box('trim', sx * (c.hw + 0.03), c.y0 + 0.07, zc, 0.06, 0.14, len - 0.02);
-      b.box('trim', sx * (c.hw + 0.03), c.y0 + h * 0.42, zc, 0.05, 0.08, len - 0.1);
-      b.box('trim', sx * (c.hw + 0.02), c.y1 - 0.05, zc, 0.04, 0.1, len - 0.02);
+      // aluminium extrusions (chrome slot reads as bright metal); the rub rail sits under the lettering
+      b.box('chrome', sx * (c.hw + 0.03), c.y0 + 0.07, zc, 0.06, 0.14, len - 0.02);
+      b.box('chrome', sx * (c.hw + 0.034), c.y0 + RUB, zc, 0.05, 0.07, len - 0.1);
+      b.box('chrome', sx * (c.hw + 0.02), c.y1 - 0.05, zc, 0.04, 0.1, len - 0.02);
       for (const t of [0.04, 0.5, 0.96]) b.box('indicator', sx * (c.hw + 0.035), c.y1 - 0.16, Z(lerp(c.s0, c.s1, t)), 0.03, 0.05, 0.1);
       b.box('trim', sx * (c.hw - 0.05), (c.y0 + c.y1) / 2, Z(c.s1) + 0.035, 0.1, h, 0.07); // corner post
       for (const t of [0.12, 0.38, 0.62, 0.88]) b.box('chrome', sx * (c.hw - 0.12), lerp(c.y0, c.y1, t), Z(c.s1) + 0.05, 0.1, 0.07, 0.03); // hinges
@@ -1487,6 +1492,15 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
     for (const x of [-0.18, 0, 0.18]) b.box('taillamp', x, c.y1 - 0.1, Z(c.s1) + 0.04, 0.1, 0.05, 0.02); // ID lamps
     b.box('trim', 0, c.y1 - 0.04, Z(c.s1) + 0.035, c.hw * 2, 0.08, 0.06); // rear header
     b.box('chrome', c.hw - 0.2, c.y0 + 0.65, Z(c.s1) + 0.06, 0.03, 0.5, 0.03); // grab handle
+    // lock hasp on the door's latch side: a staple plate, the hinged hasp over it and a padlock body
+    b.box('chrome', 0.16, c.y0 + 0.34, Z(c.s1) + 0.03, 0.07, 0.12, 0.012);
+    b.box('chrome', 0.16, c.y0 + 0.38, Z(c.s1) + 0.038, 0.035, 0.1, 0.01);
+    b.box('trim', 0.16, c.y0 + 0.27, Z(c.s1) + 0.045, 0.045, 0.055, 0.022);
+    // tow eyes under the rear sill, each in the dark recess of the frame end
+    for (const sx of [-1, 1]) {
+      b.box('under', sx * 0.45, c.y0 - 0.2, Z(c.s1) - 0.03, 0.26, 0.22, 0.02);
+      b.add('trim', new THREE.TorusGeometry(0.045, 0.014, 6, 12), new THREE.Matrix4().makeTranslation(sx * 0.45, c.y0 - 0.22, Z(c.s1) - 0.005));
+    }
   }
   if (c.kind === 'box') { // rear door seam + hinges + latch bar
     b.box('trim', 0, (c.y0 + c.y1) / 2, Z(c.s1) + 0.012, 0.02, c.y1 - c.y0 - 0.08, 0.02);
@@ -1603,6 +1617,20 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
     b.latheX('chrome', [[cr, face + 0.012], [cr * 0.8, face + 0.03], [cr * 0.3, face + 0.04], [0.001, face + 0.041]], segs, [0, 0, 0], mir, -w);
   } else { // truck steel: deep dish with a hub (a coach's is bright steel)
     b.latheX(m.cls === 'bus' ? 'chrome' : 'trim', [[rim, face - 0.01], [rim * 0.85, face - 0.04], [rim * 0.5, face - 0.05], [rim * 0.35, face - 0.02], [rim * 0.2, face + 0.03], [0.001, face + 0.04]], segs, [0, 0, 0], mir, -w);
+    if (m.cls !== 'bus') { // (oversight: bare truck wheels) six hand holes in the dish, eight lug nuts round the hub, a bright hub cap
+      const X = (x: number) => (mir ? -x : x);
+      for (let k = 0; k < 6; k++) {
+        const t = (k / 6) * Math.PI * 2 + Math.PI / 6, rr = rim * 0.66;
+        const hole = new THREE.CylinderGeometry(rim * 0.08, rim * 0.08, 0.006, 12).rotateZ(Math.PI / 2);
+        hole.scale(1, 1.45, 1); hole.rotateX(t);
+        b.add('under', hole, new THREE.Matrix4().makeTranslation(X(face - 0.042), Math.cos(t) * rr, Math.sin(t) * rr));
+      }
+      for (let k = 0; k < 8; k++) {
+        const t = (k / 8) * Math.PI * 2, rr = rim * 0.28;
+        b.add('chrome', new THREE.CylinderGeometry(0.013, 0.015, 0.03, 6).rotateZ(Math.PI / 2), new THREE.Matrix4().makeTranslation(X(face + 0.012), Math.cos(t) * rr, Math.sin(t) * rr));
+      }
+      b.latheX('chrome', [[rim * 0.16, face + 0.034], [rim * 0.12, face + 0.05], [0.001, face + 0.054]], 16, [0, 0, 0], mir, -w);
+    }
   }
   return b.build();
 }
