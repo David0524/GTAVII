@@ -71,6 +71,8 @@ export interface PedView {
   brace?: '' | 'hat' | 'coat';
   id: number; archetype: string;
   x: number; y: number; z: number; yaw: number; speed: number; state: string; variant: number;
+  /** where the ped's turn ends (same convention as yaw): yaw while not turning. Characters open the first turn step toward it. */
+  turnTo?: number;
 }
 export type SimEventType = 'honk' | 'collision' | 'nearMiss' | 'hail';
 export interface SimOptions {
@@ -456,7 +458,7 @@ export class Simulation {
   private writePedViews(alpha: number) {
     const S = this.core;
     const ps = this.peds as PedView[];
-    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
+    while (ps.length < S.peds.length) ps.push({ id: 0, archetype: '', nerve: 0, onRoad: false, carry: '', cast: '', regular: '', x: 0, y: 0, z: 0, yaw: 0, turnTo: 0, speed: 0, state: '', variant: 0, pose: undefined, seat: undefined, brace: undefined }); // (every field up front: one shape)
     ps.length = S.peds.length;
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
@@ -464,7 +466,7 @@ export class Simulation {
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      o.yaw = p.pyaw + dy * pa; o.speed = p.v; o.variant = p.variant;
+      o.yaw = p.pyaw + dy * pa; o.speed = p.v; o.variant = p.variant; o.turnTo = p.faceYaw ?? p.cutTurn ?? p.yawGoal ?? o.yaw;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;

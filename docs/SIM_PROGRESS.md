@@ -2264,3 +2264,5 @@ Oversight: make the police-response and ram checks robust to random-stream shift
 - Seeds 1974, 7 and 23 PASS. Det hash (seed 7) a763d7aa.
 
 **vs GTA V / VI / RDR2:** RDR2's people turn with real foot-planted turns and never snap; GTA V's ambient peds often pivot on the spot in a frame. Ours now turn at a human rate everywhere. The next step to RDR2 is a turn-in-place clip from characters, so the feet step through it.
+
+**PedView.turnTo** (characters' ask, for their turn-in-place 6ce8c49bb): an optional field carrying the heading a ped's turn ends on. It covers walkers turning to the way on, turning to a shop window and turning back short of a cutscene shot, and equals yaw when the ped isn't turning. It is packed on the worker path too (PF 6 → 7). Seeds 1974, 7 and 23 PASS; the worker view error is still 7.5e-5 m.

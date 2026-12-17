@@ -76,6 +76,8 @@ export interface Ped {
   cutTurn?: number;
   /** an act's facing (a shop window): turned to at the walkers' turn rate from the act's start, not in a frame */
   faceYaw?: number;
+  /** the heading a walker is turning to (placeOnEdge's rate limit): PedView.turnTo */
+  yawGoal?: number;
   /** police officer state (src/sim/police.ts) */
   cop2: CopState | null;
   /** bump reactions (bump.ts) */
