@@ -6,7 +6,8 @@
  * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --nohide turns the cutscene's occupant hide off (cutsceneSet(null) each frame: judge the crowd itself); --frac F films
  * each shot F of the way in (default 0.55; 0 is its first frame). --player x,y,z stands the player there before the scene
- * (interior occupants fill round the player).
+ * (interior occupants fill round the player). --warmsim fills the scene's interior with the sim's occupants first (the sim is
+ * frozen during cutscenes and fills round its focus, which in the rig is the spawn).
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -49,6 +50,19 @@ await withServer(async (base) => {
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
+  // --warmsim: the sim is frozen while a cutscene plays (main.ts updates it only in play), and it fills interior slots round
+  // its focus: in the mission the player walked in and filled the room first; in the rig they stand at the spawn. So pump
+  // the sim by hand with its focus and view on the scene's anchor once the scene's interior is shown to it.
+  if (args.includes('--warmsim')) log('warmsim', await page.evaluate(() => new Promise<string>((res) => {
+    const T = (window as any).__T74, sim = T.sim, c = T.ui.cinema, a = c.scene?.anchor, id = c.scene?.interior;
+    if (!sim || !a) { res('no sim/anchor'); return; }
+    let n = 0; const iv = setInterval(() => {
+      n++;
+      if (id && !(sim.occ?.shown?.() ?? []).includes(id) && n < 150) return; // wait for the room (up to ~30 s)
+      sim.setView(a.x, a.z + 6, 0, -1, 75, 60); sim.update(0.25, { x: a.x, z: a.z });
+      if (n > 150 + 40 || (n > 40 && (sim.occupants ?? []).some((o: any) => Math.hypot(o.x - a.x, o.z - a.z) < 30))) { clearInterval(iv); res(`occupants ${(sim.occupants ?? []).length}, near ${(sim.occupants ?? []).filter((o: any) => Math.hypot(o.x - a.x, o.z - a.z) < 30).length}`); }
+    }, 200);
+  })));
   await page.evaluate(() => document.fonts.ready);
   // captures show the frame, not the pause menu the rig uses to hold it
   await page.addStyleTag({ content: '.cine-menu{display:none!important}' });
