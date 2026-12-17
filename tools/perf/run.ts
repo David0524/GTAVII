@@ -125,6 +125,7 @@ const enterInterior = (id: string, live: string, cell: string | null) => ev(asyn
 }, [id, live, cell]);
 const hold = async (key: string, ms: number) => { await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key); };
 
+let castAt: (() => Promise<string>) | null = null;
 try {
   // ------------------------------------------------------------ boot
   // without the intro phases the route starts in play (?title=0), for quick partial runs
@@ -165,11 +166,12 @@ try {
     // world-visible (every ancestor visible), distance from the player
     // named characters in the scene: every object whose name holds a char.<id> (bodies, companions, cutscene actors),
     // shown (every ancestor visible) and distance from the player; plus the party (companions) and mission state
-    const castAt = async () => JSON.stringify(await ev(() => {
+    castAt = async () => JSON.stringify(await ev(() => {
       const T = (window as any).__T74, P = T.player.pos, out: Record<string, string> = {};
       T.scene.traverse((o: any) => { const m = /(char\.[a-z0-9_]+)/.exec(o.name ?? ''); if (!m || out[m[1]]?.startsWith('shown')) return;
         let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
-        const w = o.getWorldPosition(new T.THREE.Vector3()); out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m (${String(o.name).slice(0, 40)})`; });
+        const w = o.getWorldPosition(new T.THREE.Vector3()); const par: string[] = []; for (let p = o.parent, k = 0; p && k < 4; p = p.parent, k++) par.push(p.name || p.type);
+        out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m (${String(o.name).slice(0, 40)} under ${par.join(' < ')})`; });
       // gameplay's getters (12-17): T.party.activeId is the lead; T.missions.active = { def, idx, leg, busy }
       let party: unknown = null; try { party = T.party?.activeId ?? null; } catch { /* */ }
       let mission: unknown = null; try { const a = T.missions?.active; mission = a ? `${a.def.id}/${a.def.objectives[a.idx]?.id} leg ${a.leg ?? '-'}${a.busy ? ' busy' : ''}` : null; } catch { /* */ }
@@ -370,6 +372,7 @@ try {
     }
     notes.soak = JSON.stringify(samples);
   }
+  if (castAt) notes.castEnd = await castAt().catch(() => 'n/a');
   await phase('end');
   await wait(500);
   // --heap: after a forced GC, the heap at the end of the route (performance.memory, CDP metrics, and a snapshot that
