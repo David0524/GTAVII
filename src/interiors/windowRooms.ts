@@ -15,7 +15,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
-import { goodsAtlas, GOODS_CAT, GOODS_ROWS, HERO_CELLS } from './goodsAtlas';
+import { goodsAtlas, streetStrip, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -174,7 +174,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
   return Fn(() => {
     const { px, py, view, halfW, seed, kind, lit, daylight } = o, glassAmt = o.glass ?? float(1);
     // a bay with no slice kind (0) stands in for a seeded general-store kind, so a block never repeats one hero (oversight v4)
-    const k0 = floor(kind.add(0.5)), FALL = [4, 5, 7, 11, 14, 16, 17, 21, 22, 23, 12, 9], fi = floor(h1(seed.add(61)).mul(FALL.length));
+    const k0 = floor(kind.add(0.5)), FALL = FALLBACK_KINDS, fi = floor(h1(seed.add(61)).mul(FALL.length));
     let fk: N = float(FALL[0]); for (let i = 1; i < FALL.length; i++) fk = select(fi.equal(i), float(FALL[i]), fk);
     const k = select(k0.equal(0), fk, k0);
     const pick = <T,>(arr: T[], f: (v: T) => N): N => { let r: N = f(arr[0]); for (let i = 1; i < arr.length; i++) r = select(k.equal(i), f(arr[i]), r); return r; };
@@ -231,8 +231,8 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const dayFall = exp(p.z.mul(-0.9)), sunPatch = isFloor.mul(smoothstep(1.4, 0.2, p.z)).mul(0.45);
     const dayIn2 = vec3(0.5, 0.48, 0.44).mul(daylight).mul(dayFall.mul(0.5).add(sunPatch));
     const pools = (zf: number) => float(1).div(float(1).add(p.sub(vec3(0, Y1.sub(0.15), D.mul(zf))).mul(vec3(1, 0.55, 1)).length().mul(1.5).pow(2)));
-    const lampPools = lampC.mul(pools(0.22).add(pools(0.52)).add(pools(0.82)).mul(0.6).add(0.025)).mul(open).mul(float(1).sub(isCeil.mul(0.65)));
-    const backDim = mix(float(1), float(0.32), smoothstep(D.mul(0.25), D.mul(0.9), p.z));
+    const lampPools = lampC.mul(pools(0.22).add(pools(0.52)).add(pools(0.82)).mul(0.6).add(0.06)).mul(open).mul(float(1).sub(isCeil.mul(0.65)));
+    const backDim = mix(float(1), float(0.4), smoothstep(D.mul(0.25), D.mul(0.9), p.z));   // v5: the mid-room a touch lifted (oversight: goods floating in a void)
     const dayMix = smoothstep(0.15, 0.7, daylight);   // by night the old lamp model stands (accepted), by day the depth model
     const tubeK = mix(float(1), float(0.55), dayMix);
     let room: N = mix(col.mul(lampLight.add(nightLight).add(dayIn)), col.mul(lampPools.add(nightLight).add(dayIn2)).mul(backDim), dayMix).add(lampC.mul(lampTube).mul(tubeK));
@@ -294,30 +294,18 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const cardC = mix(vec3(0.94, 0.9, 0.78), vec3(0.95, 0.82, 0.3), step(0.5, h1(seed.add(23)))), inkC = mix(vec3(0.62, 0.08, 0.06), vec3(0.08, 0.1, 0.3), step(0.6, h1(seed.add(24))));
       room = mix(room, mix(cardC, inkC, ink.clamp(0, 1)).mul(frontLit.mul(1.25)), sign);
     }
-    // ---- the glass (v4, oversight: "a print"): what a shop window mirrors by day, by height of the reflected point across
-    // the street: bright sky in the upper glass (most of the reflectance), the opposite facades darker in the middle band,
-    // pavement and cars dark at the bottom (the room shows through there). Each pane is a hair out of plane (a tilt per
-    // pane, a slow ripple), so the image breaks between panes; each bay mirrors its own stretch of street.
-    // v4.2 (exteriors/oversight: stipple across the reflected facades at 30 degrees and at eye level): the glass coordinate
-    // is magnified ~30x into the street, so the per-pane tilt, the ripple, the window grid and the roofline steps all fade
-    // out as their screen-space rate rises (derivatives of the unperturbed lookup), leaving a calm, filtered reflection
-    const tO = float(30).div(dir.z), fy0 = py.sub(Y0).add(dir.y.mul(tO)), fx0 = px.add(dir.x.mul(tO));
-    const rate = max(fwidth(fx0), fwidth(fy0)), calm = float(1).sub(smoothstep(0.25, 0.9, rate));
-    const pane = floor(px.div(1.1)).add(seed.mul(31)), tilt = h1(pane).sub(0.5).mul(0.025).mul(calm), ripple = sin(py.mul(5.3).add(px.mul(0.9)).add(seed.mul(17))).mul(0.005).mul(calm);
-    const rdy = dir.y.add(tilt).add(ripple), rdx = dir.x.add(h1(pane.add(5)).sub(0.5).mul(0.04).mul(calm));   // no horizontal ripple: x is the fast axis
-    const fy = py.sub(Y0).add(rdy.mul(tO)), fx = px.add(rdx.mul(tO)).add(seed.mul(23.7));
-    const pitch = mix(2.4, 3.4, h1(seed.add(31))), fwx = fract(fx.div(pitch)), fwy = fract(fy.div(3.3));
-    const facadeWin = smoothstep(0.62, 0.55, fwx).mul(smoothstep(0.3, 0.37, fwy)).mul(smoothstep(0.85, 0.78, fwy));
-    const tone = h1(seed.add(29)), facadeBase = mix(mix(vec3(0.4, 0.24, 0.18), vec3(0.5, 0.48, 0.44), step(0.4, tone)), vec3(0.52, 0.44, 0.32), step(0.75, tone)).mul(0.6);
-    const facadeC = mix(facadeBase, vec3(0.1, 0.11, 0.12), facadeWin.mul(0.7));
-    const skyC = (o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy))).mul(1.05);
-    const streetC = mix(vec3(0.06, 0.06, 0.06), vec3(0.14, 0.13, 0.12), smoothstep(0.2, 2.2, fy));   // kerb, cars, shadowed pavement
-    const roof = mix(mix(5, 12, h1(floor(fx.div(14)).add(seed.mul(3.1)))), float(8.5), smoothstep(1.5, 5, rate));   // the far side of the avenue (~30 m): sky in the upper glass
-    // soft band edges (exteriors: a sparkling dotted row at the roofline): blend widths follow the screen-space rate of fy,
-    // and the window grid fades out before it aliases
-    const fw = rate.mul(1.5).add(0.15), aaWin = float(1).sub(smoothstep(0.1, 0.3, rate.div(pitch)));   // the grid is gone once a pixel spans a tenth-to-third of a bay
-    const facadeCa = mix(facadeBase, facadeC, aaWin);
-    const refl = mix(mix(streetC, facadeCa, smoothstep(float(2.2).sub(fw), float(2.2).add(fw), fy)), skyC, smoothstep(roof.sub(fw), roof.add(fw), fy)).mul(mix(0.08, 1.0, daylight));
+    // ---- the glass (v5, oversight: "stop drawing the reflected facade per pixel; sample a pre-filtered, mipmapped
+    // source"): the far side of the avenue (~30 m) from the pre-blurred street strip (goodsAtlas.streetStrip), trilinear
+    // with a positive LOD bias (soft glass, no aliasing on WebGL2/SwiftShader or WebGPU); a hair of tilt per pane so the
+    // image breaks between panes; the caller's sky (engine probe) replaces the strip's sky where given.
+    const tO = float(30).div(dir.z), pane = floor(px.div(1.1)).add(seed.mul(31));
+    const fy = py.sub(Y0).add(dir.y.add(h1(pane).sub(0.5).mul(0.02)).mul(tO)), fx = px.add(dir.x.mul(tO)).add(seed.mul(41.3));
+    const st = streetStrip();
+    const skyC = o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy));
+    let refl: N = skyC;
+    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).bias(float(1.5)); const isSky = smoothstep(22, 29, fy);
+      refl = mix(s4.rgb.mul(1.05), o.sky ? skyC : s4.rgb.mul(1.05), isSky); }
+    refl = refl.mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
     // reflection adds light; the room is dimmed only a little, so dark reflections let it through
     return room.mul(float(1).sub(fres.mul(0.45))).add(refl.mul(fres));
