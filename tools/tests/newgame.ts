@@ -7,6 +7,7 @@
  *   npm run test:newgame                       (vite build first; WebGL fallback through SwiftShader)
  *   NG_GPU=1 npm run test:newgame              (WebGPU; SwiftShader's WebGPU loses the device here, a real GPU does not)
  *   NG_Q=low NG_BUDGET_S=600 npm run test:newgame
+ *   NG_EMU=1 npm run test:newgame             (stand-in parallel-compile extension: the non-blocking link path)
  * Prints the castReady load marks (what the card waited on, and when) whatever the outcome.
  */
 import { chromium } from 'playwright';
@@ -32,6 +33,15 @@ try {
     const t = m.text();
     if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) fail.push(`console: ${t.slice(0, 200)}`);
   });
+  // NG_EMU=1: a stand-in KHR_parallel_shader_compile (SwiftShader has none, every hardware Chrome does) so the bot runs
+  // the non-blocking link path (src/render/asyncLinks.ts); COMPLETION_STATUS reads true 3 frames after the link
+  if (process.env.NG_EMU === '1') await page.addInitScript({ content: `(() => {
+    const P = WebGL2RenderingContext.prototype, gx = P.getExtension, gp = P.getProgramParameter, lp = P.linkProgram;
+    const t = new WeakMap(); let frame = 0; const tick = () => { frame++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    P.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1, MAX_SHADER_COMPILER_THREADS_KHR: 0x91B0, maxShaderCompilerThreadsKHR() {} } : gx.call(this, n); };
+    P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
+    P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
+  })()` });
   await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
   await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
   // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
@@ -53,6 +63,7 @@ try {
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
   console.log(marks.join('\n'));
+  console.log('links', JSON.stringify(await Promise.race([page.evaluate('window.__T74.links?.stats'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   if (!opened) fail.push(`the card was still up ${secs} s after New game (budget ${BUDGET / 1000} s)`);
   else console.log(`opening reached ${secs} s after New game`);
 } finally {
