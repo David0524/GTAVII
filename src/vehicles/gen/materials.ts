@@ -413,11 +413,7 @@ function meterFace(): THREE.Texture | null {
  * circumferential grooves. Sidewall: fine moulding rings and dust; with per-car `ext` also the
  * raised lettering band, kerb scuffs on the shoulder, and road dust that follows the car's dirt.
  */
-function tyreDetail(tyre: THREE.MeshStandardNodeMaterial, ext?: { dirt: N; wheel: N; age?: N }) {
-  const o = tyreOut(ext);
-  tyre.normalNode = bumpMap(o.h); tyre.colorNode = o.col; tyre.roughnessNode = o.rough;
-}
-/** The tyre's look as outputs (colour, roughness, bump height): tyreDetail, and a branch of the uber trim material. */
+/** The tyre's look as outputs (colour, roughness, bump height): a branch of the uber trim materials. */
 function tyreOut(ext?: { dirt: N; wheel: N; age?: N }): UberOut {
   const p: N = positionLocal;
   const side: N = abs(normalLocal.x);
@@ -640,14 +636,19 @@ function vinylBuild(col: N, scanned: boolean) {
  */
 const cabinDay = uniform(1);
 export function setCabinDaylight(day: number) { (cabinDay as unknown as { value: number }).value = day; }
-function cabinFill(m: THREE.MeshStandardNodeMaterial, albedo: number, strength = 0.42) {
+/**
+ * The cabin fill's per-car colour (a uniform, so every trim colour shares a program). Dark trims (a cab's black vinyl)
+ * still get some fill: the colour leans toward a warm grey, so a black cabin reads as dark surfaces in a lit space.
+ */
+function cabinFillU(albedo: number): N {
+  const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+  return cu(c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8)));
+}
+/** The cabin fill's emission from its colour uniform. */
+function cabinFillE(fill: N, strength: number): N {
   const y: N = positionLocal.y;
   const window: N = float(0.35).add(smoothstep(float(0.25), float(1.15), y).mul(0.65)); // brighter near the glass
-  // dark trims (a cab's black vinyl) still get some fill: the fill colour leans toward a warm grey, so
-  // a black cabin reads as dark surfaces in a lit space rather than a void
-  const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
-  const fill = c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8));
-  m.emissiveNode = (cu(fill) as N).mul(cabinDay as N).mul(window).mul(strength); // uniform, not a constant: one program for every car's trim colour
+  return fill.mul(cabinDay as N).mul(window).mul(strength);
 }
 
 let NEUTRAL_CAV: THREE.Data3DTexture | undefined;
@@ -1023,37 +1024,49 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const k: N = fu(0); lampK.set(m, k); m.emissiveNode = (materialEmissive as N).mul(k);
     owned.push(m); return m;
   };
-  const seat = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.seat ?? 0x5a4632, roughness: 0.55, metalness: 0 })); // vinyl upholstery
-  seat.colorNode = cu(new THREE.Color(o.seat ?? 0x5a4632)); // per car (the physical tiers build their own colour below)
+  // Per-car opaque trims (seat, webbing, cabin interior, shut faces, whitewall, tyre) draw with one program per car
+  // structure (uberMaterials, built below with the shut faces). Their per-car values are uniforms made here, in a fixed
+  // order (record mode slots them now); the looks are factories, run when the program builds.
+  const seatHex = o.seat ?? 0x5a4632;
+  const seatCol: N = cu(new THREE.Color(seatHex));
+  const seatFill = q !== 'low' ? cabinFillU(seatHex) : null;
   // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
   let interiorMat: THREE.Material = s.interior!;
+  let imOut: (() => UberOut) | null = null;
   if (o.interior !== undefined && q !== 'low') {
-    const im = withLodMask(new THREE.MeshStandardNodeMaterial({ color: o.interior, roughness: 0.85, metalness: 0 }));
-    im.colorNode = cu(new THREE.Color(o.interior)); // per car (the cabin branch below replaces it with its worn mix)
-    cabinFill(im, o.interior, 0.42);
+    const imCol: N = cu(new THREE.Color(o.interior)), imFill = cabinFillU(o.interior);
     const cw = o.cabin;
-    if (cw && physical) {
-      // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
-      // floor mat worn through to a smooth pale patch under the driver's heel
-      const p: N = positionLocal;
-      const floorY: N = cu(cw.floor), drv: N = cu(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72));
+    // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
+    // floor mat worn through to a smooth pale patch under the driver's heel
+    const scuffU = cw && physical ? { floorY: cu(cw.floor) as N, drv: cu(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72)) as N, k: cu(0.5 + 0.5 * cw.heavy) as N } : null;
+    imOut = () => {
+      const emis = cabinFillE(imFill, 0.42);
+      if (!scuffU) return { col: imCol, rough: float(0.85), metal: float(0), emis };
+      const p: N = positionLocal, { floorY, drv, k } = scuffU;
       const low: N = float(1).sub(smoothstep(floorY.add(0.12), floorY.add(0.3), p.y)).mul(smoothstep(floorY.add(0.015), floorY.add(0.04), p.y));
       const streak: N = smoothstep(float(0.55), float(0.85), mx_noise_float(vec3(p.x.mul(6), p.y.mul(40), p.z.mul(9))) as N);
       const smudge: N = smoothstep(float(0.2), float(0.7), mx_noise_float(p.mul(5)) as N);
-      const k: N = cu(0.5 + 0.5 * cw.heavy);
       const heel: N = float(1).sub(smoothstep(float(0.06), float(0.2), length(vec3(p.x.sub(drv.x), p.y.sub(floorY).mul(4), p.z.sub(drv.z))) as N)).mul(k);
-      const base: N = cu(new THREE.Color(o.interior)) as N;
-      let c: N = mix(base, base.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
+      let c: N = mix(imCol, imCol.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
       c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(k.mul(0.45)));
-      c = mix(c, base.mul(1.35).add(0.05), heel.mul(0.7));
-      im.colorNode = c;
-      im.roughnessNode = float(0.85).sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15));
-    }
-    owned.push(im); interiorMat = im;
+      c = mix(c, imCol.mul(1.35).add(0.05), heel.mul(0.7));
+      return { col: c, rough: float(0.85).sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15)), metal: float(0), emis };
+    };
   }
-  if (q !== 'low') cabinFill(seat, o.seat ?? 0x5a4632, 0.36);
-  if (physical) {
-    seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).mul(near(0.5, 4)));
+  // seat wear (physical tiers, cabin cars): where the driver slides in and sits, the outboard cushion and back
+  // bolsters and the seat spot go faded and shiny, with fine cracking on a hard-used car (a cab)
+  const seatWear = physical && o.cabin ? (() => {
+    const cw = o.cabin!, [dx, , dz] = cw.driver, out = dx < 0 ? -1 : 1;
+    const k: N = cu(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
+    const spots = [[dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 1], [dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 1], [dx, cw.belt - 0.16, dz - 0.02, 0.8]]
+      .map(([x, y, z, w]) => ({ c: cu(new THREE.Vector3(x, y, z)) as N, w }));
+    const heavy: N = cu(cw.heavy);
+    const sc = new THREE.Color(seatHex), light: N = cu(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
+    return { k, spots, heavy, light };
+  })() : null;
+  const seatOut = (): UberOut => {
+    const emis0 = seatFill ? cabinFillE(seatFill, 0.36) : undefined;
+    if (!physical) return { col: seatCol, rough: float(0.55), metal: float(0), emis: emis0 };
     // vinyl: broad sheen variation (panels stretched differently) over the fine grain
     const sheen: N = (mx_noise_float(positionLocal.mul(3.2)) as N).add((mx_noise_float(positionLocal.mul(9.5)) as N).mul(0.5));
     // tuck-and-roll shading (hero rolls carry it in uv, see body.ts bench): each seam between rolls
@@ -1065,21 +1078,13 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const ao: N = mix(float(1), seamAO, isRoll);
     let rough: N = mix(float(0.45), float(0.7), tri('leatherR', 5)).add(sheen.mul(0.1)).add(float(1).sub(seamAO).mul(isRoll).mul(0.25));
     let wornN: N = float(0);
-    let col: N = (cu(new THREE.Color(o.seat ?? 0x5a4632)) as N).mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
-    const cw = o.cabin;
-    if (cw) {
-      // where the driver slides in and sits: the outboard cushion and back bolsters and the seat spot
-      // go faded and shiny, with fine cracking on a hard-used car (a cab)
-      const [dx, , dz] = cw.driver, k: N = cu(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
-      const spot = (x: number, y: number, z: number, r: number): N => {
-        const d: N = length(positionLocal.sub(cu(new THREE.Vector3(x, y, z)))) as N;
-        return float(1).sub(smoothstep(float(r * 0.35), float(r), d));
-      };
-      const out = dx < 0 ? -1 : 1;
-      const worn: N = max(max(spot(dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 0.22), spot(dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 0.22)), spot(dx, cw.belt - 0.16, dz - 0.02, 0.22).mul(0.8)).mul(k);
-      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(cu(cw.heavy));
+    let col: N = seatCol.mul(float(1).add((mx_noise_float(positionLocal.mul(11)) as N).mul(0.035)));
+    if (seatWear) {
+      const { k, spots, heavy, light } = seatWear;
+      const spot = (c: N): N => float(1).sub(smoothstep(float(0.22 * 0.35), float(0.22), length(positionLocal.sub(c)) as N));
+      const worn: N = max(max(spot(spots[0].c), spot(spots[1].c)), spot(spots[2].c).mul(0.8)).mul(k);
+      const cracks: N = smoothstep(float(0.04), float(0.0), abs(mx_worley_noise_float(positionLocal.mul(38)) as N).sub(0.5).abs()).mul(worn).mul(heavy);
       // dark vinyl fades pale where it's rubbed; light vinyl (cream, white) picks up grime and greys
-      const sc = new THREE.Color(o.seat ?? 0x5a4632), light: N = cu(sc.r * 0.3 + sc.g * 0.59 + sc.b * 0.11 > 0.35 ? 1 : 0);
       const rubbed: N = mix(mix(col, vec3(0.2, 0.185, 0.16), 0.8), col.mul(vec3(0.5, 0.46, 0.4)), light);
       col = mix(col, rubbed, clamp(worn, float(0), float(1))).mul(float(1).sub(cracks.mul(0.35)));
       rough = rough.sub(worn.mul(0.3));
@@ -1088,37 +1093,30 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // vinyl bunching where cushion meets back: folds running across the crease (front-back on the
     // cushion, up-down on the back), 2-4 cm apart, in clusters, deepest right at the crease and
     // where the driver sits. Bump only (no geometry); the fold valleys also take a little AO.
-    {
-      const pz: N = positionLocal;
-      const creaseW: N = crease.mul(crease).mul(step(float(1.5), uv().y as N));
-      const warp: N = (mx_noise_float(pz.mul(vec3(6, 9, 9))) as N).mul(1.8);
-      const s0: N = sin(pz.x.mul(95).add(warp)), fold: N = float(1).sub(float(1).sub(abs(s0)).pow(1.6)); // soft valleys, rounded crowns
-      const cluster: N = smoothstep(float(-0.15), float(0.45), mx_noise_float(pz.mul(vec3(14, 3, 3)).add(7.3)) as N);
-      const amp: N = creaseW.mul(cluster.mul(0.75).add(0.25)).mul(wornN.mul(1.2).add(1));
-      const wr: N = fold.mul(amp);
-      seat.normalNode = bumpMap(tri('leatherH', 5).mul(0.0006).add(wr.mul(0.006)).mul(near(0.4, 4)));
-      col = col.mul(float(1).sub(float(1).sub(fold).mul(amp).mul(0.22)));
-    }
-    seat.colorNode = col.mul(ao); seat.roughnessNode = clamp(rough, float(0.18), float(0.9));
-    if (seat.emissiveNode) seat.emissiveNode = (seat.emissiveNode as N).mul(ao);
-  }
-  owned.push(seat);
+    const pz: N = positionLocal;
+    const creaseW: N = crease.mul(crease).mul(step(float(1.5), uv().y as N));
+    const warp: N = (mx_noise_float(pz.mul(vec3(6, 9, 9))) as N).mul(1.8);
+    const s0: N = sin(pz.x.mul(95).add(warp)), fold: N = float(1).sub(float(1).sub(abs(s0)).pow(1.6)); // soft valleys, rounded crowns
+    const cluster: N = smoothstep(float(-0.15), float(0.45), mx_noise_float(pz.mul(vec3(14, 3, 3)).add(7.3)) as N);
+    const amp: N = creaseW.mul(cluster.mul(0.75).add(0.25)).mul(wornN.mul(1.2).add(1));
+    const wr: N = fold.mul(amp);
+    col = col.mul(float(1).sub(float(1).sub(fold).mul(amp).mul(0.22)));
+    return { col: col.mul(ao), rough: clamp(rough, float(0.18), float(0.9)), metal: float(0),
+      h: tri('leatherH', 5).mul(0.0006).add(wr.mul(0.006)).mul(near(0.4, 4)), emis: emis0 ? emis0.mul(ao) : undefined };
+  };
   // belt webbing: the seat colour pulled toward a period tan, a 1 mm twill (diagonal ribs from uv:
   // u across the 34 mm strap, v along it), darker woven selvedges, matte
-  const webbing = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.85 }));
-  {
-    const sc = new THREE.Color(o.seat ?? 0x5a4632).lerp(new THREE.Color(0x8a7c5e), 0.68);
-    if (physical) {
-      const u0: N = uv().x as N, v0: N = uv().y as N;
-      const rib: N = mix(float(0.5), sin(u0.mul(34).add(v0.mul(60)).mul(Math.PI * 2)).mul(0.5).add(0.5), near(0.25, 1.2)); // fades before it aliases
-      const edge: N = smoothstep(float(0.1), float(0.03), u0).add(smoothstep(float(0.9), float(0.97), u0));
-      webbing.colorNode = (cu(sc.clone()) as N).mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28)));
-      webbing.roughnessNode = float(0.92).sub(rib.mul(0.1));
-      webbing.normalNode = bumpMap(rib.mul(0.00025).add(edge.mul(0.0004)).mul(near(0.3, 2)));
-    } else webbing.colorNode = cu(sc.clone());
-    if (q !== 'low') cabinFill(webbing, sc.getHex(), 0.36);
-  }
-  owned.push(webbing);
+  const webHex = new THREE.Color(seatHex).lerp(new THREE.Color(0x8a7c5e), 0.68);
+  const webCol: N = cu(webHex.clone()), webFill = q !== 'low' ? cabinFillU(webHex.getHex()) : null;
+  const webOut = (): UberOut => {
+    const emis = webFill ? cabinFillE(webFill, 0.36) : undefined;
+    if (!physical) return { col: webCol, rough: float(0.85), metal: float(0), emis };
+    const u0: N = uv().x as N, v0: N = uv().y as N;
+    const rib: N = mix(float(0.5), sin(u0.mul(34).add(v0.mul(60)).mul(Math.PI * 2)).mul(0.5).add(0.5), near(0.25, 1.2)); // fades before it aliases
+    const edge: N = smoothstep(float(0.1), float(0.03), u0).add(smoothstep(float(0.9), float(0.97), u0));
+    return { col: webCol.mul(float(0.88).add(rib.mul(0.16))).mul(float(1).sub(edge.mul(0.28))), rough: float(0.92).sub(rib.mul(0.1)), metal: float(0),
+      h: rib.mul(0.00025).add(edge.mul(0.0004)).mul(near(0.3, 2)), emis };
+  };
   const headlamp = lamp(0xe8e4d8, 0xfff0cc);
   // glass lens over a chrome reflector: tall block prisms (9 x 22 mm pillow bumps) in the normal,
   // see-through up close so the reflector and bulb read, opaque further out (LOD1 has no reflector)
@@ -1183,6 +1181,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   let chrome: THREE.Material = s.chrome!;
   let tyre: THREE.Material = s.tyre!;
   let wheelChrome: THREE.Material | null = null, wheelTrim: THREE.Material | null = null;
+  let tyOut: (() => UberOut) | null = null;
   if (physical && o.wear) {
     const c = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 1, roughness: 0.16 }));
     const pc: N = positionLocal;
@@ -1217,29 +1216,32 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     };
     wheelChrome = dustWheel(c, 1, 0.12, 0xd6d4cf);
     wheelTrim = dustWheel(s.trim as THREE.MeshStandardNodeMaterial, 0.2, 0.55, 0x1c1d1e);
-    if (sh?.wheel) { const t = withLodMask(new THREE.MeshStandardNodeMaterial({ color: 0x161616, metalness: 0, roughness: 0.9 })); tyreDetail(t, { dirt: u.dirt, wheel: wheelU, age: ultra ? u.age : undefined }); owned.push(t); tyre = t; }
+    if (sh?.wheel) tyOut = () => tyreOut({ dirt: u.dirt, wheel: wheelU, age: ultra ? u.age : undefined });
   }
   // shut faces: the car's own paint, darkened as if in the gap's shadow (follows resprays)
-  const shut = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 0, roughness: 0.6 }));
-  shut.colorNode = ((paint as unknown as { userData: { base: N } }).userData.base as N).mul(0.32);
-  owned.push(shut);
+  const paintBase = (paint as unknown as { userData: { base: N } }).userData.base as N;
+  const shutOut = (): UberOut => ({ col: paintBase.mul(0.32), rough: float(0.6), metal: float(0) });
+  // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
+  const wwOut = o.wear ? (): UberOut => {
+    const pw: N = positionLocal;
+    const nW: N = (mx_fractal_noise_float(pw.mul(14), 2) as N).mul(0.5).add(0.5);
+    const lowW: N = smoothstep(float(0.15), float(-0.3), pw.y); // wheel space: y is up from the hub
+    return { col: mix(color(0xe0ddd4), color(0x5e4e3c), clamp((u.dirt as N).mul(float(0.55).add(lowW.mul(0.7)).add(nW.mul(0.5))), 0, 0.9)), rough: float(0.7), metal: float(0) };
+  } : null;
+  const trimOuts = [shutOut, seatOut, webOut, imOut, wwOut, tyOut].filter((f): f is () => UberOut => !!f);
+  const trimMats = uberMaterials(trimOuts, { emissive: q !== 'low' });
+  for (const m of trimMats) { withLodMask(m); owned.push(m); }
+  const [shut, seat, webbing] = trimMats;
+  let at = 3;
+  if (imOut) interiorMat = trimMats[at++];
+  const whitewall: THREE.Material | null = wwOut ? trimMats[at++] : null;
+  if (tyOut) tyre = trimMats[at++];
   const bySlot: Record<Slot, THREE.Material> = {
     shut,
     paint, paint2, roof, vinyl: vinylMat(o.vinyl, physical), chrome, trim: s.trim!, rubber: s.rubber!, glass, glassF, glassB, glassL, glassR, under: s.under!, wood: s.wood!,
     white: s.white!, headlamp, taillamp, indicator, reverse, grille: s.grille!, interior: interiorMat, seat, gauge, needle, dome, meter, satin: s.satin!, webbing,
   };
   const array = SLOTS.map((sl) => bySlot[sl]);
-  // whitewalls take road dirt: brown on the lower half of the band and in blotches, by the car's dirt
-  let whitewall: THREE.Material | null = null;
-  if (o.wear) {
-    const ww = withLodMask(new THREE.MeshStandardNodeMaterial({ roughness: 0.7, metalness: 0 }));
-    const pw: N = positionLocal;
-    const nW: N = (mx_fractal_noise_float(pw.mul(14), 2) as N).mul(0.5).add(0.5);
-    const lowW: N = smoothstep(float(0.15), float(-0.3), pw.y); // wheel space: y is up from the hub
-    ww.colorNode = mix(color(0xe0ddd4), color(0x5e4e3c), clamp((u.dirt as N).mul(float(0.55).add(lowW.mul(0.7)).add(nW.mul(0.5))), 0, 0.9));
-    owned.push(ww);
-    whitewall = ww;
-  }
   // Name every material by slot and structure (no digits: engine's warm-up class key strips them). Engine's warm-up
   // (render/warmup.ts) draws one mesh per object/material-name/attribute class, so the names must split exactly where
   // the shader code does: two cars of one structure share every program (per-car values are uniforms).
