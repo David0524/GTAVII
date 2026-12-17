@@ -76,9 +76,14 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
       shots: {
-        // wide from across Broadway: the pair under the awning in the lower third, the facades and a strip of sky above
-        // (aimed at 7.5 m it framed only the building over them); blends in from play
-        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1.3, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.4), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6 }, { t: 5, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.8), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6, ease: 'linear' }] },
+        // the crane down (script: the Empire State lit up above the rooftops): it opens 26 m over Broadway tilted up at the
+        // tower (230 m off and 381 m tall: from the sidewalk the facades across hide everything under ~45 deg, so a street
+        // wide can't hold both), and comes down to the pair under the awning in the lower third. Opens on a cut with the
+        // place card (a blend from play would first fly the lens up out of the gameplay camera)
+        s1: { camera: { keys: [{ t: 0, pos: [r2(across[0]), r2(g + 26), r2(across[1])], look: [-131, 255, -861], lensMm: 32, focusM: 230, fStop: 8 },
+          { t: 0.6, pos: [r2(across[0]), r2(g + 26), r2(across[1])], look: [-131, 255, -861], lensMm: 32, focusM: 230, fStop: 8, ease: 'linear' },
+          { t: 3.6, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.4), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6, ease: 'inOut' },
+          { t: 5, pos: [r2(across[0]), r2(g + 1.7), r2(across[1])], look: [r2(P[0] + esb[0] * 3), r2(g + 3.6), r2(P[1] + esb[1] * 3)], lensMm: 32, focusM: 24, fStop: 5.6, ease: 'linear' }] },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy') },
           cards: [{ t: 1.4, text: 'Broadway & W 31st St', style: 'lower', seconds: 2.6 }], film: { grain: 0.8, weave: 0.4 } },
         // Mayhew over Teddy's shoulder, the tower's lights behind him; slow push as he lowers his voice

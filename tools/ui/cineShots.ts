@@ -81,10 +81,15 @@ await withServer(async (base) => {
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
-  for (const [name, t] of frames) {
+  for (const [name, t0] of frames) {
+    // answering a choice hold rebuilds the timeline (its branch shot goes in), so each shot's time is looked up now, not
+    // from the list made before the pick (an "s6" frame landed inside s5a)
+    const sid = /^\d+_(.+)$/.exec(name)?.[1];
+    const fresh = sid ? await page.evaluate((id) => { const c = (window as any).__T74.ui.cinema; const i = c.tl.shots.findIndex((s: any) => s.id === id); return i < 0 ? null : [c.tl.shotStart[i], c.tl.shots[i].durationSec] as [number, number]; }, sid) : null;
+    const t = fresh ? fresh[0] + Math.max(0.05, fresh[1] * frac) : t0;
     if (holds.has(name.replace(/^\d+_/, ''))) {
       // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
-      const st = info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
+      const st = fresh ? fresh[0] : info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
       log('seek', name, '(hold)'); await page.evaluate(() => (window as any).__T74.whenIdle());
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
