@@ -1,4 +1,4 @@
-From 6323e27dcd09a51d498ac2d82edaf32612725b13 Mon Sep 17 00:00:00 2001
+From ca0227e68a02177ba0a4a5596e56c21d5e177039 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 05:23:45 +0000
 Subject: [PATCH] 9.3.3 hotfix (on 3a883d02): New Game card - pipeline links
@@ -23,11 +23,11 @@ Same change as 0ded4a8a + eb95f5dc (castReady part) on claude/tenderloin-74-engi
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01H4ZSJ5agLRKP5qS2okvyAK
 ---
- package.json             |  1 +
- src/main.ts              | 29 ++++++++++++----
- src/render/asyncLinks.ts | 69 +++++++++++++++++++++++++++++++++++++
- tools/tests/newgame.ts   | 74 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 166 insertions(+), 7 deletions(-)
+ package.json             |   1 +
+ src/main.ts              |  29 +++++++++---
+ src/render/asyncLinks.ts | 100 +++++++++++++++++++++++++++++++++++++++
+ tools/tests/newgame.ts   |  74 +++++++++++++++++++++++++++++
+ 4 files changed, 197 insertions(+), 7 deletions(-)
  create mode 100644 src/render/asyncLinks.ts
  create mode 100644 tools/tests/newgame.ts
 
@@ -134,76 +134,107 @@ index 123daa55..d5a77903 100644
      }); lastRenderT = t; }
 diff --git a/src/render/asyncLinks.ts b/src/render/asyncLinks.ts
 new file mode 100644
-index 00000000..3848da95
+index 00000000..5b243682
 --- /dev/null
 +++ b/src/render/asyncLinks.ts
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,100 @@
 +import type * as THREE from 'three/webgpu';
 +
 +/**
-+ * Pipeline links that never block the main thread (P0 2026-12-17, the live "frozen on the 8:15 PM card").
++ * Pipeline links that never block the main thread for long (P0 2026-12-17, the live "frozen on the 8:15 PM card").
 + *
 + * three links a new render pipeline synchronously on its first draw: WebGL waits on getProgramParameter(LINK_STATUS),
-+ * WebGPU on device.createRenderPipeline. PERF's trace of the New Game card: 164-221 s of links on SwiftShader Medium/
-+ * High, single frames of 80-104 s, all inside the arrival warm pass. On hardware that is a multi-second frozen card
-+ * and starved audio.
++ * WebGPU on device.createRenderPipeline. PERF's trace of the New Game card: 86-121 s of links on SwiftShader Medium/
++ * High, single frames of 40-100 s, all inside the arrival warm pass and the cutscene. On hardware: a multi-second frozen
++ * card and starved audio.
 + *
-+ * three already has the non-blocking path, only for compileAsync(): WebGL polls KHR_parallel_shader_compile's
-+ * COMPLETION_STATUS_KHR on animation frames, WebGPU awaits createRenderPipelineAsync. Until the pipeline is ready the
-+ * renderer skips that object's draw (Renderer._renderObjectDirect checks Pipelines.isReady). This wraps the backend's
-+ * createRenderPipeline so a render inside `run()` (or every render with ?asynclink=all) takes that path too: the
-+ * object appears once linked, a frame or a few later, and nothing waits. Renders outside `run()` (one-shot
-+ * thumbnails, environment captures) keep three's synchronous links, as they need a complete image at once.
-+ *
-+ * WebGL without the extension has no non-blocking link; it falls back to the synchronous one (`stats.parallel`).
-+ * ?asynclink=0 turns the whole thing off.
++ * Inside `run()` (the main loop's render) the backend's createRenderPipeline is wrapped:
++ *  - the pipeline is not created on the spot but queued; the renderer skips the object's draw until its pipeline is
++ *    ready (Renderer._renderObjectDirect checks Pipelines.isReady), so the object appears a frame or a few later;
++ *  - each run() first issues queued pipelines within a per-frame budget:
++ *      non-blocking backends (WebGL with KHR_parallel_shader_compile, WebGPU): up to PARALLEL_PER_FRAME issued a frame
++ *      through three's compileAsync path (WebGL polls COMPLETION_STATUS_KHR on animation frames and reads LINK_STATUS
++ *      only once complete; WebGPU awaits createRenderPipelineAsync);
++ *      WebGL without the extension (SwiftShader, some old drivers): synchronous links until SYNC_BUDGET_MS has been
++ *      spent, at least one a frame, so a frame carries one link's cost, not a pass's.
++ * Renders outside run() (one-shot thumbnails, environment captures) keep three's synchronous links: they need a complete
++ * image at once. ?asynclink=0 turns the whole thing off.
 + */
 +export interface AsyncLinks {
-+  /** run `f` (a render) with non-blocking links */
++  /** run `f` (a render) with queued, budgeted links */
 +  run<T>(f: () => T): T;
-+  /** links in flight (warm passes wait for 0 before they count as drawn). A link not settled in STALE_MS stops counting:
-+   *  three's poll never settles one whose program went away mid-link (a disposed material), or whose poll threw */
++  /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
 +  pending(): number;
-+  stats: { started: number; done: number; pending: number; stale: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
++  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
 +}
 +
-+type Backend = { createRenderPipeline(ro: unknown, promises: Promise<unknown>[] | null): void; parallel?: unknown; isWebGPUBackend?: boolean };
++type Backend = {
++  createRenderPipeline(ro: unknown, promises: Promise<unknown>[] | null): void;
++  parallel?: unknown; isWebGPUBackend?: boolean;
++  _completeCompile?(ro: unknown, pl: unknown): void; get?(o: unknown): { programGPU?: unknown };
++};
++
++const PARALLEL_PER_FRAME = 12;
++const SYNC_BUDGET_MS = 6;
++const STALE_MS = 15_000;
 +
 +export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
 +  const backend = (renderer as unknown as { backend: Backend }).backend;
-+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, pending: 0, stale: 0, parallel: null, mode };
++  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode };
 +  const inFlight = new Map<Promise<unknown>, number>();
-+  const STALE_MS = 15_000;
-+  let depth = mode === 'all' ? 1 : 0;
++  const queue: unknown[] = [];
++  let depth = mode === 'all' ? 1 : 0, draining = false;
++  const count = () => (stats.pending = inFlight.size + queue.length);
 +  const links: AsyncLinks = {
-+    run<T>(f: () => T): T { depth++; try { return f(); } finally { depth--; } },
++    run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
 +    pending: () => {
 +      const now = performance.now();
 +      for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
-+      return stats.pending = inFlight.size;
++      return count();
 +    },
 +    stats,
 +  };
 +  if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
-+  // a pipeline destroyed while its link was in flight (its material disposed): three's poll then completes on a record
-+  // with no program and throws in an animation frame (WebGL). Nothing waits on it any more: skip it
-+  const b2 = backend as Backend & { _completeCompile?(ro: unknown, pl: unknown): void; get?(o: unknown): { programGPU?: unknown } };
-+  if (typeof b2._completeCompile === 'function' && typeof b2.get === 'function') {
-+    const cc = b2._completeCompile;
-+    b2._completeCompile = function (ro, pl) { if (!b2.get!(pl)?.programGPU) { stats.stale++; return; } return cc.call(this, ro, pl); };
-+  }
 +  const orig = backend.createRenderPipeline;
-+  backend.createRenderPipeline = function (ro, promises) {
-+    if (promises !== null || depth === 0) return orig.call(this, ro, promises);
-+    // WebGL: the parallel path exists only with the extension (read once the backend has initialised)
-+    if (stats.parallel === null) stats.parallel = backend.isWebGPUBackend ? true : !!backend.parallel;
-+    if (!stats.parallel) return orig.call(this, ro, null);
-+    const ps: Promise<unknown>[] = [];
-+    orig.call(this, ro, ps);
-+    for (const p of ps) {
-+      stats.started++; inFlight.set(p, performance.now()); stats.pending = inFlight.size;
-+      p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); stats.pending = inFlight.size; });
++  const parallel = () => (stats.parallel ??= backend.isWebGPUBackend ? true : !!backend.parallel);
++
++  // a pipeline destroyed while its link was queued or in flight (its material disposed): three's poll would complete
++  // on a record with no program and throw in an animation frame. Nothing waits on it any more: skip it
++  if (typeof backend._completeCompile === 'function' && typeof backend.get === 'function') {
++    const cc = backend._completeCompile;
++    backend._completeCompile = function (ro, pl) { if (!backend.get!(pl)?.programGPU) { stats.stale++; return; } return cc.call(this, ro, pl); };
++  }
++
++  const issue = (ro: unknown) => {
++    if (parallel()) {
++      const ps: Promise<unknown>[] = [];
++      try { orig.call(backend, ro, ps); } catch { stats.stale++; return; }
++      for (const p of ps) {
++        stats.started++; inFlight.set(p, performance.now());
++        p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); count(); });
++      }
++    } else {
++      const t0 = performance.now();
++      try { orig.call(backend, ro, null); } catch { stats.stale++; return; }
++      const ms = performance.now() - t0;
++      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
 +    }
++  };
++  function drain() {
++    if (draining || !queue.length) return;
++    draining = true;
++    try {
++      const t0 = performance.now();
++      for (let n = 0; queue.length; n++) {
++        if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
++        issue(queue.shift());
++      }
++    } finally { draining = false; count(); }
++  }
++
++  backend.createRenderPipeline = function (ro, promises) {
++    if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
++    queue.push(ro); stats.queued++; count();
 +  };
 +  return links;
 +}
