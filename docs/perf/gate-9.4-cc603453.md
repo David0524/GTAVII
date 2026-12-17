@@ -73,3 +73,27 @@ Same method as the 684e35dd / 9.3.4 soaks (`--notime --gl --soak=30 --snaps=30`)
   - 201 of the 394 (1.5 GB) are uploaded outside any draw, so they have no owner by drawing object. The probe now names textures at creation (name, image source, size), from the next runs on.
   - Of those with a drawing owner, the largest are: character shadow maps (Mayhew, Delphine), vegetation shadows (3 × 32 MB), storefront signs 32 MB, exteriors b1107 25 MB, sign blades 22 MB, and the interiors warm-up 21 MB.
 - Snapshot owners at 30 min: vehicles heroCache 103 MB (793 buffers), HeadLibrary 70 MB (425 buffers; characters' hotfix said LRU 20 heads), render caches 101 MB.
+
+## Texture step by tier: 9.4 (4f9f6196) vs live (3a883d02)
+Method: run.ts `--notime --gl --phases=boot,intro,dialogue`, one run per tier and build, measured at the M1 dialogue (after the arrival warm-up).
+- GL counters give textures created and the size/format histogram.
+- The compressed GPU-byte estimate uses each format's real size: ETC2 RGB 0.5 B/texel, ETC2-A / ASTC 4×4 1 B, RGBA8 4 B, mips × 1.33. It covers the 25 largest size/format buckets, so it is an estimate.
+- Names come from a hook on three's backend.createTexture (name / image source / size). It sees 88 of 156 textures on Low 9.4, so the totals are firmer than the names.
+
+| tier | live: textures / est. GPU MB / GPU-process RSS | 9.4: textures / est. GPU MB / GPU-process RSS | change |
+|---|---|---|---|
+| **Low** | 74 / 78 / 546 MB | **156 / 177 / 1216 MB** | **×2.1 textures, ×2.3 bytes: FAIL against the 25% rule** |
+| Medium | 146 / 223 / 1288 MB | 262 / 514 / 2658 MB | ×1.8 / ×2.3 |
+| High | 152 / – / ~2.0 GB | 394 / – / 4.3–4.5 GB | ×2.6 |
+
+What is new on Low (named):
+- **Street-furniture and storefront sign atlases as uncompressed 1024² PNG**, 11 × RGBA8 1024² (about 5.6 MB each with mips, about 61 MB on a real GPU since PNG stays uncompressed). They are signs2.png (uploaded **twice**), propsigns.png, papers.png, subwaygraf.png, fascia.png, winsigns.png, neon.png, upperletters.png, lettering.png (1024×512), plus 2 CanvasTexture 1024² (also **twice**). Owners by draw: streetFurniture/subway.2.0.propsigns, newsstand.2.0.papers, subway.2.0.subwaygraf, storefronts. On Low these should be KTX2 and/or 512².
+- **56 new 512² compressed textures** (35 ASTC 4×4, 21 ETC2), about 19 MB real. They are uploaded outside any draw and their KTX2 objects carry no name, so the owner is unknown.
+- **The cast's textures:** Mayhew and teddy each have 3 × 1024² sets (28 MB decoded). Mayhew is newly present, so part of this is legitimate.
+- **The warm-up group** draws 5 textures, 23.9 MB decoded.
+
+Medium extras:
+- Cast textures are **WebP 2048², uploaded uncompressed**: lead_cast_carl_mayhew _c/_n/_o (3 × ~21 MB with mips), plus **lead_delphine_n.webp 2048², a character who is not in the scene**. That's a 2048² texture that is never seen.
+- 2 CompressedTexture 2048² KTX2 and 3 CanvasTexture 2048² (2048², 2048×2128, 2048×512).
+
+Duplicates (same image key uploaded more than once): signs2.png ×2, CanvasTexture 1024² ×2, DataTexture 1024×256 ×2 on Low.
