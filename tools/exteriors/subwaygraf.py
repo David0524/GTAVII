@@ -480,10 +480,15 @@ def band(seed, wts, ncl, n_small, n_faded, large, throws, fat, grime, n_clouds):
 RED = (150, 60, 52); SILV = (176, 178, 176)
 MIXA = {'black': 30, 'brown': 20, 'silver': 20, 'red': 15, 'blue': 15}
 MIXB = {'black': 28, 'brown': 22, 'silver': 20, 'red': 14, 'blue': 16}
-bandA = band(1973, MIXA, 5, 34, 16, [('SKEE 4', 52, (28, 28, 30), 0, -3)], [('KRUZ', 58, RED, (150, 60, 52), 9, 2)], [],
-             [('blob', 1), ('streak', 2), ('wipe', 1)], 2)
-bandB = band(4417, MIXB, 5, 32, 18, [('NOBU 61', 50, (30, 38, 70), 3, 4)], [('VADO', 56, SILV, (110, 112, 112), 9, 2)], [],
-             [('blob', 2), ('streak', 2), ('wipe', 1)], 2)
+# v3 (oversight on 6b: still well short of DOCUMERICA 548271): ~1.8x the small tags, more ghosts, three or four large
+# loopy handstyles per band and one bold drippy spray piece (red / black) sitting in the tag mass, not alone as a sticker
+BLK = (28, 28, 30)
+bandA = band(1973, MIXA, 6, 62, 26, [('SKEE 4', 52, BLK, 0, -3), ('TOBA 133', 46, RED, 3, 5), ('MOKA', 50, (30, 38, 70), 4, -6)],
+             [('KRUZ', 58, RED, (150, 60, 52), 9, 2)], [('ZANO', 74, 'spray', RED, 5, -4, True)],
+             [('blob', 2), ('streak', 3), ('wipe', 1)], 2)
+bandB = band(4417, MIXB, 6, 60, 28, [('NOBU 61', 50, (30, 38, 70), 3, 4), ('RUDI II', 48, BLK, 0, -5), ('GRIZ 7', 44, RED, 5, 3)],
+             [('VADO', 56, SILV, (110, 112, 112), 9, 2)], [('DAXI', 70, 'spray', BLK, 1, 3, True)],
+             [('blob', 2), ('streak', 3), ('wipe', 1)], 2)
 img = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
 for i, c in enumerate(cells):
     img.alpha_composite(c, ((i % 4) * 256, (i // 4) * 256))
