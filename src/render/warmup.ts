@@ -84,6 +84,10 @@ export function registerWarmup(id: string, provider: WarmProvider) { warmProvide
  * scene for its frame). The root must stay alive until it has gone through; removed or disposed roots are skipped.
  */
 export const SHADOW_WARM_LAYER = 30;
+/** shadow-only objects (vehicles' LOD2 casters): the cascade cameras and the single sun map always see this layer
+ *  (CachedCSM enables it on every cascade from the first shadowed frame, Atmosphere on the single map); the main camera
+ *  and the probe/cube/thumbnail cameras (layer 0 only) never do */
+export const SHADOW_ONLY_LAYER = SHADOW_WARM_LAYER;
 type ShadowCaster = THREE.Object3D & { isMesh?: boolean; castShadow: boolean };
 interface ShadowJob { root: WeakRef<THREE.Object3D>; meshes: WeakRef<ShadowCaster>[]; inScene: boolean; urgent: boolean; seq: number }
 interface CascadeHost { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] }
