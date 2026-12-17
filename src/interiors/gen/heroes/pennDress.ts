@@ -191,7 +191,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
     k.box(Math.min(wx, wx + sg * 0.05), y + 0.95, z - 0.62, Math.max(wx, wx + sg * 0.05), y + 2.25, z + 0.62, tint(M.steel, '#2a2a28'), { occlude: false });
     k.box(Math.min(wx + sg * 0.05, wx + sg * 0.054), y + 0.98, z - 0.59, Math.max(wx + sg * 0.05, wx + sg * 0.054), y + 2.22, z + 0.59, tint(M.bulb, '#f4eedc', { e: 0.5 }), { occlude: false });
     k.artSlot('poster', wx + sg * 0.056, y + 1.6, z, 1.05, 1.15, sg, 0, undefined, r.pick(S.AMBIENT));
-    if (n % 2 === 0) k.at(y, () => P.trashCan(k, (n % 4 ? pass.x0 + 0.3 : pass.x1 - 0.3), z + 2.4));
+    if (n % 2 === 0) k.at(y, () => stationBin(k, (n % 4 ? pass.x0 + 0.3 : pass.x1 - 0.3), z + 2.4));
     litterAt(k, pass.x0 + 0.2, z - 4.5, pass.x0 + 1.2, z + 4.5, y, 0.18);
     litterAt(k, pass.x1 - 1.2, z - 4.5, pass.x1 - 0.2, z + 4.5, y, 0.18);
     litterAt(k, pass.x0 + 1.2, z - 4.5, pass.x1 - 1.2, z + 4.5, y, 0.03);
@@ -203,7 +203,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   // ------------------------------------------------ the IND platform and mezzanine
   k.use(g.plat);
   const { yp, px0, px1, isl0, isl1 } = g, sxm = (isl0 + isl1) / 2;
-  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) P.trashCan(k, x, sxm + 0.9); });
+  k.at(yp, () => { for (let x = px0 + 12; x < px1 - 4; x += 12) stationBin(k, x, sxm + 0.9); });
   litterAt(k, px0 + 1, isl0 + 0.35, px1 - 1, isl0 + 1.2, yp, 0.12);
   litterAt(k, px0 + 1, isl1 - 1.2, px1 - 1, isl1 - 0.35, yp, 0.12);
   litterAt(k, px0 + 1, isl0 + 1.2, px1 - 1, isl1 - 1.2, yp, 0.04);
@@ -213,7 +213,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   const [mx0b, mz0b, mx1b, mz1b] = g.mezBox;
   litterAt(k, mx0b + 0.3, mz0b + 0.3, mx1b - 0.3, mz1b - 0.3, yC, 0.05);
   litterAt(k, mx0b + 0.2, mz0b + 0.2, mx0b + 1.0, mz1b - 0.2, yC, 0.2);
-  k.at(yC, () => { P.trashCan(k, mx1b - 0.4, mz1b - 1.4); P.trashCan(k, mx0b + 0.4, mz0b + 2.0); });
+  k.at(yC, () => { stationBin(k, mx1b - 0.4, mz1b - 1.4); stationBin(k, mx0b + 0.4, mz0b + 2.0); });
   newspapers(k, mx0b + 1, mz0b + 1, mx1b - 1, mz1b - 1, yC, 3);
 
   // ------------------------------------------------ the 8th Ave vestibule: a rubber mat inside the doors, litter
@@ -416,7 +416,69 @@ export function stationBench(k: Kit, f: { x: number; z: number; yaw: number }, l
   for (let i = 0; i < n - 1; i++) posts.push(lx0 + (i + 0.5) * 0.62);
   for (const lx of posts) {
     P.pbox(k, f, lx - 0.022, 0, -0.24, lx + 0.022, 0.44, 0.16, IRON, { occlude: false });   // the cast standard
+    P.pbox(k, f, lx - 0.02, 0.4, -0.27, lx + 0.02, 0.88, -0.235, IRON, { occlude: false });   // the back stile (carries the back rails)
     P.pbox(k, f, lx - 0.016, 0.47, 0.06, lx + 0.016, 0.64, 0.1, IRON, { occlude: false });   // the armrest post
     P.pbox(k, f, lx - 0.028, 0.64, -0.2, lx + 0.028, 0.67, 0.14, CHROME, { occlude: false });   // the chrome arm
   }
+}
+
+const hb = (a: number, b: number, c = 0) => { const h = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return h - Math.floor(h); };
+/**
+ * Photoreal pass (oversight: "overflowing trash cans"): a dark-green wire-sided city bin, rim and base hoops, a mound of
+ * crumpled paper, cups and a folded paper heaped over the rim, and spill on the floor round its foot. Local hash only
+ * (no k.rng / k.wr), so nothing else in the hall moves.
+ */
+export function stationBin(k: Kit, x: number, z: number) {
+  const GREEN = tint(M.paintGrey, '#4a5a44'), RIM = tint(M.steel, '#5a5e58');
+  const R = 0.24, H = 0.72, full = hb(x, z) ;
+  k.cyl(x, 0, z, R * 0.94, H, tint(M.newsprint, '#6e6656'), 10, { top: false, collide: true });          // the trash packed behind the wire
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.obox(x + Math.cos(a) * R, H / 2, z + Math.sin(a) * R, 0.012, H / 2, 0.012, -a, GREEN, { occlude: false }); }
+  for (const y of [0.03, H * 0.5, H - 0.02]) k.cyl(x, y - 0.018, z, R + 0.012, 0.036, y > H * 0.9 ? RIM : GREEN, 12, { top: false, occlude: false });
+  // the heap: crumpled paper and cups, rising above the rim when full
+  const n = 7 + Math.floor(full * 6), top = H + full * 0.16;
+  for (let q = 0; q < n; q++) {
+    const a = hb(x, z, q) * 6.28, rr = hb(z, x, q) * R * 0.85, y = H - 0.06 + hb(q, x, z) * (top - H + 0.06);
+    const m = tint(M.newsprint, ['#d8d0bc', '#c4bca6', '#e8e2d4', '#b0a48a'][q % 4]);
+    if (q % 4 === 3) k.cyl(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, 0.035, 0.09, tint(M.paper, q % 8 === 3 ? '#e8e4dc' : '#c84a2a'), 8);
+    else k.obox(x + Math.cos(a) * rr, y + 0.03, z + Math.sin(a) * rr, 0.05 + hb(q, z) * 0.04, 0.03, 0.045, a * 2, m, { occlude: false });
+  }
+  if (full > 0.4) k.obox(x + 0.05, top + 0.02, z - 0.03, 0.18, 0.006, 0.13, full * 3, tint(M.newsprint, '#d4ccb8'), { occlude: false });   // a folded paper on top
+  // spill at the foot
+  for (let q = 0; q < 2 + Math.floor(full * 4); q++) {
+    const a = hb(q, z, x) * 6.28, rr = R + 0.08 + hb(x, q) * 0.4;
+    k.obox(x + Math.cos(a) * rr, 0.012, z + Math.sin(a) * rr, 0.04 + hb(q, x) * 0.05, 0.012, 0.035, a, tint(M.newsprint, q % 2 ? '#cfc6b0' : '#b8ae96'), { occlude: false });
+  }
+}
+
+/**
+ * Photoreal pass: a two-seat shoeshine stand (oversight: "a shoeshine stand"): a raised oak platform with a step,
+ * high-backed padded chairs, brass foot-rests, the shiner's box and stool, a hand-lettered price card.
+ */
+export function shoeshineStand(k: Kit, x: number, z: number, art?: (x: number, y: number, z: number) => void) {
+  // keep the k.wr stream where the three P.chair calls this replaced left it (grade 2: broken roll, seat-wear roll,
+  // and four more when that 8% fires), so every prop placed after the stand stays put
+  for (let q = 0; q < 3; q++) { k.wr.next(); if (k.wr.next() < 0.08) for (let i = 0; i < 4; i++) k.wr.next(); }
+  const OAK = tint(M.wood, '#6a4428'), DARK = tint(M.woodDark, '#3a2414'), LEATHER = tint(M.vinylBrown, '#7a2a1c'), BRASS = tint(M.chrome, '#c8a050');
+  // platform (0.45 m) and step, facing -x
+  k.box(x - 0.6, 0, z - 1.3, x + 0.7, 0.45, z + 1.3, OAK, { collide: 'cover' });
+  k.box(x - 0.95, 0, z - 1.3, x - 0.6, 0.22, z + 1.3, DARK, { collide: 'cover' });
+  k.box(x - 0.62, 0.43, z - 1.3, x - 0.58, 0.45, z + 1.3, BRASS, { occlude: false });                 // brass nosing
+  for (const dz of [-0.62, 0.62]) {
+    const cz = z + dz, y = 0.45;
+    k.box(x - 0.05, y + 0.38, cz - 0.3, x + 0.45, y + 0.48, cz + 0.3, LEATHER);                         // seat cushion
+    k.box(x - 0.05, y, cz - 0.28, x + 0.45, y + 0.38, cz + 0.28, DARK);                                  // seat base
+    k.box(x + 0.4, y + 0.48, cz - 0.3, x + 0.55, y + 1.25, cz + 0.3, LEATHER);                           // high back
+    k.box(x + 0.4, y + 1.25, cz - 0.32, x + 0.58, y + 1.32, cz + 0.32, DARK);                            // crest rail
+    for (const s of [-1, 1]) {
+      k.box(x - 0.05, y + 0.5, cz + s * 0.3 - 0.03, x + 0.5, y + 0.72, cz + s * 0.3 + 0.03, DARK);      // arms
+      k.cyl(x - 0.52, y - 0.2, cz + s * 0.1, 0.018, 0.22, BRASS, 6);                                     // foot-rest posts
+      k.box(x - 0.6, y + 0.02, cz + s * 0.1 - 0.04, x - 0.44, y + 0.05, cz + s * 0.1 + 0.04, BRASS);    // shoe plates
+    }
+  }
+  // shiner's box and stool on the floor in front
+  k.box(x - 1.55, 0, z - 0.25, x - 1.15, 0.32, z + 0.05, DARK, { collide: 'cover' });
+  k.box(x - 1.57, 0.32, z - 0.27, x - 1.13, 0.34, z + 0.07, OAK);
+  for (let q = 0; q < 4; q++) k.cyl(x - 1.5 + q * 0.09, 0.34, z - 0.12, 0.03, 0.03, tint(M.black, ['#1a1a1a', '#3a2010', '#5a3a1a', '#1a1a1a'][q]), 8);
+  k.cyl(x - 1.35, 0, z + 0.5, 0.17, 0.42, LEATHER, 10, { collide: true });
+  art?.(x + 0.62, 1.95, z);
 }

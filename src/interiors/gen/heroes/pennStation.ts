@@ -21,7 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
-import { dressPenn, dressPennV3, pennCopy, stationBench, graffiti, waterStreaks } from './pennDress';
+import { dressPenn, dressPennV3, pennCopy, stationBench, stationBin, shoeshineStand, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
@@ -225,7 +225,8 @@ function genPennStationBody(c: GenCtx) {
   k.light(hx - 0.4, yC + 2.4, hz, [1.0, 0.85, 0.6], 1.4, 'tube');
   k.slot('counterman', hx + 0.3, yC, hz, -Math.PI / 2, { booth: true }); k.marker('shop', hx - 1.4, yC, hz, "Nadine's Infamous hot dogs", { yaw: Math.PI / 2, shop: 'shop.penn_nadine_franks' });
   const shx = mx1 - 1.2, shz = mz0 + 26;
-  k.at(yC, () => { k.box(shx - 0.8, 0, shz - 1.4, shx + 0.8, 0.45, shz + 1.4, tint(M.wood, '#5a3a24'), { collide: 'cover' }); for (const dz of [-0.8, 0, 0.8]) { k.at(yC + 0.45, () => P.chair(k, { x: shx + 0.2, z: shz + dz, yaw: -Math.PI / 2 }, tint(M.woodDark, '#3a2616'), tint(M.vinylBrown, '#6a2a1a'))); } });
+  k.at(yC, () => shoeshineStand(k, shx, shz)); k.light(shx - 0.4, yC + 2.6, shz - 0.3, [1.0, 0.78, 0.5], 1.6, 'bulb', undefined, undefined, true);
+  k.artSlot('notice', mx1 - 0.03, yC + 1.55, shz - 1.15, 0.5, 0.36, -1, 0, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SHINE|SHOES 50c|BOOTS 75c|SUEDE 75c'; }
   k.slot('shoeshine', shx - 1.1, yC, shz, Math.PI / 2); k.marker('shop', shx - 1.3, yC, shz, 'shoeshine stand (loc.poole_shine)');
   k.at(yC, () => { for (let q = 0; q < 4; q++) G.wallPayphone(k, { x: mx1 - 0.02, z: mz0 + 33 + q * 1.1, yaw: Math.PI / 2 }, `concourse payphone ${q + 1}`); });
   const pbx = (mx0 + mx1) / 2 + 9, pbz = mz0 + 6;
@@ -271,7 +272,7 @@ function genPennStationBody(c: GenCtx) {
   k.slot('info_clerk', ibx, yC, ibz, 0, { booth: true, prio: 1 }); k.marker('service', ibx, yC, ibz - 1.7, 'information booth');
   for (const [t0, t1] of [[mx0 + 1.0, jx0 - 1.8], [jx1 + 1.8, mx1 - 6.0]] as [number, number][]) for (let x = t0 + 0.6; x < t1; x += 1.6) for (const dz of [1.4, 2.6]) { k.cyl(x - 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x - 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.cyl(x + 0.4, yC, mz0 + dz, 0.12, 0.02, M.chrome, 8); k.cyl(x + 0.4, yC + 0.02, mz0 + dz, 0.025, 0.95, M.chrome, 6); k.box(x - 0.4, yC + 0.85, mz0 + dz - 0.015, x + 0.4, yC + 0.92, mz0 + dz + 0.015, tint(M.fabricRust, '#7a1a1a'), { occlude: false }); }
   for (let q = 0; q < 4; q++) { const cx = r.range(mx0 + 4, mx1 - 8), cz = r.range(mz0 + 8, mz1 - 10); k.at(yC, () => { G.bb(k, { x: cx, z: cz, yaw: r.range(0, 3) }, -0.5, 0.35, -0.9, 0.5, 0.42, 0.9, tint(M.steel, '#5a5a52'), 0.01, { collide: 'cover' }); for (const [lx, lz] of [[-0.4, -0.8], [0.4, -0.8], [-0.4, 0.8], [0.4, 0.8]]) k.cyl(cx + lx, 0, cz + lz, 0.08, 0.35, M.rubber, 8); if (r.chance(0.6)) G.bb(k, { x: cx, z: cz + 0.2, yaw: 0 }, -0.35, 0.42, -0.25, 0.35, 0.82, 0.25, tint(M.vinylBrown, r.pick(['#4a2a1a', '#2a3a4a', '#6a5a3a'])), 0.04); }); }
-  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => P.trashCan(k, x + 0.7, z));
+  for (let x = mx0 + 7; x < mx1 - 3; x += 16) for (let z = mz0 + 9; z < mz1 - 4; z += 18) k.at(yC, () => stationBin(k, x + 0.7, z));
   for (const [sx2, sz2, art] of [[jx0 + 2, mz0 + 4, 'int.penn_wayfinding'], [bx - 8, bz + 10, 'int.penn_7th_ave_exit'], [bx + 8, mz1 - 8, 'int.penn_wayfinding']] as [number, number, string][]) { k.box(sx2 - 1.0, yC + 2.6, sz2 - 0.04, sx2 + 1.0, yC + 3.0, sz2 + 0.04, tint(M.black, '#1a1a1a'), { occlude: false }); for (const sx3 of [-0.8, 0.8]) k.tube([sx2 + sx3, yC + 3.0, sz2], [sx2 + sx3, yC + HC, sz2], 0.012, M.steel, 4); k.artSlot('sign', sx2, yC + 2.8, sz2 - 0.05, 1.9, 0.36, 0, -1, undefined, undefined, art); }
   k.at(yC, () => { for (let q = 0; q < 5; q++) G.bb(k, { x: ibx + 1.6 + q * 0.1, z: ibz + 0.6, yaw: r.range(0, 0.4) }, -0.2, q * 0.06, -0.15, 0.2, q * 0.06 + 0.055, 0.15, M.newsprint, 0.003); });
   // density (v2): a retail island between the columns (coffee shop, lunch counter, florist), glass fronts on the long
