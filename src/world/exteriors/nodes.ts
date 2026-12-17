@@ -441,7 +441,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
     // treads face the bulbs (overhead): they take more of the glow than the walls do
     const glowT: N = float(1).div(dB.div(0.95).pow(2).add(1)).mul(1.9); // the treads see the bulbs from under them: a broader pool (23:00 6b: treads read darker than the tile)
-    wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(mix(glow, glowT, isTread.mul(step(0.5, normalWorld.y)))).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
+    const albE: N = mix(albW, max(albW, vec3(0.34, 0.33, 0.31)), isTread); // the bulbs' pool reads on the concrete as it does on the tile (6d 23:00: albedo 0.25 vs 0.8 left the treads a dark well)
+    wm.emissiveNode = albE.mul(vec3(1.0, 0.74, 0.45)).mul(mix(glow, glowT, isTread.mul(step(0.5, normalWorld.y)))).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
   }
   if (def.kind === 'neon' && maps) {
