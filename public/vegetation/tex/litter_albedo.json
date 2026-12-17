@@ -1,1 +1,1 @@
-{"kind":"color","tiers":[512,1024],"bytes":{"512":53333,"1024":115752},"gpuBytes":{"512":174763,"1024":699051},"src":"tools/vegetation/masters/litter_albedo.png","size":[1024,1024]}
+{"kind":"color","tiers":[512,1024,2048],"bytes":{"512":63935,"1024":163278,"2048":379706},"gpuBytes":{"512":174763,"1024":699051,"2048":2796203},"src":"tools/vegetation/masters/litter_albedo.png","size":[2048,2048]}

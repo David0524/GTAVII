@@ -181,8 +181,8 @@ export class TreeField {
       // litter and leaf drift along the park fences (one draw, every tier)
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
-        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), sides])
-          .then(([d, tex, sb]) => { const l = new LitterDrift(); l.build(d.rails ?? [], tex, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined); this.litter = l; this.root.add(l.root); })
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), lt('vegetation/tex/litter_nr'), sides])
+          .then(([d, albedo, nr, sb]) => { const l = new LitterDrift(this.quality.name); l.build(d.rails ?? [], { albedo, nr }, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined); this.litter = l; this.root.add(l.root); })
           .catch((e) => console.warn('[vegetation] litter', e));
       }
       // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
@@ -255,7 +255,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
-    if (this.litter) per.litterTris = this.litter.tris;
+    if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }

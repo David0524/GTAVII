@@ -113,5 +113,10 @@
   "src": "tools/vegetation/masters/litter_albedo.png",
   "out": "public/vegetation/tex/litter_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/litter_nr.png",
+  "out": "public/vegetation/tex/litter_nr",
+  "kind": "data"
  }
 ]

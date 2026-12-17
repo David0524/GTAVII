@@ -40,3 +40,6 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Park lawn | ambientCG "Grass006" | ambientCG | CC0 |
 | Grass tufts (blades) | ambientCG "Foliage008" | ambientCG | CC0 |
 | Park walk hex pavers | ambientCG "PavingStones075" | ambientCG | CC0 |
+| Litter drift: dried leaves | ambientCG "LeafSet030" | ambientCG | CC0 |
+| Litter drift: torn cardboard | ambientCG "CardboardSet001" | ambientCG | CC0 |
+| Litter drift: newspaper and paper scraps | ambientCG "Paper001", "Paper002", "Paper003", "Paper005" | ambientCG | CC0 |

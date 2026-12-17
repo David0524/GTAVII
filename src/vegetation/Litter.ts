@@ -1,90 +1,133 @@
 /**
- * Litter drift (vegetation stream): dried leaves and 1974 street litter blown against the park fences, on both sides of
- * every parks.json rail. One merged strip mesh (2 quads per rail, ~6k tris city-wide), one draw, every tier.
- *   strips  0.6 m wide from the fence line, on the ground (lawn and sidewalk both sit CURB_HEIGHT above the road)
- *   shader  a 0.5 m cell grid along each strip, two staggered layers; each cell picks one atlas cell (leaf clump or
- *           street litter, tools/vegetation/litter.py), rotated and flipped, kept with a probability that falls away
- *           from the fence. The sidewalk side gets more street litter, the lawn side mostly leaves.
- * Where a fence stands at the kerb (public/vegetation/railsides.bin, baked by tools/vegetation/lawns.ts) the road side
- * drops to road level: litter in the gutter against the kerb.
- * ?noveglitter turns it off; ?vegdbg=litter draws the strips flat.
+ * Litter drift (vegetation stream): dried leaves and 1974 street litter blown against the park fences and into the
+ * kerb, on both sides of every parks.json rail. One merged mesh of placed pieces, one draw, every tier.
+ *   atlas   tools/vegetation/litter.py: 4x4 cells of 0.5 m, photo-sourced CC0 (ambientCG LeafSet030, CardboardSet001,
+ *           Paper001-005, our leaf scans) plus true-scale specks; litter_albedo (alpha = piece + contact-shadow ring) and
+ *           litter_nr (normal xy, roughness)
+ *   layout  per rail side, jittered: leaf drifts pile on the lee side of each fence post (every 3 m) and at the run's
+ *           ends (corners, gaps), papers and specks thin out away from the fence; crumpled newspaper is a bent card
+ *           (two quads, one half lifted) so it reads at grazing angles
+ *   sides   sidewalk (more street litter), lawn (mostly leaves), gutter: where the fence stands at the kerb
+ *           (public/vegetation/railsides.bin, baked by tools/vegetation/lawns.ts) the road side drops to road level
+ *   draw    blended (no alpha test: sharp edges and the soft contact ring), depth-tested, no depth write; pieces are
+ *           written bottom-up (drifts, debris, specks, paper) so the single draw layers correctly
+ * ?noveglitter turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, attribute, vec2, vec3, float, floor, fract, smoothstep, mx_cell_noise_float, positionWorld, cameraPosition, length, dFdx, dFdy, normalize, cameraViewMatrix, vec4 } from 'three/tsl';
+import { texture, attribute, vec4, float, smoothstep, positionWorld, cameraPosition, length, normalize, cameraViewMatrix, uv, sqrt, max, dot } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
+import type { QualityName } from '../render/textureTiers';
 
-const W = 0.6; // strip width (m)
-const CELL = 0.5; // one atlas cell covers 0.5 m of ground
+const CELL = 0.5; // one atlas cell = 0.5 m of ground
+const WIND = new THREE.Vector2(0.8, 0.6).normalize(); // prevailing summer wind: drifts pile on the lee side of posts
+const FADE: Record<QualityName, number> = { ultra: 90, high: 75, medium: 60, low: 45 };
+const DENSITY: Record<QualityName, number> = { ultra: 1, high: 1, medium: 0.75, low: 0.5 };
+
+// deterministic per-rail random (mulberry32)
+const mul = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+type Kind = 'drift' | 'debris' | 'speck' | 'scrap' | 'card' | 'paper';
+const CELLS: Record<Kind, number[]> = { drift: [0, 1, 2, 3, 4, 5, 7], debris: [6, 15], speck: [13], scrap: [14], card: [8, 9, 10], paper: [11, 12] };
+const ORDER: Kind[] = ['drift', 'debris', 'speck', 'scrap', 'card', 'paper'];
 
 export class LitterDrift {
   readonly root = new THREE.Group();
-  tris = 0;
-  constructor() { this.root.name = 'vegetation:litter'; }
+  tris = 0; pieces = 0;
+  constructor(private quality: QualityName) { this.root.name = 'vegetation:litter'; }
 
-  build(rails: number[][], tex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array) {
-    const pos: number[] = [], st: number[] = [], side: number[] = [], idx: number[] = [];
+  build(rails: number[][], tex: { albedo: THREE.Texture; nr: THREE.Texture }, lawnAt?: (x: number, z: number) => boolean, roadSides?: Uint8Array) {
+    const buckets: Record<Kind, number[][]> = { drift: [], debris: [], speck: [], scrap: [], card: [], paper: [] };
+    const dens = DENSITY[this.quality];
     rails.forEach(([ax, az, bx, bz], k) => {
-      let x0 = ax, z0 = az, x1 = bx, z1 = bz; const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.5) return;
-      const nx = -(z1 - z0) / L, nz = (x1 - x0) / L, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      let x0 = ax, z0 = az; const L = Math.hypot(bx - ax, bz - az); if (L < 0.5) return;
+      const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx, mx = (ax + bx) / 2, mz = (az + bz) / 2;
       // the same 0.15 m clamp into the lawn as ParkDressing, so the drift starts at the fence's feet
       const ls = lawnAt ? (lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0) : 0;
-      x0 += nx * 0.15 * ls; z0 += nz * 0.15 * ls; x1 += nx * 0.15 * ls; z1 += nz * 0.15 * ls;
-      const s0 = (ax * 7.31 + az * 3.17) % 97; // per-run offset so neighbouring runs don't repeat
+      x0 += nx * 0.15 * ls; z0 += nz * 0.15 * ls;
+      const lee = Math.sign(dx * WIND.x + dz * WIND.y) || 1; // downwind along the run
+      const rnd = mul(k * 7919 + 17);
+      const along = Math.atan2(dz, dx);
       for (const sgn of [1, -1]) {
-        const onLawn = ls !== 0 && sgn === ls ? 1 : 0;
-        // a road on this side: the fence stands at the kerb, so this is gutter litter down at road level
+        const onLawn = ls !== 0 && sgn === ls;
         const road = roadSides ? (roadSides[k] & (sgn === 1 ? 1 : 2)) !== 0 : false;
-        const kind = onLawn ? 1 : road ? 2 : 0;
-        const dy = onLawn ? 0.045 : road ? 0.02 - CURB_HEIGHT : 0.025;
-        const base = pos.length / 3;
-        for (const [px, pz, s, t] of [[x0, z0, 0, 0], [x1, z1, L, 0], [x0 + nx * W * sgn, z0 + nz * W * sgn, 0, W], [x1 + nx * W * sgn, z1 + nz * W * sgn, L, W]]) {
-          pos.push(px, heightAt(px, pz) + CURB_HEIGHT + dy, pz); st.push(s0 + s, t); side.push(kind);
-        }
-        idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+        const dy = onLawn ? 0.05 : road ? 0.022 - CURB_HEIGHT : 0.028;
+        const street = onLawn ? 0.3 : road ? 1.6 : 1; // street-litter multiplier
+        const put = (kind: Kind, s: number, t: number, size: number, rot: number) => {
+          if (s < -0.2 || s > L + 0.2) return;
+          const px = x0 + dx * s + nx * t * sgn, pz = z0 + dz * s + nz * t * sgn;
+          buckets[kind].push([px, heightAt(px, pz) + CURB_HEIGHT + dy, pz, size, rot, rnd()]);
+        };
+        const tExp = (scale: number) => -Math.log(1 - rnd() * 0.98) * scale; // thins out away from the fence
+        // leaf drifts: on the lee side of each post (3 m units) and at both ends of the run (corners, gaps at the walks)
+        const n3 = Math.max(1, Math.round(L / 3));
+        for (let p = 0; p <= n3; p++) if (rnd() < 0.95 * dens) put('drift', (p / n3) * L + lee * (0.3 + rnd() * 0.4), 0.22 + rnd() * 0.12, 1.3 + rnd() * 0.7, along + (rnd() - 0.5) * 0.5);
+        for (const s of [0, L]) if (rnd() < 0.8 * dens) put('drift', s + (s === 0 ? 0.4 : -0.4), 0.2 + rnd() * 0.15, 1.4 + rnd() * 0.6, along + (rnd() - 0.5) * 0.8);
+        // the rest: one piece per slot of ~1/density metres, jittered within its slot (Poisson-ish, no grid rhythm)
+        const scatter = (kind: Kind, perM: number, tScale: number, size: () => number, t0 = 0.04) => {
+          const n = perM * dens * L; let count = Math.floor(n); if (rnd() < n - count) count++;
+          for (let i = 0; i < count; i++) put(kind, ((i + rnd()) / Math.max(1, count)) * L, t0 + tExp(tScale), size(), rnd() * Math.PI * 2);
+        };
+        scatter('drift', 0.3, 0.15, () => 0.9 + rnd() * 0.5, 0.15);
+        scatter('debris', 0.35, 0.2, () => 1);
+        scatter('speck', 0.3 * street, road ? 0.08 : 0.18, () => 1);
+        scatter('scrap', 0.12 * street, 0.22, () => 1);
+        scatter('card', 0.05 * street, 0.25, () => 1 + rnd() * 0.2);
+        scatter('paper', 0.09 * street, 0.2, () => 1 + rnd() * 0.2);
       }
     });
+
+    const pos: number[] = [], uvs: number[] = [], nrm: number[] = [], tan: number[] = [], bit: number[] = [], idx: number[] = [];
+    const quad = (c: number, P: THREE.Vector3[], U: number[][], N: THREE.Vector3, T: THREE.Vector3, B: THREE.Vector3) => {
+      const base = pos.length / 3, col = c % 4, row = Math.floor(c / 4);
+      for (let i = 0; i < 4; i++) {
+        pos.push(P[i].x, P[i].y, P[i].z);
+        // atlas: textures are flipped at encode, so image row 0 is at the top (v near 1)
+        uvs.push((col + U[i][0]) / 4, 1 - (row + 1) / 4 + U[i][1] / 4);
+        nrm.push(N.x, N.y, N.z); tan.push(T.x, T.y, T.z); bit.push(B.x, B.y, B.z);
+      }
+      idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    };
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const kind of ORDER) for (const [x, y, z, size, rot, r] of buckets[kind]) {
+      const cells = CELLS[kind], c = cells[Math.floor(r * cells.length) % cells.length];
+      const h = size * CELL * 0.5; // half-size (m): a cell is 0.5 m of ground, size scales it
+      const T = new THREE.Vector3(Math.cos(rot), 0, Math.sin(rot)), B = new THREE.Vector3(-Math.sin(rot), 0, Math.cos(rot)).negate(); // B = image up
+      const at = (u: number, v: number, lift = 0) => new THREE.Vector3(x + T.x * u + B.x * v, y + lift, z + T.z * u + B.z * v);
+      if (kind === 'paper') {
+        // bent card: the left half lies flat, the right half lifts about the middle by 15-35 degrees
+        const a = (15 + r * 20) * Math.PI / 180, cx = Math.cos(a) * h, cy = Math.sin(a) * h;
+        quad(c, [at(-h, -h), at(0, -h), at(0, h), at(-h, h)], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], up, T, B);
+        const T2 = new THREE.Vector3(T.x * Math.cos(a), Math.sin(a), T.z * Math.cos(a));
+        const N2 = new THREE.Vector3().crossVectors(B, T2); if (N2.y < 0) N2.negate();
+        quad(c, [at(0, -h), at(cx, -h, cy), at(cx, h, cy), at(0, h)], [[0.5, 0], [1, 0], [1, 1], [0.5, 1]], N2, T2, B);
+      } else quad(c, [at(-h, -h), at(h, -h), at(h, h), at(-h, h)], [[0, 0], [1, 0], [1, 1], [0, 1]], up, T, B);
+      this.pieces++;
+    }
     if (!idx.length) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    g.setAttribute('st', new THREE.Float32BufferAttribute(st, 2));
-    g.setAttribute('side', new THREE.Float32BufferAttribute(side, 1));
-    g.setIndex(idx); g.computeBoundingSphere();
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('ltan', new THREE.Float32BufferAttribute(tan, 3));
+    g.setAttribute('lbit', new THREE.Float32BufferAttribute(bit, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+    g.computeBoundingSphere();
     this.tris = idx.length / 3;
 
-    const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    const S = attribute('st', 'vec2'), kind = attribute('side', 'float'); // 0 sidewalk, 1 lawn, 2 gutter
-    const sv = S.div(CELL); // cell space
-    // explicit gradients from the continuous coordinate: no mip blow-up at the cell seams
-    const gx = dFdx(sv).div(4), gy = dFdy(sv).div(4);
-    // share of street litter (vs leaf clumps): sidewalk 0.4, lawn 0.12, gutter 0.6
-    const streetP = kind.lessThan(0.5).select(float(0.4), kind.lessThan(1.5).select(float(0.12), float(0.6)));
-    const layer = (k: number) => {
-      const c = sv.add(vec2(k * 0.5, 0)), ci = floor(c), f = fract(c);
-      const id = vec3(ci.x, ci.y, k * 13 + 1);
-      const r0 = mx_cell_noise_float(id), r1 = mx_cell_noise_float(id.add(vec3(0, 0, 101))), r2 = mx_cell_noise_float(id.add(vec3(0, 0, 211))), r3 = mx_cell_noise_float(id.add(vec3(0, 0, 307)));
-      const cellIdx = r0.lessThan(streetP).select(floor(r1.mul(8)).add(8), floor(r1.mul(8)));
-      // rotate by quarter turns and flip (r3), so 16 cells read as many more
-      const q = floor(r3.mul(4));
-      const fr = q.lessThan(1).select(f, q.lessThan(2).select(vec2(f.y, float(1).sub(f.x)), q.lessThan(3).select(vec2(float(1).sub(f.x), float(1).sub(f.y)), vec2(float(1).sub(f.y), f.x))));
-      const col = cellIdx.sub(floor(cellIdx.div(4)).mul(4)), row = floor(cellIdx.div(4));
-      const auv = vec2(col.add(fr.x).div(4), float(3).sub(row).add(fr.y).div(4));
-      const tx = texture(tex, auv).grad(gx, gy);
-      // keep: most cells at the fence, fewer further out (ci.y is 0 for the first 0.5 m, 1 beyond)
-      const keep = r2.lessThan(ci.y.lessThan(0.5).select(float(0.8), float(0.3)));
-      return { rgb: tx.rgb, a: keep.select(tx.a, float(0)) };
-    };
-    const L0 = layer(0), L1 = layer(1);
-    const camD = length(positionWorld.sub(cameraPosition));
-    const fade = smoothstep(float(W), float(W * 0.55), S.y).mul(smoothstep(80, 55, camD));
-    const dbg = typeof location !== 'undefined' && location.search.includes('vegdbg=litter');
-    mat.colorNode = dbg ? vec3(1, 0, 1) : L0.a.greaterThan(0.5).select(L0.rgb, L1.rgb);
-    mat.opacityNode = dbg ? float(1) : L0.a.max(L1.a).mul(fade);
-    mat.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lying flat: always lit from above (double-sided strips)
+    const mat = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const a = texture(tex.albedo, uv()), nr = texture(tex.nr, uv());
+    const nxy = nr.rg.mul(2).sub(1), nz = sqrt(max(float(1).sub(dot(nxy, nxy)), 0));
+    const T = attribute('ltan', 'vec3'), Bv = attribute('lbit', 'vec3'), N = attribute('normal', 'vec3');
+    const nw = normalize(T.mul(nxy.x).add(Bv.mul(nxy.y)).add(N.mul(nz)));
+    mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
+    mat.roughnessNode = nr.b;
+    mat.colorNode = a.rgb;
+    const R = FADE[this.quality];
+    mat.opacityNode = a.a.mul(smoothstep(R, R * 0.7, length(positionWorld.sub(cameraPosition))));
     applyLampLight(mat as never);
     const mesh = new THREE.Mesh(g, mat);
-    mesh.receiveShadow = true; mesh.name = 'vegetation:litter'; mesh.renderOrder = -1;
+    mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.name = 'vegetation:litter'; mesh.renderOrder = -1;
     this.root.add(mesh);
   }
 }
