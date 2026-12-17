@@ -19,6 +19,7 @@ const BUDGET = Number(process.env.NG_BUDGET_S ?? 330) * 1000;
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', ...(process.env.NG_DIST ? ['--outDir', process.env.NG_DIST, '--bypass-lock'] : [])], { stdio: 'ignore', detached: true });
 const fail: string[] = [];
+let errN: number | undefined;
 const args = GPU
   ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
   : ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -33,6 +34,7 @@ try {
     const t = m.text();
     if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) fail.push(`console: ${t.slice(0, 200)}`);
     if (/\[characters\]|characters:/.test(t)) console.log(`  console: ${t.slice(0, 300)}`);
+    else if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver|GPU stall/.test(t) && (errN = (errN ?? 0) + 1) <= 25) console.log(`  ${m.type()}: ${t.slice(0, 300)}`);
   });
   // NG_EMU=1: a stand-in KHR_parallel_shader_compile (SwiftShader has none, every hardware Chrome does) so the bot runs
   // the non-blocking link path (src/render/asyncLinks.ts); COMPLETION_STATUS reads true 3 frames after the link
@@ -90,6 +92,7 @@ try {
     console.log(`cast tris ${JSON.stringify(s?.detail ?? {})}`);
     // NG_SHOT=<png>: the play frame with the companion in it
     if (process.env.NG_SHOT && seen) { await page.waitForTimeout(3000); await page.screenshot({ path: process.env.NG_SHOT }).catch(() => undefined); }
+    if (process.env.NG_SHOT2 && seen) { for (const w of [15, 30, 45]) { await page.waitForTimeout(15000); console.log(`+${w} s links`, JSON.stringify(await page.evaluate('window.__T74.links?.stats').catch(() => null))); } await page.screenshot({ path: process.env.NG_SHOT2 }).catch(() => undefined); }
     if (!seen) fail.push(`${want} not in the scene ${castBudget / 1000} s after the companion request (${req ? (req.error ?? 'pending') : 'never asked'})`);
   }
 } finally {
