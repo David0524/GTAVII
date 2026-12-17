@@ -1183,39 +1183,47 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   let wheelChrome: THREE.Material | null = null, wheelTrim: THREE.Material | null = null;
   let tyOut: (() => UberOut) | null = null;
   if (physical && o.wear) {
-    const c = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: 1, roughness: 0.16 }));
-    const pc: N = positionLocal;
-    const pit: N = (mx_noise_float(pc.mul(260)) as N).mul(0.5).add(0.5);
-    const spots: N = (smoothstep(float(0.16), float(0.02), mx_worley_noise_float(pc.mul(48))) as N).mul(near(0.8, 6));
-    const smudge: N = (mx_fractal_noise_float(pc.mul(5), 3) as N).mul(0.5).add(0.5);
-    const lowC: N = smoothstep(float(0.62), float(0.18), pc.y);
-    const freck: N = (smoothstep(float(0.8), float(0.92), (mx_noise_float(pc.mul(90)) as N).mul(0.5).add(0.5)) as N).mul(clamp((u.age as N).mul(1.4).sub(0.2), 0, 1));
-    const dirtC: N = clamp((u.dirt as N).mul(smudge.mul(0.5).add(lowC.mul(0.6))), 0, 0.8);
-    // Ultra: measured chromium reflectance, and polish marks (fine buffing arcs that catch the light as a
-    // soft streak along the bumper) in the roughness
-    const chromeBase: N = ultra ? vec3(CHROME_F0.r, CHROME_F0.g, CHROME_F0.b) : color(0xd6d4cf);
-    const buff: N = ultra ? (smoothstep(float(0.6), float(0.95), (mx_noise_float(vec3(pc.x.mul(3), pc.y.mul(120), pc.z.mul(3))) as N).mul(0.5).add(0.5)) as N).mul(near(0.5, 4)) : float(0);
-    c.colorNode = mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7));
-    c.roughnessNode = float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06));
-    c.normalNode = bumpMap(smoothstep(float(0.78), float(0.9), pit).mul(0.00025).mul(near(0.8, 4)).add(freck.mul(0.0004).mul(near(0.8, 5))));
-    reflective(c); owned.push(c); chrome = c;
+    // one reflective program for the car's chrome, wheel chrome and wheel trim (uberMaterials; per-car values are the
+    // car's uniforms made above). Factories run at program build and make their nodes afresh for each branch.
+    const chromeH = (pc: N, freck: N): N => {
+      const pit: N = (mx_noise_float(pc.mul(260)) as N).mul(0.5).add(0.5);
+      return smoothstep(float(0.78), float(0.9), pit).mul(0.00025).mul(near(0.8, 4)).add(freck.mul(0.0004).mul(near(0.8, 5)));
+    };
+    const freckOf = (pc: N): N => (smoothstep(float(0.8), float(0.92), (mx_noise_float(pc.mul(90)) as N).mul(0.5).add(0.5)) as N).mul(clamp((u.age as N).mul(1.4).sub(0.2), 0, 1));
+    const chromeOut = (): UberOut => {
+      const pc: N = positionLocal;
+      const pit: N = (mx_noise_float(pc.mul(260)) as N).mul(0.5).add(0.5);
+      const spots: N = (smoothstep(float(0.16), float(0.02), mx_worley_noise_float(pc.mul(48))) as N).mul(near(0.8, 6));
+      const smudge: N = (mx_fractal_noise_float(pc.mul(5), 3) as N).mul(0.5).add(0.5);
+      const lowC: N = smoothstep(float(0.62), float(0.18), pc.y);
+      const freck: N = freckOf(pc);
+      const dirtC: N = clamp((u.dirt as N).mul(smudge.mul(0.5).add(lowC.mul(0.6))), 0, 0.8);
+      // Ultra: measured chromium reflectance, and polish marks (fine buffing arcs that catch the light as a
+      // soft streak along the bumper) in the roughness
+      const chromeBase: N = ultra ? vec3(CHROME_F0.r, CHROME_F0.g, CHROME_F0.b) : color(0xd6d4cf);
+      const buff: N = ultra ? (smoothstep(float(0.6), float(0.95), (mx_noise_float(vec3(pc.x.mul(3), pc.y.mul(120), pc.z.mul(3))) as N).mul(0.5).add(0.5)) as N).mul(near(0.5, 4)) : float(0);
+      return {
+        col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)),
+        rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06)),
+        metal: float(1), h: chromeH(pc, freck),
+      };
+    };
     // wheels: brake dust and road grime on the covers and steel wheels (wheel space: radius from
     // the hub), heaviest toward the rim and in the cover's recesses; brown-black, matte
-    const dustWheel = (base: THREE.MeshStandardNodeMaterial, metal: number, rough: number, col: number) => {
-      const w = withLodMask(new THREE.MeshStandardNodeMaterial({ metalness: metal, roughness: rough }));
+    const dustOut = (metal: number, rough: number, col: number, bump: boolean) => (): UberOut => {
       const pw: N = positionLocal;
       const rr: N = length(pw.yz);
       const nW: N = (mx_fractal_noise_float(vec3(atan(pw.y, pw.z).mul(3), rr.mul(30), pw.x.mul(20)), 3) as N).mul(0.5).add(0.5);
       const rimD: N = smoothstep((wheelU as N).y.mul(0.45), (wheelU as N).y.mul(0.95), rr);
       const dust: N = clamp(rimD.mul(0.85).add(nW.mul(0.45)).sub(0.1), 0, 1).mul(clamp((u.dirt as N).mul(1.4).add((u.age as N).mul(0.5)).add(0.15), 0, 0.95));
-      w.colorNode = mix(color(col), color(0x3a3027), dust.mul(0.85));
-      w.roughnessNode = mix(float(rough), float(0.85), dust);
-      w.metalnessNode = mix(float(metal), float(0.2), dust);
-      if (base.normalNode) w.normalNode = base.normalNode;
-      reflective(w); owned.push(w); return w;
+      return {
+        col: mix(color(col), color(0x3a3027), dust.mul(0.85)), rough: mix(float(rough), float(0.85), dust), metal: mix(float(metal), float(0.2), dust),
+        h: bump ? chromeH(pw, freckOf(pw)) : undefined,
+      };
     };
-    wheelChrome = dustWheel(c, 1, 0.12, 0xd6d4cf);
-    wheelTrim = dustWheel(s.trim as THREE.MeshStandardNodeMaterial, 0.2, 0.55, 0x1c1d1e);
+    const refl = uberMaterials([chromeOut, dustOut(1, 0.12, 0xd6d4cf, true), dustOut(0.2, 0.55, 0x1c1d1e, false)]);
+    for (const m of refl) { withLodMask(m); reflective(m); owned.push(m); }
+    [chrome, wheelChrome, wheelTrim] = refl;
     if (sh?.wheel) tyOut = () => tyreOut({ dirt: u.dirt, wheel: wheelU, age: ultra ? u.age : undefined });
   }
   // shut faces: the car's own paint, darkened as if in the gap's shadow (follows resprays)
