@@ -9,6 +9,7 @@
  *   - a 1974 ground floor (cast-iron piers, bulkheads, recessed shop glass, transoms, sign fascia).
  * Fire escapes come from fireEscape.ts. See docs/plans/exteriors_slice.md §3 for the kit list.
  */
+import { fallbackShopKind } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type MatKey } from './kit';
 import { fireEscape } from './fireEscape';
@@ -557,8 +558,14 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // shop kind per bay for interiors' shopRoomNode: from engine's entries when it passes kindId, else from
         // interiors' slice_bays.json by id hero:face:bay
         const fI = spec.faces.indexOf(face), ents0 = opts.bays?.(fI) ?? null;
-        const ents = Array.from({ length: edges.length - 1 }, (_, b) => ({ unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? null, kindId: ents0?.[b]?.kindId ?? SLICE_KIND.get(`${spec.id}:${fI}:${b}`) ?? 0 }));
         const salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
+        // bays with no slice kind get interiors' neighbour-aware fallback (never the previous bay's display category)
+        let prevKind = 0;
+        const ents = Array.from({ length: edges.length - 1 }, (_, b) => {
+          const known = ents0?.[b]?.kindId ?? SLICE_KIND.get(`${spec.id}:${fI}:${b}`) ?? 0;
+          const kindId = known || fallbackShopKind((b * 0.618 + salt) % 1, prevKind); prevKind = kindId;
+          return { unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? null, kindId };
+        });
         shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', ents0 ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edges[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edges[n] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
