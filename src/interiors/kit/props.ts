@@ -493,30 +493,50 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
   for (const x of [0, len]) { pbox(k, f, x - 0.015, 0.1, -0.015, x + 0.015, 1.7, 0.015, M.chrome, { occlude: false }); pbox(k, f, x - 0.02, 0, -0.3, x + 0.02, 0.1, 0.3, M.chrome, { occlude: false }); }
   pbox(k, f, 0, 1.68, -0.015, len, 1.71, 0.015, M.chrome, { occlude: false });
   const r = k.rng, col = r.pick([M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a')]);
-  // garments (oversight, slice sidewalk review: "flat coloured boards on rails"): each on a wire hanger, rounded shoulders, the
-  // body a touch narrower below them with a soft hem, sleeves hanging at the sides; the same rolls as the old boards
+  // garments, v3 (oversight: "narrow coats: uniform width and spacing; vary the types per rail, let them bunch and overlap,
+  // turn some"). Each one is a lofted shell on a wire hanger, drawn from a hash of its slot, so the shared rolls are those of
+  // the old boards. Types: a coat, a dress (pinched waist, flared hem), a blouse or shirt (short, short sleeves), trousers
+  // folded over the hanger bar, and a shirt in a dry-cleaner's bag. Hems are curved and folds deepen toward them; each
+  // garment swings from its hook, is pushed along the rail into bunches and gaps, and some are turned on their hooks.
+  const hsh = (q: number) => { const v = Math.sin(q * 127.1 + f.x * 3.17 + f.z * 1.71) * 43758.5453; return v - Math.floor(v); };
+  const PAL = [M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a'), tint(M.fabricCamel, '#e8e0cc'), tint(M.fabricDenim, '#7a96b8'), tint(M.fabricRust, '#a8324a'), tint(M.fabricOlive, '#3a5a4a')];
+  const BAG = tint(M.glass, '#dfe6e8'), rackMix = hsh(len * 7.7);
   for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) {
-    const bot = r.range(0.55, 0.9), m = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), cx = x + 0.0175, lean = ((x * 37.1) % 1 - 0.5) * 0.012;
-    const [hx, hz] = toWorld(f, cx, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
-    const hk = (a: number) => toWorld(f, cx, a); if (!k.low) { const [ax, az] = hk(-0.2), [bx2, bz2] = hk(0.2); k.tube([ax, 1.56, az], [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube([bx2, 1.56, bz2], [hx, 1.62, hz], 0.003, M.chrome, 3); }   // wire shoulders
-    // v2 drape (oversight: "a curved hem, a slight sway on the rack, a fabric normal scan"): one lofted shell per garment
-    // instead of stacked boxes, so it's fewer vertices. The shell is a sloped shoulder, a body that flares a touch to the hem,
-    // and folds that deepen toward a curved hem (the sides drop lower than the middle). The garment swings from its hook
-    // by a hash of its slot (no rolls), and Pat.Fabric carries the scanned weave normal on High.
+    const bot0 = r.range(0.55, 0.9), m0 = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), lean = ((x * 37.1) % 1 - 0.5) * 0.012;
+    const h1 = hsh(x), h2 = hsh(x + 0.31), h3 = hsh(x + 0.77);
+    const type = rackMix < 0.3 ? (h1 < 0.75 ? 0 : h1 < 0.9 ? 3 : 4) : rackMix < 0.6 ? (h1 < 0.5 ? 1 : h1 < 0.85 ? 2 : 4) : Math.floor(h1 * 4.99);   // coat racks, dress-and-blouse racks, mixed racks
+    const m = h2 < 0.55 ? m0 : PAL[Math.floor(h3 * PAL.length)];   // runs of the rail's colour, broken by others
+    const cx = x + 0.0175 + (h2 - 0.5) * 0.035, turn = h3 < 0.35 ? (h3 - 0.175) * 3.2 : (h3 - 0.5) * 0.25;   // bunched along the rail; a third turned on the hook
+    const ct = Math.cos(turn), st = Math.sin(turn);
+    const at = (lx: number, z: number, y: number): [number, number, number] => { const dx = lx - cx, [wx, wz] = toWorld(f, cx + dx * ct - z * st, dx * st + z * ct); return [wx, y, wz]; };
+    const [hx, , hz] = at(cx, 0, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
+    if (!k.low) { k.tube(at(cx, -0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube(at(cx, 0.2, 1.56), [hx, 1.62, hz], 0.003, M.chrome, 3); if (type === 3) k.tube(at(cx, -0.2, 1.5), at(cx, 0.2, 1.5), 0.003, M.chrome, 3); }   // wire shoulders (and the trouser bar)
     const sw = lean * 4 + Math.sin(x * 91.7) * 0.012, ph = (x * 13.37) % 6.283;
-    const S = k.low ? 6 : 12, prof: [number, number, number][] = [[bot, 0.205, 0.017], [bot + 0.14, 0.198, 0.022], [(bot + 1.48) / 2, 0.19, 0.026], [1.44, 0.2, 0.026], [1.53, 0.215, 0.022], [1.585, 0.125, 0.015]];
-    const rings = (k.low ? [prof[0], prof[2], prof[4], prof[5]] : prof).map(([y, W, T], i) => {
-      const fold = Math.max(0, (1.3 - y) / (1.3 - bot)), ring: [number, number, number][] = [];
-      for (let j = 0; j < S; j++) {
-        const a = (j / S) * Math.PI * 2, s2 = Math.sin(a), z = W * (1 + fold * 0.06) * s2;
-        const yy = i === 0 ? y - 0.012 * Math.abs(s2) + 0.008 * Math.sin(ph + s2 * 3) : y;   // the hem: sides a touch lower, a little uneven
-        const lx = cx + sw * (1.6 - yy) + T * Math.cos(a) * (1 + fold * 0.7 * Math.sin(s2 * 7.5 + ph));   // sway from the hook; folds deepen down the body
-        const [wx, wz] = toWorld(f, lx, z); ring.push([wx, yy, wz]);
-      }
-      return ring;
-    });
-    k.loft(rings, m, { capStart: true, capEnd: true, flip: true });
-    if (!k.low) for (const sz of [-1, 1]) { const sy0 = Math.max(bot + 0.1, 0.95), sl = sw * (1.6 - (sy0 + 1.5) / 2); pbox(k, f, cx - 0.01 + sl, sy0, sz * 0.215 - 0.03, cx + 0.01 + sl, 1.5, sz * 0.215 + 0.025, m, { occlude: false }); }   // sleeves at the sides, close to the body, swinging with it
+    const bot = type === 1 ? Math.max(0.38, bot0 - 0.2) : type === 2 || type === 4 ? 0.98 + h2 * 0.12 : type === 3 ? 0.92 + h2 * 0.1 : bot0;
+    const prof: [number, number, number][] =
+      type === 1 ? [[bot, 0.25, 0.014], [bot + 0.22, 0.2, 0.018], [1.16, 0.13, 0.02], [1.3, 0.15, 0.024], [1.5, 0.19, 0.02], [1.585, 0.11, 0.012]]
+      : type === 2 || type === 4 ? [[bot, 0.19, 0.016], [bot + 0.12, 0.185, 0.02], [1.4, 0.19, 0.024], [1.53, 0.2, 0.02], [1.585, 0.12, 0.013]]
+      : type === 3 ? [[bot, 0.17, 0.02], [(bot + 1.46) / 2, 0.17, 0.024], [1.46, 0.17, 0.022], [1.505, 0.16, 0.01]]
+      : [[bot, 0.205, 0.017], [bot + 0.14, 0.198, 0.022], [(bot + 1.48) / 2, 0.19, 0.026], [1.44, 0.2, 0.026], [1.53, 0.215, 0.022], [1.585, 0.125, 0.015]];
+    const S = k.low ? 6 : 12;
+    const shell = (pr: [number, number, number][], grow: number, mat: Mat, glass: boolean) => {
+      const use = k.low && pr.length > 4 ? [pr[0], pr[2], pr[pr.length - 2], pr[pr.length - 1]] : pr;
+      k.loft(use.map(([y, W, T], i) => {
+        const fold = Math.max(0, (1.3 - y) / Math.max(0.2, 1.3 - bot)), ring: [number, number, number][] = [];
+        for (let j = 0; j < S; j++) {
+          const a = (j / S) * Math.PI * 2, s2 = Math.sin(a), z = (W + grow) * (1 + fold * 0.06) * s2;
+          const yy = i === 0 ? y - 0.012 * Math.abs(s2) + 0.008 * Math.sin(ph + s2 * 3) : y;   // the hem: sides a touch lower, a little uneven
+          ring.push(at(cx + sw * (1.6 - yy) + (T + grow) * Math.cos(a) * (1 + (glass ? 0.2 : 0.7) * fold * Math.sin(s2 * 7.5 + ph)), z, yy));
+        }
+        return ring;
+      }), mat, { capStart: true, capEnd: true, flip: true, glass });
+    };
+    shell(prof, 0, m, false);
+    if (type === 4 && !k.low) shell([[0.84, 0.215, 0.03], [1.2, 0.21, 0.032], [1.53, 0.215, 0.028], [1.6, 0.11, 0.01]], 0.012, BAG, true);   // the cleaner's bag, longer than the shirt
+    if (!k.low && (type === 0 || type === 2)) for (const sz of [-1, 1]) {   // sleeves: long on coats, short on blouses
+      const sy0 = type === 0 ? Math.max(bot + 0.1, 0.95) : 1.28, sl = sw * (1.6 - (sy0 + 1.5) / 2), zc = sz * (type === 0 ? 0.215 : 0.2);
+      const p = at(cx + sl, zc, 0); k.obox(p[0], (sy0 + 1.5) / 2, p[2], 0.01, (1.5 - sy0) / 2, 0.028, f.yaw + turn, m, { occlude: false });
+    }
   }
   k.collider({ c: [toWorld(f, len / 2, 0)[0], 0.85, toWorld(f, len / 2, 0)[1]], h: [len / 2, 0.85, 0.28], yaw: f.yaw, cover: true });
 }
