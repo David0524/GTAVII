@@ -22,7 +22,7 @@ import * as FS from './foreshadow';
 import * as CV from '../../kit/civic';
 import { towerLayout } from '../../layout';
 
-const WALLPAPER = tint(M.wallpaper, '#6e4e36');   // photoreal pass: smoke-browned
+const WALLPAPER = tint(M.wallpaper, '#5e2c22');   // photoreal pass v3: smoke-browned oxblood (the refs' maroon cast)
 const NICOTINE = tint(M.plasterCream, '#b89a68');
 
 export function genArden(c: GenCtx) {
@@ -34,7 +34,7 @@ export function genArden(c: GenCtx) {
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
   k.fillOf(lobby, 0.12); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
-  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5e4c', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
+  k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5244', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
   k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
@@ -105,7 +105,7 @@ export function genArden(c: GenCtx) {
     k.cyl(wx + 0.02, 2.72, (bz0 + bz1) / 2 - 1.4, 0.17, 0.04, tint(M.black, '#1a1a1a'), 20); 
     k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
     const cards: [number, number, string][] = [[bz0 + 1.25, 1.95, 'NO CREDIT|NO CHECKS'], [bz0 + 1.6, 2.05, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.5, 1.98, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 1.92, 'IF YOU DRINK|DON\'T DRIVE|- RITA']];
-    for (const [z, y, t] of cards) { k.artSlot('notice', wx + 0.065, y, z, 0.2, 0.16, 1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    void cards;   // v3: the house cards moved to the shelf edge below
     k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN CRUNCHIES|Fresh at the bar|sun'; }
   }
   { // the desk (ref LoC Margolies 1972): a gooseneck lamp throwing a hot pool on the counter, mail and keys in the cubbies,
@@ -125,10 +125,17 @@ export function genArden(c: GenCtx) {
       else { k.cyl(dx - 0.04, cy + 0.12, cz2 + 0.12, 0.006, 0.08, BRZ, 4); k.box(dx - 0.045, cy + 0.05, cz2 + 0.08, dx - 0.035, cy + 0.12, cz2 + 0.16, tint(M.paper, '#b03020'), { occlude: false }); }   // a key on its fob
     }
   }
-  { // step 3: the stools get a chrome seat band under the vinyl (ref 556440); the bar's brass rail is their foot rest
-    const CH = M.chrome;
+  { // v3 stools (oversight: "real round tufted vinyl seats with a rolled edge, on chrome pedestals"): a domed oxblood cushion
+    // over the kit seat (it hides the kit's tape), a rolled piped edge, six buttons, a chrome skirt band; the kit's chrome post
+    // and foot stay. Seat top 0.775 (the bar slots' hips land on 0.76, within the cushion)
+    const CH = M.chrome, VIN = tint(M.vinylRed, '#7a1a16'), PIPE = tint(M.vinylRed, '#5a1210'), BTN = tint(M.black, '#2a0806');
     for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) {
-      const x = barX + 0.55; k.cyl(x, 0.672, z, 0.197, 0.03, CH, 16);
+      const x = barX + 0.55;
+      k.cyl(x, 0.665, z, 0.198, 0.03, CH, 20);                                 // chrome skirt band
+      k.cyl(x, 0.695, z, 0.205, 0.05, PIPE, 20, { r1: 0.2 });                 // the rolled, piped edge
+      k.cyl(x, 0.745, z, 0.2, 0.03, VIN, 20, { r1: 0.15 });                   // the domed cushion
+      for (let q = 0; q < 6; q++) { const a2 = q * 1.047; k.cyl(x + Math.cos(a2) * 0.09, 0.772, z + Math.sin(a2) * 0.09, 0.012, 0.005, BTN, 6); }
+      k.cyl(x, 0.773, z, 0.014, 0.005, BTN, 6);
     }
   }
   { // step 3: the residents' wall over the sofa (ref LoC Margolies 1972's notice board): a tack board crowded with notices,
@@ -141,6 +148,23 @@ export function genArden(c: GenCtx) {
     k.artSlot('notice', wx - 0.022, 1.68, zc + 0.15, 0.26, 0.34, -1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OCTOBER 1974|S M T W T F S|1 2 3 4 5|6 7 8 9 10 11 12|13 14 15 16 17 18 19'; }
     k.artSlot('poster', wx - 0.012, 1.8, zc - 1.2, 0.42, 0.6, -1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GAMBLES|Nobody bets bigger|sun'; }
   }
+  { // v3: the house cards taped to the top shelf's front edge so they hang over the bottles (they read now)
+    const sx = x0 + 0.48;
+    for (const [z, t] of [[bz0 + 0.9, 'NO CREDIT|NO CHECKS'], [bz0 + 1.7, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.3, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 'IF YOU DRINK|DON\'T DRIVE|- RITA']] as [number, string][]) {
+      k.artSlot('notice', sx, 1.71, z, 0.17, 0.15, 1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  }
+  { // v3 bar-side dressing past the phone booth: a cast-iron radiator under a 1974 calendar and a fight card, a dented bin
+    const z = Math.min(zl - 1.0, bz1 + 2.8);
+    k.at(0, () => P.radiator(k, { x: x0 + 0.17, z, yaw: -Math.PI / 2 }, 1.0));
+    k.box(x0 + 0.01, 1.35, z - 0.23, x0 + 0.03, 1.4, z + 0.23, tint(M.woodDark, '#3a2416'), { occlude: false });
+    k.artSlot('notice', x0 + 0.032, 1.65, z, 0.3, 0.42, 1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NOVEMBER 1974|S M T W T F S|1 2|3 4 5 6 7 8 9|10 11 12 13 14 15 16'; }
+    k.artSlot('poster', x0 + 0.032, 1.75, z - 0.75, 0.4, 0.58, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'SHUFFLER BEER|For when you\'re having more than you should|bottle'; }
+    k.cyl(x0 + 0.35, 0, z + 0.85, 0.2, 0.55, tint(M.steel, '#4a4a40'), 14, { collide: true, r1: 0.22 });
+  }
+  // v3 maroon cast (refs 547376/547794): low, dim warm-red fills where the oxblood walls and floor would bounce the lamps,
+  // and a fill on the desk front so its silhouette reads outside the lamp pool (stable: no shared-stream rolls)
+  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, [1.0, 0.42, 0.3], 0.45, 'bulb', undefined, undefined, true);
+  k.light(dx - 2.3, 1.2, dz0 + 1.2, [1.0, 0.56, 0.38], 0.7, 'bulb', undefined, undefined, true);
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
