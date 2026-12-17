@@ -193,7 +193,8 @@ export class CinematicPlayer {
     for (let i = this.tl.shotIndexAt(t0); i <= si; i++) {
       const sh = this.tl.shots[i];
       if (sh.waitFor === 'choice' && !this.held.has(i) && this.tl.shotStart[i] + sh.durationSec <= this.t + 1e-6) {
-        this.held.add(i); this.t = this.tl.shotStart[i] + sh.durationSec; this.apply(0);
+        // freeze just inside the hold: its end time is the next shot's start, and shotIndexAt gives that shot
+        this.held.add(i); this.t = this.tl.shotStart[i] + Math.max(0, sh.durationSec - 1e-3); this.apply(0);
         const set = this.choicesOf(sh.choices ?? '');
         if (set && this.askChoice) {
           this.waiting = true;
