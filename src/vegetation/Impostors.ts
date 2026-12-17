@@ -48,7 +48,7 @@ export class Impostors {
     const W = px * FRAMES, H = px * rows;
     const opts = { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true };
     this.albedoRT = new THREE.RenderTarget(W, H, opts); this.normalRT = new THREE.RenderTarget(W, H, opts);
-    this.albedoRT.texture.colorSpace = THREE.SRGBColorSpace;
+    this.albedoRT.texture.colorSpace = THREE.SRGBColorSpace; // tested: linear vs sRGB flag makes no measurable difference
     // One render per atlas, no viewports (sub-rect viewports/scissors on render targets differ between the WebGL and
     // WebGPU backends): every frame is a copy of the variant, scaled to a unit cell and turned by -angle (turning the
     // tree, not the camera, keeps normalLocal in tree space), laid out on a grid under one orthographic camera.
@@ -140,7 +140,10 @@ export class Impostors {
     mat.maskShadowNode = ta.a.greaterThan(0.5);
     const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
     // tone match to LOD1 at the switch distance (vegUniforms.impTone, fitted with tools/vegetation/deltae.py)
-    const albedo = ta.rgb.mul(hue).mul(U.leafTint).mul(U.impTone);
+    // saturation + gain (vegUniforms.impTone = (saturation, gain, unused)): the bake is leaf albedo lit flat, while LOD1 at
+    // the switch distance mixes in dark bark and shadowed crown interior, so it reads greyer and darker
+    const raw = ta.rgb.mul(hue).mul(U.leafTint), lum = dot(raw, vec3(0.2126, 0.7152, 0.0722));
+    const albedo = mix(vec3(lum), raw, U.impTone.x).mul(U.impTone.y);
     mat.colorNode = albedo;
     // tree-space normal -> world (yaw about Y) -> view
     const nl = tn.xyz.mul(2).sub(1);

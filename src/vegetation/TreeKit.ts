@@ -24,8 +24,8 @@ export const vegUniforms = {
   /** global foliage multiplier (grade hook; June 1974 summer green) */
   leafTint: uniform(new THREE.Color(1, 1, 1)),
   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
-  lod1Tone: uniform(new THREE.Vector3(0.8, 0.7, 1.4)),
-  impTone: uniform(new THREE.Vector3(1.3, 1.0, 4.5)),
+  lod1Tone: uniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
+  impTone: uniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
 };
 
 if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
@@ -233,8 +233,9 @@ export class TreeKit {
     // per-channel tone match to LOD0, measured (tools/vegetation/deltae.py, lab plane, same framing): colour and the
     // translucency term both, since LOD1's larger cards show more lit, more saturated outer faces
     const LOD1_TONE = U.lod1Tone;
-    leafFar.colorNode = albedo.mul(LOD1_TONE);
-    leafFar.emissiveNode = (leaf.emissiveNode as ReturnType<typeof vec3>).mul(LOD1_TONE);
+    const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x).mul(LOD1_TONE.y);
+    leafFar.colorNode = tone(albedo as never);
+    leafFar.emissiveNode = tone(leaf.emissiveNode as ReturnType<typeof vec3>);
     return { bark, leaf, leafFar };
   }
 
