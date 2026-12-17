@@ -76,10 +76,11 @@ try {
     const T = (window as any).__T74; if (T.crowd?.object) T.crowd.object.visible = false;
     const tr = T.scene.children.filter((o: any) => o.getObjectByName?.('traffic-paint'));
     if (tr.length >= 2) tr[0].visible = false;
-    return tr.length;
+    // what is still drawn that moves: every top-level child with its name and descendant count (for the run log)
+    return { traffic: tr.length, crowd: !!T.crowd?.object, top: T.scene.children.filter((o: any) => o.visible).map((o: any) => `${o.name || o.type}:${o.children.length}`).slice(0, 60) };
   });
   // the frame only: every DOM overlay (HUD, minimap, prompts) hidden, the canvas kept
-  await ev(() => { const st = document.createElement('style'); st.textContent = 'body * { visibility: hidden !important } canvas { visibility: visible !important }'; document.head.appendChild(st); });
+  await ev(() => { (window as any).__T74.renderer.domElement.classList.add('ab-keep'); const st = document.createElement('style'); st.textContent = 'body * { visibility: hidden !important } canvas.ab-keep { visibility: visible !important }'; document.head.appendChild(st); });
   for (const hh of TIMES) {
     // run the clock over the hour (its listeners fire: lights, lamps), then freeze
     await ev((m: number) => { const C = (window as any).__T74.worldClock; C.minutes = m; C.scale = 1; }, hh * 60 - 2);
@@ -89,7 +90,7 @@ try {
       const [x, y, z, yaw, pitch] = POSES[pn];
       await ev(([x, y, z, yaw, pitch]: number[]) => (window as any).__T74.setCamera(x, y, z, yaw, pitch), [x, y, z, yaw, pitch]);
       await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]));
-      if (PARKED) await hideActors();
+      if (PARKED) { const h = await hideActors(); if (!meta.actors) { meta.actors = h; prog(`actors ${JSON.stringify(h).slice(0, 1500)}`); } }
       await wait(SETTLE);
       for (const k of [0, 1]) {
         const f = `${pn}-${String(hh).padStart(2, '0')}-${k}.png`;
