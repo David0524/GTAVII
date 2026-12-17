@@ -362,6 +362,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
         const za = z, zb4 = Math.min(z1 - 0.2, z + step);
         band(sx < 0 ? 2 : 3, sx, za, zb4, 0.32, ((i + (sx < 0 ? 0 : 1)) % 2) * 0.5);
         band(sx < 0 ? 3 : 2, sx, za, zb4, 0.9, ((i + (sx < 0 ? 1 : 0)) % 2) * 0.5);
+        band(sx < 0 ? 2 : 3, sx, za, zb4, 1.5, ((i + 1) % 2) * 0.5); // above the green course: small tags up to ~2 m (reference density)
       }
     }
     quad(0, -hw + 0.05, hw - 0.05, yB + 0.3, yB + 0.3 + 0.42, (t, v) => [0.1 + t * 0.7, 1 - 3 / 4 + v * 0.25], G(yB + 0.5, z0) * 1.1);
@@ -370,8 +371,9 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
       const one = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number) => {
         const y0 = sx === 0 ? yB + h : Math.min(ys(c) + h, -0.04 - w); quad(sx, c - w / 2, c + w / 2, y0, y0 + w, cellUV(cell), G(y0, sx === 0 ? z0 : c) * 1.15);
       };
-      one(0, -1, 1.0, 1.0, 0.55); one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
-      one(2, 1, 0.6, 1.0, 0.5); one(3, 1, -0.7, 1.05, 0.42); one(7, 1, -1.8, 1.35, 0.4);
+      // the thin single tags only (the fat spray and bubble cells 0 and 3 read as stickers: oversight)
+      one(4, -1, -0.4, 1.0, 0.48); one(1, -1, -1.85, 0.55, 0.5);
+      one(2, 1, 0.6, 1.0, 0.5); one(7, 1, -1.8, 1.35, 0.4);
       one(5, 0, -0.35, 1.62, 0.5); one(6, 0, 0.45, 0.95, 0.36);
     }
     k.uvMap = um0; k.grime = 0.8;
