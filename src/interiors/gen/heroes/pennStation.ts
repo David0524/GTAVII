@@ -21,7 +21,7 @@ import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
-import { dressPenn, dressPennV3, pennCopy, graffiti, waterStreaks } from './pennDress';
+import { dressPenn, dressPennV3, pennCopy, stationBench, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
@@ -159,11 +159,18 @@ function genPennStationBody(c: GenCtx) {
       k.box(x - 0.36, yC + 1.08, mz0 + 0.77, x + 0.36, yC + 1.11, mz0 + 0.8, BRASS, { occlude: false }); k.box(x - 0.36, yC + 1.6, mz0 + 0.77, x + 0.36, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
       for (const dx of [-0.36, 0.33]) k.box(x + dx, yC + 1.08, mz0 + 0.77, x + dx + 0.03, yC + 1.64, mz0 + 0.8, BRASS, { occlude: false });
       k.box(x - 0.16, yC + 1.045, mz0 + 0.62, x + 0.16, yC + 1.052, mz0 + 0.76, BRASS, { occlude: false });   // the money trough
+      // photoreal pass 3 (refs NARA 556685/556706): the booth behind the glass lit warm, the wall between windows panelled in
+      // dark wood, a fare card taped inside the glass, a chrome speak-hole at mouth height
+      k.box(x - 0.34, yC + 1.11, mz0 + 0.02, x + 0.34, yC + 1.62, mz0 + 0.03, tint(M.bulb, '#f0d6a0', { e: 0.45 }), { occlude: false });   // the lit booth back
+      k.box(x + 0.4, yC + 1.05, mz0 + 0.76, x + 1.2, yC + 2.3, mz0 + 0.765, tint(M.wood, '#5a3422'), { occlude: false });   // wood panel on the pier
+      k.artSlot('notice', x + 0.2, yC + 1.42, mz0 + 0.73, 0.14, 0.18, 0, 1, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = FARES[(((Math.floor(x)) % FARES.length) + FARES.length) % FARES.length]; }
+      k.box(x - 0.09, yC + 1.36, mz0 + 0.766, x - 0.01, yC + 1.44, mz0 + 0.772, M.chrome, { occlude: false });   // the speak-hole plate on the glass
       k.box(x - 0.42, yC + 1.0505, mz0 + 0.15, x + 0.42, yC + 1.0515, mz0 + 0.7, tint(M.formicaCream, '#cfc6ae'), { occlude: false });   // rubbed pale in front of the window
       if (!k.low) for (let q = 0; q < 2; q++) { const sx2 = x + (q ? 0.5 : -0.62), n = 3 + Math.floor(hz(x, q) * 4); for (let t = 0; t < n; t++) k.box(sx2, yC + 1.052 + t * 0.006, mz0 + 0.3 + hz(x + t, q) * 0.02, sx2 + 0.1, yC + 1.057 + t * 0.006, mz0 + 0.52, tint(M.paper, ['#e8e0cc', '#d8c890', '#c8d8e8', '#e8c8b8'][Math.floor(hz(x * 3, q + t) * 4)]), { occlude: false }); }   // stacked timetable folders
-      if (x + 1.6 < t1) { const rx = x + 0.8;   // a pamphlet rack on the pier between windows
-        k.box(rx - 0.18, yC + 1.15, mz0 + 0.76, rx + 0.18, yC + 1.75, mz0 + 0.79, BRASS, { occlude: false });
-        for (let rr = 0; rr < 3; rr++) for (let cc = 0; cc < 2; cc++) { k.box(rx - 0.16 + cc * 0.17, yC + 1.18 + rr * 0.19, mz0 + 0.79, rx - 0.01 + cc * 0.17, yC + 1.34 + rr * 0.19, mz0 + 0.8, tint(M.paper, ['#e8e0cc', '#c8281e', '#2a5a9a', '#e8c040', '#3a8a4a', '#f4f0e8'][(((rr * 2 + cc + Math.floor(x)) % 6) + 6) % 6]), { occlude: false }); k.box(rx - 0.16 + cc * 0.17, yC + 1.18 + rr * 0.19, mz0 + 0.8, rx - 0.01 + cc * 0.17, yC + 1.26 + rr * 0.19, mz0 + 0.805, tint(M.paper, '#f4f0e8'), { occlude: false }); } }
+      if (x + 1.6 < t1) { const rx = x + 0.8;   // a wire leaflet rack on the pier between windows: printed timetables and route folders (oversight: "real leaflets, not colour blocks")
+        k.box(rx - 0.18, yC + 1.15, mz0 + 0.765, rx + 0.18, yC + 1.75, mz0 + 0.775, tint(M.steel, '#3a3a36'), { occlude: false });
+        for (let rr = 0; rr < 3; rr++) { k.box(rx - 0.18, yC + 1.17 + rr * 0.19, mz0 + 0.775, rx + 0.18, yC + 1.18 + rr * 0.19, mz0 + 0.83, tint(M.chrome, '#9a9a92'), { occlude: false });   // the wire pocket lip
+          for (let cc = 0; cc < 2; cc++) { k.artSlot('notice', rx - 0.085 + cc * 0.17, yC + 1.27 + rr * 0.19, mz0 + 0.79, 0.15, 0.17, 0, 1, undefined, undefined, 'int.penn.mag'); const a = k.art[k.art.length - 1]; if (a) a.text = LEAFLETS[(((rr * 2 + cc + Math.floor(x)) % LEAFLETS.length) + LEAFLETS.length) % LEAFLETS.length]; } } }
       { for (let q = 0; q < 8; q += k.low ? 2 : 1) k.tube([x - 0.3 + q * 0.085, yC + 1.1, mz0 + 0.78], [x - 0.3 + q * 0.085, yC + 1.6, mz0 + 0.78], 0.005, BRASS, 4); k.slot('ticket_clerk', x, yC, mz0 + 0.1, Math.PI, art.includes('lirr') ? { serves: 'penn_lirr' } : {}); } }
     k.box(t0, yC + 2.3, mz0 + 0.02, t1, yC + 2.75, mz0 + 0.8, tint(M.steel, '#3a3a36'), { collide: true });
     // m09 (oversight: "a blank band reads as greybox"): the whole fascia is lettered, the operator over the middle windows
@@ -172,14 +179,14 @@ function genPennStationBody(c: GenCtx) {
       const ROUTES = ['WINDOWS 1 · 2 · COMMUTATION', 'PORT WASHINGTON · GREAT NECK', 'BABYLON · MONTAUK · PATCHOGUE', 'HUNTINGTON · PORT JEFFERSON', 'RONKONKOMA · GREENPORT', 'HEMPSTEAD · WEST HEMPSTEAD', 'FAR ROCKAWAY · LONG BEACH', 'REFUNDS · LOST TICKETS', 'WINDOWS 15 · 16 · RESERVATIONS'];
       for (let q = 0; q < n; q++) {
         if (q === mid) { k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, Math.min(pitch - 0.3, 4), 0.36, 0, 1, undefined, undefined, art); continue; }
-        k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign');
+        k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign_amber');
         k.light(t0 + (q + 0.5) * pitch, yC + 2.25, mz0 + 1.3, [1.0, 0.86, 0.62], 0.45, 'bulb', undefined, undefined, true);   // photoreal pass: warm signage glow spilling on the counter
         const a = k.art[k.art.length - 1]; if (a) a.text = ROUTES[(q - (q > mid ? 1 : 0)) % ROUTES.length];
       } }
     k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'Long Isle Railway ticket windows' : 'Ambletrak ticket windows');
   }
   // waiting area: rows of benches under the board (the M09 o10 breather), sleepers on two of them
-  k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) P.bench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
+  k.at(yC, () => { for (let row = 0; row < 3; row++) for (const sx of [-1, 1]) stationBench(k, { x: bx + sx * 3.0, z: bz + 3.0 + row * 2.2, yaw: 0 }, 3.2, tint(M.wood, '#6a5038')); });
   k.marker('wait', bx - 3.0, yC + 0.45, bz + 3.0, 'waiting-room bench under the board (catch your breath)');
   // photoreal pass: wire litter baskets between the waiting rows and by the gates, half full, a paper or two on top
   k.at(yC, () => { for (const [wx, wz] of [[bx + 1.6, bz + 4.1], [bx - 4.2, bz + 6.3], [bx + 7.2, bz + 5.2], [mx0 + 8.5, mz1 - 11.2], [mx0 + 26.5, mz1 - 11.2]] as [number, number][]) {
@@ -450,3 +457,8 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   S.transitFloor(k, [px0 + 0.4, yp, isl0 + 0.35, px1 - 0.4, yp + Hp, isl1 - 0.35]);
   return plat;
 }
+
+/** Leaflets in the ticket-window racks and fare cards inside the glass (invented operators; real places). */
+const LEAFLETS = ['AMBLETRAK|NORTHEAST CORRIDOR|TIMETABLE', 'LI RAILWAY|BABYLON BRANCH|WEEKDAYS', 'AMBLETRAK|METROFLYER|RESERVED SEATS', 'LI RAILWAY|PORT WASHINGTON|SCHEDULE', 'AMBLETRAK|NIGHT HERON|SLEEPING CARS', 'LI RAILWAY|HUNTINGTON|PORT JEFFERSON', 'AMBLETRAK|CHICAGO|ST. LOUIS', 'LI RAILWAY|SUMMER|TO THE BEACHES'];
+const FARES = ['FARES|NEW HAVEN 6.50|PHILA 7.75|WASH 15.50', 'FARES|BABYLON 2.25|HUNTINGTON 2.60|RONK 3.10', 'FARES|BOSTON 14.00|PROV 12.25|HARTFORD 8.40', 'FARES|PT WASH 1.60|GREAT NECK 1.45|MONTAUK 5.05'];
+

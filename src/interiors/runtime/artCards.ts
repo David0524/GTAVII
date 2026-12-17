@@ -213,7 +213,8 @@ function signCardTexture(art: string, text: string, aspect: number): THREE.Textu
   const key = `sign:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(64, Math.min(2048, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16191c'); gr.addColorStop(1, '#0c0e10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const amber = /litsign_amber/.test(art);   // the 1974 Penn ticket fascia: backlit amber panels, white letters (NARA 556685)
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, amber ? '#e0902c' : '#16191c'); gr.addColorStop(1, amber ? '#b8641a' : '#0c0e10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   const rnd = mkRnd(text);
   for (let q = 0; q < 6; q++) { g.fillStyle = `rgba(90,80,60,${0.05 + rnd() * 0.06})`; g.fillRect(rnd() * W, rnd() * H, W * (0.05 + rnd() * 0.2), H * 0.06); }   // grime streaks on the enamel
   const F = (px: number) => `bold ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`;

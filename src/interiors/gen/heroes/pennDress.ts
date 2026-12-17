@@ -133,7 +133,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   // benches facing the track gates, between the stair heads (people wait for the track call here)
   k.at(yC, () => {
     for (const cx of [mx0 + 11, mx0 + 19]) for (let row = 0; row < 2; row++) {   // clear of the column row at mz1 - 9
-      const z = mz1 - 9.2 - row * 2.2; P.bench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038'));
+      const z = mz1 - 9.2 - row * 2.2; stationBench(k, { x: cx, z, yaw: Math.PI }, 3.0, tint(M.wood, '#6a5038'));
       k.benchSlots('traveler', { x: cx, z, yaw: Math.PI }, 3.0, { prio: row ? 3 : 2 });   // m09: waiting for the track call
       if (r.chance(0.6)) luggage(k, cx + r.pick([-1.75, 1.75]), z);
     }
@@ -390,7 +390,7 @@ const PENN_SIGNS: Record<string, string> = {
 export function pennCopy(k: Kit, from: number) {
   for (let i = from; i < k.art.length; i++) {
     const a = k.art[i]; if (a.text) continue;
-    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.flapboard' : 'int.penn.litsign'; continue; }
+    if (a.art && PENN_SIGNS[a.art]) { a.text = PENN_SIGNS[a.art]; a.art = a.art === 'int.penn_departures_board' ? 'int.penn.flapboard' : a.art.includes('_tickets') ? 'int.penn.litsign_amber' : 'int.penn.litsign'; continue; }
     const b = a.brand && BRAND_COPY[a.brand.replace(/^brand\./, '')];
     if (b && a.use === 'poster') { a.art = 'int.penn.poster'; a.text = `${b[0]}|${b[1]}|${b[2]}`; }
     else if (b && a.use === 'sign') { a.art = 'int.penn.litsign'; a.text = b[0] + (a.w / a.h > 7 ? `  ·  ${b[1].toUpperCase()}` : ''); }
@@ -401,3 +401,22 @@ export function pennCopy(k: Kit, from: number) {
 const TIMETABLES = ['LI RAILWAY|PORT WASHINGTON|9:52  10:22|10:52  11:22|11:52  12:22A|2:10A',
   'LI RAILWAY|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMBLETRAK|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT HERON|12:05A',
   'LI RAILWAY|HUNTINGTON|10:52  11:49|12:49A|WEEKENDS|SEE FOLDER'];
+
+/**
+ * A 1970s station bench (oversight photoreal pass: "plain planks on legs read as primitive"): four seat slats and three
+ * back slats in varnished oak, dark cast-iron standards at the ends and between every seat, chrome armrests on them, the
+ * front slat worn pale where knees and coats rub. Same frame and footprint as props.bench (x along 0..len, sitters face
+ * +z, seat top 0.47), with armrests between the 0.62 m seats of Kit.benchSlots, so the seat slots still fit.
+ */
+export function stationBench(k: Kit, f: { x: number; z: number; yaw: number }, len: number, wood: Mat) {
+  const IRON = tint(M.black, '#2a2826'), CHROME = M.chrome, worn = tint(M.wood, '#a8885c');
+  for (let i = 0; i < 4; i++) P.pbox(k, f, 0.03, 0.44, -0.19 + i * 0.1, len - 0.03, 0.47, -0.11 + i * 0.1, i === 3 ? worn : wood, { collide: i === 0 });
+  for (let i = 0; i < 3; i++) P.pbox(k, f, 0.03, 0.56 + i * 0.11, -0.25, len - 0.03, 0.64 + i * 0.11, -0.22, wood, { occlude: false });
+  const n = Math.max(1, Math.floor(len / 0.62)), lx0 = (len - (n - 1) * 0.62) / 2, posts = [0.04, len - 0.04];
+  for (let i = 0; i < n - 1; i++) posts.push(lx0 + (i + 0.5) * 0.62);
+  for (const lx of posts) {
+    P.pbox(k, f, lx - 0.022, 0, -0.24, lx + 0.022, 0.44, 0.16, IRON, { occlude: false });   // the cast standard
+    P.pbox(k, f, lx - 0.016, 0.47, 0.06, lx + 0.016, 0.64, 0.1, IRON, { occlude: false });   // the armrest post
+    P.pbox(k, f, lx - 0.028, 0.64, -0.2, lx + 0.028, 0.67, 0.14, CHROME, { occlude: false });   // the chrome arm
+  }
+}
