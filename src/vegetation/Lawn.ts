@@ -113,7 +113,15 @@ export class Lawns {
         pos.push(wx, heightAt(wx, wz) + CURB_HEIGHT + dy, wz);
         muv.push((a.ax + lx) / AW, (a.ay + lz) / AH);
       }
-      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const k = base + j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
+      // only quads whose mask footprint (plus a cell of border for the bilinear edge) has any coverage: area boxes
+      // overlap heavily, and empty quads still rasterise and discard (overdraw 3.9 -> ~1 on the lawn, profile 2026-12-17)
+      const any = (i: number, j: number) => {
+        for (let y = j * STEP - 1; y <= (j + 1) * STEP; y++) for (let x = i * STEP - 1; x <= (i + 1) * STEP; x++) {
+          if (x >= 0 && y >= 0 && x < a.w && y < a.h && a.mask[y * a.w + x] > 0) return true;
+        }
+        return false;
+      };
+      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { if (!any(i, j)) continue; const k = base + j * nx + i; idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
