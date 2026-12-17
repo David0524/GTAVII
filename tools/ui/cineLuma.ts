@@ -1,0 +1,52 @@
+/**
+ * Luma trace of a cutscene played in real time (no seeking, no teleport): the real game with ?play=<id> at the script's
+ * own time, a small screenshot every second, the shot and cinema time logged with each. Answers "is the start black, and
+ * why": the per-shot mean luma, the exposure the post pipeline reports, and whether the cast and the interior are in.
+ *   npx tsx tools/ui/cineLuma.ts m01_offer [--quality low|high] [--seconds 40]
+ * Writes shots/cine/luma/<id>_<quality>/NNN.jpg and trace.json (mean luma per frame is computed afterwards, outside the letterbox).
+ */
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { withServer } from './shots';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const args = process.argv.slice(2);
+const id = args.find((a, i) => !a.startsWith('--') && !['--quality', '--seconds', '--port'].includes(args[i - 1] ?? '')) ?? 'm01_offer';
+const quality = args.includes('--quality') ? args[args.indexOf('--quality') + 1] : 'low';
+const seconds = args.includes('--seconds') ? Number(args[args.indexOf('--seconds') + 1]) : 40;
+const OUT = path.join(ROOT, 'shots/cine/luma', `${id}_${quality}`); fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const sceneTime = (() => { try { return (JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', id + '.json'), 'utf8')) as { time?: string }).time; } catch { return undefined; } })();
+
+await withServer(async (base) => {
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
+  const url = `${base}/?title=0&quality=${quality}&play=${id}${sceneTime ? `&time=${sceneTime}` : ''}`;
+  console.log(url);
+  const t0 = Date.now();
+  await page.goto(url);
+  // wait until the cutscene is actually running (the ?play= path starts it once the UI is up)
+  await page.waitForFunction(() => { const c = (window as any).__T74?.ui?.cinema; return !!(c && c.tl && c.t > 0); }, null, { timeout: 600_000, polling: 250 });
+  const startedAfter = (Date.now() - t0) / 1000;
+  const trace: unknown[] = [];
+  for (let i = 0; i < seconds; i++) {
+    const info = await page.evaluate(() => {
+      const T = (window as any).__T74, c = T.ui.cinema; if (!c?.tl) return null;
+      const pp = T.postfx as any;
+      return {
+        t: +c.t.toFixed(2), shot: c.tl.shots[c.tl.shotIndexAt(c.t)]?.id ?? null, playing: T.ui.state,
+        exposure: pp?.exposure ?? pp?.state?.exposure ?? pp?.uniforms?.exposure?.value ?? null,
+        cast: (c.host.actors?.list?.() ?? []).map((a: any) => `${a.id}:${a.meshes}`).join(' '),
+        sub: (document.querySelector('.cine-sub') as HTMLElement | null)?.innerText?.slice(0, 40) ?? '',
+      };
+    });
+    await page.screenshot({ path: path.join(OUT, `${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 70 });
+    trace.push({ i, wall: +((Date.now() - t0) / 1000).toFixed(1), ...(info ?? {}) });
+    if (!info) break;
+    await page.waitForTimeout(1000);
+  }
+  fs.writeFileSync(path.join(OUT, 'trace.json'), JSON.stringify({ id, quality, sceneTime, startedAfter, trace }, null, 1));
+  console.log('started after', startedAfter.toFixed(1), 's;', trace.length, 'samples');
+  await browser.close();
+});
+process.exit(0);
