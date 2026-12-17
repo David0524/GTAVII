@@ -117,4 +117,9 @@ export const BOARDS: Record<string, Board> = {
     building: 'flatiron', from: [40.1, 0.3, -43.6], to: [40.9, -1.7, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974', sim: '0' }, alsoInstall: ['wu186', 'f200'],
   },
+  w23_front: {
+    title: 'Board 1b: the walk-up west of the Western Union (w23_669, brownstone, PLAUSIBLE) beside the WU front, from across 23rd St. LOW | HIGH | ULTRA',
+    building: 'w23_669', from: [-56, 1.7, -36], to: [-66, 7.5, -16.3], alsoInstall: ['wu186', 'f200'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' },
+  },
 };
