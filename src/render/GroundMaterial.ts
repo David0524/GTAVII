@@ -8,7 +8,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView } from 'three/tsl';
+import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
 
 /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
@@ -21,6 +21,15 @@ export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
  * Call `(material as GroundMaterial).pbr.load(materialLibrary(renderer, quality))` once.
  */
 export type GroundMaterial = THREE.MeshStandardNodeMaterial & { pbr: ReturnType<typeof pbrArrayLayer> };
+
+/**
+ * How much of the sky fill the street floor gets (1 by day). The hemisphere fill lights an up-facing surface as if it
+ * saw the whole sky; a Midtown street floor sees a strip of it between the walls. By day the sun carries the ground and
+ * this stays 1 (the accepted day boards); at blue hour and night the fill is most of the ground's light, and a full-sky
+ * floor read as pale blue-white asphalt with the lamp pools lost in it (oversight, rear_open_street 3cbf742f). main
+ * sets it from Atmosphere each frame. The lamp field (emissive) and the real lamp spots are direct light: untouched.
+ */
+export const groundSkyView = uniform(1);
 
 export function createGroundMaterial(): GroundMaterial {
   const m = new THREE.MeshStandardNodeMaterial() as GroundMaterial;
@@ -89,7 +98,7 @@ export function createGroundMaterial(): GroundMaterial {
   const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
   m.roughnessNode = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
   m.metalnessNode = float(0);
-  m.aoNode = mix(float(1), orm.r, w);
+  m.aoNode = mix(float(1), orm.r, w).mul(groundSkyView);
   // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y
   const nt = pbr.sample('normal', tuv, layer).xyz.mul(2).sub(1);
   const ns = w.mul(select(onRoad, float(0.7), float(0.9)));
