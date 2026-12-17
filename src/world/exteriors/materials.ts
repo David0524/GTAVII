@@ -36,7 +36,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0 } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
-  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [0.95, 0.9, 0.88], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
+  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [0.78, 0.95, 0.95], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
   brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
   limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.79, 0.75], roughMul: 1.0, kind: 'rustic' },
