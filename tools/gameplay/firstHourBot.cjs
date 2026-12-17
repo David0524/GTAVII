@@ -257,12 +257,19 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
+    // vehicles (dr16 follow-up): every 'impact' the car emits, with where and what it hit, for a replay in the city collision
+    await ev(() => { const v = window.__T74.driving?.car?.v; if (!v || v.__botImpacts) return; v.__botImpacts = true; window.__impacts = window.__impacts ?? [];
+      v.on('impact', (e) => { const o = v.object, m = o.matrixWorld.elements, sh = e.other?.shape; let nm = null; try { const pb = e.other?.parent?.(); nm = pb?.userData?.name ?? pb?.userData?.kind ?? null; } catch {}
+        window.__impacts.push({ t: +window.__T74.worldClock?.elapsed?.toFixed?.(2) || performance.now() / 1000, dv: +e.speedChange.toFixed(2), dmg: +e.damage.toFixed(3), sev: e.severity, zone: e.zone, x: +o.position.x.toFixed(2), z: +o.position.z.toFixed(2), head: +Math.atan2(-m[8], -m[10]).toFixed(2), px: +e.point.x.toFixed(2), py: +e.point.y.toFixed(2), pz: +e.point.z.toFixed(2), nx: +e.normal.x.toFixed(2), nz: +e.normal.z.toFixed(2), otherShape: sh ? (sh.type ?? sh.constructor?.name) : null, otherName: nm, otherCar: !!e.otherVehicleId }); }); }).catch(() => {});
+    const impacts = async () => { const r = await ev(() => { const a = window.__impacts ?? []; window.__impacts = []; return a; }).catch(() => []); return Array.isArray(r) ? r : []; };
+    const allImpacts = [];
     await p.keyboard.down('w');
     try {
       while (Date.now() < until && Date.now() < deadline && (await gameT()) - gStart < budgetS) {
         await sleep(250);
+        if (trace.length % 4 === 0) allImpacts.push(...await impacts());
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
-        if (d <= radius) return { ok: true, d, drove: true, pinned, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) };
+        if (d <= radius) { allImpacts.push(...await impacts()); try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, ok: true, trace, impacts: allImpacts }, null, 1)); } catch {} return { ok: true, d, drove: true, pinned, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) }; }
         // the route is flat [x0, z0, x1, z1, ...] (MapModel.route.pts); dr10 read it as pairs, never followed a street and drove
         // a straight line into a building 454 m short. Aim at the first route point 12 m past the nearest one.
         const pts = await route().catch(() => null); let aim = target;
@@ -300,7 +307,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (Math.abs(err) > 0.5 && sp > 9) await p.keyboard.up('w'); else await p.keyboard.down('w');
         lastErr = err;
       }
-      try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace }, null, 1)); } catch {}
+      allImpacts.push(...await impacts()); try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace, impacts: allImpacts }, null, 1)); } catch {}
       return { ok: false, d: best, drove: true, pinned, stuck, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart), trace: trace.slice(0, 6) };
     } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
   };
