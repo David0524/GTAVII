@@ -28,3 +28,8 @@ Order: L2, then L1, then the L3 board.
   - The GPU upload saving isn't in that figure; PERF measures it.
   - Same commit: two cost-neutral HDR-audit shader changes.
 - **b1008008a, hero byte cap:** 64 MB on High and Ultra (?herocap=0).
+
+## Update 19:57: L1a (71d772c4c, ?vehmerge=0)
+- LOD1 body, trim and lamps in one InstancedMesh per model × band (attributes packed to 15).
+- Self-measured on High, Madison 21:50, LOD1 forced: GL draws per frame median 1170 → 1046; visible traffic meshes 193 → 118.
+- Caveat from vehicles: the merged shader evaluates all three looks per pixel, so PERF judges it on total CPU and the GPU proxy, not draws alone.
