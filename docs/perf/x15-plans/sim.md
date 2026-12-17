@@ -18,3 +18,9 @@ Budget: 4% (Low 1.2 ms proxy; today 2.6 ms in-game). All work is post-9.4.
    - Kill switch: ?simhz=30.
 
 Still short of 1.2 ms on Low by ~0.3 ms. Closing that needs fewer agents on Low or an off-screen aggregate model, which is a density decision for oversight.
+
+## Update 18:46: lever 4 prototype (Low at 20 Hz)
+- Node: Low 0.353 → 0.285 ms/frame. That's −19%, not −33%, because the per-frame view writes stay.
+- The gate at 20 Hz finds real defects: cars clipping parked cars, ~50% more touching pairs at corners, ram/bystander overlaps over the limit.
+- Sim recommends not taking it without fixes; an off-screen density cut on Low is the alternative (oversight decides).
+- No ?simhz switch lands until oversight agrees.
