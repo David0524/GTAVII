@@ -305,7 +305,8 @@ export class Lawns {
       // per-tuft colour: some yellowed and dry, some darker and lush (noise in world space)
       const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
       tm.colorNode = tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)));
-      tm.opacityNode = tx.a;
+      // fade over the last 3 m of the radius (no pop-in at the edge, oversight)
+      tm.opacityNode = tx.a.mul(smoothstep(float(R), float(R - 3), length(positionWorld.xz.sub(cameraPosition.xz))));
       tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never;
       applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in

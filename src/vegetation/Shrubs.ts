@@ -9,7 +9,7 @@
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix } from 'three/tsl';
+import { texture, uv, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
@@ -29,12 +29,14 @@ export class Shrubs {
   private items: Placed[] = [];
   private meshes: { core: THREE.InstancedMesh; cards: THREE.InstancedMesh }[] = [];
   private t = 0;
+  private mulch: THREE.InstancedMesh | null = null;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private s = new THREE.Vector3();
   tris = 0;
   constructor(private quality: QualityName) { this.root.name = 'vegetation:shrubs'; }
 
-  build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean) {
+  build(rails: number[][], leafTex: THREE.Texture, lawnAt?: (x: number, z: number) => boolean, trunks: number[][] = []) {
     if (!lawnAt) return;
+    const nearTrunk = (x: number, z: number) => trunks.some(([tx, tz]) => Math.abs(tx - x) < 1.3 && Math.abs(tz - z) < 1.3 && Math.hypot(tx - x, tz - z) < 1.2);
     rails.forEach(([ax, az, bx, bz], k) => {
       const L = Math.hypot(bx - ax, bz - az); if (L < 3) return;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -42,12 +44,22 @@ export class Shrubs {
       const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
       const side = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; if (!side) return;
       const rnd = mul(k * 911 + 5);
-      for (let s = 1.2 + rnd() * 1.5; s < L - 1.2; s += 2.5 + rnd() * 1.5) {
-        if (rnd() > 0.8) continue; // gaps: clumps, not a wall
-        const off = 0.45 + rnd() * 0.35 + 0.15, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
-        if (!lawnAt(x, z)) continue;
-        const w = 1.4 + rnd() * 1.0;
-        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: 0.8 + rnd() * 0.4, sz: 0.75 + rnd() * 0.25, v: rnd() < 0.5 ? 0 : 1 });
+      // continuous hedge masses (oversight: ~90-100% fill): overlapping clumps every 1.1-1.6 m, gaps only at bed ends and
+      // trunks; privet (v 0/1) with runs of low dark box/yew (v 2); taller lilac/forsythia-like specimens at the corners (v 3)
+      const boxRun = rnd() < 0.35;
+      for (let s = 1.0 + rnd() * 0.4; s < L - 0.9; s += 1.1 + rnd() * 0.5) {
+        const off = 0.6 + rnd() * 0.2, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
+        if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
+        const box = boxRun ? rnd() < 0.85 : rnd() < 0.12;
+        const w = box ? 1.1 + rnd() * 0.6 : 1.5 + rnd() * 0.9;
+        const v = box ? 2 : rnd() < 0.5 ? 0 : 1;
+        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: box ? 0.5 + rnd() * 0.2 : 0.65 + rnd() * 0.35, sz: box ? 0.7 + rnd() * 0.2 : 0.8 + rnd() * 0.25, v });
+      }
+      for (const s of [0.9, L - 0.9]) {
+        if (rnd() > 0.6) continue;
+        const x = ax + dx * s + nx * 0.9 * side, z = az + dz * s + nz * 0.9 * side;
+        if (!lawnAt(x, z) || nearTrunk(x, z)) continue;
+        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: rnd() * 6.28, sx: 1.4 + rnd() * 0.6, sy: 1.7 + rnd() * 0.7, sz: 1.3 + rnd() * 0.5, v: 3 });
       }
     });
     if (!this.items.length) return;
@@ -68,10 +80,21 @@ export class Shrubs {
     coreMat.colorNode = vec3(0.035, 0.05, 0.025);
     applyLampLight(coreMat as never);
 
-    const counts = [0, 0]; for (const it of this.items) counts[it.v]++;
-    for (let v = 0; v < 2; v++) {
-      const { core, cards } = Shrubs.template(v, CARDS[this.quality]);
-      const c = new THREE.InstancedMesh(core, coreMat, Math.max(1, counts[v])), d = new THREE.InstancedMesh(cards, cardMat, Math.max(1, counts[v]));
+    // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
+    const boxMat = cardMat.clone(); boxMat.colorNode = tx.rgb.mul(vec3(0.42, 0.55, 0.4)).mul(mix(float(0.65), float(1.0), tint));
+    const tallMat = cardMat.clone(); tallMat.colorNode = tx.rgb.mul(vec3(0.75, 0.86, 0.6)).mul(mix(float(0.7), float(1.05), tint));
+    const mats = [cardMat, cardMat, boxMat, tallMat];
+    // mulch under every clump: dark bed soil with leaf flecks, so the clumps sit in the ground (oversight)
+    const mulchMat = new THREE.MeshLambertNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const fleck = smoothstep(0.55, 0.75, mx_noise_float(vec3(positionWorld.x.mul(9), 4.1, positionWorld.z.mul(9))));
+    mulchMat.colorNode = mix(vec3(0.05, 0.038, 0.027), vec3(0.16, 0.12, 0.07), fleck.mul(0.6));
+    applyLampLight(mulchMat as never);
+    this.mulch = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 16).rotateX(-Math.PI / 2).translate(0, 0.035, 0), mulchMat, this.items.length);
+    this.mulch.count = 0; this.mulch.frustumCulled = false; this.mulch.receiveShadow = true; this.mulch.name = 'vegetation:shrubs:mulch'; this.root.add(this.mulch);
+    const counts = [0, 0, 0, 0]; for (const it of this.items) counts[it.v]++;
+    for (let v = 0; v < 4; v++) {
+      const { core, cards } = Shrubs.template(v, v === 2 ? Math.round(CARDS[this.quality] * 1.3) : v === 3 ? Math.round(CARDS[this.quality] * 0.8) : CARDS[this.quality], v === 2 ? 0.7 : v === 3 ? 1.35 : 1);
+      const c = new THREE.InstancedMesh(core, coreMat, Math.max(1, counts[v])), d = new THREE.InstancedMesh(cards, mats[v], Math.max(1, counts[v]));
       for (const im of [c, d]) { im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = this.quality === 'ultra' || this.quality === 'high'; im.name = `vegetation:shrubs:${v}`; this.root.add(im); }
       this.meshes.push({ core: c, cards: d });
       this.tris += counts[v] * ((core.index!.count + cards.index!.count) / 3);
@@ -79,7 +102,7 @@ export class Shrubs {
   }
 
   /** a unit clump (1 m wide, 1 m tall, 1 m deep before instance scale): core + outward cards */
-  private static template(seed: number, nCards: number) {
+  private static template(seed: number, nCards: number, cardScale = 1) {
     const rnd = mul(seed * 7 + 3);
     const core = mergeVertices(new THREE.IcosahedronGeometry(0.5, 1).deleteAttribute('uv').scale(0.92, 0.85, 0.88).translate(0, 0.45, 0)); core.computeVertexNormals();
     const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], idx: number[] = [];
@@ -95,7 +118,7 @@ export class Shrubs {
       const roll = rnd() * Math.PI * 2, bu = new THREE.Vector3().crossVectors(cn, tu);
       tu = tu.multiplyScalar(Math.cos(roll)).add(bu.multiplyScalar(Math.sin(roll))).normalize();
       const tv = new THREE.Vector3().crossVectors(cn, tu);
-      const size = 0.34 + rnd() * 0.14, tile = Math.floor(rnd() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
+      const size = (0.34 + rnd() * 0.14) * cardScale, tile = Math.floor(rnd() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const hull = hulls[tile], base = pos.length / 3, sh = 0.4 + 0.6 * Math.max(0, out.y * 0.5 + 0.5);
       for (let k = 0; k < hull.length; k += 2) {
         const u = hull[k], vv = hull[k + 1];
@@ -117,14 +140,16 @@ export class Shrubs {
   update(dt: number, cam: THREE.Vector3) {
     if ((this.t -= dt) > 0 || !this.meshes.length) return;
     this.t = 0.5;
-    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = [0, 0];
+    const R = RADIUS[this.quality], up = new THREE.Vector3(0, 1, 0), n = [0, 0, 0, 0]; let nm = 0;
     for (const it of this.items) {
       if (Math.hypot(it.x - cam.x, it.z - cam.z) > R) continue;
       this.m.compose(this.p.set(it.x, it.y, it.z), this.q.setFromAxisAngle(up, it.yaw), this.s.set(it.sx, it.sy, it.sz));
       const ms = this.meshes[it.v]; ms.core.setMatrixAt(n[it.v], this.m); ms.cards.setMatrixAt(n[it.v], this.m); n[it.v]++;
+      if (this.mulch) { this.m.compose(this.p, this.q, this.s.set(it.sx * 1.1, 1, it.sz * 1.15)); this.mulch.setMatrixAt(nm++, this.m); }
     }
+    if (this.mulch) { this.mulch.count = nm; this.mulch.visible = nm > 0; this.mulch.instanceMatrix.needsUpdate = true; }
     this.meshes.forEach((ms, v) => { for (const im of [ms.core, ms.cards]) { im.count = n[v]; im.visible = n[v] > 0; im.instanceMatrix.needsUpdate = true; } });
   }
-  get draws() { return this.meshes.reduce((a, ms) => a + (ms.core.count ? 2 : 0), 0); }
+  get draws() { return this.meshes.reduce((a, ms) => a + (ms.core.count ? 2 : 0), 0) + (this.mulch?.count ? 1 : 0); }
   get count() { return this.items.length; }
 }

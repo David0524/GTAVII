@@ -123,5 +123,10 @@
   "src": "tools/vegetation/masters/flowers_albedo.png",
   "out": "public/vegetation/tex/flowers_albedo",
   "kind": "color"
+ },
+ {
+  "src": "tools/vegetation/masters/ivy_albedo.png",
+  "out": "public/vegetation/tex/ivy_albedo",
+  "kind": "color"
  }
 ]

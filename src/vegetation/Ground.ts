@@ -9,7 +9,7 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, atan, pow, abs, sin, max } from 'three/tsl';
+import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, abs, sin, max, cos, floor, step, mx_cell_noise_float } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
@@ -42,12 +42,24 @@ export class TreeGround {
       const wearA = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.35); // faint trodden thinning (was 0.92 but hidden under the lawn)
       // the trunk's dirt ring and roots (eye-level pass): bare soil to ~0.9 m, root ridges radiating to ~1.6 m
       const rm = r.mul(attribute('iRad', 'float')); // metres from the trunk
-      const c = uv().sub(0.5), ang = atan(c.y, c.x);
+      const c = uv().sub(0.5);
       const ringN = mx_noise_float(vec3(positionWorld.x.mul(2.5), 3.3, positionWorld.z.mul(2.5))).mul(0.18);
       const bare = float(1).sub(smoothstep(0.65, 1.0, rm.add(ringN))).mul(RINGS);
-      const rootW = mx_noise_float(vec3(ang.mul(1.6), attribute('iSeed', 'float').mul(9), rm.mul(0.8))).mul(1.6);
-      const ridge = pow(abs(sin(ang.mul(3).add(rootW))), float(10)).mul(smoothstep(1.7, 0.4, rm)).mul(smoothstep(0.25, 0.45, rm)).mul(RINGS);
-      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.06, 0.047, 0.034), bare.mul(0.85)), vec3(0.21, 0.19, 0.16), ridge); // roots: weathered bark, lighter than the soil
+      // 3-7 surface roots per tree at random angles, lengths and widths, tapering, partly buried (oversight: no star)
+      const sd = attribute('iSeed', 'float').mul(1000), pm = c.mul(2).mul(attribute('iRad', 'float')); // metres, local
+      const nRoots = floor(mx_cell_noise_float(vec3(sd, 0.5, 9)).mul(5)).add(3);
+      let ridge = float(0) as unknown as ReturnType<typeof float>;
+      for (let i = 0; i < 7; i++) {
+        const h0 = mx_cell_noise_float(vec3(sd, i, 1)), h1 = mx_cell_noise_float(vec3(sd, i, 2)), h2 = mx_cell_noise_float(vec3(sd, i, 3));
+        const a = h0.mul(6.2832).add(float(i).mul(0.9)), dir = vec2(cos(a), sin(a));
+        const along = dot(pm, dir), across = abs(dot(pm, vec2(dir.y.negate(), dir.x)));
+        const len = h1.mul(1.0).add(0.8), wid = h2.mul(0.05).add(0.05).mul(smoothstep(len, float(0.2), along).mul(0.7).add(0.3));
+        const buried = smoothstep(-0.15, 0.25, mx_noise_float(vec3(along.mul(2.2), sd.mul(0.01).add(i), 0.3)));
+        const one = smoothstep(wid, wid.mul(0.4), across).mul(smoothstep(0.2, 0.35, along)).mul(smoothstep(len, len.mul(0.8), along)).mul(buried).mul(step(float(i), nRoots.sub(0.5)));
+        ridge = ridge.max(one) as never;
+      }
+      ridge = ridge.mul(RINGS) as never;
+      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.06, 0.047, 0.034), bare.mul(0.85)), vec3(0.27, 0.245, 0.21), ridge); // roots: weathered bark, lighter than the soil (lifted for overcast)
       mat.opacityNode = max(max(wearA, bare.mul(0.95)), ridge.mul(0.9)).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
       applyLampLight(mat as never);
       const wear = new THREE.InstancedMesh(disc, mat, park.length);

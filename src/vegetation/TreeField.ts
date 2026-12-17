@@ -21,6 +21,7 @@ import { ParkDressing } from './ParkDressing';
 import { LitterDrift } from './Litter';
 import { Shrubs } from './Shrubs';
 import { FlowerBeds } from './Flowers';
+import { Ivy } from './Ivy';
 import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
@@ -67,6 +68,7 @@ export class TreeField {
   litter: LitterDrift | null = null;
   shrubs: Shrubs | null = null;
   flowers: FlowerBeds | null = null;
+  ivy: Ivy | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   private dataBase = '';
@@ -210,8 +212,14 @@ export class TreeField {
       // shrub borders inside the Madison hoop fences (eye-level pass): ?novegshrubs
       if (!new URLSearchParams(location.search).has('novegshrubs') && this.lawns) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/leaf_elm_albedo')])
-          .then(([d, leaf]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.shrubs = sh; this.root.add(sh.root); })
+          .then(([d, leaf]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]])); this.shrubs = sh; this.root.add(sh.root); })
           .catch((e) => console.warn('[vegetation] shrubs', e));
+      }
+      // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
+      if (!new URLSearchParams(location.search).has('novegivy')) {
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/ivy_albedo')])
+          .then(([d, tex]) => { const iv = new Ivy(this.quality.name); iv.build(d.rails ?? [], d.lamps ?? [], this.trees, tex); this.ivy = iv; this.root.add(iv.root); })
+          .catch((e) => console.warn('[vegetation] ivy', e));
       }
       // flower beds by the Madison walk mouths (eye-level pass): ?novegflowers
       if (!new URLSearchParams(location.search).has('novegflowers') && this.lawns) {
@@ -269,6 +277,7 @@ export class TreeField {
     this.litter?.update(dt, cam);
     this.shrubs?.update(dt, cam);
     this.flowers?.update(cam);
+    this.ivy?.update(cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -332,6 +341,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
+    if (this.ivy) { per.ivyPatches = this.ivy.patches; per.ivyTris = this.ivy.tris; }
     if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
     if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
