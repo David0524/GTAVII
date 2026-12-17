@@ -321,6 +321,9 @@ export interface BayEntry { unit: string | null; door: { s: number; w: number; h
  *  TAILOR · ALTERATIONS) by interiors' SHOP_KIND_ID: coffee shop and diner, shoe repair, drugstore, tailor; other kinds
  *  get no trade lettering (a cloth awning still) */
 const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
+/** window neon tiles (neon atlas: 0 BAR, 1 BEER, 2 OPEN, 3 LIQUORS, 4 COFFEE SHOP, 5 Rhinegilt, 6 Shuffler, 7 PIZZA) a bay
+ *  of that interiors kind may show; any other kind gets OPEN (the fresh live boards had COFFEE SHOP in the pawn shop) */
+const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
@@ -425,7 +428,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       // (gate drawn above)
     } else if (i % 3 === 2) {
       // a neon in the window (neon atlas: 2 × 4 tiles; the gas colour in the vertex colour), on the glass
-      const e = (i + Math.round(L * 3)) % 8, nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
+      const opts = NEON_BY_KIND[E?.kindId ?? 0] ?? [2], e = opts[(i + Math.round(L * 3)) % opts.length], nw = Math.min(1.4, b - a - 0.4), nh = nw / 2, n0 = mid - nw / 2, ny0 = 1.35;
       const gas: [number, number, number][] = [[1.0, 0.16, 0.12], [0.25, 0.45, 1.0], [1.0, 0.3, 0.7], [0.3, 1.0, 0.45], [1.0, 0.62, 0.18]];
       k.rgb = gas[(i * 3 + e) % gas.length]; k.uvMap = (s2, y) => [(e % 2) * 0.5 + ((s2 - n0) / nw) * 0.5, 1 - (Math.floor(e / 2) + 1) * 0.25 + ((y - ny0) / nh) * 0.25];
       k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null;
