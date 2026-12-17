@@ -56,11 +56,19 @@ export async function loadTexture(renderer: THREE.Renderer, base: string, o: { q
   const finish = (t: THREE.Texture) => {
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.quality === 'low' ? 2 : 8;
-    if (o.upload !== false) {
+    // KTX2Loader hands concurrent loads of one file the SAME texture (its task cache is keyed by the fetched buffer): a
+    // drawn caller's release above then emptied MaterialLibrary's array layers before it stacked them (P0 2026-12-17:
+    // 34 x GL_INVALID_VALUE compressedTexSubImage3D on WebGL, roof/cast-iron arrays short). A source-only caller gets
+    // its own object (the mip list is copied; the releases replace lists, never the shared mip records; the upload waits a
+    // task so the copy is taken first).
+    if (o.upload === false) return (t as THREE.CompressedTexture).isCompressedTexture ? t.clone() : t;
+    {
       releaseAfterUpload(t);
       // upload now rather than on first draw, so the CPU copy goes now: a material not yet drawn (a hero round the
       // corner) held its maps' data indefinitely (PERF 05e75c7f: 5 MB of them on Low after the release above)
-      if ((t as THREE.CompressedTexture).isCompressedTexture) try { (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t); } catch { /* uploads on first draw instead */ }
+      // One task later: every caller sharing this texture (KTX2Loader's task cache, below) has run its finish by then, so
+      // a source-only caller has taken its copy before the release empties the data
+      if ((t as THREE.CompressedTexture).isCompressedTexture) setTimeout(() => { try { (renderer as unknown as { initTexture?(t: THREE.Texture): void }).initTexture?.(t); } catch { /* uploads on first draw instead */ } }, 0);
     }
     return t;
   };

@@ -1,0 +1,63 @@
+/**
+ * The real New Game route as a player takes it: title menu → "New game" → the period card ("8:15 P.M.") → the opening.
+ * P0 2026-12-17: the live build froze on that card (warm passes held it past UI's 300 s ceiling on a slow GPU); this bot
+ * clicks the real button (no ?title=0, no ?cam) and fails if the card is still up past the budget, if castReady never
+ * says ready, if the page throws, or if WebGL reports an invalid upload.
+ *
+ *   npm run test:newgame                       (vite build first; WebGL fallback through SwiftShader)
+ *   NG_GPU=1 npm run test:newgame              (WebGPU; SwiftShader's WebGPU loses the device here, a real GPU does not)
+ *   NG_Q=low NG_BUDGET_S=600 npm run test:newgame
+ * Prints the castReady load marks (what the card waited on, and when) whatever the outcome.
+ */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+
+const PORT = Number(process.env.NG_PORT ?? 4821), GPU = process.env.NG_GPU === '1', Q = process.env.NG_Q ?? '';
+/** seconds from the click to the opening (cutscene or play); SwiftShader needs ~260 s on High, a desktop GPU a few */
+const BUDGET = Number(process.env.NG_BUDGET_S ?? 330) * 1000;
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
+const fail: string[] = [];
+const args = GPU
+  ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
+  : ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const browser = await (async () => {
+  for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 500)); }
+  return chromium.launch({ args });
+})();
+try {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  page.on('pageerror', (e) => fail.push(`page error: ${String(e).slice(0, 300)}`));
+  page.on('console', (m) => {
+    const t = m.text();
+    if (/GL_INVALID|WebGPU Device Lost|castReady did not resolve/.test(t)) fail.push(`console: ${t.slice(0, 200)}`);
+  });
+  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
+  await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
+  // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
+  await page.getByText(/^new game$/i).first().waitFor({ timeout: 600_000 });
+  await page.evaluate(`[...document.querySelectorAll('button')].find((b) => /^new game$/i.test(b.textContent.trim())).click()`);
+  const t0 = Date.now();
+  console.log('clicked New game');
+  let opened = false;
+  while (Date.now() - t0 < BUDGET) {
+    await page.waitForTimeout(5000);
+    // a main thread blocked for 20 s is reported, not fatal (SwiftShader links a pipeline in seconds)
+    const s = await Promise.race([
+      page.evaluate(`(() => { const m = window.__T74.load.marks.map((x) => x[0]); return { ready: m.includes('castReady:ready'), opening: m.includes('cutscene') || m.includes('ui:play') || m.includes('playable') }; })()`),
+      new Promise((r) => setTimeout(() => r(null), 20_000)),
+    ]) as { ready: boolean; opening: boolean } | null;
+    if (!s) { console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s: main thread busy`); continue; }
+    if (s.ready && s.opening) { opened = true; break; }
+  }
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
+  console.log(marks.join('\n'));
+  if (!opened) fail.push(`the card was still up ${secs} s after New game (budget ${BUDGET / 1000} s)`);
+  else console.log(`opening reached ${secs} s after New game`);
+} finally {
+  await browser.close();
+  try { process.kill(-server.pid!); } catch { /* gone */ }
+}
+if (fail.length) { console.error('FAIL\n' + fail.join('\n')); process.exit(1); }
+console.log('PASS');
