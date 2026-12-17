@@ -125,9 +125,9 @@ export class Character {
   private seat: THREE.Matrix4 | null = null;
   private listeners: Record<string, ((e: any) => void)[]> = {};
   private ground: GroundFn | null = null;
-  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, step: null } };
+  private footLock: Record<'l' | 'r', { pos: THREE.Vector3; w: number; was: boolean; yaw: number; len: number; step: { t: number; dur: number; from: THREE.Vector3; fromYaw: number } | null }> = { l: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null }, r: { pos: new THREE.Vector3(), w: 0, was: false, yaw: 0, len: 0, step: null } };
   /** turn stepper weight (0 walking, 1 standing) and time since the last foot landed */
-  private standW = 0; private sinceStep = 1; private sinceTurn = 9;
+  private standW = 0; private sinceStep = 1; private sinceTurn = 9; private lastYawIK = 0; private yawRateIK = 0; private turnFoot: 'l' | 'r' | null = null; private sinceTurnStart = 1;
   private pelvisDrop = 0;
   private sitBlend = 0;
   /** Step smoothing: autostep moves the capsule instantly; the body absorbs it and springs back. */
@@ -961,9 +961,16 @@ export class Character {
     // the idle's feet stayed locked where they were: a 90° turn left the legs wrung 98° round until the ped walked off
     // (tools/characters/turn-feet.ts). ?oldturn: the old behaviour
     this.standW += ((this.animator.standing && !OLD_TURN ? 1 : 0) - this.standW) * Math.min(1, dt * 8);
-    const stand = this.standW > 0.5, turnRate = this.animator.headingRate, root = this.object.position;
+    // the body's own yaw rate this frame (the animator's is smoothed: it read 1.5 rad/s while the body already turned at 6,
+    // and a step timed for 1.5 let the planted foot be carried 20 cm)
+    const yawRate = dt > 0 ? wrapA(this.yaw - this.lastYawIK) / dt : 0; this.lastYawIK = this.yaw;
+    this.yawRateIK += (yawRate - this.yawRateIK) * Math.min(1, dt * 30);
+    const stand = this.standW > 0.5, turnRate = this.yawRateIK, root = this.object.position;
+    const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
     const errs: Record<'l' | 'r', number> = { l: 0, r: 0 };
     this.sinceStep += dt; this.sinceTurn = Math.abs(turnRate) > 0.6 ? 0 : this.sinceTurn + dt;
+    // a new turn (after 0.4 s without one) opens with the turn side's foot
+    if (this.sinceTurn > 0.4) { this.turnFoot = null; this.sinceTurnStart = 1; }
     for (const side of ['l', 'r'] as const) {
       const foot = this.bones[JI[`foot_${side}`]], ball = this.bones[JI[`ball_${side}`]];
       const fp = worldPos(foot, new THREE.Vector3()), bp = worldPos(ball, _v2);
@@ -994,11 +1001,18 @@ export class Character {
       if (stand && lock.step) {
         // a step in flight: from where it lifted to the stance it will land in (the animated foot, carried ahead by the turn
         // still to come during the step), heel arcing ~6 cm over the ground
-        const S = lock.step; S.t = Math.min(1, S.t + dt / S.dur);
-        const e = S.t * S.t * (3 - 2 * S.t), ahead = turnRate * (1 - S.t) * S.dur * 0.8;
+        // (a turn that speeds up mid-step quickens the step)
+        const S = lock.step; S.dur = Math.min(S.dur, stepDur(turnRate)); S.t = Math.min(1, S.t + dt / S.dur);
+        // lift, carry, place: the foot clears the ground before it travels and lands after (travel over the middle 84%; a
+        // smoothstep over the whole step dragged it along the ground at both ends)
+        const tm = Math.min(1, Math.max(0, (S.t - 0.08) / 0.84)), e = tm * tm * (3 - 2 * tm), ahead = turnRate * (1 - S.t) * S.dur * 0.8;
         const ox = fp.x - root.x, oz = fp.z - root.z, c = Math.cos(ahead), sn = Math.sin(ahead);
         const lx = root.x + ox * c + oz * sn, lz = root.z - ox * sn + oz * c;
-        tp.set(S.from.x + (lx - S.from.x) * e, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.hypot(lx - S.from.x, lz - S.from.z)), S.from.z + (lz - S.from.z) * e);
+        // the swing goes round the body (angle and distance about the root), not straight across: a straight line through the
+        // stance crossed the stepping foot over the planted one on a 180° turn
+        const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.hypot(fx, fz), r1 = Math.hypot(lx - root.x, lz - root.z);
+        const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
+        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.hypot(lx - S.from.x, lz - S.from.z)), root.z + Math.cos(a) * r);
         yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e;
         if (S.t >= 1) {
           lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
@@ -1006,30 +1020,48 @@ export class Character {
           this.emit('footstep', { type: 'footstep', foot: side, position: new THREE.Vector3(tp.x, g?.y ?? desired, tp.z), surface: g?.surface ?? 'concrete', speed: 0.3, character: this } satisfies FootstepEvent);
         }
       } else if (lock.w > 0.01) {
-        // a fast turn outruns the steps: the planted foot swivels on its ball rather than the leg wringing round past PIVOT
+        // a fast turn outruns the steps: the planted foot is carried round rather than the leg wringing round past PIVOT
         if (stand) {
           const tw = wrapA(lock.yaw - fy);
           if (Math.abs(tw) > PIVOT) {
-            const len = Math.hypot(bp.x - fp.x, bp.z - fp.z), ny = fy + Math.sign(tw) * PIVOT;
+            // the excess swivels the foot on its ball
+            // (the foot as drawn last frame, after IK flattened it: the animated pose's shorter heel-to-ball line let the ball
+            // slide a few cm per pivot)
+            const len = lock.len || Math.hypot(bp.x - fp.x, bp.z - fp.z), ny = fy + Math.sign(tw) * PIVOT;
             const bx = lock.pos.x + Math.sin(lock.yaw) * len, bz = lock.pos.z + Math.cos(lock.yaw) * len;
-            lock.yaw = ny; lock.pos.x = bx - Math.sin(ny) * len; lock.pos.z = bz - Math.cos(ny) * len;
+            const nx = bx - Math.sin(ny) * len, nz = bz - Math.cos(ny) * len;
+            const sideX = Math.cos(this.yaw), sideZ = -Math.sin(this.yaw), want = side === 'l' ? 1 : -1; // +x of the body is its left
+            // nearing the hips' line, the foot in the air lands now (within ~50 ms) so this one can step: pushing it back out
+            // slid it 10-12 cm on a fast 180°, carrying it round the centre 11-33 cm
+            const lat = ((nx - root.x) * sideX + (nz - root.z) * sideZ) * want;
+            const other = this.footLock[side === 'l' ? 'r' : 'l'].step;
+            if (lat < 0.06 && other) other.dur = Math.min(other.dur, other.t * other.dur + 0.05);
+            lock.yaw = ny; lock.pos.x = nx; lock.pos.z = nz;
           }
         }
         tp.lerp(_v.set(lock.pos.x, desired, lock.pos.z), lock.w); if (stand) yawT = lock.yaw;
       }
       // (just after a turn, a tighter stance: the last step squares the feet up. Not otherwise: idle_relaxed's weight shift
       // moves a foot ~6 cm and stepped every cycle)
-      const settled = Math.abs(turnRate) < 0.3 && this.sinceTurn < 1.5 ? 0.7 : 1;
+      // (and on a fast turn the next foot goes as soon as it lags: at 7 rad/s, waiting for 25° left the planted foot to be
+      // carried round 30 cm before its step)
+      const ar = Math.abs(turnRate), settled = ar < 0.3 && this.sinceTurn < 1.5 ? 0.7 : ar > 1 ? 1 / (1 + (ar - 1) / 2) : 1;
       if (stand && !lock.step) errs[side] = Math.hypot(lock.pos.x - fp.x, lock.pos.z - fp.z) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
       targets[side] = { pos: tp, n: _n.clone(), w: 1, yaw: yawT, fy };
       need = Math.min(need, desired - fp.y);
       void lift;
     }
     // start a step: the foot furthest off its stance, once the other is down and has been for a moment
-    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > 0.06) {
+    if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 4 ? 0.02 : 0.06)) {
       const lead: 'l' | 'r' = turnRate > 0 ? 'l' : 'r'; // turning left (+yaw) opens with the left foot
-      const pick = errs.l >= 1 || errs.r >= 1 ? (errs.l > errs.r * 1.15 ? 'l' : errs.r > errs.l * 1.15 ? 'r' : lead) : null;
-      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: Math.max(0.24, Math.min(0.36, 0.36 - 0.02 * Math.abs(turnRate))), from: L.pos.clone(), fromYaw: L.yaw }; }
+      // on a turn the feet take turns, the turn side's first, each as soon as it lags (half the threshold): picking the foot
+      // furthest off let the outside foot step twice while the turn side's was carried round 10 cm (fast 180°)
+      const turning = Math.abs(turnRate) > 1;
+      if (turning && this.sinceTurnStart > 0.4 && !this.turnFoot) this.turnFoot = lead;
+      const pick = turning && this.turnFoot ? (errs[this.turnFoot] >= 0.5 ? this.turnFoot : null)
+        : errs.l >= 1 || errs.r >= 1 ? (errs.l > errs.r * 1.15 ? 'l' : errs.r > errs.l * 1.15 ? 'r' : lead) : null;
+      if (pick && turning) this.turnFoot = pick === 'l' ? 'r' : 'l';
+      if (pick) { const L = this.footLock[pick]; L.step = { t: 0, dur: stepDur(turnRate), from: L.pos.clone(), fromYaw: L.yaw }; }
     }
     // lower the pelvis so the lower foot can reach (never raise above the animated height)
     const targetDrop = Math.max(-0.35, need);
@@ -1045,6 +1077,7 @@ export class Character {
       twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w);
       alignToNormal(foot, t.n, 0.8);
       if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
+      { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.hypot(b.x - f.x, b.z - f.z); }
     }
   }
 

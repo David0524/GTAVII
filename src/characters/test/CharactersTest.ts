@@ -160,8 +160,9 @@ export async function runCharactersTest() {
     // heading, sim 8a0cfffa: up to 7 rad/s). Shot at &t=: the turn stepper's feet (?oldturn: before it)
     const hero = qp.get('hero') ?? 'char.teddy_arce', deg = num('deg', 180), rate = num('rate', 4);
     const c = factory.spawn(world, { seed: 1, hero }); c.animator.setIdle('idle_relaxed');
-    const cam = qp.get('cam')?.split(',').map(Number) ?? [1.9, 1.5, 2.4];
-    camera.position.set(cam[0], cam[1], cam[2]); camera.lookAt(0, 0.62, 0);
+    c.setGround(() => ({ y: 0 })); // (foot IK and its locks only run on ground, as in the game)
+    const cam = qp.get('cam')?.split(',').map(Number) ?? [2.1, 1.0, 2.6];
+    camera.position.set(cam[0], cam[1], cam[2]); camera.lookAt(0, 0.55, 0);
     let t = 0, heading = 0; const target = deg * Math.PI / 180;
     tick = (dt) => {
       t += dt;
