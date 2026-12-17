@@ -321,10 +321,16 @@ for (let v = 0; v < n; v++) {
     const sel = (a: number, b: number, c: number) => R2[a] <= 1 && R2[b] <= 1 && R2[c] <= 1 && P2[a * 3 + 1] < yMax && P2[b * 3 + 1] < yMax && P2[c * 3 + 1] < yMax;
     const mid = new Map<number, number>();
     const edgeKey = (a: number, b: number) => Math.min(a, b) * 4194304 + Math.max(a, b);
+    // which edges split is decided on positions, not vertex ids: ICT duplicates vertices along its UV seams, and a split
+    // edge on one side of a seam left its twin whole on the other: a T-junction crack (seam test: Marjorie 10, Albertine 5
+    // open head edges). The midpoint vertices stay per side (their UVs differ), at the same position.
+    const weld = new Map<string, number>(), cv = new Int32Array(P2.length / 3);
+    for (let v = 0; v < cv.length; v++) { const k = `${Math.round(P2[v * 3] * 1e6)},${Math.round(P2[v * 3 + 1] * 1e6)},${Math.round(P2[v * 3 + 2] * 1e6)}`; let w = weld.get(k); if (w === undefined) { w = v; weld.set(k, w); } cv[v] = w; }
+    const splitE = new Set<number>(), isSplit = (a: number, b: number) => splitE.has(edgeKey(cv[a], cv[b]));
     // pass 1: mark the split edges (those of selected triangles)
-    for (let t = 0; t < nSkinIdx; t += 3) { const a = tris[t], b = tris[t + 1], c = tris[t + 2]; if (!sel(a, b, c)) continue; for (const [x, y] of [[a, b], [b, c], [c, a]]) mid.set(edgeKey(x, y), -1); }
+    for (let t = 0; t < nSkinIdx; t += 3) { const a = tris[t], b = tris[t + 1], c = tris[t + 2]; if (!sel(a, b, c)) continue; for (const [x, y] of [[a, b], [b, c], [c, a]]) splitE.add(edgeKey(cv[x], cv[y])); }
     const midOf = (a: number, b: number) => {
-      const k = edgeKey(a, b); let m = mid.get(k)!; if (m >= 0) return m;
+      const k = edgeKey(a, b); let m = mid.get(k); if (m !== undefined) return m;
       m = P2.length / 3; mid.set(k, m);
       for (let i = 0; i < 3; i++) P2.push((P2[a * 3 + i] + P2[b * 3 + i]) / 2);
       { const x = N2[a * 3] + N2[b * 3], y = N2[a * 3 + 1] + N2[b * 3 + 1], z = N2[a * 3 + 2] + N2[b * 3 + 2], l = Math.hypot(x, y, z) || 1; N2.push(x / l, y / l, z / l); }
@@ -338,7 +344,7 @@ for (let v = 0; v < n; v++) {
     const skinOut: number[] = [];
     for (let t = 0; t < nSkinIdx; t += 3) {
       const a = tris[t], b = tris[t + 1], c = tris[t + 2];
-      const sab = mid.has(edgeKey(a, b)), sbc = mid.has(edgeKey(b, c)), sca = mid.has(edgeKey(c, a)), ns = +sab + +sbc + +sca;
+      const sab = isSplit(a, b), sbc = isSplit(b, c), sca = isSplit(c, a), ns = +sab + +sbc + +sca;
       if (ns === 0) { skinOut.push(a, b, c); continue; }
       if (ns === 3) { const ab = midOf(a, b), bc = midOf(b, c), ca = midOf(c, a); skinOut.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca); continue; }
       // rotate so the split edges lead: (x, y, z) with x-y split

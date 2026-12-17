@@ -352,6 +352,11 @@ export class Character {
       tag('head');
       const hm = yield* headMeshSteps(rb, this.rbFit, skeleton, main.bindMatrix, hopts);
       this.meshes.push(hm);
+      // our skin under the head: wherever it pokes out through the head's skin (above the head's bottom edge, where the
+      // band's pull has faded and ICT's thinner neck returns), it is pulled in to 1 mm inside the head, measured on the head
+      // as built. Where the head already covers it nothing moves, so no gap opens at the edge (the uniform ?bodyin step
+      // opened the seam test's low cameras). Stitch gate: "our skin in the head's band". OPT-IN (?underhead) until measured on the gate and the seam test
+      if (packedRB && neckS && typeof location !== 'undefined' && location.search.includes('underhead')) { tag('under head'); clampUnderHead(main.geometry, hm.geometry, neckS, this.asm.lift, this.rbFit.ringY); }
       yield; // (the head)
       if (sepHair) {
         const hp = hm.geometry.attributes.position.array as Float32Array;
@@ -972,6 +977,46 @@ export function yieldTask(): Promise<void> {
 }
 /** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
 const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
+
+/**
+ * Pulls our skin in under an ICT head (see the call). Head skin (hkind 0) radii about the neck axis are binned by angle
+ * (64) and height (2 mm) as the minimum per bin, with the head's lowest skin point per angle as its edge. Our skin vertices
+ * above edge + 1 mm (ramped over 2 mm) and up to 40 mm over the ring, whose radius exceeds the bin's head radius - 1 mm, go
+ * to that radius. Bins the head doesn't reach leave the vertex alone. Positions in the shared bind space of both meshes.
+ */
+function clampUnderHead(body: THREE.BufferGeometry, head: THREE.BufferGeometry, neckS: (x: number, y: number, z: number) => unknown, lift: number, ring: (x: number, z: number) => number) {
+  const HP = head.attributes.position, HK = head.attributes.hkind, P = body.attributes.position, M1 = body.attributes.m1;
+  if (!HP || !P || !M1) return;
+  const NA = 64, DH = 0.002, IN = 0.001;
+  const ang = (dx: number, dz: number) => ((Math.round(((Math.atan2(dz, dx) + Math.PI) / (2 * Math.PI)) * NA) % NA) + NA) % NA;
+  const axis = (x: number, y: number, z: number) => neckS(x, y, z) as { cx: number; cz: number };
+  let y0 = Infinity, y1 = -Infinity;
+  for (let v = 0; v < HP.count; v++) if (!HK || HK.getX(v) < 0.5) { const y = HP.getY(v) - lift; if (y < y0) y0 = y; }
+  y1 = y0 + 0.06;
+  const NH = Math.ceil((y1 - y0) / DH) + 1, rmin = new Float32Array(NA * NH).fill(Infinity), edge = new Float32Array(NA).fill(Infinity);
+  for (let v = 0; v < HP.count; v++) {
+    if (HK && HK.getX(v) >= 0.5) continue;
+    const x = HP.getX(v), y = HP.getY(v) - lift, z = HP.getZ(v); if (y > y1) continue;
+    const c = axis(x, y, z), dx = x - c.cx, dz = z - c.cz, r = Math.hypot(dx, dz), a = ang(dx, dz), h = Math.floor((y - y0) / DH);
+    if (r < rmin[h * NA + a]) rmin[h * NA + a] = r;
+    if (y < edge[a]) edge[a] = y;
+  }
+  let moved = 0;
+  for (let v = 0; v < P.count; v++) {
+    if (M1.getX(v) !== 0) continue; // skin only
+    const x = P.getX(v), y = P.getY(v) - lift, z = P.getZ(v);
+    if (y < y0 || y > Math.min(y1, ring(x, z) + 0.04)) continue;
+    const c = axis(x, y, z), dx = x - c.cx, dz = z - c.cz, d = Math.hypot(dx, dz); if (!(d > 0.01)) continue;
+    const a = ang(dx, dz), e = edge[a]; if (!Number.isFinite(e)) continue;
+    const w = Math.min(1, Math.max(0, (y - e - IN) / DH)); if (!(w > 0)) continue;
+    const h = Math.floor((y - y0) / DH); let rh = Infinity;
+    for (const hh of [h - 1, h, h + 1]) if (hh >= 0 && hh < NH) rh = Math.min(rh, rmin[hh * NA + a]);
+    if (!Number.isFinite(rh) || d <= rh - IN) continue;
+    const nd = d + (rh - IN - d) * w; P.setX(v, c.cx + (dx / d) * nd); P.setZ(v, c.cz + (dz / d) * nd); moved++;
+  }
+  if (moved) P.needsUpdate = true;
+  if (typeof location !== 'undefined' && location.search.includes('underheaddbg')) console.log(`CHAR underhead moved ${moved}`);
+}
 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {
