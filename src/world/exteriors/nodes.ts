@@ -291,6 +291,33 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return m;
   }
 
+  if (def.kind === 'decal' && maps) {
+    // painted or pasted decals on a wall (tags, posters, enamel signs): alpha-blended over the surface, vertex colour =
+    // grime; a little of the stair bulbs' warm light after dusk so they don't go black against the glowing tile
+    const t: N = texture(maps.albedo, uv());
+    const dm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
+    dm.polygonOffset = true; dm.polygonOffsetFactor = -2; dm.polygonOffsetUnits = -2;
+    dm.colorNode = t.rgb.mul(vc); dm.opacityNode = t.a; dm.roughnessNode = float(def.roughness ?? 0.5); dm.metalnessNode = float(0);
+    dm.emissiveNode = t.rgb.mul(vc).mul(vec3(1.0, 0.74, 0.45)).mul(mix(float(0.03), float(0.2), ctx.lightsOn)).add(t.rgb.mul(ctx.lampE));
+    return dm;
+  }
+  if (def.kind === 'rail') {
+    // steel pipe handrail: the top polished bright by hands, the underside dull and dark
+    const rm = new THREE.MeshStandardNodeMaterial({ side });
+    const top: N = smoothstep(0.1, 0.75, normalWorld.y);
+    rm.colorNode = vc.mul(mix(float(0.55), float(1.25), top)); rm.metalnessNode = float(def.metalness ?? 0.9); rm.roughnessNode = mix(float(0.6), float(0.16), top);
+    rm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(top.mul(0.5).add(0.2)).mul(mix(float(0.02), float(0.15), ctx.lightsOn)).add(vc.mul(ctx.lampE));
+    return rm;
+  }
+  if (def.kind === 'halo') {
+    // a caged bulb's glow on the tile round it: additive, inverse-square-ish, after dusk (faint by day)
+    const hm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    hm.polygonOffset = true; hm.polygonOffsetFactor = -3; hm.polygonOffsetUnits = -3;
+    const q: N = uv().length();
+    const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
+    hm.colorNode = vec3(...(def.color ?? [1, 0.74, 0.45])).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn));
+    return hm;
+  }
   if (def.kind === 'lettering' && maps) {
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
@@ -374,17 +401,33 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const grout: N = max(gy.mul(smoothstep(0.6, 0.25, fy)), gu.mul(smoothstep(0.6, 0.25, fu)));
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
     const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
-    const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
+    // 1974 wear on the tile (per tile from a hash): mismatched replacement tiles (cream, yellowed, a grey-green), cracked
+    // tiles (a dark hairline corner to corner), a few missing (bare grey mortar, matte); dark grime runs down from the
+    // top course; white efflorescence blooming low on the wall where the water gets in
+    const tid: N = floor(tu).add(row.mul(31.7)), th: N = hash(tid.add(7.3)), fu2: N = fract(tu), fv2: N = fract(yW.div(0.0762));
+    const repl: N = step(th, 0.035), missing: N = step(0.035, th).mul(step(th, 0.047)), cracked: N = step(0.047, th).mul(step(th, 0.068));
+    const replC: N = mix(vec3(0.95, 0.88, 0.68), mix(vec3(0.82, 0.86, 0.8), vec3(0.98, 0.95, 0.85), step(0.5, hash(tid.add(1.1)))), step(0.4, hash(tid.add(2.9))));
+    const crack: N = smoothstep(0.035, 0.0, abs(fv2.sub(fu2.mul(select(hash(tid.add(4.4)).greaterThan(0.5), float(1), float(-1))).sub(select(hash(tid.add(4.4)).greaterThan(0.5), float(0), float(-1)))))).mul(cracked);
+    const runN: N = hash(floor(along.mul(23))), runs: N = smoothstep(0.55, 1.0, runN).mul(smoothstep(0.0, 0.6, fract(yW.mul(0.18).add(runN.mul(3.0))))).mul(0.45);
+    const vn2 = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+    const efl: N = smoothstep(0.74, 0.86, vn2(vec2(along.mul(1.6), yW.mul(2.2))).mul(0.7).add(vn2(vec2(along.mul(7), yW.mul(9))).mul(0.3))).mul(smoothstep(0.42, 0.25, max(vc.r, max(vc.g, vc.b)))).mul(0.5);
+    let tileA: N = vc.mul(mix(vec3(1, 1, 1), replC, repl)).mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain)).mul(float(1).sub(runs)).mul(float(1).sub(crack.mul(0.7)));
+    tileA = mix(tileA, vec3(0.2, 0.19, 0.17).mul(vc), missing);
+    tileA = mix(tileA, vec3(0.78, 0.77, 0.72), efl);
+    const tile: N = tileA;
     const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.5).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
     // per tread: its own tone (hash of the riser index from world height), dirt in the corners, gum spots
     const tIdx: N = floor(yW.div(0.19)), tTone: N = hash(tIdx.mul(17.3)).mul(0.25).add(0.82);
     const corner: N = smoothstep(0.5, 0.85, abs(along)).mul(0.55);
     const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
     const gum: N = step(0.988, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
-    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
+    // wet patches tracked in (rain, a leak): darker and glossy; they catch the bulbs at night
+    const wetN: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(1.7)).mul(0.65).add(vn2(vec2(positionWorld.x, positionWorld.z).mul(6)).mul(0.35));
+    const wet: N = smoothstep(0.68, 0.74, wetN).mul(step(0.5, normalWorld.y)).mul(isTread);
+    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum)).mul(float(1).sub(wet.mul(0.35)));
     const riserF: N = mix(float(0.72), float(1), step(0.5, normalWorld.y)); // risers stand in their own shadow
     const albW: N = mix(tile, tread.mul(riserF), isTread);
-    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.75).sub(wear), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness
+    wm.colorNode = albW; wm.roughnessNode = mix(mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.9), missing), mix(float(0.75).sub(wear.mul(1.2)), float(0.08), wet), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness
     wm.metalnessNode = float(0);
     const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
     // treads face the bulbs (overhead): they take more of the glow than the walls do

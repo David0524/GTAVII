@@ -299,19 +299,59 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
     const zf = z1 - i * T, yt = -R * (i + 1); // riser i drops from −R·i to −R·(i+1) at zf; its tread runs back to zf − T
     // step definition (board 6b): the riser darker than the tread and darkest at its foot (grime per corner: bl, br, tr,
     // tl); on the tread, dirt banks up at the back against the next riser, the front by the nosing is scuffed cleaner
-    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1], [0.3, 0.3, 0.46, 0.46]); // riser faces up the stair (+z)
+    // daylight from the street opening: the top of the flight bright, the landing dim (no light: baked in the grime)
+    const day = 1 - 0.42 * (i / (N - 1)), dr = (g: number[]) => g.map((v) => v * day);
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt + R, zf], [-hw, yt + R, zf]], [0, 0, 1], dr([0.3, 0.3, 0.46, 0.46])); // riser faces up the stair (+z)
     const zb = i === N - 1 ? z0 : zf - T, last = i === N - 1;
-    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0], last ? 0.6 : [0.72, 0.72, 0.4, 0.4]); // tread (the last one is the landing)
+    k.poly('well', [[-hw, yt, zf], [hw, yt, zf], [hw, yt, zb], [-hw, yt, zb]], [0, 1, 0], last ? 0.6 * day : dr([0.72, 0.72, 0.5, 0.5])); // tread (the last one is the landing)
+    // grime banked into the tread-riser corner: a strip at the back of the tread, darkest against the riser
+    if (!last && lod < 2) k.poly('well', [[-hw, yt + 0.0015, zb + 0.08], [hw, yt + 0.0015, zb + 0.08], [hw, yt + 0.0015, zb], [-hw, yt + 0.0015, zb]], [0, 1, 0], dr([0.5, 0.5, 0.16, 0.16]));
     if (lod === 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.66, 0.64, 0.6]; k.box('nosing', -hw, hw, yt - 0.014, yt + 0.004, zf - 0.075, zf + 0.006, ['back', 'bottom', 'left', 'right']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // Low: the bright nosing alone
     if (lod < 2) { const um: Kit["uvMap"] = k.uvMap; k.uvMap = null; k.col = [0.66, 0.64, 0.6]; k.box('nosing', -hw, hw, yt - 0.014, yt + 0.004, zf - 0.075, zf + 0.006, ['back', 'bottom']); k.col = [0.16, 0.15, 0.14]; k.box('paint', -hw + 0.12, hw - 0.12, yt + 0.004, yt + 0.006, zf - 0.055, zf - 0.02, ['back', 'bottom']); k.col = [0.36, 0.35, 0.33]; k.uvMap = um; } // worn-bright steel nosing with an abrasive strip on it
   }
   // side and end walls: cream tile, dirtier toward the bottom
   k.col = [0.93, 0.93, 0.9]; // white glazed tile
+  // a grid (a column per step, rows at fixed heights over the stair line) so the grime can carry: daylight falling off
+  // from the street opening to the landing, a darker band rubbed by hands and shoulders 0.65–1.2 m over the nosings,
+  // and the dirtier foot
+  const ys = (z: number) => Math.max(yB, Math.min(0, -R * (z1 - z) / T));
+  const dayW = (y: number, z: number) => (0.42 + 0.58 * Math.pow(Math.max(0, 1 + y / -yB), 0.8)) * (0.82 + 0.18 * (z - z0) / L);
+  const rub = (h: number) => (h > 0.62 && h < 1.22 ? 0.78 : h < 0.3 ? 0.86 : 1);
+  const G = (y: number, z: number) => 0.8 * dayW(y, z) * rub(y - ys(z));
+  const cols = lod === 2 ? [z1, zL, z0] : [...Array.from({ length: N }, (_, i) => z1 - i * T), (zL + z0) / 2, z0];
+  const rel = [0, 0.3, 0.62, 0.64, 1.2, 1.22, 1.3];
   alongZ = true; plain = false;
-  k.poly('well', [[-hw, yB, z1], [-hw, yB, z0], [-hw, 0, z0], [-hw, 0, z1]], [1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
-  k.poly('well', [[hw, yB, z0], [hw, yB, z1], [hw, 0, z1], [hw, 0, z0]], [-1, 0, 0], [0.4, 0.4, 0.75, 0.75]);
+  for (const sx of [-1, 1] as const) {
+    for (let c = 0; c + 1 < cols.length; c++) {
+      const za = cols[c], zb2 = cols[c + 1];
+      const levels = (z: number) => { const l = [yB, ...rel.map((h) => ys(z) + h), 0].map((y) => Math.max(yB, Math.min(0, y))); for (let j = 1; j < l.length; j++) l[j] = Math.max(l[j], l[j - 1]); return l; };
+      const la = levels(za), lb = levels(zb2);
+      for (let j = 0; j + 1 < la.length; j++) {
+        if (la[j + 1] - la[j] < 1e-4 && lb[j + 1] - lb[j] < 1e-4) continue;
+        const q: [number, number, number][] = sx < 0 ? [[-hw, la[j], za], [-hw, lb[j], zb2], [-hw, lb[j + 1], zb2], [-hw, la[j + 1], za]] : [[hw, lb[j], zb2], [hw, la[j], za], [hw, la[j + 1], za], [hw, lb[j + 1], zb2]];
+        k.poly('well', q, [-sx, 0, 0], q.map(([, y, z]) => G(y, z)));
+      }
+    }
+  }
   alongZ = false;
-  k.poly('well', [[-hw, yB, z0], [hw, yB, z0], [hw, 0, z0], [-hw, 0, z0]], [0, 0, 1], [0.35, 0.35, 0.7, 0.7]);
+  { const ye = [yB, yB + 0.3, yB + 0.62, yB + 0.64, yB + 1.2, yB + 1.22, 0]; for (let j = 0; j + 1 < ye.length; j++) k.poly('well', [[-hw, ye[j], z0], [hw, ye[j], z0], [hw, ye[j + 1], z0], [-hw, ye[j + 1], z0]], [0, 0, 1], [ye[j], ye[j], ye[j + 1], ye[j + 1]].map((y) => G(y, z0))); }
+  // 1974: tags in marker and spray, a torn poster in its frame, the enamel signs, a painted EXIT arrow (subwaygraf atlas,
+  // 4 × 2 cells; invented names). Side walls: u runs to the viewer's right (−z on the left wall, +z on the right)
+  if (lod < 2) {
+    const decal = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number, hh = w) => {
+      const u0 = (cell % 4) / 4, v0 = 1 - (Math.floor(cell / 4) + 1) / 2;
+      if (sx === 0) { const y0 = yB + h, y1 = y0 + hh; k.uvMap = (x, y) => [u0 + ((x - (c - w / 2)) / w) * 0.25, v0 + ((y - y0) / hh) * 0.5]; k.grime = G(y0, z0) * 1.15;
+        k.poly('subwaygraf', [[c - w / 2, y0, z0 + 0.006], [c + w / 2, y0, z0 + 0.006], [c + w / 2, y1, z0 + 0.006], [c - w / 2, y1, z0 + 0.006]], [0, 0, 1]); return; }
+      const y0 = Math.min(ys(c) + h, -0.04 - hh), y1 = y0 + hh, xw = sx * (hw - 0.006), za = c + w / 2, zb3 = c - w / 2;
+      k.uvMap = (_x, y, d) => [u0 + (sx < 0 ? (za - d) / w : (d - zb3) / w) * 0.25, v0 + ((y - y0) / hh) * 0.5]; k.grime = G(y0, c) * 1.15;
+      k.poly('subwaygraf', sx < 0 ? [[xw, y0, za], [xw, y0, zb3], [xw, y1, zb3], [xw, y1, za]] : [[xw, y0, zb3], [xw, y0, za], [xw, y1, za], [xw, y1, zb3]], [-sx, 0, 0]);
+    };
+    const um0 = k.uvMap; k.col = [1, 1, 1];
+    decal(0, -1, 1.25, 0.95, 0.7); decal(4, -1, -0.35, 0.95, 0.62); decal(1, -1, -1.85, 0.5, 0.6);
+    decal(2, 1, 0.75, 0.95, 0.65); decal(3, 1, -0.55, 1.15, 0.5); decal(7, 1, -1.75, 1.35, 0.45);
+    decal(5, 0, -0.35, 1.62, 0.5); decal(6, 0, 0.45, 0.95, 0.36);
+    k.uvMap = um0; k.grime = 0.8;
+  }
   // a dark base course along the foot of both side walls, following the stair line, and across the end wall
   k.col = [0.16, 0.15, 0.14]; k.grime = 0.8;
   for (const sx of [-1, 1] as const) {
@@ -332,7 +372,11 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   // the landing: a cast-iron drain grate along the end wall, a crumpled paper, a coffee cup
   k.uvMap = null;
   if (lod < 2) {
-    k.grime = 0.7; k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.012, z0 + 0.03, z0 + 0.2, ['bottom', 'back']);
+    // cast-iron drain grate: a dark slot under a frame and cross bars (geometry, so it reads at any angle)
+    k.col = [0.03, 0.03, 0.03]; k.grime = 1; k.poly('paint', [[-hw + 0.05, yB + 0.001, z0 + 0.2], [hw - 0.05, yB + 0.001, z0 + 0.2], [hw - 0.05, yB + 0.001, z0 + 0.03], [-hw + 0.05, yB + 0.001, z0 + 0.03]], [0, 1, 0]);
+    k.grime = 0.7; k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.014, z0 + 0.03, z0 + 0.05, ['bottom']); k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.014, z0 + 0.18, z0 + 0.2, ['bottom']);
+    const nb = lod === 0 ? 30 : 15, gw = (W - 0.1) / nb;
+    for (let b = 0; b < nb; b++) { const xb = -hw + 0.05 + (b + 0.5) * gw; k.box('vault', xb - gw * 0.22, xb + gw * 0.22, yB, yB + 0.014, z0 + 0.05, z0 + 0.18, ['bottom', 'back', 'front']); }
     k.col = [0.82, 0.8, 0.72]; k.grime = 0.9; k.lathe('paint', [0.3, yB, z0 + 0.55], [0.3, 0.2, 0.93], [[0.035, 0], [0.045, 0.1]], 8, [true, false]); // cup on its side
     k.col = [0.74, 0.72, 0.65]; k.grime = 0.85; k.lathe('paint', [-0.35, yB, z0 + 0.5], [0.2, 1, 0.1], [[0.0, 0], [0.07, 0.015], [0.09, 0.04], [0.06, 0.075], [0.075, 0.09], [0.02, 0.11]], 7, [false, true]); // crumpled newspaper: an off-white wad (the atlas box read as a black cube on 6b)
   }
@@ -340,13 +384,15 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   k.col = [0.72, 0.7, 0.62];
   k.uvMap = null;
   if (lod < 2) { // handrails on the stair pitch, 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
-    k.col = [0.22, 0.2, 0.17];
-    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85;
+    // 1.5 in. steel pipe on wall brackets, polished on top by hands ('rail'), a level run and return at the landing
+    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85, pr = 0.022, ps = lod === 0 ? 10 : 6;
+    const pipe = (a: [number, number, number], b: [number, number, number]) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]); k.lathe('rail', a, [d[0] / l, d[1] / l, d[2] / l], [[pr, 0], [pr, l]], ps, [false, false]); };
     for (const sx of [-1, 1]) {
-      const x = sx * (hw - 0.06);
-      k.bar('paint', [x, yt, zt], [x, yb2, zb], 0.045);
-      k.bar('paint', [x, -R * (0.3 / T) - 0.05, zt], [x, yt + 0.04, zt], 0.06); // newel
-      k.bar('paint', [x, yb2, zb], [x, yb2, z0 + 0.06], 0.045); k.bar('paint', [x, yb2, z0 + 0.06], [sx * (hw - 0.01), yb2, z0 + 0.06], 0.045); // level run and return
+      const x = sx * (hw - 0.07), xw = sx * (hw - 0.002);
+      k.col = [0.42, 0.41, 0.39]; k.grime = 1;
+      pipe([x, yt, zt], [x, yb2, zb]); pipe([x, yb2, zb], [x, yb2, z0 + 0.07]); pipe([x, yb2, z0 + 0.07], [xw, yb2, z0 + 0.07]);
+      k.col = [0.1, 0.1, 0.09]; k.grime = 0.8;
+      const nbk = 4; for (let b = 0; b <= nbk; b++) { const t = b / nbk, zz = zt + (zb - zt) * t, yy = yt + (yb2 - yt) * t; k.bar('paint', [xw, yy - 0.07, zz], [x, yy - 0.025, zz], 0.018); k.box('paint', Math.min(xw, xw - sx * 0.012), Math.max(xw, xw - sx * 0.012), yy - 0.12, yy - 0.02, zz - 0.04, zz + 0.04, []); } // arm and wall plate
     }
   }
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
@@ -354,7 +400,16 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   k.col = [1.0, 0.85, 0.6]; k.grime = 1;
   for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) {
     k.col = [1.0, 0.85, 0.6]; k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.04, 0], [0.045, 0.03], [0.032, 0.07], [0.0, 0.08]], lod === 2 ? 6 : 10, [true, false]); // a 40 W lamp, 9 cm
-    if (lod < 2) { k.col = [0.12, 0.11, 0.1]; for (let c = 0; c < 4; c++) { const a = (c / 4) * Math.PI * 2; k.bar('paint', [-hw + 0.02, yy + Math.cos(a) * 0.055, zz + Math.sin(a) * 0.055], [-hw + 0.1, yy + Math.cos(a) * 0.03, zz + Math.sin(a) * 0.03], 0.008); } } // wire cage
+    if (lod < 2) { // wire cage: six ribs from the wall plate over the lamp, two rings
+      k.col = [0.12, 0.11, 0.1];
+      for (let c = 0; c < 6; c++) { const a = (c / 6) * Math.PI * 2; k.bar('paint', [-hw + 0.005, yy + Math.cos(a) * 0.065, zz + Math.sin(a) * 0.065], [-hw + 0.11, yy + Math.cos(a) * 0.02, zz + Math.sin(a) * 0.02], 0.006); }
+      for (const [xo, rr] of [[0.04, 0.06], [0.085, 0.04]] as const) k.lathe('paint', [-hw + xo, yy, zz], [1, 0, 0], [[rr, 0], [rr, 0.008]], 10, [false, false]);
+      k.box('paint', -hw, -hw + 0.012, yy - 0.08, yy + 0.08, zz - 0.08, zz + 0.08, ['back']); // wall plate
+    }
+    // the glow halo on the tile round the lamp (additive; strong after dusk, faint by day)
+    k.rgb = [1, 0, 0]; k.uvMap = (_s, y2, d2) => [d2 - zz, y2 - yy];
+    k.poly('halo', [[-hw + 0.004, yy - 0.45, zz + 0.45], [-hw + 0.004, yy - 0.45, zz - 0.45], [-hw + 0.004, yy + 0.45, zz - 0.45], [-hw + 0.004, yy + 0.45, zz + 0.45]], [1, 0, 0]);
+    k.rgb = null; k.uvMap = null;
   }
   k.col = [1.0, 0.85, 0.6];
   k.col = [0.62, 0.6, 0.52];
