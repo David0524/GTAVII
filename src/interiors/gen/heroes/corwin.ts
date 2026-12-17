@@ -25,8 +25,8 @@ import { wallGrime, wornLane, waterStreaks } from './pennDress';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
-const NICOTINE = tint(M.plasterCream, '#c8b07a');
-const HALL_WALL = tint(M.dadoHall, '#bfae84');
+const NICOTINE = tint(M.plasterCream, '#ad9564');   // photoreal pass: decades of smoke, a shade darker than the v4 cream
+const HALL_WALL = tint(M.dadoHall, '#a39270');
 
 export function genCorwin(c: GenCtx) {
   const { k, unit: u, r } = c;
@@ -34,6 +34,7 @@ export function genCorwin(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, x1 = u.w - PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('corwin_lobby', [x0, 0, WALL_T, x1, H, zl], 0);
+  k.fillOf(lobby, 0.22);   // photoreal pass (ref NARA 552647): dim between the pools, the desk lamp and the bowls carry the room
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#8a7a5a'), M.woodDark, true);
   k.room(x0, WALL_T, x1, zl, 0, H, { floor: tint(M.hexWhite, '#c9bfa6'), wall: NICOTINE, ceiling: M.tin, wallZ1: HALL_WALL }, {}, { skip: ['z0', 'z1'] });
   // back wall left of the stair tower (the tower draws its own front)
@@ -69,6 +70,25 @@ export function genCorwin(c: GenCtx) {
   k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
   k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
   k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
+  // photoreal pass: grime on an x-facing wall from local hashes (the shared stream untouched, M1/M2 marks stay): a dirt band
+  // at the skirting, shoulder-height smudges where people lean and drag along, darker round the desk window
+  const grimeX = (wx: number, nx: number, za: number, zb: number, skip?: [number, number]) => {
+    const hh = (a: number, b: number) => { const v = Math.sin(a * 91.7 + b * 47.3 + wx * 13.1) * 43758.5453; return v - Math.floor(v); };
+    const DIRT = tint(M.concrete, '#4a4032');
+    const sl = (z0: number, z1: number, y0: number, y1: number, m: typeof DIRT) => { const a = wx + nx * 0.003, b = wx + nx * 0.005; k.box(Math.min(a, b), y0, z0, Math.max(a, b), y1, z1, m, { occlude: false }); };
+    sl(za, zb, 0.0, 0.1, DIRT);
+    for (let z = za + 0.2; z < zb - 0.4; z += 0.55 + hh(z, 1) * 0.6) {
+      if (skip && z + 0.6 > skip[0] && z < skip[1]) continue;
+      const w = 0.4 + hh(z, 2) * 0.9, y0 = 0.95 + hh(z, 3) * 0.2; smokeStain(k, wx, z, wx, Math.min(zb, z + w), nx, 0, y0, y0 + 0.4 + hh(z, 4) * 0.5);   // soft-edged (glass-pass decal)
+    }
+  };
+  grimeX(x0, 1, WALL_T + 0.1, zl - 0.1); grimeX(cx, -1, WALL_T + 0.1, zl - 0.1, [cz0 + 0.2, cz1 - 0.2]);
+  // photoreal pass: the desk's key light, a banker's lamp with a green glass shade on the lobby side of the counter
+  { const lx = cx - 0.2, lz = cz0 + 1.75, BR = tint(M.chrome, '#a88450');
+    k.cyl(lx, 1.05, lz, 0.07, 0.02, BR, 12); k.cyl(lx, 1.07, lz, 0.008, 0.28, BR, 6);
+    k.box(lx - 0.03, 1.33, lz - 0.17, lx + 0.03, 1.35, lz + 0.17, BR, { occlude: false });
+    k.box(lx - 0.075, 1.28, lz - 0.16, lx + 0.02, 1.34, lz + 0.16, tint(M.bulb, '#3a7a4a', { e: 0.35 }), { occlude: false });   // the green shade, lit through
+    k.light(lx - 0.15, 1.24, lz, [1.0, 0.78, 0.48], 1.5, 'bulb', undefined, undefined, true); }
   k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2, { prio: 1, tag: 'reading' });
   k.marker('shop', cx - 1.2, 0, (cz0 + cz1) / 2, 'front desk (rooms by the week)');
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
@@ -134,7 +154,7 @@ export function genCorwin(c: GenCtx) {
   k.box(ex - 0.15, 1.3, zl - 0.1, ex + 0.15, 1.5, zl - 0.095, M.sign, { occlude: false });
   // light: shallow bowl pendants (one dead), a bare tube in the clerk's room that flickers
   const bowl = (x: number, z: number, I: number) => { k.cyl(x, H - 0.75, z, 0.008, 0.75, M.black, 4, { top: false }); k.cyl(x, H - 0.85, z, 0.12, 0.1, tint(M.chrome, '#b0a080'), 14, { r1: 0.48 }); if (I > 0) { k.cyl(x, H - 0.76, z, 0.44, 0.005, tint(M.bulb, '#ffe0b0', { e: 1.2 }), 14); k.light(x, H - 0.55, z, [1, 0.8, 0.55], I, 'neon'); k.light(x, H - 1.3, z, [1, 0.8, 0.55], I * 0.45, 'bulb'); } }; // uplighter: washes the ceiling, a little spills down
-  bowl(colX - 0.4, WALL_T + 1.2, 4.2); bowl(colX - 0.4, WALL_T + 4.0, 0); bowl(colX - 0.4, WALL_T + 7.0, 3.6); if (zl - 1.4 > WALL_T + 8.5) bowl(colX - 0.4, zl - 1.4, 3.8);
+  bowl(colX - 0.4, WALL_T + 1.2, 2.4); bowl(colX - 0.4, WALL_T + 4.0, 0); bowl(colX - 0.4, WALL_T + 7.0, 2.0); if (zl - 1.4 > WALL_T + 8.5) bowl(colX - 0.4, zl - 1.4, 2.2);   // photoreal pass: tired 60 W bowls, pools not wash
   P.fluorescent(k, (cx + x1) / 2, (cz0 + cz1) / 2, H, 1.22, 2.0, Math.PI / 2, 1);
   // worn-grade storytelling (SRO, 1974): a bare tube screwed up beside the dead bowl; taped notices; burns; a dead palm; payphone
   P.fluorescent(k, colX + 0.5, WALL_T + 4.0, H, 1.22, 2.6, 0, 0);
