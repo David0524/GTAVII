@@ -116,7 +116,11 @@ type Splat = (az: number, elev: number, rad: number, c: [number, number, number]
 function lampSplat(f: Float32Array, W: number, H: number): Splat {
   return (az, elev, rad, c, k) => {
     const cx = (((az / (Math.PI * 2)) % 1) + 1) % 1 * W, cy = (1 - elev / (Math.PI / 2)) * (H / 2); // top-down row
-    const rx = Math.max(1.2, rad * W / (Math.PI * 2) / Math.max(0.2, Math.cos(elev))), ry = Math.max(1.2, rad * H / Math.PI);
+    const rx0 = rad * W / (Math.PI * 2) / Math.max(0.2, Math.cos(elev)), ry0 = rad * H / Math.PI;
+    const rx = Math.max(1.2, rx0), ry = Math.max(1.2, ry0);
+    // a far head smaller than a texel is drawn at the minimum size with its energy kept (not its radiance): the
+    // unscaled minimum disc put up to 10x a far lamp's light into the horizon band, which side glass blew out on
+    k *= (rx0 * ry0) / (rx * ry);
     for (let y = Math.floor(cy - ry * 3); y <= Math.ceil(cy + ry * 3); y++) {
       if (y < 0 || y >= H) continue;
       for (let x = Math.floor(cx - rx * 3); x <= Math.ceil(cx + rx * 3); x++) {
