@@ -302,7 +302,11 @@ export class Gameplay {
   };
   /** Last frame's shot results (debug overlay tracers). */
   lastShots: ShotResult[] = [];
-  timings = { combatMs: 0, policeMs: 0, totalMs: 0, ballisticsMs: 0 };
+  /** per-frame ms. totalMs is from T0 (after the pre-steps) as before; frameMs is the whole updateFrame (PERF x15 step 0:
+   *  the bucket split). preMs: gunner/teach/horse/random events/cart fire/perks/furniture; pedsMs: ped bodies, prune,
+   *  speeds, run-over; aiMs: player, cover, AI, melee (combatMs, unchanged, is the same span); worldMs: props, cars, fire,
+   *  phones, discoveries; tailMs: motion, mirror and the update*() helpers through the context button. */
+  timings = { combatMs: 0, policeMs: 0, totalMs: 0, ballisticsMs: 0, frameMs: 0, preMs: 0, pedsMs: 0, aiMs: 0, worldMs: 0, tailMs: 0 };
   /** Light provider for witness/cop perception (engine clock). */
   light = (_x: number, _z: number) => 1;
 
@@ -2337,6 +2341,7 @@ export class Gameplay {
     }
   }
   private updateFrame(realDt: number) {
+    const F0 = now();
     this.realPlayS += Math.max(0, Math.min(1, realDt));
     const dt = realDt * this.timeScale();
     if (this.aimer.locked !== this.lastLock) { this.lastLock = this.aimer.locked; this.session.locked(this.lastLock); if (this.lastLock) this.teach.did('lock_on'); }
@@ -2348,7 +2353,7 @@ export class Gameplay {
     if (this.timedPerks.length) for (const t of this.timedPerks.splice(0)) { if (this.clock.clock.day >= t.until) this.removeVendorPerk(t.id); else this.timedPerks.push(t); }
     if (this.pendingFurniture) { const f = this.pendingFurniture; this.pendingFurniture = null; this.bindFurniture(f); }
     this.streamFurniture();
-    const T0 = now();
+    const T0 = now(); this.timings.preMs = T0 - F0;
     this.time += dt; this.stateVer++;
     const p = this.player;
     // register sim peds as hittable bodies
@@ -2357,7 +2362,7 @@ export class Gameplay {
     this.sampleSpeeds(dt);
     this.runOverCheck();
     // player gun timers and firing
-    const ct0 = now();
+    const ct0 = now(); this.timings.pedsMs = ct0 - T0;
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
@@ -2372,7 +2377,7 @@ export class Gameplay {
     this.timings.ballisticsMs = now() - bt;
     for (const r of this.lastShots) this.applyShot(r);
     this.healthSys.update(dt);
-    this.timings.combatMs = now() - ct0;
+    this.timings.combatMs = this.timings.aiMs = now() - ct0;
     // police + witnesses
     const pt0 = now();
     const s = this.suspect();
@@ -2383,6 +2388,7 @@ export class Gameplay {
     this.policeSys.update(dt, s ? [s] : []);
     this.timings.policeMs = now() - pt0;
     // props, phones
+    const wt0 = now();
     const pp = p?.position() ?? [0, 0, 0];
     if (p && this.lastPos) { const d = Math.hypot(pp[0] - this.lastPos[0], pp[2] - this.lastPos[2]); if (d < 50) this.stats.add(p.lead, this.pc.vehicle ? 'distanceDriven' : 'distanceOnFoot', d); }
     this.lastPos = [pp[0], pp[1], pp[2]];
@@ -2395,6 +2401,7 @@ export class Gameplay {
       this.pendingDiscoveries.splice(this.pendingDiscoveries.indexOf(d), 1);
       this.policeSys.file({ witness: 'radio', perp: d.perp, kinds: ['officer_down'], desc: { clothes: [] }, lastKnown: d.where, crimeAt: d.where, via: 'unit', time: this.time });
     }
+    const tt0 = now(); this.timings.worldMs = tt0 - wt0;
     this.trackMotion(dt); this.mirror?.update();
     this.updateBodies(); this.updateTackles(); this.updateEscorts(dt); this.updateBrawls(); this.updateStreetVendors(); this.updateStealth(dt); this.updateRace(); this.updateTells(dt); this.updateTake(dt); this.payDeferred();
     const clear = this.heatClear();
@@ -2402,7 +2409,7 @@ export class Gameplay {
     this.wasClear = clear;
     // the context button's label changes at most 4×/s; UI listens for 'context' instead of polling
     if ((this.ctxTimer -= dt) <= 0) { this.ctxTimer = 0.25; const c = this.contextActionFrame(); const k = c ? c.kind + ':' + (c.target ?? '') : ''; if (k !== this.ctxKey) { this.ctxKey = k; this.emit('context', c ?? { kind: null }); } }
-    this.timings.totalMs = now() - T0;
+    const T1 = now(); this.timings.totalMs = T1 - T0; this.timings.tailMs = T1 - tt0; this.timings.frameMs = T1 - F0;
   }
 
   private updatePlayer(dt: number, p: PlayerBinding) {
