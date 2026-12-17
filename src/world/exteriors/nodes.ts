@@ -280,7 +280,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.metalnessNode = float(0);
     // cavity: the pane darkens toward the sash (occlusion in the reveal, reads without sun)
     const cav: N = smoothstep(0, 0.14, min(halfW.sub(abs(px)), py)).mul(0.45).add(0.55);
-    m.emissiveNode = mix(mix(interior, refl, F), vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), dirt).mul(cav);
+    // shops: shopRoomNode already carries the glass reflection (the street mirrored, fresnel-weighted): no second layer,
+    // and a lighter dirt film so it reads (oversight: the day reflection was missing on the shop glass)
+    const glassOut: N = isShop ? interior : mix(interior, refl, F);
+    m.emissiveNode = mix(glassOut, vec3(0.03, 0.03, 0.028).mul(Eamb.x.mul(10).add(lit.mul(0.6))), isShop ? dirt.mul(0.5) : dirt).mul(isShop ? cav.mul(0.5).add(0.5) : cav);
     return m;
   }
 
