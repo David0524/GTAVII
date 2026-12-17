@@ -308,6 +308,9 @@ export function characterMaterial(): SkinNodeMaterial {
   const backSkin = float(frontFacing.select(float(0), float(1))).mul(kind.equal(KIND.skin).select(float(1), float(0)));
   if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = mix(normalView.mul(0.5).add(0.5), vec3(1, 1, 0), backSkin); }
   // (?neckdbg also paints everything that is not skin cyan: the stitch gate's tone step reads skin only)
+  // ?skinfront: our skin single-sided (its back faces discarded; garments stay two-sided). A test: the stitch gate's last
+  // back faces are folds in our neck, not holes; a discard in the shared body material costs early depth rejection
+  if (typeof location !== 'undefined' && location.search.includes('skinfront')) { m.opacityNode = float(1).sub(backSkin); m.alphaTest = 0.5; }
   if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = kind.equal(KIND.skin).select(mix(output, vec4(1, 1, 0, 1), backSkin), vec4(0, 1, 1, 1));
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));

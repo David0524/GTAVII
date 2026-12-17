@@ -45,6 +45,7 @@ export interface Assembled {
 const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
 const LT_HEAD_MM = typeof location !== 'undefined' && location.search.includes('ltheadmm=') ? +new URLSearchParams(location.search).get('ltheadmm')! : 0;
 const LT_OLDR = typeof location !== 'undefined' && location.search.includes('ltoldr');
+const CAP_IN = typeof location !== 'undefined' && location.search.includes('capin');
 const OLD_NECK_TOP = typeof location !== 'undefined' && location.search.includes('oldnecktop');
 const OLD_HEAD_CULL = typeof location !== 'undefined' && location.search.includes('oldheadcull');
 const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
@@ -212,7 +213,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const chin = !LT_OLDR && F.part[k] === PART.head && pz - ltAz >= 0 && py > ring(px, pz) - 0.03 && py <= ring(px, pz) + LT_HEAD_MM / 1000;
       if (py > top || chin || (F.part[k] === PART.head && py > ring(px, pz) + LT_HEAD_MM / 1000)) { // (the column radius for every vertex above the ring opened Mi-sook's seam test: 10 body edges)
         const rMax = (chin ? ltC : ltR)[ltBin(px, pz)], dx = px - ltAx, dz = pz - ltAz, d = Math.hypot(dx, dz) || 1;
-        if (rMax > 0 && d > rMax) { px = ltAx + (dx / d) * rMax; pz = ltAz + (dz / d) * rMax; }
+        // (the chin's pull ramps in over its 3 cm, else the neck folded where it began: a dotted back-face crease on the throat,
+        // Gus, Janos)
+        const cw = chin && !CAP_IN ? (() => { const t = Math.min(1, Math.max(0, (py - (ring(px, pz) - 0.03)) / 0.03)); return t * t * (3 - 2 * t); })() : 1;
+        if (rMax > 0 && d > rMax) { const nd = d + (rMax - d) * cw; px = ltAx + (dx / d) * nd; pz = ltAz + (dz / d) * nd; }
         py = Math.min(py, top);
       }
     }
@@ -295,10 +299,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (LT && ring && !(typeof location !== 'undefined' && location.search.includes('nocap'))) {
     if (!ltDone) ltInit(ring);
     const nj = JI.neck_01, cm: MatData = { cA: skinBase, cB: [app.skin.redness * 0.5, 0, 0], m0: [0, 0, 0, 0], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
+    // angles where the top had no vertex take their neighbours' rim, not the band's max (which can reach the trapezius:
+    // the lid stuck out behind the neck as thin flat spikes, Ricky, Claudette)
+    if (!CAP_IN && ltTop.some((v) => v > 0)) for (let it = 0; it < LTB; it++) for (let b = 0; b < LTB; b++) if (!(ltTop[b] > 0)) { const l = ltTop[(b + LTB - 1) % LTB], r2 = ltTop[(b + 1) % LTB]; const v = l > 0 && r2 > 0 ? (l + r2) / 2 : Math.max(l, r2); if (v > 0) ltTop[b] = v; }
     const rimAt = (b: number) => {
       const a = ((b + 0.5) / LTB) * 2 * Math.PI - Math.PI, dx = Math.sin(a), dz = Math.cos(a), d = ltR[b] || 0.05;
-      const r = (ltTop[b] > 0 ? Math.min(ltTop[b], Math.max(0.6 * d, d - 0.012)) : Math.max(0.6 * d, d - 0.012)) - 0.002, x = ltAx + dx * r, z = ltAz + dz * r;
-      return { p: [x, ring(x, z) + opts.headBand! - 0.0005, z], n: [dx, 0, dz] };
+      const r = (ltTop[b] > 0 ? Math.min(ltTop[b], Math.max(0.6 * d, d - 0.012)) : Math.max(0.6 * d, d - 0.012)) + (CAP_IN ? -0.002 : 0.001) /* (1 mm over the tucked edge, at its height: set 2 mm inside and 0.5 mm under it, the rim inner wall showed above the lid at the nape, Janos. ?capin) */, x = ltAx + dx * r, z = ltAz + dz * r;
+      return { p: [x, ring(x, z) + opts.headBand! - (CAP_IN ? 0.0005 : 0), z], n: [dx, 0, dz] };
     };
     const cy = (() => { let y = 0; for (let b = 0; b < LTB; b++) y += rimAt(b).p[1]; return y / LTB - 0.002; })();
     for (let b = 0; b < LTB; b++) {
