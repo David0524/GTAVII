@@ -190,7 +190,14 @@ export class TrafficRenderer {
    * steps, in the frame's own render context. When set, a promoted car waits hidden (in the scene) until it
    * resolves, instead of turning its materials on one per frame. Must never reject.
    */
-  precompile: ((object: THREE.Object3D) => Promise<void>) | null = null;
+  get precompile() { return this._precompile; }
+  set precompile(f: ((object: THREE.Object3D) => Promise<void>) | null) {
+    this._precompile = f;
+    // PERF A/B `?parkedpromo=1`: engine sets precompile only on its parked renderer, so that is the one promoted here
+    // (the same tier counts as createTrafficRenderer's { parked: true }), without a main.ts change
+    if (f && this.lod0Near === 0 && PARKED_PROMO) this.lod0Near = parkedLod0Near(this.quality);
+  }
+  private _precompile: ((object: THREE.Object3D) => Promise<void>) | null = null;
   lastMs = 0;
 
   constructor(readonly maxInstances: number, private readonly quality: Quality) {
@@ -574,6 +581,9 @@ function lampColours(m: THREE.MeshBasicNodeMaterial) {
  * interpolate exactly.
  */
 const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('parkedpromo') === '1'; } catch { return false; } })();
+/** Near parked cars drawn as LOD0 by tier (createTrafficRenderer { parked: true }). */
+export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }
 /**
  * The open rear of a box truck or step van (sim `rearOpen`): a quad 2 cm behind the rear doors, the size of the
  * door opening (the box's roll-up door, the step van's rear doors), facing +z. Its texture is the open load space.
