@@ -375,7 +375,7 @@ export function hairStrands(): THREE.Texture {
     const LOCKS = typeof location !== 'undefined' && /[?&]locks/.test(location.search);
     const CL = typeof location !== 'undefined' && location.search.includes('clumps');
     let done!: () => void; strandP = new Promise<void>((r) => { done = r; });
-    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`, () => done(), undefined, (e) => { console.warn('characters: hair strands', e); done(); });
+    strandTex = new THREE.TextureLoader().load(`${base}characters/${CL ? 'hair_clumps' : LOCKS ? 'hair_locks' : 'hair_strands'}.png`, () => done(), undefined, (e) => { console.warn('characters: hair strands', e); done(); }); strandTex.name = 'characters:hair strands';
     strandTex.colorSpace = THREE.NoColorSpace; strandTex.anisotropy = 4;
     strandTex.wrapS = THREE.ClampToEdgeWrapping; strandTex.wrapT = THREE.ClampToEdgeWrapping;
     strandTex.minFilter = THREE.LinearMipmapLinearFilter; strandTex.generateMipmaps = true;

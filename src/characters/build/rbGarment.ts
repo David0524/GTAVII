@@ -63,8 +63,8 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
       const tl = new THREE.TextureLoader();
       const tex = (s: string, srgb: boolean) => o.renderer && o.ktx2?.includes(s)
         // KTX2 (pre-flipped by the encoder; colour space from its sidecar json); the UV atlas doesn't tile: clamp
-        ? loadTexture(o.renderer, `${base}${id}_${s}`, { quality: q }).then((t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return releaseAfterUpload(t, o.renderer); })
-        : tl.loadAsync(`${base}${id}_${s}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 8; return t; });
+        ? loadTexture(o.renderer, `${base}${id}_${s}`, { quality: q }).then((t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.name = `${/rbh\/$/.test(base) ? 'hair' : 'garment'}:${id}_${s}`; return releaseAfterUpload(t, o.renderer); })
+        : tl.loadAsync(`${base}${id}_${s}.webp`).then((t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = true; t.anisotropy = 8; t.name = `${/rbh\/$/.test(base) ? 'hair' : 'garment'}:${id}_${s}`; return t; });
       const has = (k: string) => !c.meta.maps || c.meta.maps.includes(k);
       const [cm, nm, rm] = await Promise.all([tex('c', true), has('n') ? tex('n', false) : null, has('r') ? tex('r', false) : null]);
       const mh = c.meta.kind === 'mh';
