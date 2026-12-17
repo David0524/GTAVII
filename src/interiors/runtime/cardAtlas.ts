@@ -10,7 +10,7 @@ import { createCardMaterial } from './material';
 
 type Rect = { x: number; y: number; w: number; h: number };
 interface Entry { tex: THREE.Texture; page: Page; rect: Rect; refs: number; version: number }
-interface Page { cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicNodeMaterial; x: number; y: number; row: number; live: number; dirty: boolean }
+interface Page { lit: boolean; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; mat: THREE.MeshBasicNodeMaterial; x: number; y: number; row: number; live: number; dirty: boolean }
 
 let SIZE = 2048;
 const pages: Page[] = [];
@@ -20,14 +20,15 @@ const PAD = 2;
 /** Low tier / phones: 1024 pages (4 MB each instead of 16). Call before the first card. */
 export function cardAtlasSize(s: 1024 | 2048) { if (!pages.length) SIZE = s; }
 
-function newPage(): Page {
+function newPage(lit = false): Page {
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const g = cv.getContext('2d')!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
-  const p: Page = { cv, g, tex, mat: createCardMaterial(tex), x: 0, y: 0, row: 0, live: 0, dirty: false };
+  const p: Page = { lit, cv, g, tex, mat: createCardMaterial(tex, lit), x: 0, y: 0, row: 0, live: 0, dirty: false };
   pages.push(p); return p;
 }
-/** The first page's material, for the renderer warm-up (so the first card drawn builds nothing). */
-export function cardAtlasMaterial(): THREE.MeshBasicNodeMaterial { return (pages[0] ?? newPage()).mat; }
+/** The first page's material, for the renderer warm-up (so the first card drawn builds nothing); lit = the emitter pages
+ *  (lit signs: letters glow, the ground stays dark). */
+export function cardAtlasMaterial(lit = false): THREE.MeshBasicNodeMaterial { return (pages.find((p) => p.lit === lit) ?? newPage(lit)).mat; }
 
 function place(p: Page, w: number, h: number): Rect | null {
   if (w > SIZE || h > SIZE) return null;
@@ -41,16 +42,17 @@ function draw(e: Entry) {
   e.page.g.drawImage(img, e.rect.x, e.rect.y, e.rect.w, e.rect.h); e.page.dirty = true; e.version = e.tex.version;
 }
 
-/** Put a card's canvas texture into the atlas (refcounted): returns the material to use and the UV rect (0..1, v up). */
-export function atlasCard(tex: THREE.Texture): { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } | null {
+/** Put a card's canvas texture into the atlas (refcounted): returns the material to use and the UV rect (0..1, v up).
+ *  lit cards (artCards.isLitSign) go on emitter pages. */
+export function atlasCard(tex: THREE.Texture, lit = false): { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } | null {
   let e = entries.get(tex);
   if (!e) {
     const img = tex.image as { width: number; height: number } | undefined; if (!img?.width) return null;
     const s = Math.min(1, (SIZE / 4) / Math.max(img.width, img.height));   // a single card never takes more than a quarter page
     const w = Math.max(4, Math.round(img.width * s)), h = Math.max(4, Math.round(img.height * s));
     let page: Page | null = null, rect: Rect | null = null;
-    for (const p of pages) { if (p.live === 0 && (p.x || p.y)) { p.g.clearRect(0, 0, SIZE, SIZE); p.x = p.y = p.row = 0; } rect = place(p, w, h); if (rect) { page = p; break; } }
-    if (!page) { page = newPage(); rect = place(page, w, h); }
+    for (const p of pages) { if (p.lit !== lit) continue; if (p.live === 0 && (p.x || p.y)) { p.g.clearRect(0, 0, SIZE, SIZE); p.x = p.y = p.row = 0; } rect = place(p, w, h); if (rect) { page = p; break; } }
+    if (!page) { page = newPage(lit); rect = place(page, w, h); }
     if (!rect) return null;
     e = { tex, page, rect, refs: 0, version: -1 }; entries.set(tex, e); draw(e);
   }

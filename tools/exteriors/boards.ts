@@ -109,12 +109,17 @@ export const BOARDS: Record<string, Board> = {
   subway_up: {
     title: 'Board 6c: 23rd St BMT stair from the landing, eye 1.6 m, looking up to the street: risers, rails, tags, daylight. LOW | HIGH | ULTRA',
     building: 'flatiron', from: [42.2, -1.06, -43.6], to: [38.1, 0.6, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
-    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+    extra: { camrel: '1', seed: '1974', sim: '0', camfree: '1' }, alsoInstall: ['wu186', 'f200'],
     ref: 'references/img/documerica_548271.jpg', refCaption: 'PD reference: DOCUMERICA 548271, 116th St station walls, May 1973 (NARA). Not this stair: period tile, tag density, grime',
   },
   subway_treads: {
     title: 'Board 6d: 23rd St BMT stair, mid-flight close on the treads: gum, nosings, centre wear, corner grime (sim paused). LOW | HIGH | ULTRA',
     building: 'flatiron', from: [40.1, 0.3, -43.6], to: [40.9, -1.7, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974', sim: '0' }, alsoInstall: ['wu186', 'f200'],
+  },
+  w23_front: {
+    title: 'Board 1b: the walk-up west of the Western Union (w23_669, brownstone, PLAUSIBLE) beside the WU front, from across 23rd St. LOW | HIGH | ULTRA',
+    building: 'w23_669', from: [-56, 1.7, -36], to: [-66, 7.5, -16.3], alsoInstall: ['wu186', 'f200'], times: ['15:00', '20:50', '23:00'], weather: { '15:00': 'overcast' },
+    extra: { camrel: '1', seed: '1974' },
   },
 };

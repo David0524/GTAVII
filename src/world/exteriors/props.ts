@@ -407,16 +407,16 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), (alongZ ? d : sx) + (plain ? 100 : 0)];
   k.col = [0.72, 0.7, 0.62];
   k.uvMap = null;
-  if (lod < 2) { // handrails on the stair pitch, 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
+  { // handrails on every tier (Low: 4-sided tube, 2 brackets; oversight: missing rails on iPhone read as a regression), 0.85 m over the nosings: a newel post at the top (just inside the rim), a return to the end wall at the landing
     // 1.5 in. steel pipe on wall brackets, polished on top by hands ('rail'), a level run and return at the landing
-    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85, pr = 0.022, ps = lod === 0 ? 10 : 6;
+    const zt = z1 - 0.3, yt = -R * (0.3 / T) + 0.85, zb = zL, yb2 = yB + 0.85, pr = 0.022, ps = lod === 0 ? 10 : lod === 1 ? 6 : 4;
     const pipe = (a: [number, number, number], b: [number, number, number]) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(d[0], d[1], d[2]); k.lathe('rail', a, [d[0] / l, d[1] / l, d[2] / l], [[pr, 0], [pr, l]], ps, [false, false]); };
     for (const sx of [-1, 1]) {
       const x = sx * (hw - 0.07), xw = sx * (hw - 0.002);
       k.col = [0.42, 0.41, 0.39]; k.grime = 1;
       pipe([x, yt, zt], [x, yb2, zb]); pipe([x, yb2, zb], [x, yb2, z0 + 0.07]); pipe([x, yb2, z0 + 0.07], [xw, yb2, z0 + 0.07]);
       k.col = [0.1, 0.1, 0.09]; k.grime = 0.8;
-      const nbk = 4; for (let b = 0; b <= nbk; b++) { const t = b / nbk, zz = zt + (zb - zt) * t, yy = yt + (yb2 - yt) * t; k.bar('paint', [xw, yy - 0.07, zz], [x, yy - 0.025, zz], 0.018); k.box('paint', Math.min(xw, xw - sx * 0.012), Math.max(xw, xw - sx * 0.012), yy - 0.12, yy - 0.02, zz - 0.04, zz + 0.04, []); } // arm and wall plate
+      const nbk = lod === 2 ? 1 : 4; for (let b = 0; b <= nbk; b++) { const t = b / nbk, zz = zt + (zb - zt) * t, yy = yt + (yb2 - yt) * t; k.bar('paint', [xw, yy - 0.07, zz], [x, yy - 0.025, zz], 0.018); k.box('paint', Math.min(xw, xw - sx * 0.012), Math.max(xw, xw - sx * 0.012), yy - 0.12, yy - 0.02, zz - 0.04, zz + 0.04, []); } // arm and wall plate
     }
   }
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them

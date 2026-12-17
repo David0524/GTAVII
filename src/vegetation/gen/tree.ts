@@ -40,7 +40,10 @@ export interface LodOpts {
   /** leaf-card hull vertices (src/vegetation/gen/hulls.ts): 6 for LOD0, 4 for LOD1 (a quad's triangle count) */
   hullK?: 0 | 4 | 6; // 0 = the full quad
 }
-export const LOD0: LodOpts = { minR: 0.012, segPerM: 55, minSeg: 3, maxSeg: 12, stride: 1, leafKeep: 1, hullK: 6 };
+// LOD0 bark: twigs under 2.5 cm radius are left to the leaf cards, 32 segments/m (was 1.2 cm, 55/m: -30% bark tris,
+// 15x directive; ?vegbark=full restores the old tubes for A/B)
+export const LOD0: LodOpts = { minR: 0.025, segPerM: 32, minSeg: 3, maxSeg: 9, stride: 1, leafKeep: 1, hullK: 6 };
+export const LOD0_FULL_BARK: Partial<LodOpts> = { minR: 0.012, segPerM: 55, maxSeg: 12 };
 export const LOD1: LodOpts = { minR: 0.05, segPerM: 20, minSeg: 3, maxSeg: 6, stride: 2, leafKeep: 0.36, hullK: 4 };
 
 /** mulberry32: small, fast, good enough for geometry */
