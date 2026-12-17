@@ -438,9 +438,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const grain: N = sin(q.y.mul(190).add(wn(q.mul(vec2(3, 40))).mul(7))).mul(0.5).add(0.5);
         const n: N = wn(q.mul(vec2(6, 22))).mul(0.65).add(wn(q.mul(40)).mul(0.35));
     // seat (local y < 0.5) wears more than the back rails, and the front slat's edge (local z > 0.15) most
-    const seatW: N = lvl.mul(0.065); // 0 .. 0.26
-    const bare: N = smoothstep(0.68, 0.71, n.add(seatW));
-    const wood: N = mix(vec3(0.17, 0.15, 0.12), vec3(0.3, 0.27, 0.22), grain).mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
+    const sit: N = step(2.5, lvl), front: N = step(1.5, lvl).mul(float(1).sub(step(0.5, fract(lvl.mul(0.5))))); // lvl 2, 4
+    // the front slat's edge: its local y + d runs 0.61 (top, back edge) .. 0.74 (the front face)
+    const edgeF: N = smoothstep(0.67, 0.735, uv().y.sub(lvl.mul(100))).mul(front);
+    const seatW: N = step(0.5, lvl).mul(0.06).add(sit.mul(0.16)).add(edgeF.mul(0.34)); // paint mostly intact elsewhere
+    const bare: N = smoothstep(0.8, 0.83, n.add(seatW));
+    const wood: N = mix(vec3(0.14, 0.13, 0.11), vec3(0.22, 0.2, 0.17), grain) /* silver-grey weathered oak, ~sRGB 120,112,100 */.mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
     const paintC: N = vc.mul(grain.mul(0.2).add(0.68)); // grain shows through the paint film; the green kept darker than the old flat bench
     const alb: N = mix(paintC, wood, bare);
     m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
