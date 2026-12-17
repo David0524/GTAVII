@@ -87,7 +87,7 @@ Method: run.ts `--notime --gl --phases=boot,intro,dialogue`, one run per tier an
 | High | 152 / – / ~2.0 GB | 394 / – / 4.3–4.5 GB | ×2.6 |
 
 What is new on Low (named):
-- **Street-furniture and storefront sign atlases as uncompressed 1024² PNG**, 11 × RGBA8 1024² (about 5.6 MB each with mips, about 61 MB on a real GPU since PNG stays uncompressed). They are signs2.png (uploaded **twice**), propsigns.png, papers.png, subwaygraf.png, fascia.png, winsigns.png, neon.png, upperletters.png, lettering.png (1024×512), plus 2 CanvasTexture 1024² (also **twice**). Owners by draw: streetFurniture/subway.2.0.propsigns, newsstand.2.0.papers, subway.2.0.subwaygraf, storefronts. On Low these should be KTX2 and/or 512².
+- **Street-furniture and storefront sign atlases as uncompressed 1024² PNG**, 11 × RGBA8 1024² (about 5.6 MB each with mips, about 61 MB on a real GPU since PNG stays uncompressed). They are signs2.png (uploaded **twice**), propsigns.png, papers.png, subwaygraf.png, fascia.png, winsigns.png, neon.png, upperletters.png, lettering.png (1024×512), plus 2 CanvasTexture 1024² (interiors 12-17: the paper and lit card-atlas pages, two distinct textures; my unnamed-texture key merged them, so not a duplicate). Owners by draw: streetFurniture/subway.2.0.propsigns, newsstand.2.0.papers, subway.2.0.subwaygraf, storefronts. On Low these should be KTX2 and/or 512².
 - **56 new 512² compressed textures** (35 ASTC 4×4, 21 ETC2), about 19 MB real. They are uploaded outside any draw and their KTX2 objects carry no name, so the owner is unknown.
 - **The cast's textures:** Mayhew and teddy each have 3 × 1024² sets (28 MB decoded). Mayhew is newly present, so part of this is legitimate.
 - **The warm-up group** draws 5 textures, 23.9 MB decoded.
@@ -96,4 +96,4 @@ Medium extras:
 - Cast textures are **WebP 2048², uploaded uncompressed**: lead_cast_carl_mayhew _c/_n/_o (3 × ~21 MB with mips), plus **lead_delphine_n.webp 2048², a character who is not in the scene**. That's a 2048² texture that is never seen.
 - 2 CompressedTexture 2048² KTX2 and 3 CanvasTexture 2048² (2048², 2048×2128, 2048×512).
 
-Duplicates (same image key uploaded more than once): signs2.png ×2, CanvasTexture 1024² ×2, DataTexture 1024×256 ×2 on Low.
+Duplicates (same image key uploaded more than once): signs2.png ×2 on Low. CanvasTexture 1024² ×2 and DataTexture 1024×256 ×2 are unnamed: the key is only class + size, so they may be distinct textures (the CanvasTextures are interiors' two card-atlas pages).
