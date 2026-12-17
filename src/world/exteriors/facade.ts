@@ -323,7 +323,12 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const lit2 = (i * 7) % 3 === 0;
       k.rgb = glassRGB(lit2, (i * 0.618) % 1, (b - a) / 2, 99); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
-      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null; continue;
+      k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
+      if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
+        const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
+        k.poly('pavespill', [[a - 1.2, 0.012, 0.02], [a - 1.2, 0.012, 3.4], [b + 1.2, 0.012, 3.4], [b + 1.2, 0.012, 0.02]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+      }
+      continue;
     }
     // bulkhead (split round a door)
     const Ed = entries?.[i]?.door ?? null;
