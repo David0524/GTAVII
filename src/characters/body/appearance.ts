@@ -86,7 +86,12 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const rng = new Rng(seed);
   const r = { body: rng.fork(1), face: rng.fork(2), skin: rng.fork(3), hair: rng.fork(4) };
   const sex = opts.sex ?? (rng.chance(0.6) ? 1 : 0); // weekday avenue mix (doc §5.1)
-  const age = opts.age ?? Math.round(rng.weighted<[number, number]>([[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]]).reduce((a, b) => a + rng.next() * (b - a)));
+  // ages on a 1974 Manhattan street: mostly 20s to 50s (oversight, sim's 20:50 kerb shot: 5 of 7 white-haired). The old mix
+  // (18-35 40%, 36-59 40%, 60-86 20%, uniform) put 35% of people at 50+ and 7 of the first 32 crowd templates at 78-83.
+  // Now 18-29 30%, 30-44 35%, 45-59 25%, 60-78 10%. ?oldages: the old mix
+  const OLD_AGES = typeof location !== 'undefined' && location.search.includes('oldages');
+  const AGE_MIX: [[number, number], number][] = OLD_AGES ? [[[18, 35], 40], [[36, 59], 40], [[60, 86], 20]] : [[[18, 29], 30], [[30, 44], 35], [[45, 59], 25], [[60, 78], 10]];
+  const age = opts.age ?? Math.round(rng.weighted<[number, number]>(AGE_MIX).reduce((a, b) => a + rng.next() * (b - a)));
   // adults only: callers can narrow the range but never go below MIN_ADULT_AGE
   const fin = (v: number | undefined, d: number) => (v !== undefined && Number.isFinite(v) ? v : d); // NaN / missing bounds never leak through
   const clampAge = Math.max(MIN_ADULT_AGE, Math.min(fin(opts.maxAge, 90), Math.max(fin(opts.minAge, MIN_ADULT_AGE), fin(age, MIN_ADULT_AGE))));
@@ -155,7 +160,10 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
 
   // --- hair ---
   const texture = r.hair.range(bg.texture[0], bg.texture[1]);
-  const grey = Math.min(1, Math.max(0, (clampAge - 35) / 40 + r.hair.normal(0, 0.15)));
+  // greying: from the mid-30s, about half grey near 60 and white past 70 (was linear from 35, half grey at 55 and white at
+  // 75 with a wide spread: white heads in their 50s), a few years later for African and East Asian ancestry
+  const greyN = r.hair.normal(0, OLD_AGES ? 0.15 : 0.1), greyA = clampAge - (OLD_AGES ? 0 : 5 * ((macro as unknown as { african: number; asian: number }).african + (macro as unknown as { asian: number }).asian));
+  const grey = Math.min(1, Math.max(0, OLD_AGES ? (clampAge - 35) / 40 + greyN : Math.max(0, (greyA - 35) / 38) ** 1.4 + greyN));
   const coily = texture > 0.7;
   let style: HairStyle;
   if (male) {
