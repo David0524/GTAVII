@@ -100,7 +100,14 @@ def grade_leaf(pc, t):
     tan = np.stack([lum * 1.05 + 0.04, lum * 0.9 + 0.03, lum * 0.62], -1)
     rgb = rgb * (1 - t) + tan * t
     l2 = (rgb @ LUM)[..., None]
-    rgb = (l2 + (rgb - l2) * 0.62) * (0.72 + 0.22 * rng.random())
+    rgb = (l2 + (rgb - l2) * 0.62) * (0.6 + 0.45 * rng.random())
+    # silhouette: a dark, curled-up rim inside each leaf's own edge, and darker veins/stem where the scan is darkest
+    m = pc.a > 0.5
+    rim = m & ~ndimage.binary_erosion(m, iterations=max(2, int(min(pc.a.shape) * 0.035)))
+    rim = ndimage.gaussian_filter(rim.astype(np.float32), 1.2)
+    rgb = rgb * (1 - 0.42 * rim[..., None])
+    vein = np.clip((0.35 - lum) * 3, 0, 1)
+    rgb = rgb * (1 - 0.35 * vein[..., None])
     return Piece(np.clip(rgb, 0, 1), pc.a, pc.n, np.full(pc.a.shape, 0.8, np.float32))
 
 
@@ -150,12 +157,12 @@ def scale_for(pc, metres):
 def leaf_drift(i):
     """an elongated drift (long axis along x = along the fence), piled toward the middle"""
     cell = Cell()
-    n = rng.randint(26, 44) if i < 6 else rng.randint(10, 18)
+    n = rng.randint(18, 30) if i < 6 else rng.randint(8, 14)
     for _ in range(n):
         sp, pc = rng.choice(leaves)
         g = grade_leaf(pc, 0.8 + 0.2 * rng.random())
         t = g.transformed(scale_for(pc, LEAF_M[sp] * rng.uniform(0.75, 1.2)), rng.uniform(0, 360))
-        x = C / 2 + rng.gauss(0, C * 0.2); y = C / 2 + rng.gauss(0, C * 0.13)
+        x = C / 2 + rng.gauss(0, C * 0.24); y = C / 2 + rng.gauss(0, C * 0.16)
         cell.place(t, min(max(x, 90), C - 90), min(max(y, 90), C - 90))
     return cell
 
@@ -195,9 +202,9 @@ def newspaper(i):
     type_ = np.asarray(im.filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
     lum = c @ LUM
     # the scan is white paper, so its crease shading is faint: stretch it (crumpled sheets read by their facets)
-    shade = np.clip(1 + (lum / max(float(lum.mean()), 1e-3) - 1) * 5, 0.45, 1.25)[..., None]
-    rgb = np.array([0.6, 0.58, 0.51], np.float32) * shade * (1 - 0.18 * type_[..., None])
-    nn[..., :2] *= 2.2  # and the creases' normals
+    shade = np.clip(1 + (lum / max(float(lum.mean()), 1e-3) - 1) * 9, 0.35, 1.3)[..., None]
+    rgb = np.array([0.6, 0.58, 0.51], np.float32) * shade * (1 - 0.28 * type_[..., None])
+    nn[..., :2] *= 3.2  # and the creases' normals
     m = Image.new('L', (w, h), 0); md = ImageDraw.Draw(m)
     # crumpled outline: a squashed, folded polygon with deep notches (not an oval)
     md.polygon([(w / 2 + math.cos(k / 22 * 2 * math.pi) * w * 0.5 * (0.55 + 0.45 * rng.random() ** 0.5), h / 2 + math.sin(k / 22 * 2 * math.pi) * h * 0.5 * (0.55 + 0.45 * rng.random() ** 0.5)) for k in range(22)], fill=255)

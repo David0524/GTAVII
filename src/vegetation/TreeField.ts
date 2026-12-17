@@ -208,6 +208,7 @@ export class TreeField {
     this.refreshSun();
     this.lawns?.update(cam);
     this.dressing?.update(dt, cam);
+    this.litter?.update(dt, cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -260,7 +261,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
-    if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; }
+    if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }
