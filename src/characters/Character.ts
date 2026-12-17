@@ -147,6 +147,8 @@ export class Character {
     this.outfitCtx = opts.outfitCtx;
     this.wardrobeSets = opts.build?.wardrobeSets;
     this.object.name = `character:${desc.hero ?? desc.archetype ?? 'ped'}:${desc.seed}`;
+    // named characters' pipelines jump the engine's link queue (src/render/asyncLinks.ts userData.linkPriority; ignored where absent)
+    if (desc.hero) this.object.userData.linkPriority = 1;
     this.prebuiltHead = opts.prebuiltHead ?? null;
     this.heat0 = opts.heat ?? 0.6;
     // deferBuild (factory.spawnAsync): the build runs later in stages (buildAsync), each its own task
