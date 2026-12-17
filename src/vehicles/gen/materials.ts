@@ -526,6 +526,8 @@ export function setVehicleEnvironment(t: THREE.Texture | null) {
   for (const m of envMats.keys()) { m.envMap = t; m.needsUpdate = true; }
 }
 const lacquerK = uniform(1);
+/** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
+const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
 /**
  * The clearcoat's reflection without the clearcoat lighting model (Medium `?vehphys=fake`): the car panorama at the
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
@@ -906,11 +908,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     p.roughnessNode = mix(mix(rough0.sub(flake.mul(0.2)).add(ageN.mul(0.3)), rough0.mul(0.45), wet), float(0.95), clamp(g.mask.mul(float(1).sub(wet.mul(0.5))).add(u.burnt).add(rustM), 0, 1));
     if (physical) {
       const pm = p as THREE.MeshPhysicalNodeMaterial;
-      pm.clearcoatRoughnessNode = mix(float(0.05).add(ageN.mul(0.4)).add(g.mask.mul(0.3)), float(0.02), wet);
+      pm.clearcoatRoughnessNode = mix(float(0.035).add(ageN.mul(0.1)).add(g.mask.mul(0.3)), float(0.02), wet); // old lacquer still mirrors the sky (0.03-0.08)
       // old lacquer is gone in patches (chalky), rust has none
       // the clearcoat carries the sharp sky and city reflection; old lacquer is gone in patches
       // (chalky), rust has none, and road dirt and spray kill it locally
-      pm.clearcoatNode = (cu(metallic ? 0.95 : 0.9) as N).mul(float(1).sub(clamp(ageN.mul(0.9), 0, 0.9))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
+      pm.clearcoatNode = (cu(metallic ? 0.95 : 0.9) as N).mul(float(1).sub(clamp(ageN.mul(0.45), 0, 0.55))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const blister: N = smoothstep(float(0.35), float(0.8), mx_noise_float(pl.mul(140)) as N);
@@ -939,6 +941,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     if (q === 'medium' && MEDIUM_FAKE) {
       const pm = p as THREE.MeshPhysicalNodeMaterial; // the clearcoat nodes were built above (unused by Standard)
       const lobe = pm.clearcoatNode ? lacquerLobe(pm.clearcoatNode as N, pm.clearcoatRoughnessNode as N) : null;
+      if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
+    } else if (physical && LACQUER_GAIN > 0) {
+      // day sky in the lacquer: the panorama's sky is held near a lit wall's level because it also fills the
+      // diffuse; the clearcoat alone sees it at its real range (hood/roof: sky gradient and skyline, doors: the street)
+      const pm = p as THREE.MeshPhysicalNodeMaterial;
+      const lobe = lacquerLobe((pm.clearcoatNode as N).mul(LACQUER_GAIN), pm.clearcoatRoughnessNode as N);
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
