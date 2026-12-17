@@ -51,7 +51,7 @@
     let t0 = 0, lastT = 0, sec = null;
     prof.begin = () => { t0 = lastT = performance.now(); sec = {}; b(); };
     prof.mark = (name) => { const t = performance.now(); if (sec) sec[name] = +((sec[name] || 0) + (t - lastT)).toFixed(3); lastT = t; m(name); };
-    prof.end = () => { const t = performance.now(); if (sec) { P.sections.push(sec); cur = { cpu: +(t - t0).toFixed(3) }; } sec = null; en(); };
+    prof.end = () => { const t = performance.now(); if (sec) { const su = T.sim && T.sim.lastUpdateMs; if (typeof su === 'number') sec['(sim.lastUpdateMs)'] = +su.toFixed(3); P.sections.push(sec); cur = { cpu: +(t - t0).toFixed(3) }; } sec = null; en(); };
     // which object/material is drawing when the GL backend blocks on a program link (shader compile on first sight)
     const R = T.renderer, ro = R.renderObject;
     if (typeof ro === 'function') R.renderObject = function (object, scene, camera, geometry, material, ...rest) {
