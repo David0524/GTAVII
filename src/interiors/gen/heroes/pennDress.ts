@@ -371,7 +371,7 @@ const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRA
 const BRAND_COPY: Record<string, [string, string, string]> = {
   cola_coma: ['COLA-COMA', 'The pause that sedates', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Come to where the fight is', 'chevron'],
   ghoul: ['GHOUL', 'Put a ghoul in your tank', 'chevron'], shafter: ['SHUFFLER BEER', "For when you're having more than you should", 'bottle'], rhinegilt: ['RHINEGILT', 'Extra dry. Extra gilt.', 'bottle'],
-  nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER HART', 'Everything. Twice.', 'sun'], chock_nerves: ['CHOCK NERVES', 'Heavenly coffee for frayed nerves', 'cup'],
+  nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER & HART', 'Nickels in, pie out', 'cup'], chock_nerves: ['CHOCK NERVES', 'Heavenly coffee for frayed nerves', 'cup'],
   ny_tomes: ['THE MANHATTAN TOMES', 'All the news that fits', 'chevron'], mercys: ["MERCY'S", "The world's largest store, give or take", 'sun'], gambles: ['GAMBLES', 'Nobody bets bigger', 'sun'],
   pan_amity: ['PAN AMITY', "The world's most experienced luggage", 'plane'], komodo_color: ['KOMODO COLOR', 'It bites the light', 'sun'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
@@ -592,7 +592,7 @@ export function carDisplay(k: Kit, x: number, z: number, yaw: number) {
   k.marker('prop', x, 0.2, z, 'display_car', { yaw });
 }
 
-const FASHION: [string, string][] = [["MERCY'S", 'The fall collection is here'], ['BUSTLE BROGUES', 'Step out in 1975'], ['HOARDER HART', 'Coats for every kind of cold'],
+const FASHION: [string, string][] = [["MERCY'S", 'The fall collection is here'], ['BUSTLE BROGUES', 'Step out in 1975'], ['GAMBLES', 'Coats for every kind of cold'],
   ['FLEETSHOE', 'Made to walk the city'], ['KOMODO COLOR', 'Look your best in every print'], ["MERCY'S", 'Junior miss · fourth floor']];
 /**
  * Photoreal pass (oversight v4, ref NARA 556703): the concourse's main light source, a continuous high bank of backlit
