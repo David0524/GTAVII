@@ -88,6 +88,29 @@ export async function runCharactersTest() {
   if (scene === 'lineup' || scene === 'seeds' || scene === 'leads' || scene === 'shoes' || scene === 'hair' || scene === 'rocketbox' || scene === 'vendors' || scene === 'weapons' || scene === 'garments' || scene === 'cast' || scene === 'occupants' || scene === 'warmup') tick = await lineup(world, camera, factory, scene, report);
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
+  else if (scene === 'churn') {
+    // ?scene=churn&n=8&k=12: spawn n peds (pool heads), draw, dispose, k times. The shared skin material's 'dispose' listeners
+    // are one per live RenderObject drawn with it: they must return to the baseline after each release (?oldrelease: the leak)
+    const n = +(qp.get('n') ?? 8), k = +(qp.get('k') ?? 12), mm = characterMaterial() as unknown as { _listeners?: Record<string, unknown[]> };
+    const lis = () => mm._listeners?.dispose?.length ?? 0, heap = () => { (globalThis as { gc?: () => void }).gc?.(); const pm = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; return pm ? +(pm.usedJSHeapSize / 1048576).toFixed(1) : null; };
+    camera.position.set(0, 1.6, 9); camera.lookAt(0, 1, 0);
+    const pool = factory.heads?.pool ?? [], cycles: { live: number; after: number; heapMB: number | null }[] = [];
+    for (let c = 0; c < k; c++) {
+      const made = [];
+      for (let i = 0; i < n; i++) {
+        const e = pool[(c * n + i) % Math.max(1, pool.length)], asset = e ? await factory.heads!.load(e.id).catch(() => null) : null;
+        const ch = factory.spawn(world, { seed: 100 + c * n + i, overrides: asset ? { rbHead: asset } : {} });
+        ch.object.position.set((i - n / 2) * 0.9, 0, 0); made.push(ch);
+      }
+      renderer.render(world, camera); await new Promise((r) => requestAnimationFrame(r)); renderer.render(world, camera);
+      const live = lis();
+      for (const ch of made) ch.dispose();
+      renderer.render(world, camera); await new Promise((r) => requestAnimationFrame(r));
+      cycles.push({ live, after: lis(), heapMB: heap() });
+    }
+    report.churn = { n, k, old: qp.has('oldrelease'), headCache: (factory.heads as unknown as { cache: Map<string, unknown> } | null)?.cache.size, cycles };
+    console.log('CHAR churn ' + JSON.stringify(report.churn));
+  }
   else if (scene === 'ride') {
     // mounted officer on a stand-in horse (vehicles' Horse has the real one: h.anchors() gives these same points). The saddle
     // trots (2.4 Hz, 3.5 cm) and pitches a little; &gait=walk slows it (1.6 Hz, 1.5 cm)
