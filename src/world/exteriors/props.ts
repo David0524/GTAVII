@@ -455,13 +455,14 @@ export function bench(k: Kit, lod: 0 | 1 | 2) {
   // come from the 'paint' shader); Low keeps one box per slat
   for (let i = 0; i < 3; i++) {
     const z = 0.2 - i * 0.16;
-    k.uvMap = (s2, y2, d2) => [s2 + d2 * 0.7, y2 + (i === 0 ? 200 : 100)];
+    const wl = (sit: boolean) => (i === 0 ? 2 : 1) + (sit ? 2 : 0); // wear level: back rails 0, seat 1, front slat 2, +2 where people sit
+    k.uvMap = (s2, y2, d2) => [s2, y2 + d2 + 100 * wl(false)];
     if (lod === 2) { k.box('woodpaint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); k.uvMap = null; continue; }
     const cuts = [-L / 2, -0.55, -0.15, 0.15, 0.55, L / 2];
-    for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.06, 0.155, 0.085] : SLAT; k.grime = j % 2 === 1 ? 0.8 : 0.85; k.box('woodpaint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
+    for (let j = 0; j + 1 < cuts.length; j++) { k.uvMap = (s2, y2, d2) => [s2, y2 + d2 + 100 * wl(j % 2 === 1)]; k.box('woodpaint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
     k.col = SLAT; k.grime = 0.85; k.uvMap = null;
   }
-  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('woodpaint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
+  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.uvMap = (s2, y2, d2) => [s2, y2 + d2]; k.box('woodpaint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); k.uvMap = null; }
   if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
   k.col = null; k.grime = 1;
 }

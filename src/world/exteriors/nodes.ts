@@ -27,7 +27,11 @@ const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0)
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
-  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, cameraPosition, normalWorld } = T;
+  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash: hashU, positionWorld, cameraPosition, normalWorld } = T;
+  // three's TSL hash casts its seed to uint, so every negative seed collapses to one value: world-space noise went flat
+  // west of x=0 / north of z=0 (the park bench showed no wear in-game). Mirror negatives into a positive range; positive
+  // seeds are unchanged, so existing patterns stay put
+  const hash = (x: N): N => hashU(select(x.lessThan(0), x.negate().add(65536.5), x));
   const vc: N = vertexColor();
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
 
@@ -415,16 +419,16 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // to bare grey-brown wood where the value noise is high, more on the edges people sit on (the darker worn vertex
     // colour of the sitting places pushes the wear up), and the grain shows in the paint film itself
     const wn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
-    // wear level packed in uv.y (+100 per level: 0 back rails, 1 seat, 2 the front slat): placed benches are baked in world space
+    // wear level packed in uv.y (+100 per level: 0 back rails, 1 seat, 2 front slat, +2 at the sitting places): placed
+    // benches are baked in world space, so local position can't say where the seat is
     const lvl: N = floor(uv().y.div(100).add(0.001)), q: N = vec2(uv().x, uv().y.sub(lvl.mul(100))).add(vec2(positionWorld.x.mul(0.31), positionWorld.z.mul(0.47)));
-    const grain: N = sin(q.y.mul(160).add(wn(q.mul(vec2(3, 40))).mul(6))).mul(0.5).add(0.5);
-    const worn: N = float(1).sub(smoothstep(0.12, 0.15, max(vc.g, vc.b))); // the darker sitting places
-    const n: N = wn(q.mul(vec2(6, 22))).mul(0.65).add(wn(q.mul(40)).mul(0.35));
+    const grain: N = sin(q.y.mul(190).add(wn(q.mul(vec2(3, 40))).mul(7))).mul(0.5).add(0.5);
+        const n: N = wn(q.mul(vec2(6, 22))).mul(0.65).add(wn(q.mul(40)).mul(0.35));
     // seat (local y < 0.5) wears more than the back rails, and the front slat's edge (local z > 0.15) most
-    const seatW: N = min(lvl, 1).mul(0.08).add(step(1.5, lvl).mul(0.13));
-    const bare: N = smoothstep(0.66, 0.69, n.add(worn.mul(0.14)).add(seatW).sub(0.04));
-    const wood: N = mix(vec3(0.2, 0.18, 0.15), vec3(0.29, 0.26, 0.21), grain).mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
-    const paintC: N = vc.mul(grain.mul(0.12).add(0.9));
+    const seatW: N = lvl.mul(0.065); // 0 .. 0.26
+    const bare: N = smoothstep(0.68, 0.71, n.add(seatW));
+    const wood: N = mix(vec3(0.17, 0.15, 0.12), vec3(0.3, 0.27, 0.22), grain).mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
+    const paintC: N = vc.mul(grain.mul(0.2).add(0.68)); // grain shows through the paint film; the green kept darker than the old flat bench
     const alb: N = mix(paintC, wood, bare);
     m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
     m.emissiveNode = alb.mul(ctx.lampE);
