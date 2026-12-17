@@ -146,7 +146,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const run = (m: Mark, side: number) => { const a: XZ = [r2(runIn[0] + right[0] * side), r2(runIn[1] + right[1] * side)], b: XZ = [r2(mouth[0] + (m.at[0] - mouth[0]) * 0.62), r2(mouth[1] + (m.at[1] - mouth[1]) * 0.62)];
       return { keys: [{ t: 0, x: a[0], y: Y, z: a[1], heading: r2(facing(a, m.at)) }, { t: 2.4, x: b[0], y: Y, z: b[1], heading: r2(facing(a, m.at)) }, { t: 5, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(b, m.at)) }],
         clips: [{ t: 0, clip: 'Jog_Fwd_Loop', loop: true }, { t: 2.2, clip: 'Walk_Loop', blend: 0.5, loop: true }, { t: 4.8, clip: 'idle_relaxed', blend: 0.4, loop: true }], lips: 'auto' }; };
-    const cam = W(8, 27), s6cam = W(14, 42);
+    const cam = W(8, 27), s6cam = W(20, 36);   // s6 from the hall side of the line, right of their path to 7th Ave
     return {
       film: { grade: 'fluorescent', exposureEV: -0.1 }, interior: 'interior.penn_station_concourse', anchor: { x: mid[0], z: mid[1] },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
@@ -166,7 +166,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s4: { camera: { keys: shot('close', teddy, del, S, 85, 4) },
           actors: { delphine: D(), teddy: T({ expr: [{ t: 0.3, name: 'smile', w: 0.25, blend: 0.4 }] }) } },
         // the choice: Teddy frame-right, the envelope low in his hand, room frame-left for the list
-        s5: { camera: { keys: shot('choice', teddy, del, S, 85, 6) },
+        // hand-placed 55 deg off the line (the solver's choice angle looked through Delphine's head), aimed left of him
+        s5: { camera: { keys: fixCam([-898.15, r2(Y + 1.55), -244.73], [-896.11, r2(Y + 1.42), -244.3], 65, 6, [0.03, 0, 0.02]) },
           actors: { delphine: D(), teddy: T({ props: [env(0)], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }], look: [{ t: 0, at: low, blend: 0 }, { t: 2.5, at: { actor: 'delphine' }, blend: 0.6 }] }) } },
         // give: he holds it out; she weighs it without opening it
         s5a: { camera: { keys: shot('medium', { at: mid, y: Y }, teddy, S, 40, 7.8, { cover: 1.8, height: 1.45 }) },
