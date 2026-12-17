@@ -27,7 +27,7 @@ try {
     const logs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(m.text()); }); page.on('pageerror', (e) => logs.push(String(e)));
     const t0 = Date.now();
     const game = page0 === 'index.html';
-    await page.goto(game ? `http://localhost:${port}/?webgl=1&fresh=1&title=0&hud=0&minimap=0&camrel=1&timescale=0&${q}` : `http://localhost:${port}/${page0}?webgl=1&nohud=1&${q}`, { timeout: 180000 });
+    await page.goto(game ? `http://localhost:${port}/?webgl=1&fresh=1&title=0&hud=0&minimap=0&camrel=1&timescale=0&asynclink=0&autoq=0&${q}` : `http://localhost:${port}/${page0}?webgl=1&nohud=1&${q}`, { timeout: 180000 });
     if (game) {
       page.setDefaultTimeout(600000);
       await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300000, polling: 1000 });
