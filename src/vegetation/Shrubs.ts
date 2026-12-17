@@ -42,12 +42,12 @@ export class Shrubs {
       const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
       const side = lawnAt(mx + nx, mz + nz) ? 1 : lawnAt(mx - nx, mz - nz) ? -1 : 0; if (!side) return;
       const rnd = mul(k * 911 + 5);
-      for (let s = 1.5 + rnd() * 2; s < L - 1.5; s += 3.5 + rnd() * 2.5) {
-        if (rnd() > 0.6) continue; // gaps: clumps, not a wall
+      for (let s = 1.2 + rnd() * 1.5; s < L - 1.2; s += 2.5 + rnd() * 1.5) {
+        if (rnd() > 0.8) continue; // gaps: clumps, not a wall
         const off = 0.45 + rnd() * 0.35 + 0.15, x = ax + dx * s + nx * off * side, z = az + dz * s + nz * off * side;
         if (!lawnAt(x, z)) continue;
-        const w = 1.1 + rnd() * 0.9;
-        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: 0.7 + rnd() * 0.4, sz: 0.7 + rnd() * 0.25, v: rnd() < 0.5 ? 0 : 1 });
+        const w = 1.4 + rnd() * 1.0;
+        this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT + 0.02, z, yaw: Math.atan2(-dz, dx) + (rnd() - 0.5) * 0.3, sx: w, sy: 0.8 + rnd() * 0.4, sz: 0.75 + rnd() * 0.25, v: rnd() < 0.5 ? 0 : 1 });
       }
     });
     if (!this.items.length) return;
