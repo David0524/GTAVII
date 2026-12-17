@@ -10,7 +10,7 @@ import { TRUCK_CAB } from '../src/vehicles/gen/body';
 
 const PASSENGER = ['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi'];
 // the options Vehicle passes that shareKey reads (colours and seeds do not change the structure)
-function keyOf(q: 'low' | 'medium', id: string, k: number) {
+function keyOf(q: 'low' | 'medium' | 'high' | 'ultra', id: string, k: number) {
   const spec = MODEL_BY_ID.get(id)!, v = variantOf(spec, k);
   const cabGlass = PASSENGER.includes(spec.cls) || (TRUCK_CAB.has(spec.cls) && !!spec.trim.doors) || spec.cls === 'bus';
   const sh = wearShape(getAsset(spec, v).lod0, spec);
@@ -20,7 +20,7 @@ function keyOf(q: 'low' | 'medium', id: string, k: number) {
   } as never);
 }
 
-for (const q of ['low', 'medium'] as const) test(`the ${q} warm-up plan builds every shared material structure`, async () => {
+for (const q of ['low', 'medium', 'high', 'ultra'] as const) test(`the ${q} warm-up plan builds every shared material structure`, async () => {
   const { warmPlan } = await import('../src/vehicles/index');
   const plan = warmPlan(q);
   const warmed = new Set(plan.map(([id, k]) => keyOf(q, id, k)));
@@ -35,7 +35,7 @@ for (const q of ['low', 'medium'] as const) test(`the ${q} warm-up plan builds e
 test('the static-car warm-up covers every parked-promotion structure on the share tiers', async () => {
   const { staticWarmPlan } = await import('../src/vehicles/index');
   const { staticSetOptions } = await import('../src/vehicles/staticCar');
-  for (const q of ['low', 'medium'] as const) {
+  for (const q of ['low', 'medium', 'high', 'ultra'] as const) {
     const key = (id: string, k: number) => { const spec = MODEL_BY_ID.get(id)!, v = variantOf(spec, k); return shareKey(q, staticSetOptions(spec, v, getAsset(spec, v).lod0) as never); };
     const plan = staticWarmPlan(q), warmed = new Set(plan.map(([id, k]) => key(id, k)));
     const missing: string[] = [], seen = new Set<string>();
@@ -43,5 +43,4 @@ test('the static-car warm-up covers every parked-promotion structure on the shar
     assert.deepEqual(missing, [], `${q}: static structures the warm-up misses`);
     assert.ok(plan.length <= 16, `one static car per structure and paint (${plan.length})`);
   }
-  assert.deepEqual(staticWarmPlan('high'), []);
 });

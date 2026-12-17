@@ -1308,8 +1308,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
 }
 
 type SetOptions = Parameters<typeof buildSet>[1];
-/** Tiers whose cars share material sets (the others keep a set per car: per-car cavity textures, not shareable yet). */
-const SHARE_TIERS = new Set<Quality>(['low', 'medium']);
+/**
+ * Tiers whose cars share material sets (per-car values, cavity textures included, are per-object slots). Every tier
+ * shares; `?vehshare=0` turns it off (a set per car, the old High/Ultra path) for an A/B.
+ */
+const SHARE_TIERS = new Set<Quality>(typeof location !== 'undefined' && new URLSearchParams(location.search).get('vehshare') === '0' ? ['low', 'medium'] : ['low', 'medium', 'high', 'ultra']);
 /** Whether cars on this tier draw with shared materials (createMaterialSet's share, gen/objTex's one-offs). */
 export const sharesMaterials = (q: Quality) => SHARE_TIERS.has(q);
 const SHARED = new Map<string, { set: BuiltSet; nodes: N[]; sig: string; slot: Map<N, number> }>();
