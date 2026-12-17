@@ -340,7 +340,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const obj = await objective(); if (label && obj && (obj.id !== label || (obj.leg ?? 0) !== legAt)) return { ok: true, d, advanced: true };
         // next route point at least 8 m ahead
         let aim = target; const pts = await route();
-        if (pts && pts.length >= 4) { let bi = 0, bdd = Infinity; for (let i = 0; i < pts.length; i += 2) { const dd = Math.hypot(pts[i] - x, pts[i + 1] - z); if (dd < bdd) { bdd = dd; bi = i; } } for (let i = bi; i < pts.length; i += 2) { if (Math.hypot(pts[i] - x, pts[i + 1] - z) > 8) { aim = [pts[i], pts[i + 1]]; break; } } }
+        if (pts && pts.length >= 4) aim = lookAhead(pts, x, z, 8) ?? aim; // on the polyline, as driveTo (a9073777)
         const inCar = await ev(() => !!window.__T74.driving?.driving);
         const want = Math.atan2(aim[0] - x, aim[1] - z), err = wrap(want - await camYaw());
         if (inCar) { // steer with the keys; the camera trails the car
