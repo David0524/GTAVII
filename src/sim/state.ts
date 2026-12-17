@@ -72,6 +72,8 @@ export interface Ped {
   goal: PedGoal | null; path: number[];
   /** 0..1 courage (gameplay: who runs to a call box, who freezes) */
   nerve: number; actName: string; actPrev: string; doorId: string;
+  /** turning back short of a cutscene's lens: the heading to end the pause on (turned to over the last 0.9 s) */
+  cutTurn?: number;
   /** police officer state (src/sim/police.ts) */
   cop2: CopState | null;
   /** bump reactions (bump.ts) */

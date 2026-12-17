@@ -926,14 +926,21 @@ async function main() {
     const before = new Set(S.peds.filter((p) => p.alive && Math.hypot(p.x - anchor.x, p.z - anchor.z) < 60).map((p) => p.id));
     sim.setCutscene({ anchor, marks: [mark], lens });
     let inLens = 0, onMark = 0, turned = 0, castMoved = 0; const ex: string[] = [];
+    const yaw0 = new Map<number, number>(), st0 = new Map<number, string>(); let snaps = 0, pauses = 0; const acts: Record<string, number> = {};
     const cast0 = S.peds.find((p) => p.id === pid)!; const c0 = { x: cast0.x, z: cast0.z };
     for (let k = 0; k < 60 / SIM_DT; k++) {
       sim.setView(lens[0].ax, lens[0].az, -nx, -nz); sim.update(SIM_DT, { x: f.x + 90, z: f.z }); // (the player off elsewhere: the anchor holds the world)
+      for (const p of S.peds) { // (turning back short of the lens: never an about-turn in one step, near the shot)
+        if (!p.alive || p.castId) continue;
+        const near = Math.hypot(p.x - o[0], p.z - o[1]) < 14, py = yaw0.get(p.id), ps = st0.get(p.id); yaw0.set(p.id, p.yaw); st0.set(p.id, `${p.state}/${p.actName}/${p.dir}/e${p.edge}s${p.s.toFixed(1)}`);
+        if (p.cutTurn !== undefined && p.state === 'act' && !acts[`#${p.id}`]) { acts[`#${p.id}`] = 1; pauses++; acts[p.actName] = (acts[p.actName] ?? 0) + 1; }
+        if (near && py !== undefined && (p.state === 'walk' || p.state === 'act')) { let d = Math.abs(p.yaw - py) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 2.5) { snaps++; if (ex.length < 3) ex.push(`snap #${p.id} k${k} ${ps} -> ${p.state}/${p.actName}/${p.dir}/e${p.edge}s${p.s.toFixed(1)} m${p.mate}`); } }
+      }
       if (k % 3) continue;
       for (const p of S.peds) {
         if (!p.alive || p.castId || p.onRoad) continue;
         const ux = lens[0].bx - lens[0].ax, uz = lens[0].bz - lens[0].az, t = Math.max(0, Math.min(1, ((p.x - lens[0].ax) * ux + (p.z - lens[0].az) * uz) / (ux * ux + uz * uz)));
-        if (Math.hypot(p.x - lens[0].ax - ux * t, p.z - lens[0].az - uz * t) < lens[0].half - 0.05) { inLens++; if (ex.length < 3) ex.push(`#${p.id} ${p.state} (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
+        if (Math.hypot(p.x - lens[0].ax - ux * t, p.z - lens[0].az - uz * t) < lens[0].half - 0.05) { inLens++; if (ex.length < 3) ex.push(`#${p.id} ${p.state} k${k} e${p.edge} s${p.s.toFixed(1)} d${p.dir} m${p.mate} r${p.regular} v${!!p.vendor} g${!!p.goal} (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
         if (Math.hypot(p.x - mark.x, p.z - mark.z) < mark.r) onMark++;
       }
       const c = S.peds.find((p) => p.id === pid); if (!c || Math.hypot(c.x - c0.x, c.z - c0.z) > 0.05) castMoved++;
@@ -941,9 +948,9 @@ async function main() {
     const kept = S.peds.filter((p) => p.alive && before.has(p.id)).length;
     sim.setCutscene(null);
     turned = S.peds.filter((p) => p.alive && !p.castId).length;
-    report.cutscene = { edge, inLens, onMark, castMoved, settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
+    report.cutscene = { edge, inLens, onMark, castMoved, snaps, pauses, acts: Object.fromEntries(Object.entries(acts).filter(([k]) => !k.startsWith('#'))), settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
     // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
-    if (inLens || onMark || castMoved || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
+    if (inLens || onMark || castMoved || snaps || !pauses || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
   }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});

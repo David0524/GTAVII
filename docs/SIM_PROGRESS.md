@@ -2222,17 +2222,22 @@ Oversight: extras froze in cutscenes (engine ran sim.update only in 'play'); eng
   - Nobody spawns on them.
 - **lens** `{ax, az, bx, bz, half}[]`: the camera corridor as capsules.
   - Ambient walkers in it leave at the start, and nobody spawns or steps out of a shop into it.
-  - Walkers turn back 3 m short of it.
+  - Walkers never about-turn in a frame (oversight: that's the robotic tell). Checking every metre up to 5 m ahead, a walker who meets the corridor:
+    - with a corner before it and a way on from there that stays out of the shot, walks on and takes that way (chooseNext weighs shot-bound ways at −50);
+    - otherwise stops short with a look in the shop window beside them (solo, hands free, a storefront within 3 m) or a look about (1.4–3.2 s), and turns back over the last 0.9 s of it.
+  - Stepping back onto the sidewalk facing away from the way on ('free' → 'walk'), a solo walker goes the way they face and a group member turns over 0.6 s. This is cutscene-only for now: in play it shifts the shared rng stream and two unrelated checks flipped (police response 56 s on seed 23, a ram overlap on 1974). The normal-play snap is a separate follow-up.
   - Crossers on the roadway and cars are left alone (traffic through the background of a shot is life).
 - Never touched: cast (castId), goal-driven people (companions, followers, escorts), police, regulars and vendors.
 
 New headless check `cutscene`, run each gate. Madison Sq at 15:00: a lens laid across the busiest sidewalk within 40 m, a mark beside it with a cast actor on it, the player 90 m away, 60 s.
 
-| seed | in the lens | on the mark | cast moved | settled kept after 60 s |
-|---|---|---|---|---|
-| 1974 | 0 | 0 | 0 | 140 / 147 |
-| 7 | 0 | 0 | 0 | 152 / 155 |
-| 23 | 0 | 0 | 0 | 181 / 183 |
+| seed | in the lens | on the mark | cast moved | about-turns in one step near the shot | stop-and-turns (window / look) | settled kept after 60 s |
+|---|---|---|---|---|---|---|
+| 1974 | 0 | 0 | 0 | 0 | 17 (0 / 17) | 141 / 147 |
+| 7 | 0 | 0 | 0 | 0 | 28 (0 / 28) | 151 / 155 |
+| 23 | 0 | 0 | 0 | 0 | 34 (1 / 33) | 181 / 183 |
+
+A first version looked only at the point 3 m ahead, and a 3 m-thick corridor slipped between samples; per-metre sampling fixed it. The check now fails on any about-turn in one step near the shot, and if nobody stops and turns.
 
 With the turn-back switched off, the same run had 418 samples in the lens on seed 7, so the check bites.
 

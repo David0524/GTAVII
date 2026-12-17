@@ -875,6 +875,7 @@ function chooseNext(S: SimCore, p: Ped, node: number, arrivedVia: number): numbe
     if (p.state === 'flee') w = hyp(on.x - p.fleeX, on.z - p.fleeZ) - hyp(n.x - p.fleeX, n.z - p.fleeZ) + S.rng.next() * 3;
     else {
       w = Math.log(1.6 + straight) + S.rng.next() * 1.2;
+      if (S.cut && S.cut.lens.length) for (let d = 2; d <= 8; d += 3) { const t = Math.min(d, dl) / dl; if (inCutLens(S, n.x + dx * t, n.z + dz * t, 0.5)) { w -= 50; break; } } // (a cutscene's shot that way: another way)
       const isCross = net.g.walkEdges[e].kind === WalkKind.Crosswalk;
       if (isCross) w += Math.log(p.cop ? 0.35 : 0.7);
       // a crowd already waiting at it: past a dozen or so, newcomers go on round the block instead of joining the
@@ -1075,6 +1076,33 @@ function pedLod(S: SimCore, p: Ped): 0 | 1 | 2 | 3 | 4 {
   if ((dx * v.dx + dz * v.dz) / d >= v.cosHalf - 0.25) return d > LOD_VIEW_FAR ? 4 : 1;
   return d < LOD_OFF_FAR ? 2 : 3;
 }
+/** a way on from this node (not back the way I came) whose first 8 m stay out of the cutscene's lens */
+function cutEscape(S: SimCore, node: number, via: number): boolean {
+  const net = S.net, n = net.g.walkNodes[node];
+  for (const [e, o] of net.walkAdj[node]) {
+    if (e === via) continue;
+    const on = net.g.walkNodes[o], dx = on.x - n.x, dz = on.z - n.z, dl = hyp(dx, dz) || 1;
+    let ok = !inCutLens(S, n.x, n.z, 0.5);
+    for (let d = 2; ok && d <= 8; d += 3) { const t = Math.min(d, dl) / dl; if (inCutLens(S, n.x + dx * t, n.z + dz * t, 0.5)) ok = false; }
+    if (ok) return true;
+  }
+  return false;
+}
+/** Stop short of a cutscene's lens: a look in the shop window beside me if there is one, else a look about; then turn
+ *  back the way I came (stepAct turns them over the last 0.9 s). Groups each do it as they come to it. */
+function cutPause(S: SimCore, p: Ped, fx: number, fz: number) {
+  const g = S.net.g;
+  let glass = -1;
+  if (!p.carry && p.mate === undefined && !p.mates) { // (window-shopping's own rule: solo, hands free)
+    let m = shopSpots.get(g); if (!m) { m = new Map(); g.spots.forEach((q, i) => { if (q.kind === SpotKind.Storefront) { const l = m!.get(q.edge) ?? []; l.push(i); m!.set(q.edge, l); } }); shopSpots.set(g, m); }
+    const list = m.get(p.edge);
+    if (list) for (const i of list) { const q = g.spots[i]; if (Math.abs(q.s - p.s) < 2.5 && hyp(q.x - p.x, q.z - p.z) < 3 && (S.spotOwner[i] ?? -1) < 0 && !inCutLens(S, q.x, q.z, 0.3)) { glass = i; break; } }
+  }
+  p.state = 'act'; p.actPrev = 'walk'; p.v = 0;
+  if (glass >= 0) { const q = g.spots[glass]; p.actName = 'windowShop'; p.timer = S.rng.range(3, 6); p.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); }
+  else { p.actName = 'look'; p.timer = S.rng.range(1.4, 3.2); }
+  p.dir = -p.dir; p.cutTurn = Math.atan2(fx, fz); // (walking on, the other way: facing -(-f), the sim's yaw convention)
+}
 /**
  * Window-shopping (RDR2's Saint Denis beat): a solo walker passing a storefront on its side of the sidewalk stops for
  * 4-11 s, facing the glass (state act:windowShop), then walks on. Shopping hours, busiest at lunch and late afternoon;
@@ -1111,6 +1139,11 @@ const DTS = new Float64Array(5);
 function stepAct(S: SimCore, p: Ped, every: number) {
   const dt = DTS[every];
   p.v = 0;
+  if (p.cutTurn !== undefined && p.timer < 0.9) { // (turning back short of a cutscene's shot: over the last 0.9 s, not in a frame)
+    let d = p.cutTurn - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const k = Math.min(1, dt / Math.max(dt, p.timer)); p.yaw += d * k;
+    if (p.timer - dt <= 0) { p.yaw = p.cutTurn; p.cutTurn = undefined; }
+  }
   if ((p.timer -= dt) <= 0) {
     const was = p.actName;
     p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null;
@@ -1244,7 +1277,18 @@ function stepFree(S: SimCore, p: Ped, every: number) {
       p.edge = p.toEdge; p.s = Math.max(0, Math.min(net.walkLen[p.edge], p.toS)); p.state = then === 'flee' ? 'flee' : 'walk';
       reproject(S, p, 3); // (on from where they stand, not snapped back to the spot first picked or the path's middle, into whoever walks there)
       if (p.jaywalking) { p.jaywalking = false; p.dir = S.rng.chance(0.5) ? 1 : -1; }
+      const yawFree = p.yaw; // (placeOnEdge turns them to the way on)
       placeOnEdge(S, p);
+      // back on the sidewalk facing away from the way on (stepped back round someone, off a doorstep): a solo walker just
+      // goes the way they face; one in a group turns to it over half a second, not in a frame (an about-turn reads as a robot)
+      if (then === 'attach' && !p.goal && S.cut) { // (cutscenes only for now: in play it shifts the shared rng stream; see SIM_PROGRESS)
+        SA[0] = p.s; sampleAtQ(g.walkEdges[p.edge].pts, net.walkCum[p.edge], tmp);
+        const hx = tmp[2] * p.dir, hz = tmp[3] * p.dir, fwd = -Math.sin(yawFree) * hx - Math.cos(yawFree) * hz; // (facing (-sin, -cos) yaw)
+        if (fwd < -0.2) {
+          if (p.mate === undefined && !p.mates) { p.dir = -p.dir; p.yaw = yawFree; }
+          else { p.state = 'act'; p.actName = 'look'; p.actPrev = 'walk'; p.timer = 0.6; p.v = 0; p.cutTurn = Math.atan2(-hx, -hz); p.yaw = yawFree; }
+        }
+      }
     } else if (then === 'enterDoor') { S.doorStepIn?.(p); despawnPed(S, p); S.stats.despawnedP++; }
     else if (then === 'vanish') { despawnPed(S, p); S.stats.despawnedP++; S.emit('subwayEnter', { id: p.id, x: p.x, z: p.z }); }
     else if (then === 'loiter') { reproject(S, p, 3); p.state = 'loiter'; p.timer = S.rng.range(20, 120) * (S.minute > 20 * 60 || S.minute < 5 * 60 ? 2 : 1); if (p.spot >= 0) p.yaw = g.spots[p.spot].heading; }
@@ -1504,9 +1548,15 @@ function walk(S: SimCore, p: Ped, every: number) {
   // local frame
   SA[0] = p.s; sampleAtQ(E.pts, net.walkCum[p.edge], tmp);
   const fx = tmp[2] * p.dir, fz = tmp[3] * p.dir;
-  // a cutscene's lens corridor 3 m ahead: turn back before it (nobody walks through the shot; one already inside walks on out)
-  if (S.cut && S.cut.lens.length && !flee && !p.goal && !p.castId && !p.cop2 && !p.onRoad && !inCutLens(S, p.x, p.z, 0) && inCutLens(S, p.x + fx * 3, p.z + fz * 3, 0)) {
-    p.dir = -p.dir; p.yaw += Math.PI; return;
+  // a cutscene's lens corridor 5 m ahead: nobody walks through the shot (one already inside walks on out). With a corner
+  // before it, walk on and take another way there (chooseNext); otherwise stop short, at a shop window or looking about,
+  // and turn back slowly (an instant about-turn at the frame edge reads as a robot)
+  if (S.cut && S.cut.lens.length && !flee && !p.goal && !p.castId && !p.cop2 && !p.onRoad && !inCutLens(S, p.x, p.z, 0)) {
+    let hit = 0; for (let d = 1; d <= 5; d++) if (inCutLens(S, p.x + fx * d, p.z + fz * d, 0)) { hit = d; break; } // (every metre: a thin corridor fits between two samples 5 m apart)
+    if (hit) {
+    const toNode = p.dir > 0 ? net.walkLen[p.edge] - p.s : p.s;
+    if (toNode >= hit - 0.5 || E.kind !== WalkKind.Sidewalk || !cutEscape(S, p.dir > 0 ? E.b : E.a, p.edge)) { cutPause(S, p, fx, fz); return; }
+    }
   }
   if (S.gust && !flee && !p.goal) { const gx = p.x - S.gust.x, gz = p.z - S.gust.z; if (gx * gx + gz * gz < S.gust.r * S.gust.r) want *= 1 + S.gust.k * (fx * S.gust.dx + fz * S.gust.dz) * 0.3; } // (the Flatiron's corner wind: leaning into it, or blown along)
   // a few metres before the corner: which way from it (people line up for the crosswalk, or go on round the corner)
