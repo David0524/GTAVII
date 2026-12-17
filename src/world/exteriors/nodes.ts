@@ -14,6 +14,7 @@
  * Glass vertex colour packing (facade.ts glassRGB): r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom (m) / 3;
  * glass uv = metres from the pane's bottom centre.
  */
+import { shopRoomNode } from '../../interiors/windowRooms';
 import type { ExtMat } from './materials';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -208,15 +209,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const ceilC: N = vec3(0.7, 0.68, 0.62);
     // picture rail / ceiling line on the walls
     const rail: N = float(1).sub(step(room.ceil - 0.13, hy).mul(step(hy, room.ceil - 0.06)).mul(0.45).mul(float(1).sub(isCeil)));
-    let albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).mul(rail).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
-    if (isShop) {
-      // a shop's walls are shelving, not paint: a darker back wall, and stock on the shelves (boxes and cans in hashed
-      // colours, gaps here and there) up to 2.2 m; a counter's dark silhouette across the room on a plane 2.2 m in
-      const shelfRow: N = floor(hy.mul(2.2)), item: N = floor(hx.add(hz).mul(5.5)).add(shelfRow.mul(17.3));
-      const stockC: N = mix(vec3(0.5, 0.42, 0.3), vec3(hash(item), hash(item.add(3.1)), hash(item.add(7.7))).mul(0.55).add(0.12), 0.7);
-      const onShelf: N = step(hy, 2.2).mul(step(0.08, fract(hy.mul(2.2)))).mul(step(fract(hy.mul(2.2)), 0.62)).mul(step(0.18, hash(item.add(11.0)))).mul(float(1).sub(isFloor)).mul(float(1).sub(isCeil));
-      albedoR = mix(albedoR.mul(mix(float(1), float(0.55), isBack)), stockC, onShelf);
-    }
+    const albedoR: N = wallC.mul(isBack.add(isSide.mul(0.82))).mul(band).mul(rail).add(floorC.mul(isFloor)).add(ceilC.mul(isCeil));
     // light: a ceiling fixture mid-room, inverse-square-ish falloff; per window brightness and colour temperature:
     // most rooms incandescent (~2700 K), some fluorescent (~4000 K), a few lit only by a flickering TV
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
@@ -233,9 +226,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const Eamb: N = vec3(0.05, 0.052, 0.058).mul(float(1).sub(ctx.lightsOn.mul(0.95))); // daylight through the window, gone at night
     let interior: N = albedoR.mul(Ein.add(Eamb));
     if (isShop) {
-      const zC: N = float(2.2), tC: N = zC.div(vz.negate()), cyy: N = py.add(vy.mul(tC)).sub(room.floor), cxx: N = px.add(vx.mul(tC));
-      const counter: N = step(cyy, 1.0).mul(step(abs(cxx.sub(fract(seed.mul(5.3)).sub(0.5).mul(halfW))), halfW.mul(0.45))).mul(step(tC, tHit));
-      interior = mix(interior, interior.mul(0.18), counter);
+      // street-level shops: interiors' shared shop room (src/interiors/windowRooms.ts shopRoomNode): stocked shelving,
+      // a counter, lamp strip, by shop kind (packed in vertex blue as 0.5 + kindId / 64); we add grime and Fresnel
+      interior = shopRoomNode({ px, py, view: normalize(vec3(vx, vy, vz.negate())), halfW, seed, kind: vc.b.sub(0.5).mul(64).max(0), lit: lit.mul(mix(float(0.15), float(1), ctx.lightsOn)), daylight: float(1).sub(ctx.lightsOn) });
     }
     if (!isShop) {
       // a table lamp's shade against the back wall in some lit rooms (bright, warm)
