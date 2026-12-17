@@ -2190,3 +2190,20 @@ That is engine's call; it is recommended to engine and perf.
 - Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) b80645f0. It changed from 98739299 because the hash covers the views, which now interpolate per agent; the sim's own steps are unchanged.
 
 **vs GTA V / VI / RDR2:** GTA V runs its ambient population on worker threads with heavy distance LOD. Off-screen peds are deleted outright, and that shows as cars vanishing when you turn round. RDR2 keeps a small set of fully simulated agents near the player and aggregates the rest. We kept every agent simulated with full steering (crowds don't clip or conga), so the cost moves off the main thread rather than being cut away. That is the same trade GTA VI is expected to make with its denser crowds.
+
+## Penn concourse travellers (interiors M09 slots)
+
+Interiors (61427913) gave the Penn concourse 'traveler' bench and queue slots, a 'penn_lirr' line served by 'ticket_clerk' windows, 'diner' seats and 'browser' places. Both new roles are now filled:
+- 'traveler' is public, filled by the hour: 65% at the rush hours, 45% in the day, 30% late at night. Travellers wear the commuter archetype and carry a briefcase or a newspaper, picked per slot; a suitcase carry id is asked of characters.
+- 'ticket_clerk' is staff, on all shift.
+
+Synthetic check: the M09 layout's slot counts, 60 s of occupancy at each time.
+- 22:40: 4 seated, 1 in the LIRR line, 2 clerks.
+- 08:00 on High: 18 seated, 2 in line.
+- 03:00: 6 seated, 1 in line.
+
+Diners and browsers keep the default 40% fill within their hours.
+
+- The occupancy test and seeds 1974, 7 and 23 PASS.
+
+**vs GTA V / VI / RDR2:** RDR2's station waiting rooms seat a few travellers with luggage at night and a crowd in the day. GTA V's interiors are mostly empty. Penn now does the RDR2 thing, filled by the hour.
