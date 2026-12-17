@@ -26,6 +26,7 @@ import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFac
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
+import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -244,7 +245,7 @@ export class Character {
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
     // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
@@ -902,8 +903,9 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     this.skeleton.dispose();
     this.object.removeFromParent();
     this.listeners = {};

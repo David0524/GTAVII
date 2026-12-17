@@ -49,11 +49,21 @@ export class HeadLibrary {
   }
   get pool() { return this.index.filter((h) => !h.lead && h.tag); }
   lead(name: string) { return this.index.find((h) => h.lead === name) ?? null; }
+  /** LRU cap on cached assets (perf soak: the unbounded cache held 68 MB of head/hair arrays by 30 min; 20 > Ultra's 14-ped near ring). Leads are pinned. An
+   *  evicted asset a live ped still draws stays alive through that ped and goes with it; the next request reloads it. */
+  static CAP = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('headcache')) : NaN; return Number.isFinite(v) && v > 0 ? v : 20; })();
   load(id: string): Promise<HeadAsset> {
     let p = this.cache.get(id);
-    if (!p) { const e = this.index.find((h) => h.id === id); p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex); this.cache.set(id, p); }
+    if (p) { this.cache.delete(id); this.cache.set(id, p); return p; } // most recent last
+    const e = this.index.find((h) => h.id === id);
+    p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex);
+    this.cache.set(id, p);
+    p.catch(() => { if (this.cache.get(id) === p) this.cache.delete(id); }); // a failed load is retried, not cached
+    let n = 0; for (const k of this.cache.keys()) if (!this.isLead(k)) n++;
+    for (const k of this.cache.keys()) { if (n <= HeadLibrary.CAP) break; if (k !== id && !this.isLead(k)) { this.cache.delete(k); n--; } }
     return p;
   }
+  private isLead(id: string) { return !!this.index.find((h) => h.id === id)?.lead; }
   /**
    * Best pool head for a generated appearance: same sex; age band; ancestry close (the pool is
    * thin for darker skin, so a poor match returns null and the person keeps our head rather than
