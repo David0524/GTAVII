@@ -1,0 +1,752 @@
+{
+ "meta": {
+  "sha": "6d3aa28f",
+  "quality": "low",
+  "seed": "1974",
+  "qs": "",
+  "dist": "/tmp/claude-0/s/097328979608/scratchpad/wt6d3aa28f/dist-perf",
+  "when": "2026-12-17T07:13:52.897Z",
+  "windowMs": 8000,
+  "distBytes": {
+   "js": 20921887,
+   "css": 362781,
+   "wasm": 1054666,
+   "jpg": 37723144,
+   "-": 139,
+   "json": 5793736,
+   "m4a": 3545326,
+   "webm": 2642507,
+   "bin": 46337435,
+   "webp": 38475454,
+   "png": 2500474,
+   "md": 6736,
+   "ktx2": 237677047,
+   "woff2": 290676,
+   "txt": 19074,
+   "html": 5622,
+   "webmanifest": 546,
+   "glb": 15691664,
+   "svg": 6283
+  },
+  "notes": {
+   "boot": "{\"ttfpMs\":31238,\"bootMB\":28.6,\"requests\":467,\"marks\":[[\"first-frame\",3671.60000000149],[\"sim\",9704.70000000298],[\"exteriors hero wu186: LOD2, 726 tris, 12 draws, 14 ms in the worker\",12073.5],[\"exteriors hero f200: LOD2, 5276 tris, 10 draws, 37 ms in the worker\",12078.800000000745],[\"exteriors hero b1107: LOD2, 3780 tris, 9 draws, 14 ms in the worker\",12082.900000002235],[\"exteriors hero flatiron: LOD2, 14552 tris, 11 draws, 30 ms in the worker\",12088],[\"interiors\",15519.800000000745],[\"gameplay-content\",20938.300000000745],[\"gameplay-core\",20949.400000002235],[\"gameplay\",20952.60000000149],[\"characters-shaders\",21407.800000000745],[\"characters\",21409.5]]}",
+   "dayPose": "{\"x\":-1.6590976678576959,\"y\":1.726306834278452,\"z\":-16.539773120745654,\"yaw\":-0.09119999999999999,\"pitch\":-0.07237794482604186}",
+   "benchReport": "T74 perf report · 2026-12-17T07:12:17.135Z\nbuild production · localhost:40703/?webgl=1&quality=low&seed=1974&time=12:58&autoq=0&adaptive=0&hud=0&title=0\ngpu ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)\nbackend webgl2 · preset low · dpr 0.75 (device 1) · 480x270\nframe avg 100.00 ms · p95 100.00 ms · max 100.0 ms · 10 fps\ninterval p50 316.60 ms · js/frame p50 13.90 ms p95 18.20 ms · gpu/frame off (add ?gpu=1)\ndiagnosis 60 Hz vsync: 100% of frames missed the 16.7 ms deadline; work ~13.9 ms (GPU time unknown on this device: headroom is an upper bound).\ndevice 360x640@1x (non-iOS) · screen 640x360 · cores 4 · mem 16 GB · standalone no\ndraws 347 · tris 1896566 · chunks lod0 16 lod1 93\nview -2,2,-17 photo · input kbm\ncpu/frame: render submit 8.9 · sim 2.0 · audio 1.1 · combat bodies+fx+crowd 0.8 · input+ui 0.6 · interiors 0.4 ms\nauto-quality off\nadaptive dpr off\ntier: low (?quality=low) · 640x360 css px @ 0.75\nbench (real frame interval at a fixed view; saving = baseline p50 - case p50):\n  baseline               p50 316.7 ms  p95 350.0 ms  js 16.5 ms  gpu -\n  post stack off         p50 316.7 ms  p95 350.0 ms  js 19.5 ms  gpu -  saving 0.0 ms\n  DOM overlays hidden    p50 316.6 ms  p95 333.4 ms  js 14.0 ms  gpu -  saving 0.1 ms\n  gpu timing reads off   p50 333.3 ms  p95 366.6 ms  js 16.3 ms  gpu -  saving -16.6 ms\n  dpr 1.0                p50 399.9 ms  p95 416.7 ms  js 15.6 ms  gpu -  saving -83.2 ms\n  dpr 2.0                p50 383.3 ms  p95 383.4 ms  js 14.7 ms  gpu -  saving -66.6 ms\n  no props               p50 316.7 ms  p95 333.4 ms  js 15.8 ms  gpu -  saving 0.0 ms\n  no near buildings      p50 283.3 ms  p95 300.0 ms  js 15.0 ms  gpu -  saving 33.4 ms\n  no ground              p50 283.3 ms  p95 316.7 ms  js 15.5 ms  gpu -  saving 33.4 ms\n  no far shells (lod1)   p50 300.1 ms  p95 333.3 ms  js 14.5 ms  gpu -  saving 16.6 ms\n  no skyline             p50 316.7 ms  p95 366.7 ms  js 15.0 ms  gpu -  saving 0.0 ms\n  no street lights       p50 233.3 ms  p95 233.4 ms  js 14.5 ms  gpu -  saving 83.4 ms\n  no lamp field (shader) p50 300.0 ms  p95 333.3 ms  js 14.7 ms  gpu -  saving 16.7 ms\n  no lamp spots          p50 316.6 ms  p95 333.4 ms  js 14.6 ms  gpu -  saving 0.1 ms\n  no trees + park dressing p50 300.0 ms  p95 316.7 ms  js 14.3 ms  gpu -  saving 16.7 ms\n  no street furniture    p50 316.6 ms  p95 333.4 ms  js 14.9 ms  gpu -  saving 0.1 ms\n  no crowd               p50 266.7 ms  p95 283.4 ms  js 13.6 ms  gpu -  saving 50.0 ms\n  no parked cars         p50 316.7 ms  p95 349.9 ms  js 14.5 ms  gpu -  saving 0.0 ms\n  no traffic             p50 299.9 ms  p95 300.1 ms  js 13.1 ms  gpu -  saving 16.8 ms\n  sim paused             p50 316.7 ms  p95 333.4 ms  js 13.1 ms  gpu -  saving 0.0 ms\n  baseline again         p50 316.7 ms  p95 333.4 ms  js 15.0 ms  gpu -  saving 0.0 ms\n\n\nprops radius 180 m · lod0 350 m · lod1 1600 m\nframe errors: none\nload main 0.38s · renderer 0.39s · physics+terrain 0.45s · manifest 0.49s · pbr ground 1.06s · exteriors road dressing: 3974 tris, 2 draws, 127 ms in the worker 1.14s · streets+lights 1.58s · prop kits: 9 types, 20 draws, 1595 tris per set 1.64s · gameplay-imported 1.85s · gameplay-start 2.11s · missions 2.12s · ui:play 2.13s · playable 2.14s · first-frame 3.67s · sim 9.70s · exteriors hero wu186: LOD2, 726 tris, 12 draws, 14 ms in the worker 12.07s · exteriors hero f200: LOD2, 5276 tris, 10 draws, 37 ms in the worker 12.08s · exteriors hero b1107: LOD2, 3780 tris, 9 draws, 14 ms in the worker 12.08s · exteriors hero flatiron: LOD2, 14552 tris, 11 draws, 30 ms in the worker 12.09s · interiors 15.52s · gameplay-content 20.94s · gameplay-core 20.95s · gameplay 20.95s · characters-shaders 21.41s · characters 21.41s · lead-compiled 33.37s · benchmark started from Settings 114.36s\nchunks 109 · worker 89 ms/chunk · install 1.0 ms/chunk · first 5.94s last 30.05s\nhitch 3800 ms at 6.16s: 6 chunks installed (42 ms), colliders 0 ms, during ui:play+playable+first-frame; rest = GPU/compile/GC/compositor\nhitch 3700 ms at 9.71s: 0 chunks installed (0 ms), colliders 0 ms, during sim; rest = GPU/compile/GC/compositor\nhitch 2450 ms at 12.12s: 6 chunks installed (13 ms), colliders 9 ms, during exteriors hero wu186: LOD2, 726 tris, 12 draws, 14 ms in the worker+exteriors hero f200: LOD2, 5276 tris, 10 draws, 37 ms in the worker+exteriors hero b1107: LOD2, 3780 tris, 9 draws, 14 ms in the worker+exteriors hero flatiron: LOD2, 14552 tris, 11 draws, 30 ms in the worker; rest = GPU/compile/GC/compositor\nhitch 1833 ms at 14.42s: 0 chunks installed (0 ms), colliders 9 ms; rest = GPU/compile/GC/compositor\nhitch 800 ms at 14.78s: 6 chunks installed (30 ms), colliders 8 ms; rest = GPU/compile/GC/compositor\nhitch 400 ms at 15.19s: 6 chunks installed (11 ms), colliders 8 ms; rest = GPU/compile/GC/compositor\nhitch 400 ms at 15.59s: 4 chunks installed (1 ms), colliders 9 ms, during interiors; rest = GPU/compile/GC/compositor\nhitch 500 ms at 16.04s: 6 chunks installed (3 ms), colliders 14 ms; rest = GPU/compile/GC/compositor\nload frames 280 · p50 350 ms · p95 467 ms · max 8216 ms · js/frame p50 77 ms\nua Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+   "crowd": "{\"x\":-360,\"z\":-1000,\"n\":48}",
+   "drive": "entered sedan v765312615",
+   "diner": "{\"id\":\"b3665u1\",\"cell\":\"shop\",\"ms\":0.09999999776482582}",
+   "heapCdpMB": "302.9",
+   "rssMB": "{\"browser\":110,\"zygote\":85,\"gpu-process\":717,\"utility\":251,\"renderer\":998}"
+  },
+  "consoleErrors": []
+ },
+ "results": {
+  "idle": {
+   "frames": 30,
+   "p50": 350,
+   "p95": 416.6000000000058,
+   "max": 416.6999999999971,
+   "hitches": 0,
+   "loopCpuP50": 22.4,
+   "loopCpuMean": 27.086666666666662,
+   "sections": {
+    "input+ui": 1.21,
+    "atmosphere+env": 0.373,
+    "player+physics+gameplay": 2.103,
+    "world streaming": 0.257,
+    "sim": 3.95,
+    "traffic: car lights": 0.03,
+    "traffic": 2.963,
+    "interiors": 0.373,
+    "missions+companions+parked": 0.593,
+    "combat bodies+fx+crowd": 1.1,
+    "audio": 2.083,
+    "render submit": 12.29
+   },
+   "glDraws": 328.9,
+   "fbBinds": 5,
+   "drawCalls": 332,
+   "triangles": 1887996,
+   "geometries": 367,
+   "textures": 109,
+   "programs": null,
+   "heapMB": 584.7,
+   "glBufMB": 76.3,
+   "glTexMB": 165.8,
+   "longTasks": 26,
+   "longTaskMs": 8945,
+   "clock": 782,
+   "mode": "onfoot",
+   "pos": [
+    -1.7,
+    1.7,
+    -16.5
+   ],
+   "wallMs": 9142,
+   "cpuPerFrameMs": {
+    "other": 6,
+    "gpu": 285,
+    "main": 23.33,
+    "renderer-other": 33.67,
+    "workers": 5.33,
+    "audio": 89
+   },
+   "cpuTotalPerFrameMs": 442.33,
+   "cpuPct": 145,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 8070,
+    "renderer:Realtime AudioW": 2590,
+    "renderer:ThreadPoolForeg": 800,
+    "renderer:chrome-headless": 700,
+    "gpu-process:VizCompositorTh": 220,
+    "gpu-process:chrome-headless": 190,
+    "renderer:Compositor": 190,
+    "renderer:DedicatedWorker": 160,
+    "renderer:AudioOutputDevi": 80,
+    "browser:Gamepad polling": 60,
+    "utility:AudioWorkerThre": 60,
+    "gpu-process:Chrome_ChildIOT": 50,
+    "gpu-process:ANGLE-GC": 20,
+    "utility:chrome-headless": 20
+   },
+   "gc": {
+    "n": 173,
+    "ms": 67,
+    "maxMs": 9.2,
+    "major": 4
+   }
+  },
+  "day": {
+   "frames": 28,
+   "p50": 349.90000000000146,
+   "p95": 366.6000000000058,
+   "max": 383.3999999999942,
+   "hitches": 0,
+   "loopCpuP50": 17.9,
+   "loopCpuMean": 19.12142857142857,
+   "sections": {
+    "input+ui": 0.789,
+    "atmosphere+env": 0.236,
+    "player+physics+gameplay": 0.382,
+    "world streaming": 0.196,
+    "sim": 2.568,
+    "traffic: car lights": 0.075,
+    "traffic": 0.379,
+    "interiors": 0.375,
+    "missions+companions+parked": 0.586,
+    "combat bodies+fx+crowd": 1.032,
+    "audio": 1.707,
+    "render submit": 10.789
+   },
+   "glDraws": 346.2,
+   "fbBinds": 5,
+   "drawCalls": 347,
+   "triangles": 1904002,
+   "geometries": 380,
+   "textures": 109,
+   "programs": null,
+   "heapMB": 276.7,
+   "glBufMB": 99.3,
+   "glTexMB": 165.8,
+   "longTasks": 27,
+   "longTaskMs": 9229,
+   "clock": 779,
+   "mode": "photo",
+   "pos": [
+    -1.7,
+    1.7,
+    -16.5
+   ],
+   "wallMs": 8339,
+   "cpuPerFrameMs": {
+    "other": 6.07,
+    "gpu": 282.86,
+    "main": 17.5,
+    "renderer-other": 20.36,
+    "workers": 1.43,
+    "audio": 94.29
+   },
+   "cpuTotalPerFrameMs": 422.5,
+   "cpuPct": 142,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7580,
+    "renderer:Realtime AudioW": 2580,
+    "renderer:chrome-headless": 490,
+    "renderer:ThreadPoolForeg": 400,
+    "gpu-process:chrome-headless": 180,
+    "renderer:Compositor": 150,
+    "gpu-process:VizCompositorTh": 110,
+    "browser:Gamepad polling": 60,
+    "renderer:AudioOutputDevi": 60,
+    "utility:AudioWorkerThre": 60,
+    "renderer:DedicatedWorker": 40,
+    "gpu-process:Chrome_ChildIOT": 30,
+    "gpu-process:ANGLE-GC": 20,
+    "utility:chrome-headless": 20
+   },
+   "gc": {
+    "n": 146,
+    "ms": 35.2,
+    "maxMs": 2.3,
+    "major": 0
+   }
+  },
+  "dusk": {
+   "frames": 28,
+   "p50": 350,
+   "p95": 366.6000000000058,
+   "max": 366.6999999999971,
+   "hitches": 0,
+   "loopCpuP50": 19.9,
+   "loopCpuMean": 21.15357142857143,
+   "sections": {
+    "input+ui": 0.954,
+    "atmosphere+env": 0.718,
+    "player+physics+gameplay": 0.396,
+    "world streaming": 0.143,
+    "sim": 2.418,
+    "traffic: car lights": 0.018,
+    "traffic": 0.582,
+    "interiors": 0.382,
+    "missions+companions+parked": 0.85,
+    "combat bodies+fx+crowd": 0.946,
+    "audio": 1.075,
+    "render submit": 12.639
+   },
+   "glDraws": 439.1,
+   "fbBinds": 5,
+   "drawCalls": 436,
+   "triangles": 1943675,
+   "geometries": 499,
+   "textures": 114,
+   "programs": null,
+   "heapMB": 227.8,
+   "glBufMB": 120.8,
+   "glTexMB": 169.9,
+   "longTasks": 26,
+   "longTaskMs": 8945,
+   "clock": 1199,
+   "mode": "photo",
+   "pos": [
+    -1.7,
+    1.7,
+    -16.5
+   ],
+   "wallMs": 8356,
+   "cpuPerFrameMs": {
+    "other": 5.36,
+    "gpu": 280.36,
+    "main": 20,
+    "renderer-other": 23.93,
+    "workers": 4.29,
+    "audio": 97.86
+   },
+   "cpuTotalPerFrameMs": 431.79,
+   "cpuPct": 145,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7470,
+    "renderer:Realtime AudioW": 2680,
+    "renderer:chrome-headless": 560,
+    "renderer:ThreadPoolForeg": 490,
+    "gpu-process:chrome-headless": 190,
+    "renderer:Compositor": 160,
+    "gpu-process:VizCompositorTh": 130,
+    "renderer:DedicatedWorker": 120,
+    "browser:Gamepad polling": 60,
+    "renderer:AudioOutputDevi": 60,
+    "utility:AudioWorkerThre": 60,
+    "gpu-process:Chrome_ChildIOT": 40,
+    "utility:chrome-headless": 30,
+    "gpu-process:ANGLE-GC": 20
+   },
+   "gc": {
+    "n": 256,
+    "ms": 87.4,
+    "maxMs": 11,
+    "major": 1
+   }
+  },
+  "night": {
+   "frames": 27,
+   "p50": 350,
+   "p95": 383.3999999999942,
+   "max": 400.1000000000058,
+   "hitches": 0,
+   "loopCpuP50": 20.2,
+   "loopCpuMean": 21.24444444444445,
+   "sections": {
+    "input+ui": 0.704,
+    "atmosphere+env": 4.059,
+    "player+physics+gameplay": 0.396,
+    "world streaming": 0.07,
+    "sim": 2.596,
+    "traffic: car lights": 0.011,
+    "traffic": 0.352,
+    "interiors": 0.385,
+    "missions+companions+parked": 1.041,
+    "combat bodies+fx+crowd": 1.204,
+    "audio": 0.904,
+    "render submit": 13.922
+   },
+   "glDraws": 444.3,
+   "fbBinds": 5,
+   "drawCalls": 447,
+   "triangles": 1955361,
+   "geometries": 502,
+   "textures": 113,
+   "programs": null,
+   "heapMB": 221.1,
+   "glBufMB": 121.4,
+   "glTexMB": 165.9,
+   "longTasks": 25,
+   "longTaskMs": 8811,
+   "clock": 1378,
+   "mode": "photo",
+   "pos": [
+    -1.7,
+    1.7,
+    -16.5
+   ],
+   "wallMs": 8324,
+   "cpuPerFrameMs": {
+    "other": 6.3,
+    "gpu": 288.89,
+    "main": 18.15,
+    "renderer-other": 18.89,
+    "workers": 2.96,
+    "audio": 105.19
+   },
+   "cpuTotalPerFrameMs": 440.37,
+   "cpuPct": 143,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7430,
+    "renderer:Realtime AudioW": 2760,
+    "renderer:chrome-headless": 490,
+    "renderer:ThreadPoolForeg": 330,
+    "gpu-process:chrome-headless": 190,
+    "renderer:Compositor": 150,
+    "gpu-process:VizCompositorTh": 100,
+    "renderer:DedicatedWorker": 80,
+    "renderer:AudioOutputDevi": 80,
+    "browser:Gamepad polling": 70,
+    "utility:AudioWorkerThre": 70,
+    "gpu-process:Chrome_ChildIOT": 50,
+    "gpu-process:ANGLE-GC": 30,
+    "utility:chrome-headless": 30
+   },
+   "gc": {
+    "n": 161,
+    "ms": 52.4,
+    "maxMs": 4.8,
+    "major": 1
+   }
+  },
+  "bench": [
+   {
+    "name": "baseline",
+    "p50": 316.70000000001164,
+    "p95": 350
+   },
+   {
+    "name": "post stack off",
+    "p50": 316.70000000001164,
+    "p95": 350
+   },
+   {
+    "name": "DOM overlays hidden",
+    "p50": 316.6000000000058,
+    "p95": 333.4000000000233
+   },
+   {
+    "name": "gpu timing reads off",
+    "p50": 333.29999999998836,
+    "p95": 366.6000000000058
+   },
+   {
+    "name": "dpr 1.0",
+    "p50": 399.9000000000233,
+    "p95": 416.70000000001164
+   },
+   {
+    "name": "dpr 2.0",
+    "p50": 383.29999999998836,
+    "p95": 383.4000000000233
+   },
+   {
+    "name": "no props",
+    "p50": 316.69999999998254,
+    "p95": 333.3999999999942
+   },
+   {
+    "name": "no near buildings",
+    "p50": 283.30000000001746,
+    "p95": 300
+   },
+   {
+    "name": "no ground",
+    "p50": 283.30000000004657,
+    "p95": 316.69999999995343
+   },
+   {
+    "name": "no far shells (lod1)",
+    "p50": 300.0999999999767,
+    "p95": 333.30000000004657
+   },
+   {
+    "name": "no skyline",
+    "p50": 316.70000000001164,
+    "p95": 366.70000000001164
+   },
+   {
+    "name": "no street lights",
+    "p50": 233.29999999998836,
+    "p95": 233.39999999996508
+   },
+   {
+    "name": "no lamp field (shader)",
+    "p50": 300,
+    "p95": 333.29999999998836
+   },
+   {
+    "name": "no lamp spots",
+    "p50": 316.6000000000349,
+    "p95": 333.3999999999651
+   },
+   {
+    "name": "no trees + park dressing",
+    "p50": 300,
+    "p95": 316.70000000001164
+   },
+   {
+    "name": "no street furniture",
+    "p50": 316.5999999999767,
+    "p95": 333.3999999999651
+   },
+   {
+    "name": "no crowd",
+    "p50": 266.69999999995343,
+    "p95": 283.4000000000233
+   },
+   {
+    "name": "no parked cars",
+    "p50": 316.70000000001164,
+    "p95": 349.9000000000233
+   },
+   {
+    "name": "no traffic",
+    "p50": 299.9000000000233,
+    "p95": 300.0999999999767
+   },
+   {
+    "name": "sim paused",
+    "p50": 316.69999999995343,
+    "p95": 333.3999999999651
+   },
+   {
+    "name": "baseline again",
+    "p50": 316.70000000001164,
+    "p95": 333.4000000000233
+   }
+  ],
+  "bench-base": {
+   "frames": 29,
+   "p50": 333.29999999998836,
+   "p95": 350,
+   "max": 350,
+   "hitches": 0,
+   "loopCpuP50": 15.5,
+   "loopCpuMean": 15.92413793103448,
+   "sections": {
+    "input+ui": 0.721,
+    "atmosphere+env": 0.272,
+    "player+physics+gameplay": 0.331,
+    "world streaming": 0.041,
+    "sim": 2.141,
+    "traffic: car lights": 0.028,
+    "traffic": 0.29,
+    "interiors": 0.441,
+    "missions+companions+parked": 0.376,
+    "combat bodies+fx+crowd": 0.807,
+    "audio": 1.128,
+    "render submit": 9.7
+   },
+   "glDraws": 344,
+   "fbBinds": 5,
+   "drawCalls": 344,
+   "triangles": 1901134,
+   "geometries": 514,
+   "textures": 114,
+   "programs": null,
+   "heapMB": 250.2,
+   "glBufMB": 124.5,
+   "glTexMB": 165.9,
+   "longTasks": 28,
+   "longTaskMs": 9153,
+   "clock": 779,
+   "mode": "photo",
+   "pos": [
+    -1.7,
+    1.7,
+    -16.5
+   ],
+   "wallMs": 8343,
+   "cpuPerFrameMs": {
+    "other": 3.45,
+    "gpu": 277.24,
+    "main": 14.14,
+    "renderer-other": 7.59,
+    "workers": 0.69,
+    "audio": 93.45
+   },
+   "cpuTotalPerFrameMs": 396.55,
+   "cpuPct": 138,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7720,
+    "renderer:Realtime AudioW": 2650,
+    "renderer:chrome-headless": 410,
+    "gpu-process:chrome-headless": 170,
+    "gpu-process:VizCompositorTh": 110,
+    "renderer:Compositor": 110,
+    "renderer:ThreadPoolForeg": 90,
+    "renderer:AudioOutputDevi": 60,
+    "browser:Gamepad polling": 50,
+    "utility:AudioWorkerThre": 40,
+    "gpu-process:Chrome_ChildIOT": 30,
+    "renderer:Chrome_ChildIOT": 20,
+    "renderer:DedicatedWorker": 20,
+    "gpu-process:ANGLE-GC": 10
+   },
+   "gc": {
+    "n": 94,
+    "ms": 27.5,
+    "maxMs": 2,
+    "major": 0
+   }
+  },
+  "crowd": {
+   "frames": 34,
+   "p50": 283.29999999998836,
+   "p95": 350,
+   "max": 366.70000000001164,
+   "hitches": 0,
+   "loopCpuP50": 18.9,
+   "loopCpuMean": 20.93529411764706,
+   "sections": {
+    "input+ui": 0.418,
+    "atmosphere+env": 0.2,
+    "player+physics+gameplay": 4.271,
+    "world streaming": 0.203,
+    "sim": 2.035,
+    "traffic: car lights": 0.006,
+    "traffic": 0.232,
+    "interiors": 0.338,
+    "missions+companions+parked": 0.512,
+    "combat bodies+fx+crowd": 0.435,
+    "audio": 0.95,
+    "render submit": 11.744
+   },
+   "glDraws": 401.1,
+   "fbBinds": 5,
+   "drawCalls": 323,
+   "triangles": 1769360,
+   "geometries": 558,
+   "textures": 123,
+   "programs": null,
+   "heapMB": 398.2,
+   "glBufMB": 114.5,
+   "glTexMB": 186.1,
+   "longTasks": 32,
+   "longTaskMs": 9088,
+   "clock": 779,
+   "mode": "onfoot",
+   "pos": [
+    -359.3,
+    5,
+    -998.1
+   ],
+   "wallMs": 8274,
+   "cpuPerFrameMs": {
+    "other": 4.12,
+    "gpu": 227.06,
+    "main": 19.12,
+    "renderer-other": 12.06,
+    "workers": 2.65,
+    "audio": 77.35
+   },
+   "cpuTotalPerFrameMs": 342.35,
+   "cpuPct": 141,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7240,
+    "renderer:Realtime AudioW": 2570,
+    "renderer:chrome-headless": 650,
+    "renderer:ThreadPoolForeg": 300,
+    "gpu-process:chrome-headless": 210,
+    "gpu-process:swsf-build-": 110,
+    "renderer:Compositor": 100,
+    "renderer:DedicatedWorker": 90,
+    "gpu-process:VizCompositorTh": 80,
+    "renderer:AudioOutputDevi": 60,
+    "utility:AudioWorkerThre": 60,
+    "browser:Gamepad polling": 50,
+    "gpu-process:Chrome_ChildIOT": 40,
+    "gpu-process:ANGLE-GC": 20
+   },
+   "gc": {
+    "n": 93,
+    "ms": 89.6,
+    "maxMs": 18.8,
+    "major": 7
+   }
+  },
+  "drive": {
+   "frames": 33,
+   "p50": 283.4000000000233,
+   "p95": 349.9000000000233,
+   "max": 350,
+   "hitches": 0,
+   "loopCpuP50": 25.6,
+   "loopCpuMean": 28.306060606060605,
+   "sections": {
+    "input+ui": 0.8,
+    "atmosphere+env": 0.209,
+    "player+physics+gameplay": 7.009,
+    "world streaming": 0.197,
+    "sim": 2.376,
+    "traffic: car lights": 0.009,
+    "traffic": 0.291,
+    "interiors": 0.5,
+    "missions+companions+parked": 0.479,
+    "combat bodies+fx+crowd": 0.7,
+    "audio": 1.633,
+    "render submit": 13.836
+   },
+   "glDraws": 419.9,
+   "fbBinds": 5,
+   "drawCalls": 450,
+   "triangles": 1918942,
+   "geometries": 670,
+   "textures": 129,
+   "programs": null,
+   "heapMB": 444.8,
+   "glBufMB": 129.2,
+   "glTexMB": 197.3,
+   "longTasks": 32,
+   "longTaskMs": 9310,
+   "clock": 779,
+   "mode": "onfoot",
+   "pos": [
+    -20.1,
+    2.3,
+    -37.9
+   ],
+   "wallMs": 8304,
+   "cpuPerFrameMs": {
+    "other": 5.15,
+    "gpu": 236.67,
+    "main": 24.85,
+    "renderer-other": 19.7,
+    "workers": 4.24,
+    "audio": 92.73
+   },
+   "cpuTotalPerFrameMs": 383.33,
+   "cpuPct": 152,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7180,
+    "renderer:Realtime AudioW": 2980,
+    "renderer:chrome-headless": 820,
+    "renderer:ThreadPoolForeg": 410,
+    "gpu-process:VizCompositorTh": 330,
+    "gpu-process:chrome-headless": 230,
+    "renderer:Compositor": 210,
+    "renderer:DedicatedWorker": 140,
+    "renderer:AudioOutputDevi": 80,
+    "browser:Gamepad polling": 70,
+    "utility:AudioWorkerThre": 60,
+    "gpu-process:Chrome_ChildIOT": 50,
+    "gpu-process:ANGLE-GC": 20,
+    "utility:chrome-headless": 20
+   },
+   "gc": {
+    "n": 86,
+    "ms": 90.1,
+    "maxMs": 25.4,
+    "major": 6
+   }
+  },
+  "diner": {
+   "frames": 35,
+   "p50": 266.69999999995343,
+   "p95": 283.4000000000233,
+   "max": 283.4000000000233,
+   "hitches": 0,
+   "loopCpuP50": 19.5,
+   "loopCpuMean": 20.562857142857144,
+   "sections": {
+    "input+ui": 0.791,
+    "atmosphere+env": 0.217,
+    "player+physics+gameplay": 2.191,
+    "world streaming": 0.263,
+    "sim": 2.069,
+    "traffic: car lights": 0.009,
+    "traffic": 0.351,
+    "interiors": 0.711,
+    "missions+companions+parked": 0.446,
+    "combat bodies+fx+crowd": 0.34,
+    "audio": 1.24,
+    "render submit": 12.063
+   },
+   "glDraws": 379.3,
+   "fbBinds": 5,
+   "drawCalls": 405,
+   "triangles": 1809194,
+   "geometries": 728,
+   "textures": 129,
+   "programs": null,
+   "heapMB": 486.3,
+   "glBufMB": 169.2,
+   "glTexMB": 197.3,
+   "longTasks": 34,
+   "longTaskMs": 9120,
+   "clock": 779,
+   "mode": "onfoot",
+   "pos": [
+    -16.9,
+    2.4,
+    75
+   ],
+   "wallMs": 8274,
+   "cpuPerFrameMs": {
+    "other": 4,
+    "gpu": 226.57,
+    "main": 19.43,
+    "renderer-other": 12,
+    "workers": 4,
+    "audio": 85.71
+   },
+   "cpuTotalPerFrameMs": 351.71,
+   "cpuPct": 149,
+   "threadsMs": {
+    "gpu-process:swsf-queue": 7300,
+    "renderer:Realtime AudioW": 2950,
+    "renderer:chrome-headless": 680,
+    "gpu-process:VizCompositorTh": 320,
+    "gpu-process:chrome-headless": 220,
+    "renderer:Compositor": 210,
+    "renderer:ThreadPoolForeg": 190,
+    "renderer:DedicatedWorker": 140,
+    "browser:Gamepad polling": 60,
+    "gpu-process:Chrome_ChildIOT": 60,
+    "renderer:AudioOutputDevi": 50,
+    "utility:AudioWorkerThre": 50,
+    "gpu-process:ANGLE-GC": 30,
+    "utility:chrome-headless": 20
+   },
+   "gc": {
+    "n": 76,
+    "ms": 35.4,
+    "maxMs": 4.5,
+    "major": 1
+   }
+  }
+ }
+}
