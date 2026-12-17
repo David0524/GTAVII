@@ -40,7 +40,7 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (/\.litsign_map(_|$)/.test(art)) return routeMapTexture(text, aspect);
   if (/\.litsign_poster(_|$)/.test(art)) return posterCardTexture(text, aspect);   // a backlit ad lightbox: the poster on an emitter page
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
-  if (isPosterArt(art)) return posterCardTexture(text, aspect);
+  if (isPosterArt(art)) return posterCardTexture(text, aspect, /_faded/.test(art));
   if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
@@ -91,11 +91,17 @@ function paperCardTexture(art: string, text: string, aspect: number): THREE.Text
     g.fillStyle = '#f6f0e0'; g.fillRect(0, 0, W, H); g.strokeStyle = '#b02a20'; g.lineWidth = Math.max(1, H * 0.06); g.strokeRect(H * 0.06, H * 0.06, W - H * 0.12, H - H * 0.12);
     g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(title, H * 0.62, W * 0.85, 'bold'); g.fillText(title, W / 2, H * 0.55);
   } else {
-    g.fillStyle = '#efe6cc'; g.fillRect(0, 0, W, H); for (let q = 0; q < 60; q++) { g.fillStyle = `rgba(120,100,60,${rnd() * 0.06})`; g.fillRect(rnd() * W, rnd() * H, rnd() * W * 0.3, rnd() * H * 0.2); }
+    // aged notice paper (oversight Corwin v2: "glowing white rectangles"): yellowed stock at a realistic albedo, foxing, a
+    // darker curl along one edge, tape at the top corners, and now and then a torn-off corner (alpha cut)
+    const base = ['#d8caa4', '#d2c29a', '#ddd0ae', '#cdbb90'][Math.floor(rnd() * 4)];
+    g.fillStyle = base; g.fillRect(0, 0, W, H); for (let q = 0; q < 60; q++) { g.fillStyle = `rgba(120,96,50,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * H, rnd() * W * 0.3, rnd() * H * 0.2); }
+    { const e = Math.floor(rnd() * 4), cg = e < 2 ? g.createLinearGradient(e ? W : 0, 0, e ? W * 0.82 : W * 0.18, 0) : g.createLinearGradient(0, e > 2 ? H : 0, 0, e > 2 ? H * 0.85 : H * 0.15); cg.addColorStop(0, 'rgba(70,50,20,0.35)'); cg.addColorStop(1, 'rgba(70,50,20,0)'); g.fillStyle = cg; g.fillRect(0, 0, W, H); }
     g.fillStyle = '#18161a'; g.textAlign = 'center'; g.textBaseline = 'top'; const tp = fit(title, H * 0.12, W * 0.9, 'bold'); g.fillText(title, W / 2, H * 0.06);
     g.fillRect(W * 0.08, H * 0.08 + tp * 1.15, W * 0.84, Math.max(1, H * 0.008));
     g.font = `${Math.round(Math.min(H * 0.065, (H * 0.7) / Math.max(1, rows.length) * 0.8))}px "Courier New", Courier, monospace`; g.textAlign = 'left';
     rows.forEach((r, i) => g.fillText(r, W * 0.08, H * 0.12 + tp * 1.3 + i * (H * 0.72 / Math.max(6, rows.length))));
+    g.fillStyle = 'rgba(214,200,150,0.55)'; for (const sx of [0, 1]) { g.save(); g.translate(sx ? W * 0.88 : W * 0.12, H * 0.03); g.rotate((sx ? 0.5 : -0.5) + (rnd() - 0.5) * 0.3); g.fillRect(-W * 0.1, -H * 0.025, W * 0.2, H * 0.06); g.restore(); }   // tape
+    if (rnd() < 0.3) { g.save(); g.globalCompositeOperation = 'destination-out'; const c = rnd() < 0.5; g.beginPath(); g.moveTo(c ? 0 : W, H); g.lineTo(c ? W * (0.15 + rnd() * 0.15) : W * (0.85 - rnd() * 0.15), H); g.lineTo(c ? 0 : W, H * (0.8 - rnd() * 0.12)); g.fill(); g.restore(); }   // torn corner
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
 }
@@ -249,8 +255,8 @@ function signCardTexture(art: string, text: string, aspect: number): THREE.Textu
 /** 1974 transit posters with copy (art '*.poster*', text "BRAND|tag line|style"): a flat colour field, the brand in heavy
  *  condensed type, a simple graphic (sun, bottle, cup, plane, frank, chevron, by style), the tag line, paper age at the edges. */
 export const isPosterArt = (art: string) => /\.poster(_|$)/.test(art);
-function posterCardTexture(text: string, aspect: number): THREE.Texture {
-  const key = `poster:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+function posterCardTexture(text: string, aspect: number, faded = false): THREE.Texture {
+  const key = `poster:${text}:${aspect.toFixed(2)}:${faded ? 1 : 0}`; const hit = cache.get(key); if (hit) return hit;
   const H = 384, W = Math.max(64, Math.min(1024, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   const [brand, tag = '', style = 'sun'] = text.split('|'), rnd = mkRnd(text);
@@ -286,6 +292,11 @@ function posterCardTexture(text: string, aspect: number): THREE.Texture {
   const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(120,100,60,0)'); vg.addColorStop(1, 'rgba(90,70,40,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   if (rnd() < 0.5) { g.fillStyle = 'rgba(220,210,190,0.9)'; g.beginPath(); const c = rnd() < 0.5; g.moveTo(c ? 0 : W, H); g.lineTo(c ? W * 0.12 : W * 0.88, H); g.lineTo(c ? 0 : W, H * 0.9); g.fill(); }
   g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(rnd() * W * 0.6, rnd() * H, W * 0.4, H * 0.01);
+  if (faded) {   // '*.poster_faded' (Corwin v2: "pristine saturated red"): years in a lobby: ~30% faded toward the paper, sun-bleached at the top, the corners rubbed
+    g.fillStyle = 'rgba(190,172,136,0.34)'; g.fillRect(0, 0, W, H);
+    const sb = g.createLinearGradient(0, 0, 0, H * 0.5); sb.addColorStop(0, 'rgba(230,220,190,0.25)'); sb.addColorStop(1, 'rgba(230,220,190,0)'); g.fillStyle = sb; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(200,184,150,0.7)'; for (const [cx2, cy2] of [[0, 0], [W, 0], [0, H], [W, H]]) { g.beginPath(); g.arc(cx2, cy2, Math.min(W, H) * (0.04 + rnd() * 0.05), 0, 6.283); g.fill(); }
+  }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
 }
 

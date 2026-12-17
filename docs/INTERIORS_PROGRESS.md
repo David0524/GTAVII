@@ -1362,3 +1362,19 @@ Board: `docs/interiors/arden_herald_v3_v31.jpg` (v3 left, v3.1 right).
   - The street stair flights now sit in the shaft, with dim globes and cool daylight from the door.
 - **Gallery bug found on the way.** The poster hash used a signed shift, so some titles indexed `undefined` and the page hung. Fixed with `>>>`.
 - **Validator:** Arden and Herald are both at 0 floating, scale, camera and door issues.
+
+## Hotel Corwin lobby, reference-led photoreal pass (17 Dec)
+
+References: `docs/interiors/corwin_photoreal_refs.md` (NARA DOCUMERICA 552647, LoC Gottscho and Margolies, all PD). Boards:
+`corwin_photoreal_v0.jpg` (refs vs before), `_v1`, `_v2`, `_v3` (oversight's same 5 rows each round).
+
+- v1: fill and pools, banker's-lamp key, panelled desk front, the clerk's TV and calendar, a scarred table and cork board.
+- v2: oxblood paint over a real dark wainscot (chair rail, skirting, stiles), modelled desk props (open register, rotary
+  phone, bell, portable TV, bronze pass-through, sand urn), mail in the pigeonholes, triple the paper, vinyl sofas.
+- v3: cards now carry a per-card `shade` (ArtSlotOut.shade, from the lamps that reach them; runtime card material and the
+  gallery multiply by it), so paper no longer glows in a dark room; aged and taped notice stock with curls and torn
+  corners; `*.poster_faded` brand cards; tight hot pools from the banker's lamp and a pendant over the table; glowing lamp
+  shades; the TV flickers; chipped pillar corners and a scuffed base; the tin ceiling yellowed and water-stained.
+
+Follow-ups (oversight, for later): desk props to scan quality (CC0 scans or a modelled set with real bevels and wear), and
+1974 decal typography for the notices and signs (ingested period lettering rather than the code-drawn paper cards).
