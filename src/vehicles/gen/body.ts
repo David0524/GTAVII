@@ -1653,11 +1653,11 @@ function heroWheel(b: GeoBuilder, m: ModelSpec, o: GenOptions, side: 1 | -1, seg
     b.latheX('chrome', [[cr, face + 0.012], [cr * 0.92, face + 0.026], [cr * 0.8, face + 0.032], [cr * 0.5, face + 0.04], [cr * 0.3, face + 0.042], [0.001, face + 0.043]], segs, [0, 0, 0], mir, -w);
     // stamped detail (generic, no maker's pattern): a raised ring at two thirds out and radial ribs between it and
     // the centre, so the cap breaks the lamps into points and streaks instead of one smear
-    b.latheX('chrome', [[cr * 0.7, face + 0.034], [cr * 0.68, face + 0.041], [cr * 0.64, face + 0.041], [cr * 0.62, face + 0.037]], segs, [0, 0, 0], mir, -w);
+    b.latheX('chrome', [[cr * 0.72, face + 0.031], [cr * 0.7, face + 0.049], [cr * 0.63, face + 0.05], [cr * 0.6, face + 0.036]], segs, [0, 0, 0], mir, -w); // proud enough to read at 2 m
     if (style === 'hubcap') for (let k = 0; k < 10; k++) {
       const t = (k / 10) * Math.PI * 2 + Math.PI / 10, rr = cr * 0.45, len = cr * 0.26;
-      const m4 = new THREE.Matrix4().makeRotationX(t).premultiply(new THREE.Matrix4().makeTranslation(mir ? -(face + 0.043) : face + 0.043, Math.cos(t) * rr, Math.sin(t) * rr));
-      b.add('chrome', new THREE.BoxGeometry(0.008, len, 0.012), m4); // the box's length (y) turned onto the spoke
+      const m4 = new THREE.Matrix4().makeRotationX(t).premultiply(new THREE.Matrix4().makeTranslation(mir ? -(face + 0.047) : face + 0.047, Math.cos(t) * rr, Math.sin(t) * rr));
+      b.add('chrome', new THREE.BoxGeometry(0.018, len, 0.016), m4); // the box's length (y) turned onto the spoke
     }
     // lug nuts
     for (let k = 0; k < 5; k++) {

@@ -453,8 +453,8 @@ function tyreOut(ext?: { dirt: N; wheel: N; age?: N }): UberOut {
     // road dust: settles in the moulding rings and on the lower sidewall, by the car's dirt
     const dustM: N = clamp((ext.dirt as N).mul(float(0.5).add(dust.mul(0.6)).add(rings.mul(0.8))), 0, 0.85);
     sideCol = mix(mix(mix(sideCol, color(0x3f3a33), dustM.mul(0.55)), color(0x55504a), scuff.mul(0.8)), color(0x47443f), letters.mul(0.75));
-    sideH = sideH.add(letters.mul(0.0008)).sub(scuff.mul(0.0004));
-    sideR = mix(mix(float(0.82), float(0.95), max(dustM, scuff)), float(0.7), letters.mul(0.6));
+    sideH = sideH.add(letters.mul(0.0016)).sub(scuff.mul(0.0004)); // raised letters: their edges catch a lamp
+    sideR = mix(mix(float(0.72), float(0.95), max(dustM, scuff)), float(0.5), letters.mul(0.7)); // rubber keeps a soft sheen off the arch shadow
     if (ext.age) {
       // Ultra: an aged tyre blooms (the antiozonant wax works out as a brown-grey haze, patchy and
       // heaviest on the upper sidewall away from the road spray) and crazes in fine ozone cracks
