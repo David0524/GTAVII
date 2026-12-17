@@ -62,7 +62,10 @@ if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__per
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));
-page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300)); });
+page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300));
+  // characters' staged-build fallbacks (engine 12-17: the 40 s card hold) and similar main-thread fallbacks, with time
+  else if (/staged build|finished in one task|worker assemble|building on the main thread|warm-capped|castReady/i.test(m.text())) consoleNote.push(`${((Date.now() - t00) / 1000).toFixed(1)} s ${m.text().slice(0, 240)}`); });
+const consoleNote: string[] = [];
 const cdp: CDPSession = await page.context().newCDPSession(page);
 const traceChunks: string[] = [];
 if (TRACE) {
@@ -415,7 +418,7 @@ try {
 
 // ------------------------------------------------------------ collect
 const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
-const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), phases: PHASES };
+const meta = { sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';
 if (TRACE && !(data as { hung?: boolean }).hung) {
