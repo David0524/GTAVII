@@ -170,7 +170,7 @@ export function dressPenn(k: Kit, g: PennGeom) {
   k.artSlot('sign', nx, yC + 2.62, nz - 1.11, 2.8, 0.3, 0, -1, undefined, 'brand.ny_tomes');
   // the counter front: a price board and the evening headline bills clipped to it; front pages face up on the stacks
   k.artSlot('notice', nx + 0.72, yC + 0.6, nz - 0.81, 0.5, 0.56, 0, -1, undefined, undefined, 'int.penn.ratecard'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'PRICES|DAILY PAPERS 15¢|SUNDAY 50¢|MAGAZINES 60¢ - $1.25|CIGARETTES 55¢|GUM · MINTS 10¢|NO CHANGE FOR PHONE'; }
-  for (const [dx, t] of [[-0.75, 'DAILY TICKER|CITY BORROWS AGAIN|FINAL'], [-0.15, 'THE EVENING BEACON|SUBWAY FARE: 35¢?|LATE CITY']] as [number, string][]) { k.artSlot('notice', nx + dx, yC + 0.6, nz - 0.81, 0.46, 0.56, 0, -1, undefined, undefined, 'int.penn.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+  for (const [dx, t] of [[-0.75, 'DAILY TICKER|CITY BORROWS AGAIN|FINAL'], [-0.15, 'THE EVENING DISPATCH|SUBWAY FARE: 35¢?|LATE CITY']] as [number, string][]) { k.artSlot('notice', nx + dx, yC + 0.6, nz - 0.81, 0.46, 0.56, 0, -1, undefined, undefined, 'int.penn.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   stackTops.forEach(([sx, sy, yaw], q) => { k.artSlot('notice', sx, yC + sy, nz - 0.55, 0.32, 0.22, 0, 0, undefined, undefined, 'int.penn.notice', { yaw: Math.PI + yaw }); const a = k.art[k.art.length - 1]; if (a) a.text = PENN_HEADS[q % PENN_HEADS.length]; });
   k.light(nx, yC + 2.25, nz - 0.5, [1.0, 0.9, 0.7], 1.5, 'tube');   // v4: a focal point among the dead troffer runs
   for (const dx of [-0.7, 0.6]) k.slot('browser', nx + dx, yC, nz - 1.45, 0, { prio: 2, hours: ['06:00', '00:30'] });   // m09: reading the headlines (facing the stand, +z)
@@ -358,24 +358,24 @@ export function waterStreaks(k: Kit, wx: number, nx: number, a0: number, a1: num
 
 /** Invented 1974 newsstand titles (no real mastheads): "MASTHEAD|cover line|cover line". */
 const PENN_MAGS = ['MANHATTAN NOW|The Disco Boom|Where the Nights Go', 'PRIZE FIGHT|Ali vs. Foreman: Who Wins?', 'TELE-WEEK|Fall Premieres', 'THE PICTURE MONTHLY|Gas Lines: The Long Wait', 'GOTHAM NIGHTS|Twenty Bars That Never Close',
-  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'PLAIN DEALER\'S HOME|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
-  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'WORKBENCH WEEKLY|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'MONEYWISE|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'MECHANIX MONTHLY|Fix Your Own Brakes'];
-const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING BEACON|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'NEW YORK TOMES|FORD ON INFLATION', 'THE EVENING BEACON|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
+  'SPEED & SPARK|The 1975 Muscle Cars', 'CASEBOOK DETECTIVE|The Hell\'s Kitchen Torso', 'GOOD HEARTH|Thanksgiving for Twelve', 'SCREEN WHISPERS|Inside the New Hollywood', 'BALLPARK|Mets: Wait Till Next Year',
+  'STARGAZER|Your 1975 Horoscope', 'THE SATURDAY COURIER|Watergate: What Now?', 'SHOP & BENCH|Build a Quad Hi-Fi', 'ROD & CREEL|Blues off Montauk', 'TRUE CONFIDENCES|I Married a Stranger', 'NEST EGG|Beat Inflation at Home', 'GLOSS|Fall Faces, Fall Hair', 'MECHANIX MONTHLY|Fix Your Own Brakes'];
+const PENN_HEADS = ['DAILY TICKER|CITY BORROWS AGAIN', 'THE EVENING DISPATCH|TRANSIT STRIKE TALK', 'DAILY TICKER|KNICKS DROP 3RD', 'MANHATTAN TOMES|FORD ON INFLATION', 'THE EVENING DISPATCH|HEAT WAVE ENDS', 'DAILY TICKER|GARDEN FIGHT: K.O.'];
 /** Copy for the parody brands' posters and fascia signs: [display name, tag line, poster graphic]. Invented brands only. */
 const BRAND_COPY: Record<string, [string, string, string]> = {
-  cola_coma: ['COLA COMA', 'The pause that sedates', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Come to where the fight is', 'chevron'],
-  ghoul: ['GHOUL', 'Put a ghoul in your tank', 'chevron'], shafter: ['SHAFTER BEER', "For when you're having more than you should", 'bottle'], rhinegilt: ['RHINEGILT', 'Extra dry. Extra gilt.', 'bottle'],
+  cola_coma: ['COLA-COMA', 'The pause that sedates', 'bottle'], pep_up: ['PEP-UP', 'Get up and go-go', 'bottle'], marlbrawl: ['MARLBRAWL', 'Come to where the fight is', 'chevron'],
+  ghoul: ['GHOUL', 'Put a ghoul in your tank', 'chevron'], shafter: ['SHUFFLER BEER', "For when you're having more than you should", 'bottle'], rhinegilt: ['RHINEGILT', 'Extra dry. Extra gilt.', 'bottle'],
   nadines: ["NADINE'S", 'Infamous hot dogs · since 1931', 'frank'], hoarder_hart: ['HOARDER HART', 'Everything. Twice.', 'sun'], chock_nerves: ['CHOCK NERVES', 'Heavenly coffee for frayed nerves', 'cup'],
-  ny_tomes: ['THE NEW YORK TOMES', 'All the news that fits', 'chevron'], mercys: ["MERCY'S", "The world's largest store, give or take", 'sun'], gambles: ['GAMBLES', 'Nobody bets bigger', 'sun'],
+  ny_tomes: ['THE MANHATTAN TOMES', 'All the news that fits', 'chevron'], mercys: ["MERCY'S", "The world's largest store, give or take", 'sun'], gambles: ['GAMBLES', 'Nobody bets bigger', 'sun'],
   pan_amity: ['PAN AMITY', "The world's most experienced luggage", 'plane'], komodo_color: ['KOMODO COLOR', 'It bites the light', 'sun'],
   the_commuter_s_counter: ["THE COMMUTER'S COUNTER", 'Coffee · donuts · papers', 'cup'], mr_lucky_s_lunch: ["MR. LUCKY'S LUNCH", 'Hot lunch all day', 'frank'],
 };
 const PENN_SIGNS: Record<string, string> = {
-  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMTRAX · LI RAILWAY >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
-  'int.penn_amtrak_tickets': 'AMTRAX · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLE RAILWAY · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
+  'int.penn_station_sign': 'PENNSYLVANIA STATION · TRAINS · SUBWAY vv', 'int.penn_wayfinding': '<< 8 AV SUBWAY    AMBLETRAK · LI RAILWAY >>', 'int.penn_7th_ave_exit': '7 AV · 32 ST · STREET ^^',
+  'int.penn_amtrak_tickets': 'AMBLETRAK · TICKETS · RESERVATIONS', 'int.penn_lirr_tickets': 'LONG ISLE RAILWAY · TICKETS', 'int.penn_ind_tablet': '34 ST · PENN STATION',
   'int.penn_information': 'INFORMATION', 'int.penn_police_post': 'POLICE · TRANSIT AUTHORITY',
   'int.penn_track_0': 'TRACKS 13 · 14 vv', 'int.penn_track_1': 'TRACKS 15 · 16 vv', 'int.penn_track_2': 'TRACKS 17 · 18 vv',
-  'int.penn_departures_board': 'AMTRAX · LI RAILWAY   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LI RWY)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LI RWY)~17|11:22~RONKONKOMA (LI RWY)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT OWL)~12|12:30~BABYLON (LI RWY)~18',
+  'int.penn_departures_board': 'AMBLETRAK · LI RAILWAY   DEPARTURES|10:45~BOSTON · NEW HAVEN · PROVIDENCE~11|10:52~HUNTINGTON (LI RWY)~19|11:00~PHILADELPHIA · BALTIMORE · WASHINGTON~13|11:05~PORT WASHINGTON (LI RWY)~17|11:22~RONKONKOMA (LI RWY)~20|11:40~NORTH JERSEY COAST~5|12:05~WASHINGTON (NIGHT HERON)~12|12:30~BABYLON (LI RWY)~18',
 };
 /**
  * m09 (oversight 17 Dec: "blank black slabs", "posters on the columns"): the Penn art slots from index `from` get their copy.
@@ -394,5 +394,5 @@ export function pennCopy(k: Kit, from: number) {
 }
 
 const TIMETABLES = ['LI RAILWAY|PORT WASHINGTON|9:52  10:22|10:52  11:22|11:52  12:22A|2:10A',
-  'LI RAILWAY|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMTRAX|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT OWL|12:05A',
+  'LI RAILWAY|BABYLON|9:41  10:14|10:44  11:14|11:44  12:30A|1:40A', 'AMBLETRAK|SOUTHBOUND|8:00  9:00|10:00  11:00|NIGHT HERON|12:05A',
   'LI RAILWAY|HUNTINGTON|10:52  11:49|12:49A|WEEKENDS|SEE FOLDER'];
