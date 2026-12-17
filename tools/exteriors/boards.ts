@@ -109,7 +109,7 @@ export const BOARDS: Record<string, Board> = {
   subway_up: {
     title: 'Board 6c: 23rd St BMT stair from the landing, eye 1.6 m, looking up to the street: risers, rails, tags, daylight. LOW | HIGH | ULTRA',
     building: 'flatiron', from: [42.2, -1.06, -43.6], to: [38.1, 0.6, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
-    extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+    extra: { camrel: '1', seed: '1974', sim: '0', camfree: '1' }, alsoInstall: ['wu186', 'f200'],
     ref: 'references/img/documerica_548271.jpg', refCaption: 'PD reference: DOCUMERICA 548271, 116th St station walls, May 1973 (NARA). Not this stair: period tile, tag density, grime',
   },
   subway_treads: {
