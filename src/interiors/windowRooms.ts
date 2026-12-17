@@ -305,7 +305,11 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const skyC = (o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy))).mul(1.05);
     const streetC = mix(vec3(0.06, 0.06, 0.06), vec3(0.14, 0.13, 0.12), smoothstep(0.2, 2.2, fy));   // kerb, cars, shadowed pavement
     const roof = mix(5, 12, h1(floor(fx.div(14)).add(seed.mul(3.1))));   // the far side of the avenue (~30 m): sky in the upper glass
-    const refl = select(fy.lessThan(2.2), streetC, select(fy.lessThan(roof), facadeC, skyC)).mul(mix(0.08, 1.0, daylight));
+    // soft band edges (exteriors: a sparkling dotted row at the roofline): blend widths follow the screen-space rate of fy,
+    // and the window grid fades out before it aliases
+    const fw = fwidth(fy).mul(1.5).add(0.15), aaWin = float(1).sub(smoothstep(0.4, 1.2, fwidth(fy)));
+    const facadeCa = mix(facadeBase, facadeC, aaWin);
+    const refl = mix(mix(streetC, facadeCa, smoothstep(float(2.2).sub(fw), float(2.2).add(fw), fy)), skyC, smoothstep(roof.sub(fw), roof.add(fw), fy)).mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
     // reflection adds light; the room is dimmed only a little, so dark reflections let it through
     return room.mul(float(1).sub(fres.mul(0.45))).add(refl.mul(fres));
