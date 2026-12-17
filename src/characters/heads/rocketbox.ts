@@ -39,7 +39,41 @@ export interface HeadAsset {
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const toLin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
 
+/* ---- head lifetimes (perf soak, 30 min: 70 MB of head arrays, and evicted heads' maps were never disposed) ----
+ * Characters hold the library heads they draw (acquireHead/releaseHead). A head the LRU evicts is retired: its maps are
+ * disposed once no character holds it, after a grace period (a near-ped build in flight may still be on its way to the
+ * scene with it). A disposed head must not be drawn again: headLive() says whether it still can be. */
+const owned = new WeakSet<HeadAsset>(), dead = new WeakSet<HeadAsset>(), retired = new WeakSet<HeadAsset>();
+const headRefs = new Map<HeadAsset, number>(), retireTimers = new Map<HeadAsset, ReturnType<typeof setTimeout>>();
+export const headStats = { retired: 0, disposed: 0, held: () => headRefs.size };
+const RETIRE_GRACE_MS = 15000;
+export const headLive = (a: HeadAsset) => !dead.has(a);
+export function acquireHead(a: HeadAsset) {
+  if (!owned.has(a)) return; // (warm-up placeholders and other copies)
+  const t = retireTimers.get(a); if (t !== undefined) { clearTimeout(t); retireTimers.delete(a); }
+  headRefs.set(a, (headRefs.get(a) ?? 0) + 1);
+}
+export function releaseHead(a: HeadAsset) {
+  if (!owned.has(a) || !headRefs.has(a)) return;
+  const n = headRefs.get(a)! - 1;
+  if (n > 0) { headRefs.set(a, n); return; }
+  headRefs.delete(a);
+  if (retired.has(a)) scheduleDispose(a);
+}
+function retireHead(a: HeadAsset) { if (retired.has(a)) return; retired.add(a); headStats.retired++; if (!headRefs.has(a)) scheduleDispose(a); }
+function scheduleDispose(a: HeadAsset) {
+  if (retireTimers.has(a) || dead.has(a)) return;
+  retireTimers.set(a, setTimeout(() => {
+    retireTimers.delete(a);
+    if (headRefs.has(a) || dead.has(a)) return;
+    dead.add(a); headStats.disposed++;
+    a.color.dispose(); a.normal.dispose(); a.opacity?.dispose();
+  }, RETIRE_GRACE_MS));
+}
+
 export class HeadLibrary {
+  /** called with each head the LRU evicts (the factory drops its own references to it) */
+  onEvict: ((a: HeadAsset) => void) | null = null;
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
   /** tiered: loads a KTX2 tier set by quality (src/render/Textures.ts loadTexture); maps without tiers keep the old path */
@@ -62,10 +96,17 @@ export class HeadLibrary {
     this.cache.set(id, p);
     p.catch(() => { if (this.cache.get(id) === p) this.cache.delete(id); }); // a failed load is retried, not cached
     let n = 0; for (const k of this.cache.keys()) if (!this.isLead(k)) n++;
-    for (const k of this.cache.keys()) { if (n <= HeadLibrary.CAP) break; if (k !== id && !this.isLead(k)) { this.cache.delete(k); n--; } }
+    for (const k of this.cache.keys()) {
+      if (n <= HeadLibrary.CAP) break;
+      if (k !== id && !this.isLead(k)) { const ev = this.cache.get(k)!; this.cache.delete(k); n--; ev.then((a) => { this.onEvict?.(a); retireHead(a); }, () => undefined); }
+    }
     return p;
   }
-  private isLead(id: string) { return !!this.index.find((h) => h.id === id)?.lead; }
+  /** drops every cached head (leads too): each one's maps go once no character holds it (the Low cine library, releaseCine) */
+  releaseAll() { const ps = [...this.cache.values()]; this.cache.clear(); for (const p of ps) p.then((a) => { this.onEvict?.(a); retireHead(a); }, () => undefined); }
+  /** pinned: the three playable leads' heads. Not the cast's baked identities (lead_cast_*): pinned too, all ~34 of them
+   *  (~1.35 MB of arrays each, plus their maps) stayed loaded for the session once met (perf soak: 70 MB at 30 min) */
+  private isLead(id: string) { const l = this.index.find((h) => h.id === id)?.lead; return !!l && !l.startsWith('lead_cast_'); }
   /**
    * Best pool head for a generated appearance: same sex; age band; ancestry close (the pool is
    * thin for darker skin, so a poor match returns null and the person keeps our head rather than
@@ -188,7 +229,9 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   meta.face = faceOf(pos, kind, meta.landmarks);
   if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, B('idx'), meta.skinIdx);
-  return { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
+  const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
+  owned.add(asset);
+  return asset;
 }
 
 const RING = 16;
