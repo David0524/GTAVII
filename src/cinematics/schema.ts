@@ -90,6 +90,8 @@ export interface Cutscene {
    *  round the anchor on a street. Seated, lying, booth and queue occupants stay unless they're in the lens's corridor or
    *  on a mark. The camera-to-subject corridor is cleared either way. */
   setRadius?: number;
+  /** Story-state decor flags raised while it plays (from the layout), beside its own cine.<scene>. */
+  flags?: string[];
   /** Narrative's pre-broken subtitles per dialogue ref: lines of ≤42 chars broken at natural phrase boundaries; up to 2 lines
    *  is one card, 3-4 lines (a line over 84 chars) two cards, timed by character share. */
   subtitles?: Record<string, string[]>;
@@ -203,6 +205,8 @@ export interface ShotLayout {
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
   anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[]; setRadius?: number;
+  /** story-state decor flags raised while the scene plays, beyond its own cine.<scene> (m22: cine.m22_lobby) */
+  flags?: string[];
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -215,6 +219,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   if (layout.anchor) scene.anchor = layout.anchor;
   if (layout.interior) scene.interior = layout.interior;
   if (layout.setRadius !== undefined) scene.setRadius = layout.setRadius;
+  if (layout.flags) scene.flags = [...layout.flags];
   if (layout.props) (scene as Cutscene & { props?: CutsceneProp[] }).props = layout.props;
   if (layout.film) (scene as Cutscene & { film?: ShotFilm }).film = layout.film;
   if (layout.cast) scene.cast = layout.cast;

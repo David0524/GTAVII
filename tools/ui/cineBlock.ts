@@ -340,7 +340,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const seated = (id: string, m: Mark, extra: Record<string, unknown> = {}) => ({ keys: [{ t: 0, x: m.at[0], y: Y, z: m.at[1], heading: face(m) }], clips: [{ t: 0, clip: 'Sitting_Idle_Loop', loop: true }], look: [{ t: 0, at: radio, blend: 0 }], lips: 'auto', ...extra, _id: id });
     const strip = (o: Record<string, unknown>) => { const { _id, ...r } = o; void _id; return r; };
     return {
-      film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 },
+      film: { grade: 'tungsten', exposureEV: -0.5, vignette: 1.3 }, interior: 'interior.corwin_lobby', anchor: { x: -282, z: -679.5 }, flags: ['cine.m22_lobby'], // interiors' cine_m22_broadcast: the residents in rows, the radio on the counter
       props: [{ kind: 'prop:hollis_radio', at: { x: radio[0], y: r2(radio[1] - 0.1), z: radio[2] }, heading: r2(Math.PI / 2) }, // the dial faces the lobby
         ...[-679.9, -681.0, -682.1].flatMap((z) => [-280.7, -279.8, -278.9].map((x) => ({ kind: 'furniture:folding_chair', at: { x, y: Y, z }, heading: r2(-Math.PI / 2) })))], // seats face the desk (west)
       cast: { odessa: { cast: 'char.odessa_pruitt', height: 1.75 }, bernard: { cast: 'char.bernard_ostrow', height: 1.72 }, manny: { cast: 'char.manny_soto', height: 1.74 }, teddy: { cast: 'char.teddy_arce', height: 1.78 } },
@@ -526,9 +526,10 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // Prentiss turns to her with a card; she doesn't take it. Teddy soft behind the glass (handheld)
         s6: { camera: { handheld: 0.25, keys: shot('medium', { at: midPO, y: Y }, odessa, S, 35, 4.2, { cover: 2.1, height: 1.4 }) },
           actors: { teddy: T(), odessa: O(), prentiss: { ...actor(prentiss, odessa, 'Idle_Talking_Loop', 'odessa'), ik: [{ t: 0.6, chain: 'hand_r', at: [r2(midPO[0] + 0.5), r2(Y + 1.15), r2(midPO[1])], blend: 0.4 }] } } },
-        // the choice hold on the one choosing: Teddy frame-right behind the glass, the room for the list on the left (the
-        // script's ledge insert framed an empty ledge: no card or bakery box is built there yet)
-        s7: { durationSec: 2.4, camera: { keys: fixCam([-282.41, 2.02, -677.37], [-284.39, 1.86, -678.14], 65, 2.4, [0.01, 0, 0.01]) }, actors: { teddy: T({ look: [{ t: 0, at: ledge, blend: 0 }, { t: 1.2, at: { actor: 'prentiss' }, blend: 0.6 }] }), odessa: O(), prentiss: P() } },
+        // the choice hold: the card on the ledge beside the untouched crullers (interiors 0c27b020's cine_m02_crullers box,
+        // lid up against the grille), from the lobby side, the box frame-right and the room for the list on the left; Teddy
+        // soft through the grille behind
+        s7: { durationSec: 2.4, camera: { keys: fixCam([r2(ledge[0] + 0.65), r2(ledge[1] + 0.36), r2(ledge[2] + 0.22)], [ledge[0], ledge[1], r2(ledge[2] + 0.12)], 85, 2.4, [0, 0, 0.01]) }, actors: { teddy: T({ look: [{ t: 0, at: ledge, blend: 0 }] }), odessa: O(), prentiss: P() } },
         s8a: { camera: { keys: shot('close', teddy, prentiss, S, 85, 3.6, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 1.6, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
@@ -543,7 +544,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const Y = 46.2;
     const door: Mark = { at: [-272.52, -680.6], y: Y, second: true }, hollis: Mark = { at: [-271.7, -677.4], y: Y }, windowM: Mark = { at: [-272.7, -676.05], y: Y, second: true }; // half a metre in from the window wall (at -675.5 he stood in it)
     const teddy: Mark = { at: [-272.5, -679.4], y: Y, second: true };
-    const radio: V3 = [-273.36, r2(Y + 1), -675.92]; // the postcards' spot for s4, once the mirror is in: [-273.5, Y + 1.55, -676.1]
+    const radio: V3 = [-273.36, r2(Y + 1), -675.92], cards: V3 = [-273.5, r2(Y + 1.45), -676.1];
     // Room 1112 is 3 m wide (x -274..-271) and 6 m deep (door z -681, window -675): the solver's side angles put the lens
     // through the walls, so the coverage is hand-placed down the long axis (RDR2 shoots its boarding-house rooms the same way)
     const fix = (pos: V3, look: V3, lens: number, dur: number, drift: V3 = [0, 0, 0]) => [
@@ -568,10 +569,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { hollis: H({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }), teddy: Tm(windowM, { at: [-272.7, -674] }, { ik: [{ t: 0.5, chain: 'hand_l', at: [-272.9, r2(Y + 1.25), -675.1], blend: 0.3 }, { t: 0.5, chain: 'hand_r', at: [-272.4, r2(Y + 1.25), -675.1], blend: 0.3 },
             // IK lanes run across the scene: let go of the sash before the cut, or the hands stay reaching for it
             { t: 5.4, chain: 'hand_l', at: null, blend: 0.5 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
-        // insert: the script's postcards round the mirror (ports, years) aren't in the room yet (interiors' tenant room has no
-        // mirror: the lens looked at bare wallpaper), so for now the insert is Hollis's radio, the one he turns up in s8;
-        // back to the postcards' spot (noted at radio) when the mirror lands
-        s4: { camera: { keys: [{ t: 0, pos: [r2(radio[0] + 0.62), r2(radio[1] + 0.28), r2(radio[2] - 0.58)], look: [radio[0], r2(radio[1] + 0.08), radio[2]], lensMm: 85, focusM: 0.9, fStop: 2.8 }, { t: 2.5, pos: [r2(radio[0] + 0.58), r2(radio[1] + 0.27), r2(radio[2] - 0.54)], look: [radio[0], r2(radio[1] + 0.08), radio[2]], lensMm: 85, focusM: 0.85, fStop: 2.8 }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
+        // insert: the postcards round the mirror over his dresser (interiors 0c27b020: centre ~1.45 m, eight ports tucked in
+        // the frame, one fallen on the dresser by the radio)
+        s4: { camera: { keys: [{ t: 0, pos: [r2(cards[0] + 0.7), r2(cards[1] + 0.02), r2(cards[2] - 0.55)], look: cards, lensMm: 100, focusM: 0.9, fStop: 2.8 }, { t: 2.5, pos: [r2(cards[0] + 0.66), r2(cards[1] + 0.02), r2(cards[2] - 0.5)], look: cards, lensMm: 100, focusM: 0.85, fStop: 2.8 }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
         s5: { camera: { keys: fix([-272.75, r2(Y + 1.12), -678.55], hHead, 75, 3, [0.04, 0, 0.08]) }, actors: { hollis: H({ look: [{ t: 0, at: [-272.8, r2(Y + 1.25), -679.4], blend: 0.3 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
         s6: { camera: { keys: fix([-272.3, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: H(), teddy: Tm(windowM, hollis, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
         s7: { camera: { keys: fix([-272.95, r2(Y + 1.14), -679.0], hHead, 50, 4.9) }, actors: { hollis: H({ look: [{ t: 0, at: [-272.9, r2(Y + 1.25), -679.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, hollis) } },

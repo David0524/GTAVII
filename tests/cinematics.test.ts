@@ -186,3 +186,9 @@ test('a layout setRadius reaches the scene (a busy interior clears less round th
   const street = JSON.parse(fs.readFileSync('content/cutscenes/layout/m10_five_am.layout.json', 'utf8')) as CutsceneLayout;
   assert.equal(applyLayout(JSON.parse(fs.readFileSync('content/cutscenes/m10_five_am.json', 'utf8')) as Cutscene, street).scene.setRadius, undefined);
 });
+
+test('a layout decor flag reaches the scene (m22 raises cine.m22_lobby for interiors\' broadcast variant)', () => {
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m22_the_address.layout.json', 'utf8')) as CutsceneLayout;
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m22_the_address.json', 'utf8')) as Cutscene;
+  assert.deepEqual(applyLayout(script, lay).scene.flags, ['cine.m22_lobby']);
+});

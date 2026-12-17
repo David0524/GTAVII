@@ -88,6 +88,8 @@ export class CinematicPlayer {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
+    // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
+    this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
@@ -434,6 +436,7 @@ export class CinematicPlayer {
     this.house = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
+    this.host.cutsceneFlags?.(null);
     this.host.post?.reset?.();
     this.host.clearCutsceneProps?.();
     if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';

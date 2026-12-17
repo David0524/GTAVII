@@ -13,6 +13,9 @@
   "x": -282,
   "z": -679.5
  },
+ "flags": [
+  "cine.m22_lobby"
+ ],
  "props": [
   {
    "kind": "prop:hollis_radio",
