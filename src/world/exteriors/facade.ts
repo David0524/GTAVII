@@ -317,6 +317,10 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 /** One shop bay as interiors' slice.ts sees it: a unit behind (clear glass) and/or a door (s = door centre from the face's a end). */
 export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number }
 
+/** lettering atlas rows (tools/exteriors/signs.py: LUNCHEONETTE, SHOE REPAIR · HATS CLEANED, CUT RATE DRUGS,
+ *  TAILOR · ALTERATIONS) by interiors' SHOP_KIND_ID: coffee shop and diner, shoe repair, drugstore, tailor; other kinds
+ *  get no trade lettering (a cloth awning still) */
+const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
@@ -427,9 +431,10 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall('neon', n0, n0 + nw, ny0, ny0 + nh, glassD + 0.012); k.rgb = null; k.uvMap = null;
     } else if (i % 3 !== 2 && LOD === 0) {
       // hand-painted gold-leaf lettering on the plate glass (atlas row by bay), just proud of the glass
-      const row = i % 4, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
-      k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
-      k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null;
+      // only the trade the bay really is (interiors' kind): the live-unit boards showed SHOE REPAIR on a beauty parlor
+      const row = LETTER_ROW[E?.kindId ?? 0] ?? -1, lw = Math.min(b - a - 0.3, 2.6), l0 = mid - lw / 2, ly0 = 1.55, lh = lw / 8;
+      if (row >= 0) { k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l0) / lw, 1 - (row + 1) / 4 + ((y - ly0) / lh) / 4];
+      k.wall('lettering', l0, l0 + lw, ly0, ly0 + lh, glassD + 0.004); k.rgb = null; k.uvMap = null; }
       // canvas awning on iron arms, rolled out (striped canvas: rgb = stripe colour)
       const ya = h - 1.05, out = 1.25, drop = 0.55;
       const pal: [number, number, number][] = [[0.32, 0.07, 0.05], [0.08, 0.2, 0.12], [0.09, 0.1, 0.2], [0.35, 0.22, 0.05]];
@@ -439,7 +444,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall('awning', a, b, ya - drop - 0.25, ya - drop, out);
       k.rgb = null; k.uvMap = null;
       // the shop's trade lettered on the valance
-      { const row2 = (i + 1) % 4, lw2 = Math.min(b - a - 0.2, 2.0), l2 = (a + b) / 2 - lw2 / 2, lh2 = 0.2, ly2 = ya - drop - 0.225;
+      if (row >= 0) { const row2 = row, lw2 = Math.min(b - a - 0.2, 2.0), l2 = (a + b) / 2 - lw2 / 2, lh2 = 0.2, ly2 = ya - drop - 0.225;
         k.rgb = [1, 1, 1]; k.uvMap = (s2, y) => [(s2 - l2) / lw2, 1 - (row2 + 1) / 4 + ((y - ly2) / lh2) / 4];
         k.wall('lettering', l2, l2 + lw2, ly2, ly2 + lh2, out + 0.004); k.rgb = null; k.uvMap = null; }
       k.grime = 0.7; k.bar('iron', [a + 0.05, ya - 0.6, 0.05], [a + 0.05, ya - drop, out - 0.05], 0.025); k.bar('iron', [b - 0.05, ya - 0.6, 0.05], [b - 0.05, ya - drop, out - 0.05], 0.025);

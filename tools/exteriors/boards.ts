@@ -81,38 +81,38 @@ export const BOARDS: Record<string, Board> = {
    *  blade signs, gold-leaf glass lettering, loft lettering above. */
   /** interiors' live unit b4914s5 (beauty) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
   live_s5_2m: {
-    title: 'Live unit b4914s5 (beauty), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
-    building: 'f200', from: [-100.5, 1.6, -44.3], to: [-100.5, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    title: 'Live unit b4914s5 (beauty), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on at its window bay (not the pier between its bays), through the shop glass',
+    building: 'f200', from: [-98.63, 1.6, -44.3], to: [-98.63, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
   live_s5_8m: {
     title: 'Live unit b4914s5 (beauty), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
-    building: 'f200', from: [-95.0, 1.65, -40.5], to: [-100.5, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    building: 'f200', from: [-93.13, 1.65, -40.5], to: [-98.63, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** interiors' live unit b4914s6 (pawn) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
   live_s6_2m: {
-    title: 'Live unit b4914s6 (pawn), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
-    building: 'f200', from: [-93.0, 1.6, -44.3], to: [-93.0, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    title: 'Live unit b4914s6 (pawn), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on at its window bay (not the pier between its bays), through the shop glass',
+    building: 'f200', from: [-94.9, 1.6, -44.3], to: [-94.9, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
   live_s6_8m: {
     title: 'Live unit b4914s6 (pawn), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
-    building: 'f200', from: [-87.5, 1.65, -40.5], to: [-93.0, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    building: 'f200', from: [-89.4, 1.65, -40.5], to: [-94.9, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** interiors' live unit b4914s8 (bodega) through exteriors' clear glass (CLEAR_HOLDS_ROOM=false render), 2 m out on the sidewalk, head-on */
   live_s8_2m: {
-    title: 'Live unit b4914s8 (bodega), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on, through the shop glass',
-    building: 'f200', from: [-78.1, 1.6, -44.3], to: [-78.1, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    title: 'Live unit b4914s8 (bodega), 200 Fifth 23rd St, from the sidewalk 2 m out, head-on at its window bay (not the pier between its bays), through the shop glass',
+    building: 'f200', from: [-79.98, 1.6, -44.3], to: [-79.98, 1.15, -46.4], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   /** the same unit ~8 m off: from the kerb edge (the sidewalk is ~5.8 m wide here), 5.5 m along the street */
   live_s8_8m: {
     title: 'Live unit b4914s8 (bodega), 200 Fifth 23rd St, ~8 m off from the kerb edge, oblique, through the shop glass',
-    building: 'f200', from: [-72.6, 1.65, -40.5], to: [-78.1, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
+    building: 'f200', from: [-74.48, 1.65, -40.5], to: [-79.98, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
   storefronts_close: {
