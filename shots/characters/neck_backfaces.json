@@ -1,69 +1,42 @@
 {
  "w": 900,
  "h": 1200,
- "extra": "",
+ "extra": "&edgedissolve",
  "view": "p50 q=1",
  "heads": {
-  "carl_mayhew": 9,
-  "howard_lisle": 16,
-  "ruth_calloway": 4,
-  "augie_lomax": 5,
-  "eleni_varelas": 0,
-  "jung_ho_baek": 0,
-  "walter_hollis": 2,
-  "bernard_ostrow": 9,
-  "gus_wilkie": 15,
-  "pat_kearney": 3,
-  "jimmy_brannock": 20,
   "sam_feld": 30,
-  "lonnie_gage": 2,
-  "rita_haines": 3,
-  "claudette_bijou": 38,
-  "nora_finch": 7,
   "ricky_vail": 34,
-  "gordon_whitlock": 12,
-  "harold_cho": 0,
-  "pier17_detective": 0,
-  "lou_ferraro": 3,
-  "myrna_pelletier": 0,
-  "marty_fence": 3,
-  "janos_tibor": 35,
-  "augustus_kitt": 4,
-  "ezekiel_barber": 0,
   "otto_krause": 25,
-  "ignatz_hallisey": 2,
-  "walter_feeney": 0
+  "augie_lomax": 5
  },
  "inFrame": {
-  "carl_mayhew": 399,
-  "howard_lisle": 20,
-  "ruth_calloway": 4,
-  "augie_lomax": 348,
-  "eleni_varelas": 0,
-  "jung_ho_baek": 0,
-  "walter_hollis": 133,
-  "bernard_ostrow": 432,
-  "gus_wilkie": 16,
-  "pat_kearney": 3,
-  "jimmy_brannock": 355,
   "sam_feld": 43,
-  "lonnie_gage": 2,
-  "rita_haines": 3,
-  "claudette_bijou": 64,
-  "nora_finch": 7,
   "ricky_vail": 39,
-  "gordon_whitlock": 51,
-  "harold_cho": 0,
-  "pier17_detective": 0,
-  "lou_ferraro": 5,
-  "myrna_pelletier": 0,
-  "marty_fence": 3,
-  "janos_tibor": 499,
-  "augustus_kitt": 4,
-  "ezekiel_barber": 0,
   "otto_krause": 49,
-  "ignatz_hallisey": 33,
-  "walter_feeney": 0
+  "augie_lomax": 348
  },
- "fails": 22
+ "fails": 4,
+ "tone": {
+  "sam_feld": {
+   "dE": 4.02,
+   "dL": -3.1,
+   "cols": 126
+  },
+  "ricky_vail": {
+   "dE": 2.58,
+   "dL": -2.14,
+   "cols": 162
+  },
+  "otto_krause": {
+   "dE": 2.04,
+   "dL": -1.45,
+   "cols": 143
+  },
+  "augie_lomax": {
+   "dE": 2.26,
+   "dL": -0.87,
+   "cols": 145
+  }
+ },
+ "toneFails": 1
 }
