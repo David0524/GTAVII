@@ -32,10 +32,10 @@ export function genArden(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
-  k.fillOf(lobby, 0.12); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
-  coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
+  k.fillOf(lobby, 0.16); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
+  coreFacade(c, lobby, { ...L, fh: H }, WALLPAPER, tint(M.chrome, '#7a6a42'), M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5244', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
-  k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
+  k.wall(L.x0, zl, x0, zl, 0, H, WALLPAPER, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
   // ------------------------------------------------ Rita's lobby bar along the x0 wall
   const bz0 = WALL_T + 1.2, bz1 = Math.min(zl - 1.6, bz0 + 5.0), barX = x0 + 1.6;
   k.at(0, () => {
@@ -46,7 +46,7 @@ export function genArden(c: GenCtx) {
     P.cigaretteMachine(k, { x: barX + 0.6, z: bz1 + 0.5, yaw: 0 }); // face to the door
     D.phoneBooth(k, { x: x0 + 0.55, z: bz1 + 1.1, yaw: -Math.PI / 2 }, 'Arden phone booth');
   });
-  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95);
+  P.mirror(k, { x: x0 + 0.02, z: (bz0 + bz1) / 2, yaw: -Math.PI / 2 }, bz1 - bz0 - 0.8, 0.7, 1.95, tint(M.mirror, '#7a6a58'));   // v4: smoked, dirty silvering
   k.at(2.0, () => P.consoleTV(k, { x: x0 + 0.3, z: bz1 - 0.3, yaw: -Math.PI / 2 }, true));
   P.register(k, { x: barX - 0.35, z: bz1 - 0.6, yaw: -Math.PI / 2 }, 1.05);
   k.slot('bartender_rita', x0 + 0.9, 0, (bz0 + bz1) / 2, Math.PI / 2);
@@ -125,17 +125,15 @@ export function genArden(c: GenCtx) {
       else { k.cyl(dx - 0.04, cy + 0.12, cz2 + 0.12, 0.006, 0.08, BRZ, 4); k.box(dx - 0.045, cy + 0.05, cz2 + 0.08, dx - 0.035, cy + 0.12, cz2 + 0.16, tint(M.paper, '#b03020'), { occlude: false }); }   // a key on its fob
     }
   }
-  { // v3 stools (oversight: "real round tufted vinyl seats with a rolled edge, on chrome pedestals"): a domed oxblood cushion
-    // over the kit seat (it hides the kit's tape), a rolled piped edge, six buttons, a chrome skirt band; the kit's chrome post
-    // and foot stay. Seat top 0.775 (the bar slots' hips land on 0.76, within the cushion)
-    const CH = M.chrome, VIN = tint(M.vinylRed, '#7a1a16'), PIPE = tint(M.vinylRed, '#5a1210'), BTN = tint(M.black, '#2a0806');
+  { // v4 stools (oversight v3: "ladybugs"): a flat 7 cm cushion (top 0.775, over the kit seat and its tape) in cracked oxblood vinyl (the leather_worn scan on Ultra) with
+    // a rolled welt, a sat-in dip in the middle, no buttons, over a chrome skirt band, on the kit's chrome pedestal
+    const CH = M.chrome, VIN = tint(M.vinylBrown, '#5a1814'), WELT = tint(M.vinylBrown, '#3e100c'), DIP = tint(M.vinylBrown, '#4a1410');
     for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) {
       const x = barX + 0.55;
-      k.cyl(x, 0.665, z, 0.198, 0.03, CH, 20);                                 // chrome skirt band
-      k.cyl(x, 0.695, z, 0.205, 0.05, PIPE, 20, { r1: 0.2 });                 // the rolled, piped edge
-      k.cyl(x, 0.745, z, 0.2, 0.03, VIN, 20, { r1: 0.15 });                   // the domed cushion
-      for (let q = 0; q < 6; q++) { const a2 = q * 1.047; k.cyl(x + Math.cos(a2) * 0.09, 0.772, z + Math.sin(a2) * 0.09, 0.012, 0.005, BTN, 6); }
-      k.cyl(x, 0.773, z, 0.014, 0.005, BTN, 6);
+      k.cyl(x, 0.672, z, 0.198, 0.028, CH, 20);
+      k.cyl(x, 0.705, z, 0.2, 0.07, VIN, 22);
+      k.cyl(x, 0.752, z, 0.205, 0.024, WELT, 22, { r1: 0.198 });               // the rolled welt at the rim
+      k.cyl(x + 0.01, 0.7755, z, 0.12, 0.001, DIP, 16);                         // the sat-in dip, darker and duller
     }
   }
   { // step 3: the residents' wall over the sofa (ref LoC Margolies 1972's notice board): a tack board crowded with notices,
@@ -163,14 +161,33 @@ export function genArden(c: GenCtx) {
   }
   // v3 maroon cast (refs 547376/547794): low, dim warm-red fills where the oxblood walls and floor would bounce the lamps,
   // and a fill on the desk front so its silhouette reads outside the lamp pool (stable: no shared-stream rolls)
-  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, [1.0, 0.42, 0.3], 0.45, 'bulb', undefined, undefined, true);
+  for (const [lx, lz] of [[(x0 + u.w) / 2, WALL_T + 3.0], [(x0 + u.w) / 2, zl - 3.0], [barX + 1.2, (bz0 + bz1) / 2]] as [number, number][]) k.light(lx, 0.6, lz, [1.0, 0.34, 0.24], 0.75, 'bulb', undefined, undefined, true);
   k.light(dx - 2.3, 1.2, dz0 + 1.2, [1.0, 0.56, 0.38], 0.7, 'bulb', undefined, undefined, true);
+  { // v4 (oversight: "things in front"): on the bartender's side of the bar top, a pyramid of glasses upside down on a mat,
+    // a jar of pickled eggs, a cigar box; a snack clip strip hung at the bar end
+    const bx = barX - 0.18, GL = tint(M.glass, '#c8d0c8');
+    k.box(bx - 0.14, 1.05, bz0 + 2.2, bx + 0.14, 1.056, bz0 + 2.75, tint(M.black, '#1a1a16'), { occlude: false });
+    for (let row = 0; row < 3; row++) for (let q = 0; q < 3 - row; q++) k.cyl(bx, 1.056 + row * 0.095, bz0 + 2.31 + q * 0.085 + row * 0.042, 0.036, 0.095, GL, 10, { r1: 0.03 });
+    k.cyl(bx, 1.05, bz0 + 0.55, 0.09, 0.26, tint(M.glass, '#c8c4a0'), 14); k.cyl(bx, 1.31, bz0 + 0.55, 0.095, 0.03, tint(M.chrome, '#b8b098'), 14);
+    for (let q = 0; q < 6; q++) k.cyl(bx + Math.cos(q * 1.1) * 0.045, 1.07 + (q % 3) * 0.06, bz0 + 0.55 + Math.sin(q * 1.1) * 0.045, 0.026, 0.05, tint(M.enamelWhite, '#e8e0c8'), 8);   // the eggs in their brine
+    G.bb(k, { x: bx, z: bz0 + 1.25, yaw: 0.2 }, -0.11, 1.05, -0.08, 0.11, 1.11, 0.08, tint(M.wood, '#8a5a2a'), 0.006);
+    k.box(bx - 0.105, 1.111, bz0 + 1.18, bx + 0.105, 1.112, bz0 + 1.32, tint(M.paper, '#c83a20'), { occlude: false });   // its paper label
+    const sz = bz1 + 0.05;
+    k.box(x0 + 0.04, 1.15, sz - 0.03, x0 + 0.05, 1.95, sz + 0.03, tint(M.chrome, '#9a9a90'), { occlude: false });
+    for (let q = 0; q < 5; q++) k.box(x0 + 0.05, 1.2 + q * 0.15, sz - 0.07, x0 + 0.08, 1.33 + q * 0.15, sz + 0.07, tint(M.paper, ['#d8a020', '#c83020', '#2a6a3a', '#d8a020', '#3a4a8a'][q]), { occlude: false });
+  }
+  { // v4 (oversight: "no bare planes"): the back wall gets the same dark wainscot as a hotel lobby would carry, chair rail and skirting
+    const W2 = tint(M.woodDark, '#3a2014'), R2 = tint(M.woodDark, '#2a170e');
+    for (const [xa, xb] of [[x0 + 2.0, L.x0 - 0.05]] as [number, number][]) if (xb - xa > 0.4) {
+      k.box(xa, 0.14, zl - 0.02, xb, 1.0, zl, W2, { occlude: false }); k.box(xa, 0, zl - 0.03, xb, 0.15, zl, R2, { occlude: false }); k.box(xa, 1.0, zl - 0.045, xb, 1.06, zl, R2, { occlude: false });
+    }
+  }
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
-  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.72, 0.44], 2.2, 'shade'); }
+  for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.56, 0.34], 2.4, 'shade'); }
   k.light(x0 + 0.5, 1.5, (bz0 + bz1) / 2, [1.0, 0.62, 0.32], 1.5, 'neon');   // the bar back's warm spill (bottles, the mirror)
-  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.74, 0.46], 2.8, 'shade'); }
+  for (const z of [bz0 + 1.0, bz1 - 1.0]) { P.pendant(k, barX + 0.2, z, H, 1.2, 0.6, tint(M.enamelGreen, '#3a5a3a')); k.light(barX + 0.2, H - 1.4, z, [1.0, 0.6, 0.36], 2.9, 'shade'); }
   // photoreal pass (ref NARA 547376): two bare fluorescent tubes on the ceiling over the back bar, greenish, the bottles and
   // the bartender's side lit flat and hard; stable lights (no shared-stream rolls, so the M6/M8 dressing stays put)
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {
@@ -196,7 +213,7 @@ export function genArden(c: GenCtx) {
     k.at(0, () => { DM.floorLamp(k, u.w - PARTY - 0.4, Math.min(zl - 2.6, dz0 + 4.4) - 1.25, 0, undefined, 1.5); CV.chesterfield(k, { x: u.w - PARTY - 0.48, z: Math.min(zl - 2.6, dz0 + 4.4), yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#5a3a2a')); CV.pottedPalm(k, u.w - PARTY - 0.45, Math.min(zl - 1.3, dz0 + 5.8), tint(M.enamelWhite, '#a89878'), 1.2); });
   }
   // ------------------------------------------------ hotel stair (upper floors locked)
-  stairTower(c, L, lobby, []);
+  stairTower(c, L, lobby, [], WALLPAPER);   // v4: the lobby face in the same oxblood paper, not the kit's marble
   // ------------------------------------------------ service corridor -> back stairs down -> boiler room
   const sx0 = x0 + 0.3, sx1 = x0 + 2.6, sz0 = zl, sz1 = Math.min(L.ze, zl + 4.2);
   const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0);

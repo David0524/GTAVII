@@ -337,9 +337,19 @@ export function neonSign(k: Kit, x: number, y: number, z: number, w: number, mat
 }
 
 // ---------------------------------------------------------------- appliances & fixtures
-export function radiator(k: Kit, f: Frame, len = 0.9) {
-  for (let x = 0; x < len; x += k.low ? 0.14 : 0.07) pbox(k, f, x, 0.08, 0, x + (k.low ? 0.1 : 0.05), 0.7, 0.18, M.enamelCream, { occlude: false });   // Low: half the fins, twice as wide
-  pbox(k, f, 0, 0, 0.02, len, 0.08, 0.16, M.enamelCream, { occlude: false });
+export function radiator(k: Kit, f: Frame, len = 0.9, paint: Mat = tint(M.enamelCream, '#a8a08c', { wear: 1 })) {
+  // cast-iron column radiator (oversight Arden v3: "a flat white block"): rounded columns in relief between top and bottom
+  // hubs, painted and chipped, on two feet, a dark contact smudge on the floor under it
+  const step = k.low ? 0.14 : 0.07, iron = tint(M.black, '#2a2622');
+  const B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: Mat, r: number) => { const [wx, wz] = toWorld(f, (x0 + x1) / 2, (z0 + z1) / 2); k.bbox(wx, (y0 + y1) / 2, wz, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, f.yaw, m, r); };
+  for (let x = 0; x < len; x += step) {
+    B(x, 0.12, 0.03, x + step * 0.72, 0.66, 0.15, paint, k.low ? 0.01 : 0.022);
+    B(x + step * 0.1, 0.18, 0.0, x + step * 0.62, 0.6, 0.18, paint, k.low ? 0.01 : 0.02);   // the column's front and back bulge
+  }
+  B(-0.01, 0.62, 0.05, len, 0.7, 0.13, paint, 0.03); B(-0.01, 0.1, 0.05, len, 0.16, 0.13, paint, 0.03);   // hubs
+  for (const fx of [0.04, len - 0.08]) pbox(k, f, fx, 0, 0.05, fx + 0.05, 0.1, 0.13, iron, { occlude: false });          // feet
+  pbox(k, f, -0.05, 0.001, -0.06, len + 0.05, 0.003, 0.24, tint(M.black, '#1a1612'), { occlude: false });                // contact smudge
+  pbox(k, f, len * 0.3, 0.4, -0.001, len * 0.3 + 0.03, 0.46, 0.0005, tint(M.black, '#3a3028'), { occlude: false });     // a chip
 }
 export function cigaretteMachine(k: Kit, f: Frame) {
   // 1960s pull-knob vendor: cabinet, lit marquee header, a window of pack faces in rows, a chrome knob under each column,
@@ -384,9 +394,9 @@ export function sink(k: Kit, f: Frame) {
   pbox(k, f, -0.04, 0, 0.0, 0.04, 0.7, 0.08, M.porcelain, { occlude: false });
   pbox(k, f, -0.03, 0.85, 0.12, 0.03, 1.0, 0.16, M.chrome, { occlude: false });
 }
-export function mirror(k: Kit, f: Frame, w: number, h: number, y: number) {
+export function mirror(k: Kit, f: Frame, w: number, h: number, y: number, glass: Mat = M.mirror) {
   pbox(k, f, -w / 2 - 0.04, y - 0.04, 0.0, w / 2 + 0.04, y + h + 0.04, 0.03, M.woodDark, { occlude: false });
-  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, M.mirror, { occlude: false });
+  pbox(k, f, -w / 2, y, -0.005, w / 2, y + h, 0.0, glass, { occlude: false });
 }
 /** Round schoolroom wall clock (steel rim, white face, hour ticks, hands at ten past ten), face along (nx, nz). */
 export function wallClock(k: Kit, x: number, y: number, z: number, nx: number, nz: number) {
