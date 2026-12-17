@@ -16,6 +16,7 @@ import {
 } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
+import { applyLampLight } from '../render/lampLight';
 import type { Node as TslNode } from 'three/webgpu';
 
 interface Area { minX: number; minZ: number; w: number; h: number; mask: Uint8Array; ax: number; ay: number }
@@ -134,6 +135,7 @@ export class Lawns {
     const turf = mix(lawn, lawn.mul(vec3(1.25, 1.1, 0.6)), dry.mul(0.5)).mul(stripe);
     mat.colorNode = mix(mix(turf, worn, smoothstep(0.3, 0.75, n)), worn.mul(0.9), edge.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
     mat.opacityNode = m.r;
+    applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
     const overlay = new THREE.Mesh(g, mat);
     overlay.receiveShadow = true; overlay.name = 'vegetation:lawn'; overlay.renderOrder = -2;
     this.root.add(overlay);
@@ -150,6 +152,7 @@ export class Lawns {
       pm.colorNode = texture(tex.paver, puv).rgb.mul(float(0.95).sub(grime)).mul(vec3(1.0, 0.98, 0.94));
       if (tex.paverN) pm.normalNode = normalMap(texture(tex.paverN, puv), vec2(0.8, 0.8));
       pm.opacityNode = wm.r;
+      applyLampLight(pm as never);
       const walk = new THREE.Mesh(wg, pm); walk.receiveShadow = true; walk.name = 'vegetation:walks'; walk.renderOrder = -2;
       this.root.add(walk);
     }
@@ -174,6 +177,7 @@ export class Lawns {
       const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
       tm.colorNode = tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)));
       tm.opacityNode = tx.a;
+      applyLampLight(tm as never);
       tm.normalNode = normalize(cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz); // lit like the lawn they stand in
       // shrink toward the radius edge (no pop), sway the tips
       // positionLocal is already instanced (world, the mesh sits at the origin): don't read positionWorld inside positionNode
