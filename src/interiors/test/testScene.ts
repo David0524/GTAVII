@@ -53,7 +53,7 @@ export async function runInteriorsTest() {
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
-  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect > 2 ? 52 : 60; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
   addEventListener('resize', onResize); onResize();
   const minutes = params.has('t') ? hm(params.get('t')!) : 14 * 60;
   const atmo = new Atmosphere(scene);
@@ -464,7 +464,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
 /** Gallery stand-in for a branded giveaway calendar (1974 grammar): a picture on top, the business name and address,
  *  then the month grid. Parody businesses only. */
 /** Giveaway-calendar name lines per brand (narrative-approved copy; the id-derived title is only a fallback). */
-const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT' };
+const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT', 'brand.ny_tomes': 'MANHATTAN TOMES', 'brand.shafter': 'SHUFFLER', 'brand.cola_coma': 'COLA-COMA' };   // registered names (narrative brands.json)
 /**
  * A 1974 giveaway calendar (gallery stand-in for the engine art): picture, business name and address, the month grid.
  * Automat brand (narrative 9 Dec): a generic chrome coin-slot window wall with a slice of pie behind one little glass
@@ -608,7 +608,7 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
     let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
-    const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
+    const LAY: Record<string, number> = { 'COLA-COMA': 1, 'MANHATTAN TOMES': 0, SHUFFLER: 5, 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
     let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
     if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;
