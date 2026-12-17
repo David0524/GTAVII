@@ -43,7 +43,7 @@ try {
     P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
     P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
   })()` });
-  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
+  await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}${process.env.NG_PARAMS ? `&${process.env.NG_PARAMS}` : ''}`);
   await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
   // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
   await page.getByText(/^new game$/i).first().waitFor({ timeout: 600_000 });

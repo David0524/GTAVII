@@ -27,7 +27,7 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Backend = {
@@ -42,7 +42,7 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode, byMaterial: {}, prioritised: 0 };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], parallel: null, mode, byMaterial: {}, prioritised: 0 };
   const inFlight = new Map<Promise<unknown>, number>();
   const queue: unknown[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
@@ -81,7 +81,13 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       const t0 = performance.now();
       try { orig.call(backend, ro, null); } catch { stats.stale++; return; }
       const ms = performance.now() - t0;
-      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
+      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms); stats.syncMsTotal += ms;
+      // the slowest links by material (PERF: which classes cost the seconds)
+      if (ms > 200 || stats.slowest.length < 8) {
+        const r = ro as { material?: THREE.Material; object?: THREE.Object3D; pipeline?: { fragmentProgram?: { code?: string } } };
+        stats.slowest.push({ ms: Math.round(ms), mat: r.material ? r.material.name || r.material.type : '?', obj: r.object?.name ?? '?', frag: r.pipeline?.fragmentProgram?.code?.length ?? 0 });
+        stats.slowest.sort((a, b) => b.ms - a.ms); stats.slowest.length = Math.min(stats.slowest.length, 12);
+      }
     }
   };
   // nearest first (oversight 2026-12-17): with a small per-frame budget, what is missing longest should be what is
