@@ -812,13 +812,16 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const lt: any = texture(fleetAtlas(halfAtlas), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
   // glass: not a black hole; the sky and the street over it toward grazing angles (the panorama alone read near black)
   const nv: any = (normalView as any).dot(positionViewDirection).abs().clamp(0, 1);
-  const skyK: any = clamp((pow(float(1).sub(nv), float(2)) as any).mul(0.7).add(smoothstep(float(0.9), float(2.6), positionLocal.y as any).mul(0.35)).add(smoothstep(float(0.2), float(0.9), normalLocal.y as any).mul(0.25)).add(0.32), 0, 1);
-  const glassCol: any = mix(vec3(0.05, 0.055, 0.06), vec3(0.34, 0.37, 0.41), skyK);
+  // (oversight round 2: still read as black holes) a sky gradient down each pane: bright sky at the top of the glass,
+  // the darker street and building band reflected low, brighter again toward grazing
+  const skyK: any = clamp((pow(float(1).sub(nv), float(2)) as any).mul(0.55).add(smoothstep(float(0.95), float(1.5), positionLocal.y as any).mul(0.45)).add(smoothstep(float(1.6), float(2.4), positionLocal.y as any).mul(0.25)).add(smoothstep(float(0.2), float(0.9), normalLocal.y as any).mul(0.3)).add(0.12), 0, 1);
+  const glassCol: any = mix(vec3(0.06, 0.065, 0.07), vec3(0.5, 0.55, 0.62), skyK);
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
   const body: any = mix(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
+  m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
 
@@ -836,11 +839,15 @@ function lod1Weather(amount: any): any {
   // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
   // the sills sit in road grime and arch shadow
   const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.26);
+  // the sky rim: roof and shoulder faces brighten toward grazing, the line a skylit body shows against the street
+  const nv: any = (normalView as any).dot(positionViewDirection).abs().clamp(0, 1);
+  const rim: any = (pow(float(1).sub(nv), float(2)) as any).mul(smoothstep(float(0.05), float(0.6), n.y)).mul(0.45)
+    .add(smoothstep(float(0.08), float(0.4), n.y).mul(smoothstep(float(0.85), float(0.45), n.y)).mul(0.18));
   const sideGrad: any = mix(float(-0.2), float(0.1), smoothstep(float(0.45), float(2.4), p.y)).mul(upright);
   const sill: any = (smoothstep(float(1.05), float(0.35), p.y) as any).mul(0.45);
   const sf: any = p.z.div(1.15).fract();
   const seam: any = (smoothstep(float(0.012), float(0.0), (sf.min(float(1).sub(sf)) as any)) as any).mul(upright).mul(step(float(0.6), p.y));
-  return float(1).add(broad).add(roof).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
+  return float(1).add(broad).add(roof).add(rim).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
 }
 
 function wearTint(m: THREE.MeshStandardNodeMaterial) {
@@ -860,4 +867,17 @@ function wearTint(m: THREE.MeshStandardNodeMaterial) {
   m.colorNode = mix((attribute('instPaint', 'vec3') as any).mul(tint).mul(lod1Weather(w.x.mul(0.7).add(0.3))), attribute('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
+  m.aoNode = lod1AO();
+}
+
+/**
+ * LOD1 occlusion (oversight round 2: lighting, not noise, sells a car at 20-40 m): a dark band under the sills and
+ * round the wheels (the body's lowest ~0.7 m sees mostly the car's own underside and the road), and downward faces
+ * (sill undersides, arch lips, bumper bottoms) darker still. Ambient/IBL only, so the sun and lamps still model it.
+ */
+function lod1AO(): any {
+  const p: any = positionLocal, n: any = normalLocal;
+  const band: any = smoothstep(float(0.1), float(0.75), p.y);
+  const down: any = smoothstep(float(-0.7), float(-0.15), n.y);
+  return mix(float(0.28), float(1), band).mul(mix(float(0.4), float(1), down));
 }
