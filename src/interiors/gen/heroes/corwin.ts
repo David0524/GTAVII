@@ -156,6 +156,11 @@ export function genCorwin(c: GenCtx) {
     };
     chair(tx + 0.62, tz, -1, 0); chair(tx, tz - 0.68, 0, 1);
     k.slot('resident_lobby', tx + 0.62, 0, tz, -Math.PI / 2, { pose: 'sit', seat: 0.46, tag: 'reading', prio: 2 });
+    // step 4: the residents' cork board over the table (ref 552647's papered wall): a framed board, notices pinned askew
+    k.box(x0, 1.3, tz - 0.6, x0 + 0.03, 2.05, tz + 0.6, tint(M.woodDark, '#3a2616'), { occlude: false });
+    k.box(x0 + 0.03, 1.33, tz - 0.57, x0 + 0.04, 2.02, tz + 0.57, tint(M.fabricBrown, '#9a7448'), { occlude: false });
+    for (const [dz, y, t] of [[-0.36, 1.78, 'ROOM WANTED|WEEKLY|ASK DESK'], [-0.02, 1.84, 'LOST CAT|GREY TABBY|RM 806'], [0.32, 1.72, 'TV REPAIR|CHEAP|ASK MANNY'], [0.05, 1.5, 'LAUNDRY|BASEMENT|TUES ONLY']] as [number, number, string][]) {
+      k.artSlot('notice', x0 + 0.044, y, tz + dz, 0.16, 0.2, 1, 0, undefined, undefined, 'int.corwin.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
   for (let q = 0; q < 2; q++) { const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break; for (const dz of [-0.45, 0.45]) k.slot('resident_lobby', x0 + 0.55, 0, z + dz, Math.PI / 2, { seat: 0.45, pose: 'sit', tag: q ? 'reading' : 'smoking' }); }
