@@ -24,3 +24,9 @@ Still short of 1.2 ms on Low by ~0.3 ms. Closing that needs fewer agents on Low 
 - The gate at 20 Hz finds real defects: cars clipping parked cars, ~50% more touching pairs at corners, ram/bystander overlaps over the limit.
 - Sim recommends not taking it without fixes; an off-screen density cut on Low is the alternative (oversight decides).
 - No ?simhz switch lands until oversight agrees.
+
+## Update 19:23 (3da4e6e2)
+- **Lever 2:** ped objects were megamorphic (fields added after spawn, boxing every number read); they now have one hidden class.
+  - Node: High 0.72 → 0.40 ms/frame, Low 0.355 → 0.19. Allocation 7.5× lower. Determinism hash unchanged.
+- **Low off-screen cut** (SimOptions.offscreenCut, default off): saves only 5% but thins night in-view density (Madison median 30 → 22). Sim recommends not enabling it (docs/perf/offcut_proof.json).
+- PERF re-measures the in-game 'sim' section and sim.lastUpdateMs once engine picks it up.
