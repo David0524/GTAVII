@@ -24,9 +24,11 @@ import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
 
 /** LOD radii (m): full mesh to lod0, reduced mesh to lod1, impostors to far. Low has no full mesh. */
-export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean }> = {
+// proxyLod0: LOD0 trees cast through the light-facing impostor proxies too (High: -1.4 M shadow-pass tris at the
+// Madison mid view, frame mean-colour dE00 0.87; near-path dappling is softer, so Ultra keeps real casters)
+export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean; proxyLod0?: boolean }> = {
   ultra: { lod0: 80, lod1: 200, far: 1600, shadowLod1: true },
-  high: { lod0: 45, lod1: 120, far: 1400, shadowLod1: true },
+  high: { lod0: 45, lod1: 120, far: 1400, shadowLod1: true, proxyLod0: true },
   medium: { lod0: 30, lod1: 80, far: 900, shadowLod1: false },
   low: { lod0: 0, lod1: 40, far: 700, shadowLod1: false },
 };
@@ -48,7 +50,9 @@ export class TreeField {
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
   private shadows: Impostors | null = null;
-  private proxyAll = typeof location !== 'undefined' && new URLSearchParams(location.search).get('vegshadow') === 'proxy';
+  // ?vegshadow=proxy forces LOD0 onto the proxies, ?vegshadow=real forces real LOD0 casters (A/B)
+  private shadowParam = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegshadow') : null;
+  private get proxyAll() { return this.shadowParam === 'proxy' || (!!this.lod?.proxyLod0 && this.shadowParam !== 'real'); }
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
