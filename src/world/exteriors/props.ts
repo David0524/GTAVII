@@ -420,13 +420,15 @@ export function trashcan(k: Kit, lod: 0 | 1 | 2, seed = 0) {
 /** Black plastic garbage bags heaped at the curb (2–4, lumpy, knotted tops). */
 export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
   const n = lod === 2 ? 2 : 2 + (seed % 3), seg = lod === 2 ? 5 : lod === 1 ? 8 : 10;
-  k.col = [0.025, 0.025, 0.028]; k.grime = 1;
+  k.grime = 1;
+  const BAGC: [number, number, number][] = [[0.06, 0.065, 0.06], [0.05, 0.075, 0.055], [0.1, 0.1, 0.1], [0.07, 0.068, 0.062]]; // black-green, green, grey, dull black
   for (let i = 0; i < n; i++) {
+    k.col = BAGC[(seed + i * 3) % 4];
     const a = i * 2.1 + seed, r = 0.22 + ((seed + i * 3) % 4) * 0.03, x = Math.cos(a) * 0.3 * (i ? 1 : 0), z = Math.sin(a) * 0.25 * (i ? 1 : 0);
     const h = r * (1.5 + ((i + seed) % 3) * 0.2), y0 = i === n - 1 && n > 2 ? 0.25 : 0;
     const prof: [number, number][] = lod === 2 ? [[r * 0.8, 0], [r, h * 0.4], [r * 0.45, h * 0.88], [0.0, h + 0.06]] : [[0.0, 0], [r * 0.8, 0.03], [r, h * 0.3], [r * 0.92, h * 0.65], [r * 0.45, h * 0.88], [0.06, h], [0.09, h + 0.06], [0.0, h + 0.1]];
     const tl = 0.18 + ((seed + i) % 3) * 0.12, ax0: [number, number, number] = [Math.sin(a * 1.7) * tl, 1, Math.cos(a * 1.3) * tl], al = Math.hypot(...ax0); // slumped, each its own way
-    k.lathe('paint', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
+    k.lathe('bag', [x, y0, z], [ax0[0] / al, ax0[1] / al, ax0[2] / al], prof, seg, [false, false]);
   }
   k.col = null;
 }
@@ -453,10 +455,11 @@ export function bench(k: Kit, lod: 0 | 1 | 2) {
   // come from the 'paint' shader); Low keeps one box per slat
   for (let i = 0; i < 3; i++) {
     const z = 0.2 - i * 0.16;
-    if (lod === 2) { k.box('woodpaint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); continue; }
+    k.uvMap = (s2, y2, d2) => [s2 + d2 * 0.7, y2 + (i === 0 ? 200 : 100)];
+    if (lod === 2) { k.box('woodpaint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); k.uvMap = null; continue; }
     const cuts = [-L / 2, -0.55, -0.15, 0.15, 0.55, L / 2];
     for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.06, 0.155, 0.085] : SLAT; k.grime = j % 2 === 1 ? 0.8 : 0.85; k.box('woodpaint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
-    k.col = SLAT; k.grime = 0.85;
+    k.col = SLAT; k.grime = 0.85; k.uvMap = null;
   }
   for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('woodpaint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
   if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
