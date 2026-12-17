@@ -316,7 +316,7 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 /** One shop bay as interiors' slice.ts sees it: a unit behind (clear glass) and/or a door (s = door centre from the face's a end). */
 export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number }
 
-function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false) {
+function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
   const pier = 0.55, glassD = -0.35;
   const edges = bays;
   for (let i = 0; i < edges.length; i++) {
@@ -332,7 +332,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     }
     if (LOD === 2) {
       const lit2 = (i * 7) % 3 === 0;
-      k.rgb = shopRGB(lit2, (i * 0.618) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
+      k.rgb = shopRGB(lit2, (i * 0.618 + salt) % 1, (b - a) / 2, entries?.[i]?.kindId ?? 0); k.uvMap = (s2, y) => [s2 - (a + b) / 2, y - 0.55];
       // 2 cm proud of the wall line: interiors' unit fronts sit on d = 0 and z-fought this glass into white noise
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
@@ -355,7 +355,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // plate glass + transom; mullion in wide bays. A bay with an interiors unit behind gets clear glass (their room shows);
     // a door bay gets a door leaf + transom in place of the bulkhead and lower glass.
     const E = entries?.[i] ?? null, unit = !!E?.unit, door = E?.door ?? null;
-    const lit = (i * 7) % 3 === 0, gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618) % 1);
+    const lit = (i * 7) % 3 === 0, gated = !unit && !door && !lit && i % 2 === 1, seed = ((i * 0.618 + salt) % 1); // salted per building and face: bay i of every shop front no longer shares a layout
     const gTop = h - 1.75, mid = (a + b) / 2, hw = (b - a) / 2;
     // shopRoomNode sizes its room to the glass (sill at uv y 0, top passed in vertex blue): the transom included
     const ry = 0.55, gTopUV = h - 1.05 - ry;
@@ -558,7 +558,8 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         // interiors' slice_bays.json by id hero:face:bay
         const fI = spec.faces.indexOf(face), ents0 = opts.bays?.(fI) ?? null;
         const ents = Array.from({ length: edges.length - 1 }, (_, b) => ({ unit: ents0?.[b]?.unit ?? null, door: ents0?.[b]?.door ?? null, kindId: ents0?.[b]?.kindId ?? SLICE_KIND.get(`${spec.id}:${fI}:${b}`) ?? 0 }));
-        shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', ents0 ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true);
+        const salt = ((Array.from(`${spec.id}:${fI}`).reduce((hh, c) => (hh * 31 + c.charCodeAt(0)) >>> 0, 7) % 9973) / 9973);
+        shopFloor(k, L, edges, f.h, f.mat ?? 'brick_paint', ents0 ? ents : ents.map((e) => ({ ...e, unit: null, door: null })), opts.clearGlass ?? true, salt);
         // brick returns at the face ends beside the outer piers
         k.grime = 0.75; k.wall('brick_paint', 0, edges[0] - 0.275, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]); k.wall('brick_paint', edges[n] + 0.275, L, -0.5, f.h, 0, [0.5, 0.5, 0.8, 0.8]);
         continue;

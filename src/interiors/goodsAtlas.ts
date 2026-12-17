@@ -9,6 +9,8 @@
 import * as THREE from 'three/webgpu';
 
 export const GOODS_ROWS = 11;
+/** row 0 holds one hero piece per category, in HERO_CELLS cells across (cell c = category c; 0 unused) */
+export const HERO_CELLS = 11;
 /** per SHOP_KIND_ID: 0 none, 1 bottles, 2 cans and boxes, 3 dress forms and hats, 4 cakes, 5 flowers, 6 magazines,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry */
 export const GOODS_CAT = [2, 1, 1, 3, 2, 3, 4, 2, 4, 5, 0, 1, 6, 0, 7, 0, 8, 3, 0, 9, 2, 2, 10, 1];
@@ -121,6 +123,30 @@ export function goodsAtlas(): THREE.CanvasTexture | null {
     }
     void top;
   }
+  heroRow(g, rnd);
   tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; tex.generateMipmaps = true;
   return tex;
+}
+
+/** Row 0: the bay's hero piece per category (oversight: "3-5x the rest"), each filling its cell's band (1.4 m tall). */
+function heroRow(g: CanvasRenderingContext2D, rnd: () => number) {
+  const CW = W / HERO_CELLS, top = PAD, base = RH - PAD, Hb = base - top, M = 5;
+  const sh = (x: number, y: number, w: number, h: number, col: string, r = 0) => { g.fillStyle = col; g.beginPath(); if (r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill();
+    const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = gr; g.beginPath(); if (r) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fill(); };
+  const lab = (x: number, y: number, w: number, h: number, bg: string, t: string) => { g.fillStyle = bg; g.fillRect(x, y, w, h); g.fillStyle = '#1a1a1a'; g.font = `bold ${Math.max(5, Math.round(h * 0.45))}px "Arial Narrow", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + w / 2, y + h * 0.55, w * 0.9); };
+  for (let c = 1; c < HERO_CELLS; c++) {
+    const x0 = c * CW + M, w = CW - 2 * M, cx = x0 + w / 2, Y = (f: number) => base - Hb * f;   // f = fraction of 1.4 m
+    if (c === 1) { const bw = w / 3.4; for (let row = 0; row < 3; row++) for (let q = 0; q < 3 - row; q++) { const bx = x0 + w * 0.04 + q * bw * 1.1 + row * bw * 0.55, by = Y(0.22 * (row + 1)); sh(bx, by, bw, Hb * 0.2, ['#2a4a22', '#5a3412', '#6a5a2a'][q % 3], bw * 0.2); lab(bx + bw * 0.1, by + Hb * 0.07, bw * 0.8, Hb * 0.07, '#f0e6cc', 'RHINEGILT'); } }
+    else if (c === 2) { for (let q = 0; q < 3; q++) { const bw = w * (0.8 - q * 0.12), by = Y(0.28 * (q + 1)); sh(cx - bw / 2, by, bw, Hb * 0.27, ['#e8c040', '#c8281e', '#2a5a9a'][q]); lab(cx - bw * 0.42, by + Hb * 0.03, bw * 0.84, Hb * 0.08, '#ffffff', ['CORN CRUNCHIES', 'KETCHWELL', 'DEL VISTA'][q]); } }
+    else if (c === 3) { const col = ['#7a1a2a', '#1a3a6a', '#2a2a2a'][Math.floor(rnd() * 3)]; g.fillStyle = '#2a2420'; g.fillRect(cx - 2, Y(0.36), 4, Hb * 0.36); g.fillRect(cx - w * 0.25, base - 4, w * 0.5, 4);
+      g.fillStyle = col; g.beginPath(); g.moveTo(cx - w * 0.2, Y(0.98)); g.quadraticCurveTo(cx - w * 0.42, Y(0.85), cx - w * 0.26, Y(0.66)); g.quadraticCurveTo(cx - w * 0.48, Y(0.45), cx - w * 0.46, Y(0.3)); g.lineTo(cx + w * 0.46, Y(0.3)); g.quadraticCurveTo(cx + w * 0.48, Y(0.45), cx + w * 0.26, Y(0.66)); g.quadraticCurveTo(cx + w * 0.42, Y(0.85), cx + w * 0.2, Y(0.98)); g.closePath(); g.fill();
+      const gr = g.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gr; g.fill(); g.fillStyle = '#e8d8a0'; g.fillRect(cx - 1.5, Y(0.95), 3, Hb * 0.25); }
+    else if (c === 4) { g.fillStyle = '#d8d8d0'; g.fillRect(cx - 2, Y(0.3), 4, Hb * 0.3); g.fillRect(cx - w * 0.45, Y(0.3) - 3, w * 0.9, 3); for (let q = 0; q < 3; q++) { const tw = w * (0.8 - q * 0.2); sh(cx - tw / 2, Y(0.3 + (q + 1) * 0.16) - 3, tw, Hb * 0.16, ['#f4ecd8', '#e8b0b8', '#f4ecd8'][q], 3); } g.fillStyle = '#c8281e'; for (let q = 0; q < 6; q++) { g.beginPath(); g.arc(cx - w * 0.3 + q * w * 0.12, Y(0.47) - 3, 2.5, 0, 6.28); g.fill(); } }
+    else if (c === 5) { sh(cx - w * 0.22, Y(0.4), w * 0.44, Hb * 0.4, '#8a8478', 4); g.fillStyle = '#3a5a2a'; for (let q = 0; q < 9; q++) g.fillRect(cx - w * 0.3 + q * w * 0.07, Y(0.75), 2, Hb * 0.35); for (let q = 0; q < 26; q++) { g.fillStyle = q % 4 ? ['#c8281e', '#e8c040', '#f4f0e8', '#d86aa0'][q % 4] : '#4a7a3a'; g.beginPath(); g.arc(cx + (rnd() - 0.5) * w * 0.85, Y(0.62 + rnd() * 0.36), 3 + rnd() * 3, 0, 6.28); g.fill(); } }
+    else if (c === 6) { g.fillStyle = '#6a6a62'; g.fillRect(cx - 1.5, Y(1.0), 3, Hb); for (let r2 = 0; r2 < 4; r2++) for (let q = 0; q < 2; q++) { const mx = cx - w * 0.45 + q * w * 0.47, my = Y(0.96 - r2 * 0.22); g.fillStyle = ['#c8281e', '#1e3e78', '#f0c020', '#2a6a3a', '#e05a18', '#101010', '#f4ecd8', '#7a1a4a'][(r2 * 2 + q) % 8]; g.fillRect(mx, my, w * 0.43, Hb * 0.19); g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(mx + 2, my + 2, w * 0.36, 3); } }
+    else if (c === 7) { sh(x0 + w * 0.05, Y(0.72), w * 0.9, Hb * 0.72, '#5a3a24', 4); g.fillStyle = '#3a2416'; g.fillRect(x0 + w * 0.15, Y(0.62), w * 0.7, Hb * 0.3); g.fillStyle = 'rgba(0,0,0,0.45)'; for (let q = 0; q < 7; q++) g.fillRect(x0 + w * 0.18 + q * w * 0.095, Y(0.6), 2, Hb * 0.26); g.fillStyle = '#e8d8a0'; g.fillRect(x0 + w * 0.2, Y(0.25), w * 0.6, Hb * 0.06); g.fillStyle = '#c8a040'; for (const dx of [0.3, 0.7]) { g.beginPath(); g.arc(x0 + w * dx, Y(0.12), 3.5, 0, 6.28); g.fill(); } }
+    else if (c === 8) { for (let q = 0; q < 3; q++) { const sw = w * (0.95 - q * 0.25), sy = Y(0.18 + q * 0.22); g.fillStyle = '#d8d0c0'; g.fillRect(cx - sw / 2, sy, sw, Hb * 0.22 * (q === 0 ? 1 : 0.15)); for (let s2 = 0; s2 < 3 - q; s2++) { const xx = cx - sw / 2 + sw * (0.08 + s2 * 0.3), col = ['#3a2414', '#1a1a1a', '#8a1a1a', '#c8b898'][(q + s2) % 4]; g.fillStyle = col; g.beginPath(); g.moveTo(xx, sy); g.lineTo(xx + sw * 0.26, sy); g.quadraticCurveTo(xx + sw * 0.28, sy - Hb * 0.04, xx + sw * 0.17, sy - Hb * 0.05); g.lineTo(xx + sw * 0.1, sy - Hb * 0.08); g.lineTo(xx + sw * 0.02, sy - Hb * 0.08); g.closePath(); g.fill(); } } }
+    else if (c === 9) { sh(cx - w * 0.28, Y(0.42), w * 0.56, Hb * 0.4, '#9aa0a6', 3); sh(cx - w * 0.2, Y(0.62), w * 0.4, Hb * 0.19, '#b8bcc0', 3); g.fillStyle = '#c8281e'; g.fillRect(cx - w * 0.12, Y(0.56), w * 0.24, Hb * 0.04); g.fillStyle = '#f0c020'; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.arc(cx + w * dx, Y(0.54), 2.5, 0, 6.28); g.fill(); } g.fillStyle = '#6a6e72'; for (const dx of [-0.2, 0.08]) g.fillRect(cx + w * dx, Y(0.02), w * 0.12, Hb * 0.02); g.fillRect(cx - w * 0.2, Y(0.0) - Hb * 0.02, w * 0.12, Hb * 0.02); g.fillRect(cx + w * 0.08, Y(0.0) - Hb * 0.02, w * 0.12, Hb * 0.02); g.fillRect(cx - w * 0.17, Y(0.02), w * 0.08, Hb * 0.02); g.fillStyle = '#9aa0a6'; g.fillRect(cx - w * 0.2, Y(0.02), w * 0.14, -(Hb * 0.0)); g.fillRect(cx - 1, Y(0.7), 2, Hb * 0.07); }
+    else if (c === 10) { g.fillStyle = '#1a1a3a'; g.beginPath(); g.moveTo(cx - w * 0.45, base); g.lineTo(cx - w * 0.3, Y(0.45)); g.quadraticCurveTo(cx, Y(0.95), cx + w * 0.3, Y(0.45)); g.lineTo(cx + w * 0.45, base); g.fill(); g.strokeStyle = '#e8c860'; g.lineWidth = 2; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(cx, Y(0.5) + q * 5, w * (0.18 + q * 0.06), 0.35, Math.PI - 0.35); g.stroke(); } g.fillStyle = '#c8281e'; g.beginPath(); g.arc(cx, Y(0.3), 3.5, 0, 6.28); g.fill(); }
+  }
 }
