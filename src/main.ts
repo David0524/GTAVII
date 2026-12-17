@@ -425,6 +425,9 @@ async function main() {
   let chars: CharacterFactory | null = null;
   /** the cast sheets' pool heads are in (Mayhew speaks with his own face, not the generated one) */
   let castHeads = false;
+  /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
+  const prebuilt = new Map<string, { p: Promise<Awaited<ReturnType<CharacterFactory['spawnAsync']>>>; ac: AbortController; done: boolean }>();
+  let prebuildIds: string[] = [], prebuildT0 = 0;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
    *  factory failed for good (the gate then opens on the stand-in rather than hold the card forever) */
   let leadCompiled = false, charsFailed = false;
@@ -458,7 +461,11 @@ async function main() {
     if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
     const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle);
     if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
-    const ready = lead && castHeads && ((arrivalWarmed && warmIdle) || warmCapped);
+    // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
+    if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; prebuildT0 = now; }
+    const preDone = [...prebuilt.values()].every((e) => e.done) || (!!prebuildT0 && now - prebuildT0 > 20_000);
+    castMark('cast-prebuilt', preDone && !!prebuildT0);
+    const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle) || warmCapped);
     if (!castPollT0) castPollT0 = now;
     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
     else if (now - castLogT > 5000) {
@@ -480,6 +487,23 @@ async function main() {
   const spawnStaged = (desc: Parameters<CharacterFactory['spawn']>[1], signal: AbortSignal): Promise<Spawned> => {
     const f = chars! as CharacterFactory & { spawnAsync?: CharacterFactory['spawnAsync'] };
     return f.spawnAsync ? f.spawnAsync(scene, desc, { signal }) : Promise.resolve(f.spawn(scene, desc) as Spawned);
+  };
+  // the opening mission's named cast, built hidden behind the castReady card so they stand there when play starts (oversight:
+  // Mayhew's first line played to an empty pavement for 12 s on High). companion()/spawnCast() take a prebuilt body first.
+  const prebuildCast = (castId: string) => {
+    if (!chars || prebuilt.has(castId)) return;
+    const ac = new AbortController(), e = { p: null as unknown as Promise<Spawned>, ac, done: false };
+    e.p = spawnStaged({ seed: 11, hero: castId }, ac.signal).then((ch) => { ch.object.visible = false; e.done = true; return ch; });
+    e.p.catch((err) => { e.done = true; if ((err as Error)?.name !== 'AbortError') console.error(`[characters] prebuild ${castId} failed`, err); });
+    prebuilt.set(castId, e);
+  };
+  /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
+  const castBody = (castId: string, seed: number, signal: AbortSignal): Promise<Spawned> => {
+    const pre = prebuilt.get(castId);
+    if (!pre) return spawnStaged({ seed, hero: castId }, signal);
+    prebuilt.delete(castId);
+    signal.addEventListener('abort', () => pre.ac.abort());
+    return pre.p.then((ch) => { if (signal.aborted) throw new DOMException('aborted', 'AbortError'); ch.object.visible = true; return ch; });
   };
   let leadBuild: AbortController | null = null;
   const spawnLeadBody = () => {
@@ -1345,6 +1369,8 @@ async function main() {
     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
     newGame: () => {
       loadReport.mark('new-game');
+      // M1's named cast (its giver and escort) prebuilt behind the card
+      { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
       // gameplay's first-hour bot: a new game left the clock at the demo's 12:31, and M1 (dusk_on_broadway) needs 20:15-21:45
       // on 1974-06-21, clear: eight game-hours with nothing to do. The opening starts at the top of M1's window (?time= still wins).
       if (!params.get('time')) {
@@ -1491,7 +1517,7 @@ async function main() {
         const rec: (typeof companionLog)[number] = { id: castId, asked: performance.now() }; companionLog.push(rec);
         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
-        spawnStaged({ seed: 11, hero: castId }, ac.signal).then((ch) => {
+        castBody(castId, 11, ac.signal).then((ch) => {
           clearTimeout(late);
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
           rec.shown = performance.now();
@@ -1504,7 +1530,7 @@ async function main() {
       spawnCast: (castId, x, y, z) => {
         if (!chars) return null;
         const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
-        spawnStaged({ seed: 7, hero: castId }, ac.signal).then((c) => {
+        castBody(castId, 7, ac.signal).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
           ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
         }).catch((e) => { if ((e as Error)?.name !== 'AbortError') console.warn('[characters] cast', e); });

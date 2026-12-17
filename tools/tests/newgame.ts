@@ -17,7 +17,7 @@ const PORT = Number(process.env.NG_PORT ?? 4821), GPU = process.env.NG_GPU === '
 /** seconds from the click to the opening (cutscene or play); SwiftShader needs ~260 s on High, a desktop GPU a few */
 const BUDGET = Number(process.env.NG_BUDGET_S ?? 330) * 1000;
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', ...(process.env.NG_DIST ? ['--outDir', process.env.NG_DIST, '--bypass-lock'] : [])], { stdio: 'ignore', detached: true });
 const fail: string[] = [];
 const args = GPU
   ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist']
