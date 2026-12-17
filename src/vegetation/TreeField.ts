@@ -18,6 +18,7 @@ import { Impostors } from './Impostors';
 import { TreeGround } from './Ground';
 import { Lawns } from './Lawn';
 import { ParkDressing } from './ParkDressing';
+import { LitterDrift } from './Litter';
 import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
@@ -51,6 +52,7 @@ export class TreeField {
   ground: TreeGround | null = null;
   lawns: Lawns | null = null;
   dressing: ParkDressing | null = null;
+  litter: LitterDrift | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   private dataBase = '';
@@ -176,6 +178,13 @@ export class TreeField {
         .then(() => Promise.all([lt('vegetation/tex/lawn_albedo'), lt('vegetation/tex/ground_wear_albedo'), lt('vegetation/tex/tuft_albedo'), lt('vegetation/tex/paver_albedo'), lt('vegetation/tex/paver_normal')]))
         .then(([lawn, wear, tuft, paver, paverN]) => { lawns.build({ lawn, wear, tuft, paver, paverN }, { time: vegUniforms.time as never, wind: vegUniforms.wind as never }); this.lawns = lawns; this.root.add(lawns.root); })
         .catch((e) => console.warn('[vegetation] lawns', e));
+      // litter and leaf drift along the park fences (one draw, every tier)
+      if (!new URLSearchParams(location.search).has('noveglitter')) {
+        const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/litter_albedo'), sides])
+          .then(([d, tex, sb]) => { const l = new LitterDrift(); l.build(d.rails ?? [], tex, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined, sb ? new Uint8Array(sb) : undefined); this.litter = l; this.root.add(l.root); })
+          .catch((e) => console.warn('[vegetation] litter', e));
+      }
       // park furniture from exteriors' kit (board accepted 2026-12-17): on by default, ?novegdress kills it; when built,
       // dressesPark is true and engine's Parks skips its own benches, lamps and rails
       if (!new URLSearchParams(location.search).has('novegdress')) {
@@ -246,6 +255,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
+    if (this.litter) per.litterTris = this.litter.tris;
     if (this.lawns) per.tufts = this.lawns.tuftCount;
     return { trees: this.inst.length, draws, tris: Math.round(tris), ...per, geometryMB: +(this.kit.geometryBytes / 1048576).toFixed(1), textureMB: +((this.kit.textureBytes + (this.impostors?.textureBytes ?? 0)) / 1048576).toFixed(1) };
   }

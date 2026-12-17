@@ -4,6 +4,8 @@
  * (all tiers) and to keep grass tufts off the walks (High/Ultra).
  *   npx tsx tools/vegetation/lawns.ts
  * Format: u32 count, then per lawn area: f32 minX, f32 minZ, u16 w, u16 h, then w*h u8 (0 = not lawn, 255 = lawn).
+ * railsides.bin: u8 per parks.json rail, bit 0 = road on the +normal side, bit 1 = road on the -normal side
+ *   (normal = (-dz, dx)/L); the litter drift skips a side that is road (it would float a kerb above it).
  * walks.bin, same format: the park walks (Plaza ground inside each park's box) for the hex-paver overlay.
  */
 import fs from 'node:fs';
@@ -14,7 +16,7 @@ import { CHUNK_SIZE } from '../../src/shared/geo';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const dir = path.join(ROOT, 'public/data/chunks');
 type Poly = { rings: Float32Array[]; minX: number; maxX: number; minZ: number; maxZ: number };
-const parks: Poly[] = [], cuts: Poly[] = [];
+const parks: Poly[] = [], cuts: Poly[] = [], roads: Poly[] = [];
 /** a polygon with holes: ring 0 outer, the rest holes (even-odd over all rings) */
 const poly = (rs: Float32Array[], ox: number, oz: number): Poly => {
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -30,6 +32,7 @@ for (const f of fs.readdirSync(dir)) {
   for (const g of c.ground) {
     if (g.kind === GroundKind.Park) parks.push(poly(g.rings, ox, oz));
     else if (g.kind === GroundKind.Plaza) cuts.push(poly(g.rings, ox, oz));
+    else if (g.kind === GroundKind.Road) roads.push(poly(g.rings, ox, oz));
   }
   for (const b of c.buildings) cuts.push({ ...poly(b.rings.slice(0, 1), ox, oz), bld: true } as Poly);
 }
@@ -64,3 +67,16 @@ fs.writeFileSync(path.join(ROOT, 'public/vegetation/lawns.bin'), out);
 fs.writeFileSync(path.join(ROOT, 'public/vegetation/walks.bin'), Buffer.concat([cnt, ...wparts]));
 console.log(`walks.bin: ${(wcells / 1e4).toFixed(2)} ha of park walks`);
 console.log(`lawns.bin: ${n} park areas, ${(cells / 1e4).toFixed(2)} ha of lawn, ${(out.length / 1024).toFixed(0)} KiB`);
+
+// rail sides: which side of each fence run is road (sampled 0.4 m out at three points along the run)
+const rails: number[][] = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/parks.json'), 'utf8')).rails ?? [];
+const side = new Uint8Array(rails.length); let nr = 0;
+rails.forEach(([ax, az, bx, bz], k) => {
+  const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) return;
+  const nx = -(bz - az) / L, nz = (bx - ax) / L;
+  for (const [bit, sg] of [[1, 1], [2, -1]]) {
+    if ([0.2, 0.5, 0.8].some((t) => { const x = ax + (bx - ax) * t + nx * 0.4 * sg, z = az + (bz - az) * t + nz * 0.4 * sg; return roads.some((q) => inside(q, x, z)); })) { side[k] |= bit; nr++; }
+  }
+});
+fs.writeFileSync(path.join(ROOT, 'public/vegetation/railsides.bin'), side);
+console.log(`railsides.bin: ${rails.length} rails, ${nr} sides on a road`);
