@@ -44,3 +44,4 @@ bark comes from scans. All of these are CC0, so no credit is required; we credit
 | Litter drift: torn cardboard | ambientCG "CardboardSet001" | ambientCG | CC0 |
 | Litter drift: newspaper and paper scraps | ambientCG "Paper001", "Paper002", "Paper003", "Paper005" | ambientCG | CC0 |
 | Flower beds: marigold-like and vinca bedding plants | Poly Haven "flower_gazania", "periwinkle_plant" (texture scans) | Poly Haven | CC0 |
+| Ivy on park rails and lamp bases | ambientCG "LeafSet017" | ambientCG | CC0 |
