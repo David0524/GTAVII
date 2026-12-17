@@ -59,7 +59,7 @@ export class TreeGround {
         ridge = ridge.max(one) as never;
       }
       ridge = ridge.mul(RINGS) as never;
-      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.06, 0.047, 0.034), bare.mul(0.85)), vec3(0.27, 0.245, 0.21), ridge); // roots: weathered bark, lighter than the soil (lifted for overcast)
+      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.085, 0.068, 0.05), bare.mul(0.8)), vec3(0.2, 0.175, 0.145), ridge.mul(0.6)); // roots: weathered bark, lighter than the soil (lifted for overcast)
       mat.opacityNode = max(max(wearA, bare.mul(0.95)), ridge.mul(0.9)).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
       applyLampLight(mat as never);
       const wear = new THREE.InstancedMesh(disc, mat, park.length);

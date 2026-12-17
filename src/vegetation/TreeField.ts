@@ -20,6 +20,7 @@ import { Lawns } from './Lawn';
 import { ParkDressing } from './ParkDressing';
 import { LitterDrift } from './Litter';
 import { Shrubs } from './Shrubs';
+import { SurfaceRoots } from './Roots';
 import { FlowerBeds } from './Flowers';
 import { Ivy } from './Ivy';
 import { streetLightUniforms } from '../world/StreetLights';
@@ -67,6 +68,7 @@ export class TreeField {
   dressing: ParkDressing | null = null;
   litter: LitterDrift | null = null;
   shrubs: Shrubs | null = null;
+  roots: SurfaceRoots | null = null;
   flowers: FlowerBeds | null = null;
   ivy: Ivy | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
@@ -215,6 +217,12 @@ export class TreeField {
           .then(([d, leaf]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z), this.trees.map((t) => [t[0], t[1]])); this.shrubs = sh; this.root.add(sh.root); })
           .catch((e) => console.warn('[vegetation] shrubs', e));
       }
+      // surface roots at the park trunks, as geometry (eye-level pass): ?novegroots
+      if (!new URLSearchParams(location.search).has('novegroots')) {
+        await lt('vegetation/tex/bark_plane_albedo')
+          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark); this.roots = rs; this.root.add(rs.root); })
+          .catch((e) => console.warn('[vegetation] roots', e));
+      }
       // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
       if (!new URLSearchParams(location.search).has('novegivy')) {
         await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/ivy_albedo')])
@@ -276,6 +284,7 @@ export class TreeField {
     this.dressing?.update(dt, cam);
     this.litter?.update(dt, cam);
     this.shrubs?.update(dt, cam);
+    this.roots?.update(dt, cam);
     this.flowers?.update(cam);
     this.ivy?.update(cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
@@ -343,6 +352,7 @@ export class TreeField {
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
     if (this.ivy) { per.ivyPatches = this.ivy.patches; per.ivyTris = this.ivy.tris; }
     if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
+    if (this.roots) { per.rootTrees = this.roots.count; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
     if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;

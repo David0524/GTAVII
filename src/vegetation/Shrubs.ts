@@ -9,7 +9,7 @@
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
+import { texture, uv, vec2, fract, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
@@ -17,9 +17,10 @@ import { LEAF_HULLS } from './gen/hulls';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vegUniforms } from './TreeKit';
 
+const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includes('vegshrubold'); // ?vegshrubold: flat dark core (A/B)
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
 const RADIUS: Record<QualityName, number> = { ultra: 140, high: 90, medium: 60, low: 35 };
-const CARDS: Record<QualityName, number> = { ultra: 64, high: 52, medium: 40, low: 26 };
+const CARDS: Record<QualityName, number> = { ultra: 112, high: 90, medium: 68, low: 44 }; // smaller cards, ~1.7x as many (leaves read at privet scale)
 const mul = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 interface Placed { x: number; y: number; z: number; yaw: number; sx: number; sy: number; sz: number; v: number }
@@ -77,7 +78,13 @@ export class Shrubs {
     cardMat.positionNode = positionLocal.add(vec3(sway, 0, sway.mul(0.6)));
     applyLampLight(cardMat as never);
     const coreMat = new THREE.MeshLambertNodeMaterial();
-    coreMat.colorNode = vec3(0.035, 0.05, 0.025);
+    // the core reads as leaf mass, not a dark ball: two world-space projections of one atlas tile, dark gaps between leaves
+    const leafAt = (q: never) => texture(leafTex, fract(q).mul(0.5));
+    const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2)).mul(2.6) as never);
+    const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y).mul(2.2).add(0.37) as never);
+    const gap = vec3(0.03, 0.042, 0.022);
+    const leafCol = (t: typeof la) => mix(gap, t.rgb.mul(vec3(0.62, 0.74, 0.5)).mul(0.62), t.a);
+    coreMat.colorNode = SHRUB_FLATCORE ? gap : leafCol(la).max(leafCol(lb));
     applyLampLight(coreMat as never);
 
     // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
@@ -118,7 +125,7 @@ export class Shrubs {
       const roll = rnd() * Math.PI * 2, bu = new THREE.Vector3().crossVectors(cn, tu);
       tu = tu.multiplyScalar(Math.cos(roll)).add(bu.multiplyScalar(Math.sin(roll))).normalize();
       const tv = new THREE.Vector3().crossVectors(cn, tu);
-      const size = (0.34 + rnd() * 0.14) * cardScale, tile = Math.floor(rnd() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
+      const size = (0.22 + rnd() * 0.09) * cardScale, tile = Math.floor(rnd() * 4), tu0 = (tile % 2) * 0.5, tv0 = Math.floor(tile / 2) * 0.5;
       const hull = hulls[tile], base = pos.length / 3, sh = 0.4 + 0.6 * Math.max(0, out.y * 0.5 + 0.5);
       for (let k = 0; k < hull.length; k += 2) {
         const u = hull[k], vv = hull[k + 1];
