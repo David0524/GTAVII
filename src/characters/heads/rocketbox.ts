@@ -785,6 +785,9 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   m.bind(skeleton, bindMatrix);
   if (typeof location !== 'undefined' && location.search.includes('nohead')) m.visible = false; // debug: our neck alone
   m.frustumCulled = false; m.castShadow = !(typeof location !== 'undefined' && location.search.includes('hshadow0'));
+  // receives shadows like our body under it (the default false let a collar's or jaw's shadow on our neck stop at the head's
+  // edge; headless WebGL2 draws no shadows, so the stitch gate never saw it: board 157 follow-up). ?hrecv0: the old flag
+  m.receiveShadow = !(typeof location !== 'undefined' && location.search.includes('hrecv0'));
   m.onBeforeRender = (r: any, scene: THREE.Object3D, camera: THREE.Camera) => { updateEyeLight(scene, r?.info?.render?.frame ?? 0); updateCatchLight(scene, camera, r?.info?.render?.frame ?? 0); };
   return m;
 }
@@ -1048,6 +1051,7 @@ export function* headWithHairMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitH
   const m = new THREE.SkinnedMesh(geo, hairMaterial({ color: h.color, normal: h.normal, tint: o.tint ?? [1, 1, 1], bodyLin: bt, pomade: (o.hairTight ?? 0) > 0, eyes: !(h.meta as { packed?: boolean }).packed }));
   m.bind(skeleton, bindMatrix);
   m.frustumCulled = false; m.castShadow = true;
+  m.receiveShadow = !(typeof location !== 'undefined' && location.search.includes('hrecv0')); // (as headMesh: the leads' head + hair draw)
   return m;
 }
 
