@@ -259,6 +259,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
   // out and turn when stuck. Returns like goTo.
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
+  let driveRigged = false;
   // a point `ahead` metres along a flat [x0, z0, x1, z1, ...] polyline from the projection of (x, z) onto its nearest segment
   const lookAhead = (pts, x, z, ahead) => {
     let bs = 0, bt = 0, bd = Infinity;
@@ -947,6 +948,22 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       }
       case 'wait': { for (let i = 0; i < 20 && (await objective())?.idx === o.idx; i++) { await handleModals(); await tap('Enter'); await sleep(1500); } break; }
       default: {
+        // BOT RIG (oversight 12-17, approved after dr10-dr19): the bot cannot steer the cab out of the Penn Station rank at
+        // ~0.5 fps (rankAudit: a 40-60 m corridor, no level fault). After M3.1 passed legitimately, the bound cab is moved
+        // onto the avenue just past the rank, facing the fare (+z; forward is the body's -Z, so yaw = pi), then driven.
+        // Logged as a bot rig, not a player action. Once per run, M3's first fare leg only.
+        if (process.env.BOT_SCENARIO === 'drive' && !driveRigged && o.mission === 'mission.hack' && o.type === 'goto' && o.target) {
+          const rig = await ev(() => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v || !v.setPose) return { err: !v ? 'not in a car' : 'no setPose' };
+            const role = D.roleCars?.get?.('vehicle_role.cab'); if (role && D.car !== role) return { err: 'in a car that is not the bound cab' };
+            const gy = (x, z) => { const h = W.castRay(new R.Ray({ x, y: 30, z }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
+            const p0 = v.object.position, off = p0.y - (gy(p0.x, p0.z) ?? p0.y), to = { x: -605, z: -665 }, g = gy(to.x, to.z);
+            if (g === null) return { err: 'no ground at the rig point' };
+            const from = [+p0.x.toFixed(1), +p0.z.toFixed(1)];
+            v.setPose({ x: to.x, y: g + Math.max(off, 0.3) + 0.15, z: to.z, yaw: Math.PI });
+            return { ok: true, from, to: [to.x, to.z], y: +(g + off).toFixed(2) }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
+          driveRigged = true; await waitGame(1.5);
+          await step(`M${o.number}.${o.idx} BOT RIG: cab moved onto the avenue past the rank`, !!rig?.ok, `bot rig, not a player action: ${JSON.stringify(rig)}`, { owner: 'bot rig' });
+        }
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})${r.drove ? `; drove from ${r.d0} m; trace ${JSON.stringify(r.trace ?? [])}` : ""}`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
           // a witness chase (M1 o7b): the bot plays "let him call" and waits for the runtime to resolve it (gameplay request 29; timeout = called)
