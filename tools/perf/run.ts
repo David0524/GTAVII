@@ -47,7 +47,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
-if (SOAK > 0) await page.addInitScript('globalThis.__perfGL = true;');
+if (SOAK > 0 || process.argv.includes('--gl')) await page.addInitScript('globalThis.__perfGL = true;'); // --gl: GL counters on any run
 // --ngemu: engine's stand-in KHR_parallel_shader_compile (tools/tests/newgame.ts NG_EMU=1; SwiftShader has none):
 // COMPLETION_STATUS reads true 3 frames after linkProgram, so the game takes its non-blocking link path. SwiftShader still
 // links when LINK_STATUS is read, so those reads show as links in the probe (an emulation cost real drivers do off-thread)
@@ -367,6 +367,7 @@ try {
   // every run: the heap still live at the end of the route after a forced GC (the gate's deterministic memory number;
   // the in-play peak also carries garbage the GC hasn't collected yet, which depends on V8's timing)
   await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+  notes.gl = JSON.stringify(await ev(() => { const P = (window as any).__perf, G = P.gl; if (!G) return null; return { created: G.created, deleted: G.deleted, texMB: +(G.texBytes / 1048576).toFixed(1), bufMB: +(G.bufBytes / 1048576).toFixed(1), arrays: G.arraySummary ? G.arraySummary() : null }; }));
   notes.heapAfterGcMB = String(await ev(() => +((performance as any).memory.usedJSHeapSize / 1048576).toFixed(1)));
   // CDP precise heap after the same GC: V8 used + ArrayBuffer backing stores (+ embedder), not bucketed (oversight 12-16)
   try { const hu = await cdp.send('Runtime.getHeapUsage' as never) as { usedSize: number; totalSize: number; embedderHeapUsedSize?: number; backingStorageSize?: number };

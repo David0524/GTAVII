@@ -95,7 +95,11 @@
   const bt = GP.bindTexture; GP.bindTexture = function (t, x) { texBound.set(t, x); return bt.call(this, t, x); };
   const addTex = (t, n) => { const x = texBound.get(t); if (x) { G.texBytes += n - (texSize.get(x) || 0); texSize.set(x, n); } };
   const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); return ts2.call(this, t, lv, f, w, h); };
-  const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); return ts3.call(this, t, lv, f, w, h, d); };
+  const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); const x = texBound.get(t); if (x) { G.arrays.set(x, { w, h, d, lv, f, filled: 0 }); } return ts3.call(this, t, lv, f, w, h, d); };
+  // texture arrays: allocated (texStorage3D) vs filled (layers written by texSubImage3D / compressedTexSubImage3D)
+  G.arrays = new Map();
+  for (const k of ['texSubImage3D', 'compressedTexSubImage3D']) { const o = GP[k]; if (!o) continue; GP[k] = function (t, level, x, y, z, w, h, d, ...r) { const a = G.arrays.get(texBound.get(t)); if (a && level === 0) a.filled += d; return o.call(this, t, level, x, y, z, w, h, d, ...r); }; }
+  G.arraySummary = () => { const o = { n: 0, layers: 0, filled: 0, empty: 0, emptyList: [] }; for (const a of G.arrays.values()) { o.n++; o.layers += a.d; o.filled += Math.min(a.filled, a.d); if (a.filled === 0) { o.empty++; if (o.emptyList.length < 30) o.emptyList.push(`${a.w}x${a.h}x${a.d} lv${a.lv} f${a.f}`); } } return o; };
   }
   // render passes per frame (x15): framebuffer binds and draw calls at the GL level, counted between rAFs
   if (globalThis.__perfPasses) {
@@ -108,7 +112,8 @@
   // the drawing object/material when a program's link is issued (async link paths read its status later, outside it)
   const linkOf = new WeakMap(), lpo = WebGL2RenderingContext.prototype.linkProgram;
   WebGL2RenderingContext.prototype.linkProgram = function (prog) {
-    try { const c = P.cur, m = c && c.material; if (c) linkOf.set(prog, `${path(c.object)} [${m ? (m.name || m.type) : '?'}]`); } catch { /* */ }
+    try { const c = P.cur, m = c && c.material; if (c) linkOf.set(prog, `${path(c.object)} [${m ? (m.name || m.type) : '?'}]`);
+      const k = m ? (m.name || m.type) : '(no drawing object)'; (P.linkLabels = P.linkLabels || {})[k] = (P.linkLabels[k] || 0) + 1; } catch { /* */ }
     P.linksIssued = (P.linksIssued || 0) + 1; return lpo.call(this, prog);
   };
   // audio starts (AudioBufferSourceNode / media elements): does sound begin before the picture? [t, kind]
