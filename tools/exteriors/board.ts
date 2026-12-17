@@ -10,7 +10,7 @@
  * the replaced building is collapsed in the chunk mesh (debug only, never shipped). See docs/plans/exteriors_slice.md.
  */
 import { chromium, type Page } from 'playwright';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
@@ -138,6 +138,14 @@ let serverPid = 0;
 const stopServer = () => { try { if (serverPid) process.kill(-serverPid, 'SIGTERM'); } catch { /* gone */ } };
 process.on('exit', stopServer);
 async function main() {
+  // the app is served by `vite preview` from dist/: rebuild it whenever src/ or public/ is newer (a stale dist served the
+  // morning's engine + exteriors to every --hook board from 09:49 to 19:50 on 2026-12-17: hero code changes never showed)
+  {
+    const dist = path.join(ROOT, 'dist/index.html');
+    const stale = !fs.existsSync(dist) || execSync(`find src public index.html -newer dist/index.html -print -quit`, { cwd: ROOT }).toString().trim() !== '';
+    if (stale && process.env.NOBUILD !== '1') { console.log('[board] dist stale: vite build'); execSync('npx vite build --logLevel error', { cwd: ROOT, stdio: 'inherit' }); }
+    console.log('[board] serving dist built', fs.statSync(dist).mtime.toISOString(), 'tree', execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim());
+  }
   const injector = noHero ? null : bundleInjector();
   const port = await new Promise<number>((res) => { const srv = net.createServer(); srv.listen(0, () => { const p = (srv.address() as net.AddressInfo).port; srv.close(() => res(p)); }); });
   const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'ignore', detached: true });
