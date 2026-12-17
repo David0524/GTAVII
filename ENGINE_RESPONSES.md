@@ -1248,3 +1248,10 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - Near the heroes: High only if the chunk's triangle budget holds with it (A/B with PERF). Otherwise Low everywhere.
   - Not taken: per-part instancing through PROP_BUILDERS (the merge is cheaper in draws).
 - **Flags for the user:** none. Neither request is an architecture change or a scope cut.
+
+## 2026-12-17 (b) — exteriors 10
+
+- **Exteriors 10: photo mode below the terrain. SHIPPED** (this commit).
+  - `?camfree=1` turns off FlyCamera's `heightAt + 0.4` clamp, so a `?cam=` at the BMT landing (y ≈ −1.06) stays in the well for board 6c.
+  - Not taken: clamping to collision geometry in photo mode. The flag is enough for boards, and gameplay cameras are unaffected.
+- **Flags for the user:** none.
