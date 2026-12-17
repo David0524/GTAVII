@@ -26,6 +26,8 @@ import { settings } from '../settings/Settings';
 import { esc } from '../ui/util';
 
 type CardExtra = { label?: string; sub?: string } | undefined;
+/** ?cinegrade=1: the authored period grades, CSS grain and vignette in every shot (A/B against the neutral HDR default) */
+const PERIOD_GRADE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cinegrade') === '1';
 /** The warm-up hold lets go once the shader backlog is down to this many programs (the picture came in at ~28 on High). */
 const WARM_LINKS_OK = 10;
 
@@ -359,8 +361,15 @@ export class CinematicPlayer {
     if (shot.screen) this.fx.classList.toggle('no-flash', !!settings.get('reduceFlashing'));
     // scene defaults (the layout's scene film), the shot's own film over them
     const sf = (this.scene as { film?: ShotFilm } | null)?.film ?? {};
-    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, grain: film.grain ?? sf.grain, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
-      halation: film.halation ?? sf.halation, exposureEV: film.exposureEV ?? sf.exposureEV, bloom: film.bloom ?? sf.bloom, vignette: film.vignette ?? sf.vignette, flare: film.flare ?? sf.flare, grade: film.grade ?? sf.grade });
+    // HDR direction (user, 2026-12-17): no period grading by default. The picture is the engine's HDR frame with its own
+    // grain, vignette and halation (multiplier 1) and no tint/contrast grade; a shot keeps only what a camera does:
+    // exposure, bloom, focus. The film within the film (shot.screen) keeps its 1949 look; ?cinegrade=1 restores the
+    // authored grades for A/B
+    const period = !!shot.screen || PERIOD_GRADE;
+    this.host.post?.set({ dofFocusM: pose.focusM, fStop: pose.fStop, focalMm: pose.lensMm, weave: film.weave ?? sf.weave, letterbox: film.letterbox ?? sf.letterbox,
+      exposureEV: film.exposureEV ?? sf.exposureEV ?? 0, bloom: film.bloom ?? sf.bloom ?? 1, flare: film.flare ?? sf.flare,
+      grain: period ? film.grain ?? sf.grain : 1, halation: period ? film.halation ?? sf.halation : 1, vignette: period ? film.vignette ?? sf.vignette : 1, grade: period ? film.grade ?? sf.grade : 'auto' });
+    if (this.fx.classList.contains('period') !== period) this.fx.classList.toggle('period', period);
     // gate weave: sub-pixel frame shift, a touch of vertical float like a projector gate
     if (cam && !this.host.post) {
       const w = (film.weave ?? 0.4) * (settings.get('reduceMotion') ? 0 : 1);
