@@ -36,6 +36,9 @@ export function artCardTexture(id: string, aspect: number, H = 512): THREE.Textu
  */
 export function slatCardTexture(art: string, text: string, aspect: number, image?: CanvasImageSource, H = 128): THREE.Texture {
   if (isToyRow(art)) return toyRowTexture(text, aspect);
+  if (isLitSign(art)) return signCardTexture(art, text, aspect);
+  if (isPosterArt(art)) return posterCardTexture(text, aspect);
+  if (/\.clock(_|$)/.test(art)) return clockCardTexture(text);
   if (isPaperArt(art) && !image) return paperCardTexture(art, text, aspect);
   const key = `slat:${art}:${text}:${aspect.toFixed(2)}:${image ? 1 : 0}:${H}`; const hit = cache.get(key); if (hit) return hit;
   const W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
@@ -197,5 +200,86 @@ function toyRowTexture(text: string, aspect: number): THREE.Texture {
     }
     if (rnd() < 0.6) { g.fillStyle = '#f4ecd8'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, s * 0.12); g.fillStyle = '#b02020'; g.fillRect(cx + s * 0.18, base - s * 0.14, s * 0.22, 1.5); }   // price tag
   }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
+
+/** Backlit station signs (Penn m09: "blank black slabs"): white condensed capitals on a dark enamel face, drawn arrows
+ *  (tokens <<, >>, ^^, vv), lines split by '|'. Art ids '*.litsign*' go on the atlas's emitter pages (the letters glow).
+ *  '*.litsign_board': a departures board, the title in white over amber rows "TIME~DESTINATION~TRACK". */
+export const isLitSign = (art?: string) => !!art && /\.litsign(_|$)/.test(art);
+function signCardTexture(art: string, text: string, aspect: number): THREE.Texture {
+  const board = /litsign_board/.test(art), H = board ? 512 : 160;
+  const key = `sign:${art}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const W = Math.max(64, Math.min(2048, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16191c'); gr.addColorStop(1, '#0c0e10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const rnd = mkRnd(text);
+  for (let q = 0; q < 6; q++) { g.fillStyle = `rgba(90,80,60,${0.05 + rnd() * 0.06})`; g.fillRect(rnd() * W, rnd() * H, W * (0.05 + rnd() * 0.2), H * 0.06); }   // grime streaks on the enamel
+  const F = (px: number) => `bold ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`;
+  const lines = text.split('|');
+  if (board) {
+    const [title, ...rows] = lines, lh = H / (rows.length + 2.2);
+    g.font = F(lh * 0.8); g.fillStyle = '#f2f0e8'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(title, W * 0.03, lh * 0.75);
+    g.fillStyle = 'rgba(240,236,220,0.5)'; g.fillRect(W * 0.03, lh * 1.4, W * 0.94, Math.max(1, H * 0.004));
+    rows.forEach((row, i) => { const y = lh * (i + 2.2); const [t, d, tr] = row.split('~');
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(W * 0.03, y - lh * 0.42, W * 0.94, lh * 0.84);
+      g.font = F(lh * 0.66); g.fillStyle = i % 4 === 3 ? '#e0a040' : '#f0b850';
+      g.textAlign = 'left'; g.fillText(t ?? '', W * 0.05, y); g.fillText(d ?? '', W * 0.2, y); g.textAlign = 'right'; g.fillText(tr ?? '', W * 0.95, y); });
+  } else {
+    const lh = H / lines.length;
+    lines.forEach((ln, i) => {
+      const y = lh * (i + 0.53); let t = ln.trim(); const L = t.startsWith('<<'), R = t.endsWith('>>'), U = t.includes('^^'), D = t.includes('vv');
+      t = t.replace('<<', '').replace('>>', '').replace('^^', '').replace('vv', '').trim();
+      let px = lh * 0.6; const aw = lh * 0.66; g.textBaseline = 'middle'; g.textAlign = 'center';
+      const maxW = W - (L || R || U || D ? aw * 2.6 : H * 0.3);
+      g.font = F(px); let tw = g.measureText(t).width; if (tw > maxW / 0.82) { px = Math.max(lh * 0.27, px * (maxW / 0.82) / tw); g.font = F(px); tw = g.measureText(t).width; }   // smaller first, then condensed (no squash)
+      g.save(); g.translate(W / 2 + (L ? aw * 0.6 : 0) - (R ? aw * 0.6 : 0), y); if (tw > maxW) g.scale(maxW / tw, 1); g.fillStyle = '#f2f0e8'; g.fillText(t, 0, 0); g.restore();
+      const arrow = (cx: number, dir: number) => { g.save(); g.translate(cx, y); g.rotate(dir); g.fillStyle = '#f2f0e8'; g.beginPath(); const s2 = lh * 0.3;
+        g.moveTo(s2, 0); g.lineTo(0, -s2); g.lineTo(0, -s2 * 0.4); g.lineTo(-s2, -s2 * 0.4); g.lineTo(-s2, s2 * 0.4); g.lineTo(0, s2 * 0.4); g.lineTo(0, s2); g.closePath(); g.fill(); g.restore(); };
+      if (L) arrow(aw * 0.9, Math.PI); if (R) arrow(W - aw * 0.9, 0); if (U) arrow(W - aw * 0.9, -Math.PI / 2); if (D) arrow(W - aw * 0.9, Math.PI / 2);
+    });
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
+
+/** 1974 transit posters with copy (art '*.poster*', text "BRAND|tag line|style"): a flat colour field, the brand in heavy
+ *  condensed type, a simple graphic (sun, bottle, cup, plane, frank, chevron, by style), the tag line, paper age at the edges. */
+export const isPosterArt = (art: string) => /\.poster(_|$)/.test(art);
+function posterCardTexture(text: string, aspect: number): THREE.Texture {
+  const key = `poster:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
+  const H = 384, W = Math.max(64, Math.min(1024, Math.round(H * aspect)));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
+  const [brand, tag = '', style = 'sun'] = text.split('|'), rnd = mkRnd(text);
+  const PAL: [string, string, string][] = [['#c8281e', '#f4ecd8', '#f0c020'], ['#1e3e78', '#f4ecd8', '#f0a020'], ['#f0c020', '#1a1a1a', '#c8281e'], ['#2a5a3a', '#f4ecd8', '#e8d060'], ['#e05a18', '#fff4e0', '#1a1a1a'], ['#f4ecd8', '#1a1a1a', '#c8281e'], ['#3a2a5a', '#f4d8a0', '#e06080']];
+  const [bg, fg, ac] = PAL[hashStr(brand) % PAL.length];
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H * 0.5, R = Math.min(W, H) * 0.26; g.fillStyle = ac; g.strokeStyle = ac; g.lineWidth = R * 0.12;
+  if (style === 'sun') { g.beginPath(); g.arc(cx, cy, R * 0.7, 0, 6.283); g.fill(); for (let q = 0; q < 12; q++) { const a = q * 0.5236; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * 0.85, cy + Math.sin(a) * R * 0.85); g.lineTo(cx + Math.cos(a) * R * 1.2, cy + Math.sin(a) * R * 1.2); g.stroke(); } }
+  else if (style === 'bottle') { g.beginPath(); g.moveTo(cx - R * 0.12, cy - R * 1.2); g.lineTo(cx + R * 0.12, cy - R * 1.2); g.lineTo(cx + R * 0.14, cy - R * 0.6); g.quadraticCurveTo(cx + R * 0.45, cy - R * 0.4, cx + R * 0.42, cy); g.lineTo(cx + R * 0.42, cy + R * 1.1); g.lineTo(cx - R * 0.42, cy + R * 1.1); g.lineTo(cx - R * 0.42, cy); g.quadraticCurveTo(cx - R * 0.45, cy - R * 0.4, cx - R * 0.14, cy - R * 0.6); g.closePath(); g.fill(); g.fillStyle = fg; g.fillRect(cx - R * 0.42, cy + R * 0.1, R * 0.84, R * 0.4); }
+  else if (style === 'cup') { g.beginPath(); g.moveTo(cx - R * 0.6, cy - R * 0.3); g.lineTo(cx + R * 0.6, cy - R * 0.3); g.lineTo(cx + R * 0.45, cy + R * 0.7); g.lineTo(cx - R * 0.45, cy + R * 0.7); g.closePath(); g.fill(); g.beginPath(); g.arc(cx + R * 0.66, cy + R * 0.1, R * 0.22, -1.4, 1.4); g.stroke(); for (const dx of [-0.25, 0, 0.25]) { g.beginPath(); g.moveTo(cx + dx * R, cy - R * 0.5); g.quadraticCurveTo(cx + dx * R + R * 0.15, cy - R * 0.8, cx + dx * R, cy - R * 1.1); g.lineWidth = R * 0.06; g.stroke(); } }
+  else if (style === 'plane') { g.beginPath(); g.ellipse(cx, cy, R * 1.1, R * 0.16, -0.2, 0, 6.283); g.fill(); g.beginPath(); g.moveTo(cx - R * 0.1, cy); g.lineTo(cx - R * 0.5, cy + R * 0.8); g.lineTo(cx - R * 0.25, cy + R * 0.8); g.lineTo(cx + R * 0.3, cy); g.fill(); g.beginPath(); g.moveTo(cx - R * 0.2, cy - R * 0.05); g.lineTo(cx - R * 0.55, cy - R * 0.7); g.lineTo(cx - R * 0.32, cy - R * 0.7); g.lineTo(cx + R * 0.2, cy - R * 0.1); g.fill(); }
+  else if (style === 'frank') { g.beginPath(); g.ellipse(cx, cy, R * 1.0, R * 0.3, -0.15, 0, 6.283); g.fill(); g.fillStyle = '#c8602a'; g.beginPath(); g.ellipse(cx, cy - R * 0.04, R * 1.15, R * 0.13, -0.15, 0, 6.283); g.fill(); g.strokeStyle = '#f0d020'; g.lineWidth = R * 0.05; g.beginPath(); for (let q = 0; q <= 8; q++) g.lineTo(cx - R * 0.8 + q * R * 0.2, cy - R * 0.06 + (q % 2 ? -1 : 1) * R * 0.05 + q * R * 0.03); g.stroke(); }
+  else { for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(cx - R, cy + R * (q * 0.45 - 0.3)); g.lineTo(cx, cy + R * (q * 0.45 - 0.8)); g.lineTo(cx + R, cy + R * (q * 0.45 - 0.3)); g.lineWidth = R * 0.2; g.stroke(); } }
+  const font = (px: number, w = '900') => `${w} ${Math.round(px)}px "Helvetica Neue Condensed", "Arial Narrow", Helvetica, Arial, sans-serif`;
+  const fitLine = (t: string, y: number, px: number, col: string, w?: string) => { g.font = font(px, w); const tw = g.measureText(t).width, s = Math.min(1, (W * 0.88) / tw); g.save(); g.translate(W / 2, y); g.scale(s, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, 0, 0); g.restore(); };
+  fitLine(brand, H * 0.13, H * 0.13, fg); fitLine(tag, H * 0.87, H * 0.055, fg, 'bold');
+  // paper age: a yellowed vignette, a torn corner, a scuff
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(120,100,60,0)'); vg.addColorStop(1, 'rgba(90,70,40,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  if (rnd() < 0.5) { g.fillStyle = 'rgba(220,210,190,0.9)'; g.beginPath(); const c = rnd() < 0.5; g.moveTo(c ? 0 : W, H); g.lineTo(c ? W * 0.12 : W * 0.88, H); g.lineTo(c ? 0 : W, H * 0.9); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(rnd() * W * 0.6, rnd() * H, W * 0.4, H * 0.01);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
+}
+
+/** A 1968 station clock face (art '*.clock', text "H:MM"): white dial, black baton markers, black hands, a red sweep hand,
+ *  the maker's line; the square card is alpha-cut to the round dial (the housing shows round it). */
+function clockCardTexture(text: string): THREE.Texture {
+  const key = `clock:${text}`; const hit = cache.get(key); if (hit) return hit;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d')!, c = S / 2, R = S * 0.48;
+  g.fillStyle = '#f4f2ea'; g.beginPath(); g.arc(c, c, R, 0, 6.283); g.fill();
+  g.fillStyle = '#141414'; for (let q = 0; q < 60; q++) { const big = q % 5 === 0; g.save(); g.translate(c, c); g.rotate(q * 0.10472); g.fillRect(-(big ? 4 : 1.5), -R * 0.93, big ? 8 : 3, R * (big ? 0.18 : 0.07)); g.restore(); }
+  g.font = 'bold 11px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('STANDARD ELECTRIC TIME', c, c + R * 0.38);
+  const [h, m] = text.split(':').map(Number), hand = (a: number, len: number, w: number, col: string) => { g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = col; g.fillRect(-w / 2, -R * len, w, R * len + R * 0.12); g.restore(); };
+  hand(((h % 12) + m / 60) * 0.5236, 0.55, 10, '#141414'); hand(m * 0.10472, 0.82, 7, '#141414'); hand(((m * 7) % 60) * 0.10472, 0.86, 2.5, '#c8281e');
+  g.fillStyle = '#141414'; g.beginPath(); g.arc(c, c, 7, 0, 6.283); g.fill();
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; cache.set(key, tex); return tex;
 }

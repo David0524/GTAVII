@@ -53,7 +53,7 @@ export async function runInteriorsTest() {
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
-  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect > 2 ? 52 : 60; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
   addEventListener('resize', onResize); onResize();
   const minutes = params.has('t') ? hm(params.get('t')!) : 14 * 60;
   const atmo = new Atmosphere(scene);
