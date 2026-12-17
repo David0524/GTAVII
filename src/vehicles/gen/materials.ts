@@ -717,7 +717,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // metallic is a per-car value, not a graph switch: metallic and solid paints share one program
     const metK: N = cu(metallic ? 1 : 0);
     p.metalnessNode = cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial ? 0.55 : 0.45) : 0);
-    let wearCol: N = base, rustM: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -748,8 +748,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         const ang: N = atan(dy, dz);
         const bite: N = (mx_fractal_noise_float(vec3(ang.mul(2.2), seedV.add(ai * 5.3), pl0.x.sign().mul(3)), 2) as N).mul(0.5).add(0.5);
         const rear: N = float(0.65).add(smoothstep(float(-0.1), float(0.3), dz).mul(0.35)).add(smoothstep(A.y.add(0.1), A.y.sub(0.15), pl0.y).mul(0.4));
-        const width: N = float(0.05).add(bite.mul(0.2));
-        const lip: N = (smoothstep(width, float(0.02), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w).mul(rear).mul(smoothstep(float(0.3), float(0.65), bite).mul(0.6).add(0.6));
+        // a narrow lip (up to ~12 cm out), worst on the lower half of the arc where the spray sits; the top of the
+        // arch stays mostly paint (rust up the fender read as sprayed blotches)
+        const width: N = float(0.03).add(bite.mul(0.09));
+        const low: N = (smoothstep(A.y.add(A.z.mul(0.7)), A.y.sub(A.z.mul(0.1)), pl0.y) as N).mul(0.75).add(0.25);
+        const lip: N = (smoothstep(width, float(0.015), d) as N).mul(smoothstep(float(-0.02), float(0.03), d)).mul(A.w).mul(rear).mul(low).mul(smoothstep(float(0.3), float(0.65), bite).mul(0.6).add(0.6));
         arch = max(arch, lip);
       });
       const rockerBand: N = smoothstep(sideV.y.add(0.14), sideV.y.sub(0.02), pl0.y);
@@ -765,6 +768,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // a paler halo of stain around the rust (bleed under the paint), then the rust itself
       const halo: N = smoothstep(float(0.3), float(0.48), raw.add(n1.sub(0.5).mul(0.9))).mul(0.25);
       wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
+      // the paint just outside the rust is lifted in blisters (rust creeping under it)
+      rustEdge = smoothstep(float(0.28), float(0.44), raw.add(n1.sub(0.5).mul(0.7))).mul(float(1).sub(rustM));
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars
       const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
@@ -903,7 +908,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       pm.clearcoatNode = (cu(metallic ? 0.95 : 0.9) as N).mul(float(1).sub(clamp(ageN.mul(0.9), 0, 0.9))).mul(float(1).sub(rustM)).mul(float(1).sub(clamp(g.mask.mul(1.3), 0, 0.92)));
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
-      const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).mul(near(1, 6)) : float(0);
+      const blister: N = smoothstep(float(0.35), float(0.8), mx_noise_float(pl.mul(140)) as N);
+      const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).add(rustEdge.mul(blister).mul(0.0012)).mul(near(1, 6)) : float(0);
       pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
       if (ultra) {
         // Ultra: a layered finish. Orange peel is a property of the lacquer, so it moves to the
