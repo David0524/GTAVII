@@ -108,13 +108,16 @@ export class TreeField {
       for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) for (const q of grid.get(`${i},${j}`) ?? []) best = Math.min(best, Math.hypot(q[0] - x, q[1] - z));
       return best;
     };
+    const oldThin = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
     this.trees = this.trees.filter(([x, z, h]) => {
       if (h < 13) return true; // street tree
       // Madison Square is heavily canopied, most of all its south (23rd St, z > -150) and west (Fifth Ave, x < 60) halves:
       // keep nearly every tree there; elsewhere walk-side planting still dominates (oversight 2026-12-17)
       const inMad = x > -20 && x < 140 && z > -280 && z < -30;
       const sw = inMad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
-      const d = near(x, z), keep = Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
+      const d = near(x, z);
+      // ?vegcanopy=0: the pre-canopy thinning (baseline for the 15x accounting)
+      const keep = oldThin ? (d < 10 ? 0.92 : d < 16 ? 0.55 : 0.22) : Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
       return hash1(x * 19, z * 23) < keep;
     });
   }
@@ -128,6 +131,7 @@ export class TreeField {
     await this.kit.loadTextures((path) => loadTexture(renderer, path, { quality: this.quality.name }));
     heap('1-textures');
     const count = new Map<string, number>();
+    const oldCanopy = typeof location !== 'undefined' && location.search.includes('vegcanopy=0');
     for (const [x, z, h, r, kind] of this.trees) {
       const sp = speciesByKind(kind), vs = this.kit.variantsOf(sp.kind);
       const variant = vs[Math.floor(hash1(x * 3, z) * vs.length) % vs.length];
@@ -137,7 +141,7 @@ export class TreeField {
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
       // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
-      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
+      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 && !oldCanopy ? 1.12 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
       const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
