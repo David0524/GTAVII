@@ -52,6 +52,33 @@ export function pinVehicleBuilds(renderer: unknown) {
     if (src?.userData.pinBuilds) st.usedTimes++;
     return st;
   };
+  depthOnlyShadows(rr);
+}
+/**
+ * Opaque car materials cast depth-only shadows. three's shadow pass reads `colorNode.a` from any material with a colour
+ * node, so each car material's whole colour graph (paint wear, chrome, seats...) went into its own shadow program and
+ * ran per shadow texel, for an alpha nothing reads (opaque, no alpha test). With this the shadow pass sees only the
+ * car's position (damage morphs) and LOD dither mask: one shadow program for all of them.
+ */
+function depthOnlyShadows(renderer: unknown) {
+  const r = renderer as { _getShadowNodes?: (m: THREE.Material) => unknown; _vehDepthShadows?: boolean } | undefined;
+  if (!r?._getShadowNodes || r._vehDepthShadows) return;
+  r._vehDepthShadows = true;
+  const orig = r._getShadowNodes.bind(r);
+  const proxies = new WeakMap<THREE.Material, object>();
+  r._getShadowNodes = (m: THREE.Material) => {
+    const x = m as THREE.Material & { castShadowNode?: unknown };
+    if (!m.userData.vehShadow || m.transparent || m.alphaTest > 0 || x.castShadowNode) return orig(m);
+    let px = proxies.get(m);
+    if (!px) {
+      const k = m as unknown as Record<string, unknown>;
+      // the fields _getShadowNodes reads, minus map and colorNode (its cache is per object, keyed by this proxy)
+      px = { get version() { return m.version; }, get maskNode() { return k.maskNode; }, get maskShadowNode() { return k.maskShadowNode; },
+        get depthNode() { return k.depthNode; }, get positionNode() { return k.positionNode; }, get castShadowPositionNode() { return k.castShadowPositionNode; } };
+      proxies.set(m, px);
+    }
+    return orig(px as THREE.Material);
+  };
 }
 let unbound = false;
 function cu(v0: unknown): N {
@@ -187,6 +214,7 @@ const damagePosition: N = Fn((builder: { geometry?: THREE.BufferGeometry }) => {
 export function withDamage<T extends THREE.Material>(m: T): T {
   const x = m as unknown as { positionNode: N | null; isNodeMaterial?: boolean };
   if (x.isNodeMaterial && !x.positionNode) x.positionNode = damagePosition;
+  m.userData.vehShadow = true; // depth-only shadow when opaque (depthOnlyShadows)
   return m;
 }
 
@@ -197,7 +225,10 @@ export function withDamage<T extends THREE.Material>(m: T): T {
  * v in [2,3] shows pixels whose dither >= v-2 (incoming level). Complementary, so no holes.
  * Default 1 = fully shown.
  */
-const lodFade: N = uniform(1).onObjectUpdate(({ object }) => (object?.userData.lodFade as number | undefined) ?? 1);
+const lodFade: N = uniform(1).onObjectUpdate(({ object, renderer }) => {
+  depthOnlyShadows(renderer); // (no-op once installed; the factory installs it before the first build when it has the renderer)
+  return (object?.userData.lodFade as number | undefined) ?? 1;
+});
 let crossfade = true;
 /** Off on phones: an always-present discard costs early-z on tiled GPUs. Set before creating cars. */
 export function setLodCrossfade(on: boolean) { crossfade = on; }
