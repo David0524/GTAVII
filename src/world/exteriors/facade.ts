@@ -138,7 +138,7 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   // sash: outer frame, meeting rail (1-over-1 double hung, 1880s), glass behind
   const fd = -inset + 0.02, ft = 0.07, fz = 0.05;
   const top = h.y1;
-  const ac = LOD === 0 && win.ac && !h.arch && h.s1 - h.s0 > 0.8;
+  const ac = LOD < 2 && win.ac && !h.arch && h.s1 - h.s0 > 0.8; // LOD1 too (the cabinet alone): the facade at 30-60 m is LOD1, where they must read
   if (LOD === 0) k.box('sash', h.s0, h.s1, h.y0, h.y0 + ft, fd - fz, fd, []);
   if (LOD === 0) k.box('sash', h.s0, h.s0 + ft, h.y0, top, fd - fz, fd, []);
   if (LOD === 0) k.box('sash', h.s1 - ft, h.s1, h.y0, top, fd - fz, fd, []);
@@ -186,9 +186,11 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     // window AC unit (1974: everywhere): cabinet through the opening, out past the wall face, a louvred front, side curtains
     const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.04;
     k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.3, 0.32, [], 0.9, 0.6);
-    k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.09) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.012, 0.32, 0.335, ['back']);
-    k.grime = 0.7; k.box('acunit', h.s0 + ft, a0, y0, y1, fd - fz - 0.02, fd - fz, []); k.box('acunit', a1, h.s1 - ft, y0, y1, fd - fz - 0.02, fd - fz, []);
-    k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
+    if (LOD === 0) {
+      k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.09) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.012, 0.32, 0.335, ['back']);
+      k.grime = 0.7; k.box('acunit', h.s0 + ft, a0, y0, y1, fd - fz - 0.02, fd - fz, []); k.box('acunit', a1, h.s1 - ft, y0, y1, fd - fz - 0.02, fd - fz, []);
+    } else { k.grime = 0.35; k.wall('acunit', a0 + 0.04, a1 - 0.04, y0 + 0.05, y1 - 0.05, 0.322); } // LOD1: one dark grille panel
+    if (LOD === 0) k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
     // condensate drip: a dark wet run down the wall from under the cabinet (rust-brown, narrow)
     if (LOD < 2) { const dL = Math.min(h.y0 - 0.15 - floorY0, 1.6), d0 = cx - 0.18, d1 = cx + 0.18, yd = h.y0 - 0.1;
       if (dL > 0.3) { k.rgb = [1.0, d1 - d0, fract(win.seed * 3.7)]; k.uvMap = (s, y) => [(s - d0) / (d1 - d0), (yd - y) / dL]; k.wall('streak', d0, d1, yd - dL, yd, 0.007); k.rgb = null; k.uvMap = null; } }
