@@ -43,6 +43,8 @@ try {
     P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
     P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
   })()` });
+  // long tasks (PerformanceObserver 'longtask'): the card's worst, reported after the opening
+  await page.addInitScript({ content: `(() => { window.__longTasks = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__longTasks.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch (e) {} })()` });
   await page.goto(`http://localhost:${PORT}/?seed=1974${Q ? `&quality=${Q}` : ''}${GPU ? '' : '&webgl=1'}`);
   await page.waitForFunction('window.__T74 && window.__T74.whenIdle', null, { timeout: 900_000, polling: 1000 });
   // the menu's own button, as soon as the title offers it (the title warm can keep the main thread busy: click from inside)
@@ -62,6 +64,10 @@ try {
     if (s.ready && s.opening) { opened = true; break; }
   }
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  // the longest tasks between New Game and the card lifting (ms)
+  const lt = await Promise.race([page.evaluate(`(() => { const m = window.__T74.load.marks; const a = (m.find((x) => x[0] === 'new-game') || [0, 0])[1], b = (m.find((x) => x[0] === 'castReady:ready') || [0, Infinity])[1]; const l = window.__longTasks.filter((x) => x[0] >= a && x[0] <= b); return { n: l.length, over1s: l.filter((x) => x[1] > 1000).length, top: l.sort((p, q) => q[1] - p[1]).slice(0, 10).map((x) => (x[0] / 1000).toFixed(1) + 's:' + x[1] + 'ms') }; })()`), new Promise((r) => setTimeout(() => r(null), 30_000))]);
+  console.log('long tasks under the card', JSON.stringify(lt));
+  console.log('staged builds (worst stage)', JSON.stringify(await Promise.race([page.evaluate(`(window.__charBuilds || []).map((b) => b.name.replace('character:', '') + ' @' + (b.at / 1000).toFixed(1) + 's ' + b.maxMs + 'ms ' + b.maxTag + ' (' + b.stages + ' stages, ' + b.totalMs + 'ms)')`), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
   console.log(marks.join('\n'));
   console.log('links', JSON.stringify(await Promise.race([page.evaluate('window.__T74.links?.stats'), new Promise((r) => setTimeout(() => r(null), 30_000))])));
