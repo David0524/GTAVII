@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T19:20:36.505Z",
+  "generated": "2026-12-17T19:27:22.820Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.807,
-      "p95": 1.178,
-      "max": 64.106
+      "avg": 0.81,
+      "p95": 1.185,
+      "max": 58.333
     },
     "failures": {
       "vehOffRoad": 0,
@@ -222,9 +222,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.228,
-      "p95": 0.357,
-      "max": 16.813
+      "avg": 0.24,
+      "p95": 0.374,
+      "max": 16.512
     },
     "failures": {
       "vehOffRoad": 0,
@@ -648,7 +648,7 @@
     "followGap": 2.6
   },
   "wrongWay": {
-    "wallSec": 22,
+    "wallSec": 23,
     "runs": [
       {
         "run": 0,
@@ -1031,6 +1031,10 @@
     "samples": 60622,
     "snaps": 0,
     "ex": []
+  },
+  "agentShapes": {
+    "peds": 1,
+    "vehicles": 1
   },
   "cutscene": {
     "edge": 49,

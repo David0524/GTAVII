@@ -930,8 +930,12 @@ async function main() {
     const sim = new Simulation({ simHz: SIM_HZ, seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(14 * 60);
     const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, v = { dx: 0.26, dz: -0.97 };
     const yaw0 = new Map<number, number>(), st0 = new Map<number, string>(); let snaps = 0, seen = 0; const ex: string[] = [];
+    // one object shape (hidden class) per agent type, all run (oversight, after 3da4e6e2): a field set after spawn in a
+    // new order makes a new shape, the hot loops go megamorphic and every number read boxes (sim CPU went 1.75x)
+    const pedShapes = new Set<string>(), vehShapes = new Set<string>();
     for (let k = 0; k < 90 / SIM_DT; k++) {
       sim.setView(f.x, f.z, v.dx, v.dz); sim.update(SIM_DT, f);
+      if (k % 15 === 0) { for (const p of S.peds) pedShapes.add(Object.keys(p).join(',')); for (const c of S.vehicles) vehShapes.add(Object.keys(c).join(',')); }
       if (k < 10 / SIM_DT) continue;
       for (const p of S.peds) {
         if (!p.alive) continue;
@@ -944,6 +948,11 @@ async function main() {
       }
     }
     report.playTurns = { samples: seen, snaps, ex };
+    report.agentShapes = { peds: pedShapes.size, vehicles: vehShapes.size };
+    if (pedShapes.size !== 1 || vehShapes.size !== 1) {
+      const diff = (set: Set<string>) => { const l = [...set].map((x) => x.split(',')); const b = new Set(l[0]); return [...new Set(l.flatMap((x) => x.filter((k) => !b.has(k)).concat(l[0].filter((k) => !x.includes(k)))))].join(' '); };
+      problems.push(`agent objects in more than one shape (declare every field at creation: newPed / the vehicle literal): peds ${pedShapes.size} [${diff(pedShapes)}], vehicles ${vehShapes.size} [${diff(vehShapes)}]`);
+    }
     if (snaps > 0) problems.push(`walkers about-turning in one step in view: ${JSON.stringify(report.playTurns)}`);
   }
   { // cutscene (oversight): the sim ticks on round the cutscene's anchor; the settled crowd stays (no respawn); cast

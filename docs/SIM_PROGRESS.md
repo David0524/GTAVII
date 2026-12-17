@@ -2307,6 +2307,7 @@ The cutscene and turn work had quietly regressed the sim from the 0.414 ms 15×-
     - night: 23rd St 41 → 41, Madison 30 → 22.
   - 360° pan at 60 and 180 °/s: people appearing in view within 50 m who weren't in the sim a frame before: 0 → 0 (one case 0 → 1).
   - CPU: Low 0.143 → 0.136 ms/frame (5%). Off-screen walkers already step at LOD 2–3, and at rush hour Low's pool sits at its 240 cap either way.
+- Guard: the gate now checks agentShapes. One key order for peds and one for vehicles across the whole 90 s playTurns run, or FAIL.
 - Verdict: it **fails** oversight's "in-view density unchanged" bar. Walkers entering the view come from the thinned sides, so night Madison drops 27%. It saves 5%. It stays off. Recommend not enabling it.
 
 **vs GTA V / VI / RDR2:**
