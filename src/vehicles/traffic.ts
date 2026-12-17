@@ -277,6 +277,7 @@ export class TrafficRenderer {
           return m;
         };
         liveryUV(parts.fixed, spec);
+        boxAttr(parts.body, spec); boxAttr(parts.fixed, spec);
         const body = im(parts.body, this.mats.paint, false), fixed = im(parts.fixed, this.mats.fixed, false), lamps = im(parts.lamps, this.mats.lamp, false);
         const liv = new THREE.InstancedBufferAttribute(new Float32Array(this.maxInstances).fill(-1), 1); liv.setUsage(THREE.DynamicDrawUsage); fixed.geometry.setAttribute('instLivery', liv);
         body.name = 'traffic-paint';
@@ -640,6 +641,51 @@ function liveryUV(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
   geo.setAttribute('livUV', new THREE.Float32BufferAttribute(uv, 2));
 }
 
+/**
+ * 'vbox' on the instanced geometry: (1, roof y) on the load box of a box truck and on a step van's body, else (0, 0).
+ * The shared paint and fixed materials read it for the commercial bodies' LOD1 detail (boxDetail): one program
+ * for every model, no new draws (oversight P1, sim High 20:50: plain white boxes).
+ */
+function boxAttr(geo: THREE.BufferGeometry, spec: ModelSpec | undefined) {
+  const pos = geo.getAttribute('position');
+  const a = new Float32Array(pos.count * 2);
+  const c = spec?.cls === 'boxtruck' && spec.cargo?.[0]?.kind === 'box' ? spec.cargo[0] : undefined;
+  if (spec && (c || spec.cls === 'stepvan')) {
+    let top = -Infinity;
+    for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
+    const mid = sMid(spec);
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i), z = pos.getZ(i);
+      const on = c ? y > c.y0 - 0.05 && z > c.s0 - mid - 0.05 && z < c.s1 - mid + 0.05 : y > 0.45;
+      if (on) { a[i * 2] = 1; a[i * 2 + 1] = top; }
+    }
+  }
+  geo.setAttribute('vbox', new THREE.Float32BufferAttribute(a, 2));
+}
+/**
+ * A commercial body's LOD1 detail as a colour multiplier (1 elsewhere): rain-and-road streaks hanging from the roof
+ * rail down the sides and the rear, the rear doors' centre split, hinge lines and the locking bar, and the step
+ * van's side panel seams. Lit only by the shading: no texture, no geometry.
+ */
+function boxDetail(): any {
+  const vb: any = attribute('vbox', 'vec2'), p: any = positionLocal, n: any = normalLocal;
+  const on: any = step(float(0.5), vb.x);
+  const side: any = smoothstep(float(0.6), float(0.85), n.x.abs()), rear: any = smoothstep(float(0.6), float(0.85), n.z.abs());
+  const along: any = mix(p.x, p.z, side); // across the face: z on the sides, x on the rear
+  const hang: any = smoothstep(vb.y.sub(1.9), vb.y.sub(0.05), p.y); // strongest under the roof rail, gone ~1.9 m down
+  const streak: any = (smoothstep(float(0.5), float(0.85), mx_noise_float(vec3(along.mul(7.3), p.y.mul(0.45), float(3.1)))) as any)
+    .mul(float(0.55).add((mx_noise_float(vec3(along.mul(1.3), float(0), float(8.7))) as any).mul(0.45)));
+  const dirt: any = streak.mul(hang).mul(0.28).add(smoothstep(vb.y.sub(0.25), vb.y, p.y).mul(0.12)); // and a grimy roof rail
+  const ax: any = p.x.abs();
+  const rearLines: any = (smoothstep(float(0.016), float(0.006), ax) as any) // the doors' centre split
+    .add(smoothstep(float(0.012), float(0.004), ax.sub(0.32).abs())) // locking bars
+    .mul(rear).mul(step(p.y, vb.y.sub(0.12)));
+  const f: any = p.z.div(0.92).fract();
+  const seam: any = (smoothstep(float(0.012), float(0.0), f.min(float(1).sub(f))) as any).mul(side);
+  const k: any = float(1).sub(clamp(dirt.add(rearLines.mul(0.55)).add(seam.mul(0.35)), 0, 0.7));
+  return mix(float(1), k, on);
+}
+
 function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = attribute('kind', 'float'), p: any = positionLocal;
@@ -671,7 +717,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const inR: any = (step(float(0), lu.x) as any).mul(step(lu.x, float(1))).mul(step(float(0), lu.y)).mul(step(lu.y, float(1))).mul(step(float(-0.5), li));
   const N = FLEET_ATLAS_SLOTS;
   const lt: any = texture(fleetAtlas(halfAtlas), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
-  m.colorNode = mix(base, lt.rgb, lt.a.mul(inR));
+  m.colorNode = mix(base, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }
@@ -690,7 +736,7 @@ function wearTint(m: THREE.MeshStandardNodeMaterial) {
   tint = mix(tint, vec3(0.62, 0.36, 0.2), rocker.mul(0.8));
   // paint and vinyl merged in one mesh (vertex 'part' 1 = vinyl): the vinyl keeps its own colour, no wear tint, and is matte
   const vin: any = attribute('part', 'float');
-  m.colorNode = mix((attribute('instPaint', 'vec3') as any).mul(tint), attribute('instVinyl', 'vec3'), vin);
+  m.colorNode = mix((attribute('instPaint', 'vec3') as any).mul(tint), attribute('instVinyl', 'vec3'), vin).mul(boxDetail()); // a step van's body
   m.roughnessNode = mix(mix(float(0.3), float(0.55), w.z.add(w.x.mul(0.5)).min(1)), float(0.78), vin); // glossy, duller with age and dirt
   m.metalnessNode = mix(float(0.1), float(0), vin);
 }
