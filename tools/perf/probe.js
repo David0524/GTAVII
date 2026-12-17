@@ -30,6 +30,7 @@
   let cur = null; // the frame being profiled
   const raf = (t) => {
     if (last) P.frames.push([t, t - last, cur ? cur.cpu : -1, phaseIdx(), cur ? P.sections.length - 1 : -1]);
+    if (P.linksIssued) { (P.issued = P.issued || []).push([t, P.linksIssued]); P.linksIssued = 0; } // [frame t, links issued since the last frame]
     if (P.fb) { P.fb.perFrame.push([P.fb.binds, P.fb.draws]); P.fb.binds = 0; P.fb.draws = 0; }
     last = t; cur = null;
     requestAnimationFrame(raf);
@@ -104,10 +105,16 @@
       const o = GP[k]; if (o) GP[k] = function (...a) { F.draws++; return o.apply(this, a); };
     }
   }
+  // the drawing object/material when a program's link is issued (async link paths read its status later, outside it)
+  const linkOf = new WeakMap(), lpo = WebGL2RenderingContext.prototype.linkProgram;
+  WebGL2RenderingContext.prototype.linkProgram = function (prog) {
+    try { const c = P.cur, m = c && c.material; if (c) linkOf.set(prog, `${path(c.object)} [${m ? (m.name || m.type) : '?'}]`); } catch { /* */ }
+    P.linksIssued = (P.linksIssued || 0) + 1; return lpo.call(this, prog);
+  };
   const gpp = WebGL2RenderingContext.prototype.getProgramParameter;
   WebGL2RenderingContext.prototype.getProgramParameter = function (prog, pname) {
     const t = performance.now(), r = gpp.call(this, prog, pname), ms = performance.now() - t;
-    if (ms > 2) { const c = P.cur, m = c && c.material; P.links.push([t, +ms.toFixed(1), phaseIdx(), c ? `${path(c.object)} [${m ? (m.name || m.type) : '?'}]` : '(outside renderObject)']); }
+    if (ms > 2) { const c = P.cur, m = c && c.material; P.links.push([t, +ms.toFixed(1), phaseIdx(), c ? `${path(c.object)} [${m ? (m.name || m.type) : '?'}]` : `(issued by) ${linkOf.get(prog) || '?'}`]); }
     return r;
   };
   hook();
