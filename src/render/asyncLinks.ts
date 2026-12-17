@@ -27,7 +27,7 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number> };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
 type Backend = {
@@ -42,7 +42,7 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode, byMaterial: {} };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode, byMaterial: {}, prioritised: 0 };
   const inFlight = new Map<Promise<unknown>, number>();
   const queue: unknown[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
@@ -88,9 +88,17 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   // farthest. Sky/terrain-like objects (never frustum-culled, or bounds larger than 500 m) go first, then by the
   // distance from the focus (the main camera) to the object's bounds; ties keep queue order
   const _v = new THREE.Vector3();
+  // linkPriority (characters, 2026-12-17: Mayhew's head and kit waited ~45 s in the queue on SwiftShader Low): an object
+  // whose userData.linkPriority, or the nearest ancestor's, is a number > 0 goes ahead of everything, higher first
+  const priority = (o: THREE.Object3D | null) => {
+    for (let n = 0; o && n < 32; o = o.parent, n++) { const p = o.userData?.linkPriority; if (typeof p === 'number') return p; }
+    return 0;
+  };
   const rank = (ro: unknown) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
+    const pr = priority(o);
+    if (pr > 0) return -1e6 * pr;
     if (o.frustumCulled === false) return -1;
     const bs = o.geometry?.boundingSphere;
     if (bs) {
@@ -124,6 +132,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     queue.push(ro); stats.queued++; count();
     // per-material tally of queued links (PERF: which classes reach the queue, to trim the warm list)
     const m = (ro as { material?: THREE.Material }).material, k = m ? m.name || m.type : '?'; stats.byMaterial[k] = (stats.byMaterial[k] ?? 0) + 1;
+    if (priority((ro as { object?: THREE.Object3D }).object ?? null) > 0) stats.prioritised++;
   };
   return links;
 }
