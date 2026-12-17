@@ -424,7 +424,8 @@ async function main() {
   // oversight 2026-12-10 (346 s new game → play on 403194aa): the card waits for the LEAD truly drawn and the opening's
   // cast sheets, never the street crowd (it fades in after the opening starts). Each condition's first-true time is a
   // load mark (castReady:*), and while the card is held a line every 5 s names what is still false.
-  let castPollT0 = 0, castLogT = 0;
+  let castPollT0 = 0, castLogT = 0, castWarmT0 = 0;
+  const ARRIVAL_WARM_CARD_MS = Number(params.get('warmcard') ?? 12) * 1000;
   const castSeen = new Set<string>();
   const castMark = (k: string, v: boolean) => { if (v && !castSeen.has(k)) { castSeen.add(k); loadReport.mark(`castReady:${k}`); } };
   const castReady = () => {
@@ -440,16 +441,26 @@ async function main() {
     // ...and any late provider pass (vehicles registers after its factory) finishes under the card too (PERF f0202f49:
     // late vehicle passes of 0.4-1.4 s on visible opening frames)
     const warmIdle = !warm && !warmPending && !lateWarmProviders.size;
-    const ready = lead && castHeads && arrivalWarmed && warmIdle;
     const now = performance.now();
+    // P0 2026-12-17 (live 3a883d02, "frozen on the 8:15 PM card"): on a slow GPU the warm passes alone held the card past
+    // UI's 300 s ceiling (SwiftShader: 20 of ~60 slices in 240 s, each a 2-70 s task). The warm is an optimisation, never
+    // a gate: once the lead is drawn and the cast is in, the passes get ARRIVAL_WARM_CARD_MS of card; past that the card
+    // lifts and what is left goes on behind the next veil or compiles on first use (a hitch, not a frozen card).
+    if (lead && castHeads && warmedArrival && !castWarmT0) castWarmT0 = now;
+    const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle);
+    if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
+    const ready = lead && castHeads && ((arrivalWarmed && warmIdle) || warmCapped);
     if (!castPollT0) castPollT0 = now;
-    if (ready) castMark('ready', true);
+    if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
     else if (now - castLogT > 5000) {
       castLogT = now;
       console.info(`[castReady] held ${((now - castPollT0) / 1000).toFixed(1)} s: factory ${!!chars} lead-built ${built} lead-drawn ${lead} cast-heads ${castHeads} arrival-warm ${arrivalWarmed} crowd ${cr ? JSON.stringify(cr) : 'n/a'}`);
     }
     const marks = new Set(loadReport.marks.map(([n]) => n));
-    const progress = ready ? 1 : (marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0);
+    // the warm passes are the last stretch: their share moves with the classes drawn (and the budget), so a held card is
+    // never a bar parked at 100 %
+    const warmFrac = arrivalWarmed && warmIdle ? 1 : !castWarmT0 ? 0 : Math.max(warm && warm.tag === 'arrival' ? Math.min(1, warm.next / Math.max(1, warm.set.count)) : 0, Math.min(1, (now - castWarmT0) / ARRIVAL_WARM_CARD_MS));
+    const progress = ready ? 1 : 0.8 * ((marks.has('sim') ? 0.25 : 0) + (chars ? 0.25 : 0) + (marks.has('characters-shaders') ? 0.2 : 0) + (built ? 0.1 : 0) + (lead ? 0.1 : 0) + (castHeads ? 0.1 : 0)) + 0.2 * warmFrac;
     return { ready, progress: Math.min(1, progress) };
   };
   let standInSeen = false, standInPhotoHidden = false;
