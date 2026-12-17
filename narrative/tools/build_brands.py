@@ -38,6 +38,14 @@ P = [
   "Narrow masthead, eagle-free: a small clock at 5 o'clock.", "original (oversight 2 Dec: an original paper, not a parody of one mark)"),
  ("brand.unanimous_cigar", "United Cigar Stores (the chain's Flatiron prow store)", "Unanimous Cigar Stores", "cigar store chain", 0.7, "'Unanimous: everybody agrees on a good cigar.'",
   "Gold-leaf serif caps on black glass; a small seal of two crossed cigars, not the real shield.", "in use (interiors, Flatiron prow)"),
+ ("brand.ambletrak", "Amtrak (National Railroad Passenger Corp., 1971)", "Ambletrak", "intercity passenger railroad", 0.7, "'Ambletrak: we'll get you there. Eventually.'",
+  "Red, white and blue arrow-ish mark drawn fresh: a single chevron, never the real 'pointless arrow'.", "in use (interiors Penn m09; replaces AMTRAX, a one-letter swap)"),
+ ("brand.long_isle_railway", "Long Island Rail Road (LIRR)", "Long Isle Railway", "commuter railroad", 0.75, "'Long Isle Railway: it's a long way to the Isle.' Boards abbreviate LI RWY.",
+  "Plain sans caps on dark enamel; no MTA or LIRR keystone.", "in use (interiors Penn m09)"),
+ ("brand.metroflyer", "Metroliner (Penn Central/Amtrak high-speed service)", "Metroflyer", "train service name", 0.7, "", "Lettering only.", "in use (interiors Penn m09)"),
+ ("brand.penn_continental", "Penn Central Transportation (bankrupt 1970)", "Penn Continental", "railroad (Grand Central, the West Side Yard)", 0.7, "'Penn Continental: going broke in two directions.'",
+  "PC-style worm logo avoided: interlocked P and C letters are out; a plain stencil wordmark.", "available (Grand Central signage if any; place names stay real)"),
+ ("brand.standard_electrotime", "Standard Electric Time Co. (station clocks)", "Standard Electro-Time", "clock maker", 0.75, "", "Small maker's name on the dial.", "in use (interiors Penn clock)"),
  ("brand.lucky_quarter", "(arcade: original)", "Lucky Quarter Amusements", "arcade", None, "", "Chasing bulbs, yellow sheet metal.", "original"),
  # vehicles chat's makes (originals)
  ("brand.ostrander", "(full-line Detroit maker: original)", "Ostrander Motor Car Co.", "carmaker", None, "", "Vehicles chat registry.", "original"),
@@ -115,6 +123,12 @@ def originals(have):
     for s in J("shops.json")["shops"]:
         add(biz[s["biz"]]["name"] if s.get("biz") in biz else s["name"], s["type"], [s["id"]] + ([s["biz"]] if s.get("biz") else []))
     for b in J("vendors.json")["brands"]: add(b["name"], "street vendor", [], b["id"])
+    # Penn newsstand mastheads (interiors 61427913/72697999, oversight check 17 Dec): invented 1974 magazines. Replaced as real
+    # publications: PLAIN DEALER'S HOME (The Plain Dealer), WORKBENCH WEEKLY (Workbench), MONEYWISE (Moneywise).
+    for t in ["Manhattan Now", "Prize Fight", "Tele-Week", "The Picture Monthly", "Gotham Nights", "Speed & Spark", "Casebook Detective",
+              "Good Hearth", "Screen Whispers", "Ballpark", "Stargazer", "The Saturday Courier", "Shop & Bench", "Rod & Creel",
+              "True Confidences", "Nest Egg", "Gloss", "Mechanix Monthly"]:
+        add(t, "magazine (newsstand cover)", ["int.penn.newsstand_covers"])
     # International Toy Center lobby directory (interiors 43d78d49; oversight check 16 Dec): invented 1970s toy firms.
     # Replaced: Bluebird Plush (Bluebird Toys is a real toy maker), Comet Sporting Goods (Comet model kits; our Comet cinema),
     # Tin Soldier Toys (oversight flag; interiors renamed),

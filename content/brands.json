@@ -168,6 +168,61 @@
       ]
     },
     {
+      "id": "brand.ambletrak",
+      "real": "Amtrak (National Railroad Passenger Corp., 1971)",
+      "name": "Ambletrak",
+      "category": "intercity passenger railroad",
+      "similarity": 0.7,
+      "joke": "'Ambletrak: we'll get you there. Eventually.'",
+      "art": "Red, white and blue arrow-ish mark drawn fresh: a single chevron, never the real 'pointless arrow'.",
+      "status": "in use (interiors Penn m09; replaces AMTRAX, a one-letter swap)",
+      "ids": []
+    },
+    {
+      "id": "brand.long_isle_railway",
+      "real": "Long Island Rail Road (LIRR)",
+      "name": "Long Isle Railway",
+      "category": "commuter railroad",
+      "similarity": 0.75,
+      "joke": "'Long Isle Railway: it's a long way to the Isle.' Boards abbreviate LI RWY.",
+      "art": "Plain sans caps on dark enamel; no MTA or LIRR keystone.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.metroflyer",
+      "real": "Metroliner (Penn Central/Amtrak high-speed service)",
+      "name": "Metroflyer",
+      "category": "train service name",
+      "similarity": 0.7,
+      "joke": "",
+      "art": "Lettering only.",
+      "status": "in use (interiors Penn m09)",
+      "ids": []
+    },
+    {
+      "id": "brand.penn_continental",
+      "real": "Penn Central Transportation (bankrupt 1970)",
+      "name": "Penn Continental",
+      "category": "railroad (Grand Central, the West Side Yard)",
+      "similarity": 0.7,
+      "joke": "'Penn Continental: going broke in two directions.'",
+      "art": "PC-style worm logo avoided: interlocked P and C letters are out; a plain stencil wordmark.",
+      "status": "available (Grand Central signage if any; place names stay real)",
+      "ids": []
+    },
+    {
+      "id": "brand.standard_electrotime",
+      "real": "Standard Electric Time Co. (station clocks)",
+      "name": "Standard Electro-Time",
+      "category": "clock maker",
+      "similarity": 0.75,
+      "joke": "",
+      "art": "Small maker's name on the dial.",
+      "status": "in use (interiors Penn clock)",
+      "ids": []
+    },
+    {
       "id": "brand.lucky_quarter",
       "real": "(arcade: original)",
       "name": "Lucky Quarter Amusements",
@@ -1355,6 +1410,240 @@
       "ids": []
     },
     {
+      "id": "brand.manhattan_now",
+      "real": "(original)",
+      "name": "Manhattan Now",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.prize_fight",
+      "real": "(original)",
+      "name": "Prize Fight",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.tele_week",
+      "real": "(original)",
+      "name": "Tele-Week",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_picture_monthly",
+      "real": "(original)",
+      "name": "The Picture Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gotham_nights",
+      "real": "(original)",
+      "name": "Gotham Nights",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.speed_spark",
+      "real": "(original)",
+      "name": "Speed & Spark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.casebook_detective",
+      "real": "(original)",
+      "name": "Casebook Detective",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.good_hearth",
+      "real": "(original)",
+      "name": "Good Hearth",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.screen_whispers",
+      "real": "(original)",
+      "name": "Screen Whispers",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.ballpark",
+      "real": "(original)",
+      "name": "Ballpark",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.stargazer",
+      "real": "(original)",
+      "name": "Stargazer",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.the_saturday_courier",
+      "real": "(original)",
+      "name": "The Saturday Courier",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.shop_bench",
+      "real": "(original)",
+      "name": "Shop & Bench",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.rod_creel",
+      "real": "(original)",
+      "name": "Rod & Creel",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.true_confidences",
+      "real": "(original)",
+      "name": "True Confidences",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.nest_egg",
+      "real": "(original)",
+      "name": "Nest Egg",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.gloss",
+      "real": "(original)",
+      "name": "Gloss",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
+      "id": "brand.mechanix_monthly",
+      "real": "(original)",
+      "name": "Mechanix Monthly",
+      "category": "magazine (newsstand cover)",
+      "similarity": null,
+      "joke": "",
+      "art": "",
+      "status": "original",
+      "ids": [
+        "int.penn.newsstand_covers"
+      ]
+    },
+    {
       "id": "brand.brightwell_novelty_co",
       "real": "(original)",
       "name": "Brightwell Novelty Co.",
@@ -1645,6 +1934,11 @@
       "Western Reunion",
       "The Daily Ticker",
       "Unanimous Cigar Stores",
+      "Ambletrak",
+      "Long Isle Railway",
+      "Metroflyer",
+      "Penn Continental",
+      "Standard Electro-Time",
       "Harlan-Davies Motor Co.",
       "Trumpet Motorcycles",
       "Swindle Cycle Co.",
