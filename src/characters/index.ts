@@ -153,6 +153,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
     const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
     const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
+    // an evicted head leaves the cast map too (the next ensureCastHeads loads it again): it kept every member's head met
+    heads.onEvict = (a) => { for (const [id, e] of castHeads) if (e?.asset === a) { castHeads.delete(id); castLoads.delete(id); } };
     // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the
     // scene (lead_delphine_n in M1, 9.4 texture blocker). Test pages keep the old up-front load (eagerHeads)
     if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
@@ -201,7 +203,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     cineBody = b;
     return { body: b, heads: lib, ktx2, rbg };
   })());
-  const releaseCine = () => { cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
+  const releaseCine = () => { void cineCoreP?.then((c) => c.heads.releaseAll()); cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
   const preloadCine = async (ids: readonly string[]) => {
     // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
     if (!lowCine) return ensureCastHeads(ids);

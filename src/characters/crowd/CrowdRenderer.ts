@@ -29,7 +29,7 @@ export function paletteIndex(u: number, avoid = -1): number {
   if (k === avoid) k = (k + 5) % base;
   return Math.min(n - 1, k);
 }
-import { tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
+import { headLive, tintFor, type HeadLibrary, type HeadAsset } from '../heads/rocketbox';
 import { generateAppearance, type Appearance } from '../body/appearance';
 import type { HandPropKind } from '../weaponRig';
 import { Character, type GroundFn } from '../Character';
@@ -236,7 +236,7 @@ export class CrowdRenderer {
   private readyWaiters: { level: 'street' | 'pool'; res: () => void }[] = [];
   private flushReady() { if (!this.readyWaiters.length) return; const r = this.readiness(); this.readyWaiters = this.readyWaiters.filter((w) => (r[w.level] ? (w.res(), false) : true)); }
   get pendingBuilds() { let n = 0; for (const st of this.agents.values()) if (st.pending) n++; return n; }
-  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearUpgrades: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, nearBuilds: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
   constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
@@ -536,6 +536,7 @@ export class CrowdRenderer {
     // the authored hair for this style starts loading now: the next near ped with it gets it (build/hairMap.ts)
     if (NPC_MH_HAIR && m.appearance) { const hid = mhHairFor(m.appearance.hair.style, m.appearance.sex < 0.5, !!m.outfit?.glasses); if (hid) requestMhHair(hid); }
     const st = this.agents.get(m.id);
+    if (st?.upgrading && m.head && st.head && !headLive(st.head)) { st.upgrading = false; return; }
     if (st?.upgrading) {
       // the LOD 0 rebuild of a near ped: it replaces the LOD 1 character in place (the next setAgents positions it and
       // replays its action); dropped if the ped left the near ring meanwhile
@@ -552,6 +553,8 @@ export class CrowdRenderer {
       return;
     }
     if (!st || !st.pending) return;
+    // its head was evicted and released while the body was in the worker (it was assembled headless for it): build again
+    if (m.head && st.head && !headLive(st.head)) { st.pending = false; st.head = null; st.headId = null; this.stats.headRebuilds++; return; }
     st.pending = false;
     const head = m.head && st.head ? st.head : null;
     const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;

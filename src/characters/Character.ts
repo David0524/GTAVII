@@ -22,7 +22,7 @@ import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './head
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
 import { KIND } from './build/MeshBuilder';
 import { NPC_MH_HAIR, requestMhHair } from './build/hairMap';
-import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
+import { acquireHead, headLive, releaseHead, neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFaceExtents, fitHead, headMeshSteps, headWithHairMeshSteps, conformHairToSteps, type HeadAsset, type NeckData } from './heads/rocketbox';
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
@@ -129,6 +129,11 @@ export class Character {
   constructor(model: BodyModel, lib: AnimLibrary, desc: CharacterDesc, opts: { lod: number; build?: CharacterBuild; outfitCtx?: Partial<OutfitContext>; heat?: number; prebuilt?: Assembled; appearance?: Appearance; outfit?: Outfit; prebuiltHead?: { joints: Float32Array; neck: NeckData }; /** factory.spawnAsync: build later, in stages (buildAsync) */ deferBuild?: boolean }) {
     this.model = model; this.lib = lib; this.desc = desc; this.lod = opts.lod;
     void this.lib;
+    // the library head this character draws: held while it lives (an evicted head's maps go when nobody holds it); one the
+    // library already disposed can't be drawn: our generated head instead
+    { const rb = desc.overrides?.rbHead as HeadAsset | false | undefined;
+      if (rb && !headLive(rb)) { console.warn(`[characters] ${desc.hero ?? 'ped'}: head ${rb.id} was released before this build: our generated head`); const { rbHead: _r, headTint: _t, ...rest } = desc.overrides!; void _r; void _t; this.desc = desc = { ...desc, overrides: rest }; opts = { ...opts, prebuiltHead: undefined }; }
+      else if (rb) { acquireHead(rb); this.headHeld = rb; } }
     this.appearance = (opts.build?.appearance ?? (opts as { appearance?: Appearance }).appearance) ?? generateAppearance(desc.seed);
     this.outfit = (opts.build?.outfit ?? (opts as { outfit?: Outfit }).outfit) ?? generateOutfit(desc.seed ^ 0x5bd1e995, { sex: this.appearance.sex, age: this.appearance.age, archetype: desc.archetype, ...opts.outfitCtx });
     // police and guards: the heaviest tenth trimmed (body/appearance.ts dutyFit); a passed-in appearance is taken as given
@@ -165,6 +170,7 @@ export class Character {
   private kitHeld: string | null = null;
   private kitWait: string | null = null;
   private disposed = false;
+  private headHeld: HeadAsset | null = null;
   private staging = false;
   /** the kits this character's outfit wants (spawnAsync loads them before the build) */
   wantedKits(): string[] { return [this.outfit.modelled?.id, this.uniformWant?.id].filter((x): x is string => !!x); }
@@ -997,6 +1003,7 @@ export class Character {
   dispose() {
     this.disposed = true;
     if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
+    if (this.headHeld) { releaseHead(this.headHeld); this.headHeld = null; }
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);

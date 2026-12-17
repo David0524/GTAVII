@@ -155,6 +155,32 @@ export async function runCharactersTest() {
     report.churn = { n, k, old: qp.has('oldrelease'), headCache: (factory.heads as unknown as { cache: Map<string, unknown> } | null)?.cache.size, cycles };
     console.log('CHAR churn ' + JSON.stringify(report.churn));
   }
+  else if (scene === 'castchurn') {
+    // ?scene=castchurn&lazyheads&headcache=4&n=3&k=8: cast members through the game path (ensureCastHeads + spawnAsync), n per
+    // cycle, disposed after a draw, k cycles over the cast. Reports what the head library and factory still hold and the
+    // renderer's live textures per cycle: evicted heads must be released (perf soak: 70 MB of heads held at 30 min)
+    const headStats = (await import('../heads/rocketbox') as { headStats?: { retired: number; disposed: number; held: () => number } }).headStats ?? { retired: -1, disposed: -1, held: () => -1 }; // (-1: a build without them, A/B)
+    const all = [...(await import('./fixtures/cast_principals.json')).default, ...(await import('./fixtures/cast_secondary.json')).default, ...((d: unknown) => (Array.isArray(d) ? d : (d as { characters: unknown[] }).characters))((await import('./fixtures/cast_side.json')).default)] as CastEntry[];
+    await factory.registerCast(all);
+    const n = +(qp.get('n') ?? 3), k = +(qp.get('k') ?? 8), ids = all.map((e) => e.id).filter((id) => factory.heads?.lead(`lead_cast_${id.replace(/^char\./, '')}`));
+    camera.position.set(0, 1.6, 6); camera.lookAt(0, 1, 0);
+    const tex = () => (renderer as unknown as { info: { memory: { textures: number } } }).info.memory.textures;
+    const cycles: unknown[] = [];
+    for (let c = 0; c < k; c++) {
+      const pick = ids.slice((c * n) % ids.length, (c * n) % ids.length + n);
+      await factory.ensureCastHeads(pick);
+      const made = [];
+      for (const [i, id] of pick.entries()) { const ch = await factory.spawnAsync(world, { seed: 1, hero: id }); ch.object.position.set((i - n / 2) * 0.9, 0, 0); made.push(ch); }
+      renderer.render(world, camera); await new Promise((r) => requestAnimationFrame(r));
+      const live = tex();
+      for (const ch of made) ch.dispose();
+      cycles.push({ ids: pick.map((x) => x.replace('char.', '')), texLive: live, cache: (factory.heads as unknown as { cache: Map<string, unknown> } | null)?.cache.size, retired: headStats.retired, disposed: headStats.disposed, held: headStats.held() });
+    }
+    // past the grace period: every retired head no character holds has had its maps disposed
+    await new Promise((r) => setTimeout(r, 16000)); renderer.render(world, camera);
+    report.castchurn = { n, k, cap: (factory.heads?.constructor as { CAP?: number } | undefined)?.CAP, cycles, end: { texLive: tex(), retired: headStats.retired, disposed: headStats.disposed, held: headStats.held() } };
+    console.log('CHAR castchurn ' + JSON.stringify(report.castchurn));
+  }
   else if (scene === 'ride') {
     // mounted officer on a stand-in horse (vehicles' Horse has the real one: h.anchors() gives these same points). The saddle
     // trots (2.4 Hz, 3.5 cm) and pitches a little; &gait=walk slows it (1.6 Hz, 1.5 cm)
