@@ -17,8 +17,9 @@ const mode = P.get('mode') ?? 'single';
 const sunEl = Number(P.get('sun') ?? 38), sunAz = Number(P.get('az') ?? 215);
 const view = P.get('view') ?? 'mid';
 vegUniforms.wind.value = Number(P.get('wind') ?? 1);
-if (P.get('lod') === '1') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0 };
+if (P.get('lod') === '1') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, lod1: 5000 }; // LOD1 at any distance
 if (P.get('lod') === '0') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 5000 };
+if (P.get('lod') === 'imp') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, lod1: 0 }; // impostors only (tone checks)
 
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: P.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
