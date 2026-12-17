@@ -15,7 +15,7 @@
 import RAPIER from './rapier';
 import * as THREE from 'three/webgpu';
 import { MODELS, MODEL_BY_ID } from './models';
-import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
+import { getAsset, hasAsset, requestAsset, variantOf, setHeroDensity, setVehicleCacheBudget, requestHeroModel, releaseIdleAssets, damageMorphBake } from './assets';
 import { morphProxy, disposeMorphProxies, hasDamageMorphs } from './gen/morphs';
 import { Vehicle, addFireLight, type VehicleInit } from './Vehicle';
 import type { VehicleSave } from './state';
@@ -222,6 +222,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
   const q = opts.quality;
   // ultra = the close-up tier: denser hero meshes (and the 2048² CC0 maps, picked by the first ultra material set)
   setHeroDensity(q === 'ultra' ? 2 : 1);
+  setVehicleCacheBudget(q);
   const make = (world: RAPIER.World, scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, variant = 0, init?: VehicleInit) => {
     const spec = MODEL_BY_ID.get(modelId);
     if (!spec) throw new Error(`unknown vehicle model "${modelId}"`);
