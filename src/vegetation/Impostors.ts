@@ -9,15 +9,17 @@
  */
 import * as THREE from 'three/webgpu';
 import {
-  attribute, vec2, vec3, vec4, float, uv, texture, cameraPosition, positionLocal, normalize, atan, fract, floor, mod, hash,
+  attribute, vec2, vec3, vec4, float, texture, cameraPosition, normalize, atan, fract, floor, mod, hash,
   screenCoordinate, varying, mix, select, cos, sin, cameraViewMatrix, max, length, dFdx, dFdy, log2, dot, pow,
-  positionWorld, smoothstep, abs,
+  positionWorld, smoothstep, abs, uniformArray, int,
 } from 'three/tsl';
 import type { TreeKit } from './TreeKit';
 import { vegUniforms } from './TreeKit';
 import type { QualityName } from '../render/textureTiers';
 
 export const FRAMES = 8;
+/** silhouette card: K height bands; per variant, K+1 half-widths + the card's top (uniform array, K+2 floats) */
+const K = 6;
 export const IMPOSTOR_PX: Record<QualityName, number> = { ultra: 256, high: 256, medium: 192, low: 128 };
 
 export interface ImpostorRow { variant: number; row: number; size: number }
@@ -29,11 +31,17 @@ export class Impostors {
   private iPos: THREE.InstancedBufferAttribute; private iSize: THREE.InstancedBufferAttribute;
   private albedoRT!: THREE.RenderTarget; private normalRT!: THREE.RenderTarget;
   count = 0;
+  /** per atlas row: K+1 half-widths (card units, 0..0.5) at levels j/K of the card's used height, then that height */
+  private ext = new Float32Array(0);
 
   constructor(private kit: TreeKit, private quality: QualityName, capacity: number) {
-    const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    // a ladder of K bands (2(K+1) vertices): the vertex shader sets each level's half-width from the variant's
+    // silhouette (impostor overdraw: full square cards were most of Low's vegetation fragments, profile 2026-12-17)
+    const slot: number[] = [], pos: number[] = [], idx: number[] = [];
+    for (let j = 0; j <= K; j++) for (const side of [0, 1]) { slot.push(j * 2 + side); pos.push(side ? 0.5 : -0.5, j / K, 0); }
+    for (let j = 0; j < K; j++) { const a = 2 * j; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     this.geo = new THREE.InstancedBufferGeometry();
-    this.geo.index = q.index; this.geo.setAttribute('position', q.attributes.position); this.geo.setAttribute('uv', q.attributes.uv);
+    this.geo.setIndex(idx); this.geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.geo.setAttribute('slot', new THREE.Float32BufferAttribute(slot, 1));
     this.iPos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iPos.setUsage(THREE.DynamicDrawUsage);
     this.iSize = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4); this.iSize.setUsage(THREE.DynamicDrawUsage);
     this.geo.setAttribute('iPos', this.iPos); this.geo.setAttribute('iSize', this.iSize);
@@ -58,6 +66,7 @@ export class Impostors {
     const prev = { rt: renderer.getRenderTarget(), autoClear: renderer.autoClear, clear: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), tone: renderer.toneMapping };
     renderer.toneMapping = THREE.NoToneMapping;
     const copies: { bark: THREE.Mesh; leaves: THREE.Mesh; kind: number }[] = [];
+    this.ext = new Float32Array(rows * (K + 2));
     variants.forEach((variant, row) => {
       const kind = this.kit.variants[variant].kind, g = this.kit.geometry(variant, 'lod0');
       g.bark.computeBoundingBox(); g.leaves.computeBoundingBox();
@@ -65,6 +74,26 @@ export class Impostors {
       const half = Math.max(Math.abs(bb.min.x), Math.abs(bb.max.x), Math.abs(bb.min.z), Math.abs(bb.max.z));
       const size = Math.max(bb.max.y + 0.4, half * 2) * 1.02;
       this.rows.set(variant, { variant, row, size });
+      // silhouette over all azimuths: per band, the largest horizontal radius of any triangle spanning it (radius peaks
+      // at a triangle's corners, so this is conservative), padded ~3% of the card for the coarser mips
+      const top = Math.min(1, (bb.max.y + 0.3) / size + 0.02), band = new Float32Array(K).fill(0);
+      for (const geo of [g.bark, g.leaves]) {
+        const P = geo.getAttribute('position').array as ArrayLike<number>, I = geo.index ? (geo.index.array as ArrayLike<number>) : null;
+        const n = I ? I.length : P.length / 3;
+        for (let t = 0; t < n; t += 3) {
+          let rMax = 0, v0 = 1e9, v1 = -1e9;
+          for (let c = 0; c < 3; c++) {
+            const vi = I ? I[t + c] : t + c, x = P[vi * 3], y = P[vi * 3 + 1], z = P[vi * 3 + 2];
+            rMax = Math.max(rMax, Math.hypot(x, z)); const v = (y + 0.3) / size; v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+          }
+          const b0 = Math.max(0, Math.floor((v0 / top) * K)), b1 = Math.min(K - 1, Math.floor((v1 / top) * K));
+          for (let b = b0; b <= b1; b++) band[b] = Math.max(band[b], rMax / size);
+        }
+      }
+      const o = row * (K + 2);
+      for (let j = 0; j <= K; j++) this.ext[o + j] = Math.min(0.5, Math.max(band[Math.max(0, j - 1)], band[Math.min(K - 1, j)]) + 0.03);
+      this.ext[o + K + 1] = top;
+      if (typeof location !== 'undefined' && location.search.includes('vegimpquad')) { this.ext.fill(0.5, o, o + K + 1); this.ext[o + K + 1] = 1; } // A/B: full square cards
       const k = 1 / size, cellY = rows - 1 - row; // row 0 at the top of the atlas
       for (let f = 0; f < FRAMES; f++) {
         const a = (f / FRAMES) * Math.PI * 2;
@@ -100,6 +129,7 @@ export class Impostors {
     const sp = new Impostors(this.kit, this.quality, capacity);
     sp.albedoRT = this.albedoRT; sp.normalRT = this.normalRT;
     for (const [k, v] of this.rows) sp.rows.set(k, v);
+    sp.ext = this.ext;
     sp.buildMaterial(this.rowsN, this.pxN);
     const m = sp.mesh.material as THREE.Material;
     m.colorWrite = false; m.depthWrite = false;
@@ -111,7 +141,12 @@ export class Impostors {
     this.rowsN = rows; this.pxN = px;
     const U = vegUniforms;
     const ip = attribute('iPos', 'vec4'), is = attribute('iSize', 'vec4');
-    const p = positionLocal;
+    // the silhouette card: level j of the ladder at height j/K of the variant's used height, half-width from the bake
+    const sl = attribute('slot', 'float'), lvl = floor(sl.div(2)), side = sl.sub(lvl.mul(2)).mul(2).sub(1);
+    const E = uniformArray(Array.from(this.ext), 'float'), base = is.z.mul(K + 2);
+    const topV = float(E.element(int(base.add(K + 1))) as never), halfW = float(E.element(int(base.add(lvl))) as never);
+    const p = vec3(side.mul(halfW), lvl.div(K).mul(topV), 0);
+    const cardUv = varying(vec2(p.x.add(0.5), p.y), 'v_impUv');
     // billboard around the trunk axis, tilted toward an elevated camera about mid-crown: from a rooftop an upright card is
     // foreshortened and lit like a wall (a dark streak); tilting 80% of the way to spherical keeps the crown over the trunk
     const toCam = normalize(vec2(cameraPosition.x.sub(ip.x), cameraPosition.z.sub(ip.z)));
@@ -131,7 +166,7 @@ export class Impostors {
     const f0 = floor(frameF), t = fract(frameF);
     const pick = select(t.greaterThan(hash(screenCoordinate.xy.floor().dot(vec2(1, 157)))), f0.add(1), f0);
     const f = mod(pick, FRAMES);
-    const u = uv();
+    const u = cardUv;
     // render-target textures read top-down (three keeps the WebGPU convention on both backends): row 0 is v = 0
     const auv = vec2(f.add(u.x).div(FRAMES), row.add(float(1).sub(u.y)).div(rows));
     // explicit mip from the continuous card uv: the per-pixel frame dither makes auv jump between frames, so
