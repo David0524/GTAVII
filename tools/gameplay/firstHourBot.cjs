@@ -247,12 +247,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
     const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLog = 0, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
+    // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
+    const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
     await p.keyboard.down('w');
     try {
       while (Date.now() < until && Date.now() < deadline && (await gameT()) - gStart < budgetS) {
         await sleep(250);
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
-        if (d <= radius) return { ok: true, d, drove: true, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) };
+        if (d <= radius) return { ok: true, d, drove: true, pinned, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) };
         // the route is flat [x0, z0, x1, z1, ...] (MapModel.route.pts); dr10 read it as pairs, never followed a street and drove
         // a straight line into a building 454 m short. Aim at the first route point 12 m past the nearest one.
         const pts = await route().catch(() => null); let aim = target;
@@ -271,7 +274,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (Date.now() - tLog > 5000) { tLog = Date.now(); trace.push({ x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), err: +err.toFixed(2), flip, key: lastKey, routed: aim !== target }); }
       }
       try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace }, null, 1)); } catch {}
-      return { ok: false, d: best, drove: true, stuck, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart), trace: trace.slice(0, 6) };
+      return { ok: false, d: best, drove: true, pinned, stuck, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart), trace: trace.slice(0, 6) };
     } finally { for (const k of ['w', 's', 'a', 'd']) await p.keyboard.up(k).catch(() => {}); }
   };
   const goTo = async (target, radius, budgetS, label) => {
