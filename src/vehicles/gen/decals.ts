@@ -52,19 +52,18 @@ function paintRiders(g: CanvasRenderingContext2D, r: () => number, k = 1) {
       const coat = ['#2b2b30', '#4a3a2c', '#6b5e50', '#30384a', '#8a6a3a', '#7a2a24', '#a8884a', '#3e5a6a', '#9a9488', '#5a3a5a'][Math.floor(r() * 10)];
       const hair = ['#141210', '#2a1e16', '#4a3626', '#8a8478', '#6a4a2a'][Math.floor(r() * 5)];
       const dx = (r() - 0.5) * 30, turn = (r() - 0.5) * 10, hy = 132 + (r() - 0.5) * 10;
-      // shoulders and coat: lit on top, darker down the chest; a collar and a lighter shirt V
-      const cg = g.createLinearGradient(0, hy + 40, 0, 256); cg.addColorStop(0, shade(coat, 1.45)); cg.addColorStop(0.35, coat); cg.addColorStop(1, shade(coat, 0.55));
+      // Riders as soft silhouettes, with no faces, until characters' seated atlas lands (oversight: painted faces fail
+      // the visual bar at any distance where they read). Shapes and coat colour come through the glass; features don't.
+      g.filter = 'blur(2.5px)'; // where supported (not Safari): the glass and distance soften the shapes
+      const cg = g.createLinearGradient(0, hy + 40, 0, 256); cg.addColorStop(0, shade(coat, 0.62)); cg.addColorStop(0.4, shade(coat, 0.45)); cg.addColorStop(1, shade(coat, 0.28));
       g.fillStyle = cg; g.beginPath(); g.ellipse(x + dx, hy + 82, 58, 40, 0, Math.PI, 0); g.fill(); g.fillRect(x + dx - 58, hy + 82, 116, 256 - hy - 82);
-      g.fillStyle = r() < 0.5 ? '#d8d2c2' : shade(coat, 0.7); g.beginPath(); g.moveTo(x + dx - 14, hy + 44); g.lineTo(x + dx + 14, hy + 44); g.lineTo(x + dx, hy + 76); g.closePath(); g.fill();
-      g.fillStyle = shade(tone, 0.75); g.fillRect(x + dx - 11, hy + 18, 22, 28); // neck, in the head's shadow
-      // head: lit crown and brow, a chin shadow, the nose catching the light toward where they face
-      const hg = g.createRadialGradient(x + dx + turn, hy - 12, 4, x + dx, hy + 2, 34); hg.addColorStop(0, shade(tone, 1.4)); hg.addColorStop(0.55, tone); hg.addColorStop(1, shade(tone, 0.55));
-      g.fillStyle = hg; g.beginPath(); g.ellipse(x + dx, hy, 25, 31, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = shade(tone, 1.3); g.fillRect(x + dx + turn - 2, hy - 2, 4, 12);
-      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x + dx + turn - 9, hy - 8, 6, 3); g.fillRect(x + dx + turn + 3, hy - 8, 6, 3); // eye sockets
-      const hatted = r() < 0.22;
-      if (hatted) { g.fillStyle = r() < 0.5 ? '#1d1c1a' : '#5a4a3a'; g.fillRect(x + dx - 32, hy - 28, 64, 8); g.fillRect(x + dx - 22, hy - 48, 44, 22); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x + dx - 22, hy - 48, 44, 4); }
-      else { g.fillStyle = hair; g.beginPath(); g.ellipse(x + dx, hy - 16, 26, 18, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.ellipse(x + dx, hy - 26, 14, 5, 0, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = shade(tone, 0.32); g.fillRect(x + dx - 11, hy + 18, 22, 28); // neck
+      // head: one dim shape, lit a little at the crown by the ceiling tubes, darker toward the chin
+      const hg = g.createLinearGradient(0, hy - 31, 0, hy + 31); hg.addColorStop(0, shade(tone, 0.55)); hg.addColorStop(1, shade(tone, 0.3));
+      g.fillStyle = hg; g.beginPath(); g.ellipse(x + dx + turn * 0.3, hy, 24, 30, 0, 0, Math.PI * 2); g.fill();
+      if (r() < 0.22) { g.fillStyle = r() < 0.5 ? '#141311' : '#3a3026'; g.fillRect(x + dx - 30, hy - 27, 60, 7); g.fillRect(x + dx - 21, hy - 46, 42, 21); }
+      else { g.fillStyle = shade(hair, 0.8); g.beginPath(); g.ellipse(x + dx, hy - 14, 26, 19, 0, Math.PI, 0); g.fill(); }
+      g.filter = 'none';
     }
   }
   if (k < 1) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(0,0,0,${1 - k})`; g.fillRect(0, 0, 2048, 256); g.globalCompositeOperation = 'source-over'; }
