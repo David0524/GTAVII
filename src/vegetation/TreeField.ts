@@ -20,6 +20,7 @@ import { Lawns } from './Lawn';
 import { ParkDressing } from './ParkDressing';
 import { LitterDrift } from './Litter';
 import { Shrubs } from './Shrubs';
+import { FlowerBeds } from './Flowers';
 import { streetLightUniforms } from '../world/StreetLights';
 import type { QualityName } from '../render/textureTiers';
 import type { Node as TslNode } from 'three/webgpu';
@@ -65,6 +66,7 @@ export class TreeField {
   dressing: ParkDressing | null = null;
   litter: LitterDrift | null = null;
   shrubs: Shrubs | null = null;
+  flowers: FlowerBeds | null = null;
   /** true once park furniture from exteriors' kit is built: Parks skips its own (ENGINE_REQUESTS vegetation 3) */
   get dressesPark() { return !!this.dressing?.dressed; }
   private dataBase = '';
@@ -211,6 +213,12 @@ export class TreeField {
           .then(([d, leaf]) => { const sh = new Shrubs(this.quality.name); sh.build(d.rails ?? [], leaf, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.shrubs = sh; this.root.add(sh.root); })
           .catch((e) => console.warn('[vegetation] shrubs', e));
       }
+      // flower beds by the Madison walk mouths (eye-level pass): ?novegflowers
+      if (!new URLSearchParams(location.search).has('novegflowers') && this.lawns) {
+        await Promise.all([fetch(`${this.dataBase}parks.json`).then((r) => r.json()), lt('vegetation/tex/flowers_albedo')])
+          .then(([d, tex]) => { const f = new FlowerBeds(this.quality.name); f.build(d.rails ?? [], tex, (x: number, z: number) => this.lawns!.lawnAt(x, z)); this.flowers = f; this.root.add(f.root); })
+          .catch((e) => console.warn('[vegetation] flowers', e));
+      }
       // litter and leaf drift along the park fences (one draw, every tier)
       if (!new URLSearchParams(location.search).has('noveglitter')) {
         const sides = fetch(`${import.meta.env.BASE_URL}vegetation/railsides.bin`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
@@ -260,6 +268,7 @@ export class TreeField {
     this.dressing?.update(dt, cam);
     this.litter?.update(dt, cam);
     this.shrubs?.update(dt, cam);
+    this.flowers?.update(cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
@@ -323,6 +332,7 @@ export class TreeField {
     if (this.shadows?.count) per.shadowProxies = this.shadows.count;
     draws += (this.ground?.draws ?? 0) + (this.lawns?.draws ?? 0); // dressing meshes are culled per 300 m cell: counted apart
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
+    if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
     if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;
