@@ -52,6 +52,7 @@ export class TreeField {
   private t = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler(); private s = new THREE.Vector3(); private p = new THREE.Vector3();
   private lod: (typeof TREE_LOD)[QualityName];
+  private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null | undefined;
   impostors: Impostors | null = null;
   private shadows: Impostors | null = null;
@@ -285,7 +286,13 @@ export class TreeField {
       let best: THREE.DirectionalLight | null = null;
       scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight && (!best || (l.castShadow && !best.castShadow))) best = l; });
       this.sunLight = best;
+      let hemi: THREE.HemisphereLight | null = null;
+      scene.traverse((o) => { if ((o as THREE.HemisphereLight).isHemisphereLight && !hemi) hemi = o as THREE.HemisphereLight; });
+      this.hemiLight = hemi;
     }
+    // sky level for the under-canopy fill: the engine's hemisphere sky colour x intensity (rises under overcast, unlike the sun)
+    const h = this.hemiLight;
+    if (h) (vegUniforms.skyColor.value as THREE.Color).copy(h.color).multiplyScalar(h.intensity / 1.7);
     const l = this.sunLight; if (!l) return;
     const dir = vegUniforms.sunDir.value as THREE.Vector3;
     dir.copy(l.position).sub(l.target.position).normalize();

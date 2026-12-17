@@ -26,10 +26,11 @@ const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^
  * Sky fill under the canopy: the engine's ambient leaves crown-shadowed turf near black, and dappled shade should
  * still carry the sky (oversight 2026-12-17). A cool fill proportional to albedo and daylight, until Baked GI v1.
  */
+const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
-  const sc = vegUniforms.sunColor as unknown as TslNode;
-  const day = smoothstep(0.05, 0.6, dot(sc as never, vec3(0.2126, 0.7152, 0.0722)));
-  return (albedo as never as ReturnType<typeof vec3>).mul(vec3(0.55, 0.66, 0.85)).mul(day.mul(1.0));
+  // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
+  const sky = vegUniforms.skyColor as unknown as ReturnType<typeof vec3>;
+  return (albedo as never as ReturnType<typeof vec3>).mul(sky).mul(FILL);
 };
 export const TUFT_RADIUS: Record<QualityName, number> = { ultra: 22, high: 14, medium: 0, low: 0 };
 // weeds in the paver joints get form (tiny tufts) within this radius on High/Ultra; JS = their scatter grid
