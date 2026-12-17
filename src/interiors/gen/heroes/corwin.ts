@@ -22,6 +22,7 @@ import * as FS from './foreshadow';
 import { buildCorwinShaft } from './corwinShaft';
 import { smokeStain, smokeAbove } from '../../kit/wear';
 import { wallGrime, wornLane, waterStreaks } from './pennDress';
+import { shadeArtCards } from '../../kit/artShade';
 
 /** The Empire Estate Building (content/landmarks.json name; world.json hero position) for the 11th-floor window. */
 const ESB = { x: -131.4, z: -861.1 };
@@ -290,19 +291,7 @@ export function genCorwin(c: GenCtx) {
   G.wallPayphone(k, { x: x0 + 0.02, z: zl - 1.9, yaw: -Math.PI / 2 }, 'lobby payphone');
   P.radiator(k, { x: cx - 0.17, z: zl - 0.9, yaw: Math.PI / 2 }, 0.9);
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Corwin lobby');
-  // v3 (oversight: notices read as "glowing white rectangles"; cards draw unlit): each lobby card's shade from the lamps that
-  // reach it, inverse square with the facing term; the uplighter bowls ('neon') count at a third, the fill sets the floor
-  for (let i = artStart; i < k.art.length; i++) {
-    const a = k.art[i]; if (/litsign/.test(a.art ?? '')) continue;
-    const nx = a.ny ? 0 : a.nx, ny = a.ny ? 1 : 0, nz = a.ny ? 0 : a.nz; let E = 0;
-    for (const L2 of k.lights) {
-      if (L2.x < x0 - 0.5 || L2.x > x1 + 0.5 || L2.z < WALL_T - 0.5 || L2.z > zl + 0.5 || L2.y > H + 0.5) continue;
-      const dx = L2.x - a.x, dy = L2.y - a.y, dz = L2.z - a.z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2) || 1;
-      const facing = Math.max(0.1, (dx * nx + dy * ny + dz * nz) / d), lum = L2.color[0] * 0.3 + L2.color[1] * 0.59 + L2.color[2] * 0.11;
-      E += (L2.kind === 'neon' ? 0.33 : 1) * L2.intensity * lum * facing / (d2 + 0.3);
-    }
-    a.shade = Math.max(0.16, Math.min(1.05, 0.16 + 0.55 * E));
-  }
+  shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, x1 + 0.5, H + 0.5, zl + 0.5]);   // v3: paper takes the room's light (kit/artShade.ts)
   // --- the stair to every floor; floors 9 (index 8) and 11 (index 10) are open
   const top = L.floors - 1, nine = Math.min(8, top - 1);
   // phone tier (oversight P0, 9 Dec): the eleven stair compartments, the shaft and the upper halls repeat floor after floor,

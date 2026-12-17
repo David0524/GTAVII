@@ -9,6 +9,7 @@
  * vs RDR2 / GTA: a lived-in hotel bar with a back way down is the RDR2 saloon pattern (front room, a staff route, a
  * cellar with a stash); ours is seamless from the street with markers for the club-cash beat.
  */
+import { shadeArtCards } from '../../kit/artShade';
 import { M, tint } from '../../kit/materials';
 import * as P from '../../kit/props';
 import * as DM from '../../kit/domestic';
@@ -31,7 +32,7 @@ export function genArden(c: GenCtx) {
   const L = towerLayout(u, c.b);
   const x0 = PARTY, zl = L.zs - 0.15;
   const lobby = k.cell('arden_lobby', [x0, 0, WALL_T, u.w - PARTY, H, zl], 0);
-  k.fillOf(lobby, 0.12);   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
+  k.fillOf(lobby, 0.12); const artStart = k.art.length;   // photoreal pass (refs NARA 547376/547794): murky between the pools; the tubes, pendants and neon carry the room
   coreFacade(c, lobby, { ...L, fh: H }, NICOTINE, tint(M.chrome, '#7a6a42'), M.woodDark, true);
   k.room(x0, WALL_T, u.w - PARTY, zl, 0, H, { floor: tint(M.hexWhite, '#6a5e4c', { wear: 1.4 }), wall: WALLPAPER, ceiling: tint(M.tin, '#7a6a4e', { wear: 1.5 }) }, {}, { skip: ['z0', 'z1'] });
   k.wall(L.x0, zl, x0, zl, 0, H, NICOTINE, 1, [{ s0: L.x0 - (x0 + 1.9), s1: L.x0 - (x0 + 1.0), y0: 0, y1: 2.05, depth: 0.15 }]); // service door behind the bar end
@@ -84,6 +85,47 @@ export function genArden(c: GenCtx) {
   k.marker('wait', u.door.t + 1.2, 0.7, WALL_T + 0.8, "porter's stool");
   k.at(0, () => G.wallPayphone(k, { x: dx, z: zl - 0.8, yaw: Math.PI / 2 }, 'Arden lobby payphone'));
   k.marker('spawn', u.door.t, 0, WALL_T + 1.4, 'Hotel Arden lobby');
+  // ------------------------------------------------ photoreal pass step 2 (refs NARA 547376, 556440; LoC Margolies 1972)
+  // local geometry only (no shared-stream rolls): every M6/M8 mark and the dressing above stay where they were
+  { // the bar front: a tufted oxblood vinyl apron on the counter face, a varnished rail on the lobby edge, a brass foot rail on standoffs
+    const fx = barX + 0.3, VIN = tint(M.vinylBrown, '#4a1a12'), BR = tint(M.chrome, '#a8844a');
+    k.box(fx, 0.16, bz0 + 0.04, fx + 0.05, 1.04, bz1 - 0.04, VIN, { occlude: false });
+    for (let z = bz0 + 0.3; z < bz1 - 0.2; z += 0.34) for (const y of [0.38, 0.7]) k.cyl(fx + 0.052, y, z + (y > 0.5 ? 0.17 : 0), 0.012, 0.006, tint(M.black, '#1a0a08'), 6);
+    k.tube([fx + 0.03, 1.06, bz0 + 0.02], [fx + 0.03, 1.06, bz1 - 0.02], 0.035, tint(M.woodDark, '#4a2a16'), 10);
+    k.tube([fx + 0.2, 0.2, bz0 + 0.1], [fx + 0.2, 0.2, bz1 - 0.1], 0.022, BR, 10);
+    for (let z = bz0 + 0.3; z < bz1; z += 1.2) k.tube([fx + 0.05, 0.2, z], [fx + 0.2, 0.2, z], 0.012, BR, 6);
+  }
+  { // the back bar, crammed (ref 547376): two lit beer signs, a bar clock, a snack card, hand-lettered house cards
+    const wx = x0 + 0.04;
+    for (const [z, t] of [[bz0 + 0.55, 'SHUFFLER BEER'], [bz1 - 1.35, 'RHINEGILT · EXTRA DRY']] as [number, string][]) {
+      k.box(wx - 0.02, 2.18, z - 0.4, wx + 0.06, 2.48, z + 0.4, tint(M.black, '#161410'), { occlude: false });
+      k.artSlot('sign', wx + 0.062, 2.33, z, 0.76, 0.26, 1, 0, undefined, undefined, 'int.arden.litsign_amber'); const a = k.art[k.art.length - 1]; if (a) a.text = t;
+      k.light(wx + 0.5, 2.2, z, [1.0, 0.7, 0.4], 0.7, 'bulb', undefined, undefined, true);
+    }
+    k.cyl(wx + 0.02, 2.72, (bz0 + bz1) / 2 - 1.4, 0.17, 0.04, tint(M.black, '#1a1a1a'), 20); 
+    k.artSlot('sign', wx + 0.065, 2.72, (bz0 + bz1) / 2 - 1.4, 0.3, 0.3, 1, 0, undefined, undefined, 'int.arden.clock'); { const a = k.art[k.art.length - 1]; if (a) a.text = '11:20'; }
+    const cards: [number, number, string][] = [[bz0 + 1.25, 1.95, 'NO CREDIT|NO CHECKS'], [bz0 + 1.6, 2.05, 'HAPPY HOUR|4 - 6|DRAFT 25c'], [(bz0 + bz1) / 2 + 0.5, 1.98, 'NO MINORS|PROOF OF AGE'], [bz1 - 0.6, 1.92, 'IF YOU DRINK|DON\'T DRIVE|- RITA']];
+    for (const [z, y, t] of cards) { k.artSlot('notice', wx + 0.065, y, z, 0.2, 0.16, 1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    k.artSlot('poster', wx + 0.065, 2.0, (bz0 + bz1) / 2 - 0.6, 0.28, 0.4, 1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'CORN CRUNCHIES|Fresh at the bar|sun'; }
+  }
+  { // the desk (ref LoC Margolies 1972): a gooseneck lamp throwing a hot pool on the counter, mail and keys in the cubbies,
+    // a bell, the register open, a house-rule card taped to the wire
+    const cxL = dx - 1.27, cz = dz0 + 0.45, BRZ = tint(M.chrome, '#7a6038');
+    k.cyl(cxL, 1.1, cz, 0.07, 0.02, BRZ, 12); k.tube([cxL, 1.12, cz], [cxL - 0.02, 1.42, cz + 0.06], 0.008, BRZ, 6); k.tube([cxL - 0.02, 1.42, cz + 0.06], [cxL - 0.08, 1.46, cz + 0.22], 0.008, BRZ, 6);
+    k.cyl(cxL - 0.09, 1.38, cz + 0.25, 0.08, 0.09, tint(M.enamelWhite, '#2a4a3a'), 12, { r1: 0.03 }); k.cyl(cxL - 0.09, 1.379, cz + 0.25, 0.07, 0.004, tint(M.bulb, '#ffe0a8', { e: 1.6 }), 12);
+    k.light(cxL - 0.09, 1.34, cz + 0.25, [1.0, 0.68, 0.4], 5.2, 'shade', undefined, 3, true); k.light(cxL - 0.3, 1.3, cz + 0.6, [1.0, 0.7, 0.42], 1.2, 'bulb', undefined, undefined, true);
+    k.cyl(cxL + 0.02, 1.1, dz0 + 1.9, 0.05, 0.012, tint(M.black, '#181410'), 14); k.cyl(cxL + 0.02, 1.112, dz0 + 1.9, 0.044, 0.032, tint(M.chrome, '#c8b890'), 14, { r1: 0.012 });
+    k.box(cxL - 0.05, 1.1, dz0 + 1.0, cxL + 0.2, 1.108, dz0 + 1.45, tint(M.paper, '#3a1a12'), { occlude: false });
+    k.artSlot('notice', cxL + 0.075, 1.1085, dz0 + 1.22, 0.22, 0.4, 0, 0, undefined, undefined, 'int.arden.notice', { yaw: -Math.PI / 2 }); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GUESTS|201 MORENO|305 KANE  PD|410 SHAW|512 DIAZ  PD|618 COLE'; }
+    k.artSlot('notice', dx - 1.112, 1.75, dz0 + 1.8, 0.22, 0.28, -1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'NO VISITORS|AFTER|MIDNIGHT|NO REFUNDS'; }
+    for (let q = 0; q < 24; q++) {
+      const h = Math.sin(q * 41.7) * 43758.5453, v = h - Math.floor(h); if (v > 0.55) continue;
+      const cz2 = dz0 + 0.1 + (q % 8) * 0.28, cy = 1.3 + Math.floor(q / 8) * 0.28;
+      if (v < 0.3) k.box(dx - 0.05, cy + 0.01, cz2 + 0.03, dx - 0.025, cy + 0.12 + v * 0.2, cz2 + 0.2, tint(M.paper, ['#e0d8c4', '#d0c4a8', '#c8d0d4'][q % 3]), { occlude: false });   // letters standing in the slot
+      else { k.cyl(dx - 0.04, cy + 0.12, cz2 + 0.12, 0.006, 0.08, BRZ, 4); k.box(dx - 0.045, cy + 0.05, cz2 + 0.08, dx - 0.035, cy + 0.12, cz2 + 0.16, tint(M.paper, '#b03020'), { occlude: false }); }   // a key on its fob
+    }
+  }
+  shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
   for (const z of [WALL_T + 1.5, (WALL_T + zl) / 2 + 1, zl - 1.2]) { P.pendant(k, (x0 + u.w) / 2, z, H, 0.9, 0.8, M.enamelCream); k.light((x0 + u.w) / 2, H - 1.0, z, [1.0, 0.72, 0.44], 2.2, 'shade'); }
