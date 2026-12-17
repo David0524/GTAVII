@@ -125,6 +125,22 @@ export function genArden(c: GenCtx) {
       else { k.cyl(dx - 0.04, cy + 0.12, cz2 + 0.12, 0.006, 0.08, BRZ, 4); k.box(dx - 0.045, cy + 0.05, cz2 + 0.08, dx - 0.035, cy + 0.12, cz2 + 0.16, tint(M.paper, '#b03020'), { occlude: false }); }   // a key on its fob
     }
   }
+  { // step 3: the stools get a chrome seat band under the vinyl (ref 556440); the bar's brass rail is their foot rest
+    const CH = M.chrome;
+    for (let z = bz0 + 0.4; z < bz1 - 0.2; z += 0.75) {
+      const x = barX + 0.55; k.cyl(x, 0.672, z, 0.197, 0.03, CH, 16);
+    }
+  }
+  { // step 3: the residents' wall over the sofa (ref LoC Margolies 1972's notice board): a tack board crowded with notices,
+    // a 1974 calendar, a faded card for the fights; a cast-iron radiator under the street window
+    const wx = u.w - PARTY - 0.012, zc = Math.min(zl - 2.6, dz0 + 4.4);
+    k.box(wx - 0.02, 1.35, zc - 0.75, wx, 2.2, zc + 0.75, tint(M.fabricBrown, '#6a4a30'), { occlude: false });
+    const notes: [number, number, number, number, string][] = [[-0.55, 2.0, 0.18, 0.22, 'ROOM 4 RENT|WEEKLY|SEE DESK'], [-0.28, 1.95, 0.2, 0.16, 'LOST|WATCH|REWARD'], [0.0, 2.02, 0.22, 0.17, 'NO COOKING|IN ROOMS'], [0.27, 1.97, 0.16, 0.22, 'TV REPAIR|RM 412'], [0.55, 2.0, 0.18, 0.2, 'MOVING|SALE|SAT'],
+      [-0.48, 1.6, 0.2, 0.25, 'DAY WORK|6 AM|PIER 84'], [0.48, 1.62, 0.2, 0.16, 'RIDE TO|ALBANY'], [-0.15, 1.55, 0.18, 0.2, 'BINGO|HOLY CROSS|FRI']];
+    for (const [dz, y, w, h, t] of notes) { k.artSlot('notice', wx - 0.021, y, zc + dz, w, h, -1, 0, undefined, undefined, 'int.arden.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    k.artSlot('notice', wx - 0.022, 1.68, zc + 0.15, 0.26, 0.34, -1, 0, undefined, undefined, 'int.arden.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OCTOBER 1974|S M T W T F S|1 2 3 4 5|6 7 8 9 10 11 12|13 14 15 16 17 18 19'; }
+    k.artSlot('poster', wx - 0.012, 1.8, zc - 1.2, 0.42, 0.6, -1, 0, undefined, undefined, 'int.arden.poster_faded'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'GAMBLES|Nobody bets bigger|sun'; }
+  }
   shadeArtCards(k, artStart, [x0 - 0.5, -0.5, WALL_T - 0.5, u.w - PARTY + 0.5, H + 0.5, zl + 0.5]);
   // v3 (oversight: "flat brown"): the lobby pendants throw cone pools (a dim bulb term + a 'shade' pool), the bar back spills warm,
   // and the corners fall away
@@ -136,7 +152,7 @@ export function genArden(c: GenCtx) {
   for (const z of [bz0 + 1.3, bz1 - 1.3]) {
     k.box(x0 + 0.55, H - 0.06, z - 0.62, x0 + 0.75, H, z + 0.62, tint(M.enamelWhite, '#b8b4a4'), { occlude: false });
     for (const dx of [-0.05, 0.05]) k.box(x0 + 0.65 + dx - 0.02, H - 0.1, z - 0.58, x0 + 0.65 + dx + 0.02, H - 0.06, z + 0.58, M.tube, { occlude: false });
-    k.light(x0 + 0.65, H - 0.2, z, [0.82, 0.96, 0.84], 1.8, 'tube', undefined, undefined, true);
+    k.light(x0 + 0.65, H - 0.2, z, [0.66, 1.0, 0.7], 1.8, 'tube', undefined, undefined, true);   // distinctly green against the amber pendants (oversight)
   } // green shades over the bar, pooling on the bar top
   // ------------------------------------------------ art pass v2 (9 Dec, GTA VI / RDR2 saloon bar): the bar's brass foot rail and
   // leather bead, a ceiling fan over the tables, water stains on the tin, peeling paper, a sagging sofa and a tired plant
