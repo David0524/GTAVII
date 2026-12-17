@@ -576,9 +576,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
             { t: 5.4, chain: 'hand_l', at: null, blend: 0.5 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
         // insert: the postcards round the mirror over his dresser (interiors 0c27b020: centre ~1.45 m, eight ports tucked in
         // the frame, one fallen on the dresser by the radio)
-        // (the mirror is on the wall itself, -675.65: an aim 0.45 m out in the room and a 100 mm lens framed the wallpaper
-        // beside it; 50 mm from 1.2 m holds the upper ring of cards round the glass)
-        s4: { camera: { keys: [{ t: 0, pos: [-273.2, r2(Y + 1.62), -676.82], look: [cards[0], r2(cards[1] + 0.15), cards[2]], lensMm: 50, focusM: 1.2, fStop: 2.8 }, { t: 2.5, pos: [-273.21, r2(Y + 1.62), -676.76], look: [cards[0], r2(cards[1] + 0.15), cards[2]], lensMm: 50, focusM: 1.15, fStop: 2.8, ease: 'linear' }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
+        // (the mirror is on the wall itself, -675.65: an aim 0.45 m out in the room and a 100 mm lens at 0.9 m framed the
+        // wallpaper beside it; 85 mm from 2.15 m holds the upper ring of cards round the glass, Teddy just out of frame)
+        s4: { camera: { keys: [{ t: 0, pos: [-273.25, r2(Y + 1.62), -677.8], look: [cards[0], r2(cards[1] + 0.15), cards[2]], lensMm: 85, focusM: 2.15, fStop: 2.8 }, { t: 2.5, pos: [-273.26, r2(Y + 1.62), -677.72], look: [cards[0], r2(cards[1] + 0.15), cards[2]], lensMm: 85, focusM: 2.07, fStop: 2.8, ease: 'linear' }] }, actors: { hollis: H(), teddy: Tm(windowM, hollis) } },
         s5: { camera: { keys: fix([-272.75, r2(Y + 1.12), -678.55], hHead, 75, 3, [0.04, 0, 0.08]) }, actors: { hollis: H({ look: [{ t: 0, at: [-272.8, r2(Y + 1.25), -679.4], blend: 0.3 }], expr: [{ t: 0, name: 'sad', w: 0.35, blend: 0.4 }] }), teddy: Tm(windowM, hollis) } },
         s6: { camera: { keys: fix([-272.3, r2(Y + 1.6), -677.5], wHead, 75, 3) }, actors: { hollis: H(), teddy: Tm(windowM, hollis, { expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
         s7: { camera: { keys: fix([-272.95, r2(Y + 1.14), -679.0], hHead, 50, 4.9) }, actors: { hollis: H({ look: [{ t: 0, at: [-272.9, r2(Y + 1.25), -679.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, hollis) } },
