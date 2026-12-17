@@ -100,7 +100,8 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       });
       const top = Object.entries(owners).sort((a, b) => b[1].tris - a[1].tris).slice(0, 25).map(([k, v]) => ({ owner: k, ...v, tris: Math.round(v.tris), casterTris: Math.round(v.casterTris) }));
       const aq = T.autoq; const autoq = aq ? { level: aq.level, name: aq.levels && aq.levels[aq.level] ? aq.levels[aq.level].name : null } : null; // engine: autoq rungs differ per tier in localStorage
-      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes, autoq };
+      const links = T.links ? { pending: T.links.pending(), mode: T.links.stats.mode, started: T.links.stats.started, done: T.links.stats.done } : null; // engine async links (oversight WS9): a capture with links pending can skip draws
+      return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes, autoq, links };
     })()`;
     (stats as any).probe = await page.evaluate(probeJs);
     // PROBE_LOOP=N: N more captures a few seconds apart with the sim running (oversight: how often a draw spike happens,
@@ -111,8 +112,8 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       for (let k = 0; k < nLoop; k++) {
         await page.waitForTimeout(Number(process.env.PROBE_GAP_MS ?? 3000));
         const p: any = await page.evaluate(probeJs);
-        loop.push({ k, t: Date.now(), autoq: p.autoq, drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
-        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles} autoq ${JSON.stringify(p.autoq)}`);
+        loop.push({ k, t: Date.now(), autoq: p.autoq, links: p.links, drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
+        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles} autoq ${JSON.stringify(p.autoq)} links ${JSON.stringify(p.links)}`);
       }
       (stats as any).probeLoop = loop;
     }
@@ -147,7 +148,7 @@ async function main() {
   const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
   for (const time of board.times) for (const tier of ['low', 'high', 'ultra'] as const) {
     if (onlyArg && !onlyArg.split(',').includes(`${tier}:${time}`)) continue;
-    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, asynclink: '0', // engine async-links P0: a still could skip draws whose pipeline isn't linked yet (oversight WS9)
+    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, asynclink: extraQ.asynclink ?? '0', // engine async-links P0: a still could skip draws whose pipeline isn't linked yet (oversight WS9); --q asynclink=loop for the A/B
        ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
     const file = path.join(SCRATCH, `${boardId}${tag ? '_' + tag : ''}_${tier}_${time.replace(':', '')}.jpg`);
     const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
