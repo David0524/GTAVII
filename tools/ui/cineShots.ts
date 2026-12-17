@@ -3,6 +3,7 @@
  *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …] [--choice 1]
  * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
  * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
+ * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -45,6 +46,9 @@ await withServer(async (base) => {
   await page.evaluate(() => document.fonts.ready);
   // captures show the frame, not the pause menu the rig uses to hold it
   await page.addStyleTag({ content: '.cine-menu{display:none!important}' });
+  // headless reports every env(safe-area-inset-*) as 0: on phone, stand in an iPhone 13's landscape insets (the notch
+  // side and the home indicator) so the frames show what clears them (--no-safe for the bare viewport)
+  if (size === 'phone' && !args.includes('--no-safe')) await page.addStyleTag({ content: ':root{--safe-l:47px!important;--safe-r:47px!important;--safe-b:21px!important}' });
   page.on('crash', () => log('PAGE CRASHED'));
   page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) log('navigated', fr.url()); });
   if (args.includes('--diag')) {
