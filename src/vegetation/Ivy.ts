@@ -4,7 +4,7 @@
  *   atlas   tools/vegetation/ivy.py from ambientCG LeafSet017 (CC0): climbing sprigs (tiles 0, 1), ground mats (2, 3)
  *   hoops   per Madison rail side facing north (-z) or under a crown: sparse 0.6-1.4 m patches, a climbing card on the
  *           hoop line (0.3-0.45 m, the hoops are 0.45 m) plus a low mat at its foot
- *   lamps   park lamps within 6 m of a tree: three climbing cards around the post base (0.6-0.9 m)
+ *   lamps   park lamps within 6 m of a tree: four climbing cards around the post base (0.6-0.9 m), outside its plinth
  *   draw    one merged mesh, hidden when the camera is far from the park. ?novegivy turns it off.
  */
 import * as THREE from 'three/webgpu';
@@ -40,7 +40,7 @@ export class Ivy {
       const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx, rnd = mul(k * 577 + 11);
       for (const sgn of [1, -1]) {
         const northSide = nz * sgn < -0.5, shade = shaded(mx, mz);
-        const p = northSide && shade ? 0.55 : northSide || shade ? 0.25 : 0; if (!p) continue;
+        const p = northSide && shade ? 0.7 : northSide || shade ? 0.35 : 0; if (!p) continue;
         for (let s = 0.3; s < L - 0.6; s += 2.4 + rnd() * 2) {
           if (rnd() > p) continue;
           const len = 0.6 + rnd() * 0.8, off = 0.03 * sgn; if (s + len > L) break;
@@ -53,10 +53,10 @@ export class Ivy {
     });
     lamps.forEach(([x, z], k) => {
       if (!inSlice(x, z) || !shaded(x, z)) return;
-      const rnd = mul(k * 131 + 3); if (rnd() > 0.45) return;
+      const rnd = mul(k * 131 + 3); if (rnd() > 0.6) return;
       const h = 0.6 + rnd() * 0.3, a0 = rnd() * 6.28;
-      for (let i = 0; i < 3; i++) {
-        const a = a0 + (i / 3) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 0.11, w = 0.16;
+      for (let i = 0; i < 4; i++) {
+        const a = a0 + (i / 4) * Math.PI * 2 + (rnd() - 0.5) * 0.5, c = Math.cos(a), s = Math.sin(a), r = 0.2, w = 0.17; // outside the cast-iron base (~0.15 m radius)
         card(x + c * r - s * w, z + s * r + c * w, x + c * r + s * w, z + s * r - c * w, h, i % 2);
       }
       this.patches++;

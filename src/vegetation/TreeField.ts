@@ -220,7 +220,7 @@ export class TreeField {
       // surface roots at the park trunks, as geometry (eye-level pass): ?novegroots
       if (!new URLSearchParams(location.search).has('novegroots')) {
         await lt('vegetation/tex/bark_plane_albedo')
-          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark); this.roots = rs; this.root.add(rs.root); })
+          .then((bark) => { const rs = new SurfaceRoots(this.quality.name); rs.build(this.trees, bark, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined); this.roots = rs; this.root.add(rs.root); })
           .catch((e) => console.warn('[vegetation] roots', e));
       }
       // ivy on shaded hoops and lamp bases (eye-level pass): ?novegivy
@@ -352,7 +352,7 @@ export class TreeField {
     if (this.dressing) { per.dressTris = this.dressing.tris; per.dressMeshes = this.dressing.draws; }
     if (this.ivy) { per.ivyPatches = this.ivy.patches; per.ivyTris = this.ivy.tris; }
     if (this.flowers) { per.flowerBeds = this.flowers.beds; per.flowerPlants = this.flowers.plants; per.flowerTris = this.flowers.tris; }
-    if (this.roots) { per.rootTrees = this.roots.count; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
+    if (this.roots) { per.rootTrees = this.roots.count; per.rootSkipped = this.roots.skipped; per.rootTris = this.roots.tris; per.rootDraws = this.roots.draws; }
     if (this.shrubs) { per.shrubs = this.shrubs.count; per.shrubTris = this.shrubs.tris; per.shrubDraws = this.shrubs.draws; }
     if (this.litter) { per.litterTris = this.litter.tris; per.litterPieces = this.litter.pieces; per.litterDraws = this.litter.draws; per.litterCells = this.litter.cellCount; }
     if (this.lawns) per.tufts = this.lawns.tuftCount;

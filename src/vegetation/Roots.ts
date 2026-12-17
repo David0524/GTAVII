@@ -24,17 +24,29 @@ export class SurfaceRoots {
   private meshes: THREE.InstancedMesh[] = [];
   private t = 0;
   tris = 0;
+  skipped = 0;
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private p = new THREE.Vector3(); private sc = new THREE.Vector3();
   constructor(private quality: QualityName) { this.root.name = 'vegetation:roots'; }
 
   /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13) */
-  build(trees: number[][], bark: THREE.Texture) {
+  /** trees: [x, z, h, crownR, kind]; park trees only (h >= 13). onSoil: lawn/bed test, so roots never cross a rail,
+   *  walk or curb (edge trees try 16 yaws per template and go without roots when none keeps every root on soil) */
+  build(trees: number[][], bark: THREE.Texture, onSoil: (x: number, z: number) => boolean = () => true) {
+    const tpl = [0, 1].map((v) => SurfaceRoots.template(v, SEG[this.quality]));
+    const up = new THREE.Vector3(0, 1, 0), w = new THREE.Vector3();
+    const fits = (x: number, z: number, v: number, yaw: number, s: number) => tpl[v].pts.every((pt) => { w.copy(pt).multiplyScalar(s).applyAxisAngle(up, yaw); return onSoil(x + w.x, z + w.z); });
     for (const [x, z, h] of trees) {
       if (h < 13) continue;
       const hs = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
       // trunk base radius ~0.18-0.42 m from height; the template is built for a 0.3 m trunk
-      const rt = Math.min(0.42, Math.max(0.18, 0.012 * h + 0.06));
-      this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: hs * Math.PI * 2, s: rt / 0.3, v: hs < 0.5 ? 0 : 1 });
+      const rt = Math.min(0.42, Math.max(0.18, 0.012 * h + 0.06)), s = rt / 0.3;
+      let pick: [number, number] | null = null;
+      for (let k = 0; k < 16 && !pick; k++) {
+        const yaw = (hs + k / 16) * Math.PI * 2, v = (k + (hs < 0.5 ? 0 : 1)) % 2;
+        if (fits(x, z, v, yaw, s)) pick = [yaw, v];
+      }
+      if (!pick) { this.skipped++; continue; }
+      this.items.push({ x, y: heightAt(x, z) + CURB_HEIGHT, z, yaw: pick[0], s, v: pick[1] });
     }
     if (!this.items.length) return;
     bark.wrapS = bark.wrapT = THREE.RepeatWrapping;
@@ -49,7 +61,7 @@ export class SurfaceRoots {
     mat.colorNode = mix(b, soil, grime.max(low.mul(0.7)).mul(0.85));
     applyLampLight(mat as never);
     for (let v = 0; v < 2; v++) {
-      const g = SurfaceRoots.template(v, SEG[this.quality]);
+      const g = tpl[v].g;
       const im = new THREE.InstancedMesh(g, mat, this.items.length);
       im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = this.quality === 'ultra' || this.quality === 'high';
       im.name = `vegetation:roots:${v}`; this.root.add(im); this.meshes.push(im);
@@ -61,6 +73,7 @@ export class SurfaceRoots {
   private static template(seed: number, [na, nl]: [number, number]) {
     const rnd = mul(seed * 31 + 11);
     const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], tip: number[] = [], gy: number[] = [], idx: number[] = [];
+    const pts: THREE.Vector3[] = []; // root centre-line samples (plus a width margin), for the soil test
     const nRoots = 4 + (seed % 2);
     let a0 = rnd() * 6.28;
     for (let r = 0; r < nRoots; r++) {
@@ -70,6 +83,7 @@ export class SurfaceRoots {
       for (let j = 0; j <= nl; j++) {
         const t = j / nl, d = 0.12 + t * len, a = a0 + bend * t + 0.07 * Math.sin(t * 6 + ph);
         const cx = Math.cos(a) * d, cz = Math.sin(a) * d, dirx = -Math.sin(a), dirz = Math.cos(a); // across = tangent
+        if (j % 2 === 0 || j === nl) pts.push(new THREE.Vector3(Math.cos(a) * (d + 0.1), 0, Math.sin(a) * (d + 0.1)));
         // buttress at the trunk, flattening and diving under the soil (the tip ends buried, never a point)
         const w = w0 * (1 - 0.5 * t) * (1 + 0.6 * Math.exp(-t * 6)), hh = h0 * Math.pow(1 - t, 1.5) + 0.03;
         const cy = -Math.pow(t, 1.6) * 0.1 + 0.01;
@@ -93,7 +107,7 @@ export class SurfaceRoots {
     g.setAttribute('tip', new THREE.Float32BufferAttribute(tip, 1));
     g.setAttribute('gy', new THREE.Float32BufferAttribute(gy, 1));
     g.setIndex(idx); g.computeBoundingSphere();
-    return g;
+    return { g, pts };
   }
 
   update(dt: number, cam: THREE.Vector3) {
