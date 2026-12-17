@@ -316,7 +316,9 @@ export class TrafficRenderer {
       A.paint.setXYZ(i, r.paint.r, r.paint.g, r.paint.b); A.vinyl.setXYZ(i, r.vinyl.r, r.vinyl.g, r.vinyl.b);
       A.wear.setXYZ(i, r.wear[0], r.wear[1], r.wear[2]); A.liv.setX(i, r.livery);
       // delivery stop: the rear doors open over the instance and over its LOD0 car alike (same transform)
-      if (b.rear && fade > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
+      // (a promoted car comes in with fade < 0, the instance masked under its LOD0 car: the quad still draws, 2 cm
+      // behind the LOD0 car's closed doors; engine repro: High 20:50, box_truck 1695 drawn shut)
+      if (b.rear && Math.abs(fade) > 0.5 && (it as { rearOpen?: boolean }).rearOpen) b.rear.setMatrixAt(b.nr++, this._m);
       const lt = it.lights;
       if (pools && idx >= 0 && fade > 0.5) {
         const key = 'traffic:' + idx;
