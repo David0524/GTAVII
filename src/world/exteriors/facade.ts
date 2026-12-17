@@ -643,11 +643,15 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         k.grime = 0.85; k.box(P.mat, edges[i] - P.w / 2, edges[i] + P.w / 2, ya, yb, 0, P.proj + (ob ? 0.15 : 0), ['back'], 0.9, 0.7);
       }
     }
-    // projecting blade signs on every 2nd pier above the fascia (1973 density) (signs atlas row 2), iron bracket on top
+    // projecting blade signs above the fascia (1973 density) (signs atlas row 2), iron bracket on top
     if (LOD < 2 && spec.floors[0].kind === 'shop') {
       const sh = spec.floors[0].h, fIdx = spec.faces.indexOf(face);
-      for (let i = 2; i < edges.length - 1; i += 2) {
-        const t = (Math.floor(i / 2) + fIdx) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + 2.75, d0 = 0.18, d1 = 1.05;
+      // even piers carry the tall blade; the odd piers the painted signs skip get a shorter one (more projecting signs,
+      // per the DOCUMERICA reference), its top lower so neighbours don't read as one row
+      for (let i = 1; i < edges.length - 1; i++) {
+        const odd = i % 2 === 1;
+        if (odd && (i + fIdx) % 3 !== 2) continue;
+        const t = (Math.floor(i / 2) + fIdx + (odd ? 2 : 0)) % 4, c = edges[i], y0b = sh + 0.35, y1b = sh + (odd ? 1.85 : 2.75), d0 = 0.18, d1 = odd ? 0.72 : 1.05; // the short blade keeps the atlas tile's aspect
         k.grime = 0.85; k.box('shopfront', c - 0.05, c + 0.05, y0b, y1b, d0, d1, ['back']);
         k.rgb = [1, 1, 1];
         // +s face: seen from +s, +d runs to the viewer's left, so u runs with (d1 - d) to keep the letters unmirrored
