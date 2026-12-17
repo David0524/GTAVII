@@ -16,6 +16,7 @@ import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
 import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
 import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize } from './cardAtlas';
+import { goodsTexCap } from '../goodsAtlas';
 import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
@@ -85,7 +86,7 @@ export class Interiors {
     // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
     const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
     this.ultra = opts.quality === 'ultra' && !phone;
-    if (opts.quality === 'low' || phone) cardAtlasSize(1024);
+    if (opts.quality === 'low' || phone) { cardAtlasSize(1024); goodsTexCap(512); }
     this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra, ssrMRT: opts.ssrMRT });
     if (opts.ssrMRT || opts.quality === 'low') this.glass = createGlassMaterial({ ssrMRT: !!opts.ssrMRT, low: opts.quality === 'low' });
     this.object.name = 'interiors';

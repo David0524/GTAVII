@@ -3,7 +3,7 @@
  * not image-pack art). Engine: for an art slot whose id is in ART_TEXT with kind 'letterboard' (isProceduralArt), use
  * artCardTexture(id, w / h) instead of looking for an image. Main thread (canvas). Cached per id and aspect.
  */
-import { goodsAtlas, GOODS_W, GOODS_RH } from '../goodsAtlas';
+import { goodsAtlasCanvas, GOODS_W, GOODS_RH } from '../goodsAtlas';
 import * as THREE from 'three/webgpu';
 import { ART_TEXT } from '../artText';
 
@@ -389,7 +389,7 @@ function routeMapTexture(text: string, aspect: number): THREE.Texture {
  */
 function goodsRowTexture(row: number, text: string, aspect: number): THREE.Texture {
   const key = `goods:${row}:${text}:${aspect.toFixed(2)}`; const hit = cache.get(key); if (hit) return hit;
-  const atlas = goodsAtlas(); const src = atlas?.image as HTMLCanvasElement | undefined;
+  const src = goodsAtlasCanvas() ?? undefined;
   const H = 256, W = Math.max(32, Math.min(2048, Math.round(H * aspect)));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d')!;
   if (src) {
