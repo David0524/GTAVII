@@ -75,6 +75,25 @@ export async function runInteriorsTest() {
   const debug: Record<string, unknown> = { backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
   (window as unknown as { __INT: typeof debug }).__INT = debug;
 
+  // ------------------------------------------------------------------ ?shoprooms=1: exteriors' shop-glass room node, one bay per kind
+  if (params.has('shoprooms')) {
+    const { shopRoomNode } = await import('../windowRooms');
+    const T = await import('three/tsl');
+    const kinds = (params.get('shoprooms') === '1' ? '4,1,9,14,10,17,6,12' : params.get('shoprooms')!).split(',').map(Number);
+    const bw = 3.4, bh = 2.6, open = params.get('open') !== '0' ? 1 : 0;
+    kinds.forEach((kd, i) => {
+      const g = new THREE.PlaneGeometry(bw, bh), m = new THREE.MeshBasicNodeMaterial();
+      const uvA = T.uv(), px = uvA.x.sub(0.5).mul(bw), py = uvA.y.mul(bh);
+      const V = T.normalize(T.positionWorld.sub(T.cameraPosition));
+      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float((i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
+      const me = new THREE.Mesh(g, m); me.position.set((i - (kinds.length - 1) / 2) * (bw + 0.5), 0.55 + bh / 2, 0); scene.add(me);
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a2e26 })); pier.position.set(me.position.x + (bw + 0.5) / 2, 2, 0.1); scene.add(pier);
+    });
+    const cp = params.get('cam')?.split(',').map(Number) ?? [0, 1.6, 9, 0, 0];
+    camera.position.set(cp[0], cp[1], cp[2]); camera.rotation.set(THREE.MathUtils.degToRad(cp[4] ?? 0), THREE.MathUtils.degToRad(cp[3] ?? 0), 0, 'YXZ');
+    renderer.setAnimationLoop(() => { renderer.render(scene, camera); hud.textContent = `shoprooms kinds ${kinds.join(',')} open ${open}`; });
+    debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
+  }
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
