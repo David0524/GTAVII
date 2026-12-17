@@ -315,7 +315,7 @@ for (let v = 0; v < n; v++) {
 // jaw (stitch gate board 151: Jimmy, Janos). Skin triangles wholly below the jaw split 1 -> 4 at edge midpoints;
 // neighbours sharing a split edge split into 2 or 3 (no T-junctions). Midpoints average position, normal, UVs and weights.
 {
-  const levels = spec.neckSubdiv ?? 0, yMax = eyeY - 0.085; // (off until the 29 are rebaked with it: Jimmy at 2 levels, 'skin in the head's band' 444 -> 118 px, bake +15%)
+  const levels = spec.neckSubdiv ?? 0, yMax = liftY + (spec.neckSubdivH ?? 0.03); // (the band only: the head's bottom 3 cm, where it is laid on our neck; below the jaw line doubled the head) // (off until the 29 are rebaked with it: Jimmy at 2 levels, 'skin in the head's band' 444 -> 118 px, bake +15%)
   for (let lv = 0; lv < levels; lv++) {
     const P2: number[] = Array.from(pos), N2: number[] = Array.from(nrm), U2: number[] = [...vUV], O2: number[] = [...vOrig], R2: number[] = [...vRegion], K2: number[] = Array.from(kind), J2: number[] = Array.from(sj), W2: number[] = Array.from(sw);
     const sel = (a: number, b: number, c: number) => R2[a] <= 1 && R2[b] <= 1 && R2[c] <= 1 && P2[a * 3 + 1] < yMax && P2[b * 3 + 1] < yMax && P2[c * 3 + 1] < yMax;
