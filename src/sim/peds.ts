@@ -29,10 +29,16 @@ function edgePoint(S: SimCore, p: Ped) {
   EP[0] = fx; EP[1] = fz; // (the heading out through a reused typed array: a returned [fx, fz] allocated per walker per step)
 }
 const EP = new Float64Array(2);
+const TURN_RATE = 7;
 
 function placeOnEdge(S: SimCore, p: Ped) {
   edgePoint(S, p); const fx = EP[0], fz = EP[1];
-  { const mx = p.x - p.px, mz = p.z - p.pz; if (mx * mx + mz * mz > 1e-4) p.yaw = Math.atan2(-fx, -fz); }
+  { const mx = p.x - p.px, mz = p.z - p.pz;
+    if (mx * mx + mz * mz > 1e-4) { // facing the way on: turned to at up to 7 rad/s (half a turn in 0.45 s), never in a frame (from a shop window,
+      // a stop, a step back onto the sidewalk: a body that snaps round reads as a robot)
+      const want = Math.atan2(-fx, -fz); let d = want - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const m = TURN_RATE * DTS[p.lodN && p.lodN < DTS.length ? p.lodN : 1]; p.yaw = m <= 0 || Math.abs(d) <= m ? want : p.yaw + Math.sign(d) * m; // (m 0: placed before the first step, at spawn)
+    } }
   const e = S.net.g.walkEdges[p.edge];
   if (e.kind === WalkKind.Crosswalk) {
     const L = S.net.walkLen[p.edge];
@@ -1099,7 +1105,7 @@ function cutPause(S: SimCore, p: Ped, fx: number, fz: number) {
     if (list) for (const i of list) { const q = g.spots[i]; if (Math.abs(q.s - p.s) < 2.5 && hyp(q.x - p.x, q.z - p.z) < 3 && (S.spotOwner[i] ?? -1) < 0 && !inCutLens(S, q.x, q.z, 0.3)) { glass = i; break; } }
   }
   p.state = 'act'; p.actPrev = 'walk'; p.v = 0;
-  if (glass >= 0) { const q = g.spots[glass]; p.actName = 'windowShop'; p.timer = S.rng.range(3, 6); p.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); }
+  if (glass >= 0) { const q = g.spots[glass]; p.actName = 'windowShop'; p.timer = S.rng.range(3, 6); p.faceYaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); }
   else { p.actName = 'look'; p.timer = S.rng.range(1.4, 3.2); }
   p.dir = -p.dir; p.cutTurn = Math.atan2(fx, fz); // (walking on, the other way: facing -(-f), the sim's yaw convention)
 }
@@ -1123,7 +1129,7 @@ function windowShop(S: SimCore, p: Ped) {
     const slice = !!A && q.x >= A.minX && q.x <= A.maxX && q.z >= A.minZ && q.z <= A.maxZ; // (the Madison Square slice's shopfronts: Ladies' Mile browsing)
     if (!S.rng.chance((h >= 12 && h < 14 || h >= 15 && h < 17 ? 0.08 : 0.05) * (slice ? 1.8 : 1))) return; // (about one person in 15 on a shopping block at 15:00)
     p.state = 'act'; p.actName = 'windowShop'; p.actPrev = 'walk'; p.timer = S.rng.range(4, 11); p.v = 0;
-    p.yaw = p.pyaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); // (facing the glass)
+    p.faceYaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); // (facing the glass: turned to over the first moments, stepAct)
     S.emit('windowShop', { id: p.id, x: p.x, z: p.z, spot: i, bay: S.shopBay?.(i) ?? '', unit: S.shopUnit?.(i) ?? '' }); // (bay: exteriors' / interiors' shopfront id, when they've given the table)
     return;
   }
@@ -1139,14 +1145,18 @@ const DTS = new Float64Array(5);
 function stepAct(S: SimCore, p: Ped, every: number) {
   const dt = DTS[every];
   p.v = 0;
-  if (p.cutTurn !== undefined && p.timer < 0.9) { // (turning back short of a cutscene's shot: over the last 0.9 s, not in a frame)
+  if (p.faceYaw !== undefined) { // (turning to the glass)
+    let d = p.faceYaw - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const m = TURN_RATE * dt; if (Math.abs(d) <= m) { p.yaw = p.faceYaw; p.faceYaw = undefined; } else p.yaw += Math.sign(d) * m;
+  }
+  if (p.faceYaw === undefined && p.cutTurn !== undefined && p.timer < 0.9) { // (turning back short of a cutscene's shot: over the last 0.9 s, not in a frame)
     let d = p.cutTurn - p.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     const k = Math.min(1, dt / Math.max(dt, p.timer)); p.yaw += d * k;
     if (p.timer - dt <= 0) { p.yaw = p.cutTurn; p.cutTurn = undefined; }
   }
   if ((p.timer -= dt) <= 0) {
     const was = p.actName;
-    p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null;
+    p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null; p.faceYaw = undefined;
     // hands up (carjacked, held up, bluffed): once it's over they back away from the player, fast
     if (was === 'hands_up') { const pl = S.actors.find((a) => a.kind === 'player'); if (pl) threatenOne(S, p, pl.x, pl.z, 2.4); S.emit('pedWitness', { id: p.id, after: 'hands_up', x: p.x, z: p.z }); }
   }
@@ -1281,7 +1291,7 @@ function stepFree(S: SimCore, p: Ped, every: number) {
       placeOnEdge(S, p);
       // back on the sidewalk facing away from the way on (stepped back round someone, off a doorstep): a solo walker just
       // goes the way they face; one in a group turns to it over half a second, not in a frame (an about-turn reads as a robot)
-      if (then === 'attach' && !p.goal && S.cut) { // (cutscenes only for now: in play it shifts the shared rng stream; see SIM_PROGRESS)
+      if (then === 'attach' && !p.goal) {
         SA[0] = p.s; sampleAtQ(g.walkEdges[p.edge].pts, net.walkCum[p.edge], tmp);
         const hx = tmp[2] * p.dir, hz = tmp[3] * p.dir, fwd = -Math.sin(yawFree) * hx - Math.cos(yawFree) * hz; // (facing (-sin, -cos) yaw)
         if (fwd < -0.2) {

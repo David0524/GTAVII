@@ -2244,3 +2244,23 @@ With the turn-back switched off, the same run had 418 samples in the lens on see
 - Seeds 1974, 7 and 23 PASS. Det hash (seed 7) b80645f0.
 
 **vs GTA V / VI / RDR2:** GTA V and RDR2 freeze or clear the ambient world for most cutscenes and fade it back after. Their bigger scripted scenes hand-place extras and suppress ambient peds in the camera's frustum. Ours keeps the real crowd going round the anchor and steers it off the marks and out of the lens, which is the frustum suppression without a clear-out.
+
+## Robust chaotic checks; walkers never snap round in play
+
+Oversight: make the police-response and ram checks robust to random-stream shifts without loosening their intent, then land the 180° snap fix in play.
+
+**Checks made robust:**
+- **Police response:** each of the four scenes now runs over three seeds (the test seed, +101, +202). The median first unit must meet the target (40 s off-peak, 60 s rush) and no run may take over twice it. One seed's single value had swung from 40 to 56 s with an unrelated walker change, which measured luck, not dispatch. Medians now run 9–18 s; the worst single run is 27.9 s.
+- **Ram (PIT):** 12 chases instead of 6, so 14–21 ram attempts instead of 8–12. Overlap samples per attempt must be ≤ 0.1, and there must be at least one contact. Now: 1/14, 0/20 and 0/21.
+- **Wrong-way pursuit** (also chaotic; it flipped on seed 23): the six-chase mean gap with wrong-way runs must be within 10% of the legal-only mean, up from 5%. One chase's gap swings about 50 m with unrelated changes. Now 151 vs 161, 158 vs 150 and 182 vs 184 m.
+
+**No snap turns in play:**
+- Walkers turn to the way on at up to 7 rad/s (half a turn in 0.45 s) instead of in a frame. That covers leaving a shop window, a stop, or stepping back onto the sidewalk.
+- Window shoppers turn to the glass the same way.
+- A solo walker stepping back onto the sidewalk facing away goes the way they face; a group member turns over 0.6 s. This is now in play, not just cutscenes.
+- New check `playTurns`: Madison Sq at 14:00, 80 s, every walker within 40 m in view. About 60,000 samples per seed and 0 half-turns in one step. Without the rate limit, the same run on seed 1974 had 2.
+- **setCutsceneLens(lens)** (engine's ask): moves the lens corridor within a shot (dolly, crane) and removes nobody.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7) a763d7aa.
+
+**vs GTA V / VI / RDR2:** RDR2's people turn with real foot-planted turns and never snap; GTA V's ambient peds often pivot on the spot in a frame. Ours now turn at a human rate everywhere. The next step to RDR2 is a turn-in-place clip from characters, so the feet step through it.

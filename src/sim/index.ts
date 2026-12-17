@@ -1034,6 +1034,12 @@ export class Simulation {
     this.applyObstacles();
     if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && !p.vendor && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
   }
+  /** Within a shot (dolly, crane): move the cutscene's lens corridor without removing anyone; walkers already inside
+   *  walk on out, the others keep turning short of it. No-op when no cutscene is set. */
+  setCutsceneLens(lens: { ax: number; az: number; bx: number; bz: number; half: number }[]) {
+    const S = this.core; if (!S?.cut) return;
+    S.cut.lens = lens.map((l) => ({ ...l }));
+  }
   /** park benches as walk obstacles: two r 0.4 circles along each 1.8 x 0.5 m seat (its local x). The sitters and
    *  whoever is walking over to sit are in 'bench' / 'free', which don't step round obstacles. */
   private benchObs: { x: number; z: number; r: number }[] = [];

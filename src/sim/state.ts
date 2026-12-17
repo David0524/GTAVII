@@ -74,6 +74,8 @@ export interface Ped {
   nerve: number; actName: string; actPrev: string; doorId: string;
   /** turning back short of a cutscene's lens: the heading to end the pause on (turned to over the last 0.9 s) */
   cutTurn?: number;
+  /** an act's facing (a shop window): turned to at the walkers' turn rate from the act's start, not in a frame */
+  faceYaw?: number;
   /** police officer state (src/sim/police.ts) */
   cop2: CopState | null;
   /** bump reactions (bump.ts) */
