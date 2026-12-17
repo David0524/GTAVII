@@ -23,3 +23,17 @@ Step 0: a baseline at the diner view, Low and High (5-frame min/median/max, draw
 Proof for each: A/B boards (diner, Corwin lobby, Penn), mean ΔE00 < 1 via their tools/interiors/deltaE.ts, plus 5-frame min/median/max.
 
 Order: baseline, then 2, then 1, then 3.
+
+## Update 18:41: baseline f0ee1684 (docs/interiors/x15_baseline.md)
+Frame ms (min/median/max), SwiftShader 1280×720, 22:40:
+
+| view | Low | High | draws |
+|---|---|---|---|
+| diner | 250/267/300 | 467/500/550 | 26–27 |
+| Corwin lobby | 350/367/383 | 667/683/717 | 59 |
+| Penn concourse | 183/200/217 | 350/367/383 | 280–299 |
+
+- **Interiors are fragment-bound:** Corwin High at a quarter of the pixels drops 683 → 200 ms; bloom off saves only 67 ms.
+- **New lever 2' goes first:** profile the uber material's fragment branches (noise/fbm, light loop, High extras) and gate them by tier and distance. Kill switch: ?intLite=0.
+- **Corrections:** cell meshes already frustum-cull, and lever 2 must be measured in-game.
+- **PERF caveat:** SwiftShader exaggerates fragment cost relative to a GPU. The pixel-scaling and Low-vs-High ratios hold as relative evidence, but the per-branch savings need a hardware check before being counted toward the budget.
