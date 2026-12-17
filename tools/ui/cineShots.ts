@@ -86,7 +86,7 @@ await withServer(async (base) => {
       const T = (window as any).__T74, sim = T.sim, c = T.ui.cinema, a = c.scene?.anchor; if (!sim) return null;
       const all = [...(sim.occupants ?? [])] as any[], near = a ? all.filter((o) => Math.hypot(o.x - a.x, o.z - a.z) < 30) : [];
       const poses: Record<string, number> = {}; for (const o of near) poses[o.pose] = (poses[o.pose] ?? 0) + 1;
-      return { total: all.length, shown: sim.occ?.shown?.() ?? null, near: near.length, poses, sample: near.slice(0, 6).map((o) => ({ role: o.role, pose: o.pose, x: +o.x.toFixed(1), z: +o.z.toFixed(1), interior: o.interior })) };
+      return { total: all.length, shown: sim.occ?.shown?.() ?? null, near: near.length, poses, all: all.slice(0, 24).map((o) => ({ role: o.role, slot: o.slot, pose: o.pose, x: +o.x.toFixed(1), y: +o.y.toFixed(1), z: +o.z.toFixed(1), d: a ? +Math.hypot(o.x - a.x, o.z - a.z).toFixed(1) : null })) };
     });
     log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); log('occupants', JSON.stringify(occ)); await browser.close(); return;
   }
