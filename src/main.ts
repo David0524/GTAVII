@@ -398,13 +398,18 @@ async function main() {
     const warm = new THREE.Group();
     const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
     if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
-    let disposeWarm: (() => void) | null = null;
+    let disposeWarm: (() => void) | null = null, warmDone = false;
+    // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads
+    // and a beat cop that nothing released: heap held all session)
+    const wp = f.warmup ? f.warmup(warm).catch(() => undefined) : Promise.resolve(undefined);
+    void wp.then((d) => { if (warmDone) { try { d?.(); } catch { /* factory's own */ } warm.clear(); } else disposeWarm = d ?? null; });
     return Promise.race([
-      (f.warmup ? f.warmup(warm).then((d) => { disposeWarm = d; }).catch(() => undefined) : Promise.resolve())
+      wp
         .then(() => (renderer as unknown as { compileAsync(s: THREE.Object3D, c: THREE.Camera, t?: THREE.Scene): Promise<void> }).compileAsync(warm, camera, scene).catch(() => undefined)),
       new Promise((r) => setTimeout(r, 15_000)), // never hold the characters back on a slow or failed warm-up
     ]).then(() => {
       loadReport.mark('characters-shaders');
+      warmDone = true;
       probe.object.removeFromParent(); probe.dispose(); (disposeWarm as (() => void) | null)?.();
       spawnLeadBody();
       if (crowd) scene.add(crowd.object);

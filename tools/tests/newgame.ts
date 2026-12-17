@@ -87,7 +87,7 @@ try {
   // in the scene within NG_CAST_S seconds (default 30) of being asked for. Every tier: NG_Q=low|medium|high|ultra
   if (opened && process.env.NG_CAST === '1') {
     const want = process.env.NG_CAST_ID ?? 'char.carl_mayhew', castBudget = Number(process.env.NG_CAST_S ?? 30) * 1000, tc = Date.now();
-    const probe = () => Promise.race([page.evaluate(`(() => { const T = window.__T74; const named = []; T.scene?.traverse((o) => { const m = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (m) named.push(m[1]); });
+    const probe = () => Promise.race([page.evaluate(`(() => { const T = window.__T74; const named = []; T.scene?.traverse((o) => { const m = /^character:(char\\.[\\w.-]+)/.exec(o.name || ''); if (m) { let g = o.parent; while (g && g.parent && g.parent !== T.scene) g = g.parent; named.push(g && g !== T.scene && g.name ? m[1] + '@' + g.name : m[1]); } });
       if (T.screen === 'cutscene') { try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch {} window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }
       return { screen: T.screen, named, log: T.companionLog ?? null, now: performance.now(), fps: T.prof?.fps ?? null }; })()`), new Promise((r) => setTimeout(() => r(null), 20_000))]) as Promise<{ screen: string; named: string[]; log: { id: string; asked: number; shown?: number; error?: string }[] | null; now: number } | null>;
     let s: Awaited<ReturnType<typeof probe>> = null, seen = false;
