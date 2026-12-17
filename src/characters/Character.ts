@@ -16,7 +16,7 @@ import { SkirtBones } from './anim/SkirtBones';
 import { attachCastProp, PROP_DEFAULT_BONE, type CastPropId } from './props/castProps';
 import { outfitSlotColour, outfitSlotPattern, uniformKit } from './wardrobe/kits';
 import { composeLook, GAMEPLAY_SETS, type LookPiece } from './wardrobe/looks';
-import { fitGarmentSteps, garmentMeshSteps, readyGarment, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
+import { acquireKit, ensureKits, fitGarmentSteps, garmentMeshSteps, readyGarment, releaseKit, requestKit, type GarmentAsset, type GarmentStyle } from './build/rbGarment';
 import { generateOutfit, type Outfit, type OutfitContext } from './wardrobe/outfit';
 import { scalpHairMesh, scalpCapMeshSteps, hairlineWispsMeshSteps } from './heads/scalpHair';
 import { mhHairFor, mhHairMeshSteps, pressUnderHat, strandDepth, frontFeather } from './build/mhHair';
@@ -134,7 +134,7 @@ export class Character {
     if (typeof location !== 'undefined' && location.search.includes('nohat')) this.outfit = { ...this.outfit, hat: null }; // (debug: hair under hats)
     if (typeof location !== 'undefined' && location.search.includes('hairdbg')) console.log('CHAR HAIRDBG', desc.archetype, JSON.stringify(this.appearance.hair));
     // generated uniforms close up (LOD 0-1) wear their modelled kit where one exists and is loaded (not on Low): wardrobe/kits.ts
-    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
+    if (!opts.build?.outfit && this.outfit.uniform && this.outfit.modelled === undefined && this.lod <= 1) { const k = uniformKit(this.outfit, this.appearance.sex); this.uniformWant = k && !requestKit(k.id) ? k : null; if (k && readyGarment(k.id)) this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } }; }
     // evaluation: a substituted Rocketbox head sets the body's skin tone to match its texture
     const toneOv = desc.overrides?.skinTone as string | undefined;
     if (toneOv) { const t = toneOv; const l = ['1', '3', '5'].map((i) => parseInt(t.slice(+i, +i + 2), 16) / 255); const lum = 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; this.appearance = { ...this.appearance, skin: { ...this.appearance.skin, tone: t, melanin: Math.min(1, Math.max(0, 1 - lum * 1.6)) } }; }
@@ -155,6 +155,34 @@ export class Character {
   }
 
   private deferred: Generator<void> | null = null;
+  /** kits load on demand (build/rbGarment.ts requestKit): a uniform kit asked for but not loaded yet, the kit this build
+   *  draws (held against the pool's eviction) and the one a build went without (rebuilt with it once it lands) */
+  private uniformWant: ReturnType<typeof uniformKit> | null = null;
+  private kitHeld: string | null = null;
+  private kitWait: string | null = null;
+  private disposed = false;
+  private staging = false;
+  /** the kits this character's outfit wants (spawnAsync loads them before the build) */
+  wantedKits(): string[] { return [this.outfit.modelled?.id, this.uniformWant?.id].filter((x): x is string => !!x); }
+  /** takes up a uniform kit that has loaded since the constructor; true if the outfit changed */
+  adoptKits(): boolean {
+    const k = this.uniformWant;
+    if (!k || !readyGarment(k.id) || this.outfit.modelled !== undefined) return false;
+    this.uniformWant = null; this.outfit = { ...this.outfit, modelled: { id: k.id, keep: k.keep, style: k.style } };
+    return true;
+  }
+  /** a build drew our pieces for want of a kit: rebuild with it when it lands (if this outfit still wants it) */
+  private waitForKit(id: string) {
+    if (this.kitWait === id) return;
+    this.kitWait = id;
+    void ensureKits([id]).then(() => {
+      if (this.disposed || this.kitWait !== id || this.deferredPending || this.staging) { if (this.kitWait === id) this.kitWait = null; return; }
+      this.kitWait = null;
+      const adopted = this.adoptKits();
+      if (!readyGarment(id) || (!adopted && this.outfit.modelled?.id !== id)) return;
+      this.build(); this.applyHands();
+    });
+  }
   private deferredPending = false;
   private deferredPrebuilt: Assembled | undefined;
   /** What the build worker needs to assemble this body exactly as build() would (final appearance and outfit after the
@@ -207,6 +235,8 @@ export class Character {
     // a MessageChannel post resumes ahead of timers and doesn't take the 4 ms nested-timer clamp.
     const SLICE_MS = 6, t0 = performance.now();
     let slice = t0, warned = false;
+    this.staging = true;
+    try {
     for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
       stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
       const now = performance.now();
@@ -215,6 +245,7 @@ export class Character {
       await yieldTask(); slice = performance.now();
       if (signal?.aborted) { this.dispose(); return false; }
     }
+    } finally { this.staging = false; }
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
     (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
     (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
@@ -387,6 +418,13 @@ export class Character {
     tag('garments');
     // modelled garments (build/rbGarment.ts): fitted to this body, a textured draw of their own
     const ga = this.garmentAsset();
+    {
+      // hold the kit this build draws (the pool evicts only kits no build holds); a kit still loading: rebuilt when it lands
+      const own = ga && !this.desc.overrides?.rbGarment ? ga.meta.id : null;
+      if (own !== this.kitHeld) { if (own) acquireKit(own); if (this.kitHeld) releaseKit(this.kitHeld); this.kitHeld = own; }
+      const want = this.desc.overrides?.rbGarment === undefined ? this.outfit.modelled?.id ?? this.uniformWant?.id : undefined;
+      if (want && !ga) this.waitForKit(want);
+    }
     if (ga && this.asm.fitBody) {
       tag('kit fit');
       const fb = this.asm.fitBody, fit = yield* fitGarmentSteps(ga, { ...fb, skinJ: this.model.skinJ, skinW: this.model.skinW }, { ...((this.desc.overrides?.garmentStyle as GarmentStyle | undefined) ?? this.outfit.modelled?.style ?? {}), ...(this.desc.overrides?.noSkirt ? { skirt: 0 } : {}) });
@@ -713,7 +751,7 @@ export class Character {
     const o = this.desc.overrides?.rbGarment;
     if (o === false) return undefined;
     if (o) return o as GarmentAsset;
-    return this.outfit.modelled ? readyGarment(this.outfit.modelled.id) : undefined;
+    return this.outfit.modelled ? requestKit(this.outfit.modelled.id) : undefined;
   }
 
   /** desc.overrides: shallow per-slot outfit overrides; they survive wardrobe changes */
@@ -917,6 +955,8 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    this.disposed = true;
+    if (this.kitHeld) { releaseKit(this.kitHeld); this.kitHeld = null; }
     releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
     for (const m of this.meshes) releaseMesh(m);
