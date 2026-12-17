@@ -199,3 +199,33 @@ if (PATHQ) {
   }
   console.log(lines.join('\n'));
 }
+
+// --abpath=<regex>: full shortest strong path from the roots for the biggest ArrayBuffers whose short retainer signature
+// (as in "Unattributed ArrayBuffers, grouped by retainer path") matches <regex>; names Object3Ds and classes on the way
+const ABQ = process.argv.find((a) => a.startsWith('--abpath='))?.slice(9), OWNMODE = process.argv.includes('--by-owner');
+if (ABQ) {
+  const re = new RegExp(ABQ);
+  const prev = new Int32Array(N).fill(-1), prevE = new Int32Array(N).fill(-1); prev[0] = 0;
+  const q = new Int32Array(N); let qh = 0, qt = 0; q[qt++] = 0;
+  while (qh < qt) { const i = q[qh++]; for (let e = first[i]; e < first[i + 1]; e += EF) { if (weak(e)) continue; const t = to(e); if (prev[t] !== -1) continue; prev[t] = i; prevE[t] = e; q[qt++] = t; } }
+  const hop = (i: number) => { const nm = isObj(i) ? objName(i) : ''; return `${type(i) === 'object' || type(i) === 'native' ? name(i) : type(i)}${nm ? `"${nm}"` : ''}.${ename(prevE[i]) || '[]'}`; };
+  const groups = new Map<string, { s: number; n: number; ex: string }>();
+  for (let i = 0; i < N; i++) {
+    if (name(i) !== 'system / JSArrayBufferData' && !(type(i) === 'native' && name(i).includes('JSArrayBufferData'))) continue;
+    if (prev[i] === -1) continue;
+    const chain: number[] = []; for (let j = i; j !== 0 && chain.length < 60; j = prev[j]) chain.push(j);
+    const short = chain.slice(0, 6).map((j) => `${type(j) === 'object' ? name(j) : type(j)}.${ename(prevE[j]) || '[]'}`).join(' <- ');
+    if (!re.test(short)) continue;
+    // signature: the first 3 hops plus the first named / class-bearing hop beyond them
+    const far = chain.slice(3).find((j) => isObj(j) && (objName(j) || !/^(Object|Array|\(object elements\)|ArrayBuffer|Float32Array|Uint32Array|Uint16Array|DataView|system)/.test(name(j))));
+    // owner = the class-named node nearest the root (skipping generic containers and three's render caches)
+    const GEN = /^(Object|Array|\(object elements\)|ArrayBuffer|Float32Array|Uint32Array|Uint16Array|Uint8Array|Int32Array|DataView|system|Window|Scene|LightsNode|WeakMap|Map|Set|synthetic|native|closure|array|Promise|BufferGeometry|BufferAttribute|Float32BufferAttribute|Uint16BufferAttribute|Uint32BufferAttribute|InterleavedBuffer|InterleavedBufferAttribute|InstancedBufferAttribute|Group|Mesh|SkinnedMesh|InstancedMesh|LOD|Object3D|RenderObject|RenderObjects|Bindings|Textures|Renderer|WebGLBackend|Backend|Nodes|Pipelines|Geometries|Attributes|Info|Animation|RenderLists|RenderContexts|Background|ChainMap)$/;
+    const own = chain.find((j) => type(j) === "object" && !GEN.test(name(j)) && !name(j).startsWith("Window"));
+    const ownIdx = own !== undefined ? chain.indexOf(own) : -1;
+    const ownName = own === undefined ? '' : name(own).startsWith('system / Context') ? `closure scope .${ename(prevE[chain[ownIdx - 1]])}` : name(own) + (objName(own) ? `"${objName(own)}"` : '');
+    const key = OWNMODE ? (own !== undefined ? ownName : '(three render cache / scene only)') : short.split(' <- ').slice(0, 3).join(' <- ') + ' … ' + (far !== undefined ? hop(far) : '?');
+    const g = groups.get(key) ?? { s: 0, n: 0, ex: '' }; g.s += self(i); g.n++; if (!g.ex) g.ex = chain.slice(0, 24).map(hop).join(' <- '); groups.set(key, g);
+  }
+  const rows = [...groups].sort((a, b) => b[1].s - a[1].s).slice(0, OWNMODE ? 30 : 14);
+  console.log([`## ArrayBuffers matching /${ABQ}/ by deep owner`, '', ...rows.flatMap(([k, g]) => [`- ${MB(g.s)} MB ×${g.n}  ${k}`, `    e.g. ${g.ex.slice(0, 900)}`])].join('\n'));
+}
