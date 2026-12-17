@@ -78,8 +78,12 @@ export function loadGarment(base: string, id: string, o: { quality?: QualityName
 }
 
 let MAT = new Map<string, THREE.Material>();
+/** cached per kit AND its maps: the warm-up draws a kit on 1x1 placeholder maps (same graph, same program); keyed by id
+ *  alone, that placeholder material was then handed to every real build of the kit */
+const matKey = (g: GarmentAsset) => `${g.meta.id}|${g.maps.c?.uuid ?? '-'}|${g.maps.n?.uuid ?? '-'}|${g.maps.r?.uuid ?? '-'}`;
 export function garmentMaterial(g: GarmentAsset) {
-  let m = MAT.get(g.meta.id);
+  const key = matKey(g);
+  let m = MAT.get(key);
   if (!m) {
     const mh = g.meta.kind === 'mh';
     const mm = new THREE.MeshPhysicalNodeMaterial({ map: g.maps.c, normalMap: g.maps.n, roughnessMap: g.maps.r, roughness: g.maps.r ? 1 : 0.85, metalness: 0, side: mh ? THREE.DoubleSide : THREE.FrontSide });
@@ -166,7 +170,7 @@ export function garmentMaterial(g: GarmentAsset) {
       }
       if ((globalThis as { __creaseDebug?: boolean }).__creaseDebug) mm.colorNode = vec3(folds, fract(ringC.mul(10)).mul(foldOk), cr.x);
     }
-    MAT.set(g.meta.id, (m = mm));
+    MAT.set(key, (m = mm));
   }
   return m;
 }
