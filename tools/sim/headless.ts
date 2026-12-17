@@ -512,16 +512,17 @@ async function main() {
       return { meanGap: n ? sum / n : Infinity, runs, overlaps, rams, ramTries };
     };
     const rows: any[] = []; let before = 0, after = 0, wrongWays = 0, overlaps = 0, nOk = 0;
-    for (let run = 0; run < 6; run++) {
+    const wwT0 = performance.now();
+    for (let run = 0; run < 12; run++) { // (12 chases: one chase's gap swings ~50 m with unrelated changes; more chases, not a wider band)
       const a = await chase(false, run), b2 = await chase(true, run);
       if (!a || !b2 || !Number.isFinite(a.meanGap) || !Number.isFinite(b2.meanGap)) continue;
       nOk++; before += a.meanGap; after += b2.meanGap; wrongWays += b2.runs; overlaps += b2.overlaps + a.overlaps;
       rows.push({ run, legalGap: +a.meanGap.toFixed(1), withWrongWay: +b2.meanGap.toFixed(1), wrongWayRuns: b2.runs });
     }
-    report.wrongWay = { runs: rows, meanGapLegal: +(before / Math.max(1, nOk)).toFixed(1), meanGapWrongWay: +(after / Math.max(1, nOk)).toFixed(1), wrongWayRuns: wrongWays, overlaps };
-    // (a 10% band on the six-chase mean: one chase's gap swings ~50 m with an unrelated walker change, ~5% of the mean on
-    //  its own; the intent is that wrong-way runs don't leave the unit further back, not a single seed's exact value)
-    if (!wrongWays || overlaps || after > before * 1.10) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
+    report.wrongWay = { wallSec: +((performance.now() - wwT0) / 1000).toFixed(1), runs: rows, meanGapLegal: +(before / Math.max(1, nOk)).toFixed(1), meanGapWrongWay: +(after / Math.max(1, nOk)).toFixed(1), wrongWayRuns: wrongWays, overlaps };
+    // (a 6% band on the twelve-chase mean (oversight): the intent is that wrong-way runs don't leave the unit further
+    //  back, not a single seed's exact value)
+    if (!wrongWays || overlaps || after > before * 1.06) problems.push(`wrong-way pursuit: ${JSON.stringify(report.wrongWay)}`);
     // PIT: the same chases with a `ram` goal: contacts happen, nothing else is hit
     let rams = 0, tries = 0, rOver = 0;
     for (let run = 0; run < 12; run++) { const r = await chase(true, run, 'ram'); if (r) { rams += r.rams; tries += r.ramTries; rOver += r.overlaps; } } // (12 chases: a rate over ~20 attempts, not 9)

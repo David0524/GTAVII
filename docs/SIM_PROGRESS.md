@@ -2252,7 +2252,7 @@ Oversight: make the police-response and ram checks robust to random-stream shift
 **Checks made robust:**
 - **Police response:** each of the four scenes now runs over three seeds (the test seed, +101, +202). The median first unit must meet the target (40 s off-peak, 60 s rush) and no run may take over twice it. One seed's single value had swung from 40 to 56 s with an unrelated walker change, which measured luck, not dispatch. Medians now run 9–18 s; the worst single run is 27.9 s.
 - **Ram (PIT):** 12 chases instead of 6, so 14–21 ram attempts instead of 8–12. Overlap samples per attempt must be ≤ 0.1, and there must be at least one contact. Now: 1/14, 0/20 and 0/21.
-- **Wrong-way pursuit** (also chaotic; it flipped on seed 23): the six-chase mean gap with wrong-way runs must be within 10% of the legal-only mean, up from 5%. One chase's gap swings about 50 m with unrelated changes. Now 151 vs 161, 158 vs 150 and 182 vs 184 m.
+- **Wrong-way pursuit** (also chaotic; it flipped on seed 23): oversight preferred more chases to a wider band. It now runs 12 chases instead of 6, with a 6% band (was 5%) on the mean gap with wrong-way runs against the legal-only mean. Now 162 vs 173, 168 vs 163 and 161 vs 180 m, with 4–6 wrong-way runs per seed. The section takes 35 s of the test's ~290 s, adding about 17 s.
 
 **No snap turns in play:**
 - Walkers turn to the way on at up to 7 rad/s (half a turn in 0.45 s) instead of in a frame. That covers leaving a shop window, a stop, or stepping back onto the sidewalk.

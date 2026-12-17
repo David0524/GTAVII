@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T14:57:10.737Z",
+  "generated": "2026-12-17T15:24:53.051Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 1.265,
-      "p95": 1.64,
-      "max": 55.158
+      "avg": 1.403,
+      "p95": 1.777,
+      "max": 59.172
     },
     "failures": {
       "vehOffRoad": 0,
@@ -222,9 +222,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.353,
-      "p95": 0.497,
-      "max": 15.924
+      "avg": 0.399,
+      "p95": 0.565,
+      "max": 15.22
     },
     "failures": {
       "vehOffRoad": 0,
@@ -648,6 +648,7 @@
     "followGap": 2.6
   },
   "wrongWay": {
+    "wallSec": 34.2,
     "runs": [
       {
         "run": 0,
@@ -684,11 +685,47 @@
         "legalGap": 86.1,
         "withWrongWay": 86.1,
         "wrongWayRuns": 0
+      },
+      {
+        "run": 6,
+        "legalGap": 403,
+        "withWrongWay": 141.1,
+        "wrongWayRuns": 1
+      },
+      {
+        "run": 7,
+        "legalGap": 55.2,
+        "withWrongWay": 55.2,
+        "wrongWayRuns": 0
+      },
+      {
+        "run": 8,
+        "legalGap": 117.6,
+        "withWrongWay": 117.8,
+        "wrongWayRuns": 1
+      },
+      {
+        "run": 9,
+        "legalGap": 340.2,
+        "withWrongWay": 379.9,
+        "wrongWayRuns": 1
+      },
+      {
+        "run": 10,
+        "legalGap": 60.9,
+        "withWrongWay": 60.9,
+        "wrongWayRuns": 0
+      },
+      {
+        "run": 11,
+        "legalGap": 79.2,
+        "withWrongWay": 79.2,
+        "wrongWayRuns": 0
       }
     ],
-    "meanGapLegal": 183.5,
-    "meanGapWrongWay": 182.2,
-    "wrongWayRuns": 3,
+    "meanGapLegal": 179.8,
+    "meanGapWrongWay": 160.6,
+    "wrongWayRuns": 6,
     "overlaps": 0
   },
   "ram": {
