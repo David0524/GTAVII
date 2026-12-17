@@ -54,7 +54,7 @@ function toGeometry(m: MeshData): THREE.BufferGeometry {
 export class TreeKit {
   variants: { kind: number; seed: number; nodes: SkeletonNode[] | null }[] = [];
   private geoms = new Map<string, TreeGeom>();
-  private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial }>();
+  private mats = new Map<number, { bark: THREE.MeshStandardNodeMaterial; leaf: THREE.MeshLambertNodeMaterial; leafFar: THREE.MeshLambertNodeMaterial }>();
   private tex = new Map<string, THREE.Texture>();
   /** variants per species used on this tier */
   readonly perSpecies: number;
@@ -219,7 +219,11 @@ export class TreeKit {
     if (dbg === 'alpha') { leaf.colorNode = vec3(0); leaf.emissiveNode = vec3(tx.a); leaf.opacityNode = float(1); }
     if (dbg === 'noemit') leaf.emissiveNode = null;
     void vec4;
-    return { bark, leaf };
+    // LOD1 leaves no longer cast shadows (light-facing proxies do), so they lose the crown's self-shadowing and read
+    // lighter than LOD0 at the switch: a darker twin stands in for it
+    const leafFar = leaf.clone() as THREE.MeshLambertNodeMaterial;
+    leafFar.colorNode = albedo.mul(0.8);
+    return { bark, leaf, leafFar };
   }
 
   /** Unlit bake materials for impostors: albedo (with crown occlusion, no wind, no instance hue) and tree-space normals. */

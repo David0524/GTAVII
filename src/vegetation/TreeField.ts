@@ -142,7 +142,7 @@ export class TreeField {
         const iVar = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iVar.setUsage(THREE.DynamicDrawUsage);
         const iXf = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); iXf.setUsage(THREE.DynamicDrawUsage);
         g.bark.setAttribute('iVar', iVar); g.leaves.setAttribute('iVar', iVar); g.bark.setAttribute('iXf', iXf); g.leaves.setAttribute('iXf', iXf);
-        const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, mats.leaf, n);
+        const bark = new THREE.InstancedMesh(g.bark, mats.bark, n), leaves = new THREE.InstancedMesh(g.leaves, lod === 'lod1' ? mats.leafFar : mats.leaf, n);
         for (const im of [bark, leaves]) {
           im.count = 0; im.frustumCulled = false; im.receiveShadow = true;
           // LOD1 shadows come from light-facing impostor cards (shadowProxy); ?vegshadow=proxy also moves LOD0 to them
@@ -180,7 +180,7 @@ export class TreeField {
       // it on; then dressesPark is true and engine's Parks skips its own benches, lamps and rails)
       if (new URLSearchParams(location.search).get('vegdress') === '1') {
         const dress = new ParkDressing(this.quality.name);
-        await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn).then(() => {
+        await dress.build(this.dataBase, lt, streetLightUniforms.lightsOn, this.lawns ? (x: number, z: number) => this.lawns!.lawnAt(x, z) : undefined).then(() => {
           if (dress.dressed) { this.dressing = dress; this.root.add(dress.root); }
         }).catch((e) => console.warn('[vegetation] park dressing', e));
       }
@@ -193,6 +193,7 @@ export class TreeField {
     const tu = vegUniforms.time as unknown as { value: number }; if (this.ownsTime) tu.value += dt;
     this.refreshSun();
     this.lawns?.update(cam);
+    this.dressing?.update(dt, cam);
     if ((this.t -= dt) > 0 || !this.buckets.length) return;
     this.t = 0.5;
     for (const b of this.buckets) b.n = 0;
