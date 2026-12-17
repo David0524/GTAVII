@@ -408,12 +408,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     tileA = mix(tileA, vec3(0.2, 0.19, 0.17).mul(vc), missing);
     tileA = mix(tileA, vec3(0.78, 0.77, 0.72), efl);
     const tile: N = tileA;
-    const wear: N = smoothstep(0.55, 0.0, abs(along)).mul(0.5).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
+    const wear: N = smoothstep(0.42, 0.0, abs(along)).mul(0.85).mul(step(0.5, normalWorld.y)); // worn treads, not risers: a dished, polished path
     // per tread: its own tone (hash of the riser index from world height), dirt in the corners, gum spots
     const tIdx: N = floor(yW.div(0.19)), tTone: N = hash(tIdx.mul(17.3)).mul(0.25).add(0.82);
     const corner: N = smoothstep(0.5, 0.85, abs(along)).mul(0.55);
     const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
-    const gum: N = step(0.965, hash(gc)).mul(smoothstep(0.22, 0.12, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.45); // flattened gum: small grey-black dots // small round gum spots
+    const gum: N = step(0.955, hash(gc)).mul(smoothstep(0.26, 0.14, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.7); // flattened gum: small grey-black dots // small round gum spots
     // wet patches tracked in (rain, a leak): darker and glossy; they catch the bulbs at night
     const stainT: N = smoothstep(0.62, 0.9, vn2(vec2(positionWorld.x, positionWorld.z).mul(4.5))).mul(0.1).add(smoothstep(0.7, 0.95, vn2(vec2(positionWorld.x, positionWorld.z).mul(17))).mul(0.06)); // coffee, soot, old spills: faint
     const wetN: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(3.2)).mul(0.65).add(vn2(vec2(positionWorld.x, positionWorld.z).mul(11)).mul(0.35));
