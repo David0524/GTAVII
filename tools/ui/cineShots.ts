@@ -4,6 +4,8 @@
  * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
  * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
  * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
+ * --nohide turns the cutscene's occupant hide off (cutsceneSet(null) each frame: judge the crowd itself); --frac F films
+ * each shot F of the way in (default 0.55; 0 is its first frame).
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -16,12 +18,12 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice') ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice' && args[i - 1] !== '--frac') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const flags: Record<string, unknown> = {};
 args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
 const choice = args.includes('--choice') ? Number(args[args.indexOf('--choice') + 1]) : null;
-const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : '') + (choice !== null ? `__choice${choice}` : ''));
+const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : '') + (choice !== null ? `__choice${choice}` : '') + (args.includes('--nohide') ? '__nohide' : ''));
 fs.mkdirSync(OUT, { recursive: true });
 // progress goes to a file synchronously too (piped stdout is lost if the run is killed)
 const LOG = path.join(OUT, 'run.log'); fs.writeFileSync(LOG, '');
@@ -73,7 +75,9 @@ await withServer(async (base) => {
   if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
   const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
-  const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
+  const frac = args.includes('--frac') ? Number(args[args.indexOf('--frac') + 1]) : 0.55;
+  const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + Math.max(0.05, info.durs[i] * frac)]);
+  if (args.includes('--nohide')) await page.evaluate(() => { const h = (window as any).__T74.ui.cinema.host, o = h.cutsceneSet?.bind(h); if (o) { h.cutsceneSet = () => o(null); o(null); } });
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
