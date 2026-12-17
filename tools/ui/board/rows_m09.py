@@ -1,0 +1,21 @@
+TITLE = "M09 · Concourse (end of Act 1) · Penn Station, real game"
+ROWS = [
+  ('cine/m09_concourse/01_s1', 'M09 · s1 wide', 'Out of the 8th Ave passage',
+   'The 1968 concourse from inside the hall: eggcrate ceiling, clad columns, the shuttered newsstand, a dead run of tubes. Delphine comes out of the passage at a run (heels in hand), Teddy behind her. The first camera spot had them hidden behind the near column; this one was picked by checking every sightline against the column grid.',
+   'GTA V cuts into its interiors on a static wide; this one starts on a static wide too, but in a 1974 station that is walkable before and after the scene, which GTA V\'s Union Depot never was.'),
+  ('cine/m09_concourse/02_s2', 'M09 · s2 two-shot', 'At the column, breathing',
+   'Handheld two-shot against the terrazzo column. Teddy pats his jacket for the envelopes; Delphine does the arithmetic. Subtitles sit in the letterbox clear of the frame.',
+   'GTA VI\'s trailer two-shots settle handheld just like this; we keep RDR2\'s hold after each line (0.6 to 1.2 s).'),
+  ('cine/m09_concourse/03_s3', 'M09 · s3 close', 'Delphine: "I followed you eleven blocks."',
+   '85 mm close, her eyes past him at the passage she came down, the newsstand\'s magazine wall soft behind.',
+   'A RDR2-style close: long lens, shallow focus, the eye line doing the work, no camera move.'),
+  ('cine/m09_concourse/04_s4', 'M09 · s4 close', 'Teddy: "Now you know."',
+   'The reverse: the ticket-window rail behind him, the laugh that doesn\'t make it out.',
+   'Same grammar as GTA V\'s two-hander scenes, same side of the line, matched lenses.'),
+  ('cine/m09_concourse/05_s5', 'M09 · s5 choice hold', 'Give it back, or keep it',
+   'Teddy frame-right, eyes down to the envelope, room frame-left for the list. Two fixes found here: an untimed choice hold used to freeze on the NEXT shot\'s first frame (its end is the next shot\'s start), and the choice ref showed as a raw subtitle. Both fixed for every scene (m09, m10, m31); this frame was taken before the subtitle fix, so the raw ref still shows here.',
+   'GTA has no dialogue choices in cutscenes; this follows RDR2\'s held frame while the player decides, with the list where the frame leaves room.'),
+  ('cine/m09_concourse/06_s6', 'M09 · s6 wide', 'Names exchanged, then ACT TWO: HEAT',
+   'The two of them small in the long hall, walking toward the 7th Ave passage between the columns, the lens opening out from 60 to 40 mm; the ACT TWO card over the shot, then back to play. Two camera spots before this one put the lens at Teddy\'s chest: the look point ran ahead of the pair, so the player\'s unblock pass saw Teddy between lens and subject.',
+   'GTA V\'s act breaks are hard cuts to a title; ours keeps the walk and hands back to play with no black frame.'),
+]
