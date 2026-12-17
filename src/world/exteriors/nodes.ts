@@ -21,7 +21,7 @@ import type { ExtMat } from './materials';
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
-export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
+export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
 const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0));
@@ -551,7 +551,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
     // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)
-    m.emissiveNode = alb.mul(ctx.lampE).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)));
+    // street lamps: with engine's lampAt, the normal-mapped normal (r187: normalWorld in the fragment is the material's
+    // perturbed normal) and the texture AO, so mortar joints, spalls and courses catch and shade the lamp light the way
+    // the sun's do (emissive skips aoNode); the old shared lampE as a fallback
+    const lampT: N = ctx.lampAt ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
+    m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r));
     return m;
   }
   const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));
