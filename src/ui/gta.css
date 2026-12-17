@@ -1061,3 +1061,7 @@ body.benchp-on .t74-bench { display: none !important; } /* engine's developer st
    thread restyles it a quarter as often and the motion stays smooth. One update interval, linear: the next update lands
    as the tween ends. */
 .t74-minimap .t74-mm-base, .t74-minimap .t74-mm-icon, .t74-minimap .t74-mm-star, .t74-minimap .t74-mm-n, .t74-minimap .t74-mm-player { transition: transform 67ms linear; }
+
+/* PERF flags (?grain=0 / ?grain=static): the cutscene grain off, or held still */
+.t74-grain-off .cine-grain { display: none; }
+.t74-grain-static .cine-grain { animation: none; }

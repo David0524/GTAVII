@@ -324,6 +324,9 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     root.state = 'cutscene';
     void import('../cinematics/tool/CineTool').then((m) => { tool = new m.CineTool(host); (window as unknown as { __CINE: unknown }).__CINE = tool; });
   }
+  // ?grain=0 hides the cutscene film grain, ?grain=static keeps it but stops its animation (PERF's cutscene baseline).
+  const grainQ = new URLSearchParams(location.search).get('grain');
+  if (grainQ === '0' || grainQ === 'static') document.documentElement.classList.add(grainQ === '0' ? 't74-grain-off' : 't74-grain-static');
   const play = new URLSearchParams(location.search).get('play');
   if (play && !o.title) setTimeout(() => void root.playCutscene(play, { paused: new URLSearchParams(location.search).has('cinepause') }), 0);
   return root;
