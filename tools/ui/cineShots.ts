@@ -1,6 +1,8 @@
 /**
  * Captures frames of a cutscene in the real game: one per shot midpoint plus the blend into gameplay.
- *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …]
+ *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …] [--choice 1]
+ * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
+ * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -13,11 +15,12 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only') ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const flags: Record<string, unknown> = {};
 args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
-const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : ''));
+const choice = args.includes('--choice') ? Number(args[args.indexOf('--choice') + 1]) : null;
+const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : '') + (choice !== null ? `__choice${choice}` : ''));
 fs.mkdirSync(OUT, { recursive: true });
 // progress goes to a file synchronously too (piped stdout is lost if the run is killed)
 const LOG = path.join(OUT, 'run.log'); fs.writeFileSync(LOG, '');
@@ -63,12 +66,29 @@ await withServer(async (base) => {
     });
     log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); await browser.close(); return;
   }
+  if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
+  const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
   for (const [name, t] of frames) {
+    if (holds.has(name.replace(/^\d+_/, ''))) {
+      // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
+      const st = info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
+      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
+      log('seek', name, '(hold)'); await page.evaluate(() => (window as any).__T74.whenIdle());
+      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
+      const up = await page.waitForFunction(() => (window as any).__T74.ui.cinema.awaitingChoice && !!document.querySelector('.u-choices .ch-btn'), null, { timeout: 120_000, polling: 250 }).then(() => true, () => false);
+      await page.waitForTimeout(900);
+      const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 });
+      log(`  shot ${Date.now() - ts} ms, list=${up}, buttons=${await page.evaluate(() => document.querySelectorAll('.u-choices .ch-btn').length)}`);
+      // answer with the forced option (a weighty choice takes a second press), so the branch keeps the --choice pick
+      for (let k = 0; k < 2 && await page.evaluate(() => (window as any).__T74.ui.cinema.awaitingChoice); k++) { await page.keyboard.press(String((choice ?? 0) + 1)); await page.waitForTimeout(300); }
+      await page.evaluate(() => (window as any).__T74.ui.cinema.setPaused(true));
+      continue;
+    }
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
     log('seek', name); await page.evaluate(() => (window as any).__T74.whenIdle()); log('  idle');

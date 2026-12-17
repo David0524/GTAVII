@@ -53,6 +53,11 @@ export class CinematicPlayer {
   /** Set by the UI root: shows the dialogue-choice overlay. */
   askChoice: AskChoice | null = null;
   private waiting = false;
+  /** A choice hold is on screen, waiting on the player's pick (capture rigs film the list at this moment). */
+  get awaitingChoice() { return this.waiting; }
+  /** Test and capture hook: pick an option of a choice hold ahead of time, so its branch shots are in the timeline (the
+   *  hold still asks when play reaches it). */
+  pick(ref: string, option: number) { this.picks.set(ref, option); this.tl = this.rebuild(); }
   /** Choice picks so far (choice ref -> option index): branch shots (showIf) follow them. */
   private picks = new Map<string, number>();
   private rebuild: () => Timeline = () => this.tl!;
