@@ -332,7 +332,11 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   // caged bulbs on the side walls, one at mid-flight and one over the landing (period stairwells were lit; without them
   // the well reads as a black void from the street). 'globe' glass: lit after dusk, a faint glow by day
   k.col = [1.0, 0.85, 0.6]; k.grime = 1;
-  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.06, 0], [0.07, 0.05], [0.05, 0.1], [0.0, 0.12]], lod === 2 ? 6 : 10, [true, false]);
+  for (const [zz, yy] of [[(z1 + zL) / 2, -0.25], [(zL + z0) / 2, yB + 2.0]] as const) {
+    k.col = [1.0, 0.85, 0.6]; k.lathe('globe', [-hw + 0.02, yy, zz], [1, 0, 0], [[0.04, 0], [0.045, 0.03], [0.032, 0.07], [0.0, 0.08]], lod === 2 ? 6 : 10, [true, false]); // a 40 W lamp, 9 cm
+    if (lod < 2) { k.col = [0.12, 0.11, 0.1]; for (let c = 0; c < 4; c++) { const a = (c / 4) * Math.PI * 2; k.bar('paint', [-hw + 0.02, yy + Math.cos(a) * 0.055, zz + Math.sin(a) * 0.055], [-hw + 0.1, yy + Math.cos(a) * 0.03, zz + Math.sin(a) * 0.03], 0.008); } } // wire cage
+  }
+  k.col = [1.0, 0.85, 0.6];
   k.col = [0.62, 0.6, 0.52];
   void zL;
   // until engine's sidewalk cut is in (setSubwayCut(true)), a dark plate stands in for the opening at ground level

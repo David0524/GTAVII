@@ -308,7 +308,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const dB: N = uv().x, glow: N = float(1).div(dB.div(0.45).pow(2).add(1));
     const plainF: N = step(50, uv().y), along: N = uv().y.sub(plainF.mul(100)), yW: N = positionWorld.y, isTread: N = plainF; // treads, risers, base course: no tile
     const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
-    const grout: N = max(smoothstep(0.06, 0.0, fract(yW.div(0.0762))), smoothstep(0.04, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs()));
+    const grout: N = max(smoothstep(0.035, 0.0, fract(yW.div(0.0762))), smoothstep(0.022, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs())); // fine joints: 3 mm grout on 76 × 152 mm tile
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
     const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
     const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
@@ -320,7 +320,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const gum: N = step(0.94, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
     const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum));
     const albW: N = mix(tile, tread, isTread);
-    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.25), float(0.8), grout), float(0.75).sub(wear), isTread); wm.metalnessNode = float(0);
+    wm.colorNode = albW; wm.roughnessNode = mix(mix(float(0.12), float(0.8), grout), float(0.75).sub(wear), isTread); // glazed tile: a sheen that catches the bulbs wm.metalnessNode = float(0);
     const ao: N = smoothstep(0.25, 0.8, max(vc.r, max(vc.g, vc.b)).div(0.86)).mul(0.6).add(0.4); // the dirtier, lower tile is also the more occluded
     wm.emissiveNode = albW.mul(vec3(1.0, 0.74, 0.45)).mul(glow).mul(ao).mul(mix(float(0.06), float(0.38), ctx.lightsOn)).add(albW.mul(ctx.lampE));
     return wm;
