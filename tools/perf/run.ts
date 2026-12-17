@@ -367,6 +367,7 @@ try {
   // every run: the heap still live at the end of the route after a forced GC (the gate's deterministic memory number;
   // the in-play peak also carries garbage the GC hasn't collected yet, which depends on V8's timing)
   await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage');
+  try { const rss: Record<string, number> = {}; for (const line of execSync("ps -eo rss=,args= | grep chrome-headless-shell | grep -v grep", { encoding: 'utf8' }).trim().split('\n')) { const m2 = line.trim().match(/^(\d+)\s+(.*)$/); if (!m2) continue; const ty = m2[2].match(/--type=([\w-]+)/)?.[1] ?? 'browser'; rss[ty] = +(((rss[ty] ?? 0) + +m2[1] / 1024)).toFixed(0); } notes.rssMB = JSON.stringify(rss); } catch { /* */ }
   notes.gl = JSON.stringify(await ev(() => { const P = (window as any).__perf, G = P.gl; if (!G) return null; return { created: G.created, deleted: G.deleted, texMB: +(G.texBytes / 1048576).toFixed(1), bufMB: +(G.bufBytes / 1048576).toFixed(1), arrays: G.arraySummary ? G.arraySummary() : null }; }));
   notes.heapAfterGcMB = String(await ev(() => +((performance as any).memory.usedJSHeapSize / 1048576).toFixed(1)));
   // CDP precise heap after the same GC: V8 used + ArrayBuffer backing stores (+ embedder), not bucketed (oversight 12-16)
