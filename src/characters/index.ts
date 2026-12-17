@@ -21,7 +21,7 @@ import * as THREE from 'three/webgpu';
 import { BodyModel } from './body/BodyModel';
 import { AnimLibrary } from './anim/AnimLibrary';
 import { registerAuthored } from './anim/authored';
-import { Character, type CharacterDesc, type GroundFn } from './Character';
+import { Character, yieldTask, type CharacterDesc, type GroundFn } from './Character';
 import { HEROES } from './heroes';
 import { CrowdRenderer, type AgentView } from './crowd/CrowdRenderer';
 import { charUniforms, setFabricMaps, setSkinMaps, hairStrandsReady } from './render/materials';
@@ -212,7 +212,9 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   };
   // the build worker for spawnAsync (the crowd's buildWorker, its own instance): assembles cast bodies off the main thread
   let castWorker: Worker | null = null, castSeq = 0;
-  const castWaiting = new Map<number, { res: (r: any) => void; rej: (e: Error) => void }>();
+  const castWaiting = new Map<number, { res: (r: any) => void; rej: (e: Error) => void; started: () => void }>();
+  /** a request the worker hasn't started in this long (queue + a dead worker) is given up too */
+  const CAST_QUEUE_TIMEOUT = 60_000;
   /** ms before a cast assemble is given up to the main thread (?casttimeout=; SwiftShader High assembles in ~1-2 s) */
   const CAST_TIMEOUT = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('casttimeout')) : NaN; return Number.isFinite(v) && v > 0 ? v : 8000; })();
   const remoteAssemble = typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.search.includes('noasyncworker')) ? undefined : (req: object) => {
@@ -220,7 +222,8 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       castWorker = new Worker(new URL('./crowd/buildWorker.ts', import.meta.url), { type: 'module' });
       castWorker.onmessage = (e) => {
         const m = e.data, w = castWaiting.get(m.id);
-        if (m.type === 'assembled') { w?.res(m); castWaiting.delete(m.id); }
+        if (m.type === 'started') w?.started();
+        else if (m.type === 'assembled') { w?.res(m); castWaiting.delete(m.id); }
         else if (m.type === 'assembleFailed') { w?.rej(new Error(`worker: ${m.error}`)); castWaiting.delete(m.id); }
       };
       // a worker that dies (load error, uncaught throw) fails every waiting build, and the next spawn starts a new one
@@ -229,8 +232,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     }
     const id = ++castSeq;
     return new Promise<any>((res, rej) => {
-      const t = setTimeout(() => { if (castWaiting.delete(id)) rej(new Error(`no reply in ${CAST_TIMEOUT} ms`)); }, CAST_TIMEOUT);
-      castWaiting.set(id, { res: (r) => { clearTimeout(t); res(r); }, rej: (e) => { clearTimeout(t); rej(e); } });
+      // queued: a long guard (a worker that never starts it); started: CAST_TIMEOUT for the assembly itself
+      let t = setTimeout(() => { if (castWaiting.delete(id)) rej(new Error(`not started in ${CAST_QUEUE_TIMEOUT} ms`)); }, CAST_QUEUE_TIMEOUT);
+      castWaiting.set(id, {
+        res: (r) => { clearTimeout(t); res(r); }, rej: (e) => { clearTimeout(t); rej(e); },
+        started: () => { clearTimeout(t); t = setTimeout(() => { if (castWaiting.delete(id)) rej(new Error(`no reply ${CAST_TIMEOUT} ms after it started`)); }, CAST_TIMEOUT); },
+      });
       castWorker!.postMessage({ type: 'assemble', id, ...req });
     });
   };
@@ -264,7 +271,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   };
   return {
     quality: opts.quality, body, anims, heads, preloadCine, releaseCine,
-    spawn(scene, desc) { const r = spawnImpl(scene, desc, false); r.finish(); return r.ch; },
+    spawn(scene, desc) {
+      // a synchronous build is one task: recorded with the staged ones for load probes (__charBuilds)
+      const t0 = performance.now(), r = spawnImpl(scene, desc, false); r.finish();
+      const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: r.ch.object.name + ' (sync)', at: Math.round(performance.now()), stages: 1, maxMs: Math.round(performance.now() - t0), maxTag: 'spawn', totalMs: Math.round(performance.now() - t0) });
+      return r.ch;
+    },
     async spawnAsync(scene, desc, o) {
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
@@ -305,20 +317,21 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     async warmup(group) {
       // one of each material variant a session will meet, for the engine to compile off-scene
       const made: Character[] = [];
-      const add = (d: CharacterDesc) => { const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
-      add({ seed: 11 }); add({ seed: 12, hero: 'char.teddy_arce' }); add({ seed: 13, hero: 'char.delphine_moore' });
+      // one spawn per task (each 120-600 ms on SwiftShader): back to back they made 1.2-1.9 s tasks under the castReady card
+      const add = async (d: CharacterDesc) => { await yieldTask(); const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
+      await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce' }); await add({ seed: 13, hero: 'char.delphine_moore' });
       if (heads) {
         for (const e of [heads.pool.find((h) => !h.id.startsWith('ict_')), heads.pool.find((h) => h.id.startsWith('ict_'))]) {
           if (!e) continue;
-          try { const a = await heads.load(e.id); add({ seed: 14, overrides: { rbHead: a, headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
+          try { const a = await heads.load(e.id); await add({ seed: 14, overrides: { rbHead: a, headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
         }
       }
-      const armed = add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
+      const armed = await add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
       // and what perf's trace still linked at first sight: a combatant (the beat cop's uniform and hair), a cast member on a
       // modelled suit kit (otto_krause's mh_teddy_suit, and its card material), an interior occupant at LOD 0
-      add({ seed: 16, archetype: 'npc.beat_cop' });
-      const suit = readyGarment('mh_teddy_suit'); if (suit) add({ seed: 17, overrides: { rbGarment: suit } });
-      add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
+      await add({ seed: 16, archetype: 'npc.beat_cop' });
+      const suit = readyGarment('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: suit } });
+      await add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };
     },

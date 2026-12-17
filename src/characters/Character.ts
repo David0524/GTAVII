@@ -201,22 +201,27 @@ export class Character {
     // the tag is module-wide (several builds interleave): cleared before each slice, this build's last one if unset
     let last = 'body';
     const step = () => { tag(''); return it.next(); };
-    // stages share a task up to SLICE_MS (one stage per task starved behind slow frames: ~60 stages at a few fps on
-    // SwiftShader High left Mayhew unbuilt 30 s into play, P0); past the deadline the rest runs in one go, since a hitch is
-    // better than a named character who isn't there
-    const SLICE_MS = 6, deadline = performance.now() + BUILD_DEADLINE_MS;
-    let slice = performance.now();
+    // stages share a task up to SLICE_MS and the build always yields between slices: finishing "in one task" past a deadline
+    // blocked the main thread for tens of seconds on SwiftShader with several builds past it at once (engine 4f9f6196: the
+    // castReady poll starved, the card cap missed; 9.4 blocker). The starvation that deadline answered (Mayhew 170 s: one
+    // stage per setTimeout(0), each waiting behind a slow frame) is answered by the yield itself: scheduler.yield() /
+    // a MessageChannel post resumes ahead of timers and doesn't take the 4 ms nested-timer clamp.
+    const SLICE_MS = 6, t0 = performance.now();
+    let slice = t0, warned = false;
     for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
       stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
       const now = performance.now();
-      if (now - slice < SLICE_MS || now > deadline) continue;
-      await new Promise((res) => setTimeout(res, 0)); slice = performance.now();
+      if (now - slice < SLICE_MS) continue;
+      if (!warned && now - t0 > BUILD_DEADLINE_MS) { warned = true; console.warn(`[characters] ${this.object.name}: staged build still running after ${BUILD_DEADLINE_MS} ms (sliced, ${stages.length} stages so far)`); }
+      await yieldTask(); slice = performance.now();
       if (signal?.aborted) { this.dispose(); return false; }
     }
-    if (performance.now() > deadline) console.warn(`[characters] ${this.object.name}: staged build past ${BUILD_DEADLINE_MS} ms; finished in one task`);
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
     (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
     (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
+    // every staged build's worst single stage (a task it can't split), for load probes (__charBuilds; newgame.ts prints them)
+    { let mi = 0; for (let i = 1; i < stages.length; i++) if (stages[i] > stages[mi]) mi = i;
+      const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: this.object.name, at: Math.round(performance.now()), stages: stages.length, maxMs: stages[mi], maxTag: [...tags, 'afterBuild'][mi], totalMs: Math.round(performance.now() - t0) }); }
     return true;
   }
 
@@ -924,7 +929,22 @@ export class Character {
   }
 }
 
-/** a staged build (buildAsync) finishes in one task once it has run this long (?builddeadline= ms) */
+/** Gives the main thread back (frames, input, the castReady poll) and resumes promptly: scheduler.yield() where it exists,
+ *  else a MessageChannel message (a task without the nested-timer clamp, ahead of setTimeout's queue). */
+let yieldChannel: MessageChannel | null = null;
+const yieldWaiters: (() => void)[] = [];
+export function yieldTask(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) return s.yield();
+  if (typeof MessageChannel !== 'undefined' && typeof document !== 'undefined') {
+    // created on first use, browsers only (in Node an open port with a handler keeps the process alive)
+    if (!yieldChannel) { yieldChannel = new MessageChannel(); yieldChannel.port1.onmessage = () => yieldWaiters.shift()?.(); }
+    const ch = yieldChannel;
+    return new Promise((r) => { yieldWaiters.push(r); ch.port2.postMessage(0); });
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
+/** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
 const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
