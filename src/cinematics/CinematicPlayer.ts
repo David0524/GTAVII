@@ -121,7 +121,7 @@ export class CinematicPlayer {
     this.bars = scene.shots[0].film && !Array.isArray(scene.shots[0].film) && scene.shots[0].film.letterbox === 0 ? 0 : 1;
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
-    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 12000 : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
+    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 20000 : 0; this.warmFadeT = -1; this.warmT0 = performance.now(); this.readySince = 0;
     this.apply(0);
   }
 

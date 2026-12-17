@@ -302,7 +302,7 @@ export interface UiHost {
    *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
   cutsceneFlags?(flags: string[] | null): void;
   /** Is the world drawn round the camera now (every chunk the view wants resident and drawn, shaders linked)? A cutscene
-   *  holds its first frame behind black until it is (at most 12 s), so it never opens on an unstreamed grey screen. */
+   *  holds its first frame behind black until it is (at most 20 s), so it never opens on an unstreamed grey screen. */
   sceneReady?(): boolean;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
