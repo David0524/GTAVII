@@ -422,7 +422,15 @@ export function bench(k: Kit, lod: 0 | 1 | 2) {
     if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
   }
   k.col = SLAT; k.grime = 0.85;
-  for (let i = 0; i < 3; i++) { const z = 0.2 - i * 0.16; k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, lod === 2 ? ['bottom'] : []); }
+  // seat slats in thirds: the middle of each sitting place worn darker and smoother by use (chips to primer and rust
+  // come from the 'paint' shader); Low keeps one box per slat
+  for (let i = 0; i < 3; i++) {
+    const z = 0.2 - i * 0.16;
+    if (lod === 2) { k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); continue; }
+    const cuts = [-L / 2, -0.55, -0.15, 0.15, 0.55, L / 2];
+    for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.045, 0.12, 0.065] : SLAT; k.grime = j % 2 === 1 ? 0.75 : 0.85; k.box('paint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
+    k.col = SLAT; k.grime = 0.85;
+  }
   for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('paint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
   if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
   k.col = null; k.grime = 1;
