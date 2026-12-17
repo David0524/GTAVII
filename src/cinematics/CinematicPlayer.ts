@@ -307,7 +307,8 @@ export class CinematicPlayer {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
       this.unblock(cam, pose.look);
       // clear the street crowd off the set and out of the lens's line to the subject
-      if (this.host.cutsceneSet) { const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }; this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look] }); }
+      // (a scene's setRadius clears only that much round the look point, so a busy interior keeps its people behind the scene)
+      if (this.host.cutsceneSet) { const r = this.scene?.setRadius, a = r === undefined && this.scene?.anchor ? this.scene.anchor : { x: pose.look[0], z: pose.look[2] }; this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: r ?? 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look] }); }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();

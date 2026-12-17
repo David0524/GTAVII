@@ -12,6 +12,7 @@
   "x": -896.33,
   "z": -244.49
  },
+ "setRadius": 4,
  "cast": {
   "teddy": {
    "cast": "char.teddy_arce",

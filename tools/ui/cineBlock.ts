@@ -148,7 +148,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // both sightlines checked against the column grid (s1's first spot had them behind the column at 1/19)
     const cam = W(6, 32), s6cam = W(13, 40);   // s6 south of the retail island (12.6..23.4 / 42..50.5: a lens inside it is pushed out onto the actors), between the 9/37 and 9/28 columns
     return {
-      film: { grade: 'fluorescent', exposureEV: -0.1 }, interior: 'interior.penn_station_concourse', anchor: { x: mid[0], z: mid[1] },
+      // a 4 m clear round the subjects (interiors: the 12 m default emptied the hall's benches, queue and newsstand)
+      film: { grade: 'fluorescent', exposureEV: -0.1 }, interior: 'interior.penn_station_concourse', anchor: { x: mid[0], z: mid[1] }, setRadius: 4,
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
       shots: {
         // the concourse wide from inside the hall, back at the passage mouth: the shuttered newsstand, the clad columns, the

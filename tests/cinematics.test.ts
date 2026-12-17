@@ -178,3 +178,11 @@ test('a choice hold has a frame of its own and does not subtitle its choice ref'
   // where the player freezes it (just inside its end) is still the hold, not the next shot
   assert.equal(tl.shotIndexAt(tl.shotStart[i] + hold.durationSec - 1e-3), i);
 });
+
+test('a layout setRadius reaches the scene (a busy interior clears less round the subjects)', () => {
+  const script = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const lay = JSON.parse(fs.readFileSync('content/cutscenes/layout/m09_concourse.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(script, lay).scene.setRadius, 4);
+  const street = JSON.parse(fs.readFileSync('content/cutscenes/layout/m10_five_am.layout.json', 'utf8')) as CutsceneLayout;
+  assert.equal(applyLayout(JSON.parse(fs.readFileSync('content/cutscenes/m10_five_am.json', 'utf8')) as Cutscene, street).scene.setRadius, undefined);
+});
