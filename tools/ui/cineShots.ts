@@ -39,7 +39,11 @@ await withServer(async (base) => {
   const ctx = await browser.newContext(opts); const page = await ctx.newPage();
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   log('goto');
-  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}`);
+  // the scene's own clock (the script's time, e.g. m09 22:40): the game reads ?time=HH:MM, and the player doesn't set it (in
+  // play the mission's clock is already there); without it every scene filmed at the New Game window, 20:15
+  const sceneTime = (() => { try { return (JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', id + '.json'), 'utf8')) as { time?: string }).time; } catch { return undefined; } })();
+  if (sceneTime) log('time', sceneTime);
+  await page.goto(`${base}/?title=0&quality=${size === 'phone' ? 'low' : 'high'}${size === 'phone' ? '&touch=1' : ''}${sceneTime ? `&time=${sceneTime}` : ''}`);
   // start the scene once the real cast can spawn (the characters factory loads after the title; in play it's long ready)
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
