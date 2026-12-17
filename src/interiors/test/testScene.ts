@@ -42,7 +42,8 @@ import { createSunMaterial, createInteriorMaterial, createGlassMaterial, type In
 import { allocLightmap } from '../runtime/lightmaps';
 import { artCardTexture, slatCardTexture } from '../runtime/artCards';
 import type { MeshArrays } from '../spec';
-import { hm } from '../catalog';
+import { hm, isOpen } from '../catalog';
+import { isCoreKind } from '../indexFormat';
 
 const CORWIN_START = { x: -296, z: -673.5, deg: 0 };
 
@@ -118,7 +119,10 @@ export async function runInteriorsTest() {
       const step = Math.max(1, Math.floor(list.length / 30));
       const byId = params.get('unit'); let pick = list[(n * step) % Math.max(1, list.length)];
       if (byId) for (const e of interiors.allUnits()) if (e.u.id === byId) pick = { b: e.b, u: e.u };
-      if (params.has('slice') && pick) pick = { b: pick.b, u: { ...pick.u, id: `b${pick.b.id}s9${n}` } };   // ?slice: review a generic unit as a slice shop (window displays, gen/windowDisplay.ts)
+      if (params.has('slice') && pick) pick = { b: pick.b, u: { ...pick.u, id: `b${pick.b.id}s9${n}` } };
+      // lamps as the runtime drives them (Interiors.tickInterior; oversight: "check that time of day drives the unit lights"):
+      // shops at full while open, 0.35 after dusk when shut (the display left on), 0.12 shut by day; cores always on
+      if (pick && !params.has('power') && kind !== 'hero') { const open = isOpen(pick.u.hours, minutes), shop = !isCoreKind(pick.u.kind); look.lampPower = shop ? (open ? 1 : day < 0.5 ? 0.35 : 0.12) : 1; }   // ?slice: review a generic unit as a slice shop (window displays, gen/windowDisplay.ts)
       holder.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); }); holder.clear();
       if (!pick) { label = `no units of kind ${kind}`; return null; }
       const cr = await fetch(`${base}chunks/${pick.b.i}_${pick.b.j}.bin`).then((r) => r.arrayBuffer()).then(readChunk);

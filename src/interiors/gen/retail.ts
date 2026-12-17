@@ -5,7 +5,7 @@
  */
 import { M, tint } from '../kit/materials';
 import * as P from '../kit/props';
-import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath, clearOfDoor } from './common';
+import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
 /** A run along side wall `side`, `depth` deep, that should start `along0` from the front: pushed behind the street door's
  *  path when its band stands in it (doorway rule). Returns [frame along, length] for wallFrame (x1 counts from the back). */
 function runClear(s: ShopShell, side: 'x0' | 'x1', depth: number, along0: number, len: number): [number, number] {
@@ -51,7 +51,8 @@ export function genPawn(c: GenCtx) {
   // a second L of display cases across the back; guitars, radios and TVs on wall shelves
   if (clearOfDoor(s, s.x0 + 0.5, s.x0 + 0.5 + Math.max(1, s.x1 - s.x0 - 2), s.z1 - 1.4)) P.displayCase(k, wallFrame(s, 'z1', 0.5, 1.4), Math.max(1, s.x1 - s.x0 - 2), { goods: 'watches' });   // a shallow pawnshop has no room for the back L
   const of = wallFrame(s, opp(side), 0.8, 0.4);
-  P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4 });
+  P.shelves(k, of, D - 1.6, { goods: 'hardware', h: 2.4, levels: 4, d: 0.4, fill: 0.08 });
+  goodsStrips(k, of, D - 1.6, { h: 2.4, d: 0.4, levels: 4, row: 7, seed: `${c.unit.id}p` });   // slice review: radios, cameras and TVs from the goods atlas, not grey cubes
   for (let a = 0.6; a < D - 1; a += 0.55) {   // guitars hung by the neck (slice sidewalk review: they were flat boards): lower and upper bouts, waist, sound hole, neck, headstock
     const [wx, wz] = P.toWorld(wallFrame(s, opp(side), a, 0.06), 0, 0), gm = r.pick([M.wood, M.woodLight, M.paintRed, M.black]), cy = Math.min(2.4, c.H - 1.0);
     k.obox(wx, cy, wz, 0.19, 0.19, 0.05, of.yaw, gm); k.obox(wx, cy + 0.27, wz, 0.14, 0.13, 0.05, of.yaw, gm); k.obox(wx, cy + 0.15, wz, 0.12, 0.06, 0.05, of.yaw, gm);
@@ -59,7 +60,7 @@ export function genPawn(c: GenCtx) {
     k.obox(wx, cy + 0.62, wz, 0.025, 0.24, 0.02, of.yaw, tint(M.woodDark, '#2a1a10')); k.obox(wx, cy + 0.9, wz, 0.04, 0.06, 0.018, of.yaw, tint(M.woodDark, '#2a1a10'));
   }
   // window display: watches, a guitar, a typewriter
-  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + r.range(0.1, 0.45), 0.8, r.pick([M.chrome, M.wood, M.black, M.paintGrey]));
+  for (const [w0, w1] of s.windows) for (let x = w0 + 0.3; x < w1 - 0.3; x += 0.6) { const hh = r.range(0.1, 0.45), m = r.pick([M.chrome, M.wood, M.black, M.paintGrey]); if (!/^b\d+s\d+$/.test(c.unit.id)) k.box(x - 0.18, 0.55, 0.5, x + 0.18, 0.55 + hh, 0.8, m); }   // slice shopfronts carry the painted window display instead (gen/windowDisplay.ts)
   k.box(s.x0, 2.3, s.z0 + 0.05, s.x1, 2.35, s.z0 + 0.1, M.steel, { occlude: false }); // security gate rail
   backRoom(c, s, 'office');
 }

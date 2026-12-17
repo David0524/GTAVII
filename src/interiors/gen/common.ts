@@ -124,7 +124,11 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   const { k, unit: u, r } = c, H = c.H;
   const W = u.w, D = u.d;
   const x0 = PARTY, x1 = W - PARTY, z0 = WALL_T, z1 = D - PARTY;
-  const wall = o.wall ?? wallMatFor(c, kind), floor = o.floor ?? floorMatFor(c, kind), ceil = o.ceil ?? ceilingMatFor(c);
+  let wall = o.wall ?? wallMatFor(c, kind), floor = o.floor ?? floorMatFor(c, kind); const ceil = o.ceil ?? ceilingMatFor(c);
+  // slice shopfronts (oversight, sidewalk review: "flat cream walls with even light, a hospital"): the viewer's exposure
+  // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
+  // and mopping leave them (the lamps then pool and the corners fall away)
+  if (/^b\d+s\d+$/.test(c.unit.id)) { wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] }; }
   const backDepth = o.back === false ? 0 : (o.back ?? (D > 9 ? Math.min(4.5, D * 0.28) : 0));
   const zb = backDepth > 0 ? z1 - backDepth : z1; // partition line
   const main = k.cell('shop', [x0, 0, 0, x1, H, zb], 0);

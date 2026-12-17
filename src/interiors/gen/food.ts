@@ -289,13 +289,13 @@ export function genDeli(c: GenCtx, bodega = false) {
     P.cooler(k, wallFrame(s, side, side === 'x1' ? 0.3 : D - 0.3 - Math.min(3, D - 3.5), 0.72), Math.min(3, D - 3.5), { goods: 'beer' });
   }
   // grocery shelving: wall shelves on the other side + a gondola down the middle if wide enough
-  P.shelves(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { goods: 'mixed', h: 2.2, fill: bodega ? 0.3 : undefined });
+  P.shelves(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { goods: 'mixed', h: 2.2, fill: bodega ? 0.12 : undefined });
   if (bodega) goodsStrips(k, wallFrame(s, other, 1.2, 0.42), D - 2.0, { h: 2.2, d: 0.4, levels: 5, row: 2, seed: `${c.unit.id}w` });
   if (W > 4.8) {
     const gx = (s.x0 + s.x1) / 2 + (side === 'x1' ? -0.6 : 0.6);
     const gl = Math.max(1, D - 4.4), gd = 0.38;
-    P.shelves(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0.3 : undefined });
-    P.shelves(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0.3 : undefined });
+    P.shelves(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0.12 : undefined });
+    P.shelves(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { goods: 'mixed', h: 1.5, d: gd, levels: 4, fill: bodega ? 0.12 : undefined });
     if (bodega) {
       goodsStrips(k, { x: gx + gd, z: s.z0 + 2.4, yaw: -Math.PI / 2 }, gl, { h: 1.5, d: gd, levels: 4, row: 2, seed: `${c.unit.id}a` });
       goodsStrips(k, { x: gx - gd, z: s.z0 + 2.4 + gl, yaw: Math.PI / 2 }, gl, { h: 1.5, d: gd, levels: 4, row: 4, seed: `${c.unit.id}b` });

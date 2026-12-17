@@ -8,7 +8,9 @@
 import { M, tint, type Mat } from '../kit/materials';
 import * as G from '../kit/propsGap';
 import { facadeOpenings } from '../facade';
-import { WALL_T, type GenCtx } from './common';
+import { WALL_T, PARTY, type GenCtx } from './common';
+import { smokeStain } from '../kit/wear';
+import { wornLane } from './heroes/pennDress';
 
 const ROW: Record<string, number> = { beauty: 1, barber: 1, bodega: 2, clothing: 3, tailor: 3, garment_showroom: 3, fur_showroom: 3, florist: 5, newsstand: 6, pawn: 7, shoe_repair: 8, toy_store: 9, jeweler: 10 };
 const HERO = new Set(['beauty', 'barber', 'clothing', 'tailor', 'garment_showroom', 'fur_showroom']);
@@ -83,4 +85,26 @@ export function windowDisplay(c: GenCtx) {
       }
     }
   }
+}
+
+/**
+ * The Corwin/Arden lessons at shop scale (oversight, slice sidewalk v1: "flat cream walls with even light, a hospital"):
+ * the fill cut so the tubes fall off and the corners go dark, a nicotine gradient high on the long walls, a dirt band at
+ * the skirting, a worn lane from the door to the back counter. Slice units only, after the generator; local, no rolls.
+ */
+export function shopAge(c: GenCtx) {
+  const { k, unit: u } = c;
+  const ci = k.cells.findIndex((cc) => cc.name === 'shop'); if (ci < 0) return;
+  const [x0, , z0, x1, H, z1] = k.cells[ci].box as number[];
+  k.fillOf(ci, 0.3);
+  // the tubes a little dimmer and warmer (period lamps, aged diffusers): falloff and dark corners instead of an even wash
+  for (const L of k.lights) if (L.cell === ci) { L.intensity *= 0.8; L.color = [L.color[0], L.color[1] * 0.93, L.color[2] * 0.82]; }
+  const pv = k.cur; k.use(ci);
+  const DIRT = tint(M.concrete, '#3e362c');
+  for (const [wx, nx] of [[PARTY, 1], [u.w - PARTY, -1]] as [number, number][]) {
+    smokeStain(k, wx, z0 + 0.3, wx, z1 - 0.2, nx, 0, H - 1.3, H - 0.02);
+    const a = wx + nx * 0.003, b = wx + nx * 0.005; k.box(Math.min(a, b), 0, z0 + 0.3, Math.max(a, b), 0.12, z1 - 0.2, DIRT, { occlude: false });
+  }
+  wornLane(k, u.door.t, WALL_T + 0.4, (x0 + x1) / 2, z1 - 1.4, 0.9, 0);
+  k.use(pv);
 }
