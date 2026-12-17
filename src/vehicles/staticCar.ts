@@ -43,6 +43,10 @@ export interface StaticCarOptions {
    * ~25; parked cars promoted to LOD0). Hood closed, wheels on, no flats: those options are ignored.
    */
   merged?: boolean;
+  /** Paint override (hex), e.g. a showroom car in the colour the set calls for. */
+  paint?: number;
+  /** A new car on display: no dirt, no age or rust, no plates (the dealer's floor, interiors' Penn Station plinth). */
+  showroom?: boolean;
 }
 
 /** A static car's material options (the share key's input: tests check the warm-up covers every structure). */
@@ -57,7 +61,11 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   if (!spec) throw new Error(`unknown vehicle model ${modelId}`);
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
-  const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
+  const base = staticSetOptions(spec, v, g, o.showroom ? 0 : o.dirt);
+  const setOpts = o.showroom || o.paint !== undefined
+    ? { ...base, paint: o.paint ?? base.paint, metallic: o.showroom ? true : base.metallic, wear: o.showroom ? { ...base.wear, age: 0, rust: 0 } : base.wear }
+    : base;
+  const mats = createMaterialSet(o.quality ?? 'high', { ...setOpts, share: o.share && !o.showroom && o.paint === undefined });
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();
@@ -135,7 +143,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   plateTex.colorSpace = THREE.SRGBColorSpace;
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
-  for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  if (!o.showroom) for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);

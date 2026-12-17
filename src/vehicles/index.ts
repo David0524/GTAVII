@@ -85,6 +85,12 @@ export interface VehicleFactory {
   createVendorProps(world: RAPIER.World, scene: THREE.Object3D): VendorProps;
   /** Piano (tarp, block-and-tackle hoist), runaway garment rack, bulldog bundles, rope coil. */
   createStreetProps(world: RAPIER.World, scene: THREE.Object3D): StreetProps;
+  /**
+   * A new car on a showroom plinth (interiors' 'display_car' prop marker; Penn Station, NARA 556703): the 1974
+   * Chrysalis Tiverton hardtop coupe, gloss red by default, no dirt, wear or plates, lights off, no physics.
+   * `at` is the plinth top (the marker's y); dispose() when the cell unloads.
+   */
+  placeDisplayCar(scene: THREE.Object3D, at: { x: number; y: number; z: number }, yaw: number, opts?: { modelId?: string; paint?: number }): ReturnType<typeof createStaticCar>;
   /** A parked car as scenery (no physics): interiors' garage lift, set dressing. */
   createStaticCar(scene: THREE.Object3D, modelId: string, pose: { x: number; y: number; z: number; yaw: number }, opts?: StaticCarOptions): ReturnType<typeof createStaticCar>;
   /**
@@ -265,6 +271,9 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     createVendorProps(world, scene) { return new VendorProps(world, scene, q); },
     createStreetProps(world, scene) { return new StreetProps(world, scene, q); },
     createStaticCar(scene, modelId, pose, opts = {}) { return createStaticCar(scene, modelId, pose, { quality: q, ...opts }); },
+    placeDisplayCar(scene, at, yaw, o = {}) {
+      return createStaticCar(scene, o.modelId ?? 'tiverton', { x: at.x, y: at.y, z: at.z, yaw }, { quality: q, onGround: true, showroom: true, paint: o.paint ?? 0x9e1a1a, variant: 1 });
+    },
     createTrafficRenderer(max, o = {}) {
       const r = new TrafficRenderer(max, q);
       // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
