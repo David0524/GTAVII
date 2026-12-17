@@ -272,7 +272,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, spHist = [], wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
@@ -296,12 +296,16 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // flipped between (-593,-743) and (-546,-744) as the cab moved): project onto the nearest segment, then walk 15 m on
         if (Array.isArray(pts) && pts.length >= 4) aim = lookAhead(pts, x, z, 15) ?? aim;
         const gNow = await gameT(), vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / Math.max(0.02, gNow - prevG); prev = [x, z]; prevG = gNow;
+        // speed over at least 0.5 game s (dr21: one-sample sp from a 0.02 s step spiked, the governor braked at a standstill, and
+        // S at a standstill is reverse); the governor and the brake read this one
+        spHist.push([gNow, x, z]); while (spHist.length > 2 && gNow - spHist[1][0] >= 0.5) spHist.shift();
+        const spW = spHist.length > 1 && gNow - spHist[0][0] >= 0.25 ? Math.hypot(x - spHist[0][1], z - spHist[0][2]) / (gNow - spHist[0][0]) : 0;
         // heading from the car body, not its motion (dr12: the route began 2.5 rad behind the cab; steering by motion at
         // walking pace circled into a wall). The body's local z axis, flipped once if motion says forward is -z.
         // forward is the body's -Z (Vehicle.ts: 'forward = body -Z'); dr13 took +Z and drove the first seconds off the route into a wall
         const car = await ev(() => { const v = window.__T74.driving?.car?.v, o = v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return { f: [-e[8], -e[10]], dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage ?? null, eng: v.components?.engine != null ? +v.components.engine.toFixed(2) : null, run: v.engine?.running ?? null }; }).catch(() => null);
         const bodyH = car && Array.isArray(car.f) ? Math.atan2(car.f[0], car.f[1]) : null;
-        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run } : null }));
+        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), spW: +spW.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run } : null }));
         // the route starts behind: a player backs out on opposite lock first
         if (bodyH !== null && sp < 3 && Math.abs(wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH)) > 1.8) {
           const e0 = wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH), k = (e0 * flip > 0) ? 'd' : 'a';
@@ -322,13 +326,14 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         if (bodyH !== null && lastBody !== null && lastKey && !reversing && sp > 2) { const dB = wrap(bodyH - lastBody); if (Math.abs(dB) > 0.03) { const sgn = Math.sign(dB) * (lastKey === 'a' ? 1 : -1); if (!flipLocked) { flipVotes += sgn; if (Math.abs(flipVotes) >= 3) { flip = Math.sign(flipVotes); flipLocked = true; } else flip = sgn; } } }
         else if (bodyH === null && lastErr !== null && lastKey && Math.abs(err) > Math.abs(lastErr) + 0.15 && Math.abs(lastErr) > 0.3) flip = -flip;
         lastBody = bodyH;
-        await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
-        if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await p.keyboard.down(lastKey); }
         // a cab driver's pace: ~10-12 m/s on these streets, slower into a bend (dr20: 24 m/s down the avenue into a route bend,
-        // one 18 m/s impact, cab destroyed). Lift off above the target, touch the brake well above it.
+        // one 18 m/s impact, cab destroyed). Lift off above the target; brake only when really quick (S slow is reverse).
         const vCap = Math.abs(err) > 0.5 ? 6 : Math.abs(err) > 0.2 ? 9 : 12;
-        if (sp > vCap + 4) { await p.keyboard.up('w'); await p.keyboard.down('s'); await holdGame('s', 0.3); await p.keyboard.up('s'); }
-        else if (sp > vCap) await p.keyboard.up('w'); else await p.keyboard.down('w');
+        if (spW > Math.max(vCap + 4, 8)) { await p.keyboard.up('w'); await holdGame('s', 0.25); }
+        else if (spW > vCap) await p.keyboard.up('w'); else await p.keyboard.down('w');
+        // steer in pulses sized to the error (dr21: a key held a whole loop iteration, 0.5-1 game s here, overshot and weaved)
+        await p.keyboard.up('a'); await p.keyboard.up('d'); lastKey = null;
+        if (Math.abs(err) > 0.12) { lastKey = (err * flip > 0) ? 'a' : 'd'; await holdGame(lastKey, Math.min(0.4, 0.1 + Math.abs(err) * 0.3)); }
         lastErr = err;
       }
       allImpacts.push(...await impacts()); try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, trace, impacts: allImpacts }, null, 1)); } catch {}
