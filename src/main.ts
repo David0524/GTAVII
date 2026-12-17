@@ -927,6 +927,9 @@ async function main() {
   }) : null;
   // Film-look post stack (bloom, halation, tonemap, 1974 grade, grain); ?post=0 renders raw.
   const postfx = params.get('post') === '0' ? null : new PostFX(renderer, scene, camera, quality, params.get('ultrapost') === '1');
+  // HDR audit A/B (oversight 2026-12-17): ?lookgrade=0 turns the always-on period grade off (split-tone, rose mids, warm
+  // lifted black, the p98~0.9 roll-off), leaving ACES + sRGB. The default is unchanged until the user decides
+  if (params.get('lookgrade') === '0') postUniforms.gradeAmount.value = 0;
   // ?bench=1: on-device A/B of each cost suspect (see engine/debug/Bench.ts); results go into the perf report
   const benchFlags = { noPost: false, noDom: false, noResolve: false };
   let lastGpuMs: number | null = null;
