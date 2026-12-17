@@ -5,7 +5,8 @@
  * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
  * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --nohide turns the cutscene's occupant hide off (cutsceneSet(null) each frame: judge the crowd itself); --frac F films
- * each shot F of the way in (default 0.55; 0 is its first frame).
+ * each shot F of the way in (default 0.55; 0 is its first frame). --player x,y,z stands the player there before the scene
+ * (interior occupants fill round the player).
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -18,7 +19,7 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice' && args[i - 1] !== '--frac') ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice' && args[i - 1] !== '--frac' && args[i - 1] !== '--player') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const flags: Record<string, unknown> = {};
 args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
@@ -42,6 +43,9 @@ await withServer(async (base) => {
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema && (window as any).__T74.ui.state !== 'loading', null, { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as any).__T74.ui.cinema.host?.actors, null, { timeout: 720_000, polling: 2000 }).catch(() => log('no actors host: stand-ins'));
   if (Object.keys(flags).length) await page.evaluate(`(() => { const h = window.__T74.ui.cinema.host, f = ${JSON.stringify(flags)}, o = h.flag?.bind(h); h.flag = (n) => (n in f ? f[n] : o?.(n)); const sc = h.sideComplete?.bind(h); h.sideComplete = (m) => (m in f ? !!f[m] : !!sc?.(m)); })()`);
+  // --player x,y,z: stand the player there first (the sim fills interior occupant slots round the player: in the mission
+  // the player is already in the room, in the rig they'd be at the spawn and the room stays empty)
+  if (args.includes('--player')) { const [px, py, pz] = args[args.indexOf('--player') + 1].split(',').map(Number); await page.evaluate(([x, y, z]) => { const P = (window as any).__T74.player; P.teleport(x, y, z, P.heading); }, [px, py, pz]); await page.waitForTimeout(8000); log('player at', px, py, pz); }
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   await page.waitForFunction(() => (window as any).__T74?.ui?.cinema?.tl, null, { timeout: 240_000 });
   log('cutscene loaded');
@@ -91,7 +95,7 @@ await withServer(async (base) => {
       // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
       const st = fresh ? fresh[0] : info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
-      log('seek', name, '(hold)'); await page.evaluate(() => (window as any).__T74.whenIdle());
+      log('seek', name, '(hold)'); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); void T.whenIdle().then(() => { clearInterval(iv); res(); }); }), st + 0.05);
       await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
       const up = await page.waitForFunction(() => (window as any).__T74.ui.cinema.awaitingChoice && !!document.querySelector('.u-choices .ch-btn'), null, { timeout: 120_000, polling: 250 }).then(() => true, () => false);
       await page.waitForTimeout(900);
@@ -104,7 +108,7 @@ await withServer(async (base) => {
     }
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
-    log('seek', name); await page.evaluate(() => (window as any).__T74.whenIdle()); log('  idle');
+    log('seek', name); await page.evaluate((tt) => new Promise<void>((res) => { const T = (window as any).__T74, c = T.ui.cinema; const iv = setInterval(() => c.seek(tt), 400); void T.whenIdle().then(() => { clearInterval(iv); res(); }); }), t); log('  idle');
     await page.evaluate((tt) => new Promise<void>((res) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); requestAnimationFrame(() => requestAnimationFrame(() => { c.seek(tt); c.setPaused(true); res(); })); }), t);
     await page.waitForTimeout(400);
     const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 }); log(`  shot ${Date.now() - ts} ms, paused=${await page.evaluate(() => (window as any).__T74.ui.cinema.paused)}`);
