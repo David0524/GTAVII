@@ -48,6 +48,16 @@ const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
 if (SOAK > 0) await page.addInitScript('globalThis.__perfGL = true;');
+// --ngemu: engine's stand-in KHR_parallel_shader_compile (tools/tests/newgame.ts NG_EMU=1; SwiftShader has none):
+// COMPLETION_STATUS reads true 3 frames after linkProgram, so the game takes its non-blocking link path. SwiftShader still
+// links when LINK_STATUS is read, so those reads show as links in the probe (an emulation cost real drivers do off-thread)
+if (process.argv.includes('--ngemu')) await page.addInitScript({ content: `(() => {
+  const P = WebGL2RenderingContext.prototype, gx = P.getExtension, gp = P.getProgramParameter, lp = P.linkProgram;
+  const t = new WeakMap(); let frame = 0; const tick = () => { frame++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  P.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91B1, MAX_SHADER_COMPILER_THREADS_KHR: 0x91B0, maxShaderCompilerThreadsKHR() {} } : gx.call(this, n); };
+  P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
+  P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
+})()` });
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 const consoleErr: string[] = [];
