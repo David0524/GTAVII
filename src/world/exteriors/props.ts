@@ -331,7 +331,7 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   if (lod < 2) {
     k.grime = 0.7; k.box('vault', -hw + 0.05, hw - 0.05, yB, yB + 0.012, z0 + 0.03, z0 + 0.2, ['bottom', 'back']);
     k.col = [0.82, 0.8, 0.72]; k.grime = 0.9; k.lathe('paint', [0.3, yB, z0 + 0.55], [0.3, 0.2, 0.93], [[0.035, 0], [0.045, 0.1]], 8, [true, false]); // cup on its side
-    k.box('papers', -0.45, -0.25, yB, yB + 0.06, z0 + 0.4, z0 + 0.62, ['bottom']); // crumpled paper
+    { const [pu, pv] = tile(1); k.uvMap = (s2, _y, d) => [pu + 0.05 + (((s2 + 0.45) / 0.2) % 1) * 0.15, pv + 0.08 + (((d - z0 - 0.4) / 0.22) % 1) * 0.12]; k.box('papers', -0.45, -0.25, yB, yB + 0.06, z0 + 0.4, z0 + 0.62, ['bottom']); k.uvMap = null; } // crumpled paper: a light patch of a front page
   }
   k.uvMap = (sx, y, d) => [Math.min(...bulbs.map(([bx, by, bz]) => Math.hypot(sx - bx, y - by, d - bz))), (alongZ ? d : sx) + (plain ? 100 : 0)];
   k.col = [0.72, 0.7, 0.62];

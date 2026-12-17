@@ -308,7 +308,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const dB: N = uv().x, glow: N = float(1).div(dB.div(0.45).pow(2).add(1));
     const plainF: N = step(50, uv().y), along: N = uv().y.sub(plainF.mul(100)), yW: N = positionWorld.y, isTread: N = plainF; // treads, risers, base course: no tile
     const row: N = floor(yW.div(0.0762)), tu: N = along.div(0.1524).add(row.mul(0.5));
-    const grout: N = max(smoothstep(0.035, 0.0, fract(yW.div(0.0762))), smoothstep(0.022, 0.0, abs(fract(tu).sub(0.5)).sub(0.5).abs())); // fine joints: 3 mm grout on 76 × 152 mm tile
+    // fine joints (3 mm on 76 × 152 mm tile), widened by the screen-space derivative and faded out as they go sub-pixel,
+    // so distant tile turns to an even pale grey instead of aliasing into dashes
+    const fy: N = fwidthSafe(T, yW.div(0.0762)), fu: N = fwidthSafe(T, tu);
+    const gy: N = smoothstep(max(float(0.035), fy.mul(1.2)), float(0.0), fract(yW.div(0.0762))), gu: N = smoothstep(max(float(0.022), fu.mul(1.2)), float(0.0), abs(fract(tu).sub(0.5)).sub(0.5).abs());
+    const grout: N = max(gy.mul(smoothstep(0.6, 0.25, fy)), gu.mul(smoothstep(0.6, 0.25, fu)));
     const tileVar: N = hash(floor(tu).add(row.mul(31.7))).mul(0.08).add(0.92);
     const stain: N = smoothstep(0.6, 1.0, hash(floor(along.mul(9)))).mul(smoothstep(0.45, 0.0, fract(yW.mul(0.35).add(hash(floor(along.mul(9))))))).mul(0.55);
     const tile: N = vc.mul(tileVar).mul(float(1).sub(grout.mul(0.65))).mul(float(1).sub(stain));
