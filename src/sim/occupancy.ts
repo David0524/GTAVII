@@ -53,9 +53,9 @@ const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', '
   // the cigar store's browsers at the magazine rack
   'guard', 'commuter', 'browser', 'buyer', 'visitor',
   // Penn concourse (interiors' M09 slots): travellers on the benches and in the LIRR line, the ticket clerks serving it
-  'traveler', 'ticket_clerk']);
+  'traveler', 'ticket_clerk', 'sleeper']);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -133,6 +133,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
     // Penn's waiting room by the hour: rush hours busy, late night a few seated and sleeping (22:40 in M09), never empty
     case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
+    case 'sleeper': return 0.6; // (Penn's waiting-row benches, the slot's own hours 23:00-05:30)
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }
@@ -141,6 +142,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
  *  occupant archetype the crowd renderer can give its own templates ('npc.occupant.<role>'), general clothes until it does. */
 export function archetypeFor(role: string): string {
   if (role === 'traveler') return 'npc.commuter'; // (interiors: the commuter with luggage)
+  if (role === 'sleeper') return 'npc.loiterer'; // (stretched out on a bench overnight: the worn street clothes)
   if (/^staff_(desk_sergeant|officer_desk|holding_guard|property_clerk)$/.test(role)) return 'npc.beat_cop';
   return `npc.occupant.${role}`;
 }

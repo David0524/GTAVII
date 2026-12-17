@@ -2204,6 +2204,8 @@ Synthetic check: the M09 layout's slot counts, 60 s of occupancy at each time.
 
 Diners and browsers keep the default 40% fill within their hours.
 
+**Sleepers** (interiors 4cdf42c1): the role 'sleeper' (pose 'lie', tag 'sleeper', 23:00–05:30) fills at 60% on the two waiting-row benches, wearing the loiterer's worn street clothes. At 03:00 the check shows 1 sleeper on Low and 2 on High. At 23:40 on Low the 10-person budget is used up first, so the bench stays empty.
+
 - The occupancy test and seeds 1974, 7 and 23 PASS.
 
 **vs GTA V / VI / RDR2:** RDR2's station waiting rooms seat a few travellers with luggage at night and a crowd in the day. GTA V's interiors are mostly empty. Penn now does the RDR2 thing, filled by the hour.
