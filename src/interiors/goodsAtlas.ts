@@ -15,7 +15,7 @@ export const GOODS_CAT = [2, 1, 1, 3, 2, 3, 4, 2, 4, 5, 0, 1, 6, 0, 7, 0, 8, 3, 
 const W = 1024, RH = 160, PAD = 10;
 let tex: THREE.CanvasTexture | null = null;
 
-const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CROWBAR', 'GLENFUDDLE', 'KETCHWELL', 'CAMPFIRE', 'DEL VISTA', 'CORN CRUNCHIES', 'ZEPHYRTONE', 'RADIOLUX', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // invented, no sound-alikes
+const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CRONY', 'GLENFUDDLE', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES', 'ZEPHYRTONE', 'RADIOLUX', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // registered in brands.json (narrative e93b39d94); some are deliberate parodies
 
 export function goodsAtlas(): THREE.CanvasTexture | null {
   if (tex) return tex;
