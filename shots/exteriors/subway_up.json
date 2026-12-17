@@ -1,7 +1,7 @@
 {
   "board": "subway_up",
-  "cam": "42.2,-1.06,-43.6,90.00,22.04",
-  "date": "2026-12-17T12:19:12.961Z",
+  "cam": "42.2,-1.06,-43.6,90.00,13.97",
+  "date": "2026-12-17T14:17:01.938Z",
   "forceWebGL": true,
   "views": [
     {
@@ -11,18 +11,18 @@
       "quality": "low",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 219,
-      "triangles": 1622581,
+      "drawCalls": 217,
+      "triangles": 1618475,
       "gpuMem": {
-        "attributes": 1400,
-        "attributesSize": 56657504,
-        "geometries": 227,
-        "indexAttributes": 294,
-        "indexAttributesSize": 6905430,
+        "attributes": 1393,
+        "attributesSize": 56361000,
+        "geometries": 225,
+        "indexAttributes": 292,
+        "indexAttributesSize": 6856158,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
         "programs": 145,
-        "programsSize": 1677607,
+        "programsSize": 1677678,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
         "renderTargets": 5,
@@ -30,9 +30,9 @@
         "storageAttributesSize": 0,
         "textures": 100,
         "texturesSize": 109127995,
-        "uniformBuffers": 275,
-        "uniformBuffersSize": 139920,
-        "total": 174508456
+        "uniformBuffers": 273,
+        "uniformBuffersSize": 139376,
+        "total": 174162207
       },
       "hero": {
         "hook": true,
@@ -44,12 +44,12 @@
           "flatiron"
         ],
         "props": {
-          "props": 162,
-          "tris": 11298,
-          "verts": 16182,
+          "props": 164,
+          "tris": 11414,
+          "verts": 16322,
           "materials": 11,
           "draws": 11,
-          "ms": 7451
+          "ms": 7152
         }
       }
     },
@@ -60,224 +60,28 @@
       "quality": "high",
       "avg": 100,
       "p95": 100,
-      "drawCalls": 499,
-      "triangles": 3588289,
+      "drawCalls": 572,
+      "triangles": 3701504,
       "gpuMem": {
-        "attributes": 2347,
-        "attributesSize": 138543636,
+        "attributes": 2387,
+        "attributesSize": 142522764,
         "geometries": 467,
-        "indexAttributes": 565,
-        "indexAttributesSize": 18347070,
+        "indexAttributes": 575,
+        "indexAttributesSize": 18878634,
         "indirectStorageAttributes": 0,
         "indirectStorageAttributesSize": 0,
-        "programs": 247,
-        "programsSize": 5123069,
+        "programs": 246,
+        "programsSize": 5171925,
         "readbackBuffers": 0,
         "readbackBuffersSize": 0,
-        "renderTargets": 31,
+        "renderTargets": 30,
         "storageAttributes": 0,
         "storageAttributesSize": 0,
-        "textures": 205,
-        "texturesSize": 398785853,
-        "uniformBuffers": 1541,
-        "uniformBuffersSize": 862688,
-        "total": 561662316
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "w23_669",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 59172,
-          "verts": 74484,
-          "materials": 12,
-          "draws": 12,
-          "ms": 35113
-        }
-      }
-    },
-    {
-      "tier": "ultra",
-      "time": "15:00",
-      "backend": "webgl2",
-      "quality": "ultra",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 574,
-      "triangles": 5253932,
-      "gpuMem": {
-        "attributes": 3538,
-        "attributesSize": 248777556,
-        "geometries": 584,
-        "indexAttributes": 846,
-        "indexAttributesSize": 31571784,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 622,
-        "programsSize": 15666954,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 58,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 238,
-        "texturesSize": 485736849,
-        "uniformBuffers": 4759,
-        "uniformBuffersSize": 2200448,
-        "total": 783953591
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "w23_669",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 78312,
-          "verts": 97372,
-          "materials": 12,
-          "draws": 12,
-          "ms": 47313
-        }
-      }
-    },
-    {
-      "tier": "low",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "low",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 220,
-      "triangles": 1623541,
-      "gpuMem": {
-        "attributes": 1400,
-        "attributesSize": 56657504,
-        "geometries": 227,
-        "indexAttributes": 294,
-        "indexAttributesSize": 6905430,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 145,
-        "programsSize": 1677572,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 5,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 100,
-        "texturesSize": 109127995,
-        "uniformBuffers": 275,
-        "uniformBuffersSize": 139920,
-        "total": 174508421
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "w23_669",
-          "f200",
-          "b1107",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 11298,
-          "verts": 16182,
-          "materials": 11,
-          "draws": 11,
-          "ms": 7273
-        }
-      }
-    },
-    {
-      "tier": "high",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "high",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 513,
-      "triangles": 3633970,
-      "gpuMem": {
-        "attributes": 2343,
-        "attributesSize": 138382644,
-        "geometries": 460,
-        "indexAttributes": 559,
-        "indexAttributesSize": 18169518,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 236,
-        "programsSize": 5089342,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 8,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 181,
-        "texturesSize": 352986429,
-        "uniformBuffers": 1399,
-        "uniformBuffersSize": 786144,
-        "total": 515414077
-      },
-      "hero": {
-        "hook": true,
-        "heroes": [
-          "wu186",
-          "f200",
-          "b1107",
-          "w23_669",
-          "flatiron"
-        ],
-        "props": {
-          "props": 162,
-          "tris": 59172,
-          "verts": 74484,
-          "materials": 12,
-          "draws": 12,
-          "ms": 22409
-        }
-      }
-    },
-    {
-      "tier": "ultra",
-      "time": "23:00",
-      "backend": "webgl2",
-      "quality": "ultra",
-      "avg": 100,
-      "p95": 100,
-      "drawCalls": 589,
-      "triangles": 5304393,
-      "gpuMem": {
-        "attributes": 2886,
-        "attributesSize": 196282464,
-        "geometries": 554,
-        "indexAttributes": 699,
-        "indexAttributesSize": 25811766,
-        "indirectStorageAttributes": 0,
-        "indirectStorageAttributesSize": 0,
-        "programs": 283,
-        "programsSize": 6447370,
-        "readbackBuffers": 0,
-        "readbackBuffersSize": 0,
-        "renderTargets": 8,
-        "storageAttributes": 0,
-        "storageAttributesSize": 0,
-        "textures": 183,
-        "texturesSize": 282938669,
-        "uniformBuffers": 1683,
-        "uniformBuffersSize": 1220080,
-        "total": 512700349
+        "textures": 203,
+        "texturesSize": 387726653,
+        "uniformBuffers": 1538,
+        "uniformBuffersSize": 861952,
+        "total": 555161928
       },
       "hero": {
         "hook": true,
@@ -289,42 +93,238 @@
           "w23_669"
         ],
         "props": {
-          "props": 162,
-          "tris": 78312,
-          "verts": 97372,
+          "props": 164,
+          "tris": 59944,
+          "verts": 75348,
           "materials": 12,
           "draws": 12,
-          "ms": 26894
+          "ms": 36746
+        }
+      }
+    },
+    {
+      "tier": "ultra",
+      "time": "15:00",
+      "backend": "webgl2",
+      "quality": "ultra",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 1070,
+      "triangles": 8697466,
+      "gpuMem": {
+        "attributes": 3305,
+        "attributesSize": 226504564,
+        "geometries": 581,
+        "indexAttributes": 803,
+        "indexAttributesSize": 29722338,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 486,
+        "programsSize": 12645064,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 34,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 212,
+        "texturesSize": 852765073,
+        "uniformBuffers": 3823,
+        "uniformBuffersSize": 1928608,
+        "total": 1123565647
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "flatiron",
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 79352,
+          "verts": 98528,
+          "materials": 12,
+          "draws": 12,
+          "ms": 74782
+        }
+      }
+    },
+    {
+      "tier": "low",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "low",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 218,
+      "triangles": 1619435,
+      "gpuMem": {
+        "attributes": 1393,
+        "attributesSize": 56361000,
+        "geometries": 225,
+        "indexAttributes": 292,
+        "indexAttributesSize": 6856158,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 145,
+        "programsSize": 1677643,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 5,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 100,
+        "texturesSize": 109127995,
+        "uniformBuffers": 273,
+        "uniformBuffersSize": 139376,
+        "total": 174162172
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 11414,
+          "verts": 16322,
+          "materials": 11,
+          "draws": 11,
+          "ms": 7851
+        }
+      }
+    },
+    {
+      "tier": "high",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "high",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 586,
+      "triangles": 3780458,
+      "gpuMem": {
+        "attributes": 2357,
+        "attributesSize": 139789720,
+        "geometries": 467,
+        "indexAttributes": 568,
+        "indexAttributesSize": 18501942,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 246,
+        "programsSize": 5171890,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 30,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 203,
+        "texturesSize": 387726653,
+        "uniformBuffers": 1552,
+        "uniformBuffersSize": 863072,
+        "total": 552053277
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "w23_669",
+          "flatiron",
+          "f200",
+          "b1107"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 59944,
+          "verts": 75348,
+          "materials": 12,
+          "draws": 12,
+          "ms": 38488
+        }
+      }
+    },
+    {
+      "tier": "ultra",
+      "time": "23:00",
+      "backend": "webgl2",
+      "quality": "ultra",
+      "avg": 100,
+      "p95": 100,
+      "drawCalls": 1085,
+      "triangles": 8777380,
+      "gpuMem": {
+        "attributes": 3246,
+        "attributesSize": 223799992,
+        "geometries": 581,
+        "indexAttributes": 790,
+        "indexAttributesSize": 29418876,
+        "indirectStorageAttributes": 0,
+        "indirectStorageAttributesSize": 0,
+        "programs": 479,
+        "programsSize": 12611839,
+        "readbackBuffers": 0,
+        "readbackBuffersSize": 0,
+        "renderTargets": 34,
+        "storageAttributes": 0,
+        "storageAttributesSize": 0,
+        "textures": 212,
+        "texturesSize": 852765073,
+        "uniformBuffers": 3803,
+        "uniformBuffersSize": 1779584,
+        "total": 1120375364
+      },
+      "hero": {
+        "hook": true,
+        "heroes": [
+          "wu186",
+          "f200",
+          "b1107",
+          "w23_669",
+          "flatiron"
+        ],
+        "props": {
+          "props": 164,
+          "tris": 79352,
+          "verts": 98528,
+          "materials": 12,
+          "draws": 12,
+          "ms": 73587
         }
       }
     }
   ],
   "logs": [
-    "[warning] [.WebGL-0x267c03be4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x30d4003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
-    "[warning] [.WebGL-0x267c03be4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x267c03be4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-    "[warning] [.WebGL-0x267c03be4600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "[warning] [.WebGL-0x30d4003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x30d4003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[warning] [.WebGL-0x30d4003c1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":11298,\"verts\":16182,\"materials\":11,\"draws\":11,\"ms\":7451}",
+    "[log] [ext] props {\"props\":164,\"tris\":11414,\"verts\":16322,\"materials\":11,\"draws\":11,\"ms\":7152}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":59172,\"verts\":74484,\"materials\":12,\"draws\":12,\"ms\":35113}",
+    "[log] [ext] props {\"props\":164,\"tris\":59944,\"verts\":75348,\"materials\":12,\"draws\":12,\"ms\":36746}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":78312,\"verts\":97372,\"materials\":12,\"draws\":12,\"ms\":47313}",
+    "[log] [ext] props {\"props\":164,\"tris\":79352,\"verts\":98528,\"materials\":12,\"draws\":12,\"ms\":74782}",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":11298,\"verts\":16182,\"materials\":11,\"draws\":11,\"ms\":7273}",
+    "[log] [ext] props {\"props\":164,\"tris\":11414,\"verts\":16322,\"materials\":11,\"draws\":11,\"ms\":7851}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":59172,\"verts\":74484,\"materials\":12,\"draws\":12,\"ms\":22409}",
+    "[log] [ext] props {\"props\":164,\"tris\":59944,\"verts\":75348,\"materials\":12,\"draws\":12,\"ms\":38488}",
     "[warning] THREE.WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.",
     "[warning] THREE.PostProcessing: \"PostProcessing\" has been renamed to \"RenderPipeline\". Please update your code to use \"THREE.RenderPipeline\" instead.",
     "[warning] THREE.WARNING: Multiple instances of Three.js being imported.",
-    "[log] [ext] props {\"props\":162,\"tris\":78312,\"verts\":97372,\"materials\":12,\"draws\":12,\"ms\":26894}"
+    "[log] [ext] props {\"props\":164,\"tris\":79352,\"verts\":98528,\"materials\":12,\"draws\":12,\"ms\":73587}"
   ]
 }
