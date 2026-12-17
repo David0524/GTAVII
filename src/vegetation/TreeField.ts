@@ -33,7 +33,7 @@ export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: nu
   ultra: { lod0: 60, lod1: 150, far: 1600, shadowLod1: true },
   high: { lod0: 35, lod1: 80, far: 1400, shadowLod1: true, proxyLod0: true },
   medium: { lod0: 30, lod1: 60, far: 900, shadowLod1: true, proxyLod0: true },
-  low: { lod0: 0, lod1: 30, far: 700, shadowLod1: false },
+  low: { lod0: 0, lod1: 25, far: 700, shadowLod1: false }, // 25 m + impostor clusters: Low back to +1% fragments vs the pre-canopy baseline
 };
 
 interface Inst { x: number; y: number; z: number; s: number; sw: number; yaw: number; lean: number; leanDir: number; variant: number; impVariant: number; phase: number; tint: number; thick: number; cr: number; park: boolean; cl?: Cluster }
@@ -220,7 +220,7 @@ export class TreeField {
   }
 
   /** greedy: biggest park trees lead; up to 3 neighbours whose crowns overlap heavily join (centres < 0.7 (rA + rB)) */
-  private clusterMargin = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegclm') ? Number(new URLSearchParams(location.search).get('vegclm')) : 10;
+  private clusterMargin = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegclm') ? Number(new URLSearchParams(location.search).get('vegclm')) : 5;
   private cluster() {
     const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegclk') : null;
     const CLUSTER_K = q ? Number(q) : 0.9;

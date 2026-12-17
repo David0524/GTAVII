@@ -42,7 +42,12 @@ The A/B switches stay in the build: `?vegquads`, `?vegshadow=real|proxy`, `?vegb
 
 ## Not yet paid back, options
 
-- **Low +20%.** All of it comes from the 166 extra canopy trees (impostors and the near LOD1 trees).
+- **Low, resolved (oversight's third option):** impostor clusters (2–4 overlapping park crowns as one widened
+  card past LOD1 + 5 m) and Low LOD1 at 25 m bring Low to 2.09 M fragments, +1% against the baseline. Frame
+  mean-colour ΔE00 is 0.27 at the mid view, 0.02 at 230 m and 0.002 at the walk. The near trees at 25–30 m are now
+  impostors and read a little softer. Board: docs/vegetation/low_clusters_ab.jpg. A/B switches:
+  `?vegcluster=0&veglod1=30`.
+- **Low +20% (superseded by the line above).** All of it comes from the 166 extra canopy trees (impostors and the near LOD1 trees).
   - Option: Low keeps the pre-canopy tree count. Its far view is impostor-only, so the canopy read from the rooftops
     would be lost on Low.
   - Option: accept the cost. It is 0.42 M fragments at 1280×720, before dynamic resolution.
