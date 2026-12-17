@@ -87,6 +87,7 @@ import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory 
 import { MODEL_BY_ID } from './vehicles/models';
 import { shopDoors, nearestDoor, nearestCounter, type ShopDoor } from './engine/ShopDoors';
 import { variantOf } from './vehicles/assets';
+import { PrebuildPool } from './characters/prebuild';
 import { createVehicleFactory, renderThumbnailBlob, CarLightPool, updateCarLights, setGroundLightLevel, setVehicleViewCamera, createStaticCar, setVehicleEnvironment, setVehicleEnvironmentIntensity, vehicleEnvironmentTexture, setVehicleShadowWarm } from './vehicles';
 
 /**
@@ -431,8 +432,10 @@ async function main() {
   /** the cast sheets' pool heads are in (Mayhew speaks with his own face, not the generated one) */
   let castHeads = false;
   /** the opening mission's named cast prebuilt behind the card (prebuildCast below) */
-  const prebuilt = new Map<string, { p: Promise<Awaited<ReturnType<CharacterFactory['spawnAsync']>>>; ac: AbortController; done: boolean; slot: 'companion' | null }>();
-  let prebuildIds: string[] = [], prebuildT0 = 0;
+  let prebuilt: PrebuildPool<Awaited<ReturnType<CharacterFactory['spawnAsync']>>> | null = null;
+  let prebuildIds: string[] = [];
+  /** the card's cap on waiting for the prebuild: wall clock from the first build's start (a starved poll doesn't stretch it) */
+  const PREBUILD_CARD_MS = 20_000;
   /** the lead's real body has its pipelines compiled (it draws on its first frame, no stall, no capsule); and the
    *  factory failed for good (the gate then opens on the stand-in rather than hold the card forever) */
   let leadCompiled = false, charsFailed = false;
@@ -467,9 +470,10 @@ async function main() {
     const warmCapped = !!castWarmT0 && now - castWarmT0 > ARRIVAL_WARM_CARD_MS && !(arrivalWarmed && warmIdle);
     if (warmCapped) castMark(`warm-capped at ${ARRIVAL_WARM_CARD_MS / 1000} s (${warm ? `${warm.tag} ${Math.min(warm.next, warm.set.count)}/${warm.set.count} classes` : 'pass starting'})`, true);
     // the opening's named cast: start their builds once the factory and cast sheets are in; the card waits for them (20 s cap)
-    if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; prebuildT0 = now; }
-    const preDone = [...prebuilt.values()].every((e) => e.done) || (!!prebuildT0 && now - prebuildT0 > 20_000);
-    castMark('cast-prebuilt', preDone && !!prebuildT0);
+    if (prebuildIds.length && chars && castHeads) { for (const id of prebuildIds) prebuildCast(id); prebuildIds = []; }
+    // past the cap the card lifts with builds still running: they finish (sliced) after play starts
+    const preDone = !prebuilt || prebuilt.settled || prebuilt.sinceStart > PREBUILD_CARD_MS;
+    if (prebuilt?.size) castMark(prebuilt.settled ? 'cast-prebuilt' : `cast-prebuild capped at ${PREBUILD_CARD_MS / 1000} s`, preDone);
     const ready = lead && castHeads && preDone && ((arrivalWarmed && warmIdle) || warmCapped);
     if (!castPollT0) castPollT0 = now;
     if (ready) { castMark('ready', true); castWarmT0 = 0; } // the next hold (load, respawn) gets its own budget
@@ -505,23 +509,21 @@ async function main() {
   const cineDesc = (castId: string, seed: number, slot: keyof typeof cineSlots | null) => ({ seed, hero: castId, ...((slot ? { cine: true } : {}) as object) });
   const takeCine = (slot: keyof typeof cineSlots) => (cineSlots[slot] < CINE_MAX[slot] ? (cineSlots[slot]++, slot) : null);
   const preCine = (castId: string, slot: string | null) => (slot ? (chars as unknown as { preloadCine?(ids: string[]): Promise<void> }).preloadCine?.([castId])?.catch(() => undefined) : undefined) ?? Promise.resolve();
+  // (src/characters/prebuild.ts: a request aborted after the build landed disposes it; unclaimed bodies go after 120 s of play,
+  // or at once when a save is loaded). The pool entry's tag is its companion cine slot.
+  const prebuildSlot = new Map<string, 'companion' | null>();
   const prebuildCast = (castId: string) => {
-    if (!chars || prebuilt.has(castId)) return;
-    const slot = takeCine('companion') as 'companion' | null, ac = new AbortController(), e = { p: null as unknown as Promise<Spawned>, ac, done: false, slot };
-    e.p = preCine(castId, slot).then(() => spawnStaged(cineDesc(castId, 11, slot), ac.signal)).then((ch) => {
-      ch.object.visible = false; e.done = true; return ch;
-    });
-    e.p.catch((err) => { e.done = true; if ((err as Error)?.name !== 'AbortError') console.error(`[characters] prebuild ${castId} failed`, err); });
-    prebuilt.set(castId, e);
+    if (!chars) return;
+    prebuilt ??= new PrebuildPool((id, signal) => { const slot = prebuildSlot.get(id) ?? null; return preCine(id, slot).then(() => spawnStaged(cineDesc(id, 11, slot), signal)).catch((err) => { if ((err as Error)?.name !== 'AbortError') console.error(`[characters] prebuild ${id} failed`, err); throw err; }); });
+    if (prebuilt.has(castId)) return;
+    const slot = takeCine('companion') as 'companion' | null; prebuildSlot.set(castId, slot);
+    prebuilt.start(castId, slot);
   };
   /** a prebuilt body for castId (taken: the next ask builds anew), else a staged build */
-  const castBody = (castId: string, seed: number, signal: AbortSignal, slot: keyof typeof cineSlots | null = null): Promise<Spawned> => {
-    const pre = prebuilt.get(castId);
-    if (!pre) return preCine(castId, slot).then(() => spawnStaged(cineDesc(castId, seed, slot), signal));
-    prebuilt.delete(castId);
-    signal.addEventListener('abort', () => pre.ac.abort());
-    return pre.p.then((ch) => { if (signal.aborted) throw new DOMException('aborted', 'AbortError'); ch.object.visible = true; return ch; });
-  };
+  const castBody = (castId: string, seed: number, signal: AbortSignal, slot: keyof typeof cineSlots | null = null): Promise<Spawned> =>
+    prebuilt?.take(castId, signal) ?? preCine(castId, slot).then(() => spawnStaged(cineDesc(castId, seed, slot), signal));
+  // (prebuilt exists only once castReady has run, which needs the UI: uiRef is set by then; ?. skips the arguments before)
+  setInterval(() => prebuilt?.sweep(5000, uiRef.ui?.state === 'play'), 5000);
   let leadBuild: AbortController | null = null;
   const spawnLeadBody = () => {
     if (!chars) return;
@@ -1403,6 +1405,7 @@ async function main() {
     },
     castReady,
     continueGame: async () => {
+      prebuilt?.disposeAll(); prebuildIds = []; // a loaded save: the opening's prebuilt cast is nobody's
       loadReport.mark('continue');
       const last = await saves.latest().catch(() => null);
       if (!last) { host.newGame!(); return true; }
@@ -1535,7 +1538,7 @@ async function main() {
         // a named character must never silently fail to appear: loud if the build hasn't landed in 15 s
         const late = setTimeout(() => { if (!c && !ac.signal.aborted) console.error(`[characters] companion ${castId} not in the scene 15 s after it was asked for`); }, 15_000);
         // the prebuilt body already holds the companion's cine slot
-        const slot = prebuilt.has(castId) ? prebuilt.get(castId)!.slot : takeCine('companion');
+        const slot = prebuilt?.has(castId) ? (prebuilt.tag(castId) as 'companion' | null) : takeCine('companion');
         castBody(castId, 11, ac.signal, slot).then((ch) => {
           clearTimeout(late);
           if (ac.signal.aborted) { ch.object.removeFromParent(); ch.dispose(); return; }
@@ -1551,7 +1554,7 @@ async function main() {
         const ac = new AbortController(); let ch: Spawned | null = null, tick = 0;
         // a placed named character is someone the player walks up to and talks with: the speaker's cine slot on Low
         // (one at a time; a second waits for none and builds at the tier's usual detail)
-        const slot = prebuilt.has(castId) ? null : takeCine('speaker');
+        const slot = prebuilt?.has(castId) ? null : takeCine('speaker');
         castBody(castId, 7, ac.signal, slot).then((c) => {
           if (ac.signal.aborted) { c.object.removeFromParent(); c.dispose(); return; }
           ch = c; c.object.position.set(x, y, z); tick = window.setInterval(() => c.update(0.1), 100);
