@@ -337,8 +337,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const nm = new THREE.MeshStandardNodeMaterial({ side });
     const xw: N = abs(uv().x); // box uv = kit-local s on the top and front faces: across the stair, 0 mid-flight (wells are baked in world space)
     const pol: N = smoothstep(0.85, 0.2, xw);
-    nm.colorNode = vc.mul(pol.mul(0.5).add(0.6)); nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.55), float(0.22), pol);
-    nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.03), float(0.22), ctx.lightsOn)).add(vc.mul(ctx.lampE));
+    nm.colorNode = vc.mul(pol.mul(0.35).add(0.45)); // dull steel, brighter where polished nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.55), float(0.22), pol);
+    nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.006), float(0.045), ctx.lightsOn)).add(vc.mul(ctx.lampE)); // a faint catch of the bulbs, not an emitter (Low read them as LED strips)
     return nm;
   }
   if (def.kind === 'bag') {
@@ -418,7 +418,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const stainT: N = smoothstep(0.62, 0.9, vn2(vec2(positionWorld.x, positionWorld.z).mul(4.5))).mul(0.1).add(smoothstep(0.7, 0.95, vn2(vec2(positionWorld.x, positionWorld.z).mul(17))).mul(0.06)); // coffee, soot, old spills: faint
     const wetN: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(3.2)).mul(0.65).add(vn2(vec2(positionWorld.x, positionWorld.z).mul(11)).mul(0.35));
     const wet: N = smoothstep(0.73, 0.78, wetN).mul(step(0.5, normalWorld.y)).mul(isTread);
-    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum)).mul(float(1).sub(stainT)); // wet shows only as gloss (roughness), never as a dark shape
+    // poured concrete treads: exposed aggregate (fine light and dark speckle), pores, a broad mottle; worn smooth in the
+    // walking line (the speckle polished flat there)
+    const ag: N = vec2(positionWorld.x, positionWorld.z).mul(140), agH: N = hash(floor(ag.x).add(floor(ag.y).mul(131.0)));
+    const aggregate: N = step(0.86, agH).mul(0.16).sub(step(agH, 0.08).mul(0.14)).mul(float(1).sub(wear.mul(0.9)));
+    const mottle: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(1.3)).sub(0.5).mul(0.16);
+    const tread: N = vc.mul(tTone).mul(float(1).add(aggregate).add(mottle)).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum)).mul(float(1).sub(stainT)); // wet shows only as gloss (roughness), never as a dark shape
     const riserF: N = mix(float(0.72), float(1), step(0.5, normalWorld.y)); // risers stand in their own shadow
     const albW: N = mix(tile, tread.mul(riserF), isTread);
     wm.colorNode = albW; wm.roughnessNode = mix(mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.9), missing), mix(float(0.75).sub(wear.mul(1.2)), float(0.08), wet), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness
