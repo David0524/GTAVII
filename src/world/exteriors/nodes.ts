@@ -345,10 +345,20 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
   if (def.kind === 'awning') {
     const stripe: N = step(0.5, fract(uv().x.div(0.32)));
     const under: N = step(0.5, normalWorld.y.negate()); // underside darker (shaded canvas)
-    const alb: N = mix(vc, vec3(0.7, 0.66, 0.56), stripe).mul(float(1).sub(under.mul(0.4)));
-    m.colorNode = alb; m.roughnessNode = float(def.roughness ?? 0.9); m.metalnessNode = float(0);
-    m.emissiveNode = alb.mul(ctx.lampE);
-    return m;
+    // sun-faded canvas (paler toward the outer edge and in blotches), water stains, and the odd tear: alpha-tested holes
+    // where the canvas has split along the stripe seams (a 1974 awning has seen ten summers)
+    const u: N = uv().x, v: N = uv().y;
+    const blot: N = hash(floor(u.mul(1.3)).add(floor(v.mul(2.1)).mul(7.7))).mul(0.25);
+    const fade: N = smoothstep(0.0, 1.2, v).mul(0.25).add(blot);
+    const stainW: N = smoothstep(0.75, 1.0, hash(floor(u.mul(3.0)))).mul(smoothstep(0.6, 0.0, fract(v.mul(1.4)))).mul(0.3);
+    const seam: N = smoothstep(0.03, 0.0, abs(fract(u.div(0.32)).sub(0.5)).sub(0.5).abs());
+    const tear: N = step(0.93, hash(floor(u.div(0.32)).add(17.3))).mul(seam).mul(step(fract(v.mul(0.7).add(hash(floor(u.div(0.32))))), 0.35));
+    const alb: N = mix(mix(vc, vec3(0.7, 0.66, 0.56), stripe), vec3(0.78, 0.74, 0.66), fade).mul(float(1).sub(under.mul(0.4))).mul(float(1).sub(stainW));
+    const am = new THREE.MeshStandardNodeMaterial({ side, alphaTest: 0.5 });
+    am.colorNode = alb; am.roughnessNode = float(def.roughness ?? 0.9); am.metalnessNode = float(0);
+    am.opacityNode = float(1).sub(tear);
+    am.emissiveNode = alb.mul(ctx.lampE);
+    return am;
   }
 
   if (def.kind === 'paint') {
