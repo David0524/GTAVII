@@ -53,6 +53,10 @@ export class CinematicPlayer {
   /** Set by the UI root: shows the dialogue-choice overlay. */
   askChoice: AskChoice | null = null;
   private waiting = false;
+  /** Warm-up hold (oversight P1, m01_offer's grey start): the clock stays at 0 behind black until host.sceneReady(), then
+   *  the picture fades in; performance.now() deadline while holding, 0 when done. */
+  private warmUntil = 0;
+  private warmFadeT = -1;
   /** A choice hold is on screen, waiting on the player's pick (capture rigs film the list at this moment). */
   get awaitingChoice() { return this.waiting; }
   /** Test and capture hook: pick an option of a choice hold ahead of time, so its branch shots are in the timeline (the
@@ -113,6 +117,9 @@ export class CinematicPlayer {
     this.fx.querySelector('.cine-skiphint')!.innerHTML = this.host.input.activeDevice === 'touch' ? '' : `Hold <span class="t74-key">${this.host.input.promptStyle === 'keyboard' ? 'ENTER' : this.host.input.promptStyle === 'playstation' ? '✕' : 'A'}</span> to skip`;
     (this.fx.querySelector('.cine-skip') as HTMLElement).style.display = scene.skippable === false ? 'none' : '';
     this.bars = scene.shots[0].film && !Array.isArray(scene.shots[0].film) && scene.shots[0].film.letterbox === 0 ? 0 : 1;
+    // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
+    // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
+    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 12000 : 0; this.warmFadeT = -1;
     this.apply(0);
   }
 
@@ -197,6 +204,10 @@ export class CinematicPlayer {
       if (this.skipHeld >= 1) { this.stop(true); return; }
     }
     if (this.paused || this.waiting) return;
+    if (this.warmUntil) {
+      if (performance.now() < this.warmUntil && !this.host.sceneReady?.()) { this.apply(0); return; } // the camera on shot one, so it streams
+      this.warmUntil = 0; this.warmFadeT = performance.now();
+    }
     const t0 = this.t;
     this.t = Math.min(this.tl.duration, this.t + dt);
     // a choice-hold shot freezes the frame here, untimed, until the player chooses
@@ -377,7 +388,9 @@ export class CinematicPlayer {
     this.fx.style.setProperty('--grain', String(((film.grain ?? 0.7) * settings.get('filmGrain') * 0.13).toFixed(3)));
     const fadeIn = film.fadeIn ?? 0, fadeOut = film.fadeOut ?? 0;
     const fade = fadeIn && local < fadeIn ? 1 - local / fadeIn : fadeOut && shot.durationSec - local < fadeOut ? 1 - (shot.durationSec - local) / fadeOut : 0;
-    (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = fade.toFixed(3);
+    const warm = this.warmUntil ? 1 : this.warmFadeT >= 0 ? Math.max(0, 1 - (performance.now() - this.warmFadeT) / 600) : 0;
+    if (!this.warmUntil && warm === 0) this.warmFadeT = -1;
+    (this.fx.querySelector('.cine-fade') as HTMLElement).style.opacity = Math.max(fade, warm).toFixed(3);
     // subtitles
     // a line carried over a cut stops at a cut into the film within the film (it's the house talking, not the picture)
     const line0 = tl.lineAt(this.t), cur = tl.shots[tl.shotIndexAt(this.t)];
