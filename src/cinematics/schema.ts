@@ -86,6 +86,10 @@ export interface Cutscene {
   /** The interior the scene plays in (interiors' id, e.g. interior.corwin_lobby): built before the first frame and kept
    *  streaming around the camera while the scene runs, wherever the player stands. */
   interior?: string;
+  /** How far round the subjects ambient people are cleared off the set (metres). Unset: 12 m round the anchor (streets).
+   *  Set (a busy interior: m09's concourse keeps its benches, queue and newsstand): that radius round the shot's look
+   *  point, which follows the subjects. The camera-to-subject corridor is cleared either way. */
+  setRadius?: number;
   /** Narrative's pre-broken subtitles per dialogue ref: lines of ≤42 chars broken at natural phrase boundaries; up to 2 lines
    *  is one card, 3-4 lines (a line over 84 chars) two cards, timed by character share. */
   subtitles?: Record<string, string[]>;
@@ -198,7 +202,7 @@ export interface ShotLayout {
 }
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
-  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[];
+  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[]; setRadius?: number;
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -210,6 +214,7 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   if (!layout) return { scene, orphans: [] };
   if (layout.anchor) scene.anchor = layout.anchor;
   if (layout.interior) scene.interior = layout.interior;
+  if (layout.setRadius !== undefined) scene.setRadius = layout.setRadius;
   if (layout.props) (scene as Cutscene & { props?: CutsceneProp[] }).props = layout.props;
   if (layout.film) (scene as Cutscene & { film?: ShotFilm }).film = layout.film;
   if (layout.cast) scene.cast = layout.cast;

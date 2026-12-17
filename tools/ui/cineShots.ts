@@ -1,6 +1,9 @@
 /**
  * Captures frames of a cutscene in the real game: one per shot midpoint plus the blend into gameplay.
- *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …]
+ *   npx tsx tools/ui/cineShots.ts [m01_opening] [--size phone|desktop] [--flag flag.ledger_kept=true …] [--choice 1]
+ * --choice N picks option N at every choice hold ahead of time (cinema.pick), so that branch's shots are filmed; a choice
+ * hold itself is filmed by playing into it until the list is on screen (seeking alone never opens the list).
+ * --size phone stands in iPhone 13 landscape safe-area insets (47 px each side, 21 px bottom); --no-safe drops them.
  * --flag forces a story flag for the run (branch shots with showIf {flag, value}, e.g. m32's four endings); a mission id
  * (--flag mission.side_the_lost_husband=true) forces sideComplete for showIf {sideComplete}.
  * Seeks the paused timeline, waits for streaming, screenshots; then plays the last 3 s live and
@@ -13,11 +16,12 @@ import { withServer } from './shots';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
-const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only') ?? 'm01_opening';
+const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--flag' && args[i - 1] !== '--size' && args[i - 1] !== '--diag' && args[i - 1] !== '--only' && args[i - 1] !== '--choice') ?? 'm01_opening';
 const size = args.includes('--size') ? args[args.indexOf('--size') + 1] : 'desktop';
 const flags: Record<string, unknown> = {};
 args.forEach((a, i) => { if (a === '--flag') { const [k, v = 'true'] = (args[i + 1] ?? '').split('='); flags[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) ? Number(v) : v; } });
-const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : ''));
+const choice = args.includes('--choice') ? Number(args[args.indexOf('--choice') + 1]) : null;
+const OUT = path.join(ROOT, 'shots/cine', id + (Object.keys(flags).length ? '__' + Object.keys(flags).map((k) => k.replace(/^flag\./, '')).join('+') : '') + (choice !== null ? `__choice${choice}` : ''));
 fs.mkdirSync(OUT, { recursive: true });
 // progress goes to a file synchronously too (piped stdout is lost if the run is killed)
 const LOG = path.join(OUT, 'run.log'); fs.writeFileSync(LOG, '');
@@ -42,6 +46,9 @@ await withServer(async (base) => {
   await page.evaluate(() => document.fonts.ready);
   // captures show the frame, not the pause menu the rig uses to hold it
   await page.addStyleTag({ content: '.cine-menu{display:none!important}' });
+  // headless reports every env(safe-area-inset-*) as 0: on phone, stand in an iPhone 13's landscape insets (the notch
+  // side and the home indicator) so the frames show what clears them (--no-safe for the bare viewport)
+  if (size === 'phone' && !args.includes('--no-safe')) await page.addStyleTag({ content: ':root{--safe-l:47px!important;--safe-r:47px!important;--safe-b:21px!important}' });
   page.on('crash', () => log('PAGE CRASHED'));
   page.on('framenavigated', (fr) => { if (fr === page.mainFrame()) log('navigated', fr.url()); });
   if (args.includes('--diag')) {
@@ -53,14 +60,39 @@ await withServer(async (base) => {
       const scene: any[] = []; T.scene.traverse((o: any) => { if (o.userData?.cineActor || /cine/i.test(o.name ?? '')) scene.push({ name: o.name, p: o.position.toArray().map((v: number) => +v.toFixed(2)), vis: o.visible }); });
       return { t: c.t, shot: c.tl.shots[c.tl.shotIndexAt(c.t)].id, cam: cam.position.toArray().map((v: number) => +v.toFixed(2)), dirCam: T.director.camera?.position?.toArray?.().map((v: number) => +v.toFixed(2)), pose: c.pose && { pos: c.pose.pos, look: c.pose.look, lens: c.pose.lensMm }, sameCam: T.director.camera === cam, owner: T.director.currentOwner, hasActorsHost: !!T.ui.cinema.host?.actors, actors: T.ui.cinema.host?.actors?.list?.(), cards: [...document.querySelectorAll('.cine-card')].map((e) => e.className + ' :: ' + e.textContent), standins: scene.slice(0, 10), player: T.player.pos };
     });
-    log(JSON.stringify(d, null, 1)); await browser.close(); return;
+    // what pulls the lens in (CinematicPlayer.unblock): every cameraRay hit from the look point back toward the pose
+    const rays = await page.evaluate(() => {
+      const c = (window as any).__T74.ui.cinema, h = c.host, p = c.pose; if (!p || !h.cameraRay) return null;
+      const L = Math.hypot(p.pos[0] - p.look[0], p.pos[1] - p.look[1], p.pos[2] - p.look[2]), d = [0, 1, 2].map((i) => (p.pos[i] - p.look[i]) / L);
+      const hits: unknown[] = []; let from = 0.35;
+      for (let k = 0; k < 8 && from < L; k++) { const hit = h.cameraRay([0, 1, 2].map((i) => p.look[i] + d[i] * from), d, L - from); if (hit === null) break; const at = from + hit; hits.push({ at: +at.toFixed(2), p: [0, 1, 2].map((i) => +(p.look[i] + d[i] * at).toFixed(2)) }); from = at + 0.3; }
+      return { L: +L.toFixed(2), pulledIn: c.pulledIn, hits };
+    });
+    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); await browser.close(); return;
   }
+  if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
+  const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
   const info = await page.evaluate(() => { const c = (window as any).__T74.ui.cinema; return { starts: c.tl.shotStart, durs: c.tl.shots.map((s: any) => s.durationSec), ids: c.tl.shots.map((s: any) => s.id), dur: c.tl.duration }; });
   const frames: [string, number][] = info.ids.map((sid: string, i: number) => [`${String(i + 1).padStart(2, '0')}_${sid}`, info.starts[i] + info.durs[i] * 0.55]);
   if (id === 'm01_opening') frames.splice(1, 0, ['01b_s1_title', 3.2]);
   // --only s2,s5: just those shots (quick re-checks)
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
   for (const [name, t] of frames) {
+    if (holds.has(name.replace(/^\d+_/, ''))) {
+      // a choice hold: play into it from its start until the list is up, then film the frozen frame with the list
+      const st = info.starts[info.ids.indexOf(name.replace(/^\d+_/, ''))];
+      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); }, st + 0.05);
+      log('seek', name, '(hold)'); await page.evaluate(() => (window as any).__T74.whenIdle());
+      await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.seek(tt); c.setPaused(false); }, st + 0.05);
+      const up = await page.waitForFunction(() => (window as any).__T74.ui.cinema.awaitingChoice && !!document.querySelector('.u-choices .ch-btn'), null, { timeout: 120_000, polling: 250 }).then(() => true, () => false);
+      await page.waitForTimeout(900);
+      const ts = Date.now(); await page.screenshot({ path: path.join(OUT, `${name}_${size}.png`), timeout: 240_000 });
+      log(`  shot ${Date.now() - ts} ms, list=${up}, buttons=${await page.evaluate(() => document.querySelectorAll('.u-choices .ch-btn').length)}`);
+      // answer with the forced option (a weighty choice takes a second press), so the branch keeps the --choice pick
+      for (let k = 0; k < 2 && await page.evaluate(() => (window as any).__T74.ui.cinema.awaitingChoice); k++) { await page.keyboard.press(String((choice ?? 0) + 1)); await page.waitForTimeout(300); }
+      await page.evaluate(() => (window as any).__T74.ui.cinema.setPaused(true));
+      continue;
+    }
     // the engine holds the last frame while a cutscene is paused (no re-render), so run a few frames at the seeked time
     await page.evaluate((tt) => { const c = (window as any).__T74.ui.cinema; c.setPaused(false); c.seek(tt); }, t);
     log('seek', name); await page.evaluate(() => (window as any).__T74.whenIdle()); log('  idle');
