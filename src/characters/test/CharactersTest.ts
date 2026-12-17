@@ -155,6 +155,20 @@ export async function runCharactersTest() {
     report.churn = { n, k, old: qp.has('oldrelease'), headCache: (factory.heads as unknown as { cache: Map<string, unknown> } | null)?.cache.size, cycles };
     console.log('CHAR churn ' + JSON.stringify(report.churn));
   }
+  else if (scene === 'turn') {
+    // ?scene=turn&deg=180&rate=4&t=1.4: a lead standing, from t=1 s turned in place by deg at rate rad/s (sim's rate-limited
+    // heading, sim 8a0cfffa: up to 7 rad/s). Shot at &t=: the turn stepper's feet (?oldturn: before it)
+    const hero = qp.get('hero') ?? 'char.teddy_arce', deg = num('deg', 180), rate = num('rate', 4);
+    const c = factory.spawn(world, { seed: 1, hero }); c.animator.setIdle('idle_relaxed');
+    const cam = qp.get('cam')?.split(',').map(Number) ?? [1.9, 1.5, 2.4];
+    camera.position.set(cam[0], cam[1], cam[2]); camera.lookAt(0, 0.62, 0);
+    let t = 0, heading = 0; const target = deg * Math.PI / 180;
+    tick = (dt) => {
+      t += dt;
+      if (t > 1) { const rem = target - heading; heading += Math.sign(rem) * Math.min(Math.abs(rem), rate * dt); }
+      c.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading, mode: 'walk' }); c.update(dt);
+    };
+  }
   else if (scene === 'castchurn') {
     // ?scene=castchurn&lazyheads&headcache=4&n=3&k=8: cast members through the game path (ensureCastHeads + spawnAsync), n per
     // cycle, disposed after a draw, k cycles over the cast. Reports what the head library and factory still hold and the

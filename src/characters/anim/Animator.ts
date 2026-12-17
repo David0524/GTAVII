@@ -10,6 +10,7 @@ import { MASKS, handShape } from './authored';
 
 export type LocoMode = 'walk' | 'run' | 'sprint' | 'crouch';
 export interface LocoInput { velocity: [number, number, number]; grounded: boolean; heading: number; mode: LocoMode }
+const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 export interface AnimEvent { type: 'footstep' | 'contact' | 'hail'; foot?: 'l' | 'r'; data?: any; speed?: number }
 export interface Personality { stride: number; swing: number; bounce: number; slump: number; age: number; heat: number; formal: boolean; /** extra arm abduction (radians) so arms clear wide hips and heavy bodies */ girth?: number }
 
@@ -150,6 +151,10 @@ export class Animator {
   idleName = '';
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
+  /** standing on its feet with the legs free (no locomotion, no full-body action): Character's turn stepper places the feet */
+  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05); }
+  /** smoothed heading rate (rad/s, + = toward +yaw) */
+  get headingRate() { return this.turnRate; }
   setLocomotion(s: LocoInput, dt: number) {
     const ch = Math.cos(s.heading), sh = Math.sin(s.heading);
     // world → character (character faces +Z rotated by heading about +Y)
@@ -217,7 +222,9 @@ export class Animator {
     clearAcc(out);
     const idleW = 1 - moveW;
     if (idleW > 0) {
-      const turning = Math.abs(this.turnRate) > 0.6 && v < 0.3;
+      // standing turns: the feet step in Character's turn stepper (footIK); ?oldturn: the generic turn_step loop (its lifts were
+      // pinned by the foot locks: the feet pivoted on the spot and stayed behind)
+      const turning = OLD_TURN && Math.abs(this.turnRate) > 0.6 && v < 0.3;
       if (turning) {
         const prev = this.turnPhase % 1;
         this.turnPhase += dt * Math.min(2.2, Math.abs(this.turnRate) * 0.9);
