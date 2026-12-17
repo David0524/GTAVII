@@ -15,7 +15,7 @@
  */
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, uniform, vec2, vec3, float, floor, fract, sin, abs, mix, step, smoothstep, max, min, dot, normalize, positionWorld, cameraPosition, normalWorld, time, select, clamp, If, cos, atan, fwidth, exp, texture } from 'three/tsl';
-import { goodsAtlas, streetStrip, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
+import { goodsAtlas, goodsAtlasScale, streetStrip, streetStripWidth, GOODS_CAT, GOODS_ROWS, HERO_CELLS, FALLBACK_KINDS } from './goodsAtlas';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -268,7 +268,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       const row = (zd: number, uOff: N, keep: number, yOff: number, clearHero: boolean) => {
         const t = float(zd).div(dir.z), q = org.add(dir.mul(t)), b = bedY.add(yOff), xm = q.x;   // labels read right way round: only the hero and the sign mirror
         const vIn = q.y.sub(b).div(1.2).clamp(0, 1), cy = cat.add(1).mul(RH).sub(PAD).sub(vIn.mul(RH - 2 * PAD));
-        const tg = texture(atlas, vec2(xm.div(4.0).add(uOff), float(1).sub(cy.div(AH)))).level(lodAt(t, 256));
+        const tg = texture(atlas, vec2(xm.div(4.0).add(uOff), float(1).sub(cy.div(AH)))).level(lodAt(t, 256 * goodsAtlasScale()));
         const seg = floor(xm.div(0.42).add(uOff.mul(9.5))), kept = step(h1(seg.add(seed.mul(53.1)).add(zd * 7)), float(keep));
         let occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(b, q.y)).mul(step(q.y, b.add(1.2))).mul(step(abs(q.x), HW.sub(0.2))).mul(kept).mul(has).mul(step(t, tCur));
         if (clearHero) occ = occ.mul(step(heroW * 0.6, abs(xm.sub(heroX.mul(m)))));
@@ -284,7 +284,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       // the hero piece: its own cell of the atlas's hero row, 1.4 m tall, off-centre (mirrored per bay)
       { const t = float(1.15).div(dir.z), q = org.add(dir.mul(t)), hu = q.x.sub(heroX.mul(m)).div(heroW).add(0.5);
         const vIn = q.y.sub(bedY).div(heroH).clamp(0, 1), cy = float(RH - PAD).sub(vIn.mul(RH - 2 * PAD));
-        const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH)))).level(lodAt(t, 100));
+        const tg = texture(atlas, vec2(cat.add(hu.clamp(0.02, 0.98)).div(HERO_CELLS), float(1).sub(cy.div(AH)))).level(lodAt(t, 100 * goodsAtlasScale()));
         const occ: N = smoothstep(0.35, 0.65, tg.a).mul(step(0, hu)).mul(step(hu, 1)).mul(step(bedY, q.y)).mul(step(q.y, bedY.add(heroH))).mul(has).mul(step(t, tCur));
         room = mix(room, tg.rgb.mul(frontLit).mul(1.05), occ); tCur = select(occ.greaterThan(0.5), t, tCur); }
       row(0.62, seed.mul(0.91).add(0.63), 0.34, 0, true);   // a few things at the front, clear of the hero
@@ -308,7 +308,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const st = streetStrip();
     const skyC = o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy));
     let refl: N = skyC;
-    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).level(max(float(2.5), viewDist.add(tO).mul(PIX * 17).log2().add(2.0))); const isSky = smoothstep(22, 29, fy);
+    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).level(max(float(2.5), viewDist.add(tO).mul(PIX * 17).log2().add(2.0)).add(Math.log2(streetStripWidth() / 2048)).max(0)); const isSky = smoothstep(22, 29, fy);
       refl = mix(s4.rgb.mul(1.05), o.sky ? skyC : s4.rgb.mul(1.05), isSky); }
     refl = refl.mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);

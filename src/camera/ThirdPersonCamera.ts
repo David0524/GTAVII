@@ -51,6 +51,10 @@ const CLIMB = { arm: 0.8, pitch: -8 * DEG, tin: 0.25, tout: 0.4 };
 const LADDER = { arm: 1.2, pitch: 12 * DEG, follow: 8 };
 const FALL = { after: 0.35, arm: 1.0, pitch: -10 * DEG, kv: 4, dipT: 0.12 };
 const DROP_HOLD = 0.2;
+/** Feet this far under the terrain height count as below grade (a subway well, an areaway): the terrain floor is off. */
+const BELOW_GRADE = 0.5;
+/** m/s: how fast a side-ray-only obstruction pulls the arm in (see the collision block) */
+const SOFT_IN = 6;
 /** Close quarters (indoors, a wall behind): with a short arm the default -3° pitch loses the feet (gameplay pass 9).
  *  Tilt down just enough that a point `feet` m below the head sits inside `edge` of the lower frame half; max 20°. */
 const CLOSE = { feet: 1.6, edge: 0.85, max: 20 * DEG, rate: 30 * DEG };
@@ -93,7 +97,7 @@ export class ThirdPersonCamera {
   /** Called when the player's opacity should change (1 = solid, down to 0.4 when the lens is close). */
   onPlayerFade?: (alpha: number) => void;
   /** Read by tests and the debug HUD. */
-  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0, lensTurns: 0 };
+  readonly debug = { arm: 0, want: 0, alley: false, sideT: 1, fovOffset: 0, ms: 0, clearT: 0, autoSwaps: 0, swing: 0, swings: 0, pivotDrop: 0, lensTurns: 0, armBy: '' as string, closeBias: 0, pullIn: '' as string };
 
   private target = new THREE.Vector3();
   private armLen = 5.6;
@@ -203,6 +207,7 @@ export class ThirdPersonCamera {
     const yaw0 = this.yaw + Math.PI * (tune.reduceMotion ? ease(this.behind) : easeOut(this.behind));
     // close quarters from last frame's arm (the arm is solved below, after the pitch it depends on)
     this.closeBias = approach(this.closeBias, closePitchBias(this.armLen, this.pitch, this.camera.fov) * (1 - this.aim) * (1 - this.climb) * (1 - this.ladder), CLOSE.rate * dt);
+    this.debug.closeBias = this.closeBias;
     const pitchBias = this.climb * CLIMB.pitch + this.ladder * LADDER.pitch + this.fall * FALL.pitch - this.alleyK * ALLEY_PITCH + this.closeBias;
     const pitch = THREE.MathUtils.clamp(this.pitch + pitchBias, -1.2, 0.85);
     const zoom = this.distance / 5.6;
@@ -274,13 +279,14 @@ export class ThirdPersonCamera {
     const max = want + 0.3;
     const armFree = (dir: { x: number; y: number; z: number }) => {
       const h = ph.world.castShape(origin, this.rot, dir, this.ball, 0, max, true, undefined, this.filter, this.exclude);
-      let f = h ? Math.max(0, h.time_of_impact - 0.02) : want;
+      const fb = h ? Math.max(0, h.time_of_impact - 0.02) : want;
+      let f = fb, by = h && f < want ? 'ball' : '';
       for (const s of [-SIDE, SIDE]) {
         const o = { x: origin.x + right.x * s, y: origin.y, z: origin.z + right.z * s };
         const r = ph.world.castRay(new RAPIER.Ray(o, dir), max, true, undefined, this.filter, this.exclude);
-        if (r && r.timeOfImpact - 0.2 < f) f = Math.max(0, r.timeOfImpact - 0.2);
+        if (r && r.timeOfImpact - 0.2 < f) { f = Math.max(0, r.timeOfImpact - 0.2); by = s < 0 ? 'ray-' : 'ray+'; }
       }
-      return { f, hit: !!h };
+      return { f, fb, hit: !!h, by };
     };
     let arm = armFree(back), dirArm: THREE.Vector3 = back;
     // under a low ceiling an arm that rises behind (looking down) hits it at once: run it level instead when that's longer
@@ -289,9 +295,17 @@ export class ThirdPersonCamera {
       if (lv.f > arm.f + 0.3) { arm = lv; dirArm = flat; }
     }
     const hit = arm.hit; let free = arm.f;
+    this.debug.armBy = arm.by + (dirArm === back ? '' : ' flat');
+    const hard = Math.max(MIN_ARM, Math.min(want, arm.fb));
     want = Math.max(MIN_ARM, Math.min(want, free));
     // instant pull-in; ease back out at 2.5 m/s once clear for 0.25 s
     // "clear" means the arm could be longer than it is now; pinned at equal length doesn't count
+    // A limit only the side rays see (the ball's own path is clear: a railing post or a pole beside the lens's path) pulls in
+    // at SOFT_IN m/s rather than at once. Descending the BMT well, the pivot dropped through the railing's height, a side ray
+    // clipped a post and the arm went 5.2 -> 0.6 m in one frame; the feet left the frame for ~0.8 s while it eased back out
+    // (gameplay ds4). The ball's limit stays instant, so the lens never enters geometry; handoffs (lensT) stay instant too.
+    if (want < this.armLen && hard > want && this.lensT <= 0) { this.armLen = Math.min(this.armLen, hard); want = Math.max(want, this.armLen - SOFT_IN * dt); }
+    if (want < this.armLen - 0.3) this.debug.pullIn = `${arm.by}${dirArm === back ? '' : ' flat'} ${this.armLen.toFixed(2)}->${want.toFixed(2)} at ${origin.x.toFixed(2)},${origin.y.toFixed(2)},${origin.z.toFixed(2)} dir ${dirArm.x.toFixed(2)},${dirArm.y.toFixed(2)},${dirArm.z.toFixed(2)} roof ${roof === Infinity ? '-' : roof.toFixed(2)}`;
     if (want <= this.armLen + 1e-4) { this.armLen = want; this.clearT = 0; }
     else { this.clearT += dt; if (this.clearT >= CLEAR_HOLD) this.armLen = approach(this.armLen, want, EASE_OUT * dt); }
     // a hard floor: even at minimum arm, never let the lens end up past the hit
@@ -299,7 +313,11 @@ export class ThirdPersonCamera {
     pos.copy(origin).addScaledVector(dirArm, Math.min(this.armLen, lens));
     // landing dip
     if (this.dipAge < 1) pos.y -= this.dip * Math.sin(Math.PI * this.dipAge);
-    pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    // terrain floor: only while the lead is at grade. heightAt knows nothing of subway wells or areaway stairs cut through
+    // the sidewalk, so below grade it pinned the lens at street level and the feet left the frame (gameplay ds3, BMT well
+    // at 40.4,-43.6: lens held at y 0.33 with the lead on the landing at -2.5). Below grade the arm's collider cast keeps
+    // the lens out of the slab and walls.
+    if (feet.y > heightAt(feet.x, feet.z) - BELOW_GRADE) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
     this.camera.position.copy(pos);
     if (this.lensT > 0) {
       this.lensT -= dt;

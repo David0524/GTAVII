@@ -53,6 +53,7 @@ import { shadowWarm } from '../render/shadowWarm';
 import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import type { ArchetypeRegistry } from '../archetypes';
+import { releaseMesh, releaseObject } from '../render/release';
 
 export interface AgentView {
   id: number; archetype: string; variant: number; x: number; y: number; z: number; yaw: number; speed: number; state: string;
@@ -608,7 +609,7 @@ export class CrowdRenderer {
 
   setAgents(list: readonly AgentView[]) {
     const t0 = performance.now();
-    if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) { this.object.remove(m); m.geometry.dispose(); } this.warmMeshes = []; }
+    if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) releaseMesh(m); this.warmMeshes = []; }
     const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
@@ -806,7 +807,7 @@ export class CrowdRenderer {
     this.worker?.terminate();
     for (const st of this.agents.values()) st.near?.dispose();
     for (const t of this.templates) if (t) for (const l of t.lods) l.geo.dispose();
-    this.atlas.dispose(); this.object.removeFromParent();
+    releaseObject(this.object); this.atlas.dispose(); this.object.removeFromParent();
   }
 }
 void CROWD_SET;

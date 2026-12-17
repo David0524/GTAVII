@@ -27,9 +27,10 @@ export interface AsyncLinks {
   pending(): number;
   /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
   setFocus(p: THREE.Vector3): void;
-  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number> };
+  stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; syncMsTotal: number; slowest: { ms: number; mat: string; obj: string; frag: number }[]; errors: { mat: string; obj: string; msg: string }[]; dropped: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all'; byMaterial: Record<string, number>; prioritised: number };
 }
 
+type Pl = { usedTimes?: number };
 type Backend = {
   createRenderPipeline(ro: unknown, promises: Promise<unknown>[] | null): void;
   parallel?: unknown; isWebGPUBackend?: boolean;
@@ -42,9 +43,10 @@ const STALE_MS = 15_000;
 
 export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 'scoped' | 'all' = 'scoped'): AsyncLinks {
   const backend = (renderer as unknown as { backend: Backend }).backend;
-  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, parallel: null, mode, byMaterial: {} };
+  const stats: AsyncLinks['stats'] = { started: 0, done: 0, queued: 0, pending: 0, stale: 0, syncLinks: 0, syncMsMax: 0, syncMsTotal: 0, slowest: [], errors: [], dropped: 0, parallel: null, mode, byMaterial: {}, prioritised: 0 };
   const inFlight = new Map<Promise<unknown>, number>();
-  const queue: unknown[] = [];
+  type Entry = { ro: unknown; pl: Pl | undefined };
+  const queue: Entry[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
   let focus = new THREE.Vector3();
@@ -69,28 +71,70 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     backend._completeCompile = function (ro, pl) { if (!backend.get!(pl)?.programGPU) { stats.stale++; return; } return cc.call(this, ro, pl); };
   }
 
-  const issue = (ro: unknown) => {
+  // a link that throws is not re-queued (WS9 2026-12-17: a cutscene's post output stayed transparent, the cause hidden by
+  // the silent catch): the first 10 are kept in stats.errors with the material and object, the first 5 also warned
+  const fail = (ro: unknown, e: unknown) => {
+    const r = ro as { material?: THREE.Material; object?: THREE.Object3D };
+    const rec = { mat: r.material ? r.material.name || r.material.type : '?', obj: r.object?.name ?? '?', msg: String((e as Error)?.message ?? e).slice(0, 300) };
+    if (stats.errors.length < 10) stats.errors.push(rec);
+    if (stats.errors.length <= 5) console.warn('[asyncLinks] link threw', rec, e);
+  };
+  // the pipeline is captured when queued and that one is linked (WS9 2026-12-17 repro: 42 links threw "attachShader:
+  // parameter 2 is not of type 'WebGLShader'"). Between queueing and issue the render object can move to another
+  // pipeline (material or node change) or be disposed: three then releases the old pipeline and, once unused, deletes
+  // its shaders, while createRenderPipeline reads renderObject.pipeline at call time. So:
+  //  - a pipeline already linked (another entry, or three linked it directly) is not linked again
+  //  - a pipeline three released (usedTimes 0, out of its cache) is dropped: nothing draws with it
+  //  - otherwise the captured pipeline is linked through the render object even if the object has moved on, since
+  //    other render objects sharing its cache key wait on it (previously they were left unlinked, never drawn)
+  const linked = (pl: Pl) => { const d = backend.get?.(pl) as { programGPU?: unknown; pipeline?: unknown } | undefined; return !!(d && (d.programGPU || d.pipeline)); };
+  const issue = (e: Entry) => {
+    const { ro, pl } = e;
+    const r = ro as { pipeline?: Pl };
+    if (pl) {
+      if (linked(pl)) return;
+      if (pl.usedTimes !== undefined && pl.usedTimes <= 0) { stats.dropped++; return; }
+    }
+    const cur = r.pipeline;
+    if (pl && cur !== pl) r.pipeline = pl;
+    try { link(ro); } finally { if (pl && cur !== pl) r.pipeline = cur; }
+  };
+  const link = (ro: unknown) => {
     if (parallel()) {
       const ps: Promise<unknown>[] = [];
-      try { orig.call(backend, ro, ps); } catch { stats.stale++; return; }
+      try { orig.call(backend, ro, ps); } catch (e) { stats.stale++; fail(ro, e); return; }
       for (const p of ps) {
         stats.started++; inFlight.set(p, performance.now());
         p.then(() => undefined, () => undefined).then(() => { stats.done++; inFlight.delete(p); count(); });
       }
     } else {
       const t0 = performance.now();
-      try { orig.call(backend, ro, null); } catch { stats.stale++; return; }
+      try { orig.call(backend, ro, null); } catch (e) { stats.stale++; fail(ro, e); return; }
       const ms = performance.now() - t0;
-      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
+      stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms); stats.syncMsTotal += ms;
+      // the slowest links by material (PERF: which classes cost the seconds)
+      if (ms > 200 || stats.slowest.length < 8) {
+        const r = ro as { material?: THREE.Material; object?: THREE.Object3D; pipeline?: { fragmentProgram?: { code?: string } } };
+        stats.slowest.push({ ms: Math.round(ms), mat: r.material ? r.material.name || r.material.type : '?', obj: r.object?.name ?? '?', frag: r.pipeline?.fragmentProgram?.code?.length ?? 0 });
+        stats.slowest.sort((a, b) => b.ms - a.ms); stats.slowest.length = Math.min(stats.slowest.length, 12);
+      }
     }
   };
   // nearest first (oversight 2026-12-17): with a small per-frame budget, what is missing longest should be what is
   // farthest. Sky/terrain-like objects (never frustum-culled, or bounds larger than 500 m) go first, then by the
   // distance from the focus (the main camera) to the object's bounds; ties keep queue order
   const _v = new THREE.Vector3();
+  // linkPriority (characters, 2026-12-17: Mayhew's head and kit waited ~45 s in the queue on SwiftShader Low): an object
+  // whose userData.linkPriority, or the nearest ancestor's, is a number > 0 goes ahead of everything, higher first
+  const priority = (o: THREE.Object3D | null) => {
+    for (let n = 0; o && n < 32; o = o.parent, n++) { const p = o.userData?.linkPriority; if (typeof p === 'number') return p; }
+    return 0;
+  };
   const rank = (ro: unknown) => {
     const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
     if (!o) return 1e12;
+    const pr = priority(o);
+    if (pr > 0) return -1e6 * pr;
     if (o.frustumCulled === false) return -1;
     const bs = o.geometry?.boundingSphere;
     if (bs) {
@@ -102,9 +146,9 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
     return _v.setFromMatrixPosition(o.matrixWorld).distanceTo(focus);
   };
   function sortNearestFirst() {
-    const keyed = queue.map((ro, i) => ({ ro, i, k: rank(ro) }));
+    const keyed = queue.map((e, i) => ({ e, i, k: rank(e.ro) }));
     keyed.sort((a, b) => a.k - b.k || a.i - b.i);
-    for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].ro;
+    for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].e;
   }
   function drain() {
     if (draining || !queue.length) return;
@@ -114,16 +158,17 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
         if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
-        issue(queue.shift());
+        issue(queue.shift()!);
       }
     } finally { draining = false; count(); }
   }
 
   backend.createRenderPipeline = function (ro, promises) {
     if (promises !== null || depth === 0 || draining) return orig.call(this, ro, promises);
-    queue.push(ro); stats.queued++; count();
+    queue.push({ ro, pl: (ro as { pipeline?: Pl }).pipeline }); stats.queued++; count();
     // per-material tally of queued links (PERF: which classes reach the queue, to trim the warm list)
     const m = (ro as { material?: THREE.Material }).material, k = m ? m.name || m.type : '?'; stats.byMaterial[k] = (stats.byMaterial[k] ?? 0) + 1;
+    if (priority((ro as { object?: THREE.Object3D }).object ?? null) > 0) stats.prioritised++;
   };
   return links;
 }

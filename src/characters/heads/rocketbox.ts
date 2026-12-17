@@ -23,7 +23,7 @@ import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
 export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, number, number]; hair: 'short' | 'long' | 'curly' | 'bald' | 'tied' }
-export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string }
+export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped at the 1024 KTX2 tier (<tex>_<m>.1024.ktx2, tools/textures/ktx2.ts): cutscene cast on Low */ cine?: string[] }
 export interface HeadAsset {
   id: string;
   meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
@@ -42,18 +42,33 @@ const toLin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.9
 export class HeadLibrary {
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
-  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null) {}
+  /** tier 1024: the cine library (Low cutscene cast): maps from the 1024 KTX2 tier where shipped, LOD1 heads where they exist */
+  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, readonly tier: 1024 | null = null) {}
   async init() {
     try { this.index = (await (await fetch(this.base + 'index.json')).json()).heads; } catch { this.index = []; }
     return this;
   }
   get pool() { return this.index.filter((h) => !h.lead && h.tag); }
   lead(name: string) { return this.index.find((h) => h.lead === name) ?? null; }
+  /** LRU cap on cached assets (perf soak: the unbounded cache held 68 MB of head/hair arrays by 30 min; 20 > Ultra's 14-ped near ring). Leads are pinned. An
+   *  evicted asset a live ped still draws stays alive through that ped and goes with it; the next request reloads it. */
+  static CAP = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('headcache')) : NaN; return Number.isFinite(v) && v > 0 ? v : 20; })();
   load(id: string): Promise<HeadAsset> {
     let p = this.cache.get(id);
-    if (!p) { const e = this.index.find((h) => h.id === id); p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex); this.cache.set(id, p); }
+    if (p) { this.cache.delete(id); this.cache.set(id, p); return p; } // most recent last
+    const e = this.index.find((h) => h.id === id);
+    const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('cinemaps') : null; // A/B: ?cinemaps=c,n
+    const tierMaps = (this.ktx2 && this.tier ? this.index.find((h) => h.id === (e?.tex ?? id))?.cine ?? [] : []).filter((m) => only === null || only.split(',').includes(m));
+    p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex, tierMaps);
+    this.cache.set(id, p);
+    p.catch(() => { if (this.cache.get(id) === p) this.cache.delete(id); }); // a failed load is retried, not cached
+    let n = 0; for (const k of this.cache.keys()) if (!this.isLead(k)) n++;
+    for (const k of this.cache.keys()) { if (n <= HeadLibrary.CAP) break; if (k !== id && !this.isLead(k)) { this.cache.delete(k); n--; } }
     return p;
   }
+  /** the lighter LOD of a head when one is indexed (lead_delphine_l1), else the head */
+  lod1(id: string) { return this.index.find((h) => h.lodOf === id)?.id ?? id; }
+  private isLead(id: string) { return !!this.index.find((h) => h.id === id)?.lead; }
   /**
    * Best pool head for a generated appearance: same sex; age band; ancestry close (the pool is
    * thin for darker skin, so a poor match returns null and the person keeps our head rather than
@@ -138,7 +153,7 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
   return out;
 }
 
-async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id): Promise<HeadAsset> {
+async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = []): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
   const c = readContainer(buf);
@@ -160,6 +175,10 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const load = async (f: string, srgb: boolean) => {
     // KTX2 when shipped and a transcoder is up (pre-flipped in the file: flipY stays false)
     const m = /_([a-z])\.webp$/.exec(f)?.[1];
+    if (ktx && m && tierMaps.includes(m)) {
+      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.1024.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
+      catch (e) { console.warn('characters: 1024 KTX2 head map failed', f, e); }
+    }
     if (ktx && m && ktxMaps.includes(m)) {
       try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
       catch (e) { console.warn('characters: KTX2 head map failed, WebP', f, e); }

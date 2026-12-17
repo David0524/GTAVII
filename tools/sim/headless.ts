@@ -910,6 +910,41 @@ async function main() {
     if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
     if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
   }
+  { // cutscene (oversight): the sim ticks on round the cutscene's anchor; the settled crowd stays (no respawn); cast
+    // actors untouched; ambient walkers off the marks and never in the lens corridor
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, g = sim.network.g, net = sim.network;
+    for (let k = 0; k < 30 / SIM_DT; k++) { sim.setView(f.x, f.z, 0.26, -0.97); sim.update(SIM_DT, f); }
+    // the lens across the busiest sidewalk within 40 m (camera on one side, the subject across it), a mark beside it
+    const busy = new Map<number, number>(); for (const p of S.peds) if (p.alive && p.state === 'walk' && g.walkEdges[p.edge].kind === 0 && Math.hypot(p.x - f.x, p.z - f.z) < 40 && net.walkLen[p.edge] > 30) busy.set(p.edge, (busy.get(p.edge) ?? 0) + 1);
+    const edge = [...busy].sort((a, b) => b[1] - a[1])[0][0], E = g.walkEdges[edge];
+    const o = [0, 0, 0, 0]; sampleAt(E.pts, net.walkCum[edge], net.walkLen[edge] / 2, o);
+    const nx = -o[3], nz = o[2], lens = [{ ax: o[0] + nx * 7, az: o[1] + nz * 7, bx: o[0] - nx * 7, bz: o[1] - nz * 7, half: 1.5 }];
+    const mark = { x: o[0] + o[2] * 6, z: o[1] + o[3] * 6, r: 0.6 };
+    const pid = sim.spawnPedAt(mark.x, mark.z, { id: 'cut_actor', castId: 'lefkowitz', facing: 0 });
+    const anchor = { x: o[0], z: o[1] };
+    const before = new Set(S.peds.filter((p) => p.alive && Math.hypot(p.x - anchor.x, p.z - anchor.z) < 60).map((p) => p.id));
+    sim.setCutscene({ anchor, marks: [mark], lens });
+    let inLens = 0, onMark = 0, turned = 0, castMoved = 0; const ex: string[] = [];
+    const cast0 = S.peds.find((p) => p.id === pid)!; const c0 = { x: cast0.x, z: cast0.z };
+    for (let k = 0; k < 60 / SIM_DT; k++) {
+      sim.setView(lens[0].ax, lens[0].az, -nx, -nz); sim.update(SIM_DT, { x: f.x + 90, z: f.z }); // (the player off elsewhere: the anchor holds the world)
+      if (k % 3) continue;
+      for (const p of S.peds) {
+        if (!p.alive || p.castId || p.onRoad) continue;
+        const ux = lens[0].bx - lens[0].ax, uz = lens[0].bz - lens[0].az, t = Math.max(0, Math.min(1, ((p.x - lens[0].ax) * ux + (p.z - lens[0].az) * uz) / (ux * ux + uz * uz)));
+        if (Math.hypot(p.x - lens[0].ax - ux * t, p.z - lens[0].az - uz * t) < lens[0].half - 0.05) { inLens++; if (ex.length < 3) ex.push(`#${p.id} ${p.state} (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
+        if (Math.hypot(p.x - mark.x, p.z - mark.z) < mark.r) onMark++;
+      }
+      const c = S.peds.find((p) => p.id === pid); if (!c || Math.hypot(c.x - c0.x, c.z - c0.z) > 0.05) castMoved++;
+    }
+    const kept = S.peds.filter((p) => p.alive && before.has(p.id)).length;
+    sim.setCutscene(null);
+    turned = S.peds.filter((p) => p.alive && !p.castId).length;
+    report.cutscene = { edge, inLens, onMark, castMoved, settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
+    // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
+    if (inLens || onMark || castMoved || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
+  }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});
     report.occupancy = occ.report;

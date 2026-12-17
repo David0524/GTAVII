@@ -23,6 +23,7 @@ export function cardAtlasSize(s: 1024 | 2048) { if (!pages.length) SIZE = s; }
 function newPage(lit = false): Page {
   const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; const g = cv.getContext('2d')!;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
+  tex.name = `interiors.cardAtlas.${lit ? 'lit' : 'paper'}.${pages.filter((q) => q.lit === lit).length}`;
   const p: Page = { lit, cv, g, tex, mat: createCardMaterial(tex, lit), x: 0, y: 0, row: 0, live: 0, dirty: false };
   pages.push(p); return p;
 }

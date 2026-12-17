@@ -17,9 +17,21 @@ export interface ExtMat {
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
   kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
-  /** a plain RGBA image (atlas) instead of a KTX2 set */
+  /** a plain RGBA image (atlas) instead of a KTX2 set: the master, and loadTexture's last fallback */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
+}
+/** The KTX2 base for a png atlas (tools/exteriors/atlasKtx2.ts writes <base>.512/.1024.ktx2 + <base>.json beside the
+ *  png): what engine passes to loadTexture() so Low gets 512 and nothing goes up as RGBA8 (9.4 blocker, PERF bd78e2ce). */
+export const atlasBase = (def: ExtMat): string | null => (def.png ? def.png.replace(/\.png$/, '') : null);
+const atlasCache = new Map<string, Promise<unknown>>();
+/** One texture per atlas base, named, for every material that samples it ('signs' and 'ghostad' share signs2.png and
+ *  uploaded it twice). `load` is the host's tier-picking loader, e.g. (b) => host.loadTexture(b). */
+export function extAtlas<T extends { name: string }>(def: ExtMat, load: (base: string) => Promise<T>): Promise<T> | null {
+  const base = atlasBase(def); if (!base) return null;
+  let p = atlasCache.get(base) as Promise<T> | undefined;
+  if (!p) { p = load(base).then((t) => { t.name = `ext:${base.split('/').pop()}`; return t; }); atlasCache.set(base, p); }
+  return p;
 }
 export const EXT_MATS: Record<MatKey, ExtMat> = {
   brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.0, 0.9, 0.86], normalScale: 1.2, weather: 1 },

@@ -25,9 +25,17 @@ export function ktx2Loader(renderer: THREE.Renderer): Promise<KTX2LoaderT> {
     const r = renderer as unknown as { init?(): Promise<void> };
     await r.init?.();
     l.detectSupport(renderer as never);
+    // every KTX2 texture is named from its URL unless its owner names it (PERF 9.4: 56 unnamed 512² uploads could not be
+    // attributed): 'ktx2:<parent dir>/<file>'. Wraps load(), which loadAsync() goes through, so direct users are covered.
+    const load = l.load.bind(l);
+    l.load = ((url: string, onLoad?: (t: THREE.Texture) => void, ...rest: unknown[]) =>
+      (load as (...a: unknown[]) => unknown)(url, (t: THREE.Texture) => { if (!t.name) t.name = ktx2Name(url); onLoad?.(t); }, ...rest)) as typeof l.load;
     return l;
   })();
 }
+
+/** 'ktx2:<parent dir>/<file>' from a texture URL (query and BASE_URL dropped) */
+export function ktx2Name(url: string): string { const p = url.split('?')[0].split('/').filter(Boolean); return 'ktx2:' + p.slice(-2).join('/'); }
 
 const metaCache = new Map<string, Promise<{ kind: TextureKind; tiers: number[] } | null>>();
 const meta = (base: string) => metaCache.get(base) ?? metaCache.set(base, fetch(`${base}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)).get(base)!;

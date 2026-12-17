@@ -15,7 +15,11 @@
    "ktx2": [
     "c"
    ],
-   "noOpacity": true
+   "noOpacity": true,
+   "cine": [
+    "c",
+    "n"
+   ]
   },
   {
    "id": "Female_Adult_01",
@@ -748,7 +752,12 @@
     103
    ],
    "lead": "lead_teddy",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "Female_Adult_11",
@@ -789,6 +798,11 @@
    "ownHair": true,
    "ktx2": [
     "c",
+    "o"
+   ],
+   "cine": [
+    "c",
+    "n",
     "o"
    ]
   },
@@ -1137,7 +1151,12 @@
     34
    ],
    "lead": "lead_cast_odessa_pruitt",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_albertine_cho",
@@ -1150,7 +1169,12 @@
     140
    ],
    "lead": "lead_cast_albertine_cho",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_mei_lin_chow",
@@ -1176,7 +1200,12 @@
     145
    ],
    "lead": "lead_cast_mi_sook_baek",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_carl_mayhew",
@@ -1189,7 +1218,12 @@
     154
    ],
    "lead": "lead_cast_carl_mayhew",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_howard_lisle",
@@ -1267,7 +1301,12 @@
     47
    ],
    "lead": "lead_cast_walter_hollis",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_bernard_ostrow",
@@ -1280,7 +1319,12 @@
     184
    ],
    "lead": "lead_cast_bernard_ostrow",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_gus_wilkie",
@@ -1423,7 +1467,12 @@
     134
    ],
    "lead": "lead_cast_harold_cho",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_pier17_detective",
@@ -1436,7 +1485,12 @@
     164
    ],
    "lead": "lead_cast_pier17_detective",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_lou_ferraro",
@@ -1449,7 +1503,12 @@
     158
    ],
    "lead": "lead_cast_lou_ferraro",
-   "ownHair": true
+   "ownHair": true,
+   "cine": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_myrna_pelletier",

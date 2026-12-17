@@ -15,7 +15,7 @@ import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './l
 import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
-import { walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
+import { walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
@@ -277,6 +277,7 @@ export class Simulation {
   update(dt: number, focus: { x: number; z: number }): void {
     const t0 = performance.now();
     const S = this.core;
+    if (this.cutAnchor) focus = this.cutAnchor; // (a cutscene: the world lives round its anchor, wherever the player is)
     S.focus.x = focus.x; S.focus.z = focus.z;
     const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
@@ -1012,12 +1013,33 @@ export class Simulation {
    */
   setObstacles(list: { x: number; z: number; r: number }[]) { this.extObs = list; this.applyObstacles(); }
   private extObs: { x: number; z: number; r: number }[] = [];
+  private cutObs: { x: number; z: number; r: number }[] = [];
+  private cutAnchor: { x: number; z: number } | null = null;
+  /**
+   * A cutscene starts (null: it ends). The sim keeps ticking through it (engine: keep calling update):
+   * - anchor: the sim's focus for the cutscene, in place of the focus passed to update (spawning and despawning rings
+   *   round it). Within 150 m of the last focus nothing is respawned: the settled crowd, parked cars and interior
+   *   occupants stay where they are. Further off, the world round the anchor fills at once, as on any jump.
+   * - marks: where cast actors stand (r metres). They become solid furniture for walkers, and ambient people on them
+   *   leave at the start (the cut hides it). Cast (castId), goal-driven, police and regular people are never touched.
+   * - lens: the camera's corridor, as capsules a..b with half-width (UI's lens corridor: the camera to its subject).
+   *   Ambient walkers in it leave at the start, nobody spawns in it, and walkers turn back 3 m short of it.
+   */
+  setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) {
+    const S = this.core;
+    this.cutAnchor = c?.anchor ? { x: c.anchor.x, z: c.anchor.z } : null;
+    this.cutObs = (c?.marks ?? []).map((m) => ({ x: m.x, z: m.z, r: Math.max(0.61, m.r) }));
+    if (!S) return;
+    S.cut = c && (c.marks?.length || c.lens?.length) ? { marks: (c.marks ?? []).map((m) => ({ ...m })), lens: (c.lens ?? []).map((l) => ({ ...l })) } : null;
+    this.applyObstacles();
+    if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && !p.vendor && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
+  }
   /** park benches as walk obstacles: two r 0.4 circles along each 1.8 x 0.5 m seat (its local x). The sitters and
    *  whoever is walking over to sit are in 'bench' / 'free', which don't step round obstacles. */
   private benchObs: { x: number; z: number; r: number }[] = [];
   private applyObstacles() {
     const S = this.core;
-    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs]; S.obstacles = [...S.obsBase];
+    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs, ...this.cutObs]; S.obstacles = [...S.obsBase];
     S.obsGrid.clear(); S.obstacles.forEach((o, i) => S.obsGrid.add(o.x, o.z, i));
     S.obsBig = S.obsBase.some((o) => o.r > 0.6);
     (this.vendors as unknown as { obsDirty?: boolean } | undefined) && ((this.vendors as unknown as { obsDirty: boolean }).obsDirty = true); // (its carts join again)

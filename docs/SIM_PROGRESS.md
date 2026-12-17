@@ -2207,3 +2207,33 @@ Diners and browsers keep the default 40% fill within their hours.
 - The occupancy test and seeds 1974, 7 and 23 PASS.
 
 **vs GTA V / VI / RDR2:** RDR2's station waiting rooms seat a few travellers with luggage at night and a crowd in the day. GTA V's interiors are mostly empty. Penn now does the RDR2 thing, filled by the hour.
+
+## Cutscenes: the world keeps living round the anchor, nobody walks through the shot
+
+Oversight: extras froze in cutscenes (engine ran sim.update only in 'play'); engine will keep ticking it. The sim side is the new `Simulation.setCutscene({ anchor, marks, lens } | null)`, also on RemoteSimulation:
+- **anchor**: the sim's focus while the cutscene runs, in place of the focus passed to update.
+  - Within 150 m of the last focus nothing is respawned. The settled crowd, parked cars and interior occupants stay put.
+  - Further off, the world round the anchor fills at once, as on any focus jump.
+- **marks** `{x, z, r}`: cast actors' spots.
+  - They become solid furniture for walkers.
+  - Ambient people standing on them leave at the start, under the cut.
+  - Nobody spawns on them.
+- **lens** `{ax, az, bx, bz, half}[]`: the camera corridor as capsules.
+  - Ambient walkers in it leave at the start, and nobody spawns or steps out of a shop into it.
+  - Walkers turn back 3 m short of it.
+  - Crossers on the roadway and cars are left alone (traffic through the background of a shot is life).
+- Never touched: cast (castId), goal-driven people (companions, followers, escorts), police, regulars and vendors.
+
+New headless check `cutscene`, run each gate. Madison Sq at 15:00: a lens laid across the busiest sidewalk within 40 m, a mark beside it with a cast actor on it, the player 90 m away, 60 s.
+
+| seed | in the lens | on the mark | cast moved | settled kept after 60 s |
+|---|---|---|---|---|
+| 1974 | 0 | 0 | 0 | 140 / 147 |
+| 7 | 0 | 0 | 0 | 152 / 155 |
+| 23 | 0 | 0 | 0 | 181 / 183 |
+
+With the turn-back switched off, the same run had 418 samples in the lens on seed 7, so the check bites.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7) b80645f0.
+
+**vs GTA V / VI / RDR2:** GTA V and RDR2 freeze or clear the ambient world for most cutscenes and fade it back after. Their bigger scripted scenes hand-place extras and suppress ambient peds in the camera's frustum. Ours keeps the real crowd going round the anchor and steers it off the marks and out of the lens, which is the frustum suppression without a clear-out.
