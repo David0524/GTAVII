@@ -316,6 +316,23 @@ function pedField(S: SimCore): PField {
   R = Math.max(75, Math.min(RMAX, R));
   return (pfield = { x: f.x, z: f.z, R, edges, walkM, max: S.maxPeds, net });
 }
+/** inside a cutscene's lens corridor (pad metres wider) */
+export function inCutLens(S: SimCore, x: number, z: number, pad: number): boolean {
+  const L = S.cut?.lens; if (!L) return false;
+  for (let i = 0; i < L.length; i++) {
+    const c = L[i], ux = c.bx - c.ax, uz = c.bz - c.az, l2 = ux * ux + uz * uz;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - c.ax) * ux + (z - c.az) * uz) / l2)) : 0;
+    const dx = x - c.ax - ux * t, dz = z - c.az - uz * t, r = c.half + pad;
+    if (dx * dx + dz * dz < r * r) return true;
+  }
+  return false;
+}
+/** on a cutscene mark or in its lens corridor (pad metres wider) */
+export function inCut(S: SimCore, x: number, z: number, pad: number): boolean {
+  const M = S.cut?.marks; if (!M) return false;
+  for (let i = 0; i < M.length; i++) { const m = M[i], dx = x - m.x, dz = z - m.z, r = m.r + pad; if (dx * dx + dz * dz < r * r) return true; }
+  return inCutLens(S, x, z, pad);
+}
 function pedOutOfView(S: SimCore, x: number, z: number): boolean { return hiddenSpawn(S, x, z, 20); }
 /** Budget-neutral view bias for people (see cullBehindView in traffic.ts). */
 /**
@@ -513,6 +530,7 @@ export function spawnPeds(S: SimCore, budget: number, full: boolean) {
     // GTA V feeds a street the camera stands in from its doorways. Without it the first 60 m in view fill only by walking
     // in, and the cone held 9 + 13 people at 0-30 / 30-60 m against 97 at 60-90 (W 22nd at 15:00)
     let shopDoor = false;
+    if (S.cut && inCut(S, tmp[0], tmp[1], 1)) continue; // (nobody steps out into a cutscene's shot or onto its marks)
     if (!full && !pedOutOfView(S, tmp[0], tmp[1]) && (d < R * 0.6 || (S.view && d < S.view.fade))) { if (!S.view || d < 15 || !(debt || S.rng.chance(0.3))) continue; shopDoor = true; if (debt) shopDebt.set(S, shopDebt.get(S)! - 1); }
     const band = Math.floor(d / BAND_P);
     if (occ[band] >= F.walkM[band] * rho * viewWeight(S, tmp[0], tmp[1])) continue; // fuller where the camera looks
@@ -1486,6 +1504,10 @@ function walk(S: SimCore, p: Ped, every: number) {
   // local frame
   SA[0] = p.s; sampleAtQ(E.pts, net.walkCum[p.edge], tmp);
   const fx = tmp[2] * p.dir, fz = tmp[3] * p.dir;
+  // a cutscene's lens corridor 3 m ahead: turn back before it (nobody walks through the shot; one already inside walks on out)
+  if (S.cut && S.cut.lens.length && !flee && !p.goal && !p.castId && !p.cop2 && !p.onRoad && !inCutLens(S, p.x, p.z, 0) && inCutLens(S, p.x + fx * 3, p.z + fz * 3, 0)) {
+    p.dir = -p.dir; p.yaw += Math.PI; return;
+  }
   if (S.gust && !flee && !p.goal) { const gx = p.x - S.gust.x, gz = p.z - S.gust.z; if (gx * gx + gz * gz < S.gust.r * S.gust.r) want *= 1 + S.gust.k * (fx * S.gust.dx + fz * S.gust.dz) * 0.3; } // (the Flatiron's corner wind: leaning into it, or blown along)
   // a few metres before the corner: which way from it (people line up for the crosswalk, or go on round the corner)
   if (!flee && !p.goal && (p.crossNext ?? -1) < 0 && E.kind === WalkKind.Sidewalk) decideCorner(S, p, E);

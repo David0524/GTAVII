@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T09:09:30.105Z",
+  "generated": "2026-12-17T11:32:08.667Z",
   "note": "Headless Node timings, CPU only (container, no GPU); single thread.",
   "seed": 7,
   "high": {
@@ -12,9 +12,9 @@
       "peds": 400
     },
     "stepMs": {
-      "avg": 0.983,
-      "p95": 1.414,
-      "max": 56.034
+      "avg": 1.038,
+      "p95": 1.333,
+      "max": 54.835
     },
     "failures": {
       "vehOffRoad": 0,
@@ -231,9 +231,9 @@
       "peds": 120
     },
     "stepMs": {
-      "avg": 0.3,
-      "p95": 0.439,
-      "max": 31.878
+      "avg": 0.311,
+      "p95": 0.424,
+      "max": 31.833
     },
     "failures": {
       "vehOffRoad": 0,
@@ -960,6 +960,16 @@
   "heroDoors": {
     "doors": 28,
     "blocked": 0
+  },
+  "cutscene": {
+    "edge": 49,
+    "inLens": 0,
+    "onMark": 0,
+    "castMoved": 0,
+    "settledBefore": 155,
+    "settledKept60s": 152,
+    "pedsAfter": 358,
+    "ex": []
   },
   "occupancy": {
     "station_house_desk low 04:00": {

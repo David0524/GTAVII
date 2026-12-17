@@ -150,6 +150,8 @@ export class RemoteSimulation {
   setCameraHeight(y: number) { this.cmd('setCameraHeight', y); }
   /** Same as Simulation's: active mission markers and role cars (no new delivery stop within 40 m) */
   setKeepClear(points: { x: number; z: number }[]) { this.cmd('setKeepClear', points); }
+  /** Same as Simulation's: a cutscene's anchor (the focus while it runs), marks and lens corridor; null ends it. */
+  setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) { this.cmd('setCutscene', c); }
   /** A query on the host Simulation (parkedCars, nearestIntersections, spawnPolice, kill, ...): resolves with its result. */
   call<T = any>(method: string, ...args: unknown[]): Promise<T> {
     const id = this.nextId++;
