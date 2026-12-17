@@ -134,7 +134,7 @@ try {
     // warm-up runs there), then is skipped to its end (noted); the whole intro gives up at 600 s
     let tCut = 0;
     for (let scr = ''; (scr = await ev(() => (window as any).__T74.screen)) !== 'play';) {
-      if (scr === 'cutscene' && !tCut) tCut = Date.now();
+      if (scr === 'cutscene' && !tCut) { tCut = Date.now(); notes.cutsceneAt = String(await ev(() => performance.now())); }
       if (tCut && Date.now() - tCut > 60_000) { notes.intro = 'cutscene capped at 60 s of real time, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
       if (Date.now() - tIntro > 600_000) throw new Error('never reached play (600 s)');
       await wait(500);
