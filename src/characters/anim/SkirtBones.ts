@@ -100,7 +100,7 @@ export class SkirtBones {
       let hs = ((restY - H[0]) / ((H[S - 1] - H[0]) || -1)) * (S - 1); hs = Math.max(0, Math.min(S - 1, hs));
       const h0 = Math.floor(hs), h1 = Math.min(S - 1, h0 + 1), hf = hs - h0;
       const a = ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, k0 = Math.floor(a) % B, k1 = (k0 + 1) % B, kf = a - Math.floor(a);
-      const r = Math.hypot(p.x, p.z) + this.gap;
+      const r = Math.sqrt(p.x * p.x + p.z * p.z) + this.gap;
       for (const [k, w] of [[k0, 1 - kf], [k1, kf]] as const) {
         if (w < 0.25) continue;
         const cr = R[h0 * B + k] * (1 - hf) + R[h1 * B + k] * hf;

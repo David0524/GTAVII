@@ -1,0 +1,60 @@
+{
+  "backend": "webgl2",
+  "scene": "course",
+  "factoryMs": 1017,
+  "note": "Headless timings are SwiftShader software rendering (no GPU): CPU-side numbers are meaningful, frame times are not.",
+  "footsteps": [
+    {
+      "foot": "l",
+      "surface": "asphalt",
+      "x": -1.2,
+      "y": 0
+    },
+    {
+      "foot": "r",
+      "surface": "asphalt",
+      "x": -0.23,
+      "y": 0
+    },
+    {
+      "foot": "l",
+      "surface": "asphalt",
+      "x": 0.45,
+      "y": 0
+    },
+    {
+      "foot": "r",
+      "surface": "asphalt",
+      "x": 1.14,
+      "y": 0
+    },
+    {
+      "foot": "l",
+      "surface": "asphalt",
+      "x": 1.82,
+      "y": 0
+    },
+    {
+      "foot": "r",
+      "surface": "concrete",
+      "x": 2.51,
+      "y": 0.15
+    }
+  ],
+  "updateMs": 0.1,
+  "pos": [
+    2.47,
+    0
+  ],
+  "renderMsSoftware": [
+    2.800000000745058,
+    2,
+    0.8999999985098839
+  ],
+  "heapMB": 92.9,
+  "texRelease": {
+    "hooked": 52,
+    "released": 48,
+    "repeats": 0
+  }
+}

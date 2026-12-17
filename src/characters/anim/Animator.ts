@@ -162,7 +162,7 @@ export class Animator {
     const k = 1 - Math.exp(-dt * 10);
     const prevSpeed = this.speed, prevVx = this.vx;
     this.vx += (lx - this.vx) * k; this.vz += (lz - this.vz) * k;
-    this.speed = Math.hypot(this.vx, this.vz);
+    this.speed = Math.sqrt(this.vx * this.vx + this.vz * this.vz);
     let dh = s.heading - this.heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
     this.turnRate += ((dt > 0 ? dh / dt : 0) - this.turnRate) * k;
     this.heading = s.heading;
@@ -203,16 +203,15 @@ export class Animator {
     const wRun = sm(2.0, 2.7, fwdAbs), wSprint = sm(5.0, 6.0, fwdAbs);
     const wWalk = 1 - wRun;
     const wJog = wRun * (1 - wSprint);
-    this.uprightW = { walk: moveW * wWalk * (crouch ? 0 : 1), jog: moveW * wJog * (crouch ? 0 : 1), sprint: moveW * wSprint * (crouch ? 0 : 1) };
+    const uw = this.uprightW; uw.walk = moveW * wWalk * (crouch ? 0 : 1); uw.jog = moveW * wJog * (crouch ? 0 : 1); uw.sprint = moveW * wSprint * (crouch ? 0 : 1);
     // cadence (cycles/s) from human gait data: walking ≈ 0.55 + 0.27 v, running ≈ 1.25 + 0.04 v
     const cps = Math.max(0.35, (wWalk * (0.55 + 0.27 * fwdAbs) + wRun * (1.25 + 0.04 * fwdAbs)) * (crouch ? 0.8 : 1) / Math.sqrt(this.pelvisScale) / this.p.stride);
     const dir = fwd >= -0.05 ? 1 : -1;
     this.phase = (this.phase + dt * cps * this.cadenceBoost * dir + 10) % 1;
     // stride warp: amplitude so that stride (m per cycle) = v / cps, on this body's legs
-    const strideOf = (ci: number) => lib.clips[ci].info.speed * lib.clips[ci].info.duration * this.pelvisScale * STRIDE_CAL;
     const formal = this.p.formal;
     const walkClip = formal ? this.c.Walk_Formal_Loop : this.c.Walk_Loop;
-    const clipStride = crouch ? strideOf(this.c.Crouch_Fwd_Loop) : wWalk * strideOf(walkClip) + wJog * strideOf(this.c.Jog_Fwd_Loop) + wSprint * strideOf(this.c.Sprint_Loop);
+    const clipStride = (crouch ? strideOf(lib, this.c.Crouch_Fwd_Loop) : wWalk * strideOf(lib, walkClip) + wJog * strideOf(lib, this.c.Jog_Fwd_Loop) + wSprint * strideOf(lib, this.c.Sprint_Loop)) * this.pelvisScale * STRIDE_CAL;
     let kStride = (fwdAbs / cps) / Math.max(0.2, clipStride);
     // past the comfortable amplitude, people take faster steps rather than longer ones
     if (kStride > 1.3) { this.cadenceBoost = kStride / 1.3; kStride = 1.3; } else this.cadenceBoost = 1;
@@ -262,8 +261,7 @@ export class Animator {
       const ci = crouch ? this.c.Crouch_Fwd_Loop : wWalk >= 0.5 ? walkClip : wSprint > 0.5 ? this.c.Sprint_Loop : this.c.Jog_Fwd_Loop;
       this.stepEvents(ci, this.lastPhase, this.phase, v);
       const cc = lib.clips[ci].info.contacts;
-      const inC = (iv: [number, number][]) => iv.some(([a, b]) => this.phase >= a && this.phase <= b);
-      this.planted.l = inC(cc.l); this.planted.r = inC(cc.r);
+      this.planted.l = inContact(cc.l, this.phase); this.planted.r = inContact(cc.r, this.phase);
     } else { this.planted.l = this.planted.r = true; }
     this.lastPhase = this.phase;
     // airborne
@@ -279,14 +277,14 @@ export class Animator {
       a.t += dt * a.speed;
       if (!a.loop && a.t >= clip.info.duration - 0.2 && a.target > 0) { a.target = 0; }
       if (!a.loop && a.t >= clip.info.duration && !a.done) { a.done = true; a.resolve?.(); a.resolve = undefined; }
-      for (const e of clip.info.events ?? []) {
+      for (const e of clip.info.events ?? NO_EVENTS) {
         const tt = a.loop ? a.t % clip.info.duration : a.t, pt = a.loop ? prevT % clip.info.duration : prevT;
         if (pt <= e.t && tt > e.t) this.events.push({ type: e.type as AnimEvent['type'], data: e.data, foot: e.data?.foot });
       }
       const p = this.sampleAbs(a.clip, a.t);
       blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
     }
-    this.actions = this.actions.filter((a) => !(a.done && a.w < 0.01));
+    { const A = this.actions; let k = 0; for (let i = 0; i < A.length; i++) if (!(A[i].done && A[i].w < 0.01)) A[k++] = A[i]; A.length = k; }
 
     // --- weapon (Character.setWeapon / setAim): handguns hold the pistol idle as low-ready and the
     // three pistol aim clips blended by pitch when aiming; long guns are posed by Character (IK), so
@@ -386,25 +384,30 @@ export class Animator {
   /** Scale the leg/arm swing (and pelvis bob) about the neutral stance by k (stride warp). */
   private warp(p: Pose, k: number) {
     const n = this.neutral;
-    const legs = [JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.foot_l, JI.foot_r, JI.ball_l, JI.ball_r];
-    const arms = [JI.upperarm_l, JI.upperarm_r, JI.lowerarm_l, JI.lowerarm_r];
-    for (const j of legs) extrapolate(n.q, p.q, j, k);
+    for (let i = 0; i < WARP_LEGS.length; i++) extrapolate(n.q, p.q, WARP_LEGS[i], k);
     const ks = Math.min(1.3, 0.4 + 0.6 * k) * this.p.swing;
-    for (const j of arms) extrapolate(n.q, p.q, j, ks);
+    for (let i = 0; i < WARP_ARMS.length; i++) extrapolate(n.q, p.q, WARP_ARMS[i], ks);
     // pelvis bob: smaller strides bob less
     const restY = this.restPelvis[1];
     p.pelvis[1] = restY + (p.pelvis[1] - restY) * Math.min(1.2, k) * this.p.bounce;
   }
   private stepEvents(ci: number, from: number, to: number, speed: number) {
     const cc = this.lib.clips[ci].info.contacts;
-    for (const foot of ['l', 'r'] as const) for (const [a] of cc[foot]) {
-      const crossed = from <= to ? from < a && to >= a : from < a || to >= a;
+    for (const foot of SIDES) for (let i = 0; i < cc[foot].length; i++) {
+      const a = cc[foot][i][0], crossed = from <= to ? from < a && to >= a : from < a || to >= a;
       if (crossed && a > 0.001) this.events.push({ type: 'footstep', foot, speed });
     }
   }
 }
 
 // ---- pose helpers ------------------------------------------------------------------------------
+// (lever 3a: the per-frame path allocates nothing — module constants and scratch instead of per-call arrays and closures)
+const WARP_LEGS = [JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.foot_l, JI.foot_r, JI.ball_l, JI.ball_r];
+const WARP_ARMS = [JI.upperarm_l, JI.upperarm_r, JI.lowerarm_l, JI.lowerarm_r];
+const SIDES = ['l', 'r'] as const, NO_EVENTS: never[] = [];
+const _mirrorQ = new Float32Array(NUM_JOINTS * 4);
+function strideOf(lib: AnimLibrary, ci: number) { return lib.clips[ci].info.speed * lib.clips[ci].info.duration; }
+function inContact(iv: [number, number][], ph: number) { for (let i = 0; i < iv.length; i++) if (ph >= iv[i][0] && ph <= iv[i][1]) return true; return false; }
 function addWeighted(acc: Pose, p: Pose, w: number) {
   for (let j = 0; j < NUM_JOINTS; j++) {
     const o = j * 4;
@@ -424,7 +427,7 @@ function blendInto(out: Pose, p: Pose, w: number, mask: Uint8Array | null = null
     let x = p.q[o], y = p.q[o + 1], z = p.q[o + 2], qw = p.q[o + 3];
     if (out.q[o] * x + out.q[o + 1] * y + out.q[o + 2] * z + out.q[o + 3] * qw < 0) { x = -x; y = -y; z = -z; qw = -qw; }
     const a = out.q[o] + (x - out.q[o]) * ww, b = out.q[o + 1] + (y - out.q[o + 1]) * ww, c = out.q[o + 2] + (z - out.q[o + 2]) * ww, d = out.q[o + 3] + (qw - out.q[o + 3]) * ww;
-    const l = Math.hypot(a, b, c, d) || 1;
+    const l = Math.sqrt(a * a + b * b + c * c + d * d) || 1;
     out.q[o] = a / l; out.q[o + 1] = b / l; out.q[o + 2] = c / l; out.q[o + 3] = d / l;
   }
   if (!mask) for (let k = 0; k < 3; k++) out.pelvis[k] += (p.pelvis[k] - out.pelvis[k]) * w;
@@ -434,12 +437,12 @@ function extrapolate(n: Float32Array, q: Float32Array, j: number, k: number) {
   let ax = n[o], ay = n[o + 1], az = n[o + 2], aw = n[o + 3];
   if (ax * q[o] + ay * q[o + 1] + az * q[o + 2] + aw * q[o + 3] < 0) { ax = -ax; ay = -ay; az = -az; aw = -aw; }
   const x = ax + (q[o] - ax) * k, y = ay + (q[o + 1] - ay) * k, z = az + (q[o + 2] - az) * k, w = aw + (q[o + 3] - aw) * k;
-  const l = Math.hypot(x, y, z, w) || 1;
+  const l = Math.sqrt(x * x + y * y + z * z + w * w) || 1;
   q[o] = x / l; q[o + 1] = y / l; q[o + 2] = z / l; q[o + 3] = w / l;
 }
 /** Mirror a pose left↔right (swap sides, reflect across the YZ plane). */
 export function mirror(p: Pose) {
-  const q = Float32Array.from(p.q);
+  const q = _mirrorQ; q.set(p.q);
   for (let j = 0; j < NUM_JOINTS; j++) {
     const m = MIRROR[j];
     p.q[j * 4] = q[m * 4]; p.q[j * 4 + 1] = -q[m * 4 + 1]; p.q[j * 4 + 2] = -q[m * 4 + 2]; p.q[j * 4 + 3] = q[m * 4 + 3];

@@ -61,6 +61,12 @@ export interface CharacterBuild {
 }
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
+// footIK scratch (lever 3a: the per-frame path allocates nothing; footIK runs to completion per character, so one set is shared)
+type FootTarget = { pos: THREE.Vector3; n: THREE.Vector3; w: number; yaw: number | null; fy: number };
+const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: new THREE.Vector3(), w: 1, yaw: null, fy: 0 }, r: { pos: new THREE.Vector3(), n: new THREE.Vector3(), w: 1, yaw: null, fy: 0 } };
+const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
+const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
+const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
@@ -892,7 +898,7 @@ export class Character {
     // a teleport or warp (the root jumped > 1 m in one update, e.g. newGame moving the lead 120 m, a cine cut placing an
     // actor): drop the foot locks and IK history, or the planted feet reach back to the old spot and fold the legs
     // (engine: feet 0.61 m up, kneeling at spawn)
-    { const p = this.object.position; if (this.lastRootPos && Math.hypot(p.x - this.lastRootPos.x, p.y - this.lastRootPos.y, p.z - this.lastRootPos.z) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
+    { const p = this.object.position; if (this.lastRootPos && Math.sqrt((p.x - this.lastRootPos.x) ** 2 + (p.y - this.lastRootPos.y) ** 2 + (p.z - this.lastRootPos.z) ** 2) > 1) this.resetFootLocks(); (this.lastRootPos ??= new THREE.Vector3()).copy(p); }
     const rootY = this.object.position.y;
     if (this.lastRootY !== null && this.loco.grounded && !this.seat && !this.ride && this.stepSmoothing) {
       const dy = rootY - this.lastRootY;
@@ -969,7 +975,7 @@ export class Character {
     if (!this.ground) return;
     const lift = this.asm.lift;
     let need = 0;
-    const targets: Record<'l' | 'r', { pos: THREE.Vector3; n: THREE.Vector3; w: number; yaw: number | null; fy: number } | null> = { l: null, r: null };
+    const targets = _ikTargets; targets.l = targets.r = null;
     // standing turn stepper: planted feet hold their spot AND their yaw while the body turns over them; a foot left more than
     // STEP_POS or STEP_YAW off its stance lifts and steps to it (the other foot down; the turn side's foot first). Without it
     // the idle's feet stayed locked where they were: a 90° turn left the legs wrung 98° round until the ped walked off
@@ -980,14 +986,13 @@ export class Character {
     const yawRate = dt > 0 ? wrapA(this.yaw - this.lastYawIK) / dt : 0; this.lastYawIK = this.yaw;
     this.yawRateIK += (yawRate - this.yawRateIK) * Math.min(1, dt * 30);
     const stand = this.standW > 0.5, turnRate = this.yawRateIK, root = this.object.position;
-    const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
-    const errs: Record<'l' | 'r', number> = { l: 0, r: 0 };
+    const errs = _ikErrs; errs.l = errs.r = 0;
     this.sinceStep += dt; this.sinceTurn = Math.abs(turnRate) > 0.6 ? 0 : this.sinceTurn + dt;
     // a new turn (after 0.4 s without one) opens with the turn side's foot
     if (this.sinceTurn > 0.4) { this.turnFoot = null; this.sinceTurnStart = 1; }
     for (const side of ['l', 'r'] as const) {
       const foot = this.bones[JI[`foot_${side}`]], ball = this.bones[JI[`ball_${side}`]];
-      const fp = worldPos(foot, new THREE.Vector3()), bp = worldPos(ball, _v2);
+      const fp = worldPos(foot, _fp), bp = worldPos(ball, _v2);
       const restAnkle = this.asm.joints[JI[`foot_${side}`] * 3 + 1]; // ankle height above the sole incl. shoe lift
       const gh = this.ground(fp.x, fp.z), gt = this.ground(bp.x, bp.z);
       if (!gh) continue;
@@ -997,12 +1002,12 @@ export class Character {
       // a hit far above the character's own base (a rail, a ledge, a car roof beside him) is not ground for a standing foot:
       // the IK lifted Teddy's foot 0.7 m onto the prow rail in M32. Anything over one high step (0.45 m) falls back to the
       // base plane; the step-up itself is the controller's job, not the foot IK's.
-      const cap = (y: number) => (y - rootY > FOOT_IK_MAX_STEP ? rootY : y);
-      const groundY = Math.max(cap(gh.y), gt ? cap(gt.y) : cap(gh.y));
+      const ghY = gh.y - rootY > FOOT_IK_MAX_STEP ? rootY : gh.y, gtY = gt ? (gt.y - rootY > FOOT_IK_MAX_STEP ? rootY : gt.y) : ghY;
+      const groundY = Math.max(ghY, gtY);
       const desired = groundY + restAnkle + Math.max(0, animAbove);
       // slope normal from heel/toe heights
       _n.set(0, 1, 0);
-      if (gt) { const dz = bp.clone().sub(fp); const l = Math.hypot(dz.x, dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
+      if (gt) { const dz = _v.subVectors(bp, fp); const l = Math.sqrt(dz.x * dz.x + dz.z * dz.z) || 1; const slope = (gt.y - gh.y) / l; _n.set(-dz.x / l * slope, 1, -dz.z / l * slope).normalize(); }
       const lock = this.footLock[side];
       const fy = Math.atan2(bp.x - fp.x, bp.z - fp.z); // the animated foot's yaw (heel to ball)
       const planted = this.animator.planted[side] || stand;
@@ -1010,7 +1015,7 @@ export class Character {
       lock.was = planted;
       if (!stand) lock.step = null;
       lock.w += ((planted ? 1 : 0) - lock.w) * Math.min(1, dt * 14);
-      const tp = new THREE.Vector3(fp.x, desired, fp.z);
+      const T = _ikT[side], tp = T.pos.set(fp.x, desired, fp.z);
       let yawT: number | null = null;
       if (stand && lock.step) {
         // a step in flight: from where it lifted to the stance it will land in (the animated foot, carried ahead by the turn
@@ -1024,9 +1029,9 @@ export class Character {
         const lx = root.x + ox * c + oz * sn, lz = root.z - ox * sn + oz * c;
         // the swing goes round the body (angle and distance about the root), not straight across: a straight line through the
         // stance crossed the stepping foot over the planted one on a 180° turn
-        const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.hypot(fx, fz), r1 = Math.hypot(lx - root.x, lz - root.z);
+        const fx = S.from.x - root.x, fz = S.from.z - root.z, r0 = Math.sqrt(fx * fx + fz * fz), r1 = Math.sqrt((lx - root.x) ** 2 + (lz - root.z) ** 2);
         const a0 = Math.atan2(fx, fz), a = a0 + wrapA(Math.atan2(lx - root.x, lz - root.z) - a0) * e, r = r0 + (r1 - r0) * e;
-        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.hypot(lx - S.from.x, lz - S.from.z)), root.z + Math.cos(a) * r);
+        tp.set(root.x + Math.sin(a) * r, desired + Math.sin(Math.PI * S.t) * Math.min(0.07, 0.03 + 0.25 * Math.sqrt((lx - S.from.x) ** 2 + (lz - S.from.z) ** 2)), root.z + Math.cos(a) * r);
         yawT = S.fromYaw + wrapA(fy + ahead - S.fromYaw) * e;
         if (S.t >= 1) {
           lock.pos.set(tp.x, desired, tp.z); lock.yaw = yawT; lock.step = null; this.sinceStep = 0;
@@ -1041,7 +1046,7 @@ export class Character {
             // the excess swivels the foot on its ball
             // (the foot as drawn last frame, after IK flattened it: the animated pose's shorter heel-to-ball line let the ball
             // slide a few cm per pivot)
-            const len = lock.len || Math.hypot(bp.x - fp.x, bp.z - fp.z), ny = fy + Math.sign(tw) * PIVOT;
+            const len = lock.len || Math.sqrt((bp.x - fp.x) ** 2 + (bp.z - fp.z) ** 2), ny = fy + Math.sign(tw) * PIVOT;
             const bx = lock.pos.x + Math.sin(lock.yaw) * len, bz = lock.pos.z + Math.cos(lock.yaw) * len;
             const nx = bx - Math.sin(ny) * len, nz = bz - Math.cos(ny) * len;
             const sideX = Math.cos(this.yaw), sideZ = -Math.sin(this.yaw), want = side === 'l' ? 1 : -1; // +x of the body is its left
@@ -1060,8 +1065,8 @@ export class Character {
       // (and on a fast turn the next foot goes as soon as it lags: at 7 rad/s, waiting for 25° left the planted foot to be
       // carried round 30 cm before its step)
       const ar = Math.abs(turnRate), settled = ar < 0.3 && this.sinceTurn < 1.5 ? 0.7 : ar > 1 ? 1 / (1 + (ar - 1) / 2) : 1;
-      if (stand && !lock.step) errs[side] = Math.hypot(lock.pos.x - fp.x, lock.pos.z - fp.z) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
-      targets[side] = { pos: tp, n: _n.clone(), w: 1, yaw: yawT, fy };
+      if (stand && !lock.step) errs[side] = Math.sqrt((lock.pos.x - fp.x) ** 2 + (lock.pos.z - fp.z) ** 2) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
+      T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
       need = Math.min(need, desired - fp.y);
       void lift;
     }
@@ -1087,11 +1092,11 @@ export class Character {
       const thigh = this.bones[JI[`thigh_${side}`]], calf = this.bones[JI[`calf_${side}`]], foot = this.bones[JI[`foot_${side}`]];
       // the knee points between the body's facing and the planted foot's (a foot held round by the stepper turns the knee with it)
       const ky = t.yaw === null ? this.yaw : this.yaw + wrapA(t.yaw - t.fy) * 0.5;
-      const kneeFwd = worldPos(calf, new THREE.Vector3()).add(new THREE.Vector3(Math.sin(ky), 0, Math.cos(ky)).multiplyScalar(0.5));
+      const kneeFwd = worldPos(calf, _knee); kneeFwd.x += Math.sin(ky) * 0.5; kneeFwd.z += Math.cos(ky) * 0.5;
       twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w);
       alignToNormal(foot, t.n, 0.8);
       if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
-      { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.hypot(b.x - f.x, b.z - f.z); }
+      { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.sqrt((b.x - f.x) ** 2 + (b.z - f.z) ** 2); }
     }
   }
 
