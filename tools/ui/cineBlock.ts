@@ -115,6 +115,78 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     };
   },
   /**
+   * M09 "Concourse" (end of Act 1): the 1968 Penn Station concourse under the Garden, 22:40 on the Fourth (interiors'
+   * pennStation.ts; local s/d -> world x = -895.46 - s, z = -226.67 - d, the concourse floor at y -10.05, probed with
+   * tools/ui/interiorProbe.ts). They come out of the 8th Ave passage (its mouth at local -10.4/10) into the low eggcrate
+   * hall; the clad columns stand on an 8 x 9 m grid (local x -7, 1, 9 ..., z 19, 28 ...). Delphine puts her back to the
+   * column at local 1/19 (the shuttered concourse newsstand beside it); Teddy faces her with his back to the way they came,
+   * so her eyes on "the stairs she came down" go past him. They leave toward the 7th Ave passage (local 22/64).
+   */
+  m09_concourse: () => {
+    const Y = -10.05;
+    const W = (s: number, d: number): XZ => [r2(-895.46 - s), r2(-226.67 - d)];
+    const del: Mark = { at: W(1.0, 18.3), y: Y }, teddy: Mark = { at: W(0.75, 17.35), y: Y, second: true };
+    const mouth = W(-10.4, 10), runIn = W(-10.4, 5.5);
+    const S = 1 as const; // the hall side of the line (toward the board), the long room behind them
+    const at = (m: Mark, h: number): V3 => [m.at[0], r2(Y + h), m.at[1]];
+    const D = (extra: Record<string, unknown> = {}) => actor(del, teddy, 'idle_relaxed', 'teddy', extra);
+    const T = (extra: Record<string, unknown> = {}) => actor(teddy, del, 'idle_relaxed', 'delphine', extra);
+    const mid: XZ = [r2((del.at[0] + teddy.at[0]) / 2), r2((del.at[1] + teddy.at[1]) / 2)];
+    // the envelope low in his right hand, between them
+    const toward = norm([del.at[0] - teddy.at[0], del.at[1] - teddy.at[1]]), right: XZ = [-toward[1], toward[0]];
+    const low: V3 = [r2(teddy.at[0] + toward[0] * 0.3 + right[0] * 0.18), r2(Y + 0.95), r2(teddy.at[1] + toward[1] * 0.3 + right[1] * 0.18)];
+    const out: V3 = [r2(mid[0] + right[0] * 0.1), r2(Y + 1.1), r2(mid[1] + right[1] * 0.1)];
+    const chest: V3 = [r2(teddy.at[0] + toward[0] * 0.18 - right[0] * 0.08), r2(Y + 1.32), r2(teddy.at[1] + toward[1] * 0.18 - right[1] * 0.08)];
+    const env = (t: number) => ({ t, prop: 'bank_envelope', attach: 'hand_r' });
+    // the walk out: side by side toward the 7th Ave passage, 9 m in the shot
+    const exitDir = norm([W(22, 64)[0] - mid[0], W(22, 64)[1] - mid[1]]);
+    const walkEnd = (m: Mark): XZ => [r2(m.at[0] + exitDir[0] * 8.5), r2(m.at[1] + exitDir[1] * 8.5)];
+    const walk = (m: Mark, delay: number) => ({ keys: [{ t: 0, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(m.at, walkEnd(m))) }, { t: delay, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(m.at, walkEnd(m))) }, { t: delay + 6.2, x: walkEnd(m)[0], y: Y, z: walkEnd(m)[1], heading: r2(facing(m.at, walkEnd(m))) }],
+      clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: delay, clip: 'Walk_Loop', blend: 0.4, loop: true }], lips: 'auto' });
+    const run = (m: Mark, side: number) => { const a: XZ = [r2(runIn[0] + right[0] * side), r2(runIn[1] + right[1] * side)], b: XZ = [r2(mouth[0] + (m.at[0] - mouth[0]) * 0.62), r2(mouth[1] + (m.at[1] - mouth[1]) * 0.62)];
+      return { keys: [{ t: 0, x: a[0], y: Y, z: a[1], heading: r2(facing(a, m.at)) }, { t: 2.4, x: b[0], y: Y, z: b[1], heading: r2(facing(a, m.at)) }, { t: 5, x: m.at[0], y: Y, z: m.at[1], heading: r2(facing(b, m.at)) }],
+        clips: [{ t: 0, clip: 'Jog_Fwd_Loop', loop: true }, { t: 2.2, clip: 'Walk_Loop', blend: 0.5, loop: true }, { t: 4.8, clip: 'idle_relaxed', blend: 0.4, loop: true }], lips: 'auto' }; };
+    const cam = W(8, 27), s6cam = W(14, 42);
+    return {
+      film: { grade: 'fluorescent', exposureEV: -0.1 }, interior: 'interior.penn_station_concourse', anchor: { x: mid[0], z: mid[1] },
+      cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, delphine: { cast: 'char.delphine_moore', height: 1.7 } },
+      shots: {
+        // the concourse wide from inside the hall, back at the passage mouth: the shuttered newsstand, the clad columns, the
+        // tubes; they come out of the passage at a run and slow to a walk (her heels in her hand)
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, ...fixCam([cam[0], r2(Y + 1.55), cam[1]], [mouth[0], r2(Y + 1.3), mouth[1]], 24, 5).map((k) => ({ ...k, t: k.t + 0.8, fStop: 4 }))] },
+          actors: { teddy: run(teddy, -0.5), delphine: run(del, 0.5) },
+          cards: [{ t: 0.6, text: 'THURSDAY, JULY 4, 1974 · PENN STATION · 10:40 P.M.', style: 'lower', seconds: 3.4 }] },
+        // both at the column, breathing; Teddy pats his jacket for the envelopes
+        s2: { camera: { handheld: 0.3, keys: shot('medium', { at: mid, y: Y }, teddy, S, 35, 8, { cover: 2.0, height: 1.45 }) },
+          actors: { delphine: D({ look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }), teddy: T({ look: [{ t: 0, at: low, blend: 0 }, { t: 3.5, at: { actor: 'delphine' }, blend: 0.5 }], ik: [{ t: 0.6, chain: 'hand_r', at: chest, blend: 0.3 }, { t: 2.6, chain: 'hand_r', at: null, blend: 0.4 }] }) } },
+        // Delphine close, eyes past him at the way she came
+        s3: { camera: { keys: shot('close', del, teddy, S, 85, 4.6) },
+          actors: { delphine: D({ look: [{ t: 0, at: [mouth[0], r2(Y + 1.6), mouth[1]], blend: 0 }], expr: [{ t: 0.4, name: 'smirk', w: 0.3, blend: 0.4 }] }), teddy: T() } },
+        // Teddy close, the laugh that doesn't make it out
+        s4: { camera: { keys: shot('close', teddy, del, S, 85, 4) },
+          actors: { delphine: D(), teddy: T({ expr: [{ t: 0.3, name: 'smile', w: 0.25, blend: 0.4 }] }) } },
+        // the choice: Teddy frame-right, the envelope low in his hand, room frame-left for the list
+        s5: { camera: { keys: shot('choice', teddy, del, S, 85, 6) },
+          actors: { delphine: D(), teddy: T({ props: [env(0)], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }], look: [{ t: 0, at: low, blend: 0 }, { t: 2.5, at: { actor: 'delphine' }, blend: 0.6 }] }) } },
+        // give: he holds it out; she weighs it without opening it
+        s5a: { camera: { keys: shot('medium', { at: mid, y: Y }, teddy, S, 40, 7.8, { cover: 1.8, height: 1.45 }) },
+          actors: { teddy: T({ props: [env(0), { t: 2.4, prop: 'bank_envelope', attach: null }], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }, { t: 0.6, chain: 'hand_r', at: out, blend: 0.5 }, { t: 2.6, chain: 'hand_r', at: null, blend: 0.4 }], look: [{ t: 0, at: out, blend: 0 }] }),
+            delphine: D({ props: [{ t: 2.4, prop: 'bank_envelope', attach: 'hand_r' }], ik: [{ t: 1.6, chain: 'hand_r', at: out, blend: 0.4 }, { t: 2.6, chain: 'hand_r', at: [r2(del.at[0] - toward[0] * 0.3), r2(Y + 1.05), r2(del.at[1] - toward[1] * 0.3)], blend: 0.4 }], look: [{ t: 0, at: out, blend: 0 }, { t: 3.4, at: { actor: 'teddy' }, blend: 0.5 }], expr: [{ t: 3.6, name: 'smile', w: 0.3, blend: 0.6 }] }) } },
+        // keep: it goes back inside his jacket; she watches it go
+        s5b: { camera: { keys: shot('medium', { at: mid, y: Y }, teddy, S, 40, 7.8, { cover: 1.8, height: 1.45 }) },
+          actors: { teddy: T({ props: [env(0), { t: 1.6, prop: 'bank_envelope', attach: null }], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }, { t: 0.5, chain: 'hand_r', at: chest, blend: 0.5 }, { t: 1.8, chain: 'hand_r', at: null, blend: 0.4 }] }),
+            delphine: D({ look: [{ t: 0, at: chest, blend: 0 }, { t: 2.2, at: { actor: 'teddy' }, blend: 0.5 }], expr: [{ t: 1.0, name: 'lip_press', w: 0.3, blend: 0.5 }] }) } },
+        // the two of them small in the long hall, walking to 7th Ave; the lens opens out 1.5x; the act card over it, then play
+        s6: { camera: { toGameplay: true, keys: [
+          { t: 0, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [mid[0], r2(Y + 1.2), mid[1]], lensMm: 60, focusM: 24, fStop: 4 },
+          { t: 7, pos: [s6cam[0], r2(Y + 2.2), s6cam[1]], look: [r2(mid[0] + exitDir[0] * 6), r2(Y + 1.2), r2(mid[1] + exitDir[1] * 6)], lensMm: 40, focusM: 18, fStop: 4, ease: 'inOut' },
+          { t: 8, pos: [0, 0, 0], look: [0, 0, 0] }] },
+          actors: { delphine: { ...walk(del, 0.6), look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }] }, teddy: { ...walk(teddy, 0.6), look: [{ t: 0, at: { actor: 'delphine' }, blend: 0 }] } },
+          cards: [{ t: 5.4, text: 'HEAT', label: 'ACT TWO', style: 'title', seconds: 2.4 }] },
+      },
+    };
+  },
+  /**
    * M10 "Five A.M." (Act 2 opener): Moretti & Sons, W 28th St between 6th and 7th, south side, 4:50 a.m. The world is
    * grid-aligned (north -z, east +x): W 28th's centreline is z -429.6 (10.4 m roadway), the building line z -415.6, so
    * the sidewalk is z -424.4..-415.6. The palms wall the shopfront; the cameras live on the street side, looking south.
