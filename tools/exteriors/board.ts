@@ -83,6 +83,11 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
     const t = (window as any).__T74; const s = t.frames.summary(); const i = t.renderer.info.render;
     return { backend: t.backend, quality: t.quality, avg: s.avg, p95: s.p95, drawCalls: i.drawCalls, triangles: i.triangles, gpuMem: t.renderer.info.memory };
   });
+  // renderer.info is one frame, and some frames carry a periodic extra pass (the 15:00 'spike': draws and tris 2x with
+  // the scene unchanged, 61766d36): sample 5 frames, report the median, keep min/max (a string: tsx's __name helper)
+  const fr = (await page.evaluate(`new Promise((res) => { const out = []; const t = window.__T74; const st = () => { const i = t.renderer.info.render; out.push([i.drawCalls, i.triangles]); if (out.length < 5) requestAnimationFrame(st); else res(out); }; requestAnimationFrame(st); })`)) as [number, number][];
+  const med = (k: 0 | 1) => fr.map((f) => f[k]).sort((x, y) => x - y)[2];
+  Object.assign(stats, { drawCalls: med(0), triangles: med(1), frames5: { draws: [Math.min(...fr.map((f) => f[0])), Math.max(...fr.map((f) => f[0]))], tris: [Math.min(...fr.map((f) => f[1])), Math.max(...fr.map((f) => f[1]))] } });
   // ?probe (env PROBE=1): a per-owner breakdown for perf questions: visible meshes, tris, shadow casters grouped by the
   // scene's top-level children, plus every shadow-casting light (oversight 17 Dec: High at night heavier than Ultra)
   if (process.env.PROBE) {
@@ -153,7 +158,7 @@ async function main() {
     const file = path.join(SCRATCH, `${boardId}${tag ? '_' + tag : ''}_${tier}_${time.replace(':', '')}.jpg`);
     const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
     report.push({ tier, time, ...s });
-    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws` });
+    tiles.push({ file, label: `${tier.toUpperCase()}  ${time}${board.weather?.[time] ? ' ' + board.weather[time] : ''}  ${s.backend}  ${s.avg.toFixed(0)} ms avg  ${(s.triangles / 1e6).toFixed(2)} M tris  ${s.drawCalls} draws (5-frame median${(s as any).frames5 && (s as any).frames5.draws[1] > (s as any).frames5.draws[0] * 1.3 ? `, max ${(s as any).frames5.draws[1]}` : ''})` });
     console.log(tier, time, s.backend, `avg ${s.avg.toFixed(1)} ms`, `draws ${s.drawCalls}`, `tris ${s.triangles}`, JSON.stringify(s.hero));
   }
   await browser.close();
