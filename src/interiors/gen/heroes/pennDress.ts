@@ -254,6 +254,10 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   const [cxm, czm] = g.conn, px7 = (pass.x0 + pass.x1) / 2;
   for (const [ax, az, bx2, bz2, w] of [[cxm - 3, czm + 2.2, cxm + 3, czm + 2.6, 4.5], [px7 - 3, mz1 - 3.2, px7 + 3, mz1 - 3.6, 4.0], [cxm + 6, czm + 9, cxm + 13, czm + 11, 3.2]] as number[][]) lane(ax, az, bx2, bz2, w, true);
   lane(cxm, czm + 1, px7, mz1 - 1, 6.5); lane(cxm + 1, czm + 1, mx1 - 4, mz0 + 2.5, 5.0); lane(mx0 + 2, mz0 + 6, mx0 + 2, mz1 - 6, 3.0);
+  // photoreal pass (oversight: "darker grime in corners and along walls"): a grime strip hugging each wall of the hall, the
+  // corners doubled up where the mop never reaches
+  for (const [ax, az, bx2, bz2] of [[mx0 + 0.35, mz0 + 1, mx0 + 0.35, mz1 - 1], [mx1 - 0.35, mz0 + 1, mx1 - 0.35, mz1 - 1], [mx0 + 1, mz1 - 0.35, mx1 - 1, mz1 - 0.35], [mx0 + 1, mz0 + 0.35, mx1 - 1, mz0 + 0.35]] as number[][]) lane(ax, az, bx2, bz2, 0.9);
+  for (const [qx, qz] of [[mx0 + 0.8, mz0 + 0.8], [mx1 - 0.8, mz0 + 0.8], [mx0 + 0.8, mz1 - 0.8], [mx1 - 0.8, mz1 - 0.8]] as number[][]) lane(qx - 0.9, qz, qx + 0.9, qz, 1.4);
   // puddles at the two mouths (tracked-in rain)
   for (const [px, pz, R] of [[cx, cz + 1.6, 1.3], [(pass.x0 + pass.x1) / 2 - 0.6, mz1 - 2.0, 1.6], [cx + 3.2, cz + 3.4, 0.8]] as [number, number, number][])
     k.quad([px - R, yC + 0.004, pz - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Puddle, p: R, wear: 0 } as Mat, { glass: true, tess: 99, uv0: [-R, -R] });
@@ -272,7 +276,7 @@ export function dressPennV3(k: Kit, g: PennGeom & { conn: [number, number]; gate
   // lit gate signs over each stair head (the TRACK art slots sit on these)
   for (const gx of g.gates) { const gz = mz1 - 3.4 - 1.6; k.box(gx - 1.3, yC + 2.38, gz - 0.06, gx + 1.3, yC + 2.86, gz - 0.02, tint(M.steel, '#1a1a18'), { occlude: false }); k.box(gx - 1.25, yC + 2.36, gz - 0.07, gx + 1.25, yC + 2.38, gz - 0.02, tint(M.bulb, '#fff0d0', { e: 1.0 }), { occlude: false }); for (const dx of [-1.1, 1.1]) k.tube([gx + dx, yC + 2.86, gz - 0.04], [gx + dx, ceil, gz - 0.04], 0.008, M.steel, 4); }
   // ceiling depth: soffit beams on the column lines (x-running), two duct runs along z, water stains on the tiles
-  for (let z = mz0 + 9; z < mz1 - 4; z += 9) k.box(mx0 + 1.3, ceil - 0.36, z - 0.3, mx1 - 1.3, ceil, z + 0.3, tint(M.plasterCream, '#b8b09c'), { occlude: false });
+  for (let z = mz0 + 9; z < mz1 - 4; z += 9) k.box(mx0 + 1.3, ceil - 0.36, z - 0.3, mx1 - 1.3, ceil, z + 0.3, tint(M.plasterCream, '#6a6258'), { occlude: false });   // photoreal pass: dark soffits
   for (const dx of [mx0 + 11, mx0 + 27]) {
     k.box(dx - 0.28, ceil - 0.36 - 0.32, mz0 + 1.6, dx + 0.28, ceil - 0.36, mz1 - 1.6, tint(M.steel, '#8a8a82'), { occlude: false });
     for (let z = mz0 + 3; z < mz1 - 2; z += 2.4) k.box(dx - 0.3, ceil - 0.69, z, dx + 0.3, ceil - 0.36, z + 0.05, tint(M.steel, '#6a6a62'), { occlude: false });   // seams

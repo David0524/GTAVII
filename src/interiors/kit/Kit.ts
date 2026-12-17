@@ -794,9 +794,9 @@ export class Kit {
   collider(c: ColliderOut) { this.addCol(this.oy ? { ...c, c: [c.c[0], c.c[1] + this.oy, c.c[2]] } : c); }
   private addCol(c: ColliderOut) { if (!this.noCollide) this.colliders.push(c); }
 
-  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number) {
+  light(x: number, y: number, z: number, color: [number, number, number], intensity: number, kind: LightOut['kind'] = 'bulb', flicker?: number, priority?: number, /** no dying roll: adds a light without moving the shared random stream (later props stay put) */ stable = false) {
     const g = GRADE[this.grade]; y += this.oy;
-    const dying = kind !== 'neon' && kind !== 'window' && this.wr.chance(g.dying);
+    const dying = kind !== 'neon' && kind !== 'window' && !stable && this.wr.chance(g.dying);
     this.lights.push({ x, y, z, color, intensity: intensity * g.lamp * (dying ? 0.35 : 1), kind, cell: this.cur, flicker: dying ? 1 : flicker, ...(priority !== undefined ? { priority } : {}) });
   }
   artSlot(use: ArtSlotOut['use'], x: number, y: number, z: number, w: number, h: number, nx: number, nz: number, mover?: string, brand?: string, art?: string, flat?: { yaw: number }) {

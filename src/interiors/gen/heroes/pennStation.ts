@@ -23,10 +23,10 @@ import * as G from '../../kit/propsGap';
 import { type GenCtx, WALL_T } from '../common';
 import { dressPenn, dressPennV3, pennCopy, graffiti, waterStreaks } from './pennDress';
 
-const TERRAZZO = tint(M.terrazzo, '#948e80', { p: 1 });   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
+const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
 const WALLTILE = tint(M.subway, '#cfc6ae');          // 1968 buff glazed tile
 const PLASTER = tint(M.plasterCream, '#c8c0a8');
-const EGGCRATE = tint(M.acoustic, '#b8b4a8');
+const EGGCRATE = tint(M.acoustic, '#6e665c');   // photoreal pass: the dark 1968 ceiling of the DOCUMERICA photos
 const CLAD = tint(M.terrazzo, '#8a847a');            // clad square columns
 const IND_TILE = tint(M.subway, '#d8d2c0');
 const IND_BAND = tint(M.subway, '#2a5a8a');           // IND blue band
@@ -54,12 +54,18 @@ function troffers(k: Kit, x0: number, z0: number, x1: number, z1: number, y: num
   const blockDead = (i: number, j: number) => { const h = Math.sin(Math.floor(i / 3) * 127.1 + Math.floor(j / 2) * 311.7) * 43758.5453; return h - Math.floor(h) < dead * 1.4; };
   for (let x = x0 + step / 2, i = 0; x < x1; x += step, i++) for (let z = z0 + step / 2, j = 0; z < z1; z += step, j++) {
     const q = k.rng.next();
-    if (blockDead(i, j)) { k.box(x - 0.61, y - 0.08, z - 0.15, x + 0.61, y, z + 0.15, M.enamelWhite, { occlude: false }); k.box(x - 0.57, y - 0.1, z - 0.1, x + 0.57, y - 0.08, z + 0.1, tint(M.enamelWhite, '#8a8a84'), { occlude: false }); }
+    if (blockDead(i, j)) { k.cyl(x, y - 0.05, z, 0.38, 0.05, tint(M.black, '#2a2622'), 16, { occlude: false }); k.box(x - 0.26, y - 0.062, z - 0.26, x + 0.26, y - 0.052, z + 0.26, tint(M.enamelWhite, '#6a6258'), { occlude: false }); }   // a dead can
     else {
-      P.fluorescent(k, x, z, y, 1.22, 1.9, 0, !k.low && q < 0.02 ? 0.35 : 0);   // one or two ballast-sick tubes, a slow subtle flicker (High)
+      // photoreal pass v2 (DOCUMERICA 1974 refs, NARA 556684/556685/556703: round recessed lights in a dark ceiling, a warm
+      // tungsten cast, pools mirrored in a polished floor): a round can per fixture, warm, its strength varying by hash, a
+      // few flickering; one light per fixture as before, so the shared rolls stay where they were
+      const hv = hash2(x * 1.7, z * 0.9);
+      k.cyl(x, y - 0.05, z, 0.38, 0.05, tint(M.black, '#2a2622'), 16, { occlude: false });   // the can's trim ring
+      k.box(x - 0.26, y - 0.062, z - 0.26, x + 0.26, y - 0.052, z + 0.26, tint(M.bulb, hv < 0.15 ? '#d8b080' : '#fff0d0', { e: 2.6 + hv * 1.2 }), { occlude: false });   // the lens (a flat face below the trim)   // the lens
+      k.light(x, y - 0.12, z, [1.0, 0.74, 0.46], 3.0 + hv * 1.2, 'shade', !k.low && (q < 0.02 || hv < 0.06) ? 0.35 : 0);
       // m09 (oversight: "no specular on the terrazzo"): the tube's streaked reflection in the polished floor (Pat.Glint), duller
       // where the traffic has worn the polish off (pat.z), none on Low
-      if (floorY !== undefined && !k.low) { const R = 1.5; k.quad([x - R, floorY + 0.007, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.45 + 0.4 * hash2(x, z) }, { glass: true, tess: 99, uv0: [-R, -R] }); }
+      if (floorY !== undefined && !k.low) { const R = 2.2; k.quad([x - R, floorY + 0.007, z - R], [2 * R, 0, 0], [0, 0, 2 * R], [0, 1, 0], { c: [1, 1, 1], pat: Pat.Glint, p: R, wear: 0.15 + 0.4 * hash2(x, z) }, { glass: true, tess: 99, uv0: [-R, -R] }); }
     }
   }
 }
@@ -114,7 +120,7 @@ function genPennStationBody(c: GenCtx) {
   k.at(yC, () => G.wallPayphone(k, { x: jx0 - 0.58, z: cz0 + 2.0, yaw: -Math.PI / 2 }, 'passage payphone'));
   // ------------------------------------------------ main concourse
   const mx0 = -14, mx1 = 30, mz0 = cz1, mz1 = 64;
-  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.22);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
+  const main = k.cell('interior.penn_station_concourse', [mx0, yC, mz0, mx1, yC + HC, mz1], -1); k.fillOf(main, 0.34);   // v4: low enough that the dead runs go dim; m09 (oversight: "flat and grey"): lower still, the live tubes up, so each run pools
   k.portalRect(con, main, jx0 - 0.6, mz0, jx1 + 0.6, mz0, yC, yC + 2.8);
   const pass = { x0: 17.5, x1: 26.5 };                                        // the 7th Ave passage leaves the far wall here
   k.room(mx0, mz0, mx1, mz1, yC, yC + HC, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE },
@@ -167,6 +173,7 @@ function genPennStationBody(c: GenCtx) {
       for (let q = 0; q < n; q++) {
         if (q === mid) { k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, Math.min(pitch - 0.3, 4), 0.36, 0, 1, undefined, undefined, art); continue; }
         k.artSlot('sign', t0 + (q + 0.5) * pitch, yC + 2.52, mz0 + 0.81, pitch - 0.3, 0.32, 0, 1, undefined, undefined, 'int.penn.litsign');
+        k.light(t0 + (q + 0.5) * pitch, yC + 2.25, mz0 + 1.3, [1.0, 0.86, 0.62], 0.45, 'bulb', undefined, undefined, true);   // photoreal pass: warm signage glow spilling on the counter
         const a = k.art[k.art.length - 1]; if (a) a.text = ROUTES[(q - (q > mid ? 1 : 0)) % ROUTES.length];
       } }
     k.marker('shop', (t0 + t1) / 2, yC, mz0 + 1.6, art.includes('lirr') ? 'Long Isle Railway ticket windows' : 'Ambletrak ticket windows');
