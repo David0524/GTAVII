@@ -323,6 +323,10 @@ export interface BayEntry { unit: string | null; door: { s: number; w: number; h
 const LETTER_ROW: Record<number, number> = { 6: 0, 8: 0, 16: 1, 23: 2, 17: 3 };
 /** window neon tiles (neon atlas: 0 BAR, 1 BEER, 2 OPEN, 3 LIQUORS, 4 COFFEE SHOP, 5 Rhinegilt, 6 Shuffler, 7 PIZZA) a bay
  *  of that interiors kind may show; any other kind gets OPEN (the fresh live boards had COFFEE SHOP in the pawn shop) */
+/** window cards (winsigns atlas v2, tools/exteriors/winsigns.py: 0 OPEN 1 SALE 2 HELP WANTED 3 CLOSING OUT! 4 PERMANENT
+ *  WAVES 5 WALK-INS WELCOME 6 WE BUY GOLD 7 LOANS ON ANYTHING 8 COLD BEER 9 LOTTERY TICKETS 10 HOT COFFEE 11 BREAKFAST
+ *  SPECIAL 12 SHOE SHINE 13 KEYS MADE 14 WASH/DRY 15 ALTERATIONS) by interiors' SHOP_KIND_ID; other kinds the generic four */
+const CARDS_BY_KIND: Record<number, number[]> = { 1: [8, 0], 2: [5, 0], 3: [4, 5], 4: [8, 9], 5: [15, 1], 6: [10, 11], 7: [8, 10], 8: [11, 10], 9: [0, 1], 10: [14, 2], 11: [8, 9], 12: [9, 0], 14: [6, 7], 16: [12, 13], 17: [15, 2], 21: [13, 1], 22: [6, 1], 23: [1, 2] };
 const NEON_BY_KIND: Record<number, number[]> = { 1: [0, 1, 5, 6], 11: [3, 5, 6], 15: [0, 1], 4: [1, 2], 7: [1, 2], 6: [4, 2], 8: [4, 2, 7] };
 function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey = 'brick_paint', entries: BayEntry[] | null = null, clear = false, salt = 0) {
   const pier = 0.55, glassD = -0.35;
@@ -416,7 +420,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     if (!gated && LOD < 2 && (i * 7 + Math.round(L * 5)) % 5 !== 4) {
       const cards = (i + Math.round(L)) % 3 === 0 ? 2 : 1;
       for (let c = 0; c < cards; c++) {
-        const e = (i * 5 + c * 7 + Math.round(L * 7)) % 16, cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
+        const co = CARDS_BY_KIND[E?.kindId ?? 0] ?? [0, 1, 2, 3], e = co[(i * 5 + Math.round(L * 7) + c) % co.length], cw = 0.42 + ((i + c) % 3) * 0.06, cy0 = 0.72 + ((i * 3 + c) % 4) * 0.12;
         let c0 = c === 0 ? a + 0.12 + ((i * 13) % 5) * 0.08 : b - 0.12 - cw;
         if (door && c0 + cw > door.s - door.w / 2 - 0.1 && c0 < door.s + door.w / 2 + 0.1) c0 = c0 < door.s ? Math.max(a + 0.05, door.s - door.w / 2 - 0.15 - cw) : Math.min(b - 0.05 - cw, door.s + door.w / 2 + 0.15);
         if (c0 < a + 0.03 || c0 + cw > b - 0.03) continue;

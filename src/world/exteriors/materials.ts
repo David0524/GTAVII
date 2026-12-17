@@ -41,7 +41,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.55, 0.56, 0.6] },
   iron: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.35, 0.33, 0.32], roughMul: 0.9, doubleSide: true },
   roof: { set: 'textures/materials/tar_roof', tile: 3.0, tint: [0.7, 0.7, 0.7] },
-  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.16, 0.22, 0.18] },
+  shopfront: { set: 'textures/materials/cast_iron_painted', tile: 1.5, tint: [0.21, 0.3, 0.24], roughMul: 0.75, weather: 0.35 }, // storefront frames and bulkheads: deep green enamel over cast iron and wood, glossier than masonry, chipped and grimed (live boards read flat dark brown at 0.16 0.22 0.18)
   sash: { set: null, tile: 1, color: [0.11, 0.1, 0.085], roughness: 0.55, doubleSide: true },
   glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
