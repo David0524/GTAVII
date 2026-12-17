@@ -4,8 +4,8 @@
  *   atlas   tools/vegetation/ivy.py from ambientCG LeafSet017 (CC0): climbing sprigs (tiles 0, 1), ground mats (2, 3)
  *   hoops   per Madison rail side facing north (-z) or under a crown: sparse 0.6-1.4 m patches, a climbing card on the
  *           hoop line (0.3-0.45 m, the hoops are 0.45 m) plus a low mat at its foot
- *   lamps   park lamps within 6 m of a tree: climbing sprays all round (eight narrow curved sleeves, 25-65 cm,
- *           tallest on one side), outside the plinth, over a low leafy skirt at the foot
+ *   lamps   park lamps within 6 m of a tree: a low leafy skirt at the foot, outside the plinth (the
+ *           climbing sleeves are parked behind ?vegivylamp=1)
  *   draw    one merged mesh, hidden when the camera is far from the park. ?novegivy turns it off.
  */
 import * as THREE from 'three/webgpu';
@@ -14,6 +14,7 @@ import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
 
+const LAMP_SLEEVES = typeof location !== 'undefined' && location.search.includes('vegivylamp=1');
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 };
 const CENTRE = new THREE.Vector2(60, -155);
 const RADIUS: Record<QualityName, number> = { ultra: 260, high: 220, medium: 180, low: 150 };
@@ -67,7 +68,9 @@ export class Ivy {
         }
       };
       // narrow sleeves (a whole 0.5 m tile over ~0.2 m of arc) so the narrow sprays pack into a clump
-      for (let i = 0; i < 8; i++) {
+      // climbing sleeves parked (oversight: they read as streaks on the post, not leaves); a modeled leaf clump later.
+      // ?vegivylamp=1 keeps them for review.
+      if (LAMP_SLEEVES) for (let i = 0; i < 8; i++) {
         const ac = a0 + (i / 8) * Math.PI * 2 + (rnd() - 0.5) * 0.3, tall = Math.max(0, Math.cos((i / 8) * Math.PI * 2)); // tallest toward a0
         sleeve(ac, 0.95 + rnd() * 0.2, 0.205 + (i % 3) * 0.01, 0.24 + tall * 0.32 + rnd() * 0.08, i % 2);
       }
