@@ -32,7 +32,7 @@ export const TREE_LOD_OLD: Record<QualityName, { lod0: number; lod1: number }> =
 export const TREE_LOD: Record<QualityName, { lod0: number; lod1: number; far: number; shadowLod1: boolean; proxyLod0?: boolean }> = {
   ultra: { lod0: 60, lod1: 150, far: 1600, shadowLod1: true },
   high: { lod0: 35, lod1: 80, far: 1400, shadowLod1: true, proxyLod0: true },
-  medium: { lod0: 30, lod1: 60, far: 900, shadowLod1: false },
+  medium: { lod0: 30, lod1: 60, far: 900, shadowLod1: true, proxyLod0: true },
   low: { lod0: 0, lod1: 30, far: 700, shadowLod1: false },
 };
 
