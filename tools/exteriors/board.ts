@@ -86,7 +86,7 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
   // ?probe (env PROBE=1): a per-owner breakdown for perf questions: visible meshes, tris, shadow casters grouped by the
   // scene's top-level children, plus every shadow-casting light (oversight 17 Dec: High at night heavier than Ultra)
   if (process.env.PROBE) {
-    (stats as any).probe = await page.evaluate(`(() => {
+    const probeJs = `(() => {
       const T = window.__T74, sc = T.scene, owners = {}, lights = [];
       const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
       sc.traverse((o) => {
@@ -100,7 +100,21 @@ async function shot(page: Page, port: number, q: Record<string, string>, hero: b
       });
       const top = Object.entries(owners).sort((a, b) => b[1].tris - a[1].tris).slice(0, 25).map(([k, v]) => ({ owner: k, ...v, tris: Math.round(v.tris), casterTris: Math.round(v.casterTris) }));
       return { lights, owners: top, info: { ...T.renderer.info.render }, passes: T.tier && T.tier.passes };
-    })()`);
+    })()`;
+    (stats as any).probe = await page.evaluate(probeJs);
+    // PROBE_LOOP=N: N more captures a few seconds apart with the sim running (oversight: how often a draw spike happens,
+    // and which owner causes it). Each keeps renderer.info and the per-owner totals.
+    const nLoop = Number(process.env.PROBE_LOOP ?? 0);
+    if (nLoop > 0) {
+      const loop: unknown[] = [];
+      for (let k = 0; k < nLoop; k++) {
+        await page.waitForTimeout(Number(process.env.PROBE_GAP_MS ?? 3000));
+        const p: any = await page.evaluate(probeJs);
+        loop.push({ k, t: Date.now(), drawCalls: p.info.drawCalls, triangles: p.info.triangles, owners: p.owners.map((o: any) => ({ owner: o.owner, meshes: o.meshes, tris: o.tris, casters: o.casters })) });
+        console.log(`[probe] ${k} draws ${p.info.drawCalls} tris ${p.info.triangles}`);
+      }
+      (stats as any).probeLoop = loop;
+    }
   }
   // hide every overlay (subtitles, prompts, minimap canvas): keep only the largest canvas, the 3D view
   await page.evaluate(() => {
