@@ -307,8 +307,14 @@ export class CinematicPlayer {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
       this.unblock(cam, pose.look);
       // clear the street crowd off the set and out of the lens's line to the subject
-      // (a scene's setRadius clears only that much round the look point, so a busy interior keeps its people behind the scene)
-      if (this.host.cutsceneSet) { const r = this.scene?.setRadius, a = r === undefined && this.scene?.anchor ? this.scene.anchor : { x: pose.look[0], z: pose.look[2] }; this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: r ?? 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look] }); }
+      // a populated interior (or a scene with setRadius) clears only round the cast's marks and the corridor, so its seated,
+      // queueing and booth people stay in the frame behind the scene (oversight P1); streets clear 12 m round the anchor
+      if (this.host.cutsceneSet) {
+        const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
+        const byMarks = r !== undefined || !!this.scene?.interior;
+        const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
+        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+      }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();

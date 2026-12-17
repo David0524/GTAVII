@@ -86,9 +86,9 @@ export interface Cutscene {
   /** The interior the scene plays in (interiors' id, e.g. interior.corwin_lobby): built before the first frame and kept
    *  streaming around the camera while the scene runs, wherever the player stands. */
   interior?: string;
-  /** How far round the subjects ambient people are cleared off the set (metres). Unset: 12 m round the anchor (streets).
-   *  Set (a busy interior: m09's concourse keeps its benches, queue and newsstand): that radius round the shot's look
-   *  point, which follows the subjects. The camera-to-subject corridor is cleared either way. */
+  /** How far round each actor ambient people are cleared (metres). Unset: 3.5 m round the cast in an interior scene, 12 m
+   *  round the anchor on a street. Seated, lying, booth and queue occupants stay unless they're in the lens's corridor or
+   *  on a mark. The camera-to-subject corridor is cleared either way. */
   setRadius?: number;
   /** Narrative's pre-broken subtitles per dialogue ref: lines of ≤42 chars broken at natural phrase boundaries; up to 2 lines
    *  is one card, 3-4 lines (a line over 84 chars) two cards, timed by character share. */
