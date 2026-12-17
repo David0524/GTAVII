@@ -81,6 +81,9 @@ try {
   // the longest tasks between New Game and the card lifting (ms)
   const lt = await Promise.race([page.evaluate(`(() => { const m = window.__T74.load.marks; const a = (m.find((x) => x[0] === 'new-game') || [0, 0])[1], b = (m.find((x) => x[0] === 'castReady:ready') || [0, Infinity])[1]; const l = window.__longTasks.filter((x) => x[0] >= a && x[0] <= b); return { n: l.length, over1s: l.filter((x) => x[1] > 1000).length, top: l.sort((p, q) => q[1] - p[1]).slice(0, 10).map((x) => (x[0] / 1000).toFixed(1) + 's:' + x[1] + 'ms') }; })()`), new Promise((r) => setTimeout(() => r(null), 30_000))]);
   console.log('long tasks under the card', JSON.stringify(lt));
+  // attribution for the card's long tasks (oversight 9.4 gate: no worse than 9.3.4): node (TSL) builds by owner, and the
+  // characters' build log; long-task total for comparing with the GL time above
+  console.log('node builds', JSON.stringify(await Promise.race([page.evaluate(`(() => { const n = window.__T74.nodeBuilds; return n ? { builds: n.builds, ms: Math.round(n.ms), maxMs: Math.round(n.maxMs), dup: n.dupBuilds, dupMs: Math.round(n.dupMs), owners: n.topOwners(15), mats: n.top(10) } : null; })()`), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   console.log('staged builds (worst stage)', JSON.stringify(await Promise.race([page.evaluate(`(window.__charBuilds || []).map((b) => b.name.replace('character:', '') + ' @' + (b.at / 1000).toFixed(1) + 's ' + b.maxMs + 'ms ' + b.maxTag + ' (' + b.stages + ' stages, ' + b.totalMs + 'ms)')`), new Promise((r) => setTimeout(() => r(null), 30_000))])));
   const marks = await Promise.race([page.evaluate(`window.__T74.load.marks.filter((x) => /castReady|warm-arrival|new-game|cutscene|ui:|playable/.test(x[0])).map((x) => x[0] + ' @' + (x[1] / 1000).toFixed(1) + 's')`), new Promise((r) => setTimeout(() => r(['(marks unavailable: main thread busy)']), 60_000))]) as string[];
   console.log(marks.join('\n'));
