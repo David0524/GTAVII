@@ -205,7 +205,7 @@ export function holdAsset(a: ModelAsset) { idle.delete(a); ensureDamageMorphs(a)
 /** Unheld assets whose morphs are kept a while, oldest first: a car demoted to traffic and promoted again (or the next
  * car of the same trim) does not bake them again (~40-80 ms on Low). ~1.5 MB each. */
 const idle = new Set<ModelAsset>();
-const IDLE_KEEP = 4;
+let IDLE_KEEP = 4;
 function stripMorphs(a: ModelAsset) {
   idle.delete(a);
   if (!morphed.has(a)) return;
@@ -227,14 +227,56 @@ export function releaseAsset(a: ModelAsset) {
 }
 /** Drop the kept morphs of every asset no car holds now (the warm-up's disposer: its cars are not coming back). */
 export function releaseIdleAssets(keep = 0) { while (idle.size > keep) stripMorphs(idle.values().next().value!); }
+/**
+ * Hero meshes no car shows, oldest first (key → model). Beyond HERO_KEEP they leave heroCache and their GPU copies
+ * are freed; a car that wants one again has it rebuilt in the worker. PERF Low heap diff (3a883d02 vs a5b2c0c8):
+ * heroCache kept every prepared car's hero model to the end of the route (+29 MB).
+ */
+const heroIdle = new Map<string, GeneratedModel>();
+const heroKeyOf = new WeakMap<GeneratedModel, string>();
+let HERO_KEEP = 8;
+function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const take = (x: unknown) => {
+    if (!x || typeof x !== 'object') return;
+    if ((x as THREE.BufferGeometry).isBufferGeometry) { out.push(x as THREE.BufferGeometry); return; }
+    const geo = (x as { geo?: unknown }).geo; if (geo) take(geo);
+  };
+  for (const v of Object.values(g)) { if (Array.isArray(v)) v.forEach(take); else take(v); }
+  return out;
+}
+function heroIdleAdd(g: GeneratedModel) {
+  const k = heroKeyOf.get(g); if (!k) return;
+  heroIdle.delete(k); heroIdle.set(k, g);
+  while (heroIdle.size > HERO_KEEP) {
+    const [k0, g0] = heroIdle.entries().next().value!;
+    heroIdle.delete(k0);
+    if (heroCache.get(k0) === g0) heroCache.delete(k0);
+    for (const x of geosOf(g0)) x.dispose();
+  }
+}
+function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); heroKeyOf.set(g, key); heroIdleAdd(g); }
+/**
+ * Cache budgets by tier: hero meshes kept unshown (HERO_KEEP) and assets keeping their baked morphs unheld
+ * (IDLE_KEEP). Low keeps the fewest (PERF: vehicles caches ≤ 3a883d02's ~73 MB).
+ */
+export function setVehicleCacheBudget(q: 'low' | 'medium' | 'high' | 'ultra') {
+  HERO_KEEP = q === 'low' ? 3 : q === 'medium' ? 4 : 8;
+  IDLE_KEEP = q === 'low' ? 2 : 4;
+  while (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
+  const any = heroIdle.values().next().value; if (any) heroIdleAdd(any); // trims to the new budget
+}
+/** Hero meshes in the cache, and how many no car shows (tests and the heap report). */
+export function heroCacheSize() { return { cached: heroCache.size, idle: heroIdle.size }; }
 /** A car shows this hero mesh. Pair with releaseHero. */
-export function holdHero(g: GeneratedModel) { holds.set(g, (holds.get(g) ?? 0) + 1); }
+export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k) heroIdle.delete(k); holds.set(g, (holds.get(g) ?? 0) + 1); }
 /** No car shows the hero mesh any more: free its GPU copy and three's morph texture (the mesh stays cached for reuse). */
 export function releaseHero(g: GeneratedModel) {
   const n = (holds.get(g) ?? 0) - 1;
   if (n > 0) { holds.set(g, n); return; }
   holds.delete(g);
   for (const x of panels(g)) x.dispose();
+  heroIdleAdd(g);
 }
 /** Cars holding the asset (tests and the heap report). */
 export function assetHolds(a: ModelAsset) { return holds.get(a) ?? 0; }
@@ -265,7 +307,8 @@ function heroWorker(): Worker | null {
       waiters.delete(e.data.key);
       if (e.data.error || !e.data.packed) { pending.delete(e.data.key); w.reject(e.data.error); return; }
       const g = unpackModel(e.data.packed);
-      heroCache.set(e.data.key, g);
+      pending.delete(e.data.key);
+      heroCached(e.data.key, g);
       if (e.data.ms) heroGenTimes.push(e.data.ms);
       w.resolve(g);
     });
@@ -329,7 +372,7 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
   p = new Promise<GeneratedModel>((resolve, reject) => {
     if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity }); }
     else {
-      const run = () => { try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
+      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
       if (ric) ric(run); else setTimeout(run, 0);
     }
@@ -347,7 +390,7 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
-  heroCache.set(key, g);
+  heroCached(key, g);
   return g;
 }
 
