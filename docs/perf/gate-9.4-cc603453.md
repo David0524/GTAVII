@@ -54,3 +54,22 @@ Plus Low `--heap` ×1. The console notes are characters' staged-build messages, 
 - **Engine's diagnosis is confirmed in kind.** Every run, prebuild on or off, logs `staged build past 6000 ms; finished in one task` for char.teddy_arce, npc.beat_cop and (in four of six) char.carl_mayhew. High emu also logs `npc.beat_cop: worker assemble failed (no reply in 8000 ms); building on the main thread`. These single long tasks come from characters' fallback, independent of the prebuild switch.
 - **The no-ext link stall persists on 4f9f6196:** single links of 24–28 s in the cutscene. The engine link stats: syncLinks 373, **syncMsMax 24209 ms**, queued 479, pending 74. byMaterial: StandardNode 215, ShadowMaterial 68, BasicNode 51, LambertNode 31, PhysicalNode 23, SSS 16, about 50 vehicle per-trim and shared materials. Engine's deferred-compile fix is the remedy.
 - **Low heap: 294.4 MB** (cc603453: 281 mean). PASS.
+
+## High 30-min gate soak on 4f9f6196
+Same method as the 684e35dd / 9.3.4 soaks (`--notime --gl --soak=30 --snaps=30`).
+
+| | live 3a883d02 | 684e35dd | **4f9f6196** |
+|---|---|---|---|
+| JS heap slope, min 6 → end | +1.3 MB/min | +17 MB/min | **+1.0 MB/min** |
+| heap after GC at 30 min | 734 MB | 1011 MB | **635 MB** |
+| SkinNodeMaterial in top owners | no | 363.7 MB | **no** |
+| GPU-process RSS | ~2.0 GB | ~4.0 GB | **4.3 → 4.5 GB** |
+| 2D textures created (end) / GL bytes (SwiftShader, 4 B/texel) | 152 / 952 MB | – | **394 / 2419 MB** |
+| programs created / deleted | 252 / – | 578 / 90 | 738 / 350 |
+
+- **The leak is fixed** (characters 9b216243 is in this head): the slope is below live's, and heap after GC is 635 MB.
+- **Cast:** Mayhew is shown at 1.6 m at play start, +30 s and at soak end; teddy too. No other named char root is left at the end. Delphine's body appears only as a Shadow Map draw (`character:char.delphine_moore:13`, a texture first uploaded while drawing her shadow) and is not in the scene at play start or later, so the warm-up instance is disposed. No unclaimed prebuilt body is left after 30 min.
+- **The GPU texture step remains on 9.4: 394 vs 152 textures.** By size: 2048² ETC2 sRGB ×29 (618 MB as decoded by SwiftShader), 2048² ETC2-A sRGB ×15 (320 MB), 1024² ASTC4x4 ×66 (350 MB), 512² ×43.
+  - 201 of the 394 (1.5 GB) are uploaded outside any draw, so they have no owner by drawing object. The probe now names textures at creation (name, image source, size), from the next runs on.
+  - Of those with a drawing owner, the largest are: character shadow maps (Mayhew, Delphine), vegetation shadows (3 × 32 MB), storefront signs 32 MB, exteriors b1107 25 MB, sign blades 22 MB, and the interiors warm-up 21 MB.
+- Snapshot owners at 30 min: vehicles heroCache 103 MB (793 buffers), HeadLibrary 70 MB (425 buffers; characters' hotfix said LRU 20 heads), render caches 101 MB.
