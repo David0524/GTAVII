@@ -90,8 +90,12 @@ export class CinematicPlayer {
     this.scene = scene; this.opts = opts;
     // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
     this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
+    // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
+    const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
+    const castReady = this.host.actors?.preload && castIds.length ? Promise.race([this.host.actors.preload(castIds).catch(() => undefined), new Promise((r) => setTimeout(r, 15000))]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
+    if (castReady) await castReady;
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
       const { mine, engine } = ownProps(props);
@@ -442,6 +446,7 @@ export class CinematicPlayer {
     if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
+    this.host.actors?.release?.();
     this.host.playerVisible?.(true);
     this.host.freezePlayer?.(false);
     for (const c of this.cardEls) c.remove(); this.cardEls = [];
