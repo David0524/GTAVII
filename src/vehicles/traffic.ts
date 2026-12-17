@@ -812,9 +812,11 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const lt: any = texture(fleetAtlas(halfAtlas), vec2(lu.x.clamp(0.002, 0.998), (float(N - 1).sub(li.max(0)).add(lu.y.clamp(0.01, 0.99)) as any).div(N)));
   // glass: not a black hole; the sky and the street over it toward grazing angles (the panorama alone read near black)
   const nv: any = (normalView as any).dot(positionViewDirection).abs().clamp(0, 1);
-  const skyK: any = clamp((pow(float(1).sub(nv), float(2)) as any).mul(0.7).add(smoothstep(float(0.9), float(2.6), positionLocal.y as any).mul(0.35)).add(smoothstep(float(0.2), float(0.9), normalLocal.y as any).mul(0.25)).add(0.15), 0, 1);
+  const skyK: any = clamp((pow(float(1).sub(nv), float(2)) as any).mul(0.7).add(smoothstep(float(0.9), float(2.6), positionLocal.y as any).mul(0.35)).add(smoothstep(float(0.2), float(0.9), normalLocal.y as any).mul(0.25)).add(0.32), 0, 1);
   const glassCol: any = mix(vec3(0.05, 0.055, 0.06), vec3(0.34, 0.37, 0.41), skyK);
-  const body: any = mix(base.mul(mix(float(1), lod1Weather(float(0.6)), paint2)), glassCol, glass);
+  // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
+  const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
+  const body: any = mix(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
   m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
@@ -830,10 +832,15 @@ function lod1Weather(amount: any): any {
   const upright: any = smoothstep(float(0.55), float(0.85), (n.x as any).abs());
   const streak: any = (smoothstep(float(0.5), float(0.85), mx_noise_float(vec3(p.z.mul(6.5), p.y.mul(0.35), p.x.sign().mul(3.1))) as any) as any)
     .mul(smoothstep(float(0.4), float(1.4), p.y)).mul(upright);
-  const broad: any = (mx_noise_float(p.mul(0.9).add(5.3)) as any).mul(0.11);
+  const broad: any = (mx_noise_float(p.mul(0.9).add(5.3)) as any).mul(0.15);
+  // value breakup that carries at 20-40 m (oversight): the roof catches the sky, the sides run lighter at the top,
+  // the sills sit in road grime and arch shadow
+  const roof: any = smoothstep(float(0.35), float(0.85), n.y).mul(0.26);
+  const sideGrad: any = mix(float(-0.2), float(0.1), smoothstep(float(0.45), float(2.4), p.y)).mul(upright);
+  const sill: any = (smoothstep(float(1.05), float(0.35), p.y) as any).mul(0.45);
   const sf: any = p.z.div(1.15).fract();
   const seam: any = (smoothstep(float(0.012), float(0.0), (sf.min(float(1).sub(sf)) as any)) as any).mul(upright).mul(step(float(0.6), p.y));
-  return float(1).add(broad).sub(streak.mul(amount).mul(0.38)).sub(seam.mul(0.35));
+  return float(1).add(broad).add(roof).add(sideGrad).sub(sill).sub(streak.mul(amount).mul(0.5)).sub(seam.mul(0.55));
 }
 
 function wearTint(m: THREE.MeshStandardNodeMaterial) {
