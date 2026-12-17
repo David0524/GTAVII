@@ -71,7 +71,9 @@ export class TreeField {
   constructor(readonly quality: { name: QualityName }, private trees: number[][], opts?: { time?: TslNode; wind?: TslNode }) {
     this.root.name = 'vegetation'; this.root.userData.field = this; // capture tools read stats through the scene
     this.kit = new TreeKit(quality.name);
+    const l1 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglod1') : null;
     this.lod = typeof location !== 'undefined' && location.search.includes('veglodold') ? { ...TREE_LOD[quality.name], ...TREE_LOD_OLD[quality.name] } : TREE_LOD[quality.name];
+    if (l1) this.lod = { ...this.lod, lod1: Number(l1) }; // ?veglod1=<m>: LOD1 radius override (tuning)
     // share the engine's park wind/time uniforms when given (one clock for every swaying thing)
     if (opts?.time) { (vegUniforms as { time: unknown }).time = opts.time; this.sharedTime = true; }
     if (opts?.wind) (vegUniforms as { wind: unknown }).wind = opts.wind;
@@ -218,6 +220,7 @@ export class TreeField {
   }
 
   /** greedy: biggest park trees lead; up to 3 neighbours whose crowns overlap heavily join (centres < 0.7 (rA + rB)) */
+  private clusterMargin = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegclm') ? Number(new URLSearchParams(location.search).get('vegclm')) : 10;
   private cluster() {
     const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegclk') : null;
     const CLUSTER_K = q ? Number(q) : 0.9;
@@ -251,7 +254,7 @@ export class TreeField {
     const imp = this.impostors; imp?.begin(); const sh = this.shadows; sh?.begin();
     for (const it of this.inst) {
       const d = Math.hypot(it.x - cam.x, it.z - cam.z); if (d > far) continue;
-      if (it.cl && imp && Math.hypot(it.cl.x - cam.x, it.cl.z - cam.z) > lod1 + 10) {
+      if (it.cl && imp && Math.hypot(it.cl.x - cam.x, it.cl.z - cam.z) > lod1 + this.clusterMargin) {
         // far cluster: the leader draws one widened card at the cluster's centre, the others draw nothing
         if (it.cl.leader === it) imp.add(it.impVariant, it.cl.x, it.y - 0.05 * it.s, it.cl.z, it.yaw, it.cl.s, it.cl.sw, it.tint);
         continue;
