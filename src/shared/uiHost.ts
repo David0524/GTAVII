@@ -293,7 +293,14 @@ export interface UiHost {
   witnesses?(): { id: string; x: number; y: number; z: number; state: 'heading' | 'calling'; to?: { kind: 'callbox' | 'payphone' | 'unit'; x: number; y?: number; z: number } }[];
   /** The set of the cutscene playing now, each frame (engine 506672a1 accepted): ambient pedestrians inside the set's
    *  radius or the camera-to-subject corridor are hidden (not despawned) so strangers don't stand in a scene; null clears. */
-  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]] } | null): void;
+  cutsceneSet?(set: { center: { x: number; z: number }; radius: number; corridor: [[number, number, number], [number, number, number]];
+    /** crowd 'marks' (a populated interior, oversight P1): people are hidden only within markRadius of the cast's marks
+     *  (where each actor stands this frame) or in the corridor; seated, lying, booth and queue occupants only in the
+     *  corridor or right on a mark. center/radius still hold traffic. Unset: everyone inside radius, as before. */
+    crowd?: 'marks'; marks?: { x: number; z: number }[]; markRadius?: number } | null): void;
+  /** Story-state decor flags raised while a cutscene plays (interiors' variants, e.g. cine.m02_crullers: the bakery box on
+   *  the Corwin desk ledge); null clears them at the end. Transient: never written to the save. */
+  cutsceneFlags?(flags: string[] | null): void;
   /** Set dressing for the cutscene playing now (engine 5ce60b10 accepted): placed at play, cleared at the end. */
   cutsceneProps?(props: import('../cinematics/schema').CutsceneProp[]): void;
   clearCutsceneProps?(): void;

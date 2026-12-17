@@ -582,6 +582,7 @@ async function main() {
   // ---------------------------------------------------------------- interiors (streamed within ~30 m of the player)
   /** every mission dialogue line as it ended (settleLine): the first-hour bot reads __T74.lines for held lines */
   const lineLog: { t: number; script: string; line: string; how: string; readingSecs: number; clipSecs?: number }[] = [];
+  let cineFlags = new Set<string>(); // cutscene decor flags (cutsceneFlags), read by the interiors' story state
   let interiors: Interiors | null = null, insideKind: string | null = null, insideKey: string | null = null, insideT = 0;
   // where the player is, for missions' enter_interior (hero id, tagged child unit, cell) and the child units of that build
   let insideWhere: { ids: string[]; units: string[] } | undefined;
@@ -628,7 +629,8 @@ async function main() {
     await it.ready;
     // story-state decor (interiors c25f4773, narrative foreshadow.json): flags and quest state from the narrative save
     it.setWorldState({
-      flag: (id) => !!(narrativeState.flags as Record<string, unknown>)[id],
+      // a cutscene's own decor flags (UI cutsceneFlags: cine.m02_crullers, cine.m22_lobby) ride on top, never saved
+      flag: (id) => cineFlags.has(id) || !!(narrativeState.flags as Record<string, unknown>)[id],
       quest: (id) => { const st = String((narrativeState.missions as Record<string, string>)[id] ?? ''); return st.startsWith('done') ? 'done' : st === 'active' ? 'active' : 'unmet'; },
     });
     scene.add(it.object); interiors = it; loadReport.mark('interiors');
@@ -1118,13 +1120,20 @@ async function main() {
   let cineInterior = false; // a cutscene that names its interior streams interiors around its camera
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
   // are not drawn while it plays; they stay in the sim and keep walking, so the street is alive behind the cast
-  let cutSet: { cx: number; cz: number; r2: number; ax: number; az: number; bx: number; bz: number } | null = null;
-  const inCutSet = (x: number, z: number) => {
-    const c = cutSet!; if ((x - c.cx) ** 2 + (z - c.cz) ** 2 < c.r2) return true;
+  let cutSet: { cx: number; cz: number; r2: number; ax: number; az: number; bx: number; bz: number; marks: number[] | null; m2: number } | null = null;
+  // UI 9bdfb2b0+ (oversight P1): in a populated interior the set hides people only round the cast's marks and in the lens's
+  // corridor; seated, lying, booth and queue occupants (`settled`) only in the corridor or right on a mark
+  const inCutSet = (x: number, z: number, settled = false) => {
+    const c = cutSet!;
     const dx = c.bx - c.ax, dz = c.bz - c.az, L = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - c.ax) * dx + (z - c.az) * dz) / L));
-    return (x - c.ax - t * dx) ** 2 + (z - c.az - t * dz) ** 2 < 0.75 * 0.75;
+    if ((x - c.ax - t * dx) ** 2 + (z - c.az - t * dz) ** 2 < 0.75 * 0.75) return true;
+    if (!c.marks) return (x - c.cx) ** 2 + (z - c.cz) ** 2 < c.r2;
+    const m2 = settled ? 1 : c.m2;
+    for (let i = 0; i < c.marks.length; i += 2) if ((x - c.marks[i]) ** 2 + (z - c.marks[i + 1]) ** 2 < m2) return true;
+    return false;
   };
+  const settledPed = (p: { pose?: string; booth?: boolean }) => !!p.booth || p.pose === 'sit' || p.pose === 'lie' || p.pose === 'queue';
   // and its cars: held at the set's edge, those inside stopped and not drawn (UI/oversight: a live cab ran Teddy down in M32)
   const cutHold = sim ? createCutsceneTrafficHold(sim as never) : null;
   // shop keepers and greetings (narrative content/shops.json); a greeting is spoken once per visit (2 min)
@@ -1160,7 +1169,8 @@ async function main() {
           const weap = w ? { equipped: held === w, ammo: wd?.ammo ? { loaded: L.loaded.get(w) ?? 0, spare: g.inv.reserve(l.id, w) } : undefined, state: (held === w && w !== 'weapon.fists' ? 'visible' : 'hidden') as 'visible' | 'hidden' } : { state: 'hidden' as const };
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
-    cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2] } : null; },
+    cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
+    cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2], marks: st.crowd === 'marks' && st.marks ? st.marks.flatMap((m) => [m.x, m.z]) : null, m2: (st.markRadius ?? 3.5) ** 2 } : null; },
     witnesses: () => {
       const marks = (gp?.g as unknown as { witnessMarks?(): ReturnType<NonNullable<UiHost['witnesses']>> } | undefined)?.witnessMarks?.();
       if (marks) return marks;
@@ -1878,7 +1888,7 @@ async function main() {
     if (!groundItems && gp) groundItems = createGroundItems({ scene, gameplay: gp.g as never, ground: surfaceAt, camera: () => camera });
     guard.run('ground items', () => groundItems?.update());
     if (gp && mode === 'onfoot' && (body as unknown as { setCover?: unknown }).setCover) applyCover(body as never, (gp.g as unknown as { coverState(): GameplayCover | null }).coverState());
-    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z)) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
+    if (crowd && sim && simReady) guard.run('crowd', () => { (crowd as { setCamera?(c: THREE.Camera): void }).setCamera?.(camera); { const hid = combatants?.hiddenPeds; crowdFeed.length = 0; for (const a of sim.occupants) crowdFeed.push(a as never); for (const a of sim.peds) crowdFeed.push(a); /* occupants first: the renderer's per-LOD overflow drops the tail, so a burst sheds street walkers (sim ee4a8492) */ const all = crowdFeed; crowd!.setAgents((cutSet || hid?.size ? all.filter((p) => !(cutSet && inCutSet(p.x, p.z, settledPed(p as { pose?: string; booth?: boolean }))) && !hid?.has(p.id as number)) : all) as typeof sim.peds); } crowd!.update?.(wdt, camera); }); // the director's camera renders play and cutscenes
     prof.mark('combat bodies+fx+crowd');
     checkSize(); // no layout read per frame: DPR only, plus a 2 s off-frame size probe
     // A menu over the game (pause hub, shop, any modal) holds the last frame instead of re-rendering the
