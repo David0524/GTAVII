@@ -181,6 +181,9 @@ export interface SimCore {
   shopBay?: (spot: number) => string | undefined;
   /** storefront spot -> the interiors unit behind its bay (null bays: none) */
   shopUnit?: (spot: number) => string | undefined;
+  /** a cutscene running (Simulation.setCutscene): ambient walkers keep off its marks (also obstacles) and turn back
+   *  before its lens corridor (capsules a..b, half-width half), so nobody walks through the shot */
+  cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
   /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
