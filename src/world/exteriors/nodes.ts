@@ -27,7 +27,7 @@ const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0)
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
-  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, cameraPosition, normalWorld } = T;
+  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash, positionWorld, positionLocal, cameraPosition, normalWorld } = T;
   const vc: N = vertexColor();
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
 
@@ -365,6 +365,25 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     return am;
   }
 
+  if (def.kind === 'woodpaint') {
+    // park-bench slats: green paint over oak. Grain runs along the slat (uv in metres: along s); the paint wears through
+    // to bare grey-brown wood where the value noise is high, more on the edges people sit on (the darker worn vertex
+    // colour of the sitting places pushes the wear up), and the grain shows in the paint film itself
+    const wn = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+    const q: N = uv().add(vec2(positionWorld.x.mul(0.31), positionWorld.z.mul(0.47)));
+    const grain: N = sin(q.y.mul(160).add(wn(q.mul(vec2(3, 40))).mul(6))).mul(0.5).add(0.5);
+    const worn: N = float(1).sub(smoothstep(0.12, 0.15, max(vc.g, vc.b))); // the darker sitting places
+    const n: N = wn(q.mul(vec2(6, 22))).mul(0.65).add(wn(q.mul(40)).mul(0.35));
+    // seat (local y < 0.5) wears more than the back rails, and the front slat's edge (local z > 0.15) most
+    const seatW: N = float(1).sub(smoothstep(0.48, 0.52, positionLocal.y)).mul(0.08).add(smoothstep(0.15, 0.27, positionLocal.z).mul(0.16));
+    const bare: N = smoothstep(0.66, 0.69, n.add(worn.mul(0.14)).add(seatW).sub(0.04));
+    const wood: N = mix(vec3(0.2, 0.18, 0.15), vec3(0.29, 0.26, 0.21), grain).mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
+    const paintC: N = vc.mul(grain.mul(0.12).add(0.9));
+    const alb: N = mix(paintC, wood, bare);
+    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
+    m.emissiveNode = alb.mul(ctx.lampE);
+    return m;
+  }
   if (def.kind === 'paint') {
     // street paint over cast iron: the vertex colour is paint × grime; value noise in metres chips it through to primer
     // and rust, and a dull film of dirt mottles what is left

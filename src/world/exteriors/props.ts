@@ -435,24 +435,30 @@ export function bags(k: Kit, lod: 0 | 1 | 2, seed = 0) {
  *  two on the back, 1.8 m long. Local: the sitter faces +z. */
 export function bench(k: Kit, lod: 0 | 1 | 2) {
   const L = 1.8, IRON = PAINT.black, SLAT: [number, number, number] = [0.07, 0.19, 0.1];
-  k.col = IRON; k.grime = 0.7;
+  k.col = IRON; k.grime = 0.55; // dirtier iron at the feet and joints
   for (const x of lod === 2 ? [-L / 2 + 0.08, L / 2 - 0.08] : [-L / 2 + 0.08, 0, L / 2 - 0.08]) {
     k.bar('paint', [x, 0, 0.22], [x, 0.44, 0.18], 0.04); k.bar('paint', [x, 0, -0.22], [x, 0.44, -0.2], 0.04); // legs
     k.bar('paint', [x, 0.42, 0.26], [x, 0.42, -0.26], 0.04); // seat bearer
     k.bar('paint', [x, 0.42, -0.24], [x, 0.86, -0.36], 0.035); // back upright, raked
     if (lod < 2) k.bar('paint', [x, 0.12, 0.2], [x, 0.12, -0.2], 0.025);
+    if (lod < 2) { // soil-dark feet and the grimy joint where the bearer meets the legs
+      const c = k.col, g = k.grime; k.col = [0.028, 0.03, 0.026]; k.grime = 0.6;
+      for (const fz of [0.22, -0.22]) k.bar('paint', [x, 0, fz], [x, 0.07, fz * 0.98], 0.046);
+      k.bar('paint', [x, 0.4, 0.2], [x, 0.445, 0.2], 0.045); k.bar('paint', [x, 0.4, -0.2], [x, 0.445, -0.2], 0.045);
+      k.col = c; k.grime = g;
+    }
   }
   k.col = SLAT; k.grime = 0.85;
   // seat slats in thirds: the middle of each sitting place worn darker and smoother by use (chips to primer and rust
   // come from the 'paint' shader); Low keeps one box per slat
   for (let i = 0; i < 3; i++) {
     const z = 0.2 - i * 0.16;
-    if (lod === 2) { k.box('paint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); continue; }
+    if (lod === 2) { k.box('woodpaint', -L / 2, L / 2, 0.44, 0.475, z - 0.065, z + 0.065, ['bottom']); continue; }
     const cuts = [-L / 2, -0.55, -0.15, 0.15, 0.55, L / 2];
-    for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.045, 0.12, 0.065] : SLAT; k.grime = j % 2 === 1 ? 0.75 : 0.85; k.box('paint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
+    for (let j = 0; j + 1 < cuts.length; j++) { k.col = j % 2 === 1 ? [0.06, 0.155, 0.085] : SLAT; k.grime = j % 2 === 1 ? 0.8 : 0.85; k.box('woodpaint', cuts[j], cuts[j + 1], 0.44, 0.475, z - 0.065, z + 0.065, j === 0 ? ['right'] : j === cuts.length - 2 ? ['left'] : ['left', 'right']); }
     k.col = SLAT; k.grime = 0.85;
   }
-  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('paint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
+  for (let i = 0; i < 2; i++) { const y = 0.58 + i * 0.17, z = -0.28 - i * 0.045; k.box('woodpaint', -L / 2, L / 2, y, y + 0.11, z - 0.02, z + 0.02, []); }
   if (lod === 0) { k.col = IRON; k.grime = 0.6; for (const sx of [-1, 1]) k.bar('paint', [sx * (L / 2 - 0.08), 0.5, 0.22], [sx * (L / 2 - 0.08), 0.62, 0.22], 0.035); } // armrest stubs
   k.col = null; k.grime = 1;
 }
