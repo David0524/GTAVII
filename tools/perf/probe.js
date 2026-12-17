@@ -30,6 +30,7 @@
   let cur = null; // the frame being profiled
   const raf = (t) => {
     if (last) P.frames.push([t, t - last, cur ? cur.cpu : -1, phaseIdx(), cur ? P.sections.length - 1 : -1]);
+    if (P.fb) { P.fb.perFrame.push([P.fb.binds, P.fb.draws]); P.fb.binds = 0; P.fb.draws = 0; }
     last = t; cur = null;
     requestAnimationFrame(raf);
   };
@@ -92,6 +93,14 @@
   const addTex = (t, n) => { const x = texBound.get(t); if (x) { G.texBytes += n - (texSize.get(x) || 0); texSize.set(x, n); } };
   const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); return ts2.call(this, t, lv, f, w, h); };
   const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); return ts3.call(this, t, lv, f, w, h, d); };
+  }
+  // render passes per frame (x15): framebuffer binds and draw calls at the GL level, counted between rAFs
+  if (globalThis.__perfPasses) {
+    const F = (P.fb = { binds: 0, draws: 0, perFrame: [] }), GP = WebGL2RenderingContext.prototype;
+    const bf = GP.bindFramebuffer; GP.bindFramebuffer = function (t, f) { F.binds++; return bf.call(this, t, f); };
+    for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) {
+      const o = GP[k]; if (o) GP[k] = function (...a) { F.draws++; return o.apply(this, a); };
+    }
   }
   const gpp = WebGL2RenderingContext.prototype.getProgramParameter;
   WebGL2RenderingContext.prototype.getProgramParameter = function (prog, pname) {
