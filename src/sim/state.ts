@@ -179,6 +179,8 @@ export interface SimCore {
   shopUnit?: (spot: number) => string | undefined;
   /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
   keepClear?: { x: number; z: number }[];
+  /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
+  hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
   /** deliveries.ts: a delivery driver reached a way point */
   deliveryArrived?: (p: Ped) => void;
   /** park.ts: someone walking in to a bench got there */

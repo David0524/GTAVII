@@ -401,6 +401,7 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
   // turn with someone at the line in the next lane (the rear swings over them; lower id goes first)
   const long = v.len > LONG;
   for (const o of wideOf(S, c)) for (const w of S.occ[o]) if (long || w.len > LONG) return 'conflict';
+  if (!v.cop?.siren && wideTail(S, c, long, v.wid)) return 'conflict';
   if (long && C.turn !== 0) {
     const L = net.g.links[v.link];
     for (const side of [L.left, L.right]) if (side >= 0) for (const w of S.occ[side]) {
@@ -514,6 +515,20 @@ function wideOf(S: SimCore, c: number): number[] {
   return tab[c];
 }
 const LONG = 7;
+/** ...and (either one long, or both wide; never a siren unit) anyone who has just driven off the end of one of those paths: their tail is still over the box (a short
+ *  stub lane after a diagonal's dual turn, Broadway at 23rd: a truck at s 0.1 of a 2.9 m lane sits right across the
+ *  neighbouring turn) */
+function wideTail(S: SimCore, c: number, long: boolean, wid: number): boolean {
+  const net = S.net, a_o = wideOf(S, c);
+  for (let i_o = 0; i_o < a_o.length; i_o++) {
+    let nl = net.g.links[a_o[i_o]].next[0] ?? -1, off = 0;
+    for (let hop = 0; hop < 2 && nl >= 0; hop++) {
+      for (let i_w = 0, a_w = S.occ[nl], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if ((long || w.len > LONG || (wid >= 2.2 && w.wid >= 2.2)) && off + w.s < w.len / 2 + 1) return true;
+      off += net.len[nl]; if (off > 6) break; nl = net.g.links[nl].next[0] ?? -1;
+    }
+  }
+  return false;
+}
 
 /** May vehicle v (on a lane, approaching its stop line) enter its chosen connector now? */
 function canEnter(S: SimCore, v: Vehicle): string {
@@ -535,6 +550,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // turn with someone at the line in the next lane (the rear swings over them; lower id goes first)
   const long = v.len > LONG;
   for (let i_o = 0, a_o = wideOf(S, c), o = a_o[0]; i_o < a_o.length; o = a_o[++i_o]) for (let i_w = 0, a_w = S.occ[o], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (long || w.len > LONG) return 'conflict';
+  if (!v.cop?.siren && wideTail(S, c, long, v.wid)) return 'conflict';
   if (long && C.turn !== 0) {
     const L = net.g.links[v.link];
     for (const side of [L.left, L.right]) if (side >= 0) for (let i_w = 0, a_w = S.occ[side], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) {
