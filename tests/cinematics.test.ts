@@ -168,3 +168,13 @@ test('a whisper overlaps the line before it, a beat behind, and the cut lands on
   assert.ok(Math.abs(tl.shotStart[1] - (c.t0 - 0.15)) < 1e-6, 'the cut to her face lands on the whisper');
   assert.equal(tl.lineAt(c.t0 + 0.05)!.ref, 'd#c', 'the subtitle shows the line being said now');
 });
+
+test('a choice hold has a frame of its own and does not subtitle its choice ref', () => {
+  const c = JSON.parse(fs.readFileSync('content/cutscenes/m09_concourse.json', 'utf8')) as Cutscene;
+  const tl = new Timeline(c);
+  const i = tl.shots.findIndex((s) => s.waitFor === 'choice'), hold = tl.shots[i];
+  assert.ok(!tl.lines.some((l) => l.ref === hold.choices), 'the choice ref is the list, not a line');
+  assert.ok(hold.durationSec > 0, 'an untimed hold settles for a moment');
+  // where the player freezes it (just inside its end) is still the hold, not the next shot
+  assert.equal(tl.shotIndexAt(tl.shotStart[i] + hold.durationSec - 1e-3), i);
+});
