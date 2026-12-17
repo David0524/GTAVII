@@ -106,7 +106,11 @@ export class TreeField {
     };
     this.trees = this.trees.filter(([x, z, h]) => {
       if (h < 13) return true; // street tree
-      const d = near(x, z), keep = d < 10 ? 0.92 : d < 16 ? 0.55 : 0.22;
+      // Madison Square is heavily canopied, most of all its south (23rd St, z > -150) and west (Fifth Ave, x < 60) halves:
+      // keep nearly every tree there; elsewhere walk-side planting still dominates (oversight 2026-12-17)
+      const inMad = x > -20 && x < 140 && z > -280 && z < -30;
+      const sw = inMad ? (z > -150 ? 0.25 : 0) + (x < 60 ? 0.25 : 0) : 0;
+      const d = near(x, z), keep = Math.min(1, (d < 10 ? 1 : d < 16 ? 0.9 : 0.6) + sw);
       return hash1(x * 19, z * 23) < keep;
     });
   }
@@ -128,7 +132,8 @@ export class TreeField {
       const age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25;
       const s = (h / sp.H) * age;
       const want = r / (sp.crownWidth * sp.H * s);
-      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1);
+      // park crowns: mature 1970s planes spread wider than the data's radius suggests (canopy read from above)
+      const sw = s * Math.max(0.82, Math.min(1.18, 1 + (want - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
       // extra trunk girth on top of the uniform scale: veterans x1.7, young x0.75 (with scale: ~3.5x diameter range)
       const thick = !park ? 0.85 : a > 0.9 ? 1.7 : a < 0.25 ? 0.75 : 1 + (a - 0.25) * 0.35;
       // impostors bake at most 2 variants per species (texture memory): far trees use their variant's pair
