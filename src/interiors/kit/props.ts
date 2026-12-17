@@ -493,7 +493,17 @@ export function rollingRack(k: Kit, f: Frame, len = 1.5, fill = 0.85) {
   for (const x of [0, len]) { pbox(k, f, x - 0.015, 0.1, -0.015, x + 0.015, 1.7, 0.015, M.chrome, { occlude: false }); pbox(k, f, x - 0.02, 0, -0.3, x + 0.02, 0.1, 0.3, M.chrome, { occlude: false }); }
   pbox(k, f, 0, 1.68, -0.015, len, 1.71, 0.015, M.chrome, { occlude: false });
   const r = k.rng, col = r.pick([M.fabricCamel, M.fabricRust, M.fabricBrown, M.fabricPlaid, M.fabricDenim, M.fabricOlive, tint(M.fabricBrown, '#c9b48a'), tint(M.fabricBrown, '#2a2a3a')]);
-  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) pbox(k, f, x, r.range(0.55, 0.9), -0.24, x + 0.035, 1.66, 0.24, r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), { occlude: false });
+  // garments (oversight, slice sidewalk review: "flat coloured boards on rails"): each on a wire hanger, rounded shoulders, the
+  // body a touch narrower below them with a soft hem, sleeves hanging at the sides; the same rolls as the old boards
+  for (let x = 0.05; x < len - 0.04; x += 0.05) if (r.next() < fill) {
+    const bot = r.range(0.55, 0.9), m = r.chance(0.8) ? col : r.pick([M.fabricRust, M.paper]), cx = x + 0.0175, lean = ((x * 37.1) % 1 - 0.5) * 0.012;
+    const [hx, hz] = toWorld(f, cx, 0); k.tube([hx, 1.69, hz], [hx, 1.62, hz], 0.003, M.chrome, 4);   // the hook
+    const hk = (a: number) => toWorld(f, cx, a); if (!k.low) { const [ax, az] = hk(-0.2), [bx2, bz2] = hk(0.2); k.tube([ax, 1.56, az], [hx, 1.62, hz], 0.003, M.chrome, 3); k.tube([bx2, 1.56, bz2], [hx, 1.62, hz], 0.003, M.chrome, 3); }   // wire shoulders
+    pbox(k, f, cx - 0.016 + lean, 1.48, -0.22, cx + 0.016 + lean, 1.56, 0.22, m, { occlude: false }); pbox(k, f, cx - 0.014 + lean, 1.56, -0.12, cx + 0.014 + lean, 1.59, 0.12, m, { occlude: false });   // shoulders, stepped to a slope
+    pbox(k, f, cx - 0.018 + lean, bot + 0.05, -0.2, cx + 0.018 + lean, 1.48, 0.2, m, { occlude: false });                // the body (plain box: racks hold dozens)
+    pbox(k, f, cx - 0.014 + lean, bot, -0.19, cx + 0.014 + lean, bot + 0.06, 0.19, m, { occlude: false });                 // the hem
+    if (!k.low) for (const sz of [-1, 1]) pbox(k, f, cx - 0.012 + lean, Math.max(bot + 0.1, 0.95), sz * 0.25 - 0.035, cx + 0.012 + lean, 1.5, sz * 0.25 + 0.035, m, { occlude: false });   // sleeves at the sides
+  }
   k.collider({ c: [toWorld(f, len / 2, 0)[0], 0.85, toWorld(f, len / 2, 0)[1]], h: [len / 2, 0.85, 0.28], yaw: f.yaw, cover: true });
 }
 export function sewingMachine(k: Kit, f: Frame) {
