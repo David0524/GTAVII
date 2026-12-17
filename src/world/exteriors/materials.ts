@@ -10,18 +10,20 @@ export interface ExtMat {
   tint?: [number, number, number];
   color?: [number, number, number];
   roughness?: number; roughMul?: number; metalness?: number;
+  /** large-scale 1974 weathering on textured masonry (0..1): soot patches, rain-washed streaks, a tone that drifts storey by storey */
+  weather?: number;
   normalScale?: number; doubleSide?: boolean;
   /** night: vertex colour is a lit flag → warm emissive × street-lights wave */
   litEmissive?: [number, number, number];
   /** special shading: interior-mapped glass (room depth, extra half width, floor/ceiling heights from the pane bottom), decals, stripes */
-  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'well';
+  kind?: 'window' | 'shop' | 'clear' | 'walkgrime' | 'spikes' | 'streak' | 'awning' | 'gate' | 'lettering' | 'rustic' | 'roadgrime' | 'roadpatch' | 'manhole' | 'paint' | 'neon' | 'globe' | 'hoopcard' | 'spill' | 'pavespill' | 'bag' | 'nosing' | 'rail' | 'halo' | 'well' | 'woodpaint' | 'decal' | 'rail' | 'halo';
   /** a plain RGBA image (atlas) instead of a KTX2 set */
   png?: string;
   room?: { depth: number; extraHalf: number; floor: number; ceil: number };
 }
 export const EXT_MATS: Record<MatKey, ExtMat> = {
-  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.0, 0.9, 0.86], normalScale: 1.2 },
-  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [0.6, 0.55, 0.52] },
+  brick: { set: 'textures/exteriors/brick_red_pressed', tile: 1.4, tint: [1.0, 0.9, 0.86], normalScale: 1.2, weather: 1 },
+  brick_soot: { set: 'textures/exteriors/brick_sooty', tile: 1.0, tint: [0.6, 0.55, 0.52], weather: 0.7 },
   stone: { set: 'textures/exteriors/stone_trim', tile: 1.2, tint: [0.85, 0.78, 0.74], roughMul: 1.05 },
   terracotta: { set: 'textures/exteriors/terracotta_unglazed', tile: 0.9, tint: [0.75, 0.62, 0.55], roughness: 0.8 },
   slate: { set: 'textures/exteriors/slate_roof', tile: 3.0, tint: [0.55, 0.56, 0.6] },
@@ -31,10 +33,11 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   sash: { set: null, tile: 1, color: [0.11, 0.1, 0.085], roughness: 0.55, doubleSide: true },
   glass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.08, metalness: 0.0, litEmissive: [1.0, 0.68, 0.36], kind: 'window', room: { depth: 4.2, extraHalf: 1.1, floor: -0.85, ceil: 2.6 } },
   shopglass: { set: null, tile: 1, color: [0, 0, 0], roughness: 0.06, metalness: 0.0, litEmissive: [1.0, 0.8, 0.55], kind: 'shop', room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } },
-  acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.62, 0.58, 0.5], roughMul: 1.0 },
+  acunit: { set: 'textures/materials/cast_iron_painted', tile: 1.2, tint: [0.86, 0.82, 0.72], roughMul: 1.0 } /* lighter beige enamel: must read against the brick at 40 m */,
   awning: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.92, kind: 'awning', doubleSide: true },
   gate: { set: 'textures/exteriors/iron_black', tile: 1.0, tint: [0.5, 0.5, 0.52], roughMul: 0.8, metalness: 0.3, kind: 'gate' },
-  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95 },
+  brownstone: { set: 'textures/materials/brownstone', tile: 1.6, tint: [0.95, 0.9, 0.88], roughMul: 1.0, weather: 0.9 }, // 1850s Italianate fronts: weathered, spalled
+  brick_paint: { set: 'textures/exteriors/brick_painted', tile: 1.8, tint: [0.3, 0.37, 0.3], roughMul: 0.95, weather: 0.6 },
   lettering: { set: null, tile: 1, png: 'textures/exteriors/signs/lettering.png', roughness: 0.25, metalness: 0.8, kind: 'lettering' },
   limestone: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.79, 0.75], roughMul: 1.0, kind: 'rustic' },
   limestone_smooth: { set: 'textures/exteriors/limestone_ashlar', tile: 1.5, tint: [0.8, 0.76, 0.68], roughMul: 1.0 },
@@ -62,8 +65,16 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
   globe: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.15, kind: 'globe' }, // lamp globes (alarm box, subway): glass colour in the vertex colour, lit after dusk
   hoopcard: { set: null, tile: 1, color: [0.03, 0.03, 0.03], roughness: 0.6, kind: 'hoopcard', doubleSide: true }, // park hoop fence as an alpha card (Low, distance)
   winsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/winsigns.png', roughness: 0.9, metalness: 0, kind: 'lettering' }, // hand-lettered cards taped inside shop glass
+  roofkit: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.85 }, // rooftop kit: plain vertex colour (one draw a chunk), seen from far
+  rail: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.4, metalness: 0.9, kind: 'rail' }, // steel pipe handrail: polished on top by hands
+  halo: { set: null, tile: 1, color: [1, 0.74, 0.45], kind: 'halo' }, // additive glow on the tile round a caged bulb
+  subwaygraf: { set: null, tile: 1, png: 'textures/exteriors/signs/subwaygraf.png', roughness: 0.5, kind: 'decal' }, // tags, a torn poster, enamel signs on the stair tile
+  nosing: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.28, metalness: 0.85, kind: 'nosing' }, // worn steel stair nosings: polished where walked, darker at the ends
+  bag: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.3, kind: 'bag' }, // polyethylene refuse bags: glossy, crinkled
+  pavespill: { set: null, tile: 1, color: [1, 0.7, 0.42], kind: 'pavespill' }, // shop-window light thrown on the pavement (additive, night)
   spill: { set: null, tile: 1, color: [1, 0.62, 0.3], kind: 'spill' }, // window-light spill on the brick round lit windows (additive)
   well: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.6, kind: 'well' }, // subway stair well: paint × grime, after-dusk glow from the caged bulbs (uv.x = distance)
+  woodpaint: { set: null, tile: 1, color: [1, 1, 1], roughness: 0.55, kind: 'woodpaint' }, // painted oak slats (park bench): grain, worn to bare wood
   propsigns: { set: null, tile: 1, png: 'textures/exteriors/signs/propsigns.png', roughness: 0.45 },
   streak: { set: null, tile: 1, color: [0.03, 0.026, 0.022], kind: 'streak' },
 };
