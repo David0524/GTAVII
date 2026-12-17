@@ -69,7 +69,8 @@ export async function runCharactersTest() {
   const tF = performance.now();
   if (qp.has('oldbump')) (globalThis as { __oldBump?: boolean }).__oldBump = true;
   if (qp.has('nolayer')) (globalThis as { __noLayer?: boolean }).__noLayer = true;
-  const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer });
+  // the test scenes spawn leads and cast synchronously: their heads load up front here (?lazyheads: the game's on-demand path)
+  const factory = await createCharacterFactory({ quality, renderer: qp.has('noktx') ? undefined : renderer, eagerHeads: !qp.has('lazyheads') });
   const factoryMs = performance.now() - tF;
   if (qp.get('dbg') === 'n') { const mm = characterMaterial(); mm.colorNode = normalGeometry.mul(0.5).add(0.5); mm.normalNode = null; }
   if (qp.get('dbg') === 'skin2') { const mm = characterMaterial(); const u = attribute('uv1', 'vec3'); mm.colorNode = texture(skinMaps.strip, vec2(u.x, float(1).sub(u.y).add(5).div(18))).rgb.sub(0.5).mul(6).add(0.5); mm.normalNode = null; }

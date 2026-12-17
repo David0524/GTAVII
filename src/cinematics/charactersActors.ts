@@ -24,7 +24,7 @@ export interface CharacterLike {
   setLocomotion?(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: string }): void;
   dispose(): void;
 }
-export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike }
+export interface CharacterFactoryLike { spawn(scene: THREE.Object3D, desc: { seed: number; hero?: string }): CharacterLike; ensureCastHeads?(ids: readonly string[]): Promise<void> }
 
 interface Live { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; floorY?: number }
 type Pose = { x: number; y?: number; z: number; heading: number };
@@ -50,6 +50,7 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
   };
   const seedOf = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0;
   return {
+    preload: (casts) => chars.ensureCastHeads?.(casts) ?? Promise.resolve(),
     spawn(id, cast, pose) {
       if (live.has(id)) return;
       const ch = chars.spawn(scene, { seed: seedOf(cast), hero: cast });

@@ -23,7 +23,7 @@ import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
 export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, number, number]; hair: 'short' | 'long' | 'curly' | 'bald' | 'tied' }
-export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string }
+export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
   meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
@@ -42,7 +42,8 @@ const toLin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.9
 export class HeadLibrary {
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
-  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null) {}
+  /** tiered: loads a KTX2 tier set by quality (src/render/Textures.ts loadTexture); maps without tiers keep the old path */
+  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, private tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null) {}
   async init() {
     try { this.index = (await (await fetch(this.base + 'index.json')).json()).heads; } catch { this.index = []; }
     return this;
@@ -56,7 +57,8 @@ export class HeadLibrary {
     let p = this.cache.get(id);
     if (p) { this.cache.delete(id); this.cache.set(id, p); return p; } // most recent last
     const e = this.index.find((h) => h.id === id);
-    p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex);
+    const tierMaps = this.tiered ? this.index.find((h) => h.id === (e?.tex ?? id))?.tiers ?? [] : [];
+    p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex, tierMaps, this.tiered);
     this.cache.set(id, p);
     p.catch(() => { if (this.cache.get(id) === p) this.cache.delete(id); }); // a failed load is retried, not cached
     let n = 0; for (const k of this.cache.keys()) if (!this.isLead(k)) n++;
@@ -148,7 +150,7 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
   return out;
 }
 
-async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id): Promise<HeadAsset> {
+async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = [], tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
   const c = readContainer(buf);
@@ -169,12 +171,19 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const tl = new THREE.TextureLoader();
   const load = async (f: string, srgb: boolean) => {
     // KTX2 when shipped and a transcoder is up (pre-flipped in the file: flipY stays false)
-    const m = /_([a-z])\.webp$/.exec(f)?.[1];
+    const m = /_([a-z])\.webp$/.exec(f)?.[1], name = `head:${f.replace(/\.webp$/, '')}`;
+    // KTX2 quality tiers (Low 512, Medium 1024, High/Ultra 2048): compressed on the GPU. The 2048 WebP masters uploaded as
+    // RGBA8, ~21 MB a map with mips (9.4 blocker, PERF bd78e2ce). The colour space stays the map's own (the packed _o is
+    // read sRGB-decoded, as its WebP was); clamped (the atlas doesn't tile)
+    if (tiered && m && tierMaps.includes(m)) {
+      try { const t = releaseAfterUpload(await tiered(`${base}${f.replace(/\.webp$/, '')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.name = name; return t; }
+      catch (e) { console.warn('characters: KTX2 tier head map failed, WebP', f, e); }
+    }
     if (ktx && m && ktxMaps.includes(m)) {
-      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
+      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t; }
       catch (e) { console.warn('characters: KTX2 head map failed, WebP', f, e); }
     }
-    const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
+    const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t;
   };
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   meta.face = faceOf(pos, kind, meta.landmarks);

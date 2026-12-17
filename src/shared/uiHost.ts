@@ -161,6 +161,8 @@ export interface CameraHost {
 }
 export interface ActorHost {
   spawn(id: string, cast: string, pose: { x: number; y?: number; z: number; heading: number }): void;
+  /** Before a scene's actors spawn (synchronously): load what they need (characters: their heads, on demand since 9.4). Optional. */
+  preload?(casts: string[]): Promise<void>;
   pose(id: string, pose: { x: number; y?: number; z: number; heading: number }, anim?: string): void;
   despawn(id: string): void;
   // ---- performance tracks (docs/CUTSCENE_PERFORMANCE.md; characters implement). All optional.

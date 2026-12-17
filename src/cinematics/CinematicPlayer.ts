@@ -81,6 +81,8 @@ export class CinematicPlayer {
 
   async play(id: string, opts: PlayOptions = {}) {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
+    // the cast's heads load on demand (characters, 9.4): before the synchronous spawns below, capped so a slow load never holds the scene
+    if (this.host.actors?.preload) { const casts = [...new Set(Object.values(scene.cast ?? {}).map((c) => (c as { cast: string }).cast))]; await Promise.race([this.host.actors.preload(casts).catch(() => undefined), new Promise((r) => setTimeout(r, 10000))]); }
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)

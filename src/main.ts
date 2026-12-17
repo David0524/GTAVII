@@ -383,7 +383,10 @@ async function main() {
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
     // factory.warmup builds one of every material variant (pedestrian, leads, pool heads, weapon, prop)
     const warm = new THREE.Group();
-    const probe = f.spawn(warm, { seed: 74, hero: party.activeId });
+    // heads load on demand (characters, 9.4): the lead's starts now; the probe compiles with our generated head (the real
+    // lead body is built with its head by spawnLeadBody and compiled under the card: castReady's lead-compiled)
+    void (f as { ensureCastHeads?(ids: string[]): Promise<void> }).ensureCastHeads?.([party.activeId]);
+    const probe = f.spawn(warm, { seed: 74, hero: party.activeId, overrides: { rbHead: false } });
     if (sim) { crowd = f.createCrowdRenderer(streetPool() + (quality.name === 'low' ? 10 : 40) + 4); warm.add(crowd.object); } // (street pool + interior occupants: OCC_BUDGET low 10 / high 40, + 4 for few-person bursts, sim ee4a8492)
     let disposeWarm: (() => void) | null = null, warmDone = false;
     // a warm-up that resolves after the 15 s race is disposed when it lands (it built a hidden Teddy, Delphine, pool heads

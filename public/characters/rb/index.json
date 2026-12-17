@@ -790,6 +790,11 @@
    "ktx2": [
     "c",
     "o"
+   ],
+   "tiers": [
+    "c",
+    "n",
+    "o"
    ]
   },
   {
@@ -1072,7 +1077,12 @@
     103
    ],
    "lead": "lead_teddy_ict_a",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_nick_ict_a",
@@ -1085,7 +1095,12 @@
     126
    ],
    "lead": "lead_nick_ict_a",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_teddy_ict_b",
@@ -1098,7 +1113,12 @@
     103
    ],
    "lead": "lead_teddy_ict_b",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_nick_ict_b",
@@ -1111,7 +1131,12 @@
     126
    ],
    "lead": "lead_nick_ict_b",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_marjorie_kell",
@@ -1124,7 +1149,12 @@
     185
    ],
    "lead": "lead_cast_marjorie_kell",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_odessa_pruitt",
@@ -1137,7 +1167,12 @@
     34
    ],
    "lead": "lead_cast_odessa_pruitt",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_albertine_cho",
@@ -1150,7 +1185,12 @@
     140
    ],
    "lead": "lead_cast_albertine_cho",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_mei_lin_chow",
@@ -1163,7 +1203,12 @@
     152
    ],
    "lead": "lead_cast_mei_lin_chow",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_mi_sook_baek",
@@ -1176,7 +1221,12 @@
     145
    ],
    "lead": "lead_cast_mi_sook_baek",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_carl_mayhew",
@@ -1189,7 +1239,12 @@
     154
    ],
    "lead": "lead_cast_carl_mayhew",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_howard_lisle",
@@ -1202,7 +1257,12 @@
     181
    ],
    "lead": "lead_cast_howard_lisle",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_ruth_calloway",
@@ -1215,7 +1275,12 @@
     59
    ],
    "lead": "lead_cast_ruth_calloway",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_augie_lomax",
@@ -1228,7 +1293,12 @@
     150
    ],
    "lead": "lead_cast_augie_lomax",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_eleni_varelas",
@@ -1241,7 +1311,12 @@
     144
    ],
    "lead": "lead_cast_eleni_varelas",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_jung_ho_baek",
@@ -1254,7 +1329,12 @@
     142
    ],
    "lead": "lead_cast_jung_ho_baek",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_walter_hollis",
@@ -1267,7 +1347,12 @@
     47
    ],
    "lead": "lead_cast_walter_hollis",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_bernard_ostrow",
@@ -1280,7 +1365,12 @@
     184
    ],
    "lead": "lead_cast_bernard_ostrow",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_gus_wilkie",
@@ -1293,7 +1383,12 @@
     151
    ],
    "lead": "lead_cast_gus_wilkie",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_pat_kearney",
@@ -1306,7 +1401,12 @@
     154
    ],
    "lead": "lead_cast_pat_kearney",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_jimmy_brannock",
@@ -1319,7 +1419,12 @@
     147
    ],
    "lead": "lead_cast_jimmy_brannock",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_sam_feld",
@@ -1332,7 +1437,12 @@
     170
    ],
    "lead": "lead_cast_sam_feld",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_lonnie_gage",
@@ -1345,7 +1455,12 @@
     179
    ],
    "lead": "lead_cast_lonnie_gage",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_rita_haines",
@@ -1358,7 +1473,12 @@
     49
    ],
    "lead": "lead_cast_rita_haines",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_claudette_bijou",
@@ -1371,7 +1491,12 @@
     39
    ],
    "lead": "lead_cast_claudette_bijou",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_nora_finch",
@@ -1384,7 +1509,12 @@
     184
    ],
    "lead": "lead_cast_nora_finch",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_ricky_vail",
@@ -1397,7 +1527,12 @@
     184
    ],
    "lead": "lead_cast_ricky_vail",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_gordon_whitlock",
@@ -1410,7 +1545,12 @@
     158
    ],
    "lead": "lead_cast_gordon_whitlock",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_harold_cho",
@@ -1423,7 +1563,12 @@
     134
    ],
    "lead": "lead_cast_harold_cho",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_pier17_detective",
@@ -1436,7 +1581,12 @@
     164
    ],
    "lead": "lead_cast_pier17_detective",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_lou_ferraro",
@@ -1449,7 +1599,12 @@
     158
    ],
    "lead": "lead_cast_lou_ferraro",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_myrna_pelletier",
@@ -1462,7 +1617,12 @@
     190
    ],
    "lead": "lead_cast_myrna_pelletier",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_marty_fence",
@@ -1475,7 +1635,12 @@
     154
    ],
    "lead": "lead_cast_marty_fence",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_janos_tibor",
@@ -1488,7 +1653,12 @@
     154
    ],
    "lead": "lead_cast_janos_tibor",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_augustus_kitt",
@@ -1501,7 +1671,12 @@
     150
    ],
    "lead": "lead_cast_augustus_kitt",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_ezekiel_barber",
@@ -1514,7 +1689,12 @@
     41
    ],
    "lead": "lead_cast_ezekiel_barber",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_otto_krause",
@@ -1527,7 +1707,12 @@
     174
    ],
    "lead": "lead_cast_otto_krause",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_ignatz_hallisey",
@@ -1540,7 +1725,12 @@
     163
    ],
    "lead": "lead_cast_ignatz_hallisey",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   },
   {
    "id": "lead_cast_walter_feeney",
@@ -1553,7 +1743,12 @@
     182
    ],
    "lead": "lead_cast_walter_feeney",
-   "ownHair": true
+   "ownHair": true,
+   "tiers": [
+    "c",
+    "n",
+    "o"
+   ]
   }
  ]
 }
