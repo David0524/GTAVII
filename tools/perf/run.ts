@@ -146,8 +146,8 @@ try {
     for (let scr = ''; (scr = await ev(() => (window as any).__T74.screen)) !== 'play';) {
       if (scr === 'cutscene' && !tCut) { tCut = Date.now(); notes.cutsceneAt = String(await ev(() => performance.now())); await page.screenshot({ path: path.join(OUT, 'cutscene-first.png') }).catch(() => {}); }
       if (tCut && Date.now() - tCut > 3000 && !notes.cutShot3) { notes.cutShot3 = '1'; await page.screenshot({ path: path.join(OUT, 'cutscene-3s.png') }).catch(() => {}); }
-      // the cutscene's black start: the canvas's mean luma, polled each loop pass for its first 12 s; first poll over 3
-      if (tCut && Date.now() - tCut < 12000 && !notes.cutFirstLit) {
+      // the cutscene's black start: the canvas's mean luma, polled each loop pass for up to 120 s (SwiftShader frames there can last tens of seconds); first poll over 3
+      if (tCut && Date.now() - tCut < 120000 && !notes.cutFirstLit) {
         const png = await page.screenshot({ type: 'jpeg', quality: 40, clip: { x: 0, y: 40, width: 640, height: 280 } }).catch(() => null);
         if (png) { const lum = await ev((b64: string) => new Promise<number>((res) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 64; c.height = 28; const g = c.getContext('2d')!; g.drawImage(im, 0, 0, 64, 28); const d = g.getImageData(0, 0, 64, 28).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; res(s / (d.length / 4)); }; im.onerror = () => res(-1); im.src = 'data:image/jpeg;base64,' + b64; }), png.toString('base64'));
           (notes as any).cutLuma = ((notes as any).cutLuma ?? '') + `${((Date.now() - tCut) / 1000).toFixed(1)}:${lum.toFixed(1)} `;
@@ -155,7 +155,7 @@ try {
       }
       if (tCut && Date.now() - tCut > 60_000) { notes.intro = 'cutscene capped at 60 s of real time, seeked to end'; await ev(() => { const T = (window as any).__T74; try { T.ui.cinema.seek(T.ui.cinema.tl.duration - 0.05); } catch { /* */ } window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' })); }); }
       if (Date.now() - tIntro > 600_000) throw new Error('never reached play (600 s)');
-      await wait(tCut && !notes.cutFirstLit && Date.now() - tCut < 12000 ? 100 : 500);
+      await wait(tCut && !notes.cutFirstLit && Date.now() - tCut < 120000 ? 100 : 500);
     }
     notes.intro = (notes.intro ? notes.intro + '; ' : '') + `play after ${((Date.now() - tIntro) / 1000).toFixed(0)} s`;
     await phase('dialogue');
