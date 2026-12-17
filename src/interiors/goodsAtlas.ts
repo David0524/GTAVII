@@ -14,13 +14,30 @@ export const HERO_CELLS = 11;
 /** per SHOP_KIND_ID: 0 none, 1 bottles, 2 cans and boxes, 3 dress forms and hats, 4 cakes, 5 flowers, 6 magazines,
  *  7 radios and cameras, 8 shoes, 9 toys, 10 jewelry */
 export { GOODS_CAT, FALLBACK_KINDS, fallbackShopKind } from './shopKinds';
-const W = 1024, RH = 160, PAD = 10;
-let tex: THREE.CanvasTexture | null = null;
+export const GOODS_W = 1024, GOODS_RH = 160; const W = GOODS_W, RH = GOODS_RH, PAD = 10;
+/** perf 9.4: one GPU texture per process even if this module is instanced twice (a duplicate chunk or a second import
+ *  path): the textures live on globalThis. Low tier / phones cap them with goodsTexCap(512) before the first use. */
+type Reg = { atlas?: THREE.CanvasTexture; atlasCv?: HTMLCanvasElement; strip?: THREE.CanvasTexture; cap: number };
+const REG: Reg = ((globalThis as Record<symbol, Reg>)[Symbol.for('gtavii.interiors.goodsTex')] ??= { cap: 1024 });
+/** Cap the GPU width of the goods atlas and the street strip (512 on Low / phones; the default 1024). Call before first use. */
+export function goodsTexCap(px: 512 | 1024) { if (!REG.atlas && !REG.strip) REG.cap = px; }
+/** texels of the GPU atlas per texel of the full-size canvas (1 or 0.5): windowRooms scales its LOD by it */
+export function goodsAtlasScale(): number { return Math.min(1, REG.cap / W); }
+/** the street strip's GPU width (its LOD bias is set for 2048 and shifted by log2(width / 2048)) */
+export function streetStripWidth(): number { return Math.min(1024, REG.cap); }
+/** a smaller copy of a canvas for upload (the full-size one stays CPU-side as the art cards' source) */
+function shrink(cv: HTMLCanvasElement, w: number): HTMLCanvasElement {
+  if (w >= cv.width) return cv;
+  const out = document.createElement('canvas'); out.width = w; out.height = Math.round(cv.height * w / cv.width);
+  const g = out.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, out.width, out.height); return out;
+}
+/** the full-size atlas canvas (CPU only; the art cards copy slices of it) */
+export function goodsAtlasCanvas(): HTMLCanvasElement | null { goodsAtlas(); return REG.atlasCv ?? null; }
 
 const BRANDS = ['PEP-UP', 'COLA-COMA', 'RHINEGILT', 'SHUFFLER', 'OLD CRONY', 'GLENFUDDLE', 'KETCHWELL', 'EMBERLY', 'DEL VISTA', 'CORN CRUNCHIES', 'ZEPHYRTONE', 'RADIOLUX', 'SNAPWELL', 'BUSTLE BROGUES', 'FLEETSHOE'];   // registered in brands.json (narrative e93b39d94); some are deliberate parodies
 
 export function goodsAtlas(): THREE.CanvasTexture | null {
-  if (tex) return tex;
+  if (REG.atlas) return REG.atlas;
   if (typeof document === 'undefined') return null;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = RH * GOODS_ROWS; const g = cv.getContext('2d')!;
   let h = 12345; const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h >>> 8) / 16777216; };
@@ -121,8 +138,10 @@ export function goodsAtlas(): THREE.CanvasTexture | null {
     void top;
   }
   heroRow(g, rnd);
-  tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; tex.generateMipmaps = true;
-  return tex;
+  REG.atlasCv = cv;
+  const tex = new THREE.CanvasTexture(shrink(cv, Math.round(W * goodsAtlasScale()))); tex.name = 'interiors.goodsAtlas';
+  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; tex.generateMipmaps = true;
+  return (REG.atlas = tex);
 }
 
 /** Row 0: the bay's hero piece per category (oversight: "3-5x the rest"), each filling its cell's band (1.4 m tall). */
@@ -166,9 +185,8 @@ function heroRow(g: CanvasRenderingContext2D, rnd: () => number) {
  * middle, a sky gradient above. windowRooms samples it with trilinear filtering and a positive LOD bias (soft glass).
  * u = metres along the street / 120 (repeat), v = height / 30 (v 0 = street level).
  */
-let strip: THREE.CanvasTexture | null = null;
 export function streetStrip(): THREE.CanvasTexture | null {
-  if (strip) return strip;
+  if (REG.strip) return REG.strip;
   if (typeof document === 'undefined') return null;
   const SW = 2048, SH = 512, mx = SW / 120, my = SH / 30;
   const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH; const g = cv.getContext('2d')!;
@@ -189,8 +207,10 @@ export function streetStrip(): THREE.CanvasTexture | null {
   g.fillStyle = '#1a1a1a'; g.fillRect(0, Y(0.3), SW, 0.3 * my);
   // pre-blur (the glass is never a sharp mirror); the mips then carry it to distance without aliasing
   const tmp = document.createElement('canvas'); tmp.width = SW; tmp.height = SH; const t2 = tmp.getContext('2d')!; t2.filter = 'blur(3px)'; t2.drawImage(cv, 0, 0); g.clearRect(0, 0, SW, SH); g.drawImage(tmp, 0, 0);
-  strip = new THREE.CanvasTexture(cv); strip.colorSpace = THREE.SRGBColorSpace; strip.wrapS = THREE.RepeatWrapping; strip.generateMipmaps = true;
+  // perf 9.4: uploaded at 1024 x 256 (512 x 128 on Low); windowRooms samples it at mip >= 2.5 of the 2048 strip, so the
+  // top mips were never read: same image, a quarter of the memory
+  const strip = new THREE.CanvasTexture(shrink(cv, streetStripWidth())); strip.name = 'interiors.streetStrip'; strip.colorSpace = THREE.SRGBColorSpace; strip.wrapS = THREE.RepeatWrapping; strip.generateMipmaps = true;
   strip.minFilter = THREE.LinearMipmapLinearFilter; strip.magFilter = THREE.LinearFilter; strip.anisotropy = 4;
-  return strip;
+  return (REG.strip = strip);
 }
 
