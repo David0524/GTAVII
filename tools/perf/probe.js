@@ -51,7 +51,8 @@
     let t0 = 0, lastT = 0, sec = null;
     prof.begin = () => { t0 = lastT = performance.now(); sec = {}; b(); };
     prof.mark = (name) => { const t = performance.now(); if (sec) sec[name] = +((sec[name] || 0) + (t - lastT)).toFixed(3); lastT = t; m(name); };
-    prof.end = () => { const t = performance.now(); if (sec) { const su = T.sim && T.sim.lastUpdateMs; if (typeof su === 'number') sec['(sim.lastUpdateMs)'] = +su.toFixed(3); try { const gt = T.gameplay && T.gameplay.g && T.gameplay.g.timings; if (gt) for (const k of ['frameMs', 'preMs', 'pedsMs', 'aiMs', 'worldMs', 'tailMs', 'policeMs']) if (typeof gt[k] === 'number') sec['(gp.' + k + ')'] = +gt[k].toFixed(3); } catch { /* */ } P.sections.push(sec); cur = { cpu: +(t - t0).toFixed(3) }; } sec = null; en(); };
+    prof.end = () => { const t = performance.now(); if (sec) { const su = T.sim && T.sim.lastUpdateMs; if (typeof su === 'number') sec['(sim.lastUpdateMs)'] = +su.toFixed(3); try { const cs = T.crowd && T.crowd.object && T.crowd.object.userData && T.crowd.object.userData.crowdStats; if (cs) for (const k of ['cpuMs', 'nearMs', 'near', 'mid', 'far', 'draws', 'instDraws', 'nearDraws', 'shadowDraws']) if (typeof cs[k] === 'number') sec['(crowd.' + k + ')'] = +cs[k].toFixed(3); } catch { /* */ }
+      try { const gt = T.gameplay && T.gameplay.g && T.gameplay.g.timings; if (gt) for (const k of ['frameMs', 'preMs', 'pedsMs', 'aiMs', 'worldMs', 'tailMs', 'policeMs']) if (typeof gt[k] === 'number') sec['(gp.' + k + ')'] = +gt[k].toFixed(3); } catch { /* */ } P.sections.push(sec); cur = { cpu: +(t - t0).toFixed(3) }; } sec = null; en(); };
     // which object/material is drawing when the GL backend blocks on a program link (shader compile on first sight)
     const R = T.renderer, ro = R.renderObject;
     if (typeof ro === 'function') R.renderObject = function (object, scene, camera, geometry, material, ...rest) {
