@@ -133,7 +133,7 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'commuter': case 'buyer': case 'visitor': return h >= 11.5 && h < 14 ? 0.5 : h >= 9 && h < 18 ? 0.35 : 0.1;
     // Penn's waiting room by the hour: rush hours busy, late night a few seated and sleeping (22:40 in M09), never empty
     case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
-    case 'sleeper': return 0.6; // (Penn's waiting-row benches, the slot's own hours 23:00-05:30)
+    case 'sleeper': return 1; // (Penn's waiting-row benches, the slot's own hours 23:00-05:30: oversight's brief has them there every night)
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
     default: return 0.4;
   }
