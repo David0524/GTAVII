@@ -511,7 +511,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       await ev((f) => { const T = window.__T74; T.player.teleport(f[0], T.player.pos.y + 1.5, f[1], 0); }, L.from); await waitGame(2.5);
       await ev(() => { const T = window.__T74, R = T.RAPIER, W = T.physics?.world; window.__desc = []; const tick = () => { if (!window.__descOn) return; const P = T.player.pos; let gap = null;
           try { const hit = W?.castRay?.(new R.Ray({ x: P.x, y: P.y - 0.01, z: P.z }, { x: 0, y: -1, z: 0 }), 4, true); gap = hit ? +((hit.timeOfImpact ?? hit.toi ?? 0) - (T.player.footDrop ?? 0)).toFixed(3) : 4; } catch {} // engine a49a6777: the drawn foot drops by footDrop (capsule round on a ramp)
-          window.__desc.push([+(T.gameplay?.g?.time ?? 0).toFixed(3), +P.x.toFixed(2), +P.y.toFixed(3), +P.z.toFixed(2), gap]); requestAnimationFrame(tick); }; window.__descOn = true; requestAnimationFrame(tick); });
+          // oversight (4d9ac4b7): per frame, hands in the body's own frame (an arm snap on entry) and whether head and both feet
+          // are inside the camera frame (the well's feet-out-of-frame camera)
+          let hands = null, frame = null;
+          try { const B = T.body?.object, V = window.__descV ?? (window.__descV = new T.THREE.Vector3());
+            if (B) { B.updateMatrixWorld(); const loc = (n) => { const b = B.getObjectByName(n); if (!b) return null; b.getWorldPosition(V); B.worldToLocal(V); return [+V.x.toFixed(3), +V.y.toFixed(3), +V.z.toFixed(3)]; };
+              hands = [loc('hand_l'), loc('hand_r')];
+              const cam = T.camera; const inF = (n) => { const b = B.getObjectByName(n); if (!b) return null; b.getWorldPosition(V); V.project(cam); return V.z < 1 && Math.abs(V.x) <= 1 && Math.abs(V.y) <= 1 ? 1 : 0; };
+              frame = [inF('head'), inF('foot_l'), inF('foot_r')]; } } catch {}
+          window.__desc.push([+(T.gameplay?.g?.time ?? 0).toFixed(3), +P.x.toFixed(2), +P.y.toFixed(3), +P.z.toFixed(2), gap, hands, frame]); requestAnimationFrame(tick); }; window.__descOn = true; requestAnimationFrame(tick); });
       const [x, z] = await pos(); const err = wrap(Math.atan2(L.to[0] - x, L.to[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
       await holdGame('w', 6, () => ev((t) => { const P = window.__T74.player.pos; return Math.hypot(P.x - t[0], P.z - t[1]) < 0.8; }, L.to));
       await waitGame(1.5);
@@ -520,9 +528,15 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       for (const [t, , y, , gap] of rows) { if (gap !== null) maxGap = Math.max(maxGap, gap); if (gap !== null && gap > 0.06) { if (runStart === null) runStart = t; worstFloat = Math.max(worstFloat, t - runStart); } else runStart = null;
         if (prevY !== null && y > minY + 0.03 && y > prevY + 0.01 && minY < rows[0][2] - 0.05) bounces++; minY = Math.min(minY, y); prevY = y; }
       floatS = +worstFloat.toFixed(2);
-      try { fs.writeFileSync(path.join(OUT, `descent_${legs.indexOf(L)}.json`), JSON.stringify({ leg: L, cols: ['t', 'x', 'y', 'z', 'gap'], rows }, null, 0)); } catch {}
+      try { fs.writeFileSync(path.join(OUT, `descent_${legs.indexOf(L)}.json`), JSON.stringify({ leg: L, cols: ['t', 'x', 'y', 'z', 'gap', 'hands body-local [l, r]', 'in frame [head, foot_l, foot_r]'], rows }, null, 0)); } catch {}
       const drop = rows.length ? +(rows[0][2] - Math.min(...rows.map((r) => r[2]))).toFixed(2) : null;
-      await step(`descent: ${L.name}`, rows.length > 5 && floatS <= 0.15 && bounces === 0, `${rows.length} frames; dropped ${drop} m; longest airborne ${floatS} game s (gap > 0.06 m); max gap ${maxGap.toFixed(2)} m; bounces ${bounces}; descent_${legs.indexOf(L)}.json`, { owner: 'engine (player grounding, bc956dff)' });
+      // arm snap: the largest single-frame jump of either hand in the body's frame, with its game time from the leg's start
+      const jumps = []; for (let i = 1; i < rows.length; i++) { const a = rows[i - 1][5], b = rows[i][5]; if (!a || !b) continue; for (const h of [0, 1]) if (a[h] && b[h]) { const dd = Math.hypot(b[h][0] - a[h][0], b[h][1] - a[h][1], b[h][2] - a[h][2]); jumps.push({ t: +(rows[i][0] - rows[0][0]).toFixed(2), dt: +(rows[i][0] - rows[i - 1][0]).toFixed(3), hand: h ? 'r' : 'l', m: +dd.toFixed(3) }); } }
+      jumps.sort((p1, p2) => p2.m - p1.m);
+      const fr = rows.filter((r) => Array.isArray(r[6])), feetOut = fr.filter((r) => r[6][1] === 0 || r[6][2] === 0).length, headOut = fr.filter((r) => r[6][0] === 0).length;
+      const snap = jumps[0] && jumps[0].m > 0.25 && jumps[0].dt <= 0.25;
+      await step(`descent: ${L.name}`, rows.length > 5 && floatS <= 0.15 && bounces === 0, `${rows.length} frames; dropped ${drop} m; longest airborne ${floatS} game s (gap > 0.06 m); max gap ${maxGap.toFixed(2)} m; bounces ${bounces}; in frame per frame: feet out ${feetOut}/${fr.length}, head out ${headOut}/${fr.length}; biggest hand jumps ${JSON.stringify(jumps.slice(0, 3))}; descent_${legs.indexOf(L)}.json`, { owner: 'engine (player grounding, bc956dff)' });
+      const st = steps.at(-1); if (st) { if (feetOut) st.issues.push({ owner: 'engine (camera)', what: `feet out of frame on ${feetOut}/${fr.length} frames of the ${L.name} leg` }); if (snap) st.issues.push({ owner: 'characters/engine (anim)', what: `arm snap: hand_${jumps[0].hand} jumped ${jumps[0].m} m in ${jumps[0].dt} game s at +${jumps[0].t} s` }); for (const i of st.issues.slice(-2)) log(`  [${i.owner}] ${i.what}`); }
     }
   }
   if (process.env.BOT_SCENARIO === 'drive') {
