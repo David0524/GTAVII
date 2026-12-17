@@ -1376,5 +1376,9 @@ References: `docs/interiors/corwin_photoreal_refs.md` (NARA DOCUMERICA 552647, L
   corners; `*.poster_faded` brand cards; tight hot pools from the banker's lamp and a pendant over the table; glowing lamp
   shades; the TV flickers; chipped pillar corners and a scuffed base; the tin ceiling yellowed and water-stained.
 
-Follow-ups (oversight, for later): desk props to scan quality (CC0 scans or a modelled set with real bevels and wear), and
-1974 decal typography for the notices and signs (ingested period lettering rather than the code-drawn paper cards).
+Accepted by oversight at 8a883f55 (17 Dec). Follow-ups, for later:
+- desk props to scan quality (CC0 scans or a modelled set with real bevels and wear);
+- 1974 decal typography for the notices and signs (ingested period lettering rather than the code-drawn paper cards);
+- push the table pool to about 4 stops over the room (now about 3);
+- brand cards less red at distance;
+- Ultra visibility at low exposure: a dimmer warm reflection probe so SSR has something to pick up on the floor.
