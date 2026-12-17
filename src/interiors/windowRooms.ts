@@ -187,7 +187,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     // the sampler no usable derivatives): mip levels come from the real distance instead. A screen pixel spans ~PIX m per
     // metre of path; lodAt(t, texels per metre) is the level whose texels match the footprint at trace depth t.
     const viewDist = cameraPosition.sub(positionWorld).length(), PIX = 0.0013;
-    const lodAt = (t: N, tpm: number) => max(float(0), viewDist.add(t).mul(PIX * tpm).log2().add(0.5));
+    const lodAt = (t: N, tpm: number) => max(float(0), viewDist.add(t).mul(PIX * tpm).log2().add(0.9));   // v5.2: +0.9 (exteriors: faint dotted edges left on a dress form)
     // room faces
     const tSide = select(dir.x.greaterThan(0), HW.sub(org.x), HW.negate().sub(org.x)).div(dir.x.add(select(dir.x.greaterThan(0), 1e-4, -1e-4)));
     const tFloorCeil = select(dir.y.greaterThan(0), Y1.sub(org.y), Y0.sub(org.y)).div(dir.y.add(select(dir.y.greaterThan(0), 1e-4, -1e-4)));
@@ -308,7 +308,7 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     const st = streetStrip();
     const skyC = o.sky ?? mix(vec3(0.72, 0.8, 0.9), vec3(0.62, 0.72, 0.86), smoothstep(14, 40, fy));
     let refl: N = skyC;
-    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).level(max(float(2), viewDist.add(tO).mul(PIX * 17).log2().add(1.5))); const isSky = smoothstep(22, 29, fy);
+    if (st) { const s4 = texture(st, vec2(fx.div(120), fy.div(30).clamp(0.002, 0.998))).level(max(float(2.5), viewDist.add(tO).mul(PIX * 17).log2().add(2.0))); const isSky = smoothstep(22, 29, fy);
       refl = mix(s4.rgb.mul(1.05), o.sky ? skyC : s4.rgb.mul(1.05), isSky); }
     refl = refl.mul(mix(0.08, 1.0, daylight));
     const fres = mix(float(0.06), float(0.22), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55)).clamp(0, 0.75).mul(glassAmt);
