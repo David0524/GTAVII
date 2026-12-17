@@ -520,7 +520,111 @@ export function buildPlacedProps(items: PropPlacement[], lod: 0 | 1 | 2, k = new
   return k;
 }
 
-export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
+/** ---- Rooftop kit (oversight: the far boards read 1974 roofs as flat brown slabs). Everything is vertex-coloured
+ *  'roofkit', so a whole roof (or a chunk of them) is ONE buffer / one draw when engine merges or instances it.
+ *  Local: y = 0 is the roof deck, +z is the roof's street side. */
+const CEDAR: [number, number, number][] = [[0.22, 0.15, 0.1], [0.26, 0.2, 0.14], [0.3, 0.28, 0.25]]; // fresh, weathered, silver-grey
+const TARC: [number, number, number] = [0.085, 0.08, 0.075];
+
+/** The wooden water tank on its steel stand: cedar staves with steel hoops, a conical lid with a finial, a hatch, a
+ *  ladder; radius ~2.4 m, ~9–11 m to the finial. */
+export function watertank(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18, r = 2.1 + (seed % 3) * 0.3, legH = 3.0 + (seed % 4) * 0.6, tankH = 4.2 + (seed % 2) * 0.8;
+  k.col = [0.13, 0.12, 0.11]; k.grime = 0.75; // steel stand: four legs, cross braces, platform beams
+  for (const [lx, lz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.bar('roofkit', [lx * r * 0.62, 0, lz * r * 0.62], [lx * r * 0.62, legH, lz * r * 0.62], lod === 2 ? 0.16 : 0.12);
+  if (lod < 2) {
+    for (const [a, b] of [[[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]], [[-1, 1], [1, 1]]] as [number, number][][]) {
+      k.bar('roofkit', [a[0] * r * 0.62, 0.3, a[1] * r * 0.62], [b[0] * r * 0.62, legH - 0.3, b[1] * r * 0.62], 0.04);
+      k.bar('roofkit', [b[0] * r * 0.62, 0.3, b[1] * r * 0.62], [a[0] * r * 0.62, legH - 0.3, a[1] * r * 0.62], 0.04);
+    }
+  }
+  k.box('roofkit', -r * 0.85, r * 0.85, legH - 0.25, legH, -r * 0.85, r * 0.85, ['bottom']);
+  // the tank: staves (vertex colour by seed), slightly flared at the base
+  const wood = CEDAR[seed % 3]; k.col = wood; k.grime = 0.85;
+  k.lathe('roofkit', [0, legH, 0], UP, [[r * 1.02, 0], [r, tankH * 0.5], [r * 0.98, tankH]], seg, [false, false]);
+  if (lod < 2) { // stave lines: thin dark slivers every ~0.5 m (cheap: 2 tris each on Ultra/High)
+    k.col = [wood[0] * 0.55, wood[1] * 0.55, wood[2] * 0.55];
+    const nSt = lod === 0 ? 24 : 12;
+    for (let i = 0; i < nSt; i++) { const a = (i / nSt) * Math.PI * 2, c = Math.cos(a), s2 = Math.sin(a), rr = r * 1.012;
+      k.poly('roofkit', [[c * rr - s2 * 0.015, legH + 0.05, s2 * rr + c * 0.015], [c * rr + s2 * 0.015, legH + 0.05, s2 * rr - c * 0.015], [c * rr + s2 * 0.015, legH + tankH - 0.05, s2 * rr - c * 0.015], [c * rr - s2 * 0.015, legH + tankH - 0.05, s2 * rr + c * 0.015]], [c, 0, s2]); }
+    k.col = [0.1, 0.07, 0.05]; // steel hoops, rusted
+    const hoops = lod === 0 ? 7 : 4;
+    for (let i = 0; i < hoops; i++) { const y = legH + 0.25 + (i / (hoops - 1)) ** 1.4 * (tankH - 0.5); k.lathe('roofkit', [0, y, 0], UP, [[r * 1.035, 0], [r * 1.035, 0.06]], seg, [false, false]); }
+  }
+  // conical lid (shingled: darker), finial, hatch
+  k.col = [wood[0] * 0.7, wood[1] * 0.7, wood[2] * 0.72]; k.grime = 0.8;
+  k.lathe('roofkit', [0, legH + tankH, 0], UP, [[r * 1.08, 0], [r * 0.5, 0.9], [0.08, 1.45]], seg, [true, false]);
+  k.col = [0.1, 0.09, 0.08]; k.bar('roofkit', [0, legH + tankH + 1.4, 0], [0, legH + tankH + 1.85, 0], 0.04);
+  if (lod < 2) {
+    k.box('roofkit', -0.35, 0.35, legH + tankH + 0.32, legH + tankH + 0.55, r * 0.72, r * 0.88, ['back']); // hatch
+    // ladder up the stand and the tank side (+z)
+    k.col = [0.12, 0.11, 0.1];
+    for (const sx of [-0.22, 0.22]) k.bar('roofkit', [sx, 0, r * 0.95], [sx, legH + tankH + 0.4, r * 1.1], 0.025);
+    if (lod === 0) for (let y = 0.3; y < legH + tankH + 0.3; y += 0.35) { const zz = r * 0.95 + (y / (legH + tankH + 0.4)) * r * 0.15; k.bar('roofkit', [-0.22, y, zz], [0.22, y, zz], 0.015); }
+  }
+  k.col = null; k.grime = 1;
+}
+
+/** Stair bulkhead: a tar-papered box over the roof stair, a steel door, a slightly larger flat roof. */
+export function roofbulkhead(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const w = 2.4 + (seed % 3) * 0.4, d = 3.0, h = 2.5;
+  k.col = seed % 2 ? [0.32, 0.18, 0.14] : [0.24, 0.23, 0.22]; k.grime = 0.8; // brick red or grey stucco
+  k.box('roofkit', -w / 2, w / 2, 0, h, -d / 2, d / 2, ['bottom']);
+  k.col = TARC; k.box('roofkit', -w / 2 - 0.1, w / 2 + 0.1, h, h + 0.12, -d / 2 - 0.1, d / 2 + 0.1, ['bottom']);
+  if (lod < 2) { k.col = [0.12, 0.16, 0.13]; k.grime = 0.7; k.box('roofkit', -0.45, 0.45, 0, 2.05, d / 2, d / 2 + 0.04, ['back']); } // door
+  if (lod === 0) { k.col = [0.1, 0.1, 0.1]; k.bar('roofkit', [w / 2 - 0.2, h + 0.12, -0.5], [w / 2 - 0.2, h + 0.8, -0.5], 0.06); } // a vent pipe through its roof
+  k.col = null; k.grime = 1;
+}
+
+/** Brick chimney stack with a stone cap and clay pots (old boiler flues), sooty at the top. */
+export function chimney(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  const w = 0.7 + (seed % 3) * 0.25, h = 1.6 + (seed % 4) * 0.5;
+  k.col = [0.34, 0.17, 0.12]; k.box('roofkit', -w / 2, w / 2, 0, h, -0.4, 0.4, ['bottom'], 0.45, 0.9); // soot at the top
+  k.col = [0.42, 0.4, 0.37]; k.box('roofkit', -w / 2 - 0.06, w / 2 + 0.06, h, h + 0.1, -0.46, 0.46, ['bottom'], 0.6, 0.6);
+  if (lod < 2) { k.col = [0.45, 0.24, 0.15]; k.grime = 0.55; const n = 1 + (seed % 2); for (let i = 0; i < n; i++) k.lathe('roofkit', [(i - (n - 1) / 2) * 0.32, h + 0.1, 0], UP, [[0.12, 0], [0.1, 0.35], [0.12, 0.42]], 8, [false, false]); }
+  k.col = null; k.grime = 1;
+}
+
+/** Roof vents: a mushroom cap or a gooseneck (galvanized, dull). */
+export function roofvent(k: Kit, lod: 0 | 1 | 2, seed = 0) {
+  k.col = [0.38, 0.39, 0.38]; k.grime = 0.75; const seg = lod === 2 ? 5 : 8;
+  if (seed % 2 === 0) { k.lathe('roofkit', [0, 0, 0], UP, [[0.15, 0], [0.15, 0.7], [0.32, 0.72], [0.3, 0.86], [0.02, 0.95]], seg, [false, false]); }
+  else { k.bar('roofkit', [0, 0, 0], [0, 0.9, 0], 0.09); if (lod < 2) k.bar('roofkit', [0, 0.9, 0], [0.3, 1.05, 0], 0.09); }
+  k.col = null; k.grime = 1;
+}
+
+/** One roof's clutter in a w × d footprint (local, centred): tar patches over the deck, a coping inset, a bulkhead,
+ *  a water tank (taller stock), chimneys and vents, now and then a wire fence and planters (a roof garden). Engine
+ *  calls this per roof with its own rng seed; all 'roofkit', so a chunk merges to one draw. */
+export function roofset(k: Kit, lod: 0 | 1 | 2, seed: number, w: number, d: number, floors = 6) {
+  let st = (seed * 2654435761) >>> 0; const rnd = () => ((st = (st * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const f0 = k.f, at = (x: number, z: number, yaw = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); k.f = { ...f0, ox: f0.ox + f0.tx * x + f0.nx * z, oz: f0.oz + f0.tz * x + f0.nz * z, tx: f0.tx * c + f0.nx * s, tz: f0.tz * c + f0.nz * s, nx: -f0.tx * s + f0.nx * c, nz: -f0.tz * s + f0.nz * c } as typeof f0; };
+  const hw = w / 2, hd = d / 2;
+  // tar patches and gravel: a few thin slabs over the engine's deck, darker or paler than it (2 tris + edges each)
+  const np = lod === 2 ? 2 : 5;
+  for (let i = 0; i < np; i++) { const pw = 2 + rnd() * Math.min(6, w * 0.4), pd = 2 + rnd() * Math.min(6, d * 0.4), px = (rnd() - 0.5) * (w - pw), pz = (rnd() - 0.5) * (d - pd);
+    const t = rnd(); k.col = t < 0.5 ? [0.045, 0.043, 0.04] : t < 0.8 ? [0.12, 0.115, 0.105] : [0.1, 0.075, 0.055]; // fresh tar, gravel, rusty flashing paper k.grime = 1;
+    at(px, pz); k.box('roofkit', -pw / 2, pw / 2, 0, 0.03, -pd / 2, pd / 2, ['bottom', 'back', 'front', 'left', 'right']); }
+  // parapet coping: a pale stone/terracotta cap 0.3 m in from the edge (engine's walls stop at the deck)
+  if (w > 6 && d > 6) { at(0, 0); const t = 0.3, ch = 0.75, wall = (c: number) => { k.col = [0.3, 0.17, 0.13]; k.grime = 0.75; return c; };
+    const run = (s0: number, s1: number, d0: number, d1: number) => { wall(0); k.box('roofkit', s0, s1, 0, ch, d0, d1, ['bottom', 'top']); k.col = [0.4, 0.38, 0.35]; k.grime = 0.7; k.box('roofkit', s0 - 0.03, s1 + 0.03, ch, ch + 0.07, d0 - 0.03, d1 + 0.03, ['bottom']); };
+    run(-hw, hw, hd - t, hd); run(-hw, hw, -hd, -hd + t); run(-hw, -hw + t, -hd + t, hd - t); run(hw - t, hw, -hd + t, hd - t); }
+  const inner = (m: number) => [(rnd() - 0.5) * Math.max(0, w - 2 * m), (rnd() - 0.5) * Math.max(0, d - 2 * m)];
+  if (w * d > 40 && rnd() < 0.8) { const [x, z] = inner(2.5); at(x, z, Math.floor(rnd() * 4) * Math.PI / 2); roofbulkhead(k, lod, Math.floor(rnd() * 6)); }
+  if (floors >= 5 && w * d > 120 && rnd() < 0.75) { const [x, z] = inner(3.5); at(x, z, rnd() * Math.PI * 2); watertank(k, lod, Math.floor(rnd() * 12)); }
+  const nc = 1 + Math.floor(rnd() * 3);
+  for (let i = 0; i < nc; i++) { const edge = rnd() < 0.5, x = edge ? (rnd() < 0.5 ? -1 : 1) * (hw - 0.8) : (rnd() - 0.5) * (w - 2), z = edge ? (rnd() - 0.5) * (d - 2) : (rnd() < 0.5 ? -1 : 1) * (hd - 0.8); at(x, z); chimney(k, lod, Math.floor(rnd() * 12)); }
+  const nv = lod === 2 ? 1 : 2 + Math.floor(rnd() * 4);
+  for (let i = 0; i < nv; i++) { const [x, z] = inner(1); at(x, z, rnd() * 6.28); roofvent(k, lod, Math.floor(rnd() * 4)); }
+  // a roof garden: tar-paper planters and a chain-link fence run (1 in 7), Ultra/High
+  if (lod < 2 && rnd() < 0.15 && w > 8) { const [x, z] = inner(3); at(x, z); k.col = [0.2, 0.13, 0.08]; k.grime = 0.8;
+    for (let i = 0; i < 4; i++) k.box('roofkit', -2 + i * 1.1, -1.4 + i * 1.1, 0, 0.45, -0.3, 0.3, ['bottom']);
+    k.col = [0.12, 0.2, 0.08]; for (let i = 0; i < 4; i++) k.lathe('roofkit', [-1.7 + i * 1.1, 0.45, 0], UP, [[0.3, 0], [0.25, 0.3], [0.02, 0.5]], 6, [false, false]);
+    k.col = [0.3, 0.31, 0.3]; for (let i = 0; i < 4; i++) k.bar('roofkit', [-2.4 + i * 1.6, 0, 1.2], [-2.4 + i * 1.6, 1.8, 1.2], 0.03); k.bar('roofkit', [-2.4, 1.8, 1.2], [2.4, 1.8, 1.2], 0.025); }
+  k.f = f0; k.col = null; k.grime = 1;
+}
+
+export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: number) => void> = { newsstand, hydrant, trash, mailbox, meter, callbox, payphone, busstop, subway, trashcan, bags, bench, watertank, roofbulkhead, chimney, roofvent, parklamp, hoopfence: (k, lod, seed) => hoopfence(k, lod, seed) };
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */
 export function buildSliceProps(items: [string, number, number, number][], hf: (x: number, z: number) => number, bbox: [number, number, number, number], lod: 0 | 1 | 2, kerb = 0.15) {
