@@ -2824,3 +2824,30 @@ The cap is a 1970s bell crown (`?oldcap` compares):
   - Seam check: 11 of 29 at 0. The tested cast is unchanged.
   - The 0-of-29 gate is not met, and the 50 mm in-game shot is still to take.
 - **Tried and dropped:** a sleeve, a neck cap, a skin skirt, a tapered drop, and a jaw-underside exemption.
+
+## Board 157 follow-up: the dark strip above the ICT neck seam (parked, cause not found)
+
+- **What it is:** on Nora, Ruth and Mayhew (and likely every ICT cast head), a uniform strip about 1.5 cm tall at the
+  bottom of the head's own neck, with a jagged top edge, just above the seam. Measured 2-7 px above versus 2-4 px below the
+  seam at the 50 mm 3/4 (tools/characters/neck-backfaces.ts view): our neck below is 11-14 L lighter even with flat albedo on
+  both sides (`?flatskin`: Nora 14.3, Mayhew 12.7, Ruth 14.3; studio light, no `atmo`: Nora 11.4). With real albedo Nora's
+  step is dE 19.8 (the gate's tone criterion, dE > 6, fails it).
+- **It is the head mesh:** `?neckdbg` shows the strip as solid head (magenta); hiding the head (`?nohead`) shows the
+  jacket's inside collar there (our neck is cut below the strip).
+- **Ruled out, each by A/B (all reverted):**
+  - the colour ramp toward the body tone over the band (longer ramp);
+  - the normal map blended to the vertex normal over the band; `?nrmview` shows smooth normals across the seam;
+  - skin weight forced to 1 over the band (moved ~26 px of the frame, not the strip);
+  - translucency off (`?trans0`), SSS width 0;
+  - the head casting shadows (`?hshadow0`) and receiving them;
+  - back faces (`?rbfront`: unchanged);
+  - the edge dissolve (opt-in, off: the head is opaque there);
+  - the body's skin sheen (0.04) given to the head too.
+  None moved the measured step at all (to two decimals), although each changed the frame elsewhere.
+- **A measurement caveat found on the way:** headless shots run on WebGL2, which draws no character shadows. Every
+  headless seam number is shadowless. The head never received shadows while the body did; fixed in 40ee9db9d
+  (`?hrecv0` for the old flag), and a GPU-path still is requested from engine.
+- **Still to try:** zero each packed-map channel (cavity G, roughness R, SSS B) one at a time and compare the bake's UV
+  island edge at the neck with the strip's jagged top (oversight's bet: a baked occlusion mask stopping short); and check
+  that the measured columns are the ones the eye sees (the step metric holding to two decimals through material changes
+  could also mean its rows sit in a region those changes don't reach).
