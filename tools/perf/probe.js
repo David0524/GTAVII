@@ -92,7 +92,7 @@
     GP['delete' + kind] = function (o) {
       if (o) { G.deleted[kind] = (G.deleted[kind] || 0) + 1;
         if (kind === 'Buffer') { G.bufBytes -= bufSize.get(o) || 0; bufSize.delete(o); }
-        if (kind === 'Texture') { G.texBytes -= texSize.get(o) || 0; texSize.delete(o); } }
+        if (kind === 'Texture') { G.texBytes -= texSize.get(o) || 0; texSize.delete(o); const tk = G.texKey && G.texKey.get(o); if (tk) { const e = G.tex2d[tk[0]]; if (e) { e[0]--; e[1] = +(e[1] - tk[1]).toFixed(1); } G.texKey.delete(o); } if (G.arrays) G.arrays.delete(o); } }
       return d.call(this, o);
     };
   }
@@ -108,13 +108,14 @@
   G.compressedBy = {};
   const callSite = () => { const st = (new Error().stack || '').split('\n').slice(2).map((l) => l.trim()).filter((l) => !/probe\.js|three\.(webgpu|core|tsl)/.test(l)).slice(0, 4).map((l) => l.replace(/^at /, '').replace(/\(?https?:\/\/[^/]+\/(assets\/)?/, '(').replace(/\?[^:)]*/, '')).join(' <- '); return st || '(three only)'; };
   const ts2 = GP.texStorage2D; GP.texStorage2D = function (t, lv, f, w, h) { addTex(t, Math.round(w * h * 4 * (lv > 1 ? 1.33 : 1))); { if (f >= 0x8c00 && f !== 35907 && f !== 32856) { const cs = `${w}x${h} f${f} :: ${callSite()}`; G.compressedBy[cs] = (G.compressedBy[cs] || 0) + 1; }
-    const k = `${w}x${h} lv${lv} f${f}${t === 0x8513 ? ' cube' : ''}`; const e = (G.tex2d[k] = G.tex2d[k] || [0, 0]); e[0]++; e[1] = +(e[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1) * (t === 0x8513 ? 6 : 1)) / 1048576).toFixed(1);
+    const k = `${w}x${h} lv${lv} f${f}${t === 0x8513 ? ' cube' : ''}`; const e = (G.tex2d[k] = G.tex2d[k] || [0, 0]); const mb = (w * h * 4 * (lv > 1 ? 1.33 : 1) * (t === 0x8513 ? 6 : 1)) / 1048576; e[0]++; e[1] = +(e[1] + mb).toFixed(1); { const x = texBound.get(t); if (x) (G.texKey = G.texKey || new WeakMap()).set(x, [k, mb]); }
     // owner: the object/material drawing when the texture is first allocated (three uploads on first use, inside renderObject)
     try { const c = P.cur, m = c && c.material, o = c ? `${path(c.object).split('/').slice(0, 3).join('/')} [${m ? (m.name || m.type) : '?'}]` : '(outside renderObject)'; const q = (G.texOwner = G.texOwner || {}); const r = (q[o] = q[o] || [0, 0]); r[0]++; r[1] = +(r[1] + (w * h * 4 * (lv > 1 ? 1.33 : 1)) / 1048576).toFixed(1); } catch { /* */ } } return ts2.call(this, t, lv, f, w, h); };
   const ts3 = GP.texStorage3D; GP.texStorage3D = function (t, lv, f, w, h, d) { addTex(t, Math.round(w * h * d * 4 * (lv > 1 ? 1.33 : 1))); const x = texBound.get(t); if (x) { G.arrays.set(x, { w, h, d, lv, f, filled: 0 }); } return ts3.call(this, t, lv, f, w, h, d); };
   // texture arrays: allocated (texStorage3D) vs filled (layers written by texSubImage3D / compressedTexSubImage3D)
   G.arrays = new Map();
   for (const k of ['texSubImage3D', 'compressedTexSubImage3D']) { const o = GP[k]; if (!o) continue; GP[k] = function (t, level, x, y, z, w, h, d, ...r) { const a = G.arrays.get(texBound.get(t)); if (a && level === 0) a.filled += d; return o.call(this, t, level, x, y, z, w, h, d, ...r); }; }
+  G.arrayList = () => { const o = {}; for (const a of G.arrays.values()) { const k = `${a.w}x${a.h}x${a.d} lv${a.lv} f${a.f}`; const e = (o[k] = o[k] || [0, 0]); e[0]++; e[1] = +(e[1] + (a.w * a.h * a.d * 4 * (a.lv > 1 ? 1.33 : 1)) / 1048576).toFixed(1); } return Object.entries(o).sort((x, y) => y[1][1] - x[1][1]); };
   G.arraySummary = () => { const o = { n: 0, layers: 0, filled: 0, empty: 0, emptyList: [] }; for (const a of G.arrays.values()) { o.n++; o.layers += a.d; o.filled += Math.min(a.filled, a.d); if (a.filled === 0) { o.empty++; if (o.emptyList.length < 30) o.emptyList.push(`${a.w}x${a.h}x${a.d} lv${a.lv} f${a.f}`); } } return o; };
   }
   // render passes per frame (x15): framebuffer binds and draw calls at the GL level, counted between rAFs
