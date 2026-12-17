@@ -295,12 +295,18 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
     }
   }
 
+  // ---- crown holes: real gaps between foliage masses (sky and limbs show through at 20-60 m). A seeded,
+  // low-frequency 3D value noise over the twig nodes, biased to open the core and the underside of the crown so the
+  // trunk and scaffold limbs read through the gaps. Decided per skeleton node, so LOD0, LOD1 and the impostor bake
+  // (built from LOD0) all have the same holes: no pop at the switch.
+  const hole = crownHoles(sp, seed, cc);
   // ---- leaves: cluster cards on twig nodes
   const leaves = new Builder();
   let cards = 0;
   const scale = 1 / Math.sqrt(lod.leafKeep);
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i]; if (n.r >= sp.leafR || n.parent < 0) continue;
+    if (hole(n.p)) continue;
     const isTip = n.children.length === 0;
     const count = sp.cardsPerNode * (isTip ? 1.3 : 0.7) * lod.leafKeep;
     let m = Math.floor(count) + (rand() < count - Math.floor(count) ? 1 : 0);
@@ -345,6 +351,29 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
 
 export function generateTree(sp: Species, seed: number, lod: LodOpts = LOD0): TreeMesh {
   return buildTree(sp, generateSkeleton(sp, seed), seed, lod);
+}
+
+/** Smooth 3D value noise in [0, 1] (trilinear over hashed lattice values, smoothstep fade). */
+function valueNoise3(x: number, y: number, z: number, seed: number): number {
+  const h = (i: number, j: number, k: number) => { let t = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 2147483647) ^ Math.imul(seed, 1274126177); t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const f = (t: number) => t * t * (3 - 2 * t), u = f(xf), v = f(yf), w = f(zf);
+  const l = (a: number, b: number, t: number) => a + (b - a) * t;
+  return l(l(l(h(xi, yi, zi), h(xi + 1, yi, zi), u), l(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+    l(l(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), l(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w);
+}
+
+/** Crown-hole test for a twig node position: ~25-35% of nodes, in irregular clumps ~3-6 m across, more in the core. */
+export function crownHoles(sp: Species, seed: number, cc: [number, number, number]) {
+  const s = seed * 131 + sp.kind * 977 + 7, W = sp.crownWidth * sp.H;
+  return (p: [number, number, number]) => {
+    const n = valueNoise3(p[0] / 3.4, p[1] / 2.6, p[2] / 3.4, s) * 0.7 + valueNoise3(p[0] / 1.5, p[1] / 1.5, p[2] / 1.5, s + 1) * 0.3;
+    const rr = Math.hypot(p[0], p[2]) / W, inner = 1 - Math.min(1, Math.max(0, (rr - 0.15) / 0.55));
+    const low = p[1] < cc[1] ? Math.min(1, (cc[1] - p[1]) / (sp.H * 0.25)) : 0;
+    // the pin oak's dense pyramid keeps its mass (cone: most nodes sit near the axis and low)
+    const cone = sp.envelope === 'cone';
+    return n > (cone ? 0.68 : 0.6) - (cone ? 0.06 : 0.18) * inner - (cone ? 0 : 0.08) * low;
+  };
 }
 
 /** Skeleton wire format: 5 floats per node (x, y, z, radius, parent index; -1 for the root), parents before children. */
