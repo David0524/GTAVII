@@ -81,7 +81,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
 
 /** ?oldbuzzlook: the grey buzz as the solid shell cap of board 121 */
 const OLD_BUZZ_LOOK = typeof location !== 'undefined' && location.search.includes('oldbuzzlook');
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean; /** card hair whatever the tier's setting and the body LOD (cutscene cast on Low: Character cine) */ cards?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -120,7 +120,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const st = STYLES[app.hair.style];
   const hat = ctx.outfit.hat;
   // hero/near LODs draw strand cards over a single scalp shell; crowds keep the shell stack
-  const cards = CARD_HAIR && lod <= 1 && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
+  const cardOn = CARD_HAIR || !!ctx.cards;
+  const cards = cardOn && (lod <= 1 || !!ctx.cards) && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
   // under cards: a solid scalp, a mid and an outer volume shell (the cards carry the strands)
   // under cards a single scalp shell: stacked mid/outer shells showed as horizontal scan lines at
   // grazing angles (their layer edges); the cards carry the volume
@@ -142,7 +143,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     // Low (CARD_HAIR off): the shells grow from our own skull, not the MakeHuman hair helper, whose Low LODs (2-3, all
     // body_low.bin keeps) are decimated into separate hanging strips that read as white spiky blobs (oversight, the cigar
     // store at Low). A solid cap with the style's thickness; long hair loses its length on Low. Afros keep their grid.
-    const scalpCap = buzzScalp || (!CARD_HAIR && !st.sphere);
+    const scalpCap = buzzScalp || (!cardOn && !st.sphere);
     const cap = scalpCap ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
     const Nh = scalpCap ? F.normals.get('body')! : F.normals.get('helper-hair')!;
     // buzz look (m1.w = 5, render/materials.ts): salt-and-pepper stubble dots over the skin, not a painted cap (oversight,
@@ -365,7 +366,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
           // (Low, CARD_HAIR off: dense enough that every layer is solid, a cap with the cut's silhouette; at its usual density the
           // outer layers' straight-strand noise cut hard into white strips without MSAA)
-          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (CARD_HAIR ? 1 : 3) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
+          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (cardOn ? 1 : 3) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
           m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, buzzLook ? 5 : app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);
