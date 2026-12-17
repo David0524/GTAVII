@@ -246,7 +246,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, bodyFlip = 0, reversing = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, reversing = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
@@ -263,10 +263,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const gNow = await gameT(), vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / Math.max(0.02, gNow - prevG); prev = [x, z]; prevG = gNow;
         // heading from the car body, not its motion (dr12: the route began 2.5 rad behind the cab; steering by motion at
         // walking pace circled into a wall). The body's local z axis, flipped once if motion says forward is -z.
-        const ax = await ev(() => { const o = window.__T74.driving?.car?.v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return [e[8], e[10]]; }).catch(() => null);
-        let bodyH = Array.isArray(ax) ? Math.atan2(ax[0], ax[1]) + bodyFlip : null;
-        if (bodyH !== null && sp > 4 && !reversing) { const dm = Math.abs(wrap(Math.atan2(vx, vz) - bodyH)); if (dm > 2.4) { bodyFlip = bodyFlip ? 0 : Math.PI; bodyH += Math.PI; } }
-        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target }));
+        // forward is the body's -Z (Vehicle.ts: 'forward = body -Z'); dr13 took +Z and drove the first seconds off the route into a wall
+        const car = await ev(() => { const v = window.__T74.driving?.car?.v, o = v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return { f: [-e[8], -e[10]], dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage ?? null, eng: v.components?.engine != null ? +v.components.engine.toFixed(2) : null, run: v.engine?.running ?? null }; }).catch(() => null);
+        const bodyH = car && Array.isArray(car.f) ? Math.atan2(car.f[0], car.f[1]) : null;
+        trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run } : null }));
         // the route starts behind: a player backs out on opposite lock first
         if (bodyH !== null && sp < 3 && Math.abs(wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH)) > 1.8) {
           const e0 = wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH), k = (e0 * flip > 0) ? 'd' : 'a';
