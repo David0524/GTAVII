@@ -393,3 +393,6 @@ Average triangles per 20 × 15 m roof:
 | Low | 249 |
 
 Request: in the props.ts roof pass, replace the box bulkhead and cylinder water tower with `roofset` — Low for the far ring, High near the heroes if the budget allows.
+
+## From exteriors: 10. Let photo mode go below the terrain (board 6c, from the subway landing)
+`FlyCamera` clamps the camera to `heightAt + 0.4` (src/camera/FlyCamera.ts:37), so a `?cam=` inside the BMT stair well (landing, y ≈ −1.06 m) pops up to street level. Request: skip the clamp in photo mode when `?camfree=1` is set, or inside a `setSubwayCut` rect.
