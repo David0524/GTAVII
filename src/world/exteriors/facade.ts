@@ -152,6 +152,15 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   const mid = ac ? h.y0 + 0.5 : raised ? h.y0 + (top - h.y0) * 0.9 : h.y0 + (top - h.y0) * 0.52;
   if (LOD === 0) k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
   if (LOD === 0) k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
+  // the arched head: a frame ring between the reveal arc and the glass arc on both tiers (the 7 cm gap read as a white
+  // arc rim on the Western Union's arched storeys, High and Ultra)
+  if (h.arch) { const zr = fd - fz - 0.008, N = 10, o2: [number, number, number][] = [], i2: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); o2.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), zr]); i2.push([cx + (r - ft) * Math.cos(t), h.y1 + (r - ft) * Math.sin(t), zr]); } k.strip('sash', i2, o2); k.strip('sash', i2, o2, true); }
+  // LOD1 has no sash boxes: a flat frame (4 quads on the glass plane) closes the 7 cm gap round the glass, where the sky
+  // showed through as a white rim at the jambs (oversight, High 15:00)
+  if (LOD === 1) { const zf2 = fd - fz - 0.008;
+    k.wall('sash', h.s0, h.s0 + ft, h.y0, top, zf2); k.wall('sash', h.s1 - ft, h.s1, h.y0, top, zf2);
+    if (!h.arch) k.wall('sash', h.s0 + ft, h.s1 - ft, top - ft, top, zf2);
+    k.wall('sash', h.s0 + ft, h.s1 - ft, h.y0, h.y0 + ft, zf2); k.wall('sash', h.s0 + ft, h.s1 - ft, mid - 0.035, mid + 0.035, zf2 + 0.004); }
   // glass: interior-mapped room behind (uv = metres from the pane's bottom centre; colour packs lit/seed, half width, blind)
   const halfW = r - ft, gy0 = ac ? mid + 0.035 : h.y0 + ft;
   const blindBottom = win.blind > 0 ? (top - ft - gy0) * (1 - win.blind) : 99;
