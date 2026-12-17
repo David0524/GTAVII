@@ -1,4 +1,4 @@
-import type * as THREE from 'three/webgpu';
+import * as THREE from 'three/webgpu';
 
 /**
  * Pipeline links that never block the main thread for long (P0 2026-12-17, the live "frozen on the 8:15 PM card").
@@ -25,6 +25,8 @@ export interface AsyncLinks {
   run<T>(f: () => T): T;
   /** links queued or in flight (warm passes wait for 0 before they count as drawn) */
   pending(): number;
+  /** the point queued links are ordered by (nearest first); pass the main camera's position once, it is read live */
+  setFocus(p: THREE.Vector3): void;
   stats: { started: number; done: number; queued: number; pending: number; stale: number; syncLinks: number; syncMsMax: number; parallel: boolean | null; mode: 'off' | 'scoped' | 'all' };
 }
 
@@ -45,6 +47,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
   const queue: unknown[] = [];
   let depth = mode === 'all' ? 1 : 0, draining = false;
   const count = () => (stats.pending = inFlight.size + queue.length);
+  let focus = new THREE.Vector3();
   const links: AsyncLinks = {
     run<T>(f: () => T): T { depth++; try { if (depth === 1 || mode === 'all') drain(); return f(); } finally { depth--; } },
     pending: () => {
@@ -52,6 +55,7 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       for (const [p, t0] of inFlight) if (now - t0 > STALE_MS) { inFlight.delete(p); stats.stale++; }
       return count();
     },
+    setFocus: (p) => { focus = p; },
     stats,
   };
   if (mode === 'off' || !backend || typeof backend.createRenderPipeline !== 'function') { stats.mode = 'off'; return links; }
@@ -80,11 +84,34 @@ export function installAsyncLinks(renderer: THREE.WebGPURenderer, mode: 'off' | 
       stats.started++; stats.done++; stats.syncLinks++; stats.syncMsMax = Math.max(stats.syncMsMax, ms);
     }
   };
+  // nearest first (oversight 2026-12-17): with a small per-frame budget, what is missing longest should be what is
+  // farthest. Sky/terrain-like objects (never frustum-culled, or bounds larger than 500 m) go first, then by the
+  // distance from the focus (the main camera) to the object's bounds; ties keep queue order
+  const _v = new THREE.Vector3();
+  const rank = (ro: unknown) => {
+    const o = (ro as { object?: THREE.Object3D & { geometry?: THREE.BufferGeometry } }).object;
+    if (!o) return 1e12;
+    if (o.frustumCulled === false) return -1;
+    const bs = o.geometry?.boundingSphere;
+    if (bs) {
+      _v.copy(bs.center).applyMatrix4(o.matrixWorld);
+      const r = bs.radius * o.matrixWorld.getMaxScaleOnAxis();
+      if (r > 500) return -1;
+      return Math.max(0, _v.distanceTo(focus) - r);
+    }
+    return _v.setFromMatrixPosition(o.matrixWorld).distanceTo(focus);
+  };
+  function sortNearestFirst() {
+    const keyed = queue.map((ro, i) => ({ ro, i, k: rank(ro) }));
+    keyed.sort((a, b) => a.k - b.k || a.i - b.i);
+    for (let i = 0; i < keyed.length; i++) queue[i] = keyed[i].ro;
+  }
   function drain() {
     if (draining || !queue.length) return;
     draining = true;
     try {
       const t0 = performance.now();
+      if (queue.length > 1) sortNearestFirst();
       for (let n = 0; queue.length; n++) {
         if (parallel() ? n >= PARALLEL_PER_FRAME : n > 0 && performance.now() - t0 >= SYNC_BUDGET_MS) break;
         issue(queue.shift());
