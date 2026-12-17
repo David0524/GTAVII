@@ -57,21 +57,46 @@ export function genCorwin(c: GenCtx) {
   k.box(cx - 0.15, 0, cz0 + 0.4, cx, 1.0, cz1 - 0.4, M.paneling, { collide: true });
   for (let z = cz0 + 0.5; z < cz1 - 0.45; z += k.low ? 0.18 : 0.09) k.box(cx - 0.17, 1.05, z - 0.006, cx - 0.155, 2.25, z + 0.006, tint(M.steel, '#5a5a50'), { occlude: false }); // 1970s wire grille
   k.collider({ c: [cx - 0.16, 1.65, (cz0 + cz1) / 2], h: [0.02, 0.6, (cz1 - cz0) / 2 - 0.4], yaw: 0 });
-  k.box(cx - 0.18, 1.05, (cz0 + cz1) / 2 - 0.2, cx - 0.14, 1.2, (cz0 + cz1) / 2 + 0.2, M.steel, { occlude: false }); // pass-through slot
+  { const mz = (cz0 + cz1) / 2, BRZ = tint(M.chrome, '#6a5030');   // v2: the pass-through, a bronze-framed dished tray under the grille, worn bright where coins slide
+    k.box(cx - 0.26, 1.05, mz - 0.2, cx - 0.06, 1.058, mz + 0.2, tint(M.black, '#1a1410'), { occlude: false });
+    for (const dz of [-0.2, 0.2]) k.box(cx - 0.26, 1.05, mz + dz - 0.012, cx - 0.06, 1.075, mz + dz + 0.012, BRZ, { occlude: false });
+    k.box(cx - 0.27, 1.05, mz - 0.2, cx - 0.25, 1.075, mz + 0.2, BRZ, { occlude: false });
+    k.box(cx - 0.2, 1.058, mz - 0.1, cx - 0.1, 1.0585, mz + 0.1, tint(M.chrome, '#c8a868'), { occlude: false });
+    for (let q = 0; q < 3; q++) k.cyl(cx - 0.17 + q * 0.03, 1.058, mz - 0.05 + q * 0.04, 0.012, 0.002, tint(M.chrome, '#b0a890'), 10); }
   // pigeonholes + key board on the clerk room's back wall, seen through the window
   const kb = { x: x1 - 0.02, z: (cz0 + cz1) / 2, yaw: Math.PI / 2 };
   P.pbox(k, kb, -1.3, 1.0, -0.02, 1.3, 2.6, 0.02, M.woodDark, { occlude: false });
   if (k.low) { for (let row = 0; row <= 11; row++) P.pbox(k, kb, -1.27, 1.03 + row * 0.14, -0.06, 1.27, 1.05 + row * 0.14, -0.02, M.woodDark, { occlude: false }); for (let col = 0; col <= 12; col++) P.pbox(k, kb, -1.27 + col * 0.21, 1.03, -0.06, -1.25 + col * 0.21, 2.59, -0.02, M.woodDark, { occlude: false }); P.pbox(k, kb, -1.25, 1.05, -0.03, 1.25, 2.57, -0.02, M.black, { occlude: false }); for (let q = 0; q < 132; q++) if (r.chance(0.55)) r.chance(0.6); }   // Low: a slat grid (draws the High tags' rolls so every later roll, locks included, matches High) over a dark back (same read at phone scale)
   else for (let row = 0; row < 11; row++) for (let col = 0; col < 12; col++) { P.pbox(k, kb, -1.25 + col * 0.21, 1.05 + row * 0.14, -0.06, -1.06 + col * 0.21, 1.17 + row * 0.14, -0.02, M.black, { occlude: false }); if (r.chance(0.55)) P.pbox(k, kb, -1.2 + col * 0.21, 1.07 + row * 0.14, -0.065, -1.12 + col * 0.21, 1.13 + row * 0.14, -0.06, r.chance(0.6) ? tint(M.chrome, '#b08a4a') : M.paper, { occlude: false }); }
+  // v2 density (oversight: "a pigeonhole stuffed with mail"): letters, postcards and folded notices standing in the cells,
+  // a bundle with a rubber band here and there; local hash (High's key-tag rolls above are untouched)
+  if (!k.low) for (let row = 0; row < 11; row++) for (let col = 0; col < 12; col++) {
+    const h = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453, v = h - Math.floor(h); if (v > 0.42) continue;
+    const xa = -1.24 + col * 0.21, ya = 1.052 + row * 0.14, n = v < 0.12 ? 3 : v < 0.25 ? 2 : 1;
+    for (let q = 0; q < n; q++) P.pbox(k, kb, xa + 0.015 + q * 0.012, ya, -0.055 + q * 0.004, xa + 0.15 - q * 0.01, ya + 0.075 + ((v * 7 + q) % 1) * 0.03, -0.052 + q * 0.004, tint(M.paper, ['#e8e0cc', '#d8ccb0', '#c8d0d8', '#e0c8a8'][(row + col + q) % 4]), { occlude: false });
+  }
   FS.fsHighLinePrint(k, x1 - 0.03, 1.75, Math.min(cz1 - 0.4, (cz0 + cz1) / 2 + 1.75), -1, 0);   // after side.high_line: the freight-train print beside the pigeonholes
   // v5: the counter top is scarred with cigarette burns where Manny parks them; his ashtray; the slips in the pigeonholes
   // are where the phone messages wait (UI's phone slips read them)
   for (let q = 0; q < (k.low ? 4 : 9); q++) { const bz = cz0 + 0.5 + ((q * 0.618) % 1) * (cz1 - cz0 - 1.0), bx = cx - 0.33 + ((q * 0.381) % 1) * 0.4; k.box(bx - 0.018, 1.0505, bz - 0.008, bx + 0.018, 1.0512, bz + 0.008, tint(M.black, '#1a120c'), { occlude: false }); }
   k.cyl(cx - 0.3, 1.05, cz1 - 0.6, 0.06, 0.025, tint(M.glass, '#6a5a3a'), 10); k.box(cx - 0.28, 1.075, cz1 - 0.61, cx - 0.2, 1.085, cz1 - 0.59, tint(M.paper, '#e8e0d0'), { occlude: false });
   k.marker('prop', x1 - 0.3, 1.8, (cz0 + cz1) / 2, 'message slips in the pigeonholes (UI phone slips)');
-  k.box(cx + 0.1, 1.05, cz0 + 0.5, cx + 0.32, 1.15, cz0 + 0.72, M.black); // desk phone
-  k.box(cx - 0.35, 1.05, cz0 + 0.9, cx - 0.05, 1.08, cz0 + 1.3, tint(M.paper, '#7a2a24')); // register book
-  k.cyl(cx - 0.25, 1.05, cz1 - 0.6, 0.05, 0.05, tint(M.chrome, '#b08a4a'), 8); // bell
+  { const px = cx + 0.21, pz = cz0 + 0.61, PH = tint(M.black, '#141210');   // v2: a black rotary desk phone, handset in the cradle
+    G.bb(k, { x: px, z: pz, yaw: 0 }, -0.1, 1.05, -0.11, 0.1, 1.12, 0.11, PH, 0.03);
+    G.bb(k, { x: px - 0.02, z: pz, yaw: 0 }, -0.06, 1.12, -0.09, 0.07, 1.15, 0.09, PH, 0.02);
+    k.cyl(px - 0.09, 1.075, pz, 0.055, 0.008, tint(M.chrome, '#d8d4c8'), 18); k.cyl(px - 0.092, 1.083, pz, 0.018, 0.004, tint(M.paper, '#f0ead8'), 12);
+    for (let q = 0; q < 10; q++) { const a = 0.6 + q * 0.5; k.cyl(px - 0.093, 1.0835, pz + Math.sin(a) * 0.036, 0.008, 0.002, tint(M.black, '#0a0a0a'), 6); }
+    k.tube([px + 0.02, 1.17, pz - 0.11], [px + 0.02, 1.17, pz + 0.11], 0.016, PH, 8);
+    for (const e of [-0.11, 0.11]) G.bb(k, { x: px + 0.02, z: pz + e, yaw: 0 }, -0.035, 1.145, -0.03, 0.035, 1.19, 0.03, PH, 0.015);
+    k.tube([px + 0.1, 1.09, pz], [px + 0.25, 0.9, pz + 0.05], 0.004, PH, 4); }
+  { const lx = cx - 0.2, lz = cz0 + 1.1;   // v2: the register open on the counter, two ruled pages on an oxblood cloth binding, a pen in the gutter
+    k.box(lx - 0.17, 1.05, lz - 0.24, lx + 0.17, 1.058, lz + 0.24, tint(M.paper, '#5a1a14'), { occlude: false });
+    for (const sz of [-1, 1]) G.bb(k, { x: lx, z: lz + sz * 0.115, yaw: 0 }, -0.155, 1.058, -0.11, 0.155, 1.068 + (sz > 0 ? 0.004 : 0), 0.11, tint(M.paper, '#e8dcc0'), 0.006);
+    k.artSlot('notice', lx, 1.0705, lz, 0.28, 0.42, 0, 0, undefined, undefined, 'int.corwin.notice', { yaw: -Math.PI / 2 }); { const a = k.art[k.art.length - 1]; if (a) a.text = 'REGISTER|412 WALSH  PD|509 KOVACS  PD|618 BREEN|714 ODOM  PD|806 RUIZ|1104 SAKS|1112 HOLLIS  PD'; }
+    k.tube([lx - 0.1, 1.072, lz], [lx + 0.1, 1.072, lz + 0.02], 0.005, tint(M.black, '#202020'), 6); }
+  { const bx = cx - 0.25, bz = cz1 - 0.6;   // v2: a nickel desk bell, the dome on a black base, its plunger
+    k.cyl(bx, 1.05, bz, 0.055, 0.014, tint(M.black, '#181410'), 16); k.cyl(bx, 1.064, bz, 0.048, 0.036, tint(M.chrome, '#c8b890'), 16, { r1: 0.014 });
+    k.cyl(bx, 1.1, bz, 0.005, 0.015, tint(M.chrome, '#c8b890'), 6); k.cyl(bx, 1.115, bz, 0.01, 0.005, tint(M.chrome, '#c8b890'), 8); }
   // photoreal pass v2 (oversight: walls were "large flat planes with blotchy procedural smudges"): on each long lobby wall
   // a dark stained wainscot to 1.1 m (panels between stiles, a real chair rail and skirting, proud of the plaster), the
   // nicotine gradient darkening toward the ceiling, and peeling paint high up where the steam pipes sweat. Local hashes only
@@ -107,13 +132,28 @@ export function genCorwin(c: GenCtx) {
     // the clerk's TV: a small portable on a side table, screen toward the window, its blue flicker on the room
     const tx = x1 - 0.55, tz = cz1 - 0.45;
     k.box(tx - 0.3, 0, tz - 0.3, tx + 0.3, 0.72, tz + 0.3, tint(M.wood, '#5a3a22'), { collide: 'cover' });
-    k.box(tx - 0.17, 0.72, tz - 0.2, tx + 0.15, 1.0, tz + 0.2, tint(M.enamelWhite, '#c8c0a8'));
-    k.box(tx - 0.175, 0.76, tz - 0.15, tx - 0.17, 0.96, tz + 0.13, tint(M.bulb, '#b8c8e0', { e: 1.1 }), { occlude: false });
+    G.bb(k, { x: tx, z: tz, yaw: Math.PI / 2 }, -0.21, 0.72, -0.16, 0.21, 1.0, 0.15, tint(M.enamelWhite, '#b8b09c'), 0.035);   // v2: rounded portable cabinet
+    G.bb(k, { x: tx - 0.17, z: tz - 0.03, yaw: Math.PI / 2 }, -0.13, 0.75, -0.012, 0.13, 0.96, 0.012, tint(M.black, '#1a1a1a'), 0.02);   // the screen bezel
+    G.bb(k, { x: tx - 0.182, z: tz - 0.03, yaw: Math.PI / 2 }, -0.115, 0.765, -0.006, 0.115, 0.945, 0.006, tint(M.bulb, '#a8b8d8', { e: 1.1 }), 0.03);   // the bulged tube face
+    for (const dy of [0.9, 0.82]) k.cyl(tx - 0.17, dy, tz + 0.13, 0.018, 0.02, tint(M.black, '#222'), 10);   // channel and volume dials (axis vertical: knobs read as discs)
+    for (let q = 0; q < 4; q++) k.box(tx - 0.172, 0.77 + q * 0.02, tz + 0.1, tx - 0.166, 0.772 + q * 0.02, tz + 0.15, tint(M.black, '#333'), { occlude: false });   // speaker slots
     k.tube([tx, 1.0, tz - 0.08], [tx + 0.05, 1.22, tz - 0.2], 0.004, M.chrome, 4); k.tube([tx, 1.0, tz + 0.08], [tx + 0.05, 1.22, tz + 0.2], 0.004, M.chrome, 4);
     k.light(tx - 0.6, 0.95, tz, [0.62, 0.72, 1.0], 0.55, 'bulb', undefined, undefined, true);
     k.artSlot('notice', x1 - 0.025, 1.55, cz1 - 0.12, 0.2, 0.3, -1, 0, undefined, undefined, 'int.corwin.notice'); { const a = k.art[k.art.length - 1]; if (a) a.text = 'OCTOBER 1974|S M T W T F S|1 2 3 4 5|6 7 8 9 10 11 12|13 14 15 16 17 18 19'; }
     for (const [zz, t] of [[cz0 + 0.05, 'NO VISITORS|AFTER 10 PM|THE MANAGEMENT'], [cz1 + 0.12, 'NO COOKING|IN ROOMS|NO HOT PLATES|THE MANAGEMENT']] as [number, string][]) {
       k.artSlot('notice', fx - 0.012, 1.6, zz, 0.21, 0.28, -1, 0, undefined, undefined, 'int.corwin.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    // v2 density (oversight: "triple the paper and signage around the desk"): a band of taped notices over the window, more
+    // down both sides, and two brand cards (registered names) on the partition past the desk
+    const papers: [number, number, number, number, string][] = [
+      [cz0 + 0.7, 2.45, 0.22, 0.16, 'CHECK OUT|11 AM'], [cz0 + 1.2, 2.5, 0.2, 0.26, 'NO PETS|NO EXCEPTIONS'], [(cz0 + cz1) / 2, 2.48, 0.5, 0.18, 'ALL RENTS PAYABLE IN ADVANCE'],
+      [cz1 - 1.1, 2.47, 0.21, 0.27, 'KEYS|MUST BE LEFT|AT DESK'], [cz1 - 0.6, 2.52, 0.22, 0.16, 'NO|CREDIT'], [cz0 + 0.05, 1.28, 0.2, 0.16, 'MAIL|PICKED UP|BY 10 AM'],
+      [cz0 + 0.07, 2.0, 0.2, 0.25, 'NO GUESTS|UPSTAIRS'], [cz1 + 0.1, 1.28, 0.22, 0.17, 'PAY PHONE|IN LOBBY'], [cz1 + 0.16, 2.02, 0.2, 0.26, 'FIRE EXIT|REAR STAIRS'],
+      [cz1 + 0.55, 1.55, 0.2, 0.25, 'LOST|KEY $2'], [cz1 + 0.6, 1.9, 0.22, 0.16, 'NO|LOITERING'],
+    ];
+    for (const [zz, y, w, h, t] of papers) { k.artSlot('notice', fx - 0.012 - (y < 2.3 ? 0 : 0.001), y, zz, w, h, -1, 0, undefined, undefined, 'int.corwin.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
+    for (const [zz, t] of [[cz1 + 1.3, 'CHOCK NERVES|Heavenly coffee for frayed nerves|cup'], [cz1 + 1.95, 'SHUFFLER BEER|For when you\'re having more than you should|bottle']] as [number, string][]) {
+      k.box(fx - 0.012, 1.3, zz - 0.25, fx - 0.004, 2.05, zz + 0.25, tint(M.black, '#1a1410'), { occlude: false });
+      k.artSlot('poster', fx - 0.014, 1.675, zz, 0.46, 0.71, -1, 0, undefined, undefined, 'int.corwin.poster'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   }
   // photoreal pass: the desk's key light, a banker's lamp with a green glass shade on the lobby side of the counter
   { const lx = cx - 0.2, lz = cz0 + 1.75, BR = tint(M.chrome, '#a88450');
@@ -143,7 +183,12 @@ export function genCorwin(c: GenCtx) {
   // sofas + lamp tables along the left wall, framed pictures above (art slots), one empty hook
   for (let q = 0; q < 2; q++) {
     const z = WALL_T + 2.4 + q * 2.6; if (z > zl - 1.4) break;
-    P.sofa(k, { x: x0 + 0.5, z, yaw: -Math.PI / 2 }, 1.8, r.pick([tint(M.fabricOlive, '#4a5238'), tint(M.fabricBrown, '#6a4a36')]));
+    r.pick([0, 1]);   // the old fabric pick's roll, kept so later rolls hold
+    const VIN = tint(M.vinylBrown, q ? '#4a1c14' : '#3e1a12');   // v2: cracked oxblood vinyl (Ultra: the leather_worn scan)
+    P.sofa(k, { x: x0 + 0.5, z, yaw: -Math.PI / 2 }, 1.8, VIN);
+    // tape patches over the splits on the back cushions (frame z 0.178 is their front face), a crack across one
+    for (const [lx, ly, w, hh] of [[-0.45, 0.66, 0.16, 0.05], [0.32, 0.58, 0.05, 0.18], [0.36, 0.7, 0.14, 0.04]] as number[][]) P.pbox(k, { x: x0 + 0.5, z, yaw: -Math.PI / 2 }, lx - w / 2, ly - hh / 2, 0.172, lx + w / 2, ly + hh / 2, 0.178, tint(M.paper, '#8a7a5a'), { occlude: false });
+    P.pbox(k, { x: x0 + 0.5, z, yaw: -Math.PI / 2 }, -0.1, 0.72, 0.174, 0.12, 0.726, 0.178, tint(M.black, '#120806'), { occlude: false });
     k.box(x0 + 0.1, 0, z + 1.05, x0 + 0.6, 0.6, z + 1.5, M.woodDark, { collide: 'cover' });
     k.cyl(x0 + 0.35, 0.6, z + 1.27, 0.06, 0.4, M.woodDark, 8); k.cyl(x0 + 0.35, 1.0, z + 1.27, 0.2, 0.25, tint(M.paper, '#d8c8a0'), 12, { r1: 0.13 });
     k.light(x0 + 0.35, 1.15, z + 1.27, [1, 0.75, 0.45], q === 0 ? 0.9 : 0.25, 'bulb', q === 1 ? 1 : 0);
@@ -154,12 +199,14 @@ export function genCorwin(c: GenCtx) {
   // the left wall past the sofas, two spindle-back chairs, an ashtray, a folded paper and a coffee cup; a resident's seat
   if (zl - 1.2 > WALL_T + 8.2) {
     const tx = x0 + 0.62, tz = Math.min(zl - 2.2, WALL_T + 8.8), OAK = tint(M.wood, '#6a4a2c'), SCAR = tint(M.wood, '#8a6a46'), CH = tint(M.wood, '#4e3420');
-    k.box(tx - 0.4, 0.72, tz - 0.4, tx + 0.4, 0.76, tz + 0.4, OAK, { collide: 'cover' });
-    for (const [a, b] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) k.box(tx + a - 0.025, 0, tz + b - 0.025, tx + a + 0.025, 0.72, tz + b + 0.025, OAK, { occlude: false });
+    G.bb(k, { x: tx, z: tz, yaw: 0 }, -0.4, 0.72, -0.4, 0.4, 0.76, 0.4, OAK, 0.015, { collide: 'cover' });   // v2: eased edges
+    k.box(tx - 0.36, 0.64, tz - 0.36, tx + 0.36, 0.72, tz + 0.36, tint(OAK, '#5a3c22'), { occlude: false });   // apron
+    for (const [a, b] of [[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]]) { k.cyl(tx + a, 0, tz + b, 0.022, 0.64, OAK, 10, { r1: 0.03 }); k.cyl(tx + a, 0.32, tz + b, 0.032, 0.05, OAK, 10); }   // turned legs
     for (let i = 0; i < 5; i++) k.box(tx - 0.3 + i * 0.13, 0.7605, tz - 0.28 + ((i * 0.618) % 1) * 0.5, tx - 0.22 + i * 0.13, 0.7608, tz - 0.27 + ((i * 0.618) % 1) * 0.5, SCAR, { occlude: false });   // scratches in the varnish
     k.cyl(tx + 0.12, 0.76, tz - 0.15, 0.06, 0.02, tint(M.glass, '#7a6a4a'), 10);   // glass ashtray
     k.box(tx - 0.25, 0.76, tz - 0.05, tx + 0.05, 0.768, tz + 0.18, tint(M.newsprint, '#d4ccb6'), { occlude: false });   // the folded evening paper
     k.cyl(tx + 0.18, 0.76, tz + 0.2, 0.04, 0.09, tint(M.enamelWhite, '#e8e0d0'), 10);   // coffee cup
+    for (let q = 0; q < 3; q++) k.obox(tx - 0.1 + q * 0.03, 0.772 + q * 0.006, tz + 0.05 - q * 0.02, 0.15, 0.003, 0.2, 0.2 + q * 0.35, tint(M.newsprint, ['#d8d0bc', '#cfc6b0', '#e0d8c4'][q]));   // v2: the day's papers, read and dropped
     const chair = (cx2: number, cz2: number, fx: number, fz: number) => {
       k.box(cx2 - 0.21, 0.43, cz2 - 0.21, cx2 + 0.21, 0.46, cz2 + 0.21, CH, { collide: 'cover' });
       for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) k.box(cx2 + a - 0.018, 0, cz2 + b - 0.018, cx2 + a + 0.018, 0.43, cz2 + b + 0.018, CH, { occlude: false });
@@ -172,7 +219,7 @@ export function genCorwin(c: GenCtx) {
     // step 4: the residents' cork board over the table (ref 552647's papered wall): a framed board, notices pinned askew
     k.box(x0, 1.3, tz - 0.6, x0 + 0.03, 2.05, tz + 0.6, tint(M.woodDark, '#3a2616'), { occlude: false });
     k.box(x0 + 0.03, 1.33, tz - 0.57, x0 + 0.04, 2.02, tz + 0.57, tint(M.fabricBrown, '#9a7448'), { occlude: false });
-    for (const [dz, y, t] of [[-0.36, 1.78, 'ROOM WANTED|WEEKLY|ASK DESK'], [-0.02, 1.84, 'LOST CAT|GREY TABBY|RM 806'], [0.32, 1.72, 'TV REPAIR|CHEAP|ASK MANNY'], [0.05, 1.5, 'LAUNDRY|BASEMENT|TUES ONLY']] as [number, number, string][]) {
+    for (const [dz, y, t] of [[-0.36, 1.78, 'ROOM WANTED|WEEKLY|ASK DESK'], [-0.02, 1.84, 'LOST CAT|GREY TABBY|RM 806'], [0.32, 1.72, 'TV REPAIR|CHEAP|ASK MANNY'], [0.05, 1.5, 'LAUNDRY|BASEMENT|TUES ONLY'], [-0.42, 1.5, 'FOR SALE|HOT PLATE|$3'], [0.4, 1.46, 'BINGO|ST MICHAELS|THURS 7PM'], [-0.2, 1.62, 'RIDE TO|JERSEY|SAT AM'], [0.2, 1.9, 'WORK|DAY LABOR|6 AM PIER 76'], [-0.3, 1.94, 'NO|SOLICITING'], [0.45, 1.86, 'ROOMMATE|WANTED|RM 1003']] as [number, number, string][]) {
       k.artSlot('notice', x0 + 0.044, y, tz + dz, 0.16, 0.2, 1, 0, undefined, undefined, 'int.corwin.notice'); const a = k.art[k.art.length - 1]; if (a) a.text = t; }
   }
   // NPC occupancy: residents killing time on the two lobby sofas (they face the room, +x) and in the window armchairs
@@ -198,7 +245,10 @@ export function genCorwin(c: GenCtx) {
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
   });
   k.marker('wait', x0 + 0.5, 0.42, WALL_T + 2.8, 'lobby sofa');
-  k.cyl(colX, 0, WALL_T + 4.0, 0.16, 0.7, M.steel, 10, { collide: true }); // sand-urn ashtray
+  { const ux = colX, uz = WALL_T + 4.0, UB = tint(M.steel, '#4a4840');   // v2: a dented steel sand urn: flared foot, body, a chrome bowl of grey sand and butts
+    k.cyl(ux, 0, uz, 0.19, 0.04, UB, 16, { collide: true }); k.cyl(ux, 0.04, uz, 0.15, 0.6, UB, 16, { r1: 0.13 }); k.cyl(ux + 0.12, 0.3, uz + 0.04, 0.035, 0.12, tint(M.steel, '#3a3830'), 8);
+    k.cyl(ux, 0.64, uz, 0.17, 0.05, tint(M.chrome, '#a8a498'), 16, { r1: 0.15 }); k.cyl(ux, 0.68, uz, 0.15, 0.008, tint(M.concrete, '#7a766a'), 16);
+    for (let q = 0; q < 6; q++) { const a = q * 1.7; k.cyl(ux + Math.cos(a) * 0.08, 0.688, uz + Math.sin(a) * 0.08, 0.005, 0.03, tint(M.paper, q % 2 ? '#e8e0d0' : '#c8a070'), 5); } }
   // mailbox bank on the back wall with a wall clock above (Aberdeen), left of the elevator
   const ex = Math.max(x0 + 2.4, L.x0 - 1.6);
   P.mailboxes(k, { x: x0 + 0.3, z: zl - 0.02, yaw: 0 }, Math.max(4, Math.min(12, Math.floor((ex - x0 - 1.2) / 0.14))), 6);
