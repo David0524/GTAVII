@@ -49,6 +49,16 @@ export class Lawns {
   private walks: Area[] = [];
   /** weed points along the park rails (x, z, scale, rot), grid-bucketed by 20 m: unmown grass and weeds at the fence feet */
   private railWeeds = new Map<string, number[]>();
+  /** park trunks: tufts stay off the bare dirt ring (~0.9 m) and thin out to ~1.4 m */
+  private trunks = new Map<string, number[]>();
+  setTrees(pts: number[][]) {
+    for (const [x, z] of pts) { const k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`; (this.trunks.get(k) ?? this.trunks.set(k, []).get(k)!).push(x, z); }
+  }
+  private trunkDist(x: number, z: number) {
+    let best = 99; const gx = Math.floor(x / 10), gz = Math.floor(z / 10);
+    for (let i = gx - 1; i <= gx + 1; i++) for (let j = gz - 1; j <= gz + 1; j++) { const t = this.trunks.get(`${i},${j}`); if (t) for (let k = 0; k < t.length; k += 2) best = Math.min(best, Math.hypot(t[k] - x, t[k + 1] - z)); }
+    return best;
+  }
   setRails(rails: number[][]) {
     if (typeof location !== 'undefined' && location.search.includes('novegrailweeds')) return;
     rails.forEach(([ax, az, bx, bz], k) => {
@@ -316,6 +326,7 @@ export class Lawns {
       if (Math.hypot(x - cam.x, z - cam.z) > R || !this.lawnAt(x, z)) continue;
       // trampled: thin out within ~1.5 m of a walk (the lawn edge is trodden bare)
       if ((!this.lawnAt(x + 1.5, z) || !this.lawnAt(x - 1.5, z) || !this.lawnAt(x, z + 1.5) || !this.lawnAt(x, z - 1.5)) && h < 0.8) continue;
+      const td = this.trunks.size ? this.trunkDist(x, z) : 99; if (td < 0.95 || (td < 1.5 && h < 0.75)) continue; // dirt ring under the trunk
       const sc = 0.6 + h * 0.7;
       this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.02, z), this.q.setFromAxisAngle(up, h * 40), this.s.set(sc, sc * (0.7 + hash1(x, z) * 0.6), sc));
       t.setMatrixAt(n, this.m); tile.setX(n, Math.floor(hash1(z, x) * 4)); n++;

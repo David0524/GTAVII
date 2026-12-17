@@ -9,11 +9,12 @@
  * Park vs street tree: the pipeline makes park trees 15 m and taller and street trees 7-11 m (tools/pipeline/build.ts).
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition } from 'three/tsl';
+import { texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, length, mix, attribute, dot, cameraPosition, atan, pow, abs, sin, max } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 
+const RINGS = typeof location !== 'undefined' && location.search.includes('novegrings') ? 0 : 1; // ?novegrings: no dirt ring / roots
 export const isStreetTree = (h: number) => h < 13;
 const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^ Math.imul(Math.round(b * 10), 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 
@@ -31,19 +32,29 @@ export class TreeGround {
       const disc = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
       const seed = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1);
       disc.setAttribute('iSeed', seed);
+      const radA = new THREE.InstancedBufferAttribute(new Float32Array(park.length), 1); disc.setAttribute('iRad', radA);
       const mat = new THREE.MeshLambertNodeMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       const wuv = positionWorld.xz.div(3.2);
       // shaded, trodden soil under the crown: the wear scan's value only (its ochre read as yellow spots from above)
       mat.colorNode = vec3(0.085, 0.066, 0.045).mul(dot(texture(tex.wear, wuv).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).clamp(0.6, 1.4));
       const r = length(uv().sub(0.5)).mul(2); // 0 centre .. 1 rim
       const n = mx_noise_float(vec3(positionWorld.x.mul(0.45), attribute('iSeed', 'float').mul(17), positionWorld.z.mul(0.45))).mul(0.35);
-      mat.opacityNode = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.92).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
+      const wearA = float(1).sub(smoothstep(0.35, 1.0, r.add(n))).mul(0.35); // faint trodden thinning (was 0.92 but hidden under the lawn)
+      // the trunk's dirt ring and roots (eye-level pass): bare soil to ~0.9 m, root ridges radiating to ~1.6 m
+      const rm = r.mul(attribute('iRad', 'float')); // metres from the trunk
+      const c = uv().sub(0.5), ang = atan(c.y, c.x);
+      const ringN = mx_noise_float(vec3(positionWorld.x.mul(2.5), 3.3, positionWorld.z.mul(2.5))).mul(0.18);
+      const bare = float(1).sub(smoothstep(0.65, 1.0, rm.add(ringN))).mul(RINGS);
+      const rootW = mx_noise_float(vec3(ang.mul(1.6), attribute('iSeed', 'float').mul(9), rm.mul(0.8))).mul(1.6);
+      const ridge = pow(abs(sin(ang.mul(3).add(rootW))), float(10)).mul(smoothstep(1.7, 0.4, rm)).mul(smoothstep(0.25, 0.45, rm)).mul(RINGS);
+      mat.colorNode = mix(mix(mat.colorNode as never, vec3(0.06, 0.047, 0.034), bare.mul(0.85)), vec3(0.21, 0.19, 0.16), ridge); // roots: weathered bark, lighter than the soil
+      mat.opacityNode = max(max(wearA, bare.mul(0.95)), ridge.mul(0.9)).mul(float(1).sub(smoothstep(30, 150, length(positionWorld.sub(cameraPosition))).mul(0.45)));
       applyLampLight(mat as never);
       const wear = new THREE.InstancedMesh(disc, mat, park.length);
       park.forEach(([x, z, , cr], i) => {
         const rad = Math.max(2.2, cr * 0.75) * (0.85 + hash1(x, z) * 0.3);
-        m.compose(p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.015, z), q.setFromAxisAngle(up, hash1(z, x) * 6.28), s.set(rad, 1, rad * (0.8 + hash1(x * 3, z) * 0.4)));
-        wear.setMatrixAt(i, m); seed.setX(i, hash1(x * 7, z * 5));
+        m.compose(p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.04, z), q.setFromAxisAngle(up, hash1(z, x) * 6.28), s.set(rad, 1, rad * (0.8 + hash1(x * 3, z) * 0.4)));
+        wear.setMatrixAt(i, m); seed.setX(i, hash1(x * 7, z * 5)); radA.setX(i, rad);
       });
       wear.receiveShadow = true; wear.renderOrder = -1; wear.name = 'vegetation:wear'; wear.computeBoundingSphere();
       this.root.add(wear);

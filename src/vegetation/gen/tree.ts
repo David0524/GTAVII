@@ -277,7 +277,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       const bin = cross(tt, nrm);
       // radius: the joint ring uses the child's radius (no bulge); root flare near the ground
       let r = k === 0 && ids.length > 1 && ch.level > 0 ? nodes[ids[1]].r * 1.05 : n.r;
-      if (ch.level === 0) r *= 1 + 0.55 * Math.exp(-n.p[1] / 0.45);
+      if (ch.level === 0) r *= 1 + 0.8 * Math.exp(-n.p[1] / 0.4); // root flare (eye-level pass: stronger)
       // a limb cut short by the LOD tapers to a point instead of ending in a flat stub
       if (k === ids.length - 1 && n.children.length && ch.level > 0) r *= 0.15;
       if (k > 0) vAcc += len(sub(n.p, nodes[ids[k - 1]].p));
@@ -286,7 +286,7 @@ export function buildTree(sp: Species, nodes: Node[], seed: number, lod: LodOpts
       for (let s = 0; s <= seg; s++) {
         const a = (s / seg) * Math.PI * 2;
         // trunk buttress lobes near the base and gentle bark lumpiness
-        const lob = ch.level === 0 ? 1 + 0.12 * Math.exp(-n.p[1] / 0.7) * Math.sin(a * 5 + 1.3) : 1;
+        const lob = ch.level === 0 ? 1 + 0.28 * Math.exp(-n.p[1] / 0.5) * (Math.pow(Math.max(0, Math.sin(a * 5 + 1.3)), 3) - 0.2) + 0.03 * Math.sin(a * 11) : 1; // buttress roots
         const dir: V3 = add(mul(nrm, Math.cos(a)), mul(bin, Math.sin(a)));
         const p = add(n.p, mul(dir, r * lob));
         const wA = pa ? [pa[0], pa[1], pa[2], chains[ch.primary].phase] : [p[0], p[1], p[2], 0];
