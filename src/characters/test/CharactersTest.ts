@@ -465,7 +465,7 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   if (scene === 'hair') {
     const per = num('cols', n), rowsN = Math.ceil(n / per);
     chars.forEach((c, i) => { const col = i % per, row = Math.floor(i / per); c.object.position.set((col - (per - 1) / 2) * 0.42, -row * 0.42 + (rowsN - 1) * 0.21, -row * 0.001); });
-    if (zoom === 'head' || zoom === 'body' || zoom === 'p85') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
+    if (zoom === 'head' || zoom === 'body' || zoom === 'p85' || zoom === 'p50') chars.forEach((c, i) => { c.object.position.set(0, 0, 0); c.object.visible = i === num('focus', 0); });
   } else chars.forEach((c, i) => { c.object.position.set(zoom ? 0 : (i - (n - 1) / 2) * gap, 0, 0); c.object.visible = (!zoom || i === num('focus', 0)) && (!qp.has('solo') || i === num('solo', 0)); });
   const yaw = THREE.MathUtils.degToRad(num('yaw', 0));
   const spin = qp.has('spin');
@@ -476,6 +476,8 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
   else if (zoom === 'body') { const st = chars[num('focus', 0)]?.appearance.stature ?? 1.7; camera.fov = 30; const a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = Math.hypot(0.35, 3.6), a0 = Math.atan2(0.35, 3.6) + a; camera.position.set(Math.sin(a0) * d, st * 0.55, Math.cos(a0) * d); camera.lookAt(0, st * 0.5, 0); camera.updateProjectionMatrix(); } // &q: 0 front, 1 3/4, 3 back, 4 profile
   else if (zoom === 'p85') { // 85 mm portrait (16° vertical on full frame), head and shoulders; &q=1 for a 3/4 view
     const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.15, a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 0)] ?? 0, d = 1.35; camera.fov = 16; camera.position.set(Math.sin(a) * d, hy + 0.04, Math.cos(a) * d); camera.lookAt(0, hy, qp.has('oldp85') ? 0 : 0.07); camera.updateProjectionMatrix(); } // (aimed at the face, 7 cm in front of the head's centre: at 3/4 the face left the frame)
+  else if (zoom === 'p50') { // 50 mm (27° vertical on full frame) at 2.1 m: the in-game conversation 3/4 (head to chest); &q as p85
+    const hy = (chars[num('focus', 0)]?.appearance.stature ?? 1.7) - 0.2, a = [0, 0.75, 2.5, Math.PI, Math.PI / 2][num('q', 1)] ?? 0.75, d = num('d', 2.1); camera.fov = 27; camera.position.set(Math.sin(a) * d, hy + 0.05, Math.cos(a) * d); camera.lookAt(0, hy - 0.08, 0.05); camera.updateProjectionMatrix(); }
   else if (zoom) { camera.position.set(0, num('cy', 1.5), 1.7); camera.lookAt(0, num('ty', 1.4), 0); }
   else if (scene === 'hair') { camera.fov = 22; camera.position.set(0, 1.56, 0.5 + n * 0.42); camera.lookAt(0, 1.52, 0); camera.updateProjectionMatrix(); }
   else if (scene === 'shoes') { const d = 0.6 + n * 0.32; camera.fov = 22; camera.position.set(0, 0.45, d); camera.lookAt(0, 0.1, 0); camera.updateProjectionMatrix(); }
