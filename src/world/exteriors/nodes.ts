@@ -347,7 +347,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const nm = new THREE.MeshStandardNodeMaterial({ side });
     const xw: N = abs(uv().x); // box uv = kit-local s on the top and front faces: across the stair, 0 mid-flight (wells are baked in world space)
     const pol: N = smoothstep(0.85, 0.2, xw);
-    nm.colorNode = vc.mul(pol.mul(0.35).add(0.45)); // dull steel, brighter where polished nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.55), float(0.22), pol);
+    // dull steel, brighter where polished. (The metalness and roughness lines had been swallowed by this comment since
+    // the nosing landed: the strips rendered as matte dielectric and never caught the bulbs.)
+    nm.colorNode = vc.mul(pol.mul(0.35).add(0.55));
+    nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.5), float(0.18), pol);
     nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.006), float(0.045), ctx.lightsOn)).add(vc.mul(ctx.lampE)); // a faint catch of the bulbs, not an emitter (Low read them as LED strips)
     return nm;
   }
