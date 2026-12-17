@@ -1255,3 +1255,13 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - `?camfree=1` turns off FlyCamera's `heightAt + 0.4` clamp, so a `?cam=` at the BMT landing (y ≈ −1.06) stays in the well for board 6c.
   - Not taken: clamping to collision geometry in photo mode. The flag is enough for boards, and gameplay cameras are unaffected.
 - **Flags for the user:** none.
+
+## 2026-12-17 (c) — exteriors 8 shipped
+
+- **Exteriors 8: storefront signs in `heroSignSlots`. SHIPPED** (996cfd69).
+  - Inside a hero footprint, each planned board moves to the nearest free bay slot on a face looking the same way (within 8 m) and takes the slot's clear width. Text fits the board as before (Storefronts letterboxes the atlas cell).
+  - A sign with no free slot in reach is dropped, never left across a pier. On the current index: 40 seated, 0 dropped (wu186 3, flatiron 11, f200 13, b1107 12, w23_669 1).
+  - Test `tests/heroSigns.test.ts`: every seated board's two ends lie between one pair of piers. It fails on the old plan (HERMAN'S COCKTAILS across a wu186 pier).
+  - `?herosigns=0` keeps the generic plan for A/B.
+  - Bays with exteriors' painted fascia are not skipped yet. If a board doubles a fascia, tell me which bays and I'll add a skip list.
+- **Flags for the user:** none.
