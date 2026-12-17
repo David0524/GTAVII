@@ -33,6 +33,10 @@ if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUnifo
   if (v?.length === 3 && v.every(Number.isFinite)) (u.value as THREE.Vector3).set(v[0], v[1], v[2]);
 }
 
+const qp = (k: string, d: number) => (typeof location !== 'undefined' && new URLSearchParams(location.search).has(k) ? Number(new URLSearchParams(location.search).get(k)) : d);
+const PINOAK_LOD1_SAT = qp('posat', 0.7);
+const PINOAK_LOD1_GAIN = qp('pogain', 1.25); // measured with tools/vegetation/lodtone.py (?posat / ?pogain to tune)
+
 export type LodName = 'lod0' | 'lod1';
 export const LOD_OPTS: Record<LodName, LodOpts> = { lod0: LOD0, lod1: LOD1 };
 
@@ -233,7 +237,9 @@ export class TreeKit {
     // per-channel tone match to LOD0, measured (tools/vegetation/deltae.py, lab plane, same framing): colour and the
     // translucency term both, since LOD1's larger cards show more lit, more saturated outer faces
     const LOD1_TONE = U.lod1Tone;
-    const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x).mul(LOD1_TONE.y);
+    // per-species LOD1 gain (measured: the pin oak's LOD1 reads darker than its LOD0, unlike the other species)
+    const speciesGain = sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1, speciesSat = sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1;
+    const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x.mul(speciesSat)).mul(LOD1_TONE.y).mul(speciesGain);
     leafFar.colorNode = tone(albedo as never);
     leafFar.emissiveNode = tone(leaf.emissiveNode as ReturnType<typeof vec3>);
     return { bark, leaf, leafFar };
@@ -258,7 +264,8 @@ export class TreeKit {
     };
     const enc = normalLocal.mul(0.5).add(0.5);
     return {
-      leafAlbedo: mk(tx.rgb.mul(ao), true), leafNormal: mk(enc, true),
+      // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
+      leafAlbedo: mk(tx.rgb.mul(ao).mul(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1), true), leafNormal: mk(enc, true),
       barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
     };
   }
