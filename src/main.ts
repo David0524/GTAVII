@@ -1145,6 +1145,9 @@ async function main() {
   // cutscene set (UI 86ade5ac): ambient peds inside the scene's radius or the camera-to-subject corridor (1.5 m wide)
   // are not drawn while it plays; they stay in the sim and keep walking, so the street is alive behind the cast
   let cutSet: { cx: number; cz: number; r2: number; ax: number; az: number; bx: number; bz: number; marks: number[] | null; m2: number } | null = null;
+  /** cinesim: the sim keeps running through cutscenes (?cinesim=0: frozen, as before); the last set sent to it */
+  const cineSim = params.get('cinesim') !== '0', CINESIM_LENS_HALF = 1.5;
+  let cineSimLast: { cx: number; cz: number; ax: number; az: number } | null = null;
   // UI 9bdfb2b0+ (oversight P1): in a populated interior the set hides people only round the cast's marks and in the lens's
   // corridor; seated, lying, booth and queue occupants (`settled`) only in the corridor or right on a mark
   const inCutSet = (x: number, z: number, settled = false) => {
@@ -1194,7 +1197,22 @@ async function main() {
           return { id: it.id, name: g.displayName(it.id, d?.name ?? it.id), qty: it.qty, kind: ((({ consumable: 'food', misc: 'tool', photo: 'paper', armor: 'clothing' }) as Record<string, string>)[d?.kind ?? 'misc'] ?? d?.kind ?? 'tool') as never, size: 'pocket' as const, ...weap }; }) : [] }; },
     heat: () => gp?.heat() ?? { phase: 'none', cones: [], units: [] },
     cutsceneFlags: (f) => { cineFlags = new Set(f ?? []); },
-    cutsceneSet: (st) => { cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2], marks: st.crowd === 'marks' && st.marks ? st.marks.flatMap((m) => [m.x, m.z]) : null, m2: (st.markRadius ?? 3.5) ** 2 } : null; },
+    cutsceneSet: (st) => {
+      // cinesim (oversight, UI 715368da): the sim runs through cutscenes; it's told the set once per shot (the corridor's camera
+      // end jumping > 2 m in a frame, or a new anchor), so its clearing of marks and the lens happens on the cut, out of sight
+      if (cineSim && sim) {
+        if (!st) { if (cineSimLast) { sim.setCutscene(null); cineSimLast = null; } }
+        else {
+          const c = st.corridor[0], L = cineSimLast;
+          if (!L || Math.hypot(c[0] - L.cx, c[2] - L.cz) > 2 || st.center.x !== L.ax || st.center.z !== L.az) {
+            const r = st.markRadius ?? 3.5;
+            sim.setCutscene({ anchor: { x: st.center.x, z: st.center.z }, marks: (st.marks ?? []).map((m) => ({ x: m.x, z: m.z, r })), lens: [{ ax: c[0], az: c[2], bx: st.corridor[1][0], bz: st.corridor[1][2], half: CINESIM_LENS_HALF }] });
+          }
+          cineSimLast = { cx: c[0], cz: c[2], ax: st.center.x, az: st.center.z };
+        }
+      }
+      cutSet = st ? { cx: st.center.x, cz: st.center.z, r2: st.radius * st.radius, ax: st.corridor[0][0], az: st.corridor[0][2], bx: st.corridor[1][0], bz: st.corridor[1][2], marks: st.crowd === 'marks' && st.marks ? st.marks.flatMap((m) => [m.x, m.z]) : null, m2: (st.markRadius ?? 3.5) ** 2 } : null;
+    },
     witnesses: () => {
       const marks = (gp?.g as unknown as { witnessMarks?(): ReturnType<NonNullable<UiHost['witnesses']>> } | undefined)?.witnessMarks?.();
       if (marks) return marks;
@@ -1808,7 +1826,7 @@ async function main() {
       if (A && !world.gpu) world.gpu = { upload: (a, index) => A.update(a, index ? 2 : 1), destroy: (a) => { A.delete(a); } };
       if (A && !gpuDead) guard.run('world release', () => world.releaseUploaded((a) => A.has(a))); }
     prof.mark('world streaming');
-    if (sim && simReady && !simPaused && (playing || ui.state === 'title')) {
+    if (sim && simReady && !simPaused && (playing || ui.state === 'title' || (cineSim && ui.state === 'cutscene'))) {
       const f = mode === 'onfoot' ? body.object.position : camera.position;
       sim.setClock(worldClock.minutes); sim.setWeather(worldClock.weather);
       sim.setCameraHeight(camera.position.y); // multi-storey heroes: occupants on the camera's floor
@@ -1816,7 +1834,7 @@ async function main() {
       camera.getWorldDirection(simFwd); sim.setView(camera.position.x, camera.position.z, simFwd.x, simFwd.z, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)), simFade);
       const a = simActors[0]; a.x = player.pos.x; a.z = player.pos.z; a.vx = player.vel.x; a.vz = player.vel.z;
       const carActor = driving?.actor();
-      sim.setExternalActors(carActor ? [carActor] : mode === 'onfoot' ? simActors : []);
+      sim.setExternalActors(ui.state === 'cutscene' ? [] : carActor ? [carActor] : mode === 'onfoot' ? simActors : []); // in a cutscene the lead's body is the cast's
       guard.run('sim', () => sim!.update(wdt, f));
     }
     prof.mark('sim');
