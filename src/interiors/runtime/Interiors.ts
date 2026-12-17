@@ -5,6 +5,7 @@
  */
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeModels, cellLights, setDayLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
@@ -477,6 +478,7 @@ export class Interiors {
     const mat = this.mat;
     const geomU = (m: MeshArrays) => geom(m, ultraMat);
     const tagLm = (o: THREE.Object3D) => { o.userData.lmLayer = lmLayer; return o; };
+    const glassByLook = new Map<InteriorLook, CellOut[]>();
     const cells = built.cells.map((c) => {
       const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
@@ -484,9 +486,18 @@ export class Interiors {
       group.add(opaque);
       if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; (group.userData.sunMeshes ??= []).push(sm); sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
-      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
+      // glass of plain cells sharing a look merges below into one mesh per look (15x pass, lever 2); variant cells keep their own
+      if (c.glass && !c.variant) { const l = glassByLook.get(cl) ?? (glassByLook.set(cl, []).get(cl)!); l.push(c); }
+      else if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
     });
+    for (const [cl, list] of glassByLook) {
+      const g = list.length === 1 ? geom(list[0].glass!) : mergeGeometries(list.map((c) => geom(c.glass!)));
+      if (!g) continue;
+      const gm = new THREE.Mesh(g, this.glass); gm.userData.interior = cl; gm.userData.sharedGlass = true; gm.renderOrder = 2; gm.matrixAutoUpdate = false; group.add(gm);
+      for (const c of list) { cells[built.cells.indexOf(c)].glass = gm; if (list.length > 1) (c as unknown as { glass?: unknown }).glass = undefined; }   // the merged copy owns the data now
+      if (list.length === 1) releaseOnDraw(gm, list[0] as unknown as { [k: string]: unknown }, 'glass', hold);
+    }
     const doors: LiveDoor[] = built.doors.map((d) => {
       const obj = new THREE.Group(); obj.name = `door_${d.id}`; obj.position.set(d.hinge[0], d.hinge[1], d.hinge[2]); obj.rotation.y = d.yaw;
       const [solid, glazing] = splitDoor(d.mesh);
@@ -716,11 +727,14 @@ export class Interiors {
           walk(p.a, r, 1);
         }
       }
+      for (const c of L.cells) if (c.glass?.userData.sharedGlass) c.glass.visible = false;   // merged glass: on if any of its cells is
+      const seenGlass = new Set<THREE.Object3D>();
       for (const c of L.cells) {
         const id = L.cells.indexOf(c), cb = L.built.cells[id];
         const on = cb.variant ? visible.has(cb.variant.of) && this.variantOn(cb.variant.when) : visible.has(id) || !!cb.outdoor;
-        c.opaque.visible = on; if (c.glass) c.glass.visible = on; c.visible = on;
-        if (on) { vis++; draws += 1 + (c.glass ? 1 : 0); }
+        c.opaque.visible = on; c.visible = on;
+        if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
+        if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
       const anyVis = visible.size > 0;
       for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
