@@ -153,6 +153,15 @@ try {
     await phase('dialogue');
     await wait(20_000);
     notes.dialogue = `lines ended: ${await ev(() => (window as any).__T74.lines.length)}; subtitles seen in page: ${await ev(() => document.body.innerText.length)}`;
+    // which named characters are in the scene at the start (gameplay 12-17: Mayhew missing from M1 on High): id, shown,
+    // world-visible (every ancestor visible), distance from the player
+    notes.cast = JSON.stringify(await ev(() => {
+      const T = (window as any).__T74, P = T.player.pos, out: Record<string, string> = {};
+      T.scene.traverse((o: any) => { const m = /^character:(char\.[\w.-]+)/.exec(o.name ?? ''); if (!m) return;
+        let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
+        const w = o.getWorldPosition(new T.THREE.Vector3()); out[m[1]] = `${vis ? 'shown' : 'hidden'} ${Math.hypot(w.x - P.x, w.z - P.z).toFixed(1)} m`; });
+      return out;
+    }));
   }
   // gameplay up? (title skip paths may not have it)
   const pos = await ev(() => { const p = (window as any).__T74.player.pos; return [p.x, p.y, p.z]; });
