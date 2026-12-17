@@ -119,7 +119,9 @@ await withServer(async (base) => {
   if (args.includes('--only')) { const keep = args[args.indexOf('--only') + 1].split(','); frames.splice(0, frames.length, ...frames.filter(([n]) => keep.some((k) => n.endsWith('_' + k)))); }
   // --prime: film the first frame once more before the real ones and throw it away (the first frame after the load can
   // miss a below-grade interior: m09's first frame showed the street from underneath, the second the concourse)
-  if (args.includes('--prime') && frames.length) frames.unshift([`prime_${frames[0][0]}`, frames[0][1]]);
+  // on by default (--no-prime to skip): a run's first frame came out flat grey or black in five scenes (m01_opening s4,
+  // m02_crullers s7, m03 s1 and m09 s1/s6), however the shot was framed
+  if (!args.includes('--no-prime') && frames.length) frames.unshift([`prime_${frames[0][0]}`, frames[0][1]]);
   for (const [name, t0] of frames) {
     // answering a choice hold rebuilds the timeline (its branch shot goes in), so each shot's time is looked up now, not
     // from the list made before the pick (an "s6" frame landed inside s5a)
