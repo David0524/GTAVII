@@ -76,11 +76,39 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
-    const facadesX: N = vec3(0.11, 0.1, 0.095).mul(sin(positionWorld.x.add(positionWorld.z).mul(1.7)).mul(0.12).add(0.88));
-    const reflD: N = mix(vec3(0.06, 0.055, 0.05), mix(facadesX, sky, smoothstep(0.2, 0.55, V.y.negate())), smoothstep(-0.12, 0.05, V.y.negate()));
-    const near: N = mix(sky.mul(F), reflD, day.mul(0.85));
+    // (oversight, live boards: "glass reads as no glass") the street reflected in the plate glass, traced cheaply: the
+    // reflected ray (the glass is vertical, so it keeps the view's pitch) hits either the pavement and road in front
+    // (dark asphalt, a lighter kerb-side band) or the facades across the street ~22 m off (sooty masonry with a window
+    // grid: sky-lit panes lighter, a few dark), above their cornice ~24 m the overcast sky. The old version had the
+    // pitch inverted (looking down showed sky).
+    const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z));
+    const R: N = V.sub(Nh.mul(dot(V, Nh).mul(2)));
+    const rh: N = max(vec2(R.x, R.z).length(), 0.15);
+    const tF: N = float(22).div(rh);                                       // to the facade plane across the street
+    const H: N = positionWorld.add(R.mul(tF));
+    const hy: N = H.y.sub(positionWorld.y).add(1.2);                       // height on the far facade (glass ≈1.2 m up)
+    const tG: N = float(1.2).div(max(R.y.negate(), 0.001));                // to the pavement, when the ray goes down
+    const hitG: N = step(R.y, -0.002).mul(step(tG, tF));
+    const gx: N = tG.mul(rh);                                              // metres out from the glass where it lands
+    const ground: N = mix(vec3(0.075, 0.07, 0.065), vec3(0.04, 0.04, 0.042), smoothstep(4.5, 6.5, gx));  // pavement, then road
+    const wu: N = fract(H.x.add(H.z).div(3.4)), wv: N = fract(hy.div(3.3)), cell: N = hash(floor(H.x.add(H.z).div(3.4)).add(floor(hy.div(3.3)).mul(37)));
+    const pane: N = step(0.22, wu).mul(step(wu, 0.72)).mul(step(0.25, wv)).mul(step(wv, 0.8));
+    const masonry: N = vec3(0.1, 0.088, 0.078).mul(hash(floor(H.x.add(H.z).div(9))).mul(0.3).add(0.85));
+    const paneC: N = mix(vec3(0.17, 0.18, 0.2), vec3(0.035, 0.035, 0.04), step(0.7, cell));
+    const facade: N = mix(masonry, paneC, pane);
+    const above: N = smoothstep(23, 25, hy);
+    const streetR: N = mix(mix(facade, vec3(...SKY_DAY), above), ground, hitG);
+    // a grimy film on the plate glass: soft blotches and run-down streaks, a little more toward the bottom
+    const vn2 = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
+    const film: N = vn2(vec2(positionWorld.x.add(positionWorld.z).mul(2.2), positionWorld.y.mul(0.6))).mul(0.6).add(vn2(vec2(positionWorld.x.add(positionWorld.z).mul(9), positionWorld.y.mul(0.8))).mul(0.4));
+    const dirt: N = film.mul(0.09).add(0.03);
+    const reflD: N = streetR.add(vec3(0.1, 0.095, 0.09).mul(dirt));
+    const near: N = mix(sky.mul(F), reflD, day);
     room.emissiveNode = mix(near, room.emissiveNode, far);
-    room.opacityNode = mix(clamp(F.mul(0.85).add(mix(float(0.1), float(0.42), day)), 0, 1), float(1), far);
+    // day: the reflection dominates (a dim room behind a bright street), the room shows where the reflection is dark
+    // (the road, the panes across); night: the lit room dominates, only the Fresnel and the film on top
+    const reflY: N = dot(reflD, vec3(0.3, 0.59, 0.11));
+    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.08), reflY.mul(5).add(0.22).min(0.78), day)), 0, 1), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
@@ -377,9 +405,13 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     sp.polygonOffset = true; sp.polygonOffsetFactor = -4; sp.polygonOffsetUnits = -4;
     const u: N = abs(uv().x), dz: N = uv().y.max(0);
+    // (oversight, live boards: a flat hard-edged trapezoid) the glass starts at the bulkhead top, so the pavement at the
+    // foot is in the bulkhead's shadow and the pool begins ~0.3 m out; sides fall off over ~1 m, not 0.85; the far end
+    // fades from 1.6 m out to the quad's end
     const edge: N = vc.g.add(dz.mul(0.45));
-    const across: N = smoothstep(edge.add(0.6), edge.sub(0.25), u);
-    const along: N = float(1).div(dz.div(1.5).pow(2).add(1)).mul(smoothstep(3.4, 2.2, dz)).mul(smoothstep(0.05, 0.45, dz).mul(0.65).add(0.35));
+    const t: N = clamp(u.sub(edge.sub(0.5)).div(edge.mul(0.15).add(1.1)), 0, 1);
+    const across: N = float(1).sub(t.mul(t).mul(float(3).sub(t.mul(2))));
+    const along: N = float(1).div(dz.div(1.4).pow(2).add(1)).mul(smoothstep(3.35, 1.6, dz)).mul(smoothstep(0.05, 0.75, dz));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
     sp.colorNode = col.mul(across.mul(along)).mul(vc.r).mul(ctx.lightsOn.mul(0.16));
     return sp;
