@@ -2111,3 +2111,35 @@ Oversight's ask: reshoot the delivery board from a kerb angle now that engine dr
 - Seeds 1974, 7 and 23 PASS. The det hash (seed 7, 17:00) is now ff4749f7: the extra schedule window changes the archetype draw.
 
 **vs GTA V / VI / RDR2:** GTA V's delivery vans double-park with their doors shut and nobody unloading; its "box truck with a guy and a hand truck" is a scenario prop placed at fixed spots. RDR2's freight wagons do unload at stores, by day only. Ours stop on any commercial block near the player from early morning to 21:30, hazards blinking, rear open, the driver going between tailgate and shop door. Still missing: the hand truck (the driver carries a carton until characters' prop and clips land), and the 20:50 High frame, which waits on the render fix.
+
+## Subway railings, delivery slot clearances, wide vehicles side by side in dual turns
+
+**Peds through the 23rd St BMT railing** (exteriors, boards 6/6b). Engine already passes each railed well as five r 1.0 circles (`StreetFurniture.obstacles`), and the look-ahead (`clearOfObstacles`) steers round them. People still ended up inside the rail in two ways:
+- walking along its long side, drifting in as their lateral eased toward the corner;
+- shoved in by the crowd push (`nudge`).
+
+New `outOfSolidLat` is the last word on a sidewalk, run after the walk step and after every crowd push. The footprints of big furniture (r > 0.6: wells, engine's newsstand), plus 0.25 m of body, block an interval of lateral at this s. If the walker is in one, it moves to the nearest free lateral inside the band. Probe (`well7`), 4 minutes at the two BMT entrances, a person counted inside the 1.8 × 4.7 m rect:
+
+| seed | before | after |
+|---|---|---|
+| 1974, 15:00 | 110 samples, 29 people | 0 |
+| 7, 15:00 | — | 0 |
+| 23, 08:30 | — | 0 |
+
+**Delivery slots** (oversight: never on a crosswalk, a hydrant zone or a bus stop). New `slotClear` in `tryDelivery` checks the truck's footprint where it will stand. It rejects the stop if:
+- a crosswalk stripe is within 5 m;
+- a kerb hydrant is within 15 ft (4.6 m) of the truck's ends along the kerb;
+- a bus-stop zone is within 3 m.
+
+Measured over 79 stops (3 seeds × 4 places, 15 min each), from the truck outline:
+- crosswalk stripes: min 20.4 m, p10 25.1 m;
+- hydrants: min 5.3 m (was 2.6 m: trucks stood beside hydrants);
+- bus-stop zones: min 24.3 m.
+
+The sim never put a truck over a crosswalk, before or after. Parked cars are 9.0 m or more from stripes, kerb loading trucks 8.4 m or more, parked trucks 8.4 m or more (all 4,446 map-wide). So vehicles' test frame with a box truck on the stripes wasn't sim placement.
+
+**Wide vehicles side by side in a dual turn** (seed 7 after the change above). Off Broadway's diagonal at 23rd (−20, −127), the lane-1 turn ends in a 2.9 m stub lane. A truck stopped at s 0.1 of that stub still has its tail across the junction, and a step van on the parallel lane-2 turn ran into it. The wide-swing check (`wideOf`) only looked at vehicles on the neighbouring connectors. New `wideTail` also counts anyone on the lane(s) just after a neighbouring connector whose body is still over the box. It applies when either vehicle is long, or both are wide, and never to a siren unit.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) 98739299.
+
+**vs GTA V / VI / RDR2:** GTA V's peds are pushed through railings and phone booths by crowds and recover by clipping; RDR2 is strict, so people walk round hitching posts. Ours now never end a step inside a stair well's railing. Delivery trucks keep hydrant and crosswalk clearances. GTA V's scripted vans park anywhere, hydrants included.
