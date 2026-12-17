@@ -580,7 +580,11 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
   // the edge fade: a packed head dissolves (alpha-to-coverage) over its bottom 12 mm into our neck under it, rather than
   // ending on a hard horizontal line (Mi-sook's open collar read it as a flesh patch; the tone metric's seam step)
   const edge = new Float32Array(n).fill(1);
-  if ((h.meta as { packed?: boolean }).packed && o.neck && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
+  // (off by default since the level neck top: our neck now runs continuous, matched in colour and normal, under the head's
+  // edge, and the dither's stipple read as a pale grainy line under the jaw at 50 mm (oversight on board 149: Carl, Augie,
+  // Bernard, Sam, Ricky, Gordon, Otto) where a plain edge reads as skin. ?edgedissolve: the dissolve; ?noedgefade: off)
+  const EDGE_DISSOLVE = typeof location !== 'undefined' && location.search.includes('edgedissolve');
+  if ((h.meta as { packed?: boolean }).packed && o.neck && EDGE_DISSOLVE && !(typeof location !== 'undefined' && location.search.includes('noedgefade'))) {
     // from the head's own lowest skin point at each angle round the neck (48 bins; its front edge can sit well above the
     // ring: Mi-sook's open collar), dissolving over EDGE_FADE
     const NB = OLD_EDGE ? 48 : 96, low = new Float32Array(NB).fill(Infinity), s0 = o.neck(0, fit.ringY(0, 0), 0), bin = (x: number, z: number) => Math.floor(((Math.atan2(x - s0.cx, z - s0.cz) + Math.PI) / (2 * Math.PI)) * NB) % NB;

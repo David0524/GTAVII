@@ -48,9 +48,18 @@ function decodePNG(buf: Buffer) {
 
 const urls = ids.map((id) => `/?characters=1&scene=cast&t=1&zoom=p50&q=1&atmo=day&focus=0&neckdbg&ids=char.${id}${extra}`);
 const outs = ids.map((id) => path.join(tmp, `${id}.png`));
-execFileSync('npx', ['tsx', path.join(ROOT, 'tools/characters/shot.ts'), '--url', urls.join('|'), '--out', outs.join('|'), '--w', String(W), '--h', String(H), '--timeout', '900000', '--logs', '0'], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
-const res: Record<string, number> = {}, allRes: Record<string, number> = {};
-let fails = 0;
+// and the same frame shaded normally, for the tone step across the seam (oversight on board 149: a pale grainy band reads
+// as a seam where no back face shows)
+const urlsP = ids.map((id) => `/?characters=1&scene=cast&t=1&zoom=p50&q=1&atmo=day&focus=0&ids=char.${id}${extra}`), outsP = ids.map((id) => path.join(tmp, `${id}_p.png`));
+execFileSync('npx', ['tsx', path.join(ROOT, 'tools/characters/shot.ts'), '--url', [...urls, ...urlsP].join('|'), '--out', [...outs, ...outsP].join('|'), '--w', String(W), '--h', String(H), '--timeout', '900000', '--logs', '0'], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
+const res: Record<string, number> = {}, allRes: Record<string, number> = {}, tone: Record<string, { dE: number; dL: number; cols: number }> = {};
+let fails = 0, toneFails = 0;
+const lab = (r: number, g: number, b: number) => {
+  const f = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const R = f(r), G = f(g), B = f(b), X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089;
+  const t = (v: number) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  return [116 * t(Y) - 16, 500 * (t(X) - t(Y)), 200 * (t(Y) - t(Z))];
+};
 for (let i = 0; i < ids.length; i++) {
   const { px, bpp, w, h } = decodePNG(fs.readFileSync(outs[i]));
   // only yellow within R px of the head's own pixels (?neckdbg paints it red fading to blue: green low): skin under a
@@ -64,8 +73,38 @@ for (let i = 0; i < ids.length; i++) {
   let n = 0, all = 0;
   for (let k = 0; k < N; k++) if (yellow(k)) { all++; if (near[k]) n++; }
   allRes[ids[i]] = all;
+  // tone step: per column, the head mask's lowest pixel (?neckdbg) is the seam; mean Lab over 2-7 px above it vs 2-7 px
+  // below it in the plain frame. Columns whose two sides differ in chroma by > 12 (a collar, hair) are skipped. Median
+  // over columns; gate dE < 4 (the seam-tone test's bound)
+  {
+    const P2 = decodePNG(fs.readFileSync(outsP[i])), q = P2.px, qb = P2.bpp, o = Math.max(2, Math.round(2 * W / 900)), span = Math.max(5, Math.round(5 * W / 900));
+    const dEs: number[] = [], dBs: number[] = [], dLs: number[] = [];
+    for (let x = 0; x < w; x++) {
+      let yb = -1; for (let y = h - 1; y >= 0; y--) if (head[y * w + x]) { yb = y; break; }
+      if (yb < span + o || yb + o + span >= h) continue;
+      if (!head[(yb - 3) * w + x]) continue; // (a stray head pixel)
+      const mean = (y0: number, y1: number) => { const a = [0, 0, 0]; for (let y = y0; y <= y1; y++) { const L = lab(q[(y * w + x) * qb], q[(y * w + x) * qb + 1], q[(y * w + x) * qb + 2]); a[0] += L[0]; a[1] += L[1]; a[2] += L[2]; } const nn = y1 - y0 + 1; return a.map((v) => v / nn); };
+      // below the seam: our skin only (?neckdbg paints garments cyan, the head red-blue, back faces yellow)
+      let skinBelow = true;
+      for (let y = yb + 1; y <= yb + o + span && skinBelow; y++) { const k = y * w + x, r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; if (head[k] || yellow(k) || (r < 60 && g > 170 && b > 170)) skinBelow = false; }
+      if (!skinBelow) continue;
+      // the head's own shading runs on a gradient toward the seam (the jaw turning away): a smooth skin would carry it on,
+      // so the head side is extrapolated linearly from 2-8 px above to 3 px below the seam and compared there with our
+      // skin 2-4 px below (a plain mean over the gradient read every head as a 5-10 dE step)
+      const ext = (c: number) => { let sx = 0, sy = 0, sxx = 0, sxy = 0, nn = 0; for (let y = yb - o - 3 * span / 2 | 0; y <= yb - o; y++) { const v = lab(q[(y * w + x) * qb], q[(y * w + x) * qb + 1], q[(y * w + x) * qb + 2])[c], t = y - yb; sx += t; sy += v; sxx += t * t; sxy += t * v; nn++; } const sl = (nn * sxy - sx * sy) / (nn * sxx - sx * sx || 1); return (sy - sl * sx) / nn + sl * 3; };
+      const m0 = mean(yb - o - span, yb - o), up = [ext(0), m0[1], m0[2]], dn = mean(yb + o, yb + o + 2); // (chroma: plain means; extrapolated per column it was noise)
+      if (Math.hypot(up[1] - dn[1], up[2] - dn[2]) > 12) continue;
+      dEs.push(dn[1] - up[1]); dBs.push(dn[2] - up[2]); dLs.push(dn[0] - up[0]);
+    }
+    const med = (a: number[]) => { if (!a.length) return 0; const b = [...a].sort((u, v) => u - v); return b[b.length >> 1]; };
+    // the systematic step: dE of the per-column medians of dL, da, db (a seam is the same step all along it; per-column
+    // noise is not)
+    const dE = Math.hypot(med(dLs), med(dEs), med(dBs));
+    tone[ids[i]] = { dE: +dE.toFixed(2), dL: +med(dLs).toFixed(2), cols: dEs.length };
+    if (dE >= 4) toneFails++;
+  }
   res[ids[i]] = n; if (n > 0) fails++;
-  console.log(`${n > 0 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${n} yellow px at the stitch (${all} in frame)`);
+  console.log(`${n > 0 || tone[ids[i]].dE >= 4 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame)  tone step dE ${tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
 }
-console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0)`);
-fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails }, null, 1));
+console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${toneFails} with a tone step dE >= 4 across the seam`);
+fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails, tone, toneFails }, null, 1));

@@ -307,7 +307,8 @@ export function characterMaterial(): SkinNodeMaterial {
   // neck's inside through the head's edge dissolve, board 148); tools/characters/neck-backfaces.ts counts them, gate 0
   const backSkin = float(frontFacing.select(float(0), float(1))).mul(kind.equal(KIND.skin).select(float(1), float(0)));
   if (typeof location !== 'undefined' && location.search.includes('nrmview')) { m.colorNode = vec3(0); (m as any).emissiveNode = mix(normalView.mul(0.5).add(0.5), vec3(1, 1, 0), backSkin); }
-  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = mix(output, vec4(1, 1, 0, 1), backSkin);
+  // (?neckdbg also paints everything that is not skin cyan: the stitch gate's tone step reads skin only)
+  if (typeof location !== 'undefined' && location.search.includes('neckdbg')) (m as any).outputNode = kind.equal(KIND.skin).select(mix(output, vec4(1, 1, 0, 1), backSkin), vec4(0, 1, 1, 1));
   m.roughnessNode = rough;
   m.metalnessNode = kind.equal(KIND.metal).select(float(0.9), float(0));
   // Height → normal by screen-space derivatives (Mikkelsen's surface-gradient bump). TSL's bumpMap() differentiates by
