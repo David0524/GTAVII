@@ -68,6 +68,14 @@
         return su.apply(this, arguments);
       };
     }
+    // texture owners at creation (three's backend.createTexture): name / image source / size, for GPU-memory attribution
+    try {
+      const B = R.backend, ct = B && B.createTexture;
+      if (ct) { P.texNames = {}; B.createTexture = function (tex, opts) {
+        try { const img = tex.image || (tex.source && tex.source.data) || {}; const src = (img.currentSrc || img.src || '').split('/').pop(); const k = `${tex.name || tex.constructor.name}${src ? ' <' + src.slice(0, 60) + '>' : ''} ${img.width || (opts && opts.width) || '?'}x${img.height || (opts && opts.height) || '?'}${tex.isCompressedTexture ? ' ktx2' : ''}${tex.isRenderTargetTexture ? ' RT' : ''}`;
+          P.texNames[k] = (P.texNames[k] || 0) + 1; } catch { /* */ }
+        return ct.apply(this, arguments); }; }
+    } catch { /* */ }
     P.hooked = true;
   };
   P.links = []; // [t, ms, phase, what]
