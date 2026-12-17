@@ -229,7 +229,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const o = a.def.objectives[a.idx]; if (!o) return { mission: a.def.id, idx: a.idx, done: true };
       const ref = o.route?.length ? o.route[a.leg ?? 0] : o.to ?? o.herd?.to ?? o.at ?? o.marker;
       const w = where(ref);
-      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, ref: o.to ?? o.marker ?? o.at ?? null, id: o.id, type: o.type, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy, witness: o.witness ? { timeoutS: o.witness.timeoutS ?? 40 } : null };
+      return { mission: a.def.id, number: a.def.number, title: a.def.title, idx: a.idx, leg: a.leg ?? 0, legs: o.route?.length ?? 0, ref: o.to ?? o.marker ?? o.at ?? null, id: o.id, type: o.type, vehicle: o.vehicle ?? null, text: o.text ?? '', target: w ? [w.x, w.z] : null, radius: o.radius ?? 15, busy: a.busy, witness: o.witness ? { timeoutS: o.witness.timeoutS ?? 40 } : null };
     }
     // no mission running: the next main story mission the map shows
     const mains = [...m.missions.values()].filter((d) => d.kind !== 'side' && (d.number ?? 99) <= 3 && m.status(d.id) === 'available').sort((x, y) => (x.number ?? 99) - (y.number ?? 99));
