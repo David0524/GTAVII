@@ -936,33 +936,40 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const wob: N = nz(p.mul(vec3(6, 0.8, 6))).mul(0.6);
     const streak: N = (smoothstep(float(0.82), float(0.98), fract(p.x.add(p.z).mul(23).add(wob).add(nz(p.mul(vec3(40, 2, 40))).mul(0.3)))) as N)
       .mul(smoothstep(float(0.2), float(0.9), fract(p.y.mul(3).add((time as N).mul(0.35)).add(p.x.mul(7)))));
-    let crack: N = (step(abs(nz(p.mul(11))), float(0.018)) as N).add(step(abs(nz(p.mul(4.5).add(3.1))), float(0.012)));
-    if (impact) {
-      // cracks radiate from the impact point, in the pane's own plane
-      const d: N = p.sub(impact.hit);
-      const r: N = length(d);
-      const nl: N = normalLocal;
-      const t1: N = nl.cross(vec3(0, 1, 0)).normalize();
-      const t2: N = nl.cross(t1);
-      const a: N = atan(d.dot(t2), d.dot(t1));
-      const wob: N = nz(vec3(r.mul(7), a.mul(2), 0)).mul(0.22);
-      // spokes: ~17 main ones, thinner further out, reaching most of the pane
-      const spokeW: N = mix(float(0.06), float(0.012), smoothstep(float(0.0), float(0.5), r));
-      const spokes: N = (step(float(0.5).sub(spokeW), abs(fract(a.mul(17 / (2 * Math.PI)).add(wob)).sub(0.5))) as N).mul(smoothstep(float(0.95), float(0.35), r));
-      const fine: N = (step(float(0.485), abs(fract(a.mul(41 / (2 * Math.PI)).add(wob.mul(2.3)).add(0.37)).sub(0.5))) as N).mul(smoothstep(float(0.45), float(0.1), r));
-      let pattern: N;
-      if (impact.laminated) {
-        // laminated windscreen: a spider web (concentric rings between the spokes) and a crushed core
-        const rings: N = (step(float(0.44), abs(fract(r.mul(16).add(nz(vec3(a.mul(3), r.mul(3), 1)).mul(0.35))).sub(0.5))) as N).mul(smoothstep(float(0.32), float(0.05), r));
-        const core: N = smoothstep(float(0.045), float(0.015), r);
-        pattern = spokes.add(fine).add(rings).add(core);
-      } else {
-        // tempered side glass: a dice pattern that spreads out from the hit
-        const cells: N = step(abs(nz(p.mul(38))), float(0.028));
-        pattern = spokes.mul(0.6).add(cells.mul(smoothstep(float(0.38), float(0.04), r)).mul(0.8));
-      }
-      crack = pattern;
-    }
+    // Every pane draws with one program (per transparency): the pane's kind is a uniform, not structure. Which
+    // crack pattern (none: random crazing; laminated: spider web; tempered: dice) is a uniform branch.
+    const hasImp: N = uniform(impact ? 1 : 0), lam: N = uniform(impact?.laminated ? 1 : 0);
+    const hit: N = impact ? impact.hit : (v3u() as N);
+    const crack: N = Fn(() => {
+      const v = float(0).toVar();
+      If(hasImp.lessThan(0.5), () => {
+        v.assign((step(abs(nz(p.mul(11))), float(0.018)) as N).add(step(abs(nz(p.mul(4.5).add(3.1))), float(0.012))));
+      }).Else(() => {
+        // cracks radiate from the impact point, in the pane's own plane
+        const d: N = p.sub(hit);
+        const r: N = length(d);
+        const nl: N = normalLocal;
+        const t1: N = nl.cross(vec3(0, 1, 0)).normalize();
+        const t2: N = nl.cross(t1);
+        const a: N = atan(d.dot(t2), d.dot(t1));
+        const wob: N = nz(vec3(r.mul(7), a.mul(2), 0)).mul(0.22);
+        // spokes: ~17 main ones, thinner further out, reaching most of the pane
+        const spokeW: N = mix(float(0.06), float(0.012), smoothstep(float(0.0), float(0.5), r));
+        const spokes: N = (step(float(0.5).sub(spokeW), abs(fract(a.mul(17 / (2 * Math.PI)).add(wob)).sub(0.5))) as N).mul(smoothstep(float(0.95), float(0.35), r));
+        const fine: N = (step(float(0.485), abs(fract(a.mul(41 / (2 * Math.PI)).add(wob.mul(2.3)).add(0.37)).sub(0.5))) as N).mul(smoothstep(float(0.45), float(0.1), r));
+        If(lam.greaterThan(0.5), () => {
+          // laminated windscreen: a spider web (concentric rings between the spokes) and a crushed core
+          const rings: N = (step(float(0.44), abs(fract(r.mul(16).add(nz(vec3(a.mul(3), r.mul(3), 1)).mul(0.35))).sub(0.5))) as N).mul(smoothstep(float(0.32), float(0.05), r));
+          const core: N = smoothstep(float(0.045), float(0.015), r);
+          v.assign(spokes.add(fine).add(rings).add(core));
+        }).Else(() => {
+          // tempered side glass: a dice pattern that spreads out from the hit
+          const cells: N = step(abs(nz(p.mul(38))), float(0.028));
+          v.assign(spokes.mul(0.6).add(cells.mul(smoothstep(float(0.38), float(0.04), r)).mul(0.8)));
+        });
+      });
+      return v;
+    })() as N;
     const crazed: N = (clamp(crack, 0, 1) as N).mul(cracked as N);
     // road film / dried rain on the glass, from the scanned grime streaks, scaled by the car's dirt
     let film: N = physical ? (smoothstep(float(0.25), float(0.7), tri('grime', 0.8)) as N).mul(0.7).add(0.3).mul(u.dirt as N).mul(0.6) : float(0);
@@ -970,10 +977,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // grime collects along the bottom edge of every pane (the belt seal)
       const belt: N = beltU;
       film = film.add(smoothstep(belt.add(0.1), belt.add(0.01), p.y).mul(u.dirt as N).mul(0.45));
-      if (wiper) {
+      {
         // two overlapping wiped arcs from pivots at the windscreen base: clean inside, a crescent
         // of packed grime at the end of the stroke, dirty corners and centre top
         const S: N = screenU; // (y, z, hw, on)
+        const sw: N = S.w.mul(uniform(wiper ? 1 : 0)); // the windscreen only
         const R: N = S.z.mul(0.64);
         let clean: N = float(0), edge: N = float(0);
         for (const px of [-0.55, 0.05]) { // the parked wiper pivots (body.ts: windscreen wipers)
@@ -981,7 +989,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
           clean = max(clean, (smoothstep(R, R.sub(0.025), r) as N).mul(smoothstep(float(0.05), float(0.09), r)));
           edge = max(edge, smoothstep(float(0.035), float(0.0), abs(r.sub(R.add(0.012)))));
         }
-        film = film.mul(float(1).sub(clean.mul(0.9).mul(S.w))).add(edge.mul(float(1).sub(clean)).mul(u.dirt as N).mul(0.5).mul(S.w));
+        film = film.mul(float(1).sub(clean.mul(0.9).mul(sw))).add(edge.mul(float(1).sub(clean)).mul(u.dirt as N).mul(0.5).mul(sw));
       }
     }
     if (physical) glass.normalNode = bumpMap(crazed.mul(0.0005));
@@ -1003,7 +1011,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(impact && impact.laminated ? 0.3 : 1)), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass); reflective(glass, 1.15);
     owned.push(glass);
@@ -1031,17 +1039,22 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const seatCol: N = cu(new THREE.Color(seatHex));
   const seatFill = q !== 'low' ? cabinFillU(seatHex) : null;
   // the car's own interior colour (dash, door cards, carpet: a darker shade of the seat vinyl) with the cabin fill
+  // Every car of a tier has the same parts in this program (one program for all): a car without its own interior
+  // colour gets the shared interior's look (no fill), one without a cabin gets the scuffs and seat wear switched off
+  // by their uniforms (floor far below, strength 0).
   let interiorMat: THREE.Material = s.interior!;
   let imOut: (() => UberOut) | null = null;
-  if (o.interior !== undefined && q !== 'low') {
-    const imCol: N = cu(new THREE.Color(o.interior)), imFill = cabinFillU(o.interior);
-    const cw = o.cabin;
+  if (q !== 'low') {
+    const own = o.interior !== undefined;
+    const imCol: N = cu(new THREE.Color(own ? o.interior : 0x171310)), imFill = own ? cabinFillU(o.interior!) : cu(new THREE.Color(0));
+    const imR: N = cu(own ? 0.85 : 0.95);
+    const cw = own ? o.cabin : undefined;
     // kick panels and door-card bottoms scuffed by shoes (lighter scrapes, darker smudges), and the
     // floor mat worn through to a smooth pale patch under the driver's heel
-    const scuffU = cw && physical ? { floorY: cu(cw.floor) as N, drv: cu(new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72)) as N, k: cu(0.5 + 0.5 * cw.heavy) as N } : null;
+    const scuffU = physical ? { floorY: cu(cw ? cw.floor : -100) as N, drv: cu(cw ? new THREE.Vector3(cw.driver[0], 0, cw.driver[2] - 0.72) : new THREE.Vector3()) as N, k: cu(cw ? 0.5 + 0.5 * cw.heavy : 0) as N } : null;
     imOut = () => {
       const emis = cabinFillE(imFill, 0.42);
-      if (!scuffU) return { col: imCol, rough: float(0.85), metal: float(0), emis };
+      if (!scuffU) return { col: imCol, rough: imR, metal: float(0), emis };
       const p: N = positionLocal, { floorY, drv, k } = scuffU;
       const low: N = float(1).sub(smoothstep(floorY.add(0.12), floorY.add(0.3), p.y)).mul(smoothstep(floorY.add(0.015), floorY.add(0.04), p.y));
       const streak: N = smoothstep(float(0.55), float(0.85), mx_noise_float(vec3(p.x.mul(6), p.y.mul(40), p.z.mul(9))) as N);
@@ -1050,13 +1063,14 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       let c: N = mix(imCol, imCol.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
       c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(k.mul(0.45)));
       c = mix(c, imCol.mul(1.35).add(0.05), heel.mul(0.7));
-      return { col: c, rough: float(0.85).sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15)), metal: float(0), emis };
+      return { col: c, rough: imR.sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15)), metal: float(0), emis };
     };
   }
   // seat wear (physical tiers, cabin cars): where the driver slides in and sits, the outboard cushion and back
   // bolsters and the seat spot go faded and shiny, with fine cracking on a hard-used car (a cab)
-  const seatWear = physical && o.cabin ? (() => {
-    const cw = o.cabin!, [dx, , dz] = cw.driver, out = dx < 0 ? -1 : 1;
+  const seatWear = physical ? (() => {
+    if (!o.cabin) return { k: cu(0) as N, spots: [0, 1, 2].map(() => ({ c: cu(new THREE.Vector3()) as N, w: 1 })), heavy: cu(0) as N, light: cu(0) as N };
+    const cw = o.cabin, [dx, , dz] = cw.driver, out = dx < 0 ? -1 : 1;
     const k: N = cu(Math.min(1, (0.55 + 0.6 * (o.wear?.age ?? 0.4)) * (0.65 + 0.35 * cw.heavy)));
     const spots = [[dx + out * 0.2, cw.belt - 0.16, dz - 0.12, 1], [dx + out * 0.2, cw.belt + 0.06, dz + 0.2, 1], [dx, cw.belt - 0.16, dz - 0.02, 0.8]]
       .map(([x, y, z, w]) => ({ c: cu(new THREE.Vector3(x, y, z)) as N, w }));
@@ -1224,7 +1238,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const refl = uberMaterials([chromeOut, dustOut(1, 0.12, 0xd6d4cf, true), dustOut(0.2, 0.55, 0x1c1d1e, false)]);
     for (const m of refl) { withLodMask(m); reflective(m); owned.push(m); }
     [chrome, wheelChrome, wheelTrim] = refl;
-    if (sh?.wheel) tyOut = () => tyreOut({ dirt: u.dirt, wheel: wheelU, age: ultra ? u.age : undefined });
+    // a car without a shaped wheel: no lettering band or kerb scuffs (wheel radii 0), no dust or bloom (off)
+    const tyW: N = cu(new THREE.Vector2(sh?.wheel?.r ?? 0, sh?.wheel?.rim ?? 0)), tyOn: N = cu(sh?.wheel ? 1 : 0);
+    tyOut = () => tyreOut({ dirt: (u.dirt as N).mul(tyOn), wheel: tyW, age: ultra ? (u.age as N).mul(tyOn) : undefined });
   }
   // shut faces: the car's own paint, darkened as if in the gap's shadow (follows resprays)
   const paintBase = (paint as unknown as { userData: { base: N } }).userData.base as N;
