@@ -157,10 +157,12 @@ export function validateCutscene(c: Cutscene): string[] {
   return errs;
 }
 
-/** A choice hold may omit durationSec (it holds until the choice resolves): treat it as 0. */
+/** A choice hold may omit durationSec (it holds until the choice resolves): it plays CHOICE_SETTLE seconds (the frame
+ *  settles, the looks land) and freezes there. At 0 s the hold had no time of its own, so the frozen frame was the next shot's. */
+export const CHOICE_SETTLE = 1;
 export function normaliseCutscene(c: Cutscene): Cutscene {
   for (const s of c.shots ?? []) {
-    if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0;
+    if (s.waitFor && !s.durationSec) (s as { durationSec: number }).durationSec = CHOICE_SETTLE;
     // narrative writes a film's title cards as plain strings: spread them across the shot as intertitles
     const cs = s.cards as unknown[] | undefined;
     if (cs?.length && cs.every((x) => typeof x === 'string')) {

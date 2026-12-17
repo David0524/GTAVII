@@ -128,7 +128,6 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     const del: Mark = { at: W(1.0, 18.3), y: Y }, teddy: Mark = { at: W(0.75, 17.35), y: Y, second: true };
     const mouth = W(-10.4, 10), runIn = W(-10.4, 5.5);
     const S = 1 as const; // the hall side of the line (toward the board), the long room behind them
-    const at = (m: Mark, h: number): V3 => [m.at[0], r2(Y + h), m.at[1]];
     const D = (extra: Record<string, unknown> = {}) => actor(del, teddy, 'idle_relaxed', 'teddy', extra);
     const T = (extra: Record<string, unknown> = {}) => actor(teddy, del, 'idle_relaxed', 'delphine', extra);
     const mid: XZ = [r2((del.at[0] + teddy.at[0]) / 2), r2((del.at[1] + teddy.at[1]) / 2)];
@@ -168,8 +167,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { delphine: D(), teddy: T({ expr: [{ t: 0.3, name: 'smile', w: 0.25, blend: 0.4 }] }) } },
         // the choice: Teddy frame-right, the envelope low in his hand, room frame-left for the list
         // hand-placed 55 deg off the line (the solver's choice angle looked through Delphine's head), aimed left of him
-        s5: { camera: { keys: fixCam([-898.15, r2(Y + 1.55), -244.73], [-896.11, r2(Y + 1.42), -244.3], 65, 6, [0.03, 0, 0.02]) },
-          actors: { delphine: D(), teddy: T({ props: [env(0)], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }], look: [{ t: 0, at: low, blend: 0 }, { t: 2.5, at: { actor: 'delphine' }, blend: 0.6 }] }) } },
+        // 2.6 s before the list: his eyes go down to the envelope and come up to her, and the frame freezes on that
+        s5: { durationSec: 2.6, camera: { keys: fixCam([-898.15, r2(Y + 1.55), -244.73], [-896.11, r2(Y + 1.42), -244.3], 65, 2.6, [0.01, 0, 0.01]) },
+          actors: { delphine: D(), teddy: T({ props: [env(0)], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }], look: [{ t: 0, at: low, blend: 0 }, { t: 1.4, at: { actor: 'delphine' }, blend: 0.6 }] }) } },
         // give: he holds it out; she weighs it without opening it
         s5a: { camera: { keys: shot('medium', { at: mid, y: Y }, teddy, S, 40, 7.8, { cover: 1.8, height: 1.45 }) },
           actors: { teddy: T({ props: [env(0), { t: 2.4, prop: 'bank_envelope', attach: null }], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }, { t: 0.6, chain: 'hand_r', at: out, blend: 0.5 }, { t: 2.6, chain: 'hand_r', at: null, blend: 0.4 }], look: [{ t: 0, at: out, blend: 0 }] }),
