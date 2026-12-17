@@ -81,7 +81,14 @@ await withServer(async (base) => {
       for (const id of c.tl.actorIds) { const j: Record<string, unknown> = {}; for (const n of ['Head', 'neck_01', 'spine_03', 'spine_02', 'pelvis', 'hand_r', 'foot_l']) { const q = A.joint(id, n); if (q) j[n] = q.map((v: number) => +v.toFixed(2)); } out[id] = j; }
       return out;
     });
-    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); await browser.close(); return;
+    // interior occupants (sim): how many exist, in which shown interiors, how many near the scene and in what poses
+    const occ = await page.evaluate(() => {
+      const T = (window as any).__T74, sim = T.sim, c = T.ui.cinema, a = c.scene?.anchor; if (!sim) return null;
+      const all = [...(sim.occupants ?? [])] as any[], near = a ? all.filter((o) => Math.hypot(o.x - a.x, o.z - a.z) < 30) : [];
+      const poses: Record<string, number> = {}; for (const o of near) poses[o.pose] = (poses[o.pose] ?? 0) + 1;
+      return { total: all.length, shown: sim.occ?.shown?.() ?? null, near: near.length, poses, sample: near.slice(0, 6).map((o) => ({ role: o.role, pose: o.pose, x: +o.x.toFixed(1), z: +o.z.toFixed(1), interior: o.interior })) };
+    });
+    log(JSON.stringify(d, null, 1)); log('rays', JSON.stringify(rays)); log('joints', JSON.stringify(joints)); log('occupants', JSON.stringify(occ)); await browser.close(); return;
   }
   if (choice !== null) log('picked', await page.evaluate((n) => { const c = (window as any).__T74.ui.cinema; const refs = c.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.choices); for (const r of refs) c.pick(r, n); return refs.join(','); }, choice));
   const holds = new Set<string>(await page.evaluate(() => (window as any).__T74.ui.cinema.tl.shots.filter((s: any) => s.waitFor === 'choice').map((s: any) => s.id)));
