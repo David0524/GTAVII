@@ -60,6 +60,9 @@ self.onmessage = async (e: MessageEvent) => {
   if (m.type === 'assemble') {
     try {
     for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
+    // the main thread's no-reply timeout runs from here, not from the post: requests queue behind each other on this one
+    // worker (a beat cop timed out waiting behind two cast assemblies, then built on the main thread)
+    (self as unknown as Worker).postMessage({ type: 'started', id: m.id });
     const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const ict = !!m.head?.packed;
