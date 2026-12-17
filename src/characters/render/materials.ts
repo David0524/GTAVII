@@ -387,6 +387,7 @@ const OLD_HAIR = typeof location !== 'undefined' && location.search.includes('ol
 const tex2D = texture; // (hairMaterial shadows `texture` with the hair-texture attribute)
 /** rb: a Rocketbox face merged into this draw (leads keep our hair): vertices with sub 5 use its textures. */
 export interface HairFace { color: THREE.Texture; normal: THREE.Texture; tint: [number, number, number]; bodyLin: [number, number, number] | null; /** pomaded (slicked): tighter, stronger strand highlight */ pomade?: boolean; /** the Rocketbox eye island is untinted and recoloured (rocketbox.ts eyeColour) */ eyes?: boolean }
+const OLD_PUFF = typeof location !== 'undefined' && location.search.includes('oldpuff');
 export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   if (sharedHair && !rb) return sharedHair;
   const m = OLD_HAIR ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) as HairNodeMaterial : new HairNodeMaterial({ side: THREE.DoubleSide });
@@ -409,7 +410,11 @@ export function hairMaterial(rb?: HairFace): THREE.MeshPhysicalNodeMaterial {
   const clumpD = mx_worley_noise_float(vec3(uvA.mul(freq.mul(0.045)), h.mul(1.7)));
   const footC = length(fwidth(uvA)).mul(freq.mul(0.045));
   const coily = m1.w.greaterThan(1.5).and(m1.w.lessThan(2.5));
-  const clump = coily.select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)), float(1));
+  // puffs: a low-frequency swell (~10 clump widths) that lets the outer shells survive in irregular clusters. Every clump passed
+  // at the same height, so the outline was a smooth dome: Delphine's short afro read as a helmet (oversight). ?oldpuff
+  const puff = OLD_PUFF ? float(0.5) : mx_noise_float(vec3(uvA.mul(freq.mul(0.0045)), 7.3)).mul(0.5).add(0.5);
+  const puffK = mix(float(1), mix(float(0.62), float(1.3), smoothstep(0.25, 0.75, puff)), smoothstep(0.15, 0.45, h));
+  const clump = coily.select(mix(smoothstep(1.1, 0.45, clumpD.add(h.mul(0.15))), float(0.75), smoothstep(0.6, 1.5, footC)).mul(mix(0.85, 1.15, n)).mul(puffK), float(1));
   // ---- buzz stubble (m1.w = 5, build/hair.ts; oversight on board 121: salt-and-pepper, skin showing, soft hairline) ----
   const buzzM = m1.w.greaterThan(4.5).and(m1.w.lessThan(5.5)).and(sub.equal(0));
   // dots per metre: ~0.8 mm stubble clusters up close, never under ~1.4 px a dot further out (sub-pixel dots averaged into a
