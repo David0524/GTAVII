@@ -288,7 +288,12 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         await sleep(250);
         if (trace.length % 4 === 0) allImpacts.push(...await impacts());
         const [x, z] = await pos(); const d = Math.hypot(target[0] - x, target[1] - z); best = Math.min(best, d);
-        if (d <= radius) { allImpacts.push(...await impacts()); try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, ok: true, trace, impacts: allImpacts }, null, 1)); } catch {} return { ok: true, d, drove: true, pinned, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) }; }
+        if (d <= radius) {
+          // pull up at the fare: brake to a stop (released at < 0.5 m/s so it never turns into reverse)
+          await p.keyboard.up('w'); const gs0 = await gameT();
+          await holdGame('s', 4, () => ev(() => Math.abs(window.__T74.driving?.car?.v?.speed ?? 0) < 0.5).then((r) => r === true).catch(() => true));
+          trace.push({ arrived: true, d: +d.toFixed(1), stopGameS: +((await gameT()) - gs0).toFixed(1) });
+          allImpacts.push(...await impacts()); try { fs.writeFileSync(path.join(OUT, `drive_${Date.now()}.json`), JSON.stringify({ target, d0, ok: true, trace, impacts: allImpacts }, null, 1)); } catch {} return { ok: true, d, drove: true, pinned, d0: +d0.toFixed(0), gameS: Math.round((await gameT()) - gStart) }; }
         // the route is flat [x0, z0, x1, z1, ...] (MapModel.route.pts); dr10 read it as pairs, never followed a street and drove
         // a straight line into a building 454 m short. Aim at the first route point 12 m past the nearest one.
         const pts = await route().catch(() => null); let aim = target;
@@ -976,6 +981,30 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
             return { ok: true, from, to: [to.x, to.z], y: +(g + off).toFixed(2) }; }).catch((e) => ({ err: String(e).slice(0, 80) }));
           driveRigged = true; await waitGame(1.5);
           await step(`M${o.number}.${o.idx} BOT RIG: cab moved onto the avenue past the rank`, !!rig?.ok, `bot rig, not a player action: ${JSON.stringify(rig)}`, { owner: 'bot rig' });
+        }
+        // FARE-ARRIVAL RIG (oversight 12-17, option a, after dr20-dr24): at ~0.5 fps the bot cannot hold a lane for a whole
+        // fare, so each M3 drive leg is a clean run of up to 45 game s (distance and impacts logged), then the cab is moved
+        // 30 m short of the target along the map route, facing it (bot rig, not a player action); the bot drives the arrival
+        // and the stop, and the step verifies the objective completes and the next leg starts.
+        if (process.env.BOT_SCENARIO === 'drive' && o.mission === 'mission.hack' && o.target && await ev(() => !!window.__T74.driving?.driving).catch(() => false)) {
+          const run = await driveTo(o.target, Math.max(6, Math.min(o.radius ?? 15, 15) - 2), 45);
+          await step(`M${o.number}.${o.idx} clean run: ${o.text}`, true, `${run.ok ? 'ARRIVED on the run itself' : `drove ${Math.max(0, (run.d0 ?? 0) - Math.round(run.d ?? 0))} m of ${run.d0} m in ${run.gameS} game s`}; impacts and trace in the drive file`, { owner: 'bot rig (measure)' });
+          if (!run.ok && (await objective())?.idx === o.idx) {
+            const rig = await ev(([tx, tz]) => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v?.setPose) return { err: 'not in a car' };
+              // the route the map shows (the bot's pin or the objective's), else the straight line
+              let pts = T.ui?.model?.route?.pts; const P = v.object.position;
+              if (!Array.isArray(pts) || pts.length < 4) pts = [P.x, P.z, tx, tz];
+              let left = 30, i = pts.length - 2, x = pts[i], z = pts[i + 1], hx = 0, hz = 1;
+              while (i >= 2) { const ax = pts[i - 2], az = pts[i - 1], dx = pts[i] - ax, dz = pts[i + 1] - az, L = Math.hypot(dx, dz) || 1e-9; hx = dx / L; hz = dz / L; if (L >= left) { x = pts[i] - hx * left; z = pts[i + 1] - hz * left; left = 0; break; } left -= L; i -= 2; x = ax; z = az; }
+              const gy = (qx, qz) => { const h = W.castRay(new R.Ray({ x: qx, y: 30, z: qz }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
+              const g = gy(x, z); if (g === null) return { err: 'no ground at the rig point' };
+              const off = Math.max(0.3, P.y - (gy(P.x, P.z) ?? P.y)), from = [+P.x.toFixed(1), +P.z.toFixed(1)];
+              // forward is the body's -Z: yaw so that (-sin, -cos) points along (hx, hz)
+              v.setPose({ x, y: g + off + 0.15, z, yaw: Math.atan2(-hx, -hz) });
+              return { ok: true, from, to: [+x.toFixed(1), +z.toFixed(1)], toTarget: +Math.hypot(tx - x, tz - z).toFixed(1), heading: [+hx.toFixed(2), +hz.toFixed(2)] }; }, o.target).catch((e) => ({ err: String(e).slice(0, 80) }));
+            await waitGame(1.5);
+            await step(`M${o.number}.${o.idx} BOT RIG: cab moved 30 m short of the target`, !!rig?.ok, `bot rig, not a player action: ${JSON.stringify(rig)}`, { owner: 'bot rig' });
+          }
         }
         if (o.target) { const r = await goTo(o.target, Math.max(3, Math.min(o.radius ?? 15, 15) - 2), 300, o.id); ok = r.ok; notes = r.ok ? `reached in ${((Date.now() - before) / 1000).toFixed(0)} s` : `${r.d?.toFixed(0)} m short after 300 s (stuck ${r.stuck})${r.drove ? `; drove from ${r.d0} m; trace ${JSON.stringify(r.trace ?? [])}` : ""}`; if (!r.ok) { await teleport(o.target); notes += '; skipped by teleport'; } }
         else if (o.witness) {
