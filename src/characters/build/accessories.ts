@@ -408,6 +408,9 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const w = Math.min(1, i / 3) * Math.min(1, Math.max(0, (ua[1] + 0.02 - p[1]) / 0.05));
         path.push([p[0] + (q[0] - p[0]) * w, p[1], p[2] + (q[2] - p[2]) * w]);
       }
+      // worn strap leather: matte (0.64, not the bag's 0.45 semi-gloss), a little chalky and grimy (it read as flat plastic,
+      // oversight on board 158). ?oldstrap
+      const strapLeather: MatData = typeof location !== 'undefined' && location.search.includes('oldstrap') ? leather('#2a1e16') : { ...leather('#2a1e16'), m0: [0, 0, 0.64, 0.3], m1: [KIND.leather, 0.16, 0.45, 0] };
       const base = mb.count, i0b = mb.indexCount, half = 0.016;
       for (let i = 0; i <= N; i++) {
         const p = path[i], a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)];
@@ -417,7 +420,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
         const j = p[1] < ctx.F.y.waist ? JI.pelvis : JI.spine_03;
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], leather('#2a1e16'));
+        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], strapLeather);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer

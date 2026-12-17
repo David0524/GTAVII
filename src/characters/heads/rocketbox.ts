@@ -889,6 +889,8 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   m.thicknessColorNode = isCard.select(vec3(0), skinC.mul(vec3(1.1, 0.45, 0.3)));
   m.thicknessScaleNode = isCard.select(float(0), float(typeof location !== 'undefined' && location.search.includes('trans0') ? 0 : 0.5).mul(float(1).sub(hairM)).mul(float(1).sub(eyeW)).mul(float(1).sub(eyeP)));
   m.thicknessPowerNode = float(3); m.thicknessDistortionNode = float(0.15);
+  // (skin's F0 ~2.8%, as on the body: materials.ts characterMaterial. ?oldskinspec)
+  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = isCard.select(float(1), float(0.7));
   // eye light (ICT corneas): a small catchlight from a soft source just above and left of the camera, as a film eye
   // light. Without an environment to reflect (the theatre at night) dark irises in narrowed lids read as empty sockets
   // (Mrs. Cho, board_cine_09); the catchlight is what makes an eye read as wet and alive. ?noeyelight to compare

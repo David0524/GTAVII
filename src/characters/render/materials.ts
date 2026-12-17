@@ -327,6 +327,9 @@ export function characterMaterial(): SkinNodeMaterial {
   }
   // polyester/satin sheen; skin peach fuzz
   m.sheenNode = kind.equal(KIND.cloth).select(vec3(m0.w.mul(0.35)), kind.equal(KIND.skin).select(vec3(0.04), vec3(0)));
+  // skin's specular reflectance is ~2.8% at normal incidence (IOR ~1.4), not the default 4% (1.5): at 4% the shoulders and back
+  // read wet and plastic in the back views (oversight on board 158). ?oldskinspec
+  if (!(typeof location !== 'undefined' && location.search.includes('oldskinspec'))) m.specularIntensityNode = kind.equal(KIND.skin).select(float(0.7), float(1));
   m.sheenRoughnessNode = float(0.45);
   m.clearcoatNode = kind.equal(KIND.eye).or(kind.equal(KIND.lens)).select(float(1), float(0));
   m.clearcoatRoughnessNode = float(0.03);
