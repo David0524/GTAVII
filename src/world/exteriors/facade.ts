@@ -380,7 +380,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // additive quad from the glass ~3.4 m out, at every tier (2 tris a bay; no light, no shadow)
     if (!gated && (lit || unit)) {
       k.rgb = [0.7 + seed * 0.5, hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
-      k.poly('pavespill', [[a - 1.2, 0.012, 3.4], [a - 1.2, 0.012, glassD], [b + 1.2, 0.012, glassD], [b + 1.2, 0.012, 3.4]], [0, 1, 0]);
+      k.poly('pavespill', [[a - 1.2, 0.012, glassD], [a - 1.2, 0.012, 3.4], [b + 1.2, 0.012, 3.4], [b + 1.2, 0.012, glassD]], [0, 1, 0]); // winding as the recess floor (d increasing): faces up
       k.rgb = null; k.uvMap = null;
     }
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
