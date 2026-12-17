@@ -21,6 +21,8 @@ import type { ExtMat } from './materials';
 type N = any;
 
 export interface ExtMaps { albedo: N; normal: N; orm: N }
+/** see the 'clear' glass branch: interiors' window displays pending */
+export const CLEAR_HOLDS_ROOM = true;
 export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
@@ -59,7 +61,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const room: any = buildExtMaterial(THREE, { ...def, kind: 'shop', color: [0, 0, 0], roughness: 0.06, litEmissive: [1.0, 0.8, 0.55], room: { depth: 7.5, extraHalf: 0.4, floor: -0.55, ceil: 3.3 } }, null, ctx);
     room.transparent = true; room.depthWrite = false;
     const dist: N = positionWorld.sub(cameraPosition).length();
-    const far: N = smoothstep(32, 45, dist);
+    // interiors (2026-12-17): the live units dress the side and back walls, the first metre behind the glass is empty
+    // and their GLB props hide beyond 20 m, so from 8-25 m the street saw a bare back wall. Until interiors' window
+    // displays land, hold the interior-mapped room (goods, lamp strip, lit after dusk) at every distance; set
+    // CLEAR_HOLDS_ROOM false to go back to the 32-45 m fade to the live unit.
+    const far: N = CLEAR_HOLDS_ROOM ? float(1) : smoothstep(32, 45, dist);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(0.2, 0.16, 0.26), vec3(0.018, 0.022, 0.04), ctx.lightsOn);
