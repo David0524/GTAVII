@@ -248,11 +248,14 @@ function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
 function heroIdleAdd(g: GeneratedModel) {
   const k = heroKeyOf.get(g); if (!k) return;
   heroIdle.delete(k); heroIdle.set(k, g);
+  // (PERF 30-min soak: heroCache 103 MB in 793 GPU buffers) an unshown hero keeps only its CPU arrays: every GPU
+  // buffer is freed now, not at eviction, and three uploads them again if a car takes the mesh back (~15 MB, one car
+  // at a time through the hero ring). GPU-resident hero memory is then the shown heroes only.
+  for (const x of geosOf(g)) x.dispose();
   while (heroIdle.size > HERO_KEEP) {
     const [k0, g0] = heroIdle.entries().next().value!;
     heroIdle.delete(k0);
     if (heroCache.get(k0) === g0) heroCache.delete(k0);
-    for (const x of geosOf(g0)) x.dispose();
   }
 }
 function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); heroKeyOf.set(g, key); heroIdleAdd(g); }
@@ -275,8 +278,7 @@ export function releaseHero(g: GeneratedModel) {
   const n = (holds.get(g) ?? 0) - 1;
   if (n > 0) { holds.set(g, n); return; }
   holds.delete(g);
-  for (const x of panels(g)) x.dispose();
-  heroIdleAdd(g);
+  heroIdleAdd(g); // frees every GPU buffer (panels included)
 }
 /** Cars holding the asset (tests and the heap report). */
 export function assetHolds(a: ModelAsset) { return holds.get(a) ?? 0; }
