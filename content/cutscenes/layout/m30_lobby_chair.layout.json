@@ -3,6 +3,10 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m30_lobby_chair.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "day",
+  "exposureEV": 0.2
+ },
  "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -279.05,
