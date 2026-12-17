@@ -44,6 +44,7 @@ export interface Assembled {
 /** opts.headCutY: drop our head (skin above this height, eyes, teeth, hair) for a substituted head (evaluation). */
 const RB_NOTUCK = typeof location !== 'undefined' && location.search.includes('rbnotuck');
 const LT_HEAD_MM = typeof location !== 'undefined' && location.search.includes('ltheadmm=') ? +new URLSearchParams(location.search).get('ltheadmm')! : 0;
+const LT_OLDR = typeof location !== 'undefined' && location.search.includes('ltoldr');
 const OLD_NECK_TOP = typeof location !== 'undefined' && location.search.includes('oldnecktop');
 const OLD_HEAD_CULL = typeof location !== 'undefined' && location.search.includes('oldheadcull');
 const OLD_SLEEVE = typeof location !== 'undefined' && location.search.includes('oldsleeve');
@@ -157,7 +158,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // down to the top go no further out than it: snapped straight down, a chin underside's vertices stayed forward and
   // stood out under the head's jaw as a flat slab (Gus Wilkie, Gordon Whitlock at 50 mm)
   const LT = !!opts.headRing && opts.headBand !== undefined && !OLD_NECK_TOP && !NECK_TUCK_OFF;
-  const ltAx = shape.joints[JI.neck_01 * 3], ltAz = shape.joints[JI.neck_01 * 3 + 2], LTB = 32, ltR = new Float32Array(LTB), ltTop = new Float32Array(LTB);
+  const ltAx = shape.joints[JI.neck_01 * 3], ltAz = shape.joints[JI.neck_01 * 3 + 2], LTB = 32, ltR = new Float32Array(LTB), ltC = new Float32Array(LTB), ltTop = new Float32Array(LTB);
   const ltBin = (x: number, z: number) => Math.floor(((Math.atan2(x - ltAx, z - ltAz) + Math.PI) / (2 * Math.PI)) * LTB) % LTB;
   let ltDone = false;
   const ltInit = (ring: NonNullable<typeof opts.headRing>) => {
@@ -165,10 +166,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     for (let k = 0; k < F.n; k++) {
       if (F.part[k] !== PART.neck) continue;
       const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2], r0 = ring(x, z);
-      if (y < r0 - 0.01 || y > r0 + opts.headBand!) continue;
-      const b = ltBin(x, z); ltR[b] = Math.max(ltR[b], Math.hypot(x - ltAx, z - ltAz));
+      const b = ltBin(x, z), d = Math.hypot(x - ltAx, z - ltAz);
+      if (y >= r0 - 0.01 && y <= r0 + opts.headBand!) ltR[b] = Math.max(ltR[b], d);
+      // (and the neck column just under the ring, for our chin underside: above the ring MakeHuman's neck front slopes out
+      // to the chin, and the band's max let that underside stand under Gordon's jaw as a ledge)
+      if (y >= r0 - 0.015 && y <= r0 - 0.002) ltC[b] = Math.max(ltC[b], d);
     }
-    for (let it = 0; it < LTB; it++) for (let b = 0; b < LTB; b++) if (!ltR[b]) ltR[b] = Math.max(ltR[(b + 1) % LTB], ltR[(b + LTB - 1) % LTB]);
+    for (const A of [ltR, ltC]) for (let it = 0; it < LTB; it++) for (let b = 0; b < LTB; b++) if (!A[b]) A[b] = Math.max(A[(b + 1) % LTB], A[(b + LTB - 1) % LTB]);
   };
   const skinVert = (s: number) => {
     let v = used[s];
@@ -205,8 +209,9 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     if (LT && isSkin && ring) {
       if (!ltDone) ltInit(ring);
       const top = ring(px, pz) + opts.headBand!;
-      if (py > top || (F.part[k] === PART.head && py > ring(px, pz) + LT_HEAD_MM / 1000)) {
-        const rMax = ltR[ltBin(px, pz)], dx = px - ltAx, dz = pz - ltAz, d = Math.hypot(dx, dz) || 1;
+      const chin = !LT_OLDR && F.part[k] === PART.head && pz - ltAz >= 0 && py > ring(px, pz) - 0.03 && py <= ring(px, pz) + LT_HEAD_MM / 1000;
+      if (py > top || chin || (F.part[k] === PART.head && py > ring(px, pz) + LT_HEAD_MM / 1000)) { // (the column radius for every vertex above the ring opened Mi-sook's seam test: 10 body edges)
+        const rMax = (chin ? ltC : ltR)[ltBin(px, pz)], dx = px - ltAx, dz = pz - ltAz, d = Math.hypot(dx, dz) || 1;
         if (rMax > 0 && d > rMax) { px = ltAx + (dx / d) * rMax; pz = ltAz + (dz / d) * rMax; }
         py = Math.min(py, top);
       }
