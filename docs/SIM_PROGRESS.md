@@ -2266,3 +2266,12 @@ Oversight: make the police-response and ram checks robust to random-stream shift
 **vs GTA V / VI / RDR2:** RDR2's people turn with real foot-planted turns and never snap; GTA V's ambient peds often pivot on the spot in a frame. Ours now turn at a human rate everywhere. The next step to RDR2 is a turn-in-place clip from characters, so the feet step through it.
 
 **PedView.turnTo** (characters' ask, for their turn-in-place 6ce8c49bb): an optional field carrying the heading a ped's turn ends on. It covers walkers turning to the way on, turning to a shop window and turning back short of a cutscene shot, and equals yaw when the ped isn't turning. It is packed on the worker path too (PF 6 → 7). Seeds 1974, 7 and 23 PASS; the worker view error is still 7.5e-5 m.
+
+**Prototype: 20 Hz step on Low** (perf's 15× lever 4; not adopted, oversight to decide). There is a new opt-in `SimOptions.simHz` (default 30, unchanged) and `SIM_HZ=20` for the gate.
+- **Saving:** Low goes from 0.353 to 0.285 ms/frame, 19% rather than 33%, because view writes stay per frame.
+- **Gate at 20 Hz:** real defects:
+  - Low morning cars hit parked cars (15–16; 0 at 30 Hz);
+  - corner tight pairs up about 50%;
+  - ram bystander overlaps 2/17.
+- Not to be enabled without sub-stepped kerb clearance and 30 Hz crowd separation.
+- At 30 Hz, seeds 1974, 7 and 23 PASS with det hash a763d7aa, unchanged.

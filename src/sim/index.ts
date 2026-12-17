@@ -83,6 +83,8 @@ export interface SimOptions {
   fetchBinary?: (path: string) => Promise<ArrayBuffer>;
   /** terrain.bin URL override (Node tests pass a data: URL). */
   terrainUrl?: string;
+  /** sim steps a second (default 30; Low may run 20, perf's 15x lever 4): views interpolate between steps */
+  simHz?: number;
 }
 
 /** One agent that could notice an event (see Simulation.perceive). */
@@ -125,6 +127,8 @@ export class Simulation {
   lastUpdateMs = 0;
   lastSteps = 0;
   private core!: SimCore;
+  /** the sim step (1 / simHz) */
+  private get dt() { return 1 / (this.opts.simHz ?? 30); }
   private net!: Network;
   private acc = 0;
   private listeners = new Map<string, ((e: any) => void)[]>();
@@ -286,9 +290,10 @@ export class Simulation {
     if (jump) { this.clearFar(); this.started = true; rebuildOcc(S); spawnVehicles(S, 1000, true); spawnPeds(S, 1000, true); evictFromSolids(S); }
     this.acc += Math.min(dt, 0.25);
     let steps = 0;
-    while (this.acc >= SIM_DT && steps < 6) { this.step(SIM_DT); this.acc -= SIM_DT; steps++; }
+    const DT = this.dt;
+    while (this.acc >= DT && steps < 6) { this.step(DT); this.acc -= DT; steps++; }
     if (steps === 6) this.acc = 0;
-    this.writeViews(this.acc / SIM_DT);
+    this.writeViews(this.acc / DT);
     if (this.occ?.shown().length) { const v = S.view; this.occ.update(Math.min(dt, 0.25), this.calDay * 1440 + this.minute, this.calWeekday, v ? { x: v.x, y: this.camY, z: v.z, dx: v.dx, dz: v.dz } : { x: focus.x, z: focus.z }); }
     this.lastUpdateMs = performance.now() - t0;
     this.lastSteps = steps;
@@ -446,7 +451,7 @@ export class Simulation {
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], o = vs[i];
       o.id = v.id; o.vclass = v.vclass; o.variant = v.variant; o.lights = v.lights;
-      const va = v.lodN && v.lodN > 1 ? Math.min(1, ((S.t - (v.lodT ?? S.t)) / SIM_DT + alpha) / v.lodN) : alpha;
+      const va = v.lodN && v.lodN > 1 ? Math.min(1, ((S.t - (v.lodT ?? S.t)) / this.dt + alpha) / v.lodN) : alpha;
       o.x = v.px + (v.x - v.px) * va; o.z = v.pz + (v.z - v.pz) * va; o.y = heightAt(o.x, o.z);
       let dy = v.yaw - v.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; // (shortest-way yaw blend, inline: a call here boxed its doubles)
       o.yaw = v.pyaw + dy * va; o.speed = v.v;
@@ -462,7 +467,7 @@ export class Simulation {
     ps.length = S.peds.length;
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / SIM_DT + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / this.dt + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
