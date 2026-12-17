@@ -147,7 +147,8 @@ async function main() {
   const tiles: { file: string; label: string }[] = []; const report: unknown[] = [];
   for (const time of board.times) for (const tier of ['low', 'high', 'ultra'] as const) {
     if (onlyArg && !onlyArg.split(',').includes(`${tier}:${time}`)) continue;
-    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
+    const q: Record<string, string> = { ...extraQ, quality: tier, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', time, cam, asynclink: '0', // engine async-links P0: a still could skip draws whose pipeline isn't linked yet (oversight WS9)
+       ...(forceWebGL ? { webgl: '1' } : {}), ...(tier === 'ultra' ? { ultrapost: '1' } : {}), ...(board.extra ?? {}) };
     const file = path.join(SCRATCH, `${boardId}${tag ? '_' + tag : ''}_${tier}_${time.replace(':', '')}.jpg`);
     const s = await shot(page, port, q, true, injector, file, board.weather?.[time]); // hero on every tier: Ultra LOD0, High LOD1, Low LOD2
     report.push({ tier, time, ...s });
