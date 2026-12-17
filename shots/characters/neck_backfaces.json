@@ -1,34 +1,41 @@
 {
  "w": 900,
  "h": 1200,
- "extra": "&skinfront",
+ "extra": "",
  "view": "p50 q=1",
  "heads": {
-  "janos_tibor": 0,
-  "gus_wilkie": 0,
-  "jimmy_brannock": 0
+  "gordon_whitlock": 0,
+  "myrna_pelletier": 0,
+  "janos_tibor": 14,
+  "sam_feld": 10
  },
  "inFrame": {
-  "janos_tibor": 0,
-  "gus_wilkie": 0,
-  "jimmy_brannock": 0
+  "gordon_whitlock": 0,
+  "myrna_pelletier": 0,
+  "janos_tibor": 409,
+  "sam_feld": 23
  },
- "fails": 0,
+ "fails": 2,
  "tone": {
+  "gordon_whitlock": {
+   "dE": 3.33,
+   "dL": -2.82,
+   "cols": 89
+  },
+  "myrna_pelletier": {
+   "dE": 5.13,
+   "dL": 4.8,
+   "cols": 41
+  },
   "janos_tibor": {
-   "dE": 4.51,
-   "dL": 2.97,
-   "cols": 149
+   "dE": 2.65,
+   "dL": -1.23,
+   "cols": 133
   },
-  "gus_wilkie": {
-   "dE": 0.54,
-   "dL": -0.02,
-   "cols": 141
-  },
-  "jimmy_brannock": {
-   "dE": 1.04,
-   "dL": -0.67,
-   "cols": 126
+  "sam_feld": {
+   "dE": 2.41,
+   "dL": -2.15,
+   "cols": 58
   }
  },
  "toneFails": 1
