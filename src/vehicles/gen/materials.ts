@@ -250,7 +250,7 @@ export function withLodMask<T extends THREE.Material>(m: T): T {
  * public/vehicles/tex, sampled triplanar in body space (generated UVs aren't world-scaled).
  * Not used on low (phone) quality.
  */
-type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime';
+type TexKey = 'rubberH' | 'rubberR' | 'leatherH' | 'leatherR' | 'metalR' | 'grime' | 'rust';
 let TEX: Record<TexKey, THREE.Texture> | null = null;
 /** Texture tier: '512' (default) or '2k' (ultra quality: the 2048² versions in public/vehicles/tex2k). */
 let texTier: '512' | '2k' = '512';
@@ -260,7 +260,7 @@ function cc0(): Record<TexKey, THREE.Texture> {
   const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + (texTier === '2k' ? 'vehicles/tex2k/' : 'vehicles/tex/');
   const L = new THREE.TextureLoader();
   const ld = (f: string) => { const t = L.load(base + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t; };
-  TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg') };
+  TEX = { rubberH: ld('rubber_h.jpg'), rubberR: ld('rubber_r.jpg'), leatherH: ld('leather_h.jpg'), leatherR: ld('leather_r.jpg'), metalR: ld('metal_r.jpg'), grime: ld('grime.jpg'), rust: ld('rust.jpg') };
   return TEX;
 }
 /** Triplanar sample (red channel) of a CC0 map, `scale` tiles per metre. */
@@ -273,7 +273,7 @@ function cc0(): Record<TexKey, THREE.Texture> {
  * does it when given the renderer); without the engine's loader the JPEG maps above are used.
  */
 type Pack = 'rubber' | 'leather' | 'surface';
-const PACKED: Record<TexKey, [Pack, 'r' | 'g']> = { rubberH: ['rubber', 'r'], rubberR: ['rubber', 'g'], leatherH: ['leather', 'r'], leatherR: ['leather', 'g'], metalR: ['surface', 'r'], grime: ['surface', 'g'] };
+const PACKED: Record<Exclude<TexKey, 'rust'>, [Pack, 'r' | 'g']> = { rubberH: ['rubber', 'r'], rubberR: ['rubber', 'g'], leatherH: ['leather', 'r'], leatherR: ['leather', 'g'], metalR: ['surface', 'r'], grime: ['surface', 'g'] };
 let KTX: Record<Pack, THREE.Texture> | null = null;
 export async function preloadCompressedTextures(renderer: THREE.Renderer, quality: Quality): Promise<boolean> {
   if (KTX || quality === 'low') return !!KTX;
@@ -289,7 +289,7 @@ export async function preloadCompressedTextures(renderer: THREE.Renderer, qualit
 }
 export const compressedTexturesInUse = () => !!KTX;
 const tri = (k: TexKey, scale: number): N => {
-  if (KTX) { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale)) as N)[ch]; }
+  if (KTX && k !== 'rust') { const [pack, ch] = PACKED[k]; return (triplanarTexture(texture(KTX[pack]) as N, null, null, float(scale)) as N)[ch]; }
   return (triplanarTexture(texture(cc0()[k]) as N, null, null, float(scale)) as N).r;
 };
 
@@ -719,7 +719,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // metallic is a per-car value, not a graph switch: metallic and solid paints share one program
     const metK: N = cu(metallic ? 1 : 0);
     p.metalnessNode = cu(metallic ? (p instanceof THREE.MeshPhysicalNodeMaterial ? 0.55 : 0.45) : 0);
-    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
+    let wearCol: N = base, rustM: N = float(0), rustEdge: N = float(0), chipPit: N = float(0), ageN: N = float(0), aboveBox: N = float(0);
     if (wearOn) {
       const pl0: N = positionLocal;
       // sun fade: up-facing panels (roof, hood, deck) go pale and chalky; blotchy, never uniform
@@ -765,13 +765,19 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // light rust stays a few freckles at the lips; heavy rust eats the lips, rockers and door bottoms
       const rr: N = (u.rust as N).mul(u.rust as N).mul(0.55).add((u.rust as N).mul(0.45));
       const raw: N = max(arch, rocker.mul(0.75)).mul(side).mul(rr).mul(1.5).mul(sideBias);
-      rustM = smoothstep(float(0.42), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
+      // where rust is due (soft), the CC0 chip field (PaintedMetal008 relief as a signed distance: 0.5 on a
+      // chip's edge, higher inside) decides it: crisp chip edges that grow with the rust, solid at the core
+      const rs: N = smoothstep(float(0.24), float(0.66), raw.add(n1.sub(0.5).mul(0.7)));
+      const chipV: N = tri('rust', 1.7);
+      const chipT: N = mix(float(0.78), float(0.12), rs);
+      chipPit = chipV; // the scan's pitting inside the chips (relief only)
+      rustM = max(smoothstep(chipT.sub(0.025), chipT.add(0.025), chipV), smoothstep(float(0.88), float(1), rs)).mul(smoothstep(float(0.02), float(0.12), rs));
       const rustCol: N = mix(color(0x4a2210), color(0x8a4a1e), (mx_noise_float(pl0.mul(31)) as N).mul(0.5).add(0.5));
       // a paler halo of stain around the rust (bleed under the paint), then the rust itself
       const halo: N = smoothstep(float(0.3), float(0.48), raw.add(n1.sub(0.5).mul(0.9))).mul(0.25);
       wearCol = mix(mix(wearCol, color(0x7a5a3a), halo), rustCol, rustM);
       // the paint just outside the rust is lifted in blisters (rust creeping under it)
-      rustEdge = smoothstep(float(0.28), float(0.44), raw.add(n1.sub(0.5).mul(0.7))).mul(float(1).sub(rustM));
+      rustEdge = (smoothstep(chipT.sub(0.14), chipT.sub(0.03), chipV) as N).mul(smoothstep(float(0.02), float(0.15), rs)).mul(float(1).sub(rustM));
       // vertical rain streaks on upright panels (dirt washed down from the edges above): strong on
       // cargo boxes, faint on cars
       const vert: N = smoothstep(float(0.75), float(0.35), abs(normalLocal.y));
@@ -916,7 +922,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // orange peel (subtle, only in reflections) + water beads
       const peel: N = (mx_noise_float(pl.mul(70)) as N).mul(0.00012).mul(near(1.2, 7));
       const blister: N = smoothstep(float(0.35), float(0.8), mx_noise_float(pl.mul(140)) as N);
-      const bubbles: N = wearOn ? rustM.mul(mx_noise_float(pl.mul(60)) as N).mul(0.0009).add(rustEdge.mul(blister).mul(0.0012)).mul(near(1, 6)) : float(0);
+      const bubbles: N = wearOn ? rustM.mul((mx_noise_float(pl.mul(60)) as N).mul(0.0009).sub(0.0005)).add(rustM.mul(chipPit).mul(0.0006)).add(rustEdge.mul(blister).mul(0.0012)).mul(near(1, 6)) : float(0);
       pm.normalNode = bumpMap(peel.add(bead.mul(0.0012).mul(near(1, 8))).add(bubbles));
       if (ultra) {
         // Ultra: a layered finish. Orange peel is a property of the lacquer, so it moves to the
