@@ -10,7 +10,8 @@
  * surfaces, Character.setHandTarget(), Character.stop(), Character.jointWorld().
  */
 import { loadGarment, loadGarmentData, readyGarment } from './build/rbGarment';
-import { ktx2Loader } from '../render/Textures';
+import { ktx2Loader, loadTexture } from '../render/Textures';
+import { pickTier } from '../render/textureTiers';
 import { setStrandLod } from './build/assemble';
 import { setCardHair } from './build/hair';
 import { mhHairFor } from './build/mhHair';
@@ -81,6 +82,9 @@ export interface CharacterFactory {
   /** After the cutscene: drops the Low cine pipeline (the full body model, about 10 MB of JS heap, and its head library).
    *  Characters still alive keep what they were built from; the next preloadCine loads it again. No-op on other tiers. */
   releaseCine(): void;
+  /** Loads these leads' and cast members' heads (and the cast's authored hair). spawnAsync awaits it; call it before a
+   *  synchronous spawn (cutscenes: ActorHost.preload), else the member is built with our generated head (warned). */
+  ensureCastHeads(ids: readonly string[]): Promise<void>;
 }
 
 /**
@@ -93,15 +97,23 @@ export async function prefetchCharacterAssets(quality: Quality, baseUrl?: string
   const files = [quality === 'low' ? 'body_low.bin' : 'body.bin', 'anims.bin', `fabric_a_${tag}.webp`, `fabric_b_${tag}.webp`, `skins_${tag}.webp`];
   const jobs: Promise<unknown>[] = files.map((f) => get(base + f));
   if (quality !== 'low') {
-    jobs.push(fetch(base + 'rb/index.json', { cache: 'force-cache' }).then((r) => r.json()).then((ix: { heads: { id: string; lead: string | null; tex?: string; ownHair?: boolean; noOpacity?: boolean }[] }) =>
-      // the card opacity map only where the head ships one (Nick's has no cards: it 404'd on every boot, engine report)
-      Promise.all(ix.heads.filter((h) => h.lead && /^lead_(teddy|nick|delphine)$/.test(h.id)).flatMap((h) => [`${h.id}.bin`, ...(h.noOpacity ? ['c', 'n'] : ['c', 'n', 'o']).map((m) => `${h.tex ?? h.id}_${m}.webp`)].map((f) => get(base + 'rb/' + f))))).catch(() => null));
+    // the new game's lead only (Teddy): the other leads load when built, and their 2048 WebP masters were fetched at boot
+    // whether or not they appeared (lead_delphine_n in M1, 9.4 texture blocker). KTX2 tier files where shipped (the tier
+    // this quality loads), else the WebP
+    jobs.push(fetch(base + 'rb/index.json', { cache: 'force-cache' }).then((r) => r.json()).then((ix: { heads: { id: string; lead: string | null; tex?: string; noOpacity?: boolean; tiers?: string[] }[] }) =>
+      Promise.all(ix.heads.filter((h) => h.id === 'lead_teddy').flatMap((h) => {
+        const tex = h.tex ?? h.id, maps = h.noOpacity ? ['c', 'n'] : ['c', 'n', 'o'];
+        return [get(base + 'rb/' + `${h.id}.bin`), ...maps.map((m) => h.tiers?.includes(m)
+          ? fetch(base + `rb/${tex}_${m}.json`, { cache: 'force-cache' }).then((r) => r.json()).then((j: { tiers: number[] }) => { const t = pickTier(j.tiers, quality as never); return t ? get(base + `rb/${tex}_${m}.${t}.ktx2`) : null; }).catch(() => null)
+          : get(base + `rb/${tex}_${m}.webp`))];
+      })))
+      .catch(() => undefined));
   }
   await Promise.all(jobs);
 }
 
 /** opts.renderer (optional): enables KTX2 head textures (GPU-compressed; ~4-8x less VRAM). Without it heads use WebP. */
-export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: THREE.Renderer }): Promise<CharacterFactory> {
+export async function createCharacterFactory(opts: { quality: Quality; baseUrl?: string; renderer?: THREE.Renderer; /** load every lead and cast head up front (test pages); the game loads them on demand (ensureCastHeads) */ eagerHeads?: boolean }): Promise<CharacterFactory> {
   const base = (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/';
   // mobile Low loads a reduced body (≈1 MB: far LOD vertices only, 32 shape components)
   const bodyFile = opts.quality === 'low' ? 'body_low.bin' : 'body.bin';
@@ -115,9 +127,10 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const tag = opts.quality === 'low' ? 'lo' : 'hi', tl = new THREE.TextureLoader();
   const coreP = Promise.all([BodyModel.load(base + bodyFile), AnimLibrary.load(base + 'anims.bin')]);
   // fabric detail maps (≈70 KB Low / 270 KB High; relief stays flat if they fail)
-  const fabricP = Promise.all([tl.loadAsync(`${base}fabric_a_${tag}.webp`), tl.loadAsync(`${base}fabric_b_${tag}.webp`)]).then(([a, b]) => setFabricMaps(a, b)).catch((e) => console.warn('characters: fabric maps', e));
+  const fabricP = Promise.all([tl.loadAsync(`${base}fabric_a_${tag}.webp`), tl.loadAsync(`${base}fabric_b_${tag}.webp`)]).then(([a, b]) => { a.name = `characters:fabric_a_${tag}`; b.name = `characters:fabric_b_${tag}`; setFabricMaps(a, b); }).catch((e) => console.warn('characters: fabric maps', e));
   // MakeHuman CC0 skin detail strip (18 tiles High, 6 Low, stacked vertically)
   const skinsP = tl.loadAsync(`${base}skins_${tag}.webp`).then((t) => {
+    t.name = `characters:skins_${tag}`;
     t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
     const layers = Math.round((t.image as { height: number }).height / (t.image as { width: number }).width);
     setSkinMaps(t, layers);
@@ -134,8 +147,12 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     const leadHeads = new Map<string, HeadAsset>();
     if (opts.quality === 'low') return { heads: null, leadHeads };
     const ktx2 = await ktx2P;
-    const heads = await new HeadLibrary(base + 'rb/', ktx2).init();
-    await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
+    // head maps by KTX2 quality tier where shipped (tools/characters/head-ktx2.ts), so they stay compressed on the GPU (?notiers: the WebP masters, A/B)
+    const tiered = ktx2 && opts.renderer && !(typeof location !== 'undefined' && location.search.includes('notiers')) ? (b: string) => loadTexture(opts.renderer!, b, { quality: opts.quality }) : null;
+    const heads = await new HeadLibrary(base + 'rb/', ktx2, tiered).init();
+    // the leads' heads load when a lead is built (ensureCastHeads): up front all three uploaded their maps whoever was in the
+    // scene (lead_delphine_n in M1, 9.4 texture blocker). Test pages keep the old up-front load (eagerHeads)
+    if (opts.eagerHeads) await Promise.all(['teddy', 'nick', 'delphine'].map(async (n) => { const e = heads.lead(`lead_${n}`); if (e) leadHeads.set(n, await heads.load(e.id)); })).catch((e) => console.warn('characters: lead heads', e));
     return { heads, leadHeads };
   })();
   // the leads' modelled garment kits (every wardrobe set; Medium: the half-size textures). Low keeps our pieces.
@@ -177,13 +194,14 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
   const cineHeads = new Map<string, { asset: HeadAsset; tint?: [number, number, number]; ourHair: boolean } | null>(), cineReady = new Set<string>(), cineWarned = new Set<string>();
   const cineCore = () => (cineCoreP ??= (async () => {
     const ktx2 = opts.renderer ? await ktx2Loader(opts.renderer).catch((e) => { console.warn('characters: cine KTX2 unavailable', e); return null; }) : null;
-    const [b, lib, rbg] = await Promise.all([BodyModel.load(base + 'body.bin'), new HeadLibrary(base + 'rb/', ktx2, 1024).init(), fetch(base + 'rbg/index.json').then((r) => r.json() as Promise<CineCore['rbg']>).catch(() => ({ garments: [] }) as CineCore['rbg'])]);
+    const [b, lib, rbg] = await Promise.all([BodyModel.load(base + 'body.bin'), new HeadLibrary(base + 'rb/', ktx2, ktx2 && opts.renderer ? (b: string) => loadTexture(opts.renderer!, b, { quality: 'medium' }) : null).init(), fetch(base + 'rbg/index.json').then((r) => r.json() as Promise<CineCore['rbg']>).catch(() => ({ garments: [] }) as CineCore['rbg'])]);
     cineBody = b;
     return { body: b, heads: lib, ktx2, rbg };
   })());
   const releaseCine = () => { cineCoreP = null; cineBody = null; cineHeads.clear(); cineReady.clear(); cineWarned.clear(); };
   const preloadCine = async (ids: readonly string[]) => {
-    if (!lowCine) return;
+    // other tiers: the members' own heads (loaded on demand since 9.4); Low: the cine pipeline below
+    if (!lowCine) return ensureCastHeads(ids);
     const { heads: lib, ktx2, rbg } = await cineCore();
     const renderer = ktx2 && opts.renderer ? opts.renderer : undefined;
     const ownHair = new Set(lib.index.filter((h) => h.ownHair).map((h) => h.id));
@@ -241,7 +259,32 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       castWorker!.postMessage({ type: 'assemble', id, ...req });
     });
   };
+  /** cast id -> its picked head (registerCast), loaded on demand */
+  const castPick = new Map<string, { id: string; own: boolean } | null>(), castLoads = new Map<string, Promise<void>>(), headWarned = new Set<string>();
+  /** Loads the heads (and the cast's authored hair) of these leads and cast members, once each; spawnAsync awaits it, and
+   *  sync spawns (cutscenes) should be preceded by it (ActorHost.preload) */
+  const ensureCastHeads = (ids: readonly string[]): Promise<void> => Promise.all(ids.map((id) => {
+    let p = castLoads.get(id);
+    if (p) return p;
+    p = (async () => {
+      const hs = (await headsP).heads; if (!hs) return;
+      const lead = leadOf(id);
+      if (lead && HEROES[id]) { if (!leadHeads.has(lead)) { const e = hs.lead(`lead_${lead}`); if (e) leadHeads.set(lead, await hs.load(e.id)); } return; }
+      const pk = castPick.get(id), e = cast.get(id); if (!pk || !e || castHeads.has(id)) return;
+      const app = castBuild(e).appearance, asset = await hs.load(pk.id).catch(() => null);
+      castHeads.set(id, asset ? { asset, tint: pk.own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
+      // their authored card hair (build/mhHair.ts), before the build reads it (builds are synchronous)
+      const hid0 = pk.own ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
+      const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (pk.own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
+    })().catch((err) => console.warn('characters: head', id, err));
+    castLoads.set(id, p);
+    return p;
+  })).then(() => undefined);
   const spawnImpl = (scene: THREE.Object3D, desc: CharacterDesc, defer: boolean): { ch: Character; finish: () => void; cine: boolean } => {
+      if (desc.hero && desc.overrides?.rbHead === undefined && heads && !castLoads.has(desc.hero) && (HEROES[desc.hero] || castPick.get(desc.hero)) && !headWarned.has(desc.hero)) {
+        headWarned.add(desc.hero); void ensureCastHeads([desc.hero]);
+        console.warn(`characters: ${desc.hero} built before its head loaded (ensureCastHeads first): our generated head this time`);
+      }
       const hero = desc.hero ? HEROES[desc.hero] ?? (cast.has(desc.hero) ? () => castBuild(cast.get(desc.hero!)!) : undefined) : undefined;
       if (desc.hero && !hero) console.warn(`characters: unknown hero ${desc.hero}`);
       const build = hero?.();
@@ -278,6 +321,7 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       return r.ch;
     },
     async spawnAsync(scene, desc, o) {
+      if (desc.hero) await ensureCastHeads([desc.hero]);
       // the build in stages, each its own task (Character.buildAsync); the character joins the scene only when complete
       const r = spawnImpl(scene, desc, true);
       // a cine body on Low is the full model; the worker holds body_low: assemble it here
@@ -289,29 +333,27 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
     registerCast(entries) {
       for (const e of entries) cast.set(e.id, e);
       // supporting cast in close-ups: a matched pool head (its own painted hair and scalp cards) per cast member, picked
-      // once and kept (the same face in every scene); our generated head only where the pool has no fair match
+      // once and kept (the same face in every scene); our generated head only where the pool has no fair match.
+      // Picked here, loaded when the member is built (ensureCastHeads): loading every cast head up front uploaded 34 heads'
+      // maps for a scene with two of them (9.4 texture blocker). Test pages load them all (eagerHeads)
       if (!heads) return Promise.resolve();
-      return Promise.all(entries.map(async (e) => {
-        if (castHeads.has(e.id) || HEROES[e.id]) return;
+      for (const e of entries) {
+        if (castPick.has(e.id) || HEROES[e.id]) continue;
         // heads with baked scalp hair (ICT shells) would override the sheet's hair (a tall Afro on Delroy's short crop): not for the cast
         const ownHair = heads.index.filter((h) => h.ownHair).map((h) => h.id);
         const app = castBuild(e).appearance;
-        // a face of its own if the pool has one; else share a pool face (cast members rarely share a frame), then a looser
-        // match: our generated heads read as masks in close-ups (board 80: dark-ringed eyes, ashen)
         // a baked identity of their own first (tools/characters/ict_leads.json cast_*: synthesised ICT shape with MakeHuman
-        // CC0 skin detail; the pool had no fair match for them and our generated head read as a doll)
+        // CC0 skin detail); else a pool face not yet given to another member, then any, then a looser match: our generated
+        // heads read as masks in close-ups (board 80: dark-ringed eyes, ashen)
         const own = heads.lead(`lead_cast_${e.id.replace(/^char\./, '')}`)?.id;
         const id = own ?? heads.pick(app, new Set([...castHeadIds, ...ownHair])) ?? heads.pick(app, new Set(ownHair)) ?? heads.pick(app, new Set(ownHair), true);
         if (typeof location !== 'undefined' && location.search.includes('castdbg')) console.log('CHAR castHead', e.id, id, JSON.stringify({ sex: app.sex, age: app.age, tone: app.skin.tone, macro: app.body.macro }));
-        if (!id) { castHeads.set(e.id, null); return; }
-        castHeadIds.add(id);
-        const asset = await heads.load(id).catch(() => null);
-        castHeads.set(e.id, asset ? { asset, tint: own ? tintFor(asset, app.skin.tone, 0.6, 1.6) : tintFor(asset, app.skin.tone) } : null);
-        // their authored card hair (build/mhHair.ts), loaded before the first spawn (builds are synchronous)
-        const hid0 = own ? mhHairFor(app.hair.style, app.sex < 0.5, !!castBuild(e).outfit?.glasses) : null;
-        const hid = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mhhair')) || (own ? hid0 : null); if (hid) await loadGarment(base + 'rbh/', hid, { quality: opts.quality, renderer: (await ktx2P) && opts.renderer ? opts.renderer : undefined, ktx2: ['c'] }).catch((err) => console.warn('characters: hair', hid, err));
-      })).then(() => undefined);
+        castPick.set(e.id, id ? { id, own: !!own } : null);
+        if (id) castHeadIds.add(id);
+      }
+      return opts.eagerHeads ? ensureCastHeads(entries.map((e) => e.id)) : Promise.resolve();
     },
+    ensureCastHeads,
     setGround(fn) { ground = fn; },
     setShadowWarm(fn) { setShadowWarmHook(fn); },
     async warmup(group) {
@@ -319,18 +361,28 @@ export async function createCharacterFactory(opts: { quality: Quality; baseUrl?:
       const made: Character[] = [];
       // one spawn per task (each 120-600 ms on SwiftShader): back to back they made 1.2-1.9 s tasks under the castReady card
       const add = async (d: CharacterDesc) => { await yieldTask(); const c = (this as CharacterFactory).spawn(group, d); made.push(c); return c; };
-      await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce' }); await add({ seed: 13, hero: 'char.delphine_moore' });
+      // the warm-up compiles programs: its heads and kits draw 1x1 placeholder maps (same graphs, so the same programs), not
+      // the real 2048 ones: it uploaded 5 textures, 23.9 MB, for characters not in the scene (9.4 blocker, PERF bd78e2ce)
+      const PH = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); PH.needsUpdate = true; PH.name = 'characters:warmup 1x1';
+      const phHead = (a: HeadAsset | undefined) => a && { ...a, color: PH, normal: PH, opacity: a.opacity ? PH : null };
+      const phKit = (g: ReturnType<typeof readyGarment>) => g && { ...g, maps: { c: PH, n: g.maps.n ? PH : null, r: g.maps.r ? PH : null } };
+      const leadOv = (hero: string) => {
+        const n = leadOf(hero), h = phHead(leadHeads.get(n)), kit = HEROES[hero]?.().outfit.modelled?.id;
+        // a lead whose head isn't loaded (heads load on demand) warms with our generated head: loading it here would upload it
+        return { ...(h ? { rbHead: h, ourHair: !heads?.lead(`lead_${n}`)?.ownHair } : { rbHead: false }), ...(kit && readyGarment(kit) ? { rbGarment: phKit(readyGarment(kit)) } : {}) };
+      };
+      await add({ seed: 11 }); await add({ seed: 12, hero: 'char.teddy_arce', overrides: leadOv('char.teddy_arce') }); await add({ seed: 13, hero: 'char.delphine_moore', overrides: leadOv('char.delphine_moore') });
       if (heads) {
         for (const e of [heads.pool.find((h) => !h.id.startsWith('ict_')), heads.pool.find((h) => h.id.startsWith('ict_'))]) {
           if (!e) continue;
-          try { const a = await heads.load(e.id); await add({ seed: 14, overrides: { rbHead: a, headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
+          try { const a = await heads.load(e.id); await add({ seed: 14, overrides: { rbHead: phHead(a), headTint: [1, 1, 1] } }); } catch (err) { console.warn('characters: warmup head', err); }
         }
       }
       const armed = await add({ seed: 15 }); armed.setWeapon('revolver'); armed.holdProp('cards');
       // and what perf's trace still linked at first sight: a combatant (the beat cop's uniform and hair), a cast member on a
       // modelled suit kit (otto_krause's mh_teddy_suit, and its card material), an interior occupant at LOD 0
-      await add({ seed: 16, archetype: 'npc.beat_cop' });
-      const suit = readyGarment('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: suit } });
+      const patrol = readyGarment('mh_uniform_patrol'); await add({ seed: 16, archetype: 'npc.beat_cop', overrides: patrol ? { rbGarment: phKit(patrol) } : {} });
+      const suit = readyGarment('mh_teddy_suit'); if (suit) await add({ seed: 17, overrides: { rbGarment: phKit(suit) } });
       await add({ seed: 18, archetype: 'npc.occupant.staff_nurse' });
       made.forEach((c, i) => { c.object.position.set(i * 0.01, 0, 0); c.update(1 / 60); });
       return () => { for (const c of made) c.dispose(); };

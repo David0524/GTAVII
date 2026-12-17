@@ -331,3 +331,4 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 | c5.jpg | https://polyhaven.com/a/arboretum |
 | c6.jpg | https://polyhaven.com/a/aviation_museum |
 | c7.jpg | https://polyhaven.com/a/aarfontein_dusk |
+| Head map KTX2 quality tiers `public/characters/rb/<head>_{c,n,o}.{512,1024,2048}.ktx2` (+ `.json` sidecars) for the 39 heads with 2048 masters (the ICT cast, lead_delphine, the ICT Teddy/Nick variants) | Same as each source head (ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail; MIT/CC0) | Re-encodes of the committed `_c/_n/_o.webp` maps by tools/characters/head-ktx2.ts (tools/textures/ktx2.ts; packed `_o` with alpha 255 outside the card triangles), 2026-12-17 | Loaded by quality tier instead of the WebP masters (9.4 texture blocker) |
