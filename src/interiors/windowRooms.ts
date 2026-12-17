@@ -269,11 +269,11 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
       };
       const w0 = HW.sub(0.15).negate(), w1 = HW.sub(0.15);
       // a tiered stand at the back: three glass shelves (0, 0.42, 0.84 m) of the shop's goods, the gaps differing per tier
-      for (const [ty, k2] of [[0, 0], [0.42, 1], [0.84, 2]] as [number, number][]) row(1.75, mix(0.42, 0.6, h1(seed.add(11 + k2))), mix(1.9, 2.6, h1(seed.add(12 + k2))), seed.mul(0.71).add(k2 * 0.29), 0.35 + k2 * 0.1, w0.mul(0.8), w1.mul(0.8), ty);
-      const heroX = mix(-0.5, 0.5, h1(seed.add(13))).mul(HW.sub(0.6)), heroW = float(0.55);
-      row(1.25, float(1.25), float(1.7), seed.mul(0.53).add(0.37), 0.0, heroX.sub(heroW), heroX.add(heroW));   // the hero piece, larger, off-centre
-      row(1.0, mix(0.7, 0.95, h1(seed.add(14))), mix(2.6, 3.4, h1(seed.add(15))), seed.mul(0.37).add(0.21), 0.35, w0, w1);   // the middle row
-      row(0.55, mix(0.32, 0.5, h1(seed.add(16))), mix(1.8, 2.4, h1(seed.add(17))), seed.mul(0.91).add(0.63), 0.3, w0, w1);   // small things at the front
+      for (const [ty, k2] of [[0, 0], [0.6, 1]] as [number, number][]) row(1.75, mix(0.55, 0.75, h1(seed.add(11 + k2))), mix(2.9, 3.8, h1(seed.add(12 + k2))), seed.mul(0.71).add(k2 * 0.29), 0.45 + k2 * 0.1, w0.mul(0.8), w1.mul(0.8), ty);   // v3.1 (exteriors: 'small and busy at street distance'): two shelves, bigger and sparser
+      const heroX = mix(-0.5, 0.5, h1(seed.add(13))).mul(HW.sub(0.6)), heroW = float(0.75);
+      row(1.25, float(1.6), float(2.3), seed.mul(0.53).add(0.37), 0.0, heroX.sub(heroW), heroX.add(heroW));   // the hero piece, larger, off-centre
+      row(1.0, mix(0.7, 0.95, h1(seed.add(14))), mix(3.6, 4.6, h1(seed.add(15))), seed.mul(0.37).add(0.21), 0.55, w0, w1);   // the middle row
+      row(0.55, mix(0.32, 0.5, h1(seed.add(16))), mix(2.6, 3.4, h1(seed.add(17))), seed.mul(0.91).add(0.63), 0.5, w0, w1);   // small things at the front
       // price cards along the front edge (white, a red figure line) and one sign card leaning on the platform
       const tC2 = float(0.36).div(dir.z), qc = org.add(dir.mul(tC2)), cell = floor(qc.x.div(0.32).add(seed.mul(5))), cx2 = fract(qc.x.div(0.32).add(seed.mul(5)));
       const card = step(0.45, h1(cell.add(seed.mul(17)))).mul(step(0.42, cx2)).mul(step(cx2, 0.6)).mul(step(bedY, qc.y)).mul(step(qc.y, bedY.add(0.045))).mul(has).mul(step(tC2, tCur));
@@ -286,14 +286,20 @@ export function shopRoomNode(o: { px: N; py: N; view: N; halfW: N; seed: N; kind
     }
     // ---- the glass: the street behind the viewer mirrored in it (a facade across the street with its window grid, sky
     // above, pavement below), fresnel-weighted, strongest by day; kept below the facade's own brightness
-    const tO = float(16).div(dir.z), fy = py.sub(Y0).add(dir.y.mul(tO)), fx = px.add(dir.x.mul(tO));
-    const facadeWin = step(fract(fx.div(2.7)), 0.55).mul(step(0.35, fract(fy.div(3.3)))).mul(step(fract(fy.div(3.3)), 0.8));
-    const facadeC = mix(vec3(0.34, 0.28, 0.24), vec3(0.25, 0.24, 0.24), facadeWin.mul(h1(floor(fx.div(2.7)).add(floor(fy.div(3.3)).mul(13))).mul(0.6).add(0.4)));
-    const skyC = vec3(0.46, 0.5, 0.56), paveC = vec3(0.24, 0.23, 0.22);
-    const refl = select(fy.lessThan(0), paveC, select(fy.lessThan(h1(floor(fx.div(9)).add(seed)).mul(10).add(12)), facadeC, skyC)).mul(mix(0.06, 1.0, daylight));
+    // v3.1 (exteriors: "a uniform brown wall, like a print"): each bay mirrors its own stretch of the street (the facade
+    // shifted and toned per bay, brick / limestone / buff, its own window pitch and roofline with sky above it), the
+    // sunlit pavement and kerb at the bottom of the pane, the glass a touch softer
+    const tO = float(16).div(dir.z), fy = py.sub(Y0).add(dir.y.mul(tO)), fx = px.add(dir.x.mul(tO)).add(seed.mul(23.7));
+    const pitch = mix(2.4, 3.4, h1(seed.add(31))), fwx = fract(fx.div(pitch)), fwy = fract(fy.div(3.3));
+    const facadeWin = smoothstep(0.62, 0.55, fwx).mul(smoothstep(0.3, 0.37, fwy)).mul(smoothstep(0.85, 0.78, fwy));
+    const tone = h1(seed.add(29)), facadeBase = mix(mix(vec3(0.4, 0.24, 0.18), vec3(0.5, 0.48, 0.44), step(0.4, tone)), vec3(0.52, 0.44, 0.32), step(0.75, tone));
+    const facadeC = mix(facadeBase, vec3(0.2, 0.21, 0.23), facadeWin.mul(h1(floor(fx.div(pitch)).add(floor(fy.div(3.3)).mul(13))).mul(0.6).add(0.4)));
+    const skyC = mix(vec3(0.5, 0.56, 0.64), vec3(0.62, 0.68, 0.76), smoothstep(10, 30, fy)), paveC = mix(vec3(0.42, 0.4, 0.36), vec3(0.3, 0.29, 0.27), smoothstep(0, 1.2, fy));
+    const roof = mix(7, 16, h1(floor(fx.div(11)).add(seed.mul(3.1))));
+    const refl = select(fy.lessThan(1.2), paveC, select(fy.lessThan(roof), facadeC, skyC)).mul(mix(0.06, 1.0, daylight));
     // plate glass in front of a dim shop mirrors the bright street (exteriors: ~6% at 30 degrees read as no reflection): a
     // daylight base of 0.26 falling to 0.06 at night, then the fresnel rise toward grazing
-    const fres = mix(float(0.06), float(0.26), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55));
+    const fres = mix(float(0.06), float(0.2), daylight).add(float(1).sub(dir.z).pow(2.5).mul(0.55));
     return mix(room, refl, fres.clamp(0, 0.7).mul(glassAmt));
   })();
 }
