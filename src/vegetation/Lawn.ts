@@ -47,6 +47,25 @@ export class Lawns {
   constructor(private quality: QualityName) { this.root.name = 'vegetation:lawns'; }
 
   private walks: Area[] = [];
+  /** weed points along the park rails (x, z, scale, rot), grid-bucketed by 20 m: unmown grass and weeds at the fence feet */
+  private railWeeds = new Map<string, number[]>();
+  setRails(rails: number[][]) {
+    if (typeof location !== 'undefined' && location.search.includes('novegrailweeds')) return;
+    rails.forEach(([ax, az, bx, bz], k) => {
+      const L = Math.hypot(bx - ax, bz - az); if (L < 0.5) return;
+      const dx = (bx - ax) / L, dz = (bz - az) / L, nx = -dz, nz = dx;
+      for (let s = 0.1, i = 0; s < L; s += 0.16, i++) {
+        const h = hash1(k * 7 + i, i * 3 + k);
+        // patchy: runs of weeds and bare stretches (1.5 m noise from the hash of the run position)
+        const patch = hash1(Math.floor((s + k * 13) / 1.5), k * 5);
+        if (h > (patch > 0.3 ? 0.9 : 0.3)) continue;
+        const off = (hash1(i, k * 11) - 0.45) * 0.3; // straddles the fence line (grass grows through the hoops)
+        const x = ax + dx * s + nx * off, z = az + dz * s + nz * off;
+        const key = `${Math.floor(x / 20)},${Math.floor(z / 20)}`;
+        (this.railWeeds.get(key) ?? this.railWeeds.set(key, []).get(key)!).push(x, z, 0.55 + h * 0.5, h * 40);
+      }
+    });
+  }
   private wgrid = new Map<string, Area[]>();
   walkAt(x: number, z: number): boolean {
     for (const a of this.wgrid.get(`${Math.floor(x / 50)},${Math.floor(z / 50)}`) ?? []) {
@@ -257,7 +276,7 @@ export class Lawns {
       tuft.setAttribute('position', new THREE.Float32BufferAttribute([...merged[0].attributes.position.array, ...merged[1].attributes.position.array], 3));
       tuft.setAttribute('uv', new THREE.Float32BufferAttribute([...merged[0].attributes.uv.array, ...merged[1].attributes.uv.array], 2));
       tuft.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(tuft.attributes.position.count).fill([0, 1, 0]).flat(), 3));
-      const cap = Math.ceil(Math.PI * R * R / (0.4 * 0.4)) + Math.ceil(Math.PI * JR * JR / (JS * JS));
+      const cap = Math.ceil(Math.PI * R * R / (0.4 * 0.4)) + Math.ceil(Math.PI * JR * JR / (JS * JS)) + 1200;
       const tile = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); tuft.setAttribute('iTile', tile);
       const tm = new THREE.MeshLambertNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
       const u = uv();
@@ -313,6 +332,16 @@ export class Lawns {
       const sc = 0.22 + hash1(z, i) * 0.2;
       this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.015, z), this.q.setFromAxisAngle(up, h * 60), this.s.set(sc, sc * 1.2, sc));
       t.setMatrixAt(n, this.m); tile.setX(n, Math.floor(hash1(x, z) * 4)); n++;
+    }
+    // rail-base weeds within the tuft radius
+    for (let gx = Math.floor((cam.x - R) / 20); gx <= Math.floor((cam.x + R) / 20); gx++) for (let gz = Math.floor((cam.z - R) / 20); gz <= Math.floor((cam.z + R) / 20); gz++) {
+      const pts = this.railWeeds.get(`${gx},${gz}`); if (!pts) continue;
+      for (let i = 0; i < pts.length && n < tile.count; i += 4) {
+        const x = pts[i], z = pts[i + 1]; if (Math.hypot(x - cam.x, z - cam.z) > R) continue;
+        const sc = pts[i + 2];
+        this.m.compose(this.p.set(x, heightAt(x, z) + CURB_HEIGHT + 0.01, z), this.q.setFromAxisAngle(up, pts[i + 3]), this.s.set(sc, sc * 1.6, sc));
+        t.setMatrixAt(n, this.m); tile.setX(n, Math.floor(hash1(z, x) * 4)); n++;
+      }
     }
     t.count = n; t.instanceMatrix.needsUpdate = true; tile.needsUpdate = true;
   }
