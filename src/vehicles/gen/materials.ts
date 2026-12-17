@@ -1163,11 +1163,11 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const intact: N = smoothstep(float(0.1), float(0.3), (headCol as N).r);
     const far: N = float(1).sub(near(4, 14));
     const crest: N = smoothstep(float(0.55), float(0.95), prism).mul(near(0.5, 6));
-    let lensCol: N = mix(mix(color(0x5a5e61), color(0x9a9ea0), crest), color(0x8e9294), far); // the silvered bowl seen through the glass
+    let lensCol: N = mix(mix(color(0x8c9092), color(0xc9cdce), crest), color(0x9ea2a4), far); // unlit sealed beams read silvery // the silvered bowl seen through the glass
     const emis: N = (materialEmissive as N).mul(lampK.get(headlamp));
     const lit: N = clamp(emis.dot(vec3(0.3, 0.55, 0.15)), 0, 1);
     const core: N = smoothstep(float(0.93), float(0.999), (normalLocal.z as N).negate());
-    let opac: N = mix(float(0.55), float(0.9), far);
+    let opac: N = mix(float(0.4), float(0.9), far);
     let rough: N = float(0.04);
     if (ultra) {
       // Ultra: a fake of refraction through the lens. The reflector's facets sit ~25 mm behind the
@@ -1186,9 +1186,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     }
     headlamp.colorNode = mix(color(0x141312), lensCol, intact);
     headlamp.roughnessNode = mix(float(0.6), rough, intact);
-    headlamp.emissiveNode = emis.mul(float(0.18).add(core.mul(core).mul(2.2))).mul(float(0.7).add(prism.mul(0.6)));
+    headlamp.emissiveNode = emis.mul(float(0.1).add(core.mul(core).mul(2.4))).mul(float(0.7).add(prism.mul(0.6)));
     headlamp.transparent = true; headlamp.depthWrite = false;
-    headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.95));
+    headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
   const taillamp = lamp(0x5a0806, 0xff1a0a);
   const indicator = lamp(0x8a4a08, 0xff8a10);
