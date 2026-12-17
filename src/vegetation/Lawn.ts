@@ -26,6 +26,7 @@ const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^
  * Sky fill under the canopy: the engine's ambient leaves crown-shadowed turf near black, and dappled shade should
  * still carry the sky (oversight 2026-12-17). A cool fill proportional to albedo and daylight, until Baked GI v1.
  */
+const BREAKUP = typeof location !== 'undefined' && new URLSearchParams(location.search).has('noveglawnbreak') ? 0 : 1;
 const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
@@ -168,14 +169,21 @@ export class Lawns {
     // dry turf: finer and irregular (two octaves, ~4 m and ~1.5 m), a mild straw shift, not big round spots
     const dryN = mx_noise_float(vec3(w.x.mul(0.27), 13.3, w.y.mul(0.27))).add(mx_noise_float(vec3(w.x.mul(0.7), 2.9, w.y.mul(0.7))).mul(0.45));
     const dry = smoothstep(0.35, 0.8, dryN).mul(float(1).sub(far.mul(0.7)));
-    const turf = mix(lawn, lawn.mul(vec3(1.12, 1.05, 0.78)), dry.mul(0.45)).mul(stripe);
+    // mid-distance blade breakup: grass clumps (0.3-1 m) lighter/darker and greener/yellower, read where the tufts end
+    // (> ~8 m) and calmed again far away; two extra fetches of the lawn scan, no procedural noise (Low cost)
+    const camD = length(positionWorld.sub(cameraPosition));
+    const clumpA = texture(tex.lawn, w.div(0.85).add(0.21)).g, clumpB = texture(tex.lawn, w.div(0.31).add(0.63)).g;
+    const clump = clumpA.mul(0.6).add(clumpB.mul(0.4)).sub(0.35).mul(2.2).clamp(-1, 1);
+    const clumpAmt = smoothstep(4, 10, camD).mul(float(1).sub(smoothstep(40, 90, camD))).mul(BREAKUP);
+    const turf0 = mix(lawn, lawn.mul(vec3(1.12, 1.05, 0.78)), dry.mul(0.45)).mul(stripe);
+    const turf = turf0.mul(float(1).add(clump.mul(0.22).mul(clumpAmt))).mul(mix(vec3(1), vec3(1.06, 1.0, 0.82), clump.max(0).mul(clumpAmt).mul(0.6)));
     // a bare soil lip right at the edge (~0.3 m, where the alpha-tested mask fades): turf trodden off the kerb line
     // damp soil ~sRGB (70, 58, 45) after the lawn grade below (which multiplies by 0.6/0.58/0.42); the scan's ochre dropped
     const damp = vec3(0.10, 0.072, 0.062).mul(clamp(dot(worn, vec3(0.2126, 0.7152, 0.0722)).div(0.22), 0.6, 1.4));
     const lipL = smoothstep(0.82, 0.58, m.r).mul(smoothstep(-0.5, 0.2, mx_noise_float(vec3(w.x.mul(1.3), 5.5, w.y.mul(1.3)))));
     // worn turf: finer breakup, and mostly along the walks (edge) rather than in mid-lawn spots; calmer far away
     const wornAmt = smoothstep(0.45, 0.9, n.add(mx_noise_float(vec3(w.x.mul(0.5), 6.1, w.y.mul(0.5))).mul(0.35))).mul(mix(float(0.45), float(1), smoothstep(0.98, 0.7, m.g))).mul(float(1).sub(far.mul(0.6)));
-    mat.colorNode = mix(mix(mix(turf, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.6, 0.58, 0.42));
+    mat.colorNode = mix(mix(mix(turf, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.85)), damp, lipL.mul(0.85)).mul(vec3(0.66, 0.64, 0.46)); // lawn grade (was 0.6/0.58/0.42: read too dark under overcast and at dusk)
     mat.opacityNode = m.r;
     mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
