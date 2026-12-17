@@ -415,9 +415,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const gp: N = vec2(positionWorld.x, positionWorld.z).mul(22), gc: N = floor(gp.x).add(floor(gp.y).mul(57.1));
     const gum: N = step(0.988, hash(gc)).mul(smoothstep(0.3, 0.18, fract(gp).sub(0.5).length())).mul(step(0.5, normalWorld.y)).mul(0.6); // small round gum spots
     // wet patches tracked in (rain, a leak): darker and glossy; they catch the bulbs at night
-    const wetN: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(1.7)).mul(0.65).add(vn2(vec2(positionWorld.x, positionWorld.z).mul(6)).mul(0.35));
-    const wet: N = smoothstep(0.68, 0.74, wetN).mul(step(0.5, normalWorld.y)).mul(isTread);
-    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum)).mul(float(1).sub(wet.mul(0.35)));
+    const wetN: N = vn2(vec2(positionWorld.x, positionWorld.z).mul(3.2)).mul(0.65).add(vn2(vec2(positionWorld.x, positionWorld.z).mul(11)).mul(0.35));
+    const wet: N = smoothstep(0.73, 0.78, wetN).mul(step(0.5, normalWorld.y)).mul(isTread);
+    const tread: N = vc.mul(tTone).mul(float(1).add(wear)).mul(float(1).sub(corner)).mul(float(1).sub(gum)).mul(float(1).sub(wet.mul(0.2)));
     const riserF: N = mix(float(0.72), float(1), step(0.5, normalWorld.y)); // risers stand in their own shadow
     const albW: N = mix(tile, tread.mul(riserF), isTread);
     wm.colorNode = albW; wm.roughnessNode = mix(mix(mix(float(0.08).add(tileVar.sub(0.92).mul(2.5)), float(0.8), grout), float(0.9), missing), mix(float(0.75).sub(wear.mul(1.2)), float(0.08), wet), isTread); // glazed tile: a sheen that catches the bulbs, per-tile roughness

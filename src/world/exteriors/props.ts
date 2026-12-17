@@ -338,7 +338,8 @@ export function subway(k: Kit, lod: 0 | 1 | 2) {
   // 1974: tags in marker and spray, a torn poster in its frame, the enamel signs, a painted EXIT arrow (subwaygraf atlas,
   // 4 × 2 cells; invented names). Side walls: u runs to the viewer's right (−z on the left wall, +z on the right)
   if (lod < 2) {
-    const decal = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w: number, hh = w) => {
+    const decal = (cell: number, sx: -1 | 0 | 1, c: number, h: number, w0: number, hh0 = w0) => {
+      const sc = cell === 5 || cell === 6 ? 1 : 0.72, w = w0 * sc, hh = hh0 * sc; // tags and the poster smaller: they read oversized from the stair
       const u0 = (cell % 4) / 4, v0 = 1 - (Math.floor(cell / 4) + 1) / 2;
       if (sx === 0) { const y0 = yB + h, y1 = y0 + hh; k.uvMap = (x, y) => [u0 + ((x - (c - w / 2)) / w) * 0.25, v0 + ((y - y0) / hh) * 0.5]; k.grime = G(y0, z0) * 1.15;
         k.poly('subwaygraf', [[c - w / 2, y0, z0 + 0.006], [c + w / 2, y0, z0 + 0.006], [c + w / 2, y1, z0 + 0.006], [c - w / 2, y1, z0 + 0.006]], [0, 0, 1]); return; }
