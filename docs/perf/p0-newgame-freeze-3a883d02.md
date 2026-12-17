@@ -22,3 +22,18 @@ Fix targets:
 - engine: use parallel compile (KHR_parallel_shader_compile, polling COMPLETION_STATUS before first draw) and cap links per frame.
 - vehicles (optional): the ?vehphys arms cut link cost about 2× (std / fake) to about 6× (0).
 - Target: no intro frame > 3× median on Medium/High in this run.
+
+## Re-test on engine eb95f5dc (12 s card cap): HOLD. The links moved into the cutscene.
+Same method, plus run.ts now notes the cutscene's first frame (card = intro start → cutscene; cutscene → play).
+
+| | 3a883d02 Medium | eb95f5dc Medium | 3a883d02 High | eb95f5dc High |
+|---|---|---|---|---|
+| card: worst frame / links | — (not split) | 26.1 s / 15.8 s | — | 37.8 s / 37.6 s |
+| cutscene: worst frame / hitches / links | 42.5 s / 11 / 85.7 s (whole intro) | **73.0 s** / 2 / **79.6 s** (11 frames in total) | 58.7 s / 12 / 120.9 s | **91.7 s** / 3 / **98.1 s** (10 frames) |
+| play + walk: worst / links | 0.9 s / 0 | 1.3 s / 0 | 1.2 s / 0 | 2.0 s / 0.1 s |
+| total intro links | 85.7 s | 95.4 s | 120.9 s | 135.7 s |
+
+Load marks:
+- `castReady:warm-capped at 12 s (arrival 0/284 classes)` (Medium) and `(arrival 0/333)` (High). The cap releases the card before any arrival class is warm.
+- Arrival then compiles inside the cutscene, with a "warmup"/"vehicle-warmup" root and vehicle trimmedium/trimhigh materials, then `held at slice 8: waiting for the veil`.
+- The 12 s cap is wall-clock, but a single sync slice frame lasts 26–92 s, so the cap cannot bound a frame.
