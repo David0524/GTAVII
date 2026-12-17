@@ -23,7 +23,7 @@ import { TwoWheeler, type TwoWheelerSave } from './twowheel/TwoWheeler';
 import { BIKES, BIKE_BY_ID } from './twowheel/bikes';
 export type { TwoWheeler, TwoWheelerSave, CrashEvent } from './twowheel/TwoWheeler';
 export { BIKES } from './twowheel/bikes';
-import { TrafficRenderer } from './traffic';
+import { TrafficRenderer, parkedLod0Near, SHADOW_ONLY_LAYER } from './traffic';
 import { shardsFor } from './shards';
 import { PreparedSpawns } from './prepare';
 import { VendorProps } from './props/VendorProps';
@@ -268,7 +268,8 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
     createTrafficRenderer(max, o = {}) {
       const r = new TrafficRenderer(max, q);
       // oversight P1 (sim High 20:50): close parked cars drew as LOD1 proxies; promotion was never turned on in the game
-      if (o.parked) r.lod0Near = q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8;
+      if (o.parked) r.lod0Near = parkedLod0Near(q);
+      if (o.parked) r.object.name = 'vehicle-parked'; // perf probes split parked from moving traffic by owner
       return r;
     },
     spawnBike(world, scene, modelId, pose, variant = 0) {
@@ -389,6 +390,7 @@ export function createVehicleFactory(opts: { quality: Quality; renderer?: THREE.
         ws.overrideMaterial = new THREE_.MeshBasicNodeMaterial();
         const sun = new THREE_.DirectionalLight(0xffffff, 1);
         sun.position.set(20, 40, 20); sun.target.position.set(20, 0, 10); sun.castShadow = true;
+        sun.shadow.camera.layers.enable(SHADOW_ONLY_LAYER); // as the game's cascades: shadow-only casters warm too
         Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 120 });
         sun.shadow.mapSize.set(256, 256);
         ws.add(sun, sun.target, room);
