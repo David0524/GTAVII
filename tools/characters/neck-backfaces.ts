@@ -57,7 +57,7 @@ for (let i = 0; i < ids.length; i++) {
   // garment that shows its back face at a collar edge or a shoulder is a garment-fit issue, not the stitch
   const R = Math.round(20 * W / 900), N = w * h, head = new Uint8Array(N), near = new Uint8Array(N), tmpm = new Uint8Array(N);
   const yellow = (k: number) => { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; return r > 170 && g > 165 && Math.abs(r - g) < 14 && b < g * 0.6; }; // (tone mapped: pure yellow lands near (230, 226, 106))
-  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = g < 60 && (r > 110 || b > 110) ? 1 : 0; }
+  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = g < 30 && (r - g > 120 || b - g > 120) ? 1 : 0; /* (saturated: a red shirt in shadow is not the head) */ }
   // dilate (separable box max)
   for (let y = 0; y < h; y++) { let c = 0; for (let x = -R; x < w; x++) { if (x + R < w && head[y * w + x + R]) c++; if (x - R - 1 >= 0 && head[y * w + x - R - 1]) c--; if (x >= 0) tmpm[y * w + x] = c > 0 ? 1 : 0; } }
   for (let x = 0; x < w; x++) { let c = 0; for (let y = -R; y < h; y++) { if (y + R < h && tmpm[(y + R) * w + x]) c++; if (y - R - 1 >= 0 && tmpm[(y - R - 1) * w + x]) c--; if (y >= 0) near[y * w + x] = c > 0 ? 1 : 0; } }

@@ -157,7 +157,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   // down to the top go no further out than it: snapped straight down, a chin underside's vertices stayed forward and
   // stood out under the head's jaw as a flat slab (Gus Wilkie, Gordon Whitlock at 50 mm)
   const LT = !!opts.headRing && opts.headBand !== undefined && !OLD_NECK_TOP && !NECK_TUCK_OFF;
-  const ltAx = shape.joints[JI.neck_01 * 3], ltAz = shape.joints[JI.neck_01 * 3 + 2], LTB = 32, ltR = new Float32Array(LTB);
+  const ltAx = shape.joints[JI.neck_01 * 3], ltAz = shape.joints[JI.neck_01 * 3 + 2], LTB = 32, ltR = new Float32Array(LTB), ltTop = new Float32Array(LTB);
   const ltBin = (x: number, z: number) => Math.floor(((Math.atan2(x - ltAx, z - ltAz) + Math.PI) / (2 * Math.PI)) * LTB) % LTB;
   let ltDone = false;
   const ltInit = (ring: NonNullable<typeof opts.headRing>) => {
@@ -229,6 +229,8 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
         const nd = Math.max(d * 0.6, d - depth); px = ax + (dx / d) * nd; pz = az + (dz / d) * nd;
       }
     }
+    // (the cap's rim: our neck's top edge as built, tucked: the nearest of its vertices to the axis at each angle)
+    if (LT && isSkin && ring && py >= ring(px, pz) + opts.headBand! - 0.0015) { const b = ltBin(px, pz), d = Math.hypot(px - ltAx, pz - ltAz); if (!(ltTop[b] > 0) || d < ltTop[b]) ltTop[b] = d; }
     v = mb.vertex([px, py, pz], null, sj, sw, m, [masks[3], masks[6]], isSkin ? [model.splitUV[s * 2], model.splitUV[s * 2 + 1], skinLayer + 1 + masks[7] * 0.9] : undefined); // (the fraction: the T-zone mask, continuous so it interpolates; render/materials.ts) // layer + 1: 0 means "no skin detail" (a mesh without uv1 stays clean)
     used[s] = v;
     return v;
@@ -278,6 +280,37 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const dx = pa[v * 3] - ax, dz = pa[v * 3 + 2] - az, d = Math.hypot(dx, dz) || 1;
       let nx = arr[v * 3] + (dx / d - arr[v * 3]) * t, ny = arr[v * 3 + 1] * (1 - t), nz = arr[v * 3 + 2] + (dz / d - arr[v * 3 + 2]) * t;
       const l = Math.hypot(nx, ny, nz) || 1; arr[v * 3] = nx / l; arr[v * 3 + 1] = ny / l; arr[v * 3 + 2] = nz / l;
+    }
+  }
+
+  // the level top's cap (ICT): a skin-coloured lid just inside our neck's tucked top edge, facing out like the neck wall
+  // at its angle. Through the head's edge dissolve, and past the nape's silhouette, a ray that cleared our neck's rim
+  // saw its inside (back faces: ?neckdbg yellow, tools/characters/neck-backfaces.ts, 23 of 29 heads after the level top).
+  // ?nocap
+  if (LT && ring && !(typeof location !== 'undefined' && location.search.includes('nocap'))) {
+    if (!ltDone) ltInit(ring);
+    const nj = JI.neck_01, cm: MatData = { cA: skinBase, cB: [app.skin.redness * 0.5, 0, 0], m0: [0, 0, 0, 0], m1: [KIND.skin, app.skin.melanin, age01, app.skin.sheen] };
+    const rimAt = (b: number) => {
+      const a = ((b + 0.5) / LTB) * 2 * Math.PI - Math.PI, dx = Math.sin(a), dz = Math.cos(a), d = ltR[b] || 0.05;
+      const r = (ltTop[b] > 0 ? Math.min(ltTop[b], Math.max(0.6 * d, d - 0.012)) : Math.max(0.6 * d, d - 0.012)) - 0.002, x = ltAx + dx * r, z = ltAz + dz * r;
+      return { p: [x, ring(x, z) + opts.headBand! - 0.0005, z], n: [dx, 0, dz] };
+    };
+    const cy = (() => { let y = 0; for (let b = 0; b < LTB; b++) y += rimAt(b).p[1]; return y / LTB - 0.002; })();
+    for (let b = 0; b < LTB; b++) {
+      const A = rimAt(b), B = rimAt((b + 1) % LTB), nm = [(A.n[0] + B.n[0]) / 2, 0, (A.n[2] + B.n[2]) / 2], l = Math.hypot(nm[0], nm[2]) || 1;
+      const nn = [nm[0] / l, 0, nm[2] / l];
+      const va = mb.vertex(A.p, A.n, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      const vb = mb.vertex(B.p, B.n, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      const vc = mb.vertex([ltAx, cy, ltAz], nn, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      // wound to face up (it is seen from above, over the rim)
+      const ux = B.p[0] - A.p[0], uz = B.p[2] - A.p[2], wx = ltAx - A.p[0], wz = ltAz - A.p[2];
+      if (uz * wx - ux * wz > 0) mb.tri(va, vb, vc); else mb.tri(va, vc, vb);
+      // and a second lid 1 mm under it facing down (seen from below, looking up into the neck past the head's edge)
+      const d1 = [A.p[0], A.p[1] - 0.001, A.p[2]], d2 = [B.p[0], B.p[1] - 0.001, B.p[2]];
+      const wa = mb.vertex(d1, A.n, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      const wb = mb.vertex(d2, B.n, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      const wc = mb.vertex([ltAx, cy - 0.001, ltAz], nn, [nj, 0, 0, 0], [1, 0, 0, 0], cm, [0, 0], [0.5, 0.5, skinLayer + 1]);
+      if (uz * wx - ux * wz > 0) mb.tri(wa, wc, wb); else mb.tri(wa, wb, wc);
     }
   }
 
