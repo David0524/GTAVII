@@ -153,22 +153,19 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
   if (LOD === 0) k.box('sash', h.s0, h.s1, mid - 0.035, mid + 0.035, fd - fz - 0.03, fd - 0.03, []); // meeting rail, upper sash proud
   if (LOD === 0) k.box('sash', h.s0, h.s1, top - ft, top, fd - fz, fd, []);
   // the arched head: a frame ring between the reveal arc and the glass arc on both tiers (the 7 cm gap read as a white
-  // arc rim on the Western Union's arched storeys, High and Ultra)
-  if (h.arch) { const zr = fd - fz - 0.008, N = 10, o2: [number, number, number][] = [], i2: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); o2.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), zr]); i2.push([cx + (r - ft) * Math.cos(t), h.y1 + (r - ft) * Math.sin(t), zr]); } k.strip('sash', i2, o2); k.strip('sash', i2, o2, true); }
-  // LOD1 has no sash boxes: a flat frame (4 quads on the glass plane) closes the 7 cm gap round the glass, where the sky
-  // showed through as a white rim at the jambs (oversight, High 15:00)
-  if (LOD === 1) { const zf2 = fd - fz - 0.008;
-    k.wall('sash', h.s0, h.s0 + ft, h.y0, top, zf2); k.wall('sash', h.s1 - ft, h.s1, h.y0, top, zf2);
-    if (!h.arch) k.wall('sash', h.s0 + ft, h.s1 - ft, top - ft, top, zf2);
-    k.wall('sash', h.s0 + ft, h.s1 - ft, h.y0, h.y0 + ft, zf2); k.wall('sash', h.s0 + ft, h.s1 - ft, mid - 0.035, mid + 0.035, zf2 + 0.004); }
+  // arc rim on the Western Union's arched storeys at Ultra; LOD1's glass reaches the reveal)
+  if (h.arch && LOD === 0) { const zr = fd - fz - 0.008, N = 10, o2: [number, number, number][] = [], i2: [number, number, number][] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); o2.push([cx + r * Math.cos(t), h.y1 + r * Math.sin(t), zr]); i2.push([cx + (r - ft) * Math.cos(t), h.y1 + (r - ft) * Math.sin(t), zr]); } k.strip('sash', i2, o2); k.strip('sash', i2, o2, true); }
   // glass: interior-mapped room behind (uv = metres from the pane's bottom centre; colour packs lit/seed, half width, blind)
-  const halfW = r - ft, gy0 = ac ? mid + 0.035 : h.y0 + ft;
-  const blindBottom = win.blind > 0 ? (top - ft - gy0) * (1 - win.blind) : 99;
+  // LOD1 builds no sash boxes: the glass then runs to the reveal (no 7 cm gap round it, where the sky showed through
+  // as a white rim at High; 0 extra tris, where a flat frame cost 10 a window)
+  const fo = LOD === 0 ? ft : 0;
+  const halfW = r - fo, gy0 = ac ? mid + 0.035 : h.y0 + fo;
+  const blindBottom = win.blind > 0 ? (top - fo - gy0) * (1 - win.blind) : 99;
   k.rgb = glassRGB(win.lit, win.seed, halfW, blindBottom); k.uvMap = (s, y) => [s - cx, y - gy0];
-  k.wall('glass', h.s0 + ft, h.s1 - ft, gy0, top - ft, fd - fz - 0.01);
+  k.wall('glass', h.s0 + fo, h.s1 - fo, gy0, top - fo, fd - fz - 0.01);
   if (h.arch) {
     const N = 10, arc: [number, number, number][] = [], base: [number, number, number][] = [];
-    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + (r - ft) * Math.cos(t), h.y1 + (r - ft) * Math.sin(t), fd - fz - 0.01]); base.push([cx + (r - ft) * Math.cos(t), h.y1 - ft, fd - fz - 0.01]); }
+    for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N); arc.push([cx + (r - fo) * Math.cos(t), h.y1 + (r - fo) * Math.sin(t), fd - fz - 0.01]); base.push([cx + (r - fo) * Math.cos(t), h.y1 - fo, fd - fz - 0.01]); }
     k.strip('glass', base, arc);
   }
   k.rgb = null; k.uvMap = null;
@@ -201,8 +198,8 @@ function opening(k: Kit, h: Hole, depth: number, wallMat: MatKey, win: WinDress,
     const a0 = cx - 0.33, a1 = cx + 0.33, y0 = h.y0 + 0.04, y1 = mid - 0.04;
     k.grime = 0.8; k.box('acunit', a0, a1, y0, y1, fd - 0.3, 0.32, [], 0.9, 0.6);
     if (LOD === 0) {
-      k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.09) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.012, 0.32, 0.335, ['back']);
-      k.grime = 0.7; k.box('acunit', h.s0 + ft, a0, y0, y1, fd - fz - 0.02, fd - fz, []); k.box('acunit', a1, h.s1 - ft, y0, y1, fd - fz - 0.02, fd - fz, []);
+      k.grime = 0.45; for (let yy = y0 + 0.06; yy < y1 - 0.05; yy += 0.13) k.box('acunit', a0 + 0.04, a1 - 0.04, yy, yy + 0.016, 0.32, 0.335, ['back', 'bottom', 'left', 'right']); // louvres: front and top faces only (hero budget)
+      k.grime = 0.7; k.wall('acunit', h.s0 + ft, a0, y0, y1, fd - fz); k.wall('acunit', a1, h.s1 - ft, y0, y1, fd - fz); // side panels: front faces only
     } else { k.grime = 0.35; k.wall('acunit', a0 + 0.04, a1 - 0.04, y0 + 0.05, y1 - 0.05, 0.322); } // LOD1: one dark grille panel
     if (LOD === 0) k.bar('iron', [cx, y0 - 0.02, 0.3], [cx, h.y0 - 0.35, 0.0], 0.03); // bracket to the wall below the sill
     // condensate drip: a dark wet run down the wall from under the cabinet (rust-brown, narrow)
