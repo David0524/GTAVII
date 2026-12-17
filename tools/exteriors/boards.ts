@@ -104,5 +104,6 @@ export const BOARDS: Record<string, Board> = {
     title: 'Board 6b: 23rd St BMT stair, mid-flight looking down: treads, tile, bulb falloff, nosings. LOW | HIGH | ULTRA',
     building: 'flatiron', from: [39.75, 0.15, -43.6], to: [42.7, -2.66, -43.6], times: ['15:00', '23:00'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'f200'],
+    ref: 'references/img/documerica_548271.jpg', refCaption: 'PD reference: DOCUMERICA 548271, 116th St station walls, May 1973 (NARA). Not this stair: period tile, tag density, grime',
   },
 };
