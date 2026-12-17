@@ -529,7 +529,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
           try { const B = T.body?.object, V = window.__descV ?? (window.__descV = new T.THREE.Vector3());
             if (B) { B.updateMatrixWorld(); const loc = (n) => { const b = B.getObjectByName(n); if (!b) return null; b.getWorldPosition(V); B.worldToLocal(V); return [+V.x.toFixed(3), +V.y.toFixed(3), +V.z.toFixed(3)]; };
               hands = [loc('hand_l'), loc('hand_r')];
-              const cam = T.camera; const inF = (n) => { const b = B.getObjectByName(n); if (!b) return null; b.getWorldPosition(V); V.project(cam); return V.z < 1 && Math.abs(V.x) <= 1 && Math.abs(V.y) <= 1 ? 1 : 0; };
+              const cam = T.camera; const inF = (n) => { const b = n === 'head' ? (B.getObjectByName('head') ?? B.getObjectByName('Head') ?? B.getObjectByName('neck_01')) : B.getObjectByName(n); if (!b) return null; b.getWorldPosition(V); V.project(cam); return V.z < 1 && Math.abs(V.x) <= 1 && Math.abs(V.y) <= 1 ? 1 : 0; };
               frame = [inF('head'), inF('foot_l'), inF('foot_r')]; } } catch {}
           window.__desc.push([+(T.gameplay?.g?.time ?? 0).toFixed(3), +P.x.toFixed(2), +P.y.toFixed(3), +P.z.toFixed(2), gap, hands, frame]); requestAnimationFrame(tick); }; window.__descOn = true; requestAnimationFrame(tick); });
       const [x, z] = await pos(); const err = wrap(Math.atan2(L.to[0] - x, L.to[1] - z) - await camYaw()); if (Math.abs(err) > 0.05) await look(-err / LOOK_K);
@@ -546,8 +546,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const jumps = []; for (let i = 1; i < rows.length; i++) { const a = rows[i - 1][5], b = rows[i][5]; if (!a || !b) continue; for (const h of [0, 1]) if (a[h] && b[h]) { const dd = Math.hypot(b[h][0] - a[h][0], b[h][1] - a[h][1], b[h][2] - a[h][2]); jumps.push({ t: +(rows[i][0] - rows[0][0]).toFixed(2), dt: +(rows[i][0] - rows[i - 1][0]).toFixed(3), hand: h ? 'r' : 'l', m: +dd.toFixed(3) }); } }
       jumps.sort((p1, p2) => p2.m - p1.m);
       const fr = rows.filter((r) => Array.isArray(r[6])), feetOut = fr.filter((r) => r[6][1] === 0 || r[6][2] === 0).length, headOut = fr.filter((r) => r[6][0] === 0).length;
-      const snap = jumps[0] && jumps[0].m > 0.25 && jumps[0].dt <= 0.25;
-      await step(`descent: ${L.name}`, rows.length > 5 && floatS <= 0.15 && bounces === 0, `${rows.length} frames; dropped ${drop} m; longest airborne ${floatS} game s (gap > 0.06 m); max gap ${maxGap.toFixed(2)} m; bounces ${bounces}; in frame per frame: feet out ${feetOut}/${fr.length}, head out ${headOut}/${fr.length}; biggest hand jumps ${JSON.stringify(jumps.slice(0, 3))}; descent_${legs.indexOf(L)}.json`, { owner: 'engine (player grounding, bc956dff)' });
+      // ds4: the walk cycle alone moves a hand ~0.3-0.4 m per 0.1 s frame (p90 0.29 m on the flat kerb), so a fixed threshold
+      // flagged ordinary arm swing; a snap is an outlier against this leg's own cycle (> 1.6x its p90, and > 0.25 m)
+      const p90 = jumps.length ? [...jumps].map((j) => j.m).sort((a1, b1) => a1 - b1)[Math.floor(jumps.length * 0.9)] : 0;
+      const snap = jumps[0] && jumps[0].m > Math.max(0.25, 1.6 * p90) && jumps[0].dt <= 0.25;
+      await step(`descent: ${L.name}`, rows.length > 5 && floatS <= 0.15 && bounces === 0, `${rows.length} frames; dropped ${drop} m; longest airborne ${floatS} game s (gap > 0.06 m); max gap ${maxGap.toFixed(2)} m; bounces ${bounces}; in frame per frame: feet out ${feetOut}/${fr.length}, head out ${headOut}/${fr.length}; biggest hand jumps ${JSON.stringify(jumps.slice(0, 3))} (leg p90 ${p90?.toFixed?.(3)} m); descent_${legs.indexOf(L)}.json`, { owner: 'engine (player grounding, bc956dff)' });
       const st = steps.at(-1); if (st) { if (feetOut) st.issues.push({ owner: 'engine (camera)', what: `feet out of frame on ${feetOut}/${fr.length} frames of the ${L.name} leg` }); if (snap) st.issues.push({ owner: 'characters/engine (anim)', what: `arm snap: hand_${jumps[0].hand} jumped ${jumps[0].m} m in ${jumps[0].dt} game s at +${jumps[0].t} s` }); for (const i of st.issues.slice(-2)) log(`  [${i.owner}] ${i.what}`); }
     }
   }
