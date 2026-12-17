@@ -332,7 +332,7 @@ async function main() {
     });
     traffic = vf.createTrafficRenderer(quality.name === 'low' ? 100 : 160);
     scene.add(traffic.object);
-    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400);
+    const pr = vf.createTrafficRenderer(quality.name === 'low' ? 160 : 400, { parked: true }); // vehicles 15070a6b8: nearest parked cars as LOD0 (oversight P1)
     scene.add(pr.object); parked = pr;
     // vehicles 23(b): a promoted parked car's programs compile in the frame's own render context (sliced by compileAsync)
     // before the promotion shows it; without post-processing the plain compile is the frame's context
