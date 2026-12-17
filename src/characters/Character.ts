@@ -306,6 +306,26 @@ export class Character {
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
+    // the head's band lies on our neck as the samplers saw it; our skin from 11 mm under the ring (the head's dropped edge) up then steps 4 mm in, over 6 mm, under it, so the
+    // two never cross: where the band's pull fades the head returns to its own neck, and ours showed through it in teeth
+    // under the jaw (Jimmy, Janos; ?neckdbg: body pixels in the head's band). Below the head's edge our neck is untouched
+    // (no step at the edge). OFF by default (?bodyin=4): it cleared the teeth (Jimmy 444 -> 87 px of our skin in the head's
+    // band) but opened the seam test's edges from low cameras (Mi-sook, Albertine, Odessa), even at 2 mm. ?bodyinlo= (mm)
+    const BODYIN = (typeof location !== 'undefined' && location.search.includes('bodyin=') ? +new URLSearchParams(location.search).get('bodyin')! : 0) / 1000;
+    const BODYIN_LO = (typeof location !== 'undefined' && location.search.includes('bodyinlo=') ? +new URLSearchParams(location.search).get('bodyinlo')! : 11) / 1000;
+    if (packedRB && neckS && this.rbFit && !(typeof location !== 'undefined' && (location.search.includes('nobodyin') || location.search.includes('oldnecktop')))) {
+      const g = main.geometry, P = g.attributes.position, M1 = g.attributes.m1, lift = this.asm.lift, ring = this.rbFit.ringY;
+      const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      if (M1) for (let v = 0; v < P.count; v++) {
+        if (M1.getX(v) !== 0) continue; // skin only
+        const x = P.getX(v), y = P.getY(v) - lift, z = P.getZ(v), r = ring(x, z), w = sm(r - BODYIN_LO, r - BODYIN_LO + 0.006, y);
+        if (!(w > 0) || y > r + 0.05) continue;
+        const s2 = neckS(x, y, z) as { cx: number; cz: number }, dx = x - s2.cx, dz = z - s2.cz, d = Math.hypot(dx, dz);
+        if (!(d > 0.01)) continue;
+        const nd = d - BODYIN * w; P.setX(v, s2.cx + (dx / d) * nd); P.setZ(v, s2.cz + (dz / d) * nd);
+      }
+      P.needsUpdate = true;
+    }
     const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }

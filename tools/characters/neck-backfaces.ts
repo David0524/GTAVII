@@ -52,8 +52,8 @@ const outs = ids.map((id) => path.join(tmp, `${id}.png`));
 // as a seam where no back face shows)
 const urlsP = ids.map((id) => `/?characters=1&scene=cast&t=1&zoom=p50&q=1&atmo=day&focus=0&ids=char.${id}${extra}`), outsP = ids.map((id) => path.join(tmp, `${id}_p.png`));
 execFileSync('npx', ['tsx', path.join(ROOT, 'tools/characters/shot.ts'), '--url', [...urls, ...urlsP].join('|'), '--out', [...outs, ...outsP].join('|'), '--w', String(W), '--h', String(H), '--timeout', '900000', '--logs', '0'], { cwd: ROOT, stdio: 'ignore', timeout: 3 * 3600 * 1000 });
-const res: Record<string, number> = {}, allRes: Record<string, number> = {}, tone: Record<string, { dE: number; dL: number; cols: number }> = {};
-let fails = 0, toneFails = 0;
+const res: Record<string, number> = {}, allRes: Record<string, number> = {}, throughRes: Record<string, number> = {}, tone: Record<string, { dE: number; dL: number; cols: number }> = {};
+let fails = 0, toneFails = 0, throughFails = 0;
 const lab = (r: number, g: number, b: number) => {
   const f = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const R = f(r), G = f(g), B = f(b), X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.9505, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.089;
@@ -66,13 +66,25 @@ for (let i = 0; i < ids.length; i++) {
   // garment that shows its back face at a collar edge or a shoulder is a garment-fit issue, not the stitch
   const R = Math.round(20 * W / 900), N = w * h, head = new Uint8Array(N), near = new Uint8Array(N), tmpm = new Uint8Array(N);
   const yellow = (k: number) => { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; return r > 170 && g > 165 && Math.abs(r - g) < 14 && b < g * 0.6; }; // (tone mapped: pure yellow lands near (230, 226, 106))
-  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = g < 40 && b - g > 110 && (r - g > 110 || r < 60) ? 1 : 0; /* (saturated: a red shirt in shadow is not the head) */ }
+  for (let k = 0; k < N; k++) { const r = px[k * bpp], g = px[k * bpp + 1], b = px[k * bpp + 2]; head[k] = Math.max(r, b) > 45 && g < 0.3 * Math.max(r, b) && b > 0.55 * r ? 1 : 0; /* (magenta to blue, shadowed too: the darker magenta under a chin fell out of a fixed threshold) */ /* (saturated: a red shirt in shadow is not the head) */ }
   // dilate (separable box max)
   for (let y = 0; y < h; y++) { let c = 0; for (let x = -R; x < w; x++) { if (x + R < w && head[y * w + x + R]) c++; if (x - R - 1 >= 0 && head[y * w + x - R - 1]) c--; if (x >= 0) tmpm[y * w + x] = c > 0 ? 1 : 0; } }
   for (let x = 0; x < w; x++) { let c = 0; for (let y = -R; y < h; y++) { if (y + R < h && tmpm[(y + R) * w + x]) c++; if (y - R - 1 >= 0 && tmpm[(y - R - 1) * w + x]) c--; if (y >= 0) near[y * w + x] = c > 0 ? 1 : 0; } }
   let n = 0, all = 0;
   for (let k = 0; k < N; k++) if (yellow(k)) { all++; if (near[k]) n++; }
   allRes[ids[i]] = all;
+  // our skin showing through the head's band: per column, pixels that are not the head between the head's lowest pixel and
+  // 12 px (at 900 wide) above it, with head pixels both above and below them (patches inside the band, not its edge)
+  {
+    const span2 = Math.round(12 * W / 900); let through = 0;
+    for (let x = 0; x < w; x++) {
+      let yb = -1; for (let y = h - 1; y >= 0; y--) if (head[y * w + x]) { yb = y; break; }
+      if (yb < span2 + 2) continue;
+      let seenHeadBelow = true;
+      for (let y = yb - 1; y > yb - span2; y--) { const k = y * w + x; if (head[k]) { seenHeadBelow = true; continue; } if (!seenHeadBelow) continue; let above = false; for (let y2 = y - 1; y2 >= yb - span2 - 4; y2--) if (head[y2 * w + x]) { above = true; break; } if (above) through++; }
+    }
+    throughRes[ids[i]] = through; if (through > 0) throughFails++;
+  }
   // tone step: per column, the head mask's lowest pixel (?neckdbg) is the seam; mean Lab over 2-7 px above it vs 2-7 px
   // below it in the plain frame. Columns whose two sides differ in chroma by > 12 (a collar, hair) are skipped. Median
   // over columns; gate dE < 4 (the seam-tone test's bound)
@@ -106,7 +118,7 @@ for (let i = 0; i < ids.length; i++) {
     else if (dE >= 4) toneFails++;
   }
   res[ids[i]] = n; if (n > 0) fails++;
-  console.log(`${n > 0 || tone[ids[i]].dE >= 4 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame)  tone step dE ${Number.isNaN(tone[ids[i]].dE) ? 'n/a' : tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
+  console.log(`${n > 0 || tone[ids[i]].dE >= 4 || throughRes[ids[i]] > 0 ? 'FAIL' : 'ok  '} ${ids[i].padEnd(22)} ${String(n).padStart(3)} yellow px at the stitch (${all} in frame), ${throughRes[ids[i]]} px of our skin in the head's band,  tone step dE ${Number.isNaN(tone[ids[i]].dE) ? 'n/a' : tone[ids[i]].dE} (dL ${tone[ids[i]].dL}, ${tone[ids[i]].cols} cols)`);
 }
-console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${toneFails} with a tone step dE >= 4 across the seam`);
-fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails, tone, toneFails }, null, 1));
+console.log(`${fails} of ${ids.length} heads show our skin's back faces (gate: 0); ${throughFails} show our skin through the head's band (gate: 0); ${toneFails} with a tone step dE >= 4 across the seam`);
+fs.writeFileSync(path.join(ROOT, 'shots/characters/neck_backfaces.json'), JSON.stringify({ w: W, h: H, extra, view: 'p50 q=1', heads: res, inFrame: allRes, fails, through: throughRes, throughFails, tone, toneFails }, null, 1));
