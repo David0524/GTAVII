@@ -47,10 +47,22 @@ export function shadeOf(hex: number, h: number): number {
   return _sc.getHex(THREE.SRGBColorSpace);
 }
 
+/**
+ * HDR audit (oversight): body paint base colour at most sRGB 214 per channel (~0.67 linear). Real white and cream car
+ * paint sits near 0.6-0.7 linear; the palette's near-whites (sRGB 240) rendered near clip on every face at night.
+ * Hue is kept (all three channels scale together).
+ */
+export const PAINT_MAX_SRGB = 214;
+function capPaint(hex: number): number {
+  const r = (hex >> 16) & 255, g = (hex >> 8) & 255, b = hex & 255, m = Math.max(r, g, b);
+  if (m <= PAINT_MAX_SRGB) return hex;
+  const k = PAINT_MAX_SRGB / m;
+  return (Math.round(r * k) << 16) | (Math.round(g * k) << 8) | Math.round(b * k);
+}
 /** Deterministic variant from an integer: paint, trim level, vinyl roof, wheels, grime. */
 export function variantOf(spec: ModelSpec, variant: number): Variant {
   const r = rng((variant * 977 + strHash(spec.id)) >>> 0);
-  let paint = spec.palette[Math.floor(r() * spec.palette.length)];
+  let paint = capPaint(spec.palette[Math.floor(r() * spec.palette.length)]);
   const metallic = r() < spec.metallicChance;
   const car = spec.cls === 'sedan' || spec.cls === 'coupe' || spec.cls === 'compact' || spec.cls === 'wagon';
   const hasVinyl = r() < spec.vinylChance;
