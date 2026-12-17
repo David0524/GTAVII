@@ -57,6 +57,8 @@ export class CinematicPlayer {
    *  the picture fades in; performance.now() deadline while holding, 0 when done. */
   private warmUntil = 0;
   private warmFadeT = -1;
+  private warmFrames = 0;
+  private warmStreak = 0;
   /** A choice hold is on screen, waiting on the player's pick (capture rigs film the list at this moment). */
   get awaitingChoice() { return this.waiting; }
   /** Test and capture hook: pick an option of a choice hold ahead of time, so its branch shots are in the timeline (the
@@ -119,7 +121,7 @@ export class CinematicPlayer {
     this.bars = scene.shots[0].film && !Array.isArray(scene.shots[0].film) && scene.shots[0].film.letterbox === 0 ? 0 : 1;
     // hold the first frame behind black until the world round the first camera is streamed and drawn (a scene that starts
     // straight after a load opened on several seconds of flat grey under live subtitles); paused plays (the rigs) skip it
-    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 12000 : 0; this.warmFadeT = -1;
+    this.warmUntil = this.host.sceneReady && !opts.paused ? performance.now() + 12000 : 0; this.warmFadeT = -1; this.warmFrames = 0; this.warmStreak = 0;
     this.apply(0);
   }
 
@@ -205,7 +207,11 @@ export class CinematicPlayer {
     }
     if (this.paused || this.waiting) return;
     if (this.warmUntil) {
-      if (performance.now() < this.warmUntil && !this.host.sceneReady?.()) { this.apply(0); return; } // the camera on shot one, so it streams
+      // the cast's materials are only submitted for compiling once the renderer first meets them, so 'nothing pending' at
+      // the very start means nothing yet: at least 8 drawn frames, then ready for 4 in a row (the first trace let go at
+      // once and the canvas still drew nothing for 7 s on High)
+      this.warmFrames++; this.warmStreak = this.host.sceneReady?.() ? this.warmStreak + 1 : 0;
+      if (performance.now() < this.warmUntil && (this.warmFrames < 8 || this.warmStreak < 4)) { this.apply(0); return; } // the camera on shot one, so it streams
       this.warmUntil = 0; this.warmFadeT = performance.now();
     }
     const t0 = this.t;

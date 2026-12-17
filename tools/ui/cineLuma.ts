@@ -37,6 +37,8 @@ await withServer(async (base) => {
       return {
         t: +c.t.toFixed(2), shot: c.tl.shots[c.tl.shotIndexAt(c.t)]?.id ?? null, playing: T.ui.state,
         warm: c.warmUntil > 0, fade: (document.querySelector('.cine-fade') as HTMLElement | null)?.style.opacity ?? null,
+        // the signals a "drawn yet?" test can use: world streaming, pending shader links, draw calls, frames
+        idle: T.world?.idle ?? null, links: T.links?.pending?.() ?? null, calls: T.renderer?.info?.render?.calls ?? null, frames: T.frames?.count ?? T.frames ?? null, ready: c.host.sceneReady?.() ?? null,
         exposure: pp?.exposure ?? pp?.state?.exposure ?? pp?.uniforms?.exposure?.value ?? null,
         cast: (c.host.actors?.list?.() ?? []).map((a: any) => `${a.id}:${a.meshes}`).join(' '),
         sub: (document.querySelector('.cine-sub') as HTMLElement | null)?.innerText?.slice(0, 40) ?? '',
