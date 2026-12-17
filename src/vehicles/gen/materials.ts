@@ -380,6 +380,12 @@ function dialFace(): THREE.Texture | null {
  * small RATE legend (an invented meter, no maker's name). Colour map and emissive map in one.
  */
 let meterTex: THREE.Texture | null | undefined;
+let whiteTex: THREE.DataTexture | undefined;
+/** 1x1 white, sRGB like the dial and meter faces: the face map of a lamp with no markings. */
+function whiteFace(): THREE.Texture {
+  if (!whiteTex) { whiteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); whiteTex.colorSpace = THREE.SRGBColorSpace; whiteTex.needsUpdate = true; }
+  return whiteTex;
+}
 function meterFace(): THREE.Texture | null {
   if (meterTex !== undefined) return meterTex;
   if (typeof document === 'undefined') return (meterTex = null);
@@ -814,7 +820,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const patch: N = smoothstep(float(0.55), float(0.8), (mx_noise_float(pe.mul(1.6).add(3.7)) as N).mul(0.5).add(0.5));
       const sideS: N = smoothstep(float(0.4), float(0.8), abs(normalLocal.x));
       scratch = (smoothstep(float(0.012), float(0.0), sl) as N).mul(patch).mul(sideS).mul(clamp(wearAmt.mul(1.4), 0.15, 1)).mul(near(0.8, 5));
-      if (sh?.seams?.length) {
+      { // a car without seams has them at z = 99 (no handles): the same program either way
         // handles: 16 cm ahead of each seam but the first, just under the belt
         let hd: N = float(9);
         const zs: N[] = [];
@@ -1189,6 +1195,9 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const dome = lamp(0xe6e0d2, 0xfff0d6); dome.roughness = 0.4;
   const meter = lamp(0x1a0806, 0xff4a2a); meter.roughness = 0.2;
   { const mt = meterFace(); if (mt) { meter.color.setHex(0xffffff); meter.map = mt; meter.emissiveMap = mt; } }
+  // every plain lamp carries a (white) face map too, so tail, indicator, reverse, needle, dome, gauge and meter
+  // all draw with one program (a texture's identity is not part of it)
+  if (gauge.map) for (const m of [taillamp, indicator, reverse, needle, dome, meter]) if (!m.map) { m.map = whiteFace(); m.emissiveMap = m.map; }
 
   // chrome per car: polish swirl and pitting as shared, plus water spots and road film by the car's
   // dirt (heaviest low on the bumpers) and rust freckles in the plating on old cars
