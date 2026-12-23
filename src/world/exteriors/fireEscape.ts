@@ -9,11 +9,12 @@
  */
 import type { Kit } from './kit';
 
-export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, simple = false) {
+export function fireEscape(k: Kit, cx: number, width: number, levels: number[], groundFloorH: number, simpleAll = false) {
   const D = 1.05, s0 = cx - width / 2, s1 = cx + width / 2, railH = 0.92, bal = 0.14;
   const t = 0.022; // baluster section
   k.grime = 0.85;
   levels.forEach((y0, i) => {
+    const simple = simpleAll || i >= 2; // grating slats and every baluster on the two platforms over the sidewalk only
     const y = y0 + 0.08; // platform just below the sills
     // frame: angle iron around the edge, flat-bar grating as thin slats front-to-back
     k.box('iron', s0, s1, y - 0.07, y, D - 0.05, D, []);

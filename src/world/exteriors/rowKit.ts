@@ -24,7 +24,7 @@ const ENAMEL: V3[] = ([[0.075, 0.118, 0.088], [0.3, 0.27, 0.2], [0.17, 0.05, 0.0
 /** cornice and cast-iron paint, plain albedos on the 'paint' set (its own fine chips; the shopfront set's big ones read as rot over a
  *  whole front): stone-cream, dirty white, grey, bottle green, ox-blood, brown */
 const METAL: V3[] = [[0.42, 0.37, 0.28], [0.5, 0.48, 0.43], [0.2, 0.21, 0.215], [0.07, 0.11, 0.085], [0.17, 0.05, 0.04], [0.13, 0.085, 0.06]];
-const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.12, 1.2, 1.15], [0.95, 0.72, 0.66]];
+const BRICKS: V3[] = [[1, 1, 1], [0.82, 0.78, 0.8], [1.04, 0.96, 0.94], [0.88, 0.84, 0.8]];
 
 /** one shop per narrow house and a stair door to the lofts at one end (interiors' plan for the first five, 2026-12-23): shop kind
  *  (interiors' SHOP_KIND_ID) and the end the stair stands at */
@@ -52,7 +52,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   const tint: BuildingSpec['tint'] = { shopfront: pick(ENAMEL), paint: pick(type === 'castiron' ? METAL.slice(0, 4) : METAL) };
   if (wall === 1) tint.brick_paint = pick(PAINT); else tint.brick_paint = pick([PAINT[5], [1, 1, 1] as V3, [1, 1, 1] as V3]); // (the shop piers' old paint)
   if (wall === 2) tint.brick = pick(BRICKS);
-  if (wall === 6) tint.terracotta_buff = pick([[0.6, 0.6, 0.72], [0.68, 0.64, 0.66], [0.52, 0.54, 0.66]] as V3[]); // sixty years of soot on buff brick: grey-tan, not yellow
+  if (wall === 6) tint.terracotta_buff = pick([[0.73, 0.69, 0.54], [0.8, 0.77, 0.64], [0.63, 0.61, 0.5]] as V3[]); // sixty years of soot on buff brick: grey-tan, not yellow
   if (wall === 0) tint.brownstone = pick([[1, 1, 1], [1.2, 1.12, 1.05], [0.85, 0.85, 0.88]] as V3[]);
   const stoneT = 0.75 + rnd() * 0.5; tint.stone = wall === 0 ? [stoneT * 0.75, stoneT * 0.62, stoneT * 0.55] : [stoneT, stoneT, stoneT];
 
@@ -86,7 +86,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
     // a narrow house: one shop the width of the front beside a stair door
     const own = SHOPS[f.id], one = narrow && L > 5 && L < 10, stairA = own ? own.stair === 'a' : f.id % 2 === 0, pe = 0.3, st = 1.65;
     const kind = own?.kind ?? (q[4].find((d) => d[2] && d[2] !== LOBBY)?.[2] || undefined), sEdges = stairA ? [pe, pe + st, L - pe] : [pe, L - pe - st, L - pe], mid = stairA ? pe + st / 2 : L - pe - st / 2;
-    const c0 = stairA ? sEdges[1] : sEdges[0], c1 = stairA ? sEdges[2] : sEdges[1], shopS = L > 7.5 ? (c0 + c1) / 2 : stairA ? c0 + 0.95 : c1 - 0.95; // a central door in a wide front, else beside the stair
+    const c0 = stairA ? sEdges[1] : sEdges[0], c1 = stairA ? sEdges[2] : sEdges[1], shopS = (c0 + c1) / 2; // the shop door in the middle of its bay, as interiors' slice.ts lays the room
     if (one) return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopEdges: sEdges.map((v) => +v.toFixed(3)), doors: [{ s: +mid.toFixed(3), w: 1.0, kindId: LOBBY }, { s: +shopS.toFixed(3), w: 1.0, kindId: kind }], ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
     return { a: [q[0], q[1]], b: [q[2], q[3]], kind: 'street', bay, margin, shopBay: L < 5 ? L : L < 10 ? Math.max(2.9, (L - 2 * margin) / 2) : 3.7, doors: q[4].map((d) => ({ s: d[0], w: Math.max(0.95, d[1]), kindId: d[2] || undefined })), ...(fe ? { fireEscape: { bays: n >= 3 ? [1] : [0], fromFloor: 1 } } : {}) };
   });
@@ -94,6 +94,7 @@ export function rowSpec(f: RowFront, prev?: RowPrev): RowPrev & { spec: Building
   const xs = f.faces.flatMap((q) => [q[0], q[2]]), zs = f.faces.flatMap((q) => [q[1], q[3]]);
   return { type, wall, pieces: `${heads}+${crown}`, spec: {
     id: `row${f.id}`, name: `${f.address || 'corner'} (${type})`, address: f.address, gameId: f.id, bbox: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], collapse: 'faces',
+    lots: [...f.lots.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: q[4] })), ...f.fills.map((q) => ({ a: [q[0], q[1]] as [number, number], b: [q[2], q[3]] as [number, number], from: 0, fill: true }))],
     floors, cornice, crown, heads, tint, roofH: f.h, reveal: type === 'castiron' ? 0.28 : 0.2, faces, blades, phase: f.id % 6,
     ...(type === 'castiron' ? { piers: { fromFloor: 1, toFloor: nUp, mat: 'paint' as MatKey, w: 0.34, proj: 0.16 } } : type === 'loft' ? { piers: { fromFloor: 1, toFloor: nUp, mat: WALL, w: 0.55, proj: 0.12 } } : {}),
   } };

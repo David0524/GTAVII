@@ -102,10 +102,11 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const pane: N = step(0, uv().x); // either side of the centre mullion (glass uv x = metres from the bay's middle)
       const bend: N = sin(h.mul(2.7).add(pane.mul(1.7)).add(sin(along.mul(0.31)).mul(1.3))), bendY: N = sin(along.mul(0.55).add(pane.mul(2.3)));
       const tone: N = sin(along.mul(0.23)).mul(sin(along.mul(0.071).add(1.3))).mul(0.3).add(0.8); // one front in sun, the next in shade
-      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone);
+      const far22: N = texture(strip, vec2(along.add(bend.mul(0.2)).div(120), fy.add(bendY.mul(0.13)).div(30).clamp(0.002, 0.998))).level(px).rgb.mul(tone).toVar();
+      const mute = (c: N): N => mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.6); // the strip's drawn walls are stronger colours than sooty brick: they read mustard in the glass
       const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
       const ground: N = mix(vec3(0.07, 0.068, 0.064), vec3(0.035, 0.035, 0.037), smoothstep(4.5, 6.5, gx)); // pavement in the building's own shade, road: dark enough that the window goods show through
-      reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
+      reflD = mix(mix(ground, mute(far22), smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(15, 21, fy));
     }
     // a grimy film: vertical run-down streaks and broad blotches
     const along2: N = positionWorld.x.add(positionWorld.z);
@@ -287,6 +288,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       // a counter, lamp strip, by shop kind; a shop that's shut keeps its window lights at 30% (1974 stores left the display lit after closing: the night street read the goods, not black glass)
       // (vertex blue: fraction 0.5 + kindId / 64, integer part the glass top in 5 cm steps); we add grime and Fresnel
       interior = shopRoomNode({ px, py, view: normalize(vec3(vx, vy, vz.negate())), halfW, seed, kind: fract(vc.b).sub(0.5).mul(64).max(0), sill: float(0), top: max(floor(vc.b).div(20), float(1.2)), lit: lit.mul(0.7).add(0.3).mul(mix(float(0.15), float(1), ctx.lightsOn)), daylight: float(1).sub(ctx.lightsOn) });
+      // after dark a lit shop reads brighter than the road under a lamp (oversight: 1.5 to 2x): the goods and walls come up, the tubes stay
+      const lum: N = dot(interior, vec3(0.3, 0.59, 0.11)); interior = interior.mul(mix(float(1), mix(float(1.6), float(1), smoothstep(0.7, 2.2, lum)), ctx.lightsOn));
     }
     if (!isShop) {
       // a table lamp's shade against the back wall in some lit rooms (bright, warm)
@@ -613,6 +616,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
       alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }
+    let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
       // 1974 weathering at facade scale (reads at 30–80 m, where the brick texture has mipped to one flat colour):
       // soot blotches a few metres across, rain-washed vertical streaks (lighter runs and darker drips), and a tone that
@@ -623,7 +627,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         // painted sheet metal: the set's big chips every 1.5 m read as one blotch stamped on every fascia; sound paint (the set's average)
         // nearly everywhere, the chipped texture only in a few worn places
         const sound: N = texture(maps.albedo, uvT).level(float(12)).rgb.mul(K3(def.tint ?? [1, 1, 1]));
-        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3))))); }
+        worn = smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
+        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
       const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
       const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
@@ -634,8 +639,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(0.6));
     }
     m.colorNode = alb.mul(vc);
-    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)));
-    m.roughnessNode = rough;
+    // (sound enamel is smooth: the set's peeling relief showed as the same patch under every shop window)
+    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)).mul(def.enamel && def.weather ? worn.mul(0.85).add(0.15) : 1));
+    m.roughnessNode = def.enamel && def.weather ? mix(float(0.48), rough, worn) : rough;
     m.metalnessNode = max(K(def.metalness ?? 0), orm.b.mul(K(def.enamel ? 0 : 1))); // enamel: the map's bare-metal chips lose their diffuse (black by day) and glint (white speckle)
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting

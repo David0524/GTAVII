@@ -63,6 +63,7 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
  *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
+  tint: { limestone: [0.8, 0.83, 0.88] }, // the base a step darker and cooler than the glazed shaft: rough stone holds more soot
   bbox: [-4.6, 25.5, -17.0, 46.3],
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
@@ -175,6 +176,14 @@ export const ROWS: Record<string, number[]> = {
   e23: [2105, 1830, 2790, 1350, 357], // E 23rd St south side, east of the fire site
   e22: [2833, 1865],
   bway: [2560, 4000, 3001, 3714], // Broadway and W 24th
+  // the streets behind, seen past the block's own corners (tools/exteriors/rowrank.ts)
+  fifthw: [3983, 3109, 744, 793, 3458, 2450], // Fifth Ave west side, W 22nd down to W 20th
+  fifthe: [3549, 3245, 1776, 1736], // Fifth Ave east side, E 22nd down to E 20th
+  bways: [1359, 2356], // Broadway below 22nd
+  w23w: [2395, 3905], // W 23rd toward Sixth
+  fifthn: [2034, 1659, 3468, 3304, 1260], // Fifth Ave and Broadway above 25th
+  e26: [3990, 2789, 3410, 36], // the north side of the square
+  mad: [3687, 2870], // Madison Ave
 };
 for (const ids of Object.values(ROWS)) {
   let prev: RowPrev | undefined;
