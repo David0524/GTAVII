@@ -133,7 +133,9 @@ export class WetReflectionNode extends Base {
           for (let i = -TAPS; i <= TAPS; i++) {
             // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
             const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(0.06 * Math.sin(i * 2.4)), reach.mul(f));
-            sum.addAssign(this.out.sample(p.add(o)).level(lod).mul(g));
+            // (not .level(): a pass texture's clone drops its uv, r187, and every tap would read the same point)
+            const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
+            sum.addAssign(tap.mul(g));
           }
           const refl: any = sum.rgb.div(max(sum.a, 1e-3)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a));
           c.assign(mix(c, refl, F));
