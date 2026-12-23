@@ -170,6 +170,8 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
           if (s.held && T.room) { notes += `HUD "${s.hud}"; ${await travel(T.at ?? [s.x, s.z], T.room, 0, 2, null)}`; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
+          // the police came looking while he was here and the scene waits for them to give up: so does he, indoors
+          if (PLAY && s.held && (await ev(() => !!window.__T74.missions.current?.()?.requireNoHeat && window.__T74.missions.host.wanted?.() === true)) === true) { const g = await gameT(), w = Date.now(); await draw(false); while (Date.now() - w < 1200000 && (await gameT()) - g < 600 && (await ev(() => window.__T74.missions.host.wanted?.() === true)) === true) { await modals(); await sleep(2500); } notes += `waited ${((await gameT()) - g).toFixed(0)} game s for the police to give up; `; }
           const want = needs(id, s, s.lead);
           for (let i = 0; i < 12 && (await state()).held && (PLAY || !T.room); i++) { const q = await ev(() => { const m = window.__T74.missions, P = window.__T74.player.pos, L = [...(m.staged?.who ?? [])].map((w) => m.host.stagedAt?.(w)).filter(Boolean).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); return L[0] ? { ...L[0], d: Math.hypot(L[0].x - P.x, L[0].z - P.z) } : null; });
             if (T.room && (!q || i > 5)) { const c = await L.roomPoint(T.room); if (c) { const w = await L.walkTo({ x: c.x, z: c.z }, { radius: 0.8, budget: 30, run: false, route: false, stop: async () => !(await state()).held }); notes += `to the middle of the room${w.ok ? '' : ` (${w.why})`}; `; } await sleep(1500); if (!q || i > 8) continue; }
@@ -248,6 +250,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
             notes += `to ${T.ref}: ${await travel(T.at, room, room ? 0 : s.inCar ? 0 : 9, T.radius, left, s.type !== 'escort')}`; if (!room && !s.inCar && T.at && !PLAY) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
           // a witness on his way to a call box: 40 game seconds, which a slow renderer takes minutes over
           const wit = s.type === 'chase' ? await gameT() : null; if (wit !== null) { for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
+          if (s.type === 'wait' && !(await left())) await shot(`${name} waiting`);
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
           if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then JUMPED on the spot'; }
           ok = await left();
