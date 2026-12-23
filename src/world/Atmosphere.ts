@@ -52,6 +52,8 @@ export class Atmosphere {
   readonly bounce = new THREE.DirectionalLight(0xffe6cc, 0);
   /** strength of the bounce relative to the sun (?bounce= for A/B) */
   bounceK = 0.45;
+  /** eye adaptation the sky is held against (?adapt=2: the street brightens, the sky stays; 1: it shifts with the picture) */
+  eye = 1;
   /** sun strength against the shipped 3.1 (?sun= for A/B; tools/gi/levels.mts has the white-card numbers) */
   sunK = 1;
   /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
@@ -228,7 +230,7 @@ export class Atmosphere {
     if (this.neutralFill) {
       const w = oc * smooth(5, 25, el), sky = lumOf(this.hemi.color), up = Math.max(0, this.lightDir.y), clear = clearSun * up * lumOf(this.sun.color) + clearSky * sky;
       this.hemi.intensity += (0.17 * clear / Math.max(0.01, sky) - this.hemi.intensity) * w;
-      cloudIris = Math.pow(2.1, w);
+      cloudIris = Math.pow(1.5, w); // (2.1 made shop windows glare under cloud once the eye adapts as well)
     }
     // a cloud deck is grey, a little cool: the clear sky's blue tint goes with the blue sky (same luminance; by day only)
     if (this.neutralFill) for (const c of [this.hemi.color, this.hemi.groundColor]) { const y = lumOf(c); c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.9 * oc * day); }
@@ -244,7 +246,7 @@ export class Atmosphere {
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
-      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure / cloudEv, this.sun.color, dt); // the sky brightens with the opened exposure
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, (this.state.exposure / cloudEv) * this.eye, this.sun.color, dt); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
