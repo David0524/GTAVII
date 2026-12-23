@@ -2,7 +2,9 @@
  * Baked-light boards: the same cameras with the bake off (?gi=0, today's lighting) and on, in the real game on a built dist.
  *   npx vite build && npx tsx tools/gi/board.ts [--shots prow_plaza,well] [--times 15:00] [--weather clear,overcast]
  *        [--quality high] [--gi 0,1] [--webgpu] [--name board] [--extra "k=v&k=v"]
- * One page per gi setting, side by side; the camera, clock and weather move inside it. Neutral grade (?look=hdr), no crowd
+ *        [--set corner@15:00:clear,wide@19:00:clear]  exact pictures instead of every shot × time × weather
+ * A --gi entry can carry its own parameters: --gi "0,1,1;sun=1.7". Variants run one after another.
+ * One page per gi setting; the camera, clock and weather move inside it. Neutral grade (?look=hdr), no crowd
  * or traffic (sim=0), so the two rows differ by the lighting alone. Writes shots/gi/<name>.jpg and .json (draws, passes,
  * main-thread CPU a frame, texture and buffer memory). SwiftShader: no number here is a GPU time.
  * --live <file>: boot once (gi=1) and stay; every JSON line added to the file is a job {eval?, shots?, times?, weather?, name}
@@ -29,7 +31,7 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   broadway: { label: 'Broadway & 23rd, looking east', from: [20, 1.7, -24], to: [70, 6, -34] },
 };
 const shots = arg('shots', 'prow_plaza,well,awnings,doorway').split(','), times = arg('times', '15:00').split(','), weathers = arg('weather', 'clear,overcast').split(','), gis = arg('gi', '0,1').split(','), quality = arg('quality', 'high'), name = arg('name', 'board'), [W, H] = arg('size', '960x540').split('x').map(Number);
-for (const s of shots) if (!SHOTS[s]) throw new Error(`no shot ${s}: ${Object.keys(SHOTS)}`);
+for (const s of [...shots, ...arg('set', '').split(',').filter(Boolean).map((x) => x.split('@')[0])]) if (!SHOTS[s]) throw new Error(`no shot ${s}: ${Object.keys(SHOTS)}`);
 fs.mkdirSync(OUT, { recursive: true });
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 250)); }
@@ -38,7 +40,9 @@ const t0 = Date.now(), say = (s: string) => console.log(`${((Date.now() - t0) / 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface Tile { gi: string; key: string; file: string; stats: any }
 const live = arg('live', '');
-async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string[] }> {
+const SET = arg('set', '').split(',').filter(Boolean).map((x) => { const [a, w] = [x.slice(0, x.indexOf('@')), x.slice(x.indexOf('@') + 1)]; return { s: a, time: w.slice(0, 5), w: w.slice(6) || 'clear' }; });
+async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: string[] }> {
+  const [gi0, ...more] = variant.split(';'), gi = variant, own = Object.fromEntries(new URLSearchParams(more.join('&')));
   const page: Page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), errs: string[] = [], tiles: Tile[] = [];
   const push = errs.push.bind(errs); errs.push = (...e) => { for (const x of e) if (!errs.includes(x)) say(`gi=${gi} ERROR: ${x.slice(0, 300)}`); return push(...e); }; // seen at once, even if the run never ends
   page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' || /\[gi\]|\[wgpu\]|frame loop/.test(m.text())) errs.push(m.text().slice(0, 400)); });
@@ -51,7 +55,7 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
     const b = G.bindFramebuffer; G.bindFramebuffer = function (...a: any[]) { if (a[0] !== this.READ_FRAMEBUFFER) C.passes++; return b.apply(this, a); };
     const g = globalThis as any; if (g.GPURenderPassEncoder) { for (const P of [g.GPURenderPassEncoder.prototype, g.GPURenderBundleEncoder.prototype]) for (const k of ['draw', 'drawIndexed']) { const o = P[k]; P[k] = function (...a: any[]) { C.draws++; return o.apply(this, a); }; } const e = g.GPUCommandEncoder.prototype, r = e.beginRenderPass; e.beginRenderPass = function (...a: any[]) { C.passes++; return r.apply(this, a); }; }
   });
-  const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', seed: '1974', sim: '0', sound: '0', autoq: '0', adaptive: '0', asynclink: '0', warm: '0', look: 'hdr', time: times[0], weather: weathers[0], cam: '0,2,-30,0,0', gi, ...(gpu ? {} : { webgl: '1' }), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
+  const q = new URLSearchParams({ quality, fresh: '1', title: '0', hud: '0', minimap: '0', timescale: '0', seed: '1974', sim: '0', sound: '0', autoq: '0', adaptive: '0', asynclink: '0', warm: '0', look: 'hdr', time: times[0], weather: weathers[0], cam: '0,2,-30,0,0', gi: gi0, ...own, ...(gpu ? {} : { webgl: '1' }), ...Object.fromEntries(new URLSearchParams(arg('extra', ''))) });
   await page.goto(`http://localhost:${PORT}/?${q}`);
   await page.waitForFunction(() => (window as any).__T74, null, { timeout: 300_000 });
   await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 300_000, polling: 500 });
@@ -66,7 +70,7 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);
     await page.waitForFunction((w) => { const T = (window as any).__T74, A = T.atmosphere; return A.overcast === (w === 'clear' ? 0 : 1) && (!T.gi || (T.gi.stats.ready && !T.gi.busy)) && T.links.pending() === 0 && T.world.idle; }, w, { timeout: 240_000, polling: 300 }).finally(() => clearInterval(tick));
     const st = await page.evaluate(async (n) => { const T = (window as any).__T74, C = (globalThis as any).__c, f0 = T.drawnFrames, wait = (k: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= k ? r() : setTimeout(t, 30)); t(); }); await wait(f0 + 6); const a = { ...C }, fa = T.drawnFrames; await wait(fa + n); const k = T.drawnFrames - fa, m = T.renderer.info.memory; return { draws: (C.draws - a.draws) / k, passes: (C.passes - a.passes) / k, prof: T.prof.text(), mem: { ...m }, gi: T.gi ? { ...T.gi.stats } : null }; }, 6);
-    const file = path.join(OUT, `.${name}_${s}_${time.replace(':', '')}_${w}_${gi}.png`);
+    const file = path.join(OUT, `.${name}_${s}_${time.replace(':', '')}_${w}_${gi.replace(/[^\w.]+/g, '-')}.png`);
     if (gpu) fs.writeFileSync(file, Buffer.from(await page.evaluate(() => (globalThis as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: file, timeout: 120_000 });
     tiles.push({ gi, key: `${s} ${time} ${w}`, file, stats: st }); say(`gi=${gi}: ${s} ${time} ${w}  ${st.draws.toFixed(0)} draws, ${st.passes.toFixed(0)} passes`);
   }
@@ -79,16 +83,17 @@ async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string
       try { if (j.eval) say(`eval: ${JSON.stringify(await page.evaluate(j.eval))}`); if (j.shots) await shoot(j.shots, j.times ?? times, j.weather ?? ['clear'], j.name); } catch (e) { say(`job failed: ${String(e).slice(0, 300)}`); }
       say(`job ${done} done`);
     }
-  } else await shoot(shots, times, weathers, name);
+  } else if (SET.length) for (const q of SET) await shoot([q.s], [q.time], [q.w], name);
+  else await shoot(shots, times, weathers, name);
   const boot = await page.evaluate(() => { const T = (window as any).__T74; return { marks: T.load.marks.filter((m: [string, number]) => /baked/.test(m[0])), gi: T.gi?.stats ?? null, inputs: (globalThis as any).__wgpu?.inputCounts?.() ?? null, errors: T.frameGuard?.total }; });
   if (boot.inputs) for (const [k, v] of Object.entries(boot.inputs)) console.log(`inputs gi=${gi} ${k}: ${JSON.stringify(v)}`);
   await page.close(); return { tiles, boot, errs };
 }
 let res: Awaited<ReturnType<typeof one>>[] = [];
-try { res = await Promise.all((live ? ['1'] : gis).map(one)); } finally { await browser.close(); try { process.kill(-server.pid!); } catch { /* gone */ } }
+try { for (const g of live ? ['1'] : gis) res.push(await one(g)); } finally { await browser.close(); try { process.kill(-server.pid!); } catch { /* gone */ } }
 if (live) process.exit(0);
 const keys = res[0].tiles.map((t) => t.key), sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(), dirty = execFileSync('git', ['status', '--porcelain', 'src', 'public'], { cwd: ROOT }).toString().trim() ? '+' : '', built = fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString().slice(0, 16).replace('T', ' ');
-const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : 'baked light'}` }; }));
+const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : t.gi === '1' ? 'baked light' : `baked light, ${t.gi.split(';').slice(1).join(' ').replace('sun=', 'sun x')}`}` }; }));
 const out = path.join(OUT, `${name}.jpg`);
 execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. Left: today's lighting (?gi=0). Right: baked`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
 fs.writeFileSync(path.join(OUT, `${name}.json`), JSON.stringify({ sha, built, quality, gpu, res: res.map((r) => ({ ...r, tiles: r.tiles.map(({ file: _f, ...t }) => t) })) }, null, 1));
