@@ -21,6 +21,8 @@ Working list. Figures here are the owners' own unless marked PERF; nothing below
 - **Draw limits, 9.4 only:** Medium 665, Low 415 (a warning only). High keeps 664 at play start and 685 in the walk, plus up to 30 for near people. CPU, frame, link and memory gates are unchanged: a CPU fail is a fail even if draws pass.
 - **Facades:** only "no neon or light patches in the shadow casters" is for 9.4. The main-pass cut (Medium 35, Low 10), warming per tier and values as uniforms move to 9.5.
 - **vehicle:bancroft:** check on the next head. If the 128 draws repeat, find the cause and send it to vehicles.
+- **f4bbefd1 does not ship** (oversight, 12-23). Blockers with engine: the Bancroft's first draw, the first near pedestrians, the card's worst frame. Ultra and Low are skipped on it; find the source of the walk's +45% CPU.
+- **9.3.6** = live 3a883d02 + docs/releases/9.3.6.patch (claude/awesome-keller-i9tmmu). Checked: its only source difference from local 9.3.5 (cac5b3f2) is the WebGPU limit request in renderer.ts. PERF runs 5 minutes of play on it, WebGPU High.
 - **Order on the next head:** High, Ultra, Medium, then a short Low check. The bundle spike waits for the gate (spike-bundles.md).
 
 ## WebGPU, High (oversight, 12-23)
