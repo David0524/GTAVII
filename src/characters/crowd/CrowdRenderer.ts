@@ -396,6 +396,8 @@ export class CrowdRenderer {
     } catch (e) { console.warn('characters: baked crowd pool', e); }
     this.poolWait = false;
   }
+  /** false: the drawn bodies cast their own shadows (boards) */
+  shadowOn = true;
   private shadowBatch: CrowdBatch | null = null; private shadowShapes: number[] = [];
   private poolOpen = false;
   private poolTpl: number[] = [];
@@ -956,7 +958,7 @@ export class CrowdRenderer {
       if (l.count) { draws++; tris += l.tris * l.count; if (l === t.lods[0] || l === t.baked) midTris += l.tris * l.count; else farTris += l.tris * l.count; for (const at of l.attrs) { at.needsUpdate = true; at.clearUpdateRanges(); at.addUpdateRange(0, l.count * 4); } }
     }
     if (this.batch) { this.batch.commit(); const b = this.batch.drawn; if (b.people) { draws++; tris += b.tris; midTris += b.tris; } this.stats.batchShapes = b.shapes; }
-    if (this.shadowBatch) { this.shadowBatch.commit(); this.stats.shadowShapes = this.shadowBatch.drawn.shapes; this.stats.shadowTris = this.shadowBatch.drawn.tris; }
+    if (this.shadowBatch) { this.shadowBatch.commit(); if (!this.shadowOn) this.shadowBatch.visible = false; this.batch!.castShadow = !this.shadowOn; this.stats.shadowShapes = this.shadowBatch.drawn.shapes; this.stats.shadowTris = this.shadowBatch.drawn.tris; }
     for (const [id, st] of this.agents) if (st.frame !== frame) { st.near?.dispose(); this.agents.delete(id); this.lastPos.delete(id); }
     const instDraws = draws; let nearDraws = 0, nearTris = 0, shadowDraws = 0;
     for (const t of ready) for (const l of t.lods) if (l.count && l.mesh.castShadow) shadowDraws++;
