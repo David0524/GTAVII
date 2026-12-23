@@ -295,7 +295,7 @@ M.append(mission(24, "mission.flip", "Flip", 3, 8, N, "1974-08-14", ("11:00", "1
   "char.ruth_calloway", [
    O("o1", "enter_interior", "Calloway, under the Grand Central clock", marker="interior.grand_central_concourse",
      note="Set piece: noon rush. Calloway won't be seen with Nick, so she walks him down to the whispering arches. They stand in opposite corners, faces to the tile, and the deal crosses the arch in whispers while commuters stream between them."),
-   O("o1b", "enter_interior", "Face the tile, the whispering arches", marker="interior.gc_whispering_gallery"),
+   O("o1b", "enter_interior", "Face the tile, the whispering arches", marker="interior.gc_whispering_gallery", at="interior.grand_central_concourse"),
    O("o2", "dialogue", "She has an offer. It expires.", script="dlg.m24_calloway"),
    O("o3", "enter_interior", "Augie's garage, 38th & Ninth", marker="interior.carriers_garage"),
    O("o4", "dialogue", "Augie's selling. To whom?", script="dlg.m24_augie"),

@@ -10,6 +10,8 @@ from pathlib import Path
 LISLE, GUEST = "char.howard_lisle", "nick_guest"   # nick_guest: the seat facing Nick's in the Iron Gate booth
 SEATS = {
     "dlg.m21_dinner": {LISLE: GUEST},
+    # Opposite corners of the whispering gallery, faces to the tile. The room isn't built yet (Interiors, 23 Dec).
+    "dlg.m24_calloway": {"char.nick_varelas": "whisper_a", "char.ruth_calloway": "whisper_b"},
     # Lisle has taken Nick's seat, only in the New Pad branch. The other branches' speakers use the default rule.
     "dlg.m29_handover": {LISLE: "nick_varelas", "char.teddy_arce": GUEST},
 }
