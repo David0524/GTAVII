@@ -21,7 +21,7 @@ import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, floorLift, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -509,7 +509,7 @@ export class Vehicle implements Lightable {
 
     // ---- ground contact shadow + light pools
     {
-      const fp = { halfW: g0.halfW, minZ: g0.minZ, maxZ: g0.maxZ, wheels: g0.wheels.map((w) => ({ x: w.x, z: w.z, r: w.r, w: w.dual ? spec.tireW * 2 + 0.04 : spec.tireW })) };
+      const fp = { halfW: g0.halfW, minZ: g0.minZ, maxZ: g0.maxZ, wheels: g0.wheels.map((w) => ({ x: w.x, z: w.z, r: w.r, w: w.dual ? spec.tireW * 2 + 0.04 : spec.tireW })), lift: floorLift(spec) };
       const bake = shadowBake(spec.id, fp);
       this.shadowMat = this.sharedOneOffs ? null : shadowMaterial(bake.tex);
       this.shadowMesh = new THREE.Mesh(groundPlane(bake.w, bake.l, bake.cz), this.shadowMat ?? sharedShadowMaterial());

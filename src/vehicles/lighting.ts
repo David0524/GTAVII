@@ -11,11 +11,21 @@ import { texture, uv, uniform, positionWorld, mx_noise_float, mx_fractal_noise_f
  *    additive light pools on the ground for every other car with its lamps on.
  */
 
-export interface Footprint { halfW: number; minZ: number; maxZ: number; wheels: { x: number; z: number; r: number; w: number }[] }
+export interface Footprint { halfW: number; minZ: number; maxZ: number; wheels: { x: number; z: number; r: number; w: number }[];
+  /** Height (m) of a load floor carried clear of the road (trucks); absent for bodies whose sills hang near it. */
+  lift?: number }
 export interface ShadowBake { tex: THREE.DataTexture; w: number; l: number; cz: number }
 
 const bakes = new Map<string, ShadowBake>();
 const sstep = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** The load floor's height of a truck that carries one well above the road (Footprint.lift). */
+export function floorLift(m: { cargo?: readonly { y0: number }[] }): number | undefined {
+  const y = m.cargo?.[0]?.y0;
+  return y !== undefined && y > 0.8 ? y : undefined;
+}
+/** Share of the sky a floor of half width `a` at height `h` hides from a point `x` off its middle (cosine weighted). */
+const hidden = (x: number, a: number, h: number) => 0.5 * ((a - x) / Math.hypot(a - x, h) + (a + x) / Math.hypot(a + x, h));
 
 /** Contact-shadow texture for a footprint (cached by key). Alpha only; drawn black. */
 export function shadowBake(key: string, f: Footprint): ShadowBake {
@@ -35,6 +45,10 @@ export function shadowBake(key: string, f: Footprint): ShadowBake {
     const d = Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - rr;
     const end = 0.3 * sstep(-0.5, 0.2, qz - rr); // the bumpers hang higher than the sills: a softer edge at the ends
     let a = Math.max(0.95 * (1 - sstep(-0.3 - end * 1.6, 0.14 + end * 0.5, d)), 0.42 * (1 - sstep(-0.2, 0.44, d)));
+    if (f.lift) { // a high floor hides part of the sky, with a wide soft edge; as a car's footprint it read as a black block beside the truck
+      const u = Math.min(1, (w / 2 - Math.abs(x)) / 0.35), v = Math.min(1, (l / 2 - Math.abs(z - cz)) / 0.35);
+      a = hidden(x, f.halfW * 0.96, f.lift) * hidden(z - cz, len / 2, f.lift) * sstep(0, 1, u) * sstep(0, 1, v);
+    }
     // tyres: black where the tread meets the road, the edge a couple of centimetres wide, then a short halo
     for (const wh of f.wheels) {
       const dx = (x - wh.x) / (wh.w * 0.5 + 0.12), dz = (z - wh.z) / (wh.r * 0.55 + 0.1);
