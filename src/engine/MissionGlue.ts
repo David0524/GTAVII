@@ -115,6 +115,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
       try { voiced = d.audioPlay?.(script, line.id); } catch { voiced = undefined; }
       const clip = line.speaker && line.text ? d.voiceDuration?.(line.speaker, line.text) : undefined;
       const how = await settleLine(voiced, secs, clip); // never blocks on audio (P0: M1's first line froze)
+      if (line.pause && (clip === undefined || how === 'reading' || how === 'error')) await new Promise((r) => setTimeout(r, line.pause! * 1000)); // before whatever comes next: another line, the end of the job, its card
       d.lineSettled?.({ script, line: line.id, how, readingSecs: secs, clipSecs: clip });
     },
     choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? readingTime(last.line) : undefined })),
