@@ -14,6 +14,7 @@
 import { Kit, frame, type MatKey } from './kit';
 import { SLICE_CLUTTER } from './curbClutter';
 import { GLYPHS } from './glyphs';
+import { pavePool } from './facade';
 
 /** papers atlas tile (4×4): u0, v0 of tile k (row-major from the top), flipY-aware (v up) */
 const tile = (k: number): [number, number] => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 4];
@@ -757,7 +758,7 @@ export function pennentrance(k: Kit, lod: 0 | 1 | 2) {
   k.col = OPAL; k.grime = 1;
   for (let i = 0; i < 6; i++) { const c = -W + ((i + 0.5) * 2 * W) / 6; for (const d of [0.75, 1.85]) k.poly('globe', [[c - 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d - 0.17], [c + 0.17, y0 - 0.054, d + 0.17], [c - 0.17, y0 - 0.054, d + 0.17]], [0, -1, 0]); }
   // the light it throws on the sidewalk (the shop windows' pool)
-  k.rgb = [1.3, 4.2, 0.5]; k.uvMap = (s, _y, d) => [s, d - 0.02]; k.poly('pavespill', [[-6.6, 0.015, 0.02], [-6.6, 0.015, 4.2], [6.6, 0.015, 4.2], [6.6, 0.015, 0.02]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+  k.rgb = [1.3, 4.2, 0.5]; k.uvMap = (s, _y, d) => [s, d - 0.02]; pavePool(k, -6.6, 6.6, 0.02, 4.2); k.rgb = null; k.uvMap = null;
   // the name on the canopy's edge on a rail and stubs; the services on the fascia
   k.col = BRONZE; k.box('roofkit', -4.7, 4.7, y1 + 0.05, y1 + 0.09, D - 0.12, D - 0.06, []);
   if (lod < 2) for (let i = 0; i < 8; i++) { const s = -4.55 + i * 1.3; k.bar('roofkit', [s, y1, D - 0.09], [s, y1 + 0.06, D - 0.09], 0.03); k.bar('roofkit', [s, y1 + 0.42, D - 0.13], [s, y1, D - 0.55], 0.025); }

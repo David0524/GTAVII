@@ -441,13 +441,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     sp.polygonOffset = true; sp.polygonOffsetFactor = -4; sp.polygonOffsetUnits = -4;
     const u: N = abs(uv().x), dz: N = uv().y.max(0);
-    // (oversight, live boards: a flat hard-edged trapezoid) the glass starts at the bulkhead top, so the pavement at the
-    // foot is in the bulkhead's shadow and the pool begins ~0.3 m out; sides fall off over ~1 m, not 0.85; the far end
-    // fades from 1.6 m out to the quad's end
-    const across: N = smoothstep(vc.g.add(0.9).add(dz.mul(0.45).min(1.1)), vc.g.mul(0.45), u); // zero by g + 2.0, inside the quad's g + 2.3
-    const along: N = float(1).div(dz.div(1.4).pow(2).add(1)).mul(smoothstep(3.35, 1.6, dz)).mul(smoothstep(0.05, 0.75, dz));
+    // one pool per window: as wide as the glass at the foot, spreading and softening with distance (the lamps hang inside, above the
+    // glass), the bulkhead's shadow at the foot, the centre mullion's (wide bays only) widening until it washes out
+    const g: N = vc.g, pen: N = dz.mul(0.28).add(0.12);
+    const across: N = smoothstep(g.add(dz.mul(0.3)).add(pen), g.add(dz.mul(0.3)).sub(pen), u); // zero by g + 2.1, inside the quad's g + 2.2
+    const mull: N = float(1).sub(smoothstep(dz.mul(0.09).add(0.1), 0.0, u).mul(step(1.2, g)).mul(smoothstep(2.6, 0.2, dz)).mul(0.55));
+    const along: N = float(1).div(dz.div(1.3).pow(2).add(1)).mul(smoothstep(3.35, 1.0, dz)).mul(smoothstep(0.02, 0.5, dz));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
-    sp.colorNode = col.mul(across.mul(along)).mul(vc.r).mul(ctx.lightsOn.mul(0.16));
+    const scale: N = uniform(1); sp.userData.poolScale = scale; // (baked lighting turns this down when its shop light lands; per bay it is vertex red)
+    sp.colorNode = col.mul(across.mul(along).mul(mull)).mul(vc.r).mul(ctx.lightsOn.mul(0.2)).mul(scale);
     return sp;
   }
   if (def.kind === 'spill') {

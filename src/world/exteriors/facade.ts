@@ -12,6 +12,7 @@
 import { fallbackShopKind } from '../../interiors/shopKinds';
 import sliceBays from '../../../public/data/interiors/slice_bays.json';
 import { Kit, frame, type MatKey } from './kit';
+import { heightAt, terrainLoaded } from '../../shared/terrain';
 import { fireEscape } from './fireEscape';
 import { BAY_FLOORS, BAY_KINDS } from './bayFloors';
 
@@ -375,6 +376,17 @@ function dormer(k: Kit, cx: number, y0: number, w: number, depth: number, wallH:
 
 /** The 1974 ground floor: piers at bay lines, bulkheads, recessed plate glass, transom, sign fascia. */
 /** One shop bay as interiors' slice.ts sees it: a unit behind (clear glass) and/or a door (s = door centre from the face's a end). */
+/** A light pool lying on the real pavement: the terrain under each corner (+ the kerb), 2 cm up. A flat quad at the building's base
+ *  level sank into a sloping sidewalk and was cut off in a straight line. Flat where no terrain is loaded (tools). */
+export function pavePool(k: Kit, s0: number, s1: number, d0: number, d1: number) {
+  const n = LOD === 2 ? 1 : 3, m = LOD === 2 ? 1 : 2, y = (s: number, d: number) => { const p = k.w(s, 0, d), g = groundAt(p[0], p[2]); return g === null ? 0.012 : Math.max(-0.8, Math.min(0.8, g + 0.17 - p[1])); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const a = s0 + ((s1 - s0) * i) / n, b = s0 + ((s1 - s0) * (i + 1)) / n, c = d0 + ((d1 - d0) * j) / m, e = d0 + ((d1 - d0) * (j + 1)) / m;
+    k.poly('pavespill', [[a, y(a, c), c], [a, y(a, e), e], [b, y(b, e), e], [b, y(b, c), c]], [0, 1, 0]);
+  }
+}
+const groundAt = (x: number, z: number): number | null => (terrainLoaded() ? heightAt(x, z) : null);
+
 export interface BayEntry { unit: string | null; door: { s: number; w: number; h: number } | null; /** interiors' SHOP_KIND_ID for the bay (slice_bays.json kindId); 0 = generic shop */ kindId?: number; /** this fascia board and no other */ board?: number }
 /** the one Chock Full o' Nerves on the block: the coffee shop at 200 Fifth on 23rd St */
 const CHAIN = 'f200:0:4';
@@ -421,7 +433,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
         const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
-        k.poly('pavespill', [[a - 2.2, 0.012, 0.02], [a - 2.2, 0.012, 3.4], [b + 2.2, 0.012, 3.4], [b + 2.2, 0.012, 0.02]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+        pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4); k.rgb = null; k.uvMap = null;
       }
       continue;
     }
@@ -488,7 +500,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // additive quad from the glass ~3.4 m out, at every tier (2 tris a bay; no light, no shadow)
     if (!gated && (lit || unit)) {
       k.rgb = [0.7 + seed * 0.5, hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
-      k.poly('pavespill', [[a - 2.2, 0.012, glassD], [a - 2.2, 0.012, 3.4], [b + 2.2, 0.012, 3.4], [b + 2.2, 0.012, glassD]], [0, 1, 0]); // winding as the recess floor (d increasing): faces up
+      pavePool(k, a - 2.2, b + 2.2, 0.02, 3.4);
       k.rgb = null; k.uvMap = null;
     }
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
