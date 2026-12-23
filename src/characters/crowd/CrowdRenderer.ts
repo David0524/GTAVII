@@ -175,6 +175,11 @@ const FAMILIES: { kind: string; archetype?: string; share: number }[] = [
   { kind: 'vendor', archetype: 'vendor', share: 0.06 },
   { kind: 'general', share: 0.74 },
 ];
+/** The templates someone of a family may wear on the street. Not the indoor staff's (kind 'general' too): a third of the walkers at
+ *  Madison Square had a nurse's, a teller's or an usher's body, in random colours, among the pool's people */
+export function templatesOf(plan: readonly { kind: string; archetype?: string }[], family: string): number[] {
+  return plan.map((p, i) => (p.kind === family && !p.archetype?.includes('occupant.') ? i : -1)).filter((i) => i >= 0);
+}
 const FAM_KINDS = new Set(FAMILIES.map((f) => f.kind)).size;
 /** ?oldoccorder: occupant class templates wait their turn at the end of the queue (before the demand bump) */
 const OLD_OCC_ORDER = typeof location !== 'undefined' && location.search.includes('oldoccorder');
@@ -350,8 +355,8 @@ export class CrowdRenderer {
       for (let i = 0; i < this.plan.length; i++) this.planArch[i] ??= this.templateSpec(i).arch;
       const byA = this.plan.map((_, i) => i).filter((i) => this.planArch[i] === a.archetype || this.planArch[i] === `npc.${a.archetype}`);
       const fam = familyOf(a.archetype);
-      ids = byA.length ? byA : this.plan.map((p, i) => (p.kind === fam ? i : -1)).filter((i) => i >= 0);
-      if (!ids.length) ids = this.plan.map((p, i) => (p.kind === 'general' ? i : -1)).filter((i) => i >= 0);
+      ids = byA.length ? byA : templatesOf(this.plan, fam);
+      if (!ids.length) ids = templatesOf(this.plan, 'general');
       this.planCache.set(a.archetype, ids);
     }
     const k0 = hash2(a.variant, 0x51) % ids.length;
@@ -776,7 +781,7 @@ export class CrowdRenderer {
       for (const t of this.ready) { const k = t.bucket, lim = t.lods[0].freed ? 0 : t.kind === 'general' ? MID_GENERAL : 2; const b = this.midSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.midSet.set(k, b); } }
       for (const t of this.ready) { const k = t.bucket, lim = t.kind === 'general' ? FAR_GENERAL : 1; const b = this.farSet.get(k) ?? []; if (b.length < lim) { b.push(t); this.farSet.set(k, b); } }
       this.byFamily.clear(); this.byArch.clear();
-      for (const t of this.ready) { const k = t.kind; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
+      for (const t of this.ready) { const k = t.kind; if (t.archetype?.includes('occupant.')) continue; if (!this.byFamily.has(k)) this.byFamily.set(k, []); this.byFamily.get(k)!.push(t); }
       for (const t of this.ready) if (t.archetype) { if (!this.byArch.has(t.archetype)) this.byArch.set(t.archetype, []); this.byArch.get(t.archetype)!.push(t); }
     }
     const ready = this.ready, byFamily = this.byFamily, byArch = this.byArch;

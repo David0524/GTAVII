@@ -26,14 +26,14 @@ export function byteWeights(w: Float32Array): Uint8Array {
 
 export class CrowdBatch extends THREE.BatchedMesh {
   private readonly ranges: { start: number; count: number }[] = [];
-  private readonly shape: Int32Array; private readonly rec: Float32Array; private readonly order: number[] = [];
+  private readonly shape: Int32Array; private readonly rec: Float32Array; private readonly order: Int32Array; private readonly at = new Int32Array(1024);
   private n = 0; private ready = false;
   /** last frame: people, visible shapes, triangles */
   readonly drawn = { people: 0, shapes: 0, tris: 0 };
   constructor(private readonly max: number, verts: number, indices: number, material: THREE.Material, private readonly people: THREE.DataTexture) {
     super(max, verts, indices, material);
     this.name = 'crowdBatch'; this.frustumCulled = false; this.perObjectFrustumCulled = false; this.sortObjects = false; this.castShadow = this.receiveShadow = true;
-    this.shape = new Int32Array(max); this.rec = new Float32Array(max * 8);
+    this.shape = new Int32Array(max); this.order = new Int32Array(max); this.rec = new Float32Array(max * 8);
   }
   /** returns the shape's id. 32 bytes a vertex: position f32x3, normal i8x4, uv u16x2, bones u8x4, weights u8x4, and cl u8x4:
    *  hair hull flag, picture layer (so at most 256 people), held in the hands */
@@ -60,11 +60,13 @@ export class CrowdBatch extends THREE.BatchedMesh {
     const o = this.n * 8, r = this.rec; r[o] = x; r[o + 1] = y; r[o + 2] = z; r[o + 3] = yaw; r[o + 4] = f0; r[o + 5] = f1; r[o + 6] = t; r[o + 7] = scale; this.shape[this.n++] = shape; return true;
   }
   commit() {
-    const q = this as unknown as Internals, S = this.shape, ord = this.order, D = this.people.image.data as unknown as Float32Array, B = (this.geometry.index?.array.BYTES_PER_ELEMENT ?? 1);
-    ord.length = this.n; for (let k = 0; k < this.n; k++) ord[k] = k; ord.sort((a, b) => S[a] - S[b]);
+    const q = this as unknown as Internals, S = this.shape, rec = this.rec, ord = this.order, D = this.people.image.data as unknown as Float32Array, B = (this.geometry.index?.array.BYTES_PER_ELEMENT ?? 1);
+    // counting sort by shape: no comparator calls and nothing allocated a frame
+    const at = this.at, m = this.ranges.length; at.fill(0, 0, m + 1); for (let k = 0; k < this.n; k++) at[S[k] + 1]++;
+    for (let k = 1; k <= m; k++) at[k] += at[k - 1]; for (let k = 0; k < this.n; k++) ord[at[S[k]]++] = k;
     let shapes = 0, tris = 0, last = -1;
     for (let k = 0; k < this.n; k++) {
-      const p = ord[k], r = this.ranges[S[p]], o = p * 8; for (let c = 0; c < 8; c++) D[k * 8 + c] = this.rec[o + c];
+      const p = ord[k], r = this.ranges[S[p]], o = p * 8, q8 = k * 8; for (let c = 0; c < 8; c++) D[q8 + c] = rec[o + c];
       q._multiDrawStarts[k] = r.start * B; q._multiDrawCounts[k] = r.count; tris += r.count / 3;
       if (S[p] !== last) { last = S[p]; q._mergedDrawStarts[shapes] = r.start * B; q._mergedDrawCounts[shapes] = r.count; q._mergedDrawInstanceCounts[shapes++] = 0; }
       q._mergedDrawInstanceCounts[shapes - 1]++;
