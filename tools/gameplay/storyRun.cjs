@@ -56,9 +56,25 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   const tap = async (k) => { await p.keyboard.down(k); await sleep(150); await p.keyboard.up(k); };
   const hold = async (k, gs, until) => { const g = await gameT(), w = Date.now(); await p.keyboard.down(k); try { while ((await gameT()) - g < gs && Date.now() - w < gs * 12000 + 20000) { await sleep(300); if (until && await until()) break; } } finally { await p.keyboard.up(k); } };
   /** choices: the first open one, twice for a weighty one; a scene: Enter held; any other screen: Escape */
+  const PLAY = !!process.env.BOT_PLAY;
+  /** a cutscene, watched to its end as a player would: one picture of every shot (the film stands still while it is taken), and a row of its own */
+  const watch = async () => {
+    const see = () => ev(() => { const T = window.__T74, c = T.ui?.cinema; if (T.screen !== 'cutscene' || !c) return null; const sh = c.tl?.shots ?? [], t = c.t ?? 0, at = c.tl?.shotStart ?? []; let i = -1; for (let k = 0; k < sh.length; k++) if ((at[k] ?? 0) <= t + 1e-3) i = k; const n = at[i + 1] ?? c.tl?.duration ?? t; return { id: c.playingId, t: +t.toFixed(1), i, n: sh.length, sid: sh[i]?.id ?? String(i), from: at[i] ?? 0, to: n, dur: c.tl?.duration ?? 0, line: document.querySelector('.cine-sub, .u-subs, .u-sub')?.textContent?.trim() ?? '' }; });
+    const st0 = (await state()) ?? {}, w0 = Date.now(), got = new Set(); let v = null, last = null, id = null;
+    await draw(false);
+    while (Date.now() - w0 < 1500000) {
+      v = await see(); if (!v || v.__err) break; last = v; id = v.id ?? id;
+      { const open = await ev(() => { const c = document.querySelector('.u-choices'); return !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; }); if (open >= 0) { await tap(String(open + 1)); await sleep(500); await tap(String(open + 1)); await sleep(700); continue; } }
+      if (v.id && v.i >= 0 && !got.has(v.sid) && v.t > v.from + Math.min(2.2, (v.to - v.from) * 0.45)) { got.add(v.sid); await ev(() => { window.__T74.ui.cinema.paused = true; }); await shot(`M${missionNum(st0.mission)} ${st0.id ?? ''} scene ${v.id} ${v.sid}`); await ev(() => { window.__T74.ui.cinema.paused = false; }); await draw(false); }
+      await sleep(150);
+    }
+    await draw(true); if (id) await step(`M${missionNum(st0.mission)}.${st0.id ?? 'start'} cutscene: ${id}`, true, `watched to the end, ${got.size} of ${last?.n ?? '?'} shots photographed, ${last?.dur?.toFixed?.(0) ?? '?'} s long`, false);
+  };
+  const missionNum = (id) => { for (const f of fs.readdirSync(path.join(W, 'content/missions'))) if (f.endsWith('.json')) { const m = JSON.parse(fs.readFileSync(path.join(W, 'content/missions', f), 'utf8')); if (m.id === id) return m.number; } return 1; };
   const modals = async () => { for (let i = 0; i < 8; i++) {
     const s = await ev(() => { const c = document.querySelector('.u-choices'), open = !!c && getComputedStyle(c).display !== 'none' ? [...c.querySelectorAll('.ch-btn')].findIndex((b) => b.getAttribute('aria-disabled') !== 'true') : -1; return { screen: window.__T74.screen, open, card: !!document.querySelector('.u-mcard.on') }; });
     if (s?.open >= 0) { await tap(String(s.open + 1)); await sleep(500); await tap(String(s.open + 1)); await sleep(900); continue; }
+    if (s?.screen === 'cutscene' && PLAY) { await watch(); continue; }
     if (s?.screen === 'cutscene') { await p.keyboard.down('Enter'); await sleep(2500); await p.keyboard.up('Enter'); await sleep(500); continue; }
     if (s?.screen && !['play', 'hud', 'loading'].includes(s.screen)) { await tap('Escape'); await sleep(900); continue; }
     return;
@@ -92,7 +108,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
    *  a room: Feld's ninth-floor loft was a bare stairwell on the street, and passed (sr5) */
   const roomNow = (room) => ev((ref) => { const T = window.__T74, I = T.interiors, P = T.player.pos, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const L = I.live.get(n.interiorId), c = L?.built.cells.find((q) => q.name === n.cell), b = c?.box, d = I.streetDoors(n.interiorId)[0];
     const slots = I.slots(n.interiorId).filter((q) => I.inside(q.x, q.y + 0.1, q.z)?.cell === n.cell).length; return { unit: n.unit, cell: n.cell, area: b ? Math.round((b[3] - b[0]) * (b[5] - b[2])) : 0, up: d ? +(P.y - d.y).toFixed(1) : null, slots, match: n.unit === ref || n.interiorId === ref || n.cell === ref }; }, room);
-  const PLAY = !!process.env.BOT_PLAY, L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on) });
+  const L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on) });
   /** on the way to a step's place: by his own legs or the cab where he plays, else (or when that fails) by a jump that is written down */
   const travel = async (at, room, off, radius, stop, run = true) => {
     if (PLAY) {
