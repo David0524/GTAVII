@@ -13,7 +13,7 @@
 import * as THREE from 'three/webgpu';
 import { JOINT_INDEX as JI } from '../rig';
 import { SKIRT_BONES, SKIRT_SAMPLES, type FitResult } from '../build/garmentFit';
-import { lapWeight, thighShare, clearLeg, OLD_SKIRT, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
+import { lapWeight, thighShare, clearLeg, restNeeds, OLD_SKIRT, SKIRT_GAP, SKIRT_FLARE } from '../build/skirtRig';
 
 export { SKIRT_BONES };
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
@@ -33,7 +33,7 @@ export class SkirtBones {
   private len: number;
   /** the hem's depth under the pivot (m): flare and swing are limited by how far the hem travels, not by angle */
   private hem: number; private capOut = 0; private capSwing: number;
-  private lap: { l: THREE.Matrix4; r: THREE.Matrix4; rest: THREE.Matrix4; sideL: number } | null = null; private home = new THREE.Vector3();
+  private lap: { l: THREE.Matrix4; r: THREE.Matrix4; rest: THREE.Matrix4; sideL: number; need: Float32Array } | null = null; private home = new THREE.Vector3();
   private prevPos = new THREE.Vector3(); private prevVel = new THREE.Vector3(); private started = false;
   private frameQ = new THREE.Quaternion();
   private pts: Float32Array; private ptsJ: Uint8Array; private joints: number[]; private jm: THREE.Matrix4[];
@@ -62,7 +62,7 @@ export class SkirtBones {
     if (slots) {
       const bs = [...body], bi = [...base.boneInverses]; slots.forEach((j, k) => { bs[j] = this.bones[k]; bi[j] = inv[k]; });
       this.skeleton = new THREE.Skeleton(bs, bi);
-      this.lap = { l: base.boneInverses[JI.thigh_l], r: base.boneInverses[JI.thigh_r], rest: this.bones[0].matrixWorld.clone(), sideL: 1 };
+      this.lap = { l: base.boneInverses[JI.thigh_l], r: base.boneInverses[JI.thigh_r], rest: this.bones[0].matrixWorld.clone(), sideL: 1, need: restNeeds(skin) };
       this.maxOut = 0.75; this.capOut = Math.min(this.maxOut, Math.atan2(SKIRT_FLARE, Math.max(0.2, skin.pivot[1] - Math.min(...skin.heights))));
       this.lap.sideL = Math.sign(this.joint(body, 'thigh_l', new THREE.Vector3()).x) || 1;
     } else this.skeleton = new THREE.Skeleton([...body, ...this.bones], [...base.boneInverses, ...inv]);
@@ -106,7 +106,7 @@ export class SkirtBones {
     for (let i = 0; i < this.ptsJ.length; i++) {
       const p = _v.fromArray(this.pts, i * 3).applyMatrix4(this.jm[this.ptsJ[i]]).sub(piv).applyQuaternion(finv);
       const depth = -p.y; if (depth < 0.03) continue;
-      if (this.lap) { clearLeg(tOut, ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, Math.sqrt(p.x * p.x + p.z * p.z) + SKIRT_GAP, depth, this.skin.pivot[1], R, H, this.skin.dirs, this.capOut); continue; }
+      if (this.lap) { clearLeg(tOut, ((Math.atan2(p.x, p.z) / (2 * Math.PI) + 1) % 1) * B, Math.sqrt(p.x * p.x + p.z * p.z) + SKIRT_GAP, depth, this.skin.pivot[1], R, H, this.skin.dirs, this.capOut, this.lap.need[i]); continue; }
       // the cloth radius this point must clear: at its rest height (the cloth over it), round its direction
       const restY = this.skin.pts[i * 3 + 1]; // fit coords, as the heights
       let hs = ((restY - H[0]) / ((H[S - 1] - H[0]) || -1)) * (S - 1); hs = Math.max(0, Math.min(S - 1, hs));

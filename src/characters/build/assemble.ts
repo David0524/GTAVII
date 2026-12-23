@@ -5,6 +5,7 @@
  *   hair draw: scalp/hair shells, long-hair curtains, facial hair, brows and lashes.
  * Pure data; runs on the main thread or in a worker.
  */
+import { hideSkinUnder, OLD_SKIN_HIDE } from './skinHide';
 import type { BodyModel, BodyShape } from '../body/BodyModel';
 import type { Appearance } from '../body/appearance';
 import type { Outfit } from '../wardrobe/outfit';
@@ -390,6 +391,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   const main = mb.finish();
   // inner pieces pushed under the outer ones where their local order broke (shirt shards through jacket backs)
   if (!(typeof location !== 'undefined' && location.search.includes('nolayer2'))) if (pieceEnd) layerPieces(main, pieceEnd[0], pieceEnd[1], outfit.top.tucked);
+  if (!OLD_SKIN_HIDE) hideSkinUnder(main, joints);
   if (hair) for (let i = 1; i < hair.position.length; i += 3) hair.position[i] += lift;
   const fitBody = opts.keepShape ? (() => { const ids = new Set<number>(); const bi = model.indices('body', 0); for (let i = 0; i < bi.length; i++) ids.add(model.splitSrc[bi[i]]); return { pos: shape.pos, nrm: F.normals.get('body')!, joints: Float32Array.from(shape.joints), ids: Int32Array.from(ids) }; })() : undefined;
   return { scalpless: !!opts.noScalpHair && wantHair, fitBody, main, hair, hairNear, joints, lift, face: ff, neckCut: neckCut.length ? Float32Array.from(neckCut) : undefined, stats: { tris: main.triangleCount, verts: main.vertexCount, hairTris: hair?.triangleCount ?? 0, ms: performance.now() - t0 } };

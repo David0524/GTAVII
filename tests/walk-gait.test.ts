@@ -15,3 +15,10 @@ test('no leg through the skirts of the near ring', () => {
   const near = [...out.matchAll(/near .*poking peds (\d+)/g)]; assert.ok(near.length >= 2, out);
   for (const m of near) assert.equal(+m[1], 0, m[0]);
 });
+test('no skin through the tops of the near ring, and none of the mid ring\'s gaping holes', () => {
+  const out = run(['tools/characters/top-poke.ts', '--n', '40']);
+  const rows = (lod: number) => [...(out.split(`LOD ${lod}:`)[1] ?? '').split('LOD ')[0].matchAll(/points mean ([\d.]+) max (\d+)/g)].map((m) => +m[2]);
+  assert.ok(rows(1).length && rows(2).length, out);
+  // (near: a few points on an open jacket's edge; mid, bare armholes count too. Before: near up to 11, mid up to 463)
+  assert.ok(Math.max(...rows(1)) <= 9, out); assert.ok(Math.max(...rows(2)) <= 70, out);
+});

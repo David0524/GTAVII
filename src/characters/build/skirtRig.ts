@@ -18,7 +18,7 @@ export type SkirtSkin = NonNullable<FitResult['skin']>;
 /** clearance between cloth and leg (m), and the furthest a hem swings out for it */
 export const SKIRT_GAP = 0.03, SKIRT_FLARE = 0.52;
 /** seated: the cloth's own leg weights (vertices, joints, weights), which drape a long skirt over the knees */
-export interface SkirtRig { skin: SkirtSkin; slots: number[]; seated: { v: Uint32Array; j: Uint16Array; w: Float32Array } }
+export interface SkirtRig { skin: SkirtSkin; /** restNeeds */ rest: Float32Array; slots: number[]; seated: { v: Uint32Array; j: Uint16Array; w: Float32Array } }
 
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 /** [slot joint, the joint its own skin moves to] */
@@ -82,7 +82,7 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
     P[v * 3] += (joints[p] + (joints[q] - joints[p]) * t - P[v * 3]) * k; P[v * 3 + 2] += (joints[p + 2] + (joints[q + 2] - joints[p + 2]) * t - P[v * 3 + 2]) * k;
   }
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
-  return { skin, slots, seated };
+  return { skin, rest: restNeeds(skin), slots, seated };
 }
 
 /** the angle from straight down at which the cloth along bone k sits, rho metres from the pivot; -1 past its hem (or none there) */
@@ -99,16 +99,30 @@ function clothAngle(k: number, rho: number, pivotY: number, R: Float32Array, H: 
 /** a leg point in direction a (in bones), r out from the pivot's axis and d under it: the two bones it lies between swing out
  *  until the cloth blended across them clears it. A bone turns about the pivot, so the cloth that meets the point is the cloth
  *  as far from the pivot as the point is (a lifted thigh is high and far forward: comparing radii at one height left it out) */
-export function clearLeg(out: Float32Array, a: number, r: number, d: number, pivotY: number, R: Float32Array, H: Float32Array, dirs: number[], cap: number) {
+export function clearLeg(out: Float32Array, a: number, r: number, d: number, pivotY: number, R: Float32Array, H: Float32Array, dirs: number[], cap: number, rest = 0) {
   const B = dirs.length;
   const k0 = Math.floor(a) % B, k1 = (k0 + 1) % B, w1 = a - Math.floor(a), w0 = 1 - w1, rho = Math.sqrt(r * r + d * d);
   let c0 = clothAngle(k0, rho, pivotY, R, H, B), c1 = clothAngle(k1, rho, pivotY, R, H, B);
   if (c0 < 0 && c1 < 0) return; if (c0 < 0) c0 = c1; if (c1 < 0) c1 = c0;
-  const need = Math.atan2(r, d) - (c0 * w0 + c1 * w1); if (need <= 0) return;
+  const need = Math.atan2(r, d) - (c0 * w0 + c1 * w1) - rest; if (need <= 0) return;
   const s0 = Math.min(1, 2 * w0), s1 = Math.min(1, 2 * w1), span = (dirs[k1] - dirs[k0] + Math.PI * 2) % (Math.PI * 2),
     // (each bone pushes along its own direction: between two, the blend falls short by the cosines)
     ang = Math.min(cap, need / (w0 * s0 * Math.cos(w1 * span) + w1 * s1 * Math.cos(w0 * span)));
   out[k0] = Math.max(out[k0], ang * s0); out[k1] = Math.max(out[k1], ang * s1);
+}
+
+/** what clearLeg would ask of each point in the rest pose, where the cloth hangs clear as it is: the margin and the sampling's
+ *  coarseness. Only what a pose asks beyond it swings the cloth (else a skirt stood out like a cone on a woman standing still) */
+export function restNeeds(skin: SkirtSkin) {
+  const { pts, pivot, radius: R, heights: H, dirs } = skin, B = dirs.length, out = new Float32Array(pts.length / 3);
+  for (let i = 0; i < out.length; i++) {
+    const x = pts[i * 3] - pivot[0], z = pts[i * 3 + 2] - pivot[2], d = pivot[1] - pts[i * 3 + 1]; if (d < 0.03) continue;
+    // (asked of both bones alike, so the angle itself, not its split)
+    const r = Math.sqrt(x * x + z * z) + SKIRT_GAP, a = skirtCoord(x, z, dirs), k0 = Math.floor(a) % B, k1 = (k0 + 1) % B, w1 = a - Math.floor(a), rho = Math.sqrt(r * r + d * d);
+    let c0 = clothAngle(k0, rho, pivot[1], R, H, B), c1 = clothAngle(k1, rho, pivot[1], R, H, B); if (c0 < 0 && c1 < 0) continue; if (c0 < 0) c0 = c1; if (c1 < 0) c1 = c0;
+    out[i] = Math.max(0, Math.atan2(r, d) - (c0 * (1 - w1) + c1 * w1));
+  }
+  return out;
 }
 
 /** how far a posture is from upright walking (0..1): thighs raised past a run's, or the pelvis tipped. The cloth then goes
@@ -143,7 +157,7 @@ export function bakeSkirt(S: Float32Array, idx: ArrayLike<number>, rig: SkirtRig
   for (let i = 0; i < ptsJ.length; i++) {
     xf(at(ptsJ[i]), pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2], p);
     const x = p[0] - piv[0], z = p[2] - piv[2], depth = piv[1] - p[1]; if (depth < 0.03) continue;
-    clearLeg(out, skirtCoord(x, z, rig.skin.dirs), Math.sqrt(x * x + z * z) + SKIRT_GAP, depth, pivot[1], R, H, rig.skin.dirs, cap);
+    clearLeg(out, skirtCoord(x, z, rig.skin.dirs), Math.sqrt(x * x + z * z) + SKIRT_GAP, depth, pivot[1], R, H, rig.skin.dirs, cap, rig.rest[i]);
   }
   const kn = [JI.thigh_l, JI.thigh_r].map((j, i) => { const c = i ? JI.calf_r : JI.calf_l, a = xf(at(j), joints[j * 3], joints[j * 3 + 1], joints[j * 3 + 2], [0, 0, 0]), b = xf(at(j), joints[c * 3], joints[c * 3 + 1], joints[c * 3 + 2], [0, 0, 0]); return (a[1] - b[1]) / (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) || 1); });
   const lap = lapWeight(kn[0], kn[1], S[at(JI.pelvis) + 5]), tl = at(JI.thigh_l), tr = at(JI.thigh_r), sideL = Math.sign(joints[JI.thigh_l * 3]) || 1;
