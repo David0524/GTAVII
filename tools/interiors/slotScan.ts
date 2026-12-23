@@ -30,6 +30,8 @@ for (const [kind, L] of per) for (const { b, u } of L.filter((_, i) => i % Math.
     if (/^(parishioner|moviegoer)$/.test(s.role) && fz < 0.7) hit(`${s.role} faces away from the ${s.role === 'moviegoer' ? 'screen' : 'altar'}`);   // both stand on the back wall (z1)
     const ahead = (dx: number, dz: number) => Math.min(dx > 0.7 ? c.box[3] - s.x : 9, dx < -0.7 ? s.x - c.box[0] : 9, dz > 0.7 ? c.box[5] - s.z : 9, dz < -0.7 ? s.z - c.box[2] : 9), wall = ahead(fx, fz), behind = ahead(-fx, -fz);
     if (STAFF.test(s.role) && s.pose !== 'sit' && fz > -0.7 && wall < 1.3 && behind > wall) hit(`${s.role} faces a wall ${wall.toFixed(1)} m away`);
+    // behind a counter: they face the customer's spot (the nearest 'shop' marker within 3 m, unless they work side-on to it)
+    if (STAFF.test(s.role) && s.pose !== 'sit') { const m = B.markers.filter((q) => q.type === 'shop' && Math.abs(q.y - s.y) < 1).map((q) => ({ dx: q.x - s.x, dz: q.z - s.z, d: Math.hypot(q.x - s.x, q.z - s.z) })).filter((q) => q.d > 0.3 && q.d < 3).sort((p, q) => p.d - q.d)[0]; if (m && (m.dx * fx + m.dz * fz) / m.d < -0.35) hit(`${s.role} has their back to the customer`); }
   }
 }
 console.log(`${built} units, ${seen} slots, ${out.size} kinds of fault`); for (const [k, n] of [...out].sort()) console.log(`${String(n).padStart(4)}  ${k}`);

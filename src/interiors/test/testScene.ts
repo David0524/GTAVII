@@ -195,7 +195,9 @@ export async function runInteriorsTest() {
         const om = new THREE.MeshStandardMaterial({ color: 0x5a7a9a, roughness: 0.8 }), hm = new THREE.MeshStandardMaterial({ color: 0xc8a080, roughness: 0.7 });
         const limb = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, r: number, m: THREE.Material) => { const a0 = new THREE.Vector3(ax, ay, az), b0 = new THREE.Vector3(bx, by, bz), L = a0.distanceTo(b0); const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), m); g.position.copy(a0).add(b0).multiplyScalar(0.5); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b0.clone().sub(a0).normalize()); holder.add(g); };
         const head = (x: number, y: number, z: number) => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), hm); h.position.set(x, y, z); holder.add(h); };
-        for (const sl of built.slots) {
+        // &occ=2: a customer at each shop marker too, facing the nearest slot
+        const customers = params.get('occ') === '2' ? built.markers.filter((m) => m.type === 'shop').flatMap((m) => { const n = [...built.slots].sort((p, q) => Math.hypot(p.x - m.x, p.z - m.z, p.y - m.y) - Math.hypot(q.x - m.x, q.z - m.z, q.y - m.y))[0]; return n ? [{ id: '', role: 'customer', x: m.x, y: m.y, z: m.z, yaw: Math.atan2(n.x - m.x, n.z - m.z) } as (typeof built.slots)[number]] : []; }) : [];
+        for (const sl of [...built.slots, ...customers]) {
           const fx = Math.sin(sl.yaw), fz = Math.cos(sl.yaw), px = fz, pz = -fx, x = sl.x, y = sl.y, z = sl.z;
           if (sl.pose === 'sit') {
             const hy = y + (sl.seat ?? 0.47) + 0.08, hx = x - fx * 0.1, hz = z - fz * 0.1;

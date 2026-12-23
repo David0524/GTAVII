@@ -162,8 +162,11 @@ export function genCorwin(c: GenCtx) {
     k.box(lx - 0.03, 1.33, lz - 0.17, lx + 0.03, 1.35, lz + 0.17, BR, { occlude: false });
     k.box(lx - 0.075, 1.28, lz - 0.16, lx + 0.02, 1.34, lz + 0.16, tint(M.bulb, '#3a7a4a', { e: 0.35 }), { occlude: false });   // the green shade, lit through
     k.light(lx - 0.15, 1.24, lz, P.TUNGSTEN, 1.9, 'bulb', undefined, undefined, true);   // v2: the ref's warm-red key
+    // WS9's desk frames (M1 o6): both faces read muddy at the window. The lamp's light coming back up off the open register
+    // and the counter, at face height on each side of the grille
+    k.light(cx + 0.45, 1.5, (cz0 + cz1) / 2, P.TUNGSTEN, 1.5, 'bulb', undefined, undefined, true); k.light(cx - 0.55, 1.45, (cz0 + cz1) / 2, P.TUNGSTEN, 0.9, 'bulb', undefined, undefined, true);
     k.light(lx - 0.02, 1.27, lz, P.TUNGSTEN, 4.2, 'shade', undefined, 3, true); }   // v3: its tight bright pool on the counter, falling off down the panelled front
-  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, Math.PI / 2, { prio: 1, tag: 'reading' });
+  k.slot('staff_desk_clerk', (cx + x1) / 2, 0, (cz0 + cz1) / 2, -Math.PI / 2, { prio: 1, tag: 'reading' });
   k.marker('shop', cx - 1.2, 0, (cz0 + cz1) / 2, 'front desk (rooms by the week)');
   k.marker('register', cx + 0.3, 1.1, cz1 - 0.6, 'cash drawer');
   k.marker('payphone', cx + 0.2, 1.1, cz0 + 0.6, 'desk phone');
