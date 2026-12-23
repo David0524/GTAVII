@@ -101,7 +101,7 @@
       "id": "o7",
       "type": "dialogue",
       "script": "dlg.m09_ambush",
-      "text": "Lonnie's men, 35th & Eighth",
+      "text": "Watch Teddy and the man in the doorway",
       "place": "8th Ave & W 35th St"
     },
     {
@@ -123,7 +123,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's crew opens fire on Eighth Ave",
+      "text": "Shoot back at Lonnie's crew, Eighth Ave",
       "weapons": [
         "item.revolver_service"
       ],
@@ -154,7 +154,7 @@
       "traversal": [
         {
           "move": "car_hood",
-          "at": "a double-parked Checkmate cab on Eighth Ave at 34th",
+          "at": "a double-parked Stalemate cab on Eighth Ave at 34th",
           "marker": "tv.8th_34_cab"
         },
         {

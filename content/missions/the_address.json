@@ -41,7 +41,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Every radio in the lobby is on",
+      "text": "Listen to the radio at the lobby desk",
       "script": "dlg.m22_lobby_radio",
       "marker": "interior.corwin_lobby"
     },
@@ -54,7 +54,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Mayhew knows. He's sweating.",
+      "text": "Talk to Mayhew at the bar",
       "script": "dlg.m22_mayhew",
       "place": "interior.shamrock_rail"
     },
@@ -76,7 +76,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "42nd Street listens to a cab radio",
+      "text": "Listen to the cab radio with Rita",
       "script": "dlg.m22_crowd",
       "place": "W 42nd St & 7th Ave"
     },
@@ -87,7 +87,7 @@
       "radius": 20,
       "passenger": "char.tina_mercado",
       "vehicle": "vehicle_role.cab",
-      "text": "Getaway: Tina out in Delroy's cab",
+      "text": "Getaway: drive Tina to 39th & Eighth",
       "getaway": {
         "startHeat": 1,
         "pursuers": "Lonnie's crew, on foot then in a car",
@@ -105,7 +105,7 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "Lisle on the phone, very calm",
+      "text": "Take Lisle's call in the office",
       "script": "dlg.m22_lisle_call",
       "requireNoHeat": true,
       "offstage": [
@@ -123,7 +123,7 @@
     {
       "id": "o10",
       "type": "dialogue",
-      "text": "Everyone's selling everyone",
+      "text": "Talk to Augie under the hotel marquee",
       "script": "dlg.m22_lobby_deals",
       "place": "loc.hotel_pennsylvania"
     }

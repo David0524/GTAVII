@@ -35,7 +35,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "'Cut! Print it!'",
+      "text": "Talk to the first A.D.",
       "script": "dlg.side_stunt_2",
       "place": "W 41st St & 9th Ave"
     }

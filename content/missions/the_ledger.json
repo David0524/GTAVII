@@ -40,7 +40,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Bernard lays out what you have",
+      "text": "Talk to Bernard at the lobby table",
       "script": "dlg.m29_inventory",
       "marker": "interior.corwin_lobby"
     },
@@ -66,7 +66,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Wurtz's men want the ledger first",
+      "text": "Fight Wurtz's men off the ledger",
       "weapons": [
         "item.revolver_service"
       ],

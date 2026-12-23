@@ -37,7 +37,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "He takes it badly",
+      "text": "Hear Lasko out",
       "script": "dlg.enc_served_2",
       "place": "E 28th St & Madison Ave"
     }

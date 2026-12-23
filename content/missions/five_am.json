@@ -41,7 +41,7 @@
     {
       "id": "o0",
       "type": "dialogue",
-      "text": "Mayhew brought coffee",
+      "text": "Talk to Mayhew outside the Corwin",
       "script": "dlg.m10_mayhew",
       "place": "loc.corwin_hotel"
     },

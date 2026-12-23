@@ -45,6 +45,10 @@ Newsweek|Time magazine|Variety|Billboard|Loews|RKO|Paramount|Warner Bros|MGM|20t
 Universal Pictures|Ziegfeld|Roxy|Rialto|Timex|Bulova|Seiko|Rolex|Samsonite|Ray-Ban|Brylcreem|Vitalis|Gillette|Schick|
 Blue Cross|Blue Shield|Old Spice|Revlon|Max Factor|Maybelline|Clairol|Tide|Ivory|Pan Am Building|Chrysler Building|MetLife Building|
 Allied Chemical|Merriam|Meridian Pictures|Halcyon Pictures"""
+# Names we dropped and real slogans (or near-copies of them), so neither comes back (oversight, 23 Dec 2026).
+EXTRA += """|Amalgamated Chemical|AMALGAMATED|Checkmate Cab|Checkmate Gambit|CHECKMATE|Komodo Color|KOMODO|Gambles|GAMBLES|Corsette|
+All the news that|The pause that|Come to where the|Come up to|largest store|having more than|eavenly coffee|a friend at|
+Most Experienced|most experienced|Picture-Taking Paper|Picture Newspaper|better living|in your tank|Extra dry"""
 REAL_EXTRA = {w.strip() for w in EXTRA.replace("\n", "").split("|") if w.strip()}
 
 # Real places keep their names (landmarks.json; user decision "keep iconic real places"). A REAL hit inside one of these

@@ -40,7 +40,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Claudette wants a full count",
+      "text": "Talk to Claudette at the back table",
       "script": "dlg.m31_count",
       "marker": "interior.arden_lobby"
     },
@@ -65,7 +65,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's last try: him and two more",
+      "text": "Fight off Lonnie and his two men",
       "weapons": [
         "item.straight_razor"
       ],
@@ -75,7 +75,7 @@
     {
       "id": "o3",
       "type": "dialogue",
-      "text": "Keys, or no keys",
+      "text": "See if the shop is yours",
       "script": "dlg.m31_lease",
       "requireNoHeat": true,
       "place": "loc.beauty_shop"
@@ -93,7 +93,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Hanyang House back room",
+      "text": "Talk to Mi-sook in the back room",
       "script": "dlg.m31_kye",
       "when": {
         "notFlag": "flag.delphine_shop"

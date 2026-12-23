@@ -627,14 +627,14 @@
     },
     {
       "id": "biz.kodiak",
-      "name": "Komodo Color",
+      "name": "Kodger Color",
       "trade": "Film and camera maker (the Grand Central display)",
       "where": "Grand Central, east balcony",
       "era": "Ambient shopfront.",
       "sign": [
-        "KOMODO COLOR · CAPTURE THE CITY"
+        "KODGER COLOR · SLIGHTLY FADED"
       ],
-      "check": "cleared: exact-name search (Nov 2026), no film or camera brand 'Komodo Color'; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
+      "check": "cleared: web search (23 Dec 2026), no film or camera brand 'Kodger'; the name before it matched a current camera's; rejected 'Lumachrome' (too close to LomoChrome). The real display's brand and the '-rama' suffix are never used.",
       "story": false,
       "note": ""
     },

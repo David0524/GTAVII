@@ -41,7 +41,7 @@
     {
       "id": "o1",
       "type": "dialogue",
-      "text": "Trade dinner. The lights flicker.",
+      "text": "Talk to Kallis at the head table",
       "script": "dlg.m15_ballroom",
       "marker": "interior.pennsylvania_ballroom"
     },
@@ -62,7 +62,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "Yiannis: the compressors stopped",
+      "text": "Talk to Yiannis by the compressors",
       "script": "dlg.m15_compressors",
       "marker": "interior.varelas_vault"
     },
@@ -91,7 +91,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Looters rush the ice truck in the dark",
+      "text": "Keep the looters off the ice truck",
       "protect": "vehicle_role.ice_truck",
       "note": "Nick: poor shot. Hire the ice men as muscle (Payroll) or pay the looters off (bribe). Cops among the targets are ordinary killable police (heat only).",
       "place": "W 37th St & 9th Ave"
@@ -111,7 +111,7 @@
     {
       "id": "o8",
       "type": "dialogue",
-      "text": "A man at the door. He's collecting.",
+      "text": "Talk to the man at the dock door",
       "script": "dlg.m15_teddy_at_door",
       "requireNoHeat": true,
       "place": "loc.varelas_loft"

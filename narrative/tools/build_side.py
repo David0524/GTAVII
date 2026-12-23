@@ -199,7 +199,7 @@ SPECS = {
  "side.night_rate_stunts": [O("o1", "dialogue", "The first A.D. needs a driver", script="dlg.side_stunt_1"),
                             O("o2", "enter_vehicle", "Into the picture car", vehicle="vehicle_role.picture_car"),
                             O("o3", "goto", "Hit your mark on W 41st St", to="W 41st St & 9th Ave", radius=8),
-                            O("o4", "dialogue", "'Cut! Print it!'", script="dlg.side_stunt_2")],
+                            O("o4", "dialogue", "Talk to the first A.D.", script="dlg.side_stunt_2")],
  "side.photo_night_desk": [O("o1", "dialogue", "The night editor's rates", script="dlg.side_ticker_1"),
                            O("o2", "goto", "Beat the press car to the scene", to="W 34th St & 7th Ave", radius=25),
                            O("o3", "photo", "Get the shot before the tape goes up", subject="npc.beat_cop", minScreenFraction=0.05),
@@ -209,7 +209,7 @@ SPECS = {
                      O("o3", "goto", "Follow the fare's directions", to="W 23rd St & 8th Ave", radius=20, routeCalledBy="passenger"),
                      O("o4", "dialogue", "Collect the fare", script="dlg.side_hack_fare")],
  "side.hollis_postcards": [O("o1", "deliver", "Bring Mrs. Pruitt the postcards", item="item.hollis_postcard", to="interior.corwin_lobby"),
-                           O("o2", "dialogue", "Read them together", script="dlg.side_postcards")]}
+                           O("o2", "dialogue", "Read them with Mrs. Pruitt", script="dlg.side_postcards")]}
 DLG = {
  "dlg.side_pigeon_1": [("char.ignatz_hallisey", "conspiratorial", "Somebody's stealing my champions mid-race. Over these roofs. I need young legs."),
                        ("char.ignatz_hallisey", "proud", "That's Admiral Nelson. Blue bar, white band. Follow him. Don't lose him at the tanks.")],

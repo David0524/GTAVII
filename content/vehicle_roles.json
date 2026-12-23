@@ -1,7 +1,7 @@
 {
   "_note": "Mission vehicle roles (engine 35c6b2cd: placed parked at the objective's place or the mission start, bound to the objective). class = the vehicles model class; model = the exact model id in src/vehicles/models.ts (engine: prefer it over a variant index); livery is passed through once vehicles expose one. content.py checks every vehicle_role.* used in content has a row here.",
   "roles": {
-    "vehicle_role.cab": { "class": "taxi", "model": "fareway", "livery": "checkmate", "note": "Delroy's cab (M3, the cab shift, cab fares): a Checkmate Gambit Cab, yellow with the knight roundel" },
+    "vehicle_role.cab": { "class": "taxi", "model": "fareway", "livery": "checkmate", "note": "Delroy's cab (M3, the cab shift, cab fares): a Stalemate Gambit Cab, yellow with the knight roundel" },
     "vehicle_role.nick_sedan": { "class": "sedan", "model": "promenade", "livery": "black", "note": "Nick Varelas's car: Valmonde Promenade formal sedan, black, kept clean by the garage" },
     "vehicle_role.sedan": { "class": "sedan", "model": "bancroft", "note": "Any plain sedan (chop list, hill races)" },
     "vehicle_role.unmarked_sedan": { "class": "sedan", "model": "bancroft", "livery": "unmarked", "note": "Detectives' unmarked car: plain dark Bancroft, blackwall tires, a spotlight by the driver's mirror" },

@@ -51,7 +51,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The regulars talk",
+      "text": "Listen to the regulars",
       "script": "dlg.side_practice_chair_2",
       "place": "interior.moss_barbers"
     }

@@ -43,7 +43,7 @@
     {
       "id": "o4",
       "type": "dialogue",
-      "text": "The crowd's verdict",
+      "text": "Hear what the man on the bench thinks",
       "script": "dlg.side_bryant_brawl_2",
       "place": "loc.bryant_park"
     }
