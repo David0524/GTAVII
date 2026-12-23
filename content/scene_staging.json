@@ -314,8 +314,8 @@
       "people": [
         {
           "who": "char.jung_ho_baek",
-          "spot": "on a crate by his door",
-          "pose": "sit",
+          "spot": "on the pavement by his door among spilled wigs",
+          "pose": "crouch",
           "faces": "player"
         },
         {
@@ -938,8 +938,8 @@
       "people": [
         {
           "who": "char.ruth_calloway",
-          "spot": "driver's seat of her parked sedan",
-          "pose": "sit",
+          "spot": "beside her parked sedan",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -957,7 +957,7 @@
         {
           "who": "char.earl_poole",
           "spot": "under the awning",
-          "pose": "sit",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -974,8 +974,8 @@
       "people": [
         {
           "who": "char.ricky_vail",
-          "spot": "on a west terrace bench",
-          "pose": "sit",
+          "spot": "beside a west terrace bench",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1679,8 +1679,8 @@
       "people": [
         {
           "who": "char.delroy_tate",
-          "spot": "behind the wheel of his cab",
-          "pose": "sit",
+          "spot": "beside his cab",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -2140,8 +2140,8 @@
       "people": [
         {
           "who": "char.vic_prentiss",
-          "spot": "driver's seat of a parked car",
-          "pose": "sit",
+          "spot": "beside a parked car",
+          "pose": "stand",
           "faces": "player"
         }
       ],

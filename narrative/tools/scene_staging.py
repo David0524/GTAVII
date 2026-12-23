@@ -27,7 +27,7 @@ ROWS = """
 3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand
 4 o1 | interior.feld_loft | sam_feld: by the cutting table, stand; carmen_arce: at a machine in row three, sit; dwayne_little: by the freight door, stand
 4 o5 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand, faces hector_villalba; hector_villalba: on the sidewalk in front of him, stand, faces jung_ho_baek; dwayne_little: beside the player, stand, faces hector_villalba
-4 o5c | loc.baek_wholesale | jung_ho_baek: on a crate by his door, sit; dwayne_little: beside the player, stand, faces jung_ho_baek
+4 o5c | loc.baek_wholesale | jung_ho_baek: on the pavement by his door among spilled wigs, crouch; dwayne_little: beside the player, stand, faces jung_ho_baek
 4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand
 5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand
 5 o5 | loc.lisle_luncheonette | -
@@ -59,9 +59,9 @@ ROWS = """
 11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: slot:back_stairs_a, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
-12 o6 | loc.calloway_car | ruth_calloway: driver's seat of her parked sedan, sit
-13 o2 | loc.poole_shine | earl_poole: under the awning, sit
-13 o5 | loc.bryant_park | ricky_vail: on a west terrace bench, sit
+12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand
+13 o2 | loc.poole_shine | earl_poole: under the awning, stand
+13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand
 13 o8 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean
 14 o2 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
@@ -98,7 +98,7 @@ ROWS = """
 20 o6 | W 36th St & 7th Ave | -
 21 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand
-21 o3b | loc.lisle_office | delroy_tate: behind the wheel of his cab, sit
+21 o3b | loc.lisle_office | delroy_tate: beside his cab, stand
 21 o5 | interior.iron_gate | howard_lisle: slot:nick_guest, sit
 21 o8 | interior.lisle_office | -
 21 o8b | interior.lisle_office | -
@@ -121,7 +121,7 @@ ROWS = """
 25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield
 26 o1 | interior.corwin_lobby | manny_soto: slot:staff_desk_clerk, stand; inez_rivera: by the desk with laundry, stand
 26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; npc.firefighter: at the hotel door, stand
-26 o9 | W 31st St & 5th Ave | vic_prentiss: driver's seat of a parked car, sit
+26 o9 | W 31st St & 5th Ave | vic_prentiss: beside a parked car, stand
 27 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; dennis_wurtz: on a bar stool, sit
 27 o3 | interior.varelas_office | dennis_wurtz: by a rack of minks, stand
 27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean

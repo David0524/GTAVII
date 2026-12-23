@@ -183,7 +183,7 @@
     {
       "id": "o9",
       "type": "dialogue",
-      "text": "Prentiss, in his car, with the money",
+      "text": "Prentiss, by his car, with the money",
       "script": "dlg.m26_prentiss",
       "requireNoHeat": true,
       "place": "W 31st St & 5th Ave"

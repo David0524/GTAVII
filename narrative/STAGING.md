@@ -23,7 +23,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M3 o8 | loc.penn_hack_stand | delroy_tate: at his cab's hood, stand |  |
 | M4 o1 | interior.feld_loft † | sam_feld: by the cutting table, stand; carmen_arce: at a machine in row three, sit; dwayne_little: by the freight door, stand |  |
 | M4 o5 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand, faces hector_villalba; hector_villalba: on the sidewalk in front of him, stand, faces jung_ho_baek; dwayne_little: beside the player, stand, faces hector_villalba |  |
-| M4 o5c | loc.baek_wholesale | jung_ho_baek: on a crate by his door, sit; dwayne_little: beside the player, stand, faces jung_ho_baek |  |
+| M4 o5c | loc.baek_wholesale | jung_ho_baek: on the pavement by his door among spilled wigs, crouch; dwayne_little: beside the player, stand, faces jung_ho_baek |  |
 | M4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand |  |
 | M5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand |  |
 | M5 o5 | loc.lisle_luncheonette | nobody |  |
@@ -55,9 +55,9 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand |  |
 | M11 o7 | interior.arden_back_stairs † | marcus_teague: slot `back_stairs_a`, stand |  |
 | M12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit | cut.m12_lunch_counter |
-| M12 o6 | loc.calloway_car | ruth_calloway: driver's seat of her parked sedan, sit |  |
-| M13 o2 | loc.poole_shine | earl_poole: under the awning, sit |  |
-| M13 o5 | loc.bryant_park | ricky_vail: on a west terrace bench, sit |  |
+| M12 o6 | loc.calloway_car | ruth_calloway: beside her parked sedan, stand |  |
+| M13 o2 | loc.poole_shine | earl_poole: under the awning, stand |  |
+| M13 o5 | loc.bryant_park | ricky_vail: beside a west terrace bench, stand |  |
 | M13 o8 | interior.arden_lobby | rita_haines: slot `bartender_rita`, stand |  |
 | M14 o0 | loc.corwin_hotel | carl_mayhew: by the street door, lean |  |
 | M14 o2 | interior.kallis_salon | stavros_kallis: slot `kallis`, stand |  |
@@ -94,7 +94,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M20 o6 | W 36th St & 7th Ave | nobody | voice only: eleni_varelas |
 | M21 o1 | interior.corwin_lobby † | bernard_ostrow: at the lobby table, sit |  |
 | M21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand |  |
-| M21 o3b | loc.lisle_office | delroy_tate: behind the wheel of his cab, sit |  |
+| M21 o3b | loc.lisle_office | delroy_tate: beside his cab, stand |  |
 | M21 o5 | interior.iron_gate † | howard_lisle: slot `nick_guest`, sit |  |
 | M21 o8 | interior.lisle_office | nobody |  |
 | M21 o8b | interior.lisle_office | nobody |  |
@@ -117,7 +117,7 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M25 o4 | W 35th St & 8th Ave | carl_mayhew: driver's seat of his car, sit, faces the windshield | cut.m25_the_car |
 | M26 o1 | interior.corwin_lobby † | manny_soto: slot `staff_desk_clerk`, stand; inez_rivera: by the desk with laundry, stand |  |
 | M26 o7 | loc.corwin_hotel | odessa_pruitt: on the sidewalk in a robe, stand; gus_wilkie: on the sidewalk, stand; firefighter: at the hotel door, stand | voice only: delphine_moore |
-| M26 o9 | W 31st St & 5th Ave | vic_prentiss: driver's seat of a parked car, sit |  |
+| M26 o9 | W 31st St & 5th Ave | vic_prentiss: beside a parked car, stand |  |
 | M27 o1 | interior.arden_lobby † | rita_haines: slot `bartender_rita`, stand; dennis_wurtz: on a bar stool, sit |  |
 | M27 o3 | interior.varelas_office † | dennis_wurtz: by a rack of minks, stand |  |
 | M27 o4 | loc.varelas_loft | jimmy_brannock: on the loading dock, lean |  |

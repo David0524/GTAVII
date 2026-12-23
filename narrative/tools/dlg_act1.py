@@ -284,7 +284,7 @@ S("dlg.m03_runner_caught", "M3 o6c. The fare who ran with Delroy's cash box, cau
   ("npc.fare_runner", "panicked", "Okay! Okay! It's all there! I got laid off Tuesday, man!"),
   (T, "tired", "So did half the city. Give me the box. Go home."),
   (T, "inner", "Somebody on that corner saw my shirt. Good. I always hated this shirt."))
-S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek sits on a crate of wigs, his glasses cracked.",
+S("dlg.m04_brawl_after", "M4 o5c. The Carriers' men are gone. Baek is down among his spilled wigs, his glasses cracked.",
   (BAE, "dry", "Thank you. Now two of us are bruised. Better than one."),
   (DWA, "cocky", "Used-to-be! You hit like a cop! I mean that nice!"),
   (T, "flat", "Guys like that don't lose, Mr. Baek. They come back with friends."),
