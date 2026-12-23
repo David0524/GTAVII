@@ -73,3 +73,19 @@ Working list. Figures here are the owners' own unless marked PERF; nothing below
 - `common/Attributes.js:162`: an attribute with DynamicDrawUsage is uploaded each time it is checked, whatever its version.
 - Vehicles' figures (one run, High, WebGL2): a traffic draw 65-80 us, of it bindings 38 and geometry 13; a city draw 25-28. Their fix, 7cea8c382: 26-30 -> 15-21 us a draw on the test lot. In-game pairs queued here (veh-new, veh-old).
 - **Next: who else pays this.** `budget.ts --draws` lists every InstancedMesh with its live count, capacity and KB sent per draw. Parks and trees are the first suspect.
+
+### Result: only cars pay it (6037f1df, High, 12-23; instfix-high-webgl, instfix-high-webgpu)
+Trial fix on the unmodified build: a table goes up only when its version changed, and only the slots in use. On foot, GPU work dropped, five interleaved rounds of 90 frames per view, medians.
+
+| | WebGL2 loop, ms | WebGPU loop, ms | sent per frame, KB (WebGPU) |
+|---|---|---|---|
+| start 14:00 | 30.3 -> 29.1 | 17.3 -> 16.2 | 2,902 -> 835 |
+| start 22:00 | 25.9 -> 25.6 | 21.2 -> 19.7 | 3,038 -> 872 |
+| Herald Sq 14:00 | 18.6 -> 17.4 | 14.4 -> 12.7 | 2,721 -> 820 |
+
+- **On WebGPU it saves 1.1-1.7 ms (7-12% of the loop);** a car draw goes from 31-44 to 21-23 us, close to a city draw. **On WebGL2 0.3-1.2 ms,** near the noise: a car draw stays at 49-58 us, most of it in bindings, and that part is not explained yet.
+- **Every instance table sent per frame is a car's: about 2 MB, 400 slots for at most 29 cars.** Parks, street furniture, street lights and crowd send none. The large "parks + trees" updateBefore time is the shadow pass, which three runs inside the first lit draw that needs it.
+- "Only when changed" alone saved nothing (first version, WebGL2). The live-part limit does the work, most likely because traffic marks its tables changed every frame.
+- Nothing changed its table without telling three in any view, on either backend.
+- **So no shared patch in three is needed if vehicles' own fix (7cea8c382) does the same;** the car pairs will show it.
+- Next largest senders, per frame: shop plugs in the city chunks 318 KB in 36 uploads (DynamicDrawUsage `hide`/`pos` in src/world/World.ts, engine), meter shadow casters 59-103 KB (street furniture), storefront signs 36-63 KB. Their time cost is not measured.
