@@ -225,3 +225,33 @@ Frozen view: Madison Square, north pose, 20:00, 640x360, High, warmer off. Two r
 - The view as a whole is only about 7% slower with 48% more draws. The added draws cost CPU, not pixels.
 - Chunks plus hero exteriors together: about 292 -> 242 ms, so the new facades are not a pixel cost here.
 - Vegetation is the only new group above the noise, about 8% of the frame, in a view that faces the park.
+
+### Medium and Low draw owners (12-23)
+One run per build with per-draw logging on: **draw counts and link counts are usable; frame and CPU figures from these runs are not a verdict** (see the correction under "Warmer off, profiled"). Medium: 9.3.4 against 83fe5015 with the warmer off. Low: live 3a883d02 against 83fe5015.
+
+| | old | 83fe5015 | limit (+10%) | after the assigned fixes, arithmetic |
+|---|---|---|---|---|
+| Medium draws, median | 578 | 862 (864 with the warmer on) | 636 | about 657 |
+| Low draws, median | 336 | 500 | 370 | about 407 |
+
+- **The warmer barely matters on Medium:** 864 draws with it, 862 without. Low has no shadow pass.
+- **Medium, play start, +292 draws:** facade shadow casters 0 -> 101, street-light poles +78, facade main pass 0 -> 58, street furniture +36 (main 23, shadow 13), parks main +14. Traffic is about -20 (its shadows fell 45 -> 26).
+- **Low, play start, +160 draws:** street-light poles +78, facade main pass 0 -> 32, traffic +32 (one contact shadow per car, 40 draws, partly offset), street furniture +15, parks +3.
+- The assigned fixes (facade casters merged, poles and furniture back to the old counts) are not enough on either tier. Medium is about 21 over and Low about 37 over. The next largest item on both is the facades' main pass: one draw per material per facade.
+- **Low walk, unexplained:** `vehicle:bancroft`, a full-detail car, adds 128 draws a frame in the walk of 83fe5015 and is absent from the live run. One run each, so it may be chance (which car was nearby). Not traced.
+
+**Shadow casters that should not cast.** `src/world/ExteriorHeroes.ts:174` switches casting off for glass, shopglass, clearglass, streak and lettering only. Neon tubes, and the additive light patches `spill` and `pavespill`, still cast: neon alone is 10 shadow draws a frame on Medium and High, and each links its own shadow program.
+
+**Low's extra programs.** Links over the whole run: 112 -> 282 (+170). By owner:
+
+| owner | live | 83fe5015 |
+|---|---|---|
+| unnamed warm-up meshes: the exteriors material set (its own provider and the prop kits, which use the same materials) | 0 | 62 |
+| facades and hero road in the scene | 0 | 39 |
+| parks vegetation | 0 | 32 |
+| street furniture | 7 | 28 |
+
+- These four are +154 of the +170. Three of them use exteriors' material set (+122).
+- The exteriors provider (`ExteriorHeroes.warm`) warms every material in the table on every tier, whether or not Low draws it.
+- Both lighting states are linked here too: the warm-up set and the facades each appear once at boot and again in the intro, 2,168 characters longer.
+- No links during play on Low in either build. The cost is loading time and memory, not hitches in play.
