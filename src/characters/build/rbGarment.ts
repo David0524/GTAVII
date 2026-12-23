@@ -236,8 +236,8 @@ export function* garmentMeshSteps(g: GarmentAsset, fit: FitResult, lift: number,
   geo.setAttribute('normal', new THREE.BufferAttribute(fit.nrm, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(Array.from(g.uv, (x) => x / 65535)), 2));
   // skirt bones (fit.skin): this fit's own weights, with indices past the body joints on the skirt bones
-  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(g.sj), 4));
-  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(fit.skin ? fit.skin.sj : Uint16Array.from(fit.follow?.sj ?? g.sj), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(fit.skin ? fit.skin.sw : fit.follow ? fit.follow.sw : new Float32Array(Array.from(g.sw, (x) => x / 255)), 4));
   // a kit's tie (slot 5) only when the outfit wears one (colour(5) null and no own colours = no tie)
   const noTie = !!(colour && g.slot && !colour(5));
   const I = fit.idx ?? g.idx;
