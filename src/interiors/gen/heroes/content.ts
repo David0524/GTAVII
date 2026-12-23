@@ -149,11 +149,11 @@ const DRESS: Record<string, Dress> = {
     FS.fsSign(k, 'telegrams', 'before', win(c, b, 1.6), b[1] + 1.35, fz(b), 0.63, 0.42, 0, -1);   // MESSENGERS WANTED · BICYCLE PROVIDED
     SR.dressTelegraph(k, b);
     const W = b[3] - b[0];
-    at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: Math.PI / 2 }, 2.4, M.woodLight); });
+    at(k, b, () => { P.counter(k, { x: b[0] + 0.4, z: b[5] - 1.6, yaw: 0 }, W - 0.8, { top: M.woodDark, front: M.paneling, h: 1.05 }); P.bench(k, { x: b[0] + 0.4, z: b[2] + 1.5, yaw: -Math.PI / 2 }, 2.4, M.woodLight); });
     for (let q = 0; q < 2; q++) { const z = b[2] + 1.0 + q * 0.8; k.tube([b[3] - 0.3, b[1] + 0.35, z], [b[3] - 1.4, b[1] + 0.35, z], 0.33, tint(M.black, '#1a1a1a'), 10); } // bicycles as wheels-in-profile proxies
     k.marker('prop', b[3] - 0.8, b[1] + 0.4, b[2] + 1.4, 'messenger bicycles');
     k.marker('service', (b[0] + b[3]) / 2, b[1], b[5] - 2.2, 'telegram counter (message pads)');
-    k.slot('messenger', b[0] + 0.5, b[1] + 0.45, b[2] + 2.0, -Math.PI / 2);
+    k.slot('messenger', b[0] + 0.5, b[1], b[2] + 2.0, Math.PI / 2, { pose: 'sit', seat: 0.47 });
     k.artSlot('sign', (b[0] + b[3]) / 2, b[1] + 2.4, b[5] - 0.03, 1.8, 0.45, 0, -1, undefined, 'brand.western_reunion');
   },
   // Beauty shop: two old chairs, papered window
@@ -192,7 +192,7 @@ const DRESS: Record<string, Dress> = {
     k.marker('prop', b[3] - 1.2, b[1] + 0.8, b[5] - 1.4, "Kallis's desk");
   },
   // Iron Gate diner: corner booths, Nick's table
-  'interior.iron_gate': (k, b) => { k.marker('wait', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, "Nick's table (the corner booth)"); k.slot('nick_varelas', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, Math.PI); },
+  'interior.iron_gate': (k, b) => { k.marker('wait', b[0] + 1.0, b[1] + 0.5, b[5] - 1.0, "Nick's table (the corner booth)"); k.slot('nick_varelas', b[0] + 1.0, b[1], b[5] - 1.0, Math.PI); /* standing: no booth is built in this corner yet */ },
   // Herald Square lunch counter (U-shaped counter: the diner kind's counter run)
   'interior.herald_lunch_counter': (k, b) => { k.marker('prop', (b[0] + b[3]) / 2, b[1] + 1.0, (b[2] + b[5]) / 2, 'U-shaped counter (the fur salon is one floor up)'); },
   // Hanyang House: dining room and the back room for the kye meetings

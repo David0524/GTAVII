@@ -89,7 +89,7 @@ export function genBarber(c: GenCtx, beauty = false) {
     if (hero) salonBasin(k, mx, sx, z + 0.8); else P.sink(k, { x: mx + sx * 0.3, z: z + 0.6, yaw: side === 'x1' ? -Math.PI / 2 : Math.PI / 2 });
     k.slot(beauty ? 'beautician' : 'barber', mx + sx * 1.6, 0, z, side === 'x1' ? Math.PI / 2 : -Math.PI / 2);
     k.marker('service', mx + sx * 1.0, 0.47, z, beauty ? 'set and dry' : 'haircut and shave');
-    if (r.chance(0.5)) k.slot('customer_chair', mx + sx * 1.0, 0.47, z, side === 'x1' ? -Math.PI / 2 : Math.PI / 2);
+    if (r.chance(0.5)) k.slot('customer_chair', mx + sx * 1.0, 0, z, (side === 'x1' ? Math.PI / 2 : -Math.PI / 2) + (hero ? (q % 2 ? -0.22 : 0.16) : 0), { pose: 'sit', seat: beauty ? (hero ? 0.53 : 0.46) : 0.62 });   // root on the floor, facing the mirror
   }
   // waiting chairs + magazine table on the other wall, coat rack, barber pole by the door (outside is engine's)
   const ox = side === 'x1' ? s.x0 : s.x1;

@@ -157,7 +157,7 @@ export function genHotelLobby(c: GenCtx) {
   k.marker('wait', s.x0 + 1, 0.42, s.z0 + 2.2, 'lobby armchair');
   P.register(k, { x: s.x0 + W / 2 + 1, z: dz + 0.35, yaw: 0 }, 1.1);
   // lounge: armchairs, sofa, potted palms (tubs), standing ashtrays, columns
-  for (let q = 0; q < Math.min(4, Math.floor(W / 2)); q++) { const x = s.x0 + 1 + q * 1.8; P.armchair(k, { x, z: s.z0 + 2.2, yaw: Math.PI }, r.pick([M.vinylGreen, M.fabricCamel, M.vinylBrown, M.fabricRust])); if (r.chance(0.3)) k.slot('guest_lounge', x, 0.42, s.z0 + 2.2, Math.PI); }
+  for (let q = 0; q < Math.min(4, Math.floor(W / 2)); q++) { const x = s.x0 + 1 + q * 1.8; P.armchair(k, { x, z: s.z0 + 2.2, yaw: Math.PI }, r.pick([M.vinylGreen, M.fabricCamel, M.vinylBrown, M.fabricRust])); if (r.chance(0.3)) k.slot('guest_lounge', x, 0, s.z0 + 2.2, 0, { pose: 'sit', seat: 0.44 }); }
   if (W > 6) for (const x of [s.x0 + W / 3, s.x0 + (2 * W) / 3]) k.box(x - 0.3, 0, s.z0 + D * 0.4 - 0.3, x + 0.3, H, s.z0 + D * 0.4 + 0.3, M.marble, { collide: 'cover' });
   for (const x of [s.x0 + 0.6, s.x1 - 0.6]) { k.cyl(x, 0, s.z0 + 0.9, 0.3, 0.5, tint(M.steel, '#7a6a4a'), 10, { collide: true }); for (let q = 0; q < 6; q++) k.obox(x, 0.9, s.z0 + 0.9, 0.04, 0.5, 0.35, q, tint(M.fabricOlive, '#3a5a2a')); }
   P.elevatorDoors(k, { x: tower ? s.x0 + 0.02 : s.x1 - 0.02, z: s.z1 - (tower ? 3.4 : 1.4), yaw: tower ? -Math.PI / 2 : Math.PI / 2 }, 1.05);
@@ -199,7 +199,7 @@ export function genChurch(c: GenCtx) {
     const x = side ? s.x0 + 0.6 + pewLen + aisle : s.x0 + 0.6;
     P.bench(k, { x, z, yaw: 0 }, pewLen, M.woodDark);
     k.box(x, 0.47, z + 0.18, x + pewLen, 0.95, z + 0.24, M.woodDark, { occlude: false });
-    if (r.chance(0.12)) k.slot('parishioner', x + r.range(0.3, pewLen - 0.3), 0.45, z, Math.PI);
+    if (r.chance(0.12)) k.slot('parishioner', x + r.range(0.3, pewLen - 0.3), 0, z, Math.PI, { pose: 'sit', seat: 0.47 });
   }
   // the sanctuary step and rail stay behind the street door's path (doorway rule: in a shallow storefront church 3.6 m from
   // the back wall was the front door); too shallow for a sanctuary, the altar table stands on the floor at the back
@@ -277,7 +277,13 @@ export function genCinemaLobby(c: GenCtx) {
   k.light(s.x0 + W / 2, H / 2, s.z1 - 2, [0.7, 0.75, 0.85], 3.0, 'neon', 2);
   for (let z = za + 2; z < s.z1 - 2; z += 4) for (const x of [s.x0 + 0.05, s.x1 - 0.05]) { k.box(x - 0.04, 2.2, z - 0.15, x + 0.04, 2.5, z + 0.15, tint(M.bulb, '#ff9050', { e: 1.2 }), { occlude: false }); k.light(x + (x < s.x0 + 1 ? 0.4 : -0.4), 2.3, z, [1, 0.5, 0.3], 0.35, 'bulb'); }
   k.box(s.x0 + 0.2, 2.25, za + 0.2, s.x0 + 0.6, 2.4, za + 0.25, M.exitSign, { occlude: false });
-  for (let q = 0; q < 8; q++) k.slot('moviegoer', s.x0 + 1.5 + r.range(0, W - 3), 0.5, za + 2 + r.range(0, Math.max(1, s.z1 - za - 6)), Math.PI);
+  const seatX: number[] = []; for (let x = s.x0 + 1.4; x < s.x1 - 1.3; x += 0.55) if (Math.abs(x - (s.x0 + W / 2)) >= 0.6) seatX.push(x);
+  const rows = Math.max(0, Math.ceil((s.z1 - 3 - (za + 1.5)) / 0.95 - 1e-6)), taken = new Set<string>();
+  for (let q = 0; q < 8; q++) {   // each in a real seat, on its row's step, no two in one
+    const wx = s.x0 + 1.5 + r.range(0, W - 3), wz = za + 2 + r.range(0, Math.max(1, s.z1 - za - 6)); if (!seatX.length || !rows) continue;
+    const row = Math.max(0, Math.min(rows - 1, Math.round((wz - za - 1.5) / 0.95))), x = seatX.reduce((a, b) => (Math.abs(b - wx) < Math.abs(a - wx) ? b : a)), id = `${row}:${x}`; if (taken.has(id)) continue; taken.add(id);
+    k.slot('moviegoer', x, Math.min(1.8, row * 0.12), za + 1.5 + row * 0.95, Math.PI, { pose: 'sit', seat: 0.45 });
+  }
   k.marker('hide', s.x0 + 0.5, 0, s.z1 - 1, 'under the screen');
   void u; void D;
 }
