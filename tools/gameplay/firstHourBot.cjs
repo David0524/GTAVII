@@ -46,6 +46,8 @@ const LOOK_K = 0.0022;
 const VIEW = (process.env.BOT_VIEW || '1280x720').split('x').map(Number);
 const RSS_CAP_MB = Number(process.env.BOT_RSS_CAP_MB || 11000);
 /** resident memory of every headless Chromium process, MB (the tab's real footprint under SwiftShader) */
+// resident MB per Chromium process type (fh26: 11 GB summed, with no way to tell the GPU process from the page)
+const chromeRssBy = () => { try { const by = {}; for (const l of require('child_process').execSync('ps -eo rss,comm,args', { maxBuffer: 1 << 24 }).toString().split('\n')) { const m = l.trim().match(/^(\d+)\s+(\S+)\s+(.*)$/); if (!m || !/chrom/i.test(m[2])) continue; const k = m[3].match(/--type=([a-z-]+)/)?.[1] ?? 'browser'; by[k] = (by[k] ?? 0) + Number(m[1]) / 1024; } for (const k in by) by[k] = Math.round(by[k]); return by; } catch { return null; } };
 const chromeRssMb = () => { try { const out = require('child_process').execSync("ps -eo rss,comm | grep -i chrome | awk '{s+=$1} END {print s}'").toString().trim(); return Math.round(Number(out || 0) / 1024); } catch { return null; } }; // rad per movementX px (measured: +200 px turned the camera -0.44 rad)
 
 (async () => {
@@ -487,7 +489,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { prof: (() => { try { return T?.prof?.top?.(10) ?? null; } catch { return null; } })(), raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
       new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
     ]);
-    const row = { t, rss, ...d };
+    const row = { t, rss, rssBy: chromeRssBy(), ...d };
     // a hung page (dr5-dr7: no answer while RSS climbs ~100 MB/s): pause it over CDP once and keep the JS call stack.
     // The inspector interrupts a running JS loop; a native loop shows as no pause in 10 s.
     // fh25 (eb95f5dc, default quality): a single 20-43 s native task outlasted the 20 s diag; the pause the probe queued
