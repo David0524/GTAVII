@@ -63,14 +63,22 @@
       B.createRenderPipeline = function (r, ...a) { try { const f = r.pipeline && r.pipeline.fragmentProgram; if (f && !fl.has(f)) fl.set(f, `${path(r.object)} [${r.material.name || r.material.type}]`); } catch { /* */ } return cr.call(this, r, ...a); };
       B.get = function (o) { if (o && o.stage === 'fragment') P.lastFrag = [fl.get(o) || '?', o.name || '?', (o.code || '').length]; return gt.call(this, o); };
     }
+    if (globalThis.__perfCounts) { // --counts: node updates and skinned draws per frame, live peds and cars once a second
+      const C = (P.counts = { nodes: 0, skinned: 0, skel: 0, frames: 0, rows: [] }); let seen = new Set();
+      const nf = R._nodes && R._nodes.nodeFrame; if (nf) for (const k of ['updateBeforeNode', 'updateNode', 'updateAfterNode']) { const f = nf[k]; if (f) nf[k] = function (n) { C.nodes++; return f.call(this, n); }; }
+      const r0 = R.renderObject; R.renderObject = function (o, ...r) { if (o.isSkinnedMesh) { C.skinned++; if (o.skeleton) seen.add(o.skeleton); } return r0.call(this, o, ...r); };
+      const tick = () => { C.frames++; C.skel += seen.size; seen = new Set(); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+      setInterval(() => { const T = window.__T74, S = T.sim, n = (a) => (a && (a.length ?? a.size ?? 0)) || 0; C.rows.push([Math.round(performance.now()), P.phase, C.frames, C.nodes, C.skinned, C.skel, n(S && S.peds), n(S && S.vehicles)]); C.frames = C.nodes = C.skinned = C.skel = 0; }, 5000);
+    }
+    const ro2 = R.renderObject;
     if (typeof ro === 'function') R.renderObject = function (object, scene, camera, geometry, material, ...rest) {
       const prev = P.cur; P.cur = { object, material: material || object.material };
       const win = globalThis.__perfDrawBy ? drawWin() : null; if (!win) {
-      try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally { P.cur = prev; }
+      try { return ro2.call(this, object, scene, camera, geometry, material, ...rest); } finally { P.cur = prev; }
       }
       // --drawby: draw calls, triangles and own CPU ms per owner and pass, nested renders (PostFX, shadows) taken out
       const I = R.info.render, d0 = I.drawCalls, k0 = I.triangles, q0 = performance.now(), up = dStack; dStack = { d: 0, k: 0, ms: 0 };
-      try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally {
+      try { return ro2.call(this, object, scene, camera, geometry, material, ...rest); } finally {
         const d = I.drawCalls - d0, k = I.triangles - k0, ms = performance.now() - q0, me = dStack; dStack = up; P.cur = prev;
         if (up) { up.d += d; up.k += k; up.ms += ms; }
         const sn = scene && scene.name || 'Scene', pass = /^Shadow Map/.test(sn) ? 'shadow' : 'main', mt = material || object.material;

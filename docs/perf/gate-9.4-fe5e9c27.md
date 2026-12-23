@@ -144,3 +144,24 @@ Draws per frame, with owner attribution from renderer.info around each renderObj
 - Peds entering the near ring feed it in play: 49 of the 54 jobs in the soak.
 - **Lasting growth, warmer off, by owner:** world shadow casters 54 -> 145 (start) and 62 -> 146 (walk); street-light poles in the main pass 3 -> 83 (walk); world main 163 -> 198 (walk); street furniture main 10 -> 32, shadow 9 -> 21; crowd main 31 -> 50, **crowd shadow 18 -> 27**; parks main 7 -> 18. Traffic shadows fell, 48 -> 27.
 - Triangles did not grow: 4.4 -> 3.3 M at play start, 4.7 -> 4.1 M in the walk.
+
+### Main-thread CPU on High, by system (warmer ON; 2 runs per build, interleaved 12-23)
+Method: `tools/perf/cpusys.ts` on the sampling profiles of g934-high-noext-1/2 and g94-high-noext-1/2, dialogue + walk. JS self time per frame; native GL calls, `(program)` and GC are excluded and listed apart. Values: run 1, run 2.
+
+| system, ms/frame | 9.3.4 | 9.4 | growth |
+|---|---|---|---|
+| **all JS** | 30.4, 30.6 | 48.9, 45.9 | **+16.9** |
+| three render, per-draw work | 6.9, 6.4 | 13.5, 14.0 | +7.1 |
+| three render, uniform and node updates | 3.7, 4.2 | 11.5, 10.2 | +6.9 |
+| characters | 1.4, 0.8 | 3.6, 2.1 | +1.7 |
+| three render, node build | 0.1, 0.2 | 1.1, 0.9 | +0.9 |
+| three render, culling | 0.6, 0.6 | 1.2, 1.2 | +0.6 |
+| vehicles | 1.9, 1.7 | 2.4, 2.2 | +0.5 |
+| crowd | 0.5, 0.5 | 0.8, 0.6 | +0.2 |
+| sim / audio / matrices | 4.5 / 4.4 / 2.7 | 3.8 / 3.7 / 2.1 | -0.7 / -0.6 / -0.6 |
+
+- Top functions by growth, all in three's renderer: uniform `update` +1.3, `_renderObjectDirect` +1.0, `draw` +0.7, uniform `get value` +0.7, `project` +0.6, `updateForRender` +0.6, `build` +0.6, `_needsUpdate` +0.5. First outside three: sim `crowdAround` +0.4 (new).
+- About 15 of the 17 ms is three's cost per drawn object. With the warmer on this includes its redraws; profiled runs with it off are queued.
+- **More full-detail people near the camera:** near-ring characters 2.3, 2.6 -> 9.8, 9.8 per frame; mid 54 -> 65; far 233 -> 258. Near-ring draws 5 -> 29.
+- **Resolution and post:** no difference between the builds in source for pixel ratio, render scale, or the post chain (PostFX.ts only gains compileForFrame).
+- **Shader variants** linked for the main scene in a New Game run (9.3.4 -> 83fe5015): engine world + exteriors MeshStandard 15 -> 78, street furniture 3 -> 32, parks 13 -> 54.

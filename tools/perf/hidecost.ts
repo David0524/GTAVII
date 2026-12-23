@@ -65,6 +65,8 @@ try {
   await wait(60_000);
   await ev(async () => { const T = (window as any).__T74, t0 = performance.now(); while (performance.now() - t0 < 120_000) { const p = typeof T.links?.pending === 'function' ? T.links.pending() : 0; if (!p) break; await new Promise((r) => setTimeout(r, 250)); } });
   await page.screenshot({ path: path.join(OUT, 'view.png') });
+  meta.view = await ev(() => { const T = (window as any).__T74, R = T.renderer, d = R.domElement, P = T.postfx ?? T.post ?? null; return { canvas: [d.width, d.height], pixelRatio: R.getPixelRatio?.(), size: P?.size, scale: T.renderScale ?? P?.scale ?? null, peds: T.sim?.peds?.length ?? T.sim?.peds?.size, cars: T.sim?.vehicles?.length ?? T.sim?.vehicles?.size, crowd: T.crowd?.object?.userData?.crowdStats, passes: T.gpuPasses?.text?.() ?? null }; });
+  console.log('view ' + JSON.stringify(meta.view));
   const groups = await ev(() => {
     const T = (window as any).__T74, G: Record<string, any[]> = {}; (window as any).__hg = G;
     for (const c of T.scene.children) {
