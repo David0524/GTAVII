@@ -596,3 +596,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Patch:** `docs/requests/patches/49_scene_near.patch`, after 48.
 - **Seen in the built game (M4 o7):** a step ends within 20 m of a crossing's centre, so the scene after it began with Teddy in the roadway and Augie on the far sidewalk.
 - **Now:** a scene on the street waits until the player is within 6.5 m of one of its people (11 m in a car), with the marker on that person. It plays anyway after 60 s close by, or after 12 s if nobody could be placed.
+
+## 2026-12-23: 50. Out of the car before the hospital
+
+- **Patch:** `docs/requests/patches/50_respawn_out_of_car.patch`. One word in `src/main.ts`, and it applies by itself.
+- **Seen in the built game:** after a crash and Retry, Teddy stood waist-deep in the street with his arms at a steering wheel. `respawnAt` asked `tryExit()`, which refuses above walking pace, so he was moved while still driving. It is now `tryExit(true)`. Arrests used the same code.
+- **The fix has not been seen in the browser yet.**
