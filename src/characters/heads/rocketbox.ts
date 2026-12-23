@@ -26,7 +26,7 @@ export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, numb
 export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
-  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
+  meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number; /** crown to chin (m, head space): pool heads only, for fitHead's size */ tall?: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
   pos: Float32Array; nrm: Float32Array; uv: Float32Array; sj: Uint16Array; sw: Float32Array; kind: Float32Array; idx: Uint16Array | Uint32Array;
   /** ICT heads: per-vertex scalp-hair weight (0..255) for the runtime coil shells. */
   hair?: Uint8Array;
@@ -233,6 +233,11 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   };
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   meta.face = faceOf(pos, kind, meta.landmarks);
+  if (!meta.lead) { // (the leads and the cast's own heads are sized by their sheets: body.head)
+    const L = meta.landmarks.LEye, R = meta.landmarks.REye, ey = (L[1] + R[1]) / 2, ez = (L[2] + R[2]) / 2, cx = (L[0] + R[0]) / 2; let top = -Infinity, chin = Infinity;
+    for (let v = 0; v < n; v++) { if (kind[v]) continue; const y = pos[v * 3 + 1]; if (y > top) top = y; if (Math.abs(pos[v * 3] - cx) < 0.012 && pos[v * 3 + 2] > ez - 0.012 && y > ey - 0.17 && y < chin) chin = y; }
+    if (top - chin > 0.15 && top - chin < 0.35) meta.face.tall = top - chin;
+  }
   if (!meta.neckRing) meta.neckRing = neckRingOf(meta.landmarks.Neck, pos, kind, B('idx'), meta.skinIdx);
   const asset: HeadAsset = { id, meta, pos, nrm, uv: uvs, sj, sw, kind, idx: B('idx'), color, normal, opacity, bytes: buf.byteLength, hair: c.blobs.get('hair') as Uint8Array | undefined, brow: c.blobs.get('brow') as Uint8Array | undefined };
   owned.add(asset);
@@ -275,13 +280,21 @@ function neckRingOf(neck: number[], pos: Float32Array, kind: Float32Array, idx: 
 }
 
 /** Fit (uniform scale by interocular distance, eye midpoints coincide) and the seam height (pre-lift). */
-export function fitHead(h: { meta: Pick<HeadAsset['meta'], 'landmarks' | 'neckMinY' | 'neckRing'> }, joints: Float32Array) {
+/** heads to the height a street person's drawn head is brought within (adults: 7 to 8) */
+const HEADS_LO = 7.2, HEADS_HI = 7.8, OLD_HEAD_FIT = typeof location !== 'undefined' && location.search.includes('oldheadfit');
+export function fitHead(h: { meta: Pick<HeadAsset['meta'], 'landmarks' | 'neckMinY' | 'neckRing' | 'face'> }, joints: Float32Array) {
   const our = (j: number) => [joints[j * 3], joints[j * 3 + 1], joints[j * 3 + 2]];
   const oL = our(JI.eye_l), oR = our(JI.eye_r);
   const oMid = [(oL[0] + oR[0]) / 2, (oL[1] + oR[1]) / 2, (oL[2] + oR[2]) / 2];
   const rL = h.meta.landmarks.LEye, rR = h.meta.landmarks.REye;
   const rMid = [(rL[0] + rR[0]) / 2, (rL[1] + rR[1]) / 2, (rL[2] + rR[2]) / 2];
-  const s = Math.hypot(oL[0] - oR[0], oL[1] - oR[1], oL[2] - oR[2]) / Math.hypot(rL[0] - rR[0], rL[1] - rR[1], rL[2] - rR[2]);
+  let s = Math.hypot(oL[0] - oR[0], oL[1] - oR[1], oL[2] - oR[2]) / Math.hypot(rL[0] - rR[0], rL[1] - rR[1], rL[2] - rR[2]);
+  // (the eyes' distance says little about a head's height: pool heads came out at a median of 8.35 heads to the height, up to 9.7,
+  // small heads on wide shoulders: oversight on board 174. Brought within an adult's range about our head joint. ?oldheadfit)
+  if (h.meta.face?.tall && !OLD_HEAD_FIT) {
+    const heads = oMid[1] / 0.936 / (h.meta.face.tall * s), k = heads / Math.min(HEADS_HI, Math.max(HEADS_LO, heads));
+    if (k !== 1) { const p = our(JI.Head); s *= k; for (let c = 0; c < 3; c++) oMid[c] = p[c] + (oMid[c] - p[c]) * k; }
+  }
   const map = (x: number, y: number, z: number): [number, number, number] => [(x - rMid[0]) * s + oMid[0], (y - rMid[1]) * s + oMid[1], (z - rMid[2]) * s + oMid[2]];
   const neckBottom = map(0, h.meta.neckMinY, 0)[1];
   // the seam by angle (our space, pre-lift): ring bottom around the mapped neck landmark
