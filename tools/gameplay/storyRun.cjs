@@ -55,7 +55,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
   /** a labelled jump. room: into it (the cell that carries its id, else just inside its street door) */
   const jump = async (at, room, off = 0) => {
     const g = await ev(([x, z, d]) => { const T = window.__T74; if (T.driving?.driving) return 'car'; const P = T.player.pos; window.__streetY ??= P.y; if (!T.interiors?.inside(P.x, P.y, P.z)) window.__streetY = P.y; T.player.teleport(x + d, window.__streetY + 1.5, z, T.player.heading ?? 0); T.player.active = false; return 'foot'; }, [at[0], at[1], off]);
-    if (g === 'car') await ev(([x, z]) => { const T = window.__T74, v = T.driving.car.v, h = T.physics.ray(x, 40, z, 0, -1, 0, 80); v.setPose({ x, y: 40 - (h ?? 39) + 0.6, z, yaw: v.object.rotation.y }); }, [at[0] + off, at[1]]);
+    if (g === 'car') await ev(([x, z]) => window.__carTo(x, z), [at[0] + off, at[1]]);
     for (let i = 0; i < 60; i++) { await sleep(1000); const ok = await ev(() => window.__T74.player.active || !!window.__T74.driving?.driving); if (ok === true) break; }
     // the street's height differs from block to block: down to the ground if it is under him, up to it if he is under it
     await ev(() => { const T = window.__T74, P = T.player.pos; if (T.driving?.driving) return; const up = T.physics.ray(P.x, P.y + 4, P.z, 0, -1, 0, 30, T.player.collider); if (up === null) { const h = T.physics.ray(P.x, P.y + 25, P.z, 0, -1, 0, 60, T.player.collider); if (h !== null) T.player.teleport(P.x, P.y + 25 - h + 0.3, P.z, 0); } });
@@ -84,6 +84,9 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
     await ev(() => { [...document.querySelectorAll('button')].find((x) => /^new game$/i.test(x.textContent.trim()))?.click(); });
     await p.waitForFunction(() => ['cutscene', 'play'].includes(window.__T74.screen), null, { timeout: 600000, polling: 3000 }).catch(() => {});
     for (let i = 0; i < 40 && (await state())?.screen !== 'play'; i++) await modals();
+    await ev(() => { window.__carTo = (x, z) => { const T = window.__T74, v = T.driving.car.v, p = v.object.position, R = T.RAPIER, W = T.physics.world;
+      const gy = (X, Z, top) => { const h = W.castRay(new R.Ray({ x: X, y: top, z: Z }, { x: 0, y: -1, z: 0 }), 40, true, undefined, undefined, undefined, v.physics?.body); return h ? top - (h.timeOfImpact ?? h.toi) : null; };
+      const g0 = gy(p.x, p.z, p.y + 1.5) ?? p.y, off = Math.max(0.3, Math.min(1.5, p.y - g0)), g = gy(x, z, g0 + 14) ?? g0; v.setPose({ x, y: g + off + 0.15, z, yaw: v.object.rotation.y }); }; });
     await p.mouse.click(640, 360); await sleep(1500);
     const has = await ev(() => { const T = window.__T74; return Object.fromEntries(['missions', 'player', 'party', 'driving', 'interiors', 'gameplay', 'sim', 'physics', 'orbit', 'worldClock'].map((k) => [k, !!T[k]])); });
     await step('New Game to play', (await state())?.screen === 'play', `debug handles ${JSON.stringify(has)}`);
@@ -94,6 +97,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
       if (s.mission !== id) {
         if (s.mission) await ev(() => window.__T74.missions.abandon());
         // clock to the opening of its window on its first day, everything before it done; then to its start, by jump
+        for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } // the last job's car stays where it is
         const r = await ev((mid) => { const T = window.__T74, m = T.missions, d = m.missions.get(mid), q = d.requires ?? {}, st = m.host.state(); const earlier = [...m.missions.values()].filter((x) => x.kind !== 'side' && x.number < d.number && !String(st.missions[x.id] ?? '').startsWith('done')).map((x) => x.number); for (const x of m.missions.values()) if (x.kind !== 'side' && x.number < d.number) st.missions[x.id] ??= 'done', st.missions[x.id] = 'done';
           if (q.dateRange && T.worldClock.date < q.dateRange[0]) T.worldClock.date = q.dateRange[0]; if (q.timeWindow) { const [h, mm] = q.timeWindow[0].split(':').map(Number); T.worldClock.minutes = h * 60 + mm + 5; }
           const lead = d.playAs && T.party.activeId !== d.playAs ? d.playAs : null; const at = m.where(d.start.at ?? d.start.marker); return { rigged: earlier, date: T.worldClock.date, status: m.status(mid), lead, at: at ? [at.x, at.z] : null, type: d.start.type, who: d.start.who ?? null, room: d.start.type === 'enter_interior' ? d.start.marker : null, act: st.act }; }, id);
@@ -101,7 +105,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         if (r.at) await jump(r.at, r.room, r.type === 'talk' ? 14 : 0);
         let talked = '';
         if (r.type === 'talk') { let g = null; for (let i = 0; i < 60 && !g; i++) { await sleep(1500); const a = await around(60); g = a?.[r.who] !== undefined ? a : null; } talked = g ? `${r.who.slice(5)} stands ${g[r.who]} m off; ` : `${r.who} NOT in the world; `;
-          await ev((mid) => { const m = window.__T74.missions, g = m.givers.get(mid); if (g) window.__T74.player.teleport(g.x + 1.4, window.__T74.player.pos.y, g.z, 0); }, id); await sleep(3000); const lab = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); talked += `context ${lab}; `; if (lab === 'talk') await tap('KeyF'); await sleep(2500); if ((await state()).mission !== id) { await ev((mid) => window.__T74.missions.talk(mid), id); talked += 'begun by missions.talk (bot) ; '; } }
+          await ev((mid) => { const m = window.__T74.missions, g = m.givers.get(mid); if (g) window.__T74.player.teleport(g.x + 1.4, window.__T74.player.pos.y, g.z, 0); }, id); await sleep(3000); const lab = await ev(() => window.__T74.gameplay.g.contextAction()?.kind ?? null); talked += `context ${lab}; `; if (lab === 'talk') await tap('KeyE'); await sleep(2500); if ((await state()).mission !== id) { await ev((mid) => window.__T74.missions.talk(mid), id); talked += 'begun by missions.talk (bot) ; '; } }
         for (let i = 0; i < 40 && (await state()).mission !== id; i++) { await sleep(1500); await modals(); }
         s = await state(); await step(`M${num} ${id.slice(8)} begins`, s.mission === id, `${talked}${r.status}, act ${r.act}, ${r.date}${r.rigged.length ? `; NOT played before it: ${r.rigged}` : ''}`);
         if (s.mission !== id) continue;
@@ -111,13 +115,14 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         s = await state(); if (s.mission !== id) { end = await ev((mid) => ({ status: window.__T74.missions.host.state().missions[mid], act: window.__T74.missions.host.state().act }), id); break; }
         const key = `${s.idx}.${s.leg}`, name = `M${num}.${s.id} ${s.type}: ${s.text}`; tries[key] = (tries[key] ?? 0) + 1;
         if (tries[key] > 2) { await step(name, false, 'twice without getting on; moved past it by the bot (missions.next)'); await ev(() => window.__T74.missions.next()); continue; }
+        const room0 = (await target())?.room; if (room0 && s.inCar) { for (let i = 0; i < 4 && (await state()).inCar; i++) { await tap('KeyF'); await sleep(4000); } s = await state(); }
         const T = await target(); let notes = '', ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
           if (s.held) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
           const want = needs(id, s, s.lead);
-          let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(14)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
-          const miss = want.filter((q) => seen[q] === undefined), held = await ev(() => window.__T74.missions.heldAgent ?? null), really = miss.filter((q) => q !== held); await shot(`${name} people`);
+          const caught = await ev(() => window.__T74.missions.heldAgent ?? null), R = s.inCar ? 32 : 16; let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(R)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
+          const miss = want.filter((q) => seen[q] === undefined), held = caught, really = miss.filter((q) => q !== held); await shot(`${name} people`);
           notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : looks ? 'MISSING' : 'not looked for in time'}`).join(', ') : 'nobody to see'}; `; ok = !really.length || !looks;
           const done = await until(240); if (!done) { notes += 'lines did not end; '; ok = false; }
         } else if (s.type === 'photo') {
@@ -127,9 +132,9 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
             if (!b || b.__err) { why = 'subject not in the world'; await sleep(1500); continue; }
             if (i % 9 === 0) await ev(([x, y, z, k]) => { const a = k * 0.7; window.__T74.player.teleport(x + Math.sin(a) * 11, y + 0.1, z + Math.cos(a) * 11, 0); }, [b.x, b.y, b.z, i / 9]);
             await face(b.x, b.z); await sleep(1200); const c = await ev(() => ({ kind: window.__T74.gameplay.g.contextAction()?.kind ?? null, miss: window.__T74.gameplay.g.photoMiss?.() ?? null })); why = `context ${c.kind}, picture ${c.miss ?? 'good'}`;
-            if (c.kind === 'photo') { await shot(`${name} framed`); await tap('KeyF'); await sleep(2000); took = await left(); }
+            if (c.kind === 'photo') { await shot(`${name} framed`); await tap('KeyE'); await sleep(2000); took = await left(); }
           }
-          notes = `${o.subject}${o.with ? ` with ${o.with}` : ''}: ${took ? 'photographed with F' : `NOT taken (${why})`}`; ok = took;
+          notes = `${o.subject}${o.with ? ` with ${o.with}` : ''}: ${took ? 'photographed with E' : `NOT taken (${why})`}`; ok = took;
         } else if (s.type === 'switch_to') { const w = Date.now(); await until(90); const q = await state(); ok = q.lead !== s.lead; notes = `${s.lead} → ${q.lead} by itself in ${Math.round((Date.now() - w) / 1000)} s, at ${q.x.toFixed(0)},${q.z.toFixed(0)}`; }
         else if (s.type === 'enter_vehicle') {
           for (let i = 0; i < 4 && !(await left()); i++) { await ev(() => { const T = window.__T74, m = T.missions, o = m.active.def.objectives[m.active.idx], c = m.host.missionVehicle(o.vehicle); if (c) T.player.teleport(c.x + 1.9, T.player.pos.y + 0.2, c.z, 0); }); await sleep(3500); await tap('KeyF'); await sleep(3500); }
@@ -138,7 +143,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
           let a = null; for (let i = 0; i < 40 && !a && !(await left()); i++) { await sleep(1000); a = await ev(() => { const v = window.__T74.missions.host.agentState?.(); return v && v !== 'failed' ? { d: v.distance, state: v.state, x: v.x, z: v.z } : null; }); }
           const kind = await ev(() => window.__T74.missions.active?.chase?.kind ?? null), g0 = await gameT(); notes = a ? `${kind}: he is there, ${a.d.toFixed(0)} m; ` : 'NOBODY appeared; '; ok = !!a;
           if (a) { await face(a.x, a.z); await shot(`${name} on`); let far = a.d; for (let i = 0; i < 8 && !(await left()); i++) { await sleep(2500); const v = await ev(() => window.__T74.missions.host.agentState?.()); if (v?.distance) far = Math.max(far, v.distance); } notes += `up to ${far.toFixed(0)} m off after ${((await gameT()) - g0).toFixed(0)} game s; `;
-            if (!(await left())) { notes += 'then JUMPED '; for (let i = 0; i < 30 && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) { const w = T.driving.car.v; w.setPose({ x, y: w.object.position.y + 0.3, z, yaw: w.object.rotation.y }); } else P.teleport(x, P.pos.y + 0.2, z, 0); };
+            if (!(await left())) { notes += 'then JUMPED '; if (kind === 'catch' && (await state()).inCar) { await tap('KeyF'); await sleep(5000); notes += (await state()).inCar ? '(still in the car) ' : '(out of the car) '; } for (let i = 0; i < 30 && !(await left()); i++) { await ev((k) => { const T = window.__T74, m = T.missions, c = m.active?.chase, v = m.host.agentState?.(); if (!c || !v || v === 'failed') return; const P = T.player, go = (x, z) => { if (T.driving?.driving) window.__carTo(x, z); else P.teleport(x, P.pos.y + 0.2, z, 0); };
                 if (k === 'catch') go(v.x + 1.5, v.z); else if (k === 'tail') { if (v.distance > 25) go(v.x + 16, v.z); } else if (k === 'race' && c.dest) go(c.dest.x, c.dest.z); else if (k === 'shake') { const q = c.safe[0]; if (q) go(q.x, q.z); else go(P.pos.x + 160, P.pos.z + 90); } }, kind); await sleep(2500); } notes += kind === 'catch' ? 'to him' : kind === 'tail' ? 'along behind him' : kind === 'race' ? 'to the finish' : 'to safety'; } }
           if (!(await left())) { ok = false; notes += '; not over'; }
         } else if (s.type === 'combat') {

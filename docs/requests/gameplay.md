@@ -537,3 +537,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Patch:** `docs/requests/patches/41_upstairs_people.patch`, after 40.
 - **Found by playing mission 2 in the built game** (`tools/gameplay/storyRun.cjs`): Mr. Hollis was missing from the 11th floor. The stage asked whether the player was in any room of the building, so it placed him in the lobby.
 - **Now:** a scene in a room waits until the player is in that room. People without a slot get clear floor near him, not a wall. A room of a larger building uses only its own doors and slots.
+
+## 2026-12-23: 42. The mission card's pay, and speakers without a name
+
+- **Patch:** `docs/requests/patches/42_card_labels.patch`, after 41. Both bugs were seen in the built game, and both are older than this stack.
+- **The card showed 100 times the pay:** "Your cut $38,000" for M3's $380. The runtime sends cents and the card reads dollars. The wallet was right. The fix is the `missionEnd` line in `src/engine/MissionGlue.ts` and can be taken by itself.
+- **Speakers:** people without a name showed as "NPC.FARE". `roleName` in `src/cinematics/content.ts` now gives all 84 a label ("Fare", "Truck driver").
+- **Weather:** content lists weather for main missions too. Patch 40 read it for every mission; now only side work waits for it.
