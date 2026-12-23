@@ -7,8 +7,9 @@
  * on a later frame, as asyncLinks already does while a program links. At least one build runs each frame. Full-screen
  * passes and the background always build: without them there is no picture. Renders outside frame() (thumbnails,
  * captures) build everything at once, since they need a complete image. The cached far cascades pick up a caster left out
- * at their next refresh. three calls onBeforeRender
- * and onAfterRender whether or not the draw happened, and interiors, characters and the crowd take onAfterRender as "the
+ * at their next refresh. A person is drawn whole or not at all: the first of their parts met in a render decides for the
+ * rest, or a face built a frame after its body leaves someone headless. three calls onBeforeRender and onAfterRender
+ * whether or not the draw happened, and interiors, characters and the crowd take onAfterRender as "the
  * GPU has it" and drop their vertex arrays. So a geometry with such a hook is uploaded whole before the hook can run
  * (WebGPU 23 Dec: a cell put off, then drawn with an empty index buffer, which made the whole scene pass invalid), and
  * objects `drawNow` names are never put off (the crowd's mesh drops its instance atlas once onBeforeRender has run). `watchedSkipped` tells the warm pass that a slice isn't done.
@@ -30,6 +31,9 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 } };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   let left = Infinity, built = 0, active = false;
+  /** this frame's choice for each person, per render (shadows and the picture choose apart) */
+  const people = new Map<unknown, Map<object, boolean>>();
+  const personOf = (o: THREE.Object3D) => { for (let n: THREE.Object3D | null = o; n; n = n.parent) if (n.name.startsWith('character:')) return n; return null; };
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -47,15 +51,21 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     if (!active || o.isQuadMesh || o.name.startsWith('Background') || drawNow(o)) return direct.apply(r, a);
     // the arguments three itself passes on (object, material, scene, camera, lights, context, clipping, pass id)
     const ro = r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]);
-    if (r._nodes.get(ro).nodeBuilderState !== undefined || r._nodes.nodeBuilderCache.has(r._nodes.getForRenderCacheKey(ro))) return direct.apply(r, a);
-    if (built > 0 && left <= 0) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; return; }
+    const ready = r._nodes.get(ro).nodeBuilderState !== undefined || r._nodes.nodeBuilderCache.has(r._nodes.getForRenderCacheKey(ro)), spent = built > 0 && left <= 0;
+    const who = personOf(o); let go = ready || !spent;
+    if (who) {
+      let m = people.get(r._currentRenderContext); if (!m) people.set(r._currentRenderContext, (m = new Map()));
+      const had = m.get(who); if (had === undefined) m.set(who, go); else go = had;
+    }
+    if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; } return; }
+    if (ready) return direct.apply(r, a);
     const t = now();
     try { return direct.apply(r, a); } finally { left -= now() - t; built++; api.stats.builds++; }
   };
   if (r._handleObjectFunction === direct) r._handleObjectFunction = r._renderObjectDirect;
   api.frame = (ms, f) => {
     if (active) return f();
-    active = true; left = ms; built = 0; api.skipped = 0; api.watchedSkipped = 0;
+    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0;
     try { return f(); } finally { active = false; }
   };
   return api;

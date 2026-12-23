@@ -47,6 +47,15 @@ test('a put-off mesh that frees its arrays after drawing is uploaded whole first
   const m2 = new THREE.Mesh(g2); m2.onAfterRender = () => undefined; b.frame(0, () => h(m2)); assert.equal(up.length, before + 1, 'one upload per shared buffer'); up.pop();
   assert.equal(up.length, 4); assert.ok(up.every(([n]) => n > 0)); assert.equal(up.filter(([, t]) => t === 2).length, 1);
 });
+test('a person is drawn whole or not at all', () => {
+  const f = fake(10), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now), h = (x: unknown) => (f.r._handleObjectFunction as (o: unknown) => void)(x);
+  const who = (n: string) => { const g = new THREE.Group(); g.name = `character:${n}`; const parts = ['body', 'head', 'hair'].map((p) => obj({ name: `${n} ${p}` })); g.add(...parts); return parts; };
+  const x = who('x'), y = who('y'), street = obj({ name: 'street' }), frame = () => { f.drawn.length = 0; b.frame(4, () => { h(street); for (const p of [...x, ...y]) h(p); }); return f.drawn.join(','); };
+  assert.equal(frame(), 'street'); // the budget went on the street
+  assert.equal(frame(), 'street,x body,x head,x hair'); assert.equal(frame(), 'street,x body,x head,x hair,y body,y head,y hair');
+  const hat = obj({ name: 'x hat' }); x[0].parent!.add(hat); x.push(hat); // a new part of someone already in the picture
+  f.drawn.length = 0; b.frame(0, () => { h(obj({ name: 'new' })); for (const p of x) h(p); }); assert.ok(f.drawn.includes('x hat'));
+});
 test("three still has the internals the budget relies on", () => {
   assert.equal(typeof (THREE.WebGPURenderer.prototype as unknown as Record<string, unknown>)._renderObjectDirect, 'function');
 });
