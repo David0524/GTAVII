@@ -230,136 +230,79 @@
   ]
  },
  {
-  "id": "row2814",
-  "building": 2814,
-  "address": "",
+  "id": "row3651",
+  "building": 3651,
+  "address": "24 WEST 23 STREET",
   "settled": false,
-  "shopHeight": 4.463,
+  "shopHeight": 4.339,
   "glass": {
    "setback": 0.35,
    "sill": 0.55,
-   "transomBottom": 2.713,
-   "head": 3.413
+   "transomBottom": 2.589,
+   "head": 3.289
   },
   "pier": 0.55,
   "faces": [
    {
     "a": [
-     88.84,
-     -13.24
+     -111.24,
+     -16.28
     ],
     "b": [
-     76.99,
-     -13.22
+     -119.92,
+     -16.27
     ],
-    "length": 11.85,
+    "length": 8.68,
     "pierCentres": [
-     0.45,
-     4.1,
-     7.75,
-     11.4
+     0.3,
+     6.73,
+     8.38
     ],
     "doors": [
      {
-      "s": 5.19,
-      "w": 0.95,
+      "s": 7.555,
+      "w": 1,
       "h": 2.25,
-      "kindId": 8
-     }
-    ]
-   },
-   {
-    "a": [
-     74.46,
-     -13.22
-    ],
-    "b": [
-     62.75,
-     -13.2
-    ],
-    "length": 11.71,
-    "pierCentres": [
-     0.45,
-     4.053,
-     7.657,
-     11.26
-    ],
-    "doors": [
-     {
-      "s": 8.78,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 6
+      "kindId": 13
      },
      {
-      "s": 2.92,
-      "w": 0.95,
+      "s": 3.515,
+      "w": 1,
       "h": 2.25,
-      "kindId": 1
+      "kindId": 12
      }
     ]
-   },
+   }
+  ]
+ },
+ {
+  "id": "row3242",
+  "building": 3242,
+  "address": "26 WEST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.64,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.89,
+   "head": 3.59
+  },
+  "pier": 0.55,
+  "faces": [
    {
     "a": [
-     60.46,
-     -13.2
+     -119.92,
+     -16.27
     ],
     "b": [
-     47.9,
-     -13.18
+     -127.93,
+     -16.27
     ],
-    "length": 12.56,
-    "pierCentres": [
-     0.45,
-     4.337,
-     8.223,
-     12.11
-    ],
-    "doors": [
-     {
-      "s": 6.28,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     },
-     {
-      "s": 0.92,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 4
-     }
-    ]
-   },
-   {
-    "a": [
-     47.9,
-     -13.18
-    ],
-    "b": [
-     48.96,
-     -9.48
-    ],
-    "length": 3.85,
-    "pierCentres": [
-     0.231,
-     3.618
-    ],
-    "doors": []
-   },
-   {
-    "a": [
-     49.69,
-     -6.91
-    ],
-    "b": [
-     51.9,
-     0.81
-    ],
-    "length": 8.03,
+    "length": 8.01,
     "pierCentres": [
      0.3,
      1.95,
-     7.73
+     7.71
     ],
     "doors": [
      {
@@ -369,64 +312,10 @@
       "kindId": 13
      },
      {
-      "s": 4.84,
+      "s": 4.83,
       "w": 1,
       "h": 2.25,
       "kindId": 0
-     }
-    ]
-   },
-   {
-    "a": [
-     52.67,
-     3.51
-    ],
-    "b": [
-     55.82,
-     14.56
-    ],
-    "length": 11.49,
-    "pierCentres": [
-     0.45,
-     3.98,
-     7.51,
-     11.04
-    ],
-    "doors": [
-     {
-      "s": 6.67,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 4
-     },
-     {
-      "s": 2.88,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 12
-     }
-    ]
-   },
-   {
-    "a": [
-     95.06,
-     -13.25
-    ],
-    "b": [
-     91.16,
-     -13.25
-    ],
-    "length": 3.9,
-    "pierCentres": [
-     0.234,
-     3.666
-    ],
-    "doors": [
-     {
-      "s": 0.92,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 12
      }
     ]
    }
@@ -552,9 +441,101 @@
   ]
  },
  {
-  "id": "row2833",
-  "building": 2833,
-  "address": "11 EAST 22 STREET",
+  "id": "row3715",
+  "building": 3715,
+  "address": "23 WEST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.292,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.542,
+   "head": 3.242
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -113.32,
+     -46.68
+    ],
+    "b": [
+     -105.68,
+     -46.7
+    ],
+    "length": 7.64,
+    "pierCentres": [
+     0.3,
+     5.69,
+     7.34
+    ],
+    "doors": [
+     {
+      "s": 6.515,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 13
+     },
+     {
+      "s": 2.995,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row3272",
+  "building": 3272,
+  "address": "25 WEST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.488,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.738,
+   "head": 3.438
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -121.09,
+     -46.67
+    ],
+    "b": [
+     -113.32,
+     -46.68
+    ],
+    "length": 7.77,
+    "pierCentres": [
+     0.3,
+     1.95,
+     7.47
+    ],
+    "doors": [
+     {
+      "s": 1.125,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 13
+     },
+     {
+      "s": 4.71,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row3782",
+  "building": 3782,
+  "address": "27 WEST 23 STREET",
   "settled": false,
   "shopHeight": 4.9,
   "glass": {
@@ -567,29 +548,142 @@
   "faces": [
    {
     "a": [
-     96.29,
-     42.51
+     -151.1,
+     -46.62
     ],
     "b": [
-     104.22,
-     42.5
+     -121.09,
+     -46.67
     ],
-    "length": 7.93,
+    "length": 30.01,
     "pierCentres": [
      0.45,
-     3.965,
-     7.48
+     4.089,
+     7.728,
+     11.366,
+     15.005,
+     18.644,
+     22.283,
+     25.921,
+     29.56
     ],
     "doors": [
      {
-      "s": 2.26,
+      "s": 13.26,
+      "w": 1.6,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   },
+   {
+    "a": [
+     -128.98,
+     -106.78
+    ],
+    "b": [
+     -149.78,
+     -106.74
+    ],
+    "length": 20.8,
+    "pierCentres": [
+     0.45,
+     4.43,
+     8.41,
+     12.39,
+     16.37,
+     20.35
+    ],
+    "doors": []
+   }
+  ]
+ },
+ {
+  "id": "row3665",
+  "building": 3665,
+  "address": "184 5 AVENUE",
+  "settled": false,
+  "shopHeight": 4.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.15,
+   "head": 3.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -32.68,
+     3.52
+    ],
+    "b": [
+     -32.72,
+     -7.6
+    ],
+    "length": 11.12,
+    "pierCentres": [
+     0.45,
+     3.857,
+     7.263,
+     10.67
+    ],
+    "doors": [
+     {
+      "s": 8.15,
       "w": 0.95,
       "h": 2.25,
       "kindId": 0
      },
      {
-      "s": 6.29,
+      "s": 3.08,
       "w": 0.95,
+      "h": 2.25,
+      "kindId": 8
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row3367",
+  "building": 3367,
+  "address": "182 5 AVENUE",
+  "settled": false,
+  "shopHeight": 4.574,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.824,
+   "head": 3.524
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -32.65,
+     12.37
+    ],
+    "b": [
+     -32.68,
+     3.52
+    ],
+    "length": 8.85,
+    "pierCentres": [
+     0.3,
+     6.9,
+     8.55
+    ],
+    "doors": [
+     {
+      "s": 7.725,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 13
+     },
+     {
+      "s": 3.6,
+      "w": 1,
       "h": 2.25,
       "kindId": 0
      }
@@ -598,98 +692,94 @@
   ]
  },
  {
-  "id": "row1865",
-  "building": 1865,
-  "address": "21 EAST 22 STREET",
+  "id": "row3554",
+  "building": 3554,
+  "address": "178 5 AVENUE",
   "settled": false,
-  "shopHeight": 4.9,
+  "shopHeight": 4.332,
   "glass": {
    "setback": 0.35,
    "sill": 0.55,
-   "transomBottom": 3.15,
-   "head": 3.85
+   "transomBottom": 2.582,
+   "head": 3.282
   },
   "pier": 0.55,
   "faces": [
    {
     "a": [
-     104.22,
-     42.5
+     -32.6,
+     23.83
     ],
     "b": [
-     148.54,
-     42.43
+     -32.65,
+     12.37
     ],
-    "length": 44.32,
+    "length": 11.46,
     "pierCentres": [
      0.45,
-     4.068,
-     7.687,
-     11.305,
-     14.923,
-     18.542,
-     22.16,
-     25.778,
-     29.397,
-     33.015,
-     36.633,
-     40.252,
-     43.87
+     3.97,
+     7.49,
+     11.01
     ],
     "doors": [
      {
-      "s": 31.99,
+      "s": 5.73,
       "w": 0.95,
       "h": 2.25,
       "kindId": 0
+     },
+     {
+      "s": 8.45,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 2
      }
     ]
    }
   ]
  },
  {
-  "id": "row2105",
-  "building": 2105,
-  "address": "10 EAST 23 STREET",
+  "id": "row1395",
+  "building": 1395,
+  "address": "174 5 AVENUE",
   "settled": false,
-  "shopHeight": 4.677,
+  "shopHeight": 4.296,
   "glass": {
    "setback": 0.35,
    "sill": 0.55,
-   "transomBottom": 2.927,
-   "head": 3.627
+   "transomBottom": 2.546,
+   "head": 3.246
   },
   "pier": 0.55,
   "faces": [
    {
     "a": [
-     110.12,
-     -16.22
+     -32.56,
+     36.6
     ],
     "b": [
-     95.05,
-     -16.2
+     -32.6,
+     23.83
     ],
-    "length": 15.07,
+    "length": 12.77,
     "pierCentres": [
      0.45,
-     3.993,
-     7.535,
-     11.078,
-     14.62
+     4.407,
+     8.363,
+     12.32
     ],
     "doors": [
      {
-      "s": 6.26,
+      "s": 4.51,
       "w": 1.6,
       "h": 2.25,
       "kindId": 13
      },
      {
-      "s": 14.15,
+      "s": 10.71,
       "w": 0.95,
       "h": 2.25,
-      "kindId": 12
+      "kindId": 0
      }
     ]
    }
@@ -784,6 +874,46 @@
   ]
  },
  {
+  "id": "row3751",
+  "building": 3751,
+  "address": "1 WEST 22 STREET",
+  "settled": false,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -69.34,
+     44.07
+    ],
+    "b": [
+     -63.07,
+     44.07
+    ],
+    "length": 6.27,
+    "pierCentres": [
+     0.376,
+     3.135,
+     5.894
+    ],
+    "doors": [
+     {
+      "s": 3.13,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 6
+     }
+    ]
+   }
+  ]
+ },
+ {
   "id": "row490",
   "building": 490,
   "address": "",
@@ -834,6 +964,332 @@
       "w": 0.95,
       "h": 2.25,
       "kindId": 15
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row2105",
+  "building": 2105,
+  "address": "10 EAST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.677,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.927,
+   "head": 3.627
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     110.12,
+     -16.22
+    ],
+    "b": [
+     95.05,
+     -16.2
+    ],
+    "length": 15.07,
+    "pierCentres": [
+     0.45,
+     3.993,
+     7.535,
+     11.078,
+     14.62
+    ],
+    "doors": [
+     {
+      "s": 6.26,
+      "w": 1.6,
+      "h": 2.25,
+      "kindId": 13
+     },
+     {
+      "s": 14.15,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 12
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row1830",
+  "building": 1830,
+  "address": "14 EAST 23 STREET",
+  "settled": false,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     118.02,
+     -16.23
+    ],
+    "b": [
+     110.12,
+     -16.22
+    ],
+    "length": 7.9,
+    "pierCentres": [
+     0.45,
+     3.95,
+     7.45
+    ],
+    "doors": [
+     {
+      "s": 3.95,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row2790",
+  "building": 2790,
+  "address": "16 EAST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.15,
+   "head": 3.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     125.15,
+     -16.24
+    ],
+    "b": [
+     119.94,
+     -16.23
+    ],
+    "length": 5.21,
+    "pierCentres": [
+     0.313,
+     2.605,
+     4.897
+    ],
+    "doors": [
+     {
+      "s": 2.61,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row1350",
+  "building": 1350,
+  "address": "18 EAST 23 STREET",
+  "settled": false,
+  "shopHeight": 4.417,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.667,
+   "head": 3.367
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     132.84,
+     -16.25
+    ],
+    "b": [
+     125.15,
+     -16.24
+    ],
+    "length": 7.69,
+    "pierCentres": [
+     0.3,
+     1.95,
+     7.39
+    ],
+    "doors": [
+     {
+      "s": 1.125,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 13
+     },
+     {
+      "s": 4.67,
+      "w": 1,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row357",
+  "building": 357,
+  "address": "",
+  "settled": false,
+  "shopHeight": 4.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.15,
+   "head": 3.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     156.03,
+     -16.29
+    ],
+    "b": [
+     132.84,
+     -16.25
+    ],
+    "length": 23.19,
+    "pierCentres": [
+     0.45,
+     4.165,
+     7.88,
+     11.595,
+     15.31,
+     19.025,
+     22.74
+    ],
+    "doors": [
+     {
+      "s": 14.28,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
+     },
+     {
+      "s": 19.93,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 3
+     },
+     {
+      "s": 10.96,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row2833",
+  "building": 2833,
+  "address": "11 EAST 22 STREET",
+  "settled": false,
+  "shopHeight": 4.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.15,
+   "head": 3.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     96.29,
+     42.51
+    ],
+    "b": [
+     104.22,
+     42.5
+    ],
+    "length": 7.93,
+    "pierCentres": [
+     0.45,
+     3.965,
+     7.48
+    ],
+    "doors": [
+     {
+      "s": 2.26,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
+     },
+     {
+      "s": 6.29,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row1865",
+  "building": 1865,
+  "address": "21 EAST 22 STREET",
+  "settled": false,
+  "shopHeight": 4.9,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 3.15,
+   "head": 3.85
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     104.22,
+     42.5
+    ],
+    "b": [
+     148.54,
+     42.43
+    ],
+    "length": 44.32,
+    "pierCentres": [
+     0.45,
+     4.068,
+     7.687,
+     11.305,
+     14.923,
+     18.542,
+     22.16,
+     25.778,
+     29.397,
+     33.015,
+     36.633,
+     40.252,
+     43.87
+    ],
+    "doors": [
+     {
+      "s": 31.99,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 0
      }
     ]
    }
@@ -989,128 +1445,6 @@
   ]
  },
  {
-  "id": "row3782",
-  "building": 3782,
-  "address": "27 WEST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.9,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 3.15,
-   "head": 3.85
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -151.1,
-     -46.62
-    ],
-    "b": [
-     -121.09,
-     -46.67
-    ],
-    "length": 30.01,
-    "pierCentres": [
-     0.45,
-     4.089,
-     7.728,
-     11.366,
-     15.005,
-     18.644,
-     22.283,
-     25.921,
-     29.56
-    ],
-    "doors": [
-     {
-      "s": 13.26,
-      "w": 1.6,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   },
-   {
-    "a": [
-     -128.98,
-     -106.78
-    ],
-    "b": [
-     -149.78,
-     -106.74
-    ],
-    "length": 20.8,
-    "pierCentres": [
-     0.45,
-     4.43,
-     8.41,
-     12.39,
-     16.37,
-     20.35
-    ],
-    "doors": []
-   }
-  ]
- },
- {
-  "id": "row357",
-  "building": 357,
-  "address": "",
-  "settled": false,
-  "shopHeight": 4.9,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 3.15,
-   "head": 3.85
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     156.03,
-     -16.29
-    ],
-    "b": [
-     132.84,
-     -16.25
-    ],
-    "length": 23.19,
-    "pierCentres": [
-     0.45,
-     4.165,
-     7.88,
-     11.595,
-     15.31,
-     19.025,
-     22.74
-    ],
-    "doors": [
-     {
-      "s": 14.28,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     },
-     {
-      "s": 19.93,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 3
-     },
-     {
-      "s": 10.96,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 2
-     }
-    ]
-   }
-  ]
- },
- {
   "id": "row4000",
   "building": 4000,
   "address": "7 WEST 24 STREET",
@@ -1145,583 +1479,6 @@
       "w": 0.95,
       "h": 2.25,
       "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row2790",
-  "building": 2790,
-  "address": "16 EAST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.9,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 3.15,
-   "head": 3.85
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     125.15,
-     -16.24
-    ],
-    "b": [
-     119.94,
-     -16.23
-    ],
-    "length": 5.21,
-    "pierCentres": [
-     0.313,
-     2.605,
-     4.897
-    ],
-    "doors": [
-     {
-      "s": 2.61,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row1830",
-  "building": 1830,
-  "address": "14 EAST 23 STREET",
-  "settled": false,
-  "shopHeight": 4,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.25,
-   "head": 2.95
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     118.02,
-     -16.23
-    ],
-    "b": [
-     110.12,
-     -16.22
-    ],
-    "length": 7.9,
-    "pierCentres": [
-     0.45,
-     3.95,
-     7.45
-    ],
-    "doors": [
-     {
-      "s": 3.95,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3665",
-  "building": 3665,
-  "address": "184 5 AVENUE",
-  "settled": false,
-  "shopHeight": 4.9,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 3.15,
-   "head": 3.85
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -32.68,
-     3.52
-    ],
-    "b": [
-     -32.72,
-     -7.6
-    ],
-    "length": 11.12,
-    "pierCentres": [
-     0.45,
-     3.857,
-     7.263,
-     10.67
-    ],
-    "doors": [
-     {
-      "s": 8.15,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     },
-     {
-      "s": 3.08,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 8
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row1395",
-  "building": 1395,
-  "address": "174 5 AVENUE",
-  "settled": false,
-  "shopHeight": 4.29,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.54,
-   "head": 3.24
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -32.56,
-     36.6
-    ],
-    "b": [
-     -32.6,
-     23.83
-    ],
-    "length": 12.77,
-    "pierCentres": [
-     0.45,
-     4.407,
-     8.363,
-     12.32
-    ],
-    "doors": [
-     {
-      "s": 4.51,
-      "w": 1.6,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 10.71,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3554",
-  "building": 3554,
-  "address": "178 5 AVENUE",
-  "settled": false,
-  "shopHeight": 4.434,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.684,
-   "head": 3.384
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -32.6,
-     23.83
-    ],
-    "b": [
-     -32.65,
-     12.37
-    ],
-    "length": 11.46,
-    "pierCentres": [
-     0.45,
-     3.97,
-     7.49,
-     11.01
-    ],
-    "doors": [
-     {
-      "s": 5.73,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 0
-     },
-     {
-      "s": 8.45,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 2
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row1350",
-  "building": 1350,
-  "address": "18 EAST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.417,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.667,
-   "head": 3.367
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     132.84,
-     -16.25
-    ],
-    "b": [
-     125.15,
-     -16.24
-    ],
-    "length": 7.69,
-    "pierCentres": [
-     0.3,
-     1.95,
-     7.39
-    ],
-    "doors": [
-     {
-      "s": 1.125,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 4.67,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3242",
-  "building": 3242,
-  "address": "26 WEST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.64,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.89,
-   "head": 3.59
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -119.92,
-     -16.27
-    ],
-    "b": [
-     -127.93,
-     -16.27
-    ],
-    "length": 8.01,
-    "pierCentres": [
-     0.3,
-     1.95,
-     7.71
-    ],
-    "doors": [
-     {
-      "s": 1.125,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 4.83,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3715",
-  "building": 3715,
-  "address": "23 WEST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.292,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.542,
-   "head": 3.242
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -113.32,
-     -46.68
-    ],
-    "b": [
-     -105.68,
-     -46.7
-    ],
-    "length": 7.64,
-    "pierCentres": [
-     0.3,
-     5.69,
-     7.34
-    ],
-    "doors": [
-     {
-      "s": 6.515,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 2.995,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3651",
-  "building": 3651,
-  "address": "24 WEST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.339,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.589,
-   "head": 3.289
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -111.24,
-     -16.28
-    ],
-    "b": [
-     -119.92,
-     -16.27
-    ],
-    "length": 8.68,
-    "pierCentres": [
-     0.3,
-     6.73,
-     8.38
-    ],
-    "doors": [
-     {
-      "s": 7.555,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 3.515,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 12
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3367",
-  "building": 3367,
-  "address": "182 5 AVENUE",
-  "settled": false,
-  "shopHeight": 4.574,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.824,
-   "head": 3.524
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -32.65,
-     12.37
-    ],
-    "b": [
-     -32.68,
-     3.52
-    ],
-    "length": 8.85,
-    "pierCentres": [
-     0.3,
-     6.9,
-     8.55
-    ],
-    "doors": [
-     {
-      "s": 7.725,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 3.6,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3272",
-  "building": 3272,
-  "address": "25 WEST 23 STREET",
-  "settled": false,
-  "shopHeight": 4.488,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.738,
-   "head": 3.438
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -121.09,
-     -46.67
-    ],
-    "b": [
-     -113.32,
-     -46.68
-    ],
-    "length": 7.77,
-    "pierCentres": [
-     0.3,
-     1.95,
-     7.47
-    ],
-    "doors": [
-     {
-      "s": 1.125,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 13
-     },
-     {
-      "s": 4.71,
-      "w": 1,
-      "h": 2.25,
-      "kindId": 0
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3751",
-  "building": 3751,
-  "address": "1 WEST 22 STREET",
-  "settled": false,
-  "shopHeight": 4,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.25,
-   "head": 2.95
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -69.34,
-     44.07
-    ],
-    "b": [
-     -63.07,
-     44.07
-    ],
-    "length": 6.27,
-    "pierCentres": [
-     0.376,
-     3.135,
-     5.894
-    ],
-    "doors": [
-     {
-      "s": 3.13,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 6
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "row3714",
-  "building": 3714,
-  "address": "6 WEST 24 STREET",
-  "settled": false,
-  "shopHeight": 4,
-  "glass": {
-   "setback": 0.35,
-   "sill": 0.55,
-   "transomBottom": 2.25,
-   "head": 2.95
-  },
-  "pier": 0.55,
-  "faces": [
-   {
-    "a": [
-     -121.56,
-     -106.79
-    ],
-    "b": [
-     -128.98,
-     -106.78
-    ],
-    "length": 7.42,
-    "pierCentres": [
-     0.445,
-     3.71,
-     6.975
-    ],
-    "doors": [
-     {
-      "s": 3.71,
-      "w": 0.95,
-      "h": 2.25,
-      "kindId": 8
      }
     ]
    }
@@ -1770,6 +1527,46 @@
       "w": 0.95,
       "h": 2.25,
       "kindId": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "row3714",
+  "building": 3714,
+  "address": "6 WEST 24 STREET",
+  "settled": false,
+  "shopHeight": 4,
+  "glass": {
+   "setback": 0.35,
+   "sill": 0.55,
+   "transomBottom": 2.25,
+   "head": 2.95
+  },
+  "pier": 0.55,
+  "faces": [
+   {
+    "a": [
+     -121.56,
+     -106.79
+    ],
+    "b": [
+     -128.98,
+     -106.78
+    ],
+    "length": 7.42,
+    "pierCentres": [
+     0.445,
+     3.71,
+     6.975
+    ],
+    "doors": [
+     {
+      "s": 3.71,
+      "w": 0.95,
+      "h": 2.25,
+      "kindId": 8
      }
     ]
    }
