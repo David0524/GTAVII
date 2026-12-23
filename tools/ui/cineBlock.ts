@@ -66,7 +66,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
   m01_offer: () => {
     const up = norm([-30.9, -79.5]) /* Broadway, uptown */, west: XZ = [-up[1] * -1 * -1, up[0]] ;
     const wn = norm([-0.932, 0.362]); void west;
-    const P: XZ = [-270.87, -695.75]; // under SANTOS LUNCHEONETTE's awning on Broadway, on the sidewalk (exteriors 1f8e12bd). The old marks were inside the Corwin's building
+    const P: XZ = [-270.4, -695.93]; // under SANTOS LUNCHEONETTE's awning on Broadway, on the sidewalk (exteriors 1f8e12bd). The old marks were inside the Corwin's building
     const esb = norm([-131 - P[0], -861 - P[1]]);
     const teddy: Mark = { at: add(P, esb, -0.62) }, mayhew: Mark = { at: add(P, esb, 0.62), second: true };
     const corwin: XZ = [-290, -680];
@@ -75,6 +75,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     // the crane: over Broadway a little uptown, where the whole tower is clear above the roofs, down to the roadway, looking up
     // the sidewalk to the two of them in the luncheonette's light
     const top: V3 = [-262, r2(g + 80), -719], down: V3 = [-261.8, r2(g + 1.7), -686];
+    // over Teddy's shoulder on the line from the corner's lamp post (about -270.0, -702.1) through his head: it stood between the two men
+    const over = (lens: number, dur: number, push: number): CamKey[] => { const back = norm([teddy.at[0] + 270.0, teddy.at[1] + 702.1]), look: V3 = [r2(mayhew.at[0] - 0.12), r2(g + 1.64), r2(mayhew.at[1] + 0.14)];
+      return [0, 1].map((u) => { const c = add(teddy.at, back, 1.2 - push * u); return { t: u * dur, pos: [r2(c[0]), r2(g + 1.68), r2(c[1])], look, lensMm: lens, focusM: r2(Math.hypot(c[0] - mayhew.at[0], c[1] - mayhew.at[1])), fStop: 2.8, ease: 'linear' } as CamKey; }); };
     return {
       anchor: { x: r2(P[0]), z: r2(P[1]) },
       cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
@@ -90,7 +93,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy') },
           cards: [{ t: 1.4, text: 'Broadway & W 31st St', style: 'lower', seconds: 2.6 }], film: { grain: 0.8, weave: 0.4 } },
         // Mayhew over Teddy's shoulder, the tower's lights behind him; slow push as he lowers his voice
-        s2: { camera: { keys: shot('ots', mayhew, teddy, S, 50, 10, { push: 0.25, subjectH: 1.7 }) },
+        s2: { camera: { keys: over(50, 10, 0.22) },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew'), mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'brow_raise', w: 0.25, blend: 0 }, { t: 5, name: 'smirk', w: 0.3, blend: 0.6 }] }) } },
         // Teddy, unblinking
         s3: { camera: { keys: shot('close', teddy, mayhew, S, 85, 3) },
@@ -110,7 +113,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: { ...actor(teddy, { at: add(teddy.at, up, -6) }, 'idle_relaxed', 'mayhew'), clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 0.6, clip: 'cs.m01.teddy_check_watch', layer: 'upper', blend: 0.3 }] },
             mayhew: actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smirk', w: 0.4, blend: 0.3 }] }) } },
         // s5c "who's buying": over Teddy's shoulder, Mayhew pleased the question came, tapping the notice in his breast pocket
-        s5c: { camera: { keys: shot('ots', mayhew, teddy, S, 55, 5.8, { subjectH: 1.7 }) },
+        s5c: { camera: { keys: over(55, 5.8, 0) },
           actors: { teddy: actor(teddy, mayhew, 'idle_relaxed', 'mayhew', { look: [{ t: 0.8, at: [r2(mayhew.at[0]), r2(g + 1.4), r2(mayhew.at[1])], blend: 0.3 }] }),
             mayhew: { ...actor(mayhew, teddy, 'Idle_Talking_Loop', 'teddy', { expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0.3 }] }), ik: [{ t: 1.0, chain: 'hand_r', at: [r2(mayhew.at[0] - esb[0] * 0.18), r2(g + 1.42), r2(mayhew.at[1] - esb[1] * 0.18)], blend: 0.35 }, { t: 2.4, chain: 'hand_r', at: null, blend: 0.4 }] } } },
         // Mayhew walks off downtown; the camera cranes up looking down W 31st toward the Corwin; hands back to play

@@ -320,7 +320,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
       await veil.cover();
       if (c.kind === 'continue') { const ok = await host.continueGame?.(); if (ok === false) { veil.lift(); toast('Could not load the last save'); return; } }
       else { extras.cutscenesSeen.clear(); await host.newGame?.(); }
-      const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 90_000))]) : undefined;
+      const prep = c.kind === 'new' && hasCutscene('m01_opening') ? Promise.race([cinema.prepare('m01_opening'), new Promise((r) => setTimeout(r, 15_000))]) : undefined;
       // under the black, the cast streams in (engine's gate): the opening never plays to empty sidewalks
       { const c = host.clock(), d = new Date(Date.parse(`${c.date}T00:00:00Z`)), l = host.location();
         const h = Math.floor(c.minutes / 60) % 24, m = Math.floor(c.minutes % 60);
