@@ -510,3 +510,13 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Left on the mission gate: 47.** Chases, tails and escapes 33; fail rules 11 (`target_lost` 8, `caught` 2, the_car's timer); deliver, escort and rhythm 1 each.
 - **Known limits:** without a slot, a person who should sit stands instead. `spot` words ("under the awning") are not read. Talk givers inside rooms still stand at the street address.
 - **Tested headless only.** How people look standing in these scenes has not been seen yet.
+
+## 2026-12-23: 38. Chases, tails, escapes and races
+
+- **Patch:** `docs/requests/patches/38_chases.patch`, after 31 to 37. Also on `claude/gameplay-74-missions`.
+- **Needs sim's mission agents** (c06539af on claude/nice-sagan-2jh4m2). Without them these objectives behave as before, finishing by themselves.
+- **What it does:** `src/mission/chase.ts` reads content's fields and makes each of the 33 objectives a catch, a tail, a shake-off or a race. The sim moves him; the runner decides caught, lost, noticed or shaken.
+- **hack o6b in the real sim, headless** (`tests/chaseLive.test.ts`): a scripted player with gameplay's stamina catches him on seeds 1974, 7, 23, 5 and 11, in 13 to 45 s. A player who stands still loses him after about 40 s.
+- **Mission gate: 5 left,** 4 of them already fixed in narrative's content. The last is hat_wind o2: nothing in the game can be a hat blowing down the street.
+- **UI:** `photo: { ok, reason? }` is in UiEvents. The Practice Chair waits until `MissionHost.rhythmState` exists.
+- **Not done:** `finish: 'tackle'` and `then` (catching is by reach), chasing him in the cab, and gameplay's own line of sight for the agents.
