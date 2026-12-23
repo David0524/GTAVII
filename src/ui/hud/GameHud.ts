@@ -127,6 +127,8 @@ export class GameHud {
     // touch: the weapon chip opens the wheel (index.ts listens; a long-press on the Weapon button still works)
     this.q('.u-weapon').addEventListener('click', () => { if (document.body.classList.contains('touch')) dispatchEvent(new CustomEvent('t74-wheel')); });
     document.body.appendChild(this.el);
+    // the bottom line keeps clear of the minimap (gta.css --mm-r): read when its size changes, never per frame
+    new ResizeObserver(() => document.documentElement.style.setProperty('--mm-r', `${Math.round(this.minimap.el.getBoundingClientRect().right)}px`)).observe(this.minimap.el);
 
     host.on('money', (e) => { this.dirtyPoll = true; if (e.lead === host.player().lead) this.cashDelta(e.delta); });
     host.on('lead', () => { this.dirtyPoll = true; });
@@ -232,7 +234,7 @@ export class GameHud {
     this.model.followObjective(obj?.target, { x: p.x, z: p.z, inVehicle: p.inVehicle }); // a job's destination pencils its route
     this.model.update(dt, p.x, p.z, p.inVehicle);
 
-    if (this.subT > 0 && (this.subT -= dt) <= 0) this.sub.style.opacity = '0';
+    if (this.subT > 0 && (this.subT -= dt) <= 0) { this.sub.style.opacity = '0'; document.body.classList.remove('u-subon'); }
     // context button prompts (never on touch: the buttons are on screen)
     const pm = this.mode('hudPrompts'), items = h.prompts?.() ?? [];
     const pk = `${h.input.promptStyle}|${items.map((i) => i.join(':')).join(',')}`;
@@ -418,6 +420,7 @@ export class GameHud {
     this.sub.className = `t74-sub u-sub${channel === 'ambient' ? ' ambient' : ''}${radio ? ' radio' : ''}`;
     this.sub.innerHTML = `${who}${esc(text)}${channel === 'ambient' ? '' : ''}`;
     this.sub.style.opacity = '1'; this.subT = seconds;
+    document.body.classList.add('u-subon'); document.documentElement.style.setProperty('--sub-h', `${this.sub.offsetHeight}px`); // one read a line
   }
 }
 void CATEGORIES;
