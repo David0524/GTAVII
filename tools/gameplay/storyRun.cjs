@@ -167,7 +167,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
           await sleep(4000); await tap('KeyF'); await sleep(4500); back = 'JUMPED back to the car, in with F; '; } if (back) s = await state();
         const T = await target(); const gs0 = await gameT(); const roomy = !['dialogue', 'enter_interior'].includes(s.type) ? await ev(() => { const a = window.__T74.missions.active; return typeof a?.said === 'string' && a.said.startsWith('interior.') ? a.said : null; }) : null;
         const wayIn = roomy ? `HUD "${s.hud}"; ${await travel(T?.at ?? [s.x, s.z], roomy, 0, 2, null)}` : ''; let notes = police + back + wayIn, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
-        const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
+        const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; if (!each) { for (let i = 0; i < 5; i++) { await sleep(250); if (await left()) return true; } } await modals(); if (each) { await each(); await sleep(1500); } } return left(); };
         if (s.type === 'dialogue') {
           if (s.held && T.room) { notes += `HUD "${s.hud}"; ${await travel(T.at ?? [s.x, s.z], T.room, 0, 2, null)}`; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
           // the police came looking while he was here and the scene waits for them to give up: so does he, indoors
