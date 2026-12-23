@@ -1,0 +1,118 @@
+From 635e481c040ff06ebe838a6f8bf7b75874bfa36c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:16:31 +0000
+Subject: [PATCH] People upstairs stand upstairs: Mr. Hollis was placed in the
+ lobby
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastStage.ts | 14 ++++++++++++++
+ src/main.ts             | 10 +++++++---
+ tests/castStage.test.ts | 12 ++++++++++--
+ 3 files changed, 31 insertions(+), 5 deletions(-)
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index a0bb3372..ffbfc80d 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -22,6 +22,8 @@ export interface CastStageDeps {
+   slots(room: string): StageSlot[];
+   streetDoors(room: string): V3[];
+   inside(room: string): boolean;
++  /** nothing solid between two points a person could stand at */
++  clear(a: V3, b: V3): boolean;
+   player(): V3;
+   /** the first solid thing straight down from y0: its height, or null */
+   ground(x: number, z: number, y0: number): number | null;
+@@ -46,6 +48,17 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
+   return null;
+ }
+ 
++/** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
++export function openSpots(c: V3, n: number, clear: (q: V3) => boolean): V3[] {
++  const out: V3[] = [];
++  for (const r of [2.6, 1.9, 1.3]) for (let k = 0; k < 16 && out.length < n; k++) {
++    const a = (k / 16) * Math.PI * 2, q = { x: c.x + Math.sin(a) * r, y: c.y, z: c.z + Math.cos(a) * r };
++    if (out.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.9) && clear(q)) out.push(q);
++  }
++  while (out.length < n) out.push({ x: c.x + 0.9 * (out.length + 1), y: c.y, z: c.z });
++  return out;
++}
++
+ export function createCastStage(d: CastStageDeps) {
+   const actors = new Set<Actor>();
+   const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
+@@ -60,6 +73,7 @@ export function createCastStage(d: CastStageDeps) {
+       const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
+       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
+       rest.forEach((a, i) => { a.at = { ...spots[i], y: c.y, yaw: 0 }; });
++      if (!seated && !door) openSpots(pl, rest.length, (q) => d.clear(pl, q)).forEach((q, i) => { rest[i].at = { ...q, yaw: 0 }; }); // a corridor, an upstairs room: not in a wall
+       return true;
+     }
+     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
+diff --git a/src/main.ts b/src/main.ts
+index 9a9d0bd3..3f839557 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1182,13 +1182,17 @@ async function main() {
+     return true;
+   };
+   /** the people of the missions' scenes (engine/CastStage.ts) */
++  const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
+   const castStage = createCastStage({
+     ready: () => !!chars,
+     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
+     bind: (who, ch) => castBodies.add(who, ch),
+-    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []) as never,
+-    streetDoors: (room) => interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? [],
+-    inside: (room) => !!insideWhere && (insideWhere.ids.includes(room) || insideWhere.units.includes(room)),
++    // a room of a bigger building has only its own slots and doors: the street door of the Corwin is not on its 11th floor
++    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => inRoom(room, s)) as never,
++    streetDoors: (room) => (interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? []).filter((s) => inRoom(room, s)),
++    clear: (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1; return physics.ray(a.x, a.y + 0.9, a.z, dx / L, 0, dz / L, L + 0.35, player.collider) === null && physics.ray(b.x, b.y + 1, b.z, 0, -1, 0, 1.4, player.collider) !== null; },
++    // the room he is in, not `units` (every room of the building): Mr. Hollis was put in the lobby, not on eleven
++    inside: (room) => !!insideWhere?.ids.includes(room),
+     player: () => player.pos, road: (x, z) => heightAt(x, z),
+     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+   });
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index bede2e04..fc2c9b56 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -2,7 +2,7 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import * as THREE from 'three/webgpu';
+-import { createCastStage, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
++import { createCastStage, openSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+ import { peopleFor } from '../src/mission/staging';
+ 
+ /** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
+@@ -10,7 +10,7 @@ const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 2
+ function rig(slots: StageSlot[] = []) {
+   const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
+   const s = createCastStage({
+-    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside,
++    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside, clear: (_a, b) => Math.abs(b.x) < 1.2,
+     spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, update: () => {}, dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
+     bind: () => ({ down: false, release: () => {} }),
+   });
+@@ -36,6 +36,14 @@ test('indoors: they wait for the room, take the seat named for them, and leave w
+   go(); await r.tick(); assert.equal(r.s.present.length, 2); r.w.inside = false; await r.tick(); assert.deepEqual(r.s.present, []);
+ });
+ 
++test('upstairs, in a corridor with no slot and no street door: nobody until he is there, then along it, not in its walls', async () => {
++  const r = rig(); Object.assign(r.player, { x: 0, y: 33, z: 0 }); r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, 'interior.eleven');
++  await r.tick(); assert.deepEqual(r.log, [], 'in the lobby below: not yet'); r.w.inside = true; await r.tick(); assert.equal(r.s.present.length, 2);
++  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) < 1.2, `x ${p.x}`); assert.equal(p.y, 33); assert.ok(Math.hypot(p.x, p.z) > 1.2); }
++  assert.equal(r.s.where('char.a')!.y, 33); assert.equal(r.s.where('char.c'), null);
++  assert.equal(openSpots({ x: 0, y: 0, z: 0 }, 2, () => false).length, 2, 'no room at all: still there, beside him');
++});
++
+ test('two scenes in one place: who is in both stays, one body each', async () => {
+   const r = rig(); r.player.z = 20; const a = r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, null); await r.tick();
+   a(); r.s.stage([{ who: 'char.b' }, { who: 'char.c' }], { x: 0, z: 0 }, null); await r.tick(); assert.deepEqual(r.log.filter((x) => x.includes('char.b')), ['+char.b']); assert.ok(r.s.present.includes('char.c'));
+-- 
+2.43.0
+

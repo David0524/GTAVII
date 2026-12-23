@@ -1,0 +1,175 @@
+From 1c606712e3550fff691a245d6b91238df39a7058 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 21:11:39 +0000
+Subject: [PATCH] Patch 64: scene people sit on the chair that is there, step
+ beside furniture, share no seat; a talk indoors starts within 3 m
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/CastStage.ts       | 29 ++++++++++++++++++++++++-----
+ src/engine/sceneFrame.ts      | 25 +++++++++++++++++++++++++
+ src/main.ts                   |  7 ++-----
+ src/mission/MissionRuntime.ts |  2 +-
+ tests/castStage.test.ts       | 11 +++++++++++
+ tests/sceneNear.test.ts       |  2 +-
+ 6 files changed, 64 insertions(+), 12 deletions(-)
+ create mode 100644 src/engine/sceneFrame.ts
+
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index 99efe321..f9a17d64 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -12,7 +12,7 @@ import { halfCircle, type StagePerson } from '../mission/staging';
+ 
+ type V3 = { x: number; y: number; z: number };
+ export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
+-export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number }
++export interface StageSlot { role: string; x: number; y: number; z: number; yaw: number; pose?: string; seat?: number; /** inside a kiosk whose solid part covers it */ booth?: boolean }
+ export interface CastStageDeps {
+   /** the character factory is up */
+   ready(): boolean;
+@@ -86,16 +86,35 @@ export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, d
+ 
+ export function createCastStage(d: CastStageDeps) {
+   const actors = new Set<Actor>();
+-  const slotFor = (p: StagePerson, slots: StageSlot[]) => { const name = p.who.replace(/^(char|npc)\./, ''); return slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === name) ?? slots.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; }; // 'bondsman' is the place of char.bondsman_rizzo
++  /** the place named for him, else the one with his name on it; never one that somebody of the scene has already (both ladies had one lobby seat) */
++  const slotFor = (p: StagePerson, slots: StageSlot[], taken: ReadonlySet<StageSlot>) => {
++    const name = p.who.replace(/^(char|npc)\./, ''), free = slots.filter((s) => !taken.has(s));
++    return free.find((s) => s.role === p.slot) ?? free.find((s) => s.role === name) ?? free.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; // 'bondsman' is the place of char.bondsman_rizzo
++  };
++  /** him in that place: on its chair if he is to sit, whether or not the room says it is one; beside the furniture if he is to stand */
++  const into = (a: Actor, q: StageSlot, slots: StageSlot[]): NonNullable<Actor['at']> => {
++    const y = d.ground(q.x, q.z, q.y + 1.7), h = y === null ? 0 : y - q.y, sits = q.pose === 'sit' || a.person.pose === 'sit', at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw };
++    if (q.booth) return at;
++    if (sits && (q.seat !== undefined || (h > 0.25 && h < 0.65))) return { ...at, seat: q.seat ?? h };
++    if (h <= 0.15) return at;
++    const by = roomSpots(d, q, null, slots.filter((s) => s !== q), 1, true, [0.5, 0.7, 0.9, 1.2, 1.6])[0]; return by ? { ...at, ...by } : at;
++  };
+ 
+   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
+   const place = (s: Scene): boolean => {
+     const pl = d.player();
+     if (s.room) {
+-      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
+-      for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
++      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], taken = new Set<StageSlot>(), here = d.inside(s.room); if (!slots.length && !here) return false;
++      for (const a of s.actors) { const q = slotFor(a.person, slots, taken); if (q) { taken.add(q); a.at = into(a, q, slots); } else rest.push(a); }
++      // 'at the table', with no place of his own: a free chair of the room, nearest to the others
++      for (const a of [...rest]) if (a.person.pose === 'sit') {
++        const by = s.actors.find((b) => b.at)?.at ?? spot, q = slots.filter((c) => c.pose === 'sit' && !taken.has(c)).sort((u, v) => (by ? Math.hypot(u.x - by.x, u.z - by.z) - Math.hypot(v.x - by.x, v.z - by.z) : 0))[0];
++        if (q && (!by || (Math.hypot(q.x - by.x, q.z - by.z) < 4 && Math.abs(q.y - by.y) < 1))) { taken.add(q); a.at = into(a, q, slots); rest.splice(rest.indexOf(a), 1); }
++      }
+       if (!rest.length) return true;
+-      if (spot) { halfCircle(spot, spot, rest.length, 0.9).forEach((q, i) => { rest[i].at = { ...q, y: spot.y, yaw: 0 }; }); return true; } // in the room the step names
++      if (spot) { // in the room the step names, on its bare floor
++        const by = s.actors.find((a) => a.at)?.at, c = by ?? spot, open = roomSpots(d, c, null, slots, rest.length, true, by ? undefined : [0, 0.6, 1.1, 1.6, 2.2, 3, 4]), old = halfCircle(spot, spot, rest.length, 0.9); rest.forEach((a, i) => { a.at = { ...(open[i] ?? old[i]), y: c.y, yaw: 0 }; }); return true;
++      }
+       // with whoever is there already (Mr. Feld waits in his loft, and his nephew and Carmen stood nine floors below at the street door), else on the
+       // storey where the room's own places are, else by the door
+       const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
+diff --git a/src/engine/sceneFrame.ts b/src/engine/sceneFrame.ts
+new file mode 100644
+index 00000000..774b39e1
+--- /dev/null
++++ b/src/engine/sceneFrame.ts
+@@ -0,0 +1,25 @@
++/**
++ * From which side the camera shows two people talking: far enough round that a man at arm's length stands beside the lead and not behind him,
++ * where there is room for the lens, and with nothing between the lens and the one it shows. Pure: main.ts asks it in play, and
++ * tools/gameplay/sceneCheck.ts asks it for every scene of the story.
++ */
++type P = { x: number; y: number; z: number };
++/** distance to the first solid thing, or null */
++export type Ray = (x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number) => number | null;
++export interface Side { /** the camera's yaw, from the direction lead → other */ k: number; /** metres free behind the lead, up to 3 */ arm: number; /** nothing between the lens and him */ clear: boolean }
++
++/** what a camera at `to + k` has: room for the arm, and sight of him */
++export function look(ray: Ray, p: P, at: P, to: number, k: number): Side {
++  const y = to + k, sx = Math.sin(y), sz = Math.cos(y), arm = ray(p.x, p.y + 1.45, p.z, sx, 0.08, sz, 3) ?? 3, r = Math.max(0.4, Math.min(arm, 2.8) - 0.2), lx = p.x + sx * r, lz = p.z + sz * r, vx = at.x - lx, vz = at.z - lz, V = Math.hypot(vx, vz) || 1;
++  return { k, arm, clear: ray(lx, p.y + 1.6, lz, vx / V, -0.25 / V, vz / V, Math.max(0.1, V - 0.5)) === null };
++}
++/** `yaw`: where the camera is now (the nearer side wins a draw); `bad`: sides already tried and jammed */
++export function frameSide(ray: Ray, p: P, at: P, yaw: number, bad: readonly number[] = []): Side {
++  const dx = at.x - p.x, dz = at.z - p.z, to = Math.atan2(-dx, -dz), want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / (Math.hypot(dx, dz) || 1)))), s = Math.atan2(Math.sin(to - yaw), Math.cos(to - yaw)) > 0 ? -1 : 1;
++  let best: Side | null = null, top = -1;
++  for (const k of [s * want, -s * want, s * 1.15, -s * 1.15, s * 1.6, -s * 1.6]) {
++    if (bad.some((b) => Math.abs(b - k) < 0.2)) continue; const q = look(ray, p, at, to, k), score = q.arm + (q.clear ? 2 : 0);
++    if (score > top + 0.4) { top = score; best = q; } if (q.clear && q.arm >= 2.4) break;
++  }
++  return best ?? look(ray, p, at, to, s * want);
++}
+diff --git a/src/main.ts b/src/main.ts
+index c7b6a072..00743a61 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -34,6 +34,7 @@ import { createGameplay, prefetchGameplayContent, type GameplayGlue } from './en
+ import { Elevators, elevatorBanks, type ElevatorBank } from './engine/Elevators';
+ import { followStep } from './engine/companionFollow';
+ import { npcSeed } from './engine/npcSeed';
++import { frameSide } from './engine/sceneFrame';
+ import { FrameGuard } from './engine/FrameGuard';
+ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
+ /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+@@ -1749,11 +1750,7 @@ async function main() {
+     framed.tight = orbit.debug.arm < 1.3 && Math.abs(Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw))) < 0.2 ? framed.tight + dt : 0;
+     if (framed.tight > 0.6 && framed.bad.length < 5) { framed.bad.push(framed.k); framed.tight = 0; framed.t = 0; }
+     if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
+-      const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), side = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)) > 0 ? -1 : 1; let best = side * want, room = -1;
+-      for (const k of [side * want, -side * want, side * 1.15, -side * 1.15, side * 1.6, -side * 1.6]) { if (framed.bad.some((b) => Math.abs(b - k) < 0.2)) continue; const y = to + k, d = physics.ray(player.pos.x, player.pos.y + 1.45, player.pos.z, Math.sin(y), 0.08, Math.cos(y), 3, player.collider) ?? 3;
+-        // from there, is anything between the lens and him (the hold-up man stood behind the lobby's pillar)
+-        const r = Math.max(0.4, Math.min(d, 2.8) - 0.2), lx = player.pos.x + Math.sin(y) * r, lz = player.pos.z + Math.cos(y) * r, vx = at.x - lx, vz = at.z - lz, V = Math.hypot(vx, vz) || 1, seenFrom = physics.ray(lx, player.pos.y + 1.6, lz, vx / V, -0.25 / V, vz / V, Math.max(0.1, V - 0.5), player.collider) === null, score = d + (seenFrom ? 2 : 0);
+-        if (score > room + 0.4) { room = score; best = k; } if (seenFrom && d >= 2.4) break; }
++      const best = frameSide((x, y, z, ax, ay, az, len) => physics.ray(x, y, z, ax, ay, az, len, player.collider), player.pos, at, orbit.yaw, framed.bad).k;
+       Object.assign(framed, { who: who ?? 'glance', t: framed.bad.length ? 1e9 : 2, k: best });
+     }
+     const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 34c1e4a3..88ff5a15 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -273,7 +273,7 @@ const isSystemic = (o: Objective) => o.type === 'herd' || (o.type === 'wait' &&
+ /** a body takes a while to build on a slow machine: a photo waits this long for its people */
+ const PHOTO_GIVE_UP_S = 45;
+ /** how near a street scene's people the player has to be for it to begin (m) */
+-const TALK_M = { foot: 6.5, car: 11, room: 4.2 } as const;
++const TALK_M = { foot: 6.5, car: 11, room: 3 } as const;
+ /** no word of a chase's man this long (s): he was not placed */
+ const AGENT_WAIT_S = 5;
+ const SPAWN_RETRY_S = 2, SPAWN_GIVE_UP_S = 14;
+diff --git a/tests/castStage.test.ts b/tests/castStage.test.ts
+index 57687d5e..df92f650 100644
+--- a/tests/castStage.test.ts
++++ b/tests/castStage.test.ts
+@@ -81,3 +81,14 @@ test('a loft on nine: the others stand with the man who is already up there, or
+   for (const w of ['char.dwayne', 'char.carmen']) { const q = r.s.where(w)!; assert.equal(q.y, 31); assert.ok(Math.hypot(q.x - 51, q.z) < 4, `${w} with him`); }
+   const q = rig([{ role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }]); Object.assign(q.player, { x: 48, z: 2 }); q.w.built = q.w.inside = true; q.s.stage([{ who: 'char.dwayne' }], { x: 50, z: 0 }, 'interior.loft'); await q.tick(); assert.equal(q.s.where('char.dwayne')!.y, 31);
+ });
++
++test('places on furniture: who is to sit sits on that chair, who is to stand steps beside it, and nobody shares a seat', async () => {
++  const chair = (x: number, z: number) => Math.abs(z) < 0.3 && [52, 54, 56].some((c) => Math.abs(x - c) < 0.3), slots = [52, 54, 56].map((x) => ({ role: x === 56 ? 'marjorie' : 'lobby', x, y: 1, z: 0, yaw: 0, ...(x === 56 ? {} : { pose: 'sit', seat: 0.45 }) }));
++  const seat = new Map<string, boolean>(), at = new Map<string, THREE.Object3D>(), make = (people: { who: string; slot?: string; pose?: string }[]) => {
++    const s = createCastStage({ ready: () => true, player: () => ({ x: 53, y: 1, z: 4 }), road: () => -99, ground: (x, z) => (chair(x, z) ? 1.5 : 1), slots: () => slots, streetDoors: () => [{ x: 50, y: 1, z: 5 }], inside: () => true, clear: () => true, spawn: async (who) => { const o = new THREE.Object3D(); at.set(who, o); return { object: o, setDowned() {}, update() {}, dispose() {}, act() {}, lookAt() {}, setSeat: (m) => { seat.set(who, !!m); } } as StageBody; }, bind: () => ({ down: false, release() {} }) });
++    seat.clear(); s.stage(people, { x: 53, z: 0 }, 'interior.lobby'); return s; }, run = async (s: ReturnType<typeof make>) => { for (let i = 0; i < 4; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
++  await run(make([{ who: 'char.odessa', slot: 'lobby', pose: 'sit' }, { who: 'char.inez', slot: 'lobby', pose: 'sit' }])); assert.notEqual(at.get('char.odessa')!.position.x, at.get('char.inez')!.position.x); assert.ok(seat.get('char.odessa') && seat.get('char.inez'));
++  await run(make([{ who: 'char.marjorie', pose: 'sit' }])); assert.equal(at.get('char.marjorie')!.position.x, 56); assert.ok(seat.get('char.marjorie'), 'the room does not say it is a chair');
++  await run(make([{ who: 'char.marjorie', pose: 'stand' }])); { const p = at.get('char.marjorie')!.position; assert.ok(!chair(p.x, p.z) && Math.hypot(p.x - 56, p.z) < 1.7, `${p.x} ${p.z}`); assert.ok(!seat.get('char.marjorie')); }
++  await run(make([{ who: 'char.marjorie', pose: 'sit' }, { who: 'char.wurtz', pose: 'sit' }])); assert.equal(at.get('char.wurtz')!.position.x, 54, 'the free chair next to her'); assert.ok(seat.get('char.wurtz'));
++});
+diff --git a/tests/sceneNear.test.ts b/tests/sceneNear.test.ts
+index 23432cde..6f767cb4 100644
+--- a/tests/sceneNear.test.ts
++++ b/tests/sceneNear.test.ts
+@@ -35,7 +35,7 @@ test('the right building but the wrong floor: up first, with the marker on them'
+ test('the step names the very room: not in the corridor outside it, and never stuck for a cell this build calls something else', async () => {
+   const d2 = { ...def, objectives: [def.objectives[0], { id: 'a', type: 'dialogue', script: 'dlg.x', text: 'Talk to Mr. Hollis, room 1112', place: 'interior.eleven', room: 'room_1112' }, def.objectives[2]] } as unknown as MissionDef;
+   const make = () => { const p = { x: 0, y: 0, z: 0, lead: 'char.teddy_arce', inCar: false, interior: 'hero', where: { ids: ['interior.hotel', 'interior.eleven', 'floor11_corridor'], units: ['interior.eleven'] } }, w = { said: 0, cells: [] as (string | undefined)[] };
+-    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }), loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.walter', text: 'Shipmate!' }] }), say: async () => { w.said++; }, stage: (_p: unknown, _a: unknown, _r: unknown, c?: string) => { w.cells.push(c); return () => {}; }, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.walter' }] }), stagedAt: () => ({ x: 4, y: 0, z: 0 }) } as unknown as MissionHost;
++    const host = { player: () => p, clock: () => ({ minutes: 1, date: '1974-06-24' }), state: () => ({ act: 1, flags: {}, missions: {}, relationships: {} }), objective() {}, notify() {}, discover() {}, addMoney() {}, missionEnd() {}, switchLead: async () => true, room: () => ({ x: 0, z: 0, exact: true }), loadDialogue: async () => ({ lines: [{ id: 'l1', speaker: 'char.walter', text: 'Shipmate!' }] }), say: async () => { w.said++; }, stage: (_p: unknown, _a: unknown, _r: unknown, c?: string) => { w.cells.push(c); return () => {}; }, staging: () => ({ mission: 'm', objective: 'a', people: [{ who: 'char.walter' }] }), stagedAt: () => ({ x: 2, y: 0, z: 0 }) } as unknown as MissionHost;
+     const rt = new MissionRuntime(host, new Places([] as never, new Map(), new Map()), new Map([['m', d2]]), [{ id: 'interior.eleven', address: 'x' }, { id: 'interior.hotel', address: 'x' }], new Map()); rt.begin(d2); return { p, w, rt, run: async (s: number) => { for (let t = 0; t < s; t += 0.5) { rt.update(0.5); await new Promise((r) => setImmediate(r)); } } }; };
+   const a = make(); await a.run(30); assert.equal(a.w.said, 0); assert.deepEqual(a.w.cells, ['room_1112']); assert.equal(a.rt.roomWanted, 'interior.eleven', 'its door is open to him'); a.p.where.ids[2] = 'room_1112'; await a.run(2); assert.equal(a.w.said, 1); const b = make(); await b.run(110); assert.equal(b.w.said, 1);
+ });
+-- 
+2.43.0
+

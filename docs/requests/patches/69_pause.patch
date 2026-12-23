@@ -1,0 +1,55 @@
+From 1f1864731784785a190d479ac84930808867600a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:16:16 +0000
+Subject: [PATCH] Patch 69: a line's pause: the silence after it where no voice
+ was heard
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/MissionGlue.ts     | 1 +
+ src/mission/MissionRuntime.ts | 2 +-
+ tests/contentFields.test.ts   | 2 +-
+ 3 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index ba584899..1cc46106 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -115,6 +115,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+       try { voiced = d.audioPlay?.(script, line.id); } catch { voiced = undefined; }
+       const clip = line.speaker && line.text ? d.voiceDuration?.(line.speaker, line.text) : undefined;
+       const how = await settleLine(voiced, secs, clip); // never blocks on audio (P0: M1's first line froze)
++      if (line.pause && (clip === undefined || how === 'reading' || how === 'error')) await new Promise((r) => setTimeout(r, line.pause! * 1000)); // before whatever comes next: another line, the end of the job, its card
+       d.lineSettled?.({ script, line: line.id, how, readingSecs: secs, clipSecs: clip });
+     },
+     choose: (prompt, choices, last) => new Promise((resolve) => d.ui.emit('choices', { prompt, choices, resolve, speaker: last?.speaker ? speakerName(last.speaker) : undefined, line: last?.line, seconds: last?.line ? readingTime(last.line) : undefined })),
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 66394afb..46ac679c 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -77,7 +77,7 @@ export interface Objective { /** where it happens when no marker, to or at says
+   race?: { to?: string; onLose?: { setFlags?: string[] }; [k: string]: unknown };
+   /** chase, follow, evade: mission/chase.ts */
+   from?: string | string[]; vehicleAllowed?: boolean; invert?: boolean; loseDistanceM?: number; keepWithinM?: number; breakDistanceM?: number; caughtDistanceM?: number; safeZones?: string[]; midCheckpoint?: { at?: string; [k: string]: unknown } }
+-export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
++export interface DialogueLine { /** seconds of silence after it, where no voice was heard (a clip carries its own) */ pause?: number; id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+   requires?: Requires; ifRelationship?: Record<string, string>; ifGrade?: string; repeatOnly?: boolean; setFlags?: string[]; setRelationships?: Record<string, number>;
+   choices?: DialoguePick[] }
+ /** An option. Its condition not met: it stays on screen, greyed, with `disabledText`. money: cents, spent (negative) or earned. */
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index a9b0e108..33690afa 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -17,7 +17,7 @@ const READ = {
+     race from vehicleAllowed invert loseDistanceM keepWithinM breakDistanceM caughtDistanceM safeZones`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+   effects: set('setFlags setRelationships relationships items'),
+-  line: set('id speaker emotion text choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
++  line: set('id speaker emotion text pause choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+   choice: set('id text goto confirm if requires disabledText setFlags setRelationships money'),
+   requires: set('all any none atLeast relationship money'),
+ };
+-- 
+2.43.0
+

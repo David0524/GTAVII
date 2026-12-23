@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rig } from './harness';
-import { Gameplay } from '../index';
+import { Gameplay, CALLBOX_USE_M } from '../index';
 import { STREAM } from '../props/furniture';
 
 test('street furniture: call boxes and payphones report city-wide; props and cover stream in around the player', () => {
@@ -41,4 +41,12 @@ test('the content loader hands furniture to the constructor; gameplay binds it o
   g.update(1 / 30);
   assert.equal(g.witnesses.points.size, 1);
   assert.ok(g.props.list.has('furn.callbox.0'));
+});
+
+test("a call box's caller stands at its door, half a metre out along the item's yaw (exteriors' pedestal faces local +z)", () => {
+  const r = rig();
+  r.g.bindFurniture([['callbox', 40, -10, Math.PI / 2], ['payphone', 900, 0, Math.PI / 2]], () => 0);
+  const cb = r.g.witnesses.points.get('furn.callbox.0')!, pp = r.g.witnesses.points.get('furn.payphone.1')!;
+  assert.ok(Math.abs(cb.x - (40 + CALLBOX_USE_M)) < 1e-9 && Math.abs(cb.z - -10) < 1e-9, `yaw 90° puts the door toward +x: ${cb.x}, ${cb.z}`);
+  assert.deepEqual([pp.x, pp.z], [900, 0], 'a booth is stepped into: its point stays where it is');
 });

@@ -1,0 +1,107 @@
+From 08c550a534e1f8e00cc762305f33f1fcc265664b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 15:22:31 +0000
+Subject: [PATCH] Mission card pays in dollars, unnamed speakers have a
+ readable label, the story does not wait for the weather
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/cinematics/content.ts     | 10 ++++++++++
+ src/engine/MissionGlue.ts     |  2 +-
+ src/mission/MissionRuntime.ts |  6 +++---
+ tests/speakerNames.test.ts    | 15 +++++++++++++++
+ 4 files changed, 29 insertions(+), 4 deletions(-)
+ create mode 100644 tests/speakerNames.test.ts
+
+diff --git a/src/cinematics/content.ts b/src/cinematics/content.ts
+index 6fb9af32..715983eb 100644
+--- a/src/cinematics/content.ts
++++ b/src/cinematics/content.ts
+@@ -51,8 +51,18 @@ export async function loadCutscene(id: string): Promise<{ scene: Cutscene; scrip
+ 
+ const NAMES = new Map<string, string>();
+ for (const list of Object.values(CAST)) for (const c of Array.isArray(list) ? list : []) NAMES.set(c.id, c.name);
++/** People without a name are called what they are to someone who doesn't know them; most ids say it, these don't. */
++const ROLES: Record<string, string> = {
++  sro_resident: 'Resident', evening_commuter: 'Commuter', gc_commuter: 'Commuter', deuce_crowd: 'Man in the crowd', radio_crowd: 'Voice in the crowd', brownout_crowd: 'Neighbor', office_lunch_crowd: 'Office worker', stickup_man: 'Stickup man',
++  cab_fare_tourist: 'Tourist', cab_fare_night_worker: 'Fare', cab_fare_businessman: 'Fare', fare_runner: 'Fare', trade_dinner_guest: 'Guest', hotel_bar_regular: 'Bar regular', lunch_counter_regular: 'Regular', stoop_husband: 'Husband', stoop_wife: 'Wife',
++  chelsea_stoop: 'Neighbor', chelsea_resident: 'Neighbor', penn_south_neighbor: 'Neighbor', window_neighbor: 'Neighbor', hk_tenant: 'Tenant', hk_market: 'Market man', film_ad: 'Assistant director', first_ad: 'Assistant director', atlas_thief: 'Thief', laundry_swapper: 'Customer',
++  laundry_customer: 'Customer', served_man: 'Man', mug_victim: 'Victim', passerby_witness: 'Passer-by', kafeneio_widow: 'Widow', plumber_visitor: 'Plumber', garment_pushboy: 'Pushboy', club_waitress: 'Waitress', club_hatcheck: 'Hat-check girl', club_maid: 'Maid', club_newcomer: 'New girl', penn_porter: 'Porter',
++  chess_shill: 'Chess player', strip_worker: 'Club worker', holiday_stroller: 'Passer-by', parish_priest: 'Priest', hotel_bellhop: 'Bellhop', beat_cop: 'Patrolman', off_duty_cop: 'Off-duty cop', ticker_editor: 'Editor', park_sleeper: 'Man on the bench', night_reader: 'Reader',
++};
++export function roleName(id: string) { const k = id.replace(/^npc\./, ''), w = ROLES[k] ?? k.replace(/_/g, ' '); return w[0].toUpperCase() + w.slice(1); }
+ /** Subtitle speaker label: the name people call them ("Teddy", "Mayhew"). */
+ export function speakerName(castId: string) {
++  if (castId.startsWith('npc.')) return roleName(castId);
+   const n = NAMES.get(castId); if (!n) return castId.replace(/^char\./, '').split('_')[0].toUpperCase();
+   const nick = n.match(/[“"](.+?)[”"]/); if (nick) return nick[1];
+   const parts = n.replace(/^(Sgt|Lt|Det|Mr|Mrs|Ms|Dr)\.?\s+/, '').split(' ');
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index d6285b80..95db9bf3 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -121,7 +121,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     notify: (text) => d.ui.emit('notify', { kind: 'toast', text }),
+     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+-    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
++    missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', { ...e, cash: e.cash === undefined ? undefined : e.cash / 100 }); }, // the runtime counts cents, the card dollars ("Your cut $38,000" for M3's $380)
+     addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, agentBegin: d.agents ? (sp) => d.agents!.begin(sp) : undefined, agentState: () => d.agents?.state() ?? null, agentEnd: (how) => d.agents?.end(how),
+     stage: d.stage, staging: (m, o) => staging.get(`${m}#${o}`) ?? null,
+     photoBegin: (o) => !!(d.gameplay() as unknown as PhotoApi | null)?.beginPhoto?.(o), photoState: () => (d.gameplay() as unknown as PhotoApi | null)?.photoState?.() ?? null, photoEnd: () => (d.gameplay() as unknown as PhotoApi | null)?.endPhoto?.(),
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 946af38b..ca43219f 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -142,7 +142,7 @@ export interface MissionHost {
+   objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null): void;
+   notify(text: string): void;
+   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
+-  missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
++  missionEnd(e: { result: 'passed' | 'failed'; side?: boolean; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
+   addMoney(cents: number): void;
+   /** pay (or charge, negative) one lead's own wallet, whoever is being played */
+   payLead?(lead: string, cents: number, why?: string): void;
+@@ -335,7 +335,7 @@ export class MissionRuntime {
+     // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
+     if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
+     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
+-    if (r.weather && c.weather && !r.weather.includes(c.weather)) return false;
++    if (r.weather && !isMain(m) && c.weather && !r.weather.includes(c.weather)) return false; // the story never waits for the sun
+     if (r.dim && !isDimNight(c.date, c.minutes)) return false;
+     if (r.items?.some((i) => !this.host.hasItem?.(i))) return false;
+     if (r.visits && (st.visits?.[r.visits.id] ?? 0) < r.visits.n) return false;
+@@ -1087,7 +1087,7 @@ export class MissionRuntime {
+     if (late) lines.push({ label: 'Late', value: 'short pay' });
+     if (bet) { const lead = this.host.player().lead; if (this.host.payLead) this.host.payLead(lead, -bet * 100, 'bet'); lines.push({ label: 'The bet', value: `lost $${bet}` }); }
+     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
+-    this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: cash || undefined, lines });
++    this.host.missionEnd({ result: passed ? 'passed' : 'failed', side: a.def.kind === 'side' || undefined, title: a.def.title, cash: cash || undefined, lines });
+     this.host.objective(null);
+     this.active = null;
+     this.ended(a.def.id, passed ? 'passed' : 'failed');
+diff --git a/tests/speakerNames.test.ts b/tests/speakerNames.test.ts
+new file mode 100644
+index 00000000..88e83851
+--- /dev/null
++++ b/tests/speakerNames.test.ts
+@@ -0,0 +1,15 @@
++/** Nobody in a subtitle is called NPC.SOMETHING: every speaker without a name gets a label a player can read. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const C = process.env.STORY_CONTENT ?? 'content', src = fs.readFileSync('src/cinematics/content.ts', 'utf8'); // the module itself needs Vite's import.meta.glob
++const js = src.slice(src.indexOf('const ROLES'), src.indexOf('/** Subtitle speaker label')).replace(': Record<string, string>', '').replace('export function roleName(id: string)', 'function roleName(id)');
++const roleName = new Function(`${js}; return roleName;`)() as (id: string) => string;
++
++test('every unnamed speaker in the dialogue has a readable label', () => {
++  const ids = new Set<string>(); for (const f of fs.readdirSync(`${C}/dialogue`)) for (const m of fs.readFileSync(`${C}/dialogue/${f}`, 'utf8').matchAll(/"speaker": "(npc\.[^"]+)"/g)) ids.add(m[1]);
++  assert.ok(ids.size > 50); for (const id of ids) assert.match(roleName(id), /^[A-Z][a-z-]+( [a-z]+){0,3}$/, `${id} → ${roleName(id)}`);
++  assert.equal(roleName('npc.fare_runner'), 'Fare'); assert.equal(roleName('npc.truck_driver'), 'Truck driver');
++  console.log([...ids].map(roleName).sort().join(', '));
++});
+-- 
+2.43.0
+
