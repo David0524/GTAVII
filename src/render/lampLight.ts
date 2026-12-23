@@ -28,7 +28,7 @@ export const lampUniforms = {
   /** the dusk wave, 0..1 (Atmosphere's lightsOn) */
   on: uniform(0),
   /** intensity scale: E under a head at 8.3 m ≈ intensity / 69 */
-  intensity: uniform(520),
+  intensity: uniform(170), // (520 lit the road harder than the noon sun does: E 7.5 against 6.6)
   /** 1 on, 0 skips the whole field (a coherent branch, so the texel fetches really go): ?bench=1's ablation */
   enabled: uniform(1),
   /** lamps that hold a real SpotLight (lampSpots.ts), -1 empty, and how far each is faded out of the field */

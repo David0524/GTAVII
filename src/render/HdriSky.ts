@@ -107,8 +107,10 @@ export class HdriSky {
     return null;
   }
 
-  /** Pick and weight the keyframes. `analyticMean` is the analytic sky's cosine-weighted mean (linear rgb). */
-  update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number) {
+  /** Pick and weight the keyframes. `analyticMean` is the analytic sky's cosine-weighted mean (linear rgb). `lit`, `litK`: under
+   *  cloud, the mean the sky must have to give the light it does give, and how far to go there (the analytic sky is always a
+   *  clear one: at 18:00 the deck showed 2 to 3 times brighter than the light it put on the street, which looked black). */
+  update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number, lit = 0, litK = 0) {
     const ix = this.index;
     if (!ix || !this.enabled) { this.mesh.visible = false; return; }
     const set = ix.sets[weather === 'clear' ? 'clear' : 'overcast'] ?? ix.sets.clear;
@@ -134,7 +136,7 @@ export class HdriSky {
     // level: the analytic sky's mean, but soft-limited once exposed (x / (1 + x / knee)). The analytic noon sky is
     // several stops hotter than its twilight and blooms the whole frame white; a photographed noon sky reads blue.
     const x = lum(analyticMean) * exposure;
-    const target = Math.max(1e-5, x / (1 + x / this.knee) / exposure);
+    const clear = x / (1 + x / this.knee) / exposure, target = Math.max(1e-5, clear + (lit - clear) * litK);
     const ka = ix.keyframes[a.id], kb = ix.keyframes[b.id];
     const ga = target / Math.max(1e-6, lum(ka.mean)), gb = target / Math.max(1e-6, lum(kb.mean));
     this.gainA.value = ga * ka.scale; this.gainB.value = gb * kb.scale; this.t.value = t;
