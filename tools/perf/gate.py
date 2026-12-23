@@ -11,7 +11,7 @@ def load(r):
         F, D = win(a, b); o[f'{n} frame ms'] = st.median(x[1] for x in F); o[f'{n} loop cpu ms'] = st.median(x[2] for x in F); o[f'{n} draws'] = st.median(D)
         if n != 'play': o[f'{n} worst frame ms'] = max(x[1] for x in F)
     o['card worst ms'] = max(x[1] for x in win('intro', at['dialogue'])[0]); o['NG to play s'] = (at['dialogue'] - at['intro']) / 1000
-I = p.get('issued') or []; o['links in play'] = sum(n for t, n in I if at['dialogue'] <= t < end); o['links total'] = sum(n for _, n in I)
+    I = p.get('issued') or []; o['links in play'] = sum(n for t, n in I if at['dialogue'] <= t < end); o['links total'] = sum(n for _, n in I)
     o['console errors'] = len(p['meta']['consoleErrors'])
     t = subprocess.run([sys.executable, 'tools/perf/texcat.py', f'perf-out/{r}'], capture_output=True, text=True).stdout
     m = re.search(r'\*\*([\d.]+) MB\*\*\s+render targets ([\d.]+)', t)
