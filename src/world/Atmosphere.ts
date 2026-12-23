@@ -212,6 +212,8 @@ export class Atmosphere {
     this.sun.intensity *= 1 - 0.75 * oc;
     this.bounce.intensity *= 1 - 0.75 * oc;
     this.hemi.intensity *= 1 + 0.33 * oc * day;
+    const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+    this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {
       const now = performance.now(), dt = this.lastFrame ? Math.min(0.1, (now - this.lastFrame) / 1000) : 0;
@@ -221,7 +223,7 @@ export class Atmosphere {
       // by day the photograph alone (the analytic noon is bleached); at twilight and night 45% of the analytic sky's
       // colour (its violet dusk, the twilight dome's blue) shows through the photograph's structure
       this.hdri.maxAmount = 0.55 + 0.45 * smooth(-1, 10, el);
-      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure, this.sun.color, dt);
+      this.hdri.update(worldClock.weather, el, azimuth < 180, Math.atan2(this.sunDir.z, this.sunDir.x), this.analyticMean, this.state.exposure / cloudEv, this.sun.color, dt); // the sky brightens with the opened exposure
       this.hdri.sunDisc.value.multiplyScalar(1 - this.overcast); // the photographed overcast has no sun; ours goes with it
       const k = this.hdri.mesh.visible ? (this.hdri.amount.value as number) : 0;
       // the photographs carry their own twilight; the additive dome would double it
