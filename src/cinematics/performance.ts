@@ -62,7 +62,7 @@ interface Collected {
   visemes: Abs<VisemeKey>[]; blinks: boolean; any: boolean;
 }
 
-export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string }
+export interface SpokenLine { t0: number; t1: number; ref: string; text: string; speakerId?: string; shot: string; clip?: number }
 
 /**
  * Collects every actor's tracks across shots in absolute time (blocking and performance carry over cuts, like
@@ -87,8 +87,8 @@ export class Performance {
         else if (lips === 'auto') {
           for (const l of lines) {
             if (l.shot !== s.id || !speaks(id, l)) continue;
-            const vs = lipsync(l.ref) ?? estimateVisemes(l.text, l.t1 - l.t0);
-            for (const [t, vv, w] of vs) c.visemes.push({ t, v: vv, w, abs: l.t0 + t });
+            const own = lipsync(l.ref), vs = own ?? estimateVisemes(l.text, l.t1 - l.t0), from = own ? l.clip ?? l.t0 : l.t0;
+            for (const [t, vv, w] of vs) c.visemes.push({ t, v: vv, w, abs: from + t });
             c.visemes.push({ t: l.t1 - l.t0, v: 'sil', w: 1, abs: l.t1 });
           }
         }

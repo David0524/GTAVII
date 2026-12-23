@@ -323,7 +323,7 @@ body.u-modal .tc .tc-btn { opacity: .22 !important; }
 .cf-stealth .a-label { position: relative; top: 34px; color: var(--cream); text-shadow: 0 1px 3px #000; font-size: 10px; }
 .cf-stealth[data-state="spotted"] .a-label { color: #e0634a; }
 /* the player downed: the frame drains toward warm grey with a dark edge */
-body.u-downed #app canvas, body.u-downed canvas.t74-view { filter: saturate(.25) sepia(.25) brightness(.8); transition: filter .6s; }
+body.u-downed #app canvas, body.u-downed canvas.t74-view { filter: saturate(.25) brightness(.8); transition: filter .6s; }
 body.u-downed .u-combat::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(20,6,4,.65) 100%); }
 /* minimap street label: the street you're on in caps under the map, the cross street quiet beside it */
 .t74-mm-street { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; display: flex; align-items: baseline; gap: 8px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; overflow: hidden; }

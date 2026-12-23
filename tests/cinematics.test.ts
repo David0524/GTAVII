@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { playedLines, type SceneLine } from '../src/cinematics/playedLines';
 import { Timeline, readingTime } from '../src/cinematics/Timeline';
 import { validateCutscene, lensToFov, fovToLens, applyLayout, extractLayout, type Cutscene, type CutsceneLayout, type DialogueLine } from '../src/cinematics/schema';
 
@@ -115,14 +116,16 @@ test('branch shots (showIf) play only for the picked option, and timing before t
   assert.ok(validateCutscene(bad).some((e) => /not an earlier choice hold/.test(e)));
 });
 
-test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (showIf sideComplete)', () => {
+test('the screening plays its full version when Mrs. Cho\'s quest is done, solo when it isn\'t (line conditions)', () => {
   const sc = JSON.parse(fs.readFileSync('content/cutscenes/side_screening.json', 'utf8')) as Cutscene;
   assert.deepEqual(validateCutscene(sc), []);
-  const ids = (done: boolean) => new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, (m) => m === 'mission.side_the_lost_husband' && done).shots.map((s) => s.id);
+  const { lines } = JSON.parse(fs.readFileSync('content/dialogue/side_screening.json', 'utf8')) as { lines: SceneLine[] };
+  const ids = (done: boolean) => { const on = playedLines('dlg.side_screening', lines, { flags: { 'flag.harold_on_screen': done } }); return new Timeline(structuredClone(sc), () => null, (s) => s, new Map(), () => null, () => undefined, () => false, () => undefined, (r) => on.has(r)).shots.map((s) => s.id); };
   const full = ids(true), solo = ids(false);
   assert.ok(full.includes('s2') && full.includes('s7') && full.includes('s9') && !full.includes('s2b'));
   assert.ok(solo.includes('s2b') && solo.includes('s9b') && !solo.includes('s7'));
   assert.ok(full.includes('s4') && solo.includes('s4'), 'the film plays in both');
+  assert.equal(solo[0], 's2b'); assert.equal(solo.at(-1), 's10'); assert.equal(full.at(-1), 's10');
 });
 
 test('a layout shot can turn a cinema projector off (projector: false reaches the merged shot)', async () => {

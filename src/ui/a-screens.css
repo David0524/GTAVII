@@ -406,6 +406,7 @@ body.touch .u-weapons .ws-opt { width: 0; min-height: 0; } body.touch .u-weapons
 .u-choices .ch-prompt { margin: 12px 0 18px 21px; font: italic 400 14px var(--f-ui); color: var(--dim); text-shadow: 0 1px 3px #000; }
 .u-choices .ch-said + .ch-list, .u-choices .ch-said ~ .ch-list { margin-top: 0; }
 .u-choices .ch-list { display: grid; grid-template-columns: 1fr; gap: 0; width: auto; border-top: 1px solid var(--hair); }
+body:has(.cine-fx:not([style*="display: none"])) .u-choices { background: linear-gradient(90deg, rgba(10,10,9,.72) 0, rgba(10,10,9,.42) 36%, transparent 58%); }
 .u-choices .ch-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; align-items: baseline; gap: 6px; min-height: 48px; padding: 12px 18px 13px 18px; border-bottom: 1px solid var(--hair); background: none; transition: background .12s, padding .18s cubic-bezier(.2,.7,.1,1); }
 .u-choices .ch-btn .k { font: 800 13px var(--f-voice); color: var(--faint); font-variant-numeric: tabular-nums; }
 .u-choices .ch-btn .t { font: 700 19px/1.25 var(--f-voice); letter-spacing: -.01em; color: rgba(242,237,227,.78); }
@@ -443,6 +444,7 @@ body.touch .u-choices { padding-bottom: 0; } body.touch .u-choices .ch-list { wi
 .u-wait .ts-hero { display: grid; gap: 6px; padding-left: 40px; box-shadow: inset 1px 0 0 var(--hair); }
 .u-wait .ts-hero h2 { margin: 0; font-size: clamp(72px, 9vw, 136px); line-height: .82; letter-spacing: -.04em; color: var(--cream); }
 .u-wait .ts-hero h2 small { font-size: .32em; letter-spacing: 0; color: var(--dim); margin-left: 10px; }
+.u-gap .ts-hero h2 { font-size: clamp(56px, 5.6vw, 96px); white-space: nowrap; }
 .u-wait .ts-line { margin: 6px 0 0; font: 400 13.5px var(--f-ui); color: var(--dim); }
 .u-wait .ts-btns { display: grid; gap: 4px; margin: 0; justify-content: stretch; }
 .u-wait .ts-big { min-height: 52px; min-width: 200px; font: 700 13px var(--f-cond); letter-spacing: .14em; }

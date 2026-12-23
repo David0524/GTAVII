@@ -398,7 +398,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     },
     "misook": {
      "keys": [
@@ -696,10 +704,17 @@
        "x": -843,
        "y": -2.32,
        "z": -1130.6,
-       "heading": -0.05
+       "heading": 0.01
       },
       {
        "t": 4.2,
+       "x": -843.1,
+       "y": -2.32,
+       "z": -1138.9,
+       "heading": 0.01
+      },
+      {
+       "t": 4.7,
        "x": -843.1,
        "y": -2.32,
        "z": -1138.9,
@@ -823,7 +838,15 @@
        "loop": true
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_r",
+       "at": null,
+       "blend": 0
+      }
+     ]
     }
    }
   }

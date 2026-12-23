@@ -14,7 +14,7 @@ import { lensToFov, normaliseCutscene } from './schema';
 import { Performance, keysOf, type PerfWorld, type ActorFrame } from './performance';
 
 export interface CamPose { pos: V3; look: V3; fov: number; lensMm: number; focusM: number; fStop: number; roll: number }
-export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string }
+export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string; /** its clip starts earlier than its words (a beat inside the clip) */ clip?: number }
 export interface TimedEvent { t: number; kind: 'cue' | 'audio' | 'card'; cue: string; data?: unknown; seconds?: number; style?: string; shot: string }
 
 const EASE = {
@@ -37,12 +37,23 @@ export class Timeline {
   constructor(readonly scene: Cutscene, dialogue: (ref: string) => DialogueLine | null = () => null, speakerName: (id: string) => string = (s) => s,
     picks: ReadonlyMap<string, number> | 'all' = new Map(), lipsync: (ref: string) => [number, string, number][] | null = () => null,
     flag: (name: string) => unknown = () => undefined, sideComplete: (missionId: string) => boolean = () => false,
-    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined) {
+    voiceDur: (speakerId: string, text: string, emotion?: string) => number | undefined = () => undefined,
+    /** does this dialogue ref play (playedLines)? A line that doesn't is left out, and a shot left with none is cut */
+    plays: (ref: string) => boolean = () => true) {
     normaliseCutscene(scene);
     // Unresolved branches are left out, so a scene plays straight to its choice hold; the player rebuilds
     // the timeline with the pick, which leaves every shot before the hold where it was.
     // flag branches (the finale's ending) are known up front; choice branches follow the picks
     this.shots = scene.shots.filter((s) => !s.showIf || picks === 'all' || ('choice' in s.showIf ? picks.get(s.showIf.choice) === s.showIf.option : 'sideComplete' in s.showIf ? sideComplete(s.showIf.sideComplete) === s.showIf.value : flag(s.showIf.flag) === s.showIf.value));
+    const refOf = (d: NonNullable<Shot['dialogue']>[number]) => (typeof d === 'string' ? d : d.ref), trimmed = new Set<Shot>();
+    this.shots = this.shots.flatMap((s) => {
+      if (s.waitFor === 'choice' && s.choices && !plays(s.choices)) return []; // a choice this path never asks
+      const all = (s.dialogue ?? []).filter((d) => !(s.waitFor === 'choice' && refOf(d) === s.choices)), kept = all.filter((d) => plays(refOf(d)));
+      if (kept.length === all.length) return [{ ...s }]; // a copy: durations stretch to the voices here, and the scene is built again after every choice
+      if (!kept.length && s.waitFor !== 'choice') return [];
+      // the rest closes up: authored times were laid out round the lines that are gone
+      const c: Shot = { ...s, dialogue: kept.map(refOf) }; trimmed.add(c); return [c];
+    });
     // shots start where the last one ended; a shot whose voiced lines (audio's rendered speech) run past its end is held
     // until they finish, so the scene is timed to the voices, not to the script's estimate
     let T = 0;
@@ -75,13 +86,19 @@ export class Timeline {
           continue;
         }
         const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
-        if (voiced && t0 + dur + 0.35 > s.durationSec) s.durationSec = Math.round((t0 + dur + 0.35) * 100) / 100;
-        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
-        cursor = t0 + dur + 0.25;
+        const beat = typeof d === 'object' ? d.beat ?? 0 : 0, end = t0 + dur + (voiced ? 0 : beat);
+        // the shot holds to the end of a clip; without one a line may run 0.6 s into the next shot, and the shot only holds when
+        // more than a quarter of the reading time would be lost (new lines in a script whose timing was set before them)
+        if (voiced ? end + 0.35 > s.durationSec : end - s.durationSec - 0.6 > dur / 4) s.durationSec = Math.round((end + (voiced ? 0.35 : 0)) * 100) / 100;
+        this.lines.push({ t0: st + t0 + beat, t1: st + Math.min(s.durationSec + 0.6, end), ...(voiced && beat ? { clip: st + t0 } : {}), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
+        cursor = end + 0.25;
       }
-      for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: st + a.t, kind: 'audio', cue: a.cue, shot: s.id });
-      for (const c of s.cues ?? []) this.events.push({ t: st + c.t, kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
-      for (const c of s.cards ?? []) this.events.push({ t: st + c.t, kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
+      const mine = this.lines.filter((l) => l.shot === s.id && l.t0 >= st);
+      if (trimmed.has(s) && s.waitFor !== 'choice' && mine.length) s.durationSec = Math.min(s.durationSec, Math.max(1.5, Math.round((mine[mine.length - 1].t1 - st + 0.6) * 100) / 100));
+      const at = (t: number) => st + (trimmed.has(s) ? Math.min(t, s.durationSec - 0.05) : t); // a shortened shot still fires its cues
+      for (const a of s.audio ?? []) if (typeof a === 'object') this.events.push({ t: at(a.t), kind: 'audio', cue: a.cue, shot: s.id });
+      for (const c of s.cues ?? []) this.events.push({ t: at(c.t), kind: 'cue', cue: c.cue, data: c.data, shot: s.id });
+      for (const c of s.cards ?? []) this.events.push({ t: at(c.t), kind: 'card', cue: c.text, seconds: c.seconds ?? 4, style: c.style ?? 'title', shot: s.id, data: c.label || c.sub ? { label: c.label, sub: c.sub } : undefined });
       for (const [id, ks] of Object.entries(s.actors ?? {})) {
         const arr = this.actorKeys.get(id) ?? [];
         for (const k of keysOf(ks)) arr.push({ ...k, abs: st + k.t });
@@ -120,7 +137,7 @@ export class Timeline {
   get actorIds() { return [...this.actorKeys.keys()]; }
 
   /** Camera pose at absolute time t. `gameplay` is the live gameplay pose for from/toGameplay shots. */
-  camera(t: number, gameplay?: { pos: V3; look: V3; fov: number }): CamPose {
+  camera(t: number, gameplay?: { pos: V3; look: V3; fov: number; /** out of the shot's space (another floor, the far side of a wall): cut, don't fly */ apart?: boolean }): CamPose {
     const i = this.shotIndexAt(t), shot = this.shots[i], lt = Math.max(0, Math.min(shot.durationSec, t - this.shotStart[i]));
     const keys = this.keysFor(shot, i, gameplay);
     const pose = evalKeys(keys, lt);
@@ -135,12 +152,21 @@ export class Timeline {
     return pose;
   }
 
-  private keysFor(shot: Shot, i: number, gameplay?: { pos: V3; look: V3; fov: number }): CamKey[] {
+  private keysFor(shot: Shot, i: number, gameplay?: { pos: V3; look: V3; fov: number; /** out of the shot's space (another floor, the far side of a wall): cut, don't fly */ apart?: boolean }): CamKey[] {
     let keys = shot.camera?.keys?.length ? shot.camera.keys.map((k) => ({ ...k })) : this.placeholder(shot);
-    if (gameplay && (shot.camera?.fromGameplay || shot.camera?.toGameplay)) {
+    if (gameplay?.apart && keys.length > 1) {
+      // its own keys only: the gameplay key is a placeholder in the layout (0,0,0)
+      const own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]); if (own.length) keys = own;
+    } else if (gameplay && (shot.camera?.fromGameplay || shot.camera?.toGameplay)) {
       const gk = (t: number): CamKey => ({ t, pos: gameplay.pos, look: gameplay.look, lensMm: fovLens(gameplay.fov), focusM: 6, fStop: 5.6 });
       if (shot.camera?.fromGameplay) keys = [gk(0), ...keys.filter((k) => k.t > 0)];
-      if (shot.camera?.toGameplay) keys = [...keys.filter((k) => k.t < shot.durationSec), { ...gk(shot.durationSec), ease: 'inOut' }];
+      if (shot.camera?.toGameplay) {
+        // its framing holds to its own last key and past it, and the move into play is the last BLEND s, not the whole shot
+        const BLEND = 1.2, at = shot.durationSec - BLEND, own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
+        keys = keys.filter((k) => k.t < shot.durationSec);
+        if (end && at > (keys[keys.length - 1]?.t ?? 0) + 0.1) keys.push({ ...end, t: at });
+        keys.push({ ...gk(shot.durationSec), ease: 'inOut' });
+      }
     }
     void i;
     return keys;

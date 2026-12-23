@@ -3,6 +3,10 @@
  "format": "t74-cutscene-layout",
  "version": 1,
  "_about": "Layout layer for content/cutscenes/m30_lobby_chair.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.",
+ "film": {
+  "grade": "day",
+  "exposureEV": 0.2
+ },
  "interior": "interior.corwin_lobby",
  "anchor": {
   "x": -279.05,
@@ -109,7 +113,14 @@
        "x": -282.2,
        "y": 0.82,
        "z": -681.2,
-       "heading": -2.35
+       "heading": -2.26
+      },
+      {
+       "t": 4.2,
+       "x": -278.72,
+       "y": 0.82,
+       "z": -678.34,
+       "heading": -2.26
       },
       {
        "t": 4.4,
@@ -874,7 +885,19 @@
        "blend": 0
       }
      ],
-     "lips": "auto"
+     "lips": "auto",
+     "ik": [
+      {
+       "t": 0,
+       "chain": "hand_l",
+       "at": [
+        -278.75,
+        1.67,
+        -677.55
+       ],
+       "blend": 0
+      }
+     ]
     },
     "nick": {
      "keys": [

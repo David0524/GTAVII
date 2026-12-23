@@ -1,0 +1,83 @@
+/** The people of a scene in the world: when they come, where they stand, when they go. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { createCastStage, holdUpSpot, openSpots, roomSpots, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { peopleFor } from '../src/mission/staging';
+
+/** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
+const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20);
+function rig(slots: StageSlot[] = []) {
+  const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
+  const s = createCastStage({
+    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside, clear: (_a, b) => Math.abs(b.x) < 1.2,
+    spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, update: () => {}, dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
+    bind: () => ({ down: false, release: () => {} }),
+  });
+  const tick = async (n = 3) => { for (let i = 0; i < n; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  return { s, player, w, log, bodies, tick };
+}
+
+test('outdoors: brought within 150 m, on a sidewalk and not in the road, facing the player; gone once he is away', async () => {
+  const r = rig(); r.player.z = 400; const go = r.s.stage([{ who: 'char.a' }, { who: 'char.b', pose: 'lean' }], { x: 0, z: 0 }, null);
+  await r.tick(); assert.deepEqual(r.log, []); r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present, ['char.a', 'char.b']);
+  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) >= 6 && Math.abs(p.x) < 10, `x ${p.x}`); assert.equal(p.y, 0.15); const yaw = b.o.rotation.y; assert.ok(Math.sin(yaw) * (r.player.x - p.x) + Math.cos(yaw) * (r.player.z - p.z) > 0, 'faces him'); }
+  assert.deepEqual(r.bodies.get('char.b')!.acts, ['lean_wall']);
+  r.player.z = 5; go(); await r.tick(); assert.equal(r.s.present.length, 2, 'they do not vanish in front of him'); r.player.z = 80; await r.tick(); assert.deepEqual(r.s.present, []);
+});
+
+test('indoors: they wait for the room, take the seat named for them, and leave with it', async () => {
+  const r = rig([{ role: 'nick_guest', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'howard_lisle', x: 9, y: 1, z: 9, yaw: 0 }]);
+  Object.assign(r.player, { x: 48, z: 2 });
+  const go = r.s.stage([{ who: 'char.howard_lisle', slot: 'nick_guest', pose: 'sit' }, { who: 'char.gus_wilkie' }], { x: 50, z: 0 }, 'interior.iron_gate');
+  await r.tick(); assert.deepEqual(r.log, []); r.w.built = true; r.w.inside = true; await r.tick();
+  const l = r.bodies.get('char.howard_lisle')!, g = r.bodies.get('char.gus_wilkie')!; assert.deepEqual([l.o.position.x, l.o.position.z, l.seat], [52, 3, true]);
+  assert.ok(Math.hypot(g.o.position.x - 52, g.o.position.z - 3) < 2 && !g.seat, 'the other stands by him');
+  go(); await r.tick(); assert.equal(r.s.present.length, 2); r.w.inside = false; await r.tick(); assert.deepEqual(r.s.present, []);
+});
+
+test('upstairs, in a corridor with no slot and no street door: nobody until he is there, then along it, not in its walls', async () => {
+  const r = rig(); Object.assign(r.player, { x: 0, y: 33, z: 0 }); r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, 'interior.eleven');
+  await r.tick(); assert.deepEqual(r.log, [], 'in the lobby below: not yet'); r.w.inside = true; await r.tick(); assert.equal(r.s.present.length, 2);
+  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) < 1.2, `x ${p.x}`); assert.equal(p.y, 33); assert.ok(Math.hypot(p.x, p.z) > 1.2); }
+  assert.equal(r.s.where('char.a')!.y, 33); assert.equal(r.s.where('char.c'), null);
+  assert.equal(openSpots({ x: 0, y: 0, z: 0 }, 2, () => false).length, 2, 'no room at all: still there, beside him');
+});
+
+test('two scenes in one place: who is in both stays, one body each', async () => {
+  const r = rig(); r.player.z = 20; const a = r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, null); await r.tick();
+  a(); r.s.stage([{ who: 'char.b' }, { who: 'char.c' }], { x: 0, z: 0 }, null); await r.tick(); assert.deepEqual(r.log.filter((x) => x.includes('char.b')), ['+char.b']); assert.ok(r.s.present.includes('char.c'));
+  r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present.sort(), ['char.b', 'char.c']);
+});
+
+test('no sidewalk loaded yet: nobody is put in the road', () => { assert.equal(sidewalkNear({ ground: () => 0, road: () => 0 }, 0, 0), null); assert.equal(sidewalkNear({ ground: () => null, road: () => 0 }, 0, 0), null); });
+
+test('who comes: a telephone brings nobody, an ending brings only its own people, the lead is never doubled', () => {
+  const people = [{ who: 'char.lisle', if: 'flag.kept' }, { who: 'char.nora', if: 'flag.press' }, { who: 'char.teddy' }], s = { mission: 'm', objective: 'o', people };
+  assert.deepEqual(peopleFor(s, [], [], new Set(['char.teddy']), { flags: { 'flag.kept': true } }).map((p) => p.who), ['char.lisle']);
+  assert.deepEqual(peopleFor({ ...s, mode: 'voice' }, ['char.x'], [], new Set(), { flags: {} }), []);
+  assert.deepEqual(peopleFor(null, ['char.a', 'char.b', 'npc.clerk'], ['char.b'], new Set(), { flags: {} }).map((p) => p.who), ['char.a', 'npc.clerk']);
+});
+
+test('standing about in a lobby: on the bare floor, not in a chair, clear of the street door and of each other', () => {
+  const sofa = (x: number, z: number) => x > 2 && x < 4 && z > -1 && z < 1, door = { x: 0, y: 0, z: 0 }, chair = { x: 0, y: 0, z: 4 };
+  const S = roomSpots({ ground: (x, z) => (x < -3 ? null : sofa(x, z) ? 0.45 : 0), clear: (_a, b) => b.x > -3 }, door, door, [chair], 4, false);
+  assert.equal(S.length, 4); for (const [i, q] of S.entries()) { assert.ok(!sofa(q.x, q.z), 'in the sofa'); assert.ok(q.x > -3, 'behind the wall'); assert.ok(Math.hypot(q.x, q.z) >= 2.4, 'in the doorway'); assert.ok(Math.hypot(q.x - chair.x, q.z - chair.z) >= 0.8, 'in the chair'); for (const o of S.slice(0, i)) assert.ok(Math.hypot(o.x - q.x, o.z - q.z) >= 1); }
+  assert.deepEqual(roomSpots({ ground: () => null, clear: () => true }, door, door, [], 2, false), [], 'not built');
+});
+
+test('a hold-up is at the desk: open floor in his sight, a few steps off, as near the clerk as there is', () => {
+  const pl = { x: 0, y: 0, z: 0 }, d = { ground: (x: number) => (x > 7 ? 1.1 : 0), clear: () => true }, desk = { role: 'staff_desk_clerk', x: 8, y: 0, z: 0, yaw: 0 };
+  const q = holdUpSpot(d, pl, { x: -2, y: 0, z: 0 }, [desk])!; assert.ok(Math.hypot(q.x, q.z) >= 3 && Math.hypot(q.x - 8, q.z) < 2.2, JSON.stringify(q)); assert.equal(holdUpSpot(d, pl, null, [{ ...desk, role: 'resident_lobby' }]), null, 'no desk: as before');
+});
+test('who the scene seats takes the place from whoever the room had there', async () => {
+  const r = rig([{ role: 'odessa_pruitt', x: 52, y: 1, z: 3, yaw: 0, pose: 'sit', seat: 0.4 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+  r.s.stage([{ who: 'char.odessa_pruitt' }], { x: 50, z: 0 }, 'interior.lobby'); await r.tick(); assert.equal(r.s.takes(52.3, 1, 3), true); assert.equal(r.s.takes(53.2, 1, 3), false);
+});
+
+test('a loft on nine: the others stand with the man who is already up there, or where its places are, never at the street door', async () => {
+  const r = rig([{ role: 'sam_feld', x: 51, y: 31, z: 0, yaw: 0 }, { role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }, { role: 'resident_stoop', x: 50, y: 1, z: 1, yaw: 0 }]); Object.assign(r.player, { x: 48, z: 2 }); r.w.built = r.w.inside = true;
+  r.s.stage([{ who: 'char.sam_feld' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick(); r.s.stage([{ who: 'char.dwayne' }, { who: 'char.carmen' }], { x: 50, z: 0 }, 'interior.loft'); await r.tick();
+  for (const w of ['char.dwayne', 'char.carmen']) { const q = r.s.where(w)!; assert.equal(q.y, 31); assert.ok(Math.hypot(q.x - 51, q.z) < 4, `${w} with him`); }
+  const q = rig([{ role: 'cutter', x: 55, y: 31, z: 0, yaw: 0 }]); Object.assign(q.player, { x: 48, z: 2 }); q.w.built = q.w.inside = true; q.s.stage([{ who: 'char.dwayne' }], { x: 50, z: 0 }, 'interior.loft'); await q.tick(); assert.equal(q.s.where('char.dwayne')!.y, 31);
+});
