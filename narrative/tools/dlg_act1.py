@@ -179,7 +179,7 @@ S("dlg.m07_dinner_sideways", "M7 o2b. Comedy beat (variety pass, 2 Dec). Carmen'
   ("npc.penn_south_neighbor", "amused", "I'll get the fire escape. You get the smoke alarm. Oh, you don't have one."),
   (T, "deadpan", "Ma, the cousins are at the door. With a fur coat. In July."),
   (CAR, "triumphant", "Rafi got it wholesale! Sit, everybody sit! We eat it burnt, it's crispy!"))
-S("dlg.m07_carmen", "M7 o3. Carmen's kitchen, Penn South. Rice, beans, the fan on high. She sees everything.",
+S("dlg.m07_carmen", "M7 o3. Carmen's table, Penn South. Rice, beans, the fan on high. She sees everything.",
   (CAR, "warm", "Mijo, you look like a man who hasn't eaten since the Korean War. Sit."),
   (T, "tired", "Notices under the doors, Ma. Thirty days. To viejitos."),
   (CAR, "firm", "The union built this building. Nobody sells it while I live in it."),

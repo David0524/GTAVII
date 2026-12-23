@@ -493,13 +493,13 @@
       "people": [
         {
           "who": "char.carmen_arce",
-          "spot": "at the head of the table",
+          "slot": "carmen_table",
           "pose": "sit",
           "faces": "player"
         },
         {
           "who": "npc.penn_south_neighbor",
-          "spot": "across the table from the player",
+          "slot": "carmen_guest",
           "pose": "sit",
           "faces": "player"
         }
@@ -517,8 +517,8 @@
       "people": [
         {
           "who": "char.carmen_arce",
-          "spot": "at the stove",
-          "pose": "stand",
+          "slot": "carmen_table",
+          "pose": "sit",
           "faces": "player"
         }
       ],
