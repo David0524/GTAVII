@@ -49,8 +49,8 @@ export function kitFor(o: Outfit, sex: number, seed: number): KitChoice | null {
   if (!outer && o.dress) return { id: 'mh_delphine_dress', keep: [], style: { skirt: 1, drape: 1 } };
   // a jacket over a skirt (CC0 Toigo women's suit); a cardigan over a skirt or a dress takes the same cut in a knit
   // (the procedural cardigan read as an inflated shell over a stiff flared skirt: oversight, cast close-ups)
-  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (o.bottom.kind === 'skirt' || o.dress) return { id: 'mh_women_jacket_skirt', keep: [], style: {} }; }
-  if (outer === 'cardigan' && (o.bottom.kind === 'skirt' || o.dress)) return { id: 'mh_women_knit_jacket_skirt', keep: [], style: {} };
+  if (outer === 'suitJacket' || outer === 'sportCoat' || outer === 'leisureJacket') { if (o.bottom.kind === 'skirt' || o.dress) return { id: 'mh_women_jacket_skirt', keep: [], style: { skirt: 1 } }; }
+  if (outer === 'cardigan' && (o.bottom.kind === 'skirt' || o.dress)) return { id: 'mh_women_knit_jacket_skirt', keep: [], style: { skirt: 1 } };
   // everyday separates (CC0 toigo pieces): a top over slacks or jeans, a top with a full skirt, a knit over slacks
   if (!outer || outer === 'cardigan' || outer === 'vest') {
     const knit = o.top.kind === 'sweater' || o.top.kind === 'turtleneck';

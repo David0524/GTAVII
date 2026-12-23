@@ -66,7 +66,10 @@ export function buildAccessories(ctx: AccCtx, mb: MeshBuilder) {
   const { outfit, lod } = ctx;
   if (outfit.hat) hat(ctx, mb, outfit.hat);
   if (outfit.glasses && lod <= 2) glasses(ctx, mb);
-  if (lod <= 2) for (const p of outfit.props) prop(ctx, mb, p);
+  // (which vertices each prop took: what is held can be dropped, Character.dropCarried)
+  const held: CarriedRange[] = [];
+  if (lod <= 2) for (const p of outfit.props) { const v0 = mb.count; prop(ctx, mb, p); if (HELD.test(p) && mb.count > v0) held.push({ id: p, v0, v1: mb.count }); }
+  return held;
 }
 
 function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
@@ -348,6 +351,9 @@ export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, 
   }
 }
 
+export interface CarriedRange { id: string; v0: number; v1: number }
+/** props in the hand, bound to it alone (a shoulder bag is worn) */
+const HELD = /^(newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
 function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const J = ctx.shape.joints;
   const jp = (n: string): V3 => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];
@@ -365,11 +371,12 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const paper: MatData = { cA: lin('#cfc8b4'), cB: lin('#3a3632'), m0: [0, 0.01, 0.9, 0], m1: [KIND.paper, 0.2, 0.2, 0] };
   const leather = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.45, 0.3], m1: [KIND.leather, 0.1, 0.2, 0] });
   switch (id) {
-    case 'newspaper': { // folded and tucked under the left arm, pressed to the ribs
-      const sh = jp('upperarm_l'), el = jp('lowerarm_l');
-      const down = nrm(sub(el, sh));
-      const c: V3 = [sh[0] + down[0] * 0.13 - 0.035, sh[1] + down[1] * 0.13, sh[2] + down[2] * 0.13 + 0.01];
-      box(mb, c, [0, 0, 1], down, [1, 0, 0], 0.15, 0.05, 0.007, paper, JI.upperarm_l);
+    case 'newspaper': { // folded twice, carried low in the left hand by its long edge (Character.applyHands: a grip)
+      // (tucked under the arm it was built square to the T-pose and turned with the arm: lowered, it stood at 45 degrees through
+      // the chest and the back: the crowd session, seed 1621942346)
+      const f = handFrame('l'), c = at(at(f.c, f.along, 0.055), f.palm, 0.017);
+      box(mb, c, f.across, f.along, f.palm, 0.145, 0.085, 0.004, paper, f.joint);
+      box(mb, at(at(c, f.palm, 0.008), f.along, -0.004), f.across, f.along, f.palm, 0.142, 0.079, 0.0035, paper, f.joint);
       break;
     }
     case 'briefcase': {
@@ -408,6 +415,9 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const w = Math.min(1, i / 3) * Math.min(1, Math.max(0, (ua[1] + 0.02 - p[1]) / 0.05));
         path.push([p[0] + (q[0] - p[0]) * w, p[1], p[2] + (q[2] - p[2]) * w]);
       }
+      // worn strap leather: matte (0.64, not the bag's 0.45 semi-gloss), a little chalky and grimy (it read as flat plastic,
+      // oversight on board 158). ?oldstrap
+      const strapLeather: MatData = typeof location !== 'undefined' && location.search.includes('oldstrap') ? leather('#2a1e16') : { ...leather('#2a1e16'), m0: [0, 0, 0.64, 0.3], m1: [KIND.leather, 0.16, 0.45, 0] };
       const base = mb.count, i0b = mb.indexCount, half = 0.016;
       for (let i = 0; i <= N; i++) {
         const p = path[i], a = path[Math.max(0, i - 1)], b = path[Math.min(N, i + 1)];
@@ -417,7 +427,7 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
         const tg = nrm(sub(b, a)), out = nrm([rad[0] * (1 - up01), up01, rad[2] * (1 - up01)]);
         const across = nrm(cross(tg, out)), up = nrm(cross(across, tg));
         const j = p[1] < ctx.F.y.waist ? JI.pelvis : JI.spine_03;
-        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], leather('#2a1e16'));
+        for (const sd of [-1, 1]) for (const th of [0, 0.003]) mb.vertex([p[0] + across[0] * half * sd + up[0] * th, p[1] + across[1] * half * sd + up[1] * th, p[2] + across[2] * half * sd + up[2] * th], null, [j, 0, 0, 0], [1, 0, 0, 0], strapLeather);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 4, b = a + 4; // 0 -s inner, 1 -s outer, 2 +s inner, 3 +s outer
