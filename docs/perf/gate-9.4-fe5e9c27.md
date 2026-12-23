@@ -93,7 +93,7 @@ Without the extension. 9.4 = fe5e9c27 (run 1) and 01247ab1's source (repeats); 9
 | New Game -> play, s | 181, 158, 156 | 146, 143, 137 | 161, 134 | 139, 138 |
 
 - The three 9-10 s walk frames did **not** repeat without the extension (1 run of 3).
-- **High play is about 40% slower per frame** in the same-day repeats. Draw calls in dialogue, median: 578-585 -> 1415-1459. Triangles: 4.2 -> 6.1 M. Main-loop CPU: 41-43 -> 58-59 ms. Medium draws: 559 -> 859.
+- *(See the correction under "Who owns the High draws": part of this is frame-rate dependent.)* **High play is about 40% slower per frame** in the same-day repeats. Draw calls in dialogue, median: 578-585 -> 1415-1459. Triangles: 4.2 -> 6.1 M. Main-loop CPU: 41-43 -> 58-59 ms. Medium draws: 559 -> 859.
 - High GPU-process RSS 2.0 -> 3.6 GB; textures + RTs est. 594 -> 851 MB. Medium 1.4 -> 2.1 GB; 310 -> 433 MB. Measured before the impostor depth release (High -24 MB). Much of the growth is characters' garment and hair kits; d48852fa6 (on demand) is not in 9.4.
 
 NG_EMU (High twice per build, Medium once):
@@ -113,3 +113,18 @@ The FAIL stands; 83fe5015 will not ship. Its High soak was stopped unfinished, s
 - Textures + RTs: at most live 3a883d02 + 25%, on Low, Medium and High. RSS is reported beside it; a rise over 25% needs an explanation but is not an automatic fail.
 - Against 9.3.4, same view and route, every tier: draws at most +10%, main-loop CPU at most +10%, play median frame at most +10%, card worst frame within run-to-run spread, at most 5 links during play.
 - The 30-min soak runs only on a head that passes everything else.
+
+## Who owns the High draws (83fe5015 vs 9.3.4, `--drawby`, one run each)
+Draws per frame, with owner attribution from renderer.info around each renderObject call (nested passes taken out). Play start = first 25 s of dialogue.
+
+| | 9.3.4 | 83fe5015 |
+|---|---|---|
+| play start: shadow / main | 146 / 457 | **831** / 468 |
+| walk: shadow / main | 165 / 457 | **743** / 646 |
+| play start: shadow / main, CPU ms in renderObject | 4.1 / 23.5 | 18.1 / 42.7 |
+
+- **All three shadow cascades redraw on every frame.** Every building material casts exactly 3.0 times per frame at play start (2.7 in the walk). In 9.3.4 the far two are cached.
+- **Mechanism, from source:** engine's ShadowWarmer (`src/render/warmup.ts`, `begin()`; introduced in 3ff1631b) sets `needsUpdate` on every cascade on each frame it has queued meshes, and takes 4-16 meshes per frame. Whether it accounts for all of it is under test (control with `begin()` disabled).
+- **CORRECTION: this is frame-rate dependent.** The queue drains per frame, so at ~1 fps it stays busy for minutes, at 60 fps perhaps for a second at a time. Section 2b's x2.5 is therefore not a prediction for real desktops. One sampled frame in the walk fell to 906 draws, still about 50% over 9.3.4.
+- Other growth, by owner: world shadow casters 54 -> 515 (hero facades cast 12+ materials each, including neon, wire and sign meshes); crowd shadows 18 -> 83; street furniture shadows 9 -> 65; in the walk's main pass street-light poles 0 -> 81 and world 163 -> 203.
+- Links in play, NG_EMU, 83fe5015: 12 (earlier 9.4 runs 36 and 41). 7 are the parked car `static-car:tiverton` (veh-*-paint-worn-shaped-seehigh, vehicles), 5 are crowd peds' `hairMH` and its shadow (characters).
