@@ -9,6 +9,7 @@ import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
 import { KINDS, type InteriorKind } from '../catalog';
+import { sliceUnit } from '../slice';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
 import { bayWidth, sillFrac, windowFrac } from '../../shared/facade';
@@ -162,14 +163,16 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // above-ceiling spandrel cap so you can't see into the wall from the street
   // glass + street portals
   const boarded = k.grade === 0 && k.wr.chance(0.55); // derelict storefronts: plywood over the display glass (DOCUMERICA street refs)
+  const theirs = !!sliceUnit(u);   // Madison Square fronts are exteriors' (slice.ts): the glass, mullions and transom bar are theirs, 0.35 m farther out
   for (const [s0, s1] of windows) {
     if (boarded) for (let x = s0; x < s1 - 0.05; x += 1.22) k.box(x, sill - 0.05, 0.08, Math.min(s1, x + 1.2), winTop + 0.05, 0.1, tint(M.planksWorn, '#8a7a5a'), { occlude: true, collide: true });
-    k.box(s0, sill, 0.06, s1, winTop, 0.075, M.glass, { glass: true, occlude: false });
+    if (!theirs) k.box(s0, sill, 0.06, s1, winTop, 0.075, M.glass, { glass: true, occlude: false });
     k.portalRect(main, -1, s0, 0.06, s1, 0.06, sill, winTop);
     // display bed (raised platform behind the glass), with a low back screen on older fronts
     const bedD = r.range(0.8, 1.2);
     k.box(s0, 0, WALL_T, s1, sill, WALL_T + bedD, c.era === 'modern' ? M.carpetRed : M.planks, { collide: true });
     k.box(s0, sill, WALL_T + bedD - 0.03, s1, sill + 0.01, WALL_T + bedD, M.woodDark, { occlude: false });
+    if (theirs) continue;
     // transom bars and a mullion every ~1.5 m
     const nm = Math.floor((s1 - s0) / 1.6);
     for (let m = 1; m <= nm; m++) { const x = s0 + ((s1 - s0) * m) / (nm + 1); k.box(x - 0.025, sill, 0.04, x + 0.025, winTop, 0.09, frame, { occlude: false }); }
