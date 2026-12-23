@@ -875,9 +875,9 @@ async function skirts(world: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const [{ BodyModel }, { AnimLibrary }, { registerAuthored }, { Character: Ch }, { loadGarmentData }, ap, { generateOutfit }, { kitFor }, { assemble }, { lin }] = await Promise.all([import('../body/BodyModel'), import('../anim/AnimLibrary'), import('../anim/authored'), import('../Character'), import('../build/rbGarment'), import('../body/appearance'), import('../wardrobe/outfit'), import('../wardrobe/kits'), import('../build/assemble'), import('../build/garments')]);
   const get = (u: string) => fetch(u).then((r) => r.arrayBuffer()), base = import.meta.env.BASE_URL + 'characters/';
   const body = new BodyModel(await get(base + 'body.bin')), lib = new AnimLibrary(); lib.addContainer(await get(base + 'anims.bin')); registerAuthored(lib);
-  const v = num('v', 1.3), seeds = (qp.get('s') ?? '5,20,41,44').split(',').map(Number), list: Character[] = [];
+  const v = num('v', 1.3), archs = qp.get('arch')?.split(','), /* &arch=butcher,...: written people (persons.ts) */ { personSeed } = await import('../persons'), seeds = archs ? archs.map((a) => personSeed(a, 7)) : (qp.get('s') ?? '5,20,41,44').split(',').map(Number), list: Character[] = [];
   for (const [i, seed] of seeds.entries()) {
-    const app0 = ap.generateAppearance(seed), outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age }), appearance = ap.dutyFit(app0, outfit.uniform);
+    const app0 = ap.generateAppearance(seed), outfit = generateOutfit(seed ^ 0x5bd1e995, { sex: app0.sex, age: app0.age, archetype: archs?.[i] }), appearance = ap.dutyFit(app0, outfit.uniform);
     const kc = kitFor(outfit, appearance.sex, seed), g = kc ? await loadGarmentData(base + 'rbg/', kc.id) : null;
     const colour = (slot: number) => { const f = slot === 1 ? outfit.top.fabric : slot === 2 ? outfit.bottom.fabric : slot === 3 ? (outfit.outer?.fabric ?? outfit.top.fabric) : slot === 5 ? outfit.tie : null; return f ? lin(f.color) as [number, number, number] : null; };
     if (qp.has('clip')) {

@@ -22,10 +22,7 @@ export function propIds(words: string[] = []): string[] {
   return [...out];
 }
 
-/** Archetypes that are one written person, not a type: the seed that builds them (sex, age, a dress as the sheet says; looked at for an
- *  adult read). By the sim's seed Carla the fit model (27) or the woman off the bus could be any man of 70. */
-const PERSON_SEED: Record<string, number> = { fit_model: 47269 /* 27, 1.72 m */, club_newcomer: 430 /* 28, 1.69 m */ };
-export function personSeed(archetype: string | undefined, seed: number): number { return PERSON_SEED[(archetype ?? '').replace(/^npc\./, '')] ?? seed; }
+export { personSeed } from './persons';
 
 export class ArchetypeRegistry {
   private map = new Map<string, ArchetypeDef>();

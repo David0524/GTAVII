@@ -80,7 +80,9 @@ export function propsFromText(text: string): string[] {
 }
 
 /** Reads a wardrobe sentence ("Short-sleeve dress shirt with sweat rings, clip-on tie, plaid sport coat over his arm") into an outfit. */
-export function outfitFromText(text: string, seed: number, female: boolean, age: number): Outfit {
+/** strict: only the clothes the text names. Otherwise what it leaves out stays from the random draw: a jacket and tie on a man in an
+ *  undershirt (the written people, persons.ts; the cast's sheets are still read the loose way). */
+export function outfitFromText(text: string, seed: number, female: boolean, age: number, strict = false): Outfit {
   // only explicit uniforms select a uniform preset ("cop oxfords" is a shoe, not a uniform)
   const o = generateOutfit(seed, { sex: female ? 0 : 1, age, wardrobe: /uniform/i.test(text) ? text : '' });
   const t = text.toLowerCase();
@@ -120,6 +122,13 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (/tie gone|no tie|tieless|open collar/.test(t)) o.tie = null;
   else if (/\btie\b|necktie/.test(t)) o.tie = { ...fab(colourNear(/tie/) ?? CLOTH.tieMaroon, { sheen: 0.35, rough: 0.55 }), width: /clip-on|thin|narrow/.test(t) ? 0.08 : 0.115 };
   if (/bow tie/.test(t)) o.tie = { ...fab(CLOTH.black), width: 0.05 };
+  if (strict && !o.uniform) {
+    if (o.top.kind === 'tank') { o.top.sleeve = 0.03; o.top.collar = 'scoop'; o.top.open = 0; }
+    if (!outer) o.outer = null;
+    if (!/\btie\b|necktie/.test(t)) o.tie = null;
+    if (outer === 'leisureJacket' && o.outer) o.bottom.fabric = o.outer.fabric;
+    if (female && !o.dress && o.top.kind === 'blouse') o.top.tucked = true;
+  }
   // hats, shoes, glasses
   // a woman's small hat (pillbox, cloche, 'small felt hat'): a pillbox perched on the hair, not a man's fedora
   const hat: HatKind | null = female && /small (felt )?hat|pillbox|cloche|little hat/.test(t) ? 'pillbox' : /fedora|felt hat/.test(t) ? 'fedora' : /straw hat|boater|panama/.test(t) ? 'straw' : /flat cap|cloth cap/.test(t) ? 'flatCap' : /newsboy|cabbie cap|cabby cap|driver'?s cap/.test(t) ? 'newsboy' :
@@ -127,7 +136,8 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   if (hat) o.hat = { kind: hat, fabric: fab(colourNear(/hat|cap|scarf|beret/) ?? (hat === 'straw' ? '#d2bd8a' : CLOTH.charcoal), hat === 'straw' ? { pattern: 'tweed', scale: 0.003, color2: '#3a2a20' } : {}) };
   const shoe: ShoeKind | null = /platform/.test(t) ? 'platform' : /sneaker|canvas shoe|keds/.test(t) ? 'sneaker' : /work boot/.test(t) ? 'workBoot' : /boot/.test(t) ? 'boot' : /loafer/.test(t) ? 'loafer' :
     /wingtip|brogue/.test(t) ? 'wingtip' : /oxford|cop shoe/.test(t) ? 'oxford' : /sandal/.test(t) ? 'sandal' : /heel|pump/.test(t) ? 'pump' : /clog/.test(t) ? 'clog' : null;
-  if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black; }
+  if (shoe) { o.shoes.kind = shoe; const c = colourNear(/shoe|boot|loafer|oxford|heel|pump|sandal|sneaker|wingtip|platform/); if (c) o.shoes.color = c; if (/scuff|worn|cracked/.test(t)) o.shoes.wear = 0.8; if (shoe === 'oxford' && !c) o.shoes.color = LEATHER.black;
+    if (strict) { const [sole, heel] = shoe === 'platform' ? [0.045, 0.09] : shoe === 'pump' ? [0.01, 0.05] : shoe === 'sneaker' ? [0.022, 0.022] : [0.012, 0.022]; o.shoes = { ...o.shoes, sole, heel, shaft: undefined, strap: false, ...(shoe === 'sneaker' && !c ? { color: '#d8d2c4' } : {}) }; } }
   if (/gloves/.test(t) && !/work gloves|no gloves/.test(t)) o.gloves = colourNear(/glove/) ?? '#e4e0d6';
   { const bc = colourNear(/handbag|purse|pocketbook|\bbag\b/); if (bc) o.bagColor = bc; }
   if (/sunglasses|shades|dark glasses/.test(t)) o.glasses = { kind: 'aviator', frame: '#b08a3a', tint: 0.75, scale: 1.3 };
