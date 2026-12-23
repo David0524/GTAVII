@@ -24,7 +24,7 @@ import { chooseRouteFor, honk, occInsertV, occRemoveV } from './traffic';
 export type ChaseLevel = 'easy' | 'normal' | 'hard';
 interface Skill { top: number; corner: number; shave: number; every: number; accel: number }
 const SKILL: Record<ChaseLevel, Skill> = {
-  easy: { top: 13, corner: 6.5, shave: 0.7, every: 11, accel: 3.4 },
+  easy: { top: 13, corner: 6.5, shave: 0.7, every: 8, accel: 3.4 },
   normal: { top: 15.5, corner: 7.5, shave: 0.5, every: 19, accel: 4 },
   hard: { top: 18.5, corner: 9, shave: 0.35, every: 38, accel: 4.8 },
 };

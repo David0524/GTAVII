@@ -2553,3 +2553,34 @@ In the gate: distance, facing, spacing, silence in scenes, and that remarks do c
 **vs RDR2 / GTA V:** RDR2's townspeople comment on blood, dirt and clothes, and GTA V's on damage and outfits, so the four subjects match theirs. RDR2 also
 lets you answer back to that very line, and reacts to more: weather on your clothes, what you carry, the smell. Our regular lines are three a
 pool per subject, so a long night will repeat them.
+
+## Room between people at the corners
+
+Street crowd's pictures at 23rd & 5th showed knots of 13 people within 2 m. Oversight's aim: no two walkers under 0.6 m, centre to centre, except couples,
+and people waiting at the kerb in two or three loose rows. What was wrong, in `src/sim/peds.ts`:
+
+- **Everyone went through one point.** Each corner has a single node by the kerb. People now step onto a crosswalk, off it, and round the corner of the
+  block from where they stand.
+- **Paths crossed on the crosswalk.** Stepping on put people on the opposite side from where they stood (a wrong sign).
+- **Crosswalks were too narrow:** 2.4 m, though they are painted 3 m apart.
+- **Waiting people blocked the pavement.** They now line the kerb up to three deep, about 0.8 m apart, and leave the building side free.
+- **Walkers keep 0.62 m** (was 0.5), except couples, and anyone stuck in a crush for 1.5 s, who squeezes by at 0.5 m.
+
+Eight runs before and after (six seeds, 14:00 and 17:30, 500 people):
+
+| | 14:00 before | 14:00 now | 17:30 before | 17:30 now |
+|---|---|---|---|---|
+| Sidewalk walkers under 0.6 m from anyone | 12.4% | 8.2% | 19.0% | 11.0% |
+| Walkers under 0.6 m from another walker | 2.8% | 3.2% | 6.3% | 4.3% |
+| Average walking speed | 1.09 m/s | 1.05 m/s | 1.04 m/s | 1.03 m/s |
+
+So passing people who stand is clearly better, and rush hour is better. **The aim isn't fully met:** 3-4% of walkers still get closer, mostly in a brief squeeze at
+a corner, and the largest knots are about as big as before. Fewer people per light would be the next step.
+
+**vs GTA V / RDR2:** GTA V's pavements hold far fewer people, so they rarely bunch. Ours are denser, as Manhattan should be, but a rush-hour corner still looks tighter
+than either game.
+
+**Two missions had to follow.** With people keeping more room, a man being tailed could be held for 10 s when the player stood right on a corner (seeds 1974 and 23;
+the limit is 8). After 3 s he now really squeezes past: he and the people beside him accept 0.28 m, and he may step half a metre outside the usual path at the corner.
+The longest hold on six seeds is 7.2 s, most are 3-4 s. The easy car chase came out with only three events on two seeds (the minimum is four), so easy
+drivers now try something every 8 s instead of 11. Their top speed is unchanged.

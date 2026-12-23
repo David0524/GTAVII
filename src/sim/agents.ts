@@ -260,7 +260,7 @@ export class MissionAgents {
     // (not a metre further along: a sidestep isn't progress)
     if (p.edge !== a.atE || Math.abs(p.s - a.atS) > 1 || (p.state !== 'walk' && p.state !== 'act')) { a.atE = p.edge; a.atS = p.s; a.stuckT = 0; } else a.stuckT += h;
     if (a.stuckT > 1.2) a.shove = 1; else if (a.shove > 0) a.shove -= h;
-    if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 4 ? 2 : a.stuckT > 2 ? 1 : 0; }
+    if (p.goal) { p.goal.speed = Math.min(a.spec.speed ?? 9, w.state === 'wary' ? 1.9 : TAIL_PACE); p.goal.dash = a.shove > 0 || (p.state === 'waitCross' && p.timer > 10); /* (long enough: over in the first gap) */ p.goal.balked = a.stuckT > 3 ? 2 : a.stuckT > 1.8 ? 1 : 0; }
     const wp = a.spec.route?.[a.leg]; if (!wp) return;
     if (hyp(wp.x - p.x, wp.z - p.z) < 14 || (p.state === 'hold' && !p.path.length && a.dest === a.leg)) {
       if (a.leg + 1 < a.spec.route!.length) { a.leg++; a.planT = 0; }
