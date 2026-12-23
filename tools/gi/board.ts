@@ -40,6 +40,7 @@ interface Tile { gi: string; key: string; file: string; stats: any }
 const live = arg('live', '');
 async function one(gi: string): Promise<{ tiles: Tile[]; boot: any; errs: string[] }> {
   const page: Page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), errs: string[] = [], tiles: Tile[] = [];
+  const push = errs.push.bind(errs); errs.push = (...e) => { for (const x of e) if (!errs.includes(x)) say(`gi=${gi} ERROR: ${x.slice(0, 300)}`); return push(...e); }; // seen at once, even if the run never ends
   page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' || /\[gi\]|\[wgpu\]|frame loop/.test(m.text())) errs.push(m.text().slice(0, 400)); });
   if (gpu) await page.addInitScript({ path: path.join(ROOT, 'tools/gi/wgpuProbe.js') });
   await page.addInitScript('globalThis.__name = (f) => f'); // esbuild's keep-names helper, which page code doesn't have
