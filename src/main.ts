@@ -89,6 +89,8 @@ import { wetWall } from './render/wetSurfaces';
 import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
+import { attachCloudShade, updateCloudShade } from './render/cloudShade';
+import { cloudsFor, fogRange, hazeAt, type Clouds } from './world/air';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
@@ -171,8 +173,10 @@ async function main() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.15, 30000);
   links.setFocus(camera.position); // queued links go nearest-first from the main camera
+  const cloudPin = (['clear', 'high', 'broken'] as const).find((c) => c === params.get('clouds')) ?? null; let clouds: Clouds | null = null; // ?clouds=clear|high|broken
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
+  if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun);
   // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
   // Low draws no shadows: nothing is queued (PERF heap diff 05e75c7f); nearest the camera first, staged cars before all
   const shadowWarm = new ShadowWarmer(scene, () => atmosphere.csm as unknown as { lights?: { shadow: { camera: THREE.Camera; needsUpdate: boolean } }[] } | null,
@@ -1785,7 +1789,11 @@ async function main() {
         camera.updateMatrixWorld();
         steam.update(dt, camera, { minutes: worldClock.minutes, wet, rain: wetU.rain.value as number, wind: rain.wind.value as THREE.Vector2, lampsOn: light.lightsOn, sun: atmosphere.sun, sunDir: atmosphere.lightDir, sky: wetU.sky.value as THREE.Color, fog, signs: storefronts.list, cars: steamCars });
       } else steam.hide();
-      fog.near = 250 * (1 - 0.7 * wetU.rain.value); fog.far = 3800 * (1 - 0.6 * wetU.rain.value); // rain closes the far view
+      [fog.near, fog.far] = params.get('air') === '0' ? fogRange(0) : fogRange(hazeAt(worldClock.minutes, wet, wetU.rain.value as number));
+      // the day's clouds change only by night, when every set shows the same picture
+      if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
+      if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
+      updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2);
     });
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;

@@ -39,6 +39,8 @@ export class HdriSky {
   readonly haze = uniform(new THREE.Color(0.5, 0.5, 0.5));
   /** ceiling on `amount` (Atmosphere lowers it at twilight and night, where the analytic sky's colour shows through) */
   maxAmount = 1;
+  /** the photographs of a dry day: 'clear', or weather's 'high' and 'broken' (world/air.ts). Nights are the same picture in all */
+  clouds: 'clear' | 'high' | 'broken' = 'clear';
   readonly sunDir = uniform(new THREE.Vector3(0, 1, 0));
   readonly sunDisc = uniform(new THREE.Color(0, 0, 0));
   readonly ground = uniform(new THREE.Color(0.3, 0.22, 0.16));
@@ -111,7 +113,7 @@ export class HdriSky {
   update(weather: 'clear' | 'overcast' | 'rain', sunEl: number, morning: boolean, sunAzPhi: number, analyticMean: number[], exposure: number, sunColor: THREE.Color, dt: number) {
     const ix = this.index;
     if (!ix || !this.enabled) { this.mesh.visible = false; return; }
-    const set = ix.sets[weather === 'clear' ? 'clear' : 'overcast'] ?? ix.sets.clear;
+    const set = ix.sets[weather === 'clear' ? this.clouds : 'overcast'] ?? ix.sets.clear;
     const side = morning ? 'am' : 'pm';
     const cands = set.filter((k) => k.side === 'any' || k.side === side).sort((a, b) => a.el - b.el);
     let a = cands[0], b = cands[0], t = 0;

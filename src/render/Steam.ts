@@ -63,26 +63,28 @@ export class SteamNode extends (THREE.Node as any) {
     this.mat.fragmentNode = Fn(() => {
       const p: any = uv(), V: any = getViewPosition(p, depth.sample(p).r, projInv), far: any = V.length().toVar(), D: any = normalize(world.mul(vec4(V, 0)).xyz).toVar(), out: any = vec4(0).toVar();
       const jitter: any = interleavedGradientNoise(screenCoordinate.xy);
-      Loop({ start: int(0), end: steamCount, type: 'int', condition: '<' }, ({ i }: any) => { // nearest first
-        const a: any = U.at.element(i), s: any = U.shape.element(i), H: any = s.z, wind: any = s.xy;
+      (Loop as any)({ start: int(0), end: steamCount, type: 'int', condition: '<', name: 'plume' }, ({ plume: i }: any) => { // nearest first (named: a nested loop's own `i` would index these arrays)
+        const a: any = U.at.element(i).toVar(), s: any = U.shape.element(i).toVar(), H: any = s.z, wind: any = s.xy;
         // bounds: a ball round the leaning column
-        const C: any = a.xyz.add(vec3(wind.x.mul(0.5), H.mul(0.5), wind.y.mul(0.5))), R: any = sqrt(H.mul(H).mul(0.25).add(dot(wind, wind).mul(0.25))).add(a.w.add(H.mul(0.2)));
+        const C: any = a.xyz.add(vec3(wind.x.mul(0.5), H.mul(0.5), wind.y.mul(0.5))), R: any = sqrt(H.mul(H).mul(0.25).add(dot(wind, wind).mul(0.25))).add(a.w.add(H.mul(0.42)));
         const oc: any = eye.sub(C), b: any = dot(oc, D), q: any = b.mul(b).sub(dot(oc, oc)).add(R.mul(R));
         If(q.greaterThan(0), () => {
           const h: any = sqrt(q), t0: any = max(b.negate().sub(h), 0.05), t1: any = min(b.negate().add(h), far);
           If(t1.greaterThan(t0), () => {
-            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i), L: any = U.side.element(i);
-            Loop({ start: int(0), end: int(steps), type: 'int', condition: '<' }, ({ i: k }: any) => {
-              const P: any = eye.add(D.mul(t0.add(float(k).add(jitter).mul(dt)))), y: any = P.y.sub(a.y), u: any = clamp(y.div(H), 0, 1);
-              const c: any = P.xz.sub(a.xz).sub(wind.mul(pow(u, 1.4))), r: any = a.w.add(y.max(0).mul(0.17)), d: any = c.length().div(r).toVar();
-              If(d.lessThan(1.9).and(y.greaterThan(-0.15)), () => {
+            const dt: any = t1.sub(t0).div(steps), g: any = U.glow.element(i).toVar(), L: any = U.side.element(i).toVar(), from: any = t0.toVar(), step_: any = dt.toVar();
+            (Loop as any)({ start: int(0), end: int(steps), type: 'int', condition: '<', name: 'march' }, ({ march: k }: any) => {
+              const P: any = eye.add(D.mul(from.add(float(k).add(jitter).mul(step_)))), y: any = P.y.sub(a.y), u: any = clamp(y.div(H), 0, 1);
+              const roll: any = vec3(P.x.div(4.6), P.y.sub(time.mul(0.8)).div(5.2), P.z.div(4.6)), // the whole column tumbles, more the higher it gets
+                  sway: any = vec2(n3(roll), n3(roll.add(0.5))).sub(0.5).mul(u.mul(3.4).add(0.25));
+                const c: any = P.xz.sub(a.xz).sub(wind.mul(pow(u, 1.4))).sub(sway).toVar(), r: any = a.w.add(y.max(0).mul(0.3)), d: any = c.length().div(r).toVar();
+              If(d.lessThan(1.7).and(y.greaterThan(-0.15)), () => {
                 const flow: any = vec3(P.x.sub(wind.x.mul(time).mul(0.28)), P.y.sub(time.mul(1.15)), P.z.sub(wind.y.mul(time).mul(0.28)));
                 const f: any = n3(flow.div(3.1)).mul(0.62).add(n3(flow.mul(vec3(1, 0.8, 1)).div(1.05).add(0.37)).mul(0.38));
-                const body: any = exp(d.mul(d).mul(-1.7)).mul(smoothstep(0, 0.12, y.add(0.12))).mul(smoothstep(1, 0.25, u)); // thins as it warms and mixes
-                const dens: any = smoothstep(0.28, 0.75, body.mul(0.95).add(f.sub(0.5).mul(1.15))).mul(body).mul(s.w).mul(a.w.div(r).add(0.25));
+                const body: any = exp(d.mul(d).mul(-1.25)).mul(smoothstep(0, 0.12, y.add(0.12))).mul(smoothstep(1, 0.25, u)); // thins as it warms and mixes
+                const dens: any = smoothstep(0.34, 0.82, body.mul(0.8).add(f.sub(0.5).mul(2.1)).add(0.1)).mul(body.sqrt()).mul(s.w).mul(a.w.div(r).mul(0.8).add(0.22));
                 // the side of the column towards the light is brighter; thick parts keep some of their own shade
                 const face: any = dot(normalize(vec3(c.x, 0.35, c.y)), L.xyz).mul(0.5).add(0.5), lit: any = g.rgb.mul(mix(float(0.45), float(1.35), face)).mul(mix(float(1), float(0.72), dens));
-                const al: any = float(1).sub(exp(dens.mul(dt).mul(-2.6)));
+                const al: any = float(1).sub(exp(dens.mul(step_).mul(-2.6)));
                 out.addAssign(vec4(lit.mul(al), al).mul(out.a.oneMinus()));
                 If(out.a.greaterThan(0.97), () => { Break(); });
               });
@@ -138,14 +140,14 @@ export class Steam {
     time.value = (time.value + dt) % 3600; this.gust += dt;
     this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const seen: { v: SteamVent; i: number; d: number }[] = [];
-    if (this.enabled) STEAM_VENTS.forEach((v, i) => { const d = Math.hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > RANGE) return; this.ball.center.set(v.x, this.ground[i] + 4, v.z); this.ball.radius = 6; if (this.frustum.intersectsSphere(this.ball)) seen.push({ v, i, d }); });
+    if (this.enabled) STEAM_VENTS.forEach((v, i) => { const d = Math.hypot(v.x - cam.position.x, v.z - cam.position.z); if (d > RANGE) return; this.ball.center.set(v.x, this.ground[i] + 4, v.z); this.ball.radius = 8; if (this.frustum.intersectsSphere(this.ball)) seen.push({ v, i, d }); });
     seen.sort((a, b) => a.d - b.d); seen.length = Math.min(seen.length, this.max, MAX); steamCount.value = this.stats.inView = seen.length;
     if (!seen.length) return;
     haze.value.copy(w.fog.color); (hazeRange.value as THREE.Vector2).set(w.fog.near, w.fog.far);
     const amount = steamAmount(w.minutes, w.wet, w.rain), breeze = 0.75 + 0.35 * Math.sin(this.gust * 0.31) + 0.2 * Math.sin(this.gust * 0.83 + 1.7);
     seen.forEach(({ v, i, d }, k) => {
-      const stack = v.kind === 'stack', H = (stack ? 5.5 : 4.6) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
-      at[k].set(v.x, y, v.z, stack ? 0.32 : 0.42); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * v.strength * (stack ? 2.6 : 1.7) * Math.min(1, (RANGE - d) / 15));
+      const stack = v.kind === 'stack', H = (stack ? 8 : 7) * (0.7 + 0.45 * amount) * (0.8 + 0.2 * v.strength), y = this.ground[i] + (stack ? STACK_H - 0.1 : 0);
+      at[k].set(v.x, y, v.z, stack ? 0.34 : 0.5); shape[k].set(w.wind.x * breeze * 2.1, w.wind.y * breeze * 2.1, H, amount * v.strength * (stack ? 2.6 : 1.7) * Math.min(1, (RANGE - d) / 15));
       const L = this.light[i]; if (L.t < 0 || time.value - L.t > 0.12 || time.value < L.t) { L.t = time.value; this.lightAt(v.x, y + 1.6, v.z, w, L.c, L.d); }
       glow[k].set(L.c.r, L.c.g, L.c.b, 0); side[k].set(L.d.x, L.d.y, L.d.z, 0);
     });
