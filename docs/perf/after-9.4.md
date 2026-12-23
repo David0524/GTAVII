@@ -95,3 +95,22 @@ Trial fix on the unmodified build: a table goes up only when its version changed
 - Nothing changed its table without telling three in any view, on either backend.
 - **So no shared patch in three is needed if vehicles' own fix (7cea8c382) does the same;** the car pairs will show it.
 - Next largest senders, per frame: shop plugs in the city chunks 318 KB in 36 uploads (DynamicDrawUsage `hide`/`pos` in src/world/World.ts, engine), meter shadow casters 59-103 KB (street furniture), storefront signs 36-63 KB. Their time cost is not measured.
+
+### Vehicles' own fix in the real street: ae5183510 on 6037f1df against unmodified 6037f1df (High, 12-23; car-before/after-gpu*, -gl*)
+On foot, GPU work dropped, three rounds of 90 frames per view, two interleaved pairs per backend. Each cell: run 1 / run 2, before -> after. Car drawing is timed per draw, which adds some timer cost to both sides.
+
+| | main-thread loop, ms | car colour draws | car colour drawing, ms | car shadow drawing, ms | sent per frame, KB |
+|---|---|---|---|---|---|
+| WebGPU start 14:00 | 26.8 / 18.3 -> 16.1 / 15.4 | 122 / 119 -> 61 / 64 | 5.2 / 5.1 -> 2.2 / 2.4 | 0.5 / 0.5 -> 0.3 / 0.3 | 2,900 -> 850 |
+| WebGPU start 22:00 | 23.7 / 19.6 -> 11.4 / 15.4 | 124 / 113 -> 62 / 51 | 4.6 / 3.5 -> 1.4 / 1.3 | 0.6 / 0.3 -> 0.2 / 0.3 | 2,900 -> 800 |
+| WebGPU Herald Sq | 12.5 / 19.1 -> 9.7 / 11.2 | 110 / 218 -> 43 / 43 | 3.8 / 6.4 -> 0.6 / 1.2 | 0.4 / 1.0 -> 0.2 / 0.2 | 2,840 -> 710 |
+| WebGL2 start 14:00 | 30.2 / 30.2 -> 17.3 / 21.6 | 119 / 117 -> 60 / 56 | 5.5 / 6.1 -> 1.7 / 1.8 | 0.4 / 0.4 -> 0.2 / 0.3 | 2,850 -> 770 |
+| WebGL2 start 22:00 | 26.0 / 22.2 -> 18.8 / 18.9 | 124 / 126 -> 62 / 59 | 5.3 / 6.5 -> 2.2 / 2.4 | 0.4 / 0.5 -> 0.3 / 0.4 | 3,100 -> 830 |
+| WebGL2 Herald Sq | 17.9 / 18.7 -> 10.8 / 11.8 | 155 / 116 -> 42 / 42 | 6.7 / 5.2 -> 0.6 / 0.8 | 0.6 / 0.4 -> 0.2 / 0.3 | 2,970 -> 700 |
+
+- **Lower in every pair, both backends.** The firm part is the cars' own drawing: 2 to 5 ms a frame less, on half the draws or fewer.
+- **The whole loop falls by more than that (22-38% on the means of the two runs), and the difference is not explained.** Run-to-run spread is large (WebGPU start 14:00 before: 26.8 and 18.3), so the loop percentages are not firm.
+- The second WebGPU "before" at Herald Sq had a full-detail car nearby (218 car draws, 131 shadow draws). No "after" run met one.
+- 0 GL errors in all eight. No pictures compared here. Night traffic, driving and Ultra are not covered.
+- So vehicles' fix does the job of the trial fix and more, and no patch in three is needed for instance tables.
+
