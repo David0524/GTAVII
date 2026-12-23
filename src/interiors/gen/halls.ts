@@ -2,6 +2,7 @@
  * Big rooms: office and hotel lobbies, garages, churches, union halls, cinemas, and the
  * upstairs trades (pool hall, boxing gym) reached by a straight stair from a street door.
  */
+import type { Opening } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import { type GenCtx, WALL_T, PARTY, fitRect, revealBox } from './common';
@@ -12,13 +13,13 @@ import { smokeStain } from '../kit/wear';
 import { sconce } from '../kit/civic';
 import { wornLane } from './heroes/pennDress';
 
-function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }) {
+export function bigRoom(c: GenCtx, name: string, H: number, m: { floor: Mat; wall: Mat; ceiling: Mat; frame?: Mat; door?: Mat }, ops: { z1?: Opening[] } = {}) {
   const { k, unit: u } = c;
   const x0 = PARTY, x1 = u.w - PARTY, z1 = u.d - PARTY;
   const cell = k.cell(name, [x0, 0, WALL_T, x1, H, z1], 0);
   const L = { ...coreLayout(u, c.b), fh: H };
   coreFacade(c, cell, L, m.wall, m.frame ?? M.chrome, m.door ?? M.woodDark, true);
-  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, {}, { skip: ['z0'] });
+  k.room(x0, WALL_T, x1, z1, 0, H, { floor: m.floor, wall: m.wall, ceiling: m.ceiling }, ops, { skip: ['z0'] });
   // strip between the facade wall and z0 is part of the room already (room starts at WALL_T)
   return { cell, x0, x1, z0: WALL_T, z1, H };
 }
@@ -282,58 +283,70 @@ export function genCinemaLobby(c: GenCtx) {
   void u; void D;
 }
 
+/** The upstairs room for a stair rising to height fh, or a null rectangle where the building is too shallow for the flight and a room behind it. */
+export function upstairsRoom(u: { w: number; d: number }, fh: number, ring: Float64Array | null) {
+  const x0 = PARTY, x1 = u.w - PARTY, top = WALL_T + 1.0 + Math.round(fh / 0.19) * 0.25, rc = fitRect(ring, [x0, top - 1, x1, top + 2], [x0 - 14, WALL_T, x1 + 14, u.d + 22], [], 0.3);
+  return { top, rc, fits: rc[3] - rc[1] > 2 };
+}
+export const upstairsFh = (fh: number) => Math.max(3.2, Math.min(4.6, fh * 1.1));
+
 /** Upstairs trades: street door -> straight stair -> a room fitted over the shops below. */
 export function genUpstairs(c: GenCtx, kind: 'pool_hall' | 'gym') {
   const { k, r, unit: u } = c;
-  const fh = Math.max(3.2, Math.min(4.6, c.b.fh * 1.1));
+  const fh = upstairsFh(c.b.fh);
   const x0 = PARTY, x1 = u.w - PARTY;
+  const { top, rc, fits } = upstairsRoom(u, fh, c.ring);   // a building too shallow for the flight has no room up there: its street door stays locked
   const stairCell = k.cell('stair', [x0, 0, WALL_T, x1, fh + 2.6, u.d - PARTY], 0);
   const fo = facadeOpenings(u, c.b.year, c.b.fh);
   k.wall(0, WALL_T, u.w, WALL_T, 0, fh, M.dadoHall, 1, fo.map((q) => ({ ...q, y1: Math.min(q.y1, fh - 0.05) })));
   for (const q of fo) revealBox(k, q.s0, q.s1, q.y0, Math.min(q.y1, fh - 0.05), M.woodDark, q.y0 > 0.01);
   const d = fo.find((q) => q.kind === 'door')!;
   k.portalRect(stairCell, -1, d.s0, 0, d.s1, 0, 0, d.y1);
-  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, locked: u.locked, cellA: stairCell, cellB: -1, mat: M.woodDark });
+  k.door(`${u.id}:street`, d.s0, 0, 0.12, d.s1 - d.s0, d.y1, 0, -1, { street: true, glazed: true, locked: u.locked || !fits, cellA: stairCell, cellB: -1, mat: M.woodDark });
   // straight stair running into the building
   const sw = Math.min(1.2, x1 - x0 - 0.1);
-  const run = 0.25, steps = Math.round(fh / 0.19), L = steps * run;
+  const run = 0.25;
   const zStart = WALL_T + 1.0;
   k.floor(x0, WALL_T, x1, zStart, 0, M.hexWhite);
   k.stair(x0 + (x1 - x0 + sw) / 2, zStart, 0, 1, sw, 0, fh, M.woodDark, { run, rail: 'both', stringer: M.paintBrown });
-  k.wall(x1, WALL_T, x1, zStart + L + 1, 0, fh + 2.6, M.dadoHall, 1);
-  k.wall(x0, zStart + L + 1, x0, WALL_T, 0, fh + 2.6, M.dadoHall, 1);
-  k.ceiling(x0, WALL_T, x1, zStart + L + 1, fh + 2.6, M.ceilingPlaster);
-  P.bareBulb(k, (x0 + x1) / 2, zStart + L / 2, fh + 2.6, 1.6);
+  // the flight runs in its own well; in a wide lot the street hall in front of it is the full width and the sides are closed off
+  const mid = (x0 + x1) / 2, wide = x1 - x0 > sw + 1, sx0 = wide ? mid - sw / 2 - 0.05 : x0, sx1 = wide ? mid + sw / 2 + 0.05 : x1, yc = wide ? fh - 0.12 : fh + 2.6;
+  k.wall(x1, WALL_T, x1, zStart, 0, yc, M.dadoHall, 1); k.wall(x0, zStart, x0, WALL_T, 0, yc, M.dadoHall, 1); k.ceiling(x0, WALL_T, x1, zStart, yc, M.ceilingPlaster);
+  if (wide) { k.wall(x1, zStart, sx1, zStart, 0, yc, M.dadoHall, 1); k.wall(sx0, zStart, x0, zStart, 0, yc, M.dadoHall, 1); }
+  k.wall(sx1, zStart, sx1, top, 0, fh - 0.02, M.dadoHall, 1); k.wall(sx0, top, sx0, zStart, 0, fh - 0.02, M.dadoHall, 1);
+  P.bareBulb(k, mid, zStart - 0.5, yc, 1.6);
   // hand-painted sign at the foot of the stair
   k.box(x0 + 0.05, 2.4, zStart + 0.5, x0 + 0.08, 2.9, zStart + 1.6, tint(M.sign, kind === 'gym' ? '#d8c8a0' : '#c84a3a'), { occlude: false });
   // the room upstairs: grow over the neighbours' ceilings within the footprint
   const y0 = fh;
-  const top = zStart + L;
-  const rc = fitRect(c.ring, [x0, top - 1, x1, top + 2], [x0 - 14, WALL_T, x1 + 14, u.d + 22], [], 0.3);
+  if (!fits) return;
   const room = k.cell(kind, [rc[0], y0, rc[1], rc[2], y0 + 3.4, rc[3]], 1);
   const H = Math.min(3.6, c.b.top - u.y - y0 - 0.2 > 3 ? 3.6 : 3.1);
-  k.room(rc[0], rc[1], rc[2], rc[3], y0, y0 + H, { floor: kind === 'gym' ? M.planksWorn : M.planks, wall: kind === 'gym' ? M.brickPainted : r.pick([M.plasterGreen, M.panelingLight]), ceiling: kind === 'gym' ? M.ceilingPlaster : M.tin }, {}, {});
+  k.room(rc[0], rc[1], rc[2], rc[3], y0, y0 + H, { floor: null, wall: kind === 'gym' ? M.brickPainted : r.pick([M.plasterGreen, M.panelingLight]), ceiling: kind === 'gym' ? M.ceilingPlaster : M.tin }, {}, {});
+  // the floor in four pieces round the stairwell: one slab across it was also a lid nobody could climb through
+  { const fm = kind === 'gym' ? M.planksWorn : M.planks, e = 0.06, zs = Math.max(rc[1], zStart);
+    for (const [a, b, p, q] of [[rc[0] - e, rc[1] - e, rc[2] + e, zs], [rc[0] - e, top, rc[2] + e, rc[3] + e], [rc[0] - e, zs, sx0, top], [sx1, zs, rc[2] + e, top]]) if (p - a > 0.02 && q - b > 0.02) k.floor(a, b, p, q, y0, fm); }
   // stair arrives through a floor opening
-  k.portalFloor(stairCell, room, x0, zStart, x1, top + 0.01, y0);
+  k.portalFloor(stairCell, room, sx0, zStart, sx1, top + 0.01, y0);
   k.use(room);
-  // a rail around the stair opening, cut the room floor visually with a dark box
-  k.box(x0 - 0.05, y0 + 0.9, zStart - 0.05, x0, y0 + 0.95, top, M.woodDark, { occlude: false });
-  k.collider({ c: [x0 - 0.03, y0 + 0.5, (zStart + top) / 2], h: [0.03, 0.5, (top - zStart) / 2], yaw: 0 });
-  k.box(x1, y0 + 0.9, zStart - 0.05, x1 + 0.05, y0 + 0.95, top, M.woodDark, { occlude: false });
-  k.collider({ c: [x1 + 0.03, y0 + 0.5, (zStart + top) / 2], h: [0.03, 0.5, (top - zStart) / 2], yaw: 0 });
+  // rails round the well: both sides and the head of the opening over the foot of the flight
+  { const RAIL = (ax: number, az: number, bx: number, bz: number) => { k.box(Math.min(ax, bx) - 0.025, y0 + 0.9, Math.min(az, bz) - 0.025, Math.max(ax, bx) + 0.025, y0 + 0.96, Math.max(az, bz) + 0.025, M.woodDark, { occlude: false }); const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.1)); for (let q = 0; q <= n; q++) { const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n; k.box(x - 0.025, y0, z - 0.025, x + 0.025, y0 + 0.9, z + 0.025, M.woodDark, { occlude: false }); }
+      k.collider({ c: [(ax + bx) / 2, y0 + 0.5, (az + bz) / 2], h: [Math.abs(bx - ax) / 2 + 0.03, 0.5, Math.abs(bz - az) / 2 + 0.03], yaw: 0 }); };
+    const zr = Math.max(rc[1] + 0.03, zStart); RAIL(sx0 - 0.03, zr, sx0 - 0.03, top); RAIL(sx1 + 0.03, zr, sx1 + 0.03, top); if (rc[1] < zStart - 0.3) RAIL(sx0, zStart - 0.03, sx1, zStart - 0.03); }
   const W = rc[2] - rc[0], D = rc[3] - rc[1];
   if (kind === 'pool_hall') {
     let n = 0;
     for (let x = rc[0] + 1.6; x < rc[2] - 1.4; x += 2.9) for (let z = rc[1] + 2.0; z < rc[3] - 1.6; z += 3.9) {
       if (x > x0 - 1.5 && x < x1 + 1.5 && z < top + 1.6) continue;
       k.at(y0, () => P.poolTable(k, { x, z, yaw: 0 })); P.pendant(k, x, z, y0 + H, 0.9, 1.6, M.enamelGreen); n++;
-      if (r.chance(0.5)) k.slot('pool_player', x + 0.9, y0, z, -Math.PI / 2);
+      if (r.chance(0.5) && x + 0.9 < rc[2] - 1.9) k.slot('pool_player', x + 0.9, y0, z, -Math.PI / 2);
     }
     k.box(rc[0] + 0.05, y0 + 0.9, rc[3] - 0.08, rc[0] + 1.6, y0 + 1.9, rc[3] - 0.03, M.woodDark, { occlude: false });
     for (let q = 0; q < 10; q++) k.box(rc[0] + 0.1 + q * 0.14, y0 + 0.9, rc[3] - 0.12, rc[0] + 0.12 + q * 0.14, y0 + 2.3, rc[3] - 0.1, M.woodLight, { occlude: false });
-    k.at(y0, () => P.counter(k, { x: rc[2] - 0.8, z: rc[1] + 1.0, yaw: Math.PI / 2 }, Math.min(3, D - 2), { top: M.woodDark, front: M.paneling }));
-    k.slot('rack_man', rc[2] - 0.4, y0, rc[1] + 2, Math.PI / 2); k.marker('shop', rc[2] - 1.6, y0, rc[1] + 2, 'counter');
-    P.register(k, { x: rc[2] - 0.5, z: rc[1] + 1.4, yaw: Math.PI / 2 }, y0 + 1.0);
+    const cz = rc[2] - 1.8 < x1 + 0.1 ? Math.max(rc[1], top + 1.0) : rc[1];   // clear of the stairwell in a narrow room
+    k.at(y0, () => P.counter(k, { x: rc[2] - 1.45, z: cz + 0.4 + Math.min(3, rc[3] - cz - 1.4), yaw: Math.PI / 2 }, Math.min(3, rc[3] - cz - 1.4), { top: M.woodDark, front: M.paneling }));
+    k.slot('rack_man', rc[2] - 0.4, y0, cz + 2, -Math.PI / 2); k.marker('shop', rc[2] - 2.0, y0, cz + 2, 'counter');
+    P.register(k, { x: rc[2] - 1.15, z: cz + 1.4, yaw: Math.PI / 2 }, y0 + 1.0);
     void n;
   } else {
     // boxing ring with ropes, heavy bags, speed bags, benches, lockers, a scale

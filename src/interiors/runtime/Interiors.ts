@@ -250,6 +250,7 @@ export class Interiors {
   setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
   /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
   variantOn(w: VariantWhen): boolean {
+    if ((w.from && worldClock.date < w.from) || (w.until && worldClock.date > w.until)) return false;
     if (w.quest) { const q = this.story.quest(w.quest); if (w.show === 'after' ? q !== 'done' : q !== 'unmet') return false; }
     if (w.all && !w.all.every((f) => this.story.flag(f))) return false;
     if (w.none && w.none.some((f) => this.story.flag(f))) return false;
@@ -546,25 +547,26 @@ export class Interiors {
     if (typeof document !== 'undefined') {
       const cardTex: THREE.Texture[] = [];
       // all of a unit's cards on one atlas page merge into ONE mesh (perf, 15x pass: 36 card draws from the street on High)
-      const byMat = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[] }>();
+      type Acc = { mat: THREE.Material; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[] };
+      const byMat = new Map<string, Acc>();
       const tmp = new THREE.Object3D(), v = new THREE.Vector3(), nrm = new THREE.Vector3();
       for (const a of built.art) {
-        if (a.when) continue;
+        if (a.when && !a.when.from && !a.when.until) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
         const at = atlasCard(t, isLitSign(a.art)); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
         tmp.rotation.set(0, 0, 0); tmp.scale.set(a.w, a.h, 1);
         if (a.ny) { tmp.rotation.x = -Math.PI / 2; tmp.rotation.z = a.yaw ?? 0; tmp.position.set(a.x, a.y + 0.004, a.z); }
         else { tmp.rotation.y = Math.atan2(a.nx, a.nz); tmp.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
         tmp.updateMatrix(); nrm.set(0, 0, 1).transformDirection(tmp.matrix);
-        const acc = byMat.get(at.mat) ?? (byMat.set(at.mat, { pos: [], uv: [], nrm: [] }).get(at.mat)!);
+        const key = `${at.mat.uuid}${a.when ? `${a.when.from}${a.when.until}` : ''}`, acc = byMat.get(key) ?? (byMat.set(key, { mat: at.mat, when: a.when, pos: [], uv: [], nrm: [] }).get(key)!);
         const [u0, v0, u1, v1] = at.uv;
         for (const [px, py, uu, vv] of [[-0.5, -0.5, u0, v0], [0.5, -0.5, u1, v0], [0.5, 0.5, u1, v1], [-0.5, -0.5, u0, v0], [0.5, 0.5, u1, v1], [-0.5, 0.5, u0, v1]]) {
           v.set(px, py, 0).applyMatrix4(tmp.matrix); acc.pos.push(v.x, v.y, v.z); acc.uv.push(uu, vv); acc.nrm.push(nrm.x, nrm.y, nrm.z);
         }
       }
-      for (const [mat, acc] of byMat) {
+      for (const acc of byMat.values()) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3));
-        g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; group.add(me);
+        g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
       }
       group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
     }
@@ -751,6 +753,7 @@ export class Interiors {
         if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
         if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
+      for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
       for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
     }

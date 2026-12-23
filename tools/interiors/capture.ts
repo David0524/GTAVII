@@ -61,6 +61,10 @@ async function main() {
         console.log(kind, 'done', meta.length);
       }
     });
+  } else if (mode === 'rooms') {
+    // rooms <cams.json from reachRooms.ts --cams> <out dir>: one picture per story room, from a spot the walk reached
+    const cams = JSON.parse(fs.readFileSync(a, 'utf8')) as [string, string, string][];
+    await withPage(async (page) => { for (const [id, unit, cam] of cams) if (cam) { const r = await shot(page, `gallery=hero&unit=${unit}&view=cam&story=none&look=hdr&atlas=1&lift=20&fov=74&cam=${cam},-6`, path.join(b, `${id}.png`), 2500).catch((e) => ({ failed: String(e).slice(0, 200) })); console.log(id, JSON.stringify(r)); } });
   } else if (mode === 'walk') {
     // walk <unitId> <startX,startZ> : frames from 8 m outside to 4 m inside along the door axis
     const [sx, sz] = (b ?? '').split(',').map(Number);

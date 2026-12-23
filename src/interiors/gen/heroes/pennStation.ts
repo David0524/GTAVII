@@ -20,7 +20,8 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
-import { type GenCtx, WALL_T } from '../common';
+import { type GenCtx, WALL_T, aroundWell } from '../common';
+import { stairShaft } from './subway';
 import { dressPenn, dressPennV3, pennCopy, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#948e80', { p: 1 });   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
@@ -34,7 +35,7 @@ const GRIME = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
 /** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
-export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // north of 392 7th Ave's face (ends s = 9.4), kerb at d ≈ 250–251 here
+export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // on the sidewalk clear of 392 7th Ave and the kerb, from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
 
 function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
   k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
@@ -74,8 +75,8 @@ function genPennStationBody(c: GenCtx) {
   const vx0 = -12.4, vx1 = Math.min(12, u.w), vz0 = WALL_T, vz1 = 2.9;
   const ent = k.cell('penn_8th_ave_entrance', [vx0, yC - 0.2, vz0, vx1, 3.2, vz1], 0);
   const door = { s0: u.door.t - 1.6, s1: u.door.t + 1.6 };     // a double pair of doors
-  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }] }, { collide: true, skip: ['x0'] });
-  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3);
+  k.room(-0.2, vz0, vx1, vz1, 0, 3.2, { floor: TERRAZZO, wall: WALLTILE, ceiling: EGGCRATE }, { z0: [{ s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 0, y1: 2.3 }, { s0: door.s0 + 0.2, s1: door.s1 + 0.2, y0: 2.68, y1: 3.1 }] }, { collide: true, skip: ['x0'] });
+  k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 0, 2.3); k.portalRect(ent, -1, door.s0, vz0, door.s1, vz0, 2.68, 3.1); k.box(door.s0, 2.68, vz0 - 0.03, door.s1, 3.1, vz0 - 0.015, M.glass, { glass: true, occlude: false });   // the transom
   k.door(`${u.id}:street_a`, door.s0, 0, vz0 + 0.05, 1.6, 2.3, 0, -1, { street: true, glazed: true, cellA: ent, cellB: -1, mat: tint(M.steel, '#8a8a82') });
   k.door(`${u.id}:street_b`, door.s1, 0, vz0 + 0.05, 1.6, 2.3, Math.PI, 1, { cellA: ent, cellB: -1, glazed: true, mat: tint(M.steel, '#8a8a82') });
   k.artSlot('sign', u.door.t, 2.65, vz1 - 0.02, 2.4, 0.4, 0, -1, undefined, undefined, 'int.penn_station_sign');   // PENNSYLVANIA STATION · TRAINS · SUBWAY ▼
@@ -201,7 +202,11 @@ function genPennStationBody(c: GenCtx) {
   k.artSlot('sign', pbx, yC + 2.1, pbz - 0.93, 1.2, 0.22, 0, -1, undefined, undefined, 'int.penn_police_post');   // POLICE · TRANSIT AUTHORITY
   k.slot('transit_cop', pbx, yC, pbz - 1.3, 0);
   // porters, holiday strollers, sleepers; posters and the transit dressing kit
-  for (let q = 0; q < 3; q++) k.slot('penn_porter', mx0 + 6 + q * 12, yC, mz0 + 6 + r.range(0, 30), r.range(0, 6.28));
+  for (let q = 0; q < 3; q++) {   // on open floor: past any bench, kiosk or column in the way
+    const x = mx0 + 6 + q * 12; let z = mz0 + 6 + r.range(0, 30); const hit = () => k.colliders.some((c) => c.c[1] + c.h[1] > yC + 0.3 && c.c[1] - c.h[1] < yC + 1.7 && Math.abs(c.c[0] - x) < Math.max(c.h[0], c.yaw ? c.h[2] : 0) + 0.45 && Math.abs(c.c[2] - z) < Math.max(c.h[2], c.yaw ? c.h[0] : 0) + 0.45);
+    for (let n = 0; n < 30 && hit(); n++) z += 0.5;
+    k.slot('penn_porter', x, yC, z, r.range(0, 6.28));
+  }
   for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
   // m09 (oversight 17 Dec: "the hall is empty"): seated travellers on the waiting rows (not the sleepers' benches), a queue
   // at the LIRR windows, two at the hot-dog counter, browsers at the concourse newsstand; prio 2-3 so sim can thin them on
@@ -329,7 +334,8 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.portalRect(ent, mez, jx0 + 0.4, WALL_T, jx1 - 0.4, WALL_T, yC, yC + 2.5);
   const isl0 = -17.5, isl1 = -12.5, sx = (isl0 + isl1) / 2;
   const sTop = ix0 + 1.2, nR = Math.round(4.6 / 0.19), sLen = nR * 0.27;
-  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: GRIME, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
+  aroundWell([ix0 - 0.06, zx0 - 0.06, ix1 + 0.06, zx1 + 0.06], [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0], (a, b, p, q) => k.floor(a, b, p, q, yC, GRIME));   // round the platform stair's well
+  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: null, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
   for (const [ax, az, bx, bz, nx, nz] of [[ix0, zx0, ix1, zx0, 0, 1], [ix1, zx0, ix1, zx1, -1, 0], [ix0, zx1, ix0, zx0, 1, 0]] as number[][]) k.quad([ax + nx * 0.005, yC + 1.95, az + nz * 0.005], [bx - ax, 0, bz - az], [0, 0.22, 0], [nx, 0, nz], IND_BAND);
   // token booth and the turnstile line across the mezzanine (free side toward the 8th Ave stair, paid side west)
   const tz = -7.0, tbx = ix1 - 1.6;
@@ -354,7 +360,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   // stair down from the paid side onto the island platform (runs -z... along x toward the far end)
   k.portalFloor(mez, -1, sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0, yC);
-  k.stair(sTop, sx, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.stair(sTop, sx - 1.2, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
   for (const wz of [isl0 + 1.0, isl1 - 1.0]) k.box(sTop, yC, wz - 0.03, sTop + sLen, yC + 1.0, wz + 0.03, M.steel, { collide: true });
   k.artSlot('sign', ix0 + 0.03, yC + 2.3, (zx0 + zx1) / 2, 2.4, 0.4, 1, 0, undefined, undefined, 'int.penn_ind_tablet');   // 34 ST · PENN STATION (IND blue)
   for (let x = ix0 + 2; x < ix1; x += 4) P.fluorescent(k, x, -4, yC + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
@@ -385,7 +391,9 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
     for (let x = px0 + 8; x < px1 - 4; x += 15) k.artSlot('poster', x, yp + 1.5, (side < 0 ? tz0 : tz1) - side * 0.04, 1.1, 1.4, 0, -side, undefined, r.pick(S.AMBIENT));
   }
   k.tess = tessT;
-  k.ceiling(px0, isl0 - tw, px1, isl1 + tw, yp + Hp, tint(M.ceilingPlaster, '#8a867a'));
+  const well: [number, number, number, number] = [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0];   // open round the stair, tiled up to the mezzanine
+  aroundWell([px0, isl0 - tw, px1, isl1 + tw], well, (a, b, p, q) => k.ceiling(a, b, p, q, yp + Hp, tint(M.ceilingPlaster, '#8a867a')));
+  stairShaft(k, well, yp + Hp, yC, IND_TILE);
   // v4: tag clusters across both track walls, dim work lights along the beds (rails and ties catch light), a signal head
   // with red and green points at each tunnel mouth; the cell's bounce fill cut so the platform tubes pool
   k.fillOf(plat, 0.65);
@@ -419,6 +427,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   for (let x = px0 + 2; x < px1; x += 4) P.fluorescent(k, x, sx, yp + Hp, 1.22, 1.6, 0, r.chance(0.25) ? 1 : 0);
   for (const sz of [isl0 - tw + 0.03, isl1 + tw - 0.03]) k.artSlot('sign', (px0 + px1) / 2, yp + 1.6, sz, 2.4, 0.5, 0, sz < sx ? 1 : -1, undefined, undefined, 'int.penn_ind_tablet');
+  k.slot('platform_one', px1 - 12, yp, sx, -Math.PI / 2); k.slot('platform_two', px1 - 13.4, yp, sx + 0.2, Math.PI / 2);   // two people talking, clear of the stair (scenes only: RIZO, the commuter)
   k.marker('wait', px0 + 6, yp + 0.45, sx, 'IND platform bench');
   k.marker('hide', px0 + 1.0, yp, isl1 - 0.6, 'the dark end of the platform');
   S.transitFloor(k, [px0 + 0.4, yp, isl0 + 0.35, px1 - 0.4, yp + Hp, isl1 - 0.35]);

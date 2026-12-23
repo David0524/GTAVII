@@ -388,7 +388,7 @@ export { coreFacade };
  * Fire-stair tower (office and hotel lobbies): a stair compartment at the back corner, entered from the
  * lobby through a door, rising through every floor (locked floor doors) to a roof bulkhead.
  */
-export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: number[] = []): number[] {
+export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: number[] = [], lobbyFace?: Mat): number[] {
   const cells: number[] = [];
   const { k, unit: u } = c;
   const fw = L.flightW, half = L.fh / 2, zBackL = L.zs + L.landing + L.run;
@@ -403,7 +403,11 @@ export function stairTower(c: GenCtx, L: CoreLayout, lobbyCell: number, open: nu
     k.wall(L.x1, L.zs, L.x0, L.zs, y0, y0 + L.fh, wall, 1, [{ s0: L.x1 - dx1, s1: L.x1 - dx0, y0, y1: y0 + 2.1, depth: 0.15 }]);
     // the face toward the floor beyond: only where a floor is built to see it from (a locked floor has no hall behind its door;
     // the climb itself goes through the compartment, which stays whole)
-    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? M.marble : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    if (f === 0) k.use(lobbyCell);   // the face the lobby sees takes the lobby's light (from the stair's cell it stayed dark)
+    { const top = f === 0 && k.cells[lobbyCell] ? k.cells[lobbyCell].box[4] : 0;   // a lobby taller than one flight: carry the front up to its ceiling (the strip above showed the sky)
+      if (top > y0 + L.fh + 0.02 && !open.includes(1)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0 + L.fh, top, lobbyFace ?? M.marble, -1, [], { collide: false }); }
+    if (f === 0 || open.includes(f)) k.wall(L.x0, L.zs - 0.15, L.x1, L.zs - 0.15, y0, y0 + L.fh, f === 0 ? (lobbyFace ?? M.marble) : wall, -1, [{ s0: dx0 - L.x0, s1: dx1 - L.x0, y0, y1: y0 + 2.1 }], { collide: false });
+    k.use(cell);
     k.wall(L.x1, L.zs, L.x1, L.ze, y0, y0 + L.fh, wall, 1);
     k.wall(L.x0, L.ze, L.x0, L.zs, y0, y0 + L.fh, wall, 1);
     k.wall(L.x1, L.ze, L.x0, L.ze, y0, y0 + L.fh, wall, 1);
