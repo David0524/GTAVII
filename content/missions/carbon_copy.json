@@ -72,7 +72,10 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Keep Lisle at dinner. Order dessert.",
-      "script": "dlg.m21_dinner"
+      "script": "dlg.m21_dinner",
+      "seats": {
+        "char.howard_lisle": "nick_guest"
+      }
     },
     {
       "id": "o6",

@@ -69,7 +69,10 @@
       "id": "o5",
       "type": "dialogue",
       "text": "Villalba, on the radio, too calm",
-      "script": "dlg.m24_villalba"
+      "script": "dlg.m24_villalba",
+      "offstage": [
+        "char.hector_villalba"
+      ]
     },
     {
       "id": "o5b",

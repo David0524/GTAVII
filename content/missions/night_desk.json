@@ -92,7 +92,10 @@
       "id": "o6",
       "type": "dialogue",
       "script": "dlg.m02_carmen_phone",
-      "text": "Answer the desk phone"
+      "text": "Answer the desk phone",
+      "offstage": [
+        "char.carmen_arce"
+      ]
     },
     {
       "id": "o7",

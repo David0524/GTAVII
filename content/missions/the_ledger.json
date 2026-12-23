@@ -106,7 +106,11 @@
       "type": "dialogue",
       "text": "Hand it over. Or don't.",
       "script": "dlg.m29_handover",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "seats": {
+        "char.howard_lisle": "nick_varelas",
+        "char.teddy_arce": "nick_guest"
+      }
     }
   ],
   "fail": [

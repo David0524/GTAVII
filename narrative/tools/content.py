@@ -135,6 +135,13 @@ def main():
                 v = o.get(k)
                 if v and v.startswith("char.") and v not in cast: E(f"{ow}: {k} {v} unknown")
             if o.get("marker") and o["marker"] not in interiors: E(f"{ow}: interior {o['marker']} unknown")
+            if "seats" in o or "offstage" in o:
+                sf = C / "dialogue" / f"{o.get('script', '.').split('.', 1)[1]}.json"
+                spk = {l.get("speaker") for l in jl(sf)["lines"]} if o["type"] == "dialogue" and sf.is_file() else set()
+                for c in list(o.get("seats", {})) + o.get("offstage", []):
+                    if c not in spk: E(f"{ow}: staged character {c} doesn't speak in {o.get('script')}")
+                for c in set(o.get("seats", {})) & set(o.get("offstage", [])): E(f"{ow}: {c} is both seated and offstage")
+                if len(set(o.get("seats", {}).values())) < len(o.get("seats", {})): E(f"{ow}: two characters in one seat")
             for z in o.get("safeZones", []): loc_ok(ow, z)
             if o["type"] == "combat":
                 if o.get("mode") not in ("takedown", "melee", "firefight", "survive", "defend", "eliminate"): E(f"{ow}: bad combat mode")

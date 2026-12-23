@@ -99,7 +99,10 @@
       "type": "dialogue",
       "text": "Lisle on the phone, very calm",
       "script": "dlg.m22_lisle_call",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "offstage": [
+        "char.howard_lisle"
+      ]
     },
     {
       "id": "o9",
