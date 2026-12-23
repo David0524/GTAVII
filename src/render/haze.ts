@@ -15,12 +15,15 @@ export const hazeTint = (d: any): any => {
   const s: any = max(dot(d, sun as any), 0), w: any = s.mul(s).mul(s).mul(warm as any);
   return mix(mix(vec3(1), vec3(0.95, 0.99, 1.06), warm as any), vec3(1.5, 1.12, 0.72), w);
 };
+/** what is left of a light after the air before it: glows laid over the picture lose it but add no haze of their own (additive.ts) */
+export const lightLeft: { node: any } = { node: null };
 /** once, before anything is compiled */
 export function attachHaze(scene: THREE.Scene): void {
   const V: any = positionView, dist: any = V.length().toVar(), D: any = cameraWorldMatrix.mul(vec4(V, 0)).xyz.div(max(dist, 1e-3)).toVar(), y: any = D.y.mul(dist).add(cameraPosition.y).sub(floor as any);
   const air: any = max(float(1).sub(dist.mul(thick as any).negate().exp()), smoothstep(2600, 3800, dist));
   const low: any = (mist as any).mul(y.max(0).div(-0.7).exp()).mul(float(1).sub(dist.div(-45).exp()));
-  (scene as any).fogNode = fog(vec3(color as any).mul(hazeTint(normalize(D))), float(1).sub(air.oneMinus().mul(low.oneMinus())));
+  const left: any = air.oneMinus().mul(low.oneMinus()).toVar(); lightLeft.node = left;
+  (scene as any).fogNode = fog(vec3(color as any).mul(hazeTint(normalize(D))), left.oneMinus());
 }
 /** per frame, after Atmosphere.update() */
 export function updateHaze(f: THREE.Fog, perMetre: number, mistiness: number, groundY: number, sunDir: THREE.Vector3, sunEl: number): void {
