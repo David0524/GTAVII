@@ -42,6 +42,9 @@ export class CrowdBatch extends THREE.BatchedMesh {
     }
     return id;
   }
+  /** one empty triangle: the batch has its vertex layout before the first person is in, so the engine's warm pass (one of each
+   *  class of mesh, hidden ones too) links its programs behind the loading screen and not when the first person is drawn */
+  warm() { const z = (n: number) => new Float32Array(3 * n); this.addShape({ pos: z(3), nrm: z(3), uv: z(2), ji: z(4), jw: z(4), cut: z(1), idx: Uint16Array.of(0, 1, 2) }, 0); }
   begin() { this.n = 0; }
   /** false: the batch is full */
   push(shape: number, x: number, y: number, z: number, yaw: number, f0: number, f1: number, t: number, scale: number): boolean {

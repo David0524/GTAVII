@@ -18,7 +18,7 @@ export const PALETTE_ACCENTS = 4;
 
 /** far: the animation LOD (sim's profile: every LOD fetched 24 texels per vertex): the two strongest bone influences
  *  (renormalised) and the nearest frame instead of a 4-bone, 2-frame blend: 6 fetches. */
-export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.DataArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture } = {}): THREE.MeshStandardNodeMaterial {
+export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /** the baked pool's pictures (bakedPool.ts): colour from the person's layer, no procedural surface */ baked?: THREE.CompressedArrayTexture; /** crowdBatch.ts: where each person is, by their index in the batch, in place of the per-instance attributes */ people?: THREE.DataTexture } = {}): THREE.MeshStandardNodeMaterial {
   const m = opts.baked ? new THREE.MeshPhysicalNodeMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide });
   const pid = opts.people ? int(batchIndirectIndex as any) : null, prow = (k: number) => textureLoad(opts.people!, ivec2(pid!.mod(PEOPLE_ROW).mul(2).add(k), pid!.div(PEOPLE_ROW)));
   const iA = (pid ? prow(0) : attribute('iA', 'vec4')) as any; // x, y, z, yaw

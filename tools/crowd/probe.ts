@@ -15,9 +15,11 @@ const args = process.argv.slice(2);
 const arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(arg('root', '.')), out = path.resolve(arg('out', 'probe')), quality = arg('quality', 'high');
 fs.mkdirSync(out, { recursive: true });
+// a run that fails must not leave an older run's pictures behind to be taken for its own
+for (const f of fs.readdirSync(out)) if (f.startsWith(quality) && /\.(png|json)$/.test(f)) fs.unlinkSync(path.join(out, f));
 
 async function main() {
-  const port = 6000 + Math.floor(Math.random() * 900);
+  const port = 7200 + Math.floor(Math.random() * 700); // (browsers refuse some ports in the 6000s)
   const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
   const kill = () => { try { process.kill(-server.pid!, 'SIGKILL'); } catch { /* gone */ } };
   process.on('exit', kill); process.on('SIGINT', () => process.exit(1)); process.on('SIGTERM', () => process.exit(1));

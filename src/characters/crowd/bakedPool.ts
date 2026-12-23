@@ -1,7 +1,7 @@
 /**
  * The baked crowd (tools/crowd/bake): a fixed pool of people whose mid-ring body wears pictures of their full-detail self.
  * pool.json lists them (seed, archetype, head: the near ring builds the same person); each has <i>.bin (mesh on the crowd
- * skeleton), <i>.webp (colour) and <i>_m.webp (hair mask). Behind ?crowdbake=1 until it has been measured.
+ * skeleton) and <i>.ktx2 (colour, hair mask in alpha; GPU-compressed: tools/crowd/bake/compress.ts). Behind ?crowdbake=1 until it has been measured.
  */
 import * as THREE from 'three/webgpu';
 import { JOINT_INDEX as JI } from '../rig';
@@ -48,20 +48,46 @@ export function onSkirtBones(m: BakedMesh, s: { hipY: number; x: number; z: numb
   }
 }
 
+/** what BakedPool needs of three's KTX2Loader (it transcodes in its own workers) */
+export interface PictureLoader { loadAsync(url: string): Promise<THREE.Texture> }
+const LANES = 2;
+/**
+ * The people arrive one by one: list() reads who they are (the crowd's templates are built as them from then on), open() the first
+ * person (whose picture says which compressed format this GPU takes), stream() fetches the rest, two at a time, and next() hands over at most one a frame: one layer to upload
+ * (262 KB with mips) and one mesh to add.
+ */
 export class BakedPool {
   people: BakedPerson[] = [];
   /** one layer a person: colour, and the hair mask in alpha */
-  texture: THREE.DataArrayTexture | null = null;
-  private meshes: ArrayBuffer[] = [];
-  constructor(private base: string) {}
-  async load(count: number): Promise<this> {
-    const w = new Worker(new URL('./poolWorker.ts', import.meta.url), { type: 'module' });
-    const r = await new Promise<{ w: number; h: number; people: BakedPerson[]; data: Uint8Array; meshes: ArrayBuffer[] }>((res, rej) => { w.onmessage = (e) => (e.data.error ? rej(new Error(e.data.error)) : res(e.data)); w.onerror = (e) => rej(new Error(e.message || 'pool worker')); w.postMessage({ base: new URL(this.base, location.href).href, count }); }).finally(() => w.terminate());
-    this.people = r.people; this.meshes = r.meshes;
-    const t = new THREE.DataArrayTexture(r.data, r.w, r.h, r.people.length);
-    // (one upload for every layer: to be sliced, and compressed, before it ships)
-    t.name = 'characters:crowdBaked'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-    this.texture = t; return this;
+  texture: THREE.CompressedArrayTexture | null = null;
+  private meshes: (ArrayBuffer | null)[] = []; private arrived: { k: number; pic: THREE.CompressedTexture }[] = []; private streaming = false;
+  constructor(private base: string, private loader: PictureLoader) {}
+  private async fetchPerson(k: number) {
+    const p = this.people[k], [pic, bin] = await Promise.all([this.loader.loadAsync(`${this.base}${p.i}.ktx2`), fetch(`${this.base}${p.i}.bin`).then((r) => { if (!r.ok) throw new Error(`${p.i}.bin: ${r.status}`); return r.arrayBuffer(); })]);
+    this.meshes[k] = bin; return { k, pic: pic as THREE.CompressedTexture };
   }
-  mesh(k: number): BakedMesh { return unpackMesh(this.meshes[k], this.people[k].verts); }
+  async list(count: number): Promise<this> {
+    const r = await fetch(this.base + 'pool.json'); if (!r.ok || /text\/html/.test(r.headers.get('content-type') ?? '')) throw new Error(`pool.json: ${r.status}`);
+    this.people = ((await r.json()) as { people: BakedPerson[] }).people.slice(0, count); this.meshes = this.people.map(() => null); return this;
+  }
+  async open(): Promise<this> {
+    const first = await this.fetchPerson(0), m = first.pic.mipmaps as { data: Uint8Array; width: number; height: number }[], n = this.people.length;
+    const t = new THREE.CompressedArrayTexture(m.map((l) => ({ data: new Uint8Array(l.data.byteLength * n), width: l.width, height: l.height })) as never, m[0].width, m[0].height, n, first.pic.format as THREE.CompressedPixelFormat, first.pic.type);
+    t.name = 'characters:crowdBaked'; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = false; t.anisotropy = 4; this.texture = t;
+    this.arrived.push(first); return this;
+  }
+  /** fetch everyone else; a person who fails to load keeps the template body */
+  stream() {
+    if (this.streaming) return; this.streaming = true; let next = 1;
+    const lane = async () => { while (next < this.people.length) { const k = next++; try { this.arrived.push(await this.fetchPerson(k)); } catch (e) { console.warn('characters: baked person', this.people[k].i, e); } } };
+    for (let k = 0; k < LANES; k++) void lane();
+  }
+  /** the next person whose picture and mesh are in: their picture is written to the texture here. null: nobody new */
+  next(): number | null {
+    const a = this.arrived.shift(); if (!a) return null;
+    const t = this.texture!; (t.mipmaps as { data: Uint8Array }[]).forEach((l, q) => { const s = (a.pic.mipmaps as { data: Uint8Array }[])[q].data; l.data.set(new Uint8Array(s.buffer, s.byteOffset, s.byteLength), s.byteLength * a.k); });
+    t.addLayerUpdate(a.k); t.needsUpdate = true; a.pic.dispose(); return a.k;
+  }
+  /** once: the packed file is dropped, the crowd keeps it on the GPU */
+  mesh(k: number): BakedMesh { const b = this.meshes[k]!; this.meshes[k] = null; return unpackMesh(b, this.people[k].verts); }
 }

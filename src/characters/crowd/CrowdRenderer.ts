@@ -36,7 +36,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
-import { BakedPool, CROWD_BAKE, onSkirtBones, type BakedMesh } from './bakedPool';
+import { BakedPool, CROWD_BAKE, onSkirtBones, type BakedMesh, type PictureLoader } from './bakedPool';
 import { CrowdBatch, peopleTexture } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
@@ -253,9 +253,9 @@ export class CrowdRenderer {
    *  'crowd:agents' (near/mid/far per agent, near-ring Character updates included: their share is stats.nearMs) and
    *  'crowd:upload' (instance buffers). Mark the frame's previous section just before setAgents. */
   profMark: ((name: string) => void) | null = null;
-  readonly stats = { finishMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
+  readonly stats = { finishMaxMs: 0, poolJoinMaxMs: 0, nearLod0: 0, atlasWait: '', overflow: 0, atlasReleased: false, p1Ms: 0, p2Ms: 0, p3Ms: 0, nearMs: 0, midTris: 0, farTris: 0, simplified: 0, instDraws: 0, nearDraws: 0, nearTris: 0, shadowDraws: 0, kitTemplates: 0, cpuMs: 0, near: 0, mid: 0, far: 0, culled: 0, draws: 0, tris: 0, templatesReady: 0, templateMs: 0, atlasFrames: 0, templateGeoKB: 0, bakedReady: 0, batchShapes: 0, nearBuilds: 0, nearAsked: 0, nearShown: 0, nearKept: 0, nearFailed: 0, nearRetries: 0, nearUpgrades: 0, headRebuilds: 0, nearHeads: {} as Record<string, number> };
 
-  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
+  constructor(body: BodyModel, lib: AnimLibrary, opts: { max: number; quality: keyof typeof QUALITY; ground: () => GroundFn | null; baseUrl?: string; archetypes?: ArchetypeRegistry; bodyUrl?: string; nearLod?: number; heads?: HeadLibrary | null; /** modelled garment kits for templates (geometry preloaded by the factory) */ kits?: boolean; /** three's KTX2 loader, for the baked pool's pictures */ pictures?: Promise<PictureLoader | null>; /** agent yaw in the sim's convention, forward = (-sin, -cos) (PedView/OccupantView); ours is (sin, cos) */ simYaw?: boolean }) {
     this.kits = !!opts.kits; this.yawOff = opts.simYaw ? Math.PI : 0;
     this.object.name = 'crowd'; this.object.userData.crowdStats = this.stats; this.object.userData.crowd = this; /* tools/crowd/probe.ts */ this.object.userData.crowdReady = () => this.readiness(); this.object.userData.crowdWhenReady = (l?: 'street' | 'pool') => this.whenReady(l); // read by tools/characters/game_shot.ts
     this.heads = opts.heads ?? null;
@@ -321,7 +321,7 @@ export class CrowdRenderer {
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
       this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
-      if (CROWD_BAKE && opts.quality !== 'low') void this.loadPool((opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/crowd/');
+      if (CROWD_BAKE && opts.quality !== 'low') void this.loadPool((opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/crowd/', opts.pictures ?? Promise.resolve(null));
       // the template bakes need the animation library in the worker too
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
@@ -353,7 +353,7 @@ export class CrowdRenderer {
     return this.pool && ids.some((i) => this.poolIdx.has(i)) ? this.farthestCopy(a, ids, k0) : ids[k0];
   }
 
-  /** ?crowdbake=1: the baked people, one per general template; null until pool.json and the pictures are in */
+  /** ?crowdbake=1: the baked people, one per general template; null until pool.json is in */
   private pool: BakedPool | null = null;
   private poolWait = false;
   private poolIdx = new Map<number, number>();
@@ -366,15 +366,39 @@ export class CrowdRenderer {
   private batch: CrowdBatch | null = null;
   batchOn = !(typeof location !== 'undefined' && location.search.includes('crowdbatch=0'));
   private personOf(i: number) { const k = this.poolIdx.get(i); return k === undefined ? null : this.pool!.people[k]; }
-  private async loadPool(base: string) {
+  private async loadPool(base: string, pictures: Promise<PictureLoader | null>) {
     this.poolWait = true;
     try {
-      const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base).load(gen.length);
-      pool.people.forEach((_, k) => this.poolIdx.set(gen[k], k)); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! }); this.pool = pool;
-      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, sum('verts'), sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.object.add(this.batch); }
+      const loader = await pictures; if (!loader) throw new Error('no compressed textures here');
+      const gen = this.plan.map((p, i) => (p.kind === 'general' && !p.archetype ? i : -1)).filter((i) => i >= 0), pool = await new BakedPool(base, loader).list(gen.length);
+      pool.people.forEach((_, k) => { this.poolIdx.set(gen[k], k); this.poolTpl[k] = gen[k]; }); this.pool = pool;
       this.planArch = []; this.planCache.clear();
+      this.poolWait = false; // (the templates only need to know who they are)
+      await pool.open(); this.poolHave.push(pool.next()!); this.materialBaked = crowdMaterial(this.atlas, { baked: pool.texture! });
+      if (this.batchOn) { const people = peopleTexture(this.max), sum = (f: 'verts' | 'tris') => pool.people.reduce((t, p) => t + p[f], 0); this.batch = new CrowdBatch(this.max, 3 + sum('verts'), 3 + sum('tris') * 3, crowdMaterial(this.atlas, { baked: pool.texture!, people }), people); this.batch.visible = false; this.batch.warm(); this.object.add(this.batch); shadowWarm(this.batch); }
+      this.poolOpen = true;
     } catch (e) { console.warn('characters: baked crowd pool', e); }
     this.poolWait = false;
+  }
+  private poolOpen = false;
+  private poolTpl: number[] = [];
+  private poolHave: number[] = [];
+  private skirts = new Map<number, TemplateResult['skirt']>();
+  /** Once a frame: the pool's people come in after the street can be drawn (readiness 'street'), at most one picture and one mesh
+   *  a frame. Someone whose template or picture is still missing is drawn as the template body (same person, same clothes) */
+  private joinPool() {
+    const pool = this.pool; if (!pool || !this.poolOpen || this.stats.bakedReady >= pool.people.length) return;
+    if (!this.readiness().street) return;
+    pool.stream(); const t0 = performance.now(), got = pool.next(); if (got !== null) this.poolHave.push(got);
+    const n = this.poolHave.findIndex((k) => this.templates[this.poolTpl[k]]);
+    if (n >= 0) {
+      const k = this.poolHave.splice(n, 1)[0], i = this.poolTpl[k], T = this.templates[i], m = pool.mesh(k), skirt = this.skirts.get(i);
+      if (skirt) onSkirtBones(m, skirt); this.skirts.delete(i);
+      if (this.batch) T.shape = this.batch.addShape(m, k);
+      if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); }
+      this.stats.bakedReady++;
+    }
+    if (got !== null || n >= 0) { const ms = performance.now() - t0; this.stats.poolJoinMaxMs = Math.max(this.stats.poolJoinMaxMs, +ms.toFixed(2)); }
   }
   private bakedLod(m: BakedMesh, layer: number) {
     const geo = new THREE.InstancedBufferGeometry(), n = m.pos.length / 3;
@@ -456,7 +480,7 @@ export class CrowdRenderer {
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
     this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
-    { const k = this.poolIdx.get(sp.i), T = this.templates[sp.i]; if (k !== undefined) { const m = this.pool!.mesh(k); if (r.skirt) onSkirtBones(m, r.skirt); if (this.batch) T.shape = this.batch.addShape(m, k); if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); } this.stats.bakedReady++; } }
+    if (r.skirt && this.poolIdx.has(sp.i)) this.skirts.set(sp.i, r.skirt); // (joinPool gives the template its baked body)
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }
@@ -706,6 +730,7 @@ export class CrowdRenderer {
     const now = t0, dt = this.frozen ? 0 : Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
+    this.joinPool();
     // release the atlas's CPU copy a few frames after the pool is complete (its last needsUpdate has been drawn by then)
     if (this.atlasData.length) this.stats.atlasWait = this.toBuild.length ? 'toBuild' : this.tplInFlight ? 'inFlight' : !this.stats.templatesReady ? 'noTemplates' : this.poolDoneAt < 0 || performance.now() - this.poolDoneAt < 2000 ? 'time' : !this.atlasDrawn ? 'notDrawn' : '';
     if (!this.toBuild.length && !this.tplInFlight && this.atlasData.length && this.stats.templatesReady > 0 && (this.poolDoneAt < 0 ? (this.poolDoneAt = performance.now(), false) : performance.now() - this.poolDoneAt > 2000) && this.atlasDrawn && !(typeof location !== 'undefined' && location.search.includes('keepatlas'))) {
@@ -927,7 +952,7 @@ export class CrowdRenderer {
     this.worker?.terminate();
     for (const st of this.agents.values()) st.near?.dispose();
     for (const t of this.templates) if (t) for (const l of t.lods) l.geo.dispose();
-    releaseObject(this.object); this.atlas.dispose(); this.object.removeFromParent();
+    releaseObject(this.object); this.atlas.dispose(); this.pool?.texture?.dispose(); this.object.removeFromParent();
   }
 }
 void CROWD_SET;

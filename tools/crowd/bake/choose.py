@@ -9,6 +9,7 @@ EYE = {  # looked at front and side, one by one
  'stripes swirl': [29, 41, 176, 205],
  'hair silhouette lost (big afro)': [61, 226, 239],
  'light waist band': [57, 63],
+ 'bald crown: the fringe reads as a headband': [40, 107, 113, 119, 202],  # seen in the street
 }
 SEAM = 'Female_Adult_01'  # brown patch under the chin on the full-detail person too: characters to fix, then bake again
 rej = {i: why for why, ids in EYE.items() for i in ids}
