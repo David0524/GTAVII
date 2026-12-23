@@ -145,7 +145,17 @@ function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
     }
     case 'knit': case 'beret': {
       if (h.kind === 'beret') lathe(mb, [c[0] + 0.01, c[1] + 0.01, c[2]], rx * 1.15, rz * 1.15, [[0.92, -0.01], [1.05, 0.03], [0.6, 0.06], [0, 0.065]], seg, m, J);
-      else lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J);
+      else {
+        // a watch cap: ribbed wool close on the skull, a turned-up cuff 5 cm deep round the brow, the crown drawn together in tucks at
+        // the top (it was one smooth bucket standing off the head: oversight on Walter). ?oldknit
+        if (typeof location !== 'undefined' && location.search.includes('oldknit')) { lathe(mb, c, rx, rz, fit([[1.01, -0.015], [1.03, 0.03], [0.95, 0.07], [0.6, 0.11], [0, 0.12]]), seg, m, J); break; }
+        const near = ctx.lod === 0, ribs = near ? 40 : 0, sg = near ? 80 : seg, wool = fabricMat({ ...h.fabric, pattern: 'rib', scale: 0.0045, rough: 0.92, sheen: 0.12 });
+        const rib = (amp: number) => (a: number, _r: number, y: number): V3 => { const k = near ? amp * Math.cos(a * ribs) : 0, tuck = near ? Math.max(0, (y - 0.085) / 0.035) * 0.004 * Math.cos(a * 8) : 0; return [Math.sin(a) * k, tuck, Math.cos(a) * k]; };
+        lathe(mb, c, rx, rz, fit([[0.99, -0.004], [1.0, 0.03], [0.985, 0.055], [0.93, 0.078], [0.82, 0.097], [0.64, 0.111], [0.4, 0.119], [0.16, 0.122], [0, 0.1215]]), sg, wool, J, rib(0.0007));
+        // the cuff: down the outside, round its lower fold, up inside; its top edge rolls in onto the crown
+        const w = 0.0055 / rx;
+        lathe(mb, c, rx, rz, [[0.985, 0.002], [0.99, -0.012], [1 + w * 0.7, -0.016], [1 + w * 1.25, -0.008], [1 + w * 1.3, 0.012], [1 + w * 1.2, 0.028], [1 + w * 0.6, 0.0345], [0.99, 0.034]], sg, wool, J, rib(0.0011));
+      }
       break;
     }
     case 'sunHat':
