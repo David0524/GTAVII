@@ -145,6 +145,8 @@ export class Atmosphere {
     this.sun.position.set(sx + this.lightDir.x * 500, y + this.lightDir.y * 500, sz + this.lightDir.z * 500);
     this.sun.target.updateMatrixWorld();
   }
+  /** render/look.ts: fill, bounce and haze without the period warm cast (levels kept, hue only) */
+  neutralFill = false;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -167,16 +169,17 @@ export class Atmosphere {
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;
     this.bounce.position.set(hx / hl, -0.12, hz / hl).multiplyScalar(1000);
-    this.bounce.color.copy(this.sun.color).lerp(C(0.95, 0.78, 0.62), 0.5);
+    this.bounce.color.copy(this.sun.color).lerp(this.neutralFill ? C(0.84, 0.8, 0.75) : C(0.95, 0.78, 0.62), 0.5);
     this.bounce.intensity = moonUp > 0.5 ? 0 : this.bounceK * this.bounceScale * 3.1 * day * (1 - 0.45 * golden) * (0.55 + 0.45 * Math.cos(THREE.MathUtils.degToRad(Math.max(el, 0))));
     // sky / ground fill: blue skylight by day, sodium-lit city glow bouncing up at night
     // Midday fill: hazy summer skylight, less blue than a clean sky (1974 Midtown haze; refs read warm, not blue)
-    lerpC(C(0.7, 0.68, 0.7), C(0.42, 0.4, 0.52), golden, this.tmp.a);
-    lerpC(this.tmp.a, C(0.16, 0.13, 0.13), night, this.hemi.color); // night: sodium-lit sky glow (1974 Midtown never went black)
+    const nf = this.neutralFill;
+    if (nf) lerpC(C(0.6, 0.69, 0.84), C(0.36, 0.41, 0.56), golden, this.tmp.a); else lerpC(C(0.7, 0.68, 0.7), C(0.42, 0.4, 0.52), golden, this.tmp.a);
+    lerpC(this.tmp.a, nf ? C(0.13, 0.136, 0.15) : C(0.16, 0.13, 0.13), night, this.hemi.color); // night: sodium-lit sky glow (1974 Midtown never went black)
     // blue hour: the sky fill turns cool while the street lights are already on (the warm/cool split of the look)
     const blue = smooth(-0.5, -3, el) * (1 - smooth(-7, -11, el));
     this.hemi.color.lerp(C(0.22, 0.3, 0.55), blue * 0.85);
-    lerpC(C(0.42, 0.32, 0.24), C(0.3, 0.18, 0.09), night, this.hemi.groundColor); // warm street / brick bounce
+    if (nf) lerpC(C(0.36, 0.335, 0.3), C(0.21, 0.198, 0.165), night, this.hemi.groundColor); else lerpC(C(0.42, 0.32, 0.24), C(0.3, 0.18, 0.09), night, this.hemi.groundColor); // warm street / brick bounce
     this.hemi.intensity = (this.envEnabled ? 1.0 : 1.5) * day + 0.9 * night + 0.2;
     // blue hour: the twilight sky is still a big, bright, blue light source; golden hour: low sun, but the
     // whole midsummer sky still lights the canyons (D at 19:30 measured p50 25 against 50..80)
@@ -186,8 +189,8 @@ export class Atmosphere {
     this.sky.turbidity.value = 6 + 4 * golden;
     this.sky.rayleigh.value = 1.6 + 1.2 * golden + 2.8 * blue; // luminous deep-blue twilight dome
     // haze colour follows the sky: bleached day, rose dusk, sodium-brown night
-    lerpC(C(0.66, 0.63, 0.6), C(0.52, 0.42, 0.42), golden, this.tmp.b);
-    lerpC(this.tmp.b, C(0.09, 0.075, 0.07), night, (this.scene.fog as THREE.Fog).color);
+    if (nf) lerpC(C(0.6, 0.638, 0.68), C(0.46, 0.44, 0.44), golden, this.tmp.b); else lerpC(C(0.66, 0.63, 0.6), C(0.52, 0.42, 0.42), golden, this.tmp.b);
+    lerpC(this.tmp.b, nf ? C(0.076, 0.079, 0.086) : C(0.09, 0.075, 0.07), night, (this.scene.fog as THREE.Fog).color);
     (this.scene.fog as THREE.Fog).color.lerp(C(0.16, 0.2, 0.32), blue * 0.7);
     // late-night windows thin out between 1:00 and 5:30
     const m = worldClock.minutes, late = m > 60 && m < 330 ? 0.45 : 1;
