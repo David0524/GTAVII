@@ -16,6 +16,7 @@ import type { QualityName } from '../render/textureTiers';
 import { LEAF_HULLS } from './gen/hulls';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vegUniforms } from './TreeKit';
+import { natural, LEAF_OLD } from './foliage';
 
 const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includes('vegshrubold'); // ?vegshrubold: flat dark core (A/B)
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
@@ -74,10 +75,11 @@ export class Shrubs {
     // atlas space shifts value and hue (yellower / bluer leaves), and the scan's baked highlights are compressed
     const jit = attribute('jit', 'float'), ln = mx_noise_float(vec3(uv().mul(14), jit.mul(31)));
     const lum = dot(tx.rgb, vec3(0.2126, 0.7152, 0.0722));
-    const leaf = SHRUB_FLATCORE ? tx.rgb : tx.rgb.mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
+    const sc = natural(tx.rgb, 'elm'), PRIVET = LEAF_OLD ? vec3(0.62, 0.74, 0.5) : vec3(0.68, 0.72, 0.66);
+    const leaf = SHRUB_FLATCORE ? sc : sc.mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
       .mul(mix(vec3(1.06, 1.04, 0.86), vec3(0.9, 0.97, 1.08), jit.add(ln.mul(0.5)).clamp(0, 1)))
       .mul(float(0.86).add(jit.mul(0.18)).add(ln.mul(0.08)));
-    cardMat.colorNode = leaf.mul(vec3(0.62, 0.74, 0.5)).mul(mix(float(0.7), float(1.05), tint));
+    cardMat.colorNode = leaf.mul(PRIVET).mul(mix(float(0.7), float(1.05), tint));
     cardMat.opacityNode = tx.a;
     cardMat.normalNode = normalViewGeometry;
     // a little sway in the outer cards (shared wind uniforms)
@@ -90,13 +92,13 @@ export class Shrubs {
     const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2)).mul(2.6) as never);
     const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y).mul(2.2).add(0.37) as never);
     const gap = vec3(0.03, 0.042, 0.022);
-    const leafCol = (t: typeof la) => mix(gap, t.rgb.mul(vec3(0.62, 0.74, 0.5)).mul(0.62), t.a);
+    const leafCol = (t: typeof la) => mix(gap, natural(t.rgb, 'elm').mul(PRIVET).mul(0.62), t.a);
     coreMat.colorNode = SHRUB_FLATCORE ? gap : leafCol(la).max(leafCol(lb));
     applyLampLight(coreMat as never);
 
     // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
-    const boxMat = cardMat.clone(); boxMat.colorNode = leaf.mul(vec3(0.42, 0.55, 0.4)).mul(mix(float(0.65), float(1.0), tint));
-    const tallMat = cardMat.clone(); tallMat.colorNode = leaf.mul(vec3(0.75, 0.86, 0.6)).mul(mix(float(0.7), float(1.05), tint));
+    const boxMat = cardMat.clone(); boxMat.colorNode = leaf.mul(LEAF_OLD ? vec3(0.42, 0.55, 0.4) : vec3(0.46, 0.54, 0.52)).mul(mix(float(0.65), float(1.0), tint));
+    const tallMat = cardMat.clone(); tallMat.colorNode = leaf.mul(LEAF_OLD ? vec3(0.75, 0.86, 0.6) : vec3(0.82, 0.85, 0.74)).mul(mix(float(0.7), float(1.05), tint));
     const mats = [cardMat, cardMat, boxMat, tallMat];
     // mulch under every clump: dark bed soil with leaf flecks, so the clumps sit in the ground (oversight)
     const mulchMat = new THREE.MeshLambertNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });

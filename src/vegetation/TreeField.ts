@@ -82,6 +82,8 @@ export class TreeField {
     this.kit = new TreeKit(quality.name);
     const l1 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglod1') : null;
     this.lod = typeof location !== 'undefined' && location.search.includes('veglodold') ? { ...TREE_LOD[quality.name], ...TREE_LOD_OLD[quality.name] } : TREE_LOD[quality.name];
+    const l01 = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('veglods')?.split(',').map(Number) : null;
+    if (l01?.length === 2) this.lod = { ...this.lod, lod0: l01[0], lod1: l01[1] }; // ?veglods=<lod0>,<lod1> (m): force one LOD for tone fitting
     if (l1) this.lod = { ...this.lod, lod1: Number(l1) }; // ?veglod1=<m>: LOD1 radius override (tuning)
     // share the engine's park wind/time uniforms when given (one clock for every swaying thing)
     if (opts?.time) { (vegUniforms as { time: unknown }).time = opts.time; this.sharedTime = true; }

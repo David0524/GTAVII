@@ -14,6 +14,7 @@ import {
   texture, uv, positionWorld, vec2, vec3, float, mx_noise_float, smoothstep, mix, attribute, positionLocal, cameraPosition,
   length, sin, cameraViewMatrix, vec4, normalize, normalMap, mx_cell_noise_float, floor, fract, dot, clamp, max,
 } from 'three/tsl';
+import { natural, relLum, LEAF_OLD } from './foliage';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import type { QualityName } from '../render/textureTiers';
 import { applyLampLight } from '../render/lampLight';
@@ -29,6 +30,8 @@ const hash1 = (a: number, b: number) => { let h = Math.imul(Math.round(a * 10) ^
 const BREAKUP = typeof location !== 'undefined' && new URLSearchParams(location.search).has('noveglawnbreak') ? 0 : 1;
 const EDGES = typeof location !== 'undefined' && location.search.includes('novegedges') ? 0 : 1; // ?novegedges: no trampled/bare path edges
 const PATCHY = typeof location !== 'undefined' && location.search.includes('novegpatch') ? 0 : 1; // ?novegpatch: no 5-15 m patchiness
+const GRADE = [0.66, 0.64, 0.46] as const;
+const TURF = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vegturf') ?? 0.6) : 0.6; // shaded, trodden city turf: below the lit foliage patch
 const FILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('vegfill') ? Number(new URLSearchParams(location.search).get('vegfill')) : 0.6;
 const skyFill = (albedo: TslNode) => {
   // driven by the engine's sky (hemisphere) level, not the sun: overcast and dusk keep their fill (eye-level pass 2026-12-17)
@@ -184,7 +187,10 @@ export class Lawns {
     const mat = new THREE.MeshLambertNodeMaterial({ alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     const w = positionWorld.xz;
     // two scales of the lawn scan break up its tiling; worn patches where the noise dips (summer 1974: scruffy turf)
-    const lawn = texture(tex.lawn, w.div(2.7)).rgb.mul(texture(tex.lawn, w.div(11.3).add(0.37)).rgb).mul(1.25);
+    const l1 = texture(tex.lawn, w.div(2.7)).rgb, l2 = texture(tex.lawn, w.div(11.3).add(0.37)).rgb;
+    // (the old product of the two samples squared the scan's green: blue/green ~0.01 and half the luminance of real turf)
+    // GRADE is undone here: it was fitted to the soil too, and the turf target is the final albedo
+    const lawn = LEAF_OLD ? l1.mul(l2).mul(1.25) : natural(l1, 'lawn').mul(relLum(l2, 'lawn')).div(vec3(...GRADE)).mul(TURF);
     const worn = texture(tex.wear, w.div(3.2)).rgb.mul(vec3(1.05, 0.95, 0.8)); // dry, trodden city soil (narrow beds are mostly this)
     const n = mx_noise_float(vec3(w.x.mul(0.06), 0.5, w.y.mul(0.06))).add(mx_noise_float(vec3(w.x.mul(0.21), 3.1, w.y.mul(0.21))).mul(0.5));
     // the scan is a lush sunlit lawn: pull it down to a dusty city park in July (the engine's park green is ~0.16/0.24/0.10)
@@ -222,7 +228,7 @@ export class Lawns {
     const bareN = dot(texture(tex.wear, w.div(0.55).add(0.17)).rgb, vec3(0.2126, 0.7152, 0.0722)).div(0.22).add(mx_noise_float(vec3(w.x.mul(1.9), 2.2, w.y.mul(1.9))).mul(0.35));
     const bare = edgeZone.mul(smoothstep(1.02, 1.3, bareN.add(edgeZone.mul(0.25))));
     const trampled = mix(turf, turf.mul(vec3(1.08, 1.0, 0.78)).mul(0.92), edgeZone.mul(0.6));
-    mat.colorNode = mix(mix(mix(mix(trampled, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.45)), damp.mul(1.1), bare.mul(0.9)), damp, lipL.mul(0.85)).mul(vec3(0.66, 0.64, 0.46)); // lawn grade (was 0.6/0.58/0.42: read too dark under overcast and at dusk)
+    mat.colorNode = mix(mix(mix(mix(trampled, worn, wornAmt), mix(worn.mul(0.9), damp.mul(1.6), 0.45), edge.mul(0.45)), damp.mul(1.1), bare.mul(0.9)), damp, lipL.mul(0.85)).mul(vec3(...GRADE)); // lawn grade (was 0.6/0.58/0.42: read too dark under overcast and at dusk)
     mat.opacityNode = m.r;
     mat.emissiveNode = skyFill(mat.colorNode as TslNode) as never;
     applyLampLight(mat as never); // the overlay covers the engine ground: carry the lamp-field pools (night)
@@ -304,7 +310,8 @@ export class Lawns {
       const tx = texture(tex.tuft, tuv);
       // per-tuft colour: some yellowed and dry, some darker and lush (noise in world space)
       const tv = mx_noise_float(vec3(positionWorld.x.mul(0.4), 5.5, positionWorld.z.mul(0.4)));
-      tm.colorNode = tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)));
+      tm.colorNode = LEAF_OLD ? tx.rgb.mul(mix(vec3(0.7, 0.72, 0.5), vec3(1.0, 0.86, 0.45), smoothstep(0.0, 0.6, tv)))
+        : natural(tx.rgb, 'tuft').mul(mix(vec3(0.62, 0.66, 0.66), vec3(0.95, 0.8, 0.62), smoothstep(0.0, 0.6, tv)));
       // fade over the last 3 m of the radius (no pop-in at the edge, oversight)
       tm.opacityNode = tx.a.mul(smoothstep(float(R), float(R - 3), length(positionWorld.xz.sub(cameraPosition.xz))));
       tm.emissiveNode = skyFill(tm.colorNode as TslNode) as never;

@@ -15,6 +15,7 @@ import {
 } from 'three/tsl';
 import { SPECIES, type Species } from './gen/species';
 import { buildTree, unpackSkeleton, LOD0, LOD1, LOD0_FULL_BARK, type LodOpts, type MeshData, type SkeletonNode, type TreeMesh } from './gen/tree';
+import { natural, LEAF_OLD } from './foliage';
 import type { QualityName } from '../render/textureTiers';
 
 /** Shared uniforms: time and wind come from Parks (parkUniforms) when hooked; sun is refreshed by TreeField. */
@@ -30,14 +31,19 @@ export const vegUniforms = {
   /** global foliage multiplier (grade hook; June 1974 summer green) */
   leafTint: uniform(new THREE.Color(1, 1, 1)),
   /** tone matches across LODs, measured with tools/vegetation/deltae.py (?lod1tone=r,g,b / ?imptone=r,g,b to tune) */
-  lod1Tone: uniform(new THREE.Vector3(0.81, 0.8, 0)), // (saturation, gain): LOD1 has no crown self-shadow (proxies cast), so it reads lighter and more saturated
-  impTone: uniform(new THREE.Vector3(0.54, 1.15, 0)), // (saturation, gain): the bake is flat-lit leaf albedo; LOD1 at 150 m mixes in bark and shade
+  // refitted 2026-12-23 on the natural leaf albedo, HDR look (tools/vegetation/foliagelook.ts): each forced over the same street
+  // view and matched to LOD0. The old pairs desaturated the neon scans to hide the switch, which left Low (all impostors) grey.
+  lod1Tone: uniform(LEAF_OLD ? new THREE.Vector3(0.81, 0.8, 0) : new THREE.Vector3(0.92, 0.95, 0)), // (saturation, gain): LOD1 has no crown self-shadow
+  impTone: uniform(LEAF_OLD ? new THREE.Vector3(0.54, 1.15, 0) : new THREE.Vector3(1, 0.86, 0)), // (saturation, gain): the bake is flat-lit leaf albedo
 };
 
 if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUniforms.lod1Tone], ['imptone', vegUniforms.impTone]] as const) {
   const v = new URLSearchParams(location.search).get(k)?.split(',').map(Number);
   if (v?.length === 3 && v.every(Number.isFinite)) (u.value as THREE.Vector3).set(v[0], v[1], v[2]);
 }
+
+/** per-tree hue and value (summer: a little yellow/blue variation between trees) */
+export const treeHue = (tint: THREE.Node) => (LEAF_OLD ? mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint as never) : mix(vec3(0.88, 0.96, 0.98), vec3(1.1, 1.04, 0.94), tint as never));
 
 const qp = (k: string, d: number) => (typeof location !== 'undefined' && new URLSearchParams(location.search).has(k) ? Number(new URLSearchParams(location.search).get(k)) : d);
 const PINOAK_LOD1_SAT = qp('posat', 0.7);
@@ -216,9 +222,9 @@ export class TreeKit {
     const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(sp.crownWidth * sp.H), p.y.sub(cy).div(sp.H * 0.4));
     const outer = smoothstep(0.15, 1.05, length(rel));
     const ao = mix(0.42, 1.0, outer).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
-    // per-tree hue and value (summer: a little yellow/blue variation between trees)
-    const hue = mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint);
-    const albedo = tx.rgb.mul(hue).mul(U.leafTint).mul(ao);
+    const hue = treeHue(tint);
+    const leafRgb = natural(tx.rgb, sp.key as never);
+    const albedo = leafRgb.mul(hue).mul(U.leafTint).mul(ao);
     leaf.colorNode = albedo;
     // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
     // half the cards inward and black); the leaf normal map is not used on cards (it needs a flip-aware basis)
@@ -228,7 +234,8 @@ export class TreeKit {
     const V = normalize(positionWorld.sub(cameraPosition));
     const L = normalize(U.sunDir);
     const back = pow(max(dot(V, L), 0), 3.0).mul(0.55).add(0.06);
-    leaf.emissiveNode = albedo.mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
+    // transmitted light is yellower than reflected: a leaf passes little blue (chlorophyll and carotenoids absorb it twice)
+    leaf.emissiveNode = albedo.mul(LEAF_OLD ? vec3(1) : vec3(1.05, 1.12, 0.5)).mul(U.sunColor).mul(back).mul(outer.mul(outer)).mul(0.9);
     leaf.positionNode = positionLocal.add(toInstance(windOffset(true)));
     const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('vegdbg') : null;
     if (dbg === 'albedo') { leaf.colorNode = vec3(0); leaf.emissiveNode = tx.rgb; }
@@ -272,7 +279,7 @@ export class TreeKit {
     const enc = normalLocal.mul(0.5).add(0.5);
     return {
       // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
-      leafAlbedo: mk(tx.rgb.mul(ao).mul(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1), true), leafNormal: mk(enc, true),
+      leafAlbedo: mk(natural(tx.rgb, sp.key as never).mul(ao).mul(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1), true), leafNormal: mk(enc, true),
       barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
     };
   }
