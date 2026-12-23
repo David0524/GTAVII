@@ -110,6 +110,25 @@ export function runOccupancyTest(seed = 1974, log = console.log): { fail: string
     check(!r.views.some((v) => /odessa|hollis/.test(v.role)), 'corwin: a story resident filled'); }
   log('occupancy', JSON.stringify(report));
   if (fail.length) log('occupancy FAIL', fail.slice(0, 20));
+  // ordinary shops, lobbies, halls (fixtures/unit_slots.json: two of each kind, interiors 42e2ead2): the staff are at
+  // their posts in opening hours, nobody there out of them, no story character given a stand-in, roots exactly as laid
+  { const U: { kind: string; id: string; slots: OccSlot[] }[] = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'fixtures/unit_slots.json'), 'utf8'));
+    for (const r of ['nick_desk', 'eleni_desk', 'augustus_kitt', 'resident_nick', 'gus', 'bartender_rita']) check(!isPersonRole(r), `story character ${r} filled by a stand-in`);
+    for (const r of ['counterman', 'beautician', 'customer_counter', 'waitress', 'priest']) check(isPersonRole(r), `${r}: never filled`);
+    const POST = /^(counterman|beautician|waitress|desk_clerk|salesman|cashier|concession|cobbler|tailor|attendant|rack_man|cigar_stand|doorman|starter|dispatcher|priest|speaker|shopkeeper|barber|bartender)$/;
+    const sum: Record<string, number> = {};
+    for (const [hh, wd] of [['04:00', MON], ['10:00', 0], ['12:30', FRI], ['20:30', MON]] as [string, number][]) for (const tier of ['low', 'high'] as OccTier[]) for (const u of U) {
+      const O = new InteriorOccupancy(seed); O.tier = tier; O.show(u.id, u.slots, []);
+      const c = u.slots.reduce((m, q) => [m[0] + q.x / u.slots.length, m[1] + q.z / u.slots.length], [0, 0]);
+      for (let t = 0; t < 10; t += 0.5) O.update(0.5, at(hh) + t / 60, wd, { x: c[0], y: u.slots[0].y + 1.6, z: c[1] - 3, dx: 0, dz: 1 });
+      const V = O.views, key = `${u.kind} ${u.id} ${tier} ${hh}`;
+      if (tier === 'high') sum[`${wd === 0 ? 'Sun ' : ''}${hh}`] = (sum[`${wd === 0 ? 'Sun ' : ''}${hh}`] ?? 0) + V.length;
+      check(V.length <= OCC_BUDGET[tier], `${key}: over budget`);
+      for (const q of u.slots) if (POST.test(q.role)) { const on = inHours(hoursOf(q), at(hh)), there = V.some((v) => v.slot === q.id); check(on === there, `${key}: ${q.role} ${there ? 'there out of hours' : 'missing'}`); }
+      for (const v of V) { const q = u.slots.find((w) => w.id === v.slot)!; check(v.x === q.x && v.y === q.y && v.z === q.z && v.seat === q.seat, `${key}: ${v.role} moved off its slot`); check(isPersonRole(v.role) && !CHILD_WORDS.test(v.archetype), `${key}: ${v.role} filled`); }
+      for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) if (Math.abs(V[i].y - V[j].y) < 1 && Math.hypot(V[i].x - V[j].x, V[i].z - V[j].z) < 0.35) check(false, `${key}: ${V[i].role} inside ${V[j].role}`);
+    }
+    report[`people in ${U.length} ordinary units`] = sum; }
   return { fail, report };
 }
 

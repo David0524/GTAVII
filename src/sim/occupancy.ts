@@ -53,9 +53,14 @@ const GENERIC = new Set(['shopkeeper', 'barber', 'customer_chair', 'customer', '
   // the cigar store's browsers at the magazine rack
   'guard', 'commuter', 'browser', 'buyer', 'visitor',
   // Penn concourse (interiors' M09 slots): travellers on the benches and in the LIRR line, the ticket clerks serving it
-  'traveler', 'ticket_clerk', 'sleeper']);
+  'traveler', 'ticket_clerk', 'sleeper',
+  // the ordinary shops, lobbies and halls (interiors 42e2ead2): who works there...
+  'counterman', 'beautician', 'waitress', 'desk_clerk', 'salesman', 'cashier', 'concession', 'cobbler', 'tailor', 'attendant', 'rack_man',
+  'cigar_stand', 'doorman', 'starter', 'dispatcher', 'mechanic', 'priest', 'speaker', 'trainer',
+  // ...and who comes in (named people, nick_desk, eleni_desk, augustus_kitt, stay out: story characters)
+  'customer_counter', 'customer_booth', 'parishioner', 'moviegoer', 'pool_player', 'member', 'guest_lounge', 'boxer', 'lobby_wait']);
 /** generic roles that are the public (filled by the hour), not staff (always there on shift) */
-const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper/;
+const GENERIC_PUBLIC = /customer|patron|diner|commuter|browser|buyer|visitor|traveler|sleeper|parishioner|moviegoer|pool_player|member|guest_lounge|boxer|lobby_wait/;
 /** never people: vehicles, the ambulance at the kerb (gameplay/sim traffic places those) */
 const NOT_PEOPLE = /^(vehicle_|ambulance)/;
 /** words that would describe a child: such a role is never filled (adults only) */
@@ -72,7 +77,13 @@ const hhmm = (s: string) => { const [h, m] = s.split(':').map(Number); return h 
 /** Opening hours for roles the slot gives none: a cinema's house staff work its showings; the round-the-clock places
  *  (precinct, ER, hotel desk) are staffed all night. */
 const DEFAULT_HOURS: [RegExp, [string, string]][] = [
-  [/^staff_(cashier|concession|usher|projectionist)$/, ['12:00', '01:00']],
+  [/^(staff_)?(cashier|concession|usher|projectionist|moviegoer)$/, ['12:00', '01:00']],
+  [/^(beautician|salesman|cobbler|tailor)$/, ['08:00', '19:00']],
+  [/^(starter|cigar_stand|lobby_wait|mechanic)$/, ['07:00', '19:00']],
+  [/^(trainer|boxer)$/, ['10:00', '21:00']],
+  [/^(rack_man|pool_player)$/, ['11:00', '03:00']],
+  [/^(priest|parishioner)$/, ['06:30', '20:00']],
+  [/^(speaker|member)$/, ['18:30', '22:00']], // (the local's evening meeting)
 ];
 export const hoursOf = (s: OccSlot): [string, string] | undefined => s.hours ?? DEFAULT_HOURS.find(([re]) => re.test(s.role))?.[1];
 export function inHours(hours: [string, string] | undefined, minute: number): boolean {
@@ -135,6 +146,14 @@ export function fillFraction(role: string, minute: number, weekday: number): num
     case 'traveler': return h >= 7 && h < 9.5 || h >= 16.5 && h < 19 ? 0.65 : h >= 6 && h < 22 ? 0.45 : 0.3;
     case 'sleeper': return 1; // (Penn's waiting-row benches, the slot's own hours 23:00-05:30: oversight's brief has them there every night)
     case 'public_audience': return h >= 19 ? 0.35 : h >= 17 ? 0.2 : h >= 13 ? 0.12 : h < 1 ? 0.15 : 0;
+    case 'customer_counter': return h >= 11.5 && h < 14 ? 0.65 : h >= 7 && h < 9.5 || h >= 17 && h < 23 ? 0.5 : h >= 6 ? 0.3 : 0.12;
+    case 'customer_booth': return h >= 11.5 && h < 14 || h >= 18 && h < 21 ? 0.6 : h >= 7 ? 0.35 : 0.1;
+    case 'pool_player': return h >= 19 || h < 1 ? 0.55 : h >= 15 ? 0.4 : 0.2;
+    case 'boxer': return h >= 16 ? 0.7 : 0.4;
+    case 'member': return 0.65;
+    case 'parishioner': return weekday === 0 && h >= 8 && h < 12.5 ? 0.7 : 0.12; // (Sunday Mass; otherwise one or two in the pews)
+    case 'moviegoer': return h >= 19 ? 0.4 : 0.2;
+    case 'guest_lounge': return h >= 7 && h < 23 ? 0.4 : 0.1;
     default: return 0.4;
   }
 }
@@ -375,7 +394,9 @@ export class InteriorOccupancy {
       if (cam && cam.dx !== undefined && cam.dz !== undefined && d > 0.5 && ((p.x - cam.x) * cam.dx + (p.z - cam.z) * cam.dz) / d < 0.2) d *= 1.8; // behind or beside the camera
       if (pr === 3) d += 8;
       if (p.shown) d *= 0.85; // (hysteresis: no swapping as the camera turns)
-      score.set(p, pr === 1 ? -1e6 + d : d);
+      // (whoever runs the place, where the slot gives no priority: a pool hall's rack man before its twentieth player)
+      const keeper = p.slot.prio === undefined && GENERIC.has(p.slot.role) && isStaff(p.slot.role);
+      score.set(p, pr === 1 ? -1e6 + d : keeper ? -1e5 + d : d);
     }
     // a queue reads from its head: nobody at place k is shown without the places before it
     const byLine = new Map<string, Person[]>();

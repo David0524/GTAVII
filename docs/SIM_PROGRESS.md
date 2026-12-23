@@ -2356,3 +2356,18 @@ does the same after 15 s with no such limit, so it must stay out of the game.
 **vs GTA V / VI / RDR2:** GTA V's fleeing targets mostly follow recorded paths, so they look great once and the same every
 time. Ours picks its way through the live street, so no two seeds match, at the price of an occasional short chase. RDR2 is
 still ahead on the body language of a chase: stumbles, glances back, shoves. Those need clips from characters.
+
+## Ordinary shops and halls get their people (interiors 42e2ead2)
+
+28 roles interiors lays in everyday units were never filled, so a bodega had nobody behind the counter. They are now:
+19 who work there (counterman, beautician, waitress, desk clerk, priest...) and 9 who come in (stools, booths, pews, pool
+tables, union hall...). The slots carry no hours, so each has a sensible default: the union local meets 18:30-22:00, shops
+keep shop hours, the church fills for Sunday Mass. Named characters' slots stay empty for the real character. Whoever runs
+the place is drawn before the customers when a tier's budget is short. Slot heights are used exactly as laid (diner and bar
+stools are raised on purpose).
+
+**Checked** in the gate (`occupancy`): 60 real units, two of each kind, at four times of the week on Low and High: staff at
+their posts in hours and gone out of them, nobody inside anybody, budgets kept. Not yet seen on screen with real characters.
+
+**vs GTA V / VI / RDR2:** most of GTA V's shopfronts are painted shut. RDR2's shopkeepers work: they sweep, stock and look
+up when you come in. Ours are at their posts at the right hours, but they only stand there; that needs work clips.
