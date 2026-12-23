@@ -90,7 +90,7 @@ import { RainShelter } from './render/RainShelter';
 import { StreetGlow } from './render/streetGlow';
 import { Steam } from './render/Steam';
 import { attachCloudShade, updateCloudShade } from './render/cloudShade';
-import { cloudsFor, fogRange, hazeAt, type Clouds } from './world/air';
+import { cloudCover, cloudsFor, fogRange, hazeAt, type Clouds } from './world/air';
 import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
@@ -176,6 +176,7 @@ async function main() {
   const cloudPin = (['clear', 'high', 'broken'] as const).find((c) => c === params.get('clouds')) ?? null; let clouds: Clouds | null = null; // ?clouds=clear|high|broken
   setVehicleViewCamera(camera); // vehicles' fade LOD switches by the render camera (not shadow or reflection passes)
   const atmosphere = new Atmosphere(scene);
+  if (params.has('lampint')) lampUniforms.intensity.value = Number(params.get('lampint')); // boards: another lamp strength
   if (params.get('cloudshade') !== '0') attachCloudShade(atmosphere.sun);
   // shadow-pass warm-up for objects made in play (PERF 9.4 car-enter: per-material Shadow Map setups); queueShadowWarm()
   // Low draws no shadows: nothing is queued (PERF heap diff 05e75c7f); nearest the camera first, staged cars before all
@@ -1793,7 +1794,7 @@ async function main() {
       // the day's clouds change only by night, when every set shows the same picture
       if (!clouds || atmosphere.state.sunElevation < -17) clouds = cloudPin ?? cloudsFor(worldClock.date);
       if (atmosphere.hdri) atmosphere.hdri.clouds = clouds;
-      updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2);
+      updateCloudShade(atmosphere.sun, atmosphere.lightDir, clouds, 1 - atmosphere.overcast, dt, rain.wind.value as THREE.Vector2, camera.position); (atmosphere as { cloudCover?: number }).cloudCover = cloudCover(clouds, atmosphere.overcast); // baked lighting reads it
     });
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;

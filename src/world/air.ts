@@ -7,6 +7,9 @@ export type Clouds = 'clear' | 'high' | 'broken';
 /** share of the direct sun that cloud shadows take where they fall, and of the sky they cover */
 export const CLOUD_SHADE: Record<Clouds, { depth: number; cover: number }> = { clear: { depth: 0, cover: 0 }, high: { depth: 0.18, cover: 0.55 }, broken: { depth: 0.8, cover: 0.38 } };
 
+/** share of the sky the clouds cover, 0..1, for the light: 1 is overcast. Thin high cloud whitens the sky more than it hides it. */
+export const cloudCover = (c: Clouds, overcast: number): number => { const own = c === 'broken' ? 0.4 : c === 'high' ? 0.25 : 0; return own + (1 - own) * overcast; };
+
 export function cloudsFor(date: string): Clouds {
   let h = 2166136261; for (let i = 0; i < date.length; i++) h = Math.imul(h ^ date.charCodeAt(i), 16777619);
   h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;
