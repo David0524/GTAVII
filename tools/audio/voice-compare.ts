@@ -1,0 +1,17 @@
+/**
+ * The user's voice choice in one short file: three story lines, each in eSpeak (the current voice) then Kokoro (the new
+ * one). Lines come from each set's lossless render through the shipping codec (Opus 16 kbit/s, 16 kHz), dry (no street,
+ * no room), matched to -18 LUFS each. 0.9 s between the two voices, 2 s between lines.
+ *   npx tsx tools/audio/voice-compare.ts      -> shots/audio/voice_compare/voices_espeak_vs_kokoro.mp3 (+ .txt)
+ */
+import { spawnSync } from 'node:child_process'; import { mkdirSync, writeFileSync, rmSync, existsSync, statSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import ffmpegPath from 'ffmpeg-static';
+import { voiceKey } from '../../src/audio/dialogue/voiceKey'; import { measure, truePeak } from './loudness'; import { writeWavFloat } from './wav';
+const FF = ffmpegPath as unknown as string, SR = 48000, OUT = 'shots/audio/voice_compare'; mkdirSync(OUT, { recursive: true });
+const LINES = [['Teddy Arce', 'char.teddy_arce', 'dry', "It's a job. Name me one other place hiring ex-cops with a file."], ['Delphine Moore', 'char.delphine_moore', 'brisk', "Rule one: I don't hold money I can't count. Rule two: I count everything."], ['Odessa Pruitt', 'char.odessa_pruitt', 'dry', "Mr. Arce. You're early, and you've been with a policeman. I smell the cigar."]] as const;
+const ff = (a: string[]) => { const r = spawnSync(FF, ['-hide_banner', '-loglevel', 'error', '-y', ...a], { maxBuffer: 1 << 28 }); if (r.status) throw new Error(String(r.stderr)); return r.stdout; };
+const load = (set: string, key: string) => { const src = `node_modules/.cache/t74-voices${set}/${key}.flac`; if (!existsSync(src)) throw new Error(`not rendered: ${src}`); const t = join(tmpdir(), `vc-${key}.webm`); ff(['-i', src, '-c:a', 'libopus', '-b:a', '16k', '-application', 'voip', t]); const b = ff(['-i', t, '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-']); rmSync(t); const x = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); const g = 10 ** ((-18 - measure(x, x, SR).integrated) / 20); return x.map((v) => v * g); };
+const y: number[] = [], gap = (s: number) => { for (let i = 0; i < s * SR; i++) y.push(0); }, txt = ['Three story lines. Each one first in eSpeak (the voice in the game now), then in Kokoro (the new one).', '']; gap(0.5);
+const at = () => { const s = y.length / SR; return `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`; };
+for (const [who, spk, em, text] of LINES) { txt.push(`${who}: "${text}"`); for (const [name, set] of [['eSpeak', ''], ['Kokoro', '-kokoro']]) { const x = load(set, voiceKey(spk, em, text)); txt.push(`  ${at()}  ${name}`); console.log(who, name, at(), (x.length / SR).toFixed(1) + ' s', measure(x, x, SR).integrated.toFixed(1), 'LUFS'); for (const v of x) y.push(v); gap(name === 'eSpeak' ? 0.9 : 2); } }
+let X = Float32Array.from(y); const tp = 20 * Math.log10(truePeak(X)); console.log('peak dBTP', tp.toFixed(1)); if (tp > -1) X = X.map((v) => v * 10 ** ((-1 - tp) / 20)); const wav = join(tmpdir(), 'vc.wav'), mp3 = `${OUT}/voices_espeak_vs_kokoro.mp3`; writeWavFloat(wav, X, X, SR); ff(['-i', wav, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '128k', mp3]); rmSync(wav);
+writeFileSync(`${OUT}/voices_espeak_vs_kokoro.txt`, txt.join('\n') + '\n'); console.log(`${mp3} ${(X.length / SR).toFixed(1)} s, ${(statSync(mp3).size / 1024).toFixed(0)} KB\n${txt.join('\n')}`);

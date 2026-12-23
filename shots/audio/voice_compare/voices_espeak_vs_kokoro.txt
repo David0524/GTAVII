@@ -1,0 +1,11 @@
+Three story lines. Each one first in eSpeak (the voice in the game now), then in Kokoro (the new one).
+
+Teddy Arce: "It's a job. Name me one other place hiring ex-cops with a file."
+  0:00.5  eSpeak
+  0:05.5  Kokoro
+Delphine Moore: "Rule one: I don't hold money I can't count. Rule two: I count everything."
+  0:12.1  eSpeak
+  0:17.5  Kokoro
+Odessa Pruitt: "Mr. Arce. You're early, and you've been with a policeman. I smell the cigar."
+  0:23.9  eSpeak
+  0:30.4  Kokoro
