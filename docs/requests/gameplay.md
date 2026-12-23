@@ -476,3 +476,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Not read yet:** `bluffOk` on M20's washroom choices. `ifGrade` plays the "B" lines until the rhythm game has a screen.
 - **For whoever wires cutscenes into missions:** CinematicPlayer shows choices without their `requires`. Today the game itself starts only m01_opening, so nothing is affected yet, but m29_the_choice would let the player pick any ending.
 - **Tested headless only,** on the shipped dialogue files.
+
+## 2026-12-23: 35. P0: the story could not get past Act 1; rewards and objective effects were ignored
+
+- **Patch:** `docs/requests/patches/35_acts_rewards_effects.patch`, after 31 to 34. Also on `claude/gameplay-74-missions`.
+- **P0, the act:** independence_day and carbon_copy move the story to Acts 2 and 3 with `rewards.act`. Nothing read it, and nothing else raised the act, so 23 of the 32 main missions could never start. `tests/campaign.test.ts` now walks the story day by day and reaches all 32. With the fix off, exactly those 23 fail.
+- **Pay:** the lead being played at the end got the whole sum. Each lead now gets his own share (`moneyByLead`, `moneyIf`).
+- **Never handed over before, now read:** reward items (Teddy's service revolver, the photographs), `onComplete` items and flags (`flag.editor_neutralised`, which the press ending needs), relationships, vendor perks, dated payouts, and the jump to 1 October after Labor Day.
+- **`requireNoHeat`** (47 objectives): arriving with the police after you doesn't count, and nobody talks until they give up. The HUD says "Lose the police first".
+- **For cutscenes (UI):** `MissionHost.scene(mission, objective, script)` may play a cutscene instead of a dialogue objective. `MissionRuntime.choiceSet('dlg.x#c1')` gives its options with the same locks, reasons and effects.
+- **Corrects patch 34:** a choice that costs money would have thrown in the game, because `inv.addMoney` refuses negative amounts.
+- **The gate:** `tests/contentFields.test.ts` fails on any lock or effect field nothing reads. 45 field names are left in `tests/fixtures/field_debt.json`, most of them for photos, chases and traversal. Also there: `reward.debt` (brownout).
+- **Tested headless only.** Not yet played in the built game.

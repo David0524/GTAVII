@@ -1,0 +1,130 @@
+{
+ "target": [
+  -882.2,
+  -1548.3
+ ],
+ "d0": 839.3877415262408,
+ "trace": [
+  {
+   "g": 1,
+   "x": -329,
+   "z": -917,
+   "d": 839,
+   "sp": 0.4,
+   "spW": 0,
+   "body": -3.12,
+   "aim": [
+    -330,
+    -932
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 89,
+    "bat": 1
+   }
+  },
+  {
+   "g": 5,
+   "x": -330,
+   "z": -953,
+   "d": 812,
+   "sp": 13.2,
+   "spW": 13.2,
+   "body": -3.12,
+   "aim": [
+    -331,
+    -968
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 89,
+    "bat": 1
+   }
+  },
+  {
+   "g": 10,
+   "x": -331,
+   "z": -994,
+   "d": 782,
+   "sp": 11,
+   "spW": 11,
+   "body": -3.1,
+   "aim": [
+    -331,
+    -1009
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 14,
+   "x": -333,
+   "z": -1039,
+   "d": 749,
+   "sp": 7.9,
+   "spW": 7.9,
+   "body": 3.09,
+   "aim": [
+    -331,
+    -1054
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  },
+  {
+   "g": 19,
+   "x": -331,
+   "z": -1088,
+   "d": 718,
+   "sp": 8.5,
+   "spW": 8.5,
+   "body": 3.12,
+   "aim": [
+    -331,
+    -1103
+   ],
+   "flip": 1,
+   "stuck": 0,
+   "routed": true,
+   "car": {
+    "dmg": 0.05,
+    "stage": "dented",
+    "eng": 0.97,
+    "run": true,
+    "temp": 88,
+    "bat": 1
+   }
+  }
+ ],
+ "impacts": []
+}
