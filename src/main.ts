@@ -46,6 +46,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
 import { createCastStage, type StageBody } from './engine/CastStage';
+import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
 import { isDimNight } from './mission/activities';
 import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createMissionAgents } from './engine/MissionAgents';
@@ -1687,6 +1688,29 @@ async function main() {
   const flat = world.manifest.heroes.find((h) => h.id === 'lm.flatiron') ?? { x: 0, z: 0 };
   let titleT = 0;
   let dimT = 0, dimNow = false;
+  // what the people in shops say (engine/ShopTalk.ts): heard lines are kept with the story, so in the save
+  const barkFile = (n: string) => ((Object.values(import.meta.glob('/content/barks/{shops,service,passerby}.json', { eager: true, import: 'default' })) as { id: string; lines: Bark[] }[]).find((f) => f.id === `barks.${n}`)?.lines ?? []);
+  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1;
+  const looks = (): Look => {
+    const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string }; healthSys?: { state(id: string): { hp: number; max?: number; maxHp?: number } | undefined }; wardrobe?: { wearing(l: string): string }; reg?: { outfits: Map<string, { price: number }> } } | undefined;
+    if (!g?.player) return null;
+    const ph = g.policeSys?.phase(g.player.id), h = g.healthSys?.state(g.player.id);
+    if (ph && ph !== 'none' && ph !== 'cooling') return 'wanted';
+    if (h && h.hp < 0.55 * (h.maxHp ?? h.max ?? 100)) return 'bruised';
+    if (performance.now() - drove < 120_000 && drivenHp < 0.7) return 'bad_driving';
+    return (g.reg?.outfits.get(g.wardrobe?.wearing(party.activeId) ?? '')?.price ?? 0) >= 6000 ? 'sharp' : null;
+  };
+  const talkShop = (dt: number) => {
+    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); return; }
+    if (!sim?.occupants.length || !insideWhere) return;
+    if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
+    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
+    const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
+    if (!l) return;
+    const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;
+    if (A?.say) void A.say(l.speaker, l.text, l.at, { subtitle: false, emotion: l.emotion }).catch(() => undefined);
+    uiEvents.emit('subtitle', { speaker: speakerName(l.speaker), text: l.text, channel: 'ambient' as never, seconds: Math.max(2, l.text.length / 14) });
+  };
   let lastRenderT = -1e9;
   const TITLE_RADIUS = 300; // m around the title camera's target
   let shaderWarm: Promise<void> | null = null, shadersReady = false;
@@ -1977,6 +2001,7 @@ async function main() {
     }
     prof.mark('interiors');
     if (missions && playing && !frozen) guard.run('missions', () => missions!.update(dt));
+    if (playing && !frozen && (shopT += dt) >= 0.25) { const t = shopT; shopT = 0; guard.run('shop talk', () => talkShop(t)); }
     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
     if (missions && sim && (keepClearT -= dt) <= 0) {
       keepClearT = 0.5;
