@@ -452,3 +452,14 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - Unread fail rules: `target_lost` 8, `spotted` 4, `caught` 2, `timer` 1.
 - **Not done:** the note on `essential_died` also asks for a skip after repeated failures. That is not built.
 - **Tested headless only.** Not yet played in the built game.
+
+## 2026-12-23: 33. Waits, fights with nobody in them, timers, and a skip after three fails (oversight)
+
+- **Patch:** `docs/requests/patches/33_waits_spawns_skip.patch`, after 31 and 32. The whole stack is also the branch `claude/gameplay-74-missions`, on d75fddfd.
+- **Waits:** `seconds` was ignored. A wait now runs while the player stays within 25 m of where it began, stands still while he is away, and shows what is left.
+- **Fights:** an enemy over the quality budget was dropped, and a wave with nobody in it counted as won. It now retries for 4 s and then brings them in over the budget. If the fight can't start at all, the runtime tries other spots for 14 s and then fails the job with "They never showed".
+- **Timers:** `{ "type": "timer", "objective"?, "seconds" }` now works. the_car's has no `seconds` yet (narrative).
+- **Skip:** after three fails in a row at one objective, `missionEnd` carries `canSkip: true` and `UiHost.skipObjective()` carries on from the next objective. **UI still has to draw the button,** on the mission card and on the hospital and custody cards.
+- **Gate:** 118 entries down to 71. One named exception: M1's witness. If he can't be placed it counts as the call being made, the worse outcome for the player, and is logged.
+- **Tested headless only.** Not yet played in the built game.
+- **Left, 71:** photo 20, chase/follow/evade 33, fail rules 15 (`target_lost` 8, `spotted` 4, `caught` 2, the_car's timer), deliver 1, escort 1, rhythm 1.
