@@ -394,3 +394,35 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - `update(dt)` already steps a fixed SIM_DT = 1/30, at most 6 steps per call, with dt clamped to 0.25 s.
   - So `?fixedStep=1` means calling `sim.update(1/30)` once a frame. Sim offers `stepOnce()` if a pure stepper is wanted.
   - A run reproduces only if the calls into sim do too: setView, setExternalActors, spawn requests and the dt order.
+
+## 2026-12-23: 31. Mission cars: needed on the drive, and losing one fails the mission (oversight, bugs 1-3)
+
+- **Patch:** `docs/requests/patches/31_mission_vehicle.patch`, made on 83fe5015. Apply with `git am`. It touches MissionRuntime, Driving, MissionGlue, one line of main.ts, and adds `tests/missionVehicle.test.ts`.
+- **What changes:**
+  - Goto, deliver and race legs after `enter_vehicle` count only from inside the bound car. On foot, the HUD says "Get back in the cab" and points at it.
+  - The mission fails if a car it still needs is wrecked ("The cab is wrecked"), or can't run for 8 s ("The cab won't run any more"): no fuel, flat battery, dead engine, or on its roof.
+  - Retry places a new car by the player at the checkpoint, and a wreck lets the player out.
+  - `use` takes a mission car in reach before a nearer traffic car.
+- **Applies to every mission with a bound car,** not only the four that declare `vehicle_destroyed`. Otherwise a dead car would be a dead end in the rest.
+- **For narrative:** a foot chase never needs the car, and a character switch ends the need. To let a drive leg be walked, set `vehicleOptional: true` on it. Please check brownout o5 (the ice house), which now needs Nick's car.
+- **Tested headless only.** Not yet played in the built game.
+
+### Fail types declared in content/missions (83fe5015)
+
+| Type | Missions | Read by the game? |
+|---|---|---|
+| `player_down`, `busted` | 32 each | Yes (wasted, arrested) |
+| `vehicle_destroyed` | 4 | No; yes with this patch |
+| `essential_died` | 32 | No. Gameplay emits `essentialKilled`, but main.ts doesn't listen and nothing calls `setEssential`. Combat objectives do fail when their `protect` character dies. |
+| `spotted` | 4 | Partly: only in sneak and disguise objectives. The declared `by` and `withinM` are not read. |
+| `target_lost` | 8 | No |
+| `caught` | 2 (margin_call, partners_meeting) | No |
+| `timer` | 1 (the_car) | No, and no objective there has a time limit |
+
+### Not in the patch: 31 chases, tails and escapes finish by themselves
+
+- These objectives name no `to`, `at`, `marker`, `route` or `witness`, so MissionRuntime completes them after 3 s (`a.t > 3`).
+- **Missions (16):** back_stairs o4, contact_sheet o3 o6 o8, fire_watch o8 o8c, five_am o2c, hack o6b, independence_day o6 o9, lunch_counter o5, margin_call o4b, partners_meeting o5b, shoebox o6, surcharge o2, tax_day o4.
+- **Side pieces (15):** cart_racket o3, coop_thief o2, ev_bike_snatch o1, ev_light_fingers o2 o3, ev_no_radio o2, hat_wind o2, lost_tourists o3, numbers_runner o4, overdue o2, pigeon_commodore o3, platform_dip o2, purse_snatch o2, runaway_rack o2, tar_beach o3.
+- Gameplay's `chaseOutcome` already decides caught, lost and boxed in, but nothing calls it. It needs a live quarry or pursuer to measure. That work also covers `target_lost` and `caught`.
+- the_address o6b names `vehicle_role.cab` with no `enter_vehicle` before it, so no cab is placed.
