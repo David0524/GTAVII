@@ -531,3 +531,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Pay fix (affects patch 35):** a job's dollars were paid a second time as cents, 1% too much on every job with one payout.
 - **Tested headless:** `tests/activities.test.ts` plays all 20 jobs twice and all nine side pieces, on engine's content and on narrative's. Not seen in the built game yet.
 - **Known limits:** on brownout nights the street lamps stay lit. A ringing payphone shows a notice and a prompt but makes no sound. Fares do not get into the cab. The people named for jobs without a giver (`WHO` in activities.ts) are my choice, for narrative to change.
+
+## 2026-12-23: 41. People upstairs
+
+- **Patch:** `docs/requests/patches/41_upstairs_people.patch`, after 40.
+- **Found by playing mission 2 in the built game** (`tools/gameplay/storyRun.cjs`): Mr. Hollis was missing from the 11th floor. The stage asked whether the player was in any room of the building, so it placed him in the lobby.
+- **Now:** a scene in a room waits until the player is in that room. People without a slot get clear floor near him, not a wall. A room of a larger building uses only its own doors and slots.
