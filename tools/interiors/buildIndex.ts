@@ -272,7 +272,10 @@ const heroLogEarly: string[] = [];
 const cov = { rearBlocked: 0, withDoor: 0, facadeOnlyBuildings: 0, rearOnly: 0, buildingsPlayable: 0, groundBuildings: 0, enterableBuildings: 0, roofBuildings: 0, commercialFrontageM: 0, enterableCommercialFrontageM: 0, allFrontageM: 0, enterableFrontageM: 0, units: 0, shopUnits: 0, cores: 0 } as Record<string, number>;
 const kindCount: Record<string, number> = {};
 const lost: Record<string, number> = {};
+/** buildings that are gone in 1974: no rooms, no doors, no signs (2814, E 23rd St: exteriors' vacant lot, the site of the 1966 fire) */
+const VACANT = new Set([2814]);
 for (const b of blds) {
+  if (VACANT.has(b.id)) continue;
   const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
   const inPlay = inPlayable(cx, cz); // core + Grand Central annex (engine E17), not their bounding box
   const inRegion = edgeDistance(cx, cz) >= -120;

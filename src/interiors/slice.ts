@@ -99,12 +99,12 @@ export const SLICE: Record<string, SliceHero> = {
       { id: 'b436s12', face: 32, from: 9, to: 10, kind: 'tailor', door: 10, depth: 6 },
     ],
   },
-  // the north side of W 23rd St west of 186 Fifth: a shop and a stair door behind each of exteriors' new fronts (No. 14 to No. 22)
-  w23_14: row(1197, [-73.61, -16.29], [-82.1, -16.28], [0.3, 1.95, 8.19], 3.579, 'hardware', 'loft'),
-  w23_16: row(2442, [-82.1, -16.28], [-87.88, -16.28], [0.3, 3.83, 5.48], 3.54, 'shoe_repair', 'loft'),
-  w23_18: row(3587, [-87.88, -16.28], [-94.09, -16.28], [0.3, 1.95, 5.91], 3.266, 'coffee_shop', 'tenement'),
-  w23_20: row(1923, [-94.09, -16.28], [-102.76, -16.28], [0.3, 6.72, 8.37], 3.389, 'clothing', 'pool_hall'),
-  w23_22: row(3409, [-102.76, -16.28], [-111.24, -16.28], [0.3, 1.95, 8.18], 3.602, 'barber', 'loft'),
+  // the north side of W 23rd St west of 186 Fifth: a shop and a stair door behind each of exteriors' new fronts (No. 14 to No. 22); keyed by exteriors' hero ids
+  row1197: row(1197, [-73.61, -16.29], [-82.1, -16.28], [0.3, 1.95, 8.19], 3.579, 'hardware', 'loft'),
+  row2442: row(2442, [-82.1, -16.28], [-87.88, -16.28], [0.3, 3.83, 5.48], 3.54, 'shoe_repair', 'loft'),
+  row3587: row(3587, [-87.88, -16.28], [-94.09, -16.28], [0.3, 1.95, 5.91], 3.266, 'coffee_shop', 'tenement'),
+  row1923: row(1923, [-94.09, -16.28], [-102.76, -16.28], [0.3, 6.72, 8.37], 3.389, 'clothing', 'pool_hall'),
+  row3409: row(3409, [-102.76, -16.28], [-111.24, -16.28], [0.3, 1.95, 8.18], 3.602, 'barber', 'loft'),
 };
 /** a two-bay row house front: the narrow bay is the door to the stair, the wide one the shop with its door in the middle */
 function row(building: number, a: [number, number], b: [number, number], edges: number[], head: number, shop: string, stair: string): SliceHero {
