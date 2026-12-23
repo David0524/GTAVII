@@ -21,7 +21,7 @@ const Y = { shop: 6.3, second: 6.9, third: 11.5, cornice1: 16.0, brick: 16.9, b5
 const FOOT = -1.4; // walls run down past the lowest sidewalk (the block falls 2 m from Broadway to Seventh)
 const RING: P2[] = [[-572.99, -983.54], [-540.1, -983.46], [-506, -983.36], [-457.65, -983.24], [-420.74, -983.14], [-397.67, -984], [-391.92, -983.66], [-381.14, -955.9], [-372.27, -933.09], [-385.01, -929.07], [-384.77, -923.15], [-409.69, -923.22], [-483.65, -923.41], [-531.23, -923.54], [-588.88, -923.69], [-590.7, -926.18], [-590.73, -977.13]];
 /** reflectance multipliers on the shared sets (materials.ts): red marble, soot-grey stone, cream stone of the arcade, bronze, landlord's grey paint */
-const MARBLE: V3 = [0.4, 0.16, 0.14], GREY: V3 = [0.62, 0.63, 0.66], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
+const MARBLE: V3 = [0.27, 0.115, 0.1], GREY: V3 = [0.8, 0.8, 0.81], CREAM: V3 = [0.86, 0.84, 0.8], BRONZE: V3 = [0.09, 0.066, 0.04], GILT: V3 = [0.42, 0.31, 0.13], GREEN: V3 = [0.055, 0.075, 0.06], RED: V3 = [0.42, 0.025, 0.02];
 const TINT: BuildingSpec['tint'] = { limestone: GREY, limestone_smooth: CREAM, brick: [0.9, 0.86, 0.86], brick_paint: [2.6, 2.4, 3.1], stone: [1.05, 1.1, 1.2] };
 
 let T: FacadeTools, K: Kit, L: Lod, seedN = 0;
@@ -33,14 +33,14 @@ const paint = (c: V3 | null, g = 1) => { K.col = c; K.grime = g; };
 interface Group { c: number; w: number; n: number; y0: number; y1: number; arch?: boolean }
 const hole = (g: Group): Hole => ({ s0: g.c - g.w / 2, s1: g.c + g.w / 2, y0: g.y0, y1: g.arch ? g.y1 - g.w / 2 : g.y1, arch: !!g.arch });
 /** the reveal, the panes and the mullions of a group. One pane is one quad (the glass shader draws its sash); 11 to 14 triangles a window */
-function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; soft?: boolean; blinds?: number } = {}) {
+function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: MatKey; sill?: MatKey | null; blinds?: number; /** inside a taller recess: no ledge at the foot, no soffit at the head */ noFoot?: boolean; noHead?: boolean } = {}) {
   const h = hole(g), mw = g.n > 1 ? 0.2 : 0, pw = (g.w - mw * (g.n - 1)) / g.n, r = g.w / 2, back = L === 2 ? -0.015 : depth;
   const wallCol = K.col, g0 = K.grime;
   if (L < 2) {
     K.poly(wall, [[h.s0, h.y0, 0], [h.s0, h.y0, -depth], [h.s0, h.y1, -depth], [h.s0, h.y1, 0]], [1, 0, 0], [g0 * 0.8, g0 * 0.4, g0 * 0.4, g0 * 0.8]);
     K.poly(wall, [[h.s1, h.y0, -depth], [h.s1, h.y0, 0], [h.s1, h.y1, 0], [h.s1, h.y1, -depth]], [-1, 0, 0], [g0 * 0.4, g0 * 0.8, g0 * 0.8, g0 * 0.4]);
-    K.poly(wall, [[h.s0, h.y0, -depth], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -depth]], [0, 1, 0], g0 * 0.75);
-    if (!g.arch) K.poly(wall, [[h.s0, h.y1, 0], [h.s0, h.y1, -depth], [h.s1, h.y1, -depth], [h.s1, h.y1, 0]], [0, -1, 0], g0 * 0.4);
+    if (!o.noFoot) K.poly(wall, [[h.s0, h.y0, -depth], [h.s0, h.y0, 0], [h.s1, h.y0, 0], [h.s1, h.y0, -depth]], [0, 1, 0], g0 * 0.75);
+    if (!g.arch) { if (!o.noHead) K.poly(wall, [[h.s0, h.y1, 0], [h.s0, h.y1, -depth], [h.s1, h.y1, -depth], [h.s1, h.y1, 0]], [0, -1, 0], g0 * 0.4); }
     else { const N = 10, f: V3[] = [], b: V3[] = []; for (let i = 0; i <= N; i++) { const t = Math.PI * (1 - i / N), p: P2 = [g.c + r * Math.cos(t), h.y1 + r * Math.sin(t)]; f.push([p[0], p[1], 0]); b.push([p[0], p[1], -depth]); } K.grime = g0 * 0.5; K.strip(wall, f, b, true); K.grime = g0; }
   }
   const tall = g.y1 - g.y0;
@@ -54,7 +54,7 @@ function dress(g: Group, wall: MatKey, depth: number, o: { lit?: number; mull?: 
   }
   if (L < 2) {
     paint(null, 0.8);
-    for (let i = 1; i < g.n; i++) { const a = h.s0 + i * (pw + mw) - mw, d1 = -depth + 0.14; if (g.arch) { const y1 = h.y1 + Math.sqrt(Math.max(0, r * r - (a + mw / 2 - g.c) ** 2)); K.box(o.mull ?? 'sash', a, a + mw, h.y0, y1, -depth, d1, ['back', 'top', 'bottom']); } else K.box(o.mull ?? 'sash', a, a + mw, h.y0, h.y1, -depth, d1, ['back', 'top', 'bottom']); }
+    for (let i = 1; i < g.n; i++) { const a = h.s0 + i * (pw + mw) - mw, d1 = -depth + 0.11; if (g.arch) { const y1 = h.y1 + Math.sqrt(Math.max(0, r * r - (a + mw / 2 - g.c) ** 2)); K.box(o.mull ?? 'sash', a, a + mw, h.y0, y1, -depth, d1, ['back', 'top', 'bottom']); } else K.box(o.mull ?? 'sash', a, a + mw, h.y0, h.y1, -depth, d1, ['back', 'top', 'bottom']); }
     if (g.arch) K.box('sash', h.s0, h.s1, h.y1 - 0.12, h.y1 + 0.12, -depth, -depth + 0.16, ['back', 'left', 'right']);
     if (o.sill) { K.col = wallCol; K.grime = 0.95; K.box(o.sill, h.s0 - 0.12, h.s1 + 0.12, h.y0 - 0.16, h.y0, 0, 0.13, L ? ['back', 'left', 'right'] : ['back'], 0.95, 0.5);
       // soot washed down from the sill
@@ -71,7 +71,7 @@ function band(m: MatKey, len: number, y0: number, y1: number, proj: number, o: {
   const h = y1 - y0, a = -(o.a ?? 0), b = len + (o.b ?? 0), g = K.grime;
   K.box(m, a, b, y0, y0 + h * 0.4, 0, proj * 0.25, ['back'], g * 0.95, g * 0.7);
   if (o.dent && L < 2) for (let s = a + 0.2; s < b - 0.2; s += L ? o.dent * 2 : o.dent) K.box(m, s, s + (L ? o.dent : o.dent * 0.5), y0 + h * 0.4, y0 + h * 0.62, proj * 0.25, proj * 0.6, L ? ['back', 'top', 'left', 'right'] : ['back', 'top'], g * 0.9, g * 0.6);
-  K.box(m, a, b, y0 + h * 0.4, y0 + h * 0.62, 0, proj * 0.3, ['back', 'top', 'bottom'], g * 0.7, g * 0.6);
+  K.box(m, a, b, y0 + h * 0.4, y0 + h * 0.62, 0, proj * 0.3, ['back', 'top'], g * 0.7, g * 0.6);
   K.box(m, a - 0.02, b + 0.02, y0 + h * 0.62, y1, 0, proj, ['back'], g, g * 0.35);
 }
 /** an iron balcony rail along a cornice, `d` out from the wall */
@@ -112,12 +112,12 @@ function canopy(s: number, w: number, y: number, out: number, text?: string) {
   K.rgb = [0.9, w / 2, 0.8]; K.uvMap = (q, _y, d) => [q - s, d]; T.pavePool(K, s - w / 2 - 1.5, s + w / 2 + 1.5, 0.02, 4.2); K.rgb = null; K.uvMap = null; paint(null, 1);
 }
 /** four glazed bronze doors under a transom, set back in a marble-lined porch */
-function doors(s: number, w: number, g: number, top: number, d = -1.1) {
-  const n = 4, pw = w / n; paint(MARBLE, 0.8);
+function doors(s: number, w: number, g: number, top: number, clad: V3, d = -1.1) {
+  const n = 4, pw = w / n; paint(clad, 0.8);
   K.poly('limestone_smooth', [[s - w / 2, g - 0.6, 0], [s - w / 2, g - 0.6, d], [s - w / 2, top, d], [s - w / 2, top, 0]], [1, 0, 0], 0.6); K.poly('limestone_smooth', [[s + w / 2, g - 0.6, d], [s + w / 2, g - 0.6, 0], [s + w / 2, top, 0], [s + w / 2, top, d]], [-1, 0, 0], 0.6);
   paint([0.4, 0.38, 0.34], 0.7); K.poly('roofkit', [[s - w / 2, top, 0], [s - w / 2, top, d], [s + w / 2, top, d], [s + w / 2, top, 0]], [0, -1, 0]);
   paint(null, 0.55); K.poly('stone', [[s - w / 2, g + 0.015, d], [s - w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, 0.02], [s + w / 2, g + 0.015, d]], [0, 1, 0]); K.wall('stone', s - w / 2, s + w / 2, FOOT, g + 0.015, 0.02);
-  K.rgb = T.shopRGB(true, 0.37, w / 2, 13, top - g); K.uvMap = (q, y) => [q - s, y - g]; K.wall('shopglass', s - w / 2, s + w / 2, g, top, d); K.rgb = null; K.uvMap = null;
+  K.rgb = T.shopRGB(true, 0.37, w / 2, 13, top - g); K.uvMap = (q, y) => [q - s, y - g]; K.wall('shopglass', s - w / 2 - 0.02, s + w / 2 + 0.02, g - 0.02, top + 0.02, d); K.rgb = null; K.uvMap = null;
   if (L === 2) return; paint(GILT, 0.55);
   for (let i = 0; i <= n; i++) { const a = s - w / 2 + i * pw; K.box('roofkit', a - 0.05, a + 0.05, g, top, d, d + 0.09, ['back', 'top', 'bottom']); }
   for (const y of [g + 0.02, g + 2.25, top - 0.12]) K.box('roofkit', s - w / 2, s + w / 2, y, y + 0.12, d, d + 0.08, ['back', 'left', 'right']);
@@ -131,16 +131,16 @@ function showWindows(fr: Frame, len: number, bays: P2[], entrances: Map<number, 
     const e = entrances.get(i), g = ground((a0 + b0) / 2), pier = 0.45, a = a0 + pier, b = b0 - pier, mid = (a + b) / 2; solid(s0, a); s0 = b;
     if (e) {
       const w = Math.min(b - a, 4.6), top = g + (e === 'arch' ? 3.3 : 3.2); solid(a, mid - w / 2); solid(mid + w / 2, b); paint(clad, 0.92); K.wall(m, mid - w / 2, mid + w / 2, top, Y.shop);
-      doors(mid, w, g, top); canopy(mid, e === 'arch' ? 7.4 : 6.4, g + 3.45, 3.2, "MERCY'S · HERALD SQUARE"); return;
+      doors(mid, w, g, top, clad); canopy(mid, e === 'arch' ? 5.3 : 6.4, g + 3.45, e === 'arch' ? 3.6 : 3.2, "MERCY'S · HERALD SQUARE"); return;
     }
     const y0 = g + 0.55, y1 = g + 3.5, d = -0.18, kinds = [5, 22, 5, 3, 5, 16];
     paint(clad, 0.92); K.wall(m, a, b, y1, Y.shop); paint([clad[0] * 0.55, clad[1] * 0.55, clad[2] * 0.6], 0.8); K.wall(m, a, b, FOOT, y0, 0, [0.6, 0.6, 0.95, 0.95]);
     if (L < 2) { paint(BRONZE, 0.7); K.poly('roofkit', [[a, y0, d], [a, y0, 0], [b, y0, 0], [b, y0, d]], [0, 1, 0]); K.poly('roofkit', [[a, y1, 0], [a, y1, d], [b, y1, d], [b, y1, 0]], [0, -1, 0]); K.poly('roofkit', [[a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0]], [1, 0, 0]); K.poly('roofkit', [[b, y0, d], [b, y0, 0], [b, y1, 0], [b, y1, d]], [-1, 0, 0]); }
-    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, kinds[(i * 5 + Math.round(len)) % kinds.length], y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; K.wall('shopglass', a, b, y0, y1, L === 2 ? 0.015 : d + 0.005); K.rgb = null; K.uvMap = null;
+    K.rgb = T.shopRGB(true, rnd(), (b - a) / 2, kinds[(i * 5 + Math.round(len)) % kinds.length], y1 - y0); K.uvMap = (s, y) => [s - mid, y - y0]; { const x = L === 2 ? 0.04 : 0; K.wall('shopglass', a - x, b + x, y0 - x, y1 + x, L === 2 ? 0.015 : d + 0.005); } K.rgb = null; K.uvMap = null;
     if (L < 2) {
       paint(GILT, 0.6); const F = 0.09; K.box('roofkit', a - F, b + F, y1, y1 + F, 0, 0.06, ['back']); K.box('roofkit', a - F, b + F, y0 - F, y0, 0, 0.1, ['back']); K.box('roofkit', a - F, a, y0, y1, 0, 0.06, ['back', 'top', 'bottom']); K.box('roofkit', b, b + F, y0, y1, 0, 0.06, ['back', 'top', 'bottom']);
       if (b - a > 3.6) K.box('roofkit', mid - 0.03, mid + 0.03, y0, y1, d, d + 0.05, ['back', 'top', 'bottom']);
-      if (i % 2 === 0) { paint(GILT, 0.95); letters(K, 'roofkit', "MERCY'S", mid, y1 + 1.0, 0.02, 0.62, 0.05, L ? 2 : 0, 0.05, GLYPHS_SLAB); }
+      if (i % 4 === 2) { paint(GILT, 0.95); letters(K, 'roofkit', "MERCY'S", mid, y1 + 1.0, 0.02, 0.62, 0.05, L ? 2 : 0, 0.05, GLYPHS_SLAB); }
     }
     K.rgb = [1, (b - a) / 2, i % 5 === 1 ? 0.8 : 0]; K.uvMap = (s, _y, q) => [s - mid, q]; T.pavePool(K, a - 1.6, b + 1.6, 0.02, 3.6); K.rgb = null; K.uvMap = null;
   });
@@ -173,8 +173,8 @@ function front1902(k: Kit, oy: number, lod: Lod, t: FacadeTools, a: P2, b: P2, o
     const top = o.bays.map((q): Group => ({ c: mid(q), w: (q[1] - q[0]) * 0.6, n: 3, y0: Y.b7 + 0.7, y1: Y.cornice2 - 0.75 }));
     T.wallWithHoles(K, 'brick', 0, len, Y.brick, Y.b7, L === 2 ? [] : [...tall.map(hole)]);
     for (const g of tall) { const h = hole(g); levels.slice(0, 3).forEach(([y0, y1], i) => {
-      const w0 = i ? y0 + 0.55 : g.y0, w1 = i === 2 ? g.y1 : y1 - 0.45; dress({ ...g, y0: w0, y1: w1 }, 'brick', D, { mull: 'sash' });
-      if (i && L < 2) { paint(GREEN, 0.8); K.box('paint', h.s0, h.s1, y0 - 0.45, y0 + 0.55, -D, -D + 0.12, ['back', 'left', 'right'], 0.95, 0.6); paint(null, 0.95); }
+      const w0 = i ? y0 + 0.55 : g.y0, w1 = i === 2 ? g.y1 : y1 - 0.45; dress({ ...g, y0: w0, y1: w1 }, 'brick', D, { mull: 'sash', noFoot: i > 0, noHead: i < 2 });
+      if (i && L < 2) { const u = y0 - 0.45, v = y0 + 0.55; K.poly('brick', [[h.s0, u, 0], [h.s0, u, -D], [h.s0, v, -D], [h.s0, v, 0]], [1, 0, 0], [0.7, 0.4, 0.4, 0.7]); K.poly('brick', [[h.s1, u, -D], [h.s1, u, 0], [h.s1, v, 0], [h.s1, v, -D]], [-1, 0, 0], [0.4, 0.7, 0.7, 0.4]); paint(GREEN, 0.8); K.box('paint', h.s0, h.s1, y0 - 0.45, y0 + 0.55, -D, -D + 0.12, ['back', 'left', 'right'], 0.95, 0.6); paint(null, 0.95); }
       else if (i) { paint(GREEN, 0.8); K.wall('paint', h.s0, h.s1, y0 - 0.45, y0 + 0.55, 0.012); paint(null, 0.95); } }); }
     for (const p of o.pav) for (const [y0, y1] of levels.slice(0, 3)) { const c = mid(p), w = 1.35; flush(c, w, y0 + 0.9, y1 - 0.9); }
     storey('brick', len, Y.b7, Y.cornice2, [...top, ...o.pav.map((p): Group => ({ c: mid(p), w: 1.3, n: 1, y0: Y.b7 + 0.9, y1: Y.cornice2 - 0.9 }))], D, { sill: 'limestone_smooth', mull: 'limestone_smooth' });
@@ -277,12 +277,12 @@ function east34(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 function broadway(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   const len = Llen(PB), e = 6.6; front1902(k, oy, lod, t, ...PB, { pav: [[0, e], [len - e, len]], bays: spread(e, len - e, 5.86), entrances: [[4, 'plain'], [8, 'plain']], broadway: true, seed: 1901 });
 }
-/** the wall over the corner building: plain banded brick, two great arches at the top (the lower part is never seen) */
+/** the wall over the corner building: plain banded brick, two great arches at the top */
 function chamfer(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   for (const [q, arches] of [[PCH, 2], [PRET, 0]] as const) {
-    begin(k, lod, t, 77 + arches); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const lo = 20;
+    begin(k, lod, t, 77 + arches); const { fr, L: len } = t.frameFor(q[0], q[1], oy); k.f = fr; const lo = FOOT;
     paint(null, 0.95); k.wall('brick', 0, len, lo, Y.cornice2, 0, [0.85, 0.85, 0.95, 0.95]);
-    if (lod < 2) for (let y = lo + 1; y < Y.cornice2 - 0.3; y += 1.2) { k.grime = 0.55; k.wall('brick', 0, len, y, y + 0.09, 0.004); } // the brick is laid in bands
+    if (lod < 2) for (let y = 21; y < Y.cornice2 - 0.3; y += 1.2) { k.grime = 0.55; k.wall('brick', 0, len, y, y + 0.09, 0.004); } // the brick is laid in bands
     paint([0.8, 0.8, 0.8], 0.95); band('limestone_smooth', len, Y.cornice2, Y.arcade, 1.15, { dent: 0.45 }); rail(len, Y.arcade, 1.05); paint(null, 1);
     const gs: Group[] = arches ? [len * 0.27, len * 0.73].map((c) => ({ c, w: 3.9, n: 3, y0: Y.arcade + 0.7, y1: Y.entab - 0.5, arch: true })) : [];
     storey('limestone_smooth', len, Y.arcade, Y.entab, gs, 0.6); for (const g of gs) archRing(g, 'limestone_smooth', 0.45, 0.1);
@@ -324,7 +324,7 @@ function west(k: Kit, oy: number, lod: Lod, t: FacadeTools, q: [P2, P2], entranc
   paint([0.66, 0.66, 0.68], 0.95); band('limestone_smooth', len, Y.cornice1, Y.brick, 0.45); band('limestone_smooth', len, 59.9, 60.8, 0.4); k.box('limestone_smooth', 0, len, 60.8, 61.5, -0.35, 0.05, ['bottom']); paint(null, 1);
 }
 /** the steps above the 13th floor, grey paint over brick. [x0, x1, z0, z1, from, to] as the survey measured them */
-const STEPS: [number, number, number, number, number, number][] = [[-589, -561, -976, -924, 60.8, 68.6], [-587, -506, -975, -926.5, 60.8, 77.0], [-585, -506, -973, -928, 77.0, 88.8], [-553, -506, -966, -932, 88.8, 94.0], [-579, -548, -974, -957, 88.8, 97.6]];
+export const STEPS: [number, number, number, number, number, number][] = [[-589, -561, -976, -924, 60.8, 68.6], [-587, -506, -975, -926.5, 60.8, 77.0], [-585, -506, -973, -928, 77.0, 88.8], [-553, -506, -966, -932, 88.8, 94.0], [-579, -548, -974, -957, 88.8, 97.6]];
 function steps(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   STEPS.forEach(([x0, x1, z0, z1, y0, y1], j) => {
     const F: [P2, P2][] = [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]], n = Math.max(1, Math.round((y1 - y0) / 4.1)), h = (y1 - y0) / n;
@@ -339,7 +339,7 @@ function steps(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 }
 const shaft = (len: number, s: number) => Math.abs(s - len * 0.3) < 5 || Math.abs(s - len * 0.7) < 5;
 /** the 1910 storey behind the balustrade, and the lit roof sign over Herald Square */
-const ATTIC: P2[] = [[-506, -926.8], [-388.2, -926.6], [-388.4, -932.1], [-376.6, -935.8], [-394.6, -980.2], [-506, -979.8]];
+export const ATTIC: P2[] = [[-506, -926.8], [-388.2, -926.6], [-388.4, -932.1], [-376.6, -935.8], [-394.6, -980.2], [-506, -979.8]];
 function attic(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
   ATTIC.slice(0, -1).forEach((a, i) => {
     const b = ATTIC[i + 1]; begin(k, lod, t, 510 + i); const { fr, L: len } = t.frameFor(a, b, oy); k.f = fr; const bays = spread(0.5, len - 0.5, 5.8);
@@ -361,7 +361,7 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
     paint(null, 0.85); k.wall('brick_soot', 0, len, y0 - 0.6, 22.1); k.box('limestone_smooth', 0, len, 22.1, 22.5, -0.3, 0.1, ['bottom'], 0.8, 0.5);
     paint(WHITE, 1); k.box('roofkit', a, b, y0, y1, 0.1, D, ['back'], 1, 0.9);
     paint([0.36, 0.34, 0.3], 0.9); for (const [u0, u1, v0, v1] of [[a, b, y1 - 0.25, y1], [a, b, y0, y0 + 0.25], [a, a + 0.25, y0, y1], [b - 0.25, b, y0, y1]]) k.box('roofkit', u0, u1, v0, v1, D, D + 0.12, ['back']);
-    const h = Math.min(4.2, w * 0.158); paint(RED, 1); letters(k, 'roofkit', "MERCY'S", s, y0 + 6.4, D + 0.01, h, 0.05, 2, 0.05, GLYPHS_SLAB);
+    const h = Math.min(4.2, w * 0.132); paint(RED, 1); letters(k, 'roofkit', "MERCY'S", s, y0 + 6.4, D + 0.01, h, 0.05, 2, 0.05, GLYPHS_SLAB);
     paint([0.03, 0.03, 0.035], 1); const hs = w * 0.05; letters(k, 'roofkit', 'HAVE MERCY', s, y0 + 4.2, D + 0.01, hs * 1.25, 0.02, 2, 0.12); letters(k, 'roofkit', 'ON YOUR WALLET', s, y0 + 2.6, D + 0.01, hs * 1.25, 0.02, 2, 0.12);
     // the emblem: a red price ticket, one end pointed, a punched hole
     const tw = w * 0.24, th = tw * 0.42, tx = s, ty = y0 + 1.35; paint(RED, 1); k.poly('roofkit', [[tx - tw / 2, ty - th / 2, D + 0.03], [tx + tw * 0.28, ty - th / 2, D + 0.03], [tx + tw / 2, ty, D + 0.03], [tx + tw * 0.28, ty + th / 2, D + 0.03], [tx - tw / 2, ty + th / 2, D + 0.03]], [0, 0, 1]);
@@ -375,8 +375,9 @@ function cornerSign(k: Kit, oy: number, lod: Lod, t: FacadeTools) {
 }
 
 const bbox = (qs: [P2, P2][]): BuildingSpec['bbox'] => { const p = qs.flat(); return [Math.min(...p.map((v) => v[0])), Math.max(...p.map((v) => v[0])), Math.min(...p.map((v) => v[1])), Math.max(...p.map((v) => v[1]))]; };
-const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948): BuildingSpec => ({
-  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h: 46.1 }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
+/** `h`: the height the closed-facade test walks up from the sidewalk; the steps, the attic and the corner sign start in the air and have their own (tests/heraldClosed.test.ts) */
+const part = (id: string, qs: [P2, P2][], build: NonNullable<BuildingSpec['build']>, gameId = 1948, h = 46.1): BuildingSpec => ({
+  id, name: `Mercy's: ${id}`, address: '151 West 34th Street', gameId, bbox: bbox(qs), collapse: 'faces', floors: [{ kind: 'single', h }], cornice: { h: 0, proj: 0 }, roofH: 47, reveal: 0.3, tint: TINT,
   seat: RING, faces: qs.map(([a, b]) => ({ a, b, kind: 'street' as const })), build,
 });
 const stepFaces = STEPS.flatMap(([x0, x1, z0, z1]): [P2, P2][] => [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x1, z0], [x0, z0]], [[x0, z0], [x0, z1]]]);
@@ -389,9 +390,9 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701)),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false }))),
-  part('mercys_steps', stepFaces, steps),
-  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic),
-  { ...part('mercys_sign', [HB, H34], cornerSign, 2519), seat: undefined },
+  part('mercys_steps', stepFaces, steps, 1948, 0.05),
+  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.05),
+  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.05), seat: undefined },
   { // its street storeys, from the grammar
     id: 'corner2519', name: 'The corner building', address: '1313 Broadway', gameId: 2519, bbox: bbox([HB, H34]), collapse: 'faces' as const, blades: [], phase: 0,
     floors: [{ kind: 'shop' as const, h: 4.3, mat: 'brick_paint' as MatKey, courseAbove: 0.2 }, { kind: 'paired' as const, h: 3.5, mat: 'brick_soot' as MatKey, w: 1.05, sill: 0.7, head: 2.8 }], cornice: { h: 0.35, proj: 0.25 }, crown: 'parapet' as const, roofH: 22.1, reveal: 0.22,
