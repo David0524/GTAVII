@@ -54,6 +54,11 @@ const GRADES: Record<Exclude<FilmGrade, 'auto'>, { tint: [number, number, number
   neon: { tint: [1.06, 0.9, 1.1], contrast: 1.08 },
 };
 
+/** ?daylook=1 (test switch, off by default; oversight 2026-12-23, engine owns the real change after 9.4): the sky stays out of
+ *  the glow (it laid a blue veil over every shaded front), halation is not built at strength 0, and the HDR look's extra
+ *  contrast is halved */
+const DAYLOOK = typeof location !== 'undefined' && new URLSearchParams(location.search).get('daylook') === '1';
+
 export class PostFX {
   readonly post: THREE.PostProcessing;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -140,7 +145,9 @@ export class PostFX {
     let hdr: any = vec4(color);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
-    const glowIn = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
+    let glowIn: any = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
+    // the sky writes no depth: what is still at the far plane is sky
+    if (DAYLOOK) { glowIn = glowIn.mul(this.scenePass.getTextureNode('depth').r.lessThan(0.9999999).select(float(1), float(0))); if (this.base.halation === 0) withHalation = false; }
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
@@ -204,7 +211,7 @@ export class PostFX {
   private punch: { pow: number; sat: number } | null = null;
   /** the time-of-day bases the film multipliers scale, and the tone curve (render/look.ts). Rebuilds the graph. */
   setBase(b: { grade: number; bloom: number; vignette: number; halation: number; grain: number }, tone: THREE.ToneMapping, punch: { pow: number; sat: number } | null = null) {
-    this.punch = punch;
+    this.punch = punch && DAYLOOK ? { pow: 1 + (punch.pow - 1) / 2, sat: punch.sat } : punch;
     postUniforms.gradeAmount.value = b.grade; Object.assign(this.base, b); this.applyFilm();
     this.renderer.toneMapping = tone;
     this.build(this.glow.bloom, this.glow.halation);
