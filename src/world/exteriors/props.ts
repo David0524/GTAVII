@@ -818,12 +818,13 @@ export const PROP_BUILDERS: Record<string, (k: Kit, lod: 0 | 1 | 2, seed?: numbe
  *  doors in building 4188 (facing 8th Ave: local +z → (sin yaw, cos yaw)) */
 export const PLACED_FRONTS: PropPlacement[] = [{ id: 'pennentrance', x: -863.07, y: -2.75, z: -727.06, yaw: Math.atan2(-0.9936, 0.1127) }];
 
-/** Everything engine places for the slice beyond its furniture data, one static group per chunk key (CHUNK_SIZE 200): the fronts above
- *  and the curb's trash. `ground` is the terrain (the kerb is added here). */
-export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; items: PropPlacement[] }[] {
-  const key = (x: number, z: number) => `${Math.floor(x / 200)}_${Math.floor(z / 200)}`, by = new Map<string, PropPlacement[]>();
-  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = key(x, z), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
-  return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: key(f.x, f.z), items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: q, items }))];
+/** Everything engine places for the slice beyond its furniture data: the fronts above and the curb's trash in 100 m cells, each a static
+ *  group shown with its chunk (key, CHUNK_SIZE 200) and only within `far` m of the camera (a bag is a few pixels past that). `ground` is
+ *  the terrain (the kerb is added here). */
+export function placedGroups(ground: (x: number, z: number) => number): { id: string; key: string; far: number; items: PropPlacement[] }[] {
+  const cell = (x: number, z: number, m: number) => `${Math.floor(x / m)}_${Math.floor(z / m)}`, by = new Map<string, PropPlacement[]>();
+  SLICE_CLUTTER.forEach(([id, x, z, yaw], i) => { const q = cell(x, z, 100), l = by.get(q) ?? []; l.push({ id, x, y: ground(x, z) + 0.15, z, yaw, seed: i }); by.set(q, l); });
+  return [...PLACED_FRONTS.map((f) => ({ id: f.id as string, key: cell(f.x, f.z, 200), far: 400, items: [f] })), ...[...by].map(([q, items]) => ({ id: `clutter_${q}`, key: cell(items[0].x, items[0].z, 200), far: 80, items }))];
 }
 
 /** Build every slice prop of a known type at its furniture position (world), one Kit (merged per material). */

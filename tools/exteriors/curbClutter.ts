@@ -25,6 +25,17 @@ function kerbDist(x: number, z: number, nx: number, nz: number): number {
   }
   return -1;
 }
+/** where people cross or step out of a cab (traffic, 2026-12-23): within 4 m of a crossing, taken as the last 5 m of sidewalk before a street
+ *  that runs another way than the one at this curb (tx, tz) */
+function nearCrossing(x: number, z: number, tx: number, tz: number): boolean {
+  for (const s of streets) { if (!s.w || s.w < 6) continue;
+    for (let i = 0; i + 3 < s.p.length; i += 2) {
+      const ax = s.p[i], az = s.p[i + 1], dx = s.p[i + 2] - ax, dz = s.p[i + 3] - az, L = Math.hypot(dx, dz) || 1;
+      if (Math.abs(dx * tx + dz * tz) / L > 0.9) continue;
+      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L))); if (Math.hypot(x - ax - u * dx, z - az - u * dz) < s.w / 2 + 9) return true;
+    } }
+  return false;
+}
 const out: [string, number, number, number][] = [];
 let seed = 0;
 for (const [id, spec] of Object.entries(HERO_BUILDINGS)) {
@@ -44,7 +55,7 @@ for (const [id, spec] of Object.entries(HERO_BUILDINGS)) {
       const kinds = ['trashcan', 'bags', 'cartons', 'bags', 'crates', 'trashcan', 'bundles', 'cartons', 'bundles'], n = 1 + Math.floor(h(0) * 3.4); let at = 0;
       for (let q = 0; q < n; q++) {
         const t = kinds[Math.floor(h(q + 1) * kinds.length)], px = x + tx * at + nx * (h(q + 9) - 0.6) * 0.2, pz = z + tz * at + nz * (h(q + 9) - 0.6) * 0.2; at += t === 'cartons' ? 1.15 : 0.85;
-        if (stairClearance(px, pz) < 1.0 || furn.some((it) => Math.hypot(it[1] - px, it[2] - pz) < 1.0) || (at > 1.2 && s + at > L)) continue;
+        if (nearCrossing(px, pz, tx, tz) || stairClearance(px, pz) < 1.0 || furn.some((it) => Math.hypot(it[1] - px, it[2] - pz) < 1.0) || (at > 1.2 && s + at > L)) continue;
         out.push([t, +px.toFixed(2), +pz.toFixed(2), +(yaw + (h(q + 5) - 0.5) * (t === 'bags' || t === 'trashcan' ? 6 : 0.7)).toFixed(3)]);
       }
       seed++;

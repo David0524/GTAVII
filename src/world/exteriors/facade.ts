@@ -468,7 +468,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const d0 = Math.max(a + 0.05, door.s - door.w / 2), d1 = Math.min(b - 0.05, door.s + door.w / 2), dh = Math.min(door.h, gTop - 0.1);
       if (d0 - a > 0.25) k.wall(GM, a, d0 - 0.05, 0.55, gTop, glassD);
       if (b - d1 > 0.25) k.wall(GM, d1 + 0.05, b, 0.55, gTop, glassD);
-      k.wall(GM, d0, d1, dh + 0.08, gTop, glassD); // transom over the door
+      { const c = [k.rgb, k.uvMap] as const; k.rgb = null; k.uvMap = null; // too narrow for glass: a painted panel beside the frame
+        if (d0 - a <= 0.25) k.wall('shopfront', a, d0, 0, gTop, glassD); if (b - d1 <= 0.25) k.wall('shopfront', d1, b, 0, gTop, glassD); [k.rgb, k.uvMap] = c; }
+      k.wall(GM, d0 - 0.05, d1 + 0.05, dh + 0.07, gTop + 0.02, glassD); // transom over the door
       k.rgb = null; k.uvMap = null;
       // door frame and leaf (or leaves): dark varnished wood with a glazed upper panel, a brass push bar
       k.grime = 0.6;
@@ -477,9 +479,9 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       const leaves = door.w > 1.3 ? 2 : 1, lw = (d1 - d0) / leaves;
       for (let j = 0; j < leaves; j++) {
         const l0 = d0 + j * lw, l1 = l0 + lw;
-        k.box('sash', l0 + 0.01, l1 - 0.01, 0, 0.9, glassD - 0.02, glassD + 0.02, []);
-        k.box('sash', l0 + 0.01, l0 + 0.1, 0.9, dh - 0.02, glassD - 0.02, glassD + 0.02, []); k.box('sash', l1 - 0.1, l1 - 0.01, 0.9, dh - 0.02, glassD - 0.02, glassD + 0.02, []);
-        k.box('sash', l0 + 0.01, l1 - 0.01, dh - 0.12, dh - 0.02, glassD - 0.02, glassD + 0.02, []);
+        k.box('sash', l0 - 0.01, l1 + 0.01, 0, 0.9, glassD - 0.02, glassD + 0.02, []);
+        k.box('sash', l0 - 0.01, l0 + 0.1, 0.9, dh + 0.02, glassD - 0.02, glassD + 0.02, []); k.box('sash', l1 - 0.1, l1 + 0.01, 0.9, dh + 0.02, glassD - 0.02, glassD + 0.02, []);
+        k.box('sash', l0 - 0.01, l1 + 0.01, dh - 0.12, dh + 0.02, glassD - 0.02, glassD + 0.02, []);
         k.rgb = shopRGB(lit, seed, (l1 - l0) / 2 - 0.1, E?.kindId ?? 0, gTopUV); k.uvMap = (s2, y) => [s2 - (l0 + l1) / 2, y - 0.9];
         k.wall(GM, l0 + 0.1, l1 - 0.1, 0.9, dh - 0.12, glassD + 0.005); k.rgb = null; k.uvMap = null;
         k.box('iron', l0 + 0.15, l1 - 0.15, 1.0, 1.04, glassD + 0.02, glassD + 0.06, []); // push bar
@@ -706,6 +708,10 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
       // grime: darker at the floor's top under the projecting course, lighter mid-wall
       k.grime = 0.92;
       wallWithHoles(k, WM, 0, L, y0, y1, LOD === 2 ? [] : mainHoles);
+      // soot caught under a belt course and washed down from it (glazed shafts only: on rough stone the pier runs carry it)
+      const belt = (s0: number, s1: number) => { if (LOD === 2 || !fi || f.surround !== false || (f.courseAbove ?? 0) < 0.28) return;
+        const dh = Math.min(1.1, f.h - (f.head ?? f.h - 0.7) + 0.25); k.rgb = [0.9, s1 - s0, (fi * 0.37 + s0 * 0.11) % 1]; k.uvMap = (s2, y) => [(s2 - s0) / (s1 - s0), (y1 - y) / dh]; k.wall('streak', s0, s1, y1 - dh, y1, 0.004); k.rgb = null; k.uvMap = null; };
+      belt(0, L);
       for (const h of mainHoles) {
         k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0);
         if (f.surround !== false) surround(k, h, { lintel: 0.28, band: 0.14, proj: 0.035 });
@@ -727,7 +733,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
         if (!nextO) { k.poly(WM, [[o0, y1, od], [o1, y1, od], [o1, y1, 0], [o0, y1, 0]], [0, 1, 0], 0.7); }
         k.f = { ...base, ox: base.ox + base.nx * od, oz: base.oz + base.nz * od };
         const oh = hs.filter((h) => h.s0 >= edges[b] && h.s1 <= edges[b + 1]);
-        wallWithHoles(k, WM, o0, o1, y0, y1, LOD === 2 ? [] : oh);
+        wallWithHoles(k, WM, o0, o1, y0, y1, LOD === 2 ? [] : oh); belt(o0, o1);
         for (const h of oh) { k.grime = 0.9; opening(k, h, spec.reveal, WM, dress(), y0); holes++; }
         k.f = base;
       }
@@ -850,14 +856,19 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
     const streetN = spec.faces.some((f) => f.kind === 'street' && f.a[1] === f.b[1] && f.a[1] === z0);
     const streetE = spec.faces.some((f) => f.kind === 'street' && f.a[0] === f.b[0] && f.a[0] === x1);
     const X0 = x0, X1 = streetE ? x1 - ins : x1, Z0 = streetN ? z0 + ins : z0, Z1 = z1;
-    k.grime = 0.8; k.worldPoly('roof', [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]);
+    for (const m of (opts.shadowProxy ? ['roof', 'shadow'] : ['roof']) as MatKey[]) { k.grime = 0.8; k.worldPoly(m, [[X0, yt, Z1], [X1, yt, Z1], [X1, yt, Z0], [X0, yt, Z0]], [0, 1, 0]); }
   }
   // shadow proxy (engine casts from this instead of the detailed meshes): each face as one wall quad up to the cornice
-  // top, the cornice as one slab with its projection, the mansard as a sloped quad; a few tris per face
+  // top, the cornice as one slab with its projection, the mansard as a sloped quad, the flat roof; a few tris per face. A bay with a live
+  // room behind clear glass stays open under the shop's head, so the sun still gets in. 'faces' buildings (the rows) list street fronts
+  // only: their backs and roofs are engine's shell, which must go on casting. The fire site has no proxy: its own walls cast.
   for (const face of opts.shadowProxy ? spec.faces : []) {
     const { fr, L } = frameFor(face, oy); k.f = fr;
     const top = face.kind === 'party' ? spec.roofH : yc;
-    k.grime = 1; k.wall('shadow', 0, L, face.kind === 'party' ? (face.from ?? 0) : -0.5, top, -0.05);
+    const shop = spec.floors[0].kind === 'shop' && face.kind === 'street', live = shop && (opts.clearGlass ?? true) ? opts.bays?.(spec.faces.indexOf(face)) : null, eS = live ? shopEdges(face, L) : [];
+    const open = (live ?? []).flatMap((b, i) => (b?.unit && i + 1 < eS.length ? [[eS[i] + 0.15, eS[i + 1] - 0.15]] : [])), hS = open.length ? spec.floors[0].h - 1 : 0, foot = face.kind === 'party' ? (face.from ?? 0) : -0.5;
+    k.grime = 1; k.wall('shadow', 0, L, open.length ? hS : foot, top, -0.05);
+    if (open.length) { let s = 0; for (const [o0, o1] of open) { k.wall('shadow', s, o0, foot, hS, -0.05); s = o1; } k.wall('shadow', s, L, foot, hS, -0.05); }
     if (face.kind !== 'party') {
       k.box('shadow', 0, L, floorsTop + spec.cornice.h * 0.5, yc, -0.05, spec.cornice.proj, ['back', 'left', 'right']);
       if (spec.mansard) k.strip('shadow', [[0, yc, 0], [L, yc, 0]], [[face.hipA ? spec.mansard.inset : 0, yc + spec.mansard.h, -spec.mansard.inset], [face.hipB ? L - spec.mansard.inset : L, yc + spec.mansard.h, -spec.mansard.inset]]);
@@ -865,7 +876,7 @@ export function buildHeroBuilding(spec: BuildingSpec, oy0: number, opts: {
   }
   if (spec.roof) {
     const yt = oy + yc, r = spec.roof;
-    k.grime = 0.8; k.worldPoly('roof', r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]);
+    for (const m of (opts.shadowProxy ? ['roof', 'shadow'] : ['roof']) as MatKey[]) { k.grime = 0.8; k.worldPoly(m, r.map(([x, z]) => [x, yt, z] as [number, number, number]), [0, 1, 0]); }
   }
   return { kit: k, holes };
 }

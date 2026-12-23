@@ -1,5 +1,5 @@
 diff --git a/src/world/ExteriorHeroes.ts b/src/world/ExteriorHeroes.ts
-index a301fef14..808f42bcf 100644
+index a301fef14..647e21ab4 100644
 --- a/src/world/ExteriorHeroes.ts
 +++ b/src/world/ExteriorHeroes.ts
 @@ -15,7 +15,10 @@ import * as THREE from 'three/webgpu';
@@ -13,6 +13,18 @@ index a301fef14..808f42bcf 100644
  import { casterMaterial, mergeCasters, mergePositions, solidCaster } from '../render/shadowCaster';
  import { SHADOW_ONLY_LAYER } from '../render/warmup';
  import type { HeroCut, Rect } from './heroCut';
+@@ -36,9 +39,9 @@ export interface HeroHost {
+   base: string; // data/ url base
+ }
+ 
+-/** hero parts that cast nothing (exteriors 2026-12-23): glass and lettering; printed faces flush on a wall or on a solid
++/** hero parts that cast nothing (exteriors 2026-12-23): clear glass and lettering (opaque panes cast, or the sun comes out the other side); printed faces flush on a wall or on a solid
+  *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
+-const NO_CAST = new Set<string>(['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
++const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
+ 
+ /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
+ export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
 @@ -49,15 +52,31 @@ export function heroCuts(): HeroCut[] {
    const out: HeroCut[] = [];
    for (const [id, parts] of Object.entries(HERO_GROUPS)) {
@@ -53,7 +65,7 @@ index a301fef14..808f42bcf 100644
    private road: THREE.Group | null = null;
 +  /** exteriors' placed groups: one-off fronts outside the slice (Penn Station's 8th Ave doors) and the curb's trash, each shown with its
 +   *  chunk's lod0 */
-+  private fronts: { group: THREE.Group; key: string }[] = [];
++  private fronts: { group: THREE.Group; key: string; box: THREE.Box3; far: number }[] = [];
 +  private merged: { group: THREE.Group; m: MergedHeroes; shown: string } | null = null;
 +  private mergeRun = 0;
 +  private rebuilding: Promise<void> = Promise.resolve();
@@ -72,7 +84,7 @@ index a301fef14..808f42bcf 100644
 +    for (const p of placedGroups(heightAt)) {
 +      const group = await this.meshes(`exteriors_${p.id}`, buildPlacedProps(p.items, this.host.lod).finish(), false);
 +      group.visible = false; this.host.parent.add(group);
-+      this.fronts.push({ group, key: p.key });
++      this.fronts.push({ group, key: p.key, box: new THREE.Box3().setFromObject(group), far: p.far });
 +    }
    }
  
@@ -93,7 +105,7 @@ index a301fef14..808f42bcf 100644
 -  update(lod0: (key: string) => boolean) {
 +  update(lod0: (key: string) => boolean, cam?: { x: number; z: number }) {
      for (const h of this.heroes.values()) if (h.group) h.group.visible = [...h.chunks].some(lod0);
-+    for (const f of this.fronts) f.group.visible = lod0(f.key);
++    for (const f of this.fronts) f.group.visible = lod0(f.key) && (!cam || Math.hypot(Math.max(f.box.min.x - cam.x, 0, cam.x - f.box.max.x), Math.max(f.box.min.z - cam.z, 0, cam.z - f.box.max.z)) < f.far);
 +    if (cam) this.updateNear(cam);
 +    this.showMerged();
 +    // (the mesh, not the material: the warm-up still has to link these programs by day)

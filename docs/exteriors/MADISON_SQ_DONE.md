@@ -19,6 +19,8 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 | Item | State | Owner |
 |---|---|---|
 | Flatiron, 186 Fifth, 200 Fifth, 1107 Broadway, 12 W 23rd | seen | exteriors |
+| The Flatiron's color (`survey/flatiron_color.jpg`): cream terracotta beside its limestone, both red/blue 1.29 on screen | seen | exteriors |
+| No sky or sun through a facade | done in the model, tested (`tests/exteriorsClosed.test.ts`); the fix for 9.4 is `docs/patches/facade_gaps_9_4.patch` | engine to merge |
 | The other 29 fronts, from the row kit (`survey/row_w23.jpg`, `lofts.jpg`) | design and materials passed; waits for engine's merge (`docs/patches/exteriors_heroes.patch`) | engine |
 | 2814: the 1966 fire site as a vacant lot (`survey/lot2814.jpg`) | seen; interiors removes eight old shops whose signs still float there, engine later moves the collision to the fence | interiors, engine |
 | Live shops at 200 Fifth (`live/live_shops_hdr.jpg`) | passed; the black surround is gone, rooms switched on in the hand-over | engine to merge |
@@ -51,7 +53,7 @@ States: **done** = seen in-game and passed by oversight · **seen** = seen in-ga
 | People at every distance | seen: good mid-distance; they cross in one packed column while some sidewalks stand empty | characters, crowd |
 | Cars, trucks, the taxi | seen: vans and box trucks are plain white boxes; no close taxi shot yet | vehicles |
 | Newsstand, meters, mailbox, hydrant, phones | seen | exteriors |
-| Trash with variety: cans, bags, boxes, crates, tied newspapers | seen: 162 pieces the game itself places (the trash on boards before 2026-12-23 was put there by the board tool) | exteriors, engine to merge |
+| Trash with variety: cans, bags, boxes, crates, tied newspapers | seen: 343 pieces the game itself places, none within about 4 m of a crossing (the trash on boards before 2026-12-23 was put there by the board tool) | exteriors, engine to merge |
 | Subway stairs | seen | exteriors |
 | PERF's desktop gate, on this block, with everything above in | open | PERF |
 
