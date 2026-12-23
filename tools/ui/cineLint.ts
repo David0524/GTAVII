@@ -61,6 +61,13 @@ function heldHands(scene: Cutscene): LintIssue[] {
   }
   return out;
 }
+/** Where each named interior stands today: a scene staged in one that has since moved plays under the street (m09, Penn). */
+const UNITS = (() => { const m = new Map<string, [number, number]>(), walk = (v: unknown): void => { if (Array.isArray(v)) { if (typeof v[13] === 'string' && v[13].startsWith('interior.')) m.set(v[13], [v[1], v[2]]); v.forEach(walk); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(JSON.parse(fs.readFileSync(path.join(ROOT, 'public/data/interiors/index.json'), 'utf8'))); return m; })();
+function inItsRoom(scene: Cutscene): LintIssue[] {
+  const u = scene.interior ? UNITS.get(scene.interior) : undefined, a = scene.anchor; if (!u || !a) return [];
+  const d = Math.hypot(a.x - u[0], a.z - u[1]); return d > 60 ? [{ level: 'error', shot: scene.shots[0].id, rule: 'moved', text: `${scene.interior} is ${Math.round(d)} m from the marks: it moved` } as LintIssue] : [];
+}
 export function lintAll(only?: string): Record<string, LintIssue[]> {
   const res: Record<string, LintIssue[]> = {};
   const dir = path.join(ROOT, 'content/cutscenes/layout');
@@ -68,7 +75,7 @@ export function lintAll(only?: string): Record<string, LintIssue[]> {
     const id = f.replace('.layout.json', ''); if (only && id !== only) continue;
     const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as Cutscene;
     const layout = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as CutsceneLayout;
-    const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground); res[id].push(...heldHands(scene));
+    const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground); res[id].push(...heldHands(scene), ...inItsRoom(scene));
     if (!scene.interior) res[id].push(...inWalls(scene));
     res[id].push(...walking(scene));
   }

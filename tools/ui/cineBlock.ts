@@ -134,8 +134,9 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
    * so her eyes on "the stairs she came down" go past him. They leave toward the 7th Ave passage (local 22/64).
    */
   m09_concourse: () => {
-    const Y = -10.05;
-    const W = (s: number, d: number): XZ => [r2(-895.46 - s), r2(-226.67 - d)];
+    // the unit's frame in the world (public/data/interiors/index.json): Penn is back at the Garden, on 8th Ave (interiors b9317e9d)
+    const Y = -7.75, O: XZ = [-862.39, -721.1], yaw = -1.6838;
+    const W = (s: number, d: number): XZ => [r2(O[0] + s * Math.cos(yaw) - d * Math.sin(yaw)), r2(O[1] + s * Math.sin(yaw) + d * Math.cos(yaw))];
     const del: Mark = { at: W(1.0, 18.3), y: Y }, teddy: Mark = { at: W(0.75, 17.35), y: Y, second: true };
     const mouth = W(-10.4, 10), runIn = W(-10.4, 5.5);
     const S = 1 as const; // the hall side of the line (toward the board), the long room behind them
@@ -180,7 +181,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // the choice: Teddy frame-right, the envelope low in his hand, room frame-left for the list
         // hand-placed 55 deg off the line (the solver's choice angle looked through Delphine's head), aimed left of him
         // 2.6 s before the list: his eyes go down to the envelope and come up to her, and the frame freezes on that
-        s5: { durationSec: 2.6, camera: { keys: fixCam([-898.15, r2(Y + 1.55), -244.73], [-896.11, r2(Y + 1.42), -244.3], 65, 2.6, [0.01, 0, 0.01]) },
+        s5: { durationSec: 2.6, camera: { keys: fixCam([W(2.69, 18.06)[0], r2(Y + 1.55), W(2.69, 18.06)[1]], [W(0.65, 17.63)[0], r2(Y + 1.42), W(0.65, 17.63)[1]], 65, 2.6, [0.01, 0, 0.01]) },
           actors: { delphine: D(), teddy: T({ props: [env(0)], ik: [{ t: 0, chain: 'hand_r', at: low, blend: 0 }], look: [{ t: 0, at: low, blend: 0 }, { t: 1.4, at: { actor: 'delphine' }, blend: 0.6 }] }) } },
         // give: he holds it out; she weighs it without opening it
         s5a: { camera: { keys: shot('medium', { at: mid, y: Y }, teddy, S, 40, 7.8, { cover: 1.8, height: 1.45 }) },
