@@ -18,7 +18,6 @@ import { genGardenLobby } from './garden';
 import { genFeldLoft } from './feldLoft';
 import { genTelegraph, genToyCenter, genProwCigar } from './madison';
 import { CONTENT_HEROES, genContentHero } from './content';
-import { genGardenLobby } from './garden';
 
 export const HERO_GENERATORS: Record<string, (c: GenCtx) => void> = {
   'interior.corwin_lobby': genCorwin,
