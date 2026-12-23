@@ -6,6 +6,8 @@
  * picture, get hold of the runner, be put into the next lead's shoes. At each dialogue it looks for everyone who speaks,
  * by name, in the scene near the player: the check no headless test can make.
  * Out: story.md (a row a step), story.json, NN_*.jpg, diag in every row (errors, memory per process).
+ * BOT_PLAY=1: it plays. Walks, goes in by the doors, takes the elevator, is driven by the sim's debug driver and fights with its fists
+ * (legs.cjs); what it cannot do is jumped and counted. A mission is then PLAYED, PLAYED WITH n SKIPPED STEPS, or FAILED.
  * Env: BOT_SEED (1974), BOT_DPR (0.5), BOT_QUALITY (low).
  */
 const { chromium } = require('playwright');
@@ -82,6 +84,19 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
    *  a room: Feld's ninth-floor loft was a bare stairwell on the street, and passed (sr5) */
   const roomNow = (room) => ev((ref) => { const T = window.__T74, I = T.interiors, P = T.player.pos, n = I?.inside(P.x, P.y, P.z); if (!n) return null; const L = I.live.get(n.interiorId), c = L?.built.cells.find((q) => q.name === n.cell), b = c?.box, d = I.streetDoors(n.interiorId)[0];
     const slots = I.slots(n.interiorId).filter((q) => I.inside(q.x, q.y + 0.1, q.z)?.cell === n.cell).length; return { unit: n.unit, cell: n.cell, area: b ? Math.round((b[3] - b[0]) * (b[5] - b[2])) : 0, up: d ? +(P.y - d.y).toFixed(1) : null, slots, match: n.unit === ref || n.interiorId === ref || n.cell === ref }; }, room);
+  const PLAY = !!process.env.BOT_PLAY, L = require('./legs.cjs')({ p, ev, sleep, gameT, tap, draw: (on) => draw(on) });
+  /** on the way to a step's place: by his own legs or the cab where he plays, else (or when that fails) by a jump that is written down */
+  const travel = async (at, room, off, radius, stop) => {
+    if (PLAY) {
+      const w = await L.where(); let r, how = '';
+      if (room) { r = await L.goIn(room, { stop: null }); how = 'WALKED in'; }
+      else if (w.car) { r = await L.drive({ x: at[0], z: at[1] }, { radius: Math.max(5, radius - 3), stop }); how = 'AI-DRIVEN'; }
+      else { r = w.in ? await L.goOut() : { ok: true }; if (r.ok) r = await L.walkTo({ x: at[0], z: at[1] }, { radius: Math.max(2, radius - 4), stop }); how = 'WALKED'; }
+      if (r.ok) return `${how} ${r.path ?? 0} m in ${r.s ?? 0} game s; ${r.note ?? ''}`;
+      const j = await jump(at, room, off); return `SKIPPED the way there (${r.why}${r.path ? `, after ${r.path} m` : ''}), JUMPED${room ? ` (${j})` : ''}; `;
+    }
+    const j = await jump(at, room, off); return room ? `JUMPED into ${room} (${j}); ` : 'JUMPED there; ';
+  };
   const face = (x, z) => ev(([X, Z]) => { const T = window.__T74, P = T.player.pos, o = T.orbit; if (!o) return false; o.yaw = Math.atan2(-(X - P.x), -(Z - P.z)); o.pitch = -0.02; return true; }, [x, z]);
 
   try {
@@ -136,14 +151,16 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         let back = ''; for (let i = 0; i < 3 && /^Get back in/.test((await state()).hud); i++) {
           await ev(() => { const T = window.__T74, m = T.missions, a = m.active; let r = null; for (let k = a.idx; k >= 0 && !r; k--) r = a.def.objectives[k].vehicle ?? null; const c = r && m.host.missionVehicle(r); if (c) T.player.teleport(c.x + 1.9, T.player.pos.y + 0.3, c.z, 0); });
           await sleep(4000); await tap('KeyF'); await sleep(4500); back = 'JUMPED back to the car, in with F; '; } if (back) s = await state();
-        const T = await target(); const gs0 = await gameT(); let notes = police + back, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
+        const T = await target(); const gs0 = await gameT(); const roomy = !['dialogue', 'enter_interior'].includes(s.type) ? await ev(() => { const a = window.__T74.missions.active; return typeof a?.said === 'string' && a.said.startsWith('interior.') ? a.said : null; }) : null;
+        const wayIn = roomy ? `HUD "${s.hud}"; ${await travel(T?.at ?? [s.x, s.z], roomy, 0, 2, null)}` : ''; let notes = police + back + wayIn, ok = true; const left = async () => { const q = await state(); return q.mission !== id || q.idx !== s.idx || q.leg !== s.leg; };
         const until = async (sec, each) => { for (const w = Date.now(); Date.now() - w < sec * 1000;) { if (await left()) return true; await modals(); if (each) await each(); await sleep(1500); } return left(); };
         if (s.type === 'dialogue') {
-          if (s.held && T.room) { const w = await jump(T.at ?? [s.x, s.z], T.room); notes += `HUD "${s.hud}"; into ${T.room} (${w}); `; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
+          if (s.held && T.room) { notes += `HUD "${s.hud}"; ${await travel(T.at ?? [s.x, s.z], T.room, 0, 2, null)}`; for (let i = 0; i < 20 && (await state()).held; i++) await sleep(1500); }
           const want = needs(id, s, s.lead);
           for (let i = 0; i < 12 && (await state()).held && !T.room; i++) { const q = await ev(() => { const m = window.__T74.missions, P = window.__T74.player.pos, L = [...(m.staged?.who ?? [])].map((w) => m.host.stagedAt?.(w)).filter(Boolean).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)); return L[0] ? { ...L[0], d: Math.hypot(L[0].x - P.x, L[0].z - P.z) } : null; });
-            if (!q) { await sleep(2000); continue; } if (i === 0) notes += `the scene waited; walked up from ${q.d.toFixed(0)} m; `; if ((await state()).inCar) { notes += 'JUMPED the car up to them; '; await ev(([x, z, d]) => { const P = window.__T74.driving.car.v.object.position, L = d || 1; window.__carTo(x + (P.x - x) / L * 7, z + (P.z - z) / L * 7); }, [q.x, q.z, q.d]); await sleep(5000); continue; } await face(q.x, q.z); await hold('KeyW', Math.min(6, Math.max(0.6, (q.d - 4) / 3.4)), async () => !(await state()).held || (await ev(([x, z]) => Math.hypot(x - window.__T74.player.pos.x, z - window.__T74.player.pos.z) < 4, [q.x, q.z])) === true); if (i > 8 && q.d > 5) await jump([q.x + 2, q.z + 2]); }
+            if (!q) { await sleep(2000); continue; } if (i === 0) notes += `the scene waited; walked up from ${q.d.toFixed(0)} m; `; if (PLAY && i < 3) { const car = (await state()).inCar, go = async () => !(await state()).held, w = car ? await L.drive({ x: q.x, z: q.z }, { radius: 10, budget: 120, stop: go }) : await L.walkTo({ x: q.x, z: q.z }, { radius: 4.5, budget: 90, run: false, route: false, stop: go }); if (w.ok) { await sleep(1500); continue; } notes += `(${w.why}) `; if (i < 2) continue; } if ((await state()).inCar) { notes += 'JUMPED the car up to them; '; await ev(([x, z, d]) => { const P = window.__T74.driving.car.v.object.position, L = d || 1; window.__carTo(x + (P.x - x) / L * 7, z + (P.z - z) / L * 7); }, [q.x, q.z, q.d]); await sleep(5000); continue; } await face(q.x, q.z); await hold('KeyW', Math.min(6, Math.max(0.6, (q.d - 4) / 3.4)), async () => !(await state()).held || (await ev(([x, z]) => Math.hypot(x - window.__T74.player.pos.x, z - window.__T74.player.pos.z) < 4, [q.x, q.z])) === true); if (i > 8 && q.d > 5) { notes += 'JUMPED up to them; '; await jump([q.x + 2, q.z + 2]); } }
           const caught = await ev(() => window.__T74.missions.heldAgent ?? null), R = s.inCar ? 32 : 16; let seen = {}, looks = 0; for (let i = 0; i < 24 && (i === 0 || !(await left())); i++) { const was = !(await left()); seen = { ...(await around(R)) }; if (was) looks++; if (want.every((q) => seen[q] !== undefined)) break; await sleep(1500); }
+          const front = want.length ? await ev((ids) => { const T = window.__T74, P = T.player.pos; let b = null, bd = 99; T.scene.traverse((o) => { const m = /^character:([^:]+):/.exec(o.name || ''); if (!m || !ids.includes(m[1]) || !o.visible) return; const v = new T.THREE.Vector3(); o.getWorldPosition(v); const d = Math.hypot(v.x - P.x, v.z - P.z); if (d < bd && Math.abs(v.y - P.y) < 3) { bd = d; b = [v.x, v.z]; } }); return b; }, want) : null; if (Array.isArray(front)) await face(front[0], front[1]);
           const miss = want.filter((q) => seen[q] === undefined), held = caught, really = miss.filter((q) => q !== held); await shot(`${name} people`);
           notes += `${want.length ? want.map((q) => `${q} ${seen[q] !== undefined ? `${seen[q]} m` : q === held ? 'is the one caught' : looks ? 'MISSING' : 'not looked for in time'}`).join(', ') : 'nobody to see'}; `; ok = !really.length || !looks;
           const inRoom = T.room ?? (await ev((k) => window.__T74.missions.placeBefore?.(window.__T74.missions.active?.def ?? { objectives: [], start: {} }, k) ?? null, s.idx)); if (typeof inRoom === 'string' && inRoom.startsWith('interior.')) { const q = await roomNow(inRoom), high = /(\d+)(st|nd|rd|th)[ -]floor/i.exec(read('content/interiors.json').interiors.find((i) => i.id === inRoom)?.address ?? '');
@@ -152,7 +169,7 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
         } else if (s.type === 'photo') {
           await jump(T.at, null, 0); const o = await ev(() => { const m = window.__T74.missions, a = m.active, q = a.def.objectives[a.idx]; return { subject: q.subject, with: q.with ?? null }; }); let took = false, why = '';
           for (let i = 0; i < 45 && !(await left()); i++) { await modals();
-            const b = await ev((q) => { const c = window.__T74.gameplay.g.cast, a = c.get(q.subject); if (!a) return null; const w = a.pos(), P = window.__T74.player.pos; return { x: w[0], y: w[1], z: w[2], d: Math.hypot(w[0] - P.x, w[2] - P.z), ready: window.__T74.gameplay.g.photoReady() }; }, o);
+            const b = await ev((q) => { const a = window.__T74.gameplay.g.photoFind(q.subject); if (!a) return null; const w = a.pos, P = window.__T74.player.pos; return { x: w[0], y: w[1], z: w[2], d: Math.hypot(w[0] - P.x, w[2] - P.z), ready: window.__T74.gameplay.g.photoReady() }; }, o);
             if (!b || b.__err) { why = 'subject not in the world'; await sleep(1500); continue; }
             if (i % 9 === 0) await ev(([x, y, z, k]) => { const a = k * 0.7; window.__T74.player.teleport(x + Math.sin(a) * 11, y + 0.1, z + Math.cos(a) * 11, 0); }, [b.x, b.y, b.z, i / 9]);
             await face(b.x, b.z); await sleep(1200); const c = await ev(() => ({ kind: window.__T74.gameplay.g.contextAction()?.kind ?? null, miss: window.__T74.gameplay.g.photoMiss?.() ?? null })); why = `context ${c.kind}, picture ${c.miss ?? 'good'}`;
@@ -203,24 +220,26 @@ const memory = () => { try { const by = {}; for (const l of execSync('ps -eo rss
           if (!(await left())) { ok = false; notes += '; not over'; }
         } else if (s.type === 'combat') {
           let e = null; for (let i = 0; i < 25 && !e && !(await left()); i++) { await sleep(1500); e = await ev(() => { const c = window.__T74.gameplay.g.combatObjectiveState?.(); return c && c.alive ? c : null; }); } notes = e ? `${e.alive} of them, ${e.mode}; ` : 'NOBODY came; '; ok = !!e || await left();
-          if (e) { await shot(`${name} them`); for (let i = 0; i < 12 && !(await left()); i++) { await ev(() => { const g = window.__T74.gameplay.g; for (const a of g.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && !a.knockedOut) g.ai.knockOut(a.id); }); await sleep(3000); } notes += 'put down by the bot (rigged)'; }
+          if (e && PLAY) { await shot(`${name} them`); const f = await L.fight({ stop: left }); notes += f.ok ? `FOUGHT with fists: ${f.blows} blows in ${f.s} game s; ` : `SKIPPED the fight (${f.why}); `; }
+          if (e && !(await left())) { if (!PLAY) await shot(`${name} them`); for (let i = 0; i < 12 && !(await left()); i++) { await ev(() => { const g = window.__T74.gameplay.g; for (const a of g.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && !a.knockedOut) g.ai.knockOut(a.id); }); await sleep(3000); } notes += 'put down by the bot (RIGGED)'; }
         } else {
           const room = s.type === 'enter_interior' ? T.room : null; if (T?.at) {
             // the scene after this step: a player who walks gives its people the time to be there; a jump does not. So: short of it, wait for them, then in
             const nx = await ev(() => { const a = window.__T74.missions.active, o = a?.def.objectives[a.idx], q = a?.def.objectives[a.idx + 1]; return !o?.route || (a.leg ?? 0) >= o.route.length - 1 ? q ?? null : null; }), want = needs(id, nx, s.lead);
-            if (want.length && !room) { await jump(T.at, null, T.radius + 14); const w0 = Date.now(), g0 = await gameT(); let near = {}; while (Date.now() - w0 < 90000 && !(await left())) { near = await around(70); if (want.every((q) => near[q] !== undefined)) break; await sleep(2000); } notes += `the next scene's people from ${T.radius + 14} m off: ${want.map((q) => `${q} ${near[q] !== undefined ? 'there' : 'NOT there'}`).join(', ')} (${((Date.now() - w0) / 1000).toFixed(0)} s, ${((await gameT()) - g0).toFixed(0)} game s); `; }
-            const w = await jump(T.at, room, room ? 0 : s.inCar ? 0 : 9); notes += `jumped to ${T.ref}${room ? ` (${w})` : ', then walked'}; `; if (!room && !s.inCar && T.at) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
+            if (want.length && !room && !PLAY) { await jump(T.at, null, T.radius + 14); const w0 = Date.now(), g0 = await gameT(); let near = {}; while (Date.now() - w0 < 90000 && !(await left())) { near = await around(70); if (want.every((q) => near[q] !== undefined)) break; await sleep(2000); } notes += `the next scene's people from ${T.radius + 14} m off: ${want.map((q) => `${q} ${near[q] !== undefined ? 'there' : 'NOT there'}`).join(', ')} (${((Date.now() - w0) / 1000).toFixed(0)} s, ${((await gameT()) - g0).toFixed(0)} game s); `; }
+            notes += `to ${T.ref}: ${await travel(T.at, room, room ? 0 : s.inCar ? 0 : 9, T.radius, left)}`; if (!room && !s.inCar && T.at && !PLAY) { await face(T.at[0], T.at[1]); await hold('KeyW', 3, left); } }
           // a witness on his way to a call box: 40 game seconds, which a slow renderer takes minutes over
           const wit = s.type === 'chase' ? await gameT() : null; if (wit !== null) { for (const w = Date.now(); Date.now() - w < 600000 && (await gameT()) - wit < 60 && !(await left());) await sleep(3000); notes += `${((await gameT()) - wit).toFixed(0)} game s, nobody stopped him; `; }
           await until(s.type === 'wait' ? 120 : 45, async () => { if (s.type === 'wait') await tap('Enter'); }); const q = await state(); notes += `HUD "${q.hud}"`;
-          if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then on the spot'; }
+          if (!(await left()) && T?.at) { await jump(T.at, room); await until(30); notes += '; then JUMPED on the spot'; }
           ok = await left();
         }
         notes += ` [${((await gameT()) - gs0).toFixed(0)} game s]`; const over = await left(); await step(name, ok && over, `${notes}${over ? '' : '; the step did not finish'}`, s.type !== 'dialogue');
         const failed = await ev(() => ({ last: window.__T74.missions.lastFailed ?? null, card: document.querySelector('.u-mcard')?.textContent?.replace(/\s+/g, ' ').slice(0, 120) ?? '' }));
         if (failed?.last === id && (await state()).mission !== id) { await step(`M${num} failed at ${s.id}`, false, `card "${failed.card}"; retried`); for (let i = 0; i < 6 && (await state()).mission !== id; i++) { await draw(true); await tap('Enter'); await sleep(3500); } await step(`M${num} Retry on the card`, (await state()).mission === id, 'Enter on the fail card'); if ((await state()).mission !== id) break; }
       }
-      await step(`M${num} ${id.slice(8)} ends`, String(end?.status).startsWith('done'), JSON.stringify(end));
+      const mine = rows.filter((q) => q.step.startsWith(`M${num}.`) || q.step.startsWith(`M${num} failed`)), cut = [...new Set(mine.filter((q) => /JUMPED|SKIPPED|RIGGED|moved past it|POLICE called off/.test(q.notes)).map((q) => q.step.split(' ')[0]))], bad = [...new Set(mine.filter((q) => !q.ok).map((q) => q.step.split(' ').slice(0, 2).join(' ')))], done = String(end?.status).startsWith('done');
+      const verdict = !done ? 'FAILED' : cut.length ? `PLAYED WITH ${cut.length} SKIPPED STEPS (${cut.join(', ')})` : 'PLAYED'; await step(`M${num} ${id.slice(8)} ends`, done, `${verdict}${bad.length ? `; steps with a fault: ${bad.join(', ')}` : ''}; before anyone has looked at the pictures; ${JSON.stringify(end)}`);
       await sleep(8000); await modals();
     }
   } catch (e) { await step('bot error', false, String(e).slice(0, 300)).catch(() => {}); }
