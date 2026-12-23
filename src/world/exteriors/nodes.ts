@@ -26,8 +26,8 @@ export interface ExtMaps { albedo: N; normal: N; orm: N }
  *  value was a mauve (0.2, 0.16, 0.26) matched to faded 1970s slides; the user's direction: content from the photos, colour
  *  from the light (and engine's neutral HDR chain) */
 const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
-/** see the 'clear' glass branch: interiors' window displays pending */
-export const CLEAR_HOLDS_ROOM = true;
+/** see the 'clear' glass branch: the stand-in room held over the live units until oversight passed them (2026-12-23) */
+export const CLEAR_HOLDS_ROOM = false;
 /** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
  *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
 const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
