@@ -612,3 +612,9 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Givers:** someone who gives a job at an address and tells it in a room there now waits in the room (Mr. Feld).
 - **Closed doors** say "Closed. Opens 8 a.m." instead of "Locked".
 - **Tested headless only.**
+
+## 2026-12-23: 53. The right floor
+
+- **The stack now contains engine 66a9ef85** (merge 184e0a00; one conflict in `newGame`, both sides kept). Patches 31 to 52 were made on d75fddfd, so take the branch rather than the files.
+- **Patch:** `docs/requests/patches/53_right_floor.patch`, on top of that merge. Some story rooms are whole buildings (Feld's loft, Varelas & Co., Lisle's office), so standing in the street hall counted as being in them. A scene now waits until the player is within 2.5 m of its people's height, and the HUD says "Go up to ...". After ten minutes it plays anyway.
+- **`tools/gameplay/roomCheck.ts`** checks every indoor story step against the room the build really has, headless. With interiors f26acecf and narrative ba679f275, 167 of 178 are right; interiors has the other 11.
