@@ -61,7 +61,7 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 - **High holds 2.1-2.2 GB in the GPU process, and about 0.9 GB of that is probably this container's.** By my count buffers are 0.14 GB and textures 0.42 GB; the plain control scene needs about 0.34 GB. Of the textures, 217 MB are compressed (ETC2, ASTC). Kept as plain pixels they would take 1,123 MB, 906 MB more. That SwiftShader unpacks them is a likely reading, not proven. It would leave about 0.3 GB unexplained. A real card that supports these formats keeps them compressed; what the browser does where a card lacks them was not looked at.
 
 **What the 29 submits per frame are (6037f1df High, 5 frames, three submits once per render call):**
-- 22 are blur passes: the bloom pyramid's 11 passes, twice a frame. The second set is most likely halation (engine's commit names both).
+- 22 are blur passes: the bloom pyramid's 11 passes, twice a frame. One set is bloom, the other halation: src/render/PostFX.ts:147-148 runs the same three.js bloom node on the same input twice, with radius 0.45 and 0.08 and threshold 1.2 and 1.0.
 - the rest: scene, shadow map, output, plus vehicle shadow layers and head textures made while loading
 - One shared pyramid for both effects would save 11. What these cost on the main thread is not measured.
 
