@@ -788,7 +788,10 @@ export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshB
   const tx = texture(map), ex = min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))));
   // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
   // dark; an emitter, so no viewer adaptation
-  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3')).mul(ex).mul(viewAdapt);   // vertex colour = the card's shade (ArtSlotOut.shade): paper picks up the room's light level
+  // paper follows its room's lamps (a shut shop after dusk is at 0.35): without this, packaging and notices glowed in a dark
+  // pawnshop. Daylight through the windows keeps a floor under it. A mesh with no look (warm-up, gallery art) stays at 1
+  const lampK = uniform(1).onObjectUpdate(({ object }) => { const k = object?.userData.cardLook as { lampPower: number; day?: number } | undefined; return k ? Math.min(1, k.lampPower + 0.4 * (k.day ?? 0)) : 1; });
+  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(attribute('color', 'vec3')).mul(lampK).mul(ex).mul(viewAdapt);   // vertex colour = the card's shade (ArtSlotOut.shade): paper picks up the room's light level
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

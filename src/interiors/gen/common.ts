@@ -132,7 +132,14 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // slice shopfronts (oversight, sidewalk review: "flat cream walls with even light, a hospital"): the viewer's exposure
   // adapts to the room, so contrast has to come from albedo: walls a good shade darker, floors a little, as decades of smoke
   // and mopping leave them (the lamps then pool and the corners fall away)
-  if (/^b\d+s\d+$/.test(c.unit.id)) { wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] }; }
+  let ceilS = ceil;
+  if (/^b\d+s\d+$/.test(c.unit.id)) {
+    // hero slice shops (oversight, live boards: "flat untextured colour; scuffed lino, pressed tin"): a period floor per kind and
+    // a pressed-tin ceiling, the walls and floors a shade down as before
+    if (!o.floor) floor = kind === 'beauty' || kind === 'barber' ? M.checkerBW : kind === 'pawn' ? M.planksWorn : kind === 'bodega' || kind === 'deli' ? M.lino : floor;
+    if (!o.ceil) ceilS = tint(M.tin, '#c8bea4');
+    wall = { ...wall, c: [wall.c[0] * 0.72, wall.c[1] * 0.68, wall.c[2] * 0.6] }; floor = { ...floor, c: [floor.c[0] * 0.85, floor.c[1] * 0.82, floor.c[2] * 0.78] };
+  }
   const backDepth = o.back === false ? 0 : (o.back ?? (D > 9 ? Math.min(4.5, D * 0.28) : 0));
   const zb = backDepth > 0 ? z1 - backDepth : z1; // partition line
   const main = k.cell('shop', [x0, 0, 0, x1, H, zb], 0);
@@ -199,10 +206,10 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // room shell (facade wall built above)
   // architecture layer: pre-war shops get a dado (tile for food, beadboard or panelled wainscot elsewhere)
   const dado = c.era === 'modern' ? undefined : (['diner', 'deli', 'bakery', 'butcher', 'luncheonette', 'bar'] as string[]).includes(kind) ? (r.chance(0.5) ? M.subway : tint(M.hexWhite, '#d8d0bc')) : r.chance(0.75) ? (r.chance(0.5) ? M.paneling : tint(M.panelingLight, '#8a6a48')) : undefined;
-  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceil }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
+  k.room(x0, z0, x1, zb, 0, H, { floor, wall, ceiling: ceilS }, {}, { skip: ['z0', ...(backDepth > 0 ? ['z1' as const] : [])], dado });
   // side walls between facade and z0 (wall thickness strip) closed by the party walls already
   k.floor(x0, 0.0, a0, z0, 0, floor); k.floor(a1, 0.0, x1, z0, 0, floor);
-  k.ceiling(x0, 0, x1, z0, H, ceil);
+  k.ceiling(x0, 0, x1, z0, H, ceilS);
   // (baseboards now come from room()'s architecture layer)
   let backCell: number | null = null, backDoorX: number | null = null;
   if (backDepth > 0) {
@@ -218,7 +225,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
     k.door(`${u.id}:back`, bdx, 0, zb + 0.06, 0.9, 2.05, 0, 1, { cellA: main, cellB: backCell, locked: r.chance(0.35), mat: M.woodDark });
     k.use(main);
   }
-  return { cell: main, x0, x1, z0, z1: zb, H, doorX: dt, doorZ: doorZ + 1.4, windows, backCell, backDoorX, wall, floor, ceil };
+  return { cell: main, x0, x1, z0, z1: zb, H, doorX: dt, doorZ: doorZ + 1.4, windows, backCell, backDoorX, wall, floor, ceil: ceilS };
 }
 
 /** Through-wall reveal frame for an opening (z from 0 to WALL_T): jambs, head, optional sill. */

@@ -4,6 +4,7 @@
  * down the other, a back bar with urns and a pie case, and the kitchen or office behind.
  */
 import { M, tint } from '../kit/materials';
+import { bodegaHero } from './sliceHero';
 import type { Frame } from '../kit/props';
 import * as P from '../kit/props';
 import { type GenCtx, type ShopShell, shopShell, shopLights, backRoom, inDoorPath, doorPath, clearOfDoor, goodsStrips } from './common';
@@ -307,4 +308,5 @@ export function genDeli(c: GenCtx, bodega = false) {
   // bread rack, newspaper bundle, cat (no), a fan
   k.box(s.doorX + (doorLeft ? 0.8 : -1.4), 0, s.z0 + 0.4, s.doorX + (doorLeft ? 1.4 : -0.8), 0.25, s.z0 + 0.8, M.newsprint, { collide: true });
   backRoom(c, s, 'storage');
+  if (bodega && /^b\d+s\d+$/.test(c.unit.id)) bodegaHero(c, s, side);   // the slice's hero bodega (sliceHero.ts)
 }

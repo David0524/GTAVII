@@ -586,7 +586,7 @@ export class Interiors {
         }
         for (const [mat, acc] of byMat) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(acc.col, 3));
-          g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; group.add(me);
+          g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; me.userData.cardLook = look; group.add(me);
         }
       };
       meshCards(null);

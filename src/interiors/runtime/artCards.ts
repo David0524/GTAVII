@@ -3,6 +3,7 @@
  * not image-pack art). Engine: for an art slot whose id is in ART_TEXT with kind 'letterboard' (isProceduralArt), use
  * artCardTexture(id, w / h) instead of looking for an image. Main thread (canvas). Cached per id and aspect.
  */
+import { isShopArt, drawShopArt } from './shopCards';
 import { goodsAtlasCanvas, GOODS_W, GOODS_RH } from '../goodsAtlas';
 import * as THREE from 'three/webgpu';
 import { ART_TEXT } from '../artText';
@@ -39,6 +40,7 @@ export function slatCardTexture(art: string, text: string, aspect: number, image
   if (isToyRow(art)) return toyRowTexture(text, aspect);
   if (/\.flapboard(_|$)/.test(art)) return flapBoardTexture(text, aspect);
   { const gm = /\.goods_row(\d+)/.exec(art); if (gm) return goodsRowTexture(+gm[1], text, aspect); }
+  if (isShopArt(art)) return shopTexture(art, text, aspect, 1.2);
   if (/\.litsign_map(_|$)/.test(art)) return routeMapTexture(text, aspect);
   if (/\.litsign_poster(_|$)/.test(art)) return posterCardTexture(text, aspect);   // a backlit ad lightbox: the poster on an emitter page
   if (isLitSign(art)) return signCardTexture(art, text, aspect);
@@ -162,9 +164,14 @@ function drawCover(g: CanvasRenderingContext2D, W: number, H: number, title: str
  *  the code draws itself (copy in `text`, or a procedural letter board), else null (image-pack art). Refcounted: each live
  *  interior acquires its cards and releases them on unload; a texture whose count reaches 0 is disposed and uncached. */
 const refs = new Map<THREE.Texture, number>();
+/** a hero-shop panel (shopCards.ts), painted at ~420 px a metre so a 30 cm row of jars doesn't take a wall panel's atlas space */
+function shopTexture(art: string, text: string, aspect: number, metres: number): THREE.Texture {
+  const px = Math.round(Math.max(96, Math.min(512, metres * 420)) / 32) * 32, key = `shop:${art}:${text}:${aspect.toFixed(2)}:${px}`, hit = cache.get(key); if (hit) return hit;
+  const tex = new THREE.CanvasTexture(drawShopArt(art, text, aspect, px)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; cache.set(key, tex); return tex;
+}
 export function acquireCardTexture(a: { art?: string; text?: string; w: number; h: number }): THREE.Texture | null {
   const aspect = a.w / Math.max(0.05, a.h);
-  const t = a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
+  const t = a.text && isShopArt(a.art ?? '') ? shopTexture(a.art!, a.text, aspect, Math.max(a.w, a.h)) : a.text && a.art ? slatCardTexture(a.art, a.text, aspect) : isProceduralArt(a.art) ? artCardTexture(a.art!, aspect) : null;
   if (t) refs.set(t, (refs.get(t) ?? 0) + 1);
   return t;
 }

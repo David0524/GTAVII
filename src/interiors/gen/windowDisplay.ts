@@ -34,7 +34,10 @@ export function windowDisplay(c: GenCtx) {
     // exteriors' shop rooms use), alpha-cut on a card standing on the shelf; a modelled hero piece or two in front where the
     // kind has one (wig stands, dress forms)
     const row = ROW[u.kind] ?? 2;
-    k.artSlot('packaging', (xa + xb) / 2, y + 0.004 + 0.25, z0 + 0.22, xb - xa - 0.06, 0.5, 0, -1, undefined, undefined, `int.slice.goods_row${row}`); { const a = k.art[k.art.length - 1]; if (a) { a.text = `${u.id}:${wi}`; a.shade = 0.95; } }
+    if (u.kind === 'beauty') {   // salon products (the atlas's bottle row is wine and liquor), in runs of a metre or so
+      const nr = Math.max(1, Math.round((xb - xa) / 1.1)), rw = (xb - xa - 0.06) / nr;
+      for (let q = 0; q < nr; q++) { k.artSlot('packaging', xa + 0.03 + rw * (q + 0.5), y + 0.004 + 0.14, z0 + 0.22, rw - 0.02, 0.28, 0, -1, undefined, undefined, 'int.slice.shop_salon'); k.art[k.art.length - 1].text = `v${(wi + q) % 5}`; }
+    } else {k.artSlot('packaging', (xa + xb) / 2, y + 0.004 + 0.25, z0 + 0.22, xb - xa - 0.06, 0.5, 0, -1, undefined, undefined, `int.slice.goods_row${row}`); { const a = k.art[k.art.length - 1]; if (a) { a.text = `${u.id}:${wi}`; a.shade = 0.95; } } }
     if (HERO.has(u.kind)) for (const fx of [0.18, 0.82]) { const x = xa + (xb - xa) * fx, v = hh(wi, fx * 10); if (xb - xa > 1.2 || fx < 0.5) goods(u.kind, x, y + 0.004, z0 + 0.1, v, fx < 0.5 ? 0 : 2); }
     const mid = (xa + xb) / 2;
     k.artSlot('notice', mid + (xb - xa) * 0.32, t0(y) + 0.08, z1 - 0.06, 0.12, 0.08, 0, -1, undefined, undefined, 'int.slice.price'); { const a = k.art[k.art.length - 1]; if (a) a.text = ['$1.98', 'SALE', '$4.95', '79c'][wi % 4]; }

@@ -236,7 +236,7 @@ export async function runInteriorsTest() {
           const t = acquireCardTexture(a), at = t && atlasCard(t, isLitSign(a.art)); if (!at) continue;
           const nearAt = params.has('near') && !isLitSign(a.art) ? nearCards.get(t!) : undefined;   // &near=1: the 9.5 near page (as the runtime does inside a unit)
           const pg = cardPlane((nearAt ?? at).uv), sh = a.shade ?? 1; pg.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pg.getAttribute('position').count * 3).fill(sh), 3));   // the runtime's per-card shade
-          const me = new THREE.Mesh(pg, (nearAt ?? at).mat); me.scale.set(a.w, a.h, 1);
+          const me = new THREE.Mesh(pg, (nearAt ?? at).mat); me.scale.set(a.w, a.h, 1); me.userData.cardLook = { lampPower: look.lampPower, day };
           if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
           else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
           holder.add(me); continue;
