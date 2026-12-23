@@ -36,9 +36,10 @@ export interface HeroHost {
   base: string; // data/ url base
 }
 
-/** hero parts that cast nothing (exteriors 2026-12-23): glass and lettering; printed faces flush on a wall or on a solid
+/** hero parts that cast nothing (exteriors 2026-12-23): see-through glass and lettering (the opaque window panes do cast,
+ *  or the sun shines in one front and out of the other: window-shaped patches in the Flatiron's shadow, PERF 23 Dec); printed faces flush on a wall or on a solid
  *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
-const NO_CAST = new Set<string>(['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
+const NO_CAST = new Set<string>(['clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
 
 /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
 export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
