@@ -1017,7 +1017,7 @@ function heroDetails(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, half
 // ======================================================================= cabin (visible through the glass)
 /** Crease angle for welding normals across body panels (see GeoBuilder.crease). */
 const CREASE = 42;
-const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
+export const PASSENGER = new Set<ModelSpec['cls']>(['sedan', 'police', 'coupe', 'compact', 'wagon', 'taxi']);
 /** Trucks with a conventional cab (separate cab doors): box trucks, refuse, fire apparatus, ambulance, ice cream. */
 export const TRUCK_CAB = new Set<ModelSpec['cls']>(['boxtruck', 'garbage', 'fire', 'ladder', 'ambulance', 'icecream', 'pickup', 'van']);
 /**

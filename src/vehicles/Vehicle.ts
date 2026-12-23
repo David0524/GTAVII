@@ -16,7 +16,7 @@ import { VehiclePhysics, type DriveInput } from './physics';
 import { Emitter } from './effects';
 import { ZONES, type Zone, DMG_P } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
-import { TRUCK_CAB } from './gen/body';
+import { TRUCK_CAB, PASSENGER } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { OneMesh, VEH_ONE } from './oneMesh';
 import { SignSheet, signsOf } from './signSheet';
@@ -1718,7 +1718,7 @@ export class Vehicle implements Lightable {
     this.cavUnsub?.(); this.cavUnsub = null;
     if (this.hero && this.quality !== 'low') {
       const l0 = this.asset.lod0;
-      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f); });
+      this.cavUnsub = requestCavity(this.asset, () => [l0.body, l0.hood, l0.bumperF, l0.bumperR, l0.trunkLid?.geo, ...l0.doors.map((d) => d.geo)], (f) => { if (!this.disposed) this.mats.setCavity(f, PASSENGER.has(this.asset.spec.cls) ? 1 : 0.35 /* a slab side's seams grew wide black blotches */); });
     } else this.mats.setCavity(null);
     const g = this.hero ?? this.asset.lod0;
     this.dropDentGeo(false); // the new detail level's meshes go on just below

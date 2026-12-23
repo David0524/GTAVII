@@ -198,7 +198,7 @@ export interface MaterialSet {
   panes: Record<'front' | 'rear' | 'left' | 'right', { cracked: FloatUniform; broken: FloatUniform; hit: ReturnType<typeof v3u> }>;
   setPaint(hex: number): void;
   /** Hand the paint its cavity field (gap grime and occlusion); null turns it off. */
-  setCavity(f: CavityField | null): void;
+  setCavity(f: CavityField | null, strength?: number): void;
   /** Another paint with the same wear/dirt/damage uniforms (a mismatched replacement panel). */
   extraPaint(hex: number): THREE.Material;
   dispose(): void;
@@ -1513,8 +1513,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   return {
     array, bySlot, u, panes, mismatch, joined, joinedFar,
     wheelArray,
-    setCavity(f: CavityField | null) {
-      if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = 1; }
+    setCavity(f: CavityField | null, strength = 1) {
+      if (f) { (cavTex as unknown as { value: THREE.Texture }).value = f.tex; cavMin.value.copy(f.min); cavSize.value.copy(f.size); cavOff.value = f.offset; cavOn.value = strength; }
       else { (cavTex as unknown as { value: THREE.Texture }).value = NEUTRAL_CAV!; cavOn.value = 0; }
     },
     setPaint(hex: number) { ((paint as unknown as { userData: { base: { value: THREE.Color } } }).userData.base.value).setHex(hex); },
@@ -1600,8 +1600,8 @@ function carView(base: { set: BuiltSet; slot: Map<N, number> }, vals: Vals, fres
     array: b.array, wheelArray: b.wheelArray, joined: b.joined, joinedFar: b.joinedFar, bySlot: b.bySlot, u: mu, panes, lamps, headColor: h<THREE.Color>(b.headColor),
     setPaint(hex: number) { paint.value.setHex(hex); },
     // the car's own field, bound per drawn object (cuTex3D): shared graphs, per-car textures
-    setCavity(f: CavityField | null) {
-      if (f) { cavTex.value = f.tex; cavMin.value = f.min.clone(); cavSize.value = f.size.clone(); cavOff.value = f.offset; cavOn.value = 1; } else cavOn.value = 0;
+    setCavity(f: CavityField | null, strength = 1) {
+      if (f) { cavTex.value = f.tex; cavMin.value = f.min.clone(); cavSize.value = f.size.clone(); cavOff.value = f.offset; cavOn.value = strength; } else cavOn.value = 0;
     },
     // the set's replacement-panel paint in this car's colour (one per car, as Vehicle uses it); else its own material
     extraPaint: mis ? (hex: number) => { mis.value.setHex(hex); return b.mismatch!; } : fresh.extraPaint,

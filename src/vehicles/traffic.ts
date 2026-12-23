@@ -353,7 +353,7 @@ export class TrafficRenderer {
         if (merged) for (let i = 0; i < this.maxInstances; i++) wearA.setW(i, -1);
         const sign: { setXYZ(i: number, x: number, y: number, z: number): unknown } = merged ? { setXYZ: (i: number, x: number, y: number, z: number) => { paintA.setW(i, x); vinylA.setW(i, y); tailA.setW(i, z); } } : ia(lamps, 'instSign');
         body.name = 'traffic-paint';
-        lamps.castShadow = false; // small and emissive: nothing to gain in the shadow pass
+        if (lamps !== body) lamps.castShadow = false; // (the merged mesh is the whole car: this took its sun shadow away) small and emissive: nothing to gain in the shadow pass
         const att = { liv, paint: paintA, vinyl: vinylA, wear: wearA, tail: tailA, head: headA, sign };
         const flat = (geo: THREE.BufferGeometry, mat: THREE.Material, fadeable: boolean) => { const m = im(geo, mat, false, fadeable); m.castShadow = false; m.renderOrder = -1; return m; };
         const shadow = smat ? flat(shadowGeo, smat, true) : null;
