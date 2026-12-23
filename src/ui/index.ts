@@ -23,7 +23,8 @@ import { Record as RecordTab } from './screens/Record';
 import { ShopCounter, LeadPicker, WeaponSelect, Choices } from './screens/Overlays';
 import { VendorCart } from './screens/VendorCart';
 import { BoothDial, SlipView } from './screens/Phone';
-import { WaitPrompt, SleepMenu } from './screens/TimeScreens';
+import { WaitPrompt, SleepMenu, GapPrompt, clock12, toHHMM } from './screens/TimeScreens';
+import { GapOffer, gapWords, type Gap } from './storyGap';
 import { CarLot, MyCarsTab, NoticeCard } from './screens/CarScreens';
 import { CustodyScreen, ReceiptSlip, ReelCard } from './screens/Outcomes';
 import { HomeUpgrades } from './screens/HomeScreens';
@@ -150,14 +151,15 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
   const leads = new LeadPicker(input, host);
   const weapons = new WeaponSelect(input, host);
   const choices = new Choices(input);
-  const waitPrompt = new WaitPrompt(input, host);
-  const sleep = new SleepMenu(input, host); sleep.onToast = toast;
+  const waitPrompt = new WaitPrompt(input, host), gapPrompt = new GapPrompt(input), gap = new GapOffer(() => host.storyGap?.() ?? null);
+  host.on('missionEnd', (e) => { if (e.result === 'passed') gap.jobDone(); });
+  const sleep = new SleepMenu(input, host); sleep.onToast = toast; sleep.onSlept = () => gap.woke();
   const carLot = new CarLot(input, host); carLot.onToast = toast;
   const home = new HomeUpgrades(input, host);
   const custody = new CustodyScreen(input, host);
   const reel = new ReelCard(input, host);
   new ReceiptSlip(host);
-  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, sleep, carLot, home, custody, reel];
+  const modals: Modal[] = [shop, cart, dial, slipView, clothes, garage, leads, weapons, choices, waitPrompt, gapPrompt, sleep, carLot, home, custody, reel];
   host.on('choices', (e) => choices.ask(e.choices, e.resolve, { prompt: e.prompt, speaker: e.speaker, line: e.line, seconds: e.seconds }));
   host.on('waitPrompt', (e) => waitPrompt.ask(e, e.resolve));
   new NoticeCard(host);
@@ -248,6 +250,7 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
         else if (input.pressed('inventory')) root.show('pockets');
         else if (input.pressed('weaponSelect')) root.show('weapons');
       }
+      { const g = host.skipToStory ? gap.update(dt, root.state === 'play' && !Modal.current && !hub.open && !hud.cardUp && !cinema.playing && host.heat().phase === 'none') : null; if (g) askGap(g); }
       const blocking = Modal.current && Modal.current !== weapons && Modal.current !== choices && Modal.current !== cart && Modal.current !== dial;
       // the world behind a menu: graded (theme.css body.u-menu), never hidden; in-play overlays (choices, weapons) leave it live
       document.body.classList.toggle('u-menu', hub.open || !!blocking);
@@ -257,11 +260,21 @@ export function createUi(host: UiHost, o: UiOptions): UiRoot {
     },
     get paused() { return root.state !== 'play' || !!(Modal.current && Modal.current !== choices); },
   };
+  /** the offer; taken: black, the day in the house type, and the city on that day */
+  function askGap(g: Gap) {
+    const w = gapWords(host.clock().date, g), at = clock12(toHHMM(g.minutes), true);
+    gapPrompt.ask(w, at, (go) => { if (!go) { gap.notNow(g); return; } void (async () => { await veil.cover(); host.skipToStory?.(); await veil.say(w.when, w.day, `${w.date}, ${at}`); veil.lift(); })(); });
+  }
   savesTab.onLoaded = () => { hub.hide(); title?.close(); root.state = 'play'; };
   const veil = (() => {
     const el = document.createElement('div'); el.className = 't74-veil'; document.body.appendChild(el);
     return {
       cover: () => new Promise<void>((r) => { el.classList.add('on'); setTimeout(r, 480); }),
+      /** A caption on the black for a breath: the time between two jobs. */
+      async say(top: string, big: string, under: string) {
+        el.innerHTML = `<div class="vl-card"><span class="vl-day">${esc(top)}</span><b class="vl-hour">${esc(big)}</b><span class="vl-place">${esc(under)}</span></div>`; el.classList.add('card');
+        await new Promise((r) => setTimeout(r, 3200)); el.classList.remove('card'); await new Promise((r) => setTimeout(r, 250));
+      },
       lift: () => { el.classList.remove('on', 'card'); setTimeout(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, 900); },
       /** Hold the black until the cast has its meshes (host.castReady, engine's gate). Past a beat, a card comes up on the
        *  black: the day, the hour and the corner in the house type, a thin rule that fills as the cast arrives. No spinner. */

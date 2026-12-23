@@ -499,6 +499,7 @@ export class MockHost implements UiHost {
     },
   };
   skipObjective() { this.emit('notify', { kind: 'toast', text: 'On to the next part of the job' }); }
+  gapState: { date: string; minutes: number; mission: string } | null = null; storyGap() { return this.gapState; } skipToStory() { this.gapState = null; this.emit('notify', { kind: 'toast', text: 'On to the next job' }); }
   retryCheckpoint() { this.emit('notify', { kind: 'toast', text: 'Retry from the checkpoint' }); }
   /** lab ?ctx=greet: the greet/antagonize context (alt verb on hold). */
   greet = false;

@@ -188,6 +188,8 @@ export class GameHud {
   }
 
   /** a failed job's card is waiting on Retry / Carry on */
+  /** a job's end card is on screen */
+  get cardUp() { return this.mcard.open; }
   get asking() { return this.mcard.asking; }
 
   update(dt: number) {
