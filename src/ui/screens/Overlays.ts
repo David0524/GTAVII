@@ -11,6 +11,7 @@ import { hydrateItemArt } from '../itemArt';
 import type { UiHost, ShopView, ItemView, DialogueChoice } from '../host/types';
 import type { Input } from '../../input/Input';
 import type { NavItem } from '../MenuNav';
+import { PendingAnswer } from '../pendingAnswer';
 import { Modal } from './Modal';
 import { settings } from '../../settings/Settings';
 import { icon, type IconName } from '../icons';
@@ -230,7 +231,9 @@ export class WeaponSelect extends Modal {
 }
 
 export class Choices extends Modal {
-  private resolve: ((id: string) => void) | null = null;
+  // the caller waiting on this menu: answered once, with the pick, or null when the menu is superseded or hidden
+  private answer = new PendingAnswer<string>();
+  private keys: ((e: KeyboardEvent) => void) | null = null;
   private timer = 0; private total = 0; private defaultId = '';
   private armed = ''; // a weighty choice waiting for its second press
   constructor(input: Input) { super(input, 'u-choices'); }
@@ -242,10 +245,10 @@ export class Choices extends Modal {
   ask(choices: DialogueChoice[], resolve: (id: string) => void, opts: { prompt?: string; speaker?: string; line?: string; seconds?: number; defaultId?: string } = {}) {
     if (choices.length > 4) console.warn('More than four choices (narrative rule): truncating');
     const cs = choices.slice(0, 4);
-    this.resolve = resolve; this.armed = '';
+    // a newer ask replaces an open menu: its caller hears null (engine, gameplay fh24), then this one waits
+    this.show(); this.answer.set(resolve as (id: string | null) => void); this.armed = '';
     this.total = this.timer = opts.seconds && !settings.get('skipTimers') ? Math.max(6, opts.seconds) : 0;
     this.defaultId = opts.defaultId ?? cs[cs.length - 1].id;
-    this.show();
     const said = opts.line ? `<blockquote class="ch-said">${opts.speaker ? `<span class="a-label">${esc(opts.speaker)}</span>` : ''}<p class="a-voice">${esc(opts.line)}</p></blockquote>` : '';
     this.root.innerHTML = `<div class="ch-wrap">${said}${opts.prompt ? `<div class="ch-prompt">${esc(opts.prompt)}</div>` : ''}<div class="ch-list"></div>${this.total ? '<div class="ch-fuse"><i></i></div>' : ''}</div>`;
     const list = this.root.querySelector('.ch-list')!, items: NavItem[] = [];
@@ -268,9 +271,12 @@ export class Choices extends Modal {
     });
     this.setNav(items);
     const keys = (e: KeyboardEvent) => { const n = +e.key; if (n >= 1 && n <= cs.length && this.open) { this.nav.focus(n - 1); choose(cs[n - 1], items[n - 1].el); } };
-    window.addEventListener('keydown', keys); this.onClose = () => window.removeEventListener('keydown', keys);
+    this.dropKeys(); this.keys = keys; window.addEventListener('keydown', keys);
   }
-  private pick(id: string) { const r = this.resolve; this.resolve = null; this.hide(); r?.(id); }
+  private dropKeys() { if (this.keys) { window.removeEventListener('keydown', this.keys); this.keys = null; } }
+  private pick(id: string) { const a = this.answer; this.answer = new PendingAnswer<string>(); this.hide(); a.settle(id); }
+  /** Hidden without a pick (a screen opened over it, or anything else): the caller hears null, never waits forever. */
+  hide(silent = false) { super.hide(silent); this.dropKeys(); this.answer.settle(null); }
   update(dt: number) {
     if (!this.open) return;
     if (this.total) { this.timer -= dt; (this.root.querySelector('.ch-fuse i') as HTMLElement).style.width = `${Math.max(0, this.timer / this.total) * 100}%`; if (this.timer <= 0) { this.pick(this.defaultId); return; } }

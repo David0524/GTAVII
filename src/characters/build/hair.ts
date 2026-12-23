@@ -19,6 +19,12 @@ type V3 = [number, number, number];
 const OLD_CROP = typeof location !== 'undefined' && location.search.includes('oldcrop');
 const OLD_MOUSTACHE = typeof location !== 'undefined' && location.search.includes('oldmoustache');
 /** ?mousshell: the moustache as shells (before the cards; oversight on board 139: "a smudge is worse than none") */
+/** card hair (textured strand cards over the shells): off on Low, where without MSAA their alpha cut hard and white or
+ *  light hair read as spiky white blobs (oversight on interiors' mad_occupants_reshoot_v2, the cigar store at Low); the
+ *  shells alone are a solid cap there. setCardHair from the factory and the build worker */
+let CARD_HAIR = true;
+export function setCardHair(on: boolean) { CARD_HAIR = on; }
+const MOUS_ON = typeof location !== 'undefined' && /[?&]mous(&|=|$)/.test(location.search);
 const MOUS_SHELL = typeof location !== 'undefined' && location.search.includes('mousshell');
 const OLD_AFRO_EDGE = typeof location !== 'undefined' && location.search.includes('oldafroedge');
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -75,7 +81,7 @@ const STYLES: Record<HairStyle, StyleShape> = {
 
 /** ?oldbuzzlook: the grey buzz as the solid shell cap of board 121 */
 const OLD_BUZZ_LOOK = typeof location !== 'undefined' && location.search.includes('oldbuzzlook');
-export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean }
+export interface HairCtx extends GarmentCtx { face: FaceFrame; app: Appearance; covered: Uint8Array; /** strand LOD (close range): cards become strand clumps, no root shell */ strands?: boolean; /** keep the root shell under strands (an ICT head: no painted scalp; conformHairTo lays the shell on its scalp) */ rootShell?: boolean; /** a baked head with its own opaque scalp cap: no root shell */ capped?: boolean; /** authored hair (build/mhHair.ts) draws the scalp: only facial hair, brows and lashes here */ noScalp?: boolean; /** card hair whatever the tier's setting and the body LOD (cutscene cast on Low: Character cine) */ cards?: boolean }
 
 /** Scalp coverage field for skin tinting under the hair (≥ 0 under hair). */
 export function scalpField(ctx: Omit<HairCtx, 'covered'>): (k: number) => number {
@@ -114,7 +120,8 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
   const st = STYLES[app.hair.style];
   const hat = ctx.outfit.hat;
   // hero/near LODs draw strand cards over a single scalp shell; crowds keep the shell stack
-  const cards = lod <= 1 && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
+  const cardOn = CARD_HAIR || !!ctx.cards;
+  const cards = cardOn && (lod <= 1 || !!ctx.cards) && CARD_STYLES.has(app.hair.style) && !(typeof location !== 'undefined' && location.search.includes('nocards'));
   // under cards: a solid scalp, a mid and an outer volume shell (the cards carry the strands)
   // under cards a single scalp shell: stacked mid/outer shells showed as horizontal scan lines at
   // grazing angles (their layer edges); the cards carry the volume
@@ -133,8 +140,12 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     // On MakeHuman's hair helper (a bowl off the skull, ~200 vertices at this LOD) it stood off the head and showed below a
     // police cap's band at the back as a flap (board 120; oversight: hair off the skull is the floating-heads class). ?oldbuzz
     const buzzScalp = app.hair.style === 'buzz' && !(typeof location !== 'undefined' && location.search.includes('oldbuzz'));
-    const cap = buzzScalp ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
-    const Nh = buzzScalp ? F.normals.get('body')! : F.normals.get('helper-hair')!;
+    // Low (CARD_HAIR off): the shells grow from our own skull, not the MakeHuman hair helper, whose Low LODs (2-3, all
+    // body_low.bin keeps) are decimated into separate hanging strips that read as white spiky blobs (oversight, the cigar
+    // store at Low). A solid cap with the style's thickness; long hair loses its length on Low. Afros keep their grid.
+    const scalpCap = buzzScalp || (!cardOn && !st.sphere);
+    const cap = scalpCap ? (() => { const bt = F.tris('body', Math.min(4, lod + 1)), out: number[] = []; for (let i = 0; i < bt.length; i += 3) if (F.part[bt[i]] === PART.head && F.part[bt[i + 1]] === PART.head && F.part[bt[i + 2]] === PART.head) out.push(bt[i], bt[i + 1], bt[i + 2]); return Uint32Array.from(out); })() : F.tris('helper-hair', Math.min(lod, 2));
+    const Nh = scalpCap ? F.normals.get('body')! : F.normals.get('helper-hair')!;
     // buzz look (m1.w = 5, render/materials.ts): salt-and-pepper stubble dots over the skin, not a painted cap (oversight,
     // board 121)
     const buzzLook = buzzScalp && !cards && !OLD_BUZZ_LOOK;
@@ -324,7 +335,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
           for (let c = 0; c < 3; c++) { pos[c] += (P[k * 3 + c] + dir[c] * o) * w; nrm[c] += Nh[k * 3 + c] * w; }
           for (let c = 0; c < 4; c++) { const ww = model.skinW[k * 4 + c]; if (ww) { js.push(model.skinJ[k * 4 + c]); ws.push((ww / 255) * w); } }
           // strand coordinates: around the head (u) and down from the crown (v), in metres
-          if (buzzScalp) {
+          if (scalpCap) {
             // on the body's closed head the atan2 seam at the back is inside the hair: triangles across it interpolated the
             // whole circle (a strip down the back). Around the x axis the wrap points down into the neck, where no hair is
             u += (P[k * 3] - hc[0]) * w;
@@ -353,7 +364,9 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         return mb.vertex(pos, [nrm[0] / nl, nrm[1] / nl, nrm[2] / nl], sj, sw, {
           cA: capCol, cB: ctx.strands ? capCol : tip,
           // under cards the shells are the hair mass: dense, low-frequency, the cards carry the strands
-          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
+          // (Low, CARD_HAIR off: dense enough that every layer is solid, a cap with the cut's silhouette; at its usual density the
+          // outer layers' straight-strand noise cut hard into white strips without MSAA)
+          m0: [h, soft * st.density * (cardHL ? 3 : 1) * (cardOn ? 1 : 3) * (app.hair.style === 'combOver' ? 0.6 : 1) * (1 - app.hair.thinning * 0.4), st.freq * (cardHL ? 0.35 : 1), app.hair.texture],
           // m1.w: 1 cornrows, 2 coily clumps (afro, curls)
           m1: [KIND.hair, 0, ctx.strands ? 0 : app.hair.grey, buzzLook ? 5 : app.hair.style === 'cornrows' ? 1 : ['afro', 'afroShort', 'curlyMid', 'setCurls'].includes(app.hair.style) ? 2 : 0],
         }, [u, vv]);
@@ -372,11 +385,14 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     // a moustache (alone or with sideburns) is strand cards in the scalp hair's colour and card texture, combed down and
     // out over the lip with soft card alpha: as shells it read as a dark smudge on the lip (oversight, seed 15)
     const mousCards = lod <= 1 && !OLD_MOUSTACHE && !MOUS_SHELL && (fh === 'moustache' || fh === 'moustacheSideburns');
+    // generated moustaches are OFF until they read as hair (oversight on board 140: "a smudge is worse than none"): no
+    // moustache shells or cards; sideburns stay. ?mous: the cards (dev), ?mousshell / ?oldmoustache: the shells
+    const mousOff = (fh === 'moustache' || fh === 'moustacheSideburns') && !MOUS_ON && !MOUS_SHELL && !OLD_MOUSTACHE;
     const want = (m: number[]) => {
       const beard = fh === 'beard' ? m[2] : fh === 'goatee' ? m[2] * (1 - sm(0.025 * s, 0.035 * s, Math.abs(0))) : 0;
       const mous = fh === 'moustache' || fh === 'moustacheSideburns' || fh === 'horseshoe' || fh === 'beard' || fh === 'goatee' ? m[4] : 0;
       const side = fh === 'sideburns' || fh === 'moustacheSideburns' || fh === 'beard' ? m[5] : 0;
-      return { beard: Math.max(beard, mousCards ? 0 : mous, side), brow: m[1], mous };
+      return { beard: Math.max(beard, mousCards || mousOff ? 0 : mous, side), brow: m[1], mous };
     };
     const masks = [0, 0, 0, 0, 0, 0, 0];
     const cache = new Map<number, { beard: number; brow: number; mous: number }>();
@@ -387,7 +403,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
     const T = Uint32Array.from(headTris);
     const Nb = F.normals.get('body')!;
     const groups: { field: Field; th: number; layers: number; density: number; freq: number; color: [number, number, number]; sub: number }[] = [];
-    if (fh !== 'none' && fh !== 'stubble' && !(mousCards && fh === 'moustache')) groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0055, layers: lod === 0 ? 4 : fh === 'beard' ? 2 : 3, density: fh === 'beard' ? 1 : OLD_MOUSTACHE ? 0.92 : 0.8, freq: fh === 'beard' ? 900 : OLD_MOUSTACHE ? 1300 : 2400, color: lin(app.facialHairColor), sub: 1 }); // (a moustache: three sparser layers, the skin showing between strands; at 0.92 it read as a black blob, board 133)
+    if (fh !== 'none' && fh !== 'stubble' && !((mousCards || mousOff) && fh === 'moustache')) groups.push({ field: (k) => mOf(k).beard - 0.25, th: fh === 'beard' ? 0.012 : 0.0055, layers: lod === 0 ? 4 : fh === 'beard' ? 2 : 3, density: fh === 'beard' ? 1 : OLD_MOUSTACHE ? 0.92 : 0.8, freq: fh === 'beard' ? 900 : OLD_MOUSTACHE ? 1300 : 2400, color: lin(app.facialHairColor), sub: 1 }); // (a moustache: three sparser layers, the skin showing between strands; at 0.92 it read as a black blob, board 133)
     if (false) groups.push({ field: (k) => mOf(k).brow - 0.45, th: 0.0018, layers: lod === 0 ? 3 : 2, density: 0.9, freq: 1400, color: lin(app.facialHairColor).map((c) => c * 0.85) as [number, number, number], sub: 2 });
     const sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const js: number[] = [], ws: number[] = [];
@@ -418,7 +434,7 @@ export function buildHair(ctx: HairCtx): GeoArrays | null {
         for (let i = 0; i < res.tris.length; i += 3) mb.tri(map[res.tris[i]], map[res.tris[i + 1]], map[res.tris[i + 2]]);
       }
     }
-    if (mousCards) {
+    if (mousCards && !mousOff) {
       // roots scattered by area over the moustache mask (its weight thins them toward the edges)
       const rng = new Rng((app.seed ^ 0x6d6f7573) >>> 0);
       const N = lod === 0 ? 520 : 300, L0 = 0.0075 * s, W = (lod === 0 ? 0.0034 : 0.0042) * s, segs = lod === 0 ? 3 : 2;

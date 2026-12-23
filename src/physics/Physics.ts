@@ -247,4 +247,10 @@ export class Physics {
     const hit = this.world.castRay(r, max, true, undefined, undefined, exclude);
     return hit ? hit.timeOfImpact : null;
   }
+  /** Straight-down ray: distance and the surface normal's y (1 on flat ground), or null. */
+  rayDownNormal(ox: number, oy: number, oz: number, max: number, exclude?: RAPIER.Collider): { d: number; ny: number } | null {
+    const r = this.rayObj; r.origin.x = ox; r.origin.y = oy; r.origin.z = oz; r.dir.x = 0; r.dir.y = -1; r.dir.z = 0;
+    const hit = this.world.castRayAndGetNormal(r, max, true, undefined, undefined, exclude);
+    return hit ? { d: hit.timeOfImpact, ny: hit.normal.y } : null;
+  }
 }

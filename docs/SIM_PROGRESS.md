@@ -1967,3 +1967,273 @@ Engine replaced each subway well's 3 circles with 5 (r 1.0, every 0.92 m along t
 - **Det hash** (seed 7, 17:00): a21fdb72. It changes because of the new signal timing and because spawns are now kept out of furniture.
 
 **vs GTA V / VI / RDR2:** GTA's junction groups treat closely spaced intersections as one controller. Traffic never gets a green into a box it can't leave, which is why Rockstar's city doesn't lock up at short merges like Flatiron. RDR2 has no signals, but its townsfolk likewise never spawn inside props. Both now hold here.
+
+## Delivery stops: box trucks double-parked at the shops, a driver with a hand truck
+
+The reference is exteriors' DOCUMERICA frame (`shots/exteriors/wu_facade.jpg`): box trucks and step vans stand in the kerb lane with hazards on, the driver wheels cartons to a shop door, and traffic squeezes past. The plan is in `docs/DELIVERY_STOPS.md`; the code is in `src/sim/deliveries.ts`.
+
+- **Picking the stop:**
+  - Box trucks and step vans only (never garbage trucks), driving in the kerb lane within 300 m of the camera.
+  - The truck claims a free storefront spot on its kerb side, 20–70 m ahead on the same block, brakes beside it and double-parks with hazards on.
+  - The spot is marked taken (`SPOT_DELIVERY`).
+  - No stop in a bus zone or within 15–18 m of a corner. The siren-gutter kerb is never used: it's the far side of the parking lane, and +lat only.
+- **Time of day** (chance per truck per second): 0.16 from 07:00 to 11:00, 0.11 from 11:00 to 15:00, 0.04 from 05:00 to 07:00 and from 15:00 to 19:00, nothing at night.
+  - Further out, trucks keep the plain timed double-park.
+- **Limits:**
+  - per block: at most 1 stop on a street with 2 lanes or fewer, at most 2 on wider ones, and never two within 25 m;
+  - per tier: at most 3 active stops on Low (110 vehicles or fewer) and 8 on High, counted within 300 m of the camera.
+- **The driver** (`npc.delivery_driver`, only within 120 m of the camera; further out the stop is a timed 30–90 s dwell):
+  - He steps out behind the truck and makes 2–4 trips: tailgate → kerb → shop door (`carry 'hand_truck_loaded'`), 3–6 s at the door (state `deliver`), back with `carry 'hand_truck'`, then 4–7 s stacking the next load at the tailgate.
+  - After the last trip he walks to the kerb-side cab door and gets in, and the truck pulls out.
+  - The trips are capped at 150 s (45 s on a one-lane street).
+  - In the road beside the truck he is `onRoad`, so passing traffic treats him as a person in the road. On the sidewalk he free-steers round furniture, benches and wells.
+  - If he's scared off, culled or killed, the truck leaves 20 s later.
+  - He is never shed for the ped cap, culled or evicted. His `carry` doesn't time out like a shopping bag.
+- **Traffic** (existing logic): on a wide lane the truck hugs the parking lane and is passable; a narrow lane means a lane change, or a queue with horns and road rage.
+- **What the renderers get:**
+  - `TrafficVehicleView.rearOpen` (new, optional; carried through the worker as well);
+  - state `doublePark` with the hazard bit on;
+  - ped `carry` and state `deliver`;
+  - events `deliveryStart {id, x, z, spot}` and `deliveryEnd {id}`;
+  - `Simulation.deliveries()` for tests.
+- **Measured** (headless, 6 min at Madison Square, 10:00):
+  - seed 1974: 6 stops, up to 5 at once, a driver out on each near the camera;
+  - Low (90 vehicles): 4 stops, at most 3 at once.
+  - Sim step about 0.8–0.9 ms either way; the stop logic itself is a handful of records.
+- **New test assertion** (Madison Square, 10:00, 6 min): stops happen, drivers come out and stand at the door, the per-block limit is never broken, and no more than 8 are active. Seed 1974: 4 stops, 2 drivers, 58 samples of a driver standing at the door or tailgate, 0 per-block breaks.
+
+Fixes found on the way. Each was surfaced because the random stream shifted:
+- **A bus clipping the Flatiron island:** on a turn connector, a long vehicle's chord centre cut 0.55 m inside the curve, onto the kerb of the island that Broadway's left turn skirts. That turn was rare before the light fix.
+  - Buses and trucks in a junction now have their body centre on the path, blended in over the turn and none at either end.
+- **A siren unit clipping a truck's nose:** coming out of the gutter at a junction, the unit snapped back across in 0.5 s, faster than the 6 m swing that pathObstructed had checked. That cut in past the nose of a truck standing at the line.
+  - The swing now goes with speed.
+- **Walkers crossing at a corner node** from different sidewalks close in from the side, outside the look-ahead box. From 0.45 m the higher id eases off.
+- **Det hash** (seed 7, 17:00): f73d4246. Seeds 1974 and 7 PASS.
+
+**vs GTA V / VI / RDR2:** GTA V's delivery vans (Post Op, Gruppe 6, the Pißwasser beer trucks) double-park with hazards and a driver walks a hand truck to a shop door. That's the same beat, and our version ties it to real shopfronts, hours and block limits. RDR2's wagons unload at the general store with a worker carrying crates. In GTA VI's footage, delivery trucks block Vice City lanes and drivers swerve round them. Ours does the swerve, lane change and horn, and caps the stops so a block never jams.
+
+## Walkers no longer walk through each other: four hand-offs that teleported people onto one another
+
+Oversight asked why 2–7 "walking through" pairs show up at all (target 0–1). A probe logged the last 0.4 s of both people for every moving pair under 0.2 m, at rush hour over four seeds × 600 s. Almost none of the pairs were people walking into each other. Each case was a state change that moved someone half a metre or more in one step, onto someone already there. separatePeds can't undo that at a corner node, because s is clamped at the node and lat at the taper.
+
+- **Corner hand-off** (`enterEdge` → new `spreadOnEntry`):
+  - The new edge's own frame (the crosswalk's ×0.85 spread with jitter, the 0.3 m corner taper) could put a walker 0.4–0.9 m from where they stood. Two rounding the corner in the same step both clamped to the same point, e.g. lat −0.30 at s 65.70.
+  - Now the entry point is checked in world space against everyone near. That includes people still on the old edge, and people handed on the same step (their position comes from s and lat, since x/z isn't updated yet).
+  - On a clash the walker goes on from where they actually stand, or beside, or a step on.
+- **Off-path arrivals** (`free` → walk/loiter, new `reproject`): attaching back to the sidewalk snapped them to the stored toS at lat 0, and arriving to loiter snapped them back to their old s. Jumps were up to 1.7 m, because the target had been nudged meanwhile. Now s and lat come from where they actually are.
+- **Kerb crowd let go:** at Walk, a 2–3 deep crowd all closed onto the crosswalk's approach line at once, three of them on one point. Now whoever would land on someone there holds back for a moment (up to 2.5 s), so they step off in a file.
+- **Posts in a jam:** squeezed into a lamp post's clearance, a walker was snapped out by up to 0.8 m in one step, onto whoever stood beside. Now they move out at a sidestep's pace (2 m/s).
+- **Free walkers** (to a vendor's queue, back onto the sidewalk) slow behind anyone in their way instead of going through at full pace. A first version also steered round, but with no walls to go by it steered people into a shopfront, so it only slows now.
+- Tried and dropped: easing walkers into the band on the building side. That side of the band isn't always open pavement; at (20, 45.7) it's a wall.
+- **Result:** walking-through pairs (High, 600 s) went from 4/3/0/2 to **0/0/1/0** on seeds 1974/7/11/23. Probe events per run went from 21–26 to 4–9, mostly flee pairs and passing groups lasting a frame. The limit stays 5.
+- **Corner crowding** was already pooled over four seeds × 180 s. It's 0.0275 per person now (limit 0.035, unchanged).
+- Sim step on High is about 0.83 ms. Det hash (seed 7, 17:00): 23b22d4b. Seeds 1974 and 7 PASS.
+- Not in the gate, noted: seed 23 fails `handOff` (companion 38 m behind; it did before this change too) and a narrative vendor-closure check.
+
+**vs GTA V / VI / RDR2:** GTA V's crowds pass through each other at corners and doorways all the time; its peds are capsules resolved after the fact, and a pair often clips for a frame or two. RDR2 is far cleaner: people shoulder past, stop and step aside, at a much higher CPU cost per ped. We're now at RDR2's standard of "nobody walks through anybody" (0–1 sampled pairs in 10 minutes of 500 people at rush hour) for less than a millisecond a step. What GTA VI shows of dense crowds (Vice City beach, nightlife) has people brushing shoulders without clipping. Our remaining gap to that is in the animation: someone held back at the kerb just waits, with no half-step or shoulder turn. That's for characters.
+
+## Companions find the player again; the vendor-closure check was reading a recycled view; kerb vectors for engine
+
+- **Companion 38 m away (seed 23, `handOff`)**: the pose landed 0.5 m from a corner, so the companion was handed onto the next block (e12), facing away. Its follow goal had been planned before the player existed as an actor, so it aimed at itself: empty path, carry on. Two root causes:
+  - A follower in `walk` only re-planned at a node. The 2 s re-plan ran only while holding, so it walked the whole 285 m block away from the player. Followers now look again every 2 s while walking too.
+  - A follow re-plan routed to the node nearest the target, not onto the target's own sidewalk. With the player 15 m along the next block, it "arrived" at the corner and held. It now routes onto the target's sidewalk (as goto does), then walks up to them on the same block and eases in to 2.5 m.
+  - Seed 23 hand-off now ends 2.5 m from the player. This affects every escort mission's companion, and police foot pursuits use the same follow goal.
+- **Narrative vendor-closure check (seed 23)**: a test bug, not narrative content and not the sim. The test kept `vendorViews[0]` by reference; view objects are reused, so after vendor:92 closed, that object described vendor:1414 and the check read "still open". vendor:92 did stay closed (closedDays). The test now copies the id. Nothing for narrative.
+- **Kerb vectors (engine)**: `parkedCars()` entries now carry `kerbX, kerbZ` (unit vector from the car's centre to the kerb) and `kerbOff` (distance to the kerb line along it), on top of the existing `wid`. Engine can place by its own model width: kerb line − (W/2 + gap).
+  - Checked against the road polygons, stepping out along the vector from 771 parked cars: the kerb line falls within −0.02/0.00/+0.04 m (p10/p50/p90) of `kerbOff`.
+  - Delivery stops don't need it: they are double-parked in the kerb lane beside the parked row, never at the kerb.
+- Seeds 1974, 7 and 23 all PASS; walking-through is 0 on all three. Det hash (seed 7, 17:00) 23b22d4b, unchanged: no followers in that run.
+
+**vs GTA V / VI / RDR2:** GTA V's mission companions (Lamar, Franklin on foot) re-path constantly toward the player and teleport when they fall too far behind; RDR2's companions re-path and catch up at a jog, never teleporting. Ours now re-path every 2 s and catch up at up to 2.4 m/s, ending beside the player, which is RDR2's behaviour without the teleport. A catch-up jog animation for the 2.4 m/s pace is for characters.
+
+## Escort and foot-pursuit regression: no corner jitter from the 2 s re-plan
+
+Oversight asked whether af371c54's 2 s follow re-plan makes companions and foot cops jitter or oscillate at corners. The new probe `tools/sim/followProbe.ts` records a real walker's 150 s route (corners, crossings, waits at the kerb), replays it as the player, and runs a companion (`follow`) and a foot cop (`pursue`) behind it on seeds 1974, 7 and 23. It reports:
+- max lateral wobble: deviation from the 1 s chord while moving;
+- about-turns: heading flips over 120° within a second while moving;
+- the gap to the player.
+
+The first pass found four real oscillations. All are fixed:
+- **Past the corner** (the player just round it, or on the crosswalk): the "same block, walk straight to them" rule fired because the projection clamped to the edge's end. The follower walked to the node and back every re-plan. Same block now needs the target to project inside the edge.
+- **Onto the target's sidewalk**: a sidewalk only counts as theirs if they stand within 3 m of it, and never the follower's own edge. Otherwise the route goes to the corner node nearest them. With the player across the street or out in the road, it had chosen the follower's own sidewalk and bounced along it.
+- **Abreast but out of reach**: a target across the kerb can be more than 2.5 m away while level with the follower, so the follower crept past and was turned back (a ±0.5 m shuffle every 2 s). On the same block it now stops abreast of the target's point, refreshed every 0.5 s.
+- **Standing still on purpose**: the jam unstick (under 0.3 m/s for 6 s, push to 0.3) made a companion waiting beside the player creep off, and the next re-plan turned it back. Now it applies only to someone who wants to move.
+- Also: no about-turn when the two ways round differ by less than 4 m.
+
+| seed | player's own about-turns | escort wobble / about-turns / mean gap | foot pursuit wobble / about-turns / mean gap | before af371c54 (mean gap escort / pursuit) |
+|---|---|---|---|---|
+| 1974 | 2 | 0.79 m / 3 / 2.8 m | 1.32 m / 4 / 3.1 m | 117 m / 114 m (lost the player) |
+| 7 | 3 | 0.63 m / 10 / 3.8 m | 0.73 m / 8 / 4.1 m | 41 m / 24 m |
+| 23 | 2 | 0.97 m / 6 / 5.1 m | 1.13 m / 4 / 3.9 m | 18 m / 12 m |
+
+- **Max lateral wobble is 1.32 m**: a foot cop rounding a corner at 2.4 m/s, which is the turn's own geometry against a 1 s chord. Before the change it was 0.24–1.48 m.
+- The remaining about-turns are each explained: meeting the player head-on and turning to fall in behind; stepping back 2 m from the corner square to take the crosswalk; starting across after waiting for Walk while the player jaywalked.
+- Before af371c54, followers had fewer about-turns only because they walked away and lost the player.
+- Seeds 1974, 7 and 23 PASS (hand-off: 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
+
+**vs GTA V / VI / RDR2:** GTA V's escorts hug the player with frequent stop-start micro-corrections and teleport when out of sight; RDR2's companions turn smoothly and stop abreast of where you stand. Ours now catch up and stop abreast, with no shuffle at corners. Still missing: an escort that jaywalks with the player when the player jaywalks (it waits for the Walk sign).
+
+## Followers cross mid-block: foot cops with the target, escorts when there's a gap
+
+Oversight's rule:
+- A foot cop crosses mid-block whenever the target does, after a traffic-gap check, accepting near-misses.
+- An escort crosses only when waiting for Walk would leave them more than ~8 m behind, and only with a real gap. Otherwise they wait for Walk.
+- Nobody steps into a car's stopping distance.
+
+- `followAcross` runs at each follow re-plan, walking or holding. It triggers when the target has stepped off the follower's sidewalk into the street between, or is on the far one, and only 4 m or more from the block's end; nearer the corner they take the crosswalk. The follower then crosses on a slant toward the target, landing on the opposite sidewalk, and re-plans the moment it's over.
+- **Never into stopping distance** (`noCarWithinStopping`): every car on the street that is approaching or alongside must be farther than v·0.75 s + v²/(2·7 m/s²) + 3 m. While on the road the follower also stops for any car in its way (the jaywalkers' check).
+- **Foot cop**: the stopping-distance check only, so near-misses are possible.
+- **Escort**: also needs nothing to arrive before they'd be over plus 1.5 s (road width / 1.6 m/s + 1.5 s, about 8 s on a 10 m street). The "more than 8 m behind" condition is applied as a prediction: mid-block, at 4 m or more from the corner, the way round is at least 8 m longer than straight over.
+- `followProbe` has a scripted track (`TRACK=mid`): 12 m along a sidewalk, straight over mid-block, 40 m on along the far side. It also counts the follower's mid-block crossings and near-miss frames (the follower in the road within 2.2 m of a car doing over 1 m/s).
+
+| seed (TRACK=mid) | escort: crossed / mean gap / max gap | foot cop: crossed / mean gap / max gap | near-miss frames |
+|---|---|---|---|
+| 1974 | no gap in traffic → waited for Walk / 32.7 m / 49.6 m | 1 / 2.9 m / 4.8 m | 0 |
+| 7 | 1 / 2.4 m / 4.3 m | 1 / 3.0 m / 4.3 m | 0 |
+| 23 | no gap in traffic → waited for Walk / 33.7 m / 51.7 m | 1 / 3.0 m / 4.3 m | 0 |
+
+- Before this change the foot cop went round by the corner every time: mean gap 6–18 m, max up to 40 m.
+- On the recorded routes (crosswalks only) nothing changed: the same table as the regression above, with 0 mid-block crossings, since the walkers used crosswalks.
+- Seeds 1974, 7 and 23 PASS (hand-off 2.5 m). Det hash (seed 7, 17:00) 23b22d4b.
+
+**vs GTA V / VI / RDR2:** GTA V's foot cops run straight at you across traffic and get clipped by cars; RDR2's lawmen cut across streets mid-block when chasing and stop for wagons. Ours cross with the target but never step inside a car's stopping distance, so a chase across 23rd Street looks bold without anyone throwing themselves under a cab. Escorts waiting for the Walk sign in heavy traffic is a 1974 touch neither game has.
+
+## Delivery stops from the kerb, with the open rear (and evening drops)
+
+Oversight's ask: reshoot the delivery board from a kerb angle now that engine draws the open rear (vehicles 3e1d09a0a, engine 6ffedc55), at 15:00 and 20:50 on High and Low, hazards on and the driver larger in frame.
+
+- **Evening drops.** Delivery trucks used to stop at 18:30–19:00 (the delivery driver's schedule) and no stop started after 19:00, so there was nothing to shoot at 20:50. The driver now has a third window, 19:00–21:30, on Madison Square, and stops start at 0.04 per eligible truck-second (the late-afternoon rate). These are beer, linen and produce drops to the bars and restaurants on 23rd. In a headless run at 20:50 near the Flatiron there are now 3–7 trucks within 300 m and 4 stops with a driver in 6 minutes. Before: 0 trucks.
+- **Board** (`docs/shots/delivery_kerb_*.jpg`). The camera stands at eye height on the sidewalk, 5–7 m behind the tailgate on the kerb side. The script picks the first spot whose sightline to the open rear clears every parked car and stopped vehicle, and shoots once the driver is within 3.5 m of the rear doors.
+  - `high_1500`: The Daily Ticker box truck, cartons visible, the driver at the tailgate. `high_1500_hazard` is the frame with the amber lamp lit.
+  - `low_1500`: a Kaplowitz Hangers box truck, the driver walking back from the door.
+  - `low_2038`: a Komodo Color box truck at dusk, the amber hazard lit, the driver at the tailgate. At 20:50 on Low no stop came up near the camera in 25 sim minutes (Low runs about half the traffic and only 3 stops at once), so this run starts at 20:35 and the frame lands at about 20:38.
+  - `high_2050`: a step van at dusk on 23rd, rear open and lit, cartons, the driver at the tailgate; shot from the street side behind it (the kerb spots behind the stop are taken by a parked box truck). Correction: the "doors drawn shut" frame I first reported was that parked truck, not the delivery; the delivery's rear draws open (engine 6ffedc55 + vehicles 259722c5f, which also fixes promoted trucks).
+- Seeds 1974, 7 and 23 PASS. The det hash (seed 7, 17:00) is now ff4749f7: the extra schedule window changes the archetype draw.
+
+**vs GTA V / VI / RDR2:** GTA V's delivery vans double-park with their doors shut and nobody unloading; its "box truck with a guy and a hand truck" is a scenario prop placed at fixed spots. RDR2's freight wagons do unload at stores, by day only. Ours stop on any commercial block near the player from early morning to 21:30, hazards blinking, rear open, the driver going between tailgate and shop door. Still missing: the hand truck (the driver carries a carton until characters' prop and clips land) and a worker outfit for the driver (requested from characters).
+
+## Subway railings, delivery slot clearances, wide vehicles side by side in dual turns
+
+**Peds through the 23rd St BMT railing** (exteriors, boards 6/6b). Engine already passes each railed well as five r 1.0 circles (`StreetFurniture.obstacles`), and the look-ahead (`clearOfObstacles`) steers round them. People still ended up inside the rail in two ways:
+- walking along its long side, drifting in as their lateral eased toward the corner;
+- shoved in by the crowd push (`nudge`).
+
+New `outOfSolidLat` is the last word on a sidewalk, run after the walk step and after every crowd push. The footprints of big furniture (r > 0.6: wells, engine's newsstand), plus 0.25 m of body, block an interval of lateral at this s. If the walker is in one, it moves to the nearest free lateral inside the band. Probe (`well7`), 4 minutes at the two BMT entrances, a person counted inside the 1.8 × 4.7 m rect:
+
+| seed | before | after |
+|---|---|---|
+| 1974, 15:00 | 110 samples, 29 people | 0 |
+| 7, 15:00 | — | 0 |
+| 23, 08:30 | — | 0 |
+
+**Delivery slots** (oversight: never on a crosswalk, a hydrant zone or a bus stop). New `slotClear` in `tryDelivery` checks the truck's footprint where it will stand. It rejects the stop if:
+- a crosswalk stripe is within 5 m;
+- a kerb hydrant is within 15 ft (4.6 m) of the truck's ends along the kerb;
+- a bus-stop zone is within 3 m.
+
+Measured over 79 stops (3 seeds × 4 places, 15 min each), from the truck outline:
+- crosswalk stripes: min 20.4 m, p10 25.1 m;
+- hydrants: min 5.3 m (was 2.6 m: trucks stood beside hydrants);
+- bus-stop zones: min 24.3 m.
+
+The sim never put a truck over a crosswalk, before or after. Parked cars are 9.0 m or more from stripes, kerb loading trucks 8.4 m or more, parked trucks 8.4 m or more (all 4,446 map-wide). So vehicles' test frame with a box truck on the stripes wasn't sim placement.
+
+**Wide vehicles side by side in a dual turn** (seed 7 after the change above). Off Broadway's diagonal at 23rd (−20, −127), the lane-1 turn ends in a 2.9 m stub lane. A truck stopped at s 0.1 of that stub still has its tail across the junction, and a step van on the parallel lane-2 turn ran into it. The wide-swing check (`wideOf`) only looked at vehicles on the neighbouring connectors. New `wideTail` also counts anyone on the lane(s) just after a neighbouring connector whose body is still over the box. It applies when either vehicle is long, or both are wide, and never to a siren unit.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) 98739299.
+
+**vs GTA V / VI / RDR2:** GTA V's peds are pushed through railings and phone booths by crowds and recover by clipping; RDR2 is strict, so people walk round hitching posts. Ours now never end a step inside a stair well's railing. Delivery trucks keep hydrant and crosswalk clearances. GTA V's scripted vans park anywhere, hydrants included.
+
+## 15× pass: sim CPU per frame, simulation LOD, the worker path
+
+Oversight's ask: 15× less sim CPU on the main thread, with no visible change in view.
+
+**Baseline** (Node, Madison Sq walk loop at 60 fps, 120 s after a 20 s warm-up, 12:30, seed 1974; two runs each):
+
+| tier | agents | sim ms/frame | p95 | p99 | peds | traffic | separate | GC |
+|---|---|---|---|---|---|---|---|---|
+| High | 500 peds / 150 cars | 0.414–0.418 | 0.95 | 1.4 | 0.33 ms/step | 0.23 | 0.06 | 1.8% of CPU |
+| Low | 240 / 90 | 0.190 | 0.46 | 0.76 | 0.13 | 0.12 | 0.02 | — |
+
+The profile is flat. The biggest self-time functions are crowdAround 9%, stepPeds 6.5%, walk 4.8%, clearOfObstacles 4.1% and writePedViews 3.6%; the rest are 3% or less.
+
+**Simulation LOD: tried, mostly not kept.** Off-screen walkers at 5 Hz and 2.5 Hz with contact avoidance only, in-view walkers 20–40 m at 15 Hz, and off-screen cars at 10/5 Hz cut ped time about 10%. Traffic time did not drop: most cars at Madison Sq are within 40 m or in view. The gate also failed with these settings:
+- 405 pairs of walkers passing through each other, with the separation pass skipped for 5 Hz walkers;
+- 56 such pairs with separation kept;
+- sidewalk spacing p10 at 0.67 m against a 0.68 m limit;
+- 6 car overlaps on seed 23 with the in-view car rates.
+
+Each failure was a real visible defect, so the tests stay as they are. A version that passed all three seeds (crossers at full rate, crowded walkers every 2nd step) measured 0.415–0.421 ms/frame, no better than the baseline. Most walkers within 70 m of a camera at Madison Sq are near, crowded or crossing, so there is little left to thin out. The tier changes are dropped and the sim's behaviour is as at 6f57d24a.
+
+**Kept:**
+- **Views interpolate over each agent's own LOD beat.** The existing every-2nd/3rd/4th-step walkers and cars used to lerp over one 33 ms step and then hold, so they moved in small jumps. Now they glide. This changes views only, not the sim (`lodN`/`lodT` on Ped and Vehicle).
+- **`onSidewalk` (bump nudges) reuses its Set and tuple.**
+- **The worker host packs views with direct indexed writes.** It used to build an array literal per agent per frame; pack time went from 0.21 to 0.14 ms/frame on High.
+
+**Allocation audit** (V8 sampling heap profiler including collected objects, High, 60 s): about 4 MB/s, or 64 KB/frame. Nearly all of it is boxed doubles from number-valued fields and the `Math.*` returns in stepVehicle, walk, writePedViews, nudge, separatePeds and crowdAround. That is spread over hundreds of sites. Young-generation GC costs 1.8% of sim CPU, so going to zero allocations (struct-of-arrays in typed arrays) would save under 2%. It is not worth the rewrite.
+
+**The 15×: run the sim in the worker.** `src/sim/sim.worker.ts` + `RemoteSimulation` (src/sim/remote.ts) have been worker-ready since task 16 and are checked every gate: max view error 7.5e-5 m and the same events on both paths. Measured over an in-process port pair:
+
+| tier | main thread, sim in main (now) | main thread, sim in worker (`apply` only) | worker side: sim + pack |
+|---|---|---|---|
+| High | 0.414–0.418 ms/frame | **0.025 ms/frame (≈16.6×)** | 0.58 + 0.14 |
+| Low | 0.190 | **0.012 (≈15.8×)** | 0.29 + 0.10 |
+
+Nothing changes in view. Total CPU across threads goes up by the pack, about 0.1 ms/frame. The engine side:
+- `new Worker(new URL('./sim/sim.worker.ts', import.meta.url), { type: 'module' })` + `new RemoteSimulation(worker, opts)`;
+- the setters are fire-and-forget `cmd`s;
+- queries (`parkedCars`, `busStopsNear`, `spawnPolice`…) become `call()` promises;
+- views arrive one frame late.
+
+That is engine's call; it is recommended to engine and perf.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7, 17:00) b80645f0. It changed from 98739299 because the hash covers the views, which now interpolate per agent; the sim's own steps are unchanged.
+
+**vs GTA V / VI / RDR2:** GTA V runs its ambient population on worker threads with heavy distance LOD. Off-screen peds are deleted outright, and that shows as cars vanishing when you turn round. RDR2 keeps a small set of fully simulated agents near the player and aggregates the rest. We kept every agent simulated with full steering (crowds don't clip or conga), so the cost moves off the main thread rather than being cut away. That is the same trade GTA VI is expected to make with its denser crowds.
+
+## Penn concourse travellers (interiors M09 slots)
+
+Interiors (61427913) gave the Penn concourse 'traveler' bench and queue slots, a 'penn_lirr' line served by 'ticket_clerk' windows, 'diner' seats and 'browser' places. Both new roles are now filled:
+- 'traveler' is public, filled by the hour: 65% at the rush hours, 45% in the day, 30% late at night. Travellers wear the commuter archetype and carry a briefcase or a newspaper, picked per slot; a suitcase carry id is asked of characters.
+- 'ticket_clerk' is staff, on all shift.
+
+Synthetic check: the M09 layout's slot counts, 60 s of occupancy at each time.
+- 22:40: 4 seated, 1 in the LIRR line, 2 clerks.
+- 08:00 on High: 18 seated, 2 in line.
+- 03:00: 6 seated, 1 in line.
+
+Diners and browsers keep the default 40% fill within their hours.
+
+- The occupancy test and seeds 1974, 7 and 23 PASS.
+
+**vs GTA V / VI / RDR2:** RDR2's station waiting rooms seat a few travellers with luggage at night and a crowd in the day. GTA V's interiors are mostly empty. Penn now does the RDR2 thing, filled by the hour.
+
+## Cutscenes: the world keeps living round the anchor, nobody walks through the shot
+
+Oversight: extras froze in cutscenes (engine ran sim.update only in 'play'); engine will keep ticking it. The sim side is the new `Simulation.setCutscene({ anchor, marks, lens } | null)`, also on RemoteSimulation:
+- **anchor**: the sim's focus while the cutscene runs, in place of the focus passed to update.
+  - Within 150 m of the last focus nothing is respawned. The settled crowd, parked cars and interior occupants stay put.
+  - Further off, the world round the anchor fills at once, as on any focus jump.
+- **marks** `{x, z, r}`: cast actors' spots.
+  - They become solid furniture for walkers.
+  - Ambient people standing on them leave at the start, under the cut.
+  - Nobody spawns on them.
+- **lens** `{ax, az, bx, bz, half}[]`: the camera corridor as capsules.
+  - Ambient walkers in it leave at the start, and nobody spawns or steps out of a shop into it.
+  - Walkers turn back 3 m short of it.
+  - Crossers on the roadway and cars are left alone (traffic through the background of a shot is life).
+- Never touched: cast (castId), goal-driven people (companions, followers, escorts), police, regulars and vendors.
+
+New headless check `cutscene`, run each gate. Madison Sq at 15:00: a lens laid across the busiest sidewalk within 40 m, a mark beside it with a cast actor on it, the player 90 m away, 60 s.
+
+| seed | in the lens | on the mark | cast moved | settled kept after 60 s |
+|---|---|---|---|---|
+| 1974 | 0 | 0 | 0 | 140 / 147 |
+| 7 | 0 | 0 | 0 | 152 / 155 |
+| 23 | 0 | 0 | 0 | 181 / 183 |
+
+With the turn-back switched off, the same run had 418 samples in the lens on seed 7, so the check bites.
+
+- Seeds 1974, 7 and 23 PASS. Det hash (seed 7) b80645f0.
+
+**vs GTA V / VI / RDR2:** GTA V and RDR2 freeze or clear the ambient world for most cutscenes and fade it back after. Their bigger scripted scenes hand-place extras and suppress ambient peds in the camera's frustum. Ours keeps the real crowd going round the anchor and steers it off the marks and out of the lens, which is the frustum suppression without a clear-out.

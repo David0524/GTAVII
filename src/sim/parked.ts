@@ -17,13 +17,16 @@ import type { SimCore } from './state';
 import type { Parking } from './parking';
 import type { VehicleClass } from '../shared/traffic';
 
-export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1; /** a hotel's cab rank (waiting taxi) */ stand?: boolean; /** a truck loading at an avenue kerb (business day: rear doors open, a man with a hand truck) */ loading?: boolean }
+export interface ParkedCar { x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; lane: number; s: number; side: 1 | -1; /** a hotel's cab rank (waiting taxi) */ stand?: boolean; /** a truck loading at an avenue kerb (business day: rear doors open, a man with a hand truck) */ loading?: boolean;
+  /** unit vector (world x/z) from the car's centre toward the kerb, and the kerb line's distance along it from (x, z) (engine places by width: kerb line − (W/2 + gap)) */ kerbX: number; kerbZ: number; kerbOff: number }
 
 interface Slot { s: number; x: number; z: number; yaw: number; vclass: VehicleClass; variant: number; len: number; wid: number; h: number; stand?: boolean;
   /** a truck loading (avenue kerb, business day) in place of the slot's own car, which `base` keeps */ loading?: boolean; base?: [VehicleClass, number, number, number] }
 interface LaneSlots { side: 1 | -1; slots: Slot[]; bucket: number; occ: Uint8Array }
 
 const PITCH = 6.3, END_CLEAR = 8;
+/** the kerb line from a slot's centre (measured over the map: road polygon edge 1.20 m, p10-p90 1.20-1.25) */
+const KERB_FROM_SLOT = 1.2;
 /** share of the one-way avenues' right-kerb slots with a truck loading through the business day */
 const LOADING_FILL = 0.6;
 const CLASSES: [VehicleClass, number, number, number][] = [ // class, weight, len, wid
@@ -168,7 +171,10 @@ export class ParkedCars {
     for (const l of net.lanesNear(x, z, r + 10, new Set())) {
       for (const ls of this.kerbs(l)) ls.slots.forEach((sl, i) => {
         if (!ls.occ[i] || hyp(sl.x - x, sl.z - z) > r) return;
-        out.push({ x: sl.x, z: sl.z, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side, stand: sl.stand, loading: sl.loading });
+        // (the slot line is 1.2 m in from the kerb: a car clears it by 0.2 m. A step van or box truck is wider, so it
+        //  stands further out, keeping the same 0.2 m off the kerb, not up on it: engine's 23rd and Broadway shot)
+        const dIn = Math.max(0, sl.wid / 2 - 1.0), cx = sl.x - ls.side * Math.cos(sl.yaw) * dIn, cz = sl.z + ls.side * Math.sin(sl.yaw) * dIn;
+        out.push({ x: cx, z: cz, yaw: sl.yaw, vclass: sl.vclass, variant: sl.variant, len: sl.len, wid: sl.wid, lane: l, s: sl.s, side: ls.side, stand: sl.stand, loading: sl.loading, kerbX: ls.side * Math.cos(sl.yaw), kerbZ: -ls.side * Math.sin(sl.yaw), kerbOff: KERB_FROM_SLOT + dIn });
       });
     }
     return out;

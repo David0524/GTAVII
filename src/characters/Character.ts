@@ -26,6 +26,7 @@ import { neckProfile, neckSampler, builtNeckSampler, garmentNeckSampler, headFac
 import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
+import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
@@ -48,7 +49,7 @@ export function weaponKindOf(id: string | null): WeaponKind | null {
 
 /** disarm(): the held wrist at the start, the gun grip's offset from it, the disarmer's right */
 interface DisarmPath { wrist: THREE.Vector3; gunOff: THREE.Vector3; right: THREE.Vector3 }
-export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown> }
+export interface CharacterDesc { seed: number; archetype?: string; hero?: string; act?: number; overrides?: Record<string, unknown>; /** a cutscene's cast in shot: hero detail on every tier (factory.preloadCine first; on Low the full body, 1024 heads, kits, card hair) */ cine?: boolean }
 export type GroundFn = (x: number, z: number) => { y: number; surface?: string } | null;
 export interface FootstepEvent { type: 'footstep'; foot: 'l' | 'r'; position: THREE.Vector3; surface: string; speed: number; character: Character }
 export interface ContactEvent { type: 'contact'; hand?: string; what?: string; position: THREE.Vector3; character: Character }
@@ -172,6 +173,7 @@ export class Character {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
     const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
       head: meta ? { landmarks: meta.landmarks, neckMinY: meta.neckMinY, neckRing: meta.neckRing, face: meta.face, packed: !!meta.packed } : null };
@@ -187,10 +189,11 @@ export class Character {
     this.deferredPending = false;
     // the body and garments assembled in the build worker (factory.spawnAsync): the heaviest stage leaves the main thread
     if (!this.deferred && remote) {
-      const r = await remote(this.assembleRequest());
+      // a worker that fails, errors or stalls must not lose the character (P0: Mayhew never appeared): the same build on
+      // the main thread instead, with a loud warning
+      const r = await remote(this.assembleRequest()).catch((e) => { console.warn(`[characters] ${this.object.name}: worker assemble failed (${(e as Error)?.message ?? e}); building on the main thread`); return null; });
       if (signal?.aborted) { this.dispose(); return false; }
-      this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null;
-      this.deferred = this.buildSteps(r.asm);
+      if (r) { this.prebuiltHead = r.head ? { joints: r.head.joints, neck: r.head.neck as NeckData } : null; this.deferred = this.buildSteps(r.asm); }
     }
     const it = this.deferred ?? this.buildSteps(this.deferredPrebuilt);
     this.deferred = null;
@@ -198,14 +201,27 @@ export class Character {
     // the tag is module-wide (several builds interleave): cleared before each slice, this build's last one if unset
     let last = 'body';
     const step = () => { tag(''); return it.next(); };
+    // stages share a task up to SLICE_MS and the build always yields between slices: finishing "in one task" past a deadline
+    // blocked the main thread for tens of seconds on SwiftShader with several builds past it at once (engine 4f9f6196: the
+    // castReady poll starved, the card cap missed; 9.4 blocker). The starvation that deadline answered (Mayhew 170 s: one
+    // stage per setTimeout(0), each waiting behind a slow frame) is answered by the yield itself: scheduler.yield() /
+    // a MessageChannel post resumes ahead of timers and doesn't take the 4 ms nested-timer clamp.
+    const SLICE_MS = 6, t0 = performance.now();
+    let slice = t0, warned = false;
     for (let t = performance.now(), r = step(); !r.done; t = performance.now(), r = step()) {
       stages.push(+(performance.now() - t).toFixed(1)); last = stageTag || last; tags.push(last);
-      await new Promise((res) => setTimeout(res, 0));
+      const now = performance.now();
+      if (now - slice < SLICE_MS) continue;
+      if (!warned && now - t0 > BUILD_DEADLINE_MS) { warned = true; console.warn(`[characters] ${this.object.name}: staged build still running after ${BUILD_DEADLINE_MS} ms (sliced, ${stages.length} stages so far)`); }
+      await yieldTask(); slice = performance.now();
       if (signal?.aborted) { this.dispose(); return false; }
     }
     const ta = performance.now(); this.afterBuild(); stages.push(+(performance.now() - ta).toFixed(1));
     (this.stats as { stagesMs?: number[]; stagesTag?: string[] }).stagesMs = stages;
     (this.stats as { stagesTag?: string[] }).stagesTag = [...tags, 'afterBuild'];
+    // every staged build's worst single stage (a task it can't split), for load probes (__charBuilds; newgame.ts prints them)
+    { let mi = 0; for (let i = 1; i < stages.length; i++) if (stages[i] > stages[mi]) mi = i;
+      const g = globalThis as { __charBuilds?: unknown[] }; (g.__charBuilds ??= []).push({ name: this.object.name, at: Math.round(performance.now()), stages: stages.length, maxMs: stages[mi], maxTag: [...tags, 'afterBuild'][mi], totalMs: Math.round(performance.now() - t0) }); }
     return true;
   }
 
@@ -240,11 +256,12 @@ export class Character {
       const ict = !!(rb && (rb.meta as { packed?: boolean }).packed);
       const gar = this.garmentAsset();
       const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
     }
     yield; // (assemble done)
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     const { bones, skeleton, root } = buildSkeleton(this.asm.joints);
     this.bones = bones; this.skeleton = skeleton;
     // a rebuild (wardrobe change) replaces the bones: re-equip the weapon on the new ones
@@ -302,7 +319,7 @@ export class Character {
     const neckS = this.rbNeck && this.rbFit && packedRB && !(typeof location !== 'undefined' && location.search.includes('shapeneck')) ? builtNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck, this.asm.neckCut) : this.rbNeck;
     const collarS = neckS && this.rbNeck && this.rbFit ? garmentNeckSampler(this.asm.main, this.asm.lift, this.rbFit.neckBottom - 0.03, this.rbFit.neckBottom + 0.1, this.rbNeck) : undefined;
     yield; // (neck samplers)
-    const hopts = { neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
+    const hopts = { age: this.appearance.age, neck: neckS ?? undefined, collar: collarS, lift: this.asm.lift, tint: this.desc.overrides?.headTint as [number, number, number] | undefined, bodyTone: this.appearance.skin.tone, noCards: !!this.desc.overrides?.ourHair, hairTight: this.appearance.hair.style === 'slick' ? 0.005 : 0 };
     // leads: head + our hair in one draw; near ring: head (with its own hair cards) as the second draw
     if (merge) { tag('merged head+hair'); const hh = yield* headWithHairMeshSteps(rb!, this.rbFit!, this.asm.hair!, skeleton, main.bindMatrix, hopts); hh.name = 'headHair'; this.meshes.push(hh); }
     else if (rb && this.rbFit) {
@@ -902,14 +919,33 @@ export class Character {
   jointWorld(name: string, out = new THREE.Vector3()) { return worldPos(this.bones[JI[name]], out); }
 
   dispose() {
+    releaseObject(this.object); // every draw under the ped (head, hair, garments, props, weapon) lets go of its render objects
     this.wrig?.dispose(); this.prop?.mesh.removeFromParent();
-    for (const m of this.meshes) { m.geometry.dispose(); m.removeFromParent(); }
+    for (const m of this.meshes) releaseMesh(m);
     this.skeleton.dispose();
     this.object.removeFromParent();
     this.listeners = {};
     void _m4;
   }
 }
+
+/** Gives the main thread back (frames, input, the castReady poll) and resumes promptly: scheduler.yield() where it exists,
+ *  else a MessageChannel message (a task without the nested-timer clamp, ahead of setTimeout's queue). */
+let yieldChannel: MessageChannel | null = null;
+const yieldWaiters: (() => void)[] = [];
+export function yieldTask(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) return s.yield();
+  if (typeof MessageChannel !== 'undefined' && typeof document !== 'undefined') {
+    // created on first use, browsers only (in Node an open port with a handler keeps the process alive)
+    if (!yieldChannel) { yieldChannel = new MessageChannel(); yieldChannel.port1.onmessage = () => yieldWaiters.shift()?.(); }
+    const ch = yieldChannel;
+    return new Promise((r) => { yieldWaiters.push(r); ch.port2.postMessage(0); });
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
+/** a staged build (buildAsync) still running after this long warns once (?builddeadline= ms); it keeps slicing */
+const BUILD_DEADLINE_MS = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('builddeadline')) : NaN; return Number.isFinite(v) && v > 0 ? v : 6000; })();
 
 /** Arm abduction for wide hips / heavy bodies (radians, +Z lifts the left arm away from the body). */
 export function armGirth(a: Appearance): number {

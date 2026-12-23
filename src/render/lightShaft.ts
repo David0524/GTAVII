@@ -67,30 +67,39 @@ export function shaftTransform(s: LightShaftSpec): { geo: THREE.BufferGeometry; 
   return { geo, quat, pos };
 }
 
-export function lightShaft(s: LightShaftSpec): LightShaft {
-  const { geo, quat, pos } = shaftTransform(s);
-  const col = s.color instanceof THREE.Color ? s.color.clone() : new THREE.Color(...s.color);
-  let gateV = s.sunGated ? 0 : 1;
-  const uGate = uniform(gateV), uCol = uniform(col), uDen = uniform(s.density);
+/** Per-shaft values the shared materials read per object (mesh.userData.ls): one material per beam shape, so a
+ *  streamed-in unit's shafts build no new node graph (interiors 51980a49 note: a material per shaft did). */
+interface ShaftVals { col: THREE.Color; amp: number; geo: THREE.Vector4 }
+const ZERO_COL = new THREE.Color(0, 0, 0), ZERO_GEO = new THREE.Vector4(1, 1, 1, 1);
+const vals = (o: THREE.Object3D | null | undefined): ShaftVals | undefined => o?.userData.ls as ShaftVals | undefined;
+const shared: { box?: THREE.MeshBasicNodeMaterial; round?: THREE.MeshBasicNodeMaterial } = {};
+
+function shaftMaterial(box: boolean): THREE.MeshBasicNodeMaterial {
+  const have = box ? shared.box : shared.round; if (have) return have;
+  const uCol = uniform(new THREE.Color()).onObjectUpdate(({ object }) => vals(object)?.col ?? ZERO_COL);
+  const uAmp = uniform(0).onObjectUpdate(({ object }) => vals(object)?.amp ?? 0);
+  // box: (length, half width, half height, spread); round: (r0, r1, -, -)
+  const uGeo = uniform(new THREE.Vector4()).onObjectUpdate(({ object }) => vals(object)?.geo ?? ZERO_GEO);
   const mat = new THREE.MeshBasicNodeMaterial();
-  const L = s.length, box = s.box, sp = box?.spread ?? 1, r0 = s.r0 ?? 0.5, r1 = s.r1 ?? r0;
   const shade = Fn(() => {
     // drifting dust: two slow sines of wrapped world position (no hash: stable at city coordinates)
     const pw = mod(positionWorld, float(41));
     const dust = sin(pw.x.mul(2.3).add(pw.y.mul(1.7)).add(time.mul(0.21))).mul(sin(pw.z.mul(2.9).sub(pw.y.mul(1.3)).add(time.mul(0.17)))).mul(0.18).add(0.88);
+    const g = uGeo as N;
     let thick: N, along: N;
     if (box) {
       // box beam: the exact length of the view ray inside the beam (slab test in the beam's own frame: x across w,
       // z across h, y from 0 at the opening to -L). Drawn on back faces only, so each pixel integrates once, the edges
       // thin out to nothing on their own and the camera can stand inside the beam
+      const L = g.x, sp = g.w;
       const ro = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1)).xyz, pl = modelWorldMatrixInverse.mul(vec4(positionWorld, 1)).xyz;
       const seg = pl.sub(ro), tf = length(seg), rd = seg.div(max(tf, float(1e-4)));
-      const k = float(1).add(float(sp - 1).mul(clamp(pl.y.negate().div(L), 0, 1)));   // the section at the exit point
-      const hx = k.mul(box.w / 2), hz = k.mul(box.h / 2);
+      const k = float(1).add(sp.sub(1).mul(clamp(pl.y.negate().div(L), 0, 1)));   // the section at the exit point
+      const hx = k.mul(g.y), hz = k.mul(g.z);
       const inv = (c: N) => float(1).div(select(abs(c).lessThan(1e-5), float(1e-5), c));
       const ix = inv(rd.x), iy = inv(rd.y), iz = inv(rd.z);
       const ax = hx.negate().sub(ro.x).mul(ix), bx = hx.sub(ro.x).mul(ix);
-      const ay = float(-L).sub(ro.y).mul(iy), by = ro.y.negate().mul(iy);
+      const ay = L.negate().sub(ro.y).mul(iy), by = ro.y.negate().mul(iy);
       const az = hz.negate().sub(ro.z).mul(iz), bz = hz.sub(ro.z).mul(iz);
       const tn = max(max(max(min(ax, bx), min(ay, by)), min(az, bz)), float(0));
       thick = max(tf.sub(tn), float(0));
@@ -99,26 +108,38 @@ export function lightShaft(s: LightShaftSpec): LightShaft {
       // round beam: the chord through the cone, from how squarely the back face is seen (2 r cos)
       along = float(1).sub(uv().y);
       const facing = abs(dot(normalize(normalView), normalize(positionView).negate()));
-      thick = facing.pow(1.2).mul(along.mul(r1 - r0).add(r0).mul(2));
+      thick = facing.pow(1.2).mul(along.mul(g.y.sub(g.x)).add(g.x).mul(2));
     }
     const fall = smoothstep(0, 0.06, along).mul(float(1).sub(along).pow(1.4));
     // camera brushing the beam: fade the last metre so it never paints a flat sheet over the lens
     const near = smoothstep(0.3, 1.2, positionView.z.negate());
-    return (uCol as N).mul((uDen as N).mul(uGate).mul(fall).mul(thick).mul(near).mul(dust));
+    return (uCol as N).mul((uAmp as N).mul(fall).mul(thick).mul(near).mul(dust));
   })();
   mat.colorNode = shade;
   mat.transparent = true; mat.depthWrite = false; mat.blending = THREE.AdditiveBlending; mat.side = THREE.BackSide;   // one layer per pixel; the camera may stand inside
   mat.toneMapped = true; mat.fog = false;
-  const mesh = new THREE.Mesh(geo, mat);
+  mat.name = box ? 'lightShaft.box' : 'lightShaft.round';
+  if (box) shared.box = mat; else shared.round = mat;
+  return mat;
+}
+
+export function lightShaft(s: LightShaftSpec): LightShaft {
+  const { geo, quat, pos } = shaftTransform(s);
+  const col = s.color instanceof THREE.Color ? s.color.clone() : new THREE.Color(...s.color);
+  let gateV = s.sunGated ? 0 : 1;
+  const box = s.box, r0 = s.r0 ?? 0.5, r1 = s.r1 ?? r0;
+  const v: ShaftVals = { col, amp: 0, geo: box ? new THREE.Vector4(s.length, box.w / 2, box.h / 2, box.spread ?? 1) : new THREE.Vector4(r0, r1, 0, 0) };
+  const mesh = new THREE.Mesh(geo, shaftMaterial(!!box));
+  mesh.userData.ls = v;
   mesh.quaternion.copy(quat); mesh.position.copy(pos);
   mesh.name = 'lightShaft'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
   mesh.userData.noCollide = true;
-  const apply = (v: number) => { gateV = Math.max(0, Math.min(1, v)); uGate.value = gateV; mesh.visible = gateV > 0.001; };
+  const apply = (g: number) => { gateV = Math.max(0, Math.min(1, g)); v.amp = s.density * gateV; mesh.visible = gateV > 0.001; };
   apply(gateV);
   if (s.gate) mesh.onBeforeRender = () => apply(s.gate!());
   return {
     mesh,
-    setGate: (v) => apply(v),
-    dispose: () => { geo.dispose(); mat.dispose(); },
+    setGate: (g) => apply(g),
+    dispose: () => { geo.dispose(); },   // the material is shared
   };
 }

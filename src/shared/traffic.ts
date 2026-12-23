@@ -51,6 +51,8 @@ export interface TrafficVehicleView {
   /** Bitmask of VehicleLights. */
   lights: number;
   state: string; // sim-defined, e.g. 'drive' | 'queue' | 'doublePark' | 'pickup' | 'busStop'
+  /** a delivery stop (box truck / step van double-parked at a shop, sim deliveries.ts): rear doors open */
+  rearOpen?: boolean;
 }
 
 /** What the vehicles traffic renderer consumes (a structural subset of TrafficVehicleView). */

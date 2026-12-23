@@ -5,6 +5,7 @@
  */
 import { HERO_CHILDREN } from '../heroChildren';
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { placeModels, cellLights, setDayLights } from './models';
 import RAPIER from '../../shared/rapier';
 import { decodeIndex, unitDoor, facadeDoorRec, isCoreKind, type BuildingIdx, type DoorRec, type IndexFile, type UnitRec, type WireIndex } from '../indexFormat';
@@ -13,8 +14,10 @@ import type { BuiltInterior, MeshArrays, DoorOut, VariantWhen, CellOut } from '.
 import type { WorkerReq, WorkerRes } from '../worker';
 import { sunPosition, worldClock } from '../../world/Clock';
 import { compassToWorld } from '../../world/Atmosphere';
-import { acquireCardTexture, releaseCardTexture } from './artCards';
-import { createSunMaterial, createGlassMaterial, createInteriorMaterial, createCardMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP } from './material';
+import { acquireCardTexture, releaseCardTexture, isLitSign } from './artCards';
+import { atlasCard, releaseAtlasCard, syncCardAtlas, cardAtlasMaterial, cardAtlasSize } from './cardAtlas';
+import { goodsTexCap } from '../goodsAtlas';
+import { createSunMaterial, createGlassMaterial, createInteriorMaterial, type InteriorLook, setFilmSource, filmUniforms, screenLook, dayLampLook, houseLights, HOUSE_UP, viewAdapt } from './material';
 import { allocLightmap, freeLightmap, lightmapMB } from './lightmaps';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
@@ -34,6 +37,8 @@ export interface PowerState { area: string; state: 'on' | 'dim' | 'off' }
 
 import { pickCell, streamRank, type CellLike } from './locate';
 const STREAM_IN = 30, STREAM_OUT = 48, MAX_LIVE = 24;
+/** storefront LOD: prop models draw within this distance (m) of a unit's door; ?propnear= overrides (A/B boards) */
+const PROP_NEAR = Number(globalThis.location ? new URLSearchParams(globalThis.location.search).get('propnear') ?? 20 : 20) || 20;
 
 interface LiveDoor { out: DoorOut; obj: THREE.Object3D; open: number; target: number; collider: RAPIER.Collider | null; locked: boolean; near?: boolean; /** performance.now() until which openDoor() holds it open */ forced?: number }
 interface Live {
@@ -81,6 +86,9 @@ export class Interiors {
     // so Low runs 256^2 (10.5 MB), Medium 512^2 (42 MB, desktop only), High/Ultra on desktop 1024^2
     const phone = /Mobi|Android|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
     this.ultra = opts.quality === 'ultra' && !phone;
+    // perf 9.4 Low texture gate: card pages 512 on Low (1 MB each, from 4), 1024 on phones at higher tiers; the card material
+    // samples them mipmapped by plain UV, so no LOD bias follows the size
+    if (opts.quality === 'low') { cardAtlasSize(512); goodsTexCap(512); } else if (phone) { cardAtlasSize(1024); goodsTexCap(512); }
     this.mat = createInteriorMaterial({ texSize: opts.quality === 'low' || phone ? 256 : (opts.quality === 'high' || opts.quality === 'ultra') ? 1024 : 512, ultra: this.ultra, ssrMRT: opts.ssrMRT });
     if (opts.ssrMRT || opts.quality === 'low') this.glass = createGlassMaterial({ ssrMRT: !!opts.ssrMRT, low: opts.quality === 'low' });
     this.object.name = 'interiors';
@@ -156,6 +164,11 @@ export class Interiors {
     this.pump();
     // 2. unload far ones (never the one we're in)
     const inside = this.inside(player.x, player.y, player.z);
+    // viewer adaptation: looking in from the daytime street, the rooms sit darker than the street (eye adapted to daylight);
+    // inside, or at night, they read at their own level. Eased over ~1 s so walking through a door doesn't pop
+    { const m = clock.minutes, day = Math.max(0, Math.min(1, (Math.min(m - 5 * 60, 20 * 60 - m)) / 90));
+      const cam = this.camera ? this.camera.getWorldPosition(this.tmpPl) : null, inCam = cam ? this.inside(cam.x, cam.y - 0.9, cam.z) : inside;
+      const target = inCam ? 1 : 1 - 0.55 * day; viewAdapt.value += (target - viewAdapt.value) * Math.min(1, dt * 2.5); }
     for (const L of this.live.values()) {
       const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z;
       if (Math.hypot(dx, dz) > STREAM_OUT && inside?.interiorId !== L.id && !this.insideBox(L, player) && !this.ensured.has(L.id)) this.unload(L);
@@ -166,6 +179,7 @@ export class Interiors {
     const t0 = performance.now();
     if (this.camera) this.cull(this.camera);
     this.stats.cullMs = performance.now() - t0;
+    if (typeof document !== 'undefined') syncCardAtlas();
     this.stats.live = this.live.size; this.stats.pending = this.pending.size + this.queue.length;
     void now;
   }
@@ -395,12 +409,11 @@ export class Interiors {
     g.setIndex([0, 1, 2]);
     const look: InteriorLook = { lampPower: 1, lampTint: new THREE.Color(1, 1, 1), window: new THREE.Color(0.6, 0.6, 0.6), ambient: 0.015, flicker: 0, haze: 0 };
     const grp = new THREE.Group(); grp.name = 'interiors_warmup';
-    { const ct = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1); ct.needsUpdate = true; const cm = createCardMaterial(ct), card = new THREE.Mesh(this.cardGeo, cm); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card);
-      grp.userData.cardDispose = () => { cm.dispose(); ct.dispose(); }; }
+    if (typeof document !== 'undefined') { const card = new THREE.Mesh(this.cardGeo, cardAtlasMaterial()); card.name = 'card_warm'; card.position.y = -1e4; card.frustumCulled = false; grp.add(card); const lit = new THREE.Mesh(this.cardGeo, cardAtlasMaterial(true)); lit.name = 'card_warm_lit'; lit.position.y = -1e4; lit.frustumCulled = false; grp.add(lit); }
     for (const [m, order, name] of [[this.mat, 0, 'cell_warm'], [this.mat, 0, 'door_warm'], [this.glass, 2, 'glass_warm'], [(this.sunMat ??= createSunMaterial()), 1, 'sun_warm']] as [THREE.Material, number, string][]) {
       const me = new THREE.Mesh(g, m); me.name = name; me.userData.interior = look; me.userData.lmLayer = -1; me.userData.sunBoxes = []; me.renderOrder = order; me.frustumCulled = false; grp.add(me);
     }
-    return { grp, dispose: () => { g.dispose(); (grp.userData.cardDispose as () => void)(); } };
+    return { grp, dispose: () => g.dispose() };
   }
   async warmup(renderer: { compileAsync(o: THREE.Object3D, c: THREE.Camera, s?: THREE.Scene): Promise<unknown> }, camera: THREE.Camera, scene: THREE.Scene): Promise<number> {
     const t0 = performance.now(), { grp, dispose } = this.standIns();
@@ -468,6 +481,7 @@ export class Interiors {
     const mat = this.mat;
     const geomU = (m: MeshArrays) => geom(m, ultraMat);
     const tagLm = (o: THREE.Object3D) => { o.userData.lmLayer = lmLayer; return o; };
+    const glassByLook = new Map<InteriorLook, CellOut[]>();
     const cells = built.cells.map((c) => {
       const cl = c.lampDay !== undefined ? dayLampLook(c.screenLit ? scrLook : look, c.lampDay, c) : c.screenLit ? scrLook : look;
       const opaque = tagLm(new THREE.Mesh(geomU(c.opaque), mat)) as THREE.Mesh; opaque.name = `cell_${c.name}`; opaque.userData.interior = cl; opaque.matrixAutoUpdate = false;
@@ -475,9 +489,18 @@ export class Interiors {
       group.add(opaque);
       if (c.sun && sunMat) { const sm = new THREE.Mesh(geom(c.sun), sunMat); sm.userData.interior = look; sm.userData.sunBoxes = built.sunBoxes ?? []; (group.userData.sunMeshes ??= []).push(sm); sm.renderOrder = 1; sm.matrixAutoUpdate = false; opaque.add(sm); }   // a child: shown and culled with its cell
       let glass: THREE.Mesh | null = null;
-      if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
+      // glass of plain cells sharing a look merges below into one mesh per look (15x pass, lever 2); variant cells keep their own
+      if (c.glass && !c.variant) { const l = glassByLook.get(cl) ?? (glassByLook.set(cl, []).get(cl)!); l.push(c); }
+      else if (c.glass) { glass = new THREE.Mesh(geom(c.glass), this.glass); glass.userData.interior = cl; glass.renderOrder = 2; glass.matrixAutoUpdate = false; group.add(glass); releaseOnDraw(glass, c as unknown as { [k: string]: unknown }, 'glass', hold); }
       return { opaque, glass, visible: true };
     });
+    for (const [cl, list] of glassByLook) {
+      const g = list.length === 1 ? geom(list[0].glass!) : mergeGeometries(list.map((c) => geom(c.glass!)));
+      if (!g) continue;
+      const gm = new THREE.Mesh(g, this.glass); gm.userData.interior = cl; gm.userData.sharedGlass = true; gm.renderOrder = 2; gm.matrixAutoUpdate = false; group.add(gm);
+      for (const c of list) { cells[built.cells.indexOf(c)].glass = gm; if (list.length > 1) (c as unknown as { glass?: unknown }).glass = undefined; }   // the merged copy owns the data now
+      if (list.length === 1) releaseOnDraw(gm, list[0] as unknown as { [k: string]: unknown }, 'glass', hold);
+    }
     const doors: LiveDoor[] = built.doors.map((d) => {
       const obj = new THREE.Group(); obj.name = `door_${d.id}`; obj.position.set(d.hinge[0], d.hinge[1], d.hinge[2]); obj.rotation.y = d.yaw;
       const [solid, glazing] = splitDoor(d.mesh);
@@ -492,6 +515,7 @@ export class Interiors {
       const vol = (i: number) => { const c = built.cells[i]; const p = c.variant ? built.cells.find((q) => q.id === c.variant!.of) : c; return p?.irradiance ?? c.irradiance ?? null; };
       if (!lp) group.userData.dayLights = cellLights(built, meshes);
       void placeModels((import.meta.env?.BASE_URL ?? '/'), built, meshes).then(() => {
+        group.userData.propsDirty = true;
         group.updateMatrixWorld(true);
         if (lp && this.live.get(id)?.group === group) {
           const withModels = new Set(built.models.map((q) => q.cell)), disp: (() => void)[] = [];
@@ -509,15 +533,28 @@ export class Interiors {
     // and image-pack art are not drawn here.
     if (typeof document !== 'undefined') {
       const cardTex: THREE.Texture[] = [];
+      // all of a unit's cards on one atlas page merge into ONE mesh (perf, 15x pass: 36 card draws from the street on High)
+      const byMat = new Map<THREE.Material, { pos: number[]; uv: number[]; nrm: number[] }>();
+      const tmp = new THREE.Object3D(), v = new THREE.Vector3(), nrm = new THREE.Vector3();
       for (const a of built.art) {
         if (a.when) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
-        const me = new THREE.Mesh(this.cardGeo, createCardMaterial(t)); me.name = `art_${a.id}`; me.scale.set(a.w, a.h, 1); me.matrixAutoUpdate = true;
-        if (a.ny) { me.rotation.x = -Math.PI / 2; me.rotation.z = a.yaw ?? 0; me.position.set(a.x, a.y + 0.004, a.z); }
-        else { me.rotation.y = Math.atan2(a.nx, a.nz); me.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
-        me.userData.shared = true; group.add(me);
+        const at = atlasCard(t, isLitSign(a.art)); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
+        tmp.rotation.set(0, 0, 0); tmp.scale.set(a.w, a.h, 1);
+        if (a.ny) { tmp.rotation.x = -Math.PI / 2; tmp.rotation.z = a.yaw ?? 0; tmp.position.set(a.x, a.y + 0.004, a.z); }
+        else { tmp.rotation.y = Math.atan2(a.nx, a.nz); tmp.position.set(a.x + a.nx * 0.006, a.y, a.z + a.nz * 0.006); }
+        tmp.updateMatrix(); nrm.set(0, 0, 1).transformDirection(tmp.matrix);
+        const acc = byMat.get(at.mat) ?? (byMat.set(at.mat, { pos: [], uv: [], nrm: [] }).get(at.mat)!);
+        const [u0, v0, u1, v1] = at.uv;
+        for (const [px, py, uu, vv] of [[-0.5, -0.5, u0, v0], [0.5, -0.5, u1, v0], [0.5, 0.5, u1, v1], [-0.5, -0.5, u0, v0], [0.5, 0.5, u1, v1], [-0.5, 0.5, u0, v1]]) {
+          v.set(px, py, 0).applyMatrix4(tmp.matrix); acc.pos.push(v.x, v.y, v.z); acc.uv.push(uu, vv); acc.nrm.push(nrm.x, nrm.y, nrm.z);
+        }
       }
-      group.userData.cardsDispose = () => { group.traverse((o) => { if (o.name.startsWith('art_')) ((o as THREE.Mesh).material as THREE.Material).dispose(); }); for (const t of cardTex) releaseCardTexture(t); };
+      for (const [mat, acc] of byMat) {
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3));
+        g.computeBoundingSphere(); const me = new THREE.Mesh(g, mat); me.name = 'art_cards'; group.add(me);
+      }
+      group.userData.cardsDispose = () => { for (const t of cardTex) { releaseAtlasCard(t); releaseCardTexture(t); } };
     }
     // window shafts (engine lightShaft via opts.shafts): in the unit frame, so the group's matrix carries them to the world
     const sh = this.opts.shafts, q = this.opts.quality as string;
@@ -599,6 +636,11 @@ export class Interiors {
 
   // ------------------------------------------------------------------ per-frame interior state
   private tickInterior(L: Live, dt: number, player: { x: number; y: number; z: number }) {
+    // storefront LOD (15x pass): a unit's placed prop models draw only while the player is within PROP_NEAR (20 m) of its door (or
+    // inside it); from the street beyond that the room's baked shell, cards and glass carry it. Hysteresis 2 m.
+    { const dx = L.unit.ox + L.unit.ux * L.unit.door.t - player.x, dz = L.unit.oz + L.unit.uz * L.unit.door.t - player.z, d = Math.hypot(dx, dz);
+      const was = L.group.userData.propsOn !== false, on = this.insideBox(L, player) || d < (was ? PROP_NEAR + 2 : PROP_NEAR);
+      if (on !== was || L.group.userData.propsDirty) { L.group.userData.propsOn = on; L.group.userData.propsDirty = false; L.group.traverse((o) => { if (o.userData.prop) o.visible = on; }); } }
     const pw = this.powerAt(L.b, L.unit);
     const open = isOpen(L.unit.hours, this.clockMin);
     const shop = !isCoreKind(L.unit.kind);
@@ -688,11 +730,14 @@ export class Interiors {
           walk(p.a, r, 1);
         }
       }
+      for (const c of L.cells) if (c.glass?.userData.sharedGlass) c.glass.visible = false;   // merged glass: on if any of its cells is
+      const seenGlass = new Set<THREE.Object3D>();
       for (const c of L.cells) {
         const id = L.cells.indexOf(c), cb = L.built.cells[id];
         const on = cb.variant ? visible.has(cb.variant.of) && this.variantOn(cb.variant.when) : visible.has(id) || !!cb.outdoor;
-        c.opaque.visible = on; if (c.glass) c.glass.visible = on; c.visible = on;
-        if (on) { vis++; draws += 1 + (c.glass ? 1 : 0); }
+        c.opaque.visible = on; c.visible = on;
+        if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
+        if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
       const anyVis = visible.size > 0;
       for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }

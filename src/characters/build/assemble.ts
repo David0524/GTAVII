@@ -48,7 +48,7 @@ const NECK_TUCK_OFF = typeof location !== 'undefined' && location.search.include
  *  factory on the main thread and by its workers' init message */
 let STRAND_LOD = true;
 export function setStrandLod(on: boolean) { STRAND_LOD = on; }
-export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
+export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, outfit: Outfit, lod: number, ultraSkin = false, opts: { /** card hair on any tier and LOD (cutscene cast on Low) */ cards?: boolean; /** no strand hair LOD (perf: generic NPCs rarely get the close-up that would draw it, and it never freed: 74 MB on High) */ noStrands?: boolean; /** authored hair draws the scalp (Character, build/mhHair.ts): our hair keeps facial hair, brows, lashes */ noScalpHair?: boolean; headCutY?: number; headRing?: (x: number, z: number) => number; headRingR?: (x: number, z: number) => number; headAxis?: [number, number]; keepHair?: boolean; /** keep none of our neck reaching more than this above the seam (default 0.03) */ headBand?: number; headFace?: { browZ: number; hx: number; hz: number; cz: number }; /** modelled garments replace ours: skin is still hidden under our pieces, nothing of ours is emitted */ noGarments?: boolean; keepShape?: boolean; /** a MakeHuman garment: the body vertices it hides, and which of our piece slots still show (e.g. trousers under a coat) */ mhHide?: Uint16Array; keepSlots?: number[]; /** a coat: clip the kept pieces above mid-thigh */ clipKeptAbove?: boolean;
   /** a modelled garment kit drawn in THIS mesh with vertex colours (crowd templates): colour per tint slot
    *  (null keeps the kit's own colour, e.g. a patterned tie); lod picks the kit's simplified index set */
   kit?: { g: GarmentAsset; lod: number; keep?: number[]; style?: GarmentStyle; colour: (slot: number) => [number, number, number] | null } } = {}): Assembled {
@@ -111,7 +111,11 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     const coarse = model.indices('body', bodyLod);
     if (bodyLod === 0 || lod > 1 || opts.headCutY !== undefined || (typeof location !== 'undefined' && location.search.includes('oldheadlod'))) return coarse; // (a substituted head brings its own face; the mix's seam opened edges at its stitch: tests/neck-seam)
     const fine = model.indices('body', bodyLod - 1), out: number[] = [];
-    const headish = (s: number) => { const pt = F.part[model.splitSrc[s]]; return pt === PART.head || pt === PART.neck; };
+    // (the fine/coarse seam's unshared edges open cracks, and a V-neck showed the body's inner back through them at the
+    // neck's base as dark spikes: oversight on board 141, the generated column. The fine region now runs down to 25 cm
+    // under the neck joint, chest level, under the garment's opening; ?neckseamlod: the seam at the neck's base)
+    const seamY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckseamlod') ? 1 : 0.25);
+    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && shape.pos[k * 3 + 1] > seamY); };
     const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0) >= 2;
     for (let i = 0; i < fine.length; i += 3) if (maj(fine, i)) out.push(fine[i], fine[i + 1], fine[i + 2]);
     for (let i = 0; i < coarse.length; i += 3) if (!maj(coarse, i)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
@@ -262,7 +266,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
 
   const wantHair = lod <= 3 && (cutY === undefined || opts.keepHair);
   const capped = opts.headBand !== undefined;
-  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped, noScalp: !!opts.noScalpHair }) : null;
+  const hair = wantHair ? buildHair({ ...ctx, face: ff, app, covered, capped, noScalp: !!opts.noScalpHair, cards: opts.cards }) : null;
   // LOD 0 card styles also get the strand LOD (close-ups; Character switches by camera distance)
   const hairNear = STRAND_LOD && !opts.noStrands && !opts.noScalpHair && wantHair && lod === 0 && CARD_STYLES.has(app.hair.style) ? buildHair({ ...ctx, face: ff, app, covered, strands: true, capped }) : null;
 

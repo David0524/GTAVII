@@ -25,6 +25,8 @@ export class PlayerController {
   private kcc: RAPIER.KinematicCharacterController;
   /** Feet position: current and previous fixed step (for interpolation). */
   readonly pos = { x: 0, y: 0, z: 0 };
+  /** how far the drawn feet sit below pos on a slope (see update); renderPos subtracts it */
+  footDrop = 0;
   private prev = { x: 0, y: 0, z: 0 };
   readonly vel = { x: 0, y: 0, z: 0 };
   heading = 0; // yaw: 0 = facing -Z
@@ -48,12 +50,12 @@ export class PlayerController {
     this.kcc.setMaxSlopeClimbAngle((50 * Math.PI) / 180);
     this.kcc.setMinSlopeSlideAngle((60 * Math.PI) / 180);
     this.kcc.setSlideEnabled(true);
-    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
+    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
     this.heading = heading;
   }
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
-    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos);
+    Object.assign(this.pos, { x, y, z }); Object.assign(this.prev, this.pos); this.footDrop = 0;
     this.vel.x = this.vel.y = this.vel.z = 0; this.heading = heading; this.climb = null; this.step = null; this.guide = null;
     this.body.setTranslation({ x, y: y + FOOT_TO_CENTER, z }, true);
     this.body.setNextKinematicTranslation({ x, y: y + FOOT_TO_CENTER, z });
@@ -128,6 +130,17 @@ export class PlayerController {
     this.kcc.computeColliderMovement(this.collider, { x: want.x + sx, y: want.y, z: want.z + sz });
     const m = this.kcc.computedMovement();
     this.grounded = this.kcc.computedGrounded();
+    // on a slope the capsule's round bottom touches uphill of its centre, so the point under the centre (pos) rides
+    // r (1 / cos a - 1) above the surface: 7.7 cm on the 36 deg subway stair ramp (gameplay's descent run). The drawn feet
+    // drop by that much on the ground normal (pos and the physics are untouched)
+    // the surface straight under the centre (a ray, so a kerb edge, whose road below is flat, gives no drop)
+    let ny = 1;
+    if (this.grounded || this.airTime < 0.25) {
+      const g = this.physics.rayDownNormal(this.pos.x + m.x, this.pos.y + m.y + 0.05, this.pos.z + m.z, 0.35, this.collider);
+      if (g && g.ny > 0.5 && g.d < 0.25) ny = g.ny; // near the surface only (not mid-jump over a slope)
+    }
+    const drop = Math.min(0.15, CAPSULE.radius * (1 / ny - 1));
+    this.footDrop += (drop - this.footDrop) * Math.min(1, h * 15);
     if (this.vel.y > 0 && m.y < want.y * 0.5) this.vel.y = 0; // bumped head
     if (this.grounded) this.airTime = 0; else this.airTime += h;
     // wall stop: kill velocity into obstacles so we don't keep pushing
@@ -190,7 +203,7 @@ export class PlayerController {
 
   /** Interpolated feet position for rendering. */
   renderPos(alpha: number) {
-    return { x: this.prev.x + (this.pos.x - this.prev.x) * alpha, y: this.prev.y + (this.pos.y - this.prev.y) * alpha, z: this.prev.z + (this.pos.z - this.prev.z) * alpha };
+    return { x: this.prev.x + (this.pos.x - this.prev.x) * alpha, y: this.prev.y + (this.pos.y - this.prev.y) * alpha - this.footDrop, z: this.prev.z + (this.pos.z - this.prev.z) * alpha };
   }
 
   loco(): LocoState {

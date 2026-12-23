@@ -64,6 +64,9 @@ const filmBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); f
 const filmTexNodes: N[] = [];   // every compiled sampler of the screen source (one per material build)
 let filmSrc: THREE.Texture = filmBlank;
 export const filmUniforms = { mix: uniform(0), shot: uniform(-1), play: uniform(1) };
+/** Viewer adaptation (exteriors board 5d: lit rooms read as pale boxes from the bright street): 1 while the camera is inside an
+ *  interior or at night, down to ~0.45 when looking in from the daytime street. Interiors.update eases it. */
+export const viewAdapt = uniform(1);
 /** The look a screen-lit cell renders with: the interior's look, except the window colour is the screen's cool spill times
  *  the projector state (the cell has no windows; its window channel holds the baked screen spill). */
 const SCREEN_SPILL = new THREE.Color(0.9, 0.97, 1.13);
@@ -528,7 +531,7 @@ export function createInteriorMaterial(o: { texSize?: 256 | 512 | 1024; ultra?: 
   // keeps lit walls and desks apart before the filmic tonemap; the fixtures themselves (16) and films (27) stay bright
   const lumO = dot(outC, vec3(0.3, 0.59, 0.11)), over = max(lumO.sub(0.6), float(0));
   const shoulder = select(pid.equal(16).or(pid.equal(27)), float(1), float(0.6).add(over.div(float(1).add(over.div(0.9)))).div(max(lumO, float(0.6))));
-  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  mat.colorNode = outC.mul(shoulder).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))))).mul(select(pid.equal(16), float(1), viewAdapt));   // lamps keep their glow
   // engine SSR (Ultra, 9.4): the scene pass's 'metalrough' MRT slot (metalness, roughness). Polished marble and terrazzo
   // floors 0.15, waxed lino 0.3; everything else 1.0, which SSR skips. Opt-in (o.ssrMRT): a pass without that slot broke the material
   { const flr = normalWorld.y.greaterThan(0.7), rough = select(flr.and(pid.equal(5)), float(0.15), select(flr.and(pid.equal(4)), float(0.3), float(1)));
@@ -605,7 +608,8 @@ export function createGlassMaterial(o: { ssrMRT?: boolean; /** Low: a weaker str
   const wAmt = exp(wAcross.mul(wAcross).mul(-1.6)).mul(wEnds).mul(smoothstep(0.1, 0.62, nMid.mul(0.7).add(nLo.mul(0.5))));
   const wGraze = float(1).sub(gvy).pow(3);
   const wearOp = wAmt.mul(float(0.46).add(wGraze.mul(0.4)));
-  const wearCol = vec3(0.26, 0.245, 0.215).mul(litG);
+  // pat.z > 0.5: buffed rather than worn (Penn m09: "lighter patches near the doors"): a pale polished tone, same soft edges
+  const wearCol = mix(vec3(0.26, 0.245, 0.215), vec3(0.74, 0.71, 0.64), step(0.5, patG.z)).mul(litG);
   // 31 puddle: uv in metres from its centre (radius in pat.y); a noisy, wandering outline; dark water with a sharp
   // fresnel reflection of the lit room (low roughness), a thin wet darkening ring at the edge
   const isPud = floor(patG.x.add(0.5)).equal(31);
@@ -738,9 +742,12 @@ export function createSunMaterial(boxes: number[] = []): THREE.MeshBasicNodeMate
 /** Art cards drawn in code (runtime/artCards.ts: printed notices, directories, magazine covers, slats, letter boards): the
  *  canvas texture at a paper-under-room-light level, held against the street's night iris like the room itself. One
  *  program for every card (the map is a uniform), so a room full of paper costs no compile. */
-export function createCardMaterial(map: THREE.Texture): THREE.MeshBasicNodeMaterial {
+export function createCardMaterial(map: THREE.Texture, lit = false): THREE.MeshBasicNodeMaterial {
   const m = new THREE.MeshBasicNodeMaterial();
-  const tx = texture(map); m.colorNode = tx.rgb.mul(0.74).mul(min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05)))));
+  const tx = texture(map), ex = min(float(1), float(0.95).div(max(toneMappingExposure as N, float(0.05))));
+  // lit = a backlit sign face (Penn m09: "lit faces"): the light letters emit (about 2.6x, into bloom), the dark ground stays
+  // dark; an emitter, so no viewer adaptation
+  m.colorNode = lit ? tx.rgb.mul(tx.r.mul(0.3).add(tx.g.mul(0.59)).add(tx.b.mul(0.11)).mul(2.4).add(0.5)).mul(ex) : tx.rgb.mul(0.74).mul(ex).mul(viewAdapt);
   m.opacityNode = tx.a; m.alphaTest = 0.5;   // cut-out cards (the Low showcase impostors); opaque paper is unaffected
   m.side = THREE.FrontSide; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
   return m;

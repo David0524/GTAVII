@@ -53,6 +53,11 @@ export class CinematicPlayer {
   /** Set by the UI root: shows the dialogue-choice overlay. */
   askChoice: AskChoice | null = null;
   private waiting = false;
+  /** A choice hold is on screen, waiting on the player's pick (capture rigs film the list at this moment). */
+  get awaitingChoice() { return this.waiting; }
+  /** Test and capture hook: pick an option of a choice hold ahead of time, so its branch shots are in the timeline (the
+   *  hold still asks when play reaches it). */
+  pick(ref: string, option: number) { this.picks.set(ref, option); this.tl = this.rebuild(); }
   /** Choice picks so far (choice ref -> option index): branch shots (showIf) follow them. */
   private picks = new Map<string, number>();
   private rebuild: () => Timeline = () => this.tl!;
@@ -83,8 +88,14 @@ export class CinematicPlayer {
     const { scene, dialogue, choices, speaker } = await loadCutscene(id);
     this.choicesOf = choices; this.held.clear(); this.waiting = false;
     this.scene = scene; this.opts = opts;
+    // its set dressing variants first (interiors build them on cine.<scene> flags, e.g. cine.m02_crullers: the bakery box)
+    this.host.cutsceneFlags?.([`cine.${id.replace(/^cut\./, '')}`, ...(scene.flags ?? [])]);
+    // the cast's cutscene detail (characters preloadCine: High on every tier), at most 15 s, alongside the room below
+    const castIds = [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
+    const castReady = this.host.actors?.preload && castIds.length ? Promise.race([this.host.actors.preload(castIds).catch(() => undefined), new Promise((r) => setTimeout(r, 15000))]) : null;
     // an interior scene waits for its room (at most 20 s: a slow build still plays, just on the shell)
     if (scene.interior && this.host.cutsceneInterior) await Promise.race([this.host.cutsceneInterior(scene.interior), new Promise((r) => setTimeout(r, 20000))]);
+    if (castReady) await castReady;
     const props = (scene as { props?: import('./schema').CutsceneProp[] }).props;
     if (props?.length) {
       const { mine, engine } = ownProps(props);
@@ -193,7 +204,8 @@ export class CinematicPlayer {
     for (let i = this.tl.shotIndexAt(t0); i <= si; i++) {
       const sh = this.tl.shots[i];
       if (sh.waitFor === 'choice' && !this.held.has(i) && this.tl.shotStart[i] + sh.durationSec <= this.t + 1e-6) {
-        this.held.add(i); this.t = this.tl.shotStart[i] + sh.durationSec; this.apply(0);
+        // freeze just inside the hold: its end time is the next shot's start, and shotIndexAt gives that shot
+        this.held.add(i); this.t = this.tl.shotStart[i] + Math.max(0, sh.durationSec - 1e-3); this.apply(0);
         const set = this.choicesOf(sh.choices ?? '');
         if (set && this.askChoice) {
           this.waiting = true;
@@ -301,7 +313,14 @@ export class CinematicPlayer {
       cam.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
       this.unblock(cam, pose.look);
       // clear the street crowd off the set and out of the lens's line to the subject
-      if (this.host.cutsceneSet) { const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }; this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look] }); }
+      // a populated interior (or a scene with setRadius) clears only round the cast's marks and the corridor, so its seated,
+      // queueing and booth people stay in the frame behind the scene (oversight P1); streets clear 12 m round the anchor
+      if (this.host.cutsceneSet) {
+        const a = this.scene?.anchor ?? { x: pose.look[0], z: pose.look[2] }, r = this.scene?.setRadius;
+        const byMarks = r !== undefined || !!this.scene?.interior;
+        const marks = byMarks && this.tl ? this.tl.actorIds.map((id) => this.tl!.actor(id, this.t)).filter((m): m is NonNullable<typeof m> => !!m).map((m) => ({ x: m.x, z: m.z })) : undefined;
+        this.host.cutsceneSet({ center: { x: a.x, z: a.z }, radius: 12, corridor: [[cam.position.x, cam.position.y, cam.position.z], pose.look], ...(byMarks ? { crowd: 'marks' as const, marks, markRadius: r ?? 3.5 } : {}) });
+      }
       cam.up.set(0, 1, 0); cam.lookAt(pose.look[0], pose.look[1], pose.look[2]);
       if (pose.roll) cam.rotateZ((pose.roll * Math.PI) / 180);
       cam.fov = pose.fov; cam.updateProjectionMatrix();
@@ -421,11 +440,13 @@ export class CinematicPlayer {
     this.house = undefined;
     if (this.scene?.interior) void this.host.cutsceneInterior?.(null);
     this.host.cutsceneSet?.(null);
+    this.host.cutsceneFlags?.(null);
     this.host.post?.reset?.();
     this.host.clearCutsceneProps?.();
     if (this.setProps) { this.host.scene?.remove(this.setProps); this.setProps = null; } this.propShot = '';
     this.host.scene?.remove(this.actors);
     this.handOffCast(tl);
+    this.host.actors?.release?.();
     this.host.playerVisible?.(true);
     this.host.freezePlayer?.(false);
     for (const c of this.cardEls) c.remove(); this.cardEls = [];

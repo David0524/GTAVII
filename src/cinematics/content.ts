@@ -22,6 +22,14 @@ export function castEntries(): { id: string }[] { return Object.values(CAST).fla
 export function cutsceneIds(): string[] { return Object.keys(SCENES).map((p) => p.replace(/^.*\/(.*)\.json$/, '$1')); }
 export function hasCutscene(id: string) { return `/content/cutscenes/${id}.json` in SCENES; }
 
+/** The cast ids a cutscene plays (script + layout), for a castReady wait on characters' preloadCine before the scene. */
+export async function cutsceneCastIds(id: string): Promise<string[]> {
+  const load = SCENES[`/content/cutscenes/${id}.json`]; if (!load) return [];
+  const lay = LAYOUTS[`/content/cutscenes/layout/${id}.layout.json`];
+  const { scene } = applyLayout(structuredClone(await load()), lay ? await lay() : null);
+  return [...new Set(Object.values(scene.cast ?? {}).map((c) => c.cast))];
+}
+
 export async function loadCutscene(id: string): Promise<{ scene: Cutscene; script: Cutscene; dialogue: (ref: string) => DialogueLine | null; choices: (ref: string) => DialogueChoiceSet | null; speaker: (castId: string) => string }> {
   const load = SCENES[`/content/cutscenes/${id}.json`];
   if (!load) throw new Error(`no cutscene ${id}`);

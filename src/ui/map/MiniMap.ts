@@ -164,7 +164,22 @@ export class MiniMap {
   }
 
   /** Draw a frame: positions layers; rasterises only when content changed. */
-  draw(f: MiniMapFrame, dt: number) {
+  /** 15 Hz (the 15x directive): the minimap's layers move by CSS transform, and the compositor tweens them between
+   *  updates (gta.css .t74-minimap transition), so it reads as smooth while the main thread does a quarter of the work. */
+  static readonly HZ = 15;
+  private acc = 1; private yawU = 0; private yawL = NaN; private headU = 0; private headL = NaN;
+  private tfCache = new WeakMap<HTMLElement, string>();
+  /** Write a transform only when it changed (standing still writes nothing). */
+  private tf(el: HTMLElement, v: string) { if (this.tfCache.get(el) !== v) { this.tfCache.set(el, v); el.style.transform = v; } }
+  /** Keep an angle continuous across ±π so a tween between two updates never takes the long way round. */
+  private static unwrap(prev: number, last: number, now: number) { if (Number.isNaN(last)) return now; let d = now - last; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; return prev + d; }
+
+  draw(f: MiniMapFrame, frameDt: number) {
+    this.acc += frameDt;
+    if (this.acc < 1 / MiniMap.HZ) return;
+    const dt = Math.min(0.25, this.acc); this.acc = 0;
+    this.yawU = MiniMap.unwrap(this.yawU, this.yawL, f.yaw); this.yawL = f.yaw;
+    const hd = f.yaw - (f.heading ?? f.yaw); this.headU = MiniMap.unwrap(this.headU, this.headL, hd); this.headL = hd;
     const t0 = performance.now();
     this.fit();
     if (!this.w) return;
@@ -199,8 +214,8 @@ export class MiniMap {
     }
     this.prefetch(ci, cj);
     const ox0 = (ci - 1) * TILE_M, oz0 = (cj - 1) * TILE_M, scale = k / s;
-    const tf = `translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${f.yaw.toFixed(4)}rad) scale(${scale.toFixed(5)}) translate(${((ox0 - f.x) * s).toFixed(2)}px,${((oz0 - f.z) * s).toFixed(2)}px)`;
-    this.win.style.transform = tf; this.canvas.style.transform = tf;
+    const tf = `translate(${cx.toFixed(2)}px,${cy.toFixed(2)}px) rotate(${this.yawU.toFixed(4)}rad) scale(${scale.toFixed(5)}) translate(${((ox0 - f.x) * s).toFixed(2)}px,${((oz0 - f.z) * s).toFixed(2)}px)`;
+    this.tf(this.win, tf); this.tf(this.canvas, tf);
 
     // ---- world overlay: redraw on change (route, waypoint, heat), heat at most 10 Hz
     const m = this.model, heat = f.heat;
@@ -225,7 +240,7 @@ export class MiniMap {
       }
       const isNew = m.discovery.isNew(p.id);
       if (e.classList.contains('new') !== isNew) e.classList.toggle('new', isNew);
-      e.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+      this.tf(e, `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`);
       if (e.style.display) e.style.display = '';
       if (isNew) { const tt = (this.newSeenTimer.get(p.id) ?? 0) + dt; this.newSeenTimer.set(p.id, tt); if (tt > 6) seenNow.push(p.id); }
     }
@@ -235,14 +250,14 @@ export class MiniMap {
     if (f.objective?.target) {
       const raw = toScreen(f.objective.target.x, f.objective.target.z), [sx, sy] = this.clampToCard(raw, W, H, 11);
       const off = raw[0] !== sx || raw[1] !== sy;
-      this.star.style.display = '';
-      this.star.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
-      const arw = this.star.firstElementChild as HTMLElement; arw.style.display = off ? '' : 'none'; if (off) arw.style.transform = `rotate(${Math.atan2(raw[1] - sy, raw[0] - sx).toFixed(3)}rad)`;
+      if (this.star.style.display) this.star.style.display = '';
+      this.tf(this.star, `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`);
+      const arw = this.star.firstElementChild as HTMLElement, ad = off ? '' : 'none'; if (arw.style.display !== ad) arw.style.display = ad; if (off) this.tf(arw, `rotate(${Math.atan2(raw[1] - sy, raw[0] - sx).toFixed(3)}rad)`);
     } else if (this.star.style.display !== 'none') this.star.style.display = 'none';
     const [nx, ny] = this.clampToCard(toScreen(f.x, f.z - 10000), W, H, 9);
-    this.north.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
+    this.tf(this.north, `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`);
     // the map turns with the camera; the arrow shows where the body faces, so circling the camera swings the arrow (GTA-style)
-    this.player.style.transform = `translate(${cx}px,${cy}px) rotate(${(f.yaw - (f.heading ?? f.yaw)).toFixed(4)}rad)`;
+    this.tf(this.player, `translate(${cx}px,${cy}px) rotate(${this.headU.toFixed(4)}rad)`);
 
     const ms = performance.now() - t0;
     this.cost.draw = this.cost.draw ? this.cost.draw * 0.95 + ms * 0.05 : ms; this.cost.drawn++;

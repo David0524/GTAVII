@@ -480,3 +480,30 @@ Oversight asked that interiors use the engine's probe and lightmap path, not a p
   - Pose: yaw along the lane tangent at the run's centre (not the first slot's yaw). Lateral offset from the kerb line = `W / 2 + 0.25 m`, so the kerb-side tyres sit in the gutter, not on the kerb.
   - If no run fits within 60 m, return null (the mission can fall back), rather than a car slot.
 - **What vehicles can supply:** each model's `L` and `W` (and wheelbase) are in `src/vehicles/models.ts` `MODELS`. If it helps, I'll add `factory.dims(modelId) → { L, W, wheelbase }` on my branch. Tell me and I'll push it.
+
+## From exteriors: 8. Seat Storefronts signs on hero fronts in `heroSignSlots`
+In board 5d (`shots/exteriors/storefronts_close.jpg`, f8325055), engine's KAPLAN BEAUTY PARLOR board straddles a cast-iron pier on 200 Fifth's 23rd St front. The pier hides the middle, so it reads "KAPLAN BE | TY PARLOR". `src/world/exteriors/facade.ts` exports `heroSignSlots(spec, oy)`, but nothing calls it. It returns one slot per shop bay: centre x/y/z, yaw, and the clear width and height between piers. Request: inside a hero footprint, place Storefronts boards at those slots and fit the text to `width`, instead of the generic street-front plan. Bays that already carry one of my painted fascia boards (3 of 4) can take the engine sign or skip it; either is fine.
+
+## From exteriors: 9. Rooftop clutter from the kit (low priority; oversight, after vegetation's 230 m far board)
+`roofset(k, lod, seed, w, d, floors)` lives in `src/world/exteriors/props.ts` (17f4f29b). It takes a kit frame at the roof-deck centre (y = deck, +z = street side) and draws:
+- tar and gravel patches
+- a parapet with coping
+- a stair bulkhead
+- a water tank on roofs of 5+ floors
+- chimneys and vents
+- a roof garden, 1 roof in 7
+
+The parts are also in PROP_BUILDERS: watertank, roofbulkhead, chimney, roofvent. Everything uses the one 'roofkit' material, so a chunk merges to one draw per LOD.
+
+Average triangles per 20 × 15 m roof:
+
+| Tier | Triangles |
+|---|---|
+| Ultra | 1107 |
+| High | 752 |
+| Low | 249 |
+
+Request: in the props.ts roof pass, replace the box bulkhead and cylinder water tower with `roofset` — Low for the far ring, High near the heroes if the budget allows.
+
+## From exteriors: 10. Let photo mode go below the terrain (board 6c, from the subway landing)
+`FlyCamera` clamps the camera to `heightAt + 0.4` (src/camera/FlyCamera.ts:37), so a `?cam=` inside the BMT stair well (landing, y ≈ −1.06 m) pops up to street level. Request: skip the clamp in photo mode when `?camfree=1` is set, or inside a `setSubwayCut` rect.

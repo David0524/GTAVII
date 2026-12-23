@@ -204,7 +204,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
     for (const v of vehicles) {
       const L = g.links[v.link];
       // roadway + lane band
-      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link}`);
+      if (inside(v.x, v.z) && !onRoad.has(v.x, v.z)) note('vehOffRoad', `#${v.id} ${v.kind} at ${v.x.toFixed(1)},${v.z.toFixed(1)} link ${v.link} s${v.s.toFixed(1)} lat${v.lat.toFixed(2)}/${v.latTarget.toFixed(2)} st ${v.state} v${v.v.toFixed(1)} lc${v.lcT.toFixed(2)} by ${v.blockedBy} why ${v.why}`);
       if (v.state === 'contraflow' || v.state === 'ramming') continue; // a siren pursuit's wrong-way run / PIT run is off the lane graph on purpose (overlaps still checked)
       const pr = projectOnPoly(L.pts, v.x, v.z);
       if (!L.next.length && v.s > net.len[v.link]) { // past the end of an exit lane, carrying straight on out: lateral distance from the last segment, extended
@@ -242,7 +242,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
       const A = vehicles[a], B = vehicles[b];
       const dx = B.x - A.x, dz = B.z - A.z;
       if (dx * dx + dz * dz > 100) continue;
-      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
+      if (obbOverlap(A, B, 0.3)) note('vehOverlap', `#${A.id} ${A.kind}/${A.state}/L${A.link}(${g.links[A.link].kind})s${A.s.toFixed(1)}/lat${A.lat.toFixed(1)}/lc${A.lcT.toFixed(2)}from${A.lcFrom} v${A.v.toFixed(1)} & #${B.id} ${B.kind}/${B.state}/L${B.link}(${g.links[B.link].kind})s${B.s.toFixed(1)}/lat${B.lat.toFixed(1)}/lc${B.lcT.toFixed(2)}from${B.lcFrom} v${B.v.toFixed(1)} at ${A.x.toFixed(1)},${A.z.toFixed(1)} copB ${B.cop ? JSON.stringify({ siren: B.cop.siren, mode: B.cop.mode, lt: B.latTarget, by: B.blockedBy, prev: B.prevLink }) : '-'} copA ${A.cop ? JSON.stringify({ siren: A.cop.siren, mode: A.cop.mode, lt: A.latTarget }) : '-'}`);
     }
     if (vehicles.length > 20) { const frac = moving / vehicles.length; if (frac < minMovingFrac) { minMovingFrac = frac; minMovingAt = `t${sim.time.toFixed(0)} n${vehicles.length} contra${vehicles.filter((w) => w.state === 'contraflow').map((w) => `#${w.id}v${w.v.toFixed(1)}st${(w as any).contra?.stuck?.toFixed(0)}`).join(',')} rb${vehicles.filter((w) => w.state === 'roadblock').length} why${JSON.stringify(vehicles.filter((w) => w.v < 0.5).reduce((o: any, w) => { const k = `${w.state}/${w.why}`; o[k] = (o[k] ?? 0) + 1; return o; }, {}))} heads ${vehicles.filter((w) => w.v < 0.5 && w.why !== 'queue' && w.why !== 'red').slice(0, 8).map((w) => `#${w.id} ${w.kind}/${w.state}/${w.why}/${w.blockedBy} L${w.link}(${net.roadName(g.links[w.link].owner)}) s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} st${w.stopT.toFixed(0)}`).join(' | ')} sirens ${vehicles.filter((w) => w.cop?.siren).map((w) => `#${w.id} ${w.cop!.role ?? 'pol'}/${w.cop!.mode}/${w.state}/${w.why} L${w.link}k${g.links[w.link].kind} s${w.s.toFixed(0)}/${net.len[w.link].toFixed(0)} v${w.v.toFixed(1)} st${w.stopT.toFixed(0)} wt${w.waitT.toFixed(0)} next${w.next}`).join(' | ')}`; } movingSum += frac; flowSamples++; }
     // people never walk through each other (characters' crowd): moving pairs never closer than 0.2 m (half a body), and
@@ -254,7 +254,7 @@ async function run(opts: { seconds: number; maxVehicles: number; maxPeds: number
         const dx = A.x - B.x, dz = A.z - B.z; if (dx * dx + dz * dz >= 0.0625) continue;
         sepClose++;
         { const end = (p: typeof A) => (g.walkEdges[p.edge] && Math.min(p.s, net.walkLen[p.edge] - p.s) < 1 ? 'corner' : 'mid'); const k2 = `${[A.state, B.state].sort().join('&')} ${[end(A), end(B)].sort().join('/')} seg${Math.floor(k * SIM_DT / (opts.seconds / FOCI.length))}`; sepWhy[k2] = (sepWhy[k2] ?? 0) + 1; const k3 = `${Math.round(A.x / 4) * 4},${Math.round(A.z / 4) * 4} e${A.edge}/${B.edge} ${A.state}${A.mate !== undefined || A.mates ? 'G' : ''}&${B.state}${B.mate !== undefined || B.mates ? 'G' : ''}`; sepWhere[k3] = (sepWhere[k3] ?? 0) + 1; }
-        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 4) sepMovingEx.push(`#${A.id} ${A.state}/${A.then}/jay${+A.jaywalking}/to${A.tx.toFixed(1)},${A.tz.toFixed(1)}/e${A.toEdge}s${A.toS.toFixed(1)} & #${B.id} ${B.state}/${B.then} ${Math.hypot(dx, dz).toFixed(2)} m at ${A.x.toFixed(1)},${A.z.toFixed(1)}`); }
+        if (A.v > 0.3 && B.v > 0.3 && dx * dx + dz * dz < 0.04) { sepMoving++; if (sepMovingEx.length < 12) { const d = (P: typeof A) => `#${P.id} ${P.state}/${P.then}/e${P.edge}k${g.walkEdges[P.edge]?.kind}s${P.s.toFixed(2)}of${net.walkLen[P.edge]?.toFixed(0)}d${P.dir}lat${P.lat.toFixed(2)}v${P.v.toFixed(2)}${P.onRoad ? '/road' : ''}${P.mate !== undefined || P.mates ? '/G' : ''}/xn${P.crossNext}/(${P.x.toFixed(2)},${P.z.toFixed(2)})`; sepMovingEx.push(`${d(A)} & ${d(B)} t${sim.time.toFixed(1)}`); } }
         if (false) note('pedOverlap', `#${A.id} ${A.state} & #${B.id} ${B.state} ${Math.hypot(dx, dz).toFixed(2)} m apart, both walking, at ${A.x.toFixed(1)},${A.z.toFixed(1)}`);
       }
     }
@@ -531,6 +531,27 @@ async function main() {
     report.pigeons = { coopFlights: flights, bandedSeen: banded, maxFlightY: +maxAlt.toFixed(1) };
     if (!flights || !banded) problems.push(`pigeons: ${JSON.stringify(report.pigeons)}`);
   }
+  // delivery stops (docs/DELIVERY_STOPS.md): Madison Square at 10:00. Trucks double-park at shopfronts, drivers wheel
+  // hand trucks to the door and back, the per-block and per-tier caps hold
+  {
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(10 * 60);
+    const C = (sim as any).core, f = { x: -2, z: -20 };
+    let starts = 0, ends = 0, maxAct = 0, atDoor = 0, overBlock = 0; const drivers = new Set<number>();
+    sim.on('deliveryStart' as any, () => starts++); sim.on('deliveryEnd' as any, () => ends++);
+    for (let k = 0; k < 360 / SIM_DT; k++) {
+      sim.setView(f.x, f.z, 0, -1); sim.update(SIM_DT, f);
+      if (k % 30) continue;
+      const ds = sim.deliveries(); maxAct = Math.max(maxAct, ds.length);
+      const per = new Map<number, number>();
+      for (const d of ds) {
+        const v = C.vehicles.find((w: any) => w.id === d.v); if (!v) continue; const L = C.net.g.links[v.link];
+        const n = (per.get(L.group) ?? 0) + 1; per.set(L.group, n); if (n > (L.laneCount <= 2 ? 1 : 2)) overBlock++;
+        if (d.ped >= 0) { drivers.add(d.ped); const p = C.pedById.get(d.ped); if (p?.state === 'deliver') atDoor++; }
+      }
+    }
+    report.deliveries = { starts, ends, maxActive: maxAct, drivers: drivers.size, standSamples: atDoor, overBlock };
+    if (!starts || !drivers.size || !atDoor || overBlock || maxAct > 8) problems.push(`deliveries: ${JSON.stringify(report.deliveries)}`);
+  }
   // a loose horse: spooks from someone running at it, comes to a sugar lure, can be led; never into a building
   {
     const sim = new Simulation({ seed: SEED, maxVehicles: 40, maxPeds: 80, fetchBinary }); await sim.load(); sim.setClock(11 * 60);
@@ -677,7 +698,7 @@ async function main() {
     const c = { x: (A.minX + A.maxX) / 2, z: (A.minZ + A.maxZ) / 2 }, eye = { x: c.x - 60, z: c.z };
     let crowd = 0;
     for (let k = 0; k < 40 / SIM_DT; k++) { sim.setView(eye.x, eye.z, -1, 0); sim.update(SIM_DT, eye); if (k % 30 === 0) crowd = Math.max(crowd, sim.peds.filter((q) => q.archetype === 'npc.tourist').length); }
-    const vend = sim.vendorViews[0]; let closedOk = true;
+    const vend = sim.vendorViews[0] && { id: sim.vendorViews[0].id }; let closedOk = true; // (views are reused objects: copy the id now, or after the close it reads as whichever vendor took its slot)
     if (vend) { sim.vendorClosedDays(vend.id, 2); for (let k = 0; k < 20 / SIM_DT; k++) sim.update(SIM_DT, eye); closedOk = !sim.vendorViews.some((v) => v.id === vend.id); }
     report.narrativeEvents = { touristCrowds: sim.scenarioStats.tourists ?? 0, tourists: crowd, closedVendor: vend?.id ?? null, closedOk };
     if (!report.narrativeEvents.touristCrowds || crowd < 4 || !closedOk) problems.push(`narrative events: ${JSON.stringify(report.narrativeEvents)}`);
@@ -888,6 +909,41 @@ async function main() {
     report.heroDoors = { doors: doors.length, blocked };
     if (doors.length < 20) problems.push(`hero doors: only ${doors.length} found in interiors/index.json`);
     if (blocked) problems.push(`parked cars in front of hero doors: ${blocked} (${ex.slice(0, 3).join('; ')})`);
+  }
+  { // cutscene (oversight): the sim ticks on round the cutscene's anchor; the settled crowd stays (no respawn); cast
+    // actors untouched; ambient walkers off the marks and never in the lens corridor
+    const sim = new Simulation({ seed: SEED, maxVehicles: 150, maxPeds: 400, fetchBinary }); await sim.load(); sim.setClock(15 * 60);
+    const f = { x: -2.15, z: -19.4 }, S = sim.debugAgents().core, g = sim.network.g, net = sim.network;
+    for (let k = 0; k < 30 / SIM_DT; k++) { sim.setView(f.x, f.z, 0.26, -0.97); sim.update(SIM_DT, f); }
+    // the lens across the busiest sidewalk within 40 m (camera on one side, the subject across it), a mark beside it
+    const busy = new Map<number, number>(); for (const p of S.peds) if (p.alive && p.state === 'walk' && g.walkEdges[p.edge].kind === 0 && Math.hypot(p.x - f.x, p.z - f.z) < 40 && net.walkLen[p.edge] > 30) busy.set(p.edge, (busy.get(p.edge) ?? 0) + 1);
+    const edge = [...busy].sort((a, b) => b[1] - a[1])[0][0], E = g.walkEdges[edge];
+    const o = [0, 0, 0, 0]; sampleAt(E.pts, net.walkCum[edge], net.walkLen[edge] / 2, o);
+    const nx = -o[3], nz = o[2], lens = [{ ax: o[0] + nx * 7, az: o[1] + nz * 7, bx: o[0] - nx * 7, bz: o[1] - nz * 7, half: 1.5 }];
+    const mark = { x: o[0] + o[2] * 6, z: o[1] + o[3] * 6, r: 0.6 };
+    const pid = sim.spawnPedAt(mark.x, mark.z, { id: 'cut_actor', castId: 'lefkowitz', facing: 0 });
+    const anchor = { x: o[0], z: o[1] };
+    const before = new Set(S.peds.filter((p) => p.alive && Math.hypot(p.x - anchor.x, p.z - anchor.z) < 60).map((p) => p.id));
+    sim.setCutscene({ anchor, marks: [mark], lens });
+    let inLens = 0, onMark = 0, turned = 0, castMoved = 0; const ex: string[] = [];
+    const cast0 = S.peds.find((p) => p.id === pid)!; const c0 = { x: cast0.x, z: cast0.z };
+    for (let k = 0; k < 60 / SIM_DT; k++) {
+      sim.setView(lens[0].ax, lens[0].az, -nx, -nz); sim.update(SIM_DT, { x: f.x + 90, z: f.z }); // (the player off elsewhere: the anchor holds the world)
+      if (k % 3) continue;
+      for (const p of S.peds) {
+        if (!p.alive || p.castId || p.onRoad) continue;
+        const ux = lens[0].bx - lens[0].ax, uz = lens[0].bz - lens[0].az, t = Math.max(0, Math.min(1, ((p.x - lens[0].ax) * ux + (p.z - lens[0].az) * uz) / (ux * ux + uz * uz)));
+        if (Math.hypot(p.x - lens[0].ax - ux * t, p.z - lens[0].az - uz * t) < lens[0].half - 0.05) { inLens++; if (ex.length < 3) ex.push(`#${p.id} ${p.state} (${p.x.toFixed(1)},${p.z.toFixed(1)})`); }
+        if (Math.hypot(p.x - mark.x, p.z - mark.z) < mark.r) onMark++;
+      }
+      const c = S.peds.find((p) => p.id === pid); if (!c || Math.hypot(c.x - c0.x, c.z - c0.z) > 0.05) castMoved++;
+    }
+    const kept = S.peds.filter((p) => p.alive && before.has(p.id)).length;
+    sim.setCutscene(null);
+    turned = S.peds.filter((p) => p.alive && !p.castId).length;
+    report.cutscene = { edge, inLens, onMark, castMoved, settledBefore: before.size, settledKept60s: kept, pedsAfter: turned, ex };
+    // (in 60 s some of the settled walk on out of 60 m by themselves: a respawn would keep none)
+    if (inLens || onMark || castMoved || kept < before.size * 0.3 || turned < 150) problems.push(`cutscene: ${JSON.stringify(report.cutscene)}`);
   }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});

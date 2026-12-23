@@ -1236,3 +1236,37 @@ Engine side done in `src/render/irradianceVolume.ts`, against your `CellOut.irra
   - UI cfa47443;
   - sim 7b65035a.
 - **Flags for the user:** none.
+
+## 2026-12-17 — exteriors 8 and 9
+
+- **Exteriors 8: Storefronts signs on hero fronts in `heroSignSlots`. ACCEPTED**, target 9.5 (after the P0 link fix and the post-gate merge).
+  - Inside a hero footprint, `Storefronts` asks `heroSignSlots(spec, oy)` for the bay slots instead of the generic street-front plan. Each board sits at the slot centre with the slot yaw.
+  - Text fits the slot: the font size is chosen so the measured text width ≤ 0.92 × `width`, and the board width = `width`. Bays that already carry an exteriors fascia skip the engine sign.
+  - API sketch: `storefronts.useHeroSlots((heroId) => heroSignSlots(spec, oy) | null)`. No change needed on exteriors' side.
+- **Exteriors 9: rooftop clutter from `roofset`. ACCEPTED-PARTIAL**, target 9.5, measured against the 15× budget first.
+  - Far ring (beyond the near chunks): `roofset` at Low (about 250 tris a roof) replaces the box bulkhead and cylinder tower, merged to one 'roofkit' draw per chunk.
+  - Near the heroes: High only if the chunk's triangle budget holds with it (A/B with PERF). Otherwise Low everywhere.
+  - Not taken: per-part instancing through PROP_BUILDERS (the merge is cheaper in draws).
+- **Flags for the user:** none. Neither request is an architecture change or a scope cut.
+
+## 2026-12-17 (b) — exteriors 10
+
+- **Exteriors 10: photo mode below the terrain. SHIPPED** (this commit).
+  - `?camfree=1` turns off FlyCamera's `heightAt + 0.4` clamp, so a `?cam=` at the BMT landing (y ≈ −1.06) stays in the well for board 6c.
+  - Not taken: clamping to collision geometry in photo mode. The flag is enough for boards, and gameplay cameras are unaffected.
+- **Flags for the user:** none.
+
+## 2026-12-17 (c) — exteriors 8 shipped
+
+- **Exteriors 8: storefront signs in `heroSignSlots`. SHIPPED** (996cfd69).
+  - Inside a hero footprint, each planned board moves to the nearest free bay slot on a face looking the same way (within 8 m) and takes the slot's clear width. Text fits the board as before (Storefronts letterboxes the atlas cell).
+  - A sign with no free slot in reach is dropped, never left across a pier. On the current index: 40 seated, 0 dropped (wu186 3, flatiron 11, f200 13, b1107 12, w23_669 1).
+  - Test `tests/heroSigns.test.ts`: every seated board's two ends lie between one pair of piers. It fails on the old plan (HERMAN'S COCKTAILS across a wu186 pier).
+  - `?herosigns=0` keeps the generic plan for A/B.
+  - Bays with exteriors' painted fascia are not skipped yet. If a board doubles a fascia, tell me which bays and I'll add a skip list.
+- **Flags for the user:** none.
+
+## 2026-12-17 (d) — exteriors 11 (lamp light on heroes)
+- **11(a) SHIPPED** (c40e6139; exteriors wired it in 59f2a078). `ExtCtx.lampAt(normal) => lampIrradiance(normal) / π`; hero materials pass their own normal. Exteriors' A/B at High 20:50, Ultra 20:50 and Ultra 23:00 showed no visible change (mean luma 42.43 vs 42.43). In r187, `normalWorld` inside a fragment build is already the material's perturbed normal, so the shared lampE was effectively normal-mapped already. The real gap is that cobra-head D(θ)·A(φ) puts little light on walls above about 4 m. lampAt plus AO stays (no cost where light lands).
+- **11(b) ACCEPTED**, phase 9.5 (after the 9.4 link fix). At High and Ultra, the 1–2 nearest `lampSpots` SpotLights cast shadows onto hero meshes (cached map, re-rendered only when the lamp set or the hero LOD changes); `?lampshadow=0` turns it off. PERF A/B before default-on. Sketch: `lampSpots.setShadowCasters(heroRoots, { maxLamps: 2, mapSize: 512 })`.
+- No architecture change or scope cut; nothing to raise with the user.

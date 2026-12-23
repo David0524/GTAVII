@@ -278,6 +278,18 @@ export class MissionRuntime {
     }
     return false;
   }
+  /** Points traffic keeps clear of (sim setKeepClear: no delivery stop within 40 m). The active mission's start and
+   *  current objective's places (route, to, at, marker); with none active, every available mission's start. */
+  keepClearPoints(): { x: number; z: number }[] {
+    const out: { x: number; z: number }[] = [];
+    const put = (ref?: string) => { const w = ref ? this.where(ref) : null; if (w) out.push({ x: w.x, z: w.z }); };
+    if (this.active) {
+      const m = this.active.def, o = this.current();
+      put(m.start.at ?? m.start.marker);
+      if (o) { for (const r of o.route ?? []) put(r); put(o.to); put(o.herd?.to); put(o.at); put(o.marker); }
+    } else for (const m of this.missions.values()) if (this.status(m.id) === 'available') put(m.start.at ?? m.start.marker);
+    return out;
+  }
   /** Each frame (cheap; the availability scan runs twice a second). */
   update(dt: number) {
     const p = this.host.player();

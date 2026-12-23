@@ -49,9 +49,11 @@ const MID_TRIS = typeof location !== 'undefined' && location.search.includes('mi
 const MID_ERR = typeof location !== 'undefined' && location.search.includes('miderr=') ? +new URLSearchParams(location.search).get('miderr')! : 0.01;
 const FAR_TRIS = typeof location !== 'undefined' && location.search.includes('fartris=') ? +new URLSearchParams(location.search).get('fartris')! : 300;
 import { CROWD_KITS } from '../wardrobe/kits';
+import { shadowWarm } from '../render/shadowWarm';
 import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import type { ArchetypeRegistry } from '../archetypes';
+import { releaseMesh, releaseObject } from '../render/release';
 
 export interface AgentView {
   id: number; archetype: string; variant: number; x: number; y: number; z: number; yaw: number; speed: number; state: string;
@@ -133,6 +135,8 @@ interface Template {
   lods: { mesh: THREE.Mesh; geo: THREE.InstancedBufferGeometry; attrs: THREE.InstancedBufferAttribute[]; count: number; tris: number }[];
 }
 interface AgentState { /** camera distance this frame */ d?: number; /** the frame it was in the near ring */ nearFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
+  /** the agent's own archetype is a garment worker (draws the hand cart) */
+  cartOk?: boolean;
   oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
@@ -168,7 +172,7 @@ const OCC_LOD0_R = qn('occlod0r', 8), OCC_LOD0_MAX = qn('occlod0max', -1);
  *  cap as the occupants: LOD 1's coarse face read as flat facets at conversation range (oversight on board 125) */
 const NEAR_LOD0_R = qn('nearlod0r', 4);
 // street vendors first: 'cart_vendor' must not land in the handcart workers (they have no vendor clips)
-const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter/.test(arch) ? 'worker' : 'general');
+const familyOf = (arch: string) => (/cop|police|patrol/.test(arch) ? 'police' : /vendor|grocer|flower_seller|news_vendor|shoeshine|peddler|monte_dealer/.test(arch) ? 'vendor' : /handcart|cart|garment|worker|porter|delivery/.test(arch) && !/night_worker|strip_worker/.test(arch) ? 'worker' : 'general'); // (a cab fare's night worker and a strip worker are not garment workers: sim)
 
 export class CrowdRenderer {
   readonly object = new THREE.Group();
@@ -299,7 +303,7 @@ export class CrowdRenderer {
         const ks = CROWD_KITS.map((id) => readyGarmentData(id)).filter((g): g is NonNullable<typeof g> => !!g).map((g) => ({ ...g, maps: { c: null, n: null, r: null } }));
         if (ks.length) this.worker.postMessage({ type: 'kits', kits: ks });
       }
-      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false });
+      this.worker.postMessage({ type: 'init', url: opts.bodyUrl ?? (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/body.bin', strands: false, cards: opts.quality !== 'low' || (typeof location !== 'undefined' && location.search.includes('lowcards')) });
       // the template bakes need the animation library in the worker too
       this.worker.postMessage({ type: 'anims', url: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims.bin', ambient: (opts.baseUrl ?? import.meta.env.BASE_URL) + 'characters/anims_ambient.bin' });
     } catch { this.worker = null; }
@@ -378,7 +382,7 @@ export class CrowdRenderer {
     // shadows from the near and mid rings only: every far draw re-ran its 24-fetch skinning per cascade (sim's profile);
     // a 9-30 px figure's shadow isn't worth a cascade pass. ?farshadow keeps them
     for (let k = 1; k < lods.length; k++) lods[k].mesh.castShadow = typeof location !== 'undefined' && location.search.includes('farshadow');
-    for (const l of lods) this.object.add(l.mesh);
+    for (const l of lods) { this.object.add(l.mesh); shadowWarm(l.mesh); }
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
     this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
@@ -543,7 +547,7 @@ export class CrowdRenderer {
       ch.setGround(this.getGround());
       ch.object.position.copy(st.near.object.position); ch.object.quaternion.copy(st.near.object.quaternion);
       this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined;
-      this.object.add(ch.object);
+      this.object.add(ch.object); shadowWarm(ch.object);
       this.stats.nearUpgrades++;
       return;
     }
@@ -554,7 +558,7 @@ export class CrowdRenderer {
     const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
     ch.setGround(this.getGround());
     st.near = ch;
-    this.object.add(ch.object);
+    this.object.add(ch.object); shadowWarm(ch.object);
     this.stats.nearBuilds++;
   }
 
@@ -605,7 +609,7 @@ export class CrowdRenderer {
 
   setAgents(list: readonly AgentView[]) {
     const t0 = performance.now();
-    if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) { this.object.remove(m); m.geometry.dispose(); } this.warmMeshes = []; }
+    if (this.warmMeshes.length && this.realDrawn) { for (const m of this.warmMeshes) releaseMesh(m); this.warmMeshes = []; }
     const now = t0, dt = Math.min(0.1, (now - this.lastT) / 1000); this.lastT = now;
     this.clock += dt;
     if (this.toBuild.length) this.buildTemplates(this.templates.length ? 6 : 1e9);
@@ -741,7 +745,10 @@ export class CrowdRenderer {
       A1[o] = TD.frameBase + off + f0; A1[o + 1] = TD.frameBase + off + f1; A1[o + 2] = fp - Math.floor(fp); A1[o + 3] = col[8];
       A2[o] = col[0]; A2[o + 1] = col[1]; A2[o + 2] = col[2]; A2[o + 3] = col[3];
       A3[o] = col[4]; A3[o + 1] = col[5]; A3[o + 2] = col[6]; A3[o + 3] = 0;
-      if (T.kind === 'worker' && a.speed > 0.2 && carts < this.carts.instanceMatrix.count) {
+      // the hand cart only for a garment worker of the sim's own (not a walker wearing a borrowed worker template while the
+      // pool bakes: a row of unattended racks on the Flatiron plaza, oversight's prow_plaza board; sim, engine)
+      st.cartOk ??= familyOf(a.archetype) === 'worker' && !/delivery/.test(a.archetype); // (delivery drivers wear the worker look, but no garment rack: sim)
+      if (T.kind === 'worker' && st.cartOk && a.speed > 0.2 && carts < this.carts.instanceMatrix.count) {
         { const yw = a.yaw + this.yawOff; this.cartM.makeRotationY(yw).setPosition(a.x + Math.sin(yw) * 0.9, a.y, a.z + Math.cos(yw) * 0.9); }
         this.carts.setMatrixAt(carts++, this.cartM);
       }
@@ -800,7 +807,7 @@ export class CrowdRenderer {
     this.worker?.terminate();
     for (const st of this.agents.values()) st.near?.dispose();
     for (const t of this.templates) if (t) for (const l of t.lods) l.geo.dispose();
-    this.atlas.dispose(); this.object.removeFromParent();
+    releaseObject(this.object); this.atlas.dispose(); this.object.removeFromParent();
   }
 }
 void CROWD_SET;

@@ -36,7 +36,7 @@ for (const id of Object.keys(HERO_GROUPS)) test(`hero ${id}: its shell is cut fr
   const plain = mesh(), m = mesh();
   const r = applyHeroCuts(m, [cut], ox, oz);
   assert.deepEqual(r.heroes, [id]);
-  assert.ok(r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 4 : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only
+  assert.ok(r.shell && tris(r.shell) >= (spec.collapse === 'faces' ? 2 * spec.faces.length : 20), `${id}: cut shell ${r.shell ? tris(r.shell) : 0} tris`); // 'faces': the street walls only, one quad each at least
   assert.equal(tris(plain.buildings) - tris(m.buildings), tris(r.shell!), 'every cut building triangle goes to physics');
   assert.equal(tris(m.buildingsLod1), tris(plain.buildingsLod1), 'the lod1 shell (the far LOD) is untouched');
   // nothing of the cut shell is left inside the rects (all three corners inside)

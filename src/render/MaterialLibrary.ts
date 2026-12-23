@@ -79,7 +79,7 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
   const set = (id: string) => sets.get(id) ?? sets.set(id, (async () => {
     const info = (await index()).get(id);
     if (!info) throw new Error(`material set ${id} is not in ${base}/index.json`);
-    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality })));
+    const [albedo, normal, orm] = await Promise.all((['albedo', 'normal', 'orm'] as Map3[]).map((m) => loadTexture(renderer, `${base}/${id}/${m}`, { quality, upload: false })));
     // normal/ORM are capped at 1K (repo policy) while albedo goes to 2K: arrays need one size per map, which holds.
     return { albedo, normal, orm, tile: info.tile, mean: info.mean ?? [0.5, 0.5, 0.5] };
   })()).get(id)!;
@@ -90,6 +90,8 @@ function create(renderer: THREE.Renderer, quality: QualityName) {
       orm: dropMipsAfterUpload(assembleArray(all.map((s) => s.orm))), ids, tiles: all.map((s) => s.tile), means: all.map((s) => s.mean),
       levels: (all[0].albedo as THREE.CompressedTexture).mipmaps?.length ?? 1,
     };
+    // named for the texture census (PERF 9.4 gate: these were the unnamed 512² compressed uploads besides the 2D ones)
+    out.albedo.name = `matlib:albedo[${ids.length}]`; out.normal.name = `matlib:normal[${ids.length}]`; out.orm.name = `matlib:orm[${ids.length}]`;
     // perf (High heap, PERF 2026-12-10): the per-set layers were cached with their CPU mip chains (~35 MB) after being
     // copied into the arrays. Nothing draws a layer, so forget them; a later array asking for the same set refetches it
     // (HTTP cache). ?keepcpu keeps them.

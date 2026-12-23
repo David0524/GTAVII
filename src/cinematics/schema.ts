@@ -86,6 +86,12 @@ export interface Cutscene {
   /** The interior the scene plays in (interiors' id, e.g. interior.corwin_lobby): built before the first frame and kept
    *  streaming around the camera while the scene runs, wherever the player stands. */
   interior?: string;
+  /** How far round each actor ambient people are cleared (metres). Unset: 3.5 m round the cast in an interior scene, 12 m
+   *  round the anchor on a street. Seated, lying, booth and queue occupants stay unless they're in the lens's corridor or
+   *  on a mark. The camera-to-subject corridor is cleared either way. */
+  setRadius?: number;
+  /** Story-state decor flags raised while it plays (from the layout), beside its own cine.<scene>. */
+  flags?: string[];
   /** Narrative's pre-broken subtitles per dialogue ref: lines of ≤42 chars broken at natural phrase boundaries; up to 2 lines
    *  is one card, 3-4 lines (a line over 84 chars) two cards, timed by character share. */
   subtitles?: Record<string, string[]>;
@@ -157,10 +163,12 @@ export function validateCutscene(c: Cutscene): string[] {
   return errs;
 }
 
-/** A choice hold may omit durationSec (it holds until the choice resolves): treat it as 0. */
+/** A choice hold may omit durationSec (it holds until the choice resolves): it plays CHOICE_SETTLE seconds (the frame
+ *  settles, the looks land) and freezes there. At 0 s the hold had no time of its own, so the frozen frame was the next shot's. */
+export const CHOICE_SETTLE = 1;
 export function normaliseCutscene(c: Cutscene): Cutscene {
   for (const s of c.shots ?? []) {
-    if (s.waitFor && s.durationSec === undefined) (s as { durationSec: number }).durationSec = 0;
+    if (s.waitFor && !s.durationSec) (s as { durationSec: number }).durationSec = CHOICE_SETTLE;
     // narrative writes a film's title cards as plain strings: spread them across the shot as intertitles
     const cs = s.cards as unknown[] | undefined;
     if (cs?.length && cs.every((x) => typeof x === 'string')) {
@@ -196,7 +204,9 @@ export interface ShotLayout {
 }
 export interface CutsceneLayout {
   id: string; format: 't74-cutscene-layout'; version: 1;
-  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[];
+  anchor?: Cutscene['anchor']; cast?: Cutscene['cast']; interior?: string; film?: ShotFilm; props?: CutsceneProp[]; setRadius?: number;
+  /** story-state decor flags raised while the scene plays, beyond its own cine.<scene> (m22: cine.m22_lobby) */
+  flags?: string[];
   shots: Record<string, ShotLayout>;
   [k: string]: unknown;
 }
@@ -208,6 +218,8 @@ export function applyLayout(script: Cutscene, layout: CutsceneLayout | null | un
   if (!layout) return { scene, orphans: [] };
   if (layout.anchor) scene.anchor = layout.anchor;
   if (layout.interior) scene.interior = layout.interior;
+  if (layout.setRadius !== undefined) scene.setRadius = layout.setRadius;
+  if (layout.flags) scene.flags = [...layout.flags];
   if (layout.props) (scene as Cutscene & { props?: CutsceneProp[] }).props = layout.props;
   if (layout.film) (scene as Cutscene & { film?: ShotFilm }).film = layout.film;
   if (layout.cast) scene.cast = layout.cast;

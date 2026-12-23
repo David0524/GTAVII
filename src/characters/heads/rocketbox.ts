@@ -23,7 +23,7 @@ import { JOINT_INDEX as JI } from '../rig';
 import type { Appearance } from '../body/appearance';
 
 export interface HeadTag { sex: 0 | 1; age: [number, number]; anc: [number, number, number]; hair: 'short' | 'long' | 'curly' | 'bald' | 'tied' }
-export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string }
+export interface HeadIndexEntry { id: string; source: string; bytes: number; tag: HeadTag | null; skinRGB: number[]; lead: string | null; ownHair?: boolean; /** maps also shipped as KTX2 (tools/characters/ktx2.ts) */ ktx2?: string[]; /** lighter LOD of another head: textures are that head's */ tex?: string; lodOf?: string; /** maps shipped as KTX2 quality tiers (<tex>_<m>.{512,1024,2048}.ktx2 + .json, tools/characters/head-ktx2.ts) */ tiers?: string[] }
 export interface HeadAsset {
   id: string;
   meta: { bbox: { min: number[]; max: number[] }; skinIdx: number; cardIdx: number; skinRGB: number[]; neckRGB: number[]; neckMinY: number; neckRing?: number[]; face?: { browZ: number; hx: number; zmin: number; zmax: number }; landmarks: Record<string, number[]>; tag: HeadTag | null; lead: string | null };
@@ -42,18 +42,32 @@ const toLin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.9
 export class HeadLibrary {
   private cache = new Map<string, Promise<HeadAsset>>();
   index: HeadIndexEntry[] = [];
-  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null) {}
+  /** tiered: loads a KTX2 tier set by quality (src/render/Textures.ts loadTexture); maps without tiers keep the old path */
+  constructor(private base: string, private ktx2: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, private tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null) {}
   async init() {
     try { this.index = (await (await fetch(this.base + 'index.json')).json()).heads; } catch { this.index = []; }
     return this;
   }
   get pool() { return this.index.filter((h) => !h.lead && h.tag); }
   lead(name: string) { return this.index.find((h) => h.lead === name) ?? null; }
+  /** LRU cap on cached assets (perf soak: the unbounded cache held 68 MB of head/hair arrays by 30 min; 20 > Ultra's 14-ped near ring). Leads are pinned. An
+   *  evicted asset a live ped still draws stays alive through that ped and goes with it; the next request reloads it. */
+  static CAP = (() => { const v = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('headcache')) : NaN; return Number.isFinite(v) && v > 0 ? v : 20; })();
   load(id: string): Promise<HeadAsset> {
     let p = this.cache.get(id);
-    if (!p) { const e = this.index.find((h) => h.id === id); p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex); this.cache.set(id, p); }
+    if (p) { this.cache.delete(id); this.cache.set(id, p); return p; } // most recent last
+    const e = this.index.find((h) => h.id === id);
+    const tierMaps = this.tiered ? this.index.find((h) => h.id === (e?.tex ?? id))?.tiers ?? [] : [];
+    p = loadHead(this.base, id, this.ktx2 ? (e?.ktx2 ?? []) : [], this.ktx2, e?.tex, tierMaps, this.tiered);
+    this.cache.set(id, p);
+    p.catch(() => { if (this.cache.get(id) === p) this.cache.delete(id); }); // a failed load is retried, not cached
+    let n = 0; for (const k of this.cache.keys()) if (!this.isLead(k)) n++;
+    for (const k of this.cache.keys()) { if (n <= HeadLibrary.CAP) break; if (k !== id && !this.isLead(k)) { this.cache.delete(k); n--; } }
     return p;
   }
+  /** the lighter LOD of a head when one is indexed (lead_delphine_l1), else the head */
+  lod1(id: string) { return this.index.find((h) => h.lodOf === id)?.id ?? id; }
+  private isLead(id: string) { return !!this.index.find((h) => h.id === id)?.lead; }
   /**
    * Best pool head for a generated appearance: same sex; age band; ancestry close (the pool is
    * thin for darker skin, so a poor match returns null and the person keeps our head rather than
@@ -138,7 +152,7 @@ function seamNormals(qp: Uint16Array, idx: ArrayLike<number>, ext: number[]) {
   return out;
 }
 
-async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id): Promise<HeadAsset> {
+async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: { loadAsync(url: string): Promise<THREE.Texture> } | null = null, tex = id, tierMaps: string[] = [], tiered: ((urlBase: string) => Promise<THREE.Texture>) | null = null): Promise<HeadAsset> {
   const buf = await (await fetch(`${base}${id}.bin`)).arrayBuffer();
   await formatReady();
   const c = readContainer(buf);
@@ -159,12 +173,19 @@ async function loadHead(base: string, id: string, ktxMaps: string[] = [], ktx: {
   const tl = new THREE.TextureLoader();
   const load = async (f: string, srgb: boolean) => {
     // KTX2 when shipped and a transcoder is up (pre-flipped in the file: flipY stays false)
-    const m = /_([a-z])\.webp$/.exec(f)?.[1];
+    const m = /_([a-z])\.webp$/.exec(f)?.[1], name = `head:${f.replace(/\.webp$/, '')}`;
+    // KTX2 quality tiers (Low 512, Medium 1024, High/Ultra 2048): compressed on the GPU. The 2048 WebP masters uploaded as
+    // RGBA8, ~21 MB a map with mips (9.4 blocker, PERF bd78e2ce). The colour space stays the map's own (the packed _o is
+    // read sRGB-decoded, as its WebP was); clamped (the atlas doesn't tile)
+    if (tiered && m && tierMaps.includes(m)) {
+      try { const t = releaseAfterUpload(await tiered(`${base}${f.replace(/\.webp$/, '')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.name = name; return t; }
+      catch (e) { console.warn('characters: KTX2 tier head map failed, WebP', f, e); }
+    }
     if (ktx && m && ktxMaps.includes(m)) {
-      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
+      try { const t = releaseAfterUpload(await ktx.loadAsync(`${base}${f.replace(/\.webp$/, '.ktx2')}`)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t; }
       catch (e) { console.warn('characters: KTX2 head map failed, WebP', f, e); }
     }
-    const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
+    const t = await tl.loadAsync(`${base}${f}`); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.name = name; return t;
   };
   const [color, normal, opacity] = await Promise.all([load(`${tex}_c.webp`, true), load(`${tex}_n.webp`, false), meta.cardIdx > 0 ? load(`${tex}_o.webp`, true).catch(() => null) : Promise.resolve(null)]); // a missing card map (Nick ships none) must not take down the head
   meta.face = faceOf(pos, kind, meta.landmarks);
@@ -432,6 +453,8 @@ export function garmentNeckSampler(g: { position: Float32Array; index: Uint32Arr
 export function neckProfile(pos: Float32Array, joints: Float32Array, y0: number, y1: number, ring?: (x: number, z: number) => number) { return neckSampler(neckProfileData(pos, joints, y0, y1, ring)); }
 
 export interface HeadMeshOpts {
+  /** the character's age: ICT heads take age folds (nasolabial, tear trough, marionette) from 30 to 65 */
+  age?: number;
   lift: number; tint?: [number, number, number]; neck?: ReturnType<typeof neckProfile>;
   /** Body skin tone (hex): the neck's bottom fades into it, so the painted neck shading doesn't ring. */
   bodyTone?: string;
@@ -557,7 +580,50 @@ export function* headMeshSteps(h: HeadAsset, fit: ReturnType<typeof fitHead>, sk
     for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]); low[b] = Math.min(low[b], pos[v * 3 + 1]); }
     for (let v = 0; v < n; v++) { if ((v & 255) === 0 && performance.now() - t0 > SLICE_MS) { yield; t0 = performance.now(); } if (h.kind[v]) continue; const b = bin(pos[v * 3], pos[v * 3 + 2]), lo = Math.min(low[b], low[(b + 1) % NB], low[(b + NB - 1) % NB]); edge[v] = Math.max(Math.min(1, Math.max(0, (pos[v * 3 + 1] - lo) / EDGE_FADE)), 1 - Math.min(1, bandW[v] * 1.5), Math.min(1, Math.max(0, (-0.25 - nrmOut[v * 3 + 1]) / 0.25))); } // ...and not where it faces down (the jaw's underside is in deep shade; the lit neck under it read as a speckle necklace) // only where the head lies on our neck (the stitched band): the jaw underside never dissolves
   }
+  // ---- age folds (oversight step 2, the adult read; board 144: skin detail alone did not read): the ICT identities are
+  // smooth-skinned, and a 33-year-old read young and soft-jawed. Valleys laid into the face's shading from its own
+  // landmarks: the nasolabial folds (nose wing to just outside the mouth corner), the tear troughs under the eyes and the
+  // marionette lines (mouth corner down): the vertex normals tilt into each crease and an hage attribute darkens it
+  // (headMaterial). Strength from the character's age: smoothstep 20-70 x 2.2 (a light touch at 33, full past 60). hage clamped to 0.45. ?noagefold
+  const hage = new Float32Array(n);
+  const ageK = (h.meta as { packed?: boolean }).packed && o.age !== undefined && !(typeof location !== 'undefined' && location.search.includes('noagefold')) ? sm(20, 70, o.age) * 2.2 * (typeof location !== 'undefined' && location.search.includes('agefold=') ? +new URLSearchParams(location.search).get('agefold')! : 1) : 0;
+  const lmA = h.meta.landmarks;
+  if (ageK > 0 && lmA.MNose && lmA.LMouthCorner && lmA.RMouthCorner && lmA.LEye && lmA.REye) {
+    const L = (k: string) => fit.map(lmA[k][0], lmA[k][1], lmA[k][2]);
+    const nose = L('MNose'), eL = L('LEye'), eR = L('REye'), s = fit.s, iod = Math.hypot(eL[0] - eR[0], eL[1] - eR[1]);
+    type Seg = { a: number[]; b: number[]; w: number; depth: number; dark: number };
+    const segs: Seg[] = [];
+    for (const [mc, eye] of [[L('LMouthCorner'), eL], [L('RMouthCorner'), eR]] as const) {
+      const sx = Math.sign(mc[0] - nose[0]) || 1;
+      const alar = [nose[0] + sx * 0.27 * iod, nose[1] + 0.06 * iod, nose[2] - 0.2 * iod];
+      // nasolabial: from the nose wing down to 15% of an eye distance outside the mouth corner, a little under it
+      segs.push({ a: alar, b: [mc[0] + sx * 0.16 * iod, mc[1] - 0.1 * iod, mc[2] - 0.05 * iod], w: 0.075 * iod, depth: 1, dark: 0.2 });
+      // marionette: the mouth corner down and a little out
+      segs.push({ a: [mc[0] + sx * 0.05 * iod, mc[1] - 0.06 * iod, mc[2]], b: [mc[0] + sx * 0.12 * iod, mc[1] - 0.42 * iod, mc[2] - 0.08 * iod], w: 0.06 * iod, depth: 0.55, dark: 0.1 });
+      // tear trough: under the eye, from the inner corner down and out
+      segs.push({ a: [eye[0] - sx * 0.2 * iod, eye[1] - 0.2 * iod, eye[2]], b: [eye[0] + sx * 0.3 * iod, eye[1] - 0.33 * iod, eye[2] - 0.08 * iod], w: 0.07 * iod, depth: 0.6, dark: 0.18 });
+    }
+    void s;
+    for (let v = 0; v < n; v++) {
+      if (h.kind[v]) continue;
+      const x = MP[v * 3], y = MP[v * 3 + 1], z = MP[v * 3 + 2];
+      if (z < nose[2] - 0.9 * iod) continue; // the face's front only
+      for (const g of segs) {
+        // distance in the face plane (x, y) to the segment, signed by side
+        const ax = g.a[0], ay = g.a[1], bx = g.b[0], by = g.b[1], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
+        const px = ax + dx * t, py = ay + dy * t, ex = x - px, ey = y - py, d = Math.hypot(ex, ey);
+        if (d > 3 * g.w) continue;
+        const end = sm(0, 0.15, t) * sm(1, 0.8, t), q = d / g.w, prof = Math.exp(-q * q) * end * ageK;
+        hage[v] = Math.min(0.45, Math.max(hage[v], prof * g.dark));
+        // the crease: normals on each side tilt toward its centre line (the slope of a gaussian valley)
+        if (d > 1e-6) { const k = 1.6 * g.depth * q * Math.exp(-q * q) * end * ageK; nrmOut[v * 3] -= (ex / d) * k * 0.5; nrmOut[v * 3 + 1] -= (ey / d) * k * 0.5; }
+      }
+      const l = Math.hypot(nrmOut[v * 3], nrmOut[v * 3 + 1], nrmOut[v * 3 + 2]) || 1; nrmOut[v * 3] /= l; nrmOut[v * 3 + 1] /= l; nrmOut[v * 3 + 2] /= l;
+    }
+  }
   const geo = new THREE.BufferGeometry();
+  geo.setAttribute('hage', new THREE.BufferAttribute(hage, 1));
   geo.setAttribute('hfade', new THREE.BufferAttribute(fade, 1));
   geo.setAttribute('hedge', new THREE.BufferAttribute(edge, 1));
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -646,7 +712,7 @@ function headMaterial(h: HeadAsset, tint: [number, number, number], bodyLin: [nu
   // keep the texture's fine detail (luminance ratio) while the colour moves to the body tone
   const eyeW = packed ? float(0) : eyeIsland(uv());
   const EYEDBG = typeof location !== 'undefined' && location.search.includes('eyedbg');
-  const skinC = mix(tc.rgb.mul(tintU), EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW);
+  const skinC = mix(tc.rgb.mul(tintU), EYEDBG ? vec3(1, 0, 1) : eyeColour(tc.rgb, uv()), eyeW).mul(packedH ? float(1).sub(attribute('hage', 'float')) : float(1)); // (age folds: the crease's shade, headMeshSteps)
   const neckV = neckU;
   const neckC = neckV.mul(dot(skinC, vec3(0.3, 0.6, 0.1)).div(dot(neckV, vec3(0.3, 0.6, 0.1)).add(1e-4)).clamp(0.6, 1.4));
   // at the seam itself the body colour wins outright (luminance too), so the edge disappears

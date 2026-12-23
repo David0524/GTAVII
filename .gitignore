@@ -58,3 +58,5 @@ tools/vegetation/masters/
 tools/vegetation/src/
 shots/gfxreal/
 shots/cover/
+shots/cardbusy/
+shots/perf/

@@ -44,8 +44,8 @@ tiles = []
 for i, h in enumerate(heads[:4]): tiles.append(('tab', h))
 tiles += [('broad', 'The Manhattan Tomes', heads[4] if len(heads) > 4 else 'CITY BUDGET TALKS'), ('broad', 'Manhattan Evening Dispatch', heads[5] if len(heads) > 5 else 'HEAT WAVE'),
           ('broad', 'The Manhattan Tomes', heads[6] if len(heads) > 6 else 'MAYOR'), ('broad', 'Manhattan Evening Dispatch', heads[7] if len(heads) > 7 else 'TRANSIT')]
-mags = [('PICTURE WEEK', (150, 40, 36)), ('MOVIE WORLD', (40, 70, 140)), ('SPORT ANNUAL', (30, 110, 60)), ('HOME & HEARTH', (170, 120, 40)),
-        ('CAR & ROAD', (60, 60, 64)), ('TV GLUED', (190, 60, 110)), ('DETECTIVE CASES', (110, 30, 30)), ('POPULAR GADGETS', (30, 120, 140))]
+mags = [('SNAPSHOT WEEKLY', (150, 40, 36)), ('SCREEN GOSSIP', (40, 70, 140)), ('BALLPARK & RING', (30, 110, 60)), ('HOME & HEARTH', (170, 120, 40)),
+        ('CAR & ROAD', (60, 60, 64)), ('TV GLUED', (190, 60, 110)), ('TRUE PRECINCT', (110, 30, 30)), ('POPULAR GADGETS', (30, 120, 140))]
 for m in mags: tiles.append(('mag',) + m)
 for k, t in enumerate(tiles[:16]):
     x, y = (k % 4) * 256, (k // 4) * 256

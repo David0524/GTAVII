@@ -71,9 +71,36 @@ export class MapModel {
     this.version++;
   }
 
+  /** Who set the waypoint: the player (a pin on the map, a car's "route to") or the active objective (followObjective). */
+  waypointBy: 'player' | 'objective' | null = null;
+  /** The objective target the player took off the map (or reached): not pencilled again until the target changes. */
+  private objDone = '';
+  private objKey(t: { x: number; z: number }) { return `${Math.round(t.x)},${Math.round(t.z)}`; }
+
+  /** The player's own pin (or none). Removing an objective's route counts as "not this one": it stays off for that target. */
   setWaypoint(at: { x: number; z: number } | null, from?: { x: number; z: number; inVehicle: boolean }) {
-    this.waypoint = at; this.route = null; this.turns = []; this.version++;
+    if (!at && this.waypointBy === 'objective' && this.waypoint) this.objDone = this.objKey(this.waypoint);
+    this.place(at, at ? 'player' : null, from);
+  }
+  private place(at: { x: number; z: number } | null, by: 'player' | 'objective' | null, from?: { x: number; z: number; inVehicle: boolean }) {
+    this.waypoint = at; this.waypointBy = by; this.route = null; this.turns = []; this.version++;
     if (at && from) this.reroute(from.x, from.z, from.inVehicle);
+  }
+
+  /**
+   * An active objective with a destination pencils its route the way a waypoint does (gameplay dr11: M3.2's fare "down
+   * Seventh to 23rd St" had no line and no passenger calls unless pinned by hand). 1974 has no GPS, so the route is
+   * pencilled and someone in the car calls the turns, but a job's destination is a destination. The player's own pin
+   * wins; removing the objective's route (or arriving) keeps it off until the target changes. Call every frame.
+   */
+  followObjective(target: { x: number; z: number } | null | undefined, from: { x: number; z: number; inVehicle: boolean }) {
+    if (this.waypointBy === 'player') return;
+    if (!target) { if (this.waypointBy === 'objective') this.place(null, null); this.objDone = ''; return; }
+    const k = this.objKey(target);
+    if (k === this.objDone) return;
+    if (this.waypointBy === 'objective' && this.waypoint && this.objKey(this.waypoint) === k) return;
+    this.objDone = '';
+    this.place({ x: target.x, z: target.z }, 'objective', from);
   }
 
   /** Recompute the route from the player when they stray more than 35 m from it (at most twice a second). */
@@ -81,7 +108,7 @@ export class MapModel {
     this.lastPos = { x, z };
     if ((this.exploreT -= dt) <= 0) { this.exploreT = 0.5; if (this.explored.mark(x, z, inVehicle ? EXPLORE_VEHICLE_M : EXPLORE_FOOT_M)) this.version++; }
     if (!this.waypoint) return;
-    if (Math.hypot(x - this.waypoint.x, z - this.waypoint.z) < 18) { this.setWaypoint(null); return; }
+    if (Math.hypot(x - this.waypoint.x, z - this.waypoint.z) < 18) { if (this.waypointBy === 'objective') this.objDone = this.objKey(this.waypoint); this.place(null, null); return; }
     this.routeT -= dt;
     const mode: RouteMode = inVehicle ? 'car' : 'foot';
     if (this.routeT > 0 && this.route && this.route.mode === mode) {
@@ -98,11 +125,11 @@ export class MapModel {
     this.routeFrom = { x, z }; this.routeT = 0.5; this.version++;
   }
 
-  serialize(): MapSave { return { discovery: this.discovery.serialize(), explored: this.explored.serialize(), waypoint: this.waypoint, annotations: this.annotations.map((a) => ({ ...a })) }; }
+  serialize(): MapSave { return { discovery: this.discovery.serialize(), explored: this.explored.serialize(), waypoint: this.waypointBy === 'objective' ? null : this.waypoint, /* the objective's route comes back from the objective */ annotations: this.annotations.map((a) => ({ ...a })) }; }
   deserialize(s: Partial<MapSave> | undefined) {
     this.discovery.deserialize(s?.discovery);
     this.explored = restoreExplored(s?.explored, this.discovery, this.lastPos);
-    this.waypoint = s?.waypoint ?? null; this.route = null; this.annotations = s?.annotations ? [...s.annotations] : [];
+    this.waypoint = s?.waypoint ?? null; this.waypointBy = this.waypoint ? 'player' : null; this.objDone = ''; this.route = null; this.annotations = s?.annotations ? [...s.annotations] : [];
     this.version++;
   }
 }

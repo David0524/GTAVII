@@ -9,6 +9,7 @@ import { generateAppearance, dutyFit } from '../body/appearance';
 import { generateOutfit } from '../wardrobe/outfit';
 import { mhHairFor } from '../build/hairMap';
 import { assemble, setStrandLod } from '../build/assemble';
+import { setCardHair } from '../build/hair';
 import { fitHead, neckProfileData, headFaceExtents } from '../heads/rocketbox';
 import { kitFor } from '../wardrobe/kits';
 import { lin } from '../build/garments';
@@ -21,12 +22,12 @@ import { prepareLod } from './lodPrep';
 /** modelled garment kits (geometry only) posted once by the main thread ({type:'kits'}) */
 const kits = new Map<string, GarmentAsset>();
 
-let model: BodyModel | null = null;
+let model: BodyModel | null = null, initError: string | null = null;
 let lib: AnimLibrary | null = null;
 self.onmessage = async (e: MessageEvent) => {
   const m = e.data;
   if (m.type === 'kits') { for (const g of m.kits as GarmentAsset[]) kits.set(g.meta.id, g); return; }
-  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); model = await BodyModel.load(m.url); (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
+  if (m.type === 'init') { if (m.strands === false) setStrandLod(false); if (m.cards === false) setCardHair(false); try { model = await BodyModel.load(m.url); } catch (err) { initError = `body model: ${(err as Error)?.message ?? err}`; return; } (self as unknown as Worker).postMessage({ type: 'ready' }); return; }
   if (m.type === 'anims') {
     try {
       lib = await AnimLibrary.load(m.url); registerAuthored(lib);
@@ -57,7 +58,11 @@ self.onmessage = async (e: MessageEvent) => {
   // a cast/hero body for factory.spawnAsync: the same assemble Character.build runs (its final appearance and outfit, its
   // head fit and garment-kit options), off the main thread; the main thread finishes with { prebuilt, prebuiltHead }
   if (m.type === 'assemble') {
-    while (!model) await new Promise((r) => setTimeout(r, 20));
+    try {
+    for (let k = 0; !model; k++) { if (initError || k > 1500) throw new Error(initError ?? 'body model not loaded in 30 s'); await new Promise((r) => setTimeout(r, 20)); }
+    // the main thread's no-reply timeout runs from here, not from the post: requests queue behind each other on this one
+    // worker (a beat cop timed out waiting behind two cast assemblies, then built on the main thread)
+    (self as unknown as Worker).postMessage({ type: 'started', id: m.id });
     const shape = model.evaluate({ ...m.appearance.body, stature: m.appearance.stature });
     const fit = m.head ? fitHead({ meta: m.head }, shape.joints) : null;
     const ict = !!m.head?.packed;
@@ -66,6 +71,7 @@ self.onmessage = async (e: MessageEvent) => {
     const transfer: Transferable[] = [];
     for (const g of [asm.main, asm.hair, asm.hairNear]) if (g) for (const v of Object.values(g)) if (ArrayBuffer.isView(v)) transfer.push(v.buffer);
     (self as unknown as Worker).postMessage({ type: 'assembled', id: m.id, asm, head }, transfer);
+    } catch (err) { (self as unknown as Worker).postMessage({ type: 'assembleFailed', id: m.id, error: String((err as Error)?.stack ?? err).slice(0, 500) }); }
     return;
   }
   if (m.type === 'build' && model) {

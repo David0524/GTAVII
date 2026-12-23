@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { generate, type GeneratedModel } from './gen/body';
-import { addDamageMorphs, damageMorphSteps, stripDamageMorphs } from './gen/morphs';
+import { addDamageMorphs, damageMorphSteps, stripDamageMorphs, DMG_P, DMG_N } from './gen/morphs';
 import { GeoBuilder, rng } from './gen/builder';
 import { strHash } from './gen/rng';
 import { unpackModel, type PackedModel } from './geoTransfer';
@@ -124,27 +124,77 @@ export function getAsset(spec: ModelSpec, v: Pick<Variant, 'vinyl' | 'whitewall'
 const morphed = new WeakSet<ModelAsset>();
 /** Bake the four damage-zone morphs into the asset's LOD0 panels (once per asset; physics cars only). */
 export function ensureDamageMorphs(a: ModelAsset) {
-  const it = damageMorphBake(a);
-  while (!it.next().done) { /* the rest of the bake now */ }
+  if (morphed.has(a)) return;
+  // a spawn that cannot wait: bake here, synchronously, never through the worker. (Stepping damageMorphBake here
+  // hung the page: with a worker it yields 'wait' until the reply, which cannot land while this thread spins;
+  // engine P0, a792fd3b5.) A worker job under way is dropped (its reply is ignored), and a staged generator
+  // finds the morphs done.
+  const job = morphJobs.get(a);
+  if (job) { morphJobs.delete(a); morphJobById.delete(job.id); }
+  bakeHere(a);
 }
-const baking = new Map<ModelAsset, Generator<void, void>>();
+function bakeHere(a: ModelAsset) {
+  const l = a.lod0, seed = strHash(a.spec.id) % 97;
+  for (const g of panels(l)) addDamageMorphs(g, l, seed);
+  morphed.add(a);
+}
+const baking = new Map<ModelAsset, Generator<void | 'wait', void>>();
+/** Worker morph bakes in flight, by asset (assets.ts M| jobs); the generator waits on `done`. */
+const morphJobs = new Map<ModelAsset, { id: string; done: boolean }>();
+const morphJobById = new Map<string, ModelAsset>();
+let morphJobSeq = 0;
 /**
- * The same bake a zone at a time (a few ms a step), for prepared spawns: step it over frames before the car is made,
- * and the spawn finds the morphs done. A bake already under way is shared (ensureDamageMorphs finishes it).
+ * The same bake for prepared spawns: in the worker where there is one (PERF 9.4 Low: a zone step was 22-30 ms on
+ * the main thread, the walk and car-enter spikes), stepped as 'wait' until the zone morphs come back; without a
+ * worker, a zone at a time on this thread. The spawn finds the morphs done. A bake under way is shared.
  */
-export function damageMorphBake(a: ModelAsset): Generator<void, void> {
+export function damageMorphBake(a: ModelAsset): Generator<void | 'wait', void> {
   const cur = baking.get(a);
   if (cur) return cur;
-  const it = (function* () {
+  const w = heroWorker();
+  const it = (function* (): Generator<void | 'wait', void> {
     try {
       if (morphed.has(a)) return;
       const l = a.lod0, seed = strHash(a.spec.id) % 97;
+      if (w) {
+        let job = morphJobs.get(a);
+        if (!job) {
+          job = { id: `M|${++morphJobSeq}`, done: false };
+          morphJobs.set(a, job); morphJobById.set(job.id, a);
+          const geos = panels(l).map((g) => ({
+            position: (g.getAttribute('position').array as Float32Array).slice(),
+            normal: (g.getAttribute('normal').array as Float32Array).slice(),
+            index: g.index ? (g.index.array as Uint16Array | Uint32Array).slice() : null,
+          }));
+          w.postMessage({ key: job.id, morphs: { geos, e: { minZ: l.minZ, maxZ: l.maxZ, halfW: l.halfW, height: l.height }, seed } }, geos.flatMap((x) => [x.position.buffer, x.normal.buffer, ...(x.index ? [x.index.buffer] : [])]));
+        }
+        while (!job.done && morphJobs.get(a) === job && !morphed.has(a)) yield 'wait';
+        if (morphed.has(a)) return;
+        if (job.done) return; // morphArrived set them (and marked the asset)
+        // the job was dropped (worker error): bake here, a zone a step
+      }
       for (const g of panels(l)) yield* damageMorphSteps(g, l, seed);
       morphed.add(a);
     } finally { baking.delete(a); }
   })();
   baking.set(a, it);
   return it;
+}
+function morphArrived(key: string, morphs?: { p: Float32Array[]; n: Float32Array[] }[], error?: string) {
+  const a = morphJobById.get(key); if (!a) return;
+  morphJobById.delete(key);
+  const job = morphJobs.get(a);
+  if (!job || job.id !== key) return; // superseded (baked here meanwhile)
+  morphJobs.delete(a);
+  if (error || !morphs || morphed.has(a)) { if (error) console.warn('[vehicles] morph worker', error); return; }
+  const ps = panels(a.lod0);
+  ps.forEach((g, i) => {
+    const m = morphs[i]; if (!m) return;
+    m.p.forEach((arr, k) => g.setAttribute(DMG_P[k], new THREE.BufferAttribute(arr, 3)));
+    m.n.forEach((arr, k) => g.setAttribute(DMG_N[k], new THREE.BufferAttribute(arr, 3)));
+  });
+  morphed.add(a);
+  job.done = true;
 }
 const panels = (l: GeneratedModel) => [l.body, l.hood, l.bumperF, l.bumperR, ...l.doors.map((d) => d.geo), l.trunkLid?.geo ?? null].filter((g): g is THREE.BufferGeometry => !!g);
 
@@ -155,7 +205,7 @@ export function holdAsset(a: ModelAsset) { idle.delete(a); ensureDamageMorphs(a)
 /** Unheld assets whose morphs are kept a while, oldest first: a car demoted to traffic and promoted again (or the next
  * car of the same trim) does not bake them again (~40-80 ms on Low). ~1.5 MB each. */
 const idle = new Set<ModelAsset>();
-const IDLE_KEEP = 4;
+let IDLE_KEEP = 4;
 function stripMorphs(a: ModelAsset) {
   idle.delete(a);
   if (!morphed.has(a)) return;
@@ -177,14 +227,56 @@ export function releaseAsset(a: ModelAsset) {
 }
 /** Drop the kept morphs of every asset no car holds now (the warm-up's disposer: its cars are not coming back). */
 export function releaseIdleAssets(keep = 0) { while (idle.size > keep) stripMorphs(idle.values().next().value!); }
+/**
+ * Hero meshes no car shows, oldest first (key → model). Beyond HERO_KEEP they leave heroCache and their GPU copies
+ * are freed; a car that wants one again has it rebuilt in the worker. PERF Low heap diff (3a883d02 vs a5b2c0c8):
+ * heroCache kept every prepared car's hero model to the end of the route (+29 MB).
+ */
+const heroIdle = new Map<string, GeneratedModel>();
+const heroKeyOf = new WeakMap<GeneratedModel, string>();
+let HERO_KEEP = 8;
+function geosOf(g: GeneratedModel): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const take = (x: unknown) => {
+    if (!x || typeof x !== 'object') return;
+    if ((x as THREE.BufferGeometry).isBufferGeometry) { out.push(x as THREE.BufferGeometry); return; }
+    const geo = (x as { geo?: unknown }).geo; if (geo) take(geo);
+  };
+  for (const v of Object.values(g)) { if (Array.isArray(v)) v.forEach(take); else take(v); }
+  return out;
+}
+function heroIdleAdd(g: GeneratedModel) {
+  const k = heroKeyOf.get(g); if (!k) return;
+  heroIdle.delete(k); heroIdle.set(k, g);
+  while (heroIdle.size > HERO_KEEP) {
+    const [k0, g0] = heroIdle.entries().next().value!;
+    heroIdle.delete(k0);
+    if (heroCache.get(k0) === g0) heroCache.delete(k0);
+    for (const x of geosOf(g0)) x.dispose();
+  }
+}
+function heroCached(key: string, g: GeneratedModel) { heroCache.set(key, g); heroKeyOf.set(g, key); heroIdleAdd(g); }
+/**
+ * Cache budgets by tier: hero meshes kept unshown (HERO_KEEP) and assets keeping their baked morphs unheld
+ * (IDLE_KEEP). Low keeps the fewest (PERF: vehicles caches ≤ 3a883d02's ~73 MB).
+ */
+export function setVehicleCacheBudget(q: 'low' | 'medium' | 'high' | 'ultra') {
+  HERO_KEEP = q === 'low' ? 3 : q === 'medium' ? 4 : 8;
+  IDLE_KEEP = q === 'low' ? 2 : 4;
+  while (idle.size > IDLE_KEEP) stripMorphs(idle.values().next().value!);
+  const any = heroIdle.values().next().value; if (any) heroIdleAdd(any); // trims to the new budget
+}
+/** Hero meshes in the cache, and how many no car shows (tests and the heap report). */
+export function heroCacheSize() { return { cached: heroCache.size, idle: heroIdle.size }; }
 /** A car shows this hero mesh. Pair with releaseHero. */
-export function holdHero(g: GeneratedModel) { holds.set(g, (holds.get(g) ?? 0) + 1); }
+export function holdHero(g: GeneratedModel) { const k = heroKeyOf.get(g); if (k) heroIdle.delete(k); holds.set(g, (holds.get(g) ?? 0) + 1); }
 /** No car shows the hero mesh any more: free its GPU copy and three's morph texture (the mesh stays cached for reuse). */
 export function releaseHero(g: GeneratedModel) {
   const n = (holds.get(g) ?? 0) - 1;
   if (n > 0) { holds.set(g, n); return; }
   holds.delete(g);
   for (const x of panels(g)) x.dispose();
+  heroIdleAdd(g);
 }
 /** Cars holding the asset (tests and the heap report). */
 export function assetHolds(a: ModelAsset) { return holds.get(a) ?? 0; }
@@ -210,11 +302,13 @@ function heroWorker(): Worker | null {
     worker = typeof Worker !== 'undefined' ? new Worker(new URL('./heroWorker.ts', import.meta.url), { type: 'module' }) : null;
     worker?.addEventListener('message', (e: MessageEvent<{ key: string; packed?: PackedModel; packed1?: PackedModel; ms?: number; error?: string }>) => {
       if (e.data.key.startsWith('A|')) { assetArrived(e.data.key.slice(2), e.data.packed, e.data.packed1, e.data.error); return; }
+      if (e.data.key.startsWith('M|')) { morphArrived(e.data.key, (e.data as { morphs?: { p: Float32Array[]; n: Float32Array[] }[] }).morphs, e.data.error); return; }
       const w = waiters.get(e.data.key); if (!w) return;
       waiters.delete(e.data.key);
       if (e.data.error || !e.data.packed) { pending.delete(e.data.key); w.reject(e.data.error); return; }
       const g = unpackModel(e.data.packed);
-      heroCache.set(e.data.key, g);
+      pending.delete(e.data.key);
+      heroCached(e.data.key, g);
       if (e.data.ms) heroGenTimes.push(e.data.ms);
       w.resolve(g);
     });
@@ -278,7 +372,7 @@ export function requestHeroModel(spec: ModelSpec, v: TrimKey): Promise<Generated
   p = new Promise<GeneratedModel>((resolve, reject) => {
     if (w) { waiters.set(key, { resolve, reject }); w.postMessage({ key, specId: spec.id, v: { vinyl: v.vinyl, whitewall: v.whitewall, wheelStyle: v.wheelStyle }, heroSub: heroDensity }); }
     else {
-      const run = () => { try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
+      const run = () => { pending.delete(key); try { resolve(getHeroModel(spec, v)); } catch (e) { reject(e); } };
       const ric = (globalThis as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback;
       if (ric) ric(run); else setTimeout(run, 0);
     }
@@ -296,7 +390,7 @@ export function getHeroModel(spec: ModelSpec, v: TrimKey): GeneratedModel {
   addDamageMorphs(g.body, g, strHash(spec.id) % 97);
   if (g.hood) addDamageMorphs(g.hood, g, strHash(spec.id) % 97);
   for (const bg of [g.bumperF, g.bumperR, ...g.doors.map((d) => d.geo), g.trunkLid?.geo ?? null]) if (bg) addDamageMorphs(bg, g, strHash(spec.id) % 97);
-  heroCache.set(key, g);
+  heroCached(key, g);
   return g;
 }
 

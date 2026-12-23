@@ -31,8 +31,10 @@ export interface Vehicle {
   /** service vehicles: next timed stop / chime; special role (street sweeper) */
   svcT: number; svcRole: string;
   x: number; z: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat: stepped every lodN sim steps, last at sim time lodT (views interpolate over the beat) */
+  lodN?: number; lodT?: number;
   fare: boolean; fareT: number; hail: Hail | null; stopAt: number; stopLink: number; stopKind: string;
-  dpDone: boolean; busServed: number; blockedBy: string;
+  dpDone: boolean; /** made its delivery stop (deliveries.ts) */ dvDone: boolean; busServed: number; blockedBy: string;
   /** last most-constraining obstacle (debug) */
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
@@ -59,6 +61,8 @@ export interface Ped {
   speed: number; v: number;
   state: string; timer: number; node: number; prevEdge: number;
   x: number; z: number; y: number; yaw: number; px: number; pz: number; pyaw: number;
+  /** LOD beat (see Vehicle) */
+  lodN?: number; lodT?: number;
   /** Free-movement target (jaywalk, stepping to a spot, boarding). */
   tx: number; tz: number; toEdge: number; toS: number;
   spot: number; goalSpot: number; jayCd: number; hailCd: number; hail: Hail | null;
@@ -74,6 +78,8 @@ export interface Ped {
   bumpCd?: number; bumpPrev?: string; bumpResponse?: string;
   /** street vendors (vendors.ts): the stall this ped works / queues at / watches; what they bought */
   vendor?: string; carry?: string; carryUntil?: number; buyCd?: number;
+  /** a delivery driver (deliveries.ts): his truck's id; roadLeg: walking in the road beside it (tailgate, cab); kx, kz: the kerb point he goes back to */
+  deliverV?: number; roadLeg?: boolean; kx?: number; kz?: number;
   /** memory of the player (memory.ts): the worst thing they saw the player do and when; greeting cooldown */
   memKind?: string; memT?: number; greetCd?: number;
   /** grudge against the player 0..3 (memory.ts) and when it last changed; forgive = say so next time */
@@ -99,6 +105,8 @@ export interface Ped {
   leanS?: number; leanL?: number;
   /** walking up from the waiting crowd to this crosswalk (taken at the corner) */
   crossNext?: number;
+  /** seconds a waiter let go has held back because stepping off now would land on someone (stepWaitCross) */
+  goHold?: number;
   /** the way already chosen from the corner ahead (decided a few metres out: turnNode is that corner) */
   turnTo?: number; turnNode?: number;
 }
@@ -142,6 +150,7 @@ export interface PedGoal {
   /** goto: the sidewalk edge and arc position nearest the target (walk to the exact spot, not just the corner) */
   edge?: number; s?: number;
   waitRadius?: number; maxSpeed?: number; replanT?: number;
+  /** follow, target on my own block: where they stand along my edge (s), and that edge; I stop once abreast */ abreastS?: number; abreastE?: number;
 }
 export interface Block { link: number; s: number; until: number; owner?: number }
 export interface Threat { x: number; z: number; r: number; until: number }
@@ -172,6 +181,15 @@ export interface SimCore {
   shopBay?: (spot: number) => string | undefined;
   /** storefront spot -> the interiors unit behind its bay (null bays: none) */
   shopUnit?: (spot: number) => string | undefined;
+  /** a cutscene running (Simulation.setCutscene): ambient walkers keep off its marks (also obstacles) and turn back
+   *  before its lens corridor (capsules a..b, half-width half), so nobody walks through the shot */
+  cut?: { marks: { x: number; z: number; r: number }[]; lens: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null;
+  /** places gameplay keeps traffic business away from (active mission markers, role cars): Simulation.setKeepClear */
+  keepClear?: { x: number; z: number }[];
+  /** the kerb hydrants near a point (Parking's, the same ones the kerb rules use): delivery stops keep clear of them */
+  hydrantsNear?: (x: number, z: number, r: number) => { x: number; z: number }[];
+  /** deliveries.ts: a delivery driver reached a way point */
+  deliveryArrived?: (p: Ped) => void;
   /** park.ts: someone walking in to a bench got there */
   benchArrived?: (p: Ped) => void;
   /** connectors siren units are about to enter: cross traffic holds at the line */

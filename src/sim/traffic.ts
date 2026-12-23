@@ -16,6 +16,7 @@ import { VEHICLE_CLASSES } from '../shared/traffic';
 import { edgeDistance, EDGE } from '../shared/bounds';
 import { policeConnector, policeVehicleTick } from './police';
 import { stepContraflow, stepRam } from './contraflow';
+import { deliveryArrived, deliveryEnded, deliveryRate, tryDelivery } from './deliveries';
 import { destConnector, rideBehaviour, rideStopStarted, rideTurnCallout, responderLeave, serviceBehaviour, serviceStopStarted } from './service';
 
 /** Body length/width by shared vehicle class (src/shared/traffic.ts). */
@@ -123,6 +124,10 @@ export function placeVehicle(S: SimCore, v: Vehicle) {
   pathPoint(S, v, -ax, tmp2);
   let dx = fx0 - tmp2[0], dz = fz0 - tmp2[1]; const dl = hyp(dx, dz) || 1; dx /= dl; dz /= dl;
   let x = (fx0 + tmp2[0]) / 2 - dz * v.lat, z = (fz0 + tmp2[1]) / 2 + dx * v.lat;
+  // a bus or truck through a turn: its chord centre cuts well inside the curve (0.5 m on a 12 m bus), over the kerb of
+  // an island the turn's path skirts (Flatiron); keep the body's centre on the path, the axles still set its heading
+  // (blended in over the turn, none at either end: at the line the body still lines up with the lanes beside it)
+  if (v.len > LONG && net.g.links[v.link].kind !== LinkKind.Lane) { const w = Math.sin(Math.PI * Math.max(0, Math.min(1, v.s / net.len[v.link]))); if (w > 0.01) { pathPoint(S, v, 0, tmp); x += (tmp[0] - dz * v.lat - x) * w; z += (tmp[1] + dx * v.lat - z) * w; } }
   if (v.lcT < 1 && v.lcFrom >= 0) {
     sampleAt(net.g.links[v.lcFrom].pts, net.cum[v.lcFrom], mapS(S, v.link, v.s, v.lcFrom), tmp2);
     sampleAt(net.g.links[v.link].pts, net.cum[v.link], v.s, tmp);
@@ -335,7 +340,7 @@ export function makeVehicle(S: SimCore, kind: VehicleKind, vclass: VehicleClass,
     stopT: 0, waitT: 0, honkCd: S.rng.range(0, 4), greenWait: 0, force: false, pullT: 0, atLine: false, hailFrom: -1, laneWaitT: 0, cop: null, owner: -1, kerb: 1, dest: null, ride: null, svcT: S.rng.range(10, 40), svcRole: '',
     x: 0, z: 0, yaw: 0, px: 0, pz: 0, pyaw: 0,
     fare: kind === 'cab' && S.rng.chance(0.5), fareT: S.rng.range(30, 160), hail: null, stopAt: -1, stopLink: -1, stopKind: '',
-    dpDone: kind !== 'truck' || !S.rng.chance(0.45), busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, // (every field up front: one shape)
+    dpDone: kind !== 'truck' || !S.rng.chance(0.45), dvDone: false, busServed: -1, blockedBy: '', why: '', edgeD: 0, edgeT: -1, // (every field up front: one shape)
   };
   if (vclass === 'ice_cream') v.v0f = 0.5;
   chooseRoute(S, v);
@@ -396,6 +401,7 @@ function sirenBlocked(S: SimCore, v: Vehicle): string {
   // turn with someone at the line in the next lane (the rear swings over them; lower id goes first)
   const long = v.len > LONG;
   for (const o of wideOf(S, c)) for (const w of S.occ[o]) if (long || w.len > LONG) return 'conflict';
+  if (!v.cop?.siren && wideTail(S, c, long, v.wid)) return 'conflict';
   if (long && C.turn !== 0) {
     const L = net.g.links[v.link];
     for (const side of [L.left, L.right]) if (side >= 0) for (const w of S.occ[side]) {
@@ -509,6 +515,20 @@ function wideOf(S: SimCore, c: number): number[] {
   return tab[c];
 }
 const LONG = 7;
+/** ...and (either one long, or both wide; never a siren unit) anyone who has just driven off the end of one of those paths: their tail is still over the box (a short
+ *  stub lane after a diagonal's dual turn, Broadway at 23rd: a truck at s 0.1 of a 2.9 m lane sits right across the
+ *  neighbouring turn) */
+function wideTail(S: SimCore, c: number, long: boolean, wid: number): boolean {
+  const net = S.net, a_o = wideOf(S, c);
+  for (let i_o = 0; i_o < a_o.length; i_o++) {
+    let nl = net.g.links[a_o[i_o]].next[0] ?? -1, off = 0;
+    for (let hop = 0; hop < 2 && nl >= 0; hop++) {
+      for (let i_w = 0, a_w = S.occ[nl], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if ((long || w.len > LONG || (wid >= 2.2 && w.wid >= 2.2)) && off + w.s < w.len / 2 + 1) return true;
+      off += net.len[nl]; if (off > 6) break; nl = net.g.links[nl].next[0] ?? -1;
+    }
+  }
+  return false;
+}
 
 /** May vehicle v (on a lane, approaching its stop line) enter its chosen connector now? */
 function canEnter(S: SimCore, v: Vehicle): string {
@@ -530,6 +550,7 @@ function canEnter(S: SimCore, v: Vehicle): string {
   // turn with someone at the line in the next lane (the rear swings over them; lower id goes first)
   const long = v.len > LONG;
   for (let i_o = 0, a_o = wideOf(S, c), o = a_o[0]; i_o < a_o.length; o = a_o[++i_o]) for (let i_w = 0, a_w = S.occ[o], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) if (long || w.len > LONG) return 'conflict';
+  if (!v.cop?.siren && wideTail(S, c, long, v.wid)) return 'conflict';
   if (long && C.turn !== 0) {
     const L = net.g.links[v.link];
     for (const side of [L.left, L.right]) if (side >= 0) for (let i_w = 0, a_w = S.occ[side], w = a_w[0]; i_w < a_w.length; w = a_w[++i_w]) {
@@ -876,8 +897,14 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
   if (v.ride) rideBehaviour(S, v);
   if (v.kind === 'service') serviceBehaviour(S, v, dt);
   const len = net.len[v.link];
-  // double-parked delivery truck
-  if (v.kind === 'truck' && !v.dpDone && v.state === 'drive' && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
+  // a delivery stop near the camera (deliveries.ts): a shopfront ahead on the kerb side, the driver and his hand truck
+  if (v.kind === 'truck' && !v.dvDone && v.state === 'drive' && v.stopLink < 0 && v.vclass !== 'garbage' && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
+    && v.lcT >= 1 && (v.x - S.focus.x) ** 2 + (v.z - S.focus.z) ** 2 < 90000) {
+    const r = deliveryRate(S.minute);
+    if (r > 0 && S.rng.chance(r * dt)) tryDelivery(S, v, L);
+  }
+  // double-parked delivery truck (further out: a plain timed stop)
+  else if (v.kind === 'truck' && !v.dpDone && v.state === 'drive' && v.stopKind !== 'delivery' && (v.x - S.focus.x) ** 2 + (v.z - S.focus.z) ** 2 >= 90000 && L.kind === LinkKind.Lane && L.laneIndex === 0 && !(L.flags & LinkFlag.BusStop)
     && v.s > 15 && v.s < len - 30 && S.minute > 5 * 60 && S.minute < 20 * 60 && v.lcT >= 1 && S.rng.chance((S.minute >= 7 * 60 && S.minute < 11 * 60 ? 0.14 : 0.06) * dt)) { // (the morning delivery peak: vehicles, double-parked trucks on commercial blocks)
     v.dpDone = true; v.state = 'doubleParked'; v.v = 0;
     const narrow = L.width < 5;
@@ -913,7 +940,8 @@ function periodBehaviour(S: SimCore, v: Vehicle, every: number) {
     if (v.hail) { v.hail.claimedBy = -1; v.hail = null; }
     v.stopLink = -1; v.stopAt = -1; if (v.kind === 'bus') v.busServed = v.link;
   } else if (v.stopLink === v.link && v.state === 'drive' && v.s >= v.stopAt - 3 && v.v < 1.0) {
-    if (v.stopKind === 'bus') { v.state = 'busStop'; v.dwell = S.rng.range(10, 18); v.latTarget = Math.min(1.6, (L.width - v.wid) / 2 + 1.0); S.stats.busStops++; v.busServed = v.link; S.onBusStop(S.busStopOf.get(v.link)!.spot, v); S.emit('busStop', { id: v.id, x: v.x, z: v.z, stop: S.busStopOf.get(v.link)?.spot }); }
+    if (v.stopKind === 'delivery') deliveryArrived(S, v, L);
+    else if (v.stopKind === 'bus') { v.state = 'busStop'; v.dwell = S.rng.range(10, 18); v.latTarget = Math.min(1.6, (L.width - v.wid) / 2 + 1.0); S.stats.busStops++; v.busServed = v.link; S.onBusStop(S.busStopOf.get(v.link)!.spot, v); S.emit('busStop', { id: v.id, x: v.x, z: v.z, stop: S.busStopOf.get(v.link)?.spot }); }
     else {
       v.state = 'curb'; v.dwell = v.stopKind === 'pickup' ? S.rng.range(5, 9) : S.rng.range(4, 7);
       // into a gap at the kerb; parked solid: stop at the lane edge beside them (double-parked, 1974-style)
@@ -1016,6 +1044,7 @@ function projectS(S: SimCore, lane: number, x: number, z: number): number {
 
 function endDwell(S: SimCore, v: Vehicle) {
   const st = v.state;
+  if (st === 'doubleParked' && v.stopKind === 'delivery') deliveryEnded(S, v);
   v.state = 'drive'; v.latTarget = 0; v.passable = false; v.kerb = 1;
   if (st === 'curb' && (v.ride || v.kind === 'service')) { v.stopLink = -1; v.stopAt = -1; v.stopKind = ''; return; }
   if (st === 'curb') {
@@ -1114,6 +1143,7 @@ export function stepVehicles(S: SimCore, dt0: number) {
     if (!v.alive) continue;
     const every = lodV(S, v);
     if (every > 1 && ((v.id + tick) % every)) continue;
+    v.lodN = every; v.lodT = S.t;
     stepVehicle(S, v, every);
   }
 }
@@ -1144,7 +1174,7 @@ function stepVehicle(S: SimCore, v: Vehicle, every: number) {
     const side = v.lat > 0 ? 1 : -1, maxLat = Math.max(0, (L.width - v.wid) / 2 + 0.2);
     if (S.parked.occupied(v.link, v.s - v.len / 2, v.s + v.len / 2, side)) { v.lat = side * Math.min(Math.abs(v.lat), maxLat); if (Math.abs(v.latTarget) > maxLat && Math.sign(v.latTarget) === side) v.latTarget = side * maxLat; }
   } // and don't carry on along the kerb into the parked cars
-  if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? 3.5 : 1.4));
+  if (!holdLat) v.lat += Math.sign(v.latTarget - v.lat) * Math.min(Math.abs(v.latTarget - v.lat), dt * (v.cop?.siren && L.kind !== LinkKind.Lane ? Math.max(1.4, Math.min(3.5, v.v * 0.3)) : 1.4)); // (a siren unit out of the gutter swings across over the first ~6 m of the turn, as pathObstructed checked it: faster cut in past a truck's nose at the line)
 
   if (v.state === 'contraflow') { stepContraflow(S, v, dt); updateLights(S, v); return; }
   if (v.state === 'ramming') { stepRam(S, v, dt); updateLights(S, v); if (v.state === 'ramming') return; else { placeVehicle(S, v); return; } }

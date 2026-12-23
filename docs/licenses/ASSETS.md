@@ -245,6 +245,7 @@ Full records with edits are in `docs/CHARACTER_SOURCES.md`; the head-source rese
 - Renderpeople, Human Generator, Reallusion: anti-extraction clauses.
 - 3D Scan Store: paid (user: $0).
 | Cast identities `lead_cast_{marjorie_kell,mi_sook_baek,mei_lin_chow,albertine_cho,odessa_pruitt}` (public/characters/rb) | MIT (ICT-FaceKit Light, © 2020 USC ICT) + CC0 1.0 (MakeHuman skins) | Synthesised ICT-FaceKit identities: hand-set coefficients in tools/characters/ict_leads.json, never fitted to photographs. Face micro-detail is the high-pass of MakeHuman system-asset skins `middleage_caucasian_female`, `middleage_asian_female` (×2), `old_asian_female` and `old_african_female`, from makehuman_system_assets_cc0.zip (files.makehumancommunity.org, downloaded 2026-12-03). Each .mhmat read 2026-12-03: "This asset was explicitly released as CC0 in september 2020." | The cast's own heads (oversight: doll faces) |
+| Cine-tier head maps `public/characters/rb/<head>_{c,n,o}.1024.ktx2` (+ `.json` sidecars) for lead_teddy, lead_nick, lead_delphine and the nine ICT cast heads in cutscenes | Same as each source head (Rocketbox MIT for lead_teddy/lead_nick; ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail for the rest) | Re-encodes of the committed `_c/_n/_o.webp` maps (tools/textures/ktx2.ts, tier 1024; the ICT `_o` maps through tools/characters/cine-omaps.ts, alpha 255 outside the card triangles), 2026-12-17 | Cutscene cast on Low (cine LOD, board 153) |
 
 ## Interiors: surface textures (tools/interiors/fetchTextures.ts)
 
@@ -330,3 +331,4 @@ Poly Haven HDRI preview images, CC0 1.0 (https://polyhaven.com/license), cropped
 | c5.jpg | https://polyhaven.com/a/arboretum |
 | c6.jpg | https://polyhaven.com/a/aviation_museum |
 | c7.jpg | https://polyhaven.com/a/aarfontein_dusk |
+| Head map KTX2 quality tiers `public/characters/rb/<head>_{c,n,o}.{512,1024,2048}.ktx2` (+ `.json` sidecars) for the 39 heads with 2048 masters (the ICT cast, lead_delphine, the ICT Teddy/Nick variants) | Same as each source head (ICT-FaceKit synthesised identities with MakeHuman CC0 skin detail; MIT/CC0) | Re-encodes of the committed `_c/_n/_o.webp` maps by tools/characters/head-ktx2.ts (tools/textures/ktx2.ts; packed `_o` with alpha 255 outside the card triangles), 2026-12-17 | Loaded by quality tier instead of the WebP masters (9.4 texture blocker) |

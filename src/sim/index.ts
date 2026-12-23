@@ -15,7 +15,7 @@ import { JuncFlag, LinkKind, SpotKind, type LaneGraph, readLaneGraph } from './l
 import { AgentGrid, GQ, Network, Sig } from './network';
 import { bumpReactions } from './bump';
 import { cullBehindView, feedEdgeLanes } from './traffic';
-import { walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
+import { walkDirections, evictFromSolids, cullPedsBehindView, recyclePedsAtEdge, separatePeds, despawnPed, inCut, dodgeActors, gunfire, killPed, setPedGoal, spawnPedAt, spawnPedNear, spawnPeds, stepPeds, threaten } from './peds';
 import { newStats, SPOT_FURNITURE, type Actor, type Ped, type PedGoal, type SimCore, type Stats, type Vehicle } from './state';
 export type { PedGoal } from './state';
 import { Wildlife, type WildlifeView } from './wildlife';
@@ -23,6 +23,7 @@ import { boardCab, callCab, dispatchResponders, leaveCab } from './service';
 import { Parking, type ParkingRule } from './parking';
 import { Subway, type Station, type TrainCall } from './subway';
 import { Doors, type DoorRec, type DoorRate } from './doors';
+import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
 import { Memory, MEM_KINDS, type MemKind } from './memory';
@@ -231,6 +232,7 @@ export class Simulation {
     g.links.forEach((l, i) => { if (l.kind === LinkKind.Connector) core.preds[l.next[0]].push(i); });
     this.core = core;
     this.parking = new Parking(core);
+    core.hydrantsNear = (x, z, r) => this.parking.hydrantsNear(x, z, r);
     core.parking = this.parking;
     this.memory = new Memory(core, (x, z) => this.blockAt(x, z));
     this.incidents = new Incidents(core);
@@ -254,6 +256,7 @@ export class Simulation {
     core.doorStepIn = (p) => this.doors.stepIn(p);
     this.wild = new Wildlife(core, g.wild, Math.round(this.opts.maxPeds * 0.5), Math.round(this.opts.maxPeds * 0.15));
     this.park = new ParkLife(core, (id) => this.wild.leash(id));
+    core.deliveryArrived = (p) => driverArrived(core, p);
     core.benchArrived = (p) => this.park.sit(p, this.park.seat(this.park.benches[(p as any).bench >> 1], (p as any).bench & 1, [0, 0]));
     if (this.pendingBenches) this.park.setBenches(this.pendingBenches);
     g.links.forEach((l, i) => {
@@ -274,6 +277,7 @@ export class Simulation {
   update(dt: number, focus: { x: number; z: number }): void {
     const t0 = performance.now();
     const S = this.core;
+    if (this.cutAnchor) focus = this.cutAnchor; // (a cutscene: the world lives round its anchor, wherever the player is)
     S.focus.x = focus.x; S.focus.z = focus.z;
     const jump = !this.started || hyp(focus.x - this.lastFocus.x, focus.z - this.lastFocus.z) > 150;
     this.lastFocus = { x: focus.x, z: focus.z };
@@ -292,6 +296,29 @@ export class Simulation {
   private prof: Record<string, number> | null = null;
   startProfile(): void { this.prof = {}; }
   takeProfile(): Record<string, number> { const p = this.prof ?? {}; this.prof = {}; return p; }
+  /**
+   * Bus-zone kerbs within r of (x, z) (engine: Driving.placeRole puts long vehicles there before trying the parked
+   * runs). Each zone runs 25 m along the kerb, back from the stop point where the bus halts (the zone delivery stops
+   * and kerb pickups keep out of). The pose is the zone's centre on the parking line, 1.2 m in from the kerb; yaw is
+   * the direction of travel; side is +1 for the right kerb, -1 for a one-way's left kerb.
+   */
+  busStopsNear(x: number, z: number, r: number): { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] {
+    const S = this.core, net = S.net, out: { x: number; z: number; yaw: number; len: number; lane: number; s: number; side: 1 | -1 }[] = [], o = [0, 0, 0, 0];
+    for (const b of net.g.busStops) {
+      const L = net.g.links[b.link], len = net.len[b.link]; if (!L) continue;
+      const zl = Math.min(25, len), sc = Math.max(zl / 2, Math.min(len - zl / 2, b.s - zl / 2 + 2));
+      const side: 1 | -1 = L.laneIndex === 0 ? 1 : -1, lat = side * (L.width / 2 + 1.2);
+      sampleAt(L.pts, net.cum[b.link], sc, o);
+      const px = o[0] - o[3] * lat, pz = o[1] + o[2] * lat;
+      if (hyp(px - x, pz - z) > r) continue;
+      out.push({ x: px, z: pz, yaw: Math.atan2(-o[2], -o[3]), len: zl, lane: b.link, s: sc, side });
+    }
+    return out;
+  }
+  /** Delivery stops in progress (deliveries.ts): truck id, shopfront spot, driver ped id (-1: none), phase */
+  deliveries() { return activeDeliveries(this.core); }
+  /** Gameplay: active mission markers and role cars. No new delivery stop (or other kerb business that checks it) within 40 m. Replaces the list. */
+  setKeepClear(points: { x: number; z: number }[]): void { this.core.keepClear = points.map((p) => ({ x: p.x, z: p.z })); }
   /** One fixed step. Public for tests. */
   step(h: number) {
     const S = this.core;
@@ -314,6 +341,7 @@ export class Simulation {
     for (let i_p = 0, a_p = S.peds, p = a_p[0]; i_p < a_p.length; p = a_p[++i_p]) if (p.cop2 && p.alive) policePedTick(S, p);
     lap('police');
     stepPeds(S, h);
+    stepDeliveries(S, h);
     lap('peds');
     bumpReactions(S, h);
     lap('bumps');
@@ -411,16 +439,18 @@ export class Simulation {
   private writeVehicleViews(alpha: number) {
     const S = this.core;
     const vs = this.vehicles as TrafficVehicleView[];
-    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '' });
+    while (vs.length < S.vehicles.length) vs.push({ id: 0, vclass: 'sedan', variant: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lights: 0, state: '', rearOpen: false });
     vs.length = S.vehicles.length;
     for (let i = 0; i < S.vehicles.length; i++) {
       const v = S.vehicles[i], o = vs[i];
       o.id = v.id; o.vclass = v.vclass; o.variant = v.variant; o.lights = v.lights;
-      o.x = v.px + (v.x - v.px) * alpha; o.z = v.pz + (v.z - v.pz) * alpha; o.y = heightAt(o.x, o.z);
+      const va = v.lodN && v.lodN > 1 ? Math.min(1, ((S.t - (v.lodT ?? S.t)) / SIM_DT + alpha) / v.lodN) : alpha;
+      o.x = v.px + (v.x - v.px) * va; o.z = v.pz + (v.z - v.pz) * va; o.y = heightAt(o.x, o.z);
       let dy = v.yaw - v.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; // (shortest-way yaw blend, inline: a call here boxed its doubles)
-      o.yaw = v.pyaw + dy * alpha; o.speed = v.v;
+      o.yaw = v.pyaw + dy * va; o.speed = v.v;
       o.state = v.state === 'drive' ? (v.blockedBy ? (v.blockedBy === 'red' ? 'stopped' : 'yielding') : v.v < 0.3 ? 'queue' : v.lcT < 1 ? 'laneChange' : 'drive')
         : v.state === 'doubleParked' ? 'doublePark' : v.state === 'curb' ? (v.stopKind || 'pickup') : v.state;
+      o.rearOpen = v.state === 'doubleParked' && v.stopKind === 'delivery';
     }
   }
   private writePedViews(alpha: number) {
@@ -430,11 +460,11 @@ export class Simulation {
     ps.length = S.peds.length;
     for (let i = 0; i < S.peds.length; i++) {
       const p = S.peds[i], o = ps[i];
-      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; o.x = p.px + (p.x - p.px) * alpha; o.z = p.pz + (p.z - p.pz) * alpha;
+      o.id = p.id; o.archetype = p.arch.def.id; o.nerve = p.nerve; o.onRoad = p.onRoad; o.carry = p.carry ?? ''; o.cast = p.castId ?? ''; o.regular = p.regular ?? ''; const pa = p.lodN && p.lodN > 1 ? Math.min(1, ((S.t - (p.lodT ?? S.t)) / SIM_DT + alpha) / p.lodN) : alpha; o.x = p.px + (p.x - p.px) * pa; o.z = p.pz + (p.z - p.pz) * pa;
       // sidewalk top = road surface + kerb (src/shared/terrain.ts); in the roadway = road surface
       o.y = heightAt(o.x, o.z) + (p.y > 0 ? CURB_HEIGHT : 0) + (p.yOff ?? 0); // (yOff: standing on something, e.g. the coffee van's floor)
       let dy = p.yaw - p.pyaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      o.yaw = p.pyaw + dy * alpha; o.speed = p.v; o.variant = p.variant;
+      o.yaw = p.pyaw + dy * pa; o.speed = p.v; o.variant = p.variant;
       if (p.state === 'bench') { o.pose = 'sit'; o.seat = ParkLife.SEAT_H; } else if (o.pose) { o.pose = undefined; o.seat = undefined; }
       { const b = S.gust ? this.park.brace(p) : ''; if (b || o.brace) o.brace = b; }
       o.state = p.state === 'act' ? actState(p.actName) : p.state === 'walk' && this.scenarios.isDrunk(p.id) ? 'drunk' : p.state === 'free' ? (p.jaywalking ? 'jaywalking' : p.then === 'flee' ? 'flee' : 'stepping') : p.onRoad ? (p.jaywalking ? 'jaywalking' : 'crossing') : p.state;
@@ -983,12 +1013,33 @@ export class Simulation {
    */
   setObstacles(list: { x: number; z: number; r: number }[]) { this.extObs = list; this.applyObstacles(); }
   private extObs: { x: number; z: number; r: number }[] = [];
+  private cutObs: { x: number; z: number; r: number }[] = [];
+  private cutAnchor: { x: number; z: number } | null = null;
+  /**
+   * A cutscene starts (null: it ends). The sim keeps ticking through it (engine: keep calling update):
+   * - anchor: the sim's focus for the cutscene, in place of the focus passed to update (spawning and despawning rings
+   *   round it). Within 150 m of the last focus nothing is respawned: the settled crowd, parked cars and interior
+   *   occupants stay where they are. Further off, the world round the anchor fills at once, as on any jump.
+   * - marks: where cast actors stand (r metres). They become solid furniture for walkers, and ambient people on them
+   *   leave at the start (the cut hides it). Cast (castId), goal-driven, police and regular people are never touched.
+   * - lens: the camera's corridor, as capsules a..b with half-width (UI's lens corridor: the camera to its subject).
+   *   Ambient walkers in it leave at the start, nobody spawns in it, and walkers turn back 3 m short of it.
+   */
+  setCutscene(c: { anchor?: { x: number; z: number } | null; marks?: { x: number; z: number; r: number }[]; lens?: { ax: number; az: number; bx: number; bz: number; half: number }[] } | null) {
+    const S = this.core;
+    this.cutAnchor = c?.anchor ? { x: c.anchor.x, z: c.anchor.z } : null;
+    this.cutObs = (c?.marks ?? []).map((m) => ({ x: m.x, z: m.z, r: Math.max(0.61, m.r) }));
+    if (!S) return;
+    S.cut = c && (c.marks?.length || c.lens?.length) ? { marks: (c.marks ?? []).map((m) => ({ ...m })), lens: (c.lens ?? []).map((l) => ({ ...l })) } : null;
+    this.applyObstacles();
+    if (S.cut) for (const p of S.peds) if (p.alive && !p.castId && !p.goal && !p.cop2 && !p.regular && !p.vendor && p.state !== 'dead' && p.state !== 'external' && inCut(S, p.x, p.z, 0.3)) despawnPed(S, p);
+  }
   /** park benches as walk obstacles: two r 0.4 circles along each 1.8 x 0.5 m seat (its local x). The sitters and
    *  whoever is walking over to sit are in 'bench' / 'free', which don't step round obstacles. */
   private benchObs: { x: number; z: number; r: number }[] = [];
   private applyObstacles() {
     const S = this.core;
-    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs]; S.obstacles = [...S.obsBase];
+    S.obsBase = [...this.hydrantObs, ...this.benchObs, ...this.extObs, ...this.cutObs]; S.obstacles = [...S.obsBase];
     S.obsGrid.clear(); S.obstacles.forEach((o, i) => S.obsGrid.add(o.x, o.z, i));
     S.obsBig = S.obsBase.some((o) => o.r > 0.6);
     (this.vendors as unknown as { obsDirty?: boolean } | undefined) && ((this.vendors as unknown as { obsDirty: boolean }).obsDirty = true); // (its carts join again)

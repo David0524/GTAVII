@@ -9,6 +9,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, float, max, mix, step, texture, uniform, uv, vec2, vec3, min } from 'three/tsl';
 import { MAX_SIGN_TEXTS, planStorefrontSigns, type PlannedSign, type WireIndexLike } from './storefrontText';
+import { heroSlots, seatHeroSigns } from './heroSigns';
 
 export const storefrontUniforms = { night: uniform(0) };
 
@@ -24,6 +25,8 @@ export class Storefronts {
   private cell!: Float32Array; private cols!: Float32Array; private letters!: Float32Array; private aLet!: THREE.InstancedBufferAttribute;
   private aCell!: THREE.InstancedBufferAttribute; private aCol!: THREE.InstancedBufferAttribute;
   private mats: THREE.Matrix4[] = [];
+  /** signs moved into hero bay slots / dropped for want of one (ENGINE_REQUESTS 8) */
+  heroSeats = { seated: 0, dropped: 0 };
 
   constructor(private quality: 'low' | 'medium' | 'high' | 'ultra') {
     this.root.name = 'storefronts';
@@ -35,7 +38,12 @@ export class Storefronts {
 
   async load(url: string) {
     const idx = (await (await fetch(url)).json()) as WireIndexLike;
-    this.build(planStorefrontSigns(idx));
+    // hero fronts: boards move into exteriors' bay slots (ENGINE_REQUESTS 8); ?herosigns=0 keeps the generic plan
+    let plan = planStorefrontSigns(idx);
+    if (typeof location === 'undefined' || !location.search.includes('herosigns=0')) {
+      const r = seatHeroSigns(plan, heroSlots()); plan = r.signs; this.heroSeats = { seated: r.seated, dropped: r.dropped };
+    }
+    this.build(plan);
   }
 
   build(signs: PlannedSign[]) {

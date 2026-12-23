@@ -106,6 +106,16 @@ export function genCorwin(c: GenCtx) {
   P.armchair(k, { x: x0 + 2.5, z: WALL_T + 0.8, yaw: -Math.PI * 0.8 }, tint(M.fabricOlive, '#4a5238'));
   k.marker('wait', x0 + 1.3, 0.42, WALL_T + 0.75, 'armchair by the street window');
   // cutscene set dressing (UI shots/cine): shown only while the scene's flag is set (Interiors.setWorldState flag())
+  // M2 (UI re-film: "the card on the desk ledge beside the crullers"): a bakery box open on the lobby side of the desk ledge,
+  // three crullers in waxed paper, the string cut; shown only while the scene's flag is set
+  k.variant('cine_m02_crullers', { all: ['cine.m02_crullers'] }, () => {
+    const bx = cx - 0.29, bz = Math.min(cz1 - 0.6, Math.max(cz0 + 0.6, 3.36));
+    k.box(bx - 0.1, 1.05, bz - 0.14, bx + 0.1, 1.13, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the box
+    k.box(bx - 0.095, 1.125, bz - 0.135, bx + 0.095, 1.128, bz + 0.135, tint(M.paper, '#e8e0cc'), { occlude: false });   // waxed paper
+    k.box(bx + 0.1, 1.13, bz - 0.14, bx + 0.104, 1.4, bz + 0.14, tint(M.paper, '#f2ece0'), { occlude: false });   // the lid, up against the grille
+    for (let q = 0; q < 3; q++) { const z = bz - 0.08 + q * 0.08; k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.128, z, 0.04, 0.025, tint(M.wood, '#b8803a'), 10); k.cyl(bx - 0.02 + (q % 2) * 0.03, 1.152, z, 0.034, 0.004, tint(M.paper, '#f4ecdc'), 10); }   // crullers, a glaze on each
+    k.box(bx - 0.1, 1.05, bz + 0.16, bx + 0.02, 1.052, bz + 0.24, tint(M.paper, '#f4f0e4'), { occlude: false });   // the card beside them
+  });
   k.variant('cine_m22_broadcast', { all: ['cine.m22_lobby'] }, () => {         // M22 The Address: residents in rows facing the desk, Hollis's radio on the counter
     for (let row = 0; row < (k.low ? 2 : 3); row++) for (let q = 0; q < 3; q++) P.foldingChair(k, { x: cx - 2.0 - row * 0.9, z: (cz0 + cz1) / 2 - 0.9 + q * 0.9 + (row % 2) * 0.12, yaw: -Math.PI / 2 + (q - 1) * 0.12 });
     P.tableRadio(k, cx - 0.25, 1.05, (cz0 + cz1) / 2 + 0.5, Math.PI / 2);
@@ -424,7 +434,19 @@ function tenant(k: Kit, rc: [number, number, number, number], y0: number, who: s
   k.marker('prop', (x0 + x1) / 2, y0, (z0 + z1) / 2, `${who}'s room`);
   k.marker('burglary', x1 - 0.55, y0, z0 + 0.6, `${who}'s dresser`);
   k.slot(`resident_${who.toLowerCase()}`, x0 + 1.8, y0, z1 - 1.2, Math.PI);
-  if (who === 'Hollis') { P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio"); }
+  if (who === 'Hollis') {
+    P.tableRadio(k, x1 - 0.62, y0 + 0.95, z0 + 0.3, Math.PI); k.marker('prop', x1 - 0.6, y0 + 1.0, z0 + 0.3, "Hollis's radio");
+    // UI M2 s4 (narrative: "a seaman's chest, postcards pinned round the mirror"): a mirror over the dresser, a ring of
+    // postcards from ports tucked into its frame (pictures on the faces), one fallen to the dresser top
+    const mx = x1 - 0.55, my = y0 + 1.15, mw = 0.5, mh = 0.6, wz = z0 + 0.034;
+    P.mirror(k, { x: mx, z: z0 + 0.03, yaw: Math.PI }, mw, mh, my);
+    const PIC = ['#4a7aa8', '#c8963a', '#3a7a5a', '#b84a3a', '#5a8ab8', '#d8b860', '#6a5a8a'];
+    const cards: [number, number][] = [[-0.3, 0.5], [-0.32, 0.3], [-0.28, 0.08], [0.3, 0.55], [0.31, 0.22], [-0.12, 0.64], [0.14, 0.66], [0.27, -0.02]];
+    cards.forEach(([dx, dy], q) => { if (k.low && q % 2) return; const cx2 = mx + dx, cy = my + dy, wide = q % 3 !== 1, hw = wide ? 0.07 : 0.045, hh = wide ? 0.045 : 0.07;
+      k.box(cx2 - hw, cy - hh, wz, cx2 + hw, cy + hh, wz + 0.002, tint(M.paper, '#ece0c4'), { occlude: false });
+      k.box(cx2 - hw + 0.008, cy - hh + 0.008, wz + 0.002, cx2 + hw - 0.008, cy + hh - 0.008, wz + 0.003, tint(M.paper, PIC[q % PIC.length]), { occlude: false }); });
+    k.box(mx + 0.12, y0 + 0.951, z0 + 0.12, mx + 0.26, y0 + 0.953, z0 + 0.21, tint(M.paper, '#ece0c4'), { occlude: false });
+  }
 }
 
 /** Teddy Arce, room 9F (content/homes.json portrait; act 1 state). Eight by ten, window onto an airshaft. */

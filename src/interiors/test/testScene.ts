@@ -53,7 +53,7 @@ export async function runInteriorsTest() {
   const { renderer, backend } = await createRenderer(app, quality.pixelRatio);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.08, 30000);
-  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect > 2 ? 52 : 60; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
+  const onResize = () => { camera.aspect = innerWidth / innerHeight; camera.fov = +(new URLSearchParams(location.search).get('fov') ?? 0) || (camera.aspect > 2 ? 52 : 60); /* &fov=: a lens match (cutscene boards) */ camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
   addEventListener('resize', onResize); onResize();
   const minutes = params.has('t') ? hm(params.get('t')!) : 14 * 60;
   const atmo = new Atmosphere(scene);
@@ -75,6 +75,25 @@ export async function runInteriorsTest() {
   const debug: Record<string, unknown> = { backend, quality: quality.name, renderer, scene, camera, interiors, frames, ready: false };
   (window as unknown as { __INT: typeof debug }).__INT = debug;
 
+  // ------------------------------------------------------------------ ?shoprooms=1: exteriors' shop-glass room node, one bay per kind
+  if (params.has('shoprooms')) {
+    const { shopRoomNode } = await import('../windowRooms');
+    const T = await import('three/tsl');
+    const kinds = (params.get('shoprooms') === '1' ? '4,1,9,14,10,17,6,12' : params.get('shoprooms')!).split(',').map(Number);
+    const bw = 3.4, bh = 2.6, open = params.get('open') !== '0' ? 1 : 0;
+    kinds.forEach((kd, i) => {
+      const g = new THREE.PlaneGeometry(bw, bh), m = new THREE.MeshBasicNodeMaterial();
+      const uvA = T.uv(), px = uvA.x.sub(0.5).mul(bw), py = uvA.y.mul(bh);
+      const V = T.normalize(T.positionWorld.sub(T.cameraPosition));
+      m.colorNode = shopRoomNode({ px, py, view: T.vec3(V.x, V.y, V.z.negate()), halfW: T.float(bw / 2), seed: T.float((i * 0.137) % 1), kind: T.float(kd), lit: T.float(open), daylight: T.float(day) });
+      const me = new THREE.Mesh(g, m); me.position.set((i - (kinds.length - 1) / 2) * (bw + 0.5), 0.55 + bh / 2, 0); scene.add(me);
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a2e26 })); pier.position.set(me.position.x + (bw + 0.5) / 2, 2, 0.1); scene.add(pier);
+    });
+    const cp = params.get('cam')?.split(',').map(Number) ?? [0, 1.6, 9, 0, 0];
+    camera.position.set(cp[0], cp[1], cp[2]); camera.rotation.set(THREE.MathUtils.degToRad(cp[4] ?? 0), THREE.MathUtils.degToRad(cp[3] ?? 0), 0, 'YXZ');
+    renderer.setAnimationLoop(() => { renderer.render(scene, camera); hud.textContent = `shoprooms kinds ${kinds.join(',')} open ${open}`; });
+    debug.ready = true; (debug as Record<string, unknown>).gallery = { label: 'shoprooms' }; return;
+  }
   // ------------------------------------------------------------------ gallery mode: one interior, no city
   const galleryKind = params.get('gallery');
   if (params.get('projector') === 'off') filmUniforms.play.value = 0;   // the projector's off state (screen, beam and spill)
@@ -445,7 +464,7 @@ function textCard(t: ArtText, aspect: number): THREE.Texture {
 /** Gallery stand-in for a branded giveaway calendar (1974 grammar): a picture on top, the business name and address,
  *  then the month grid. Parody businesses only. */
 /** Giveaway-calendar name lines per brand (narrative-approved copy; the id-derived title is only a fallback). */
-const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT' };
+const CAL_NAME: Record<string, string> = { 'brand.hoarder_hart': 'HOARDER & HART AUTOMAT', 'brand.ny_tomes': 'MANHATTAN TOMES', 'brand.shafter': 'SHUFFLER', 'brand.cola_coma': 'COLA-COMA' };   // registered names (narrative brands.json)
 /**
  * A 1974 giveaway calendar (gallery stand-in for the engine art): picture, business name and address, the month grid.
  * Automat brand (narrative 9 Dec): a generic chrome coin-slot window wall with a slice of pie behind one little glass
@@ -589,7 +608,7 @@ function placeholderArt(use: string, title: string, aspect: number, art?: string
     const P2 = [['#f2ead6', '#1a1a1a', '#c8302a'], ['#1a2a4a', '#f0e8d0', '#e8a830'], ['#c8302a', '#f8f0e0', '#1a1a1a'], ['#2a4a3a', '#f0e0b0', '#d8603a'], ['#e8b830', '#2a1a10', '#b02a24'], ['#3a2a4a', '#f0d8e0', '#e86a8a']][(h >>> 4) % 6];
     let tag = ['Made in New York', 'Ask for it by name', 'Now in the big size', 'Taste the city', 'Always a good time', 'Go further for less', 'Smoother. Cooler. Yours.', 'Fresh from the fountain'][(h >>> 8) % 8];   // no real-slogan echoes
     g.fillStyle = P2[0]; g.fillRect(0, 0, W, H);
-    const LAY: Record<string, number> = { 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
+    const LAY: Record<string, number> = { 'COLA-COMA': 1, 'MANHATTAN TOMES': 0, SHUFFLER: 5, 'COLA COMA': 1, 'PEP UP': 1, MARLBRAWL: 3, GHOUL: 3, SHAFTER: 5, RHINEGILT: 5, NADINES: 0, 'HOARDER HART': 0, 'HOARDER & HART AUTOMAT': 0, 'CHOCK NERVES': 0, 'NY TOMES': 0, MERCYS: 2, GAMBLES: 2, 'PAN AMITY': 4, 'KOMODO COLOR': 2 };   // layout by product category
     let lay = LAY[title] ?? h % 6, ink = P2[1], acc = P2[2], cx = W * 0.5; tcol = ink;
     if (title === 'PEP UP') { g.fillStyle = '#f2e6c8'; g.fillRect(0, 0, W, H); ink = '#3a2a1a'; acc = '#e8781e'; tcol = ink; tag = 'EST. 1931'; lay = 1; }   // narrative 679ba6d8: orange and cream, clear bottle with an orange label; never red, white and blue or a red bottle
     const sans = (px: number) => `bold ${Math.round(px)}px Helvetica, Arial, sans-serif`;

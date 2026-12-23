@@ -60,7 +60,7 @@ const FLAT_CC = FLAT_RAW.slice(0, 17).reverse() as [number, number][];
  *  penthouse is not modelled yet (the roof stops at the cornice, ~82 m; LiDAR 91.5 m). */
 HERO_BUILDINGS.flatiron = {
   id: 'flatiron', name: 'Flatiron Building', address: '175 Fifth Avenue', gameId: 436,
-  bbox: [-4.05, 24.95, -16.45, 45.75],
+  bbox: [-4.6, 25.5, -17.0, 46.3],
   floors: [
     { kind: 'shop', h: 5.2, courseAbove: 0.3, mat: 'limestone' },
     { kind: 'paired', h: 4.1, mat: 'limestone', w: 0.95, sill: 0.8, head: 3.3 },
@@ -82,7 +82,7 @@ HERO_BUILDINGS.flatiron = {
 /** The 1905 penthouse (22nd storey), set back on the roof. */
 HERO_BUILDINGS.flatiron_ph = {
   id: 'flatiron_ph', name: 'Flatiron penthouse', address: '175 Fifth Avenue (roof)', gameId: 436,
-  bbox: [-4.05, 24.95, -16.45, 45.75], base: 81.7,
+  bbox: [-4.6, 25.5, -17.0, 46.3], base: 81.7,
   floors: [{ kind: 'single', h: 4.4, mat: 'terracotta_buff', surround: false, w: 0.9, sill: 0.9, head: 3.4 }],
   cornice: { h: 0.9, proj: 0.35, frieze: 'terracotta_buff', corbel: 'terracotta_buff', cap: 'terracotta_buff' },
   roofH: 5.3, reveal: 0.18, roof: FLAT_PH,
@@ -140,10 +140,32 @@ HERO_BUILDINGS.b1107 = {
   ],
 };
 
+/** The five-storey walk-up west of the Western Union on 23rd St (game id 669; 1859 by PLUTO, 21 m LiDAR), in frame on the
+ *  slice's key views (oversight 17 Dec: the generic shell beside the heroes broke the bar). No period photo of this lot is
+ *  in references/: grammar PLAUSIBLE for an 1850s Italianate brownstone front turned commercial by 1974 (weathered,
+ *  spalled brownstone, stone lintels and sills, a bracketed cornice, a cast-iron shopfront, a fire escape). Street front
+ *  only ('faces' collapse): its party walls to the Western Union (31 m) and No. 1197 (22 m) stay the shell's. */
+HERO_BUILDINGS.w23_669 = {
+  id: 'w23_669', name: 'Walk-up west of the Western Union', address: 'West 23rd Street (west of Fifth)', gameId: 669,
+  bbox: [-73.61, -63.2, -16.29, 8.61], collapse: 'faces',
+  floors: [
+    { kind: 'shop', h: 4.6, mat: 'brownstone', courseAbove: 0.25 },
+    { kind: 'single', h: 4.2, mat: 'brownstone', w: 1.05, sill: 0.75, head: 3.2, trim: 'stone' },
+    { kind: 'single', h: 3.9, mat: 'brownstone', w: 1.0, sill: 0.75, head: 2.95, trim: 'stone' },
+    { kind: 'single', h: 3.7, mat: 'brownstone', w: 0.95, sill: 0.75, head: 2.8, trim: 'stone' },
+    { kind: 'single', h: 3.5, mat: 'brownstone', w: 0.9, sill: 0.7, head: 2.6, trim: 'stone' },
+  ],
+  cornice: { h: 1.1, proj: 0.7 },
+  roofH: 21.0, reveal: 0.2,
+  faces: [
+    { a: [-63.29, -16.29], b: [-73.61, -16.29], kind: 'street', bay: 2.5, margin: 0.4, fireEscape: { bays: [1, 2], fromFloor: 1 } },
+  ],
+};
+
 /** Buildings installed together (one shell collapse, one base height). The prow shop (FLAT_CC) waits for its own
  *  footprint pass: with the nose override the tower now covers the lot's tip. */
-export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'] };
+export const HERO_GROUPS: Record<string, string[]> = { wu186: ['wu186'], flatiron: ['flatiron', 'flatiron_ph'], f200: ['f200'], b1107: ['b1107'], w23_669: ['w23_669'] };
 void FLAT_CC;
 
 /** LiDAR shell height (m above the road) of each replaced building, to find its base from the streamed shell. */
-export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
+export const SHELL_HEIGHT: Record<string, number> = { wu186: 31.1, flatiron: 91.5, f200: 62, b1107: 68, w23_669: 21 }; // f200: the 4916 rooftop part (61–62 m) shares the Fifth Ave wall plane
