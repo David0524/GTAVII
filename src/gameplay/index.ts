@@ -569,7 +569,8 @@ export class Gameplay {
    * the objective's `weapons`, and track it. Poll `combatObjectiveState()`; call `endCombatObjective()` when the
    * mission moves on (it clears what's left standing) or on a retry. Returns the squad id, or null with no player.
    */
-  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0): string | null {
+  /** `exact`: a hold-up's man stands on the anchor itself (a spot by the desk), not 3 m from it: that was the player, and he stood on his head */
+  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0, exact = false): string | null {
     if (!this.player) return null;
     this.endCombatObjective();
     const squad = `obj.${o.id ?? 'combat'}.${Math.round(this.time * 10)}`;
@@ -586,7 +587,8 @@ export class Gameplay {
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
     const pp = this.player.position();
     const onPlayer = Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2;
-    if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
+    if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
+    else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach

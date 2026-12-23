@@ -654,3 +654,12 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Seen in the built game (M4 o2, seed 1974, sim 5f1e2e14):** Dwayne set off on the street while Teddy was still in the 9th-floor loft, and the mission failed with "You lost them" within 40 s, twice. A player would have the same.
 - **Now:** a chase, tail or race waits while the player is inside a building, with "Down to the street" (or "Out to the street") on the HUD and the marker on its door. After five minutes it starts anyway.
 - **Checked:** 845 tests, 839 pass, 0 fail; tsc clean. **Not seen in the browser yet.**
+
+## 2026-12-23: 59. The stick-up man
+
+- **Patch:** `docs/requests/patches/59_stick_up_man.patch`, after 58 and a merge of engine b24863fa.
+- **Seen in the built game (M1 o6 to the end, seed 1974, patch 58):** the stick-up "man" was a woman in a dotted blouse standing inside Teddy, feet on his shoulders, and stayed there.
+  - Patch 55 gave the fight a spot 3 m from the player, and a takedown sets its man 3 m from its spot towards the player. He now stands on the spot itself.
+  - A body's sex follows from its seed. Parts whose name says it (man, husband, wife, doorman, mover ...) now get a fitting seed (`src/engine/npcSeed.ts`).
+- **Seen fixed in the same run:** Mayhew stays at Teddy's side for the talk at 31st St and both are in the picture (55). Lobby scenes start with Teddy in front of Mrs. Pruitt, who has her seat to herself (54, 55).
+- **Checked:** 847 tests, 841 pass, 0 fail; tsc clean. **59 itself has not been seen in the browser yet.**
