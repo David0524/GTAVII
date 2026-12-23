@@ -115,6 +115,34 @@ export function glowTexture(): THREE.DataTexture {
   glowTex.magFilter = THREE.LinearFilter; glowTex.minFilter = THREE.LinearFilter; glowTex.needsUpdate = true;
   return glowTex;
 }
+/**
+ * Two rear lamps on the road: a soft pool behind each, starting under the bumper and stretching back, laid out on
+ * rearPoolQuad.
+ */
+let rearTex: THREE.DataTexture | null = null;
+export function rearPoolTexture(): THREE.DataTexture {
+  if (rearTex) return rearTex;
+  const W = 48, H = 64, f = new Float32Array(W * H), data = new Uint8Array(W * H * 4);
+  let top = 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = ((i + 0.5) / W - 0.5) * 3.5, z = (1 - (j + 0.5) / H) * REAR_L - REAR_UNDER; // v = 1 at the bumper end
+    let e = 0;
+    // each lamp: ~1 m wide, up to its peak ~0.5 m behind the bumper, then a soft tail (all gone well inside the quad)
+    const along = sstep(-0.35, 0.5, z) * Math.exp(-Math.max(0, z - 0.5) / 0.75);
+    for (const lx of [-0.72, 0.72]) e += Math.exp(-(((x - lx) / (0.5 + 0.1 * Math.max(0, z))) ** 2)) * along;
+    const u = Math.abs((i + 0.5) / W - 0.5), v = (j + 0.5) / H;
+    f[j * W + i] = e * (1 - sstep(0.3, 0.49, u)) * sstep(0.01, 0.4, v);
+    top = Math.max(top, f[j * W + i]);
+  }
+  for (let k = 0; k < f.length; k++) { data[k * 4] = data[k * 4 + 1] = data[k * 4 + 2] = Math.round((f[k] / top) * 255); data[k * 4 + 3] = 255; }
+  rearTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  rearTex.magFilter = THREE.LinearFilter; rearTex.minFilter = THREE.LinearFilter; rearTex.needsUpdate = true;
+  return rearTex;
+}
+const REAR_L = 4, REAR_UNDER = 0.35;
+/** The rear pool's quad (car space): from just under the bumper back; the lamps sit at 0.2 of its width either side. */
+export function rearPoolGeometry(maxZ: number, halfW: number) { const q = rearPoolQuad(maxZ, halfW); return groundPlane(q.w, q.l, q.cz); }
+export function rearPoolQuad(maxZ: number, halfW: number) { return { w: halfW > 0.5 ? halfW * 2 + 1.6 : 1.1, l: REAR_L, cz: maxZ - REAR_UNDER + REAR_L / 2 }; }
 export function additiveMaterial(tex: THREE.Texture, col: number): THREE.MeshBasicNodeMaterial {
   return new THREE.MeshBasicNodeMaterial({
     color: col, map: tex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
@@ -179,8 +207,10 @@ export class CarLightPool {
    * lights are faded with daylight too (off at noon, full at night) via setGroundLightLevel.
    */
   headIntensity = 140;
-  brakeIntensity = 3.5;
-  tailIntensity = 0.8;
+  // one point light per car can't be two lamps: it only tints what is close behind (a body, a wall, a bumper); the
+  // two-lamp pool on the road is the rear decal's (oversight: one hot round spot under the truck)
+  brakeIntensity = 0.9;
+  tailIntensity = 0.2;
   reverseIntensity = 2.2;
   domeIntensity = 3;
   dashIntensity = 0.04;
@@ -261,7 +291,7 @@ export class CarLightPool {
         // reversing: the white reverse lamps outshine the red tail glow
         p.color.setHex(c.rear.reverse ? 0xfff2e0 : 0xff2a10);
         p.intensity = (c.rear.reverse ? this.reverseIntensity : c.rear.brake ? this.brakeIntensity : this.tailIntensity) * groundLightLevel();
-        this.litRear.add(c.key);
+        if (c.rear.reverse) this.litRear.add(c.key); // red lamps keep their road decal
       }
       if (si >= this.spots.length && gi >= this.glows.length) break;
     }
@@ -301,7 +331,7 @@ const HEAD_COL = new THREE.Color(0xffe6b8), BRAKE_COL = new THREE.Color(0xff2810
 /** Shared additive materials for the cheap pools; scaled by setGroundLightLevel(night). */
 export function groundLightMats() {
   if (!gl) {
-    gl = { head: lightingPoolMaterial(headPoolTexture()), brake: additiveMaterial(glowTexture(), 0xffffff), tail: additiveMaterial(glowTexture(), 0xffffff), night: -1 };
+    gl = { head: lightingPoolMaterial(headPoolTexture()), brake: additiveMaterial(rearPoolTexture(), 0xffffff), tail: additiveMaterial(rearPoolTexture(), 0xffffff), night: -1 };
     setGroundLightLevel(0);
   }
   return gl;
@@ -313,8 +343,8 @@ export function setGroundLightLevel(night: number) {
   m.night = night;
   setCabinDaylight(1 - night * 0.85);
   m.head.color.copy(HEAD_COL).multiplyScalar(HEAD_POOL_GAIN * night); // a gain on the road's own albedo (lightingPoolMaterial)
-  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.4 * night);
-  m.tail.color.copy(TAIL_COL).multiplyScalar(0.12 * night);
+  m.brake.color.copy(BRAKE_COL).multiplyScalar(0.2 * night);
+  m.tail.color.copy(TAIL_COL).multiplyScalar(0.07 * night);
 }
 export function groundLightLevel() { return groundLightMats().night; }
 

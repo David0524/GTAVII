@@ -18,7 +18,7 @@ import { SLOTS, partialNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
 import { shardsFor } from './shards';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
+import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
 import {
   type TrimTier, type Condition, type Upgrade, type Components, type Security, type Trunk, type TrunkItem, type GlassPane,
@@ -471,7 +471,7 @@ export class Vehicle implements Lightable {
       this.shadowMesh.renderOrder = -1; this.shadowMesh.name = 'contact-shadow';
       const gm = groundLightMats();
       this.headPool = new THREE.Mesh(headPoolGeometry(g0.minZ, g0.halfW), gm.head);
-      this.rearPool = new THREE.Mesh(groundPlane(g0.halfW * 2 + 1.6, 2.6, g0.maxZ + 0.6), gm.tail);
+      this.rearPool = new THREE.Mesh(rearPoolGeometry(g0.maxZ, g0.halfW), gm.tail);
       this.headPool.visible = this.rearPool.visible = false;
       this.ground.name = 'vehicle-ground';
       this.ground.add(this.shadowMesh, this.headPool, this.rearPool);
@@ -1326,7 +1326,7 @@ export class Vehicle implements Lightable {
       c.head = this.candHead;
     } else c.head = null;
     if (brake || tail || reverse) {
-      this.object.localToWorld(this.candRear.pos.set(0, 0.55, g.maxZ + 0.35));
+      this.object.localToWorld(this.candRear.pos.set(0, 0.8, g.maxZ + 0.6));
       this.candRear.brake = brake; this.candRear.reverse = reverse;
       c.rear = this.candRear;
     } else c.rear = null;

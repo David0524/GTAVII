@@ -12,7 +12,7 @@ import { BIKE_BY_ID, buildBike, type BikeSpec } from './twowheel/bikes';
 import { resolve } from './registry';
 import { VehicleLights, type TrafficInstance } from '../shared/traffic';
 import { uniform, texture, vec2, attribute, interleavedGradientNoise, screenCoordinate, mix, smoothstep, step, float, vec3, vec4, clamp, positionLocal, normalLocal, normalView, sin, mx_noise_float, positionViewDirection, pow, reflectVector } from 'three/tsl';
-import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, type Footprint, type LightCandidate } from './lighting';
+import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, groundLightMats, groundLightLevel, headPoolQuad, rearPoolQuad, type Footprint, type LightCandidate } from './lighting';
 import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from './trafficDecals';
 
 /**
@@ -21,8 +21,8 @@ import { TrafficDecals, VEH_DECAL, shadowSlot, type Quad, type ShadowSlot } from
  *  - fixed (vertex-coloured: chrome, glass, tyres, second colour, ...)
  *  - tail (lamps; instanceColor carries the brake state)
  */
-/** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint, 5 grille. */
-const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3, grille: 5 };
+/** The fixed mesh's surface per vertex ('kind'): 0 matte trim, 1 glass, 2 chrome, 3 wood panel, 4 second paint, 5 grille, 6 rubber and underside. */
+const KIND: Partial<Record<Slot, number>> = { glass: 1, glassF: 1, glassB: 1, glassL: 1, glassR: 1, chrome: 2, wood: 3, grille: 5, rubber: 6, under: 6 };
 interface SplitOpts { paint2?: number; roofColor?: ModelSpec['roofColor']; signWhite: boolean }
 function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
   const pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), uvA = g.getAttribute('uv');
@@ -47,7 +47,7 @@ function splitForInstancing(spec: SplitOpts, g: THREE.BufferGeometry) {
       col = slot === 'paint2' ? spec.paint2 ?? 0xdddddd : slot === 'roof' ? roofFixed! : trafficSlotColor(slot) ?? 0x888888;
       kind = KIND[slot] ?? (slot === 'paint2' || slot === 'roof' ? 4 : 0);
     }
-    if (col !== null) c.setHex(col).convertSRGBToLinear();
+    if (col !== null) c.setHex(col); // setHex already gives linear: converting again drew LOD1's wood, chrome and second paint ~3-7x too dark
     for (let k = grp.start; k < grp.start + grp.count; k++) {
       const i = idx.getX(k);
       push(out[target], i);
@@ -290,9 +290,9 @@ export class TrafficRenderer {
       else { smat = shadowMaterial(bake.tex); fadeMask(smat); this.shadowMats.push(smat); }
       const shadowGeo = groundPlane(bake.w, bake.l, bake.cz);
       const poolGeo = headPoolGeometry(fp.minZ, fp.halfW);
-      const glowGeo = groundPlane(fp.halfW * 2 + 1.6, 2.6, fp.maxZ + 0.6);
+      const glowQ = rearPoolQuad(fp.maxZ, fp.halfW), glowGeo = groundPlane(glowQ.w, glowQ.l, glowQ.cz);
       const gm = groundLightMats();
-      const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: { w: fp.halfW * 2 + 1.6, l: 2.6, cz: fp.maxZ + 0.6 } } : null;
+      const quad: ModelBatch['quad'] = this.decals ? { shadow: shadowSlot('traffic:' + modelId, bake, MODEL_BY_ID.size + BIKE_BY_ID.size), pool: headPoolQuad(fp.minZ, fp.halfW), glow: glowQ } : null;
       const door = spec ? rearDoorQuad(spec) : null;
       const mk = (lodLevel: 1 | 2, far?: ModelBatch): ModelBatch => {
         const parts = spec
@@ -636,7 +636,7 @@ export class TrafficRenderer {
       out.push({
         key: litKey(i), dist2: d2,
         head: lt & VehicleLights.Head ? { pos: at(d.minZ - 0.05, d.headY), target: at(d.minZ - 20, d.headY - 0.45) } : null,
-        rear: { pos: at(d.maxZ + 0.35, 0.55), brake: !!(lt & VehicleLights.Brake) },
+        rear: { pos: at(d.maxZ + 0.6, 0.8), brake: !!(lt & VehicleLights.Brake) },
       });
     });
     return out;
@@ -837,6 +837,13 @@ const PARKED_PROMO = (() => { try { return new URLSearchParams(globalThis.locati
 export function parkedLod0Near(q: Quality) { return q === 'low' ? 3 : q === 'medium' ? 4 : q === 'high' ? 6 : 8; }
 /** Near moving traffic drawn as LOD0 by tier (createTrafficRenderer without { parked }); `?movpromo=0` off. */
 export function movingLod0Near(q: Quality) { return MOVING_PROMO_OFF ? 0 : q === 'low' ? 2 : q === 'medium' ? 3 : q === 'high' ? 5 : 6; }
+/**
+ * createTrafficRenderer's `parked`: given at all it is the parked renderer (true promotes its nearest cars to LOD0, false
+ * doesn't: the game's WebGL path, 9.4 link freeze). Only undefined is moving traffic, which promotes and never skips frames.
+ */
+export function trafficMode(q: Quality, parked?: boolean) {
+  return parked === undefined ? { moving: true, lod0Near: movingLod0Near(q) } : { moving: false, lod0Near: parked ? parkedLod0Near(q) : 0 };
+}
 const MOVING_PROMO_OFF = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('movpromo') === '0'; } catch { return false; } })();
 /**
  * The open rear of a box truck or step van (sim `rearOpen`): a quad 2 cm behind the rear doors, the size of the
@@ -943,7 +950,7 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const k: any = at('kind', 'float'), p: any = positionLocal;
   const is = (v: number): any => (step(float(v - 0.5), k) as any).mul(step(k, float(v + 0.5)));
-  const glass = is(1), wood = is(3), paint2 = is(4), grille = is(5);
+  const glass = is(1), wood = is(3), paint2 = is(4), grille = is(5), rubber = is(6);
   // grille (a flat dark panel at LOD1): a chrome egg-crate in the shading, ~3.5 cm cells, no triangles
   const cell = (v: any, n: number): any => { const f: any = v.mul(n).fract(); return smoothstep(float(0.14), float(0.06), f.min(float(1).sub(f)) as any); };
   const bars: any = clamp((cell(p.x, 28) as any).add(cell(p.y, 22)), 0, 1).mul(grille);
@@ -989,9 +996,11 @@ function fixedLook(m: THREE.MeshStandardNodeMaterial, halfAtlas = false) {
   const glassCol: any = mix(vec3(0.018, 0.02, 0.022), mix(street, sky.mul(mix(float(0.12), float(1), day)), above), fres.mul(mix(float(0.85), float(1.1), skyK)));
   // every painted or bare part (the step van's and the box truck's bodies live in this mesh), not glass/chrome/wood
   const plain: any = clamp(float(1).sub(glass).sub(chrome).sub(wood), 0, 1);
-  const body: any = mix(roadGrime(base.mul(mix(float(1), lod1Weather(float(0.6)), plain)), plain), glassCol, glass);
+  // tires and the underside stay near black: a trace of dust, not the doors' sandy film (it read as pale discs at night)
+  const painted: any = plain.mul(float(1).sub(rubber));
+  const body: any = mix(roadGrime(base.mul(mix(float(1), lod1Weather(float(0.6)), painted)), painted.add(rubber.mul(0.1))), glassCol, glass);
   m.colorNode = mix(body, lt.rgb, lt.a.mul(inR)).mul(boxDetail()); // the box truck's load box (paint2) and its doors
-  m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2);
+  m.roughnessNode = mix(mix(mix(mix(float(0.62), float(0.06), glass), float(0.16), chrome), float(0.5), wood), float(0.34), paint2).add(rubber.mul(0.28));
   m.aoNode = lod1AO();
   m.metalnessNode = mix(mix(float(0.05), float(0.6), chrome), float(0), glass); // part metal: the canyon panorama is dark, full metal read black at Low
 }

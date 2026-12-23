@@ -1264,8 +1264,19 @@ function cabin(b: GeoBuilder, m: ModelSpec, Z: (s: number) => number, halfW: (s:
 }
 
 // ======================================================================= greenhouse
+/**
+ * LOD1's greenhouse with the glass grown over the frames by the width of LOD0's dark gaskets and chrome (1.2 cm at the pillars, 2.5 cm at the sill and rail):
+ * without them the paint between the panes read as one thick bright band.
+ */
+function slimFrames(m: ModelSpec): ModelSpec['gh'] {
+  const g = m.gh, d = 0.012 / Math.max(1, g.sC0 - g.sA0), dv = 0.025 / Math.max(0.3, g.roofY - m.beltY);
+  const bands = g.bands.map((b, i) => (b.k === 'glass' && b.u > 0 ? { ...b, u: b.u - d } : g.bands[i - 1]?.k === 'glass' && b.k !== 'glass' ? { ...b, u: Math.min(1, b.u + d) } : b));
+  for (let i = 1; i < bands.length; i++) if (bands[i].u - bands[i - 1].u < 0.004) return { ...g, winV: [Math.max(0.01, g.winV[0] - dv), Math.min(0.98, g.winV[1] + dv)] };
+  return { ...g, bands, winV: [Math.max(0.01, g.winV[0] - dv), Math.min(0.98, g.winV[1] + dv)] };
+}
+
 function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) => number, halfW: (s: number) => number, lod: 0 | 1) {
-  const g = m.gh;
+  const g = lod === 1 && PASSENGER.has(m.cls) ? slimFrames(m) : m.gh;
   const vinyl = o.vinyl;
   const hwBelt = halfW((g.sA0 + g.sC0) / 2) - g.beltInset;
   const hwAt = (v: number) => lerp(hwBelt, g.roofHalfW, v * 0.65 + v * v * 0.35);
@@ -1318,7 +1329,7 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
   // windshield + backlight: columns across the width (xf -1..1)
   const nx = lod === 0 ? 10 : 4;
   const xfs: number[] = [];
-  const fr = g.wsFrame ?? 0.05;
+  const fr = (g.wsFrame ?? 0.05) * (lod === 1 && PASSENGER.has(m.cls) ? 0.6 : 1);
   for (let i = 0; i <= nx; i++) xfs.push(-1 + (2 * i) / nx);
   xfs.push(-1 + fr, 1 - fr); if (g.splitWindshield) xfs.push(-0.02, 0.02);
   const xList = [...new Set(xfs.map((x) => Math.round(x * 1e4) / 1e4))].sort((a, b2) => a - b2);
@@ -1604,7 +1615,12 @@ function wheel(m: ModelSpec, o: GenOptions, side: 1 | -1): THREE.BufferGeometry 
   if (m.sillY > 0.4) b.latheX('under', [[rim * 0.99, -w / 2 + 0.004], [0.001, -w / 2 + 0.004]], segs, [0, 0, 0], mir, w);
   const style = o.wheelStyle;
   if (o.lod === 1) { // shallow disc in the cover colour, plus the whitewall: LOD1 must read like LOD0 at 40 m
-    b.latheX(style === 'fullcover' || style === 'wire' || style === 'hubcap' || style === 'dogdish' || style === 'mag' || m.cls === 'bus' ? 'chrome' : 'trim', [[rim, w / 2], [rim * 0.6, w / 2 + 0.025], [0.001, w / 2 + 0.04]], segs, [0, 0, 0], mir, -w);
+    // the same bright and dark parts as LOD0's style: a dark gap at the rim, the dish, then the cover or cap
+    const cap = style === 'hubcap' ? 0.72 : style === 'dogdish' ? 0.5 : style === 'fullcover' || style === 'wire' || style === 'mag' || m.cls === 'bus' ? 0.88 : 0;
+    b.latheX(cap > 0.8 ? 'under' : 'trim', [[rim, w / 2 - 0.004], [rim * cap || 0.001, w / 2 + 0.008]], segs, [0, 0, 0], mir, -w);
+    if (cap) b.latheX('chrome', [[rim * cap, w / 2 + 0.008], [rim * cap * 0.68, w / 2 + 0.028]], segs, [0, 0, 0], mir, -w);
+    if (cap) b.latheX('trim', [[rim * cap * 0.68, w / 2 + 0.028], [rim * cap * 0.5, w / 2 + 0.018]], segs, [0, 0, 0], mir, -w); // the cover's recessed ring
+    if (cap) b.latheX('chrome', [[rim * cap * 0.5, w / 2 + 0.018], [0.001, w / 2 + 0.045]], segs, [0, 0, 0], mir, -w);
     if (o.whitewall) b.latheX('white', [[rim + 0.012, w / 2 + 0.004], [R - 0.04, w / 2 + 0.004]], segs, [0, 0, 0], mir, -w);
     return b.build();
   }
