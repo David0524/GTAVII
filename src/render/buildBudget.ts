@@ -12,7 +12,10 @@
  * whether or not the draw happened, and interiors, characters and the crowd take onAfterRender as "the
  * GPU has it" and drop their vertex arrays. So a geometry with such a hook is uploaded whole before the hook can run
  * (WebGPU 23 Dec: a cell put off, then drawn with an empty index buffer, which made the whole scene pass invalid), and
- * objects `drawNow` names are never put off (the crowd's mesh drops its instance atlas once onBeforeRender has run). `watchedSkipped` tells the warm pass that a slice isn't done.
+ * objects `drawNow` names are never put off (the crowd's mesh drops its instance atlas once onBeforeRender has run). Whoever waits is served by importance, not by where the frame meets
+ * them: shadows are drawn before the picture and used the allowance up, and the player stayed away for minutes (WebGPU
+ * Ultra 23 Dec). What was put off is ranked by nearness and size, people and cars first, and the next frame's first build
+ * is kept for the top one. `watchedSkipped` tells the warm pass that a slice isn't done.
  */
 import type * as THREE from 'three/webgpu';
 import { Object3D as THREE_Object3D } from 'three/webgpu';
@@ -28,7 +31,7 @@ type R = {
 };
 export interface BuildBudget { frame<T>(ms: number, f: () => T): T; /** builds put off in the last frame */ skipped: number; /** the objects the warm pass is drawing now, and how many of their builds were put off (the scene's own backlog must not hold a slice) */ watch: Set<unknown> | null; watchedSkipped: number; stats: { builds: number; deferred: number } }
 
-export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false): BuildBudget {
+export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, now: () => number = () => performance.now(), drawNow: (o: THREE.Object3D) => boolean = () => false, eye?: THREE.Vector3): BuildBudget {
   const r = renderer as unknown as R, api: BuildBudget = { frame: (_ms, f) => f(), skipped: 0, watch: null, watchedSkipped: 0, stats: { builds: 0, deferred: 0 } };
   if (!on || typeof r._renderObjectDirect !== 'function' || !r._nodes?.nodeBuilderCache || !r._objects) return api;
   // An object disposed while its build was still put off never took its bindings. three releases them all the same: it
@@ -40,6 +43,19 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
   /** this frame's choice for each person, per render (shadows and the picture choose apart) */
   const people = new Map<unknown, Map<object, boolean>>();
   const personOf = (o: THREE.Object3D) => { for (let n: THREE.Object3D | null = o; n; n = n.parent) if (n.name.startsWith('character:')) return n; return null; };
+  /** who gets the next frame's first build (a person's root, or the object), and the best of those put off this frame */
+  let next: object | null = null, served = false, best: object | null = null, bestScore = Infinity;
+  const score = (o: Hooked, who: THREE.Object3D | null) => {
+    const m = (who ?? o).matrixWorld.elements, e = eye!; let x = m[12], y = m[13], z = m[14], R = 1;
+    if (!who && o.geometry) {
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const c = o.geometry.boundingSphere!.center; R = o.geometry.boundingSphere!.radius * o.matrixWorld.getMaxScaleOnAxis();
+      x = m[0] * c.x + m[4] * c.y + m[8] * c.z + m[12]; y = m[1] * c.x + m[5] * c.y + m[9] * c.z + m[13]; z = m[2] * c.x + m[6] * c.y + m[10] * c.z + m[14];
+    }
+    let live = !!who; for (let n: THREE.Object3D | null = o; n && !live; n = n.parent) live = n.name.startsWith('vehicle');
+    const d = Math.max(0.5, Math.hypot(x - e.x, y - e.y, z - e.z) - R);
+    return Number.isFinite(d) ? d / Math.min(4, Math.max(0.3, R)) / (live ? 4 : 1) : 1e9;
+  };
   const direct = r._renderObjectDirect;
   const noAfter = THREE_Object3D.prototype.onAfterRender, whole = new WeakSet<object>();
   /** every attribute on the GPU, not only those this pass reads (AttributeType VERTEX 1, INDEX 2) */
@@ -58,20 +74,21 @@ export function installBuildBudget(renderer: THREE.WebGPURenderer, on = true, no
     // the arguments three itself passes on (object, material, scene, camera, lights, context, clipping, pass id)
     const ro = r._objects.get(a[0], a[1], a[2], a[3], a[4], r._currentRenderContext, a[6], a[7]);
     const ready = r._nodes.get(ro).nodeBuilderState !== undefined || r._nodes.nodeBuilderCache.has(r._nodes.getForRenderCacheKey(ro)), spent = built > 0 && left <= 0;
-    const who = personOf(o); let go = ready || !spent;
+    const who = personOf(o), key = who ?? o; let go = ready || (!spent && (!next || served || key === next));
     if (who) {
       let m = people.get(r._currentRenderContext); if (!m) people.set(r._currentRenderContext, (m = new Map()));
       const had = m.get(who); if (had === undefined) m.set(who, go); else go = had;
     }
-    if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; } return; }
+    if (!go) { if (!ready) { api.skipped++; if (api.watch?.has(o)) api.watchedSkipped++; api.stats.deferred++; if (eye) { const v = score(o, who); if (v < bestScore) { bestScore = v; best = key; } } } return; }
     if (ready) return direct.apply(r, a);
+    if (key === next) served = true;
     const t = now();
     try { return direct.apply(r, a); } finally { left -= now() - t; built++; api.stats.builds++; }
   };
   if (r._handleObjectFunction === direct) r._handleObjectFunction = r._renderObjectDirect;
   api.frame = (ms, f) => {
     if (active) return f();
-    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0;
+    active = true; left = ms; built = 0; people.clear(); api.skipped = 0; api.watchedSkipped = 0; next = best; served = false; best = null; bestScore = Infinity;
     try { return f(); } finally { active = false; }
   };
   return api;

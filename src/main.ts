@@ -143,7 +143,9 @@ async function main() {
   installShadowDepthOnly(renderer);
   const nodeBuilds = installNodeBuildStats(renderer);
   const frameState = frameStateGuard(renderer);
-  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh); // new shaders built per frame
+  const buildEye = new THREE.Vector3(); let leadRoot: THREE.Object3D | null = null; // set each frame: the budget serves the nearest first, and never puts the player off
+  const isLead = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (o === leadRoot) return true; return false; };
+  const builds = installBuildBudget(renderer, params.get('buildbudget') !== '0', undefined, (o) => (o.parent?.name === 'crowd' && !(o as THREE.Mesh & { isSkinnedMesh?: boolean }).isSkinnedMesh) || (!!leadRoot && isLead(o)), buildEye); // new shaders built per frame
   // the Ultra ladder has its own rungs in front, so its remembered levels live under their own key (u1)
   const ultraLadder = quality.name === 'ultra' && (backend === 'webgpu' || params.get('ultrapost') === '1');
   const autoqKey = () => `${quality.name}|${backend}|${screen.width}x${screen.height}${ultraLadder ? '|u1' : ''}`;
@@ -2040,6 +2042,7 @@ async function main() {
         else if (warm.next >= warm.set.count) { loadReport.mark(`warm-${warm.tag} ${warm.set.count} classes in ${warm.slices} slices (finished in idle play slices)`); warm.done(); warm = null; }
       } else if (warm && w && !idleSlice) warm.heldAt = undefined;
       const draw = () => { if (postfx && !benchFlags.noPost) postfx.render(); else renderer.render(scene, camera); };
+      leadRoot = body.object; buildEye.setFromMatrixPosition(camera.matrixWorld);
       try { shadowWarm.begin(); builds.frame(warmHidden() ? Math.max(12, renderBaseMs) : 4, () => frameState.draw(() => { if (linkMode !== 'hidden' || w || warmHidden()) links.run(draw); else draw(); })); drawnFrames++; }
       finally {
         shadowWarm.end();

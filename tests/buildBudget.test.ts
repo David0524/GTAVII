@@ -68,6 +68,16 @@ test('with no budget at all, everyone is complete or absent in every frame, and 
   }
   assert.equal(whole, crowd.length);
 });
+test('what is put off is served by nearness and size, people and cars first, not in drawing order', () => {
+  const f = fake(10), eye = new THREE.Vector3(), b = installBuildBudget(f.r as unknown as THREE.WebGPURenderer, true, f.now, (o) => o.name === 'player', eye);
+  const at = (o: THREE.Object3D, x: number) => { o.position.x = x; o.updateMatrixWorld(true); return o; };
+  const box = (n: string, x: number, size = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size)); m.name = n; return at(m, x); };
+  const ped = new THREE.Group(); ped.name = 'character:ped:1'; const pb = obj({ name: 'ped body' }), ph = obj({ name: 'ped head' }); ped.add(pb, ph); at(ped, 12);
+  const list = [box('far detail', 90), box('near detail', 10), box('building', 30, 40), pb, ph, obj({ name: 'player' })], order: string[] = [];
+  for (let n = 0; n < 8; n++) { const was = new Set(f.drawn); f.drawn.length = 0; b.frame(0, () => { for (const o of list) (f.r._handleObjectFunction as (o: unknown) => void)(o); }); for (const d of f.drawn) if (!was.has(d) && !order.includes(d)) order.push(d); if (n === 0) assert.ok(f.drawn.includes('player')); }
+  // the first frame knows no better than drawing order; after that the building's shell and the person beat the near detail
+  assert.deepEqual(order, ['far detail', 'player', 'building', 'ped body', 'ped head', 'near detail']);
+});
 test('an object disposed before it was ever built does not release bindings it never took', () => {
   const f = fake(1), released: object[] = [], dropped: object[] = [], done = {}, never = {}, data = new Map<object, object>([[done, { initialized: true }]]);
   const B = { get: (o: object) => data.get(o) ?? {}, delete: (o: object) => { dropped.push(o); }, deleteForRender: (o: object) => { released.push(o); } };
