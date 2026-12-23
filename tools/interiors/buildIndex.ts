@@ -547,13 +547,17 @@ for (const h of heroContent) {
     const r = byIdB.get(cornerB.id)!.ring, n = r.length / 2, ccw = signedArea(r) > 0; let bl = 0;
     for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[2 * j] - r[2 * i], dz = r[2 * j + 1] - r[2 * i + 1], L2 = Math.hypot(dx, dz), inw: [number, number] = ccw ? [-dz / L2, dx / L2] : [dz / L2, -dx / L2]; if (L2 > bl && -(inw[0] * place.toward[0] + inw[1] * place.toward[1]) > 0.86) { bl = L2; pick = { b: cornerB, e: [r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1], sIdx], inward: inw }; } }
   }
+  if (cornerB && place.front) {   // a curved front (the arena on 8th Ave): the street frontage is a chord off the wall, so seat the door on the real wall edge
+    const r = byIdB.get(cornerB.id)!.ring, n = r.length / 2, ccw = signedArea(r) > 0; let bd = Infinity;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = r[2 * j] - r[2 * i], dz = r[2 * j + 1] - r[2 * i + 1], L2 = Math.hypot(dx, dz) || 1, t = Math.max(0, Math.min(1, ((place.front[0] - r[2 * i]) * dx + (place.front[1] - r[2 * i + 1]) * dz) / (L2 * L2))), d = Math.hypot(r[2 * i] + dx * t - place.front[0], r[2 * i + 1] + dz * t - place.front[1]); if (d < bd) { bd = d; pick = { b: cornerB, e: [r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1], sIdx], inward: ccw ? [-dz / L2, dx / L2] : [dz / L2, -dx / L2] }; } }
+  }
   if (process.env.DBG_HERO === h.id) {
     const all = out.filter((b) => b.frontage.some((e) => e[4] === sIdx)).map((b) => { const e = b.frontage.find((q) => q[4] === sIdx)!; const mx = (e[0] + e[2]) / 2, mz = (e[1] + e[3]) / 2; return `${b.id} fl${b.floors} y${b.year} mx${mx.toFixed(0)} xa${avenueXAt(m[2], mz).toFixed(0)} xb${avenueXAt(m[3], mz).toFixed(0)} nz${(b.units[0]?.nz ?? 0).toFixed(2)}`; });
     console.log(h.id, street, sIdx, all.slice(0, 40));
   }
   if (!pick) { heroLog.push(`${h.id}: no building matches "${h.address}"`); continue; }
   const b = pick.b, [ax, az, bx, bz] = pick.e as number[], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-  const w = Math.min(place.width, L - 0.6), t0 = (L - w) / 2;
+  const w = place.front ? place.width : Math.min(place.width, L - 0.6), t0 = (L - w) / 2;
   let inward = pick.inward;
   if (!inward && !b.units.length) { const src = byIdB.get(b.id); const ccw = src ? signedArea(src.ring) > 0 : true; inward = ccw ? [-uz, ux] : [uz, -ux]; }
   const base = inward ? { nx: inward[0], nz: inward[1], d: 16 } : (b.units.find((q) => q.street === sIdx) ?? b.units[0]);

@@ -11,7 +11,7 @@
 import { M, tint, type Mat } from '../../kit/materials';
 import type { Kit, Opening } from '../../kit/Kit';
 import * as P from '../../kit/props';
-import { grime } from '../sliceHero';
+import { grime } from '../grime';
 import { paperLitter } from './pennDress';
 
 const TILE = tint(M.guastavino, '#c0b397');       // buff glazed tile under sixty years of smoke

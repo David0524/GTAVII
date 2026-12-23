@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { decodeIndex, type WireIndex } from '../src/interiors/indexFormat';
 import { HERO_PLACEMENT } from '../src/interiors/gen/heroes/index';
-import { SLICE } from '../src/interiors/slice';
+import { SLICE, sliceUnit } from '../src/interiors/slice';
 import { readChunk } from '../src/shared/chunkFormat';
+import { edgeOpenings, setOpeningsIndex } from '../src/world/openings';
 
 const idx = decodeIndex(JSON.parse(fs.readFileSync('public/data/interiors/index.json', 'utf8')) as WireIndex, () => undefined);
 const streets = (JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')) as { n: string; p: number[] }[]);
@@ -66,5 +67,16 @@ test("Penn Station's 7th Ave stair comes up beside 7th Avenue", () => {
 test('no locked decorative door stands in a hero room\'s entrance', () => {
   for (const b of idx.buildings) for (const u of b.units) if (u.kind === 'hero') for (const f of b.facadeDoors) if (f.style !== 'internal') {
     const x = u.ox + u.ux * u.door.t, z = u.oz + u.uz * u.door.t; assert.ok(Math.hypot(f.x - x, f.z - z) > (f.w + u.door.w) / 2, `${u.id}: a ${f.style} door on building ${b.id} covers its entrance`);
+  }
+});
+
+// (the Madison Square slice buildings are drawn by exteriors' own kits, which cut their doors themselves)
+test("every hero room's street door is cut through its building's wall", () => {
+  setOpeningsIndex(idx.buildings);
+  for (const b of idx.buildings) { const heroes = b.units.filter((u) => u.kind === 'hero' && !sliceUnit(u)); if (!heroes.length) continue;
+    const buf = fs.readFileSync(`public/data/chunks/${b.i}_${b.j}.bin`), rec = readChunk(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)).buildings.find((q) => q.id === b.id)!;
+    const r = Array.from(rec.rings[0], (v, k) => v + ((k % 2 ? b.j : b.i) + 0.5) * 200), n = r.length / 2, cut = new Map<string, number>();
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const s of edgeOpenings(b.id, r[2 * i], r[2 * i + 1], r[2 * j], r[2 * j + 1])) if (s.kind === 'door') cut.set(s.unit, Math.max(cut.get(s.unit) ?? 0, s.s1 - s.s0)); }
+    for (const u of heroes) assert.ok((cut.get(u.id) ?? 0) > u.door.w - 0.1, `${u.id}: the wall of building ${b.id} has no opening at its door (${(cut.get(u.id) ?? 0).toFixed(2)} m of ${u.door.w})`);
   }
 });

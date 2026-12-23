@@ -5,11 +5,12 @@
  * 1974 density (painted product, tool and photo panels from runtime/shopCards.ts, plus modelled fixtures), and practical
  * lights with falloff. Runs last, on its own random stream, so the base layout and the shared rolls are untouched.
  */
-import { M, Pat, tint, type Mat } from '../kit/materials';
+import { M, tint, type Mat } from '../kit/materials';
 import * as P from '../kit/props';
 import * as D from '../kit/dress';
 import type { Kit } from '../kit/Kit';
 import type { GenCtx, ShopShell } from './common';
+import { grime } from './grime';
 
 import { paperLitter, PENN_MAGS } from './heroes/pennDress';
 import { PACKS, SALON, GEAR } from '../runtime/shopCards';
@@ -135,10 +136,6 @@ function oddment(k: Kit, kind: number, x: number, y: number, z: number, yaw: num
   else if (kind === 1) { turned(k, x, z, [[0.08, y], [0.075, y + 0.02], [0.018, y + 0.04], [0.014, y + 0.075]], M.woodDark, 10); const r = 0.115, c = y + 0.19, S = k.low ? 5 : 9; turned(k, x, z, Array.from({ length: S }, (_, i) => { const a = (i / (S - 1) - 0.5) * 3.05; return [Math.cos(a) * r, c + Math.sin(a) * r] as [number, number]; }), tint(M.paper, '#5f7f86'), 14);
     k.tube(at(-0.05, 0.075, 0), at(-0.128, 0.19, 0), 0.005, M.chrome, 4); k.tube(at(-0.128, 0.19, 0), at(0, 0.312, 0), 0.005, M.chrome, 4); }
   else { const bk = tint(M.black, '#191817'); P.pbox(k, f, -0.17, y, -0.08, 0.17, y + 0.045, 0.08, M.wood, { occlude: false }); P.pbox(k, f, 0.07, y + 0.045, -0.035, 0.13, y + 0.25, 0.035, bk, { occlude: false }); P.pbox(k, f, -0.15, y + 0.19, -0.03, 0.08, y + 0.25, 0.03, bk, { occlude: false }); P.pbox(k, f, -0.15, y + 0.1, -0.026, -0.1, y + 0.19, 0.026, bk, { occlude: false }); k.tube(at(-0.125, 0.05, 0), at(-0.125, 0.1, 0), 0.005, M.chrome, 4); k.tube(at(0.13, 0.19, 0), at(0.15, 0.19, 0), 0.055, M.chrome, 12); P.pbox(k, f, -0.12, y + 0.215, -0.0315, 0.04, y + 0.225, -0.03, tint(M.chrome, '#b8944a'), { occlude: false }); }   // gilt line on the arm
-}
-/** a soft grime gradient (Pat.Smoke), heaviest along the far edge of `rise`: skirtings, shelf feet, ceiling edges */
-export function grime(k: Kit, at: [number, number, number], along: [number, number, number], rise: [number, number, number], n: [number, number, number]) {
-  k.quad(at, along, rise, n, { c: [1, 1, 1], pat: Pat.Smoke, p: Math.hypot(...rise), wear: 0, e: Math.hypot(...along) } as Mat, { glass: true, tess: 99 });
 }
 /** Years of use (oversight: "clean plaster and floor are the main giveaway"): dirt rising from the skirting and spreading from
  *  the wall feet, smoke at the ceiling edges, scuffs and bare patches at cart and shoulder height, odd replaced tiles in

@@ -4,7 +4,7 @@
  * 1968 strip), with the second way out at 7th Ave (M09 o9: the escape is route knowledge, two exits). Below grade
  * (ENGINE_REQUESTS 12): the 8th Ave stair stays inside the building footprint; the 7th Ave stair rises to a sidewalk kiosk
  * and publishes a ground cut-out (BuiltInterior.below). Local frame: x = s along 8th Ave (+ toward W 33rd), z = d inward
- * (toward 7th Ave: its west building line runs d ≈ 246 and the kerb d ≈ 248.6 near W 32nd; the sidewalk is 2.57 m above the 8th Ave floor).
+ * (toward 7th Ave: its west building line runs d ≈ 245–248 and the kerb d ≈ 250 near W 32nd; the sidewalk is 2.73 m above the 8th Ave floor).
  *   8th Ave vestibule (doors, a newsstand) -> stair down 5 m -> the junction:
  *     west: the IND Eighth Avenue mezzanine under the avenue (token booth, turnstiles) and the island platform (-9.6)
  *     east: the connector into the main concourse (-5): low eggcrate ceilings on clad columns, the split-flap departures
@@ -34,7 +34,7 @@ const GRIME = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
 /** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
-export const PENN_7TH = { s0: 17.6, s1: 28.4, d0: 246.5, d1: 248.5, y: 2.57 };   // clear of 392 7th Ave (ends s = 16.1), kerb at d = 248.6; placed from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
+export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // on the sidewalk clear of 392 7th Ave and the kerb, from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
 
 function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
   k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
