@@ -1,0 +1,52 @@
+/** The people of a scene in the world: when they come, where they stand, when they go. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { createCastStage, sidewalkNear, type StageBody, type StageSlot } from '../src/engine/CastStage';
+import { peopleFor } from '../src/mission/staging';
+
+/** a street: roadway for |x| < 6, sidewalks 0.15 m up out to 10, buildings 20 m high beyond */
+const ground = (x: number) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20);
+function rig(slots: StageSlot[] = []) {
+  const player = { x: 0, y: 0, z: 100 }, w = { ready: true, inside: false, built: false }, log: string[] = [], bodies = new Map<string, { o: THREE.Object3D; seat: boolean; acts: string[] }>();
+  const s = createCastStage({
+    ready: () => w.ready, player: () => player, road: () => 0, ground: (x) => ground(x), slots: () => (w.built ? slots : []), streetDoors: () => (w.built ? [{ x: 50, y: 1, z: 0 }] : []), inside: () => w.inside,
+    spawn: async (who) => { log.push(`+${who}`); const b = { o: new THREE.Object3D(), seat: false, acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned: () => {}, update: () => {}, dispose: () => { log.push(`-${who}`); bodies.delete(who); }, act: (n: string) => b.acts.push(n), lookAt: () => {}, setSeat: () => { b.seat = true; } } as StageBody; },
+    bind: () => ({ down: false, release: () => {} }),
+  });
+  const tick = async (n = 3) => { for (let i = 0; i < n; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } };
+  return { s, player, w, log, bodies, tick };
+}
+
+test('outdoors: brought within 150 m, on a sidewalk and not in the road, facing the player; gone once he is away', async () => {
+  const r = rig(); r.player.z = 400; const go = r.s.stage([{ who: 'char.a' }, { who: 'char.b', pose: 'lean' }], { x: 0, z: 0 }, null);
+  await r.tick(); assert.deepEqual(r.log, []); r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present, ['char.a', 'char.b']);
+  for (const b of r.bodies.values()) { const p = b.o.position; assert.ok(Math.abs(p.x) >= 6 && Math.abs(p.x) < 10, `x ${p.x}`); assert.equal(p.y, 0.15); const yaw = b.o.rotation.y; assert.ok(Math.sin(yaw) * (r.player.x - p.x) + Math.cos(yaw) * (r.player.z - p.z) > 0, 'faces him'); }
+  assert.deepEqual(r.bodies.get('char.b')!.acts, ['lean_wall']);
+  r.player.z = 5; go(); await r.tick(); assert.equal(r.s.present.length, 2, 'they do not vanish in front of him'); r.player.z = 80; await r.tick(); assert.deepEqual(r.s.present, []);
+});
+
+test('indoors: they wait for the room, take the seat named for them, and leave with it', async () => {
+  const r = rig([{ role: 'nick_guest', x: 52, y: 1, z: 3, yaw: 1, pose: 'sit', seat: 0.45 }, { role: 'howard_lisle', x: 9, y: 1, z: 9, yaw: 0 }]);
+  Object.assign(r.player, { x: 48, z: 2 });
+  const go = r.s.stage([{ who: 'char.howard_lisle', slot: 'nick_guest', pose: 'sit' }, { who: 'char.gus_wilkie' }], { x: 50, z: 0 }, 'interior.iron_gate');
+  await r.tick(); assert.deepEqual(r.log, []); r.w.built = true; r.w.inside = true; await r.tick();
+  const l = r.bodies.get('char.howard_lisle')!, g = r.bodies.get('char.gus_wilkie')!; assert.deepEqual([l.o.position.x, l.o.position.z, l.seat], [52, 3, true]);
+  assert.ok(Math.hypot(g.o.position.x - 52, g.o.position.z - 3) < 2 && !g.seat, 'the other stands by him');
+  go(); await r.tick(); assert.equal(r.s.present.length, 2); r.w.inside = false; await r.tick(); assert.deepEqual(r.s.present, []);
+});
+
+test('two scenes in one place: who is in both stays, one body each', async () => {
+  const r = rig(); r.player.z = 20; const a = r.s.stage([{ who: 'char.a' }, { who: 'char.b' }], { x: 0, z: 0 }, null); await r.tick();
+  a(); r.s.stage([{ who: 'char.b' }, { who: 'char.c' }], { x: 0, z: 0 }, null); await r.tick(); assert.deepEqual(r.log.filter((x) => x.includes('char.b')), ['+char.b']); assert.ok(r.s.present.includes('char.c'));
+  r.player.z = 60; await r.tick(); assert.deepEqual(r.s.present.sort(), ['char.b', 'char.c']);
+});
+
+test('no sidewalk loaded yet: nobody is put in the road', () => { assert.equal(sidewalkNear({ ground: () => 0, road: () => 0 }, 0, 0), null); assert.equal(sidewalkNear({ ground: () => null, road: () => 0 }, 0, 0), null); });
+
+test('who comes: a telephone brings nobody, an ending brings only its own people, the lead is never doubled', () => {
+  const people = [{ who: 'char.lisle', if: 'flag.kept' }, { who: 'char.nora', if: 'flag.press' }, { who: 'char.teddy' }], s = { mission: 'm', objective: 'o', people };
+  assert.deepEqual(peopleFor(s, [], [], new Set(['char.teddy']), { flags: { 'flag.kept': true } }).map((p) => p.who), ['char.lisle']);
+  assert.deepEqual(peopleFor({ ...s, mode: 'voice' }, ['char.x'], [], new Set(), { flags: {} }), []);
+  assert.deepEqual(peopleFor(null, ['char.a', 'char.b', 'npc.clerk'], ['char.b'], new Set(), { flags: {} }).map((p) => p.who), ['char.a', 'npc.clerk']);
+});

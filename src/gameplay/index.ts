@@ -64,6 +64,7 @@ import { Seating, type Guest, type Table } from './economy/seating';
 import { Tells, type TellSubject } from './economy/tells';
 import { marketPlan, banquetPlan, roomRound, saboteurScene, specRoom, type MarketSpec, type PerkSpec, type DeferredSpec } from './data/sideAdapter';
 import { startRace, stepRace, type RaceState } from './missions/race';
+import { judgePhoto, type PhotoObjective } from './missions/photo';
 import { Take, type ShotList } from './missions/stunt';
 import { PoliceMirror, simAgentPort, simPedNumber, type SimLike, type SimMemKind } from './integration/simAdapter';
 import type { CrimeKind as _CK } from './police/crime';
@@ -195,7 +196,7 @@ export type InteractKind = 'item' | 'door' | 'vendor' | 'vehicle' | 'person' | '
 /** Every context verb, what kind of thing it acts on. All of them are on the one `use` key (F / pad Y / touch context button). */
 export const INTERACT_VERBS: Record<string, InteractKind> = {
   surrender: 'police', payOff: 'police',
-  exitVehicle: 'self', holdOn: 'self', dropBody: 'self',
+  exitVehicle: 'self', photo: 'self', holdOn: 'self', dropBody: 'self',
   restrain: 'person', tackle: 'person', takedown: 'person', talk: 'person', greet: 'person', apologise: 'person', leanOnWitness: 'person', shoveBack: 'person', spare: 'person',
   loadQuarry: 'vehicle', stowBody: 'vehicle', enterVehicle: 'vehicle',
   carryBody: 'body',
@@ -209,7 +210,7 @@ export const INTERACT_VERBS: Record<string, InteractKind> = {
   cover: 'cover', leaveCover: 'cover',
 };
 /** contextAction's priority, highest first (when two are in reach the first wins; the order is the code's, listed for UI and QA). */
-export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
+export const INTERACT_PRIORITY = ['surrender', 'payOff', 'exitVehicle', 'photo', 'holdOn', 'restrain', 'loadQuarry', 'tackle', 'stowBody', 'dropBody', 'carryBody', 'pickUp', 'takedown', 'answerPhone', 'enterVehicle', 'usePhone', 'openHydrant', 'talk', 'door', 'grabSpill', 'buy', 'shine', 'monte', 'spare', 'shoveBack', 'sootheHorse', 'takeHalter', 'douse', 'collect', 'leanOnWitness', 'apologise', 'greet', 'leaveCover', 'cover'] as const;
 /**
  * Fallback glyphs until the engine calls `bindKeyGlyphs` with its live bindings (it owns src/input/Input.ts, and the
  * player can rebind). These mirror the engine's map as of today: one F 'use' key for everything, cars included.
@@ -1156,6 +1157,37 @@ export class Gameplay {
       if (this.cast.get(id) !== body) return;
       this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
     };
+  }
+  // ------------------------------------------------------------------ photo objectives (missions/photo.ts)
+  private photo: { o: PhotoObjective & { spottedM?: number }; state: 'pending' | 'taken' | 'spotted'; seenT: number } | null = null;
+  /** seconds a subject has to look at the photographer from too close before he knows */
+  static PHOTO_SPOT_S = 1.2;
+  /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
+  beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
+    if ([o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
+    this.photo = { o, state: 'pending', seenT: 0 }; return true;
+  }
+  photoState() { return this.photo?.state ?? null; }
+  endPhoto() { this.photo = null; }
+  /** a photo objective is on (UI's camera button) */
+  photoReady() { return this.photo?.state === 'pending' && !this.pc.vehicle; }
+  private photoFind(id: string) { const c = this.cast.get(id); return c && !this.healthSys.state(id)?.dead ? { id, pos: c.pos() } : null; }
+  private photoClear = (a: V3, b: V3) => { const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], hit = this.world.ray(a, norm(d), Math.hypot(...d) - 0.4); return !hit || hit.material === 'glass'; };
+  /** What is wrong with the picture he would take now; null: nothing. */
+  private photoMiss() { return this.photo && this.player ? judgePhoto(this.photo.o, this.player.aim(), (id) => this.photoFind(id), this.photoClear) : 'gone'; }
+  /** The shutter. True: that is the picture. A miss says why (notice photoMissed). */
+  takePhoto(): boolean {
+    if (!this.photo || !this.photoReady()) return false;
+    const why = this.photoMiss(), subject = this.photo.o.subject ?? null;
+    if (why) { this.emit('notice', { kind: 'photoMissed', why, subject }); return false; }
+    this.photo.state = 'taken'; this.emit('notice', { kind: 'photoTaken', subject }); return true;
+  }
+  private updatePhoto(dt: number) {
+    const P = this.photo; if (!P || P.state !== 'pending' || !P.o.spottedM || !P.o.subject || !this.player) return;
+    const s = this.cast.get(P.o.subject), p = this.player.position(); if (!s) return;
+    const q = s.pos(), dx = p[0] - q[0], dz = p[2] - q[2], d = Math.hypot(dx, dz), y = s.yaw();
+    const sees = d < P.o.spottedM && (-Math.sin(y) * dx - Math.cos(y) * dz) / (d || 1) > 0.3 && this.photoClear([q[0], q[1] + 1.6, q[2]], [p[0], p[1] + 1.5, p[2]]);
+    P.seenT = sees ? P.seenT + dt : 0; if (P.seenT >= Gameplay.PHOTO_SPOT_S) P.state = 'spotted';
   }
   private pedPruneT = 1;
   /**
@@ -2126,12 +2158,13 @@ export class Gameplay {
     const v = this.contextAction(); this.ctxCache = { key, v }; return v;
   }
   private ctxCache: { key: string; v: ReturnType<Gameplay['contextAction']> } | null = null;
-  contextAction(): { kind: 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
+  contextAction(): { kind: 'photo' | 'douse' | 'collect' | 'sootheHorse' | 'takeHalter' | 'leanOnWitness' | 'shoveBack' | 'surrender' | 'payOff' | 'pickUp' | 'enterVehicle' | 'exitVehicle' | 'answerPhone' | 'usePhone' | 'openHydrant' | 'takedown' | 'cover' | 'leaveCover' | 'talk' | 'door' | 'carryBody' | 'dropBody' | 'stowBody' | 'tackle' | 'restrain' | 'loadQuarry' | 'holdOn' | 'buy' | 'shine' | 'monte' | 'greet' | 'apologise' | 'grabSpill' | 'spare'; label: string; target?: string; alt?: { kind: 'antagonize'; label: string } } | null {
     if (!this.player) return null;
     const p = this.player.position();
     const enc = [...this.policeSys.units.values()].find((u) => u.state === 'encounter' && Math.hypot(u.x - p[0], u.z - p[2]) < 6);
     if (enc) return this.inv.ensure(this.player.lead).money >= 1000 && enc.corrupt !== undefined ? { kind: 'payOff', label: 'Pay off', target: enc.id } : { kind: 'surrender', label: 'Hands up', target: enc.id };
     if (this.pc.vehicle) return this.externalDriving ? null : { kind: 'exitVehicle', label: 'Get out' };
+    if (this.photo && this.photoReady() && !this.photoMiss()) return { kind: 'photo', label: 'Take the picture', target: this.photo.o.subject };
     if (this.breakFree) return { kind: 'holdOn', label: 'Hold on!', target: this.breakFree.id };
     for (const q of this.chaseTargets.keys()) { const a = this.ai.agents.get(q); if (a?.knockedOut && !this.restrained.has(q) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 2) return { kind: 'restrain', label: 'Restrain', target: q }; }
     if ([...this.restrained.values()].some((r) => !r.car)) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3.5) return { kind: 'loadQuarry', label: 'In the car', target: c.id };
@@ -2230,6 +2263,7 @@ export class Gameplay {
     const moveDir = dirOf(dir);
     const a = this.contextAction(); if (!a || !this.player) return null;
     switch (a.kind) {
+      case 'photo': this.takePhoto(); break;
       case 'surrender': this.surrender(true); break;
       case 'payOff': { const r = this.policeSys.reportFor(this.player.id); this.bribe(a.target!, expectedBribeOf(r?.heat ?? 1)); break; }
       case 'pickUp': this.loot(); break;
@@ -2411,6 +2445,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
+    this.updatePhoto(dt);
     for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting

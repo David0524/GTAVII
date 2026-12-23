@@ -45,6 +45,8 @@ import { materialLibrary } from './render/MaterialLibrary';
 import { lightPropsByVolume } from './render/irradianceVolume';
 import { createCombatantBodies } from './engine/CombatantBodies';
 import { createCastBodies, type CastHandle } from './engine/CastBodies';
+import { createCastStage, type StageBody } from './engine/CastStage';
+import { HERO_CHILDREN } from './interiors/heroChildren';
 import { createGunplayFx, gunplayLights } from './engine/GunplayFx';
 import { itemThumb } from './render/itemThumb';
 import { doorWalk, findDoor } from './engine/DoorSteer';
@@ -1176,6 +1178,17 @@ async function main() {
     player.teleport(at.x, at.y, at.z, at.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: id as never });
     return true;
   };
+  /** the people of the missions' scenes (engine/CastStage.ts) */
+  const castStage = createCastStage({
+    ready: () => !!chars,
+    spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: 7, archetype: who }, signal)) as unknown as Promise<StageBody>,
+    bind: (who, ch) => castBodies.add(who, ch),
+    slots: (room) => (interiors?.slots(HERO_CHILDREN[room] ?? room) ?? []) as never,
+    streetDoors: (room) => interiors?.streetDoors(HERO_CHILDREN[room] ?? room) ?? [],
+    inside: (room) => !!insideWhere && (insideWhere.ids.includes(room) || insideWhere.units.includes(room)),
+    player: () => player.pos, road: (x, z) => heightAt(x, z),
+    ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
+  });
   let openChoice: ((id: string | null) => void) | null = null;
   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
@@ -1416,6 +1429,7 @@ async function main() {
         // base.context() from inside the override recursed: no touch context button at all, board 17)
         const gpContextOf = base.context.bind(base);
         touchHost = Object.assign(base, {
+          photoReady: () => !!gp?.g.photoReady(), takePhoto: () => { gp?.g.takePhoto(); },
           // the one touch context button: get out / get in the car (the engine's driving path), else gameplay's verb
           doContext: ((d: unknown) => {
             if (driving?.driving) { if (driving.useInCar() === 'exited') orbit.snap(player.pos, player.heading); return; }
@@ -1581,6 +1595,7 @@ async function main() {
       payLead,
       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
       setDate: (date) => { worldClock.date = date; },
+      stage: (people, at, room) => castStage.stage(people, at, room),
       switchLead: async (lead, to, cut) => {
         const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
         document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
@@ -1947,7 +1962,7 @@ async function main() {
       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
     }
     if (randomEvents && playing && !frozen && (randomT += dt) >= 1) { const t = randomT; randomT = 0; guard.run('random events', () => randomEvents!.update(t)); }
-    castBodies.update();
+    castBodies.update(); if (playing) guard.run('cast stage', () => castStage.update(dt));
     for (const c of companions) guard.run('companions', () => {
       if (c.cast.down) { c.ch.update(dt); return; } // killed: he lies where he fell
       // 1.6 m off the player's right shoulder, matching the player's pace (engine/companionFollow.ts)

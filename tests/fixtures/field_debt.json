@@ -1,6 +1,5 @@
 [
  "choice.bluffOk",
- "objective.avoidSpottedM",
  "objective.barks",
  "objective.bpm",
  "objective.breakDistanceM",
@@ -18,11 +17,9 @@
  "objective.keepWithinM",
  "objective.lawful",
  "objective.loseDistanceM",
- "objective.minScreenFraction",
  "objective.noFail",
  "objective.nonLethalAllowed",
  "objective.onLose",
- "objective.optional",
  "objective.overheard",
  "objective.pace",
  "objective.passenger",
@@ -32,7 +29,6 @@
  "objective.safeZones",
  "objective.softTimerS",
  "objective.speed",
- "objective.subject",
  "objective.then",
  "objective.time",
  "objective.timeLimitSec",
@@ -41,6 +37,5 @@
  "objective.waitRadius",
  "objective.watch",
  "objective.weekday",
- "objective.with",
  "reward.debt"
 ]
