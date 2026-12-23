@@ -67,6 +67,8 @@ await withServer(async (base) => {
     }
     if (L?.anchor && !L.interior) { await page.evaluate(([x, z]) => { const T = (window as any).__T74; T.player.teleport(x + 2, T.player.pos.y + 2, z + 2, 0); }, [L.anchor.x, L.anchor.z]); await page.waitForTimeout(12000); log('player at the scene', L.anchor.x, L.anchor.z); }
   }
+  // --recast delphine=char.odessa_pruitt: another member of the cast plays the part (one shot, one light, six faces)
+  if (args.includes('--recast')) { const [who, cast] = args[args.indexOf('--recast') + 1].split('='); await page.evaluate(`(() => { const A = window.__T74.ui.cinema.host.actors, s = A.spawn.bind(A), p = A.preload?.bind(A); A.spawn = (id, c, q) => s(id, id === '${who}' ? '${cast}' : c, q); if (p) A.preload = (ids) => p([...ids, '${cast}']); })()`); log('recast', who, cast); }
   await page.evaluate((sid) => { void (window as any).__T74.ui.playCutscene(sid, { paused: true }); }, id);
   // this scene, running: the opening's timeline is still there, and a scene that starts after setPaused(false) starts paused
   await page.waitForFunction((sid) => { const c = (window as any).__T74?.ui?.cinema; return c?.playing && c.tl && c.cam && c.scene?.id === `cut.${sid}`; }, id, { timeout: 240_000, polling: 200 });
