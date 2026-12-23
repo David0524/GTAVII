@@ -142,7 +142,7 @@ export interface MissionHost {
   objective(o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null): void;
   notify(text: string): void;
   discover(placeId: string, notify: 'silent' | 'toast', mission: string): void;
-  missionEnd(e: { result: 'passed' | 'failed'; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
+  missionEnd(e: { result: 'passed' | 'failed'; side?: boolean; title: string; reason?: string; cash?: number; lines?: { label: string; value: string }[]; /** failed often enough here: offer skip() */ canSkip?: boolean }): void;
   addMoney(cents: number): void;
   /** pay (or charge, negative) one lead's own wallet, whoever is being played */
   payLead?(lead: string, cents: number, why?: string): void;
@@ -335,7 +335,7 @@ export class MissionRuntime {
     // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
     if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
-    if (r.weather && c.weather && !r.weather.includes(c.weather)) return false;
+    if (r.weather && !isMain(m) && c.weather && !r.weather.includes(c.weather)) return false; // the story never waits for the sun
     if (r.dim && !isDimNight(c.date, c.minutes)) return false;
     if (r.items?.some((i) => !this.host.hasItem?.(i))) return false;
     if (r.visits && (st.visits?.[r.visits.id] ?? 0) < r.visits.n) return false;
@@ -1087,7 +1087,7 @@ export class MissionRuntime {
     if (late) lines.push({ label: 'Late', value: 'short pay' });
     if (bet) { const lead = this.host.player().lead; if (this.host.payLead) this.host.payLead(lead, -bet * 100, 'bet'); lines.push({ label: 'The bet', value: `lost $${bet}` }); }
     if (a.skipped) lines.push({ label: 'Not yet playable', value: `${a.skipped} scene${a.skipped > 1 ? 's' : ''} skipped` });
-    this.host.missionEnd({ result: passed ? 'passed' : 'failed', title: a.def.title, cash: cash || undefined, lines });
+    this.host.missionEnd({ result: passed ? 'passed' : 'failed', side: a.def.kind === 'side' || undefined, title: a.def.title, cash: cash || undefined, lines });
     this.host.objective(null);
     this.active = null;
     this.ended(a.def.id, passed ? 'passed' : 'failed');

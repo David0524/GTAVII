@@ -51,8 +51,18 @@ export async function loadCutscene(id: string): Promise<{ scene: Cutscene; scrip
 
 const NAMES = new Map<string, string>();
 for (const list of Object.values(CAST)) for (const c of Array.isArray(list) ? list : []) NAMES.set(c.id, c.name);
+/** People without a name are called what they are to someone who doesn't know them; most ids say it, these don't. */
+const ROLES: Record<string, string> = {
+  sro_resident: 'Resident', evening_commuter: 'Commuter', gc_commuter: 'Commuter', deuce_crowd: 'Man in the crowd', radio_crowd: 'Voice in the crowd', brownout_crowd: 'Neighbor', office_lunch_crowd: 'Office worker', stickup_man: 'Stickup man',
+  cab_fare_tourist: 'Tourist', cab_fare_night_worker: 'Fare', cab_fare_businessman: 'Fare', fare_runner: 'Fare', trade_dinner_guest: 'Guest', hotel_bar_regular: 'Bar regular', lunch_counter_regular: 'Regular', stoop_husband: 'Husband', stoop_wife: 'Wife',
+  chelsea_stoop: 'Neighbor', chelsea_resident: 'Neighbor', penn_south_neighbor: 'Neighbor', window_neighbor: 'Neighbor', hk_tenant: 'Tenant', hk_market: 'Market man', film_ad: 'Assistant director', first_ad: 'Assistant director', atlas_thief: 'Thief', laundry_swapper: 'Customer',
+  laundry_customer: 'Customer', served_man: 'Man', mug_victim: 'Victim', passerby_witness: 'Passer-by', kafeneio_widow: 'Widow', plumber_visitor: 'Plumber', garment_pushboy: 'Pushboy', club_waitress: 'Waitress', club_hatcheck: 'Hat-check girl', club_maid: 'Maid', club_newcomer: 'New girl', penn_porter: 'Porter',
+  chess_shill: 'Chess player', strip_worker: 'Club worker', holiday_stroller: 'Passer-by', parish_priest: 'Priest', hotel_bellhop: 'Bellhop', beat_cop: 'Patrolman', off_duty_cop: 'Off-duty cop', ticker_editor: 'Editor', park_sleeper: 'Man on the bench', night_reader: 'Reader',
+};
+export function roleName(id: string) { const k = id.replace(/^npc\./, ''), w = ROLES[k] ?? k.replace(/_/g, ' '); return w[0].toUpperCase() + w.slice(1); }
 /** Subtitle speaker label: the name people call them ("Teddy", "Mayhew"). */
 export function speakerName(castId: string) {
+  if (castId.startsWith('npc.')) return roleName(castId);
   const n = NAMES.get(castId); if (!n) return castId.replace(/^char\./, '').split('_')[0].toUpperCase();
   const nick = n.match(/[“"](.+?)[”"]/); if (nick) return nick[1];
   const parts = n.replace(/^(Sgt|Lt|Det|Mr|Mrs|Ms|Dr)\.?\s+/, '').split(' ');
