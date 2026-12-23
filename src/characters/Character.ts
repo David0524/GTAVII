@@ -70,6 +70,7 @@ const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
 const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
+const OLD_STANCE = typeof location !== 'undefined' && location.search.includes('oldstance');
 const OLD_STAIR = typeof location !== 'undefined' && location.search.includes('oldstair');
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
@@ -563,7 +564,7 @@ export class Character {
   /** Hands follow the props: handles are gripped, a cigarette is pinched, otherwise relaxed. */
   private applyHands() {
     const p = this.outfit.props;
-    const l = p.some((x) => x === 'handbag' || x === 'tote') ? 'grip' : 'relaxed';
+    const l = p.some((x) => x === 'handbag' || x === 'tote' || x === 'newspaper') ? 'grip' : 'relaxed';
     const r = p.includes('cigarette') ? 'pinch' : p.some((x) => ['briefcase', 'shoppingBag', 'paperBag', 'umbrella'].includes(x)) ? 'grip' : 'relaxed';
     this.animator?.setHands(l, r);
   }
@@ -1107,6 +1108,18 @@ export class Character {
       foot.getWorldQuaternion(T.q); T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
       need = Math.min(need, desired - fp.y);
       void lift;
+    }
+    // moving feet pass beside each other, never through: side by side they keep a shoe's width between the ankles, the foot in the
+    // air giving way (a sideways drift crossed them, a slow walk brushed them: tools/characters/feet-cross.ts). ?oldstance
+    const tl = targets.l as FootTarget | null, tr = targets.r as FootTarget | null;
+    if (!stand && !OLD_STANCE && tl && tr) {
+      const sx = Math.cos(this.yaw), sz = -Math.sin(this.yaw), L = tl.pos, R = tr.pos, dx = L.x - R.x, dz = L.z - R.z; // (+x of the body is its left)
+      const lat = dx * sx + dz * sz, fore = Math.abs(dx * -sz + dz * sx), min = 0.125 * Math.min(1, Math.max(0, (0.42 - fore) / 0.12)), miss = min - lat;
+      if (miss > 0) {
+        const wl = this.footLock.l.w, wr = this.footLock.r.w, kl = Math.abs(wl - wr) < 0.05 ? 0.5 : wl < wr ? 1 : 0;
+        L.x += sx * miss * kl; L.z += sz * miss * kl; R.x -= sx * miss * (1 - kl); R.z -= sz * miss * (1 - kl);
+        if (kl > 0.4) { this.footLock.l.pos.x += sx * miss * kl; this.footLock.l.pos.z += sz * miss * kl; } if (kl < 0.6) { this.footLock.r.pos.x -= sx * miss * (1 - kl); this.footLock.r.pos.z -= sz * miss * (1 - kl); }
+      }
     }
     // start a step: the foot furthest off its stance, once the other is down and has been for a moment
     if (stand && !this.footLock.l.step && !this.footLock.r.step && this.sinceStep > (Math.abs(turnRate) > 4 ? 0.02 : 0.06)) {

@@ -96,6 +96,9 @@ export function surfaceNodes(tint?: (col: any) => any) {
   const skinDetail = mix(vec3(1), (SKIN_RGB ? skinTex : vec3(skinLum)).sub(1).mul(OLD_SPECKLE ? 1.8 : 1.4).add(1).max(0.2), step(0.5, u1.z).mul(0.9));
 
   // --- cloth patterns ------------------------------------------------------------------------
+  // how much of a pattern's repeat one pixel covers: past about a third the hard-edged lines beat against the pixels (swirling
+  // moiré over every pair of jeans at 2-8 m: oversight on the first street view), so they fade to their average colour
+  const fpP = fwidth(p.x).add(fwidth(p.y)).add(fwidth(p.z)), nG = normalGeometry;
   const pattern = Fn(() => {
     const id = floor(m0.x.add(0.5));
     const sc = max(m0.y, 0.002);
@@ -125,9 +128,19 @@ export function surfaceNodes(tint?: (col: any) => any) {
     If(id.equal(9), () => { col.assign(cA.mul(mix(0.82, 1.0, step(0.5, fract(around.div(sc)))))); }); // rib knit
     If(id.equal(10), () => { const n = mx_noise_float(p.mul(900)); col.assign(mix(cA, cB, smoothstep(0.35, 0.8, n).mul(0.45))); }); // tweed / straw
     If(id.equal(11), () => { // denim twill: diagonal fine lines, white weft showing at wear points
-      const tw = step(0.5, fract(v.add(around).div(sc)));
-      const n = mx_noise_float(p.mul(vec3(30, 4, 30)));
-      col.assign(mix(cA.mul(0.85), cA.mul(1.15).add(0.03), tw).mul(mix(0.92, 1.12, n)));
+      // (the lines run round each leg by the side the cloth faces, not by the angle about the body's middle, which bent them
+      // into rings on the thighs)
+      const side = abs(nG.x).greaterThan(abs(nG.z)).select(p.z, p.x);
+      const tw = abs(fract(v.add(side).div(sc)).sub(0.5)).mul(2), near = smoothstep(0.5, 0.15, fpP.div(sc));
+      const slub = mx_noise_float(p.mul(vec3(240, 16, 240))).mul(smoothstep(0.006, 0.002, fpP)); // uneven warp yarns
+      const n = mx_noise_float(p.mul(vec3(14, 5, 14)));
+      const c = cA.mul(tw.sub(0.5).mul(near).mul(0.3).add(1)).mul(slub.mul(0.14).add(1)).mul(n.mul(0.1).add(1)).toVar();
+      // the felled side seams: a dark groove with a paler worn ridge beside it, down the outside and inside of each leg
+      // (cB: the distance fore and aft of the leg's axis, metres x 6 + 0.5, and 1 on a leg: build/garments.ts denimSeam)
+      const sm = abs(cB.x.sub(0.5).div(6)), leg = smoothstep(0.35, 0.6, abs(nG.x)).mul(cB.y).mul(smoothstep(0.012, 0.004, fpP));
+      c.mulAssign(float(1).sub(smoothstep(0.003, 0.001, sm).mul(leg).mul(0.42)));
+      c.addAssign(vec3(0.03, 0.034, 0.042).mul(smoothstep(0.003, 0.005, sm).mul(smoothstep(0.009, 0.006, sm))).mul(leg));
+      col.assign(c);
     });
     If(id.equal(12), () => { // geometric 70s print: staggered diamond lattice with outlined centres (no rings/targets)
       const gy = v.div(sc), row = floor(gy);
@@ -136,7 +149,10 @@ export function surfaceNodes(tint?: (col: any) => any) {
       const fill = smoothstep(0.3, 0.27, d), line = smoothstep(0.37, 0.39, d).mul(smoothstep(0.45, 0.43, d));
       col.assign(mix(mix(cA, cB, fill), cB.mul(0.55), line.mul(0.8)));
     });
-    return col;
+    // the average colour of the hard-edged patterns, by the share of the second colour
+    const share = id.equal(1).or(id.equal(5)).select(0.5, id.equal(2).select(0.38, id.equal(3).select(0.08, id.equal(4).select(0.32, id.equal(6).select(0.45, 0.4)))));
+    const avg = id.equal(9).select(cA.mul(0.91), mix(cA, cB, share)), hard = id.greaterThan(0.5).and(id.lessThan(6.5)).or(id.equal(9)).or(id.equal(12));
+    return mix(col, avg, smoothstep(0.35, 0.9, fpP.div(sc)).mul(float(hard.select(1, 0))));
   });
 
   // --- colour by kind ------------------------------------------------------------------------

@@ -25,6 +25,8 @@ for (const lod of opt('lod', '1,2').split(',').map(Number)) {
     const m = assemble(body, sh, a, o, lod, false, { ...(kc ? { kit: { g: kits.get(kc.id)!, lod, keep: kc.keep, style: kc.style, colour: () => null } } : {}), noStrands: true } as never).main;
     const P = m.position, N = m.normal, tri: number[] = [];
     for (let i = 0; i < m.index.length; i += 3) { const v = m.index[i]; if (m.m1[v * 4] === KIND.cloth && m.slot[v] >= 1 && m.slot[v] <= 3 && P[v * 3 + 1] > 0.7) tri.push(m.index[i], m.index[i + 1], m.index[i + 2]); }
+    // (a turned-in edge faces both ways and lies inside the skin by design: not cloth over skin)
+    { let k = 0; const f = (a: number, b: number) => N[a * 3] * N[b * 3] + N[a * 3 + 1] * N[b * 3 + 1] + N[a * 3 + 2] * N[b * 3 + 2] < -0.5; for (let i = 0; i < tri.length; i += 3) { if (f(tri[i], tri[i + 1]) || f(tri[i], tri[i + 2]) || f(tri[i + 1], tri[i + 2])) continue; tri[k++] = tri[i]; tri[k++] = tri[i + 1]; tri[k++] = tri[i + 2]; } tri.length = k; }
     let bad = 0; const ys: number[] = [], joint = (v: number) => { let b = 0; for (let k = 1; k < 4; k++) if (m.skinWeight[v * 4 + k] > m.skinWeight[v * 4 + b]) b = k; return m.skinIndex[v * 4 + b]; };
     // skin triangles of the torso and upper arms, by 4 cm height band
     const bands = new Map<number, number[]>();

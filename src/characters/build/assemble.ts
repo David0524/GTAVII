@@ -12,7 +12,7 @@ import type { Outfit } from '../wardrobe/outfit';
 import { JOINT_INDEX as JI } from '../rig';
 import { computeFields, PART, type Fields } from './fields';
 import { faceFrame, faceMasks, type FaceFrame } from './face';
-import { garmentPieces, emitPiece, fabricMat, lin, type GarmentCtx } from './garments';
+import { garmentPieces, emitPiece, fabricMat, lin, denimSeam, type GarmentCtx } from './garments';
 import { KIND, MeshBuilder, type GeoArrays, type MatData } from './MeshBuilder';
 import { CARD_STYLES } from './hairCards';
 import { buildHair, scalpField } from './hair';
@@ -133,10 +133,13 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     // neck's base as dark spikes: oversight on board 141, the generated column. The fine region now runs down to 25 cm
     // under the neck joint, chest level, under the garment's opening; ?neckseamlod: the seam at the neck's base)
     const seamY = shape.joints[JI.neck_01 * 3 + 1] - (typeof location !== 'undefined' && location.search.includes('neckseamlod') ? 1 : lod === 2 ? 0.1 : 0.25);
-    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && !(lod === 2 && (pt === PART.armL || pt === PART.armR || pt === PART.torso)) && shape.pos[k * 3 + 1] > seamY); };
+    // (the arms change over just below the shoulder, under any sleeve, with a row of both across the seam: at the chest's height
+    // it ran across the bare forearms by the elbow, and its cracks were holes you saw the shirt through. ?oldarmseam)
+    const armSeam = !(typeof location !== 'undefined' && location.search.includes('oldarmseam')) && lod < 2, isArm = (s: number) => { const pt = F.part[model.splitSrc[s]]; return armSeam && (pt === PART.armL || pt === PART.armR); };
+    const headish = (s: number) => { const k = model.splitSrc[s], pt = F.part[k]; if (isArm(s)) return F.armS[k] < 0.22; return pt === PART.head || pt === PART.neck || (pt !== PART.legL && pt !== PART.legR && !(lod === 2 && (pt === PART.armL || pt === PART.armR || pt === PART.torso)) && shape.pos[k * 3 + 1] > seamY); };
     const maj = (I: ArrayLike<number>, i: number) => (headish(I[i]) ? 1 : 0) + (headish(I[i + 1]) ? 1 : 0) + (headish(I[i + 2]) ? 1 : 0), lapF = lod === 2 ? 1 : 2, lapC = lod === 2 ? 3 : 2; // (mid ring: a row of both across the seam, which there runs over the bare neck)
-    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i) >= lapF) out.push(fine[i], fine[i + 1], fine[i + 2]);
-    for (let i = 0; i < coarse.length; i += 3) if (maj(coarse, i) < lapC) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
+    for (let i = 0; i < fine.length; i += 3) if (maj(fine, i) >= (isArm(fine[i]) || isArm(fine[i + 1]) || isArm(fine[i + 2]) ? 1 : lapF)) out.push(fine[i], fine[i + 1], fine[i + 2]);
+    for (let i = 0; i < coarse.length; i += 3) if (maj(coarse, i) < (isArm(coarse[i]) || isArm(coarse[i + 1]) || isArm(coarse[i + 2]) ? 3 : lapC)) out.push(coarse[i], coarse[i + 1], coarse[i + 2]);
     return out;
   })();
   const used = new Int32Array(model.numSplit).fill(-1);
@@ -367,16 +370,34 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
     for (let i = 0; i < idx.length; i++) { const v = idx[i], k = sl ? sl[v] : 3, m = mean.get(k) ?? [0, 0]; m[0] += lum(v); m[1]++; mean.set(k, m); }
     const map = new Map<number, number>(), sj = [0, 0, 0, 0], sw = [0, 0, 0, 0];
     const s2l = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+    // (a few faces on the outer slot with no coat: Teddy's shirtsleeves carry a wristwatch, which took the shirt's colour)
+    let outerN = 0; if (sl) for (let v = 0; v < sl.length; v++) if (sl[v] === 3) outerN++; const watch = outerN > 0 && outerN < 100;
     const emit = (v: number) => {
       let o = map.get(v); if (o !== undefined) return o;
-      const k = sl ? sl[v] : 3, base = colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
+      const k = sl ? sl[v] : 3, base = watch && k === 3 ? [0.05, 0.035, 0.025] as [number, number, number] : colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
+      const denim = k === 2 && outfit.bottom.kind === 'jeans' && lod <= 1;
       const c: [number, number, number] = base ? [base[0] * r, base[1] * r, base[2] * r] : vc ? [s2l(vc[v * 3]), s2l(vc[v * 3 + 1]), s2l(vc[v * 3 + 2])] : [0.2, 0.2, 0.2];
       for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
       mb.slot = k === 5 ? 5 : k;
-      o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: c, m0: [0, 1, 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
+      o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: denim ? denimSeam(shape.joints, [fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]]) : c, m0: [denim ? 11 : 0, denim ? 0.0035 : 1, denim ? 0.9 : 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
       map.set(v, o); return o;
     };
+    const OLD_KIT_HEM = typeof location !== 'undefined' && location.search.includes('oldkithem');
     const noTie = !!(sl && !colour(5)); // the kit's tie only when the outfit wears one
+    // near ring: the cloth turned in at every cut edge (cuffs, hems, neckline), so an edge shows a thickness, not a sheet of paper
+    if (lod <= 1 && !OLD_KIT_HEM) {
+      const weld = new Map<string, number>(), id = new Int32Array(fit.pos.length / 3).fill(-1);
+      const wid = (v: number) => { if (id[v] < 0) { const s = `${Math.round(fit.pos[v * 3] * 5e3)},${Math.round(fit.pos[v * 3 + 1] * 5e3)},${Math.round(fit.pos[v * 3 + 2] * 5e3)}`; let w = weld.get(s); if (w === undefined) { w = weld.size; weld.set(s, w); } id[v] = w; } return id[v]; };
+      for (const v of idx) wid(v);
+      const cut = new Map<string, [number, number] | null>();
+      for (let i = 0; i < idx.length; i += 3) for (let c = 0; c < 3; c++) { const a = idx[i + c], b = idx[i + (c + 1) % 3], x = id[a], y = id[b], s = x < y ? `${x},${y}` : `${y},${x}`; cut.set(s, cut.has(s) ? null : [a, b]); }
+      const inn = new Map<number, number>(), T = 0.004;
+      const inner = (v: number) => { let o = inn.get(v); if (o === undefined) { const e = emit(v), p = mb.posAt(e), N = fit.nrm, k = sl ? sl[v] : 3; for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+        const base = colour(k) ?? [0.2, 0.2, 0.2]; mb.slot = k; o = mb.vertex([p[0] - N[v * 3] * T, p[1] - N[v * 3 + 1] * T, p[2] - N[v * 3 + 2] * T], [-N[v * 3], -N[v * 3 + 1], -N[v * 3 + 2]], sj, sw, { cA: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], cB: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], m0: [0, 1, 0.9, 0], m1: [KIND.cloth, 0, 0.03, 0] }); inn.set(v, o); } return o; };
+      for (const e of cut.values()) { if (!e || g.role?.[e[0]] || (app.sex >= 0.5 && fit.pos[e[0] * 3 + 1] > shape.joints[JI.neck_01 * 3 + 1] - 0.2 && Math.abs(fit.pos[e[0] * 3] - shape.joints[JI.neck_01 * 3]) < 0.12) || (sl && (sl[e[0]] > 3 || sl[e[1]] > 3))) continue; const [a, b] = e; if (opts.kit.style?.skirt && (!sl || sl[a] === 2 || fit.pos[a * 3 + 1] < shape.joints[JI.pelvis * 3 + 1])) continue; /* a swinging skirt keeps its single edge */
+        if (sl && sl[a] === 1 && fit.pos[a * 3 + 1] < shape.joints[JI.spine_01 * 3 + 1] + 0.06 && Math.abs(fit.pos[a * 3] - shape.joints[JI.pelvis * 3]) < 0.25) continue; /* a hem in or on the waistband */
+        const ia = inner(a), ib = inner(b); mb.tri(emit(b), emit(a), ia); mb.tri(emit(b), ia, ib); }
+    }
     for (let i = 0; i < idx.length; i += 3) { if (noTie && (sl![idx[i]] === 5 || sl![idx[i + 1]] === 5 || sl![idx[i + 2]] === 5)) continue; mb.tri(emit(idx[i]), emit(idx[i + 1]), emit(idx[i + 2])); }
   }
 

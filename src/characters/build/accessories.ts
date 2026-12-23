@@ -365,11 +365,12 @@ function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const paper: MatData = { cA: lin('#cfc8b4'), cB: lin('#3a3632'), m0: [0, 0.01, 0.9, 0], m1: [KIND.paper, 0.2, 0.2, 0] };
   const leather = (hex: string): MatData => ({ cA: lin(hex), cB: lin(hex), m0: [0, 0, 0.45, 0.3], m1: [KIND.leather, 0.1, 0.2, 0] });
   switch (id) {
-    case 'newspaper': { // folded and tucked under the left arm, pressed to the ribs
-      const sh = jp('upperarm_l'), el = jp('lowerarm_l');
-      const down = nrm(sub(el, sh));
-      const c: V3 = [sh[0] + down[0] * 0.13 - 0.035, sh[1] + down[1] * 0.13, sh[2] + down[2] * 0.13 + 0.01];
-      box(mb, c, [0, 0, 1], down, [1, 0, 0], 0.15, 0.05, 0.007, paper, JI.upperarm_l);
+    case 'newspaper': { // folded twice, carried low in the left hand by its long edge (Character.applyHands: a grip)
+      // (tucked under the arm it was built square to the T-pose and turned with the arm: lowered, it stood at 45 degrees through
+      // the chest and the back: the crowd session, seed 1621942346)
+      const f = handFrame('l'), c = at(at(f.c, f.along, 0.055), f.palm, 0.017);
+      box(mb, c, f.across, f.along, f.palm, 0.145, 0.085, 0.004, paper, f.joint);
+      box(mb, at(at(c, f.palm, 0.008), f.along, -0.004), f.across, f.along, f.palm, 0.142, 0.079, 0.0035, paper, f.joint);
       break;
     }
     case 'briefcase': {
