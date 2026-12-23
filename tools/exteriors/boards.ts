@@ -115,6 +115,21 @@ export const BOARDS: Record<string, Board> = {
     building: 'f200', from: [-74.48, 1.65, -40.5], to: [-79.98, 1.3, -46.3], times: ['15:00', '21:50'], weather: { '15:00': 'overcast' },
     extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
   },
+  /** walking strip (a): the reflection must slide as the camera moves 1.2 m a frame along 200 Fifth's shops */
+  live_walk_a: {
+    title: 'Walk strip a: along 200 Fifth 23rd St, 3 m out, camera x -90', building: 'f200', from: [-90, 1.65, -43], to: [-95, 1.45, -46.3],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** walking strip (b): the reflection must slide as the camera moves 1.2 m a frame along 200 Fifth's shops */
+  live_walk_b: {
+    title: 'Walk strip b: along 200 Fifth 23rd St, 3 m out, camera x -88.8', building: 'f200', from: [-88.8, 1.65, -43], to: [-93.8, 1.45, -46.3],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
+  /** walking strip (c): the reflection must slide as the camera moves 1.2 m a frame along 200 Fifth's shops */
+  live_walk_c: {
+    title: 'Walk strip c: along 200 Fifth 23rd St, 3 m out, camera x -87.6', building: 'f200', from: [-87.6, 1.65, -43], to: [-92.6, 1.45, -46.3],
+    times: ['15:00'], weather: { '15:00': 'overcast' }, extra: { camrel: '1', seed: '1974' }, alsoInstall: ['wu186', 'flatiron'],
+  },
   storefronts_close: {
     title: 'Board 5d: 200 Fifth shopfronts, west end of 23rd St: cards, cans and bags, standpipe, blades, painted signs. LOW | HIGH | ULTRA',
     building: 'f200', from: [-93, 1.65, -39.6], to: [-103.5, 1.6, -45.2], times: ['15:00', '21:50', '23:00'], weather: { '15:00': 'overcast' },

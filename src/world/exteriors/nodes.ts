@@ -15,6 +15,7 @@
  * glass uv = metres from the pane's bottom centre.
  */
 import { shopRoomNode } from '../../interiors/windowRooms';
+import { streetStrip, streetStripWidth } from '../../interiors/goodsAtlas';
 import type { ExtMat } from './materials';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -27,6 +28,9 @@ export interface ExtMaps { albedo: N; normal: N; orm: N }
 const SKY_DAY = [0.2, 0.21, 0.235] as const, SKY_NIGHT = [0.018, 0.022, 0.04] as const;
 /** see the 'clear' glass branch: interiors' window displays pending */
 export const CLEAR_HOLDS_ROOM = true;
+/** debug / kill switches (page URL only; absent in workers and Node): ?glasstrace=0 the flat day tint instead of the
+ *  street reflection on clear shop glass; ?clearhold=0 the live units behind it; ?lampat=0 the shared lamp term (11a A/B) */
+const urlFlag = (k: string): string | null => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(k));
 export interface ExtCtx { lampE: N; lightsOn: N; /** per-instance glow multiplier for 'globe' (engine instancing: the alarm box flashing during a call) */ flash?: N; /** engine c40e6139 (request 11a): lamp irradiance / π at the fragment for a given world normal (no vertex colour); absent → lampE */ lampAt?: (n: N) => N; /** Low tier: flat glass (lit flag + Fresnel gradient), no room trace */ simpleGlass?: boolean }
 
 /** screen-space derivative if the TSL build has it (thin lines that stay a pixel wide at distance), else 0 */
@@ -69,46 +73,40 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // and their GLB props hide beyond 20 m, so from 8-25 m the street saw a bare back wall. Until interiors' window
     // displays land, hold the interior-mapped room (goods, lamp strip, lit after dusk) at every distance; set
     // CLEAR_HOLDS_ROOM false to go back to the 32-45 m fade to the live unit.
-    const far: N = CLEAR_HOLDS_ROOM ? float(1) : smoothstep(32, 45, dist);
+    const holds = CLEAR_HOLDS_ROOM && urlFlag('clearhold') !== '0';
+    const far: N = holds ? float(1) : smoothstep(32, 45, dist);
     const V: N = normalize(positionWorld.sub(cameraPosition));
     const F: N = float(0.04).add(float(0.96).mul(pow(float(1).sub(abs(dot(V, normalize(vec3(normalWorld.x, 0, normalWorld.z))))), 5)));
     const sky: N = mix(vec3(...SKY_DAY), vec3(...SKY_NIGHT), ctx.lightsOn);
     // by day the plate glass mostly mirrors the street (the facades across, the pavement): a shop seen from outside in
     // daylight is a dim room behind a reflection, not a lit white box. Night: only the Fresnel sky.
     const day: N = float(1).sub(ctx.lightsOn);
-    // (oversight, live boards: "glass reads as no glass") the street reflected in the plate glass, traced cheaply: the
-    // reflected ray (the glass is vertical, so it keeps the view's pitch) hits either the pavement and road in front
-    // (dark asphalt, a lighter kerb-side band) or the facades across the street ~22 m off (sooty masonry with a window
-    // grid: sky-lit panes lighter, a few dark), above their cornice ~24 m the overcast sky. The old version had the
-    // pitch inverted (looking down showed sky).
-    const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z));
-    const R: N = V.sub(Nh.mul(dot(V, Nh).mul(2)));
-    const rh: N = max(vec2(R.x, R.z).length(), 0.15);
-    const tF: N = float(22).div(rh);                                       // to the facade plane across the street
-    const H: N = positionWorld.add(R.mul(tF));
-    const hy: N = H.y.sub(positionWorld.y).add(1.2);                       // height on the far facade (glass ≈1.2 m up)
-    const tG: N = float(1.2).div(max(R.y.negate(), 0.001));                // to the pavement, when the ray goes down
-    const hitG: N = step(R.y, -0.002).mul(step(tG, tF));
-    const gx: N = tG.mul(rh);                                              // metres out from the glass where it lands
-    const ground: N = mix(vec3(0.075, 0.07, 0.065), vec3(0.04, 0.04, 0.042), smoothstep(4.5, 6.5, gx));  // pavement, then road
-    const wu: N = fract(H.x.add(H.z).div(3.4)), wv: N = fract(hy.div(3.3)), cell: N = hash(floor(H.x.add(H.z).div(3.4)).add(floor(hy.div(3.3)).mul(37)));
-    const pane: N = step(0.22, wu).mul(step(wu, 0.72)).mul(step(0.25, wv)).mul(step(wv, 0.8));
-    const masonry: N = vec3(0.1, 0.088, 0.078).mul(hash(floor(H.x.add(H.z).div(9))).mul(0.3).add(0.85));
-    const paneC: N = mix(vec3(0.17, 0.18, 0.2), vec3(0.035, 0.035, 0.04), step(0.7, cell));
-    const facade: N = mix(masonry, paneC, pane);
-    const above: N = smoothstep(23, 25, hy);
-    const streetR: N = mix(mix(facade, vec3(...SKY_DAY), above), ground, hitG);
-    // a grimy film on the plate glass: soft blotches and run-down streaks, a little more toward the bottom
-    const vn2 = (p: N): N => { const i: N = floor(p), f: N = fract(p), u: N = f.mul(f).mul(f.mul(-2).add(3)); const h = (ox: number, oy: number): N => hash(i.x.add(ox).add(i.y.add(oy).mul(57.0))); return mix(mix(h(0, 0), h(1, 0), u.x), mix(h(0, 1), h(1, 1), u.x), u.y); };
-    const film: N = vn2(vec2(positionWorld.x.add(positionWorld.z).mul(2.2), positionWorld.y.mul(0.6))).mul(0.6).add(vn2(vec2(positionWorld.x.add(positionWorld.z).mul(9), positionWorld.y.mul(0.8))).mul(0.4));
-    const dirt: N = film.mul(0.09).add(0.03);
-    const reflD: N = streetR.add(vec3(0.1, 0.095, 0.09).mul(dirt));
-    const near: N = mix(sky.mul(F), reflD, day);
-    room.emissiveNode = mix(near, room.emissiveNode, far);
-    // day: the reflection dominates (a dim room behind a bright street), the room shows where the reflection is dark
-    // (the road, the panes across); night: the lit room dominates, only the Fresnel and the film on top
+    // (oversight, live boards: "glass reads as no glass") the street reflected in the plate glass: the reflected ray meets
+    // the facades across the street, read from interiors' pre-blurred, mipmapped street strip (120 m of varied fronts,
+    // shopfronts and parked cars: the image their shop glass uses, so neighbouring windows agree). The strip coordinate
+    // is world metres along the facade, so one street runs on through a row of shops and slides as the camera walks.
+    // One fetch. Low, a held room (whose own glass reflects) and ?glasstrace=0 skip it.
+    const strip = !holds && !ctx.simpleGlass && urlFlag('glasstrace') !== '0' ? streetStrip() : null;
+    let reflD: N = vec3(0.09, 0.09, 0.095);
+    if (strip) {
+      const Nh: N = normalize(vec3(normalWorld.x, 0, normalWorld.z)), vn: N = dot(V, Nh);
+      const R: N = V.sub(Nh.mul(vn.mul(2))), front: N = max(abs(vn), 0.08), tF: N = float(22).div(front);
+      const h: N = uv().y.add(0.55);                                       // glass uv y = metres above the 0.55 m bulkhead
+      const fy: N = h.add(R.y.mul(tF)), along: N = dot(positionWorld.add(R.mul(tF)), vec3(Nh.z, 0, Nh.x.negate()));
+      const px: N = dist.add(tF).mul(0.0012 * 17).log2().add(2 + Math.log2(streetStripWidth() / 2048)).max(0);
+      const far22: N = texture(strip, vec2(along.div(120), fy.div(30).clamp(0.002, 0.998))).level(px).rgb;
+      const gx: N = h.div(max(R.y.negate(), 0.02)).mul(front);             // metres out where a falling ray lands
+      const ground: N = mix(vec3(0.16, 0.155, 0.145), vec3(0.06, 0.06, 0.062), smoothstep(4.5, 6.5, gx)); // pavement, road
+      reflD = mix(mix(ground, far22, smoothstep(-0.4, 0.4, fy)), vec3(...SKY_DAY).mul(1.8), smoothstep(16, 24, fy));
+    }
+    // a grimy film: vertical run-down streaks and broad blotches
+    const along2: N = positionWorld.x.add(positionWorld.z);
+    const dirt: N = sin(along2.mul(23).add(sin(along2.mul(7.3)).mul(3))).mul(0.5).add(0.5).mul(0.03).add(sin(along2.mul(2.1).add(positionWorld.y.mul(1.7))).mul(0.02)).add(0.04);
+    // day: the street dominates and the room shows where the reflection is dark; night: the lit room, a faint sheen
+    const near: N = mix(sky, reflD.add(vec3(0.1, 0.095, 0.09).mul(dirt)), day);
     const reflY: N = dot(reflD, vec3(0.3, 0.59, 0.11));
-    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.08), reflY.mul(5).add(0.22).min(0.78), day)), 0, 1), float(1), far);
+    room.emissiveNode = mix(near, room.emissiveNode, far);
+    room.opacityNode = mix(clamp(F.mul(0.85).add(dirt).add(mix(float(0.03), reflY.mul(1.6).add(0.32).min(0.75), day)), 0, 1), float(1), far);
     return room;
   }
   if (def.kind === 'spikes') {
@@ -408,9 +406,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // (oversight, live boards: a flat hard-edged trapezoid) the glass starts at the bulkhead top, so the pavement at the
     // foot is in the bulkhead's shadow and the pool begins ~0.3 m out; sides fall off over ~1 m, not 0.85; the far end
     // fades from 1.6 m out to the quad's end
-    const edge: N = vc.g.add(dz.mul(0.45));
-    const t: N = clamp(u.sub(edge.sub(0.5)).div(edge.mul(0.15).add(1.1)), 0, 1);
-    const across: N = float(1).sub(t.mul(t).mul(float(3).sub(t.mul(2))));
+    const across: N = smoothstep(vc.g.add(0.9).add(dz.mul(0.45).min(1.1)), vc.g.mul(0.45), u); // zero by g + 2.0, inside the quad's g + 2.3
     const along: N = float(1).div(dz.div(1.4).pow(2).add(1)).mul(smoothstep(3.35, 1.6, dz)).mul(smoothstep(0.05, 0.75, dz));
     const col: N = mix(vec3(1.0, 0.68, 0.38), vec3(0.85, 0.92, 1.0), vc.b);
     sp.colorNode = col.mul(across.mul(along)).mul(vc.r).mul(ctx.lightsOn.mul(0.16));
@@ -598,7 +594,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // street lamps: with engine's lampAt, the normal-mapped normal (r187: normalWorld in the fragment is the material's
     // perturbed normal) and the texture AO, so mortar joints, spalls and courses catch and shade the lamp light the way
     // the sun's do (emissive skips aoNode); the old shared lampE as a fallback
-    const lampT: N = ctx.lampAt ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
+    const lampT: N = ctx.lampAt && urlFlag('lampat') !== '0' ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
     m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r));
     return m;
   }

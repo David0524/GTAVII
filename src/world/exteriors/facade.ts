@@ -349,7 +349,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
       k.wall(entries?.[i]?.unit && clear ? 'clearglass' : 'shopglass', a, b, 0.0, h - 1.0, 0.02); k.rgb = null; k.uvMap = null;
       if (lit2 || entries?.[i]?.unit) { // the pavement light pool on Low too (2 tris)
         const m2 = (a + b) / 2; k.rgb = [0.7 + ((i * 0.618) % 1) * 0.5, (b - a) / 2 - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - m2, d2 - 0.02];
-        k.poly('pavespill', [[a - 1.2, 0.012, 0.02], [a - 1.2, 0.012, 3.4], [b + 1.2, 0.012, 3.4], [b + 1.2, 0.012, 0.02]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
+        k.poly('pavespill', [[a - 2.2, 0.012, 0.02], [a - 2.2, 0.012, 3.4], [b + 2.2, 0.012, 3.4], [b + 2.2, 0.012, 0.02]], [0, 1, 0]); k.rgb = null; k.uvMap = null;
       }
       continue;
     }
@@ -413,7 +413,7 @@ function shopFloor(k: Kit, L: number, bays: number[], h: number, pierMat: MatKey
     // additive quad from the glass ~3.4 m out, at every tier (2 tris a bay; no light, no shadow)
     if (!gated && (lit || unit)) {
       k.rgb = [0.7 + seed * 0.5, hw - 0.1, (i * 7) % 5 === 1 ? 0.8 : 0]; k.uvMap = (s2, _y, d2) => [s2 - mid, d2 - glassD];
-      k.poly('pavespill', [[a - 1.2, 0.012, glassD], [a - 1.2, 0.012, 3.4], [b + 1.2, 0.012, 3.4], [b + 1.2, 0.012, glassD]], [0, 1, 0]); // winding as the recess floor (d increasing): faces up
+      k.poly('pavespill', [[a - 2.2, 0.012, glassD], [a - 2.2, 0.012, 3.4], [b + 2.2, 0.012, 3.4], [b + 2.2, 0.012, glassD]], [0, 1, 0]); // winding as the recess floor (d increasing): faces up
       k.rgb = null; k.uvMap = null;
     }
     // hand-lettered cards taped inside the glass at eye level (winsigns atlas, 4 × 4), one or two a bay, clear of the door
