@@ -126,6 +126,8 @@ function carryWeight(locals: Record<string, number>, weight: number, male: boole
   if (male) { add('measure/measure-hips-circ-incr', -0.35); add('buttocks/buttocks-volume-incr', -0.3); }
 }
 /** seeds that still read young after the limits: never built, wherever a seed comes from (oversight, the adults gallery) */
+/** nobody is built shorter (oversight on board 177: a small figure in a big coat can read as young from afar) */
+export const MIN_STATURE = 1.52;
 const SEED_OUT = new Set([1736347352]);
 export function generateAppearance(seed: number, opts: AppearanceOpts = {}): Appearance {
   if (SEED_OUT.has(seed >>> 0)) seed = (seed ^ 0x9e3779b9) >>> 0;
@@ -150,7 +152,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
   const muscle = Math.min(typeof location !== 'undefined' && location.search.includes('oldbuild') ? 1 : male ? 0.8 : 0.72, r.body.normal(male ? 0.52 : 0.42, 0.12, 0.1, 0.9) - ageW * 0.1);
   const anc = bg.anc.map((a) => Math.max(0.01, a + r.body.normal(0, 0.12))) as [number, number, number];
   const macro = { ...DEFAULT_MACRO, sex, age: clampAge, weight, muscle, height: r.body.normal(0.5, 0.15, 0.1, 0.9), proportions: r.body.normal(0.55, 0.12, 0.3, 0.85), african: anc[0], asian: anc[1], caucasian: anc[2] };
-  const stature = (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.5, 1.82)) - ageW * 0.03;
+  const stature = Math.max(MIN_STATURE, (male ? r.body.normal(1.755, 0.07, 1.55, 1.98) : r.body.normal(1.625, 0.065, 1.5, 1.82)) - ageW * 0.03);
   const locals: Record<string, number> = {};
   const L = (k: string, sd: number, rr = r.face) => { locals[k] = rr.normal(0, sd, -1, 1); };
   // face (moderate ranges for everyone)
@@ -256,7 +258,7 @@ export function generateAppearance(seed: number, opts: AppearanceOpts = {}): App
     ...opts.overrides,
   };
   // overrides can't make anyone younger than an adult either (age and the body's macro age)
-  out.age = Math.max(MIN_ADULT_AGE, out.age);
+  out.age = Math.max(MIN_ADULT_AGE, out.age); out.stature = Math.max(MIN_STATURE, out.stature);
   out.body = { ...out.body, macro: { ...out.body.macro, age: Math.max(FACE_AGE, out.body.macro.age) } };
   return out;
 }

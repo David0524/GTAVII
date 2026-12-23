@@ -96,6 +96,7 @@ export async function runCharactersTest() {
   else if (scene === 'course' || scene === 'slide') tick = course(world, camera, factory, report, scene === 'slide');
   else if (scene === 'crowd') tick = crowd(world, camera, factory, report);
   else if (scene === 'skirts') tick = await skirts(world, camera);
+  else if (scene === 'tackle') tick = await tackle(world, camera, factory);
   else if (scene === 'progsize') {
     // ?scene=progsize&progsize=1&ids=char.x,...: per mesh, the programs its first compile adds (fragment / vertex chars) and
     // its material type: the heavy links engine's stats name (garment kits, duty belt, skin SSS). A program shared with an
@@ -869,6 +870,18 @@ function crowd(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: Cha
   };
 }
 
+/** Someone running is brought down (sim's timing): &s=seed &t=seconds after the hit (negative: before) &v=m/s. The root slows to a stop over 0.6 s,
+ *  the hands let go, 4 s on the ground, then up. Seen from behind and a little to the side, as the player who made the tackle; &side=1 profile */
+async function tackle(world: THREE.Scene, camera: THREE.PerspectiveCamera, factory: CharacterFactory) {
+  floor(world, 60, 0x55504a); const v = num('v', 5), end = num('t', 0.4), h = 1 / 60, RUN = 1.5, SLOW = 0.6, c = factory.spawn(world, { seed: num('s', 14), archetype: qp.get('arch') ?? undefined }); c.setGround((() => ({ y: 0 })) as never);
+  let z = -v * RUN, hit = false, up = false; const N = Math.round((RUN + end) / h);
+  for (let f = 0; f < N; f++) { const t = f * h - RUN, sp = t < 0 ? v : v * Math.max(0, 1 - t / SLOW); z += sp * h; c.object.position.z = z;
+    if (t >= 0 && !hit) { hit = true; c.dropCarried([0, 0, v]); void c.play('fall_run', { blendIn: 0.08 }).catch(() => {}); }
+    if (t >= 4 && !up) { up = true; void c.play('get_up_prone', { blendIn: 0.2 }).catch(() => {}); }
+    c.setLocomotion({ velocity: [0, 0, t < 0 ? v : 0], heading: 0, grounded: true, mode: t < 0 ? 'run' : 'walk' }); c.update(h); if (f % 6 === 0) await Promise.resolve(); }
+  camera.fov = 40; if (qp.has('side')) { camera.position.set(4.6, 1.1, z); camera.lookAt(0, 0.7, z); } else { camera.position.set(0.9, 1.65, -2.4 + Math.min(0, z)); camera.lookAt(0, 0.75, 1.0 + Math.min(0, z)); } camera.updateProjectionMatrix();
+  return () => {};
+}
 /** Crowd women as the near ring builds them (kit or our pieces merged into the body mesh), walking on the spot:
  *  &s=<seeds> &v=<m/s> &side=1 profile, else 3/4 front; &act=sit plays an action; &t=<s>. The clock is stepped at 60 Hz whatever the frame rate. */
 async function skirts(world: THREE.Scene, camera: THREE.PerspectiveCamera) {

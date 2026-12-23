@@ -66,7 +66,10 @@ export function buildAccessories(ctx: AccCtx, mb: MeshBuilder) {
   const { outfit, lod } = ctx;
   if (outfit.hat) hat(ctx, mb, outfit.hat);
   if (outfit.glasses && lod <= 2) glasses(ctx, mb);
-  if (lod <= 2) for (const p of outfit.props) prop(ctx, mb, p);
+  // (which vertices each prop took: what is held can be dropped, Character.dropCarried)
+  const held: CarriedRange[] = [];
+  if (lod <= 2) for (const p of outfit.props) { const v0 = mb.count; prop(ctx, mb, p); if (HELD.test(p) && mb.count > v0) held.push({ id: p, v0, v1: mb.count }); }
+  return held;
 }
 
 function hat(ctx: AccCtx, mb: MeshBuilder, h: HatDesc) {
@@ -348,6 +351,9 @@ export function box(mb: MeshBuilder, c: V3, ax: V3, ay: V3, az: V3, hx: number, 
   }
 }
 
+export interface CarriedRange { id: string; v0: number; v1: number }
+/** props in the hand, bound to it alone (a shoulder bag is worn) */
+const HELD = /^(newspaper|briefcase|handbag|tote|shoppingBag|paperBag|umbrella|cigarette)$/;
 function prop(ctx: AccCtx, mb: MeshBuilder, id: string) {
   const J = ctx.shape.joints;
   const jp = (n: string): V3 => [J[JI[n] * 3], J[JI[n] * 3 + 1], J[JI[n] * 3 + 2]];

@@ -5,7 +5,7 @@
  * keyword parser on top of the 1974 generators. The three leads have hand-tuned builds in heroes.ts.
  */
 import { kitFor } from './wardrobe/kits';
-import { generateAppearance, type FacialHair, type HairStyle } from './body/appearance';
+import { generateAppearance, MIN_STATURE, type FacialHair, type HairStyle } from './body/appearance';
 import { generateOutfit, type Fabric, type Outfit, type OuterKind, type TopKind, type HatKind, type ShoeKind } from './wardrobe/outfit';
 import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
@@ -170,6 +170,13 @@ function finishCast(o: Outfit, seed: number, text: string): Outfit {
   }
   return o;
 }
+/** Head size against the body, so the head as DRAWN is 7.25 to 7.8 to the height (tools/characters/cast-heads.ts). A baked or pool head
+ *  is scaled by the distance between our own hidden eyes, which says little about its height: Claudette stood 9.8 heads tall, Mayhew
+ *  8.9, Mei-lin 6.3. A change of head, build or height in a sheet needs the tool run again (tests/cast-heads.test.ts). */
+const OLD_HEAD_SIZE = typeof location !== 'undefined' && location.search.includes('oldheadsize');
+const HEAD_SIZE: Record<string, number> = {
+  carl_mayhew: 1.15, howard_lisle: 1.047, ray_bauer: 1.024, eleni_varelas: 0.96, jung_ho_baek: 1.033, yiannis_doukas: 1.084, gus_wilkie: 1.113, pat_kearney: 1.03, luis_navarro: 1.097, jimmy_brannock: 1.087, vic_prentiss: 0.963, dwayne_little: 1.141, sam_feld: 1.117, mei_lin_chow: 0.863, anna_moretti: 0.968, stavros_kallis: 1.048, lonnie_gage: 1.126, rita_haines: 1.016, claudette_bijou: 1.282, marcus_teague: 0.963, nora_finch: 1.126, delroy_tate: 1.19, earl_poole: 1.128, ricky_vail: 1.025, gordon_whitlock: 1.154, albertine_cho: 1.021, rizo_147: 0.982, janos_tibor: 1.069, augustus_kitt: 1.039, ezekiel_barber: 1.05, otto_krause: 1.042, ignatz_hallisey: 0.945, walter_feeney: 0.963,
+};
 export function castBuild(e0: CastEntry): CharacterBuild {
   // side-cast sheets give visual as one string ("Small, neat, a good coat in July, a handbag held like a shield"):
   // read it as wardrobe and silhouette both
@@ -188,7 +195,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/thin|slight|wiry|lean|gaunt|skinny|bony|slim/.test(build)) m.weight = Math.max(0.08, m.weight - 0.25);
     if (/muscle|strong|broad|powerful|athletic/.test(build)) m.muscle = Math.min(0.9, m.muscle + 0.25);
     if (/soft|gone to fat/.test(build)) m.muscle = Math.max(0.2, m.muscle - 0.1);
-    if (a.heightCm) appearance.stature = a.heightCm / 100;
+    if (a.heightCm) appearance.stature = Math.max(MIN_STATURE, a.heightCm / 100);
     if (a.skinHex) { appearance.skin.tone = a.skinHex.toLowerCase(); const n = parseInt(a.skinHex.slice(1), 16); appearance.skin.melanin = 1 - (((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; appearance.skin.tone = deepSkinGrade(appearance.skin.tone); }
     // ancestry from the sheet, not the seed (Odessa, deep brown, was built mostly European and Carmen mostly African): the
     // skin's lightness, and East Asian origins/names. It shapes the face morphs and which pool head matches.
@@ -212,6 +219,7 @@ export function castBuild(e0: CastEntry): CharacterBuild {
     if (/slow|amble|shuffl|heavy/.test(g)) appearance.gait = { ...appearance.gait, stride: 0.9, speed: 0.85, bounce: 1.15 };
     if (/long|brisk|quick|fast/.test(g)) appearance.gait = { ...appearance.gait, stride: 1.1, speed: 1.1 };
   }
+  { const hs = HEAD_SIZE[e.id.replace(/^char\./, '')]; if (hs && !OLD_HEAD_SIZE) appearance.body = { ...appearance.body, head: hs }; }
   const acts = a?.wardrobeByAct ?? {};
   const sets: Record<string, (s: number) => Outfit> = {};
   // glasses written into the face line ("wire-rims", "thick glasses") are worn in every act

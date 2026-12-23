@@ -12,6 +12,8 @@ import { CLOTH, LEATHER } from './wardrobe/palette';
 import type { CharacterBuild } from './Character';
 
 const fab = (color: string, o: Partial<Fabric> = {}): Fabric => ({ color, color2: o.color2 ?? color, pattern: o.pattern ?? 'solid', scale: o.scale ?? 0.02, rough: o.rough ?? 0.8, sheen: o.sheen ?? 0, fade: o.fade ?? 0.1, dirt: o.dirt ?? 0.08 });
+/** Teddy stood 8.4 and Delphine 8.5 heads tall as drawn (tools/characters/cast-heads.ts); 7.7 now. Nick is 7.3. ?oldheadsize */
+const LEAD_HEAD = typeof location !== 'undefined' && location.search.includes('oldheadsize') ? { teddy: 1, delphine: 1 } : { teddy: 1.095, delphine: 1.115 };
 const withApp = (seed: number, sex: number, age: number, f: (a: Appearance) => void) => { const a = generateAppearance(seed, { sex, age }); f(a); return a; };
 const blank = (seed: number, sex: number, age: number): Outfit => { const o = generateOutfit(seed, { sex, age }); o.outer = null; o.tie = null; o.hat = null; o.glasses = null; o.props = []; o.hosiery = 0; o.dress = false; return o; };
 
@@ -20,6 +22,7 @@ function teddy(): CharacterBuild {
   const appearance = withApp(1974_0001, 1, 34, (a) => {
     Object.assign(a.body.macro, { weight: 0.58, muscle: 0.55, height: 0.5, proportions: 0.5, african: 0.22, asian: 0.03, caucasian: 0.75 });
     a.body.locals = { ...a.body.locals, 'measure/measure-waist-circ-incr': 0.3, 'armslegs/lr-lowerarm-muscle-incr': 0.5, 'eyebrows/eyebrows-trans-up': -0.3, 'nose/nose-hump-incr': 0.5, 'asym/asym-nose-1-r': 0.6, 'eyes/lr-eye-eyefold-up': -0.3 };
+    a.body.head = LEAD_HEAD.teddy;
     a.stature = 1.75;
     a.skin = { ...a.skin, tone: '#b98a67', melanin: 0.42, freckles: 0, redness: 0.2, ageSpots: 0 };
     a.hair = { ...a.hair, style: 'sidePart', color: '#1c1814', texture: 0.3, grey: 0.12, recession: 0.1, thinning: 0, volume: 1.05, parting: -1 };
@@ -54,6 +57,7 @@ function delphine(): CharacterBuild {
   const appearance = withApp(1974_0002, 0, 29, (a) => {
     Object.assign(a.body.macro, { weight: 0.38, muscle: 0.58, height: 0.75, proportions: 0.65, african: 0.85, asian: 0.02, caucasian: 0.13 });
     a.body.locals = { ...a.body.locals, 'measure/measure-shoulder-dist-incr': 0.35, 'armslegs/lr-hand-scale-incr': 0.2, 'cheek/lr-cheek-bones-incr': 0.5, 'eyes/lr-eye-trans-out': 0.3 };
+    a.body.head = LEAD_HEAD.delphine;
     a.stature = 1.78;
     a.skin = { ...a.skin, tone: '#5a3825', melanin: 0.78, freckles: 0, redness: 0.08, ageSpots: 0 };
     a.hair = { ...a.hair, style: 'afroShort', color: '#141010', texture: 0.95, grey: 0, recession: 0, thinning: 0, volume: 0.4 };
