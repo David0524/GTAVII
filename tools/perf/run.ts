@@ -13,7 +13,7 @@
  * long animation frames with script attribution, JS heap each second; and a Chrome trace (GC, RunTask, CPU samples).
  *
  *   npx tsx tools/perf/run.ts [--quality=low|medium|high|ultra] [--dist=dist-perf] [--out=perf-out/<name>] [--no-trace]
- *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--gc-every-min (soak: forced GC before each minute's sample)] [--skip=21 [--skip-mode=sleep] (clock skip via gameplay wait(h), or sleep(hour) with atHome forced)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
+ *        [--phases=boot,intro,...] [--seed=1974] [--sha=<label>] [--qs=peds=650 (extra URL parameters)] [--webgpu (the game's default backend instead of ?webgl=1)] [--walkup=door (car-enter: walk in to the driver door from 8 m)] [--soak=30 --snaps=5,30 (long play; heap snapshots)] [--gc-every-min (soak: forced GC before each minute's sample)] [--skip=21 [--skip-mode=sleep] (clock skip via gameplay wait(h), or sleep(hour) with atHome forced)] [--carpref=wagon (car-enter class)] [--heap (snapshot at the end -> tools/perf/heap.ts)]
  * The build should be unminified with source maps (npm run perf:build) so the trace names files and functions.
  * SwiftShader: absolute ms are meaningless; compare relative cost, long tasks and hitches (frames > 3x the phase median).
  */
@@ -48,7 +48,9 @@ const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* g
 process.on('exit', stop);
 for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
 
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
+// --webgpu: run the game on its default backend (WebGPU, as most desktop players get) instead of ?webgl=1
+const WEBGPU = process.argv.includes('--webgpu');
+const browser = await chromium.launch({ args: [...(WEBGPU ? ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader'] : []), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] });
 const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
 page.setDefaultTimeout(300_000);
 await page.addInitScript('globalThis.__name = (f) => f;');
@@ -67,6 +69,7 @@ if (process.argv.includes('--counts')) await page.addInitScript('globalThis.__pe
 if (process.argv.includes('--drawby')) await page.addInitScript('globalThis.__perfDrawBy = true;'); // renderObject calls per owner in play (P.drawBy / P.drawByN frames)
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
+if (WEBGPU) await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 const consoleErr: string[] = [];
 page.on('pageerror', (e) => consoleErr.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') consoleErr.push(m.text().slice(0, 300));
@@ -140,7 +143,7 @@ try {
   // ------------------------------------------------------------ boot
   // without the intro phases the route starts in play (?title=0), for quick partial runs
   const skipTitle = !PHASES.includes('intro') && !PHASES.includes('dialogue');
-  await page.goto(`http://localhost:${PORT}/?webgl=1&quality=${QUALITY}&seed=${SEED}${process.argv.includes("--notime") ? "" : "&time=12:30"}&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://localhost:${PORT}/?${WEBGPU ? '' : 'webgl=1&'}quality=${QUALITY}&seed=${SEED}${process.argv.includes("--notime") ? "" : "&time=12:30"}&autoq=0&adaptive=0&hud=0${skipTitle ? '&title=0' : ''}${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
   if (skipTitle) { await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 }); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 120_000))])); }
   else await page.waitForFunction(() => ((window as any).__T74?.load.marks ?? []).some(([m]: [string]) => m === 'title-ready'), undefined, { timeout: 300_000 });
   prog('title ready');
@@ -427,7 +430,7 @@ try {
 }
 
 // ------------------------------------------------------------ collect
-const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
+const data = await Promise.race([new Promise<Record<string, unknown>>((res) => setTimeout(() => res({ frames: [], phases: [], hung: true }), 30000)), ev(() => { const P = (window as any).__perf, T = (window as any).__T74; return { ...P, wgpu: (globalThis as any).__wgpu, setPhase: undefined, load: T?.load?.marks, guard: T?.frameGuard ? { total: T.frameGuard.total } : null, backend: T?.backend, quality: T?.quality, ua: navigator.userAgent }; })]);
 const meta = { build: buildInfo, sha, quality: QUALITY, seed: SEED, qs: QS, dist: DIST, when: new Date().toISOString(), notes, consoleErrors: consoleErr.slice(0, 40), consoleNotes: consoleNote.slice(0, 60), phases: PHASES };
 fs.writeFileSync(path.join(OUT, 'probe.json'), JSON.stringify({ meta, ...data }));
 let traceFile = '';

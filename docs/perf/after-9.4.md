@@ -13,6 +13,12 @@ Working list. Figures here are the owners' own unless marked PERF; nothing below
 - **vehicle:bancroft:** check on the next head. If the 128 draws repeat, find the cause and send it to vehicles.
 - **Order on the next head:** High, Ultra, Medium, then a short Low check. The bundle spike waits for the gate (spike-bundles.md).
 
+## WebGPU, High (oversight, 12-23)
+- Neither PERF's gates nor oversight's New Game test had ever run the game on WebGPU, its first choice on desktop.
+- **From 9.4 on,** "loads, reaches play, no errors, no device loss" on WebGPU blocks a release, if the game can run on it in this container at all. Main-loop CPU is information until there is a baseline.
+- `run.ts --webgpu` runs it, with wgpuProbe.js recording device losses, uncaptured errors and pipeline creation. 9.3.4 is queued as wgpu-934-high-1 (New Game, dialogue, walk, then 5 minutes of play). 9.4 follows on engine's next head.
+- A device loss here may be SwiftShader's and not the game's: if both builds lose the device in the same place, the gate cannot be judged in this container.
+
 ## Commits
 - vehicles 42d7f70a2 (idle hero GPU buffers drop; expect heroCache <= ~64 MB / ~400 buffers vs 103 MB / 793) + 771643960 (box truck)
 - exteriors b490613f (KTX2 atlases via extAtlas; needs engine line in ExteriorHeroes.material): measure Low atlas bytes (~48 MB -> ~3.1 MB), names ext:*
