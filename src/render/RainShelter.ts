@@ -22,6 +22,8 @@ const topAt = (map: any, xz: any): any => {
   return mix(float(-1e3), map.sample(uv).level(0).r.add(baseY), inside);
 };
 export const roofAt = (xz: any): any => topAt(roofMap, xz);
+/** the topmost surface below 9 m: awnings, marquees, scaffolds */
+export const canopyAt = (xz: any): any => topAt(canopyMap, xz);
 /** 0 open sky .. 1 covered, for a point on the ground; soft over one texel */
 export const shelterAt = Fn(([xz, y]: any[]) => {
   const q: any = xz.sub(origin).div(SPAN / N).sub(0.5), f: any = fract(q), c: any = floor(q).add(0.5);

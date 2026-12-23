@@ -31,8 +31,10 @@ section; a save from before it existed settles from its `world.weather`.
   **Anything additive must not touch alpha:** use `additiveLight()` (`src/render/additive.ts`), not `AdditiveBlending`, for light that
   lies on the street, or it dries the ground under it.
 - **Low and Medium.** No extra pass: darker ground with a plain sky sheen.
-- **Shelter.** The static city from straight above, 384 x 384, drawn again only after 16 m of walking or when a building streams in.
-- **Rain.** Two instanced draws while it rains.
+- **Shelter.** The static city from straight above, twice at 384 x 384 (all roofs for the drops, only what hangs below 9 m for the ground), drawn again only after 16 m of walking or when a building streams in.
+- **Rain.** Three instanced draws while it rains (drops, splashes, drips); the drips alone go on while the street is soaked.
+- **Outside the frame.** A reflected ray that leaves the screen is tested against the 20 nearest shops ahead (sign and lit window) and
+  the 8 nearest lamps (`src/render/streetGlow.ts`), so neon and lamps above the frame still run down the road.
 
 ## Boards
 

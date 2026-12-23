@@ -30,7 +30,7 @@ export const FILM_MASK = 0.35;
 const sharpOf = (m: any): any => smoothstep(FILM_MASK, 0.95, m);
 const coverOf = (m: any): any => smoothstep(0.0, FILM_MASK * 0.9, m);
 
-const Base = THREE.TempNode as any, NodeMaterial = THREE.NodeMaterial as any;
+const Base = THREE.Node as any, NodeMaterial = THREE.NodeMaterial as any;
 export class WetReflectionNode extends Base {
   static get type() { return 'WetReflectionNode'; }
   readonly target = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });

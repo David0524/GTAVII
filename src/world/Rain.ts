@@ -1,21 +1,24 @@
 /**
- * Falling rain (weather, 2026-12-23): two draws while it rains, none when it doesn't.
+ * Falling rain (weather, 2026-12-23): three draws while it rains, one (the drips) while the street is still soaked, else none.
  *   drops     each instance is one drop, drawn as the short streak it leaves during the shutter (1/60 s), wrapped in a
  *             box round the camera. A drop is a lens: it shows the light around it, so at night a streak is dark until it
  *             falls through a street lamp's light.
  *   splashes  one small crown per hit, on the ground (WetMap's height), over in a tenth of a second.
+ *   drips     from the edges of awnings, marquees and ledges, for as long as the street is soaked. Each tries a random spot
+ *             and shows only where the canopy map has an edge, so nobody places them.
  * Never a sheet: no texture, every streak is its own thin ribbon, never thinner than a pixel (it fades instead).
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { Fn, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cross, dot, float, floor, fract, hash, instanceIndex, max, mix, normalize, positionGeometry, screenSize, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cross, dot, float, floor, fract, hash, instanceIndex, max, min, mix, normalize, positionGeometry, screenSize, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { lampScatter } from '../render/lampLight';
 import { wetMapAt, wetU } from '../render/wetness';
-import { roofAt } from '../render/RainShelter';
+import { canopyAt, roofAt } from '../render/RainShelter';
 import type { QualitySettings } from '../engine/quality';
 
 const DROPS: Record<QualitySettings['name'], number> = { low: 1500, medium: 6000, high: 16000, ultra: 24000 };
 const SPLASHES: Record<QualitySettings['name'], number> = { low: 0, medium: 700, high: 2400, ultra: 4000 };
+const DRIPS: Record<QualitySettings['name'], number> = { low: 0, medium: 2000, high: 6000, ultra: 9000 };
 const SHUTTER = 1 / 60;
 
 function quads(n: number) {
@@ -30,11 +33,12 @@ export class Rain {
   readonly wind = uniform(new THREE.Vector2(0.9, 0.35));
   /** light from the sky on a drop, scene-linear */
   readonly ambient = uniform(new THREE.Color(0.3, 0.3, 0.32));
-  private drops: THREE.Mesh; private splashes: THREE.Mesh | null = null;
+  private drops: THREE.Mesh; private splashes: THREE.Mesh | null = null; private drips: THREE.Mesh | null = null;
   constructor(q: QualitySettings) {
     this.object.name = 'rain'; this.object.visible = false;
     this.drops = this.mesh(DROPS[q.name], this.dropMaterial(), 'rain:drops');
     if (SPLASHES[q.name]) this.splashes = this.mesh(SPLASHES[q.name], this.splashMaterial(), 'rain:splashes');
+    if (DRIPS[q.name]) this.drips = this.mesh(DRIPS[q.name], this.dripMaterial(), 'rain:drips');
   }
   private mesh(n: number, m: THREE.Material, name: string) {
     const o = new THREE.Mesh(quads(n), m); o.name = name; o.frustumCulled = false; o.renderOrder = 20; this.object.add(o); return o;
@@ -69,20 +73,43 @@ export class Rain {
     return m;
   }
 
+  private dripMaterial() {
+    const m = this.material(), i: any = float(instanceIndex), R = 13;
+    const alpha: any = varying(float(0), 'vDripA'), lit: any = varying(vec3(0), 'vDripC'), at: any = varying(vec2(0), 'vDripQ');
+    m.vertexNode = Fn(() => {
+      const phase: any = wetU.time.mul(mix(float(0.5), float(1.1), hash(i.add(41)))).add(hash(i.add(43))), beat: any = floor(phase);
+      const k: any = i.add(floor(beat.div(6)).mul(977)), a: any = hash(k.add(3)).mul(6.2832), rr: any = hash(k.add(9)).sqrt().mul(R); // the same spot drips six times
+      const xz: any = floor(cameraPosition.xz.div(4)).mul(4).add(vec2(a.cos(), a.sin()).mul(rr)).toVar();
+      const top: any = canopyAt(xz).toVar(), ground: any = wetMapAt(xz).g.add(wetU.baseY).toVar(), g = 0.3;
+      const low: any = min(min(canopyAt(xz.add(vec2(g, 0))), canopyAt(xz.sub(vec2(g, 0)))), min(canopyAt(xz.add(vec2(0, g))), canopyAt(xz.sub(vec2(0, g)))));
+      const edge: any = step(ground.add(1.8), top).mul(step(top, ground.add(8.5))).mul(step(low, top.sub(1)));
+      const fall: any = fract(phase).mul(1.6), v: any = fall.mul(9.8), y: any = top.sub(fall.mul(fall).mul(4.9)).toVar(); // free fall, then a pause
+      const P: any = vec3(xz.x, y, xz.y).toVar(), to: any = P.sub(cameraPosition).toVar(), dist: any = to.length().toVar(), q: any = positionGeometry;
+      const side: any = normalize(cross(vec3(0, 1, 0), to)), pixel: any = dist.div((cameraProjectionMatrix as any).element(1).y).mul(2).div(screenSize.y), r = 0.0022, w: any = max(float(r), pixel.mul(0.7));
+      lit.assign(vec3(this.ambient as any).mul(1.5).add(lampScatter(P, normalize(to)).mul(0.4)));
+      alpha.assign(float(r).div(w).mul(0.85).mul(edge).mul(step(ground, y)).mul(smoothstep(0.5, 1.0, dist)).mul(smoothstep(R, R * 0.7, dist)).mul(smoothstep(0.75, 0.95, wetU.wet)));
+      at.assign(q.xy);
+      return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(w)).add(vec3(0, 1, 0).mul(q.y.mul(max(v.mul(SHUTTER), 0.006)))), 1)));
+    })();
+    m.colorNode = lit;
+    m.opacityNode = alpha.mul(float(1).sub(at.x.mul(at.x))).mul(smoothstep(0, 0.2, at.y)).mul(smoothstep(1, 0.6, at.y));
+    return m;
+  }
+
   private splashMaterial() {
     const m = this.material(), i: any = float(instanceIndex), R = 11;
     const alpha: any = varying(float(0), 'vSplA'), lit: any = varying(vec3(0), 'vSplC'), at: any = varying(vec3(0), 'vSplQ');
     m.vertexNode = Fn(() => {
-      const phase: any = wetU.time.mul(5).add(hash(i.add(91))), beat: any = floor(phase), age: any = fract(phase).toVar();
+      const phase: any = wetU.time.mul(4).add(hash(i.add(91))), beat: any = floor(phase), age: any = fract(phase).toVar();
       const k: any = i.add(beat.mul(1301)), rr: any = hash(k.add(5)).mul(R * R).sqrt(), a: any = hash(k.add(11)).mul(6.2832);
       // around a point a little ahead of the camera, snapped so a walking camera doesn't drag splashes along
       const c: any = floor(cameraPosition.xz.div(4)).mul(4);
       const xz: any = c.add(vec2(a.cos(), a.sin()).mul(rr)).toVar(), y: any = wetMapAt(xz).g.add(wetU.baseY);
       const P: any = vec3(xz.x, y.add(0.004), xz.y).toVar(), to: any = P.sub(cameraPosition).toVar(), dist: any = to.length();
-      const side: any = normalize(cross(vec3(0, 1, 0), to)), size: any = mix(float(0.007), float(0.024), hash(k.add(23)).pow(2));
+      const side: any = normalize(cross(vec3(0, 1, 0), to)), size: any = mix(float(0.01), float(0.034), hash(k.add(23)).pow(2));
       const q: any = positionGeometry, grow: any = age.sqrt();
       lit.assign(vec3(this.ambient as any).mul(1.3).add(lampScatter(P.add(vec3(0, 0.05, 0)), normalize(to)).mul(0.3)));
-      alpha.assign(float(1).sub(age).mul(0.42).mul(smoothstep(R, R * 0.6, dist)).mul(smoothstep(0.6, 1.4, dist)).mul(step(hash(k.add(77)), wetU.rain)).mul(step(roofAt(xz), y.add(1.6))));
+      alpha.assign(float(1).sub(age).mul(0.8).mul(smoothstep(R, R * 0.6, dist)).mul(smoothstep(0.6, 1.4, dist)).mul(step(hash(k.add(77)), wetU.rain)).mul(step(roofAt(xz), y.add(1.6))));
       at.assign(vec3(q.xy, age));
       return (cameraProjectionMatrix as any).mul((cameraViewMatrix as any).mul(vec4(P.add(side.mul(q.x).mul(size).mul(grow.mul(0.8).add(0.3))).add(vec3(0, 1, 0).mul(q.y.mul(size).mul(1.5))), 1)));
     })();
@@ -99,10 +126,11 @@ export class Rain {
 
   /** `outside` 0..1: 0 in a room (no rain falls indoors) */
   update(outside: number, sky: THREE.Color, skyLevel: number) {
-    const on = wetU.rain.value > 0.01 && outside > 0.5; this.object.visible = on;
+    const falling = wetU.rain.value > 0.01, on = outside > 0.5 && (falling || (!!this.drips && wetU.wet.value > 0.75)); this.object.visible = on;
+    this.drops.visible = falling; if (this.splashes) this.splashes.visible = falling;
     if (on) (this.ambient.value as THREE.Color).copy(sky).multiplyScalar(skyLevel);
   }
-  get draws() { return this.object.visible ? this.object.children.length : 0; }
-  dispose() { for (const m of [this.drops, this.splashes]) if (m) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
+  get draws() { return this.object.visible ? this.object.children.filter((c) => c.visible).length : 0; }
+  dispose() { for (const m of [this.drops, this.splashes, this.drips]) if (m) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
 }
 void dot;
