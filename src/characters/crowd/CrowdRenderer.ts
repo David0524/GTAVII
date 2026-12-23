@@ -36,7 +36,7 @@ import { Character, type GroundFn } from '../Character';
 import { hash2 } from '../util/rng';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { mergeHair } from './lodPrep';
-import { BakedPool, CROWD_BAKE, type BakedMesh } from './bakedPool';
+import { BakedPool, CROWD_BAKE, onSkirtBones, type BakedMesh } from './bakedPool';
 import { CrowdBatch, peopleTexture } from './crowdBatch';
 import { pickNear, TurnGate, DWELL_MS, type NearCand } from './nearPick';
 // the far LOD's decimation (meshoptimizer, MIT): ready a moment after load; templates finished before that keep LOD3
@@ -448,7 +448,7 @@ export class CrowdRenderer {
     const clipOff: number[] = []; { let o = 0; for (const c of r.baked.clips) { clipOff.push(o); o += c.frames; } }
     const clipIdx = new Map<string, number>(); r.baked.clips.forEach((c, k) => { if (!clipIdx.has(c.name)) clipIdx.set(c.name, k); });
     this.templates[sp.i] = { index: sp.i, archetype: arch, appearance: r.appearance, outfit: r.outfit, kind: sp.kind as Template['kind'], clips: r.baked.clips, frameBase, height: r.appearance.stature, lods, clipOff, clipIdx, bucket: `${arch?.includes('occupant.') ? `occ:${occupantClass(arch)}` : sp.kind}|${r.appearance.sex < 0.5 ? 'f' : 'm'}` }; // occupants stand in only for their own class (a nurse never borrows a civilian's mid LOD)
-    { const k = this.poolIdx.get(sp.i), T = this.templates[sp.i]; if (k !== undefined) { const m = this.pool!.mesh(k); if (this.batch) T.shape = this.batch.addShape(m, k); if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); } this.stats.bakedReady++; } }
+    { const k = this.poolIdx.get(sp.i), T = this.templates[sp.i]; if (k !== undefined) { const m = this.pool!.mesh(k); if (r.skirt) onSkirtBones(m, r.skirt); if (this.batch) T.shape = this.batch.addShape(m, k); if (!this.batch || (typeof location !== 'undefined' && location.search.includes('crowdbatch=both'))) { const l = this.bakedLod(m, k); T.lods.push(l); T.baked = l; this.object.add(l.mesh); shadowWarm(l.mesh); } this.stats.bakedReady++; } }
     this.stats.templateMs = +(this.stats.templateMs + ms).toFixed(1);
     this.stats.atlasFrames = this.atlasFrames;
     { const seen = new Set<ArrayBufferLike>(); let b = 0; for (const T of this.templates) if (T) for (const l of T.lods) { for (const at of Object.values(l.geo.attributes) as any[]) { const arr = at.array ?? at.data?.array; if (arr && !seen.has(arr.buffer)) { seen.add(arr.buffer); b += arr.byteLength; } } if (l.geo.index) b += l.geo.index.array.byteLength; } this.stats.templateGeoKB = Math.round(b / 1024); }

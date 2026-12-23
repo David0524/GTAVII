@@ -4,6 +4,10 @@
  * skeleton), <i>.webp (colour) and <i>_m.webp (hair mask). Behind ?crowdbake=1 until it has been measured.
  */
 import * as THREE from 'three/webgpu';
+import { JOINT_INDEX as JI } from '../rig';
+import { CROWD, CROWD_DIRS } from '../build/skirtRig';
+import { skirtCoord } from '../build/garmentFit';
+import { CROWD_INDEX } from './bake';
 
 export interface BakedPerson { i: number; seed: number; archetype: string; headId: string | null; verts: number; tris: number; sex: number; age: number }
 export interface BakedMesh { pos: Float32Array; nrm: Float32Array; uv: Float32Array; ji: Float32Array; jw: Float32Array; cut: Float32Array; idx: Uint16Array }
@@ -24,6 +28,24 @@ export function unpackMesh(buf: ArrayBuffer, n: number): BakedMesh {
   const dv = new DataView(buf), m: BakedMesh = { pos: new Float32Array(n * 3), nrm: new Float32Array(n * 3), uv: new Float32Array(n * 2), ji: new Float32Array(n * 4), jw: new Float32Array(n * 4), cut: new Float32Array(n), idx: new Uint16Array(buf.slice(n * 28)) };
   for (let v = 0; v < n; v++) { const o = v * 28; for (let c = 0; c < 3; c++) { m.pos[v * 3 + c] = dv.getFloat32(o + c * 4, true); m.nrm[v * 3 + c] = dv.getInt8(o + 12 + c) / 127; } m.cut[v] = dv.getInt8(o + 15); for (let c = 0; c < 2; c++) m.uv[v * 2 + c] = dv.getUint16(o + 16 + c * 2, true) / 65535; for (let c = 0; c < 4; c++) { m.ji[v * 4 + c] = dv.getUint8(o + 20 + c); m.jw[v * 4 + c] = dv.getUint8(o + 24 + c) / 255; } }
   return m;
+}
+
+const at = (j: number) => CROWD_INDEX[j], PEL = at(JI.pelvis), TL = at(JI.thigh_l), TR = at(JI.thigh_r);
+/**
+ * A person in a skirt: their walk atlas holds four skirt bones in the slots of the root, the lower spine and the toe joints
+ * (build/skirtRig.ts). Skin on those joints moves to their neighbours, and the skirt (baked as pelvis + both thighs) goes on
+ * the skirt bones round the hem. Without this the toes swung with the skirt: shoes 0.28 m long at rest stretched to 0.82 m.
+ */
+export function onSkirtBones(m: BakedMesh, s: { hipY: number; x: number; z: number }) {
+  const slots = CROWD.map(([a]) => at(a)), moved = new Map(CROWD.map(([a, b]) => [at(a), at(b)])), B = slots.length;
+  for (let v = 0; v < m.cut.length; v++) {
+    const o = v * 4, J = m.ji, W = m.jw;
+    if (J[o] === PEL && J[o + 1] === TL && J[o + 2] === TR && J[o + 3] === PEL && m.pos[v * 3 + 1] < s.hipY + 0.02) {
+      const h = Math.min(1, (s.hipY + 0.02 - m.pos[v * 3 + 1]) / 0.15), c = skirtCoord(m.pos[v * 3] - s.x, m.pos[v * 3 + 2] - s.z, CROWD_DIRS), k = Math.floor(c) % B, t = c - Math.floor(c);
+      J[o] = PEL; W[o] = 1 - h; J[o + 1] = slots[k]; W[o + 1] = h * (1 - t); J[o + 2] = slots[(k + 1) % B]; W[o + 2] = h * t; J[o + 3] = PEL; W[o + 3] = 0; continue;
+    }
+    for (let c = 0; c < 4; c++) { const to = moved.get(J[o + c]); if (to !== undefined) J[o + c] = to; }
+  }
 }
 
 export class BakedPool {
