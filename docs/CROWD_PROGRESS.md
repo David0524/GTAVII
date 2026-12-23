@@ -270,3 +270,18 @@ Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees 
 - **Umbrellas:** by person id, about 4 in 10 at full rain, each opening at their own moment over 20 to 30 s, mostly black; one instanced draw plus one per shadow pass. Mesh and arm: ask characters.
 - **Wet clothes:** colour x 0.55 where normal.y > 0.3, a little shine, behind one compare.
 - **Shelter:** `roofAt` is GPU only. Look it up once per person in the vertex shader with the person's position (umbrella gone where roof > y + 2.3; wetness as one packed value). Someone stopping under cover closes the umbrella over about a second, from the sim's state, so it does not pop.
+
+## Correction: the batch's draws on WebGPU (2026-12-23)
+
+`instDraws` and `shadowDraws` count the batch as one. That is right for WebGL2 (one multi-draw). On WebGPU three issues one `drawIndexed` per visible body shape, inside one render object (one pipeline, one set of bindings). The figures "65 -> 54" and "39 -> 28" given for WebGPU earlier were wrong. Draw commands, High, camera 1 / 2 (different moments, one run each):
+
+| WebGPU | old bodies | new, before `templatesOf` | new, now |
+|---|---|---|---|
+| colour pass, draw commands | 65 / 39 | 97 / 54 | 58 / 47 |
+| one shadow pass, draw commands | 37 / 25 | 68 / 39 | 48 / 39 |
+| colour pass, render objects | 65 / 39 | 54 / 28 | 15 / 12 |
+| one shadow pass, render objects | 37 / 25 | 25 / 13 | 5 / 4 |
+
+So there are fewer changes of state but more draw commands in the shadow passes. What that costs on a real graphics card is not measured (PERF).
+
+**WebGPU at 16 inter-stage values:** clean, both cameras drawn, 0 errors, 0 failed pipelines (build 45196e92-era, pool of 155). People in view who are not from the pool: 31 -> 7 (police, vendors, a porter).
