@@ -28,7 +28,7 @@ for i, r in sorted(R.items()):
         m = (pos[:, 1] > y0) & (pos[:, 1] < y1) & (pos[:, 0] > .01) & (cut == 0); return float(max(np.ptp(pos[m, 0]), np.ptp(pos[m, 2]) * .7)) if m.sum() > 4 else 0.
     hem, knee = leg(.06, .2), leg(.24 * H, .3 * H); py = lambda y: int((H / 2 + .03 + 1.07 - y) / 2.14 * 256)
     w = im.mean(2)[py(.66 * H):py(.52 * H), 66:86].mean(1); band = max([min(w[k] - w[max(0, k - 9):max(1, k - 4)].mean(), w[k] - w[k + 4:k + 10].mean()) for k in range(5, len(w) - 5)] or [0])
-    h, s, v = colorsys.rgb_to_hsv(*(im[py(.42 * H):py(.3 * H), 58:94].reshape(-1, 3).mean(0) / 255)); hair = pos[cut > 0]
+    h, s, v = colorsys.rgb_to_hsv(*(im[py(.42 * H):py(.3 * H), 58:94].reshape(-1, 3).mean(0) / 255)); hair = pos[(cut & 1) > 0]
     out[i] = dict(seed=r['seed'], sex='F' if r['sex'] < .5 else 'M', age=r['age'], H=round(H, 2), hem=round(hem, 3), flare=round(hem / knee, 2) if knee else 0, band=round(float(band)), h=round(h * 360), s=round(float(s), 2), v=round(float(v), 2), hair=round(float(hair[:, 1].min() / H), 2) if len(hair) else 1, style=r['hair'], head=r['headId'], ratio=r['ratio'])
     c = Image.new('RGB', (300, 380), (90, 94, 98)); c.paste(cutout(pic, pos, cut, idx, H).resize((234, 250), Image.LANCZOS), (0, 130)); c.paste(pic.crop((14, 256, 114, 384)).resize((102, 128), Image.LANCZOS), (4, 20)); c.paste(pic.crop((142, 256, 242, 384)).resize((102, 128), Image.LANCZOS), (110, 20)); cards[i] = c
 json.dump(out, open(W + 'judge.json', 'w'), default=float)

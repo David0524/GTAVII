@@ -104,6 +104,31 @@ async function main() {
   await page.evaluate(() => { const r = (window as any).__rec; r.t0 = performance.now(); r.updates = 0; r.by = {}; r.bad = []; r.cpu = []; });
   const snap = async (f: string) => { if (wgpu) fs.writeFileSync(f, Buffer.from(await page.evaluate(() => (window as any).__wgpu.readCanvas()), 'base64')); else await page.screenshot({ path: f }); };
   const gpuReport = async () => { if (!wgpu) return; const r = await page.evaluate(() => { const w = (window as any).__wgpu; return { errors: w.errorCount, first: w.errors.slice(0, 4), failed: w.failed.map((f: any) => `${f.label}: ${f.message.slice(0, 260)}`), lost: w.lost, stage: w.interStage }; }); console.log('WEBGPU', JSON.stringify(r)); };
+  // --acts: the real game's street held still, and four of its people directed: near and at 20-30 m, one knocked down running and one
+  // walking; a near one looks at the camera and away. The crowd's clock is stepped by hand (1/30 s), a picture at each listed moment
+  if (args.includes('--acts')) {
+    await page.waitForFunction(() => { const c = (window as any).__crowd; if (c.toBuild.length) c.buildTemplates(6); c.joinPool(); return c.stats.templatesReady >= c.plan.length && c.stats.bakedReady >= c.poolIdx.size && c.poolIdx.size > 0; }, null, { polling: 100, timeout: 500000 });
+    const info = await page.evaluate(async () => {
+      const w = window as any, T = w.__T74, c = w.__crowd, sa = Object.getPrototypeOf(c).setAgents; let list: any[] = [];
+      c.setAgents = (l: any[]) => { list = l.map((a) => ({ ...a })); return sa.call(c, l); }; for (let k = 0; k < 600 && !list.length; k++) await new Promise((q) => setTimeout(q, 50));
+      T.freeze(true); for (const e of document.body.querySelectorAll('*')) if (!e.querySelector('canvas') && e.tagName !== 'CANVAS' && e.tagName !== 'SCRIPT') (e as HTMLElement).style.visibility = 'hidden';
+      const cam = c.camera, e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], n = Math.hypot(fx, fz), F = [fx / n, fz / n], R = [-F[1], F[0]], P = [e[12], e[14]], at = (d: number, s: number) => [P[0] + F[0] * d + R[0] * s, P[1] + F[1] * d + R[1] * s];
+      // our people: walkers of the pool, one of them holding something; everyone else within 14 m of the camera steps out of the picture
+      const pool = list.filter((a) => c.agents.get(a.id) && c.personOf(c.agents.get(a.id).tpl) && /walk/.test(a.state)), y = pool[0].y, cast = pool.slice(0, 5); const keep = list.filter((a) => !cast.includes(a) && Math.hypot(a.x - P[0], a.z - P[1]) > 34);
+      const side = Math.atan2(R[0], R[1]) + c.yawOff, toCam = Math.atan2(-F[0], -F[1]) + c.yawOff, put = (a: any, d: number, s: number, yaw: number, sp: number) => { const [x, z] = at(d, s); Object.assign(a, { x, z, y, yaw, speed: sp, state: sp > 2.4 ? 'flee' : sp ? 'walk' : 'idle', lookX: NaN, lookZ: NaN }); };
+      const D = (w.__dir = { cast, list: [...keep, ...cast], t: 0, step: (secs: number) => { for (let k = 0; k < Math.round(secs * 30); k++) { D.t += 1 / 30; const t = D.t; cast.forEach((a: any, i: number) => { if (i === 4) { a.state = 'idle'; a.speed = 0; const on = t > 1.5 && t < 4; a.lookX = on ? P[0] : NaN; a.lookZ = on ? P[1] : NaN; return; } const run = i % 2 === 0, v0 = run ? 3.6 : 1.3, v = t < 1 ? v0 : v0 * Math.max(0, 1 - (t - 1) / 0.6) * (run ? 1 : 0); a.x += R[0] * v / 30; a.z += R[1] * v / 30; a.speed = t < 1 ? v0 : t > 8 ? 0 : v; a.state = t < 1 ? (run ? 'flee' : 'walk') : t < 5 ? 'down' : t < 7.4 ? 'getUp' : 'idle'; }); c.lastT = performance.now() - 1000 / 30; sa.call(c, D.list); } } });
+      put(cast[0], 7, -5.4, side, 3.6); put(cast[1], 7.5, 0.2, side, 1.3); put(cast[2], 22, -9, side, 3.6); put(cast[3], 22, 1, side, 1.3); put(cast[4], 5, 3.1, toCam + 0.9, 0);
+      c.setAgents = () => {}; w.__at0 = () => { put(cast[0], 7, -5.4, side, 3.6); put(cast[1], 7.5, 0.2, side, 1.3); put(cast[2], 22, -9, side, 3.6); put(cast[3], 22, 1, side, 1.3); D.t = 0; };
+      return cast.map((a: any) => ({ id: a.id, person: c.personOf(c.agents.get(a.id).tpl)?.i }));
+    });
+    // the near bodies are built by the worker: hold the start until they stand there
+    for (let k = 0; k < 400; k++) { const n = await page.evaluate(() => { const w = window as any, c = w.__crowd; w.__at0(); w.__dir.step(1 / 30); return [0, 1, 4].filter((i) => c.agents.get(w.__dir.cast[i].id)?.near).length; }); if (n === 3) break; await page.waitForTimeout(250); }
+    await page.evaluate(() => { (window as any).__at0(); });
+    const F = async (n: number) => { const f0 = await page.evaluate(() => (window as any).__T74.drawnFrames); await page.waitForFunction((k) => (window as any).__T74.drawnFrames >= k, f0 + n, { polling: 100, timeout: 600000 }); };
+    console.log('cast', JSON.stringify(info), el()); let t = 0; const log: any[] = [];
+    for (const at of [0.9, 1.2, 1.5, 1.9, 3, 5.4, 6.2, 7.2, 8.2]) { log.push(await page.evaluate((d) => { const w = window as any, c = w.__crowd; w.__dir.step(d); return { t: +w.__dir.t.toFixed(2), who: w.__dir.cast.map((a: any) => { const s = c.agents.get(a.id); return [s.near ? 'near' : 'mid', s.near ? s.near.animator.playing('full') : c.templates[s.tpl].clips[s.clip]?.name, !!s.dropped, s.gaze ?? 0]; }) }; }, at - t)); t = at; await F(3); await page.screenshot({ path: path.join(out, `${quality}_act_${at.toFixed(1)}.png`) }); console.log(JSON.stringify(log[log.length - 1])); }
+    console.log(logs.filter((l) => !/GL Driver|deprec|renamed|removed/.test(l)).slice(0, 8).join('\n')); await browser.close(); process.exit(0);
+  }
   if (args.includes('--ab')) {
     // (WebGPU here draws a frame every 10 s or so: the bodies are asked for between frames, not only once a frame)
     if (wgpu) await page.evaluate(() => { const c = (window as any).__crowd, t = setInterval(() => { if (c.toBuild.length) c.buildTemplates(6); else clearInterval(t); }, 100); });
