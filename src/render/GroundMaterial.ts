@@ -8,7 +8,7 @@
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, step, normalWorld, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform, output, vec4 } from 'three/tsl';
+import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, step, normalWorld, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform, output, vec4, specularColor, specularColorBlended, specularF90 } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
 import { FILM_MASK } from './WetReflections';
 import { groundWater, skySheen, wetU } from './wetness';
@@ -106,8 +106,14 @@ export function createGroundMaterial(): GroundMaterial {
   const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
   const dryRough = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
   // direct light only (sun, lamp spots, headlights); the mirror image comes from the reflection pass
-  // (a lamp spot's highlight is far brighter than the lamp's own bowl on screen: with the pass on it is kept out of the way)
-  m.roughnessNode = mix(mix(dryRough, mix(float(0.45), float(0.85), wetU.ssr), water.x.mul(shine)), mix(float(0.2), float(0.9), wetU.ssr), water.y.mul(shine));
+  // where the pass draws the mirror image there is no direct highlight as well: a water film has a sharp one (the lamp's own
+  // picture), and a broad one only greys the asphalt back to its dry tone
+  m.roughnessNode = mix(mix(dryRough, float(0.45), water.x.mul(shine)), float(0.2), water.y.mul(shine));
+  const direct: any = float(1).sub(max(water.x, water.y).mul(shine).mul(wetU.ssr)).toVar(), specular = (m as any).setupSpecular;
+  (m as any).setupSpecular = function (this: unknown, b: unknown) {
+    specular.call(this, b);
+    for (const p of [specularColor, specularColorBlended, specularF90] as any[]) p.assign(p.mul(direct));
+  };
   m.metalnessNode = float(0);
   m.aoNode = mix(float(1), orm.r, w).mul(groundSkyView);
   // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y

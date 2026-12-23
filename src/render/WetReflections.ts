@@ -19,7 +19,7 @@ import {
 } from 'three/tsl';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
-const STEPS = 24, REFINE = 4, TAPS = 5;
+const STEPS = 24, REFINE = 4, TAPS = 7;
 const quad = /*@__PURE__*/ new (THREE.QuadMesh as any)(), size = /*@__PURE__*/ new THREE.Vector2();
 let state: any;
 
@@ -76,7 +76,7 @@ export class WetReflectionNode extends Base {
           rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
         });
         // no road is flat: a slow roll that bends the picture, and the film riding over the grit (standing water levels both)
-        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.011).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
+        const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
         rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.93))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
@@ -128,10 +128,11 @@ export class WetReflectionNode extends Base {
           const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
-          const reach: any = mix(float(0.05), float(0.0012), sharp), lod: any = mix(float(2.4), float(0), sharp.sqrt());
+          const reach: any = mix(float(0.07), float(0.0012), sharp), lod: any = mix(float(1.8), float(0), sharp.sqrt());
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
-            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(0.1 * Math.sin(i * 2.4)), reach.mul(f));
+            // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(0.06 * Math.sin(i * 2.4)), reach.mul(f));
             sum.addAssign(this.out.sample(p.add(o)).level(lod).mul(g));
           }
           const refl: any = sum.rgb.div(max(sum.a, 1e-3)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a));
