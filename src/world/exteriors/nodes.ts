@@ -613,6 +613,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const rib: N = smoothstep(0.0, 0.25, fract(uv().y.div(0.075))).mul(smoothstep(1.0, 0.75, fract(uv().y.div(0.075))));
       alb = alb.mul(rib.mul(0.35).add(0.65)); rough = rough.mul(rib.mul(0.3).add(0.7));
     }
+    let worn: N = float(1); // enamel: 1 where its paint has failed
     if (def.weather) {
       // 1974 weathering at facade scale (reads at 30–80 m, where the brick texture has mipped to one flat colour):
       // soot blotches a few metres across, rain-washed vertical streaks (lighter runs and darker drips), and a tone that
@@ -623,7 +624,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
         // painted sheet metal: the set's big chips every 1.5 m read as one blotch stamped on every fascia; sound paint (the set's average)
         // nearly everywhere, the chipped texture only in a few worn places
         const sound: N = texture(maps.albedo, uvT).level(float(12)).rgb.mul(K3(def.tint ?? [1, 1, 1]));
-        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3))))); }
+        worn = smoothstep(0.7, 0.84, wn(vec2(hz.mul(0.9).add(31), y.mul(1.3)))).toVar();
+        alb = mix(sound.mul(wn(vec2(hz.mul(9), y.mul(9))).mul(0.12).add(0.94)), alb, worn); }
       const blot: N = wn(vec2(hz.mul(0.22), y.mul(0.3))).mul(0.6).add(wn(vec2(hz.mul(0.7), y.mul(0.9))).mul(0.4));
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
       const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
@@ -634,8 +636,9 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.59, 0.11))).mul(vec3(0.86, 0.78, 0.7)), grey.mul(K(def.weather)).mul(0.6));
     }
     m.colorNode = alb.mul(vc);
-    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)));
-    m.roughnessNode = rough;
+    // (sound enamel is smooth: the set's peeling relief showed as the same patch under every shop window)
+    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)).mul(def.enamel && def.weather ? worn.mul(0.85).add(0.15) : 1));
+    m.roughnessNode = def.enamel && def.weather ? mix(float(0.48), rough, worn) : rough;
     m.metalnessNode = max(K(def.metalness ?? 0), orm.b.mul(K(def.enamel ? 0 : 1))); // enamel: the map's bare-metal chips lose their diffuse (black by day) and glint (white speckle)
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting

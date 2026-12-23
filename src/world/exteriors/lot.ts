@@ -26,17 +26,25 @@ function ghostWall(k: Kit, L: number, H: number, old: number, floors: number, lo
     const y0 = 0.25 + f * fh, y1 = y0 + fh - 0.32;
     for (let r = 0; r < rooms; r++) {
       const q = hash(seed + f * 7.3 + r * 3.1), a = r * rw + 0.12, b = (r + 1) * rw - 0.12;
-      if (q < 0.22) continue; // the plaster fell
-      // each room its own colour, ragged where it let go: three strips of different height
-      k.col = PLASTER[Math.floor(q * 97) % PLASTER.length]; k.grime = 0.72 + 0.2 * hash(seed + r * 5.7 + f);
-      const n = lod === 0 ? 9 : 6;
-      for (let i = 0; i < n; i++) { const t0 = a + ((b - a) * i) / n, t1 = a + ((b - a) * (i + 1)) / n, lo = hash(seed + f * 31 + r * 17 + i) ** 2 * fh * 0.55, hi = hash(seed + f * 13 + r * 29 + i * 3) ** 3 * fh * 0.4; k.wall('stone', t0, t1, y0 + lo, y1 - hi, 0.055, [k.grime * 0.7, k.grime * 0.75, k.grime, k.grime]); }
+      if (q < 0.18) continue; // the plaster fell
+      // what is left of a room: a few ragged islands of plaster in its own faded colour, brick between them; never the whole wall
+      k.col = PLASTER[Math.floor(q * 97) % PLASTER.length]; const g1 = 0.7 + 0.22 * hash(seed + r * 5.7 + f), W = b - a, HH = y1 - y0;
+      for (let c = 0; c < (lod === 0 ? 4 : 3); c++) {
+        const cx = a + W * (0.12 + 0.76 * hash(seed + f * 11 + r * 23 + c * 5)), cy = y0 + HH * (0.2 + 0.7 * hash(seed + f * 19 + r * 3 + c * 13)), rx = W * (0.14 + 0.2 * hash(c * 7 + r + seed)), ry = HH * (0.16 + 0.26 * hash(c * 3 + f * 5 + seed)), n = lod === 0 ? 11 : 7;
+        const ring: V3[] = Array.from({ length: n }, (_, i2) => { const t = (i2 / n) * Math.PI * 2, w = 0.62 + 0.5 * hash(seed + i2 * 3.7 + c * 17 + r * 31 + f * 41); return [Math.min(b, Math.max(a, cx + Math.cos(t) * rx * w)), Math.min(y1, Math.max(y0, cy + Math.sin(t) * ry * w)), 0.052 + c * 0.0015] as V3; });
+        const ctr: V3 = [cx, cy, 0.052 + c * 0.0015]; for (let i2 = 0; i2 < n; i2++) k.poly('stone', [ctr, ring[i2], ring[(i2 + 1) % n]], [0, 0, 1], g1);
+      }
     }
     k.col = null;
     // the floor: a broken mortar line, and on the near tiers the pockets the joists sat in
     k.grime = 0.45; k.wall('stone', 0.1, L - 0.1, y1 + 0.02, y1 + 0.14, 0.05);
     if (lod === 0) for (let s = 0.4; s < L - 0.3; s += 0.42) if (hash(seed + s * 9.1 + f) > 0.12) { k.grime = 0.12; k.wall('brick_soot', s, s + 0.09, y1 - 0.12, y1 + 0.1, 0.058); }
   }
+  // the stair: the zigzag its strings and treads left in the plaster, floor to floor, turning back on itself
+  { const s0 = L * 0.44, run = 2.9, st = lod === 0 ? 14 : 8;
+    for (let f = 0; f < floors; f++) { const y0 = 0.25 + f * fh, dir = f % 2 ? -1 : 1, from = f % 2 ? s0 + run : s0;
+      for (let q = 0; q < st; q++) { const s1 = from + (dir * run * q) / st, s2 = from + (dir * run * (q + 1)) / st, y = y0 + (fh * q) / st; k.col = [1.5, 1.45, 1.3]; k.grime = 0.62; k.wall('stone', Math.min(s1, s2), Math.max(s1, s2), y + 0.02, y + fh / st + 0.05, 0.06); k.col = [0.4, 0.38, 0.36]; k.wall('stone', Math.min(s1, s2), Math.max(s1, s2), y - 0.05, y + 0.02, 0.061); } }
+    k.col = null; }
   // flues: two stacks opened to the air, black to the old roof
   for (const c of [L * 0.3, L * 0.72]) { k.col = [0.16, 0.155, 0.15]; k.grime = 1; k.wall('brick_soot', c - 0.24, c + 0.24, 1.4, old + 0.5, 0.062); k.col = [0.55, 0.6, 0.62]; for (const e of [-1, 1]) k.box('brick', c + e * 0.36 - 0.12, c + e * 0.36 + 0.12, 0.2, old + 0.7, 0.03, 0.14, ['back']); k.col = null; }
   // the roof line in tar, stepping up at a parapet, and later patching above and below it

@@ -152,7 +152,7 @@ const ball = (r: number, n = 8): [number, number][] => Array.from({ length: n + 
 /** The squat NYC hydrant, turned: flanged base, barrel with a drain ring, bonnet, dome, pentagon nut; two hose
  *  nozzles and the big pumper outlet to the street, each with a capped, chained cap. */
 export function hydrant(k: Kit, lod: 0 | 1 | 2) {
-  const seg = lod === 2 ? 8 : lod === 1 ? 12 : 18;
+  const seg = lod === 2 ? 6 : lod === 1 ? 8 : 18;
   k.col = PAINT.hydrant; k.grime = 0.8;
   k.lathe('paint', [0, 0, 0], UP, [[0.19, 0], [0.19, 0.035], [0.15, 0.05], [0.135, 0.08], [0.135, 0.12], [0.145, 0.13], [0.145, 0.15], [0.128, 0.165], [0.122, 0.52], [0.15, 0.535], [0.162, 0.56], [0.162, 0.6], [0.14, 0.615], [0.12, 0.66], [0.08, 0.705], [0.04, 0.72]], seg, [true, true]);
   k.grime = 0.9; k.lathe('paint', [0, 0.72, 0], UP, [[0.034, 0], [0.034, 0.055], [0.022, 0.07]], 5, [false, true]); // operating nut
