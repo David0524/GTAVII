@@ -26,7 +26,7 @@ import { Doors, type DoorRec, type DoorRate } from './doors';
 import { activeDeliveries, driverArrived, stepDeliveries } from './deliveries';
 import { Vendors, type VendorView } from './vendors';
 import { Regulars, type RegularView } from './regulars';
-import { Memory, MEM_KINDS, type MemKind } from './memory';
+import { Memory, MEM_KINDS, type MemKind, type PlayerLook } from './memory';
 import { Incidents } from './incidents';
 import { Horses } from './horse';
 import { Scenarios, type ScenarioView } from './scenarios';
@@ -596,6 +596,12 @@ export class Simulation {
    * was done to/for. Player bumps, `kill(..., byPlayer)` and `emit({..., byPlayer})` are recorded automatically.
    */
   remember(kind: MemKind, x: number, z: number, opts: { witnessR?: number; pedId?: number } = {}) { this.memory.remember(kind, x, z, opts); }
+  /**
+   * How the player looks to the street, for remarks from people close by and facing them (`pedGreets`, context = the look, `look: true`; one
+   * at a time, 12 s to 2 min apart). The first that holds of wanted | bad_driving | bruised | sharp, or null. `quiet`: a mission scene or line is
+   * playing, and nobody on the street says anything. Call it when either changes, or every second.
+   */
+  setPlayerLook(look: PlayerLook | null, quiet = false) { this.memory.setLook(look, quiet); }
   /** The player's standing on the block at (x, z): `{score, last, ago}` (score < 0 = feared/resented). */
   reputation(x: number, z: number) { return this.memory.reputation(x, z); }
   /** This person's grudge against the player (0..3). */

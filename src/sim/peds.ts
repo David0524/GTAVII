@@ -1187,7 +1187,7 @@ function stepAct(S: SimCore, p: Ped, every: number) {
   }
   if ((p.timer -= dt) <= 0) {
     const was = p.actName;
-    if (was === 'tackled') { p.actName = 'getUp'; p.timer = 1.4; return; } // (then on his feet)
+    if (was === 'tackled') { p.actName = 'getUp'; p.timer = 2.4; return; } // (then on his feet)
     p.state = p.actPrev === 'free' ? 'free' : 'walk'; p.actName = ''; p.goal = null; p.faceYaw = undefined;
     // hands up (carjacked, held up, bluffed): once it's over they back away from the player, fast
     if (was === 'hands_up') { const pl = S.actors.find((a) => a.kind === 'player'); if (pl) threatenOne(S, p, pl.x, pl.z, 2.4); S.emit('pedWitness', { id: p.id, after: 'hands_up', x: p.x, z: p.z }); }

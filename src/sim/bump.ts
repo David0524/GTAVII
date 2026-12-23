@@ -81,7 +81,7 @@ export function stepBumpState(S: SimCore, p: Ped, dt: number): boolean {
     if (p.state === 'angry') p.yaw = Math.atan2(-(p.fleeX - p.x), -(p.fleeZ - p.z)); // face the one who did it
     return true;
   }
-  if (p.state === 'down') { p.state = 'getUp'; p.timer = S.rng.range(1.0, 1.6); return true; }
+  if (p.state === 'down') { p.state = 'getUp'; p.timer = S.rng.range(2.35, 2.45); /* (the clip's 2.4 s: any less and he snaps upright) */ return true; }
   if (p.state === 'getUp') S.emit('pedGotUp', { id: p.id, x: p.x, z: p.z });
   const resp = p.bumpResponse;
   p.bumpResponse = 'none';

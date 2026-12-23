@@ -144,6 +144,7 @@ export class RemoteSimulation {
 
   /** Fire-and-forget setter on the host Simulation (setClock, setWeather, setDoors, setSiren, ...). */
   cmd(method: string, ...args: unknown[]) { this.port.postMessage({ t: 'cmd', m: method, a: args }); }
+  setPlayerLook(look: string | null, quiet = false) { this.cmd('setPlayerLook', look, quiet); }
   /** Same as Simulation's: hero interiors in and out, the occupancy tier, the calendar, the camera height. */
   interiorShown(interiorId: string, slots: OccSlot[], exits: { x: number; z: number }[] = []) { this.cmd('interiorShown', interiorId, slots, exits); }
   interiorHidden(interiorId: string) { this.cmd('interiorHidden', interiorId); }

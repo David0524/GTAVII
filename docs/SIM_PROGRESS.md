@@ -2533,3 +2533,23 @@ mostly one long run down a crosstown block, and it goes much the same way on eve
 **Shut in at a light:** the runner's car could stand for 43-47 s with a way out in front of it. It had decided to back up, its tail touched a cab
 as it steered, and it kept trying. Now it backs up straight when steering won't fit, and gives up at once if that fails too. Over 24 chases
 (8 seeds, 3 levels) the longest total standing time is 3.7 s.
+
+## The street notices how you look
+
+Narrative wrote 222 lines for people reacting to the player: police after them, bad driving, a beating, good clothes. The sim now decides who says one
+and when; audio already picks the line and goes through a whole pool before repeating.
+
+- **Wiring:** `sim.setPlayerLook(look, quiet)`, called when either changes or once a second. `look` is `wanted | bad_driving | bruised | sharp` or null.
+  Remarks come out as `pedGreets` with that context and `look: true`, so audio needs no change.
+- **Who:** someone within 5 m, looking towards the player, with nothing of their own to say about them (no grudge, nothing they saw). Each person has one
+  chance in four, then says nothing for 45 s. Policemen never remark on a wanted man.
+- **How often:** one at a time. At least 12 s apart when wanted, 30 s after bad driving, 45 s when beaten up, 2 min for clothes. Walking for three
+  minutes at Herald Square or 42nd & 7th gave 3-10, 1-4, 3 and 2 remarks.
+- **Scenes:** with `quiet` on, nobody on the street says anything, ordinary greetings included.
+- **Shops:** gameplay's `src/engine/ShopTalk.ts` does this indoors, from the people the sim places there.
+
+In the gate: distance, facing, spacing, silence in scenes, and that remarks do come.
+
+**vs RDR2 / GTA V:** RDR2's townspeople comment on blood, dirt and clothes, and GTA V's on damage and outfits, so the four subjects match theirs. RDR2 also
+lets you answer back to that very line, and reacts to more: weather on your clothes, what you carry, the smell. Our regular lines are three a
+pool per subject, so a long night will repeat them.
