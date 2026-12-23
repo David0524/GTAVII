@@ -51,6 +51,15 @@ test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no po
   }
 });
 
+test('the written strangers are the people their sheets describe: women of 27 to 29, in a dress, no handcart', async () => {
+  const { personSeed } = await import('../src/characters/archetypes');
+  for (const [id, wardrobe] of [['npc.fit_model', 'Carla, fit model (27): a sample dress, one shoe, a garment-district pace.'], ['npc.club_newcomer', 'A woman in her late twenties in a cheap summer dress, one suitcase.']]) {
+    const s = personSeed(id, 12345), a = generateAppearance(s), o = generateOutfit(s ^ 0x5bd1e995, { sex: a.sex, age: a.age, archetype: id.slice(4), wardrobe } as never);
+    assert.ok(a.sex < 0.5 && a.age >= 27 && a.age <= 29 && o.dress && !o.props.includes('handcart'), `${id}: ${a.sex} ${a.age} ${o.dress} ${o.props}`);
+  }
+  assert.equal(personSeed('npc.shopper', 77), 77);
+});
+
 test('heads that read too young are out of the street pool', async () => {
   const { HeadLibrary } = await import('../src/characters/heads/rocketbox');
   const lib = Object.create(HeadLibrary.prototype) as { index: unknown[]; pool: { id: string }[] };

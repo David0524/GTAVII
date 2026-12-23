@@ -375,6 +375,7 @@ function uniformPreset(arch: string, brief: string): Preset | null {
   // the archetype id first: 'cart_vendor' must not fall through to the garment worker's handcart
   const v = VENDOR_PRESETS[arch];
   if (v) return v;
+  if (arch === 'fit_model') return null; // ('garment-district' in her sheet dressed her as a garment worker, handcart and all)
   if (has('garment', 'cart', 'handcart', 'presser', 'smock')) return garmentWorker;
   if (has('vendor')) return vendor;
   return null;
