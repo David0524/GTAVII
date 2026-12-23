@@ -847,7 +847,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const hwCab = truckCabDoors ? halfW((doorSeams[0] + doorSeams[1]) / 2) * 0.86 : halfW((gh2.sA0 + gh2.sC0) / 2) - gh2.beltInset - 0.06;
     const regions: { side: 1 | -1; z0: number; z1: number; sFront: number }[] = [];
     for (const side of [1, -1] as const) for (let i = 0; i < doorSeams.length - 1; i++) regions.push({ side, z0: Z(doorSeams[i]), z1: Z(doorSeams[i + 1]), sFront: doorSeams[i] });
-    const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]);
+    const glassSlots = new Set([SLOTS.indexOf('glassL'), SLOTS.indexOf('glassR')]); const underSlot = SLOTS.indexOf('under');
     // cut along every seam first, so long interior triangles (door cards, sills) end at the seams
     const cut = splitAtPlanes(body, [...new Set(regions.flatMap((r) => [r.z0, r.z1]))].map((v): { axis: 0 | 1 | 2; v: number } => ({ axis: 2, v })).concat([{ axis: 1, v: m.sillY - 0.06 }, { axis: 1, v: m.beltY + 0.015 }, { axis: 1, v: gh2.roofY - 0.06 }, { axis: 0, v: hwCab + 0.012 }, { axis: 0, v: -(hwCab + 0.012) }]));
     body.dispose(); body = cut;
@@ -855,6 +855,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
       if (cx * r.side < hwCab + 0.012) return false;
       if (cz < Math.min(r.z0, r.z1) + 0.002 || cz > Math.max(r.z0, r.z1) - 0.002) return false;
       if (cy < m.sillY - 0.06) return false;
+      if (m.photo && slot === underSlot) return false;       // the underside stays with the car (and costs the door no draw)
       if (cy <= m.beltY + 0.015) return true;                 // skin, handle, shut lines, door card below the belt
       return glassSlots.has(slot) && cy < gh2.roofY - 0.06;   // and the door's side glass
     }));
