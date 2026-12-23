@@ -255,7 +255,7 @@ export class Character {
   assembleRequest() {
     const rb = this.desc.overrides?.rbHead as HeadAsset | undefined;
     const gar = this.garmentAsset();
-    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+    const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
     const meta = rb?.meta as (HeadAsset['meta'] & { packed?: boolean }) | undefined;
     return { appearance: this.appearance, outfit: this.outfit, lod: this.lod, ictBand: ICT_BAND, keepHair: !!this.desc.overrides?.ourHair, mg: { ...mg, ...(!rb && this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands },
@@ -341,7 +341,7 @@ export class Character {
       // flared back out to the shoulders. Rocketbox heads keep the body-side conform.
       const ict = !!(rb && stitched(rb.meta));
       const gar = this.garmentAsset();
-      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
+      const mg = gar ? (gar.meta.kind === 'mh' ? { mhHide: gar.hide, hung: !!gar.hung, keepSlots: (this.desc.overrides?.keepSlots as number[] | undefined) ?? this.outfit.modelled?.keep ?? [], clipKeptAbove: /coat/.test(gar.meta.id), keepShape: true } : { noGarments: true, keepShape: true }) : {};
     if (this.desc.cine) (mg as { cards?: boolean }).cards = true; // card hair on any tier (cutscene cast)
       this.asm = assemble(this.model, shape, this.appearance, this.outfit, this.lod, false, this.rbFit ? { headCutY: this.rbFit.cutY, headRing: this.rbFit.ringY, ...(ict ? { headBand: ICT_BAND } : { headRingR: this.rbFit.ringR, headAxis: this.rbFit.neckAxis }), keepHair: !!this.desc.overrides?.ourHair, headFace: headFaceExtents(rb!, this.rbFit), ...(ict && this.desc.overrides?.ourHair ? { keepShape: true } : {}), ...mg, noStrands: this.noStrands } : { ...mg, ...(this.npcMhHair ? { noScalpHair: true, keepShape: true } : {}), noStrands: this.noStrands });
       this.rbNeck = ict && this.rbFit ? neckProfile(shape.pos, shape.joints, this.rbFit.neckBottom - 0.012, this.rbFit.neckBottom + 0.08, this.rbFit.ringY) : null;
