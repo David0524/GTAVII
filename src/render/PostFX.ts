@@ -22,6 +22,8 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import type { QualitySettings } from '../engine/quality';
+import { WetReflectionNode } from './WetReflections';
+import { wetU } from './wetness';
 
 export const postUniforms = {
   gradeAmount: uniform(1),
@@ -62,6 +64,8 @@ export class PostFX {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private scenePass: any;
   private q: QualitySettings;
+  /** wet-street reflections (High, Ultra; null below): no pass and one compare while it is dry */
+  readonly wet: WetReflectionNode | null = null;
   /** what the graph was built with (auto-quality turns glow off and on) */
   readonly glow = { bloom: false, halation: false };
 
@@ -93,6 +97,8 @@ export class PostFX {
       this.scenePass.contextNode = this.aoCtx;
       this.scenePass.setMRT(mrt({ output, velocity }));
     }
+    if (q.ssr) this.wet = new WetReflectionNode(this.scenePass.getTextureNode('output'), this.scenePass.getTextureNode('depth'), camera as THREE.PerspectiveCamera);
+    wetU.ssr.value = this.wet ? 1 : 0;
     this.build(q.bloom, q.halation);
   }
 
@@ -140,14 +146,15 @@ export class PostFX {
     let color: any = this.scenePass.getTextureNode('output');
     // Ultra: temporal AA on the linear HDR image (before glow and tone mapping), jittered camera, velocity reprojection
     if (this.ultra && this.ultraOn.traa) color = traa(color, this.scenePass.getTextureNode('depth'), this.scenePass.getTextureNode('velocity'), this.camera);
-    let hdr: any = vec4(color);
+    // (the scene pass's alpha is the wet ground's mask, so nothing past this point may use it)
+    let hdr: any = this.wet ? this.wet.resolve(color) : vec4(vec4(color).rgb, 1);
     // Clamp what feeds bloom/halation: the sun disc is enormous in HDR and would otherwise flood the whole
     // frame when looking toward the sunset. Lamps, neon and windows (~1-4) still bloom fully.
-    const glowIn = min(vec4(color), vec4(3.0, 3.0, 3.0, 1.0));
+    const glowIn = vec4(min(vec4(color).rgb, vec3(3.0)), 1);
     if (withBloom) { this.bloomNode = bloom(glowIn, 1, 0.45, 1.2); hdr = hdr.add(this.bloomNode.mul(P.bloomStrength)); } // threshold above sky by day; lowered at night
     if (withHalation) hdr = hdr.add(vec4(bloom(glowIn, 1, 0.08, 1.0).rgb.mul(vec3(1.0, 0.3, 0.1)).mul(P.halation), 0));
 
-    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), hdr.a)); // renderer tone mapping (ACES filmic) + sRGB
+    let ldr: any = renderOutput(vec4(hdr.rgb.mul(P.exposure), 1)); // renderer tone mapping (ACES filmic) + sRGB
     if (this.punch) { const c: any = ldr.rgb.clamp(0, 1).pow(vec3(this.punch.pow)); ldr = vec4(mix(vec3(luminance(c)), c, this.punch.sat).clamp(0, 1), ldr.a); }
 
     const grade = Fn(([c0]: any[]) => {

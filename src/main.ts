@@ -82,6 +82,10 @@ import { buildLampGrid, type Lamp } from './world/lampField';
 import { vertexColor } from 'three/tsl';
 import { applyLampLight, setLampGrid, lampUniforms, lampIrradiance } from './render/lampLight';
 import { groundSkyView } from './render/GroundMaterial';
+import { wetU, WetMap } from './render/wetness';
+import { weather, updateWeather, saveWeather, loadWeather, weatherParams, type WeatherSave } from './world/weather';
+import { Rain } from './world/Rain';
+import { registerSection } from './save/schema';
 import { LampSpots, LAMP_SPOT_BUDGET } from './render/lampSpots';
 import { Locator } from './world/Districts';
 import { settings } from './settings/Settings';
@@ -226,6 +230,8 @@ async function main() {
   const parkLamps: Lamp[] = await fetch(base + 'parks.json').then((r) => r.json()).then((d: { lamps?: number[][] }) => (d.lamps ?? []).map(([x, z], i) => ({ x, y: heightAt(x, z) + CURB_HEIGHT + 3.85, z, ax: 0, az: 0, kind: 2 as const, jitter: ((i * 2654435761) >>> 0) / 4294967296 }))).catch(() => []);
   setLampGrid(buildLampGrid([...streetLights.userData.lamps, ...parkLamps]));
   // round 2: a few real spots on the nearest lamps so actors and cars catch lamp light (crossfaded out of the field)
+  const wetMap = new WetMap(streets), rain = new Rain(quality); let rainOutside = 1; scene.add(rain.object);
+  weatherParams(params);
   const lampSpots = new LampSpots(scene, streetLights.userData.lamps, Number(params.get('lampspots') ?? LAMP_SPOT_BUDGET[quality.name as keyof typeof LAMP_SPOT_BUDGET] ?? 0));
   for (const m of [world.groundMat, world.buildingMat, world.propMat]) applyLampLight(m as unknown as THREE.MeshStandardNodeMaterial, m === world.propMat ? vertexColor() : undefined);
   // exteriors hero-block hook (oversight 9.4): the slice's hero buildings replace their shells on every tier, at the
@@ -412,7 +418,7 @@ async function main() {
       .then((defs) => f.registerArchetypes(defs as never)).catch((e) => console.warn('[characters] archetypes', e));
     // feet and footstep surfaces: the real collision ground (kerbs, stoops), else the terrain
     f.setGround((x, z) => { const top = heightAt(x, z) + 2.5, d = physics.ray(x, top, z, 0, -1, 0, 4, player.collider); return { y: d === null ? heightAt(x, z) : top - d, surface: 'concrete' }; });
-    const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: worldClock.weather === 'rain' ? 1 : 0 }); };
+    const climate = () => { const h = worldClock.minutes / 60; f.setClimate({ heat: h > 11 && h < 18 ? 0.7 : 0.35, wetness: Math.max(Math.min(1, weather.rain * 1.5), weather.wet * 0.35) }); };
     climate(); setInterval(climate, 10_000);
     // Warm the character and crowd shaders off-scene before their first draw: linking them inside a frame
     // stalled one frame for ~20 s headless (getProgramParameter) and held every other loader behind it.
@@ -614,6 +620,7 @@ async function main() {
   let narrativeState: SaveData['narrative'] = { act: 1, flags: {}, missions: {}, relationships: {} };
   let streetLabel = '';
   const storeActiveLead = () => { const a = party.active; a.at = { x: player.pos.x, y: player.pos.y, z: player.pos.z, heading: player.heading }; };
+  registerSection<WeatherSave | null>({ name: 'weather', version: 1, migrations: {}, empty: () => null });
   const saves = await SaveManager.create({
     snapshot: () => {
       storeActiveLead();
@@ -636,6 +643,7 @@ async function main() {
       orbit.snap(a, a.heading);
     },
   });
+  saves.provideSection({ name: 'weather', capture: saveWeather, restore: (d) => loadWeather(d as WeatherSave | null, worldClock.weather) }); // (after the save's clock)
   // ---------------------------------------------------------------- gameplay core (wiring step 6)
   let gp: GameplayGlue | null = null;
   const pendingPay: [string, number][] = []; // mission pay before gameplay loaded (paid in on bind)
@@ -1102,6 +1110,7 @@ async function main() {
     whenIdle: () => new Promise<void>((res) => { const t = () => (world.idle && frameCount > 3 && links.pending() === 0 && (mode === 'photo' || player.active || uiRef.ui?.state === 'title') ? requestAnimationFrame(() => requestAnimationFrame(() => res())) : setTimeout(t, 50)); t(); }),
     setCamera: (x: number, y: number, z: number, yawDeg: number, pitchDeg = 0) => { setMode('photo'); fly.set(x, y, z, THREE.MathUtils.degToRad(yawDeg), THREE.MathUtils.degToRad(pitchDeg)); },
   };
+  Object.assign(debug, { weather, worldClock, setTime, wetMap, rain }); // boards switch the hour and the weather in one page
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
   (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
@@ -1752,6 +1761,17 @@ async function main() {
     groundSkyView.value = 1 - 0.5 * Math.max(light.blueHour, light.night); // the street floor sees a strip of the dusk / night sky
     setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
     atmosphere.updateEnvironment(renderer);
+    // weather: one state for the streets, the rain, the sound and the clothes (world/weather.ts). Dry: a few compares
+    if (playing || ui.state === 'cutscene' || frameCount === 0) updateWeather(dt);
+    guard.run('weather', () => {
+      const wet = weather.enabled ? weather.wet : 0, fog = scene.fog as THREE.Fog;
+      wetU.wet.value = wet; wetU.rain.value = weather.enabled ? weather.rain : 0;
+      rainOutside += ((insideKind ? 0 : 1) - rainOutside) * Math.min(1, dt * 6);
+      if (atmosphere.hdri?.mesh.visible) (wetU.sky.value as THREE.Color).copy(atmosphere.hdri.horizon); else (wetU.sky.value as THREE.Color).copy(fog.color);
+      if (wet > 0) { wetU.time.value = (wetU.time.value + dt) % 600; wetMap.update(camera.position.x, camera.position.z, frameCount < 2); }
+      rain.update(rainOutside, wetU.sky.value as THREE.Color, 0.8);
+      fog.near = 250 * (1 - 0.7 * wetU.rain.value); fog.far = 3800 * (1 - 0.6 * wetU.rain.value); // rain closes the far view
+    });
     facadeUniforms.night.value = nightOverride ?? light.night;
     facadeUniforms.minutes.value = worldClock.minutes;
     parks.update(dt, camera.position, camera);

@@ -1,0 +1,143 @@
+/**
+ * Reflections on wet ground (weather, 2026-12-23): High and Ultra.
+ *
+ * The ground is the only reflector, and it is level, so this needs no normal or roughness target: the ground material
+ * writes how mirror-like it is into the scene pass's spare alpha (1 = not wet), and the surface is "up" plus the drops'
+ * ripples. Whatever is drawn over the ground (people, cars, decals) restores alpha 1 by itself.
+ *   trace      half resolution, wet pixels only: a screen-space march to the ray's exit from the screen (24 steps, 4
+ *              bisections). A ray that finds nothing takes the picture where it leaves the frame (sky, or the wall
+ *              going on upwards), and the sky's horizon colour if something nearer stands there.
+ *   resolve    in the post graph, wet pixels only: a vertical blur that grows with the film's roughness (wet asphalt
+ *              smears lights into streaks towards the viewer), then Fresnel over the shaded ground.
+ * Dry: no pass is drawn and the resolve is one uniform compare.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import * as THREE from 'three/webgpu';
+import {
+  Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, interleavedGradientNoise, max, min, mix, normalize, passTexture, reflect,
+  screenCoordinate, select, smoothstep, uniform, uv, vec2, vec3, vec4,
+} from 'three/tsl';
+import { rippleSlope, waterFresnel, wetU } from './wetness';
+
+const STEPS = 24, REFINE = 4, TAPS = 5;
+const quad = /*@__PURE__*/ new (THREE.QuadMesh as any)(), size = /*@__PURE__*/ new THREE.Vector2();
+let state: any;
+
+/** how mirror-like (0 film .. 1 standing water) and how covered the ground is, from the mask it wrote */
+export const FILM_MASK = 0.35;
+const sharpOf = (m: any): any => smoothstep(FILM_MASK, 0.95, m);
+const coverOf = (m: any): any => smoothstep(0.0, FILM_MASK * 0.9, m);
+
+const Base = THREE.TempNode as any, NodeMaterial = THREE.NodeMaterial as any;
+export class WetReflectionNode extends Base {
+  static get type() { return 'WetReflectionNode'; }
+  readonly target = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType });
+  scale = 0.5;
+  /** passes drawn so far (tests: it must stand still on a dry street) */
+  passes = 0;
+  private mat: any = new NodeMaterial();
+  private proj: any; private projInv: any; private view: any; private camWorld: any; private near: any;
+  private out: any;
+  /** the graph is rebuilt per output pass, the trace material once */
+  constructor(private color: any, private depth: any, private camera: THREE.PerspectiveCamera) {
+    super('vec4');
+    this.updateBeforeType = 'frame';
+    this.target.texture.name = 'WetReflections';
+    this.proj = uniform(camera.projectionMatrix); this.projInv = uniform(camera.projectionMatrixInverse);
+    this.view = uniform(camera.matrixWorldInverse); this.camWorld = uniform(camera.matrixWorld); this.near = uniform(camera.near);
+    this.out = passTexture(this as any, this.target.texture);
+    this.mat.name = 'WetReflections.Trace';
+  }
+  setSize(w: number, h: number) { this.target.setSize(Math.max(1, Math.round(w * this.scale)), Math.max(1, Math.round(h * this.scale))); }
+
+  updateBefore(frame: any) {
+    if (wetU.wet.value <= 0.001 || wetU.ssr.value < 0.5) return;
+    const { renderer } = frame;
+    renderer.getDrawingBufferSize(size); this.setSize(size.x, size.y); this.near.value = this.camera.near;
+    state = THREE.RendererUtils.resetRendererState(renderer, state);
+    quad.material = this.mat; quad.name = 'Wet street [ Reflections ]';
+    renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(this.target); quad.render(renderer); this.passes++;
+    THREE.RendererUtils.restoreRendererState(renderer, state);
+  }
+
+  private worldOf(viewPos: any) { return this.camWorld.mul(vec4(viewPos, 1)).xyz; }
+
+  setup(builder: any) {
+    const { color, depth, proj, projInv, view } = this;
+    const zAt = (p: any): any => getViewPosition(p, depth.sample(p).r, projInv).z;
+    const isSky = (p: any): any => depth.sample(p).r.greaterThanEqual(0.9999999);
+    this.mat.fragmentNode = Fn(() => {
+      const p: any = uv(), m: any = float(1).sub(color.sample(p).a).toVar(), out: any = vec4(0).toVar();
+      If(m.greaterThan(0.02), () => {
+        const P: any = getViewPosition(p, depth.sample(p).r, projInv).toVar(), W: any = this.worldOf(P).toVar();
+        const dist: any = P.length();
+        const rip: any = vec2(0).toVar();
+        If(wetU.rain.greaterThan(0.01).and(m.greaterThan(FILM_MASK)).and(dist.lessThan(30)), () => {
+          rip.assign(rippleSlope(W.xz, wetU.time, wetU.rain).mul(sharpOf(m)).mul(smoothstep(30, 8, dist)));
+        });
+        const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
+        const R: any = reflect(V, N).toVar();
+        // the ray's far end, kept in front of the camera; then its track in clip space, cut where it leaves the screen
+        const L: any = select(R.z.greaterThan(-1e-4), min(float(600), P.z.negate().sub(this.near.mul(2)).max(0).div(max(R.z, 1e-4))), float(600));
+        const E: any = P.add(R.mul(L));
+        const h0: any = proj.mul(vec4(P, 1)), h1: any = proj.mul(vec4(E, 1));
+        const toUv = (h: any): any => { const s: any = h.xy.div(h.w).mul(0.5).add(0.5); return vec2(s.x, s.y.oneMinus()); };
+        const a: any = toUv(h0).toVar(), dUv: any = toUv(h1).sub(a).toVar();
+        const lim = (o: any, d: any): any => select(abs(d).lessThan(1e-5), float(1), max(o.negate().div(d), o.oneMinus().div(d)));
+        const tEnd: any = clamp(min(lim(a.x, dUv.x), lim(a.y, dUv.y)), 0, 1).mul(0.998).toVar();
+        const k0: any = float(1).div(P.z), k1: any = float(1).div(E.z);
+        const rayZ = (t: any): any => float(1).div(mix(k0, k1, t));
+        const jitter: any = interleavedGradientNoise(screenCoordinate.xy);
+        const prev: any = float(0).toVar(), t: any = float(0).toVar(), hit: any = float(0).toVar(), prevZ: any = P.z.toVar();
+        Loop({ start: int(0), end: int(STEPS), type: 'int', condition: '<' }, ({ i }: any) => {
+          // finer near the foot of the reflection, where cars and people meet the ground
+          const s: any = float(i).add(jitter).add(0.35).div(STEPS); t.assign(tEnd.mul(min(s.mul(s).mul(0.5).add(s.mul(0.5)), 1)));
+          const q: any = a.add(dUv.mul(t)), rz: any = rayZ(t).toVar(), sz: any = zAt(q).toVar();
+          If(sz.greaterThan(rz).and(sz.sub(rz).lessThan(max(abs(rz.sub(prevZ)).mul(1.5), 0.5).add(abs(rz).mul(0.02)))), () => { hit.assign(1); Break(); });
+          prev.assign(t); prevZ.assign(rz);
+        });
+        If(hit.greaterThan(0.5), () => {
+          const lo: any = prev.toVar(), hi: any = t.toVar();
+          Loop({ start: int(0), end: int(REFINE), type: 'int', condition: '<' }, () => {
+            const mid: any = lo.add(hi).mul(0.5).toVar();
+            If(zAt(a.add(dUv.mul(mid))).greaterThan(rayZ(mid)), () => { hi.assign(mid); }).Else(() => { lo.assign(mid); });
+          });
+          t.assign(hi);
+        }).Else(() => { t.assign(tEnd); });
+        const q: any = clamp(a.add(dUv.mul(t)), 0.001, 0.999).toVar();
+        const behind: any = hit.greaterThan(0.5).or(isSky(q)).or(zAt(q).lessThan(rayZ(t).add(4)));
+        const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45));
+        out.assign(vec4(min(c, vec3(12)), 1));
+      });
+      return out;
+    })().context(builder.getSharedContext());
+    this.mat.needsUpdate = true;
+    return this.out;
+  }
+
+  /** the shaded picture with the wet ground's reflections laid over it. `hdr`: the picture to lay them on */
+  resolve(hdr: any): any {
+    const { color, depth, projInv } = this;
+    return Fn(() => {
+      const c: any = vec3(hdr.rgb).toVar(), p: any = uv();
+      If(wetU.wet.greaterThan(0.001).and(wetU.ssr.greaterThan(0.5)), () => {
+        const m: any = float(1).sub(color.sample(p).a).toVar();
+        If(m.greaterThan(0.02), () => {
+          const P: any = getViewPosition(p, depth.sample(p).r, projInv), dir: any = normalize(this.camWorld.mul(vec4(P, 0)).xyz);
+          const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
+          const reach: any = mix(float(0.05), float(0.0012), sharp), n: any = interleavedGradientNoise(screenCoordinate.xy).sub(0.5);
+          const sum: any = vec4(0).toVar();
+          for (let i = -TAPS; i <= TAPS; i++) {
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(n.mul(reach).mul(0.16 * (i % 2 ? 1 : -1)), float(f).add(n.mul(1 / TAPS)).mul(reach));
+            sum.addAssign(this.out.sample(p.add(o)).mul(g));
+          }
+          const refl: any = sum.rgb.div(max(sum.a, 1e-3)), F: any = waterFresnel(dir.y.negate(), rough).mul(coverOf(m)).mul(smoothstep(0, 0.05, sum.a));
+          c.assign(mix(c, refl, F));
+        });
+      });
+      return vec4(c, 1);
+    })();
+  }
+  dispose() { this.target.dispose(); this.mat.dispose(); }
+}
+void dot;

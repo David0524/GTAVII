@@ -1,0 +1,82 @@
+/** Weather boards in the running game, one page per state. The sim runs; nothing is hidden or moved but the HUD.
+ *    npx tsx tools/weather/shots.ts <dist> <out> <state,state…> [--tier=high] [--gpu] [--view=23rd] [--q=extra&params] [--pages=1] [--size=1280x720]
+ *  States share a page (the hour and the weather are switched in the running game); --pages=N splits them over N pages.
+ *  state = name@HH:MM@weather[@wetness], e.g. after1800@18:00@overcast@0.9
+ *  --gpu runs WebGPU (tools/weather/wgpuProbe.js reads the picture back; each frame waits for the GPU). Default: WebGL2.
+ *  Draws and passes are three's own counts over one whole drawn frame, written to <out>/<name>.json. */
+import { chromium, type Page } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+import { loadTerrain, heightAt } from '../../src/shared/terrain';
+type V3 = [number, number, number];
+const VIEWS: Record<string, { at: V3; to: V3 }> = {
+  '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },       // the finish line's wet-street view
+  shops: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] },
+  down: { at: [-22, 1.7, -33], to: [-30, 0, -31] },         // the road a few metres ahead
+  prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
+};
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
+const [dist, out, list] = args, gpu = !!opt.gpu, tier = opt.tier ?? 'high', [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
+fs.mkdirSync(out, { recursive: true });
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
+const root = path.resolve(dist);
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f;
+  if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
+});
+await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as { port: number }).port}`;
+await loadTerrain(`${base}/data/terrain.bin`);
+const v = VIEWS[opt.view ?? '23rd'], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
+const pose = [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)].join(',');
+const glArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const gpuArgs = ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--ignore-gpu-blocklist'];
+const b = await chromium.launch({ args: gpu ? gpuArgs : glArgs });
+type Dbg = { drawnFrames: number; whenIdle(): Promise<void>; setTime(t: string): void; worldClock: { weather: string }; weather: { rain: number; wet: number; pinRain: number | null; pinWet: number | null }; renderer: { info: { render: { drawCalls: number; triangles: number } }; backend: { beginRender(c: unknown): void } }; atmosphere?: unknown };
+const T0 = Date.now(), at = () => `${((Date.now() - T0) / 1000).toFixed(0)} s`;
+const run = async (states: string[]) => {
+  const p: Page = await b.newPage({ viewport: { width: 192, height: 108 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(+(opt.timeout ?? 400) * 1000);
+  let log: string[] = []; p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log.push(m.text().slice(0, 600)); }); p.on('pageerror', (e) => log.push('PAGEERROR ' + e.message.slice(0, 400)));
+  await p.addInitScript('globalThis.__name = (f) => f;'); // esbuild's helper, for the functions below
+  if (gpu) {
+    await p.addInitScript({ path: 'tools/weather/wgpuProbe.js' });
+    // one frame at a time: without this the software GPU falls behind and memory climbs
+    await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf((t) => { const d = (globalThis as never as { __wgpu?: { dev?: { queue: { onSubmittedWorkDone(): Promise<void> } } } }).__wgpu?.dev; if (d) void d.queue.onSubmittedWorkDone().then(() => cb(t), () => cb(t)); else cb(t); }); });
+  }
+  const [, time0, weather0, wet0] = states[0].split('@');
+  await p.goto(`${base}/?${gpu ? '' : 'webgl=1&'}quality=${tier}&fresh=1&title=0&hud=0&minimap=0&time=${time0}&weather=${weather0}${wet0 ? `&wetness=${wet0}` : ''}&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&cam=${pose}${opt.q ? '&' + opt.q : ''}`);
+  await p.waitForFunction('window.__T74'); console.log(at(), 'game up');
+  await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
+  await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`);
+  let idle = false; void p.evaluate('window.__T74.whenIdle()').then(() => { idle = true; }, () => undefined);
+  while (!idle) { await p.waitForTimeout(5000); if (opt.v) console.log(at(), await p.evaluate(`(() => { const T = window.__T74; return JSON.stringify({ frames: T.drawnFrames, ...T.world.stats, idle: T.world.idle, mode: T.mode }) })()`)); if (Date.now() - T0 > 400_000) throw new Error('the city never settled'); }
+  console.log(at(), 'city in');
+  await p.waitForTimeout(+(opt.settle ?? 8000)); // the crowd and the cars are built after the city
+  await p.setViewportSize({ width: W, height: H }); // the city streamed in behind a tiny picture: a software GPU spends the wait on it otherwise
+  for (const [i, state] of states.entries()) {
+    const [name, time, weather, wet] = state.split('@');
+    const have = await p.evaluate(({ time, weather, wet, first }) => {
+      const T = (window as never as { __T74: Dbg }).__T74; if (!T.worldClock) return false;
+      if (!first) { T.setTime(time); T.worldClock.weather = weather; }
+      T.weather.pinRain = weather === 'rain' ? 0.7 : 0; T.weather.pinWet = wet ? +wet : weather === 'rain' ? 1 : 0; return true;
+    }, { time, weather, wet, first: i === 0 });
+    if (!have && i) { console.log('this build has no weather handle: one state a page'); break; }
+    // the sky eases in over ~3 s of game time, at most 0.25 s a frame
+    const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + (i ? 26 : 4)}`);
+    const info = await p.evaluate(async () => {
+      const T = (window as never as { __T74: Dbg }).__T74;
+      const be = T.renderer.backend, o = be.beginRender; let passes = 0; const sizes: string[] = [];
+      be.beginRender = function (c: unknown) { passes++; const k = c as { width: number; height: number }; sizes.push(`${k.width}x${k.height}`); return o.call(this, c); };
+      const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
+      const n = T.drawnFrames; await until(n + 1); passes = 0; sizes.length = 0; const d0 = performance.now(); await until(n + 2);
+      const res = { draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
+      be.beginRender = o; return res;
+    });
+    if (gpu) { fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64')); (info as Record<string, unknown>).gpu = await p.evaluate('({n: __wgpu.errorCount, e: __wgpu.errors.slice(0,4), failed: __wgpu.failed.map(f=>f.label+": "+f.message).slice(0,4), lost: __wgpu.lost, interStage: __wgpu.interStage})'); }
+    else await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 92 });
+    const errs = await p.evaluate('window.__T74.guardText ? window.__T74.guardText() : null');
+    fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ state, tier, backend: gpu ? 'webgpu' : 'webgl2', view: opt.view ?? '23rd', pose, size: `${W}x${H}`, ...info, errs, log: log.slice(0, 30) }, null, 1));
+    console.log(at(), name, `draws ${info.draws} passes ${info.passes} frame ${info.softwareFrameMs} ms (software)`, log.filter((l) => !/404|deprecat|GPU stall/i.test(l)).slice(0, 4).join(' | ').slice(0, 900)); log = [];
+  }
+  await p.close();
+};
+const all = list.split(','), P = Math.min(all.length, +(opt.pages ?? 1));
+try { await Promise.all(Array.from({ length: P }, (_, k) => run(all.filter((_s, i) => i % P === k)).catch((e) => console.log('FAILED', (e as Error).message.slice(0, 600))))); } finally { await b.close(); srv.close(); }
