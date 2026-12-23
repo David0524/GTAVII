@@ -99,7 +99,7 @@ export const EXT_MATS: Record<MatKey, ExtMat> = {
 /** keys no tier draws today: superseded by 'paint' or 'propsigns', the shadow proxy, and the rooftop kit until engine places it */
 const UNUSED: readonly MatKey[] = ['kiosk', 'hydrant', 'mailbox', 'walkgrime', 'shadow', 'roofkit'];
 const NOT_AT: Record<0 | 1 | 2, readonly MatKey[]> = {
-  0: [], 1: ['awning', 'lettering', 'spikes'],
+  0: ['spill'], 1: ['awning', 'lettering', 'spikes', 'spill'],
   2: ['sash', 'acunit', 'awning', 'gate', 'streak', 'lettering', 'roadgrime', 'vault', 'signs', 'ghostad', 'spikes', 'upperletters', 'neon', 'winsigns', 'spill'],
 };
 /** The materials a tier really draws (heroes, street and park props, road dressing), for warming only those: Ultra 48,
