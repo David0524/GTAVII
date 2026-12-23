@@ -99,6 +99,9 @@ export function outfitFromText(text: string, seed: number, female: boolean, age:
   else if (/jeans|denim/.test(t)) { o.bottom.kind = 'jeans'; o.bottom.fabric = fab(CLOTH.denim70, { pattern: 'denim', scale: 0.0035, rough: 0.9 }); }
   else if (/skirt/.test(t)) { o.bottom.kind = 'skirt'; o.bottom.length = /mini|short/.test(t) ? -0.1 : /midi|long/.test(t) ? 0.15 : 0; const c = colourNear(/skirt/); if (c) o.bottom.fabric = fab(c); }
   else if (/slacks|trousers|pants|flares|bell/.test(t)) { o.bottom.kind = 'trousers'; const c = colourNear(/slacks|trousers|pants|flares/); if (c) o.bottom.fabric = fab(c, { sheen: /poly/.test(t) ? 0.3 : 0 }); if (/flare|bell/.test(t)) o.bottom.flare = 0.06; }
+  // trousers named on the sheet over a random draw that was a dress: full length, and no dress (Nora's kept a skirt's length, so
+  // under her coat nothing was drawn between the hem and the shins)
+  if ((o.bottom.kind === 'trousers' || o.bottom.kind === 'jeans') && (o.dress || o.bottom.length < 1.9)) { o.dress = false; if (o.bottom.length < 1.9) o.bottom.length = 2.1; o.bottom.flare = Math.min(o.bottom.flare, 0.05); }
   // outer layer
   const outer: OuterKind | null = /trench/.test(t) ? 'trench' : /raincoat/.test(t) ? 'raincoat' : /overcoat|topcoat|\b(good|wool|winter|cloth|long) coat\b/.test(t) ? 'overcoat' : /windbreaker/.test(t) ? 'windbreaker' : /leather jacket/.test(t) ? 'leather' :
     /cardigan/.test(t) ? 'cardigan' : /smock|apron/.test(t) ? 'smock' : /sport ?coat|blazer/.test(t) ? 'sportCoat' : /leisure suit/.test(t) ? 'leisureJacket' : /suit|jacket/.test(t) ? 'suitJacket' : /vest/.test(t) ? 'vest' : null;

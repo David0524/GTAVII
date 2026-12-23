@@ -388,7 +388,9 @@ async function lineup(world: THREE.Scene, camera: THREE.PerspectiveCamera, facto
           const qq = e.tag.hair === 'bald' ? { ...q, hair: { ...q.hair, style: 'bald' as const } } : q;
           if (heads.pick(qq, others) === id) { seed = hash2(7300 + k * 31, s); a = q; break; }
         }
-        if (!a) { console.warn('no pedestrian for', id); continue; }
+        // (no street person fits it exactly: anyone of its sex and age, so that the head itself can still be looked at)
+        if (!a) { console.warn('no pedestrian for', id); for (let s = 0; s < 4000 && !a; s++) { const q = generateAppearance(hash2(7300 + k * 31, s)); if ((q.sex < 0.5) === (e.tag.sex < 0.5) && q.age >= e.tag.age[0] && q.age <= e.tag.age[1]) { seed = hash2(7300 + k * 31, s); a = q; } } }
+        if (!a) continue;
         const asset = await heads.load(id);
         const hair = e.tag.hair === 'bald' && !/bald|buzz/.test(a.hair.style) ? { hair: { style: 'bald' } } : {};
         chars.push(factory.spawn(world, { seed, overrides: { hat: null, glasses: null, rbHead: asset, headTint: tintFor(asset, a.skin.tone), ...hair } }));

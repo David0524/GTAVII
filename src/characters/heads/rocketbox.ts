@@ -73,7 +73,7 @@ function scheduleDispose(a: HeadAsset) {
 
 /** pool heads nobody gets: they do not clearly read as adults at a glance (oversight's rule; 11: a round face with a scrunchie, 12: a
  *  heavy fringe, and a lip ring that is not 1974) */
-const POOL_OUT = new Set(['Female_Adult_11', 'Female_Adult_12']);
+const POOL_OUT = new Set(['Female_Adult_11', 'Female_Adult_12', 'Male_Adult_09']);
 export class HeadLibrary {
   /** called with each head the LRU evicts (the factory drops its own references to it) */
   onEvict: ((a: HeadAsset) => void) | null = null;

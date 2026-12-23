@@ -105,7 +105,10 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   if (opts.mhHide) for (const k of opts.mhHide) if (!keepNeck(k)) covered[k] = 1;
   // the hide lists leave a patch in at the crotch and the seat, which a stride brings out under a shirt's hem: nobody sees a leg
   // inside full-length trousers. ?oldunder
-  if (opts.mhHide && (outfit.bottom.kind === 'trousers' || outfit.bottom.kind === 'jeans') && !OLD_UNDER) {
+  // (only where trousers are really worn: a sheet can say trousers while the kit is a skirt or a coat, and the legs were cut away
+  // between its hem and the shins: Jung-ho, Nora)
+  const kitId = opts.kit?.g.meta.id ?? outfit.modelled?.id ?? '', legsIn = (opts.keepSlots ?? []).includes(2) || !/skirt|dress|coat/.test(kitId);
+  if (opts.mhHide && (outfit.bottom.kind === 'trousers' || outfit.bottom.kind === 'jeans') && legsIn && !OLD_UNDER) {
     const J = shape.joints, y0 = J[JI.calf_l * 3 + 1] * 0.5, y1 = J[JI.pelvis * 3 + 1], LEG = new Set([JI.thigh_l, JI.thigh_r, JI.calf_l, JI.calf_r, JI.pelvis]);
     for (let k = 0; k < covered.length; k++) { const y = shape.pos[k * 3 + 1]; if (y < y0 || y > y1) continue; let b = 0; for (let c = 1; c < 4; c++) if (model.skinW[k * 4 + c] > model.skinW[k * 4 + b]) b = c; if (LEG.has(model.skinJ[k * 4 + b])) covered[k] = 1; }
   }
