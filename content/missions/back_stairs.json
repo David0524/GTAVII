@@ -40,6 +40,12 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Tina wants to tell you something",
+      "script": "dlg.m08_tina"
+    },
+    {
       "id": "o1",
       "type": "goto",
       "to": "8th Ave & W 38th St",

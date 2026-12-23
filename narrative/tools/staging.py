@@ -74,6 +74,18 @@ DIALOGUE_MARKER = {
     ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
     ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",
 }
+# Scenes added in the player read-through (23 Dec): (mission, before this objective) -> objective.
+INSERT = {
+    ("contact_sheet", "o1"): {"id": "o0", "type": "dialogue", "text": "Bernard has a plan. And a camera.", "script": "dlg.m05_bernard"},
+    ("contact_sheet", "o8"): {"id": "o7b", "type": "dialogue", "text": "Carl. With Lisle.", "script": "dlg.m05_mayhew"},
+    ("back_stairs", "o1"): {"id": "o0", "type": "dialogue", "text": "Tina wants to tell you something", "script": "dlg.m08_tina"},
+}
+TEXT = {
+    ("the_club", "o3"): "Hand Claudette her turn",
+    ("the_club", "o5b"): "Lonnie's boys want what's left",
+    ("yes", "o1"): "Prentiss is in the lobby with notices",
+    ("yes", "o8"): "Mayhew kept something of yours",
+}
 # Where the new lead stands after a switch (Gameplay, 23 Dec). A step short of the next `goto`, so the walk still happens.
 SWITCH_AT = {
     ("independence_day", "o5"): "8th Ave & W 40th St, east side",     # across from the cafeteria, watching Teddy leave
@@ -123,7 +135,12 @@ def apply_one(m):
     k = m["id"].split(".", 1)[1].removeprefix("side_")
     if k in BLOCKED_ON:
         m["blockedOn"] = BLOCKED_ON[k]
+    ids = [o["id"] for o in m["objectives"]]
+    for (mk, before), new in INSERT.items():
+        if mk == k and new["id"] not in ids:
+            m["objectives"].insert([o["id"] for o in m["objectives"]].index(before), dict(new))
     for o in m["objectives"]:
+        o["text"] = TEXT.get((k, o["id"]), o["text"])
         for key, table in (("seats", SEATS), ("offstage", OFFSTAGE)):
             if o.get("script") in table:
                 o[key] = table[o["script"]]

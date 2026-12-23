@@ -1,6 +1,6 @@
 {
   "id": "dlg.m07_notices",
-  "context": "M7 o1. Corwin, 4th-floor corridor. Prentiss's man slides yellow paper under doors. Hollis watches.",
+  "context": "M7 o1. Corwin lobby. Prentiss has a stack of yellow notices; his man has done the doors. Hollis watches.",
   "lines": [
     {
       "id": "l1",
@@ -24,7 +24,7 @@
       "id": "l4",
       "speaker": "char.teddy_arce",
       "emotion": "cold",
-      "text": "Take your paper off Mr. Hollis's floor."
+      "text": "Take your paper out of my lobby."
     },
     {
       "id": "l5",

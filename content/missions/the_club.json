@@ -66,7 +66,7 @@
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m06_claudette",
-      "text": "Hand Claudette her month"
+      "text": "Hand Claudette her turn"
     },
     {
       "id": "o4",
@@ -92,7 +92,7 @@
         }
       ],
       "nonLethalAllowed": true,
-      "text": "Lonnie's boys want the payout",
+      "text": "Lonnie's boys want what's left",
       "weapons": [
         "item.straight_razor"
       ],

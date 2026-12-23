@@ -43,7 +43,7 @@
       "id": "o1",
       "type": "dialogue",
       "script": "dlg.m07_notices",
-      "text": "Find out who's sliding the notices",
+      "text": "Prentiss is in the lobby with notices",
       "marker": "interior.corwin_lobby"
     },
     {
@@ -96,7 +96,7 @@
       "id": "o8",
       "type": "dialogue",
       "script": "dlg.m07_revolver",
-      "text": "Mayhew's gift: your old revolver"
+      "text": "Mayhew kept something of yours"
     }
   ],
   "fail": [

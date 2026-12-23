@@ -6,7 +6,15 @@
       "id": "l1",
       "speaker": "char.augie_lomax",
       "emotion": "gruff",
-      "text": "You're the guy leaned on my driver on Twenty-Ninth. Hold on. I know you."
+      "text": "You're the guy leaned on my boys on Twenty-Ninth. Hold on. I know you.",
+      "if": "flag.teddy_stepped_in_baek"
+    },
+    {
+      "id": "l1w",
+      "speaker": "char.augie_lomax",
+      "emotion": "gruff",
+      "text": "You're pushing Feld's racks. They say you mind your business. Hold on. I know you.",
+      "if": "!flag.teddy_stepped_in_baek"
     },
     {
       "id": "l2",

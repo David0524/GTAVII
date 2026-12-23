@@ -42,6 +42,12 @@
   },
   "objectives": [
     {
+      "id": "o0",
+      "type": "dialogue",
+      "text": "Bernard has a plan. And a camera.",
+      "script": "dlg.m05_bernard"
+    },
+    {
       "id": "o1",
       "type": "goto",
       "to": "5th Ave & W 36th St",
@@ -107,6 +113,12 @@
       "text": "Photograph who he's meeting",
       "avoidSpottedM": 15,
       "at": "loc.hotel_pennsylvania"
+    },
+    {
+      "id": "o7b",
+      "type": "dialogue",
+      "text": "Carl. With Lisle.",
+      "script": "dlg.m05_mayhew"
     },
     {
       "id": "o8",

@@ -348,10 +348,39 @@
     {
       "mission": "mission.contact_sheet",
       "number": 5,
+      "objective": "o0",
+      "script": "dlg.m05_bernard",
+      "lead": "char.teddy_arce",
+      "place": "loc.corwin_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.bernard_ostrow",
+          "spot": "by the street door, a camera round his neck",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "number": 5,
       "objective": "o5",
       "script": "dlg.m05_recognition",
       "lead": "char.teddy_arce",
       "place": "loc.lisle_luncheonette",
+      "mode": "voice",
+      "people": [],
+      "placeNotEntered": true
+    },
+    {
+      "mission": "mission.contact_sheet",
+      "number": 5,
+      "objective": "o7b",
+      "script": "dlg.m05_mayhew",
+      "lead": "char.teddy_arce",
+      "place": "loc.hotel_pennsylvania",
       "mode": "voice",
       "people": [],
       "placeNotEntered": true
@@ -469,13 +498,13 @@
       "people": [
         {
           "who": "char.vic_prentiss",
-          "spot": "in the 4th-floor corridor",
+          "spot": "by the elevator with a stack of yellow notices",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.walter_hollis",
-          "spot": "at his end of the corridor",
+          "spot": "beside the mailboxes",
           "pose": "stand",
           "faces": "vic_prentiss"
         }
@@ -573,14 +602,26 @@
           "spot": "on the last stool",
           "pose": "sit",
           "faces": "player"
-        },
-        {
-          "who": "npc.off_duty_cop",
-          "spot": "three stools down",
-          "pose": "sit",
-          "faces": "the bar"
         }
       ]
+    },
+    {
+      "mission": "mission.back_stairs",
+      "number": 8,
+      "objective": "o0",
+      "script": "dlg.m08_tina",
+      "lead": "char.delphine_moore",
+      "place": "loc.arden_hotel",
+      "mode": "live",
+      "people": [
+        {
+          "who": "char.tina_mercado",
+          "spot": "under the streetlight by the door",
+          "pose": "stand",
+          "faces": "player"
+        }
+      ],
+      "placeNotEntered": true
     },
     {
       "mission": "mission.back_stairs",

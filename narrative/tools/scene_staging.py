@@ -29,18 +29,21 @@ ROWS = """
 4 o5 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand, faces hector_villalba; hector_villalba: on the sidewalk in front of him, stand, faces jung_ho_baek; dwayne_little: beside the player, stand, faces hector_villalba
 4 o5c | loc.baek_wholesale | jung_ho_baek: on a crate by his door, sit; dwayne_little: beside the player, stand, faces jung_ho_baek
 4 o7 | W 37th St & 7th Ave | augie_lomax: on the corner, stand
+5 o0 | loc.corwin_hotel | bernard_ostrow: by the street door, a camera round his neck, stand
 5 o5 | loc.lisle_luncheonette | -
+5 o7b | loc.hotel_pennsylvania | -
 6 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
 6 o3 | loc.hotel_pennsylvania | claudette_bijou: at the staff entrance on W 33rd, stand
 6 o5 | 8th Ave & W 38th St | jimmy_brannock: beside his car at the curb, stand; lonnie_gage: against the car, lean
 6 o5c | 8th Ave & W 38th St | tina_mercado: beside the player, stand
 6 o7 | interior.arden_lobby | marcus_teague: at the gray service door, stand
-7 o1 | interior.corwin_lobby | vic_prentiss: in the 4th-floor corridor, stand; walter_hollis: at his end of the corridor, stand, faces vic_prentiss
+7 o1 | interior.corwin_lobby | vic_prentiss: by the elevator with a stack of yellow notices, stand; walter_hollis: beside the mailboxes, stand, faces vic_prentiss
 7 o2b | interior.carmen_apartment | carmen_arce: slot:carmen_table, sit; npc.penn_south_neighbor: slot:carmen_guest, sit
 7 o3 | interior.carmen_apartment | carmen_arce: slot:carmen_table, sit
 7 o5 | interior.station_house_desk | pat_kearney: slot:staff_desk_sergeant, sit
 7 o7 | interior.shamrock_rail | carl_mayhew: on the last stool, sit
-7 o8 | interior.shamrock_rail | carl_mayhew: on the last stool, sit; npc.off_duty_cop: three stools down, sit, faces the bar
+7 o8 | interior.shamrock_rail | carl_mayhew: on the last stool, sit
+8 o0 | loc.arden_hotel | tina_mercado: under the streetlight by the door, stand
 8 o3 | 8th Ave & W 38th St | jimmy_brannock: beside his car, stand; lonnie_gage: next to him, stand
 8 o6 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand; jimmy_brannock: enters from the street door a beat late, stand
 9 o2 | loc.poole_shine | earl_poole: at his stand, stand; dwayne_little: beside him, stand

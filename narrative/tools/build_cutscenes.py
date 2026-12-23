@@ -195,7 +195,7 @@ CUTS += [
    shot("s5", "close", 85, "slow push", "Hollis, the joke gone out of his face", "", ["l4"], 3, dlg=["dlg.m02_hollis#l4"]),
    shot("s6", "close", 85, "static", "Teddy", "", ["l5"], 3, dlg=["dlg.m02_hollis#l5"]),
    shot("s7", "medium close", 50, "static", "Hollis, chin up", "", ["l6"], 4, dlg=["dlg.m02_hollis#l6"]),
-   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them", "Teddy at the door", ["l7", "Breath shot: Hollis turns the radio up a notch"], 5, dlg=["dlg.m02_hollis#l7"], film=["hold 1.0 s after l7"])]},
+   shot("s8", "two-shot", 35, "static, long hold", "Both men, the radio between them", "Teddy at the door", ["l7", "Breath shot: Hollis turns the radio up a notch, looks past Teddy", "l8"], 9, dlg=["dlg.m02_hollis#l7", "dlg.m02_hollis#l8"], film=["hold 1.0 s after l7"])]},
  {"id": "cut.m03_the_rules", "mission": "mission.hack", "before": "o1", "time": "19:05", "date": "1974-06-24", "skippable": True,
   "logline": "The Penn Station hack line. Delroy hands Teddy the keys and the whole city's traffic in five sentences.",
   "shots": [
