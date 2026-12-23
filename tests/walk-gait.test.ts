@@ -22,3 +22,10 @@ test('no skin through the tops of the near ring, and none of the mid ring\'s gap
   // (near: a few points on an open jacket's edge; mid, bare armholes count too. Before: near up to 11, mid up to 463)
   assert.ok(Math.max(...rows(1)) <= 9, out); assert.ok(Math.max(...rows(2)) <= 70, out);
 });
+test('an actor carried along cutscene marks walks them: same leg angles, feet on the ground', () => {
+  // (as a looping clip the feet skated at the actor's speed, and with ground under it the locked feet trailed 70-85 degrees behind)
+  const out = run(['tools/characters/gait-angles.ts', '--marks', '--seeds', '1,20', '--speeds', '1.0,1.3']);
+  const rows = [...out.matchAll(/^IK .*$/gm)].flatMap((l) => [...l[0].matchAll(/(-?\d+)\.\.(-?\d+) knee (\d+) slide (-?\d+)%/g)]);
+  assert.equal(rows.length, 4, out);
+  for (const [t, back, fwd, knee, slide] of rows) assert.ok(+fwd <= 42 && +back >= -38 && +knee <= 75 && Math.abs(+slide) <= 2, t);
+});

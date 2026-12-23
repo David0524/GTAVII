@@ -14,11 +14,14 @@ import { KIND, type GeoArrays } from './MeshBuilder';
 import { skirtSkin, skirtCoord, evenDirs, SKIRT_SAMPLES, type GarmentAsset, type FitBody, type FitResult } from './garmentFit';
 
 export const OLD_SKIRT = typeof location !== 'undefined' && location.search.includes('oldskirt');
+export const OLD_HEM = typeof location !== 'undefined' && location.search.includes('oldhem');
+/** how much lower an ankle-length crowd skirt hangs (m) */
+const LONG = 0.05;
 export type SkirtSkin = NonNullable<FitResult['skin']>;
 /** clearance between cloth and leg (m), and the furthest a hem swings out for it */
 export const SKIRT_GAP = 0.03, SKIRT_FLARE = 0.52;
 /** seated: the cloth's own leg weights (vertices, joints, weights), which drape a long skirt over the knees */
-export interface SkirtRig { skin: SkirtSkin; /** restNeeds */ rest: Float32Array; slots: number[]; seated: { v: Uint32Array; j: Uint16Array; w: Float32Array } }
+export interface SkirtRig { skin: SkirtSkin; /** a long skirt (near ring): the depth under the pivot of its second joint, and the arc of cloth (m) each side it bends over */ low?: number; /** restNeeds */ rest: Float32Array; slots: number[]; seated: { v: Uint32Array; j: Uint16Array; w: Float32Array } }
 
 const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 /** [slot joint, the joint its own skin moves to] */
@@ -38,7 +41,16 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
     else if (k === KIND.skin || k === KIND.hosiery) leg.push(v);
   }
   if (cloth.length < 24) return null;
-  const table = ring === 'near' ? NEAR : CROWD, slots = table.map((x) => x[0]);
+  // an ankle-length skirt in the mid ring: four bones leave the lifted ankle through the hem line behind. Its last 25 cm hang
+  // LONG lower there, over the ankle. ?oldhem
+  if (ring === 'crowd' && !OLD_HEM) {
+    let hem = Infinity; for (const v of cloth) hem = Math.min(hem, P[v * 3 + 1]);
+    if (hem < 0.3) for (const v of cloth) P[v * 3 + 1] -= Math.min(LONG, Math.max(0, hem - 0.06)) * Math.min(1, Math.max(0, (hem + 0.25 - P[v * 3 + 1]) / 0.25));
+  }
+  // past the knees one bone from hip to hem is a stiff cone panel: long skirts get four directions, jointed at the knee
+  let bottom = Infinity; for (const v of cloth) bottom = Math.min(bottom, P[v * 3 + 1]);
+  const kneeY = (joints[JI.calf_l * 3 + 1] + joints[JI.calf_r * 3 + 1]) / 2, long = ring === 'near' && !OLD_HEM && kneeY - bottom > 0.12, D = 4;
+  const table = long ? NEAR.slice(0, D * 2) : ring === 'near' ? NEAR : CROWD, slots = table.map((x) => x[0]);
   const take = (ids: number[]) => {
     const pos = new Float32Array(ids.length * 3), sj = new Uint8Array(ids.length * 4), sw = new Uint8Array(ids.length * 4);
     ids.forEach((v, i) => { for (let c = 0; c < 3; c++) pos[i * 3 + c] = P[v * 3 + c]; for (let c = 0; c < 4; c++) { sj[i * 4 + c] = main.skinIndex[v * 4 + c]; sw[i * 4 + c] = Math.round(main.skinWeight[v * 4 + c] * 255); } });
@@ -46,10 +58,10 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
   };
   const c = take(cloth), l = take(leg);
   const body = { pos: l.pos, nrm: l.pos, joints, ids: Int32Array.from(leg.keys()), skinJ: l.sj, skinW: l.sw } as unknown as FitBody;
-  const skin = skirtSkin(c.pos, { sj: c.sj, sw: c.sw } as unknown as GarmentAsset, body, 1, slots.length, 1, ring === 'near' ? evenDirs(slots.length) : CROWD_DIRS); // (all of it: a share left on the leg pulled the cloth back inside)
+  const skin = skirtSkin(c.pos, { sj: c.sj, sw: c.sw } as unknown as GarmentAsset, body, 1, long ? D : slots.length, 1, ring === 'near' && !long ? evenDirs(slots.length) : CROWD_DIRS); // (all of it: a share left on the leg pulled the cloth back inside)
   // a sample with no cloth vertex near it reads as open (9): sparse skirts had holes there, and a leg behind one never moved the
   // cloth. A skirt is closed all round: filled from round the hem, then from the sample above
-  const R = skin.radius, B = slots.length;
+  const R = skin.radius, B = skin.bones, low = long ? skin.pivot[1] - kneeY : undefined;
   for (let h = 0; h < SKIRT_SAMPLES; h++) {
     const row = Array.from(R.subarray(h * B, h * B + B));
     for (let k = 0; k < B; k++) if (row[k] > 5) {
@@ -64,15 +76,22 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
   const seated = { v: Uint32Array.from(cloth), j: new Uint16Array(cloth.length * 4), w: new Float32Array(cloth.length * 4) };
   cloth.forEach((v, i) => { for (let k = 0; k < 4; k++) { seated.j[i * 4 + k] = main.skinIndex[v * 4 + k]; seated.w[i * 4 + k] = main.skinWeight[v * 4 + k]; } });
   cloth.forEach((v, i) => { for (let k = 0; k < 4; k++) { const j = skin.sj[i * 4 + k]; main.skinIndex[v * 4 + k] = j >= NJ ? slots[j - NJ] : moved.get(j) ?? j; main.skinWeight[v * 4 + k] = skin.sw[i * 4 + k]; } });
+  if (low !== undefined) cloth.forEach((v, i) => {
+    // below the joint a direction's weight moves from its upper bone to its lower one
+    const t0 = (skin.pivot[1] - c.pos[i * 3 + 1] - low) / (2 * LOW_BEND) + 0.5, t = t0 <= 0 ? 0 : t0 >= 1 ? 1 : t0 * t0 * (3 - 2 * t0); if (t === 0) return;
+    const js: number[] = [], ws: number[] = [];
+    for (let k = 0; k < 4; k++) { const j = main.skinIndex[v * 4 + k], w = main.skinWeight[v * 4 + k], b = slots.indexOf(j); if (!w) continue; if (b < 0 || b >= D) { js.push(j); ws.push(w); continue; } if (t < 1) { js.push(j); ws.push(w * (1 - t)); } js.push(slots[b + D]); ws.push(w * t); }
+    for (let k = 0; k < 4; k++) { main.skinIndex[v * 4 + k] = js[k] ?? 0; main.skinWeight[v * 4 + k] = ws[k] ?? 0; }
+  });
   // skin well up under the cloth can only be seen by coming through it: its triangles go (the kits' hide lists leave patches
-  // of thigh in, the simplified LODs most). Near: 12 cm above the hem stays, for a low camera; crowd: 5 cm
+  // of thigh in, the simplified LODs most). Near: 12 cm above the hem stays, for a low camera (7 under a long skirt's); crowd: 5 cm
   let hem = Infinity; for (const v of cloth) hem = Math.min(hem, P[v * 3 + 1]);
-  const above = hem + (ring === 'near' ? 0.12 : 0.05), isLeg = new Uint8Array(n);
+  const above = hem + (long ? 0.07 : ring === 'near' ? 0.12 : 0.05), isLeg = new Uint8Array(n);
   for (const v of leg) if (P[v * 3 + 1] > above && P[v * 3 + 1] < hipY) { let w = 0; for (let k = 0; k < 4; k++) { const j = main.skinIndex[v * 4 + k]; if (j === JI.thigh_l || j === JI.thigh_r || j === JI.calf_l || j === JI.calf_r || j === JI.pelvis) w += main.skinWeight[v * 4 + k]; } if (w > 0.5) isLeg[v] = 1; }
   const I = main.index; let o = 0;
   for (let i = 0; i < I.length; i += 3) { if (isLeg[I[i]] && isLeg[I[i + 1]] && isLeg[I[i + 2]]) continue; I[o++] = I[i]; I[o++] = I[i + 1]; I[o++] = I[i + 2]; }
   // and what stays drawn under the hem (a triangle across it) tucks in toward the leg's axis by up to 30%
-  const tuck0 = hem + (ring === 'near' ? 0.05 : 0.01), tuck1 = above + 0.03;
+  const tuck0 = hem + (ring === 'near' && !long ? 0.05 : 0.01), tuck1 = above + 0.03;
   for (let v = 0; v < n; v++) {
     const y = P[v * 3 + 1]; if (y <= tuck0 || y >= hipY || (main.m1[v * 4] !== KIND.skin && main.m1[v * 4] !== KIND.hosiery)) continue;
     let wl = 0, wr = 0; for (let k = 0; k < 4; k++) { const j = main.skinIndex[v * 4 + k], w = main.skinWeight[v * 4 + k]; if (j === JI.thigh_l || j === JI.calf_l) wl += w; else if (j === JI.thigh_r || j === JI.calf_r) wr += w; }
@@ -82,9 +101,11 @@ export function rigSkirt(main: GeoArrays, joints: Float32Array, ring: 'near' | '
     P[v * 3] += (joints[p] + (joints[q] - joints[p]) * t - P[v * 3]) * k; P[v * 3 + 2] += (joints[p + 2] + (joints[q + 2] - joints[p + 2]) * t - P[v * 3 + 2]) * k;
   }
   if (o < I.length) { main.index = I.slice(0, o); main.triangleCount = o / 3; }
-  return { skin, rest: restNeeds(skin), slots, seated };
+  return { skin, low, rest: restNeeds(skin), slots, seated };
 }
 
+/** half the band of cloth a long skirt bends over at its second joint (m) */
+const LOW_BEND = 0.16;
 /** the angle from straight down at which the cloth along bone k sits, rho metres from the pivot; -1 past its hem (or none there) */
 function clothAngle(k: number, rho: number, pivotY: number, R: Float32Array, H: Float32Array, B: number) {
   let r0 = 0, p0 = 0;
@@ -99,12 +120,13 @@ function clothAngle(k: number, rho: number, pivotY: number, R: Float32Array, H: 
 /** a leg point in direction a (in bones), r out from the pivot's axis and d under it: the two bones it lies between swing out
  *  until the cloth blended across them clears it. A bone turns about the pivot, so the cloth that meets the point is the cloth
  *  as far from the pivot as the point is (a lifted thigh is high and far forward: comparing radii at one height left it out) */
-export function clearLeg(out: Float32Array, a: number, r: number, d: number, pivotY: number, R: Float32Array, H: Float32Array, dirs: number[], cap: number, rest = 0) {
+export function clearLeg(out: Float32Array, a: number, r: number, d: number, pivotY: number, R: Float32Array, H: Float32Array, dirs: number[], cap: number, rest = 0, /** per bone, the room left between cloth and leg (rad), where no point asks */ room?: Float32Array) {
   const B = dirs.length;
   const k0 = Math.floor(a) % B, k1 = (k0 + 1) % B, w1 = a - Math.floor(a), w0 = 1 - w1, rho = Math.sqrt(r * r + d * d);
   let c0 = clothAngle(k0, rho, pivotY, R, H, B), c1 = clothAngle(k1, rho, pivotY, R, H, B);
   if (c0 < 0 && c1 < 0) return; if (c0 < 0) c0 = c1; if (c1 < 0) c1 = c0;
-  const need = Math.atan2(r, d) - (c0 * w0 + c1 * w1) - rest; if (need <= 0) return;
+  const need = Math.atan2(r, d) - (c0 * w0 + c1 * w1) - rest; if (need <= 0) { if (room) { if (w1 < 0.75) room[k0] = Math.min(room[k0], -need); if (w1 > 0.25) room[k1] = Math.min(room[k1], -need); } return; }
+  if (room) { if (w1 < 0.75) room[k0] = 0; if (w1 > 0.25) room[k1] = 0; }
   const s0 = Math.min(1, 2 * w0), s1 = Math.min(1, 2 * w1), span = (dirs[k1] - dirs[k0] + Math.PI * 2) % (Math.PI * 2),
     // (each bone pushes along its own direction: between two, the blend falls short by the cosines)
     ang = Math.min(cap, need / (w0 * s0 * Math.cos(w1 * span) + w1 * s1 * Math.cos(w0 * span)));

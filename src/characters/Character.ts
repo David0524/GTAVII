@@ -27,7 +27,7 @@ import { assemble, type Assembled } from './build/assemble';
 import { createSkinnedMeshes, packVertexBuffersSteps, hairSkinnedMeshSteps, toGeometry } from './render/meshes';
 import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
-import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
+import { Animator, ACTIONS, GAIT_CLIP, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
 import { rigSkirt, seatSkirt, OLD_SKIRT, type SkirtRig } from './build/skirtRig';
 import { twoBoneIK, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
@@ -68,6 +68,7 @@ const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: 
 const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
+const OLD_MARKS = typeof location !== 'undefined' && location.search.includes('oldmarks');
 const OLD_TURN = typeof location !== 'undefined' && location.search.includes('oldturn');
 /** sync spawns wait hidden this long for their kit (?nokithide: shown on our pieces at once, as before) */
 const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && location.search.includes('nokithide');
@@ -350,7 +351,7 @@ export class Character {
     // a skirt drawn in the body's own mesh (the near ring's kits and our pieces): on skirt bones of its own (build/skirtRig.ts)
     this.skirt?.skeleton.dispose(); this.skirt = null;
     const rig = this.outfit.bottom.kind === 'skirt' && !OLD_SKIRT && !this.garmentAsset() ? rigSkirt(this.asm.main, this.asm.joints, 'near') : null;
-    if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots); }
+    if (rig) { const pj = JI.pelvis * 3, J = this.asm.joints, pv = rig.skin.pivot; this.skirt = new SkirtBones(bones, skeleton, [pv[0] - J[pj], pv[1] - J[pj + 1], pv[2] - J[pj + 2]], rig.skin, 0, rig.slots, rig.low); }
     const { main, hair: hair0 } = createSkinnedMeshes(this.asm.main, merge || sepHair ? null : this.asm.hair, this.skirt?.skeleton ?? skeleton, root);
     this.skirtSeat = rig ? { rig, geo: main.geometry, sit: false, hung: { j: new Uint16Array(rig.seated.j.length), w: new Float32Array(rig.seated.w.length) } } : null;
     let hair = hair0;
@@ -560,6 +561,21 @@ export class Character {
 
   /** Engine controller input. heading: yaw about +Y (radians); the rest pose faces +Z. */
   setLocomotion(s: LocoInput) { this.loco = s; }
+  private markV: [number, number, number] = [0, 0, 0]; private markP: THREE.Vector3 | null = null;
+  /** An actor carried along marks (cutscenes: the root is placed each frame, velocity 0, a walk clip looping) walks at the
+   * speed it really moves: its steps cover the ground, start and stop with it, and it has the gameplay walk. Played as a
+   * clip the feet skated and it kept marching in place on its last mark. ?oldmarks */
+  private markVelocity(dt: number): [number, number, number] {
+    const l = this.loco.velocity, full = this.animator.playing('full'), p = this.object.position;
+    if (OLD_MARKS || !full || !GAIT_CLIP.test(full) || l[0] || l[1] || l[2]) { this.animator.marks = false; this.markP = null; return l; }
+    if (!this.markP) { this.markP = p.clone(); this.markV[0] = this.markV[2] = 0; return this.markV; }
+    const dx = p.x - this.markP.x, dz = p.z - this.markP.z; this.markP.copy(p);
+    if (dt <= 0) return this.markV;
+    const v = Math.sqrt(dx * dx + dz * dz) / dt, cut = v > 9; // faster than a sprint: a cut to another mark
+    this.markV[0] = cut ? 0 : dx / dt; this.markV[2] = cut ? 0 : dz / dt;
+    if (!cut && v > 0.05) this.animator.marks = true; // (a walk clip on a root that never moved, a viewer's treadmill, plays as is)
+    return this.markV;
+  }
 
   // --- firearms (weaponRig.ts) ------------------------------------------------------------------
   private wrig: WeaponRig | null = null;
@@ -878,7 +894,7 @@ export class Character {
     }
     if (!this.hiddenForKit) this.everShown = true;
     const t0 = performance.now();
-    dt = Math.min(dt, 0.1);
+    const rawDt = dt; dt = Math.min(dt, 0.1);
     if (this.ride) {
       this.animator.setLocomotion({ velocity: [0, 0, 0], grounded: true, heading: this.yaw, mode: 'walk' }, dt);
     } else if (this.seat) {
@@ -898,7 +914,7 @@ export class Character {
       this.object.rotation.set(0, this.yaw, 0);
       // low cover: crouched behind it until aiming (then up over it)
       const mode = this.wrig?.wantsCrouch() ? 'crouch' as const : this.wrig?.cover?.height === 'low' && this.loco.mode === 'crouch' && this.wrig.state === 'drawn' && this.animator.gun.aim ? 'walk' as const : this.loco.mode;
-      this.animator.setLocomotion({ ...this.loco, mode, heading: this.yaw }, dt);
+      this.animator.setLocomotion({ ...this.loco, velocity: this.markVelocity(rawDt), mode, heading: this.yaw }, dt);
     }
     // steps (kerbs, stoops, stairs): the controller snaps the capsule up or down up to 0.4 m in
     // one frame. Keep the body where it was and let a critically damped spring (about 0.25 s)

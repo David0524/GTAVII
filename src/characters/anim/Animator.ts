@@ -24,6 +24,8 @@ export const WALK_LIFT = { walk: 0.032, jog: 0.012 };
 
 /** the walk's swing leg: thigh pitch and knee flexion eased past these (rad), and by how much */
 export const SWING = { thigh: 0.36, knee: 0.9, ease: 0.82, /** the straight leg reaching for the ground */ reach: 0.56 };
+/** gait clips an actor plays while something else moves its root (cutscene marks): Character walks it by its real speed instead */
+export const GAIT_CLIP = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 const OLD_GAIT = typeof location !== 'undefined' && location.search.includes('oldgait');
 
 export const ACTIONS: Record<string, { clip: string; layer: 'full' | 'upper'; loop?: boolean }> = {
@@ -156,7 +158,9 @@ export class Animator {
   setIdle(name: string) { const i = this.lib.byName.get(name); if (i !== undefined) { this.idleClip = i; this.idleName = name; } }
 
   /** standing on its feet with the legs free (no locomotion, no full-body action): Character's turn stepper places the feet */
-  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05); }
+  get standing() { return this.speed < 0.06 && this.grounded && !this.actions.some((a) => a.layer === 'full' && a.w > 0.05 && !(this.marks && GAIT_CLIP.test(a.name))); }
+  /** the root is walked along marks (Character sets it): gait clips give way to the locomotion layer, a carry keeps its arms */
+  marks = false; private marksW = 0;
   /** smoothed heading rate (rad/s, + = toward +yaw) */
   get headingRate() { return this.turnRate; }
   setLocomotion(s: LocoInput, dt: number) {
@@ -273,6 +277,7 @@ export class Animator {
     else this.airTime = 0;
 
     // --- actions --------------------------------------------------------------------------------
+    this.marksW += ((this.marks ? 1 : 0) - this.marksW) * Math.min(1, dt * 10);
     for (const a of this.actions) {
       const clip = lib.clips[a.clip];
       const blendIn = (a as any).blendIn ?? 0.25;
@@ -286,6 +291,11 @@ export class Animator {
         if (pt <= e.t && tt > e.t) this.events.push({ type: e.type as AnimEvent['type'], data: e.data, foot: e.data?.foot });
       }
       const p = this.sampleAbs(a.clip, a.t);
+      if (this.marksW > 0.001 && a.layer === 'full' && GAIT_CLIP.test(a.name)) {
+        if (this.marksW < 0.999) blendInto(out, p, a.w * (1 - this.marksW), null);
+        if (a.name === 'Walk_Carry_Loop') blendInto(out, p, a.w * this.marksW, this.gunMask);
+        continue;
+      }
       blendInto(out, p, a.w, a.layer === 'upper' ? (clip.mask ?? this.upperMask) : null);
     }
     { const A = this.actions; let k = 0; for (let i = 0; i < A.length; i++) if (!(A[i].done && A[i].w < 0.01)) A[k++] = A[i]; A.length = k; }
