@@ -28,6 +28,7 @@ import type { VehicleClass } from '../shared/traffic';
 import { agentRunAt, agentWalk, dashClear, despawnPed, setPedGoal, spawnPedNear } from './peds';
 import { despawnVehicle, honk, makeVehicle } from './traffic';
 import { vehDensity } from './state';
+import { chaseCanTurn, chaseFollow, chaseTurn, endChase, startChase, type ChaseLevel } from './chasedrive';
 import { fleeConnector, freeLaneSpot, nearestLane, ownLaneConnector, routeConnectorTo } from './police';
 
 export type AgentRole = 'quarry' | 'tail' | 'pursuer' | 'driver';
@@ -42,6 +43,8 @@ export interface AgentSpec {
   route?: { x: number; z: number }[]; loop?: boolean;
   /** driver: stands in for the player's own car (needs enableDebugDriver) */
   ghost?: boolean;
+  /** by car, in a chase or a race: how good a driver (easy, normal, hard) and how reckless (0..1, 0.6) */
+  level?: ChaseLevel; temper?: number;
   /** driver by car on a route: racing the player there. Drives harder when behind, eases off when well ahead */
   race?: boolean;
   /** tail: never suspects anything */
@@ -78,7 +81,7 @@ interface Agent {
   tx: number; tz: number; tvx: number; tvz: number; hasT: boolean;
   lastX: number; lastZ: number; seeT: number; planT: number; wind: number; stuckT: number; leg: number;
   /** crossings he's given up on for now: edge -> seconds left */
-  banned: Map<number, number>; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; dest: number;
+  banned: Map<number, number>; /** whoever is after him is in a car */ tcar: boolean; sight: boolean | null; glanceT: number; glance: number; jam: number; run: number; salt: number; held: boolean; dest: number;
 }
 
 export class MissionAgents {
@@ -121,13 +124,13 @@ export class MissionAgents {
       const hot = spec.role === 'quarry' || spec.role === 'pursuer' || (spec.role === 'driver' && !!spec.target);
       v.cop = { id: v.id, kind: 'car', role: 'mission', precinct: '', mode: 'pursue', x: spec.x, z: spec.z, cx: spec.x, cz: spec.z, radius: 0, yaw: 0, target: null, urgent: hot,
         siren: hot, maxSpeed: spec.speed ?? (hot ? 19 : 13), route: [], arrived: false, stuckT: 0, blockIds: 0,
-        quiet: true, jamT: 0, flee: spec.role === 'quarry' ? { x: spec.x, z: spec.z, vx: 0, vz: 0 } : null, pace: hot ? 1.2 : 0.95, ghost: spec.ghost ? 'player' : undefined } as CopState;
+        quiet: true, jamT: 0, flee: spec.role === 'quarry' ? { x: spec.x, z: spec.z, vx: 0, vz: 0 } : null, pace: hot ? 1.2 : 0.95, ghost: spec.ghost ? 'player' : undefined, chaseId: spec.role === 'pursuer' ? spec.target ?? 'player' : undefined } as CopState;
     }
     const id = p ? p.id : v!.id;
     const view: MissionAgentView = { id: spec.id, role: spec.role, body: spec.body, agentId: id, x: spec.x, z: spec.z, yaw: 0, speed: 0, distance: 9999, visible: false, unseenS: 0, closeS: 0, cornered: false, notice: 0,
       state: spec.role === 'quarry' ? 'flee' : spec.role === 'tail' ? 'walk' : spec.role === 'pursuer' ? 'chase' : 'drive' };
     const a: Agent = { spec, p, v, view, tx: spec.x, tz: spec.z, tvx: 0, tvz: 0, hasT: false, lastX: spec.x, lastZ: spec.z, seeT: 0, planT: 0, wind: WIND_S, stuckT: 0, leg: 0,
-      banned: new Map(), sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, dest: -1 };
+      banned: new Map(), tcar: false, sight: null, glanceT: 6, glance: 0, jam: 0, run: 0, salt: (id * 2654435761) >>> 0, held: false, dest: -1 };
     this.list.push(a); this.views.push(view);
     this.measure(a, 0);
     a.lastX = a.tx; a.lastZ = a.tz; // (a pursuer starts out knowing where you are)
@@ -141,12 +144,12 @@ export class MissionAgents {
     const a = this.list[i], S = this.S;
     if (how === 'hold') {
       if (a.p) { this.release(a.p); setPedGoal(S, a.p, { kind: 'act', name: 'idle' }); }
-      if (a.v) { a.v.cop!.pace = 0; a.v.cop!.flee = null; }
+      if (a.v) { a.v.cop!.pace = 0; a.v.cop!.flee = null; if (a.v.chase) a.v.chase.pace = 0; }
       a.held = true; return true;
     }
     this.list.splice(i, 1); this.views.splice(i, 1);
     if (a.p?.alive) { this.release(a.p); if (how === 'remove') { despawnPed(S, a.p); S.stats.despawnedP++; } else { a.p.castId = undefined; setPedGoal(S, a.p, null); } }
-    if (a.v?.alive) { if (how === 'remove') despawnVehicle(S, a.v); else { a.v.cop = null; a.v.want = -1; } }
+    if (a.v?.alive) { if (how === 'remove') despawnVehicle(S, a.v); else { a.v.cop = null; a.v.want = -1; endChase(a.v); } }
     return true;
   }
   private release(p: Ped) { p.roadLeg = false; p.speed = 1.35; }
@@ -191,7 +194,7 @@ export class MissionAgents {
   private measure(a: Agent, h: number) {
     const S = this.S, w = a.view, me = a.p ?? a.v!, id = a.spec.target ?? 'player';
     a.hasT = false;
-    for (const q of S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) { a.tx = q.x; a.tz = q.z; a.tvx = q.vx; a.tvz = q.vz; a.hasT = true; break; }
+    for (const q of S.actors) if (q.id === id || (id === 'player' && q.kind === 'player')) { a.tx = q.x; a.tz = q.z; a.tvx = q.vx; a.tvz = q.vz; { const car = q.radius > 1.2; if (a.tcar && !car) { a.wind = WIND_S; a.run = 0; } a.tcar = car; } /* (out of the car and after him on foot: he finds another sprint, as they have) */ a.hasT = true; break; }
     if (!a.hasT) for (const q of this.list) if (q.spec.id === id && q !== a) { const b = q.p ?? q.v!; a.tx = b.x; a.tz = b.z; a.tvx = -Math.sin(b.yaw) * b.v; a.tvz = -Math.cos(b.yaw) * b.v; a.hasT = true; break; }
     if (!a.hasT) return; // (a cutscene: hold)
     const d = hyp(a.tx - me.x, a.tz - me.z);
@@ -306,12 +309,14 @@ export class MissionAgents {
   private stepCar(a: Agent, v: Vehicle, h: number) {
     const S = this.S, w = a.view, c = v.cop!, role = a.spec.role, d = w.distance;
     if (role === 'tail') this.suspect(a, h);
+    if (!v.chase && (role === 'quarry' || role === 'pursuer' || a.spec.race) && w.state !== 'lost' && w.state !== 'arrived' && a.hasT && v.state === 'drive' && v.lcT >= 1 && S.net.g.links[v.link].kind === LinkKind.Lane) startChase(S, v, a.spec.level ?? 'normal', a.spec.temper ?? 0.6, a.salt);
     a.stuckT = v.v < 0.5 ? a.stuckT + h : 0;
     if ((c.urgent || role === 'driver') && w.state !== 'lost' && w.state !== 'arrived' && (a.jam = v.v < 3 ? a.jam + h : 0) > 5) { a.jam = 3; this.clearAhead(v, true); }
     if (c.flee) {
       c.flee.x = a.tx; c.flee.z = a.tz; c.flee.vx = a.tvx; c.flee.vz = a.tvz;
       c.pace = !a.hasT ? 0.9 : d < 25 ? 1.35 : d < 60 ? 1.2 : d < 110 ? 1.0 : 0.8; // (a long lead: he eases off and the chase stays a chase)
-      if ((a.planT -= h) <= 0) { a.planT = 0.7; steer(S, v, -1); }
+      if (v.chase) v.chase.pace = a.held ? 0 : Math.min(1.25, c.pace);
+      if ((a.planT -= h) <= 0) { a.planT = 0.7; if (!v.chase) steer(S, v, -1); else if (chaseCanTurn(S, v)) chaseTurn(S, v, fleeConnector(S, v)); }
       const cor = a.hasT && a.stuckT > 2.5 && d < 10;
       if (cor && !w.cornered) this.say(a, 'cornered');
       if (cor || v.v > 2) w.cornered = cor;
@@ -325,19 +330,22 @@ export class MissionAgents {
       if (seen) { c.x = a.tx + a.tvx * 1.5; c.z = a.tz + a.tvz * 1.5; } else { c.x = a.lastX; c.z = a.lastZ; }
       if (role === 'pursuer') {
         w.state = w.unseenS < 2.5 ? 'chase' : 'search';
-        if (w.unseenS > (a.spec.loseS ?? 25)) { w.state = 'lost'; c.siren = false; c.urgent = false; c.pace = 0.95; c.mode = 'idle'; c.quiet = true; this.say(a, 'lost'); return; }
+        if (w.unseenS > (a.spec.loseS ?? 25)) { w.state = 'lost'; c.siren = false; c.urgent = false; c.pace = 0.95; c.mode = 'idle'; c.quiet = true; endChase(v); this.say(a, 'lost'); return; }
       }
       c.pace = d > 60 ? 1.4 : d > 20 ? 1.25 : 1.1;
       if (d < 45 && w.visible) { // close: match their speed and sit on their tail; got in front of them: ease right off and let them come by
         const fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), ahead = (a.tx - v.x) * fx + (a.tz - v.z) * fz, tv = Math.max(0, a.tvx * fx + a.tvz * fz), lim = Math.max(1, S.net.g.links[v.link].speed);
         if (Math.abs((a.tx - v.x) * fz - (a.tz - v.z) * fx) < 8 && S.net.g.links[v.link].kind === LinkKind.Lane) c.pace = Math.min(1.4, (ahead < 0 ? Math.min(2, tv * 0.5) : Math.max(0, tv + (ahead - 9) * 0.5)) / lim);
       }
-      if ((a.planT -= h) <= 0) { // (they're up ahead on this same road: get in behind them, whatever the map says about the next corner)
+      if (v.chase) { v.chase.pace = d > 60 ? 1.25 : d > 25 ? 1.1 : 1; v.chase.tail = w.visible && d < 70 ? { x: a.tx, z: a.tz, v: hyp(a.tvx, a.tvz) } : null; }
+      if (v.chase && seen && d < 45 && w.visible && chaseFollow(S, v, a.tx, a.tz)) a.planT = 0.5; // (they're in the junction: after them)
+      else if ((a.planT -= h) <= 0) { // (they're up ahead on this same road: get in behind them, whatever the map says about the next corner)
         a.planT = 0.5;
         const L = S.net.g.links[v.link], tl = seen && L.kind === LinkKind.Lane && d < 120 ? nearestLane(S, a.tx, a.tz) : null, G = tl && tl.lane >= 0 ? S.net.g.links[tl.lane] : null;
         c.hold = false;
         const f = (a.tx - v.x) * -Math.sin(v.yaw) + (a.tz - v.z) * -Math.cos(v.yaw);
-        if (G && G.group === L.group && f > 0 && G.next.length && tl!.d < 5) { c.hold = tl!.lane === v.link && d < 60; const cn = G.next.find((n) => S.net.g.links[n].turn === Turn.Straight) ?? G.next[0]; if (v.lcT >= 1 && S.net.len[v.link] - v.s > 14) { v.want = cn; if (S.srcLane[cn] === v.link) v.next = cn; } }
+        if (G && G.group === L.group && f > 0 && G.next.length && tl!.d < 5) { c.hold = tl!.lane === v.link && d < 60; const cn = G.next.find((n) => S.net.g.links[n].turn === Turn.Straight) ?? G.next[0]; if (v.chase) { if (chaseCanTurn(S, v)) chaseTurn(S, v, cn); } else if (v.lcT >= 1 && S.net.len[v.link] - v.s > 14) { v.want = cn; if (S.srcLane[cn] === v.link) v.next = cn; } }
+        else if (v.chase) { if (chaseCanTurn(S, v)) chaseTurn(S, v, routeConnectorTo(S, v, c.x, c.z).conn); }
         else reroute(S, v, c.x, c.z);
       }
       return;
@@ -347,15 +355,17 @@ export class MissionAgents {
     const q = r[a.leg]; c.x = q.x; c.z = q.z;
     if (hyp(q.x - v.x, q.z - v.z) < 22) {
       if (a.leg + 1 < r.length) a.leg++; else if (a.spec.loop) a.leg = 0;
-      else { w.state = 'arrived'; c.pace = 0; this.say(a, 'arrived'); return; }
+      else { w.state = 'arrived'; c.pace = 0; this.say(a, 'arrived'); endChase(v); return; }
       a.planT = 0; c.x = r[a.leg].x; c.z = r[a.leg].z;
     }
     c.pace = w.state === 'wary' ? 1.15 : 0.95;
     if (a.spec.race && a.hasT) { // who's nearer the finish, and by how much (along the streets: both ways summed)
       const e = r[r.length - 1], lead = Math.abs(a.tx - e.x) + Math.abs(a.tz - e.z) - Math.abs(v.x - e.x) - Math.abs(v.z - e.z);
-      c.pace = lead > 120 ? 0.7 : lead > 50 ? 0.85 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;
+      c.pace = lead > 120 ? 0.4 : lead > 60 ? 0.5 : lead > 25 ? 0.55 : lead > 0 ? 0.65 : lead > -40 ? 1.05 : lead > -120 ? 1.25 : 1.4;
+      if (lead > -15 && Math.abs(v.x - e.x) + Math.abs(v.z - e.z) < 160) c.pace = Math.min(c.pace, 0.45); // (the last block's the player's to win)
       c.urgent = c.siren = lead < 20; // (behind: he pushes, through a red too when nothing's coming)
     }
+    if (v.chase) { v.chase.pace = c.pace; v.chase.calm = !c.siren; if ((a.planT -= h) <= 0) { a.planT = 0.7; if (chaseCanTurn(S, v)) chaseTurn(S, v, routeConnectorTo(S, v, c.x, c.z).conn); } return; }
     // a left turn that never gets its gap: straight on, and round another way
     if (a.stuckT > 25 && v.want >= 0 && S.net.g.links[v.want].turn === Turn.Left && S.net.g.links[v.link].kind === LinkKind.Lane) a.dest = v.link;
     if (a.spec.ghost && a.stuckT > 15) { a.stuckT = 0; this.clearAhead(v, false); } // (debug only: a test bot can't sit out a jam)

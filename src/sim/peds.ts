@@ -1167,6 +1167,8 @@ export const pedLodStats = { full: 0, cheap: 0, half: 0, quarter: 0 };
 /** the step for each LOD beat (DTS[every] = dt0 * every): the per-state steps read it there, as a number argument
  *  would be boxed each call */
 const DTS = new Float64Array(5);
+/** A new city starts from nothing (the step times of the one before turned its first people by degrees instead of placing them). */
+export function resetStepTimes() { DTS.fill(0); }
 // (each state's step its own function: a state's rare branch deoptimizes only that function, not all of stepPeds)
 /** gameplay action (call box, payphone, hands up...): hold still, the crowd renderer animates */
 function stepAct(S: SimCore, p: Ped, every: number) {
@@ -1748,26 +1750,27 @@ export function threaten(S: SimCore, x: number, z: number, r: number) {
   }
 }
 
-/** Fast external vehicles: peds in their path jump aside. */
+/** Fast external vehicles, and mission cars in a chase: peds in their path jump aside. */
 export function dodgeActors(S: SimCore) {
-  for (const a of S.actors) {
-    const sp = hyp(a.vx, a.vz);
-    if (a.kind !== 'vehicle' || sp < 3) continue;
-    const ux = a.vx / sp, uz = a.vz / sp;
-    S.pGrid.query(a.x + ux * 6, a.z + uz * 6, 8, (i) => {
+  for (const a of S.actors) if (a.kind === 'vehicle') dodge(S, a.x, a.z, a.vx, a.vz, a.radius, a.id, false);
+}
+/** pushing: a car leaning on its horn at the people in front of it, at a crawl */
+export function dodge(S: SimCore, x: number, z: number, vx: number, vz: number, radius: number, id: string, pushing: boolean) {
+    const sp = hyp(vx, vz); if (sp < 3 && !pushing) return;
+    const ux = vx / sp, uz = vz / sp;
+    S.pGrid.query(x + ux * 6, z + uz * 6, 8, (i) => {
       const p = S.peds[i];
-      if (!p.alive || p.state === 'flee' || p.state === 'cower') return;
-      const rx = p.x - a.x, rz = p.z - a.z, ahead = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux);
-      if (ahead > 0 && ahead / sp < 1.5 && side < a.radius + 1.5) {
+      if (!p.alive || p.state === 'flee' || p.state === 'cower' || (pushing && !p.onRoad)) return;
+      const rx = p.x - x, rz = p.z - z, ahead = rx * ux + rz * uz, side = Math.abs(rx * uz - rz * ux);
+      if (ahead > 0 && (pushing || ahead / sp < 1.5) && side < radius + 1.5) {
         if (p.state === 'walk' || p.state === 'waitCross' || p.state === 'pause') {
-          p.state = 'flee'; p.fleeX = a.x; p.fleeZ = a.z; p.fleeSpeed = 4.5; p.timer = S.rng.range(2, 4);
+          p.state = 'flee'; p.fleeX = x; p.fleeZ = z; p.fleeSpeed = 4.5; p.timer = S.rng.range(2, 4);
           const E = S.net.g.walkEdges[p.edge], A = S.net.g.walkNodes[E.a], B = S.net.g.walkNodes[E.b];
-          p.dir = hyp(B.x - a.x - a.vx, B.z - a.z - a.vz) > hyp(A.x - a.x - a.vx, A.z - a.z - a.vz) ? 1 : -1;
-          S.emit('dodge', { id: p.id, x: p.x, z: p.z, actor: a.id });
+          p.dir = hyp(B.x - x - vx, B.z - z - vz) > hyp(A.x - x - vx, A.z - z - vz) ? 1 : -1;
+          S.emit('dodge', { id: p.id, x: p.x, z: p.z, actor: id });
         }
       }
     });
-  }
 }
 
 // ------------------------------------------------------------------ scripted goals (gameplay / narrative hooks)

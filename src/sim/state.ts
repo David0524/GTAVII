@@ -41,6 +41,9 @@ export interface Vehicle {
   why: string;
   /** wrong-way run in a siren pursuit (contraflow.ts) */
   contra?: import('./contraflow').Contra;
+  /** driving in a chase, off the lane rules (chasedrive.ts) */
+  chase?: import('./chasedrive').ChaseDrive;
+  /** a chase car is on its bumper, leaning on the horn: until then it'll go on a red if the junction's clear */ scaredT: number;
   /** PIT run under way (contraflow.ts) */
   ram?: { target: string; t: number; side: number; giveUp?: boolean };
   /** race pace (Simulation.setVehicleSpeedMul) */
@@ -140,7 +143,7 @@ export interface CopState {
    *  pulls over, no wrong-way runs); flee = who to get away from; pace = x the limit; ghost = the actor it stands in for */
   quiet?: boolean;
   /** mission pursuer close behind its target on the same road: keeps to its lane */
-  hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string;
+  hold?: boolean; flee?: { x: number; z: number; vx: number; vz: number } | null; pace?: number; ghost?: string; /** the actor this one is after (chasedrive.ts) */ chaseId?: string;
   /** seconds left of squeezing past a standing queue (down the gutter side, as a siren would) */
   jamT?: number;
   /** passed the scene at speed with no room on that block: pull in on the next one */

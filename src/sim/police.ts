@@ -252,7 +252,7 @@ export function fleeConnector(S: SimCore, v: Vehicle): number {
   };
   // (it keeps to the gutter side, where it can get past a queue: only the ways out of the lane it's in)
   let best = -1, bs = -Infinity;
-  const own = net.g.links[v.link].next, ways = own.some((c) => !G.out.has(net.g.links[net.g.links[c].next[0]].group)) ? own : net.groups.get(net.g.links[v.link].group)!.flatMap((l) => net.g.links[l].next);
+  const own = net.g.links[v.link].next, ways = !v.chase && own.some((c) => !G.out.has(net.g.links[net.g.links[c].next[0]].group)) ? own : net.groups.get(net.g.links[v.link].group)!.flatMap((l) => net.g.links[l].next);
   for (const cn of ways) {
     const q = look(net.g.links[net.g.links[cn].next[0]].group, 2) + (cn === v.want ? 12 : 0);
     if (q > bs) { bs = q; best = cn; }

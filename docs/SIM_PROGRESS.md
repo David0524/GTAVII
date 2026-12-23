@@ -2437,3 +2437,54 @@ them, stay empty for the real person. If two slots share a spot, only one is fil
 at the NW corner of W 38th & 6th in its hours (about 10:00-22:00) for gameplay's side_hat_wind.
 
 **vs GTA V / VI / RDR2:** GTA V has few people on roofs and stoops. Ours are there by the hour, but they stand or sit still.
+
+## Chases worth watching
+
+`src/sim/chasedrive.ts`. A mission car that's fleeing, hunting or racing leaves the lane rules and drives the whole width of
+the street. Ten times a second it predicts where every car and person near it will be over the next 2.6 s, tries every line
+across the road, and takes the one with the most room and speed. It works for `quarry` and `pursuer` by car, and for drivers
+with `race: true`. No random numbers are drawn from the city, so the same seed gives the same chase.
+
+- **Driving:** weaves between lanes, uses the oncoming side of a two-way street, lifts off and looks at a red and then goes, cuts
+  right turns over the kerb when nobody stands there (at 8 pm somebody nearly always does), scrapes along parked cars.
+- **Shut in:** backs up and swings out in a three-point turn, or leans on the horn. The drivers in front then go on the red if the
+  junction lets them, and cross traffic brakes for them.
+- **Mistakes the player can use:** runs wide, brakes too late, stalls (1.3 to 2.2 s).
+- **Everyone else:** drivers it bears down on honk and swerve, people in its way jump clear, and a car that hits it stops dead
+  and knocks it aside. It stops rather than drive into anyone.
+- **City rule kept:** it never takes a one-way street the wrong way. That stays with police siren pursuits.
+
+```ts
+sim.startAgent({ id, role: 'quarry', body: 'car', x, z, level: 'easy' | 'normal' | 'hard', temper: 0.6 }) // temper 0..1: how reckless
+// event chaseMoment {id, what, x, z}: oncoming, red, nearMiss, nearMissBus, scrape, crash, kerb, brakes, reverse, wide, late, stall
+```
+
+Eight seeds, 90 s from 34th & 6th at 8 pm, chased by a scripted car at up to 15 m/s:
+
+| | easy | normal | hard |
+|---|---|---|---|
+| Top speed | 16 m/s | 19 m/s | 23 m/s |
+| Driven in 90 s | 659-1101 m | 894-1263 m | 692-1408 m |
+| Seconds within 9 m of the player | 37-53 | 14-46 | 0-44 |
+| Longest stand | 3.7 s | 5.8 s | 2.9 s; 43 s once, boxed in at a red |
+
+Before this it drove 395-510 m and stood up to 16 s.
+
+**Pursuer:** stays 8-10 m off a player's tail and takes the corner the player takes, even a few metres into the junction. At a
+crosswalk with people on it, it slows, uses the horn and goes when they've cleared. Seed 99, where it used to give up there, passes.
+**Rival cab:** a player averaging 9 m/s beats it narrowly on all six seeds. One averaging 6 m/s usually doesn't.
+
+**Checks:** the car tests are in the gate, on six seeds (each of its three runs covers two): 1974, 5, 7, 11, 23, 99. They also check the
+three levels, that the same seed repeats, that no chase is dull, and that no body reaches more than 0.3 m into another.
+
+**Halving the traffic isn't visible.** 24 chase starts on Madison and 7th Ave (3 pm and 8 pm, 10 s each, player's camera), every
+vanished car checked against the building footprints: 94 went with a clear line to the camera, against 135 in the same views with
+no chase. Those listed under 220 m were 170-215 m off: the ordinary edge of the simulated traffic. Filmed in the browser on
+Madison: `docs/sim_chase_strip.jpg`.
+
+Fixed on the way: a second simulation in the same process turned its first people round by degrees instead of placing them, so
+the same seed drifted apart. It no longer does.
+
+**vs GTA V / VI / RDR2:** This is GTA V's kind of chase now: weaving, oncoming lanes, reds, near misses and mistakes. GTA V's cars still have more:
+they ram, spin, take damage and lose parts, and send street furniture flying. Ours don't knock over trash cans, and a crash is a
+stop and a shove, with no wreck.

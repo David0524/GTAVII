@@ -96,6 +96,19 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     if (id < 0 || off) problems.push('car quarry not placed or vanished'); if (dist < 350) problems.push(`car quarry only drove ${dist.toFixed(0)} m in 90 s`);
     if (st.vehCollisions - h0 > 0 || st.pedHits - ph0 > 0) problems.push(`car quarry drove through someone: ${JSON.stringify(report.car)}`);
   }
+  if (cars) { // difficulty: each level drives further than the one below it, and all of them do something worth watching; and the same seed gives the same chase
+    const run = async (level: 'easy' | 'normal' | 'hard', T = 60) => {
+      const at = spots[1][1]!, s = await make(20); warm(s, at.x, at.z); const ev: Record<string, number> = {}; s.on('chaseMoment', (e) => { ev[e.what] = (ev[e.what] ?? 0) + 1; });
+      const id = s.startAgent({ id: 'l', role: 'quarry', body: 'car', x: at.x, z: at.z, vclass: 'sedan', level }), c0 = s.agentStates[0], r = new Runner(c0.x + Math.sin(c0.yaw) * 14, c0.z + Math.cos(c0.yaw) * 14); let dist = 0, near = 0, top = 0, far = 0;
+      for (let k = 0; k < T / SIM_DT; k++) { const q = s.agentStates[0]; if (!q) break; if (k * SIM_DT > 2 && q.distance > 9) r.step(SIM_DT, q, 15, 15); else r.vx = r.vz = 0;
+        s.setExternalActors(actor(r, true)); s.setView(r.x, r.z, q.x - r.x, q.z - r.z); s.update(SIM_DT, { x: r.x, z: r.z }); const w = s.agentStates[0]; if (!w) break; dist += w.speed * SIM_DT; top = Math.max(top, w.speed); far = Math.max(far, w.distance); if (w.distance < 12) near += SIM_DT; bodies(s, id, `${level} ${(k * SIM_DT).toFixed(1)} s`); }
+      const st = s.debugAgents().core.stats; return { ran: Math.round(dist), top: +top.toFixed(1), furthest: Math.round(far), within12m: Math.round(near), moments: ev, pedHits: st.pedHits, x: s.agentStates[0]?.x };
+    };
+    const lv = { easy: await run('easy'), normal: await run('normal'), hard: await run('hard') }, again = await run('normal'); report.levels = lv;
+    if (again.x !== lv.normal.x) problems.push('same seed, different chase'); if (!(lv.easy.top < lv.normal.top && lv.normal.top < lv.hard.top)) problems.push(`difficulty: top speeds ${lv.easy.top}, ${lv.normal.top}, ${lv.hard.top}`);
+    if (lv.easy.within12m < 10 || lv.normal.within12m < 3) problems.push(`difficulty: never catchable: ${lv.easy.within12m}, ${lv.normal.within12m} s within 12 m`);
+    for (const [k, r] of Object.entries(lv)) { if (Object.values(r.moments).reduce((a, b) => a + b, 0) < 4) problems.push(`${k} chase is dull: ${JSON.stringify(r.moments)}`); if (r.pedHits) problems.push(`${k} chase hit someone`); }
+  }
   for (const body of cars ? (['foot', 'car'] as const) : (['foot'] as const)) { // pursuer: comes for you; loses you once you're out of sight
     const at = spots[0][1]!, s = await make(20); warm(s, at.x, at.z); s.enableDebugDriver(true); // (by car: the player drives off up the avenue in the traffic, not hurrying)
     if (body === 'car') s.startAgent({ id: 'me', role: 'driver', ghost: true, body, x: at.x, z: at.z, vclass: 'taxi', route: [{ x: at.x - 5, z: at.z - 700 }] });
@@ -124,7 +137,7 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
     for (; t < 420; t += SIM_DT) { const w = s.agentStates[0]; if (!w || w.state === 'arrived') break; s.setExternalActors(actor({ x: w.x, z: w.z, vx: -Math.sin(w.yaw) * w.speed, vz: -Math.cos(w.yaw) * w.speed }, true)); s.update(SIM_DT, w); }
     report.driver = { arrivedAt: Math.round(t), state: s.agentStates[0]?.state }; if (s.agentStates[0]?.state !== 'arrived') problems.push(`debug driver never got there: ${JSON.stringify(report.driver)}`);
   }
-  for (const mps of cars ? [9, 6] : []) { // hack o4: a rival cab races the player from 23rd & 7th to Herald Square; it's in the race, and loses to a player who doesn't dawdle
+  for (const mps of cars ? [9, 6] : []) { // hack o4: a rival cab races the player from 23rd & 7th to Herald Square; it's in the race; it loses to a player who doesn't dawdle and may beat one who does
     const at = spots[2][1]!, fin = { x: spots[1][1]!.x - 10, z: spots[1][1]!.z - 9 }, s = await make(20); warm(s, at.x, at.z); const way = [{ x: fin.x, z: at.z }, fin], r = { x: at.x, z: at.z, vx: 0, vz: 0 }; let leg = 0, pT = -1, rT = -1, far = 0;
     s.startAgent({ id: 'r', role: 'driver', body: 'car', x: at.x + 25, z: at.z, vclass: 'taxi', route: [fin], race: true });
     for (let k = 0; k < 420 / SIM_DT && rT < 0; k++) { const T = k * SIM_DT; r.vx = r.vz = 0;
@@ -132,7 +145,7 @@ export async function runAgentsTest(seed: number, verbose = false, cars = true) 
       if (pT < 0 && Math.hypot(r.x - fin.x, r.z - fin.z) < 20) pT = T; const p = pT < 0 ? r : { x: r.x + 14, z: r.z + 16, vx: 0, vz: 0 }; // (there: out of the car, on the corner)
       s.setExternalActors(actor(p, pT < 0)); s.setView(p.x, p.z, r.vx, r.vz || -1); s.update(SIM_DT, p); const w = s.agentStates.find((q) => q.id === 'r'); if (!w) break; bodies(s, w.agentId, `rival ${T.toFixed(1)} s`); if (pT < 0) far = Math.max(far, w.distance); if (w.state === 'arrived') rT = T; }
     (report.race ??= {})[`player at ${mps} m/s`] = { player: Math.round(pT), rival: Math.round(rT), furthestApart: Math.round(far) };
-    if (rT < 0 || rT > pT + 75) problems.push(`rival cab: player there at ${pT.toFixed(0)} s, rival at ${rT.toFixed(0)}`);
+    if (rT < 0 || (mps === 9 && pT < 0) || (pT > 0 && rT > pT + 75)) problems.push(`rival cab: player there at ${pT.toFixed(0)} s, rival at ${rT.toFixed(0)}`);
   }
   if (cars) { report.bodies = dig; if (dig.worst > 0.3) problems.push(`mission car inside another car: ${JSON.stringify(dig)}`); }
   { // CPU: the agents section per agent per step

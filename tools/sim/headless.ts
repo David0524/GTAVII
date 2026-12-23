@@ -1000,7 +1000,9 @@ async function main() {
   }
   { // hero interior occupancy (tools/sim/occupancy.ts: budget, prio-1 always, queues, hours, adults only, no overlaps)
     const occ = runOccupancyTest(SEED, () => {});
-  { const a = await runAgentsTest(SEED, false, false); report.missionAgents = a.report; for (const p of a.problems) problems.push(`mission agents: ${p}`); }
+  // (with the car chases, on this seed and a second one: the gate's three runs cover six)
+  { const second = ({ 1974: 5, 7: 11, 23: 99 } as Record<number, number>)[SEED]; report.missionAgents = {};
+    for (const sd of second ? [SEED, second] : [SEED]) { const a = await runAgentsTest(sd, false, true); (report.missionAgents as Record<string, unknown>)[`seed ${sd}`] = a.report; for (const p of a.problems) problems.push(`mission agents, seed ${sd}: ${p}`); } }
     report.occupancy = occ.report;
     for (const f of occ.fail) problems.push(`occupancy: ${f}`);
   }
