@@ -802,13 +802,13 @@
       "people": [
         {
           "who": "char.jung_ho_baek",
-          "spot": "behind the counter",
+          "spot": "in his shop doorway",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.mi_sook_baek",
-          "spot": "at the stockroom door",
+          "spot": "just inside the door",
           "pose": "stand",
           "faces": "player"
         }
@@ -884,8 +884,8 @@
       "people": [
         {
           "who": "char.ray_bauer",
-          "spot": "behind his desk over the arcade",
-          "pose": "sit",
+          "spot": "at the arcade door",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1078,8 +1078,8 @@
       "people": [
         {
           "who": "char.carl_mayhew",
-          "spot": "at a table with a coffee",
-          "pose": "sit",
+          "spot": "at the coffeehouse door with a coffee",
+          "pose": "stand",
           "faces": "player"
         }
       ],
@@ -1214,13 +1214,13 @@
       "people": [
         {
           "who": "char.jung_ho_baek",
-          "spot": "behind the counter",
+          "spot": "in his shop doorway",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.mi_sook_baek",
-          "spot": "behind the counter with an envelope",
+          "spot": "beside him with an envelope",
           "pose": "stand",
           "faces": "player"
         }
@@ -1327,7 +1327,7 @@
       "objective": "o8",
       "script": "dlg.m17_shop",
       "lead": "char.nick_varelas",
-      "place": "loc.beauty_shop",
+      "place": "interior.beauty_shop",
       "mode": "live",
       "people": [
         {
@@ -1661,7 +1661,7 @@
       "people": [
         {
           "who": "char.marjorie_kell",
-          "spot": "inside the lobby in her coat",
+          "spot": "by the street door in her coat",
           "pose": "stand",
           "faces": "player"
         }
@@ -1852,19 +1852,19 @@
       "people": [
         {
           "who": "char.augie_lomax",
-          "spot": "in the lobby",
+          "spot": "under the marquee",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.ray_bauer",
-          "spot": "in the lobby",
+          "spot": "by the front doors",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.nora_finch",
-          "spot": "in the lobby with a notebook",
+          "spot": "on the sidewalk with a notebook",
           "pose": "stand",
           "faces": "player"
         }
@@ -2428,13 +2428,13 @@
       "people": [
         {
           "who": "char.jung_ho_baek",
-          "spot": "behind the counter",
+          "spot": "in his shop doorway",
           "pose": "stand",
           "faces": "player"
         },
         {
           "who": "char.mi_sook_baek",
-          "spot": "at the counter with a pen",
+          "spot": "beside him with a pen",
           "pose": "stand",
           "faces": "player"
         }

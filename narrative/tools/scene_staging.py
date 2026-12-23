@@ -52,11 +52,11 @@ ROWS = """
 9 o10 | interior.penn_station_concourse | delphine_moore: against a column, lean
 10 o0 | loc.corwin_hotel | carl_mayhew: by the street door with two coffees, stand
 10 o2 | loc.moretti_flowers | anna_moretti: on the sidewalk with a hose, stand
-10 o4 | loc.baek_wholesale | jung_ho_baek: behind the counter, stand; mi_sook_baek: at the stockroom door, stand
+10 o4 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: just inside the door, stand
 10 o6 | interior.shamrock_rail | carl_mayhew: at the bar with the envelopes, stand
 11 o1 | interior.arden_lobby | rita_haines: slot:bartender_rita, stand
 11 o3 | interior.royal_cafeteria | tina_mercado: at a table, sit; lonnie_gage: at the window, then the table, stand
-11 o5 | loc.bauer_arcade | ray_bauer: behind his desk over the arcade, sit
+11 o5 | loc.bauer_arcade | ray_bauer: at the arcade door, stand
 11 o7 | interior.arden_back_stairs | marcus_teague: by the old coal door with a lamp, stand
 12 o2 | interior.herald_lunch_counter | ruth_calloway: two stools from the end, sit
 12 o6 | loc.calloway_car | ruth_calloway: driver's seat of her parked sedan, sit
@@ -67,7 +67,7 @@ ROWS = """
 14 o2 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
 14 o4 | interior.varelas_vault | yiannis_doukas: between the coat racks, stand
 14 o4c | interior.varelas_vault | yiannis_doukas: by the vault door, stand
-14 o6 | loc.kafeneio | carl_mayhew: at a table with a coffee, sit
+14 o6 | loc.kafeneio | carl_mayhew: at the coffeehouse door with a coffee, stand
 15 o1 | interior.pennsylvania_ballroom | stavros_kallis: beside the player at the head table, sit
 15 o4 | interior.varelas_vault | yiannis_doukas: by the compressors with a thermometer, stand
 15 o6 | W 37th St & 9th Ave | -
@@ -75,13 +75,13 @@ ROWS = """
 16 o0 | loc.varelas_loft | eleni_varelas: by the street door with a roll of adding-machine tape, stand
 16 o2 | interior.bank_branch | gordon_whitlock: slot:whitlock, sit
 16 o4 | interior.kallis_salon | stavros_kallis: slot:kallis, stand
-16 o6 | loc.baek_wholesale | jung_ho_baek: behind the counter, stand; mi_sook_baek: behind the counter with an envelope, stand
+16 o6 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with an envelope, stand
 16 o8 | interior.lisle_office | howard_lisle: slot:lisle, sit; marjorie_kell: beside the desk with papers, stand, faces howard_lisle
 17 o0 | loc.arden_hotel | tina_mercado: by the door with a coffee, lean
 17 o2 | loc.beauty_shop | npc.rental_agent: at the shop door, stand
 17 o4 | interior.varelas_office | nick_varelas: slot:nick_desk, sit
 17 o6 | interior.varelas_office | eleni_varelas: at her glass office door, stand
-17 o8 | loc.beauty_shop | delphine_moore: between the two old chairs, stand
+17 o8 | interior.beauty_shop | delphine_moore: between the two old chairs, stand
 18 o1 | interior.varelas_office | eleni_varelas: across the desk, sit; yiannis_doukas: beside her with the lantern, stand
 18 o5 | loc.varelas_loft | jimmy_brannock: at the dock, stand
 18 o6b | loc.varelas_loft | yiannis_doukas: at the dock with a lantern, stand
@@ -97,7 +97,7 @@ ROWS = """
 20 o4 | interior.lisle_office | marjorie_kell: slot:marjorie, sit
 20 o6 | W 36th St & 7th Ave | -
 21 o1 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
-21 o3 | loc.lisle_office | marjorie_kell: inside the lobby in her coat, stand
+21 o3 | loc.lisle_office | marjorie_kell: by the street door in her coat, stand
 21 o3b | loc.lisle_office | delroy_tate: behind the wheel of his cab, sit
 21 o5 | interior.iron_gate | howard_lisle: slot:nick_guest, sit
 21 o8 | interior.lisle_office | -
@@ -107,7 +107,7 @@ ROWS = """
 22 o3 | interior.shamrock_rail | carl_mayhew: at the bar, stand
 22 o6 | W 42nd St & 7th Ave | rita_haines: beside the player, stand; tina_mercado: at a payphone 10 m off, stand, faces the phone
 22 o8 | interior.varelas_office | -
-22 o10 | loc.hotel_pennsylvania | augie_lomax: in the lobby, stand; ray_bauer: in the lobby, stand; nora_finch: in the lobby with a notebook, stand
+22 o10 | loc.hotel_pennsylvania | augie_lomax: under the marquee, stand; ray_bauer: by the front doors, stand; nora_finch: on the sidewalk with a notebook, stand
 23 o2 | interior.arden_back_stairs | marcus_teague: slot:marcus, sit
 23 o4 | interior.herald_sq_station | npc.token_clerk: slot:token_clerk, sit; jimmy_brannock: at the foot of the street stairs, stand
 23 o10 | interior.hanyang_house | mi_sook_baek: at the steel cabinet in the back room, stand
@@ -134,7 +134,7 @@ ROWS = """
 29 o2 | interior.corwin_lobby | bernard_ostrow: at the lobby table, sit
 29 o4 | by branch | ruth_calloway: driver's seat of her car at Fifth & 36th, sit; nora_finch: at a Shamrock Rail table, sit; odessa_pruitt: beside nora_finch, sit; howard_lisle: slot:nick_varelas, sit; gus_wilkie: beside the Corwin boiler, stand
 30 o1 | interior.varelas_office | eleni_varelas: by the door in her traveling suit, stand
-30 o3 | loc.baek_wholesale | jung_ho_baek: behind the counter, stand; mi_sook_baek: at the counter with a pen, stand
+30 o3 | loc.baek_wholesale | jung_ho_baek: in his shop doorway, stand; mi_sook_baek: beside him with a pen, stand
 30 o6 | interior.corwin_lobby | odessa_pruitt: slot:resident_lobby, sit
 31 o1 | interior.arden_lobby | claudette_bijou: at the back table, sit; rita_haines: slot:bartender_rita, stand; tina_mercado: at the back table, sit
 31 o3 | loc.beauty_shop | -
@@ -213,10 +213,13 @@ def build():
                 row["cutscene"] = cuts[m["id"], o["id"]]
             out.append(row)
     errs += [f"M{n} {o}: row for no dialogue objective" for n, o in rows]
+    for f in sorted((C / "missions").glob("*.json")):
+        errs += shut(json.loads(f.read_text()), out)
     return errs, out
 
 
-SAME = {("W 34th St & Broadway", "loc.herald_sq_store")}   # the store fills that corner
+SAME = {("W 34th St & Broadway", "loc.herald_sq_store"),   # the store fills that corner
+        ("loc.beauty_shop", "interior.beauty_shop")}       # the shop behind that door
 LOOSE = {"follow", "escort", "evade"}   # these end wherever the other party goes
 
 
@@ -230,6 +233,22 @@ def left_at(m, o):
         if p["type"] in LOOSE or p["type"] == "chase":
             return None
     return None
+
+
+def shut(m, rows):
+    """Rooms the job sends the player into that are locked while it can start: the game holds the step until they open."""
+    mins = lambda t: int(t[:2]) * 60 + int(t[3:])
+    hours = {i["id"]: i.get("hours") for i in json.loads((C / "interiors.json").read_text())["interiors"]}
+    w = (m.get("requires") or {}).get("timeWindow")
+    used = {o.get("marker") or o.get("to") or o.get("at") for o in m["objectives"]} | {r["place"] for r in rows if r["mission"] == m["id"]}
+    out = []
+    for r in sorted(x for x in used if x and hours.get(x) and w):
+        a, b = map(mins, hours[r])
+        lo, hi = map(mins, w)
+        ts = [t % 1440 for t in range(lo + 60, (hi if hi > lo else hi + 1440), 15)]   # an hour's grace: the first errands take that long
+        if a != b and (a, b) != (0, 1440) and any(not (a <= t < b if a <= b else t >= a or t < b) for t in ts):
+            out.append(f"M{m['number']}: {r} is shut ({'-'.join(hours[r])}) for part of the job's hours ({'-'.join(w)})")
+    return out
 
 
 def md(rows):

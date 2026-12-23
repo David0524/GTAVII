@@ -289,7 +289,7 @@ COMBAT = {
        tutorial="shooting: soft lock, cover, reload; non-lethal disarm still possible")]},
    "duration": 14, "checkpoints": ["o2", "o4", "o6", "o9"], "items": ["item.revolver_service", "item.ammo_38"]},
  "mission.back_stairs": {"after": {"o3": [
-    CB("o3b", "melee", "Lonnie blocks the stairwell", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
+    CB("o3b", "melee", "Lonnie blocks your way to the Arden", [{"character": "char.lonnie_gage"}], weapons=["item.straight_razor"],
        note="Lonnie is essential here (he has an Act 3 arc); the mission fails if he dies.", lethal=False)]},
    "duration": 13, "checkpoints": ["o2", "o3b", "o4"]},
  "mission.independence_day": {"after": {"o8": [

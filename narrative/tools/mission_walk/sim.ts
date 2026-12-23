@@ -3,6 +3,7 @@ import { Places } from './src/mission/places.ts';
 import { MissionRuntime, legVehicle, normalizeSide } from './src/mission/MissionRuntime.ts';
 import { worldClock, advance, setTime } from './src/world/Clock.ts';
 const C=process.env.CONTENT??'/home/user/GTAVII/content/', J=(f:string)=>JSON.parse(fs.readFileSync(f,'utf8')), D=import.meta.dirname;
+const STAGED=new Map<string,any>(J(C+'scene_staging.json').scenes.map((r:any)=>[r.mission+'#'+r.objective,r]));
 const ROOMS=new Set(fs.readFileSync(D+'/rooms.txt','utf8').trim().split('\n'));
 const ints=J(C+'interiors.json').interiors, recs=new Map(J(C+'places.json').places.map((p:any)=>[p.id,p]));
 const P=new Places(J(D+'/public/data/streets.json'),recs as any,new Map(J(D+'/public/data/world.json').heroes.map((h:any)=>[h.id,h])));
@@ -12,7 +13,7 @@ const warn=console.warn; console.warn=()=>{};
 export function world(o:{act:boolean,choose?:(script:string,c:any[])=>number,defs:any[]}){
   const st:any={act:1,flags:{},missions:{},relationships:{}}, p:any={x:0,z:0,lead:'char.teddy_arce',inCar:false,interior:null,vehicleId:null,where:undefined};
   const w:any={st,p,end:null,lines:0,log:[],steps:[],said:[],cars:new Map()};
-  const host:any={player:()=>p,clock:()=>({minutes:worldClock.minutes,date:worldClock.date}),state:()=>st,
+  const host:any={staging:(m:string,o:string)=>STAGED.get(m+'#'+o)??null,player:()=>p,clock:()=>({minutes:worldClock.minutes,date:worldClock.date}),state:()=>st,
     loadDialogue:async(id:string)=>{w.script=id;const f=C+'dialogue/'+id.replace(/^dlg\./,'')+'.json';if(!fs.existsSync(f)){w.log.push('missing '+id);return null}return J(f)},
     say:async(l:any,sc:string)=>{w.lines++;w.said.push(sc+'#'+l.id);advance(2.5)},
     choose:async(_:any,c:any[])=>String(o.choose?.(w.script??'',c)??0),objective:(x:any)=>{const a=w.rt?.active;if(x&&a){const id=a.def.objectives[a.idx]?.id;if(id&&w.steps.at(-1)!==id)w.steps.push(id)}},notify:(t:string)=>w.log.push(t),discover:()=>{},missionEnd:(e:any)=>{w.end=e},addMoney:()=>{},
