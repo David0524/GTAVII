@@ -22,6 +22,7 @@ if (P.get('lod') === '1') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, l
 if (P.get('lod') === '0') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 5000 };
 if (P.get('lod') === 'imp') TREE_LOD[quality] = { ...TREE_LOD[quality], lod0: 0, lod1: 0 }; // impostors only (tone checks)
 
+let links = 0; { const G = WebGL2RenderingContext.prototype, l = G.linkProgram; G.linkProgram = function (p) { links++; l.call(this, p); }; } // programs ever compiled (the bake's are freed again)
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: P.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -92,7 +93,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   frames++; acc += dt; if (acc > 1) { ft = (acc / frames) * 1000; frames = 0; acc = 0; }
   const info = renderer.info.render as unknown as { calls?: number; drawCalls?: number; triangles?: number };
-  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles };
+  const st = { ...field.stats, frameMs: +ft.toFixed(1), rendererCalls: info.drawCalls ?? info.calls, rendererTris: info.triangles, programs: (renderer.info as unknown as { memory: { programs?: number } }).memory.programs, links };
   w.__veg.stats = st; w.__veg.ms = ft;
   if (frames > 3 && !w.__veg.ready) w.__veg.ready = true;
   if (!P.has('nohud')) hud.textContent = `${quality} ${renderer.backend.constructor.name}\n${JSON.stringify(st, null, 1)}`;

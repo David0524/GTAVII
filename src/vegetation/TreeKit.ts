@@ -148,8 +148,11 @@ export class TreeKit {
     return m;
   }
 
+  /** Species numbers are uniforms, not constants: three shares one compiled program between materials whose generated source is
+   *  identical, so four species cost one leaf, one far-leaf and two bark programs (plane, the rest) instead of four of each. */
   private makeMaterials(sp: Species) {
     const U = vegUniforms;
+    const uH = uniform(sp.H), uW = uniform(sp.crownWidth * sp.H), uBase = uniform(sp.crownBase * sp.H * 1.2);
     // per-tree phase and tint come from the instanced iVar attribute (stable across re-sorts; instanceIndex is not)
     const iVar = attribute('iVar', 'vec3');
     const ph = iVar.x;
@@ -163,7 +166,7 @@ export class TreeKit {
       const c = cos(iXf.x), sn = sin(iXf.x);
       return vec3(v.x.mul(c).add(v.z.mul(sn)), v.y, v.x.negate().mul(sn).add(v.z.mul(c)));
     };
-    const H = float(sp.H);
+    const H = uH;
     const gust = sin(U.time.mul(0.31).add(ph)).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
     const windOffset = (leaf: boolean) => {
       const h = clamp(p.y.div(H), 0, 1);
@@ -202,8 +205,9 @@ export class TreeKit {
         // fine relief (its value only). Tree space, so the pattern does not slide in the wind; each tree is offset by its phase.
         const q = p.mul(iXf.y).add(vec3(ph.mul(3.1), 0, ph.mul(1.7)));
         const warp = mx_noise_float(q.mul(vec3(9, 6, 9)));
-        const a1 = mx_noise_float(q.mul(vec3(3.4, 2.1, 3.4)).add(warp.mul(0.55))).add(warp.mul(0.22));
-        const a2 = mx_noise_float(q.mul(vec3(5.2, 3.4, 5.2)).add(19.7).add(warp.mul(0.5))).add(warp.mul(0.18));
+        const chip = mx_noise_float(q.mul(vec3(26, 19, 26)).add(4.3)).mul(0.09); // ragged edges and small loose chips
+        const a1 = mx_noise_float(q.mul(vec3(4.4, 2.8, 4.4)).add(warp.mul(0.25))).add(warp.mul(0.2)).add(chip);
+        const a2 = mx_noise_float(q.mul(vec3(6.4, 4.4, 6.4)).add(19.7).add(warp.mul(0.22))).add(warp.mul(0.2)).add(chip);
         const hgt = p.y.mul(iXf.y), low = float(1).sub(smoothstep(0.3, 3.2, hgt)), high = smoothstep(4, 10, hgt);
         const t1 = float(0.02).sub(low.mul(0.2)).add(high.mul(0.28)), t2 = float(0.03).add(low.mul(0.12)).sub(high.mul(0.2));
         const old = smoothstep(t1.sub(0.025), t1.add(0.025), a1).toVar(), fresh = smoothstep(t2.sub(0.02), t2.add(0.02), a2).toVar();
@@ -214,10 +218,12 @@ export class TreeKit {
         barkCol = mix(mix(olive, cream, fresh), grey, old).mul(pow(rel, float(1.25))).mul(rim.oneMinus()).mul(mix(0.88, 1.1, tint));
       }
     }
+    // American elm: the scan is a pale mauve grey; the living bark is a darker grey-brown
+    else barkCol = barkCol.mul(uniform(sp.key === 'elm' && !BARK_OLD ? new THREE.Vector3(0.72, 0.64, 0.5) : new THREE.Vector3(1, 1, 1)));
     bark.colorNode = barkCol;
     bark.normalNode = normalMap(texture(bN, uv()), sp.key === 'plane' && !BARK_OLD ? vec2(0.6, 0.6) : vec2(1.2, 1.2));
     // per-tree girth: widen the trunk (and the limb bases with it) about the axis, fading out up into the crown
-    const girth = mix(iVar.z, float(1), smoothstep(0, sp.crownBase * sp.H * 1.2, p.y)).sub(1);
+    const girth = mix(iVar.z, float(1), smoothstep(0, uBase, p.y)).sub(1);
     bark.positionNode = positionLocal.add(toInstance(windOffset(false).add(vec3(p.x.mul(girth), 0, p.z.mul(girth)))));
 
     // ---- leaves
@@ -227,7 +233,7 @@ export class TreeKit {
     const lA = this.tex.get(`leaf_${sp.key}_albedo`)!, lN = this.tex.get(`leaf_${sp.key}_normal`)!;
     const tx = texture(lA, uv());
     // keep coverage in the mips: sharpen alpha by the mip level (alpha averages toward 0 as leaves shrink)
-    const size = float((lA.image as { width?: number } | undefined)?.width ?? 1024);
+    const size = uniform((lA.image as { width?: number } | undefined)?.width ?? 1024);
     const dUV = max(length(dFdx(uv().mul(size))), length(dFdy(uv().mul(size))));
     const mip = log2(max(dUV, 1)).max(0);
     // cards seen edge-on smear (anisotropic mips, sliver triangles): fade them out by the true face normal
@@ -238,12 +244,12 @@ export class TreeKit {
     leaf.opacityNode = alpha;
     leaf.maskShadowNode = alpha.greaterThan(0.5);
     // crown-depth occlusion: leaves deep inside the crown (near the trunk axis, low in the crown) are darker
-    const cx = float(0), cy = float(sp.H * 0.62);
-    const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(sp.crownWidth * sp.H), p.y.sub(cy).div(sp.H * 0.4));
+    const cx = float(0), cy = uH.mul(0.62);
+    const rel = vec2(length(vec2(p.x.sub(cx), p.z)).div(uW), p.y.sub(cy).div(uH.mul(0.4)));
     const outer = smoothstep(0.15, 1.05, length(rel));
     const ao = mix(0.42, 1.0, outer).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
     const hue = treeHue(tint);
-    const leafRgb = natural(tx.rgb, sp.key as never);
+    const leafRgb = natural(tx.rgb, sp.key as never, true);
     const albedo = leafRgb.mul(hue).mul(U.leafTint).mul(ao);
     leaf.colorNode = albedo;
     // two-sided with bent normals: both faces use the crown-outward normal (no back-face flip, which would turn
@@ -280,7 +286,7 @@ export class TreeKit {
     // translucency term both, since LOD1's larger cards show more lit, more saturated outer faces
     const LOD1_TONE = U.lod1Tone;
     // per-species LOD1 gain (measured: the pin oak's LOD1 reads darker than its LOD0, unlike the other species)
-    const speciesGain = sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1, speciesSat = sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1;
+    const speciesGain = uniform(sp.key === 'pinoak' ? PINOAK_LOD1_GAIN : 1), speciesSat = uniform(sp.key === 'pinoak' ? PINOAK_LOD1_SAT : 1);
     const tone = (c: ReturnType<typeof vec3>) => mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, LOD1_TONE.x.mul(speciesSat)).mul(LOD1_TONE.y).mul(speciesGain);
     leafFar.colorNode = tone(albedo as never);
     leafFar.emissiveNode = tone(leaf.emissiveNode as ReturnType<typeof vec3>);
@@ -297,7 +303,8 @@ export class TreeKit {
     const sp = SPECIES[kind], p = positionLocal;
     const lA = this.tex.get(`leaf_${sp.key}_albedo`)!, bA = this.tex.get(`bark_${sp.key}_albedo`)!;
     const tx = texture(lA, uv());
-    const rel = vec2(length(vec2(p.x, p.z)).div(sp.crownWidth * sp.H), p.y.sub(sp.H * 0.62).div(sp.H * 0.4));
+    const uH = uniform(sp.H), uW = uniform(sp.crownWidth * sp.H); // shared programs, as in makeMaterials
+    const rel = vec2(length(vec2(p.x, p.z)).div(uW), p.y.sub(uH.mul(0.62)).div(uH.mul(0.4)));
     const ao = mix(0.42, 1.0, smoothstep(0.15, 1.05, length(rel))).mul(mix(0.8, 1.0, smoothstep(-1.0, 0.6, rel.y)));
     const mk = (color: THREE.Node, leaf: boolean) => {
       const m = new THREE.MeshBasicNodeMaterial({ side: leaf ? THREE.DoubleSide : THREE.FrontSide, alphaTest: leaf ? 0.5 : 0 });
@@ -307,7 +314,7 @@ export class TreeKit {
     const enc = normalLocal.mul(0.5).add(0.5);
     return {
       // pin oak: its impostor read darker than its LOD1 at the switch (dE 3.1); brighter in the bake for that species only
-      leafAlbedo: mk(natural(tx.rgb, sp.key as never).mul(ao).mul(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1), true), leafNormal: mk(enc, true),
+      leafAlbedo: mk(natural(tx.rgb, sp.key as never, true).mul(ao).mul(uniform(sp.key === 'pinoak' ? qp('poimp', 1.12) : 1)), true), leafNormal: mk(enc, true),
       barkAlbedo: mk(texture(bA, uv()).rgb.mul(0.8), false), barkNormal: mk(enc, false),
     };
   }

@@ -169,7 +169,10 @@ export class TreeField {
     }
     if (this.quality.name === 'low' && !(typeof location !== 'undefined' && location.search.includes('vegcluster=0'))) this.cluster();
     const lods: LodName[] = this.lod.lod0 > 0 ? ['lod0', 'lod1'] : ['lod1'];
-    for (const [vk, n] of count) {
+    // one capacity for every bucket: three writes an instanced mesh's matrix count into its shader (a uniform array below
+    // ~256-1024 instances), so per-variant counts compiled every variant's bark and leaves separately, on first sight
+    const n = Math.max(1, ...count.values());
+    for (const vk of count.keys()) {
       const variant = Number(vk), kind = this.kit.variants[variant].kind, mats = this.kit.materials(kind);
       for (const lod of lods) {
         const g = this.kit.geometry(variant, lod);

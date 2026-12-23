@@ -9,7 +9,7 @@
  * ?novegshrubs turns it off.
  */
 import * as THREE from 'three/webgpu';
-import { texture, uv, vec2, fract, dot, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
+import { uniform, texture, uv, vec2, fract, dot, vec3, normalViewGeometry, positionLocal, sin, attribute, float, mix, smoothstep, mx_noise_float, positionWorld } from 'three/tsl';
 import { heightAt, CURB_HEIGHT } from '../shared/terrain';
 import { applyLampLight } from '../render/lampLight';
 import type { QualityName } from '../render/textureTiers';
@@ -79,7 +79,9 @@ export class Shrubs {
     const leaf = SHRUB_FLATCORE ? sc : sc.mul(float(1).sub(smoothstep(0.18, 0.5, lum).mul(0.3)))
       .mul(mix(vec3(1.06, 1.04, 0.86), vec3(0.9, 0.97, 1.08), jit.add(ln.mul(0.5)).clamp(0, 1)))
       .mul(float(0.86).add(jit.mul(0.18)).add(ln.mul(0.08)));
-    cardMat.colorNode = leaf.mul(PRIVET).mul(mix(float(0.7), float(1.05), tint));
+    // tint and depth range as uniforms: the three hedge materials share one program
+    const hedge = (c: [number, number, number], lo: number, hi: number) => leaf.mul(uniform(new THREE.Vector3(...c))).mul(mix(uniform(lo), uniform(hi), tint)) as never;
+    cardMat.colorNode = hedge(LEAF_OLD ? [0.62, 0.74, 0.5] : [0.68, 0.72, 0.66], 0.7, 1.05);
     cardMat.opacityNode = tx.a;
     cardMat.normalNode = normalViewGeometry;
     // a little sway in the outer cards (shared wind uniforms)
@@ -97,8 +99,8 @@ export class Shrubs {
     applyLampLight(coreMat as never);
 
     // box/yew: darker, bluer, denser; lilac/forsythia-like: lighter and looser
-    const boxMat = cardMat.clone(); boxMat.colorNode = leaf.mul(LEAF_OLD ? vec3(0.42, 0.55, 0.4) : vec3(0.46, 0.54, 0.52)).mul(mix(float(0.65), float(1.0), tint));
-    const tallMat = cardMat.clone(); tallMat.colorNode = leaf.mul(LEAF_OLD ? vec3(0.75, 0.86, 0.6) : vec3(0.82, 0.85, 0.74)).mul(mix(float(0.7), float(1.05), tint));
+    const boxMat = cardMat.clone(); boxMat.colorNode = hedge(LEAF_OLD ? [0.42, 0.55, 0.4] : [0.46, 0.54, 0.52], 0.65, 1);
+    const tallMat = cardMat.clone(); tallMat.colorNode = hedge(LEAF_OLD ? [0.75, 0.86, 0.6] : [0.82, 0.85, 0.74], 0.7, 1.05);
     const mats = [cardMat, cardMat, boxMat, tallMat];
     // mulch under every clump: dark bed soil with leaf flecks, so the clumps sit in the ground (oversight)
     const mulchMat = new THREE.MeshLambertNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
@@ -108,9 +110,10 @@ export class Shrubs {
     this.mulch = new THREE.InstancedMesh(new THREE.CircleGeometry(0.62, 16).rotateX(-Math.PI / 2).translate(0, 0.035, 0), mulchMat, this.items.length);
     this.mulch.count = 0; this.mulch.frustumCulled = false; this.mulch.receiveShadow = true; this.mulch.name = 'vegetation:shrubs:mulch'; this.root.add(this.mulch);
     const counts = [0, 0, 0, 0]; for (const it of this.items) counts[it.v]++;
+    const cap = Math.max(1, ...counts); // one capacity, one program per material kind (the count is part of the shader, see TreeField)
     for (let v = 0; v < 4; v++) {
       const { core, cards } = Shrubs.template(v, v === 2 ? Math.round(CARDS[this.quality] * 1.3) : v === 3 ? Math.round(CARDS[this.quality] * 0.8) : CARDS[this.quality], v === 2 ? 0.7 : v === 3 ? 1.35 : 1);
-      const c = new THREE.InstancedMesh(core, coreMat, Math.max(1, counts[v])), d = new THREE.InstancedMesh(cards, mats[v], Math.max(1, counts[v]));
+      const c = new THREE.InstancedMesh(core, coreMat, cap), d = new THREE.InstancedMesh(cards, mats[v], cap);
       for (const im of [c, d]) { im.count = 0; im.frustumCulled = false; im.receiveShadow = true; im.castShadow = this.quality === 'ultra' || this.quality === 'high'; im.name = `vegetation:shrubs:${v}`; this.root.add(im); }
       this.meshes.push({ core: c, cards: d });
       this.tris += counts[v] * ((core.index!.count + cards.index!.count) / 3);

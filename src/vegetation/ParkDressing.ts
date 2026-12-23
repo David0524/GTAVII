@@ -83,6 +83,7 @@ export class ParkDressing {
         for (let k = 0; k < n; k++) { const t = k / n, px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t; units.push({ x: px, y: y(px, pz), z: pz, yaw, sx: piece / 3 }); }
       } else cards.push({ id: 'hoopfence_card', x: x0, y: y(x0, z0), z: z0, yaw, len: L });
     }
+    const cap = Math.max(1, benches.length, lamps.length, units.length); // one capacity: the count is part of the shader (see TreeField)
     // prototypes: one of each, at the origin, as InstancedMeshes per kit material
     for (const [item, list] of [[{ id: 'bench', seed: 7 }, benches], [{ id: 'parklamp' }, lamps], [{ id: 'hoopfence', len: 3, seed: 3 }, units]] as const) {
       if (!list.length) continue;
@@ -90,7 +91,7 @@ export class ParkDressing {
       for (const [key, a] of Object.entries(P.buildPlacedProps([{ x: 0, y: 0, z: 0, yaw: 0, ...item }], lod).finish() as Record<string, Arrays>)) {
         if (!a?.position || !(a.position as ArrayLike<number>).length) continue;
         const mat = await material(key); if (!mat) continue;
-        const im = new THREE.InstancedMesh(geom(a), mat, list.length);
+        const im = new THREE.InstancedMesh(geom(a), mat, cap);
         im.count = 0; im.frustumCulled = false; im.castShadow = key !== 'globe'; im.receiveShadow = true; im.name = `vegetation:dress:${item.id}:${key}`;
         proto.meshes.push(im); proto.tris += (a.index as ArrayLike<number>).length / 3; this.root.add(im);
       }

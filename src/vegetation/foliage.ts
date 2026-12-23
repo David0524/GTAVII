@@ -6,7 +6,7 @@
  * channel. Constant-folded per material: one dot, one mix and one multiply. ?vegleafold restores the raw scans (A/B).
  */
 import * as THREE from 'three/webgpu';
-import { vec3, dot, mix, float } from 'three/tsl';
+import { vec3, dot, mix, float, uniform } from 'three/tsl';
 
 type V3 = readonly [number, number, number];
 type Vec3Node = ReturnType<typeof vec3>;
@@ -24,12 +24,13 @@ export const TARGET = {
   lawn: [0.09, 0.135, 0.044], tuft: [0.09, 0.138, 0.044],
 } as const satisfies Record<keyof typeof SCAN_MEAN, V3>;
 
-export function natural(rgb: THREE.Node, key: keyof typeof SCAN_MEAN): Vec3Node {
+/** shared: the gain is a uniform, so materials that differ only in the scan compile to one program */
+export function natural(rgb: THREE.Node, key: keyof typeof SCAN_MEAN, shared = false): Vec3Node {
   if (LEAF_OLD) return rgb as Vec3Node;
   const m = SCAN_MEAN[key], t = TARGET[key], l = Y(m);
   const g = m.map((c, i) => t[i] / (l + (c - l) * KEEP));
   const c = rgb as Vec3Node;
-  return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, float(KEEP)).mul(vec3(g[0], g[1], g[2])) as never as Vec3Node;
+  return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, float(KEEP)).mul(shared ? uniform(new THREE.Vector3(g[0], g[1], g[2])) : vec3(g[0], g[1], g[2])) as never as Vec3Node;
 }
 /** luminance of a scan texel over its mean (~1): a second octave of detail that does not square the colour */
 export const relLum = (rgb: THREE.Node, key: keyof typeof SCAN_MEAN) => dot(rgb as Vec3Node, vec3(0.2126, 0.7152, 0.0722)).div(Y(SCAN_MEAN[key]));
