@@ -1,0 +1,23 @@
+/** Crowd identity bake: npx tsx tools/crowd/bake/run.ts --out <dir> --n 4 [--from 0] */
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { hash2 } from '../../../src/characters/util/rng';
+const args = process.argv.slice(2), arg = (k: string, d: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
+const ROOT = path.resolve(import.meta.dirname, '../../..'), out = path.resolve(arg('out', 'bake')); fs.mkdirSync(out, { recursive: true });
+const ARCH = ['npc.commuter', 'npc.shopper', 'npc.loiterer', 'npc.gc_commuter'];
+async function main() {
+  const port = 7000 + Math.floor(Math.random() * 900), sv = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
+  process.on('exit', () => { try { process.kill(-sv.pid!); } catch { /* gone */ } });
+  await new Promise<void>((r) => sv.stdout!.on('data', (d) => /Local/.test(String(d)) && r()));
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage();
+  p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 400))); p.on('console', (m) => { if (m.type() === 'error') console.log('con', m.text().slice(0, 300)); });
+  await p.goto(`http://localhost:${port}/tools/crowd/bake/index.html`); await p.waitForFunction(() => (window as any).ready, null, { timeout: 60000 });
+  for (let i = +arg('from', '0'); i < +arg('from', '0') + +arg('n', '4'); i++) {
+    const r = await p.evaluate(([s, a]) => (window as any).bakeViews(s, a), [hash2(i * 7 + 1, 0xc0ffee), ARCH[i % 4]] as const) as any;
+    fs.writeFileSync(path.join(out, `${i}.png`), Buffer.from(r.png, 'base64')); delete r.png; fs.writeFileSync(path.join(out, `${i}.json`), JSON.stringify(r)); console.log(i, JSON.stringify({ ...r, meshes: r.meshes.map((m: any) => `${m.name}:${Math.round(m.tris)}`) }));
+  }
+  await b.close(); process.exit(0);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

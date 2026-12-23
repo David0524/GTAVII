@@ -39,3 +39,18 @@ Neck-seam test on this branch: 10 tests, 0 fail, 2 known todos.
 
 - **Decision:** the texture path. Draws no longer depend on how many bodies are in the pool, so everyone can keep their own body in every ring and the mid/far stand-ins can go.
 - **Cost to watch:** triangles are unrolled, so each vertex is shaded about 6 times where an indexed mesh shades it once or twice, and every person pays for the largest shape's triangle count. GPU time can't be judged on a software renderer.
+
+## New mid body, stage 1: the source views (2026-12-23)
+
+- **Order changed:** the baked body comes before the single-draw path. Today's crowd material reads 34 floats per vertex and several noise octaves per pixel; porting that to a vertex texture would be thrown away. The baked body needs position, normal, one UV, bones and one texture.
+- **What exists:** `tools/crowd/bake` builds a full-detail person from a seed (same appearance, outfit, head and hair choice as a near build) and renders 4 body and 4 head views in the rest pose, in even white light. Nothing in the game uses it yet.
+- **Board:** `shots/crowd/002_bake_source_views.jpg`, the first six identities, not picked. Eyes, brows, mouth and hair outline survive at 128 px a head view.
+- **Cost here:** 0.23-0.62 s to build and 4.0-5.7 s to render per identity, software GL. Too slow and too hitchy to do in play, so the pool is baked offline and shipped.
+- **Planned size (estimate, not measured):** about 155k texels an identity, about 0.2 MB compressed with mips, so about 20 MB of GPU memory for 96 identities.
+- **Open:**
+  - hands are cut off at the sides of the body views (widen them);
+  - the low mesh, its UVs and the hair outline are not started;
+  - for characters: seed 1736347352 is 25 with grey hair, and her bob covers one eye.
+- `claude/characters-74` (5d113a00, slacks and pelvis) is merged in.
+
+Next: low mesh with each triangle mapped to its best view, a hair hull, then the runtime (one draw per ring), then near builds from the same identity.
