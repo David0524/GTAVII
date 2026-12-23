@@ -628,6 +628,121 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     };
   },
   /**
+   * M06 "The payout table": the Arden's lobby bar, the back table (its centre -912.42 / -1291.08, chairs on three sides; the bar side
+   * is open, so every lens stays there). Delphine with her back to the rear wall, Tina across from her with hers to the street,
+   * Claudette between them, Rita behind the bar.
+   */
+  m06_payout_table: () => {
+    const Y = -1.45, top = r2(Y + 0.745), del: Mark = { at: [-912.39, -1290.5], y: Y }, tina: Mark = { at: [-912.45, -1291.66], y: Y, second: true }, claud: Mark = { at: [-911.84, -1291.11], y: Y }, rita: Mark = { at: [-915.42, -1292.5], y: Y };
+    const book: V3 = [-912.36, top, -1290.88], stack: V3 = [-912.6, r2(top + 0.06), -1290.98], box: V3 = [-912.68, top, -1290.98];
+    const sit = 'Sitting_Idle_Loop', count = [{ t: 0, chain: 'hand_r', at: stack, blend: 0 }, { t: 0, chain: 'hand_l', at: [-912.24, r2(top + 0.05), -1290.86], blend: 0 }];
+    const D = (extra: Record<string, unknown> = {}) => actor(del, tina, sit, null, { look: [{ t: 0, at: stack, blend: 0 }], ik: count, ...extra });
+    const T = (extra: Record<string, unknown> = {}) => actor(tina, del, sit, 'delphine', extra);
+    const Cl = (extra: Record<string, unknown> = {}) => actor(claud, { at: [-912.6, -1291.0] }, sit, 'delphine', extra);
+    const R = (extra: Record<string, unknown> = {}) => actor(rita, { at: [-912.4, -1291.1] }, 'idle_relaxed', 'tina', { ik: [{ t: 0, chain: 'hand_l', at: [-914.95, r2(Y + 1.1), -1292.55], blend: 0 }, { t: 0, chain: 'hand_r', at: [-914.95, r2(Y + 1.1), -1292.0], blend: 0 }], ...extra });
+    const all = (d: Record<string, unknown> = {}, t: Record<string, unknown> = {}) => ({ delphine: D(d), tina: T(t), claudette: Cl(), rita: R() });
+    return {
+      interior: 'interior.arden_lobby', anchor: { x: del.at[0], z: del.at[1] }, setRadius: 5,
+      cast: { delphine: { cast: 'char.delphine_moore', height: 1.7 }, tina: { cast: 'char.tina_mercado', height: 1.62, after: 'ambient' }, claudette: { cast: 'char.claudette_bijou', height: 1.7, after: 'ambient' }, rita: { cast: 'char.rita_haines', height: 1.65, after: 'ambient' } },
+      props: [{ kind: 'prop:ledger', at: { x: book[0], y: book[1], z: book[2] }, heading: 0 }, { kind: 'prop:cash_box', at: { x: box[0], y: box[1], z: r2(box[2] - 0.12) }, heading: 0.12 }],
+      shots: {
+        // down the bar from the street end: Rita behind it, the women at the back table
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-913.55, r2(Y + 1.6), -1296.4], look: [-914.1, r2(Y + 1.05), -1291.4], lensMm: 28, focusM: 5, fStop: 4 }, { t: 6, pos: [-913.55, r2(Y + 1.55), -1295.2], look: [-913.6, r2(Y + 1.02), -1291.2], lensMm: 28, focusM: 4, fStop: 4, ease: 'inOut' }] },
+          actors: all(), cards: [{ t: 1.2, text: 'Hotel Arden · Sunday, 6:20 PM', style: 'lower', seconds: 2.8 }] },
+        s2: { camera: { keys: fixCam([-913.45, r2(Y + 1.5), -1291.25], [rita.at[0], r2(Y + 1.4), rita.at[1]], 40, 3.6) }, actors: { ...all(), rita: R({ expr: [{ t: 0, name: 'smile', w: 0.4, blend: 0 }] }) } },
+        s3: { cross: true, camera: { keys: fixCam([-913.2, r2(Y + 1.28), -1291.95], [del.at[0], r2(Y + 1.2), del.at[1]], 85, 10.3, [0.05, 0, 0.09]) }, actors: all({ look: [{ t: 0, at: stack, blend: 0 }, { t: 8.4, at: { actor: 'claudette' }, blend: 0.6 }], expr: [{ t: 8.4, name: 'smile', w: 0.35, blend: 0.6 }] }) },
+        // across the table: she looks up on the line about the powder; Tina's cheek goes away from her
+        s4: { camera: { keys: fixCam([-914.5, r2(Y + 1.34), -1291.45], [-912.42, r2(Y + 1.08), -1291.08], 50, 9.4, [0.4, 0, 0.05]) },
+          actors: all({ look: [{ t: 0, at: stack, blend: 0 }, { t: 4.4, at: { actor: 'tina' }, blend: 0.6 }], ik: [...count, { t: 4.6, chain: 'hand_r', at: null, blend: 0.6 }], expr: [{ t: 4.8, name: 'brow_furrow', w: 0.3, blend: 0.5 }] },
+            { look: [{ t: 0, at: { actor: 'delphine' }, blend: 0 }, { t: 6.4, at: [-911.6, r2(Y + 1.15), -1290.6], blend: 0.5 }], expr: [{ t: 0, name: 'smirk', w: 0.4, blend: 0 }, { t: 6.4, name: 'smirk', w: 0, blend: 0.4 }] }) },
+        s5: { cross: true, camera: { keys: fixCam([-913.2, r2(Y + 1.26), -1290.25], [tina.at[0], r2(Y + 1.18), tina.at[1]], 85, 4.9) }, actors: all({ look: [{ t: 0, at: { actor: 'tina' }, blend: 0 }] }, { expr: [{ t: 0.4, name: 'smile', w: 0.5, blend: 0.5 }, { t: 3.6, name: 'smile', w: 0.1, blend: 0.6 }] }) },
+        s6: { cross: true, camera: { toGameplay: true, keys: fixCam([-913.7, r2(Y + 1.4), -1292.45], [del.at[0], r2(Y + 0.98), r2(del.at[1] - 0.1)], 40, 4) },
+          actors: all({ look: [{ t: 0, at: book, blend: 0 }, { t: 2.2, at: { actor: 'tina' }, blend: 0.5 }], ik: [{ t: 0, chain: 'hand_r', at: stack, blend: 0 }, { t: 0.8, chain: 'hand_r', at: [-912.45, r2(top + 0.05), -1290.84], blend: 0.5 }, { t: 0, chain: 'hand_l', at: [-912.24, r2(top + 0.05), -1290.86], blend: 0 }] }),
+          cards: [{ t: 0.6, text: 'DELPHINE MOORE', style: 'lower', seconds: 3 }] },
+      },
+    };
+  },
+  /**
+   * M12 "Lunch counter": the Herald Square store's counter. Stools every 0.6 m along x -284.55, facing the counter (-x); the
+   * countertop's near edge at -284.97, 1.0 m up; the counterman's aisle at x -286. Calloway near the far end, Teddy beside her,
+   * Delphine two stools the other side of him. The closes are shot from the aisle, as M7's are from behind the bar.
+   */
+  m12_lunch_counter: () => {
+    const Y = 2.23, st = r2(Y + 0.255), top = r2(Y + 1.0), X = -284.55;
+    const cal: Mark = { at: [X, -884.2], y: st }, teddy: Mark = { at: [X, -884.8], y: st, second: true }, del: Mark = { at: [X, -886.0], y: st };
+    const at = (m: Mark, dy = 0): Mark => ({ at: [-290, m.at[1] + dy] }), ahead = (z: number): V3 => [-287.2, r2(Y + 1.5), z], sit = 'Sitting_Idle_Loop';
+    const paper = { props: [{ t: 0, prop: 'newspaper', attach: 'hand_r' }], ik: [{ t: 0, chain: 'hand_r', at: [-284.95, r2(top + 0.24), -885.86], blend: 0 }, { t: 0, chain: 'hand_l', at: [-284.95, r2(top + 0.22), -886.16], blend: 0 }] };
+    const C = (extra: Record<string, unknown> = {}) => actor(cal, at(cal), sit, null, { look: [{ t: 0, at: ahead(-884.1), blend: 0 }], ...extra });
+    const T = (extra: Record<string, unknown> = {}) => actor(teddy, at(teddy), sit, null, { look: [{ t: 0, at: ahead(-884.9), blend: 0 }], ...extra });
+    const D = (extra: Record<string, unknown> = {}) => actor(del, at(del), sit, null, { look: [{ t: 0, at: [-285.05, r2(top + 0.22), -886.0], blend: 0 }], ...paper, ...extra });
+    const plate: V3 = [-285.16, top, -884.84];
+    return {
+      interior: 'interior.herald_lunch_counter', anchor: { x: X, z: teddy.at[1] }, setRadius: 2.2,
+      cast: { calloway: { cast: 'char.ruth_calloway', height: 1.68, after: 'despawn' }, teddy: { cast: 'char.teddy_arce', height: 1.78 }, delphine: { cast: 'char.delphine_moore', height: 1.7, after: 'ambient' } },
+      props: [{ kind: 'prop:sandwich', at: { x: plate[0], y: plate[1], z: plate[2] }, heading: r2(Math.PI / 2) }, { kind: 'prop:sandwich', at: { x: -285.14, y: top, z: -884.22 }, heading: r2(Math.PI / 2 + 0.4) }, { kind: 'prop:accordion_file', at: { x: -285.18, y: top, z: -883.84 }, heading: r2(Math.PI / 2 - 0.1) }],
+      shots: {
+        // along the stools: Delphine behind her newspaper first, then the two at the end
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-283.6, r2(Y + 1.62), -890.4], look: [-284.9, r2(Y + 1.2), -885], lensMm: 28, focusM: 5, fStop: 4 }, { t: 6, pos: [-283.55, r2(Y + 1.55), -888.6], look: [-284.85, r2(Y + 1.2), -884.6], lensMm: 28, focusM: 3.8, fStop: 4, ease: 'inOut' }] },
+          actors: { calloway: C(), delphine: D(), teddy: T() }, cards: [{ t: 1.2, text: 'Herald Square · 12:40 PM', style: 'lower', seconds: 2.8 }] },
+        s2: { cross: true, camera: { keys: fixCam([-286.4, r2(Y + 1.52), -884.46], [X, r2(Y + 1.42), -884.5], 50, 11, [0.1, 0, 0]) }, actors: { calloway: C(), teddy: T({ look: [{ t: 0, at: ahead(-884.9), blend: 0 }, { t: 3.6, at: { actor: 'calloway' }, blend: 0.4 }, { t: 7.4, at: ahead(-884.9), blend: 0.4 }] }), delphine: D() } },
+        s3: { camera: { keys: fixCam([-286.2, r2(Y + 1.54), -884.72], [X, r2(Y + 1.46), -884.22], 85, 14.5, [0.14, 0, 0.04]) },
+          actors: { calloway: C({ look: [{ t: 0, at: ahead(-884.5), blend: 0 }, { t: 5.2, at: { actor: 'teddy' }, blend: 0.6 }] }), teddy: T(), delphine: D() } },
+        // the rack: Teddy asks; past him the newspaper comes down an inch
+        s4: { cross: true, camera: { free: true, keys: [{ t: 0, pos: [-285.6, r2(Y + 1.52), -883.6], look: [-284.54, r2(Y + 1.42), -885.3], lensMm: 85, focusM: 1.6, fStop: 1.8 }, { t: 2, pos: [-285.6, r2(Y + 1.52), -883.6], look: [-284.54, r2(Y + 1.42), -885.3], lensMm: 85, focusM: 1.6, fStop: 1.8, ease: 'linear' }, { t: 3, pos: [-285.6, r2(Y + 1.52), -883.6], look: [-284.54, r2(Y + 1.42), -885.3], lensMm: 85, focusM: 2.62, fStop: 1.8, ease: 'inOut' }, { t: 5, pos: [-285.6, r2(Y + 1.52), -883.6], look: [-284.54, r2(Y + 1.42), -885.3], lensMm: 85, focusM: 2.62, fStop: 1.8, ease: 'linear' }] },
+          actors: { calloway: C(), teddy: T({ look: [{ t: 0, at: { actor: 'calloway' }, blend: 0 }] }), delphine: D({ ik: [...paper.ik, { t: 2.8, chain: 'hand_r', at: [-284.95, r2(top + 0.12), -885.86], blend: 0.8 }, { t: 2.8, chain: 'hand_l', at: [-284.95, r2(top + 0.1), -886.16], blend: 0.8 }], look: [{ t: 0, at: [-285.05, r2(top + 0.22), -886.0], blend: 0 }, { t: 3, at: { actor: 'teddy' }, blend: 0.6 }] }) } },
+        // half a sandwich, his hand beside it; the list's room on the left
+        s5: { durationSec: 2.4, camera: { free: true, keys: fixCam([-285.95, r2(Y + 1.62), -884.5], [r2(plate[0] - 0.05), top, r2(plate[2] - 0.12)], 85, 2.4) }, actors: { calloway: C(), teddy: T({ ik: [{ t: 0, chain: 'hand_r', at: [-285.02, r2(top + 0.04), -885.02], blend: 0 }] }), delphine: D() } },
+        s6a: { camera: { keys: fixCam([-286.2, r2(Y + 1.53), -884.45], [X, r2(Y + 1.45), -884.8], 85, 7.4) }, actors: { calloway: C(), teddy: T({ ik: [{ t: 0, chain: 'hand_r', at: [-285.05, r2(top + 0.05), -884.98], blend: 0 }, { t: 0.6, chain: 'hand_r', at: [-285.2, r2(top + 0.05), -884.98], blend: 0.4 }, { t: 2, chain: 'hand_r', at: null, blend: 0.5 }], look: [{ t: 0, at: plate, blend: 0 }, { t: 0.9, at: { actor: 'calloway' }, blend: 0.5 }] }), delphine: D() } },
+        s6b: { camera: { keys: fixCam([-286.2, r2(Y + 1.53), -884.45], [X, r2(Y + 1.45), -884.8], 85, 10) }, actors: { calloway: C(), teddy: T({ look: [{ t: 0, at: plate, blend: 0 }, { t: 1.6, at: ahead(-884.9), blend: 0.6 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), delphine: D() } },
+        // she leaves the money and goes behind them, down the room to the door; the newspaper is folded away
+        s7: { cross: true, camera: { toGameplay: true, keys: fixCam([-282.45, r2(Y + 1.6), -882.9], [-284.4, r2(Y + 1.25), -885.1], 50, 5.2) },
+          actors: { calloway: { keys: [{ t: 0, x: -284.05, y: Y, z: -883.95, heading: r2(Math.PI / 2) }, { t: 2.4, x: -284.05, y: Y, z: -883.95, heading: r2(Math.PI / 2) }, { t: 2.9, x: -283.75, y: Y, z: -884.4, heading: 0 }, { t: 5.2, x: -283.65, y: Y, z: -887.3, heading: 0 }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 2.4, clip: 'Walk_Loop', blend: 0.3, loop: true }],
+            props: [{ t: 0, prop: 'bills', attach: 'hand_r' }, { t: 1.4, prop: 'bills', attach: null }], ik: [{ t: 0.3, chain: 'hand_r', at: [-284.7, r2(top + 0.06), -884.0], blend: 0.4 }, { t: 1.7, chain: 'hand_r', at: null, blend: 0.4 }], look: [{ t: 0, at: { actor: 'teddy' }, blend: 0 }, { t: 2.3, at: null, blend: 0.3 }], lips: 'auto' },
+            teddy: T(), delphine: D({ props: [{ t: 0, prop: 'newspaper', attach: 'hand_r' }, { t: 3.9, prop: 'newspaper', attach: null }], ik: [{ t: 0, chain: 'hand_r', at: [-284.95, r2(top + 0.12), -885.86], blend: 0 }, { t: 2.8, chain: 'hand_r', at: [-285.05, r2(top + 0.05), -885.9], blend: 0.6 }] }) } },
+      },
+    };
+  },
+  /**
+   * M15 "The vault door": the sidewalk at Varelas & Co.'s dock on W 30th (its door at -467.42 / -597.3 in the building line, the
+   * north kerb at z -591.85), the brownout. The ice truck stands across the street with its lamps on the dock: they are the scene's only
+   * light. Everything is seen from the west side of the line between the two men.
+   */
+  m15_vault_door: () => {
+    const nick: Mark = { at: [-466.95, -595.35] }, teddy: Mark = { at: [-466.45, -593.85], second: true }, yi: Mark = { at: [-465.45, -594.65] }, g = groundY(nick);
+    const truck = { at: [-464.4, -584.6] as XZ, heading: 0.28 }, stack: XZ = [-465.5, -596.55];
+    const lift = [{ t: 0, chain: 'hand_r', at: [r2(stack[0] - 0.42), r2(g + 0.62), r2(stack[1] + 0.35)], blend: 0 }, { t: 0, chain: 'hand_l', at: [r2(stack[0] - 0.42), r2(g + 0.62), r2(stack[1] - 0.05)], blend: 0 }];
+    const N = (extra: Record<string, unknown> = {}) => actor(nick, teddy, 'idle_relaxed', 'teddy', extra), T = (extra: Record<string, unknown> = {}) => actor(teddy, nick, 'idle_relaxed', 'nick', extra);
+    const Yi = (extra: Record<string, unknown> = {}) => actor(yi, teddy, 'idle_relaxed', 'nick', extra);
+    const men = { ice1: actor({ at: [-464.35, -596.0] }, { at: stack }, 'idle_relaxed', null, { ik: [{ t: 0, chain: 'hand_r', at: [-464.55, r2(g + 0.6), -596.4], blend: 0 }, { t: 0, chain: 'hand_l', at: [-464.7, r2(g + 0.6), -596.2], blend: 0 }] }), ice2: actor({ at: [-467.5, -596.9] }, { at: [-466, -596.6] }, 'idle_relaxed', null) };
+    const hand: V3 = [-466.0, r2(g + 1.08), -594.2], away: XZ = [-469.8, -589.4];
+    return {
+      film: { grade: 'night' }, anchor: { x: nick.at[0], z: nick.at[1] }, setRadius: 14,
+      cast: { nick: { cast: 'char.nick_varelas', height: 1.8 }, teddy: { cast: 'char.teddy_arce', height: 1.78, after: 'despawn' }, yiannis: { cast: 'char.yiannis_doukas', height: 1.72, after: 'ambient' }, ice1: { cast: 'npc.ice_house_worker', height: 1.8 }, ice2: { cast: 'npc.ice_house_worker', height: 1.78 } },
+      props: [{ kind: 'b60', at: { x: truck.at[0], z: truck.at[1] }, heading: truck.heading, state: 'headlights' }, { kind: 'prop:ice_blocks', at: { x: stack[0], y: r2(g), z: stack[1] }, heading: 0.1, state: '5' }],
+      shots: {
+        // down from the dark loft windows to the men in the headlamps
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: [-473.4, r2(g + 7.5), -586.2], look: [-467.4, r2(g + 10.5), -597.3], lensMm: 28, focusM: 12, fStop: 4 }, { t: 6, pos: [-472.2, r2(g + 1.9), -588.6], look: [-466.4, r2(g + 1.2), -595.6], lensMm: 28, focusM: 9, fStop: 4, ease: 'inOut' }] },
+          actors: { ...men, yiannis: Yi(), nick: { ...actor(nick, { at: stack }, 'idle_relaxed', null), ik: lift }, teddy: { keys: [{ t: 0, x: -478.5, z: -588.2, heading: r2(-Math.PI / 2) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }] } },
+          cards: [{ t: 1.4, text: 'W 30th St · the brownout', style: 'lower', seconds: 2.8 }] },
+        // Nick with his hands on the ice; the collector comes into the beam
+        s2: { cross: true, camera: { keys: fixCam([-469.15, r2(g + 1.5), -593.35], [-466.75, r2(g + 1.25), -595.0], 50, 4) },
+          actors: { ...men, yiannis: Yi(), nick: { ...actor(nick, { at: stack }, 'idle_relaxed', null), ik: [...lift, { t: 1.9, chain: 'hand_r', at: null, blend: 0.4 }, { t: 1.9, chain: 'hand_l', at: null, blend: 0.4 }], look: [{ t: 0, at: [stack[0], r2(g + 0.6), stack[1]], blend: 0 }, { t: 1.7, at: { actor: 'teddy' }, blend: 0.4 }] },
+            teddy: { keys: [{ t: 0, x: -465.9, z: -590.7, heading: r2(facing([-465.9, -590.7], teddy.at)) }, { t: 2.4, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, nick.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.2, clip: 'idle_relaxed', blend: 0.4, loop: true }], look: [{ t: 0, at: { actor: 'nick' }, blend: 0 }], lips: 'auto' } } },
+        s3: { camera: { keys: shot('ots', nick, teddy, 1, 50, 8.1) }, actors: { ...men, yiannis: Yi(), nick: N({ expr: [{ t: 0, name: 'brow_raise', w: 0.5, blend: 0 }] }), teddy: T() } },
+        // profile, the lamps past them; Yiannis pays him without looking at either
+        s4: { camera: { keys: fixCam([-469.0, r2(g + 1.5), -596.5], [-466.7, r2(g + 1.35), -594.15], 40, 7, [0.35, 0, 0.32]) },
+          actors: { ...men, nick: N({ look: [{ t: 0, at: { actor: 'yiannis' }, blend: 0 }, { t: 1.6, at: { actor: 'teddy' }, blend: 0.5 }] }), teddy: T({ ik: [{ t: 2.6, chain: 'hand_r', at: hand, blend: 0.4 }, { t: 3.8, chain: 'hand_r', at: null, blend: 0.5 }], props: [{ t: 3.2, prop: 'bank_envelope', attach: 'hand_r' }] }),
+            yiannis: Yi({ look: [{ t: 0, at: [-465.9, r2(g + 0.6), -592.4], blend: 0 }], props: [{ t: 0, prop: 'bank_envelope', attach: 'hand_r' }, { t: 3.2, prop: 'bank_envelope', attach: null }], ik: [{ t: 1.6, chain: 'hand_r', at: hand, blend: 0.5 }, { t: 3.4, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
+        s5: { camera: { keys: shot('close', nick, teddy, 1, 85, 4) }, actors: { ...men, yiannis: Yi(), nick: N({ expr: [{ t: 0, name: 'brow_furrow', w: 0.35, blend: 0 }] }), teddy: T() } },
+        // Teddy, and then his back
+        s6: { camera: { keys: shot('close', teddy, nick, 1, 85, 4.9) }, actors: { ...men, yiannis: Yi(), nick: N(), teddy: { ...T(), keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, nick.at)) }, { t: 4.1, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, nick.at)) }, { t: 4.9, x: r2(teddy.at[0] - 0.35), z: r2(teddy.at[1] + 0.5), heading: r2(facing(teddy.at, away)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 4.1, clip: 'Walk_Loop', blend: 0.3, loop: true }] } } },
+        // Nick alone in the lamps
+        s7: { cross: true, camera: { toGameplay: true, keys: fixCam([-469.2, r2(g + 1.45), -592.9], [nick.at[0], r2(g + 1.2), nick.at[1]], 40, 5) },
+          actors: { ice1: men.ice1, ice2: men.ice2, yiannis: actor({ at: [-464.9, -595.2] }, { at: stack }, 'idle_relaxed', null), nick: N({ look: [{ t: 0, at: [away[0], r2(g + 1.4), away[1]], blend: 0 }, { t: 3, at: [-466.6, r2(g + 0.6), -594.4], blend: 0.8 }], expr: [{ t: 0, name: 'sad', w: 0.25, blend: 0 }] }) } },
+      },
+    };
+  },
+  /**
    * M25 "The Car": W 35th St just off 8th, 23:30, rain. Mayhew's sedan at the north kerb pointing west (35th runs west: centreline z
    * -992.15, kerbs 5.2 m either side), so Teddy's door is on the sidewalk. `L(x, y, z)`: the car's own frame (x to its right, z back
    * from its middle), its seats 0.38 either side at z 0.45, hips 0.62 up (vehicles' bancroft). There is no room for a lens in the
