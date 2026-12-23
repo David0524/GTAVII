@@ -513,7 +513,7 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 ## 2026-12-23: 38. Chases, tails, escapes and races
 
-- **Patch:** `docs/requests/patches/38_chases.patch`, after 31 to 37. Also on `claude/gameplay-74-missions`.
+- **Patch:** `docs/requests/patches/38_chases.patch` and the one-line test fix `39_test_rhythm.patch`, after 31 to 37. Also on `claude/gameplay-74-missions`.
 - **Needs sim's mission agents** (c06539af on claude/nice-sagan-2jh4m2). Without them these objectives behave as before, finishing by themselves.
 - **What it does:** `src/mission/chase.ts` reads content's fields and makes each of the 33 objectives a catch, a tail, a shake-off or a race. The sim moves him; the runner decides caught, lost, noticed or shaken.
 - **hack o6b in the real sim, headless** (`tests/chaseLive.test.ts`): a scripted player with gameplay's stamina catches him on seeds 1974, 7, 23, 5 and 11, in 13 to 45 s. A player who stands still loses him after about 40 s.
