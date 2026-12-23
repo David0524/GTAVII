@@ -23,3 +23,9 @@ Combined estimate for Low rush hour: 0.38 → ~0.15–0.20, still over budget.
 - Further Low proposals: 1 full engine instead of 2, 16 voices instead of 24, a mono late reverb. Each needs its own A/B.
 
 Order: per-node table, then 2, then 1, then 3.
+
+## Result and correction (audio, 12-23; owner's figures, not re-measured)
+- **Correction:** the earlier claim that muting every voice changes nothing, so inaudible sound was the main cost, does not hold. The harness's mute is a gain of 0 behind the voice manager, which already drops voices under -68 dB, so that test proved nothing. Timed per processor, worklet output is almost never silent. The estimates above that rest on culling inaudible sound are therefore unproven too.
+- **6364a2c4c** (claude/audio-tenderloin-74), live context, Herald Square at rush hour, share of a core: High 0.51 -> 0.25, Ultra 0.55 -> 0.28, Medium 0.46 -> 0.23, Low 0.37 -> 0.18. Still over the 5% budget on every tier.
+- What is left is sound that is playing: about 0.0025 of a core per voice plus about 0.1 of DSP. Going further means fewer voices or engines.
+- Tools: tools/audio/cpu-live.ts and cpu-table.ts. Dropout counts vary from 0 to 57 between identical runs here, so no claim on dropouts.
