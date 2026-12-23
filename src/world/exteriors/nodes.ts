@@ -38,12 +38,15 @@ const fwidthSafe = (T: any, x: any): any => (T.fwidth ? T.fwidth(x) : T.float(0)
 
 export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, ctx: ExtCtx): any {
   const T = THREE.TSL;
-  const { vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash: hashU, positionWorld, cameraPosition, normalWorld } = T;
+  const { uniform, vec2, vec3, float, uv, vertexColor, texture, normalMap, clamp, mix, step, smoothstep, fract, floor, abs, min, max, dot, normalize, cross, select, pow, sin, hash: hashU, positionWorld, cameraPosition, normalWorld } = T;
   // three's TSL hash casts its seed to uint, so every negative seed collapses to one value: world-space noise went flat
   // west of x=0 / north of z=0 (the park bench showed no wear in-game). Mirror negatives into a positive range; positive
   // seeds are unchanged, so existing patterns stay put
   const hash = (x: N): N => hashU(select(x.lessThan(0), x.negate().add(65536.5), x));
   const vc: N = vertexColor();
+  // per-material numbers go in as uniforms, never as literals: materials of one family then generate the same shader text
+  // and share one program (PERF 9.4: Low linked 122 programs for this table)
+  const K = (v: number): N => uniform(v), K3 = (v: readonly number[]): N => uniform(new THREE.Vector3(v[0], v[1], v[2]));
   const side = def.doubleSide ? THREE.DoubleSide : THREE.FrontSide;
 
   if (def.kind === 'streak') {
@@ -57,7 +60,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const top: N = float(1).sub(v).pow(0.6);
     const edges: N = smoothstep(0, 0.12, u).mul(smoothstep(1, 0.88, u));
     const fine: N = hash(floor(u.mul(width).mul(40)).add(floor(v.mul(30)).mul(3.7))).mul(0.25).add(0.75);
-    m.colorNode = vec3(...(def.color ?? [0.03, 0.026, 0.022]));
+    m.colorNode = K3(def.color ?? [0.03, 0.026, 0.022]);
     m.opacityNode = clamp(strength.mul(dens).mul(fall).mul(top).mul(edges).mul(fine).mul(0.9), 0, 0.9);
     return m;
   }
@@ -115,8 +118,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const sp = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5 });
     const u: N = uv().x, v: N = clamp(uv().y, 0, 1);
     const wire: N = smoothstep(0.5, 0.42, abs(fract(u.mul(16)).sub(0.5)).mul(float(1).add(v.mul(1.5)).mul(4)));
-    sp.colorNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])); sp.roughnessNode = float(def.roughness ?? 0.35); sp.metalnessNode = float(def.metalness ?? 0.8);
-    sp.opacityNode = wire; sp.emissiveNode = vec3(...(def.color ?? [0.22, 0.22, 0.21])).mul(ctx.lampE);
+    sp.colorNode = K3(def.color ?? [0.22, 0.22, 0.21]); sp.roughnessNode = K(def.roughness ?? 0.35); sp.metalnessNode = K(def.metalness ?? 0.8);
+    sp.opacityNode = wire; sp.emissiveNode = K3(def.color ?? [0.22, 0.22, 0.21]).mul(ctx.lampE);
     return sp;
   }
   if (def.kind === 'hoopcard') {
@@ -127,8 +130,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const ring = (o: number): N => { const c: N = floor(u.div(0.3)).add(o).mul(0.3).add(0.3); return abs(vec2(u.sub(c), v).length().sub(0.3)); };
     const d: N = min(min(ring(-1), ring(0)), ring(1));
     const tw: N = fwidthSafe(T, u).mul(0.75).add(0.006);
-    hc.colorNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])); hc.roughnessNode = float(def.roughness ?? 0.6); hc.metalnessNode = float(0.3);
-    hc.opacityNode = smoothstep(tw.mul(1.6), tw, d); hc.emissiveNode = vec3(...(def.color ?? [0.03, 0.03, 0.03])).mul(ctx.lampE);
+    hc.colorNode = K3(def.color ?? [0.03, 0.03, 0.03]); hc.roughnessNode = K(def.roughness ?? 0.6); hc.metalnessNode = float(0.3);
+    hc.opacityNode = smoothstep(tw.mul(1.6), tw, d); hc.emissiveNode = K3(def.color ?? [0.03, 0.03, 0.03]).mul(ctx.lampE);
     return hc;
   }
   if (def.kind === 'walkgrime') {
@@ -143,7 +146,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const gum: N = step(0.965, hash(cell)).mul(smoothstep(0.09, 0.05, vec2(fract(u.mul(6)).sub(0.5), fract(v.mul(6)).sub(0.5)).length())).mul(0.7);
     const blot: N = smoothstep(0.55, 0.95, hash(floor(u.mul(0.7)).add(floor(v.mul(0.9)).mul(13.1)))).mul(hash(floor(u.mul(3.1)).add(floor(v.mul(2.7)).mul(7.9))).mul(0.25)).mul(0.9);
     const kerbW: N = smoothstep(0.5, 0, v).mul(0.45);
-    w.colorNode = vec3(...(def.color ?? [0.03, 0.028, 0.026]));
+    w.colorNode = K3(def.color ?? [0.03, 0.028, 0.026]);
     w.opacityNode = clamp(max(max(jU, jV), max(gum, max(blot, kerbW))), 0, 0.85);
     return w;
   }
@@ -152,7 +155,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     g.polygonOffset = true; g.polygonOffsetFactor = -3; g.polygonOffsetUnits = -3;
     const across: N = clamp(uv().y, 0, 1), along: N = uv().x;
     const blot: N = hash(floor(along.mul(1.7))).mul(0.5).add(0.5).mul(hash(floor(along.mul(6.3)).add(floor(across.mul(5)).mul(11.1))).mul(0.35).add(0.65));
-    g.colorNode = vec3(...(def.color ?? [0.025, 0.022, 0.02]));
+    g.colorNode = K3(def.color ?? [0.025, 0.022, 0.02]);
     g.opacityNode = clamp(vc.r.mul(pow(float(1).sub(across), 1.6)).mul(blot).mul(0.6), 0, 0.8);
     return g;
   }
@@ -164,10 +167,10 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const edge: N = smoothstep(0, float(0.08).add(n1.mul(0.12)), across).mul(smoothstep(1, float(0.92).sub(n1.mul(0.12)), across));
     const grain: N = hash(floor(along.mul(18)).add(floor(across.mul(9)).mul(7.7)).add(seed.mul(13))).mul(0.25).add(0.85);
     // photoscanned patch surface (PH road_damaged) in world metres when the set is loaded; tone = vc.r vs the road
-    const scan: N = maps ? texture(maps.albedo, positionWorld.xz.div(def.tile)).rgb.mul(0.55) : vec3(...(def.color ?? [0.1, 0.098, 0.095]));
+    const scan: N = maps ? texture(maps.albedo, positionWorld.xz.div(K(def.tile))).rgb.mul(0.55) : K3(def.color ?? [0.1, 0.098, 0.095]);
     const alb: N = scan.mul(vc.r).mul(grain);
-    pm.colorNode = alb; pm.roughnessNode = float(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
-    if (maps) pm.normalNode = normalMap(texture(maps.normal, positionWorld.xz.div(def.tile)));
+    pm.colorNode = alb; pm.roughnessNode = K(def.roughness ?? 0.85).sub(tram.mul(0.1)); pm.metalnessNode = float(0);
+    if (maps) pm.normalNode = normalMap(texture(maps.normal, positionWorld.xz.div(K(def.tile))));
     pm.opacityNode = edge.mul(float(0.92));
     pm.emissiveNode = alb.mul(ctx.lampE);
     return pm;
@@ -178,8 +181,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const p2: N = uv(), r: N = p2.length();
     const waffle: N = step(0.5, fract(p2.x.mul(5))).add(step(0.5, fract(p2.y.mul(5)))).mod(2);
     const rim: N = smoothstep(0.82, 0.88, r);
-    const alb: N = vec3(...(def.color ?? [0.07, 0.065, 0.06])).mul(float(0.75).add(waffle.mul(0.35)).mul(float(1).sub(rim.mul(0.4)))).mul(vc.r.mul(0.5).add(0.6));
-    mm.colorNode = alb; mm.roughnessNode = float(0.35).add(waffle.mul(0.3)); mm.metalnessNode = float(def.metalness ?? 0.55);
+    const alb: N = K3(def.color ?? [0.07, 0.065, 0.06]).mul(float(0.75).add(waffle.mul(0.35)).mul(float(1).sub(rim.mul(0.4)))).mul(vc.r.mul(0.5).add(0.6));
+    mm.colorNode = alb; mm.roughnessNode = float(0.35).add(waffle.mul(0.3)); mm.metalnessNode = K(def.metalness ?? 0.55);
     mm.emissiveNode = alb.mul(ctx.lampE);
     return mm;
   }
@@ -251,7 +254,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const lx: N = hx, ly: N = hy.sub(room.ceil - 0.25), lz: N = hz.sub(room.depth * 0.45);
     const d2: N = lx.mul(lx).add(ly.mul(ly)).add(lz.mul(lz));
     const kind: N = fract(seed.mul(37.13)), bright: N = fract(seed.mul(91.7)).mul(0.8).add(0.55);
-    const incand: N = vec3(...(def.litEmissive ?? [1, 0.7, 0.4]));
+    const incand: N = K3(def.litEmissive ?? [1, 0.7, 0.4]);
     const fluor: N = vec3(0.86, 0.93, 1.0); // cool-white tubes, not blue: the prow shop read as a cold glowing pillar
     const tvFl: N = sin(T.time.mul(11).add(seed.mul(50))).mul(sin(T.time.mul(2.7).add(seed.mul(9)))).mul(0.4).add(0.6);
     const tv: N = vec3(0.35, 0.5, 1.0).mul(tvFl).mul(0.45);
@@ -313,7 +316,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // 1974 window grime: a grey film, heavier toward the bottom of the pane
     const dirt: N = float(0.12).add(smoothstep(0.6, 0, py).mul(0.12));
     m.colorNode = vec3(0.02, 0.02, 0.02);
-    m.roughnessNode = float(def.roughness ?? 0.08);
+    m.roughnessNode = K(def.roughness ?? 0.08);
     m.metalnessNode = float(0);
     // cavity: the pane darkens toward the sash (occlusion in the reveal, reads without sun)
     const cav: N = smoothstep(0, 0.14, min(halfW.sub(abs(px)), py)).mul(0.45).add(0.55);
@@ -330,7 +333,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const t: N = texture(maps.albedo, uv());
     const dm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     dm.polygonOffset = true; dm.polygonOffsetFactor = -2; dm.polygonOffsetUnits = -2;
-    dm.colorNode = t.rgb.mul(vc); dm.opacityNode = t.a; dm.roughnessNode = float(def.roughness ?? 0.5); dm.metalnessNode = float(0);
+    dm.colorNode = t.rgb.mul(vc); dm.opacityNode = t.a; dm.roughnessNode = K(def.roughness ?? 0.5); dm.metalnessNode = float(0);
     dm.emissiveNode = t.rgb.mul(vc).mul(vec3(1.0, 0.74, 0.45)).mul(mix(float(0.03), float(0.2), ctx.lightsOn)).add(t.rgb.mul(ctx.lampE));
     return dm;
   }
@@ -338,7 +341,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // steel pipe handrail: the top polished bright by hands, the underside dull and dark
     const rm = new THREE.MeshStandardNodeMaterial({ side });
     const top: N = smoothstep(0.1, 0.75, normalWorld.y);
-    rm.colorNode = vc.mul(mix(float(0.55), float(1.25), top)); rm.metalnessNode = float(def.metalness ?? 0.9); rm.roughnessNode = mix(float(0.6), float(0.16), top);
+    rm.colorNode = vc.mul(mix(float(0.55), float(1.25), top)); rm.metalnessNode = K(def.metalness ?? 0.9); rm.roughnessNode = mix(float(0.6), float(0.16), top);
     rm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(top.mul(0.5).add(0.2)).mul(mix(float(0.02), float(0.15), ctx.lightsOn)).add(vc.mul(ctx.lampE));
     return rm;
   }
@@ -348,14 +351,14 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     hm.polygonOffset = true; hm.polygonOffsetFactor = -3; hm.polygonOffsetUnits = -3;
     const q: N = uv().length();
     const g: N = float(1).div(q.div(0.07).pow(2).add(1)).sub(0.02).max(0).mul(smoothstep(0.45, 0.3, q));
-    hm.colorNode = vec3(...(def.color ?? [1, 0.74, 0.45])).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn));
+    hm.colorNode = K3(def.color ?? [1, 0.74, 0.45]).mul(g).mul(vc.r).mul(mix(float(0.05), float(0.6), ctx.lightsOn));
     return hm;
   }
   if (def.kind === 'lettering' && maps) {
     const t: N = texture(maps.albedo, uv());
     const lm = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide });
     lm.polygonOffset = true; lm.polygonOffsetFactor = -2; lm.polygonOffsetUnits = -2;
-    lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = float(def.roughness ?? 0.35); lm.metalnessNode = float(def.metalness ?? 0.6);
+    lm.colorNode = t.rgb; lm.opacityNode = t.a; lm.roughnessNode = K(def.roughness ?? 0.35); lm.metalnessNode = K(def.metalness ?? 0.6);
     // gold leaf reads on dark glass: lamp light + a lift from the shop light behind at night + a little sky glint by day
     lm.emissiveNode = def.png?.includes('signs2') ? t.rgb.mul(ctx.lampE) : t.rgb.mul(ctx.lampE).add(t.rgb.mul(ctx.lightsOn.mul(0.35).add(0.06)));
     if (def.png?.includes('signs2')) { lm.metalnessNode = float(0); lm.roughnessNode = float(0.9); }
@@ -367,7 +370,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // instancing multiplies a per-instance `flash` (the alarm box during a call) into the glow; 1 when absent
     const g = new THREE.MeshStandardNodeMaterial({ side });
     const flash: N = ctx.flash ?? float(1);
-    g.colorNode = vc.mul(0.6); g.roughnessNode = float(def.roughness ?? 0.15); g.metalnessNode = float(0);
+    g.colorNode = vc.mul(0.6); g.roughnessNode = K(def.roughness ?? 0.15); g.metalnessNode = float(0);
     g.emissiveNode = vc.mul(mix(float(0.04), float(0.75), ctx.lightsOn)).mul(flash); // kept under ~1 so the night iris and bloom keep the glass colour (green read white at 1.6)
     return g;
   }
@@ -380,7 +383,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // dull steel, brighter where polished. (The metalness and roughness lines had been swallowed by this comment since
     // the nosing landed: the strips rendered as matte dielectric and never caught the bulbs.)
     nm.colorNode = vc.mul(pol.mul(0.35).add(0.55));
-    nm.metalnessNode = float(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.5), float(0.18), pol);
+    nm.metalnessNode = K(def.metalness ?? 0.85); nm.roughnessNode = mix(float(0.5), float(0.18), pol);
     nm.emissiveNode = vc.mul(vec3(1.0, 0.74, 0.45)).mul(pol.mul(0.6).add(0.4)).mul(mix(float(0.006), float(0.045), ctx.lightsOn)).add(vc.mul(ctx.lampE)); // a faint catch of the bulbs, not an emitter (Low read them as LED strips)
     return nm;
   }
@@ -490,7 +493,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // a plain printed atlas (papers, magazines): uv chosen per face by the builder, vertex colour = grime
     const pm2 = new THREE.MeshStandardNodeMaterial({ side });
     const t: N = texture(maps.albedo, uv()).rgb;
-    pm2.colorNode = t.mul(vc); pm2.roughnessNode = float(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
+    pm2.colorNode = t.mul(vc); pm2.roughnessNode = K(def.roughness ?? 0.85); pm2.metalnessNode = float(0);
     pm2.emissiveNode = t.mul(vc).mul(ctx.lampE);
     return pm2;
   }
@@ -508,7 +511,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const tear: N = step(0.93, hash(floor(u.div(0.32)).add(17.3))).mul(seam).mul(step(fract(v.mul(0.7).add(hash(floor(u.div(0.32))))), 0.35));
     const alb: N = mix(mix(vc, vec3(0.7, 0.66, 0.56), stripe), vec3(0.78, 0.74, 0.66), fade).mul(float(1).sub(under.mul(0.4))).mul(float(1).sub(stainW));
     const am = new THREE.MeshStandardNodeMaterial({ side, alphaTest: 0.5 });
-    am.colorNode = alb; am.roughnessNode = float(def.roughness ?? 0.9); am.metalnessNode = float(0);
+    am.colorNode = alb; am.roughnessNode = K(def.roughness ?? 0.9); am.metalnessNode = float(0);
     am.opacityNode = float(1).sub(tear);
     am.emissiveNode = alb.mul(ctx.lampE);
     return am;
@@ -533,7 +536,7 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const wood: N = mix(vec3(0.13, 0.127, 0.115), vec3(0.19, 0.185, 0.168), grain) /* silver-grey weathered oak, ~sRGB 112,110,104 (cool, low chroma) */.mul(wn(q.mul(vec2(2, 9))).mul(0.3).add(0.75));
     const paintC: N = vc.mul(grain.mul(0.2).add(0.68)); // grain shows through the paint film; the green kept darker than the old flat bench
     const alb: N = mix(paintC, wood, bare);
-    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
+    m.colorNode = alb; m.roughnessNode = mix(K(def.roughness ?? 0.55), float(0.85), bare); m.metalnessNode = float(0);
     m.emissiveNode = alb.mul(ctx.lampE);
     return m;
   }
@@ -551,16 +554,15 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     const rust: N = mix(vec3(0.17, 0.075, 0.035), vec3(0.09, 0.05, 0.035), vn(q.mul(55)));
     const film: N = vn(q.mul(2.5)).mul(0.25).add(0.75);
     const alb: N = mix(mix(vc.mul(film), vec3(0.32, 0.3, 0.27), primer.mul(0.7)), rust, chip);
-    m.colorNode = alb; m.roughnessNode = mix(float(def.roughness ?? 0.5), float(0.88), max(chip, primer));
-    m.metalnessNode = float(def.metalness ?? 0.1); m.emissiveNode = alb.mul(ctx.lampE);
+    m.colorNode = alb; m.roughnessNode = mix(K(def.roughness ?? 0.5), float(0.88), max(chip, primer));
+    m.metalnessNode = K(def.metalness ?? 0.1); m.emissiveNode = alb.mul(ctx.lampE);
     return m;
   }
   if (maps) {
-    const uvT: N = uv().div(def.tile);
-    const tint = def.tint ?? [1, 1, 1];
-    let alb: N = texture(maps.albedo, uvT).rgb.mul(vec3(...tint));
+    const uvT: N = uv().div(K(def.tile));
+    let alb: N = texture(maps.albedo, uvT).rgb.mul(K3(def.tint ?? [1, 1, 1]));
     const orm: N = texture(maps.orm, uvT);
-    let rough: N = def.roughness !== undefined ? float(def.roughness) : clamp(orm.g.mul(def.roughMul ?? 1), 0.05, 1);
+    let rough: N = clamp(orm.g.mul(K(def.roughness !== undefined ? 0 : def.roughMul ?? 1)).add(K(def.roughness ?? 0)), 0.05, 1); // a fixed roughness = the map times 0, plus it
     if (def.kind === 'rustic') {
       // rusticated ashlar: deep horizontal channels every 0.55 m, vertical joints every 1.2 m (staggered), shaded dark
       const v: N = uv().y, cv: N = fract(v.div(0.55)), course: N = floor(v.div(0.55));
@@ -582,12 +584,12 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
       const streaks: N = wn(vec2(hz.mul(2.2), y.mul(0.07))).sub(0.5);
       const storey: N = hash(floor(y.div(3.4)).add(floor(hz.mul(0.05)).mul(13.0))).sub(0.5);
       const wf: N = float(1).add(blot.sub(0.5).mul(-0.5)).add(streaks.mul(0.32)).add(storey.mul(0.22));
-      alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), def.weather));
+      alb = alb.mul(mix(float(1), clamp(wf, 0.5, 1.35), K(def.weather)));
     }
     m.colorNode = alb.mul(vc);
-    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(def.normalScale ?? 1, def.normalScale ?? 1));
+    m.normalNode = normalMap(texture(maps.normal, uvT), vec2(K(def.normalScale ?? 1)));
     m.roughnessNode = rough;
-    m.metalnessNode = max(float(def.metalness ?? 0), orm.b);
+    m.metalnessNode = max(K(def.metalness ?? 0), orm.b);
     m.aoNode = orm.r;
     // + a faint sodium bounce at night: the lamp field covers the pools; this is the general warm wash street lighting
     // leaves on 1974 masonry above them (the 23:00 facades read dead dark without it)
@@ -598,8 +600,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r));
     return m;
   }
-  const alb: N = vec3(...(def.color ?? [0.5, 0.5, 0.5]));
-  m.colorNode = alb.mul(vc); m.roughnessNode = float(def.roughness ?? 0.6); m.metalnessNode = float(def.metalness ?? 0);
+  const alb: N = K3(def.color ?? [0.5, 0.5, 0.5]);
+  m.colorNode = alb.mul(vc); m.roughnessNode = K(def.roughness ?? 0.6); m.metalnessNode = K(def.metalness ?? 0);
   m.emissiveNode = alb.mul(ctx.lampE);
   return m;
 }
