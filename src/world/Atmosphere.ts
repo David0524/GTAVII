@@ -157,6 +157,9 @@ export class Atmosphere {
   }
   /** render/look.ts: fill, bounce and haze without the period warm cast (levels kept, hue only) */
   neutralFill = false;
+  /** weather's cloud cover, 0..1, set each frame after update() (overcast 1, broken 0.4, thin high cloud 0.25). Between clouds the
+   *  sun keeps its strength (cloud shadows are weather's, on the sun light itself); the sky gets a little brighter and whiter. */
+  cloudCover = 0;
   readonly state: LightState = { sunElevation: 0, night: 0, lightsOn: 0, exposure: 1, blueHour: 0 };
 
   /** Recompute sun, sky, lights and haze from the world clock. Cheap; call every frame. */
@@ -238,6 +241,8 @@ export class Atmosphere {
     }
     // a cloud deck is grey, a little cool: the clear sky's blue tint goes with the blue sky (same luminance; by day only)
     if (this.neutralFill) for (const c of [this.hemi.color, this.hemi.groundColor]) { const y = lumOf(c); c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.9 * oc * day); }
+    const broken = this.neutralFill ? Math.min(1, Math.max(0, this.cloudCover)) * (1 - this.overcast) * day : 0;
+    if (broken > 0) { const c = this.hemi.color, y = lumOf(c); this.hemi.intensity *= 1 + 0.35 * broken; c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.6 * broken); }
     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
     // the camera holds the deck at one brightness on screen (CLOUD_ON), so 18:00 is not a stop darker than noon; 2.6x at most, so dusk still falls
     if (cloudW > 0) cloudIris = Math.pow(Math.min(2.6, Math.max(1, CLOUD_ON / Math.max(1e-4, cloudOpen * this.state.exposure * cloudEv))), cloudW);

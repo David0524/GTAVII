@@ -88,6 +88,9 @@ export class BakedLight {
   /** and how much of what is left goes by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
   nightFade = 0.9;
 
+  /** share of the direct sun a passing cloud takes from the block, 0..1, slowly averaged (weather's blockShade): the bounce dims with it */
+  sunShade = 0;
+
   private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[]) {
     this.light = new GiLightSource(this);
     weightFn = () => this.weight();
@@ -150,7 +153,7 @@ export class BakedLight {
   }
 
   private now(): GiLight {
-    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
+    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity * (1 - Math.min(1, Math.max(0, this.sunShade))) : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
     return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * A.state.lightsOn };
   }
