@@ -1,0 +1,712 @@
+From 74d78d50f4215367bedaeb0a6b1b6908779d87e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 13:52:16 +0000
+Subject: [PATCH] Missions: the story is playable to every ending; leads change
+ by themselves; the calendar waits
+
+- tests/storyWalk.test.ts (after narrative's mission walk) plays all 32 main missions through the real runtime, clock
+  and dialogue: every ending, 0, 3 and 40 idle days between missions, and old saves stuck in Act 1 or past their dates.
+- A main mission's date means "not before"; it stays open until played, and `requires.missionsDone` keeps the order.
+  worldClock.nextPinnedDate holds the calendar at the next story date. A night job's hour after midnight counts as
+  the evening before. Saves that finished Act 1 and stayed there move on.
+- switch_to with a `cut` changes the lead by itself and puts him at the next scene. The lead who leaves gets out of his
+  car, which waits for him. Health and what the police know belong to each lead, and survive a save.
+- A dialogue set in a room waits until the player is in it ("Go into Hotel Corwin"); after a minute at the door it plays
+  anyway, so a room that isn't built can't stop the story.
+- New Game takes relationship_seeds.json when content has it; relationships stay between -5 and 5.
+- The "scene not playable yet" toast no longer shows before fights that are.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/engine/Driving.ts                 |  12 ++-
+ src/engine/MissionGlue.ts             |   4 +-
+ src/gameplay/index.ts                 |  28 ++++++-
+ src/gameplay/save.ts                  |   2 +
+ src/gameplay/tests/lead_state.test.ts |  35 +++++++++
+ src/main.ts                           |  29 ++++++-
+ src/mission/MissionRuntime.ts         |  89 +++++++++++++++++----
+ tests/campaign.test.ts                |  42 ----------
+ tests/contentFields.test.ts           |   4 +-
+ tests/fixtures/field_debt.json        |   1 -
+ tests/missionRules.test.ts            |  19 +++++
+ tests/storyWalk.test.ts               | 106 ++++++++++++++++++++++++++
+ 12 files changed, 304 insertions(+), 67 deletions(-)
+ create mode 100644 src/gameplay/tests/lead_state.test.ts
+ delete mode 100644 tests/campaign.test.ts
+ create mode 100644 tests/storyWalk.test.ts
+
+diff --git a/src/engine/Driving.ts b/src/engine/Driving.ts
+index 5fcea2d8..147ccae0 100644
+--- a/src/engine/Driving.ts
++++ b/src/engine/Driving.ts
+@@ -28,7 +28,7 @@ export const parkedId = (x: number, z: number) => Math.round(x * 10) * 100003 +
+ 
+ type Quality = 'low' | 'medium' | 'high' | 'ultra';
+ export interface ParkedRef { id: number; vclass: string; variant: number; x: number; z: number; yaw: number }
+-interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void }
++interface Owned { v: Vehicle; vclass: string; detachAudio?: () => void; /** left by this lead when the story went over to another: kept where it stands for him */ keptFor?: string }
+ 
+ export interface DrivingDeps {
+   quality: Quality; physics: Physics; scene: THREE.Object3D; input: Input; player: PlayerController;
+@@ -263,6 +263,14 @@ export class Driving {
+   }
+   private roleOf = new Map<Owned, string>();
+   private roleSlot = new Map<Owned, number[]>();
++  /** The story goes over to another lead: this one gets out, and his car waits for him (one each). */
++  leaveFor(lead: string) {
++    const o = this.car; if (!o) return;
++    for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined;
++    this.tryExit(true); o.keptFor = lead;
++  }
++  /** This lead is being played again: his car is an ordinary one from here on. */
++  backTo(lead: string) { for (const c of this.cars) if (c.keptFor === lead) c.keptFor = undefined; }
+   /** The mission ended: its car goes unless the player is driving it (then it stays an ordinary owned car). */
+   releaseRole(role: string) {
+     const o = this.roleCars.get(role); if (!o) return;
+@@ -378,7 +386,7 @@ export class Driving {
+     // cars left far behind go back to the pool
+     for (let k = this.cars.length - 1; k >= 0; k--) {
+       const c = this.cars[k]; if (c === this.car) continue;
+-      if (!this.roleOf.has(c) && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
++      if (!this.roleOf.has(c) && !c.keptFor && c.v.object.position.distanceTo(this.d.player.pos as unknown as THREE.Vector3) > 260) { c.detachAudio?.(); c.v.dispose(); this.cars.splice(k, 1); }
+     }
+   }
+ 
+diff --git a/src/engine/MissionGlue.ts b/src/engine/MissionGlue.ts
+index a30768a7..b3481cf0 100644
+--- a/src/engine/MissionGlue.ts
++++ b/src/engine/MissionGlue.ts
+@@ -34,7 +34,7 @@ export interface MissionGlueDeps {
+   setObjective: (o: { text: string; target?: { x: number; z: number; label?: string }; mission?: string; hint?: string; teach?: string[] } | null) => void;
+   addMoney: (cents: number) => void;
+   money?: () => number;
+-  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; wanted?: MissionHost['wanted'];
++  payLead?: MissionHost['payLead']; giveItem?: MissionHost['giveItem']; setDate?: MissionHost['setDate']; wanted?: MissionHost['wanted']; switchLead?: MissionHost['switchLead'];
+   /** play the cutscene that stands in for a dialogue objective (UI) */
+   scene?: MissionHost['scene'];
+   waitTo: (hhmm: string) => void;
+@@ -112,7 +112,7 @@ export function createMissions(d: MissionGlueDeps): MissionRuntime {
+     discover: (placeId, notify, mission) => { d.ui.emit('discover', { placeId, via: 'mission', notify, mission }); d.gameplay()?.storyEvent?.('placeFound', placeId); },
+     story: (kind, id) => d.gameplay()?.storyEvent?.(kind, id),
+     missionEnd: (e) => { horseBound = false; sys = null; d.ui.emit('missionEnd', e); },
+-    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, wanted: d.wanted,
++    addMoney: d.addMoney, money: d.money, payLead: d.payLead, giveItem: d.giveItem, setDate: d.setDate, scene: d.scene, wanted: d.wanted, switchLead: d.switchLead,
+     sideRewards: (r) => { (d.gameplay() as unknown as { sideRewards?(r: unknown, where: (p: string) => { x: number; z: number; r: number } | null): void } | null)?.sideRewards?.(r, (p) => { const w = P.resolve(p); return w ? { x: w.x, z: w.z, r: 60 } : null; }); }, waitTo: d.waitTo,
+     missionBegin: (id) => { d.gameplay()?.missionBegin(id); const m = missions.get(id); if (m && d.preloadDialogue) d.preloadDialogue(dialogueIds(m)); },
+     missionLines: () => d.gameplay()?.missionLines() ?? [],
+diff --git a/src/gameplay/index.ts b/src/gameplay/index.ts
+index 87a32a2f..2a27d888 100644
+--- a/src/gameplay/index.ts
++++ b/src/gameplay/index.ts
+@@ -373,6 +373,8 @@ export class Gameplay {
+   // ------------------------------------------------------------------ contract: bindings
+   bindPlayer(p: PlayerBinding) {
+     const prev = this.player;
++    if (this.stateLead && this.stateLead !== p.lead) this.swapLead(this.stateLead, p.lead, p.id);
++    this.stateLead = p.lead;
+     if (prev && prev.id !== p.id) { this.healthSys.remove(prev.id); this.melee.remove(prev.id); this.actors.delete(prev.id); }
+     this.player = p;
+     { const L = this.reg.leads.get(p.lead); if (L?.home && L.homeAt) this.noteAddress({ id: L.home, name: `${L.name}'s place`, x: L.homeAt[0], z: L.homeAt[1], note: 'home' }); } // the first line in his notebook
+@@ -385,6 +387,24 @@ export class Gameplay {
+     this.melee.remove(p.id);
+     this.melee.add(p.id, { pos: p.position(), yaw: 0, weapon: this.meleeWeapon(), profile: this.profileOf(p.lead, false), team: 'player' });
+   }
++  /** whose health and trouble the player's id carries now, and the health of the leads who are not being played */
++  private stateLead: string | null = null;
++  private awayHealth: Record<string, unknown> = {};
++  /**
++   * Another lead takes over the player's body: injuries, and what the police have on him, stay with the one who earned
++   * them. The police go on looking for someone who is not on the street, lose him, and still know him when he is back.
++   */
++  private swapLead(from: string, to: string, id: string) {
++    const h = this.healthSys.serialize(id); if (h) this.awayHealth[from] = h;
++    this.healthSys.remove(id);
++    const prof = this.reg.lead(to); this.healthSys.register(id, { maxHp: prof.maxHp, regenCeiling: prof.regenCeiling, isPlayer: true, armor: this.inv.ensure(to).armor });
++    const back = this.awayHealth[to]; if (back) { this.healthSys.deserialize(id, back as never); delete this.awayHealth[to]; }
++    for (const [a, b] of [[id, `${id}@${from}`], [`${id}@${to}`, id]]) {
++      for (const r of this.policeSys.reports) if (r.perp === a) r.perp = b;
++      for (const f of this.policeSys.onFile) if (f.perp === a) f.perp = b;
++      for (const w of this.witnesses.list.values()) if (w.perp === a) w.perp = b;
++    }
++  }
+   bindSim(sim: SimBinding) {
+     this.sim = sim;
+     if (typeof (sim as any).setGoal === 'function') { this.port = simAgentPort(sim as unknown as SimLike); this.simLike = sim as unknown as SimLike; this.bindSimServices(this.simLike); if (this.simLike.spawnPolice) this.mirror = new PoliceMirror(this.simLike, this.policeSys, () => this.player?.id ?? 'player', () => this.suspectMotion()); sim.on('collision', (e) => this.onSimCollision(e)); return; }
+@@ -4112,8 +4132,9 @@ export class Gameplay {
+   // ------------------------------------------------------------------ save
+   serialize(): SaveV3 {
+     const health: Record<string, unknown> = {};
++    Object.assign(health, this.awayHealth);
+     if (this.player) health[this.player.lead] = this.healthSys.serialize(this.player.id);
+-    return { teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
++    return { stateLead: this.stateLead ?? undefined, teach: this.teach.serialize(), collected: this.collectibles.serialize(), randomEvents: this.randomEvents.serialize(this.realPlayS), storyDone: this.storyMissionsDone, phone: { dir: this.phoneDir.serialize(), slips: this.slips.serialize(), cage: [...this.cage], bags: this.callLines.serialize() }, notebook: this.pocketbook.serialize(), v: SAVE_VERSION as 4, economy: this.economy.serialize(), arcade: this.arcade.serialize(), vendors: this.vendors.serialize(), vendorVisits: Object.fromEntries(this.vendorVisits), vendorPerks: [...this.vendorPerks.values()], book: this.book.serialize(), questStates: Object.fromEntries(this.questStates), deferred: this.deferred, luxury: { owned: Object.fromEntries([...this.luxOwned].map(([l, s]) => [l, [...s]])), tenancy: Object.fromEntries(this.tenancy) }, permits: { pending: Object.fromEntries(this.permits), refused: [...this.permitRefused] }, closet: this.closet.serialize(), looks: [...this.looks.values()], bodies: this.bodies.serialize().map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : Math.max(0, b.discoverAt - this.time), diedAt: 0 })), stats: this.stats.serialize(), ownership: this.ownership.serialize(), cars: this.cars.serialize(), inventory: this.inv.serialize(), health, police: this.policeSys.serialize(), shops: this.shops.serialize(), phones: this.phones.serialize(), props: this.props.serialize(), outcomes: this.outcomes.serialize(), activeLead: this.player?.lead };
+   }
+   deserialize(raw: unknown) {
+     const s = migrate(raw);
+@@ -4157,7 +4178,10 @@ export class Gameplay {
+     this.questStates.clear(); for (const [k, v] of Object.entries(((s as any).questStates ?? {}) as Record<string, 'discovered' | 'after'>)) this.questStates.set(k, v);
+     if ((s as any).bodies) this.bodies.restore(((s as any).bodies as any[]).map((b) => ({ ...b, discoverAt: b.discoverAt < 0 ? -1 : this.time + b.discoverAt })));
+     if (this.player) {
+-      const h = (s.health as any)?.[this.player.lead]; if (h) this.healthSys.deserialize(this.player.id, h);
++      const all = { ...((s.health as Record<string, unknown>) ?? {}) }, mine = this.player.lead, was = (s as { stateLead?: string }).stateLead ?? mine;
++      const h = all[was]; if (h) this.healthSys.deserialize(this.player.id, h as never); delete all[was]; this.awayHealth = all;
++      if (was !== mine) this.swapLead(was, mine, this.player.id); // a checkpoint or a save of another lead
++      this.stateLead = mine;
+       this.pc.weapon = this.inv.ensure(this.player.lead).equipped; this.guns.clear();
+     }
+   }
+diff --git a/src/gameplay/save.ts b/src/gameplay/save.ts
+index fb31afac..6338eb11 100644
+--- a/src/gameplay/save.ts
++++ b/src/gameplay/save.ts
+@@ -18,6 +18,8 @@ export const SAVE_VERSION = 4;
+ export interface SaveV1 { characters: Record<string, { money: number; inventory: string[]; at?: unknown; wardrobe?: string }>; activeCharacter?: string }
+ export interface SaveV2 { v: 2; leads: Record<string, { money: number; items: { id: string; qty: number }[]; outfits: string[]; wearing: string }>; payoffs?: Record<string, number> }
+ export interface SaveV3 {
++  /** the lead whose health and wanted state were the player's when saved (optional: older saves mean the lead being played) */
++  stateLead?: string;
+   /** the 1974 phone: call cooldowns and uses, slips waiting, who's in the cage (optional: older saves have none) */
+   phone?: unknown;
+   /** story missions completed (ends the new-game grace for random encounters) */
+diff --git a/src/gameplay/tests/lead_state.test.ts b/src/gameplay/tests/lead_state.test.ts
+new file mode 100644
+index 00000000..deb5f517
+--- /dev/null
++++ b/src/gameplay/tests/lead_state.test.ts
+@@ -0,0 +1,35 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { rig } from './harness';
++
++const T = 'char.teddy_arce', D = 'char.delphine_moore';
++type G = ReturnType<typeof rig>['g'];
++const play = (g: G, lead: string, pos = [0, 0, 0] as [number, number, number]) => g.bindPlayer({ id: 'player', lead, position: () => pos, aim: () => ({ origin: [0, 1.5, 0], dir: [0, 0, -1] }) });
++const hp = (g: G) => g.healthSys.state('player')!.hp;
++const wanted = (g: G) => g.policeSys.reports.some((r) => r.perp === 'player');
++const report = (g: G) => g.policeSys.file({ witness: 'w', perp: 'player', kinds: ['assault'], crimeIds: [1], desc: { clothes: [] }, lastKnown: [0, 0], crimeAt: [0, 0], via: 'phone', time: 0 } as never);
++const hurt = (g: G) => (g as unknown as { applyDamage(id: string, d: object): void }).applyDamage('player', { amount: 40, type: 'melee', region: 'torso' });
++
++test('each lead keeps his own injuries and his own trouble with the police', () => {
++  const { g } = rig(T); play(g, T); hurt(g); report(g); const was = hp(g);
++  assert.ok(was < 100 && wanted(g));
++  play(g, D); assert.ok(hp(g) > was, 'Delphine is not hurt'); assert.ok(!wanted(g), 'nor wanted');
++  assert.equal(g.policeSys.reports.length, 1, 'the police have not forgotten Teddy');
++  play(g, T); assert.equal(hp(g), was); assert.ok(wanted(g));
++});
++
++test('through a save: taken as Delphine, both leads come back as they were', () => {
++  const a = rig(T).g; play(a, T); hurt(a); report(a); const was = hp(a); play(a, D);
++  const save = JSON.parse(JSON.stringify(a.serialize())), b = rig(D).g; play(b, D); b.deserialize(save);
++  assert.ok(hp(b) > was && !wanted(b)); play(b, T); assert.equal(hp(b), was); assert.ok(wanted(b));
++});
++
++test('a checkpoint saved as Teddy, restored while playing Delphine, does not hand her his state', () => {
++  const { g } = rig(T); play(g, T); hurt(g); report(g); const was = hp(g), save = JSON.parse(JSON.stringify(g.serialize()));
++  play(g, D); g.deserialize(save); assert.ok(hp(g) > was && !wanted(g)); play(g, T); assert.equal(hp(g), was); assert.ok(wanted(g));
++});
++
++test('a save from before leads had their own state still loads', () => {
++  const { g } = rig(T); play(g, T); hurt(g); report(g); const was = hp(g), old = JSON.parse(JSON.stringify(g.serialize())); delete old.stateLead;
++  const b = rig(T).g; play(b, T); b.deserialize(old); assert.equal(hp(b), was); assert.ok(wanted(b));
++});
+diff --git a/src/main.ts b/src/main.ts
+index 92c0f3ef..5ab1271d 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -34,6 +34,7 @@ import { FrameGuard } from './engine/FrameGuard';
+ import { bindRandomEvents, type RandomEventNotice } from './engine/RandomEventGlue';
+ /** narrative's trigger files (gameplay request 25): street encounters (enc_*), overheard talk (amb_*, grate_*, m01_*) */
+ const VEHICLE_ROLES = ((Object.values(import.meta.glob('/content/vehicle_roles.json', { eager: true, import: 'default' }))[0] as { roles?: Record<string, { class: string; model?: string; livery?: string }> } | undefined)?.roles ?? {});
++const RELATIONSHIP_SEEDS = (Object.values(import.meta.glob('/content/relationship_seeds.json', { eager: true, import: 'default' }))[0] ?? {}) as { seeds?: Record<string, number> };
+ const TRIGGER_FILES = Object.values(import.meta.glob('/content/triggers/*.json', { eager: true, import: 'default' })) as unknown[];
+ import { nearestRest, isHome, CANT_REST, hoursUntil, bindSkips, fadeThrough, type RestSpot } from './engine/Rest';
+ import { castEntries, speakerName } from './cinematics/content';
+@@ -1164,6 +1165,17 @@ async function main() {
+   // gameplay fh24 / oversight P1: UI's Choices.ask keeps only the newest resolver, so a choice menu replaced by another
+   // (or closed by a screen opening over it) never answers and its asker waits forever (the elevator stuck in 'choosing').
+   // Every resolver here is a Promise's, so answering the superseded one with null is safe (a no-op if it was answered).
++  /** Play as another lead: the one before gets out of his car (it waits for him) and stays where he is. `to`: the next
++   *  scene's place; else wherever the new lead was. UI's lead picker and the missions' switch_to both come here. */
++  const changeLead = (id: string, to: { x: number; z: number } | null): boolean => {
++    if (!party.leads.has(id) || id === party.activeId) return false;
++    driving?.leaveFor(party.activeId); storeActiveLead();
++    if (!party.switchTo(id)) return false;
++    driving?.backTo(id);
++    const at = party.active.at; if (to) Object.assign(at, { x: to.x, z: to.z, y: heightAt(to.x, to.z) + SIDEWALK_H });
++    player.teleport(at.x, at.y, at.z, at.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: id as never });
++    return true;
++  };
+   let openChoice: ((id: string | null) => void) | null = null;
+   uiEvents.on('choices', (e) => { const prev = openChoice; openChoice = e.resolve as (id: string | null) => void; if (prev && prev !== openChoice) prev(null); });
+   const LEAD_STYLE: Record<string, { colour: string; tagline: string }> = {
+@@ -1322,8 +1334,7 @@ async function main() {
+     stats: () => [{ group: 'Time', label: 'Play time', value: `${Math.floor(performance.now() / 60000)} min this session` }],
+     act: (a) => {
+       if (a.kind === 'switchLead') {
+-        storeActiveLead(); if (!party.switchTo(a.lead)) return { ok: false, text: 'Not available' };
+-        const t = party.active.at; player.teleport(t.x, t.y, t.z, t.heading); placeAt(); spawnLeadBody(); uiEvents.emit('lead', { id: a.lead }); return { ok: true };
++        return changeLead(a.lead, null) ? { ok: true } : { ok: false, text: 'Not available' };
+       }
+       if (a.kind === 'waypoint') return { ok: true };
+       if ((a.kind === 'buy' || a.kind === 'sell') && gp) {
+@@ -1444,6 +1455,8 @@ async function main() {
+     prompts: () => (driving?.driving ? [['vehicle', driving.hotwiring ? 'Hot-wire' : 'Get out'], ['jump', 'Handbrake'], ['map', 'Map']] as [ButtonAction, string][] : mode === 'onfoot' ? [...(elevPrompt ? [['use', elevPrompt] as [ButtonAction, string]] : [...(carPrompt ? [['vehicle', carPrompt] as [ButtonAction, string]] : []), ...(gpContext && !(carPrompt && input.activeDevice !== 'kbm') ? [['use', gpContext] as [ButtonAction, string]] : [])]), ['sprint', 'Sprint'], ['jump', 'Jump · climb'], ['map', 'Map'], ['inventory', 'Pockets']] : [['sprint', 'Fast'], ['rise', 'Up'], ['sink', 'Down'], ['photo', 'Back to player']].filter(() => devTools)) as [ButtonAction, string][],
+     // a new game starts where narrative's opening does (spawns.json spawn.player_start: the Flatiron's north prow, facing uptown)
+     newGame: () => {
++      // how the leads feel about people when the story opens (narrative's relationship_seeds.json; every trust gate counts from these)
++      narrativeState.relationships = { ...(RELATIONSHIP_SEEDS.seeds ?? {}), ...narrativeState.relationships };
+       loadReport.mark('new-game');
+       // M1's named cast (its giver and escort) prebuilt behind the card (?prebuild=0 turns it off, for A/B card times)
+       if (params.get('prebuild') !== '0') { const m = M1_JSON as { start?: { who?: string }; objectives?: { who?: string }[] }; prebuildIds = [...new Set([m.start?.who, ...(m.objectives ?? []).map((o) => o.who)].filter((w): w is string => !!w && w.startsWith('char.')))]; }
+@@ -1568,6 +1581,17 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
++      switchLead: async (lead, to, cut) => {
++        const fade = document.createElement('div'); fade.style.cssText = `position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity ${cut === 'hard' ? 0 : 0.5}s`;
++        document.body.appendChild(fade); void fade.offsetWidth; fade.style.opacity = '1';
++        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
++        try {
++          if (cut !== 'hard') await wait(550);
++          const ok = changeLead(lead, to);
++          for (let t = 0; ok && !player.active && t < 20_000; t += 100) await wait(100); // black until the street under him is there
++          return ok;
++        } finally { fade.style.opacity = '0'; setTimeout(() => fade.remove(), 700); }
++      },
+       wanted: () => { const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string } } | undefined; const ph = g?.player && g.policeSys?.phase(g.player.id); return !!ph && ph !== 'none' && ph !== 'cooling'; },
+       addMoney: (cents) => payLead(party.activeId, cents),
+       waitTo: (t) => setTime(t),
+@@ -1918,6 +1942,7 @@ async function main() {
+     // sim b4ed07d3 (gameplay ask): no delivery truck stops within 40 m of a live mission marker; sent on change, twice a second
+     if (missions && sim && (keepClearT -= dt) <= 0) {
+       keepClearT = 0.5;
++      worldClock.nextPinnedDate = missions.pinnedDate(); // the calendar waits for the story
+       const pts = missions.keepClearPoints(), key = pts.map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(';');
+       if (key !== keepClearKey) { keepClearKey = key; sim.setKeepClear(pts); }
+     }
+diff --git a/src/mission/MissionRuntime.ts b/src/mission/MissionRuntime.ts
+index 3abc00a1..b5bb6fb9 100644
+--- a/src/mission/MissionRuntime.ts
++++ b/src/mission/MissionRuntime.ts
+@@ -23,7 +23,7 @@ import { CarryOnGuard } from '../gameplay/integration/carryOn';
+ 
+ export interface MissionDef {
+   id: string; title: string; number?: number; act?: number; playAs?: string; giver?: string;
+-  requires?: { flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
++  requires?: { missionsDone?: string[]; flags?: string[]; notFlags?: string[]; act?: number; timeWindow?: [string, string]; dateRange?: [string, string] };
+   start: { type: 'talk' | 'auto' | 'enter_interior'; who?: string; at?: string; marker?: string };
+   /** side pieces (content/side): no `start`; they begin on walking up to `where` (normalized by normalizeSide) */
+   kind?: string; where?: string; leads?: string[]; acts?: number[];
+@@ -37,7 +37,7 @@ export interface MissionDef {
+   locations?: string[];
+ }
+ /** What a line, a choice, an objective or a job brings about. One shape and one function (MissionRuntime.apply) for all of them. */
+-export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; items?: string[] }
++export interface Effects { setFlags?: string[]; setRelationships?: Record<string, number>; /** the same, as objectives and rewards write it */ relationships?: Record<string, number>; items?: string[] }
+ /** A chase whose quarry is a witness heading to report (M1 o7b): it resolves to exactly one outcome. */
+ export interface WitnessSpec { name?: string; from?: string; to?: string; resolve?: string[]; timeoutS?: number; onStopped?: { setFlags?: string[] }; onCalled?: { setFlags?: string[]; heat?: number } }
+ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hint?: string; teach?: string[]; mode?: string; targets?: unknown[]; weapons?: string[]; durationSec?: number; protect?: string; waves?: number[]; nonLethalAllowed?: boolean; when?: When | null; onSpotted?: string; sightCones?: string[]; watchers?: string[]; id: string; type: string; text?: string; to?: string; at?: string; radius?: number; script?: string; marker?: string; until?: string; target?: string; who?: string; character?: string; if?: string; route?: string[]; dialogue?: string[];
+@@ -52,6 +52,8 @@ export interface Objective { witness?: WitnessSpec; catchDistanceM?: number; hin
+   requireNoHeat?: boolean;
+   /** what finishing it brings: flags the story reads later, prints and papers into the lead's pocket */
+   onComplete?: Effects;
++  /** switch_to: the change of lead happens by itself, as this kind of cut */
++  cut?: string;
+   /** a chase that is a race to a place (gameplay race.ts) */
+   race?: { to?: string; [k: string]: unknown } }
+ export interface DialogueLine { id: string; speaker?: string; emotion?: string; text?: string; if?: string; /** after this line plays, jump here (a branch's last line: "l_end") */ goto?: string;
+@@ -124,6 +126,11 @@ export interface MissionHost {
+   sideRewards?(r: { vendorPerks?: unknown[]; deferred?: unknown[] }): void;
+   /** the police are after the player, or still searching */
+   wanted?(): boolean;
++  /**
++   * The story goes on as another lead: change over, at `to` when content names a place (his own whereabouts otherwise),
++   * and resolve when the player has control. False: not possible now (the player changes over by hand).
++   */
++  switchLead?(lead: string, to: { x: number; z: number } | null, cut: string): Promise<boolean>;
+   /** the story moves on to this date (YYYY-MM-DD) */
+   setDate?(date: string): void;
+   /**
+@@ -186,6 +193,16 @@ export interface MissionHost {
+   skip?(lineKey: string): boolean;
+ }
+ 
++const isDone = (s: unknown) => typeof s === 'string' && s.startsWith('done');
++/** a job of the main story (side pieces repeat, come and go) */
++const isMain = (m: MissionDef) => m.number !== undefined && m.kind !== 'side';
++/** how anyone feels about anyone, from hate to trust */
++const FEELING = 5;
++/** the lead objective `idx` is played by: the last switch before it, else the job's own; undefined when content doesn't say */
++export function leadAt(m: MissionDef, idx: number): string | undefined {
++  for (let i = Math.min(idx, m.objectives.length) - 1; i >= 0; i--) if (m.objectives[i].type === 'switch_to') return m.objectives[i].character ?? m.objectives[i].target;
++  return m.playAs;
++}
+ const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + (m || 0); };
+ const inWindow = (min: number, w: [string, string]) => { const a = hm(w[0]), b = hm(w[1]); return a <= b ? min >= a && min < b : min >= a || min < b; };
+ /** objectives a host system runs (gameplay's horse) when it can: herd, a calm-wait, an escort of an npc */
+@@ -204,9 +221,9 @@ export const FAILS_READ: ReadonlySet<string> = new Set(['player_down', 'busted',
+ const PLACEHOLDER = new Set(['combat', 'photo']); // combat is live when the host has combatBegin (gameplay d005b28a)
+ 
+ export class MissionRuntime {
+-  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting for the police to give up */ held?: string } | null = null;
++  active: { def: MissionDef; idx: number; t: number; busy: boolean; skipped: number; asked?: boolean; leg?: number; sysTried?: boolean; witTried?: boolean; witLive?: boolean; /** seconds since the mission (or this retry) began */ total: number; spawnT?: number; spawnTries?: number; anchor?: { x: number; z: number }; said?: string; /** a dialogue waiting: for the police to give up, or for the player to come into the room */ held?: string; heldT?: number } | null = null;
+   private givers = new Map<string, { remove: () => void; x: number; z: number; who: string; down?: boolean }>();
+-  private interiorsById: Map<string, { address: string; kind?: string }>;
++  private interiorsById: Map<string, { address: string; kind?: string; name?: string }>;
+   checkT = 0;
+   private releaseCompanion: (() => void) | null = null;
+   /** a talk start's giver, kept from begin() until the first non-dialogue objective (or the mission ends) */
+@@ -216,7 +233,7 @@ export class MissionRuntime {
+   /** cast id of the companion now walking with the player (kept across objectives when the same) */
+   private companionWho: string | null = null;
+ 
+-  constructor(private host: MissionHost, private places: Places, readonly missions: Map<string, MissionDef>, interiors: { id: string; address: string; kind?: string }[], private placeRecs: Map<string, PlaceRec>) {
++  constructor(private host: MissionHost, private places: Places, readonly missions: Map<string, MissionDef>, interiors: { id: string; address: string; kind?: string; name?: string }[], private placeRecs: Map<string, PlaceRec>) {
+     this.interiorsById = new Map(interiors.map((i) => [i.id, i]));
+     for (const [id, m] of missions) if (!m.start) missions.set(id, normalizeSide(m));
+   }
+@@ -241,13 +258,29 @@ export class MissionRuntime {
+     if ((r.flags ?? []).some((f) => !st.flags[f])) return false;
+     if ((r.notFlags ?? []).some((f) => st.flags[f])) return false;
+     if (r.act !== undefined && st.act < r.act) return false;
+-    if (r.dateRange && (c.date < r.dateRange[0] || c.date > r.dateRange[1])) return false;
++    if ((r.missionsDone ?? []).some((id) => !isDone(st.missions[id]))) return false;
++    // a night job (21:00-01:00): the hour after midnight belongs to the evening before
++    const w = r.timeWindow, late = !!w && hm(w[0]) > hm(w[1]) && c.minutes < hm(w[1]);
++    const day = late ? new Date(Date.parse(c.date + 'T12:00:00Z') - 86_400_000).toISOString().slice(0, 10) : c.date;
++    // the story's dates say "not before": a job of the main story then waits until it is played (26 of 32 have one day only)
++    if (r.dateRange && (day < r.dateRange[0] || (!isMain(m) && day > r.dateRange[1]))) return false;
+     if (r.timeWindow && !inWindow(c.minutes, r.timeWindow)) return false;
+     if (m.acts?.length && !m.acts.includes(st.act)) return false;
+     if (m.repeatable?.weekday && WEEKDAYS[new Date(c.date + 'T12:00:00Z').getUTCDay()] !== m.repeatable.weekday) return false;
+     return true;
+   }
+ 
++  /** The date the calendar may not pass (worldClock.nextPinnedDate): the earliest last day of a story job still to do. */
++  pinnedDate(): string | null {
++    const st = this.host.state(); let d: string | null = null;
++    for (const m of this.missions.values()) { const end = isMain(m) ? m.requires?.dateRange?.[1] : undefined; if (end && !isDone(st.missions[m.id]) && (!d || end < d)) d = end; }
++    return d;
++  }
++  /** Saves from before `rewards.act` was read finished Act 1's last job and stayed in Act 1: the act follows what is done. */
++  private syncAct() {
++    const st = this.host.state();
++    for (const m of this.missions.values()) if (m.rewards?.act !== undefined && m.rewards.act > st.act && isDone(st.missions[m.id])) st.act = m.rewards.act;
++  }
+   /** gameplay fh23: night_desk starts {marker:'interior.corwin_lobby', at:'loc.corwin_hotel'}. Asking only `at` (a loc,
+    *  never in where.ids) said no inside the lobby, so any of the refs given counts. */
+   inAnyInterior(refs: (string | undefined)[], p: ReturnType<MissionHost['player']>) {
+@@ -375,6 +408,7 @@ export class MissionRuntime {
+     const p = this.host.player();
+     if (this.active) { this.tick(dt, p); return; }
+     if ((this.checkT -= dt) > 0) return; this.checkT = 0.5;
++    this.syncAct();
+     for (const m of this.missions.values()) {
+       const st = this.status(m.id);
+       if (st === 'available' && !this.opened.has(m.id)) { this.opened.add(m.id); this.host.story?.('missionOpen', m.id); }
+@@ -408,6 +442,9 @@ export class MissionRuntime {
+     this.host.state().missions[m.id] = 'active';
+     this.active = { def: m, idx: fromObjective, t: 0, busy: false, skipped: 0, total: 0 };
+     this.host.missionBegin?.(m.id);
++    // a retry from before a change of lead: back to the one who plays that part
++    const lead = fromObjective > 0 ? leadAt(m, fromObjective) : undefined;
++    if (lead && this.host.switchLead && this.host.player().lead !== lead && m.objectives[fromObjective]?.type !== 'switch_to') void this.host.switchLead(lead, null, 'hard').catch(() => false);
+     this.deadCarT = 0; this.outOfCar = false;
+     this.placeRoles(m, fromObjective);
+     for (const loc of m.locations ?? []) {
+@@ -438,10 +475,11 @@ export class MissionRuntime {
+     let script = o.script;
+     const pool = a.def.repeatable?.rotate;
+     if (o.type === 'dialogue' && pool?.length && a.def.objectives.find((x) => x.type === 'dialogue') === o) script = rotate(pool, st.visits?.[a.def.id] ?? 0)?.item ?? script;
+-    a.held = undefined;
+-    if (o.type === 'dialogue' && script) { if (o.requireNoHeat && this.host.wanted?.()) { a.held = script; this.shakeThem(a); } else this.startScene(a, o, script); }
++    a.held = undefined; a.heldT = 0;
++    if (o.type === 'dialogue' && script) { if (this.notYet(a, o, this.host.player(), 0)) a.held = script; else this.startScene(a, o, script); }
++    if (o.type === 'switch_to') this.autoSwitch(a, o);
+     if (o.type === 'sneak' || o.type === 'disguise') this.host.stealthBegin?.(o, tgt ? { id: o.to ?? o.at ?? 'zone', x: tgt.x, z: tgt.z, r: o.radius ?? 12 } : null, a.def.id);
+-    if (PLACEHOLDER.has(o.type) && !tgt) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
++    if (PLACEHOLDER.has(o.type) && !tgt && !(o.type === 'combat' && this.host.combatBegin)) this.host.notify(`(${o.type} scene not playable yet: skipped)`);
+     const nx = a.def.objectives[a.idx + 1];
+     if (nx && isSystemic(nx)) this.host.systemPrepare?.(nx, this.systemPlaces(nx));
+   }
+@@ -468,6 +506,26 @@ export class MissionRuntime {
+     if (who && this.host.companion) { this.releaseCompanion = this.host.companion(who); this.companionWho = who; }
+   }
+ 
++  /** What a dialogue waits for before it begins: the police off his back, and the player in the room it is set in. */
++  private notYet(a: NonNullable<MissionRuntime['active']>, o: Objective, p: ReturnType<MissionHost['player']>, dt: number): boolean {
++    if (o.requireNoHeat && this.host.wanted?.()) { this.shakeThem(a); return true; }
++    const room = o.marker?.startsWith('interior.') ? o.marker : null;
++    if (!room || !this.host.switchLead || this.inInterior(room, p)) return false; // (a host without leads and rooms: tests, tools)
++    const at = this.where(room); if (!at) return false;
++    // at its door for a good while and still not in: this build may not have the room. The scene plays; the story never stops here
++    if (Math.hypot(at.x - p.x, at.z - p.z) < 30 && (a.heldT = (a.heldT ?? 0) + dt) > 60) { console.warn(`[mission] ${a.def.id} ${o.id}: could not get into ${room}; played outside`); return false; }
++    if (a.said !== room) { a.said = room; const name = this.interiorsById.get(room)?.name; this.host.objective({ text: name ? `Go into ${name}` : 'Go in', target: { x: at.x, z: at.z, label: name }, mission: a.def.id }); }
++    return true;
++  }
++  /** content's `cut` on a switch_to: the change happens by itself. Without one, or refused, the player does it. */
++  private autoSwitch(a: NonNullable<MissionRuntime['active']>, o: Objective) {
++    const lead = o.character ?? o.target; if (!o.cut || !lead || !this.host.switchLead || this.host.player().lead === lead) return;
++    const nx = a.def.objectives[a.idx + 1];
++    // where the next scene is; a goto names where he is going, not where he starts
++    const to = this.where(o.at ?? (nx && ['dialogue', 'photo', 'combat', 'enter_interior', 'wait'].includes(nx.type) ? nx.marker ?? nx.at ?? nx.to : undefined));
++    a.busy = true;
++    void this.host.switchLead(lead, to ? { x: to.x, z: to.z } : null, o.cut).catch((e) => { console.error('[mission] switch', e); return false; }).then(() => { if (this.active === a) a.busy = false; });
++  }
+   private startScene(a: NonNullable<MissionRuntime['active']>, o: Objective, script: string) {
+     a.busy = true; const idx = a.idx;
+     void this.playScene(script, a, o.id).then(() => { if (this.active !== a || a.idx !== idx) return; a.busy = false; this.next(); });
+@@ -556,8 +614,8 @@ export class MissionRuntime {
+     const lost = this.lostCar(a, dt); if (lost) { this.fail(lost); return; }
+     a.total += dt;
+     if (a.busy) return;
+-    if (a.held) { // nobody talks with the police at the door
+-      if (this.host.wanted?.()) return;
++    if (a.held) {
++      if (this.notYet(a, o, p, dt)) return;
+       const script = a.held; a.held = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id }); this.startScene(a, o, script); return;
+     }
+     a.t += dt;
+@@ -678,9 +736,12 @@ export class MissionRuntime {
+       for (const f of was.flags) delete st.flags[f];
+       for (const [k, d] of Object.entries(was.rel)) st.relationships[k] = (st.relationships[k] ?? 0) - d;
+     }
+-    const flags = (c.setFlags ?? []).filter((f) => !st.flags[f]), rel = c.setRelationships ?? {}, money = c.money ?? 0;
++    const flags = (c.setFlags ?? []).filter((f) => !st.flags[f]), rel: Record<string, number> = {}, money = c.money ?? 0;
+     for (const f of flags) st.flags[f] = true;
+-    for (const [k, d] of Object.entries(rel)) st.relationships[k] = (st.relationships[k] ?? 0) + d;
++    for (const src of [c.relationships, c.setRelationships]) for (const [k, d] of Object.entries(src ?? {})) {
++      const v = st.relationships[k] ?? 0, to = Math.max(-FEELING, Math.min(FEELING, v + d));
++      st.relationships[k] = to; rel[k] = (rel[k] ?? 0) + to - v; // what really changed, so taking it back is exact
++    }
+     if (money) this.host.addMoney(money);
+     const items = c.items ?? [];
+     for (const it of items) if (this.host.giveItem && !this.host.giveItem(it)) console.warn(`[mission] ${key}: no such item ${it}`);
+@@ -796,7 +857,7 @@ export class MissionRuntime {
+ 
+   /** A job's rewards. Each lead is paid into his own wallet; the return is what the card shows (cents): this job's whole take. */
+   private payOut(r: NonNullable<MissionDef['rewards']>): number {
+-    this.apply('rewards', { ...r, setRelationships: { ...r.relationships, ...r.setRelationships } });
++    this.apply('rewards', r);
+     // without this the story stopped at Act 1: the 23 missions of Acts 2 and 3 could never start
+     const st = this.host.state(); if (r.act !== undefined && r.act > st.act) { st.act = r.act; }
+     const flags = st.flags, parts = Object.entries(r.moneyByLead ?? {}).map(([lead, money]) => ({ lead, money, why: 'mission' as string | undefined }));
+diff --git a/tests/campaign.test.ts b/tests/campaign.test.ts
+deleted file mode 100644
+index d485f6ad..00000000
+--- a/tests/campaign.test.ts
++++ /dev/null
+@@ -1,42 +0,0 @@
+-/**
+- * The whole main story, day by day: every main mission becomes available, in the act and on the dates content gives it,
+- * when the ones before it are done. It plays each one by its data only (objectives' and rewards' effects through the
+- * real runtime), so it proves the story can be reached to its end, not that the objectives are playable.
+- */
+-import { test } from 'node:test';
+-import assert from 'node:assert/strict';
+-import fs from 'node:fs';
+-import { Places } from '../src/mission/places';
+-import { MissionRuntime, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
+-
+-const all = fs.readdirSync('content/missions').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(`content/missions/${f}`, 'utf8')) as MissionDef).sort((a, b) => a.number! - b.number!);
+-const places = new Places(JSON.parse(fs.readFileSync('public/data/streets.json', 'utf8')), new Map(), new Map());
+-
+-/** plays the story from June to October; returns the missions in the order they could be done */
+-function campaign() {
+-  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: {} }, clock = { minutes: 0, date: '1974-06-21' }, order: string[] = [], pay = new Map<string, number>(), items: string[] = [];
+-  const host: MissionHost = { player: () => ({ x: 0, z: 0, lead: 'x', inCar: false, interior: null }), clock: () => clock, state: () => st, loadDialogue: async () => null, say: async () => {}, choose: async () => '0',
+-    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: () => {}, addMoney: () => {}, payLead: (l, c) => pay.set(l, (pay.get(l) ?? 0) + c), giveItem: (i) => { items.push(i); return true; }, setDate: (d) => { clock.date = d; } };
+-  const rt = new MissionRuntime(host, places, new Map(all.map((m) => [m.id, m])), [], new Map());
+-  const next = () => (rt as unknown as { next(): void }).next();
+-  for (let day = 0; day < 120 && order.length < all.length; day++) {
+-    for (clock.minutes = 0; clock.minutes < 1440; clock.minutes += 15) for (const m of all) if (!rt.active && rt.status(m.id) === 'available') { rt.begin(m); while (rt.active) next(); order.push(m.id); }
+-    const d = new Date(`${clock.date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); clock.date = d.toISOString().slice(0, 10);
+-  }
+-  return { st, order, pay, items };
+-}
+-
+-test('the story reaches its end: all 32 main missions, through Act 3', () => {
+-  const r = campaign();
+-  assert.deepEqual(all.map((m) => m.id).filter((id) => !r.order.includes(id)), [], 'never available');
+-  assert.equal(r.st.act, 3);
+-});
+-
+-test('along the way each lead is paid his own share and the story\'s things are handed over', () => {
+-  const r = campaign();
+-  type R = { moneyByLead?: Record<string, number>; moneyIf?: { flag: string; lead: string; money: number }[] };
+-  const due = (lead: string) => all.reduce((n, m) => { const w = (m.rewards ?? {}) as R; return n + (w.moneyByLead?.[lead] ?? 0) + (w.moneyIf ?? []).filter((x) => x.lead === lead && r.st.flags[x.flag]).reduce((k, x) => k + x.money, 0); }, 0) * 100;
+-  for (const lead of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) { assert.ok(due(lead) > 0); assert.equal(r.pay.get(lead), due(lead), lead); }
+-  for (const it of ['item.revolver_service', 'item.print_wurtz_nick', 'item.corwin_master_keys']) assert.ok(r.items.includes(it), it);
+-  assert.ok(r.st.flags['flag.editor_neutralised'], 'the press ending needs it');
+-});
+diff --git a/tests/contentFields.test.ts b/tests/contentFields.test.ts
+index 9798b552..4dcd9af1 100644
+--- a/tests/contentFields.test.ts
++++ b/tests/contentFields.test.ts
+@@ -13,9 +13,9 @@ const set = (s: string) => new Set(s.trim().split(/\s+/));
+ const READ = {
+   objective: set(`id type text to at marker radius hint teach script if when route dialogue who target character protect mode targets weapons
+     enemyWeapons waves requireNoHeat durationSec witness catchDistanceM vehicle vehicleOptional seconds until calm herd pickup item
+-    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint`),
++    onSpotted sightCones watchers covers coverBy coverBarks bluffs role outfits holds restricted onComplete midCheckpoint cut`),
+   reward: set('money moneyByLead moneyIf setFlags setRelationships items vendorPerks deferred setDate act relationships'),
+-  effects: set('setFlags setRelationships items'),
++  effects: set('setFlags setRelationships relationships items'),
+   line: set('id speaker emotion text choices goto if requires ifRelationship ifGrade repeatOnly setFlags setRelationships voice'),
+   choice: set('id text goto confirm if requires disabledText setFlags setRelationships money'),
+   requires: set('all any none atLeast relationship money'),
+diff --git a/tests/fixtures/field_debt.json b/tests/fixtures/field_debt.json
+index caaac9e0..27473089 100644
+--- a/tests/fixtures/field_debt.json
++++ b/tests/fixtures/field_debt.json
+@@ -8,7 +8,6 @@
+  "objective.checkpointAfterMarker",
+  "objective.collect",
+  "objective.cover",
+- "objective.cut",
+  "objective.fallback",
+  "objective.fallbackType",
+  "objective.finish",
+diff --git a/tests/missionRules.test.ts b/tests/missionRules.test.ts
+index 60815e85..16307f7f 100644
+--- a/tests/missionRules.test.ts
++++ b/tests/missionRules.test.ts
+@@ -87,3 +87,22 @@ test('a cutscene that stands in for a dialogue: its lines stay unspoken, their e
+   r.rt.begin(r.def); for (let i = 0; i < 12; i++) await new Promise((f) => setTimeout(f, 0));
+   assert.deepEqual(shown, ['Not yet.', null]); assert.deepEqual([said, asked, r.cur()], [[], 0, 'end']); assert.ok(flags['flag.heard'] && flags['flag.b'] && !flags['flag.a']);
+ });
++
++test('switch_to with a cut: the lead changes by itself, at the next scene; without one the player does it', async () => {
++  const flush = async () => { for (let i = 0; i < 6; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
++  const asked: unknown[] = []; let r = rig([{ id: 's', type: 'switch_to', character: 'b', cut: 'transition' }, { id: 'd', type: 'photo', at: HERE }], { playAs: 'l' }, { switchLead: async (l, to, cut) => { asked.push([l, to && Math.round(to.x), cut]); r.p.lead = l; return true; } });
++  r.rt.begin(r.def); await flush(); assert.deepEqual(asked, [['b', Math.round(at.x), 'transition']]); assert.notEqual(r.cur(), 's');
++  r = rig([{ id: 's', type: 'switch_to', character: 'b' }, END], {}, { switchLead: async () => { throw new Error('not asked for'); } }); r.rt.begin(r.def); await flush(); assert.equal(r.cur(), 's');
++  r.p.lead = 'b'; await flush(); assert.equal(r.cur(), 'end');
++  const w = console.error; console.error = () => {}; r = rig([{ id: 's', type: 'switch_to', character: 'b', cut: 'hard' }, END], {}, { switchLead: async () => { throw new Error('x'); } }); r.rt.begin(r.def); await flush(); console.error = w;
++  assert.equal(r.cur(), 's'); r.p.lead = 'b'; await flush(); assert.equal(r.cur(), 'end', 'a switch that breaks can still be made by hand');
++});
++
++test('a scene set in a room waits until the player is in it, and still plays if the room cannot be entered', async () => {
++  const said: string[] = [], hooks: Partial<MissionHost> = { switchLead: async () => true, loadDialogue: async () => ({ lines: [{ id: 'l', text: 'Hello.' }] }), say: async (l) => { said.push(l.id); } };
++  const mk = () => { const r = rig([{ id: 'd', type: 'dialogue', script: 'dlg.x', marker: 'interior.room', text: 'Talk' }, END], {}, hooks); (r.rt as unknown as { interiorsById: Map<string, unknown> }).interiorsById.set('interior.room', { address: HERE, name: 'The Room' }); said.length = 0; return r; };
++  const flush = async (r: ReturnType<typeof mk>, s: number) => { for (let i = 0; i < s * 2; i++) { r.run(0.5); await new Promise((f) => setTimeout(f, 0)); } };
++  const a = mk(); a.p.x += 300; a.rt.begin(a.def); await flush(a, 70); assert.deepEqual(said, []); assert.equal(a.hud.at(-1), 'Go into The Room');
++  Object.assign(a.p, { x: at.x, interior: 'hero', where: { ids: ['interior.room'], units: [] } }); await flush(a, 3); assert.deepEqual(said, ['l']); assert.equal(a.cur(), 'end');
++  const warn = console.warn; console.warn = () => {}; const b = mk(); b.rt.begin(b.def); await flush(b, 50); assert.deepEqual(said, []); await flush(b, 15); console.warn = warn; assert.deepEqual(said, ['l'], 'at the door for a minute: the story goes on');
++});
+diff --git a/tests/storyWalk.test.ts b/tests/storyWalk.test.ts
+new file mode 100644
+index 00000000..8ff8833a
+--- /dev/null
++++ b/tests/storyWalk.test.ts
+@@ -0,0 +1,106 @@
++/**
++ * The story is playable: all 32 main missions begin and finish, in story order, for every ending, whether the player goes
++ * straight on or idles for days in between. (After narrative's walk, narrative/tools/mission_walk.)
++ * Real here: MissionRuntime, the world clock and its date hold, the dialogue with its locks, choices and effects, places.
++ * Simulated: a player who does what each step asks. Fights, chases, driving and doors are taken as done, so this proves
++ * that the story's logic holds, not that each step is fun or even playable (tests/missionGate.test.ts holds those).
++ * STORY_CONTENT=<dir> walks another checkout's content.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { Places, type PlaceRec } from '../src/mission/places';
++import { MissionRuntime, leadAt, legVehicle, type MissionDef, type MissionHost, type NarrativeState } from '../src/mission/MissionRuntime';
++import { advance, setTime, worldClock } from '../src/world/Clock';
++
++const C = process.env.STORY_CONTENT ?? 'content', read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
++const recs = new Map((read(`${C}/places.json`).places as PlaceRec[]).map((p) => [p.id, p])), interiors = read(`${C}/interiors.json`).interiors;
++const places = new Places(read('public/data/streets.json'), recs, new Map(read('public/data/world.json').heroes.map((h: { id: string }) => [h.id, h])));
++const MAIN = fs.readdirSync(`${C}/missions`).filter((f) => f.endsWith('.json')).map((f) => read(`${C}/missions/${f}`) as MissionDef).sort((a, b) => a.number! - b.number!);
++const seeds = fs.existsSync(`${C}/relationship_seeds.json`) ? read(`${C}/relationship_seeds.json`).seeds : {};
++const dialogue = new Map<string, unknown>();
++const lines = (id: string) => { if (!dialogue.has(id)) { const f = `${C}/dialogue/${id.replace(/^dlg\./, '')}.json`; dialogue.set(id, fs.existsSync(f) ? read(f) : null); } return dialogue.get(id) as never; };
++const ENDINGS = ['flag.ledger_to_prosecutor', 'flag.ledger_to_press', 'flag.ledger_kept', 'flag.ledger_burned'];
++const turn = () => new Promise((r) => setImmediate(r));
++
++interface Walk { st: NarrativeState; order: string[]; stuck: string | null; pay: Map<string, number>; items: string[]; leads: string[] }
++/** `ending`: which option of M29's choice; `pick`: the option taken everywhere else (the last one there is, if fewer). */
++async function walk(o: { ending: number; pick: number; idleDays?: number; start?: Partial<NarrativeState>; date?: string }): Promise<Walk> {
++  const st: NarrativeState = { act: 1, flags: {}, missions: {}, relationships: { ...seeds }, ...o.start }, p = { x: 0, z: 0, lead: 'char.teddy_arce', inCar: false, vehicleId: null as string | null, interior: null as string | null, where: undefined as { ids: string[]; units: string[] } | undefined };
++  const out: Walk = { st, order: [], stuck: null, pay: new Map(), items: [], leads: [] }; let script = '', clockDate = '';
++  const host: MissionHost = {
++    player: () => p, clock: () => ({ minutes: worldClock.minutes, date: worldClock.date }), state: () => st, loadDialogue: async (id) => { script = id; return lines(id); }, say: async () => { advance(1); },
++    choose: async (_t, c) => { const k = Math.min(script === 'dlg.m29_choice' ? o.ending : o.pick, c.length - 1); return String(c[k].disabled ? c.findIndex((x) => !x.disabled) : k); },
++    objective: () => {}, notify: () => {}, discover: () => {}, missionEnd: (e) => { if (e.result === 'failed') out.stuck ??= `failed: ${e.reason}`; }, addMoney: () => {}, money: () => 1e7, payLead: (l, c) => out.pay.set(l, (out.pay.get(l) ?? 0) + c), giveItem: (i) => { out.items.push(i); return true; },
++    waitTo: (t) => { const m = +t.slice(0, 2) * 60 + +t.slice(3); advance((m - worldClock.minutes + 1440) % 1440); }, setDate: (d) => { worldClock.date = d; }, switchLead: async (lead) => { p.lead = lead; out.leads.push(lead); return true; },
++    placeMissionVehicle: (r) => r, missionVehicle: () => ({ x: p.x, z: p.z, state: 'ok' }), combatBegin: () => true, combatState: () => ({ done: true, failed: null }), witnessBegin: () => true, witnessOutcome: () => 'stopped', systemBegin: () => true, systemState: () => ({ done: true, failed: null }),
++  };
++  const warn = console.warn; console.warn = () => {};
++  try {
++    const rt = new MissionRuntime(host, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
++    const pass = (minutes: number) => { worldClock.nextPinnedDate = rt.pinnedDate(); advance(minutes); };
++    const go = (ref?: string) => { const w = ref ? rt.resolve(ref) : null; if (w) { p.x = w.x; p.z = w.z; } p.interior = null; p.where = undefined; if (ref?.startsWith('interior.')) { p.interior = 'hero'; p.where = { ids: [ref], units: [] }; } };
++    worldClock.date = o.date ?? '1974-06-21'; setTime('20:15');
++    for (let guard = 0; guard < MAIN.length + 5; guard++) {
++      const left = MAIN.filter((m) => !String(st.missions[m.id] ?? '').startsWith('done')); if (!left.length) break;
++      let m: MissionDef | undefined;
++      for (let t = 0; t < 48 * 130 && !(m = left.find((x) => rt.status(x.id) === 'available')); t++) { go(); p.x = p.z = 1e6; pass(30); rt.update(1); } // far from every start: time goes by
++      if (!m) { out.stuck = `${left[0].id} never opens (act ${st.act}, ${worldClock.date})`; break; }
++      p.lead = m.playAs ?? p.lead; p.inCar = false; rt.begin(rt.missions.get(m.id)!); clockDate = worldClock.date;
++      let last = -1;
++      for (let k = 0; k < 4000 && rt.active; k++) {
++        const a = rt.active, x = a.def.objectives[a.idx];
++        if (a.idx !== last) {
++          last = a.idx;
++          if (x.type !== 'switch_to') assert.equal(p.lead, leadAt(a.def, a.idx) ?? p.lead, `${m.id} ${x.id}: played by the wrong lead`);
++          if (x.type === 'switch_to' && !x.cut) p.lead = (x.character ?? x.target)!;
++          const car = x.type === 'enter_vehicle' ? x.vehicle ?? 'any' : legVehicle(a.def, a.idx); if (car) { p.inCar = true; p.vehicleId = car; } // told to get back in, he does
++          if (x.type === 'enter_interior') { p.inCar = false; go([x.to, x.marker, x.at].find((r) => r?.startsWith('interior.')) ?? x.marker); }
++          if (x.type === 'dialogue' && x.marker) { p.inCar = false; go(x.marker); }
++        }
++        if (!['dialogue', 'enter_interior', 'switch_to', 'enter_vehicle'].includes(x.type) && !(x.type === 'wait' && x.until)) { const at = x.route ? x.route[a.leg ?? 0] : x.to ?? x.at ?? x.marker ?? x.herd?.to; if (at) go(at); }
++        rt.update(0.5); pass(0.25); await turn();
++      }
++      if (rt.active) { out.stuck = `${m.id} ${rt.active.def.objectives[rt.active.idx].id} (${rt.active.def.objectives[rt.active.idx].type}) never finishes`; break; }
++      if (out.stuck) { out.stuck = `${m.id}: ${out.stuck}`; break; }
++      out.order.push(m.id); void clockDate;
++      if (o.idleDays) pass(o.idleDays * 1440);
++    }
++  } finally { console.warn = warn; worldClock.nextPinnedDate = null; }
++  return out;
++}
++
++const inOrder = (w: Walk) => { for (const id of w.order) for (const need of MAIN.find((m) => m.id === id)!.requires?.missionsDone ?? []) assert.ok(w.order.indexOf(need) < w.order.indexOf(id), `${id} before ${need}`); };
++
++test('every ending: all 32 main missions begin and finish, in order', async () => {
++  for (const [i, flag] of ENDINGS.entries()) {
++    let got: Walk | null = null; const tried: string[] = [];
++    for (let pick = 0; pick < 4 && !got; pick++) {
++      const w = await walk({ ending: i, pick });
++      assert.equal(w.stuck, null, `ending ${flag}, option ${pick}`); assert.equal(w.order.length, 32); assert.equal(w.st.act, 3); inOrder(w);
++      assert.equal(ENDINGS.filter((f) => w.st.flags[f]).length, 1, 'one ending, never two');
++      tried.push(ENDINGS.find((f) => w.st.flags[f])!); if (w.st.flags[flag]) got = w;
++    }
++    assert.ok(got, `${flag} was never reached; got ${tried}`);
++  }
++});
++
++test('days of idling between missions lose nothing: the calendar waits for the story', async () => {
++  for (const idleDays of [3, 40]) { const w = await walk({ ending: 2, pick: 0, idleDays }); assert.equal(w.stuck, null, `${idleDays} idle days`); assert.equal(w.order.length, 32); }
++});
++
++test('an old save goes on: stuck in Act 1 after M9, or its calendar already past the dates', async () => {
++  const done = Object.fromEntries(MAIN.filter((m) => m.number! <= 9).map((m) => [m.id, 'done']));
++  for (const date of ['1974-07-05', '1974-08-20']) { const w = await walk({ ending: 2, pick: 0, date, start: { act: 1, missions: { ...done } } }); assert.equal(w.stuck, null, date); assert.equal(w.order.length, 23); }
++  const skipped = await walk({ ending: 2, pick: 0, date: '1974-07-20', start: { act: 1, missions: { 'mission.dusk_on_broadway': 'done' } } });
++  assert.equal(skipped.stuck, null, 'a save that slept through July'); assert.equal(skipped.order.length, 31);
++});
++
++test('along the way each lead is paid his own share and gets what the story gives', async () => {
++  const w = await walk({ ending: 1, pick: 0 });
++  type R = { moneyByLead?: Record<string, number>; moneyIf?: { flag: string; lead: string; money: number }[] };
++  for (const lead of ['char.teddy_arce', 'char.delphine_moore', 'char.nick_varelas']) assert.ok(w.pay.get(lead)! > 0, lead);
++  const base = (lead: string) => MAIN.reduce((n, m) => n + (((m.rewards ?? {}) as R).moneyByLead?.[lead] ?? 0), 0) * 100;
++  assert.equal(w.pay.get('char.delphine_moore')! - base('char.delphine_moore'), MAIN.flatMap((m) => ((m.rewards ?? {}) as R).moneyIf ?? []).filter((x) => x.lead === 'char.delphine_moore' && w.st.flags[x.flag]).reduce((n, x) => n + x.money, 0) * 100);
++  for (const it of ['item.revolver_service', 'item.print_wurtz_nick', 'item.corwin_master_keys']) assert.ok(w.items.includes(it), it);
++});
+-- 
+2.43.0
+

@@ -488,3 +488,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Corrects patch 34:** a choice that costs money would have thrown in the game, because `inv.addMoney` refuses negative amounts.
 - **The gate:** `tests/contentFields.test.ts` fails on any lock or effect field nothing reads. 45 field names are left in `tests/fixtures/field_debt.json`, most of them for photos, chases and traversal. Also there: `reward.debt` (brownout).
 - **Tested headless only.** Not yet played in the built game.
+
+## 2026-12-23: 36. The story is playable to every ending; lead switches; the calendar waits (oversight; narrative's mission walk)
+
+- **Patch:** `docs/requests/patches/36_story_walk_leads.patch`, after 31 to 35. Also on `claude/gameplay-74-missions`.
+- **The definition of a playable story:** `tests/storyWalk.test.ts` plays all 32 main missions through the real runtime, clock and dialogue. It covers all four endings, 0, 3 and 40 idle days between missions, and old saves. It passes on engine's content and on narrative's (3ec3e8c70). Fights, chases, driving and doors are taken as done.
+- **Rewritten from narrative's `runner.patch`,** not applied as it was. Two differences: a mission stays open after its date (an old save already past the date would still have been stuck), and saves that finished Act 1 move on by themselves.
+- **Dates:** the first date means "not before". `worldClock.nextPinnedDate` is now set from `missions.pinnedDate()`.
+- **Lead switches:** a `switch_to` with a `cut` happens by itself. `MissionHost.switchLead` in main.ts fades, changes over, and waits for the street to load. UI's lead picker uses the same function.
+- **Each lead keeps his own health and wanted state.** Before, Delphine would have taken over Teddy's injuries and the police after him.
+- **Rooms:** a dialogue with an interior `marker` waits until the player is inside.
+- **When content is merged:** the two gate lists must match content exactly. Rewrite them with `MISSION_DEBT=write` and `FIELD_DEBT=write` (see the tests' headers) and look at the difference.
+- **Not played yet in the built game,** main.ts's `switchLead` in particular.
