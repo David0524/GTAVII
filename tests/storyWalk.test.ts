@@ -59,6 +59,7 @@ async function walk(o: { ending: number; pick: number; idleDays?: number; start?
           if (x.type === 'dialogue' && x.marker) { p.inCar = false; go(x.marker); }
         }
         if (!['dialogue', 'enter_interior', 'switch_to', 'enter_vehicle'].includes(x.type) && !(x.type === 'wait' && x.until)) { const at = x.route ? x.route[a.leg ?? 0] : x.to ?? x.at ?? x.marker ?? x.herd?.to; if (at) go(at); }
+        const told = (a as { said?: string }).said; if (told?.startsWith('interior.') && !p.where?.ids.includes(told)) { p.inCar = false; go(told); } // "Go into the Corwin": he does
         rt.update(0.5); pass(0.25); await turn();
       }
       if (rt.active) { out.stuck = `${m.id} ${rt.active.def.objectives[rt.active.idx].id} (${rt.active.def.objectives[rt.active.idx].type}) never finishes`; break; }
@@ -103,4 +104,11 @@ test('along the way each lead is paid his own share and gets what the story give
   const base = (lead: string) => MAIN.reduce((n, m) => n + (((m.rewards ?? {}) as R).moneyByLead?.[lead] ?? 0), 0) * 100;
   assert.equal(w.pay.get('char.delphine_moore')! - base('char.delphine_moore'), MAIN.flatMap((m) => ((m.rewards ?? {}) as R).moneyIf ?? []).filter((x) => x.lead === 'char.delphine_moore' && w.st.flags[x.flag]).reduce((n, x) => n + x.money, 0) * 100);
   for (const it of ['item.revolver_service', 'item.print_wurtz_nick', 'item.corwin_master_keys']) assert.ok(w.items.includes(it), it);
+});
+
+test('a player ahead of the calendar is offered the day the story goes on, and it does go on then', () => {
+  const st: NarrativeState = { act: 1, flags: {}, missions: { 'mission.dusk_on_broadway': 'done', 'mission.night_desk': 'done' }, relationships: {} }, clock = { minutes: 600, date: '1974-06-22' };
+  const rt = new MissionRuntime({ player: () => ({ x: 1e6, z: 1e6, lead: 'char.teddy_arce', inCar: false, interior: null }), clock: () => clock, state: () => st } as unknown as MissionHost, places, new Map(MAIN.map((m) => [m.id, structuredClone(m)])), interiors, recs);
+  const g = rt.storyGap(); assert.ok(g && g.date > clock.date, JSON.stringify(g)); clock.date = g.date; clock.minutes = g.minutes; assert.equal(rt.status(g.mission), 'available'); assert.equal(rt.storyGap(), null, 'open today: nothing to skip');
+  clock.minutes = 0; assert.equal(rt.storyGap(), null, 'open later the same day: still nothing to skip');
 });

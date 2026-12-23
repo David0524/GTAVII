@@ -423,6 +423,14 @@ export class Gameplay {
     const m = this.clock.clock.minutes; const [a, b] = d.hours.map((h) => { const [H, M] = h.split(':').map(Number); return H * 60 + (M || 0); });
     return a <= b ? m >= a && m < b : m >= a || m < b;
   }
+  /** the interior the story wants the player in now: its door is open to him, late or early */
+  doorHeldOpen: string | null = null;
+  /** Shut for the night: the prompt says until when, rather than a door that does nothing. Null: open, or no hours on it. */
+  private doorShut(d: DoorInfo): string | null {
+    if (this.doorHeldOpen && d.id.split(':')[0] === this.doorHeldOpen) return null;
+    if (!d.hours || d.hours[0] === d.hours[1] || (d.hours[0] === '00:00' && d.hours[1] === '24:00') || this.doorOpenNow(d)) return null;
+    const [h, m] = d.hours[0].split(':').map(Number); return `Closed. Opens ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h % 24 < 12 ? 'a.m.' : 'p.m.'}`;
+  }
   bindDoors(d: DoorsBinding) { this.doors = d; }
   bindTalk(t: TalkBinding) { this.talkers = t; }
   /** Nearest door within r metres (searches the player's chunk and its neighbours). */
@@ -553,7 +561,8 @@ export class Gameplay {
    * the objective's `weapons`, and track it. Poll `combatObjectiveState()`; call `endCombatObjective()` when the
    * mission moves on (it clears what's left standing) or on a retry. Returns the squad id, or null with no player.
    */
-  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0): string | null {
+  /** `exact`: a hold-up's man stands on the anchor itself (a spot by the desk), not 3 m from it: that was the player, and he stood on his head */
+  beginCombatObjective(o: CombatObjective, anchor: V3, yaw = 0, exact = false): string | null {
     if (!this.player) return null;
     this.endCombatObjective();
     const squad = `obj.${o.id ?? 'combat'}.${Math.round(this.time * 10)}`;
@@ -570,7 +579,8 @@ export class Gameplay {
     // spawned 3 m due 'north' of the desk, behind the lobby wall, and could never be reached)
     const pp = this.player.position();
     const onPlayer = Math.hypot(anchor[0] - pp[0], anchor[2] - pp[2]) < 2;
-    if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
+    if (exact && !onPlayer && o.mode === 'takedown') { const dx = anchor[0] - pp[0], dz = anchor[2] - pp[2], L = Math.hypot(dx, dz); yaw = Math.atan2(-dx, -dz); anchor = [anchor[0] - (dx / L) * 3, anchor[1], anchor[2] - (dz / L) * 3]; }
+    else if (onPlayer && o.mode === 'takedown') ({ anchor, yaw } = this.inFrontOfPlayer(3, true));
     this.combatObj = { o, squad, anchor, yaw, wave: 0, waves: combatWaves(o), ids: [], start: this.time, done: false, failed: null, spawned: 0, onPlayer: onPlayer && o.mode !== 'takedown' };
     this.spawnWave();
     this.teach.need(o.mode === 'firefight' || o.mode === 'survive' ? 'lock_on' : o.mode === 'takedown' ? 'disarm' : 'melee', { objective: o.id ?? null }); // once per save, like every other teach
@@ -1164,7 +1174,7 @@ export class Gameplay {
   static PHOTO_SPOT_S = 1.2;
   /** A photo objective begins: true once its people are in the world (bindCast). `spottedM`: closer than this, face to face, he notices. */
   beginPhoto(o: PhotoObjective & { spottedM?: number }): boolean {
-    if ([o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
+    if (!o.place && [o.subject, o.with].some((id) => id && !this.photoFind(id))) return false;
     this.photo = { o, state: 'pending', seenT: 0 }; return true;
   }
   photoState() { return this.photo?.state ?? null; }
@@ -2185,12 +2195,12 @@ export class Gameplay {
     for (const a of this.ai.agents.values()) if (this.ai.unaware(a.id) && Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]) < 1.4) return { kind: 'takedown', label: 'Takedown', target: a.id };
     const ring = this.phones.pending.find((c) => c.ringing); if (ring) { const ph = this.phones.phones.get(ring.ringing!); if (ph && Math.hypot(ph.x - p[0], ph.z - p[2]) < 3) return { kind: 'answerPhone', label: 'Answer', target: ph.id }; }
     if (!this.externalDriving) for (const c of this.cars.cars.values()) if (Math.hypot(c.x - p[0], c.z - p[2]) < 3) { const m = this.cars.methods(c.id, this.player.lead); if (m.length) return { kind: 'enterVehicle', label: m[0] === 'keys' || m[0] === 'unlocked' ? 'Get in' : m[0] === 'carjack' ? 'Carjack' : 'Steal car', target: c.id }; }
-    const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
+    const ph = this.phones.nearest(p[0], p[2], 2.5); if (ph && !this.talkers?.nearestTalkable(p[0], p[2], 2)) return { kind: 'usePhone', label: 'Phone 10¢', target: ph.id };
     if (this.reg.weapon(this.pc.weapon).family === 'blunt') for (const pr of this.props.list.values()) if (pr.type === 'hydrant' && !this.props.isBroken(pr.id) && Math.hypot(pr.x - p[0], pr.z - p[2]) < 1.6) return { kind: 'openHydrant', label: 'Open hydrant', target: pr.id };
     const t = this.nearestTalkable(p[0], p[2]);
     if (t && !t.ped) return { kind: 'talk', label: `Talk`, target: t.id };
     const d = this.nearestDoor(p[0], p[2]);
-    if (d) return { kind: 'door', label: d.locked ? (this.doorOpenNow(d) ? 'Knock' : 'Locked') : 'Go in', target: d.id };
+    if (d) return { kind: 'door', label: this.doorShut(d) ?? (d.locked ? (this.doorOpenNow(d) ? 'Knock' : 'Locked') : 'Go in'), target: d.id };
     { const sp = this.nearestSpill(p[0], p[2]); if (sp && this.pc.carrying === 'none') { const g = this.spills.get(sp)!; return { kind: 'grabSpill', label: `Grab ${this.goodName(g.good)}`, target: sp }; } }
     { const v = this.vendorNear(p[0], p[2]); if (v && this.pc.carrying === 'none' && this.vendors.open(v, this.economy.nowH()) && !(v.kind === 'monte' && this.copNear(this.vendorPos.get(v.id)!.x, this.vendorPos.get(v.id)!.z, Gameplay.MONTE_LOOKOUT))) return v.kind === 'shoeshine' ? { kind: 'shine', label: `Shine ${this.shinePrice()}¢`, target: v.id } : v.kind === 'monte' ? { kind: 'monte', label: 'Find the lady', target: v.id } : { kind: 'buy', label: 'Buy', target: v.id }; }
     // on foot with nobody to fight and nothing else here: say hello to a passer-by (hold / alt: mouth off)

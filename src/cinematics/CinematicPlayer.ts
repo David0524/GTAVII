@@ -528,7 +528,7 @@ export class CinematicPlayer {
     const line = line0 && cur?.screen && line0.shot !== cur.id ? null : line0;
     // speak each line once as play crosses its start (a seek lands mid-line silently)
     // speak every line whose start play crossed this frame (two can overlap: a whisper over the film); a seek speaks none
-    if (!this.paused && dt > 0) for (const l of tl.lines) if (l.t0 > this.voicedT && l.t0 <= this.t && l.speakerId) this.host.voiceLine?.(l.speakerId, l.text, l.emotion);
+    if (!this.paused && dt > 0) for (const l of tl.lines) if ((l.clip ?? l.t0) > this.voicedT && (l.clip ?? l.t0) <= this.t && l.speakerId) this.host.voiceLine?.(l.speakerId, l.text, l.emotion);
     this.voicedT = this.t;
     // a line over 84 chars is pre-broken into two cards (narrative, 2026-12-02): lines 1-2 then 3-4, timed by character share
     const pre = line ? this.scene?.subtitles?.[line.ref] : undefined;

@@ -148,6 +148,11 @@
    }
   },
   "s2": {
+   "dialogueTiming": {
+    "dlg.m32_prow#l2c": {
+     "beat": 1
+    }
+   },
    "camera": {
     "keys": [
      {

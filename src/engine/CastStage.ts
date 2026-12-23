@@ -19,9 +19,13 @@ export interface CastStageDeps {
   spawn(who: string, signal: AbortSignal): Promise<StageBody>;
   bind(who: string, ch: CastBody): CastHandle;
   /** the room's places, [] while it isn't built */
-  slots(room: string): StageSlot[];
+  slots(room: string, cell?: string): StageSlot[];
+  /** a clear floor point in a cell of the room's building; null: not built, or no such cell */
+  cellSpot?(room: string, cell: string): V3 | null;
   streetDoors(room: string): V3[];
   inside(room: string): boolean;
+  /** nothing solid between two points a person could stand at */
+  clear(a: V3, b: V3): boolean;
   player(): V3;
   /** the first solid thing straight down from y0: its height, or null */
   ground(x: number, z: number, y0: number): number | null;
@@ -35,7 +39,7 @@ const KERB: [number, number] = [0.08, 0.4];
 const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
 
 interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
-interface Scene { at: { x: number; z: number }; room: string | null; actors: Actor[] }
+interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; actors: Actor[] }
 
 /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
 export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: number, z: number): { x: number; y: number; z: number } | null {
@@ -46,20 +50,61 @@ export function sidewalkNear(d: Pick<CastStageDeps, 'ground' | 'road'>, x: numbe
   return null;
 }
 
+/** `n` places round `c` with nothing between, the roomiest first; where there are too few, the nearest one is shared out */
+export function openSpots(c: V3, n: number, clear: (q: V3) => boolean): V3[] {
+  const out: V3[] = [];
+  for (const r of [2.6, 1.9, 1.3]) for (let k = 0; k < 16 && out.length < n; k++) {
+    const a = (k / 16) * Math.PI * 2, q = { x: c.x + Math.sin(a) * r, y: c.y, z: c.z + Math.cos(a) * r };
+    if (out.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.9) && clear(q)) out.push(q);
+  }
+  while (out.length < n) out.push({ x: c.x + 0.9 * (out.length + 1), y: c.y, z: c.z });
+  return out;
+}
+
+/**
+ * Places for people standing about in a room: on its bare floor, not in a chair or behind a wall, clear of the street door and of each
+ * other, near `c` (somebody seated there, else the door) and nearest first. Fewer than `n` when the room has no more.
+ */
+export function roomSpots(d: Pick<CastStageDeps, 'ground' | 'clear'>, c: V3, door: V3 | null, slots: { x: number; y: number; z: number }[], n: number, seated: boolean, rings = seated ? [1.4, 1.8, 2.3, 2.9, 3.6] : [2.6, 3.3, 4, 4.8, 5.6]): V3[] {
+  const out: V3[] = [], flat = (x: number, z: number) => { const y = d.ground(x, z, c.y + 1.2); return y !== null && Math.abs(y - c.y) < 0.12; }, eye = { ...c, y: c.y + 0.5 };
+  for (const r of rings) for (let k = 0; k < 16 && out.length < n; k++) {
+    const a = (k / 16) * Math.PI * 2, q = { x: c.x + Math.sin(a) * r, y: c.y, z: c.z + Math.cos(a) * r };
+    if (door && Math.hypot(q.x - door.x, q.z - door.z) < 2.4) continue;
+    if (out.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 1) || slots.some((o) => Math.abs(o.y - q.y) < 1.5 && Math.hypot(o.x - q.x, o.z - q.z) < 0.8)) continue;
+    if (flat(q.x, q.z) && flat(q.x + 0.3, q.z) && flat(q.x - 0.3, q.z) && flat(q.x, q.z + 0.3) && flat(q.x, q.z - 0.3) && d.clear(eye, q)) out.push(q);
+  }
+  return out;
+}
+
+/** One man holding up a room: open floor 3 to 6 m from the player and in his sight, as near the desk (or counter, or till) as there is. */
+export function holdUpSpot(d: Pick<CastStageDeps, 'ground' | 'clear'>, pl: V3, door: V3 | null, slots: StageSlot[]): V3 | null {
+  const desk = slots.filter((s) => Math.abs(s.y - pl.y) < 1.5 && /desk|counter|clerk|cashier|bartender|shopkeeper/.test(s.role)).sort((a, b) => Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z))[0]; if (!desk) return null;
+  let best: V3 | null = null, bd = 1e9;
+  for (const r of [3, 3.8, 4.6, 5.4, 6.2]) for (const q of roomSpots(d, pl, door, slots, 16, false, [r])) { const e = Math.hypot(q.x - desk.x, q.z - desk.z); if (e < bd) { bd = e; best = q; } }
+  return bd < 5 ? best : null;
+}
+
 export function createCastStage(d: CastStageDeps) {
   const actors = new Set<Actor>();
-  const slotFor = (p: StagePerson, slots: StageSlot[]) => slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === p.who.replace(/^(char|npc)\./, '')) ?? null;
+  const slotFor = (p: StagePerson, slots: StageSlot[]) => { const name = p.who.replace(/^(char|npc)\./, ''); return slots.find((s) => s.role === p.slot) ?? slots.find((s) => s.role === name) ?? slots.find((s) => s.role.length > 3 && name.split('_').includes(s.role)) ?? null; }; // 'bondsman' is the place of char.bondsman_rizzo
 
   /** places for a scene's people; null: not yet (the room isn't built, the street isn't loaded) */
   const place = (s: Scene): boolean => {
     const pl = d.player();
     if (s.room) {
-      const slots = d.slots(s.room), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
+      const spot = s.cell ? d.cellSpot?.(s.room, s.cell) ?? null : null, slots = d.slots(s.room, spot ? s.cell : undefined), rest: Actor[] = [], here = d.inside(s.room); if (!slots.length && !here) return false;
       for (const a of s.actors) { const q = slotFor(a.person, slots); if (q) a.at = { x: q.x, y: q.y, z: q.z, yaw: q.yaw, seat: q.pose === 'sit' || a.person.pose === 'sit' ? q.seat : undefined }; else rest.push(a); }
       if (!rest.length) return true;
-      const door = d.streetDoors(s.room)[0], seated = s.actors.find((a) => a.at)?.at; if (!seated && !door && !here) return false;
+      if (spot) { halfCircle(spot, spot, rest.length, 0.9).forEach((q, i) => { rest[i].at = { ...q, y: spot.y, yaw: 0 }; }); return true; } // in the room the step names
+      // with whoever is there already (Mr. Feld waits in his loft, and his nephew and Carmen stood nine floors below at the street door), else on the
+      // storey where the room's own places are, else by the door
+      const mate = s.actors.find((a) => a.at)?.at ?? [...actors].find((a) => a.scene.room === s.room && a.at && !a.ending && !s.actors.includes(a))?.at;
+      const own = slots.filter((q) => !/^(resident_stoop|sunbather|sleeper|vehicle_)/.test(q.role)).sort((a, b) => a.y - b.y), street = d.streetDoors(s.room)[0], mid = own[own.length >> 1], up = !mate && street && mid && Math.abs(mid.y - street.y) > 2.5 ? mid : null;
+      const door = mate && street && Math.abs(mate.y - street.y) > 2.5 ? undefined : up ? undefined : street, seated = mate ?? up; if (!seated && !door && !here) return false;
       const c = seated ?? door ?? pl, from = door ?? pl, spots = halfCircle(c, from, rest.length, seated ? 1.4 : 2.6);
-      rest.forEach((a, i) => { a.at = { ...spots[i], y: c.y, yaw: 0 }; });
+      const open = seated || door ? roomSpots(d, c, door ?? null, slots, rest.length, !!seated) : [];
+      rest.forEach((a, i) => { a.at = { ...(open[i] ?? spots[i]), y: c.y, yaw: 0 }; });
+      if (!seated && !door) openSpots(pl, rest.length, (q) => d.clear(pl, q)).forEach((q, i) => { rest[i].at = { ...q, yaw: 0 }; }); // a corridor, an upstairs room: not in a wall
       return true;
     }
     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
@@ -89,8 +134,8 @@ export function createCastStage(d: CastStageDeps) {
   const look = new THREE.Vector3();
   return {
     /** Bring these people to a scene; the return lets them go (they stay until the player is away from them). */
-    stage(people: StagePerson[], at: { x: number; z: number }, room: string | null): () => void {
-      const s: Scene = { at, room, actors: [] };
+    stage(people: StagePerson[], at: { x: number; z: number }, room: string | null, cell?: string): () => void {
+      const s: Scene = { at, room, cell, actors: [] };
       for (const person of people) {
         // he is still standing there from the scene before, in the same place: he stays, and belongs to this one
         const here = [...actors].find((a) => a.who === person.who && a.scene.room === room && Math.hypot(a.scene.at.x - at.x, a.scene.at.z - at.z) < 5);
@@ -112,6 +157,11 @@ export function createCastStage(d: CastStageDeps) {
         if (far < 90) a.ch.update(dt);
       }
     },
+    /** where one of them stands; null: not in the world (yet) */
+    where(who: string) { for (const a of actors) if (a.who === who && a.ch && !a.ending) { const p = a.ch.object.position; return { x: p.x, y: p.y, z: p.z }; } return null; },
+    holdUpSpot: (room: string) => (d.inside(room) ? holdUpSpot(d, d.player(), d.streetDoors(room)[0] ?? null, d.slots(room)) : null),
+    /** a scene's person has this place: whoever the room had put there is not drawn (Mrs. Pruitt sat inside a lobby resident) */
+    takes(x: number, y: number, z: number) { for (const a of actors) if (a.at && a.ch && Math.abs(a.at.y - y) < 1.2 && Math.hypot(a.at.x - x, a.at.z - z) < 0.6) return true; return false; },
     /** who is in the world now (tests, __T74) */
     get present() { return [...actors].filter((a) => a.ch).map((a) => a.who); },
   };

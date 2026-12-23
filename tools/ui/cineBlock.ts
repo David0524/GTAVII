@@ -477,7 +477,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           { t: 8, pos: [30, r2(g + 9), -70], look: [-2.2, r2(g + 2), -20], lensMm: 35, focusM: 60, fStop: 5.6, ease: 'inOut' }] },
           actors: { teddy: T(), nick: N(), delphine: Dl() } },
         // the prow: Nick's sedan on the sidewalk, Delphine arriving on foot
-        s2: { camera: { keys: [{ t: 0, pos: [6.5, r2(g + 1.65), -33.5], look: [-3.4, r2(g + 1.3), -20.6], lensMm: 28, focusM: 16, fStop: 4 }, { t: 10, pos: [6.2, r2(g + 1.65), -33.0], look: [-3.6, r2(g + 1.3), -20.9], lensMm: 28, focusM: 15, fStop: 4, ease: 'linear' }] },
+        // she counts it, holds a second, and says no (narrative: the point of the scene; the second is inside the clip)
+        s2: { dialogueTiming: { 'dlg.m32_prow#l2c': { beat: 1 } }, camera: { keys: [{ t: 0, pos: [6.5, r2(g + 1.65), -33.5], look: [-3.4, r2(g + 1.3), -20.6], lensMm: 28, focusM: 16, fStop: 4 }, { t: 10, pos: [6.2, r2(g + 1.65), -33.0], look: [-3.6, r2(g + 1.3), -20.9], lensMm: 28, focusM: 15, fStop: 4, ease: 'linear' }] },
           actors: { teddy: T(), nick: N(), delphine: { keys: [{ t: 0, x: 8.0, z: -15.0, heading: r2(facing([8, -15], del.at)) }, { t: 7.5, x: del.at[0], z: del.at[1], heading: r2(facing(del.at, nick.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 7.3, clip: 'idle_relaxed', blend: 0.4, loop: true }] } } },
         // Teddy, where he stood in the first shot of the game (the opening's close, mirrored)
         s3: { camera: { keys: [{ t: 0, pos: [-1.35, r2(g + 1.62), -24.6], look: [teddy.at[0], r2(g + 1.58), teddy.at[1]], lensMm: 85, focusM: 5.2, fStop: 2.8 }, { t: 5.2, pos: [-1.3, r2(g + 1.6), -24.3], look: [teddy.at[0], r2(g + 1.56), teddy.at[1]], lensMm: 85, focusM: 4.9, fStop: 2.8, ease: 'linear' }] },

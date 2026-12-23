@@ -49,7 +49,7 @@ export interface Shot {
   /** Root keys, or a performance track (docs/CUTSCENE_PERFORMANCE.md). */
   actors?: Record<string, ActorValue>;
   dialogue?: (string | { ref: string; t?: number; seconds?: number; /** start this many seconds after the previous line STARTS, over it
-    (a whisper a beat behind); as a shot's first line, the cut moves to land on it */ overlap?: number })[];
+    (a whisper a beat behind); as a shot's first line, the cut moves to land on it */ overlap?: number; /** a held breath before the line (s): in its clip when it has one, so only the subtitle waits */ beat?: number })[];
   audio?: (string | { t: number; cue: string })[];
   cues?: { t: number; cue: string; data?: unknown }[];
   /** title: the game's wordmark (text "Tenderloin '74") or a big title; mission: label + title + sub (DESIGN_A); lower: a place/time stamp; chapter: centred. */
@@ -200,7 +200,7 @@ export interface ShotLayout {
   camera?: Shot['camera']; actors?: Shot['actors']; cards?: Shot['cards']; cues?: Shot['cues'];
   audio?: { t: number; cue: string }[]; film?: ShotFilm; transition?: Shot['transition'];
   waitFor?: Shot['waitFor']; choices?: string;
-  dialogueTiming?: Record<string, { t?: number; seconds?: number; overlap?: number }>;
+  dialogueTiming?: Record<string, { t?: number; seconds?: number; overlap?: number; /** a held breath before the line (s): in its clip when it has one, so only the subtitle waits */ beat?: number }>;
   notes?: string;
 }
 export interface CutsceneLayout {
@@ -248,8 +248,8 @@ export function extractLayout(scene: Cutscene, script: Cutscene): CutsceneLayout
     for (const k of LAYOUT_KEYS) if (s[k] !== undefined && JSON.stringify(s[k]) !== JSON.stringify(src?.[k])) (L as Record<string, unknown>)[k] = structuredClone(s[k]);
     const au = (s.audio ?? []).filter((a): a is { t: number; cue: string } => typeof a === 'object'); if (au.length) L.audio = au;
     if (s.film && !Array.isArray(s.film)) L.film = { ...s.film };
-    const tm: Record<string, { t?: number; seconds?: number }> = {};
-    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined || d.overlap !== undefined)) tm[d.ref] = { ...(d.overlap !== undefined && { overlap: d.overlap }), ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
+    const tm: NonNullable<ShotLayout['dialogueTiming']> = {};
+    for (const d of s.dialogue ?? []) if (typeof d === 'object' && (d.t !== undefined || d.seconds !== undefined || d.overlap !== undefined || d.beat !== undefined)) tm[d.ref] = { ...(d.beat !== undefined && { beat: d.beat }), ...(d.overlap !== undefined && { overlap: d.overlap }), ...(d.t !== undefined && { t: d.t }), ...(d.seconds !== undefined && { seconds: d.seconds }) };
     if (Object.keys(tm).length) L.dialogueTiming = tm;
     const ln = s.notes?.match(/layout: (.*)$/); if (ln) L.notes = ln[1];
     out.shots[s.id] = L;

@@ -24,3 +24,8 @@ test('a last shot holds its framing and moves into play only at its end', () => 
   const gp = { pos: [5, 2, 9] as [number, number, number], look: [5, 2, 0] as [number, number, number], fov: 60 };
   assert.equal(tl.camera(3.7, gp).pos[2], 5); assert.ok(tl.camera(4.6, gp).pos[2] > 5); assert.ok(Math.abs(tl.camera(4.999, gp).pos[2] - 9) < 0.05);
 });
+test('a held beat: silent lines wait for it, a clip starts at once and only its subtitle waits', () => {
+  const sc = { id: 'cut.x', shots: [{ id: 's1', type: 'wide', durationSec: 6, dialogue: [{ ref: 'dlg.x#a', beat: 1 }] }] } as never, line = () => ({ id: 'a', speaker: 'char.x', text: 'No.' }) as never;
+  const quiet = new Timeline(sc, line, (s) => s).lines[0], said = new Timeline(sc, line, (s) => s, new Map(), () => null, () => undefined, () => false, () => 1.8).lines[0];
+  assert.ok(Math.abs(quiet.t0 - 1.3) < 1e-6 && quiet.clip === undefined); assert.ok(Math.abs(said.t0 - 1.3) < 1e-6 && Math.abs(said.clip! - 0.3) < 1e-6 && said.t1 > said.t0);
+});

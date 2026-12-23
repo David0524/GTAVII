@@ -14,7 +14,7 @@ import { lensToFov, normaliseCutscene } from './schema';
 import { Performance, keysOf, type PerfWorld, type ActorFrame } from './performance';
 
 export interface CamPose { pos: V3; look: V3; fov: number; lensMm: number; focusM: number; fStop: number; roll: number }
-export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string }
+export interface ScheduledLine { t0: number; t1: number; ref: string; speaker: string; speakerId?: string; text: string; shot: string; emotion?: string; /** its clip starts earlier than its words (a beat inside the clip) */ clip?: number }
 export interface TimedEvent { t: number; kind: 'cue' | 'audio' | 'card'; cue: string; data?: unknown; seconds?: number; style?: string; shot: string }
 
 const EASE = {
@@ -86,9 +86,12 @@ export class Timeline {
           continue;
         }
         const t0 = Math.max(typeof d === 'object' && d.t !== undefined ? d.t : cursor, prev ? prev.t1 + 0.12 - st : -Infinity);
-        if (voiced && t0 + dur + 0.35 > s.durationSec) s.durationSec = Math.round((t0 + dur + 0.35) * 100) / 100;
-        this.lines.push({ t0: st + t0, t1: st + Math.min(s.durationSec + 0.6, t0 + dur), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
-        cursor = t0 + dur + 0.25;
+        const beat = typeof d === 'object' ? d.beat ?? 0 : 0, end = t0 + dur + (voiced ? 0 : beat);
+        // the shot holds to the end of a clip; without one a line may run 0.6 s into the next shot, and the shot only holds when
+        // more than a quarter of the reading time would be lost (new lines in a script whose timing was set before them)
+        if (voiced ? end + 0.35 > s.durationSec : end - s.durationSec - 0.6 > dur / 4) s.durationSec = Math.round((end + (voiced ? 0.35 : 0)) * 100) / 100;
+        this.lines.push({ t0: st + t0 + beat, t1: st + Math.min(s.durationSec + 0.6, end), ...(voiced && beat ? { clip: st + t0 } : {}), ref, speaker: line ? speakerName(line.speaker) : '', speakerId: line?.speaker, text, shot: s.id, emotion: line?.emotion });
+        cursor = end + 0.25;
       }
       const mine = this.lines.filter((l) => l.shot === s.id && l.t0 >= st);
       if (trimmed.has(s) && s.waitFor !== 'choice' && mine.length) s.durationSec = Math.min(s.durationSec, Math.max(1.5, Math.round((mine[mine.length - 1].t1 - st + 0.6) * 100) / 100));
@@ -158,8 +161,8 @@ export class Timeline {
       const gk = (t: number): CamKey => ({ t, pos: gameplay.pos, look: gameplay.look, lensMm: fovLens(gameplay.fov), focusM: 6, fStop: 5.6 });
       if (shot.camera?.fromGameplay) keys = [gk(0), ...keys.filter((k) => k.t > 0)];
       if (shot.camera?.toGameplay) {
-        // its framing holds to its own last key, and the move into play is the last BLEND s, not the whole shot
-        const BLEND = 1.2, end = keys.find((k) => k.t >= shot.durationSec && (k.pos[0] || k.pos[1] || k.pos[2])), at = shot.durationSec - BLEND;
+        // its framing holds to its own last key and past it, and the move into play is the last BLEND s, not the whole shot
+        const BLEND = 1.2, at = shot.durationSec - BLEND, own = keys.filter((k) => k.pos[0] || k.pos[1] || k.pos[2]), end = own.find((k) => k.t >= shot.durationSec) ?? own[own.length - 1];
         keys = keys.filter((k) => k.t < shot.durationSec);
         if (end && at > (keys[keys.length - 1]?.t ?? 0) + 0.1) keys.push({ ...end, t: at });
         keys.push({ ...gk(shot.durationSec), ease: 'inOut' });
