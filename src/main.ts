@@ -163,6 +163,7 @@ async function main() {
   // vehicles e84a0355c: prepared (staged, 400 m under their spots) cars and the hero-mesh swap: the walk-up target, so first
   setShadowWarmer(shadowWarm); setVehicleShadowWarm((r: THREE.Object3D) => queueShadowWarm(r, true));
   if (params.has('ao')) facadeUniforms.aoStrength.value = Number(params.get('ao'));
+  if (params.has('sun')) atmosphere.sunK = Number(params.get('sun')) || 1; // ?sun=<multiple of the shipped sun>, for A/B
   if (params.has('bounce')) atmosphere.bounceK = Number(params.get('bounce')) || 0; // ?bounce=0: the street-bounce fill off, for A/B
   // sky IBL: opt-in until verified against the look target; ?env=<intensity> (the raw sky is ~20x brighter than the fill)
   if (params.get('sky') !== 'analytic') { atmosphere.enableHdri(`${import.meta.env.BASE_URL}textures/sky/`, quality.name === 'low' && params.get('texcap') !== '0' ? 'low/' : ''); if (params.has('skyknee')) atmosphere.hdri!.knee = Number(params.get('skyknee')); } // ?sky=analytic: the old sky, for A/B

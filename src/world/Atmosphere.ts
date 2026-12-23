@@ -52,6 +52,8 @@ export class Atmosphere {
   readonly bounce = new THREE.DirectionalLight(0xffe6cc, 0);
   /** strength of the bounce relative to the sun (?bounce= for A/B) */
   bounceK = 0.45;
+  /** sun strength against the shipped 3.1 (?sun= for A/B; tools/gi/levels.mts has the white-card numbers) */
+  sunK = 1;
   /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
   bounceScale = 1;
   /** Baked indirect light (render/gi) takes over from the sky fill and the street bounce: both leave the scene, and go on
@@ -167,7 +169,7 @@ export class Atmosphere {
     // sun / moon light
     lerpC(C(1.0, 0.95, 0.86), C(1.0, 0.62, 0.36), golden, this.sun.color);
     if (moonUp > 0.5) this.sun.color.set(0.55, 0.62, 0.85);
-    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * day * (1 - 0.45 * golden);
+    this.sun.intensity = moonUp > 0.5 ? 0.12 * moonUp : 3.1 * this.sunK * day * (1 - 0.45 * golden);
     // street bounce from the anti-sun side (moonlight bounces too little to matter): a lower sun lights more wall
     // area across the street (cos el), a higher one more pavement, which the slight upward tilt carries
     const hx = -this.sunDir.x, hz = -this.sunDir.z, hl = Math.hypot(hx, hz) || 1;

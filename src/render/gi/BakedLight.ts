@@ -58,12 +58,11 @@ export class BakedLight {
   threshold = 0.02;
 
   /**
-   * Open sky against the hemisphere light's level, clear and overcast. The old fill was set as if nothing stood in the
-   * sky's way; the bake takes out what buildings hide, about 60% at street level (tools/gi/levels.mts), so the sky itself
-   * has to be brighter. These put a shaded wall 1:6 under a sunlit one (photographs of the street: 1:4 to 1:8) and keep an
-   * overcast street as light as it was.
+   * Open sky against the hemisphere light's level. 1: the sky gives an open surface what it always did, and what buildings
+   * hide is really gone. (1.7 and 2.3 were tried to lift black shade; they put a white card in sun only 2.8 times over one
+   * in open shade, where 5 to 8 is real: the shade was black from materials and a weak sun, not a weak sky.)
    */
-  skyGain = { clear: 1.7, overcast: 2.3 };
+  skyGain = 1;
 
   private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas) {
     this.light = new GiLightSource(this);
@@ -125,7 +124,7 @@ export class BakedLight {
 
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
-    const k = i * (this.skyGain.clear + (this.skyGain.overcast - this.skyGain.clear) * A.overcast);
+    const k = i * this.skyGain;
     return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
