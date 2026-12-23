@@ -7,6 +7,7 @@
  * Oversight (boards 99-101): our procedural cards read as cut paper and see-through straw; these are layered cards.
  */
 import { fastTangentsSteps } from '../render/tangents';
+import { packVertexBuffers } from '../render/meshes';
 import { SLICE_MS, runToEnd, tag } from '../slice';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, texture, uv, float, vec3, uniform, mix, dot, smoothstep, pow, max, normalize, cross, normalView, positionViewDirection, attribute, abs, sqrt, bitangentView } from 'three/tsl';
@@ -34,7 +35,10 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   // (relative to that texture's own mean: the masters range from 0.004 (afro01) to 0.35 (bob02) in linear luminance, so the
   // fixed 0.12 made most hairs much darker than their sheet colour (a blonde read brown) and bob02 washed out)
   const mean = OLD_MH ? 0.12 : TEX_MEAN[g.meta.id] ?? 0.12;
-  const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(mean).clamp(grey > 0.5 ? 0.6 : 0.3, grey > 0.5 ? 1.5 : 2.0);
+  // this hair's numbers go in as uniforms: written into the source, every style x colour x grey was a program of its own, and
+  // near peds linked them (and their shadow's) in play (PERF 9.4 gate: 5 links)
+  const uC = uniform(new THREE.Vector3(...c)), uMean = uniform(mean), uLo = uniform(grey > 0.5 ? 0.6 : 0.3), uHi = uniform(grey > 0.5 ? 1.5 : 2.0);
+  const lum = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722)), rel = lum.div(uMean).clamp(uLo, uHi);
   // strand breakup: fine luminance noise along the strands (the texture alone read as a moulded shell at 1200 px) and
   // darker roots toward the scalp (v near the card root)
   const sn = mx_noise_float(vec3(uv().x.mul(900), uv().y.mul(40), 0)).mul(0.5).add(0.5);
@@ -44,7 +48,7 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   const rootTip = OLD_MH ? float(1) : mix(float(0.62), float(1.1), smoothstep(0.0, 0.85, dep));
   // per-strand tone: a few strands lighter or darker (a clump's own colour), along the strand (u: across the card)
   const strandTone = OLD_MH ? float(1) : mix(float(0.86), float(1.14), mx_noise_float(vec3(uv().x.mul(260), uv().y.mul(3), 7)).mul(0.5).add(0.5));
-  pm.colorNode = vec3(...c).mul(pow(rel, float(OLD_MH ? 0.85 : 1.05))).mul(mix(float(0.78), float(1.12), sn)).mul(rootTip).mul(strandTone);
+  pm.colorNode = uC.mul(pow(rel, float(OLD_MH ? 0.85 : 1.05))).mul(mix(float(0.78), float(1.12), sn)).mul(rootTip).mul(strandTone);
   // feathered ends: near the mesh's open edges (attribute tip: 0 on the boundary, 1 inside) the card alpha thins into
   // streaky strand noise, so the fringe and the ends read as fibres, not a torn card edge (oversight board 103/104)
   const tip = typeof location !== 'undefined' && location.search.includes('notip') ? float(1) : attribute('tip', 'float').clamp(0, 1);
@@ -65,15 +69,15 @@ function material(g: GarmentAsset, colour: string, grey: number): THREE.MeshPhys
   if (OLD_MH) {
     const tg = normalize(attribute('tangent', 'vec4').xyz), V = positionViewDirection, N = normalView;
     const kk = (shift: number, e: number) => { const T = normalize(tg.add(N.mul(shift))), H = normalize(V.add(vec3(0.3, 0.8, 0.4))); const th = dot(T, H); return pow(max(float(0), sqrt(max(float(0), float(1).sub(th.mul(th))))), float(e)); };
-    pm.emissiveNode = vec3(1, 0.98, 0.95).mul(kk(-0.1, 80).mul(0.06)).add(vec3(...c).mul(kk(0.12, 12).mul(0.05))).mul(smoothstep(0.3, 0.8, t.a));
+    pm.emissiveNode = vec3(1, 0.98, 0.95).mul(kk(-0.1, 80).mul(0.06)).add(uC.mul(kk(0.12, 12).mul(0.05))).mul(smoothstep(0.3, 0.8, t.a));
   } else {
     const V = positionViewDirection, N = normalView, L = keyDirView;
     const shiftTex = mx_noise_float(vec3(uv().x.mul(520), uv().y.mul(6), 11)).mul(0.16);
     const kk = (shift: any, e: number) => { const T = normalize((bitangentView as any).add(N.mul(shift))), H = normalize((V as any).add(L)); const th = dot(T, H); return pow(max(float(0), sqrt(max(float(0), float(1).sub(th.mul(th))))), float(e)); };
     const lit = smoothstep(-0.15, 0.45, dot(N, L)); // (no highlight on the side away from the light)
     const dark = 1 - Math.min(1, (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 0.25);
-    const r = vec3(1, 0.98, 0.95).mul(kk(shiftTex.sub(0.08), 90).mul(0.05 + 0.04 * dark));
-    const trt = vec3(...c).mul(kk(shiftTex.add(0.1), 14).mul(0.09));
+    const r = vec3(1, 0.98, 0.95).mul(kk(shiftTex.sub(0.08), 90).mul(uniform(0.05 + 0.04 * dark)));
+    const trt = uC.mul(kk(shiftTex.add(0.1), 14).mul(0.09));
     pm.emissiveNode = r.add(trt).mul(keyColour).mul(0.3).mul(lit).mul(smoothstep(0.3, 0.8, t.a)).mul(mix(float(0.5), float(1), dep));
   }
   void cross; void abs; void mix; void uniform;
@@ -209,4 +213,19 @@ export function frontFeather(pos: Float32Array, centre: number[]): Float32Array 
     const t = Math.min(1, Math.max(0, (pos[v * 3 + 1] - y0) / 0.015)); out[v] = t * t * (3 - 2 * t);
   }
   return out;
+}
+
+let warm: THREE.SkinnedMesh | null = null;
+/** One authored-hair draw for the factory's warm-up: a triangle with a 1x1 map, the attributes, material and bone count of
+ *  every near ped's hairMH, so it links their one program and its shadow's. The caller only takes it out of its group and never
+ *  disposes it: the renderer frees a program with its last user, and the first haired ped comes after the warm peds are gone.
+ *  On bare bones of its own, so it holds nothing of a ped. */
+export function mhHairWarmMesh(map: THREE.Texture, bones: number) {
+  if (warm) return warm;
+  const g = { meta: { id: 'warmup' }, uv: new Uint16Array(6), sj: new Uint8Array(12), sw: Uint8Array.from([255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0]), idx: Uint16Array.from([0, 1, 2]), maps: { c: map, n: null, r: null } } as unknown as GarmentAsset;
+  const skeleton = new THREE.Skeleton(Array.from({ length: bones }, () => new THREE.Bone()));
+  warm = mhHairMesh(g, { nrm: new Float32Array(9) } as unknown as FitResult, Float32Array.from([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0]), '#3a2a1c', 0, skeleton, new THREE.Matrix4());
+  packVertexBuffers(warm.geometry);
+  warm.name = 'hairMH';
+  return warm;
 }
