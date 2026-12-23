@@ -92,7 +92,9 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
 let res: Awaited<ReturnType<typeof one>>[] = [];
 try { for (const g of live ? [gis.length === 1 ? gis[0] : '1'] : gis) res.push(await one(g)); } finally { await browser.close(); try { process.kill(-server.pid!); } catch { /* gone */ } }
 if (live) process.exit(0);
-const keys = res[0].tiles.map((t) => t.key), sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT }).toString().trim(), dirty = execFileSync('git', ['status', '--porcelain', 'src', 'public'], { cwd: ROOT }).toString().trim() ? '+' : '', built = fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString().slice(0, 16).replace('T', ' ');
+const keys = res[0].tiles.map((t) => t.key), built = fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString().slice(0, 16).replace('T', ' ');
+// the commit the build was made from (the newest one before it), not wherever HEAD has moved to since
+const sha = execFileSync('git', ['log', '-1', '--format=%h', `--before=${fs.statSync(path.join(ROOT, 'dist/index.html')).mtime.toISOString()}`], { cwd: ROOT }).toString().trim(), dirty = '';
 const tiles = keys.flatMap((k) => res.map((r) => { const t = r.tiles.find((x) => x.key === k)!, [s, ...rest] = k.split(' '); return { file: t.file, label: `${SHOTS[s].label}, ${rest.join(' ')}: ${t.gi === '0' ? 'before' : t.gi === '1' ? 'baked light' : `baked light, ${t.gi.split(';').slice(1).join(' ').replace('sun=', 'sun x')}`}` }; }));
 const out = path.join(OUT, `${name}.jpg`);
 execFileSync('python3', ['-I', path.join(ROOT, 'tools/exteriors/compose.py'), out, `Baked light, ${quality}, ${gpu ? 'WebGPU' : 'WebGL2'}, look=hdr, ${sha}${dirty} built ${built} UTC. Left: today's lighting (?gi=0). Right: baked`, JSON.stringify(tiles)], { stdio: 'inherit', env: { ...process.env, BOARD_COLS: String(gis.length) } });
