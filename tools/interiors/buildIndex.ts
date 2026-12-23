@@ -23,6 +23,7 @@ import { buildingCondition } from '../../src/shared/condition';
 import { floorHeight } from '../../src/shared/facade';
 import { normaliseStreet } from '../../src/interiors/grid';
 import { HERO_PLACEMENT } from '../../src/interiors/gen/heroes';
+import { upstairsRoom, upstairsFh } from '../../src/interiors/gen/halls';
 import { SLICE, SLICE_BUILDINGS, unitSpan, sliceUnit } from '../../src/interiors/slice';
 import { encodeIndex, isCoreKind, type BuildingIdx, type IndexFile, type UnitRec } from '../../src/interiors/indexFormat';
 
@@ -476,9 +477,9 @@ for (const h of heroContent) {
   const corner = /^([^,&(]+?)\s*&\s*([^,(]+?)\s*(?:[,(]|$)/.exec(h.address);
   // pinned building (HERO_PLACEMENT.building): the data's footprint does not front both named streets (the Garden block)
   const pinned = place.building !== undefined ? out.find((b) => b.id === place.building) : undefined;
-  if (pinned && corner) {
+  if (pinned && (corner || place.face)) {
     const fronts = (n: string) => pinned.frontage.some((e) => e[4] === streetNames.indexOf(normaliseStreet(n.trim())));
-    const face = place.toward && place.face ? place.face : place.face && fronts(place.face) ? place.face : fronts(corner[1]) ? corner[1].trim() : fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
+    const face = place.toward && place.face ? place.face : place.face && fronts(place.face) ? place.face : corner && fronts(corner[1]) ? corner[1].trim() : corner && fronts(corner[2]) ? corner[2].trim() : streetNames[pinned.frontage[0][4]];
     m = [h.address, face, '', '', ''] as unknown as RegExpExecArray; (h as { _corner?: BuildingIdx })._corner = pinned;
   }
   else if (!m && corner) {
@@ -574,6 +575,10 @@ for (const h of heroContent) {
 }
 console.log('heroes:', heroLog);
 if (heroLogEarly.length) console.log('slice:', heroLogEarly);
+
+// upstairs pool halls and gyms in buildings too shallow for the stair: nothing is up there, so the street door is locked
+{ let shut = 0; for (const b of out) for (const u of b.units) if (u.kind === 'pool_hall' || u.kind === 'gym') { const src = byIdB.get(b.id)!.ring, ring = new Float64Array(src.length); for (let k = 0; k < src.length; k += 2) { const dx = src[k] - u.ox, dz = src[k + 1] - u.oz; ring[k] = dx * u.ux + dz * u.uz; ring[k + 1] = dx * u.nx + dz * u.nz; } if (!upstairsRoom(u, upstairsFh(b.fh), ring).fits) { u.locked = true; shut++; } }
+  console.log(`upstairs units locked (building too shallow): ${shut}`); }
 
 // ---------------------------------------------------------------- traversal markup (MOVEMENT.md, ENGINE_REQUESTS 10)
 // Fire-escape placement and roof-to-roof gaps. The engine builds the fire-escape meshes from these marks (oversight ruling),

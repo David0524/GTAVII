@@ -8,6 +8,7 @@ import { type Kit, type Opening, Rng } from '../kit/Kit';
 import { M, type Mat, tint } from '../kit/materials';
 import * as P from '../kit/props';
 import type { UnitRec } from '../indexFormat';
+import { sliceUnit } from '../slice';
 import { KINDS, type InteriorKind } from '../catalog';
 import { facadeOpenings, groundCeiling, unitEra } from '../facade';
 import { shipLadder } from './vertical';
@@ -123,7 +124,7 @@ export function shopShell(c: GenCtx, kind: InteriorKind, o: { back?: number | fa
   // facade inner wall, at z = WALL_T, visible from inside (side=1 for +x travel faces +z)
   k.wall(0, WALL_T, W, WALL_T, 0, H, wall, 1, ops.map((q) => ({ ...q, depth: 0 })));
   // reveals: through-wall jambs between z=0 and z=WALL_T (visible from the street and inside)
-  for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);
+  if (!sliceUnit(u)) for (const q of ops) revealBox(k, q.s0, q.s1, q.y0, q.y1, frame, q.y0 > 0.01);   // (exteriors' fronts bring their own reveals)
   // above-ceiling spandrel cap so you can't see into the wall from the street
   // glass + street portals
   const boarded = k.grade === 0 && k.wr.chance(0.55); // derelict storefronts: plywood over the display glass (DOCUMERICA street refs)
@@ -294,6 +295,10 @@ type R4 = [number, number, number, number];
  * Grow a rectangle [x0,z0,x1,z1] from `seed` inside the footprint, one 0.5 m strip at a time per side,
  * up to `max` extents, staying clear of `avoid` rects. With no footprint, the seed grows to `max`.
  */
+/** Calls fn for the (up to four) pieces of a floor left round a stairwell. One slab across the well is a lid nobody can climb through. */
+export function aroundWell(f: R4, w: R4, fn: (x0: number, z0: number, x1: number, z1: number) => void) {
+  for (const [a, b, p, q] of [[f[0], f[1], f[2], w[1]], [f[0], w[3], f[2], f[3]], [f[0], Math.max(f[1], w[1]), w[0], Math.min(f[3], w[3])], [w[2], Math.max(f[1], w[1]), f[2], Math.min(f[3], w[3])]]) if (p - a > 0.02 && q - b > 0.02) fn(a, b, p, q);
+}
 export function fitRect(ring: Float64Array | null, seed: R4, max: R4, avoid: R4[] = [], margin = 0.25): R4 {
   const r: R4 = [...seed];
   const ok = (x0: number, z0: number, x1: number, z1: number) => {
