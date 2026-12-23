@@ -237,3 +237,20 @@ The copy of the pictures in main memory is the same size again and is kept (need
 ## Heads turn to who they look at
 
 Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees off the body, eased, back to rest when released or when the target is behind. `gaze.ts`, tested on its own; not seen in the running game yet. The mid ring does not turn its heads.
+
+## Board 006: the 115-person pool in the street (2026-12-23)
+
+`shots/crowd/006_pool115_old_vs_new_high.jpg`: source b3b95b20, High, WebGL2 software renderer, 14:00, 44 of the 115 people. Everyone in the new frames was checked in the scene and reads as an adult.
+
+| one run | old, camera 1 / 2 | new, camera 1 / 2 |
+|---|---|---|
+| scene draws (one frame) | 677 / 535 | 655 / 517 |
+| crowd draws, colour pass | 63 / 43 | 52 / 34 |
+| crowd draws, one shadow pass | 35 / 27 | 23 / 17 |
+| mid triangles | 289,439 / 147,977 | 258,560 / 131,048 |
+| crowd CPU, one frame | 1.0 / 0.5 ms | 1.6 / 1.5 ms |
+
+- An earlier run caught one frame of 873 scene draws at camera 2; it did not come back. The probe now samples several frames.
+- **CPU went up in this run** (single frames, noisy: the run before had 0.9 / 0.9 against 1.0 / 2.1). To be measured over many frames.
+- **Open:** a patch of handbag colour on the back of one pale blue dress (the bag in front of it when photographed); vendors, police and workers still old bodies.
+- Old template bodies are freed once the pool is in (`freeOld`; the crowd's template meshes were 49.7 MB). Not in this board's build.
