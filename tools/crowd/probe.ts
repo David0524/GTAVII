@@ -51,6 +51,16 @@ async function main() {
       }
     };
   });
+  // the crowd updates long before the street is drawn (software GL: ~1.5 min of black on High while programs link), so the
+  // counts and the shot clock start only once the middle of the page has a picture
+  for (let k = 0; k < 120; k++) {
+    if (wgpu) break; // the canvas is never presented there: judge its shots by eye
+    const lit = await page.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = new OffscreenCanvas(40, 20), x = c.getContext('2d')!; x.drawImage(im, 0, 0, 40, 20); const d = x.getImageData(0, 0, 40, 20).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 90) n++; return n / 800; }, (await page.screenshot()).toString('base64'));
+    if (lit > 0.5) break;
+    await page.waitForTimeout(2000);
+  }
+  console.log(quality, 'street drawn', el());
+  await page.evaluate(() => { const r = (window as any).__rec; r.t0 = performance.now(); r.updates = 0; r.by = {}; r.bad = []; r.cpu = []; });
   const shots = arg('shots', '0,20,60').split(',').map(Number), base = Date.now(), res: any[] = [];
   for (const s of shots) {
     await page.waitForTimeout(Math.max(0, base + s * 1000 - Date.now()));
