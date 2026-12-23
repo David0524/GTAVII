@@ -55,7 +55,7 @@ await withServer(async (base) => {
     log(`  ended after ${Math.round((Date.now() - T) / 1000)} s; ${subs.length} subtitles`); return { subs, shots, asked };
   };
   /** put the player at the objective's target until the runner moves on */
-  const reach = async (idx: number, sec = 400, soft = false) => { const T = Date.now(); while (Date.now() - T < sec * 1000) { const s = await st(); if ((s.idx ?? -1) >= idx || s.scene) return s; await p.evaluate("(() => { const T = __T74, o = T.host.objective && T.host.objective(), g = o && o.target; if (g && Math.hypot(g.x - T.player.pos.x, g.z - T.player.pos.z) > 4) T.player.teleport(g.x + 1.5, T.player.pos.y + 0.3, g.z + 1.5, T.player.heading); })()"); await p.waitForTimeout(1500); } if (!soft) need(false, `objective ${idx} not reached`); return st(); };
+  const reach = async (idx: number, sec = 400, soft = false) => { const T = Date.now(); while (Date.now() - T < sec * 1000) { const s = await st(); if ((s.idx ?? -1) >= idx || s.scene) return s; await p.evaluate("(() => { const T = __T74, o = T.host.objective && T.host.objective(), g = o && o.target; if (g && Math.hypot(g.x - T.player.pos.x, g.z - T.player.pos.z) > 14) T.player.teleport(g.x + 1.5, T.player.pos.y + 0.3, g.z + 1.5, T.player.heading); })()"); await p.waitForTimeout(1500); } if (!soft) need(false, `objective ${idx} not reached`); return st(); };
 
   await p.goto(`${base}/?quality=low&webgl=1`); await p.waitForFunction("window.__T74 && __T74.screen === 'title'", null, { polling: 1000 });
   await p.waitForTimeout(4000);
@@ -80,7 +80,10 @@ await withServer(async (base) => {
       for (const id of scenes) {
         const idx = await p.evaluate(`__T74.missions.missions.get('${mid}').objectives.findIndex((o) => o.script === 'dlg.' + ({ m02_crullers: 'm02_prentiss', m02_shipmate: 'm02_hollis', m03_the_rules: 'm03_delroy' })['${id}'])`) as number;
         const now = await st(); if ((now.idx ?? 0) < idx - 1) await p.evaluate(`(() => { const m = __T74.missions; m.active = null; m.begin(m.missions.get('${mid}'), ${Math.max(0, idx - 1)}); })()`);
-        await reach(idx, 60, true); if ((await st()).scene !== id && (await st()).idx === idx - 1) { log(`  objective before ${id} needs play; going on past it`); await p.evaluate('__T74.missions.next()'); await reach(idx + 1, 5, true); }
+        // a scene in a room waits until he is in it (gameplay): the driver walks him in
+        const room = ({ m02_crullers: [-281, 1.4, -684], m02_shipmate: [-272.5, 46.8, -681] } as Record<string, number[]>)[id];
+        if (room) { await p.evaluate(`__T74.player.teleport(${room.join(', ')}, 0)`); await p.waitForTimeout(8000); }
+        await reach(idx, room ? 90 : 60, true); if ((await st()).scene !== id && (await st()).idx === idx - 1) { log(`  objective before ${id} needs play; going on past it`); await p.evaluate('__T74.missions.next()'); await reach(idx + 1, 5, true); }
         const r = await watch(id); need(r, `${id} plays in ${mid}`); if (r) await until(`${mid} goes on after ${id}`, (q) => q.screen === 'play' && ((q.idx ?? 99) > idx || !q.mission), 240);
       }
     }

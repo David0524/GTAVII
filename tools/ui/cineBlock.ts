@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTerrainData, heightAt } from '../../src/shared/terrain';
+import { faceThePath, type Key } from './walks';
 import { solve, EYE, type ShotKind } from '../../src/cinematics/grammar';
 import type { V3, CamKey } from '../../src/cinematics/schema';
 
@@ -225,7 +226,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // opens on a cut (the act card): down the block from the west, the palms walling the sidewalk; Teddy walks in from Sixth
         s1: { camera: { keys: [{ t: 0, pos: [-486, r2(g + 1.6), -424.5], look: [-462, r2(g + 1.3), -418.6], lensMm: 28, focusM: 22, fStop: 4 },
           { t: 6, pos: [-485.2, r2(g + 1.6), -424.3], look: [-463.5, r2(g + 1.3), -418.9], lensMm: 28, focusM: 20, fStop: 4, ease: 'linear' }] },
-          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -447.5, z: -422.3, heading: r2(facing([-447.5, -422.3], [-460.5, -422.3])) }, { t: 4.4, x: -460.5, z: -422.3, heading: r2(facing([-460.5, -422.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
+          actors: { anna: A(hosing), teddy: { keys: [{ t: 0, x: -456.8, z: -422.3, heading: r2(facing([-456.8, -422.3], [-460.5, -422.3])) }, { t: 2.7, x: -460.5, z: -422.3, heading: r2(facing([-460.5, -422.3], teddy.at)) }, { t: 5.6, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, anna.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5.4, clip: 'idle_relaxed', blend: 0.4, loop: true }] } },
           cards: [{ t: 0.4, text: 'MONDAY, JULY 8, 1974 · W 28TH ST · 4:50 A.M.', style: 'lower', seconds: 3.4 }] },
         // Moretti hosing, sleeves rolled, not looking up
         s2: { camera: { keys: shot('medium', anna, teddy, S, 40, 5.5) }, actors: { anna: A(hosing), teddy: T() } },
@@ -637,7 +638,7 @@ const drop: V3 = [r2(kerb[0] - 0.51), r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the
             teddy: actor(near, delroy, 'idle_relaxed', 'delroy', { ik: [{ t: 0, chain: 'hand_r', at: [drop[0], r2(drop[1] + 0.07), drop[2]], blend: 0 }, { t: 2.1, chain: 'hand_r', at: null, blend: 0.3 }], look: [{ t: 0, at: drop, blend: 0 }] }) } },
         // Delroy walks off toward Eighth (west, down 32nd); Teddy to the driver's door; hands back to play
         s8: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-621.5, r2(g + 1.65), -712], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }, { t: 4, pos: [-621.5, r2(g + 1.65), -712], look: [r2(kerb[0] - 2), r2(g + 1.3), r2(kerb[1] - 3)], lensMm: 28, focusM: 9, fStop: 4 }] },
-          actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 1.2, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 5), z: r2(kerb[1] - 7), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
+          actors: { delroy: { keys: [{ t: 0, x: kerb[0], z: kerb[1], heading: r2(facing(kerb, [kerb[0], kerb[1] - 10])) }, { t: 2.6, x: r2(kerb[0] - 1.6), z: r2(kerb[1] - 3), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }, { t: 4, x: r2(kerb[0] - 2.9), z: r2(kerb[1] - 4.4), heading: r2(facing(kerb, [kerb[0] - 10, kerb[1] - 12])) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] },
             teddy: { keys: [{ t: 0, x: teddy.at[0], z: teddy.at[1], heading: r2(facing(teddy.at, kerb)) }, { t: 2.2, x: r2(kerb[0] + 0.2), z: r2(kerb[1] + 1.2), heading: r2(facing(teddy.at, kerb)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.2, clip: 'car_enter_l', blend: 0.25, loop: false }] } } },
       },
     };
@@ -673,7 +674,7 @@ const drop: V3 = [r2(kerb[0] - 0.51), r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the
           actors: { ...house, cho: seated(cho, { ik: [{ t: 0, chain: 'hand_r', at: [-730.72, RY + 0.68, -1580.55], blend: 0 }, { t: 5.4, chain: 'hand_r', at: null, blend: 0.05 }] }), lou: louAway } },
         // solo: Lou down the aisle with the coffees, into the row behind; one cup over the seat back
         s2b: { cross: true, camera: { keys: fixCam([lead.at[0], 3.95, -1582.2], [lead.at[0], 3.95, -1580.0], 40, 4) },
-          actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { keys: [{ t: 0, x: -729.6, y: 3.08, z: -1577.6, heading: r2(facing([-729.6, -1577.6], [-729.6, -1590])) }, { t: 2.0, x: -729.6, y: BY, z: behind.at[1], heading: r2(facing([-729.6, behind.at[1]], behind.at)) }, { t: 2.9, x: behind.at[0], y: BY, z: behind.at[1], heading: toScreen(behind) }],
+          actors: { ...house, cho: offstage(-726.3, -1574.0), lou: { keys: [{ t: 0, x: -729.6, y: 3.08, z: -1577.6, heading: r2(facing([-729.6, -1577.6], [-729.6, -1590])) }, { t: 1.4, x: -729.6, y: BY, z: behind.at[1], heading: r2(facing([-729.6, behind.at[1]], behind.at)) }, { t: 2.9, x: behind.at[0], y: BY, z: behind.at[1], heading: toScreen(behind) }],
             clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 2.8, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }], ik: [{ t: 3.2, chain: 'hand_r', at: [lead.at[0], RY + 1.05, -1580.05], blend: 0.4 }, { t: 3.9, chain: 'hand_r', at: null, blend: 0.05 }], look: [{ t: 2.9, at: { actor: 'lead' }, blend: 0.4 }] } } },
         // the booth: Lou's hands at projector A's gate
         s3: { dialogueTiming: { 'dlg.side_screening#l3': { t: 0.2, seconds: 4.4 } }, camera: { keys: fixCam([-729.55, 11.2, -1576.05], [-728.84, 10.65, -1575.25], 85, 5) },
@@ -725,6 +726,13 @@ const drop: V3 = [r2(kerb[0] - 0.51), r2(g + 1.1), r2(mid[1] + 0.1)]; // s7: the
 const id = process.argv[2];
 if (!id || !SCENES[id]) { console.error(`usage: cineBlock.ts <${Object.keys(SCENES).join('|')}>`); process.exit(2); }
 const body = SCENES[id]();
+{ // every walk faces its path and turns at its mark (walks.ts)
+  const script = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/cutscenes', `${id}.json`), 'utf8')) as { shots: { id: string; durationSec?: number }[] };
+  for (const [sid, sh] of Object.entries((body as { shots: Record<string, { durationSec?: number; actors?: Record<string, { keys?: Key[] }> }> }).shots)) {
+    const dur = sh.durationSec ?? script.shots.find((q) => q.id === sid)?.durationSec ?? 5;
+    for (const a of Object.values(sh.actors ?? {})) if (a.keys) a.keys = faceThePath(a.keys, dur);
+  }
+}
 const out = { id: `cut.${id}`, format: 't74-cutscene-layout', version: 1, _about: `Layout layer for content/cutscenes/${id}.json (narrative's script), blocked by tools/ui/cineBlock.ts with the camera grammar (docs/CINE_LANGUAGE.md); finish in the ?cine= tool.`, ...body };
 const file = path.join(ROOT, 'content/cutscenes/layout', `${id}.layout.json`);
 fs.writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);

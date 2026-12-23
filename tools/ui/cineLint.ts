@@ -7,6 +7,7 @@ import path from 'node:path';
 import { applyLayout, type Cutscene, type CutsceneLayout } from '../../src/cinematics/schema';
 import { lint, type LintIssue } from '../../src/cinematics/grammar';
 import { buildingAt } from './footprints';
+import { legs, type Key } from './walks';
 import { setTerrainData, heightAt } from '../../src/shared/terrain';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -30,6 +31,19 @@ function inWalls(scene: Cutscene): LintIssue[] {
   }
   return out;
 }
+/** A walk is 1 to 1.5 m/s, faces where it goes, and never needs a jog the script didn't ask for (characters, Dec 2026). */
+function walking(scene: Cutscene): LintIssue[] {
+  const out: LintIssue[] = [], say = (shot: string, text: string) => out.push({ level: 'error', shot, rule: 'walk', text } as LintIssue);
+  for (const s of scene.shots) for (const [who, tr] of Object.entries(s.actors ?? {})) {
+    const keys = (Array.isArray(tr) ? tr : tr.keys ?? []) as Key[], clips = Array.isArray(tr) ? [] : tr.clips ?? [];
+    for (const l of legs(keys)) {
+      if (clips.some((c) => /run|jog|sprint/i.test(c.clip ?? '')) && l.v < 5.5) continue;
+      if (l.v > 2.05) say(s.id, `${who} covers ${l.d.toFixed(1)} m in ${(l.b.t - l.a.t).toFixed(1)} s from ${l.a.t} s (${l.v.toFixed(1)} m/s)`);
+      if (l.off > 0.6) say(s.id, `${who} walks ${Math.round((l.off * 180) / Math.PI)} degrees off his path from ${l.a.t} s`);
+    }
+  }
+  return out;
+}
 export function lintAll(only?: string): Record<string, LintIssue[]> {
   const res: Record<string, LintIssue[]> = {};
   const dir = path.join(ROOT, 'content/cutscenes/layout');
@@ -39,6 +53,7 @@ export function lintAll(only?: string): Record<string, LintIssue[]> {
     const layout = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as CutsceneLayout;
     const scene = applyLayout(script, layout).scene; res[id] = lint(scene, ground);
     if (!scene.interior) res[id].push(...inWalls(scene));
+    res[id].push(...walking(scene));
   }
   return res;
 }
