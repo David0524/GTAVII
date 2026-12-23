@@ -455,7 +455,7 @@ export class Vehicle implements Lightable {
       }
       for (const d of this.dentLog) this.applyDent(d);
     }
-    this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', this.sharedOneOffs, quality === 'high' || quality === 'ultra');
+    this.decals = buildDecals(g0.decals, variant.seed, spec.cls === 'bus' ? 'bus' : spec.cls === 'garbage' ? 'garbage' : 'other', this.sharedOneOffs, quality === 'high' || quality === 'ultra', save?.paint ?? variant.paint);
     lod0.add(this.decals.group);
     // LOD1 shares the decal meshes (liveries, cab roundels, stripes): no livery pop at the swap
     const decals1 = new THREE.Group();

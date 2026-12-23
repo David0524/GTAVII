@@ -1,3 +1,4 @@
+import { LETTER, paintSide, seeded } from './boxSkin';
 import * as THREE from 'three/webgpu';
 import type { DecalAnchor } from './body';
 import { rng } from './builder';
@@ -75,7 +76,7 @@ export function riderRow(seed: number, k = 1): HTMLCanvasElement {
   return c;
 }
 
-function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; emissive: boolean } {
+function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTMLCanvasElement; emissive: boolean } {
   const r = rng(seed * 7919 + kind.length);
   switch (kind) {
     case 'fare': {
@@ -185,24 +186,21 @@ function draw(kind: DecalAnchor['kind'], seed: number): { c: HTMLCanvasElement; 
       g.font = `96px ${GOTHIC}`; g.fillText(`ENGINE ${10 + Math.floor(r() * 80)}`, 256, 168);
       return { c, emissive: false };
     }
+    case 'boxSide': case 'vanSide': {
+      // the livery picked as the instanced trucks pick theirs (fleetLiveryIndex); lettering first, the years over it
+      const k = kind === 'boxSide' ? 'box' : 'van', W = k === 'box' ? 1536 : 1280, H = k === 'box' ? 644 : 366, l = LETTER[k];
+      const c = canvas(W, H), g = c.getContext('2d')!, r2 = rng(seed * 7919 + 'fleet'.length), t = canvas(1024, 256), tg = t.getContext('2d')!;
+      const id = FLEET_LIVERIES[Math.floor(r2() * FLEET_LIVERIES.length)];
+      fleetLivery(tg, id, r2, onDark); signWriterWear(tg, 1024, 256, r2);
+      g.drawImage(t, l.x * W, l.y * H, l.w * W, l.h * H);
+      const L = k === 'box' ? 5.8 : 4.64, D = k === 'box' ? 2.43 : 1.33;
+      g.scale(W / L, H / D); paintSide(g, L, D, k, seeded(k === 'box' ? 41 : 97));
+      return { c, emissive: false };
+    }
     case 'rollDoor': {
       // an aluminium roll-up door: ~0.3 m slats with a shadowed joint and a lit top lip, a centre pull handle and
       // strap, a stencilled line, scuffs where the forklifts and dollies hit; opaque, so it covers the box end
-      const c = canvas(512, 512), g = c.getContext('2d')!;
-      g.fillStyle = '#b9bab4'; g.fillRect(0, 0, 512, 512);
-      const n = 9, sh = 512 / n;
-      for (let k = 0; k < n; k++) {
-        const y = k * sh, gr = g.createLinearGradient(0, y, 0, y + sh);
-        gr.addColorStop(0, '#d2d3cd'); gr.addColorStop(0.15, '#c3c4be'); gr.addColorStop(0.85, '#a9aaa4'); gr.addColorStop(1, '#6e6f6a');
-        g.fillStyle = gr; g.fillRect(0, y, 512, sh);
-        g.fillStyle = '#4a4a46'; g.fillRect(0, y + sh - 3, 512, 3);
-      }
-      for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(70,62,52,${0.08 + r() * 0.18})`; const x = r() * 512, y = 380 + r() * 130; g.fillRect(x, y, 6 + r() * 40, 2 + r() * 5); } // scuffs low down
-      g.fillStyle = 'rgba(80,70,58,0.25)'; g.fillRect(0, 470, 512, 42); // road grime along the sill
-      g.fillStyle = '#3a3a38'; g.fillRect(236, 440, 40, 14); g.fillRect(250, 300, 12, 150); // handle and strap
-      g.fillStyle = '#2a2a28'; g.font = `600 30px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('NO RIDERS  •  KEEP BACK 50 FT', 256, 120, 470);
-      g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
+      const c = canvas(512, 512); rollDoor(c.getContext('2d')!, r);
       return { c, emissive: false };
     }
     case 'mail': {
@@ -411,6 +409,23 @@ function tiredHorse(g: CanvasRenderingContext2D, x: number, y: number, s: number
   g.beginPath(); g.moveTo(-68, 0); g.quadraticCurveTo(-90, 20, -84, 60); g.lineTo(-78, 58); g.quadraticCurveTo(-80, 24, -62, 10); g.fill(); // tail
   g.restore();
 }
+/** The roll-up door, 512 x 512. */
+export function rollDoor(g: CanvasRenderingContext2D, r: () => number) {
+  g.fillStyle = '#b9bab4'; g.fillRect(0, 0, 512, 512);
+  const n = 9, sh = 512 / n;
+  for (let k = 0; k < n; k++) {
+    const y = k * sh, gr = g.createLinearGradient(0, y, 0, y + sh);
+    gr.addColorStop(0, '#d2d3cd'); gr.addColorStop(0.15, '#c3c4be'); gr.addColorStop(0.85, '#a9aaa4'); gr.addColorStop(1, '#6e6f6a');
+    g.fillStyle = gr; g.fillRect(0, y, 512, sh);
+    g.fillStyle = '#4a4a46'; g.fillRect(0, y + sh - 3, 512, 3);
+  }
+  for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(70,62,52,${0.08 + r() * 0.18})`; const x = r() * 512, y = 380 + r() * 130; g.fillRect(x, y, 6 + r() * 40, 2 + r() * 5); } // scuffs low down
+  g.fillStyle = 'rgba(80,70,58,0.25)'; g.fillRect(0, 470, 512, 42); // road grime along the sill
+  g.fillStyle = '#3a3a38'; g.fillRect(236, 440, 40, 14); g.fillRect(250, 300, 12, 150); // handle and strap
+  g.fillStyle = '#2a2a28'; g.font = `600 30px ${GROT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('NO RIDERS  •  KEEP BACK 50 FT', 256, 120, 470);
+  g.fillText(`TRUCK No. ${100 + Math.floor(r() * 899)}`, 256, 175, 470);
+}
 /** Fleet livery lettering per brand (brands.json names; art notes as listed there). */
 /**
  * The fleet livery a car's box carries (the 'fleet' decal's first draw from its seeded stream): distant
@@ -567,13 +582,17 @@ export function fleetAtlas(half = false): THREE.CanvasTexture {
  */
 const NARRATIVE_LINES = new Set([100, 105, 109, 122, 131, 133, 147, 151, 168, 176, 199]);
 const LIVERY_LINES = Array.from({ length: 100 }, (_, k) => 100 + k).filter((n) => !NARRATIVE_LINES.has(n));
-function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
+/** Paint darker than this (linear luminance) takes cream lettering. */
+export const DARK_PAINT = 0.18;
+function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number, onDark = false) {
+  // on dark paint a sign writer reaches for cream (the traffic shader does the same: boxSkinLook)
+  const ink = (c: string) => (onDark ? (c === '#f4f0e6' ? '#1a1712' : '#eadfbe') : c);
   const name = brandName(id);
   const phone = 'NEW YORK, N.Y.  •  KLondike 5-0' + LIVERY_LINES[Math.floor(r() * LIVERY_LINES.length)];
   g.textBaseline = 'middle'; g.textAlign = 'center';
   if (id === 'brand.mercys') {
     // red slab-serif caps and a red eight-point starburst sale tag
-    g.fillStyle = '#b8161e';
+    g.fillStyle = ink('#b8161e');
     g.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? 42 : 80; g.lineTo(140 + Math.cos(a) * rr, 120 + Math.sin(a) * rr); } g.closePath(); g.fill();
     g.font = `900 120px Rockwell, "Courier New", serif`; g.fillText(name.toUpperCase(), 590, 110, 760);
     g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'HERALD SQUARE  •  DELIVERY').toUpperCase(), 590, 205, 760);
@@ -581,39 +600,45 @@ function fleetLivery(g: CanvasRenderingContext2D, id: string, r: () => number) {
   }
   if (id === 'brand.confused_edison') {
     // blue-and-white utility type; a lightbulb with a question mark in it
-    g.fillStyle = '#1d4f9a';
+    g.fillStyle = ink('#1d4f9a');
     g.beginPath(); g.arc(130, 105, 62, 0, Math.PI * 2); g.fill(); g.fillRect(104, 160, 52, 40);
-    g.fillStyle = '#f4f0e6'; g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
-    g.fillStyle = '#1d4f9a'; g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
+    g.fillStyle = ink('#f4f0e6'); g.font = `900 90px ${GROT}`; g.fillText('?', 130, 108);
+    g.fillStyle = ink('#1d4f9a'); g.font = `800 92px ${GROT}`; g.fillText(name.toUpperCase(), 600, 105, 760);
     g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? 'GAS  •  ELECTRIC  •  STEAM').toUpperCase(), 600, 200, 760);
     return;
   }
   if (id === 'brand.daily_ticker') {
-    g.fillStyle = '#121212'; g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
-    g.fillStyle = '#b8161e'; g.fillRect(80, 172, 864, 8);
-    g.fillStyle = '#121212'; g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
+    g.fillStyle = ink('#121212'); g.font = `900 110px "Old English Text MT", Georgia, serif`; g.fillText(name, 512, 100, 960);
+    g.fillStyle = ink('#b8161e'); g.fillRect(80, 172, 864, 8);
+    g.fillStyle = ink('#121212'); g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 212, 900);
     return;
   }
   if (id === 'brand.cola_coma' || id === 'brand.shafter') {
-    g.fillStyle = id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a';
+    g.fillStyle = ink(id === 'brand.cola_coma' ? '#b8161e' : '#1d2c4a');
     g.font = `italic 900 128px Georgia, serif`; g.fillText(name, 512, 108, 960);
     g.font = `600 36px ${GROT}`; g.fillText((brandLivery(id) ?? '').toUpperCase(), 512, 206, 940);
     return;
   }
-  g.fillStyle = ['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)];
-  g.font = `italic 800 92px ${GROT}`; g.fillText(name.toUpperCase(), 512, 100, 980);
-  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 200, 900);
+  // hand-lettered: a hand of its own per firm, a drop shade, and a swelled rule under the name
+  const col = ink(['#7a1d16', '#1d2c4a', '#2a3d22', '#5a3a1a'][Math.floor(r() * 4)]), k = [...id].reduce((h, c) => h + c.charCodeAt(0), 0) % 3;
+  const text = k === 1 ? name : name.toUpperCase();
+  g.font = [`italic 800 92px ${GROT}`, 'italic 700 104px Georgia, "Times New Roman", serif', `124px ${GOTHIC}`][k];
+  g.fillStyle = col; g.globalAlpha = 0.35; g.fillText(text, 517, 101, 960); g.globalAlpha = 1; g.fillText(text, 512, 96, 960);
+  const w = Math.min(960, g.measureText(text).width) * 0.46;
+  g.beginPath(); g.moveTo(512 - w, 160); g.quadraticCurveTo(512, 151, 512 + w, 160); g.quadraticCurveTo(512, 169, 512 - w, 160); g.fill();
+  g.font = `600 40px ${GROT}`; g.fillText(brandLivery(id) ? `${brandLivery(id)!.toUpperCase()}  •  ${phone.split('•')[1].trim()}` : phone, 512, 206, 940);
 }
 
 /** Build the decal meshes for a vehicle. `seed` picks the lettering (unit numbers, routes). */
-export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
+export function buildDecals(anchors: DecalAnchor[], seed: number, opKind: 'bus' | 'garbage' | 'other', shared = false, deepCabin = false, paint = 0xffffff): { group: THREE.Group; setLit(on: boolean): void; dispose(): void } {
   const group = new THREE.Group();
   group.name = 'decals';
+  const pc = new THREE.Color(paint), onDark = pc.r * 0.299 + pc.g * 0.587 + pc.b * 0.114 < DARK_PAINT;
   const mats: THREE.Material[] = [], texs: THREE.Texture[] = [], lit: THREE.Mesh[] = [], geos: THREE.BufferGeometry[] = [];
   for (const a of anchors) {
     const s = a.kind === 'operator' ? (opKind === 'bus' ? 1 : 0) : a.kind === 'riders' && a.normal[0] < 0 ? seed + 7 : seed; // each side its own riders
     const deep = deepCabin && a.kind === 'riders'; // High/Ultra cabin in depth (its own material, shared sets or not): no flat card to paint
-    const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s);
+    const { c, emissive } = deep ? { c: canvas(1, 1), emissive: true } : draw(a.kind, s, onDark && a.kind === 'vanSide');
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const practical = a.kind === 'hatchIce' || a.kind === 'hatchCoffee'; // a warm bulb that is always on

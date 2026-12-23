@@ -236,7 +236,7 @@ const b60: ModelSpec = {
   crown: 0.03, cornerF: 0.2, cornerR: 0.1, noseRake: 0.05, tailRake: 0, crease: 0.6, archGap: 0.06,
   hood: [0.05, 1.5],
   gh: truckGh(1.58, 2.98, 2.42),
-  cargo: [{ kind: 'box', s0: 3.15, s1: 8.95, y0: 1.12, y1: 3.55, hw: 1.22, slot: 'paint2', ribs: 9 }],
+  cargo: [{ kind: 'box', s0: 3.15, s1: 8.95, y0: 1.12, y1: 3.55, hw: 1.22, slot: 'paint2' }],
   frameRails: { s0: 2.6, s1: 8.9, y: 0.92 },
   grille: { kind: 'truck', hw: 0.5, y0: 0.78, y1: 1.3, bars: 5 },
   headlamps: { kind: 'dualRound', y: 1.05, xOut: 0.16, size: 0.18, housing: 'trim' },

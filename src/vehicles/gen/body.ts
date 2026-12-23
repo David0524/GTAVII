@@ -1,3 +1,4 @@
+import { skinPanel } from './boxSkin';
 import * as THREE from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GeoBuilder, SLOTS, extractRegions, splitAtPlanes, withInnerSkin, type Slot, type V3, clamp, lerp, pw, smooth } from './builder';
@@ -6,7 +7,7 @@ import { type ModelSpec, type GlassKind, type CargoSpec, sMid } from './spec';
 
 /** Where decals (canvas textures) go; created by decals.ts. */
 export interface DecalAnchor {
-  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
+  kind: 'fare' | 'police' | 'unit' | 'taxiSign' | 'destSign' | 'route' | 'riders' | 'busCab' | 'rollDoor' | 'fleet' | 'boxSide' | 'vanSide' | 'operator' | 'ambulance' | 'fireDept' | 'mail' | 'icecream' | 'coffee' | 'hatchIce' | 'hatchCoffee' | 'knight' | 'tanker' | 'makerBadge';
   pos: V3; normal: V3; w: number; h: number;
 }
 export interface WheelMount { x: number; y: number; z: number; front: boolean; side: 1 | -1; dual: boolean; r: number }
@@ -373,7 +374,7 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
   if (lod === 0 && TRUCK_CAB.has(m.cls) && m.trim.doors) truckCab(b, m, Z, halfW);
 
   // ---------------------------------------------------------------- cargo modules
-  for (const c of m.cargo ?? []) cargo(b, c, Z, lod);
+  for (const c of m.cargo ?? []) cargo(b, c, Z, lod, m.cls === 'boxtruck');
   // mud flaps behind the rear wheels of trucks with a body on the frame
   if (lod === 0 && m.cargo?.some((c) => c.kind === 'box' || c.kind === 'packer' || c.kind === 'flatbed' || c.kind === 'tank')) {
     const sR = m.sF + m.wheelbase + m.wheelR + 0.14, xR = (m.trackR ?? m.track) / 2;
@@ -802,15 +803,17 @@ export function generate(m: ModelSpec, o: GenOptions): GeneratedModel {
     const c = m.cargo?.[0];
     if (c && c.kind === 'tank') for (const sx of [1, -1]) decals.push({ kind: 'tanker', pos: [sx * (c.hw + 0.012), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: (c.s1 - c.s0) * 0.15 });
     if (c && c.kind !== 'flatbed' && c.kind !== 'tank') for (const sx of [1, -1]) {
-      // a box truck's sides are its billboard: the livery fills ~80% of the box at the canvas's 4:1, so the name
-      // reads from across the street (it was a 0.5 m strip, stretched 7:1)
-      const box = m.cls === 'boxtruck', w = (c.s1 - c.s0) * (box ? 0.8 : 0.6), h = box ? Math.min(w / 4, (c.y1 - c.y0) * 0.6) : 0.5;
-      decals.push({ kind: m.cls === 'garbage' ? 'operator' : 'fleet', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2 + (box ? 0.1 : 0), Z((c.s0 + c.s1) / 2 - (m.cls === 'garbage' ? 0.6 : 0))], normal: [sx, 0, 0], w, h });
+      if (m.cls === 'garbage') decals.push({ kind: 'operator', pos: [sx * (c.hw + 0.01), (c.y0 + c.y1) / 2, Z((c.s0 + c.s1) / 2 - 0.6)], normal: [sx, 0, 0], w: (c.s1 - c.s0) * 0.6, h: 0.5 });
     }
     // the box's rear: a roll-up door (slats, a pull handle, the stencilled no-riders line)
     if (c && c.kind === 'box') decals.push({ kind: 'rollDoor', pos: [0, (c.y0 + c.y1) / 2 - 0.05, Z(c.s1) + 0.012], normal: [0, 0, 1], w: c.hw * 2 - 0.16, h: c.y1 - c.y0 - 0.2 });
   }
-  if (m.cls === 'stepvan') for (const sx of [1, -1]) decals.push({ kind: 'fleet', pos: [sx * (halfW(3.6) + 0.006), 1.75, Z(3.6)], normal: [sx, 0, 0], w: 2.6, h: 0.55 });
+  // a commercial body's sides: riveted sheet, wear and lettering in one layer, leaned with the side (gen/boxSkin)
+  const sp = skinPanel(m);
+  if (sp) for (const sx of [1, -1]) {
+    const dy = sp.y1 - sp.y0, dx = sp.hw0 - sp.hw1, l = Math.hypot(dx, dy);
+    decals.push({ kind: sp.region === 'box' ? 'boxSide' : 'vanSide', pos: [sx * ((sp.hw0 + sp.hw1) / 2 + 0.01), (sp.y0 + sp.y1) / 2, (sp.z0 + sp.z1) / 2], normal: [sx * dy / l, dx / l, 0], w: sp.z1 - sp.z0, h: l });
+  }
 
   // ---------------------------------------------------------------- wheels
   const wheels: WheelMount[] = [];
@@ -1469,7 +1472,7 @@ function greenhouse(b: GeoBuilder, m: ModelSpec, o: GenOptions, Z: (s: number) =
 export const FLAT_STAKE = 0.55;
 /** Height of a box body's rub rail above its floor: clear below the side lettering (fleet decal). */
 export function boxRubRail(c: CargoSpec): number { const h = c.y1 - c.y0, w = (c.s1 - c.s0) * 0.8, dh = Math.min(w / 4, h * 0.6); return Math.max(0.2, h / 2 + 0.1 - dh / 2 - 0.08); }
-function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1) {
+function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1, rollUp = false) {
   if (c.kind === 'ladder') {
     // two rails with rungs, rising from y0 at s1 (base) to y1 at s0 (tip)
     const len = c.s1 - c.s0, rise = c.y1 - c.y0, ang = Math.atan2(rise, len);
@@ -1573,7 +1576,7 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
       b.box('chrome', sx * (c.hw + 0.02), c.y1 - 0.05, zc, 0.04, 0.1, len - 0.02);
       for (const t of [0.04, 0.5, 0.96]) b.box('indicator', sx * (c.hw + 0.035), c.y1 - 0.16, Z(lerp(c.s0, c.s1, t)), 0.03, 0.05, 0.1);
       b.box('trim', sx * (c.hw - 0.05), (c.y0 + c.y1) / 2, Z(c.s1) + 0.035, 0.1, h, 0.07); // corner post
-      for (const t of [0.12, 0.38, 0.62, 0.88]) b.box('chrome', sx * (c.hw - 0.12), lerp(c.y0, c.y1, t), Z(c.s1) + 0.05, 0.1, 0.07, 0.03); // hinges
+      if (!rollUp) for (const t of [0.12, 0.38, 0.62, 0.88]) b.box('chrome', sx * (c.hw - 0.12), lerp(c.y0, c.y1, t), Z(c.s1) + 0.05, 0.1, 0.07, 0.03); // hinges
       b.box('taillamp', sx * (c.hw - 0.05), c.y1 - 0.12, Z(c.s1) + 0.075, 0.07, 0.06, 0.02); // rear corner markers
     }
     for (const x of [-0.18, 0, 0.18]) b.box('taillamp', x, c.y1 - 0.1, Z(c.s1) + 0.04, 0.1, 0.05, 0.02); // ID lamps
@@ -1589,9 +1592,9 @@ function cargo(b: GeoBuilder, c: CargoSpec, Z: (s: number) => number, lod: 0 | 1
       b.add('trim', new THREE.TorusGeometry(0.045, 0.014, 6, 12), new THREE.Matrix4().makeTranslation(sx * 0.45, c.y0 - 0.22, Z(c.s1) - 0.005));
     }
   }
-  if (c.kind === 'box') { // rear door seam + hinges + latch bar
-    b.box('trim', 0, (c.y0 + c.y1) / 2, Z(c.s1) + 0.012, 0.02, c.y1 - c.y0 - 0.08, 0.02);
-    for (const sx of [-1, 1]) b.box('chrome', sx * 0.25, (c.y0 + c.y1) / 2, Z(c.s1) + 0.02, 0.03, c.y1 - c.y0 - 0.25, 0.03);
+  if (c.kind === 'box') { // rear door seam + hinges + latch bar (a roll-up door has none)
+    if (!rollUp) b.box('trim', 0, (c.y0 + c.y1) / 2, Z(c.s1) + 0.012, 0.02, c.y1 - c.y0 - 0.08, 0.02);
+    if (!rollUp) for (const sx of [-1, 1]) b.box('chrome', sx * 0.25, (c.y0 + c.y1) / 2, Z(c.s1) + 0.02, 0.03, c.y1 - c.y0 - 0.25, 0.03);
     b.box('trim', 0, c.y0 + 0.05, Z(c.s1) + 0.05, c.hw * 2, 0.1, 0.12);
   } else {
     // hopper lip and the packer blade guide rails
