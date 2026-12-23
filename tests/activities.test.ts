@@ -116,3 +116,9 @@ test('a race for money: won it pays the stake, lost it costs it; late work is pa
   const beat = await run('activity.gentlemens_wager', (rt) => { rt.active!.lostRace = true; }); assert.equal(beat.got, 0); assert.equal(beat.lost, -beat.pay);
   const slow = await run('activity.garment_rush', (rt) => { rt.active!.total = 1e5; }); assert.ok(slow.got > 0 && slow.got < slow.pay);
 });
+
+test('a side piece that names its own first place begins there, not at the job\'s', () => {
+  const jobs = new Map(JOBS.map((a) => [a.id, a])), p = structuredClone(PIECES.find((m) => m.id === 'mission.side_collections_marked')!);
+  p.objectives[0].at = 'W 33rd St & 5th Ave'; assert.deepEqual(specialEditions([p], jobs)[0].start, { type: 'auto', at: 'W 33rd St & 5th Ave' });
+  delete p.objectives[0].at; assert.equal(specialEditions([p], jobs)[0].start.at, 'loc.cop_bar');
+});

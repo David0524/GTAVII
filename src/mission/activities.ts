@@ -96,7 +96,9 @@ export function specialEditions(pieces: readonly MissionDef[], jobs: ReadonlyMap
     if (o.type === 'deliver' && o.item && o.to?.startsWith('interior.')) return [{ ...m, playAs, requires: { ...m.requires, items: [o.item] }, start: { type: 'enter_interior', marker: o.to } }];
     const i = nth.get(a.id) ?? 0; nth.set(a.id, i + 1);
     // the job's own hours; its lead only where the piece is not somebody else's
-    const start = job.start.type === 'auto' && !job.start.at ? { ...job.start, at: m.objectives.find((x) => x.to)?.to } : job.start;
+    // its own first place, where it names one: walked up to, and its people are there (Calloway's car, not Mayhew's table)
+    const own = o.at ?? o.marker;
+    const start = own ? { type: 'auto' as const, at: own } : job.start.type === 'auto' && !job.start.at ? { ...job.start, at: m.objectives.find((x) => x.to)?.to } : job.start;
     return [{ ...m, playAs: playAs ?? (leads ? undefined : job.playAs), requires: { ...job.requires, ...m.requires, visits: { id: a.id, n: a.start.type === 'auto' ? 0 : i + 1 } }, start: { ...start }, editionOf: a.id }];
   });
 }
