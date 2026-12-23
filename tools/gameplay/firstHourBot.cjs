@@ -95,6 +95,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
     // never call a veiled frame "black" (fh26's luminance-0 opening frame was the veil)
     let veil = await ev(() => !!document.querySelector('.t74-veil.on')).catch(() => false);
     for (let k = 0; veil === true && k < 30; k++) { await sleep(2000); veil = await ev(() => !!document.querySelector('.t74-veil.on')).catch(() => false); }
+    // BOT_SHOT_UNTIL_S (perf, memory climb): no captures after this many wall seconds, to rule the bot's own out
+    if (process.env.BOT_SHOT_UNTIL_S && el() > Number(process.env.BOT_SHOT_UNTIL_S)) return { file: null, lum: null, settled: settled === true ? true : settled, veil: veil === true };
     const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).catch(() => null);
     const file = `${String(++shotN).padStart(2, '0')}_${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 40)}.jpg`;
     if (!r) return { file: null, lum: null };
@@ -489,7 +491,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       p.evaluate(() => { const D = window.__diag ?? {}, m = performance.memory ?? {}, T = window.__T74, r = T?.renderer?.info; const o = T?.missions?.active; const out = { prof: (() => { try { return T?.prof?.top?.(10) ?? null; } catch { return null; } })(), raf: D.raf, long: D.long, longMs: D.longMs, maxLong: D.maxLong, heap: m.usedJSHeapSize ? Math.round(m.usedJSHeapSize / 1048576) : null, heapTotal: m.totalJSHeapSize ? Math.round(m.totalJSHeapSize / 1048576) : null, geo: r?.memory?.geometries ?? null, tex: r?.memory?.textures ?? null, obj: o ? `${o.def.id}#${o.idx}` : null, actors: T?.gameplay?.g?.actors?.size ?? null, agents: T?.gameplay?.g?.ai?.agents?.size ?? null, gpErrors: T?.gameplay?.g?.frameErrors ? Object.fromEntries([...T.gameplay.g.frameErrors].slice(0, 3)) : null, frameGuard: (() => { const e = T?.frameGuard?.errors; if (!e) return null; try { return JSON.parse(JSON.stringify(e instanceof Map ? Object.fromEntries(e) : e)); } catch { return String(e).slice(0, 120); } })() }; D.maxLong = 0; return out; }).catch((e) => ({ err: e.message.slice(0, 80) })),
       new Promise((r) => setTimeout(() => r({ err: 'no answer in 20 s' }), 20000)),
     ]);
-    const row = { t, rss, rssBy: chromeRssBy(), ...d };
+    const row = { t, rss, rssBy: chromeRssBy(), shots: shotN, ...d };
     // a hung page (dr5-dr7: no answer while RSS climbs ~100 MB/s): pause it over CDP once and keep the JS call stack.
     // The inspector interrupts a running JS loop; a native loop shows as no pause in 10 s.
     // fh25 (eb95f5dc, default quality): a single 20-43 s native task outlasted the 20 s diag; the pause the probe queued
