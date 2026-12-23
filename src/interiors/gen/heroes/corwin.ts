@@ -475,6 +475,8 @@ function corridor(c: GenCtx, L: ReturnType<typeof towerLayout>, stairCell: numbe
       k.at(y0, () => P.armchair(k, { x: ax, z: az, yaw: Math.PI }, FAB));
       for (const s of [-1, 1]) k.quad([ax + s * 0.335 - 0.035, y0 + 0.676, az + 0.08], [0.07, 0, 0], [0, 0, 0.2], up, BARE, { tess: 99 });   // arms rubbed to the weave
       k.quad([ax - 0.17, y0 + 0.485, az - 0.08], [0.33, 0, 0], [0, 0, 0.3], up, tint(M.fabricBrown, '#70543a'), { tess: 99 });
+      // the two men who try to carry it off (M2): one at each side of it, facing it; empty unless a scene fills them
+      for (const [n, e] of [['mover_one', -1], ['mover_two', 1]] as [string, number][]) k.slot(n, ax + e * 0.78, y0, az + 0.3, -e * Math.PI / 2);
     }
     wr.s = s0; }
   // doors and rooms

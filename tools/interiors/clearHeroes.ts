@@ -1,7 +1,7 @@
 /**
  * Keep generated units out of the story rooms. A hero room is as deep as its story needs, and the shops and lobbies round it
  * were laid out without it, so some ran into it (UI, 23 Dec: a liquor store inside the Shamrock Rail). Every generated unit
- * whose built rooms share space with a hero's is made shallower until they don't; one with less than MIN_D left stays as a
+ * whose built rooms share space with a hero's, or whose walls stand in one, is made shallower until they don't; one with less than MIN_D left stays as a
  * locked front with a shallow room behind its window, and one that cannot fit at all is taken out (flag GONE: the record
  * stays, so the ids of its neighbors don't move).
  * Edits public/data/interiors/index.json in place; run by buildIndex.ts, and by hand on a branch that must not regenerate it.
@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { decodeIndex, unitId, GONE, type BuildingIdx, type UnitRec, type WireIndex } from '../../src/interiors/indexFormat';
 import { buildInterior } from '../../src/interiors/build';
+import { standIn } from './neighbors';
 import { readChunk } from '../../src/shared/chunkFormat';
 
 const DATA = path.join(import.meta.dirname, '../../public/data'), FILE = path.join(DATA, 'interiors/index.json'), CHECK = process.argv.includes('--check');
@@ -24,8 +25,9 @@ function ringOf(b: BuildingIdx) {
   return rings.get(b.id)!;
 }
 type Vol = { name: string; q: [number, number][]; y0: number; y1: number };
-function volumes(e: E, d = e.u.d): Vol[] {
-  const u = { ...e.u, d }, r = buildInterior({ unit: u, building: e.b, quality: 'low', ring: ringOf(e.b), street: '' });
+const built = (e: E, d = e.u.d) => buildInterior({ unit: { ...e.u, d }, building: e.b, quality: 'low', ring: ringOf(e.b), street: '', noBake: true } as Parameters<typeof buildInterior>[0]);
+function volumes(e: E, r: ReturnType<typeof built>): Vol[] {
+  const u = e.u;
   return r.cells.filter((c) => !c.variant && !c.outdoor).map((c) => ({ name: c.name, y0: c.box[1] + u.y, y1: c.box[4] + u.y,
     q: ([[c.box[0], c.box[2]], [c.box[3], c.box[2]], [c.box[3], c.box[5]], [c.box[0], c.box[5]]] as [number, number][]).map(([x, z]) => [u.ox + u.ux * x + u.nx * z, u.oz + u.uz * x + u.nz * z]) }));
 }
@@ -40,12 +42,12 @@ function depth(a: Vol, b: Vol) {
   return m;
 }
 const worst = (A: Vol[], B: Vol[]) => { let w = { d: -1, a: '', b: '' }; for (const a of A) for (const b of B) { const d = depth(a, b); if (d > w.d) w = { d, a: a.name, b: b.name }; } return w; };
-const heroes = all.filter((e) => e.u.kind === 'hero').map((e) => { const v = volumes(e), p = v.flatMap((x) => x.q); return { e, v, r: Math.max(...p.map(([x, z]) => Math.hypot(x - e.u.ox, z - e.u.oz))) }; });
+const heroes = all.filter((e) => e.u.kind === 'hero').map((e) => { const room = built(e), v = volumes(e, room), p = v.flatMap((x) => x.q); return { e, room, v, r: Math.max(...p.map(([x, z]) => Math.hypot(x - e.u.ox, z - e.u.oz))) }; });
 let shorter = 0, shut = 0, gone = 0; const left: string[] = [];
 for (const e of all) {
   if (e.u.kind === 'hero') continue;
   const near = heroes.filter((h) => Math.hypot(h.e.u.ox - e.u.ox, h.e.u.oz - e.u.oz) < h.r + Math.hypot(e.u.w, e.u.d) + 3); if (!near.length) continue;
-  const hit = (d: number) => { const v = volumes(e, d); let w = { d: -1, a: '', b: '', h: '' }; for (const h of near) { const x = worst(h.v, v); if (x.d > w.d) w = { ...x, h: h.e.u.id }; } return w; };
+  const hit = (d: number) => { const b = built(e, d), v = volumes(e, b); let w = { d: -1, a: '', b: '', h: '' }; for (const h of near) { const x = worst(h.v, v); if (x.d > w.d) w = { ...x, h: h.e.u.id }; if (x.d <= TOUCH) { const t = standIn(h.e.u, h.room, e.u, b.colliders)[0]; if (t && w.d <= TOUCH) w = { d: TOUCH + 0.01, a: t.cell, b: 'a wall', h: h.e.u.id }; } } return w; };
   const w0 = hit(e.u.d); if (w0.d <= TOUCH) continue;
   const what = `${e.u.id} (${e.u.kind}, ${w0.b}) runs ${w0.d.toFixed(1)} m into ${w0.h} (${w0.a})`;
   if (CHECK) { left.push(what); continue; }
