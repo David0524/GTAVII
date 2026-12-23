@@ -54,3 +54,7 @@ test('surfels: both sides of a wall on a cell border are different cells, one si
   const t = makeTable(8, [-10, 10, -10, 10, 14]), a = surfelLookup(t, 2, 1.5, 0.5, 1, 0, 0, false, 0), b = surfelLookup(t, 2, 1.5, 0.5, -1, 0, 0, false, 1);
   assert.equal(a, 0); assert.equal(b, 1); for (const e of [-1e-5, 1e-5]) assert.equal(surfelLookup(t, 2 + e, 1.5, 0.5, 1, 0, 0, false), 0); assert.equal(surfelLookup(t, 7, 1.5, 0.5, 1, 0, 0, false), -4);
 });
+test('the light node adds no varying: garments sit at the WebGPU limit of 16 fragment inputs', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../src/render/gi/BakedLight.ts', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+  for (const bad of ['normalWorldGeometry', 'attribute(', 'varying', 'uv(']) assert.ok(!src.includes(bad), `BakedLight.ts uses ${bad}`);
+});

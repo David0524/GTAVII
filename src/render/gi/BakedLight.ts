@@ -5,13 +5,14 @@
  *                            position and normal, so every material gets it: walls, ground, props, cars, people, any LOD
  *   outside it               the same analytic fill as before (hemisphere, plus the bounce as a plain cosine term),
  *                            faded over EDGE metres at the border
+ * (three's normalWorldGeometry would add a varying of its own, and garments are at WebGPU's limit of 16: not used here.)
  * No UV2, no vertex attribute, no varying beyond the world position and normal that lit materials already use.
  *
  * The volume is remixed in a worker (relight.ts) when the light has changed enough, and uploaded a few slices a frame.
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { clamp, dot, exp2, float, Fn, If, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, smoothstep, texture3D, uniform, vec3 } from 'three/tsl';
+import { cameraViewMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionWorld, smoothstep, texture3D, uniform, vec3 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import type { GiReply, GiRequest } from './relightWorker';
@@ -109,7 +110,7 @@ export class BakedLight {
     return Fn(() => {
       const n: N = normalWorld, w: N = this.weight().toVar(), E: N = vec3(0).toVar();
       If(w.greaterThan(0.001), () => {
-        const P: N = positionWorld, ng: N = normalWorldGeometry, k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
+        const P: N = positionWorld, ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
         If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n)); });
         If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n)); });
         E.assign(mix(a, b, k));
