@@ -1,0 +1,74 @@
+/**
+ * Baked light volume: the file format and the arithmetic shared by the bake tool (tools/gi), the relight worker and the
+ * tests. Pure data, no three.js.
+ *
+ * What is stored is TRANSFER, never a time of day. Each probe holds, for a unit of each light source, the irradiance that
+ * arrives there as a function of the surface normal n, in the L1 form
+ *       E(n) = a + b · n          (a = π·mean(L), b = 2π·mean(L·ω) over the sphere)
+ * for these layers:
+ *   sky      direct sky visibility: one scalar a and b (the live sky colour multiplies it)
+ *   skyB     sky light after 1..n bounces, RGB
+ *   sun0..   bounced sun at each keyframe hour, RGB, for a sun of unit irradiance (its direct light stays real-time)
+ *   lamps    bounced street-lamp light, RGB, for the lamp field at full power (the lamps' direct light stays real-time)
+ * An open, level surface under a full sky gets E_sky = 1, so `sky` × (hemisphere colour × intensity) keeps the levels the
+ * hemisphere light had in the open.
+ *
+ * Bounce layers keep a per channel (sqrt coded against the layer's own peak) and one b direction for the luminance, coded
+ * as b/a: 6 bytes a probe unpacked. In the file every channel is transform coded (codec.ts), then the lot is deflated.
+ */
+export const GI_MAGIC = 'T74GI1';
+export interface GiGrid {
+  /** world position of probe (0,0,0), metres */
+  origin: [number, number, number];
+  cell: [number, number, number];
+  dims: [number, number, number];
+}
+export interface GiHeader {
+  magic: string; block: string; seed: number;
+  /** level 0: street level, fine; level 1: the walls above it, coarse */
+  grids: GiGrid[];
+  /** sun keyframes: clock minutes on `date` */
+  date: string; sunKeys: number[];
+  /** RGB bounce layers in file order, with each one's peak (a of the brightest probe channel) */
+  layers: { name: string; peak: number }[];
+}
+export const SKY_BYTES = 4, LAYER_BYTES = 6;
+/** quantizer budgets (in 1/255) per channel: [a, bx, by, bz] of the sky, [r, g, b, bx, by, bz] of a layer */
+export const QUANT = { sky: [1, 2, 2, 2], layer: [1.6, 1.6, 1.6, 4, 4, 4] };
+/** a bit per probe, in probe order */
+export const packBits = (m: Uint8Array) => { const o = new Uint8Array(Math.ceil(m.length / 8)); m.forEach((v, i) => { if (v) o[i >> 3] |= 1 << (i & 7); }); return o; };
+export const probeCount = (g: GiGrid) => g.dims[0] * g.dims[1] * g.dims[2];
+
+const u8 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
+/** b/a lies in [-1, 1] for any light that arrives from one side; 127 is zero */
+const s8 = (v: number) => Math.max(0, Math.min(254, Math.round(v * 127) + 127));
+export const fromS8 = (q: number) => (q - 127) / 127;
+export function encodeSky(a: number, bx: number, by: number, bz: number, out: Uint8Array, o: number) {
+  const k = a > 1e-6 ? 1 / a : 0; out[o] = u8(a); out[o + 1] = s8(bx * k); out[o + 2] = s8(by * k); out[o + 3] = s8(bz * k);
+}
+export function encodeLayer(rgb: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, peak: number, out: Uint8Array, o: number) {
+  const y = lum(rgb[i], rgb[i + 1], rgb[i + 2]), k = 1 / (y + 0.015 * peak); // where a layer brings next to nothing, its direction is only ray noise
+  for (let c = 0; c < 3; c++) { out[o + c] = u8(Math.sqrt(Math.max(0, rgb[i + c]) / peak)); out[o + 3 + c] = s8(b[j + c] * k); }
+}
+export const lum = (r: number, g: number, b: number) => r * 0.2126 + g * 0.7152 + b * 0.0722;
+
+/** File = u32 header length, header JSON, then one deflate-raw body: per grid, a bit per probe (1: some lookup
+ *  from the street can reach it), the sky's 4 channels then each
+ *  layer's 6, every channel coded by codec.ts with the step QUANT gives it. */
+export function packFile(h: GiHeader, body: Uint8Array): Uint8Array {
+  const j = new TextEncoder().encode(JSON.stringify(h)), out = new Uint8Array(4 + j.length + body.length);
+  new DataView(out.buffer).setUint32(0, j.length, true); out.set(j, 4); out.set(body, 4 + j.length); return out;
+}
+export function readHeader(buf: ArrayBuffer): { header: GiHeader; body: Uint8Array } {
+  const n = new DataView(buf).getUint32(0, true); if (n > 1 << 16) throw new Error('not a light volume');
+  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as GiHeader;
+  if (header.magic !== GI_MAGIC) throw new Error(`light volume ${header.magic}, expected ${GI_MAGIC}`);
+  return { header, body: new Uint8Array(buf, 4 + n) };
+}
+
+/** The two sun keyframes around a clock time and the blend between them. Before the first or after the last: that one. */
+export function sunBlend(keys: number[], minutes: number): { i: number; j: number; t: number } {
+  const n = keys.length; if (minutes <= keys[0]) return { i: 0, j: 0, t: 0 }; if (minutes >= keys[n - 1]) return { i: n - 1, j: n - 1, t: 0 };
+  let i = 0; while (keys[i + 1] < minutes) i++;
+  return { i, j: i + 1, t: (minutes - keys[i]) / (keys[i + 1] - keys[i]) };
+}

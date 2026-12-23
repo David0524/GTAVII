@@ -10,6 +10,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, positionWorld, vec3, vec2, float, fract, smoothstep, mix, select, mx_noise_float, fwidth, min, abs, max, clamp, dot, normalize, transformNormalToView, normalView, uniform } from 'three/tsl';
 import { pbrArrayLayer } from './MaterialLibrary';
+import { unlessBaked } from './gi/BakedLight';
 
 /** Material-library layers the ground samples (PBR step 2): 0 road asphalt, 1 sidewalk concrete. */
 export const GROUND_SETS = ['asphalt_road', 'sidewalk'];
@@ -98,7 +99,7 @@ export function createGroundMaterial(): GroundMaterial {
   const procRough = select(onRoad, float(0.92).sub(patch.mul(0.12)), float(0.95));
   m.roughnessNode = mix(procRough, clamp(orm.g.mul(1.05), 0.55, 1.0), w.mul(0.85));
   m.metalnessNode = float(0);
-  m.aoNode = mix(float(1), orm.r, w).mul(groundSkyView);
+  m.aoNode = mix(float(1), orm.r, w).mul(unlessBaked(groundSkyView));
   // tangent space on a horizontal plane: T = +X (u), B = -Z (v runs with -z), N = +Y
   const nt = pbr.sample('normal', tuv, layer).xyz.mul(2).sub(1);
   const ns = w.mul(select(onRoad, float(0.7), float(0.9)));

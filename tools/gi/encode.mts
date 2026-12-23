@@ -1,0 +1,39 @@
+/**
+ * Encodes a raw bake into the shipped file and checks what the coding lost. bake.mts calls it; on its own it re-encodes
+ * the last raw bake (for tuning format.ts QUANT without tracing again):
+ *   npx tsx tools/gi/encode.mts [--raw tools/gi/out/madison] [--out public/data/gi/madison.bin]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { deflateRawSync } from 'node:zlib';
+import { decodeChannel, encodeChannel } from '../../src/render/gi/codec';
+import { encodeLayer, encodeSky, fromS8, LAYER_BYTES, packBits, packFile, probeCount, QUANT, SKY_BYTES, type GiHeader } from '../../src/render/gi/format';
+
+export interface RawBake { sky: Float32Array; a: Float32Array; b: Float32Array; seen: Uint8Array }
+export function encodeFile(h: GiHeader, r: RawBake, out: string, log: (s: string) => void) {
+  const Z = h.layers.length * 3, parts: Uint8Array[] = [], size: Record<string, number> = {}; let base = 0;
+  const err: Record<string, { s: number; n: number; m: number }> = {};
+  for (const g of h.grids) {
+    const n = probeCount(g), rec: [string, number, Uint8Array, number[]][] = [], sky = new Uint8Array(n * SKY_BYTES);
+    for (let p = 0; p < n; p++) { const q = (base + p) * 4; encodeSky(r.sky[q], r.sky[q + 1], r.sky[q + 2], r.sky[q + 3], sky, p * SKY_BYTES); }
+    rec.push(['sky', SKY_BYTES, sky, QUANT.sky]);
+    h.layers.forEach((l, i) => { const u = new Uint8Array(n * LAYER_BYTES); for (let p = 0; p < n; p++) { const q = (base + p) * Z + i * 3; encodeLayer(r.a, q, r.b, q, l.peak, u, p * LAYER_BYTES); } rec.push([l.name, LAYER_BYTES, u, QUANT.layer]); });
+    parts.push(packBits(r.seen.subarray(base, base + n)));
+    for (const [name, st, u, Q] of rec) {
+      const back = new Uint8Array(u.length);
+      Q.forEach((s, c) => { const e = encodeChannel(g.dims, (p) => (r.seen[base + p] ? u[p * st + c] : NaN), s); parts.push(e); size[name] = (size[name] ?? 0) + deflateRawSync(e).length; decodeChannel(g.dims, e, 0, s, back, st, c); });
+      // error of E on an up-facing surface, as a share of an open sky's 1 (sky) or of the layer's peak
+      const E = (x: Uint8Array, p: number) => { const o = p * st, a = st === 4 ? x[o] / 255 : (x[o + 1] / 255) ** 2; return a * Math.max(0, 1 + fromS8(x[o + (st === 4 ? 2 : 4)])); }, k = (err[name] ??= { s: 0, n: 0, m: 0 });
+      for (let p = 0; p < n; p++) if (r.seen[base + p]) { const d = Math.abs(E(u, p) - E(back, p)); k.s += d * d; k.n++; k.m = Math.max(k.m, d); }
+    }
+    base += n;
+  }
+  const body = Buffer.concat(parts), file = packFile(h, deflateRawSync(body, { level: 9 })); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, file);
+  log(`${path.basename(out)}: ${(file.length / 1048576).toFixed(2)} MB`);
+  console.log('  KB:', JSON.stringify(Object.fromEntries(Object.entries(size).map(([k, v]) => [k, Math.round(v / 1024)]))), '\n  rms / worst error, %:', JSON.stringify(Object.fromEntries(Object.entries(err).map(([k, v]) => [k, `${(Math.sqrt(v.s / v.n) * 100).toFixed(2)} / ${(v.m * 100).toFixed(0)}`]))));
+}
+if (process.argv[1]?.endsWith('encode.mts')) {
+  const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; }, raw = path.resolve(arg('raw', 'tools/gi/out/madison'));
+  const f = (n: string) => { const b = fs.readFileSync(`${raw}.${n}`); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };
+  encodeFile(JSON.parse(fs.readFileSync(`${raw}.json`, 'utf8')), { sky: f('sky'), a: f('a'), b: f('b'), seen: fs.readFileSync(`${raw}.valid`) }, path.resolve(arg('out', 'public/data/gi/madison.bin')), console.log);
+}

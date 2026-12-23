@@ -1,0 +1,165 @@
+/**
+ * Baked indirect light in the world (docs/BAKED_GI.md). One light in the scene stands in for the hemisphere fill and the
+ * street-bounce directional:
+ *   inside the baked block   irradiance from the light volume at the surface (3 reads of one 3D texture, any hour), by
+ *                            position and normal, so every material gets it: walls, ground, props, cars, people, any LOD
+ *   outside it               the same analytic fill as before (hemisphere, plus the bounce as a plain cosine term),
+ *                            faded over EDGE metres at the border
+ * No UV2, no vertex attribute, no varying beyond the world position and normal that lit materials already use.
+ *
+ * The volume is remixed in a worker (relight.ts) when the light has changed enough, and uploaded a few slices a frame.
+ * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
+ */
+import * as THREE from 'three/webgpu';
+import { clamp, dot, exp2, float, Fn, If, max, min, mix, normalWorld, normalWorldGeometry, positionWorld, smoothstep, texture3D, uniform, vec3 } from 'three/tsl';
+import type { Atmosphere } from '../../world/Atmosphere';
+import { exactMinutes } from '../../world/Clock';
+import type { GiReply, GiRequest } from './relightWorker';
+import { A_MIN, A_STOPS, type GiAtlas, type GiLight } from './relight';
+import type { GiHeader } from './format';
+
+type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** metres over which the baked light hands over to the analytic fill at the block's edge */
+const EDGE = 12;
+/** how far off the surface a lookup sits, per level: half a cell, so filtering takes no more from behind a wall than in front */
+const OFFSET = [0.55, 1.6];
+/** the two levels cross over between these heights (world y) */
+const BLEND: [number, number] = [6.6, 7.9];
+
+class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) { super(0xffffff, 1); this.name = 'baked-light'; } }
+
+class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
+  constructor(light?: GiLightSource | null) { super(light ?? null); }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  override setup(builder: any): undefined { builder.context.irradiance.addAssign((this.light as GiLightSource).gi.irradiance()); return undefined; }
+}
+(GiLightSource as unknown as { registerNode(c: unknown): void }).registerNode(GiLightNode);
+
+/** 0 outside the baked block (or with no bake), 1 inside: for terms the bake replaces (facade canyon occlusion, groundSkyView) */
+let weightFn: (() => N) | null = null;
+export const bakedWeight = (): N => (weightFn ? weightFn() : float(0));
+/** `v` where the light is analytic, 1 where it is baked */
+export const unlessBaked = (v: N): N => (weightFn ? mix(v, float(1), weightFn()) : v);
+
+const u3 = () => uniform(new THREE.Vector3());
+
+export class BakedLight {
+  readonly light: GiLightSource;
+  readonly stats = { downloadMB: 0, gpuMB: 0, unpackMs: 0, relights: 0, relightMs: 0, slices: 0, uploadMs: 0, ready: false };
+  private on = uniform(0);
+  private sky = uniform(new THREE.Color()); private ground = uniform(new THREE.Color()); private bounce = uniform(new THREE.Color()); private bounceDir = u3();
+  private tex!: THREE.Data3DTexture; private worker!: Worker;
+  private spare: ArrayBuffer | null = null; private pending: Uint8Array | null = null; private z = 0;
+  private busy = false; private last: GiLight | null = null;
+  /** z slices uploaded a frame (each is width × height × 4 B: 50 KB) */
+  slices = 14;
+  /** relight when any light has moved by this share of the scene's current level */
+  threshold = 0.02;
+
+  /**
+   * Open sky against the hemisphere light's level, clear and overcast. The old fill was set as if nothing stood in the
+   * sky's way; the bake takes out what buildings hide, about 60% at street level (tools/gi/levels.mts), so the sky itself
+   * has to be brighter. These put a shaded wall 1:6 under a sunlit one (photographs of the street: 1:4 to 1:8) and keep an
+   * overcast street as light as it was.
+   */
+  skyGain = { clear: 1.7, overcast: 2.3 };
+
+  private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas) {
+    this.light = new GiLightSource(this);
+    weightFn = () => this.weight();
+  }
+
+  /** Fetch and unpack the bake; null when it is missing or broken (the caller keeps the old lights). Call it before any lit
+   *  material is compiled. */
+  static async load(url: string, atmosphere: Atmosphere): Promise<BakedLight | null> {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(url);
+      if (!r.ok || !/octet|bin/.test(r.headers.get('content-type') ?? 'bin')) return null; // the dev server answers a missing file with index.html
+      const file = await r.arrayBuffer(), bytes = file.byteLength;
+      const worker = new Worker(new URL('./relightWorker.ts', import.meta.url), { type: 'module' });
+      const ready = await new Promise<Extract<GiReply, { kind: 'ready' }>>((res, rej) => {
+        worker.onmessage = (e: MessageEvent<GiReply>) => (e.data.kind === 'ready' ? res(e.data) : rej(new Error(e.data.kind === 'error' ? e.data.error : 'unexpected reply')));
+        worker.onerror = (e) => rej(new Error(e.message)); worker.postMessage({ kind: 'load', file } satisfies GiRequest, [file]);
+      });
+      const gi = new BakedLight(atmosphere, ready.header, ready.atlas), a = ready.atlas, n = a.width * a.height * a.depth * 4;
+      gi.worker = worker; worker.onmessage = (e: MessageEvent<GiReply>) => gi.reply(e.data);
+      const t = gi.tex = new THREE.Data3DTexture(new Uint8Array(n), a.width, a.height, a.depth);
+      t.name = 'gi:volume'; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 4; t.needsUpdate = true;
+      Object.assign(gi.stats, { downloadMB: bytes / 1048576, gpuMB: n / 1048576, unpackMs: performance.now() - t0 });
+      return gi;
+    } catch (e) { console.warn('[gi] baked light off:', e); return null; }
+  }
+
+  private box() { const [a, b] = this.header.grids, hi = (g: typeof a, e: number) => g.origin[e] + (g.dims[e] - 1) * g.cell[e]; return { x0: a.origin[0], x1: hi(a, 0), z0: a.origin[2], z1: hi(a, 2), y0: a.origin[1], top: hi(b ?? a, 1) }; }
+  private weight(): N {
+    const { x0, x1, z0, z1 } = this.box(), P: N = positionWorld, F: (v: number) => N = float;
+    const d: N = min(min(P.x.sub(x0), F(x1).sub(P.x)) as N, min(P.z.sub(z0), F(z1).sub(P.z)) as N);
+    return (smoothstep as N)(F(0), F(EDGE), d).mul(this.on);
+  }
+  private sample(level: number, P: N, n: N): N {
+    const g = this.header.grids[level], at = this.atlas, S = vec3(at.width, at.height, at.depth), D = g.dims, tex = this.tex;
+    // probe coordinates, held to the block's own probes so neighbouring blocks of the atlas never filter in
+    const q: N = clamp(P.sub(vec3(...g.origin)).div(vec3(...g.cell)), vec3(0), vec3(D[0] - 1, D[1] - 1, D[2] - 1)).add(vec3(0.5)).add(vec3(...at.base[level])).toVar();
+    const ch = (c: number): N => { const s: N = (texture3D(tex, q.add(vec3(...(at.step[level].map((v) => v * c) as [number, number, number]))).div(S)) as N).level(0); return exp2(s.x.mul(A_STOPS).add(A_MIN)).mul(max((float(1) as N).add(dot(s.yzw.sub(127 / 255).mul(255 / 127), n)), 0)); };
+    return vec3(ch(0), ch(1), ch(2));
+  }
+  /** the light node's irradiance (added like the hemisphere light's) */
+  irradiance(): N {
+    return Fn(() => {
+      const n: N = normalWorld, w: N = this.weight().toVar(), E: N = vec3(0).toVar();
+      If(w.greaterThan(0.001), () => {
+        const P: N = positionWorld, ng: N = normalWorldGeometry, k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
+        If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n)); });
+        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n)); });
+        E.assign(mix(a, b, k));
+      });
+      const old: N = mix(this.ground, this.sky, n.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(n, this.bounceDir), 0)));
+      return mix(old, E, w);
+    })();
+  }
+
+  private now(): GiLight {
+    const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
+    const k = i * (this.skyGain.clear + (this.skyGain.overcast - this.skyGain.clear) * A.overcast);
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn };
+  }
+  private moved(a: GiLight, b: GiLight) {
+    const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
+    return Math.max(d(a.sky, b.sky, 1), d(a.sun, b.sun, 0.15), Math.abs(a.lamps - b.lamps) * 0.1) / lv > this.threshold || (b.sun[1] > 1e-3 && Math.abs(a.minutes - b.minutes) > 3);
+  }
+  /** mix again now, whatever has changed (after a gain or a new bake: tools/gi) */
+  refresh() { this.last = null; }
+  private request(L: GiLight) { this.last = L; this.busy = true; const buffer = this.spare ?? undefined; this.spare = null; this.worker.postMessage({ kind: 'light', light: L, buffer } satisfies GiRequest, buffer ? [buffer] : []); }
+  private reply(m: GiReply) {
+    if (m.kind === 'error') { console.warn('[gi]', m.error); this.busy = false; return; }
+    if (m.kind !== 'lit') return;
+    this.stats.relights++; this.stats.relightMs = m.ms;
+    const d = new Uint8Array(m.buffer);
+    if (!this.stats.ready) { this.stats.ready = true; this.tex.image.data = d; this.tex.needsUpdate = true; this.on.value = 1; this.busy = false; return; } // the first one goes up whole, before play
+    this.pending = d; this.z = 0;
+  }
+
+  /** Per frame, after Atmosphere.update(). */
+  update(renderer: THREE.WebGPURenderer) {
+    const A = this.atmosphere, h = A.hemi, b = A.bounce;
+    this.sky.value.copy(h.color).multiplyScalar(h.intensity); this.ground.value.copy(h.groundColor).multiplyScalar(h.intensity);
+    this.bounce.value.copy(b.color).multiplyScalar(b.intensity); this.bounceDir.value.copy(b.position).normalize();
+    if (this.pending) this.upload(renderer);
+    if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }
+  }
+  /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
+  private upload(renderer: THREE.WebGPURenderer) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const be = renderer.backend as any, { width: w, height: h, depth } = this.atlas, n = Math.min(this.slices, depth - this.z), row = w * h * 4, t0 = performance.now(), data = this.pending!;
+    const td = be.get(this.tex);
+    if (be.isWebGPUBackend) { if (!td.texture) return; be.device.queue.writeTexture({ texture: td.texture, origin: [0, 0, this.z] }, data, { offset: this.z * row, bytesPerRow: w * 4, rowsPerImage: h }, [w, h, n]); }
+    else {
+      const gl = be.gl as WebGL2RenderingContext; if (!td.textureGPU) return;
+      be.state.bindTexture(gl.TEXTURE_3D, td.textureGPU); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, this.z, w, h, n, gl.RGBA, gl.UNSIGNED_BYTE, data, this.z * row); be.state.unbindTexture();
+    }
+    this.z += n; this.stats.slices += n; this.stats.uploadMs = performance.now() - t0;
+    if (this.z >= depth) { const old = this.tex.image.data as Uint8Array; this.tex.image.data = data; this.spare = old.buffer as ArrayBuffer; this.pending = null; this.busy = false; }
+  }
+}

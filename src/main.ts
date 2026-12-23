@@ -85,6 +85,7 @@ import { settings } from './settings/Settings';
 import { facadeUniforms } from './render/FacadeMaterial';
 import { PostFX, postUniforms } from './render/PostFX';
 import { applyLook, isLook, type LookName } from './render/look';
+import { BakedLight } from './render/gi/BakedLight';
 import { Simulation, type ArchetypeDef } from './sim';
 import { createCharacterFactory, prefetchCharacterAssets, type CharacterFactory } from './characters';
 import { MODEL_BY_ID } from './vehicles/models';
@@ -179,7 +180,11 @@ async function main() {
     if (atmosphere.csm && params.get('csmcache') === '0') atmosphere.csm.cachedFrom = 99; // stock CSM (every cascade every frame), for comparison
   }
 
-  const [physics] = await Promise.all([Physics.create(), loadTerrain()]);
+  // baked indirect light (docs/BAKED_GI.md): replaces the sky fill and street bounce round Madison Square. Loaded before the
+  // world's materials are made. ?gi=0, Low (unless ?gi=1) or a missing bake: the old lights stay
+  const giWanted = params.get('gi') !== '0' && (quality.name !== 'low' || params.get('gi') === '1');
+  const [physics, , gi] = await Promise.all([Physics.create(), loadTerrain(), giWanted ? BakedLight.load(`${import.meta.env.BASE_URL}data/gi/madison.bin`, atmosphere) : null]);
+  if (gi) { atmosphere.useBaked(gi.light); loadReport.mark(`baked light: ${gi.stats.downloadMB.toFixed(1)} MB, ${gi.stats.gpuMB.toFixed(0)} MB on the GPU, unpacked in ${gi.stats.unpackMs.toFixed(0)} ms`); }
   loadReport.mark('physics+terrain');
   const world = new World(quality);
   // interiors hookup: facades cut at doors and storefronts, plugs fill them until an interior streams in; ?cuts=0 off
@@ -1082,7 +1087,7 @@ async function main() {
   };
   (window as unknown as { __T74: typeof debug }).__T74 = debug;
   // fixed-frame A/B boards: freeze the sim (agents hold their poses) and the film grain's per-frame pattern
-  (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
+  (debug as Record<string, unknown>).gi = gi; (debug as Record<string, unknown>).freeze = (on = true) => { simPaused = on; try { postfx?.setFilm({ grain: on ? 0 : 1 }); } catch { /* postfx not built yet */ } };
   // frame-loop errors caught per system (FrameGuard): a system that threw keeps the rest of the frame running, so the
   // report is where a tester sees it
   const guardText = () => {
@@ -1727,6 +1732,7 @@ async function main() {
     if (playing) tickClock(dt); // the clock pauses in menus, the title and cutscenes
     atmosphere.bounceScale += ((insideKind ? 0 : 1) - atmosphere.bounceScale) * Math.min(1, dt * 4); // street bounce off indoors
     const light = atmosphere.update(); lightsOnLevel = light.lightsOn;
+    if (gi) guard.run('baked light', () => gi.update(renderer));
     groundSkyView.value = 1 - 0.5 * Math.max(light.blueHour, light.night); // the street floor sees a strip of the dusk / night sky
     setVehicleEnvironmentIntensity(1 - 0.88 * light.lightsOn); // vehicles: 1 by day … 0.12 at night
     atmosphere.updateEnvironment(renderer);

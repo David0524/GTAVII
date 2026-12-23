@@ -54,6 +54,9 @@ export class Atmosphere {
   bounceK = 0.45;
   /** 0 indoors, 1 outdoors: set by the host from the interior state (eased there) */
   bounceScale = 1;
+  /** Baked indirect light (render/gi) takes over from the sky fill and the street bounce: both leave the scene, and go on
+   *  setting the levels it uses. */
+  useBaked(light: THREE.Light) { this.scene.remove(this.hemi, this.bounce); this.scene.add(light); }
   readonly sunDir = new THREE.Vector3();
   /** Twilight dome: the sky model renders black once the sun is below the horizon, but blue hour is a
    *  luminous deep-blue sky (lighter and slightly violet at the horizon, a warm glow toward the set sun).

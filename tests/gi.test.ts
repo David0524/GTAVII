@@ -1,0 +1,56 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
+import { encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
+import { atlasOf, relight, sampleAtlas, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { buildBvh, Tracer } from '../tools/gi/bvh';
+import { makeTable, surfelLookup } from '../tools/gi/surfels';
+
+const H = (keys = [600, 900]): GiHeader => ({ magic: 'T74GI1', block: 't', seed: 1, date: '1974-06-21', sunKeys: keys, grids: [{ origin: [0, 0, 0], cell: [1, 1, 1], dims: [5, 3, 6] }, { origin: [0, 3, 0], cell: [4, 4, 4], dims: [2, 2, 2] }], layers: [{ name: 'skyB', peak: 0.2 }, { name: 'sun0', peak: 0.4 }, { name: 'sun1', peak: 0.4 }, { name: 'lamps', peak: 1 }] });
+/** every probe the same: open sky from above (a = b.y = 0.5), sun0 bounce from below, sun1 from +x */
+function flat(h: GiHeader, seen = 1): GiRecords {
+  return h.grids.map((g) => {
+    const n = probeCount(g), sky = new Uint8Array(n * SKY_BYTES), layers = h.layers.map(() => new Uint8Array(n * LAYER_BYTES));
+    for (let p = 0; p < n; p++) { encodeSky(0.5, 0, 0.5, 0, sky, p * SKY_BYTES); encodeLayer([0.2, 0.1, 0.05], 0, [0, -0.11, 0], 0, 0.4, layers[1], p * LAYER_BYTES); encodeLayer([0.1, 0.1, 0.1], 0, [0.1, 0, 0], 0, 0.4, layers[2], p * LAYER_BYTES); }
+    return { mask: packBits(new Uint8Array(n).fill(seen)), sky, layers };
+  });
+}
+const L = (o: Partial<GiLight> = {}): GiLight => ({ sky: [1, 1.2, 1.5], fill: [1, 1.2, 1.5], ground: [0.5, 0.4, 0.3], sun: [0, 0, 0], minutes: 600, lamps: 0, ...o });
+const lit = (h: GiHeader, r: GiRecords, l: GiLight) => { const at = atlasOf(h.grids), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, r, at, l, t); return (level: number, p: number[], n: number[]) => sampleAtlas(h, at, t, level, p, n); };
+const near = (a: number, b: number, tol: number, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} ${a} vs ${b}`);
+
+test('an open level surface gets exactly the sky fill it had from the hemisphere light, a soffit gets none', () => {
+  const f = lit(H(), flat(H()), L());
+  for (const level of [0, 1]) { const up = f(level, [2.3, 1, 3.1], [0, 1, 0]); [1, 1.2, 1.5].forEach((v, c) => near(up[c], v, v * 0.04)); assert.ok(f(level, [2, 1, 3], [0, -1, 0])[1] < 0.02); }
+});
+test('sun bounce follows the keyframes: the first alone, then half and half', () => {
+  const h = H(), a = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3] }))(0, [2, 1, 2], [0, -1, 0]), b = lit(h, flat(h), L({ sky: [0, 0, 0], sun: [3, 3, 3], minutes: 750 }))(0, [2, 1, 2], [1, 0, 0]);
+  near(a[0], 3 * 0.2 * (1 + 0.11 / (0.2 * 0.2126 + 0.1 * 0.7152 + 0.05 * 0.0722)), 0.08); near(b[1], 1.5 * 0.1 + 1.5 * 0.2, 0.03);
+  assert.deepEqual(sunBlend([1, 2, 4], 3), { i: 1, j: 2, t: 0.5 }); assert.deepEqual(sunBlend([1, 2, 4], 9), { i: 2, j: 2, t: 0 });
+});
+test('probes shut inside buildings keep the hemisphere fill, so people indoors are lit as before', () => {
+  const h = H(), f = lit(h, flat(h, 0), L({ sun: [3, 3, 3] })), up = f(0, [2, 1, 2], [0, 1, 0]), down = f(0, [2, 1, 2], [0, -1, 0]);
+  near(up[0], 1, 0.05); near(down[0], 0.5, 0.05); near(down[2], 0.3, 0.05);
+});
+test('night light keeps fine steps: levels 100x under noon still come back within 5%', () => {
+  const f = lit(H(), flat(H()), L({ sky: [0.02, 0.02, 0.02] })); near(f(0, [2.5, 1.5, 2.5], [0, 1, 0])[1], 0.02, 0.001);
+});
+test('codec: smooth light survives, unreachable probes cost nothing and do no harm, big jumps use the escape', () => {
+  const d = [9, 5, 11], n = 9 * 5 * 11, v = new Uint8Array(n); for (let p = 0; p < n; p++) v[p] = p % 9 > 6 ? 250 : 60 + (p % 9) * 6;
+  const e = encodeChannel(d, (p) => (p % 9 === 8 ? NaN : v[p]), 0.5), out = new Uint8Array(n * 2), end = decodeChannel(d, e, 0, 0.5, out, 2, 1);
+  assert.equal(end, e.length); for (let p = 0; p < n; p++) if (p % 9 !== 8) near(out[p * 2 + 1], v[p], 5, `probe ${p}`);
+});
+test('bvh finds the same nearest hit as testing every triangle', () => {
+  let s = 7; const r = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; }, n = 400, P = new Float32Array(n * 9).map((_, i) => (i % 9 < 3 ? 0 : (r() - 0.5) * 2)), I = new Uint32Array(n * 3).map((_, i) => i);
+  for (let t = 0; t < n; t++) { const c = [r() * 10, r() * 10, r() * 10]; for (let k = 0; k < 9; k++) P[t * 9 + k] += c[k % 3]; }
+  const all = new Tracer(buildBvh(P, I)), one = Array.from({ length: n }, (_, t) => new Tracer(buildBvh(P.subarray(t * 9, t * 9 + 9), new Uint32Array([0, 1, 2]))));
+  for (let k = 0; k < 200; k++) {
+    const o = [r() * 10, r() * 10, r() * 10], a = r() * 6.28, y = r() * 2 - 1, q = Math.sqrt(1 - y * y), D = [q * Math.cos(a), y, q * Math.sin(a)]; let best = Infinity, id = -1;
+    one.forEach((x, t) => { if (x.closest(o[0], o[1], o[2], D[0], D[1], D[2]) >= 0 && x.t < best) { best = x.t; id = t; } });
+    assert.equal(all.closest(o[0], o[1], o[2], D[0], D[1], D[2]), id);
+  }
+});
+test('surfels: both sides of a wall on a cell border are different cells, one side is always the same one', () => {
+  const t = makeTable(8, [-10, 10, -10, 10, 14]), a = surfelLookup(t, 2, 1.5, 0.5, 1, 0, 0, false, 0), b = surfelLookup(t, 2, 1.5, 0.5, -1, 0, 0, false, 1);
+  assert.equal(a, 0); assert.equal(b, 1); for (const e of [-1e-5, 1e-5]) assert.equal(surfelLookup(t, 2 + e, 1.5, 0.5, 1, 0, 0, false), 0); assert.equal(surfelLookup(t, 7, 1.5, 0.5, 1, 0, 0, false), -4);
+});
