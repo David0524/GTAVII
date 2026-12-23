@@ -42,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Trade dinner. The lights flicker.",
-      "script": "dlg.m15_ballroom"
+      "script": "dlg.m15_ballroom",
+      "marker": "interior.pennsylvania_ballroom"
     },
     {
       "id": "o2",
@@ -61,7 +62,8 @@
       "id": "o4",
       "type": "dialogue",
       "text": "Yiannis: the compressors stopped",
-      "script": "dlg.m15_compressors"
+      "script": "dlg.m15_compressors",
+      "marker": "interior.varelas_vault"
     },
     {
       "id": "o5",

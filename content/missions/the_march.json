@@ -42,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Odessa's in her white hat",
-      "script": "dlg.m28_lobby"
+      "script": "dlg.m28_lobby",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",

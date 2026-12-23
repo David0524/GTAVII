@@ -181,7 +181,8 @@
       "type": "dialogue",
       "script": "dlg.m09_concourse",
       "text": "Catch your breath with Delphine",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.penn_station_concourse"
     }
   ],
   "fail": [

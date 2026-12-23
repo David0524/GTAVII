@@ -41,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Claudette wants a full count",
-      "script": "dlg.m31_count"
+      "script": "dlg.m31_count",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",

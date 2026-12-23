@@ -47,7 +47,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "The plan, in the dark office",
-      "script": "dlg.m18_plan"
+      "script": "dlg.m18_plan",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o2",
@@ -140,7 +141,8 @@
       "type": "dialogue",
       "text": "Yiannis has counted the vault",
       "script": "dlg.m18_count",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.varelas_vault"
     }
   ],
   "fail": [

@@ -55,6 +55,20 @@ ROOM_FALLBACK = {
     "interior.arden_back_stairs": "interior.arden_lobby",
     "interior.gc_whispering_gallery": "interior.grand_central_concourse",
 }
+# Dialogues with no step before them that takes the player into the room (scene_staging `placeNotEntered`): the runner
+# holds the lines until the player is inside. Only rooms that are built: not Feld's loft, Hanyang House or Bauer's arcade.
+_COR, _ARD = "interior.corwin_lobby", "interior.arden_lobby"
+DIALOGUE_MARKER = {
+    ("night_desk", "o1"): _COR, ("night_desk", "o2"): _COR, ("the_club", "o1"): _ARD, ("yes", "o1"): _COR,
+    ("independence_day", "o10"): "interior.penn_station_concourse", ("tax_day", "o1"): _ARD,
+    ("brownout", "o1"): "interior.pennsylvania_ballroom", ("brownout", "o4"): "interior.varelas_vault",
+    ("cold_storage", "o1"): "interior.varelas_office", ("cold_storage", "o10"): "interior.varelas_vault",
+    ("rewiring", "o1"): _COR, ("rewiring", "o3"): "interior.corwin_basement",
+    ("carbon_copy", "o1"): _COR, ("carbon_copy", "o5"): "interior.iron_gate", ("carbon_copy", "o10"): _COR,
+    ("the_address", "o1"): _COR, ("fire_watch", "o1"): _COR, ("exposure", "o1"): _ARD,
+    ("exposure", "o3"): "interior.varelas_office", ("the_march", "o1"): _COR, ("the_ledger", "o1"): _COR,
+    ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
+}
 # The runner's objective `if` takes one flag and no "!"; `when` can say "not".
 WHEN = {("lease", "o4"): {"notFlag": "flag.delphine_shop"}}
 SHORT = {"char.teddy_arce": "Teddy", "char.delphine_moore": "Delphine", "char.nick_varelas": "Nick"}
@@ -86,6 +100,10 @@ def apply_one(m):
             o["at"] = PHOTO_AT[k, o["id"]]
         if o["type"] == "enter_interior" and o.get("marker") in ROOM_FALLBACK:
             o["at"] = ROOM_FALLBACK[o["marker"]]
+        if o["type"] == "dialogue" and (k, o["id"]) in DIALOGUE_MARKER:
+            o["marker"] = DIALOGUE_MARKER[k, o["id"]]
+        if o["type"] == "dialogue" and (k, o["id"]) == ("tax_day", "o5"):
+            o["at"] = "loc.bauer_arcade"   # no interior yet
         if o["type"] == "switch_to":
             o["text"] = f"Switch to {SHORT[o['character']]}"
         if (k, o["id"]) in WHEN:

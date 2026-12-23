@@ -42,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Every radio in the lobby is on",
-      "script": "dlg.m22_lobby_radio"
+      "script": "dlg.m22_lobby_radio",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",

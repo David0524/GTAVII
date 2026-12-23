@@ -41,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Wurtz wants the whole club now",
-      "script": "dlg.m27_wurtz_club"
+      "script": "dlg.m27_wurtz_club",
+      "marker": "interior.arden_lobby"
     },
     {
       "id": "o2",
@@ -54,7 +55,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Wurtz at the showroom, smiling",
-      "script": "dlg.m27_wurtz_showroom"
+      "script": "dlg.m27_wurtz_showroom",
+      "marker": "interior.varelas_office"
     },
     {
       "id": "o4",

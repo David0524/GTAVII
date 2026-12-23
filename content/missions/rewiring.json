@@ -45,7 +45,8 @@
         "setFlags": [
           "flag.corwin_power_cut"
         ]
-      }
+      },
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -94,7 +95,8 @@
       "id": "o3",
       "type": "dialogue",
       "text": "Who told Gus to throw the switch?",
-      "script": "dlg.m19_gus"
+      "script": "dlg.m19_gus",
+      "marker": "interior.corwin_basement"
     },
     {
       "id": "o4",

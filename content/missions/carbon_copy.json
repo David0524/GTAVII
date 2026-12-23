@@ -41,7 +41,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Bernard has a plan. And a stopwatch.",
-      "script": "dlg.m21_plan"
+      "script": "dlg.m21_plan",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
@@ -78,7 +79,8 @@
       "script": "dlg.m21_dinner",
       "seats": {
         "char.howard_lisle": "nick_guest"
-      }
+      },
+      "marker": "interior.iron_gate"
     },
     {
       "id": "o6",
@@ -135,7 +137,8 @@
       "type": "dialogue",
       "text": "Bernard reads it on the lobby table",
       "script": "dlg.m21_bernard",
-      "requireNoHeat": true
+      "requireNoHeat": true,
+      "marker": "interior.corwin_lobby"
     }
   ],
   "fail": [

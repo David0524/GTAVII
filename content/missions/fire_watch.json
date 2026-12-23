@@ -42,7 +42,8 @@
       "id": "o1",
       "type": "dialogue",
       "text": "Night desk. A rumor about tonight.",
-      "script": "dlg.m26_rumour"
+      "script": "dlg.m26_rumour",
+      "marker": "interior.corwin_lobby"
     },
     {
       "id": "o2",
