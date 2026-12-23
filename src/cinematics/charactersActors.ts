@@ -23,6 +23,8 @@ export interface CharacterLike {
   lookAt(target: THREE.Vector3 | null): void;
   setHandTarget(side: 'l' | 'r', target: THREE.Vector3 | null, weight?: number): void;
   setLocomotion?(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: string }): void;
+  /** in a car: the hips on this point (characters' own seat pose) */
+  setSeat?(pose: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void;
   dispose(): void;
 }
 export interface CharacterFactoryLike {
@@ -32,7 +34,7 @@ export interface CharacterFactoryLike {
   releaseCine?(): void;
 }
 
-interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string }
+interface Live extends Placed { ch: CharacterLike; cast: string; full: string; upper: string; props?: string; seated?: boolean; at?: string }
 type Pose = { x: number; y?: number; z: number; heading: number };
 
 export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Object3D, opts: { onHandOff?: (id: string, cast: string, after: HandOff, pose: Pose, ch: CharacterLike) => boolean; ground?: (x: number, z: number) => number } = {}): ActorHost & { update(dt: number): void; dispose(): void; list(): unknown[] } {
@@ -59,6 +61,10 @@ export function charactersActors(chars: CharacterFactoryLike, scene: THREE.Objec
       // heaviest full-body clip drives the body; the heaviest upper/additive one plays over it
       const top = (layers: string[]) => f.clips.filter((c) => layers.includes(c.layer)).sort((p, q) => q.weight - p.weight)[0];
       const full = top(['full']), upper = top(['upper', 'additive']);
+      // 'Driving_Loop' is a car seat: the root's y is the seat point the hips rest on, the feet stay off the ground
+      const sat = full?.clip === 'Driving_Loop' && !!a.ch.setSeat;
+      if (sat !== !!a.seated) { a.seated = sat; a.at = ''; if (sat) a.full = 'Driving_Loop'; else a.ch.setSeat!(null); }
+      if (sat && a.at !== `${f.root.x},${f.root.y},${f.root.z},${f.root.heading}`) { a.at = `${f.root.x},${f.root.y},${f.root.z},${f.root.heading}`; a.ch.setSeat!(new THREE.Matrix4().makeRotationY(f.root.heading + Math.PI).setPosition(f.root.x, f.root.y ?? 0, f.root.z), { hip: true }); }
       if (full && full.clip !== a.full) { a.full = full.clip; void a.ch.play(full.clip, { loop: full.loop, blendIn: 0.3 }); }
       const up = upper && upper.weight > 0.3 ? upper.clip : '';
       if (up !== a.upper) { a.upper = up; if (up) void a.ch.play(up, { loop: upper!.loop, blendIn: 0.2 }); else if (a.full) void a.ch.play(a.full, { loop: true, blendIn: 0.3 }); }

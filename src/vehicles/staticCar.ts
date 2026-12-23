@@ -29,6 +29,8 @@ export interface StaticCarOptions {
   /** Dirt override (0..1); default the variant's own. */
   dirt?: number;
   onGround?: boolean;
+  /** Rain on the paint and the glass, 0..1 (as Vehicle.setWetness). */
+  wet?: number;
   quality?: Quality;
   /** Draw with the tier's shared material sets (parked promotions: a car costs no node builds once its structure is warm). */
   share?: boolean;
@@ -58,6 +60,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const v = variantOf(spec, o.variant ?? 0);
   const g = getAsset(spec, v).lod0;
   const mats = createMaterialSet(o.quality ?? 'high', { ...staticSetOptions(spec, v, g, o.dirt), share: o.share });
+  if (o.wet) mats.u.wet.value = o.wet;
   const root = new THREE.Group();
   root.name = `static-car:${modelId}`;
   const car = new THREE.Group();

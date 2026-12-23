@@ -1620,7 +1620,7 @@ async function main() {
           // a cutscene's plain "sedan" is the dark car the boards call for (M32 s6c: "a dark sedan pulls up"), not
           // whatever variant 0 paints (Bancroft's is harvest gold, read as a cab at dusk)
           const variant = p.variant ?? (p.kind === 'sedan' ? darkVariant(model) : undefined);
-          const c = createStaticCar(scene, model, { x, y: heightAt(x, z), z, yaw: p.heading ?? 0 }, { onGround: true, quality: quality.name, variant, ...(p.state === 'flat' ? { flat: [0, 1] } : {}) } as never);
+          const c = createStaticCar(scene, model, { x, y: heightAt(x, z), z, yaw: p.heading ?? 0 }, { onGround: true, quality: quality.name, variant, ...(p.state === 'flat' ? { flat: [0, 1] } : p.state === 'wet' ? { wet: 1 } : {}) } as never);
           cineProps.push(c as unknown as { dispose(): void });
         } catch (e) { console.warn('[cinema] prop not supported yet', p.kind, (e as Error).message); }
       }

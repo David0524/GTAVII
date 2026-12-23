@@ -222,7 +222,24 @@ function clipboard(): THREE.Object3D {
   const clip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.35, metalness: 0.5 })); clip.position.set(0, 0.007, -0.145); g.add(clip);
   const hold = new THREE.Group(); g.rotation.x = 0.55; hold.add(g); return hold;
 }
-const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard };
+/** Rain round a parked car (m25): falling streaks in a box about the prop, none over the car's own footprint (the cabin stays
+ *  dry; +z of the prop is its long axis). Two stacked copies slide down and wrap, so nothing is rebuilt. state = brightness. */
+const RAIN = { half: 13, high: 7, n: 2600, speed: 8.5, car: [1.1, 3.1] };
+function rain(state?: string): THREE.Object3D {
+  const { half, high, n, speed, car } = RAIN, pos: number[] = [], idx: number[] = []; let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < n; i++) {
+    const x = (rnd() * 2 - 1) * half, z = (rnd() * 2 - 1) * half, y = rnd() * high, l = 0.16 + rnd() * 0.22, w = 0.0022, a = rnd() * Math.PI; if (Math.abs(x) < car[0] && Math.abs(z) < car[1]) continue;
+    const cx = Math.cos(a) * w, cz = Math.sin(a) * w, lean = 0.05 * l;
+    for (const up of [0, high]) { const k = pos.length / 3; pos.push(x - cx, y + up, z - cz, x + cx, y + up, z + cz, x + cx + lean, y + up + l, z + cz, x - cx + lean, y + up + l, z - cz); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.7, 0.85).multiplyScalar(Number(state) || 0.12), transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+  m.name = 'cine-rain'; m.frustumCulled = false; m.userData.fx = true;
+  m.onBeforeRender = () => { m.matrixWorld.elements[13] = m.parent!.matrixWorld.elements[13] - ((performance.now() / 1000) * speed) % high; };
+  const o = new THREE.Group(); o.add(m); return o;
+}
+const BUILD: Record<string, (state?: string) => THREE.Object3D> = { 'prop:ghost_light': ghostLight, 'prop:ledger': ledger, 'prop:hollis_radio': radio, 'prop:radio': radio, 'furniture:folding_chair': foldingChair, 'prop:film_strip': filmStrip, 'prop:film_reel': filmReel, 'light:key': keyLight, 'prop:postcards': postcards, 'prop:business_card': businessCard, 'prop:medal': medal, 'prop:photograph': photograph, 'prop:pay_envelope': payEnvelope, 'prop:beer': beer, 'prop:clipboard': clipboard, 'fx:rain': rain };
 
 /** Split a scene's props: the ones built here, and the rest (for the engine). */
 export function ownProps(list: CutsceneProp[]): { mine: CutsceneProp[]; engine: CutsceneProp[] } {
@@ -241,7 +258,7 @@ export function placeProps(list: CutsceneProp[], groundY: (x: number, z: number)
     const o = BUILD[p.kind]?.(p.state); if (!o) continue;
     o.position.set(p.at.x, p.at.y ?? groundY(p.at.x, p.at.z), p.at.z); o.rotation.y = p.heading ?? 0;
     if (p.shots) { o.userData.shots = p.shots; o.visible = false; }
-    o.traverse((m) => { if (!(m as THREE.Mesh).isMesh) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
+    o.traverse((m) => { if (!(m as THREE.Mesh).isMesh || m.userData.fx) return; (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; });
     root.add(o);
   }
   return root;

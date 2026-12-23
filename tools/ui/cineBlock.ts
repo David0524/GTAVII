@@ -628,6 +628,50 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
     };
   },
   /**
+   * M25 "The Car": W 35th St just off 8th, 23:30, rain. Mayhew's sedan at the north kerb pointing west (35th runs west: centreline z
+   * -992.15, kerbs 5.2 m either side), so Teddy's door is on the sidewalk. `L(x, y, z)`: the car's own frame (x to its right, z back
+   * from its middle), its seats 0.38 either side at z 0.45, hips 0.62 up (vehicles' bancroft). There is no room for a lens in the
+   * cabin past the front seats: the closes are shot through the wet windshield, the way a car scene is.
+   */
+  m25_the_car: () => {
+    const C: XZ = [-857, -996.1], g = heightAt(C[0], C[1]), L = (x: number, y: number, z: number): V3 => [r2(C[0] + z), r2(g + y), r2(C[1] - x)];
+    const west = r2(Math.PI / 2), hip = r2(g + 0.62);
+    const seat = (x: number, look: string | V3, extra: Record<string, unknown> = {}) => { const p = L(x, 0, 0.45); return { keys: [{ t: 0, x: p[0], z: p[2], y: hip, heading: west }], clips: [{ t: 0, clip: 'Driving_Loop', loop: true }], look: [{ t: 0, at: typeof look === 'string' ? { actor: look } : look, blend: 0 }], lips: 'auto', ...extra }; };
+    const road = L(0, 1.05, -20), lap = (x: number) => [{ t: 0, chain: 'hand_l', at: L(x - 0.12, 0.72, 0.1), blend: 0 }, { t: 0, chain: 'hand_r', at: L(x + 0.12, 0.72, 0.1), blend: 0 }];
+    const T = (extra: Record<string, unknown> = {}) => seat(0.38, road, { ik: lap(0.38), ...extra }), M = (extra: Record<string, unknown> = {}) => seat(-0.38, road, extra);
+    const headM = L(-0.38, 1.2, 0.3), headT = L(0.38, 1.2, 0.3), door = L(1.35, 0, 0.5);
+    const lens = (pos: V3, look: V3, mm: number, dur: number, to: V3 = pos) => fixCam(pos, look, mm, dur, [r2(to[0] - pos[0]), r2(to[1] - pos[1]), r2(to[2] - pos[2])]);
+    const wide = L(-3.4, 1.35, -8.6), pair = L(0, 1.12, 0.3);
+    return {
+      film: { grade: 'night' }, anchor: { x: C[0], z: C[1] }, setRadius: 8,
+      cast: { teddy: { cast: 'char.teddy_arce', height: 1.78 }, mayhew: { cast: 'char.carl_mayhew', height: 1.86, after: 'despawn' } },
+      props: [{ kind: 'sedan', at: { x: C[0], z: C[1] }, heading: west, state: 'wet' }, { kind: 'fx:rain', at: { x: C[0], y: r2(g), z: C[1] }, heading: west }],
+      shots: {
+        // the 1971 still: one parked sedan in the rain, seen from the middle of the street; he walks to the passenger door
+        s1: { camera: { fromGameplay: true, keys: [{ t: 0, pos: [0, 0, 0], look: [0, 0, 0] }, { t: 1, pos: wide, look: L(0.5, 0.95, 0.5), lensMm: 32, focusM: 9, fStop: 4 }, { t: 6, pos: wide, look: L(0.5, 0.95, 0.5), lensMm: 32, focusM: 9, fStop: 4, ease: 'linear' }] },
+          actors: { mayhew: M(), teddy: { keys: [{ t: 0, x: L(1.9, 0, 7.4)[0], z: L(1.9, 0, 7.4)[2], heading: west }, { t: 5.2, x: door[0], z: door[2], heading: 0 }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 5, clip: 'idle_relaxed', blend: 0.3, loop: true }], lips: 'auto' } },
+          cards: [{ t: 1.2, text: 'W 35th St · 11:30 PM', style: 'lower', seconds: 2.8 }] },
+        // from the back seat: two silhouettes and the running glass
+        s2: { camera: { keys: lens(L(0, 1.14, 1.55), L(0, 1.06, -2), 28, 7.4) }, film: { face: { off: true } }, actors: { teddy: T(), mayhew: M() } },
+        // Mayhew, three-quarter through the windshield
+        s3: { cross: true, camera: { keys: lens(L(0.75, 1.24, -1.75), headM, 85, 9) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'brow_furrow', w: 0.25, blend: 0 }] }) } },
+        s4: { camera: { keys: lens(L(0.35, 1.24, -1.8), headM, 85, 6.5, L(0.25, 1.24, -1.5)) }, actors: { teddy: T(), mayhew: M({ expr: [{ t: 0, name: 'sad', w: 0.5, blend: 0 }, { t: 3, name: 'jaw_clench', w: 0.4, blend: 0.6 }] }) } },
+        // Teddy, who has worked it out; he turns to him on the line
+        s5: { cross: true, camera: { keys: lens(L(-0.75, 1.24, -1.75), headT, 85, 4) }, actors: { teddy: T({ look: [{ t: 0, at: road, blend: 0 }, { t: 0.6, at: { actor: 'mayhew' }, blend: 0.6 }] }), mayhew: M() } },
+        // the choice: both, square through the glass, the list's room on the left
+        s6: { cross: true, durationSec: 2.4, camera: { keys: lens(L(0.35, 1.2, -2.75), L(0.35, 1.08, 0.3), 35, 2.4) }, actors: { teddy: T(), mayhew: M() } },
+        // Florida: his hand comes off the wheel
+        s6a: { camera: { keys: lens(L(0, 1.2, -2.35), pair, 40, 8) }, actors: { teddy: T({ look: [{ t: 0, at: { actor: 'mayhew' }, blend: 0 }] }),
+          mayhew: M({ ik: [{ t: 3.4, chain: 'hand_r', at: L(-0.26, 0.74, 0.1), blend: 0.7 }], look: [{ t: 0, at: road, blend: 0 }, { t: 3.2, at: { actor: 'teddy' }, blend: 0.6 }], expr: [{ t: 3, name: 'sad', w: 0.6, blend: 0.8 }] }) } },
+        // Calloway: the key, then up to the road they are about to take
+        s6b: { cross: true, camera: { free: true, keys: [{ t: 0, pos: L(0.02, 1.13, 0.95), look: L(-0.2, 0.8, -0.2), lensMm: 85, focusM: 1.2, fStop: 2.8 }, { t: 6, pos: L(0.02, 1.13, 0.95), look: L(-0.2, 0.8, -0.2), lensMm: 85, focusM: 1.2, fStop: 2.8, ease: 'linear' }, { t: 7.6, pos: L(0, 1.14, 1.4), look: L(0, 1.08, -2), lensMm: 85, focusM: 14, fStop: 4, ease: 'inOut' }, { t: 12, pos: L(0, 1.14, 1.4), look: L(0, 1.08, -2), lensMm: 85, focusM: 4, fStop: 4, ease: 'linear' }] },
+          actors: { teddy: T(), mayhew: M({ ik: [{ t: 3.6, chain: 'hand_r', at: L(-0.2, 0.82, -0.16), blend: 0.6 }, { t: 6, chain: 'hand_r', at: null, blend: 0.5 }] }) } },
+        // up and away over the empty street
+        s7: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: L(-3.2, 1.7, -7.5), look: L(0, 0.9, 0), lensMm: 32, focusM: 8, fStop: 4 }, { t: 5, pos: L(-3.6, 7.2, -9.5), look: L(0, 0.7, 0.6), lensMm: 32, focusM: 12, fStop: 4, ease: 'inOut' }] }, actors: { teddy: T(), mayhew: M() } },
+      },
+    };
+  },
+  /**
    * M29 "The Choice": the boiler room under the Corwin (interiors a47533dd). The work table under its one bulb, Teddy over the
    * ledger with his back to the door, Bernard in the chair by the firebox. The room: x -278.27 .. -283.97, z -681.92 .. -687.7;
    * the boiler's front plate at z -684.87, its door swung by the flag cine.m29_open.
