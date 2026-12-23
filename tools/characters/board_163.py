@@ -5,9 +5,9 @@ D = os.environ['DIR']
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 24)
 FB = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 32)
 PW, PH = 900, 1200; W = PW * 4
-head = ['163  FOOT IK: alignToNormal FIX (and lever 3a, zero-alloc per-frame path). Course slope and curb, t=3, before (?oldalign) / after. Rig: vite dev, claude/characters-74',
-        'IK.rotateWorld used _q2 as its parent-quaternion scratch and alignToNormal passed that same _q2 in as the rotation, so every footIK frame turned the foot by the calf\'s world rotation instead of to the ground: the lifted foot hung toes-down near vertical (sole showing, panels 1 and 3). A level foot fed to it moved 1.14 rad; now 0. Same aliasing on the look-at eyes, fixed with it.',
-        'Planted feet, flat ground (scratch/footalign.mts): heel->ball pitch max 53.0 -> 14.8 deg walking, 30.4 -> 20.7 standing; ball height walking 0.238 -> 0.179 m. Unit tests 42/0. vs GTA V/VI/RDR2: their feet keep the sole to the ground through the swing; ours now do, the old swing foot read as a dangling ankle.']
+head = ['163 (v2)  FOOT IK: THE FOOT KEEPS THE CLIP, PLUS THE SLOPE. Course slope and curb, t=3, before (?oldalign) / after. Rig: vite dev, headless WebGL2 (no character shadows), claude/characters-74',
+        'Before: alignToNormal passed rotateWorld its own scratch quaternion, so the foot was turned by the calf\'s world rotation (parent commit: 25 deg mean, 58 max off the clip walking on the flat). v1 of this board (08c8d5b63) removed the aliasing but flattened every foot to the ground: heel strike and toe-off were lost (26.5 mean, 81 max). It was not an improvement.',
+        'After: the foot\'s animated world orientation is saved before the leg IK and restored after it, tilted by the ground slope only: 0.0 deg off the clip on the flat, 6.8 on a 15% (8.5 deg) slope (blend 0.8). Test: tests/foot-orientation.test.ts. vs GTA V/VI/RDR2: no side-by-side done. Still open here: planted toes bend up (the clip), knee through the skirt.']
 hd = Image.new('RGB', (W, 300), (24, 24, 26)); d = ImageDraw.Draw(hd); y = 12
 for i, t in enumerate(head):
     for l in textwrap.wrap(t, 200 if i == 0 else 290): d.text((20, y), l, font=FB if i == 0 else F, fill=(255, 190, 110) if i == 0 else (210, 210, 210)); y += 40 if i == 0 else 30

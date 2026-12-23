@@ -29,7 +29,7 @@ import { characterMaterial } from './render/materials';
 import { releaseMesh, releaseObject } from './render/release';
 import { Animator, ACTIONS, type LocoInput } from './anim/Animator';
 import type { AnimLibrary } from './anim/AnimLibrary';
-import { twoBoneIK, lookAt as ikLookAt, alignToNormal, worldPos } from './anim/IK';
+import { twoBoneIK, lookAt as ikLookAt, alignToNormal, setFootWorld, OLD_ALIGN, worldPos } from './anim/IK';
 import { JOINT_INDEX as JI } from './rig';
 import { WeaponRig, handProp, aimBroom, type HandPropKind, type CoverState, type WeaponState } from './weaponRig';
 import type { WeaponKind } from './build/weapons';
@@ -62,8 +62,8 @@ export interface CharacterBuild {
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _n = new THREE.Vector3(), _m4 = new THREE.Matrix4();
 // footIK scratch (lever 3a: the per-frame path allocates nothing; footIK runs to completion per character, so one set is shared)
-type FootTarget = { pos: THREE.Vector3; n: THREE.Vector3; w: number; yaw: number | null; fy: number };
-const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: new THREE.Vector3(), w: 1, yaw: null, fy: 0 }, r: { pos: new THREE.Vector3(), n: new THREE.Vector3(), w: 1, yaw: null, fy: 0 } };
+type FootTarget = { pos: THREE.Vector3; n: THREE.Vector3; q: THREE.Quaternion; w: number; yaw: number | null; fy: number };
+const _ikT: Record<'l' | 'r', FootTarget> = { l: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 }, r: { pos: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion(), w: 1, yaw: null, fy: 0 } };
 const _ikTargets: Record<'l' | 'r', FootTarget | null> = { l: null, r: null }, _ikErrs: Record<'l' | 'r', number> = { l: 0, r: 0 };
 const _fp = new THREE.Vector3(), _knee = new THREE.Vector3();
 const stepDur = (r: number) => Math.max(0.18, Math.min(0.36, 0.36 - 0.026 * Math.abs(r)));
@@ -73,15 +73,15 @@ const KIT_HIDE_MS = 1500, OLD_KIT_HIDE = typeof location !== 'undefined' && loca
 /** turn stepper thresholds: a planted foot this far (m) or this turned (rad) from its stance steps */
 const STEP_POS = 0.08, STEP_YAW = 25 * Math.PI / 180, PIVOT = 45 * Math.PI / 180;
 const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+const _qa = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
 /** turns the foot about world up so its heel-to-ball line has this world yaw */
 function yawFootTo(foot: THREE.Bone, ball: THREE.Bone, yaw: number) {
   foot.updateMatrixWorld(true);
-  const f = worldPos(foot, new THREE.Vector3()), b = worldPos(ball, new THREE.Vector3());
+  const f = worldPos(foot, _v), b = worldPos(ball, _v2);
   const d = wrapA(yaw - Math.atan2(b.x - f.x, b.z - f.z)); if (Math.abs(d) < 1e-4) return;
   // world rotation about up, expressed in the foot's parent frame: q_local' = q_parent^-1 * R * q_parent * q_local
   foot.parent!.getWorldQuaternion(_qa); _qb.setFromAxisAngle(_up, d);
-  foot.quaternion.premultiply(_qa.clone().invert().multiply(_qb).multiply(_qa));
+  foot.quaternion.premultiply(_qc.copy(_qa).invert().multiply(_qb).multiply(_qa));
   foot.updateMatrixWorld(true);
 }
 
@@ -1066,7 +1066,7 @@ export class Character {
       // carried round 30 cm before its step)
       const ar = Math.abs(turnRate), settled = ar < 0.3 && this.sinceTurn < 1.5 ? 0.7 : ar > 1 ? 1 / (1 + (ar - 1) / 2) : 1;
       if (stand && !lock.step) errs[side] = Math.sqrt((lock.pos.x - fp.x) ** 2 + (lock.pos.z - fp.z) ** 2) / (STEP_POS * settled) + Math.abs(wrapA(lock.yaw - fy)) / (STEP_YAW * settled);
-      T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
+      foot.getWorldQuaternion(T.q); T.n.copy(_n); T.w = 1; T.yaw = yawT; T.fy = fy; targets[side] = T;
       need = Math.min(need, desired - fp.y);
       void lift;
     }
@@ -1094,7 +1094,7 @@ export class Character {
       const ky = t.yaw === null ? this.yaw : this.yaw + wrapA(t.yaw - t.fy) * 0.5;
       const kneeFwd = worldPos(calf, _knee); kneeFwd.x += Math.sin(ky) * 0.5; kneeFwd.z += Math.cos(ky) * 0.5;
       twoBoneIK(thigh, calf, foot, t.pos, kneeFwd, t.w);
-      alignToNormal(foot, t.n, 0.8);
+      if (OLD_ALIGN) alignToNormal(foot, t.n, 0.8); else setFootWorld(foot, t.q, t.n, 0.8);
       if (t.yaw !== null) yawFootTo(foot, this.bones[JI[`ball_${side}`]], t.yaw);
       { foot.updateMatrixWorld(true); const f = worldPos(foot, _v), b = worldPos(this.bones[JI[`ball_${side}`]], _v2); this.footLock[side].len = Math.sqrt((b.x - f.x) ** 2 + (b.z - f.z) ** 2); }
     }

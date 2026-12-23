@@ -16,7 +16,7 @@ const _Y = new THREE.Vector3(0, 1, 0), _Z = new THREE.Vector3(0, 0, 1), _X = new
 // alignToNormal handed rotateWorld its own parent-quaternion scratch (_q2) as the rotation, so the foot was turned by the
 // calf's world rotation rather than to the ground normal (an already-level foot moved 1.14 rad, scratch/aliascheck.mts).
 // Fixed: rotateWorld's parent scratch is now private. ?oldalign restores the old aliasing for the A/B.
-const OLD_ALIGN = typeof location !== 'undefined' && location.search.includes('oldalign');
+export const OLD_ALIGN = typeof location !== 'undefined' && location.search.includes('oldalign');
 
 export function worldPos(b: THREE.Object3D, out: THREE.Vector3) { return out.setFromMatrixPosition(b.matrixWorld); }
 
@@ -68,6 +68,18 @@ export function twoBoneIK(upper: THREE.Bone, mid: THREE.Bone, end: THREE.Bone, t
 }
 
 /** Orient a bone so its local +Y (up) axis aligns with a world normal, blended (foot to slope). */
+/**
+ * Set a foot after the leg IK: its animated world orientation (taken before the IK) tilted by the ground's slope only. On
+ * flat ground that is the clip's own foot, heel strike and toe-off included; aligning the foot's up to the normal
+ * (alignToNormal) flattened both (board 163: level swing foot, planted toes bent up).
+ */
+export function setFootWorld(foot: THREE.Object3D, animQ: THREE.Quaternion, n: THREE.Vector3, blend: number) {
+  _q.setFromUnitVectors(_Y, n); if (blend < 1) _q.slerp(_ID, 1 - blend);
+  _q.multiply(animQ);
+  if (foot.parent) foot.quaternion.copy(foot.parent.getWorldQuaternion(_rw).invert()).multiply(_q); else foot.quaternion.copy(_q);
+  foot.updateMatrixWorld(true);
+}
+
 export function alignToNormal(b: THREE.Bone, n: THREE.Vector3, blend: number) {
   if (blend <= 0) return;
   b.getWorldQuaternion(_q);
