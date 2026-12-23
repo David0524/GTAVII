@@ -23,16 +23,29 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
     const kerb = (P, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) return a; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, mid = up(P, a[0], a[1]); if (mid === null) return a;
       for (const s of A.walk ? [A.walk, -A.walk] : [1, -1]) for (let r = 4; r < 17; r += 0.8) { const x = a[0] + nx * s * r, z = a[1] + nz * s * r, y = up(P, x, z); if (y !== null && y - mid > 0.08 && y - mid < 0.45) { const y2 = up(P, x + nx * s * 1.6, z + nz * s * 1.6); A.walk = s; return y2 !== null && Math.abs(y2 - y) < 0.1 ? [x + nx * s * 1.4, z + nz * s * 1.4] : [x, z]; } if (y !== null && y - mid > 2) break; }
       return A.walk ? [a[0] + nx * A.walk * (A.off ?? 9), a[1] + nz * A.walk * (A.off ?? 9)] : a; }; // over a crossing: straight on, on the same side
+    /** indoors: round the furniture, as anybody would. A search over the floor, 0.35 m apart, on what the physics world says is bare floor;
+     *  the points to walk by, or null when there is no way (a shut door) */
+    A.way = (t, R = 1) => {
+      const P = T.player.pos, G = 0.35, c = T.player.collider, key = (i, j) => i * 4096 + j, floor = (x, y, z) => { const d = T.physics.ray(x, y + 1.6, z, 0, -1, 0, 2.2, c); return d === null ? null : y + 1.6 - d; };
+      const free = (x, y, z) => { const f = floor(x, y, z); if (f === null || Math.abs(f - y) > 0.3) return null; for (const [a, b] of [[0.27, 0], [-0.27, 0], [0, 0.27], [0, -0.27]]) { const q = floor(x + a, f, z + b); if (q === null || Math.abs(q - f) > 0.3) return null; } return f; };
+      let y0 = floor(P.x, P.y, P.z) ?? P.y; if (Math.abs(y0 - P.y) > 0.4) y0 = P.y;
+      const open = [[0, 0, 0, y0]], seen = new Map([[key(2048, 2048), { g: 0, from: null, i: 0, j: 0, y: y0 }]]), h = (i, j) => Math.hypot(P.x + i * G - t.x, P.z + j * G - t.z) / G; let end = null, near = null, nd = 1e9, n = 0;
+      while (open.length && n++ < 9000) {
+        let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k; const [, i, j, y] = open[bi]; open[bi] = open[open.length - 1]; open.pop(); const me = seen.get(key(i + 2048, j + 2048)); if (me.done) continue; me.done = true;
+        const d = h(i, j) * G; if (d < nd) { nd = d; near = me; } if (d < Math.max(0.4, R * 0.8)) { end = me; break; }
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const I = i + a, J = j + b, k = key(I + 2048, J + 2048), g = me.g + Math.hypot(a, b), was = seen.get(k); if (was && was.g <= g) continue; const f = was ? was.y : free(P.x + I * G, y, P.z + J * G); if (f === null) continue; seen.set(k, { g, from: me, i: I, j: J, y: f }); open.push([g + h(I, J), I, J, f]); }
+      }
+      end ??= nd < 2.5 ? near : null; if (!end) return null; const pts = []; for (let q = end; q; q = q.from) pts.unshift(P.x + q.i * G, P.z + q.j * G); return pts.length >= 4 ? pts : null; };
     let last = null; const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     const step = () => {
       requestAnimationFrame(step); if (!A.on) { last = null; return; }
       const P = T.player.pos, t = typeof A.target === 'function' ? A.target() : A.target; if (!t) return;
       if (last) { const m = Math.hypot(P.x - last.x, P.z - last.z); if (m < 5) { A.path += m; A.moved += m; } } last = { x: P.x, z: P.z };
       A.d = Math.hypot(t.x - P.x, t.z - P.z); if (A.d < A.radius && (t.y === undefined || Math.abs(t.y - P.y) < 2)) { A.done = true; return; }
-      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = routed ? kerb(P, ahead(r, P.x, P.z, 6), ahead(r, P.x, P.z, 9)) : [t.x, t.z];
+      const r = T.ui?.model?.route?.pts, routed = A.useRoute && r && r.length >= 4 && A.d > 14 && Math.hypot(r[r.length - 2] - t.x, r[r.length - 1] - t.z) < 60, q = A.pts ? ahead(A.pts, P.x, P.z, 0.9) : routed ? kerb(P, ahead(r, P.x, P.z, 6), ahead(r, P.x, P.z, 9)) : [t.x, t.z];
       const want = Math.atan2(-(q[0] - P.x), -(q[1] - P.z)), now = T.gameplay?.g?.time ?? 0; let yaw = want;
       if (now < A.turnUntil) yaw = want + A.turn; // backing out of a corner
-      else for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9]) { const a = want + (A.side < 0 ? -o : o); if (clear(P, a, Math.min(1.7, Math.max(0.6, A.d)))) { yaw = a; if (o) A.side = Math.sign(o) * (A.side < 0 ? -1 : 1); break; } }
+      else if (!A.pts) for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.45, -1.45, 1.9, -1.9]) { const a = want + (A.side < 0 ? -o : o); if (clear(P, a, Math.min(1.7, Math.max(0.6, A.d)))) { yaw = a; if (o) A.side = Math.sign(o) * (A.side < 0 ? -1 : 1); break; } }
       T.orbit.yaw += Math.max(-0.5, Math.min(0.5, wrap(yaw - T.orbit.yaw))); T.orbit.pitch = -0.05;
     }; step(); return true;
   });
@@ -41,14 +54,14 @@ module.exports = function legs({ p, ev, sleep, gameT, tap, draw }) {
   /** On foot to a point. `stop`: over early (the step went on by itself). */
   const walkTo = async (t, { radius = 2, budget = 420, run = true, stop = null, route = true } = {}) => {
     await install(); await draw(false); const g0 = await gameT(), w0 = Date.now();
-    await ev(([q, r, u]) => { Object.assign(window.__pilot, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u }); }, [t, radius, route]);
+    await ev(([q, r, u]) => { const A = window.__pilot, P = window.__T74.player.pos; Object.assign(A, { on: true, target: q, radius: r, path: 0, moved: 0, done: false, turnUntil: 0, side: 1, useRoute: u, pts: null }); if (window.__T74.interiors?.inside(P.x, P.y, P.z)) A.pts = A.way(q, r); }, [t, radius, route]);
     await p.keyboard.down('KeyW'); let shift = false, tG = g0, stuck = 0, S = null;
     try {
       while ((await gameT()) - g0 < budget && Date.now() - w0 < budget * 4000) {
         await sleep(400); if (stop && await stop()) return { ok: true, early: true, path: Math.round((await ev(() => window.__pilot.path)) ?? 0), s: Math.round((await gameT()) - g0) };
         S = await ev(() => { const A = window.__pilot; return { done: A.done, d: A.d, path: A.path, moved: A.moved }; }); if (S.done) return { ok: true, path: Math.round(S.path), s: Math.round((await gameT()) - g0) };
         const far = run && S.d > 18; if (far !== shift) { shift = far; await p.keyboard[far ? 'down' : 'up']('ShiftLeft'); }
-        const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; }, stuck); await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
+        const g = await gameT(); if (g - tG > 3) { if (S.moved < 0.8) { stuck++; await ev((k) => { const A = window.__pilot; A.turn = (k % 2 ? 1 : -1) * (1.7 + 0.3 * (k % 4)); A.turnUntil = window.__T74.gameplay.g.time + 1 + 0.5 * (k % 4); A.side = k % 2 ? 1 : -1; if (A.pts) A.pts = A.way(A.target, A.radius); }, stuck); await tap('Space'); if (stuck > 14) return { ok: false, why: `stuck ${S.d.toFixed(1)} m short`, path: Math.round(S.path) }; } await ev(() => { window.__pilot.moved = 0; }); tG = g; }
       }
       return { ok: false, why: `${S?.d?.toFixed(0)} m short after ${budget} game s`, path: Math.round(S?.path ?? 0) };
     } finally { await p.keyboard.up('KeyW'); if (shift) await p.keyboard.up('ShiftLeft'); await ev(() => { window.__pilot.on = false; }); }
