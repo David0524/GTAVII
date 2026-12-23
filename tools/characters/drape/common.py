@@ -42,9 +42,9 @@ def vnormals(p, t):
     f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); n = np.zeros_like(p)
     for k in range(3): np.add.at(n, t[:, k], f)
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-def samples(p, t, n, step=0.007):
+def samples(p, t, n, step=0.007, k=None):
     """points spread over the triangles, with smooth normals"""
-    k = max(1, int(np.ceil(np.median(np.linalg.norm(p[t[:, 1]] - p[t[:, 0]], axis=1)) / step))); W = np.array([[i, j, k - i - j] for i in range(k + 1) for j in range(k + 1 - i)]) / k
+    k = k or max(1, int(np.ceil(np.median(np.linalg.norm(p[t[:, 1]] - p[t[:, 0]], axis=1)) / step))); W = np.array([[i, j, k - i - j] for i in range(k + 1) for j in range(k + 1 - i)]) / k
     P = np.einsum('wk,tkc->twc', W, p[t]).reshape(-1, 3); N = np.einsum('wk,tkc->twc', W, n[t]).reshape(-1, 3); return P, N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
 
 # ---- flat pieces ----

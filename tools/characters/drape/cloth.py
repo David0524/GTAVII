@@ -19,7 +19,8 @@ def steps(x, v, w, E, L, al, comp, S, sr, sal, cp, cn, cd, fric, selfp, sd, pin,
                 for c in range(3): x[i, c] += (pinx[i, c] - x[i, c]) * pin[i]
         for e in range(ne):
             a = E[e, 0]; b = E[e, 1]; dx = x[a, 0] - x[b, 0]; dy = x[a, 1] - x[b, 1]; dz = x[a, 2] - x[b, 2]; l = np.sqrt(dx * dx + dy * dy + dz * dz) + 1e-12; c = l - L[e]
-            ac = al[e] * (comp if c < 0 else 1.0) / (dt * dt); ws = w[a] + w[b]
+            if al[e] < 0 and c >= 0: continue # (a stay: holds the cloth from folding, lets it stretch)
+            ac = abs(al[e]) * (comp if c < 0 else 1.0) / (dt * dt); ws = w[a] + w[b]
             if ws == 0: continue
             q = -c / (ws + ac) / l; x[a, 0] += w[a] * q * dx; x[a, 1] += w[a] * q * dy; x[a, 2] += w[a] * q * dz; x[b, 0] -= w[b] * q * dx; x[b, 1] -= w[b] * q * dy; x[b, 2] -= w[b] * q * dz
         for e in range(len(S)):
@@ -61,6 +62,13 @@ class Cloth:
         o.S = np.array(S); o.sr0 = np.linalg.norm(o.x[o.S[:, 0]] - o.x[o.S[:, 1]], axis=1); o.sr = o.sr0.copy()
         o.sewd = np.full(len(o.x), 9.); on = np.unique(o.S)
         for q in np.unique(o.panel): m = np.where(o.panel == q)[0]; s = on[o.panel[on] == q]; o.sewd[m] = cKDTree(o.flat[s]).query(o.flat[m])[0] if len(s) else 9.
+    def stays(o, r, soft):
+        """canvas and pads: each point held off points of its piece about r away, softness per point (a big fold costs, a gentle bend hardly)"""
+        E = []
+        for q in np.unique(o.panel):
+            m = np.where(o.panel == q)[0]; k = cKDTree(o.flat[m])
+            for a in np.arange(8) / 8 * np.pi: d, i = k.query(o.flat[m] + r * np.array([np.cos(a), np.sin(a)])); ok = d < o.edge * 0.7; E.append(np.c_[m[ok], m[i[ok]]])
+        E = np.concatenate(E); r_ = np.random.default_rng(2).permutation(len(E)); E = E[r_]; o.E = np.concatenate([o.E, E]); o.L = np.r_[o.L, np.linalg.norm(o.flat[E[:, 0]] - o.flat[E[:, 1]], axis=1)]; o.al = np.r_[o.al, -np.maximum(soft[E[:, 0]], soft[E[:, 1]])]
     def run(o, sec, body, g=-9.81, sew=None, fric=0.35, selfc=True, damp=2.0, sub=20, comp=1.0, fps=60, vmax=2.0, log=None):
         """body(t in 0..1) -> (points, normals, clearance per point)"""
         F = max(1, round(sec * fps)); dt = 1 / fps / sub

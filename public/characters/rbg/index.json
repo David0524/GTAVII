@@ -251,6 +251,19 @@
     "n",
     "r"
    ]
+  },
+  {
+   "id": "mh_nick_navy",
+   "source": "own cut and drape (tools/characters/drape), shirt, tie and trousers toigo_male_suit_3",
+   "kind": "mh",
+   "licence": "CC0 (MRT: toigo_male_suit_3), MakeHuman community assets",
+   "bytes": 515084,
+   "tris": 13394,
+   "ktx2": [
+    "c",
+    "n",
+    "r"
+   ]
   }
  ]
 }
