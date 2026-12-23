@@ -1,0 +1,84 @@
+/**
+ * One desktop frame by system: main-thread ms per loop section, and what each part of the scene adds to the render submit,
+ * in draws and in triangles. Player standing on foot, sim and crowd running, GPU work dropped, so SwiftShader neither makes
+ * the main thread wait nor takes the processor. Parts are hidden one at a time (layers), interleaved with the full scene.
+ *   npx tsx tools/perf/budget.ts --quality=high --dist=<dist> --out=perf-out/<name> [--webgl] [--rounds=3] [--frames=90]
+ */
+import { chromium } from 'playwright';
+import { spawn, execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const QUALITY = arg('quality', 'high'), DIST = arg('dist', 'dist-perf'), QS = arg('qs', ''), SETTLE = +arg('settle', '4') * 1000;
+const [W, H] = arg('size', '960x540').split('x').map(Number);
+const OUT = path.resolve(ROOT, arg('out', `perf-out/ab-${QUALITY}`));
+fs.mkdirSync(OUT, { recursive: true });
+const t00 = Date.now(), prog = (m: string) => console.error(`[${((Date.now() - t00) / 1000).toFixed(0).padStart(4)} s] ${m}`);
+
+
+// build provenance (oversight 12-17 rig check): the served dist's build time and the worktree commit/tree it was built from
+const buildInfo = (() => { try { const d = path.resolve(ROOT, DIST), wt = path.dirname(d); const g = (a: string) => execSync(`git -C ${wt} ${a}`, { encoding: 'utf8' }).trim();
+  return { dist: d, distBuilt: fs.statSync(path.join(d, 'index.html')).mtime.toISOString(), head: g('rev-parse HEAD'), tree: g('log -1 --format=%T'), dirty: g('status --porcelain --untracked-files=no').length > 0 }; } catch (e) { return { error: String(e).slice(0, 120) }; } })();
+console.error('[build] ' + JSON.stringify(buildInfo));
+const PORT = await new Promise<number>((res) => { const s = net.createServer(); s.listen(0, () => { const p = (s.address() as net.AddressInfo).port; s.close(() => res(p)); }); });
+const server = spawn('npx', ['vite', 'preview', '--outDir', DIST, '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
+const stop = () => { try { process.kill(-server.pid!, 'SIGTERM'); } catch { /* gone */ } };
+process.on('exit', stop);
+for (let k = 0; k < 120; k++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch { /* */ } await new Promise((r) => setTimeout(r, 500)); }
+const WEBGL = process.argv.includes('--webgl'), ROUNDS = +arg('rounds', '4'), FRAMES = +arg('frames', '60');
+const browser = await chromium.launch({ args: [...(WEBGL ? [] : ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-vulkan=swiftshader']), '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: W, height: H } });
+page.setDefaultTimeout(300_000);
+await page.addInitScript('globalThis.__name = (f) => f;');
+await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
+if (!WEBGL) { await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
+  // the garment material needs the adapter's limit until a build asks for it
+  await page.addInitScript({ content: `(() => { const r = GPUAdapter.prototype.requestDevice; GPUAdapter.prototype.requestDevice = function (d) { return r.call(this, { ...(d || {}), requiredLimits: { ...(d?.requiredLimits || {}), maxInterStageShaderVariables: this.limits.maxInterStageShaderVariables, maxVertexBuffers: this.limits.maxVertexBuffers } }); }; })()` }); }
+await page.addInitScript(() => { // __nogpu: drop GPU work
+  const g = globalThis as any; g.__nogpu = false;
+  if (g.GPUQueue) { const o = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (c: any) { return g.__nogpu ? undefined : o.call(this, c); }; }
+  for (const m of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const o = (WebGL2RenderingContext.prototype as any)[m]; (WebGL2RenderingContext.prototype as any)[m] = function (...a: any[]) { return g.__nogpu ? undefined : o.apply(this, a); }; }
+});
+// page.evaluate has no timeout of its own: a promise that never settles in the page would hang the run
+const ev = <T, A = unknown>(fn: (a: A) => T | Promise<T>, a?: A, sec = 420, what = '') => { let t: NodeJS.Timeout; return Promise.race([page.evaluate(fn as never, a as never) as Promise<T>, new Promise<T>((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${sec} s: ${what || String(fn).slice(0, 80)}`)), sec * 1000); })]).finally(() => clearTimeout(t)); };
+const meta: Record<string, unknown> = { build: buildInfo, quality: QUALITY, qs: QS, webgl: WEBGL, size: [W, H], when: new Date().toISOString() };
+const errs: string[] = []; page.on('console', (m) => { if (m.type() === 'error' && errs.length < 40) errs.push(m.text().slice(0, 300)); }); page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 300)));
+try {
+  await page.goto(`http://localhost:${PORT}/?${WEBGL ? 'webgl=1&' : ''}quality=${QUALITY}&seed=1974&time=13:58&title=0&autoq=0&adaptive=0&hud=0${QS ? '&' + QS.replace(/^&/, '') : ''}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => (window as any).__T74?.interiors, undefined, { timeout: 300_000 });
+  await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 180_000))]), undefined, 200);
+  await page.waitForTimeout(60_000); prog('ready');
+  await ev(() => {
+    const g = window as any, isR = (x: any) => x.isMesh || x.isPoints || x.isLine || x.isSprite;
+    // system of a drawable, by the names on its way up to the scene
+    g.__sys = (x: any) => { let n = ''; for (let o = x; o && !o.isScene; o = o.parent) n = `${o.name || o.type}/${n}`; const top = n.split('/')[0];
+      return /^(world|storefronts|skyline)$/.test(top) ? 'city: ' + top : /^parks$/.test(top) ? 'parks + trees' : /^streetLights$/.test(top) ? 'street lights' : /^(streetFurniture|signalHeads)$/.test(top) ? 'street furniture' : /crowd/i.test(top) ? 'crowd' : /^(vehicle|static-car|traffic|parked|taxi|veh)/i.test(top) ? 'vehicles' : /^character/i.test(top) ? 'named characters' : /interior/i.test(top) ? 'interiors' : 'other: ' + top.replace(/\d+/g, '#').slice(0, 30); };
+    g.__groups = () => { const c: Record<string, number> = {}; g.__T74.scene.traverse((x: any) => { if (isR(x)) { const s = g.__sys(x); c[s] = (c[s] ?? 0) + 1; } }); return c; };
+    g.__hide = (sys: string | null) => { g.__T74.scene.traverse((x: any) => { if (!isR(x)) return; if (x.__m !== undefined) { x.layers.mask = x.__m; delete x.__m; } if (sys && (sys === 'everything' || g.__sys(x).startsWith(sys))) { x.__m = x.layers.mask; x.layers.mask = 0; } }); };
+  });
+  const measure = (sys: string | null) => ev(async ({ sys, n }: { sys: string | null; n: number }) => {
+    const g = window as any, P = g.__perf, T = g.__T74, raf = () => new Promise((r) => requestAnimationFrame(r)), med = (z: number[]) => [...z].sort((x, y) => x - y)[z.length >> 1];
+    g.__hide(sys); g.__nogpu = true; for (let k = 0; k < 15; k++) await raf(); const a = P.frames.length, s0 = P.sections.length, dr: number[] = [], tr: number[] = [];
+    for (let k = 0; k < n; k++) { await raf(); if (k % 10 === 0 && sys) g.__hide(sys); dr.push(T.renderer.info.render.drawCalls); tr.push(T.renderer.info.render.triangles); }
+    const F = P.frames.slice(a + 1).filter((f: number[]) => f[2] >= 0), S = P.sections.slice(s0), sec: Record<string, number> = {}; for (const k of new Set(S.flatMap((s: any) => Object.keys(s))) as Set<string>) sec[k] = med(S.map((s: any) => s[k] ?? 0));
+    g.__nogpu = false; g.__hide(null); await raf(); await raf(); return { sys, cpu: med(F.map((f: number[]) => f[2])), p95: [...F.map((f: number[]) => f[2])].sort((x: number, y: number) => x - y)[Math.floor(F.length * 0.95)], frame: med(F.map((f: number[]) => f[1])), sec, draws: med(dr), tris: med(tr) };
+  }, { sys, n: FRAMES }, 900, `measure ${sys}`);
+  const clock = async (hh: number) => { await ev((m: number) => { const C = (window as any).__T74.worldClock; C.minutes = m; C.scale = 1; }, hh * 60 - 2); await page.waitForTimeout(2500); await ev(() => { (window as any).__T74.worldClock.scale = 0; }); await page.waitForTimeout(15_000); };
+  const views: Record<string, unknown> = (meta.views = {}) as Record<string, unknown>;
+  for (const [view, hh] of [['start 14:00', 14], ['start 22:00', 22], ['Herald Sq 14:00', 14]] as [string, number][]) {
+    if (view.startsWith('Herald')) { await ev(() => { const T = (window as any).__T74, R = T.RAPIER, x = -430, z = -930, hit = T.physics.world.castRay(new R.Ray({ x, y: 60, z }, { x: 0, y: -1, z: 0 }), 120, true), y = 60 - (hit?.timeOfImpact ?? 60) + 0.1; T.player.teleport(x, y, z, 0); T.orbit?.snap?.({ x, y, z }, 0); }); await page.waitForTimeout(20_000); await ev(() => Promise.race([(window as any).__T74.whenIdle(), new Promise((r) => setTimeout(r, 60_000))]), undefined, 90); }
+    await clock(hh); const groups = await ev(() => (window as any).__groups()) as Record<string, number>, minor = Object.entries(groups).sort((a, b) => b[1] - a[1]).filter((x) => x[1] >= 3 || !x[0].startsWith('other')).map((x) => x[0]).slice(0, 14);
+    const list: (string | null)[] = [null, 'city:', 'everything', ...minor.filter((x) => !x.startsWith('city:'))], res: Record<string, any[]> = {};
+    for (let r = 0; r < ROUNDS; r++) { for (const s of r % 2 ? [...list].reverse() : list) (res[s ?? 'full scene'] ??= []).push(await measure(s)); prog(`${view} round ${r}`); }
+    views[view] = { groups, res }; const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1], B = res['full scene'], m = (x: any[], f: (z: any) => number) => med(x.map(f)), rs = (z: any) => z.sec['render submit'] ?? 0;
+    console.log(`\n## ${view}: loop ${m(B, (z) => z.cpu).toFixed(1)} ms (${B.map((z) => z.cpu.toFixed(1)).join(' ')}), p95 ${m(B, (z) => z.p95).toFixed(1)}, draws ${m(B, (z) => z.draws)}, triangles ${(m(B, (z) => z.tris) / 1e6).toFixed(2)} M`);
+    console.log('sections ' + Object.entries(B[0].sec).filter((x) => !x[0].startsWith('(')).map(([k]) => [k, m(B, (z) => z.sec[k] ?? 0)] as [string, number]).sort((a, b) => b[1] - a[1]).map((x) => `${x[0]} ${x[1].toFixed(2)}`).join(' | '));
+    for (const [s, x] of Object.entries(res)) if (s !== 'full scene') console.log(`  without ${s.padEnd(34)} render submit ${(m(x, rs) - m(B, rs)).toFixed(2).padStart(7)} ms (${x.map((z) => rs(z).toFixed(1)).join(' ')} vs ${B.map((z) => rs(z).toFixed(1)).join(' ')})  draws ${m(x, (z) => z.draws) - m(B, (z) => z.draws)}  tris ${((m(x, (z) => z.tris) - m(B, (z) => z.tris)) / 1e6).toFixed(2)} M  meshes ${groups[s] ?? ''}`);
+  }
+} catch (e) { meta.error = String(e); console.log('ERROR ' + String(e).slice(0, 500)); }
+meta.errs = errs; console.log('console errors ' + errs.length + ' ' + JSON.stringify(errs.slice(0, 5)));
+fs.writeFileSync(path.join(OUT, 'budget.json'), JSON.stringify(meta, null, 1));
+await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog(`wrote ${OUT}`); process.exit(0);
