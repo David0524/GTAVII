@@ -259,7 +259,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   // the route's next point by the car's heading taken from its own motion; learn which key turns which way; back
   // out and turn when stuck. Returns like goTo.
   const floorCrumbs = []; // [x, z, y] walked from an elevator, for the way back
-  let driveRigged = false;
+  let driveRigged = false; const legTries = {};
   // a point `ahead` metres along a flat [x0, z0, x1, z1, ...] polyline from the projection of (x, z) onto its nearest segment
   const lookAhead = (pts, x, z, ahead) => {
     let bs = 0, bt = 0, bd = Infinity;
@@ -272,7 +272,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
   };
   const driveTo = async (target, radius, budgetS) => {
     // game seconds, as goTo (dr4: a 300 s wall budget at ~0.7 fps covered 86 m of a 725 m fare at up to 28 m/s); 6x wall cap
-    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, spHist = [], wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
+    const until = Date.now() + budgetS * 6000, gStart = await gameT(); let best = Infinity, flip = 1, lastErr = null, lastKey = null, prev = await pos(), stuck = 0; const trace = []; let tLogG = -99, stuckS = 0, spHist = [], wedges = 0, reversing = false, lastBody = null, flipVotes = 0, flipLocked = false, prevG = gStart, start = await pos(), d0 = Math.hypot(target[0] - start[0], target[1] - start[1]);
     // missions set no route (dr11, 58b84677: MapModel.route only follows a waypoint the player places), so do what a
     // player does on a 691 m fare: put a pin on the destination on the map. Logged as a map tap, not a debug skip.
     const pinned = await ev(([tx, tz]) => { const m = window.__T74.ui?.model; if (!m?.setWaypoint || m.route) return !!m?.route; const P = window.__T74.player.pos; m.setWaypoint({ x: tx, z: tz }, { x: P.x, z: P.z, inVehicle: true }); return !!m.route; }, target).then((v) => v === true).catch(() => false);
@@ -300,7 +300,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // look-ahead on the polyline (dr17: the nearest VERTEX could be behind the car between two far-apart corners, and the aim
         // flipped between (-593,-743) and (-546,-744) as the cab moved): project onto the nearest segment, then walk 15 m on
         if (Array.isArray(pts) && pts.length >= 4) aim = lookAhead(pts, x, z, 15) ?? aim;
-        const gNow = await gameT(), vx = x - prev[0], vz = z - prev[1], sp = Math.hypot(vx, vz) / Math.max(0.02, gNow - prevG); prev = [x, z]; prevG = gNow;
+        // one control step per NEW frame (dr25): the loop polls every 250 ms wall but a SwiftShader frame takes ~2 s, so several
+        // polls saw one frame, read "speed 0", and four of them made a cab that had just been given the throttle "stuck":
+        // full-lock reverse for 2.5 game s from rest. That, not the frame rate, broke dr10-dr25's starts and restarts.
+        const gNow = await gameT(); if (gNow - prevG < 0.05) continue;
+        const vx = x - prev[0], vz = z - prev[1], dG = gNow - prevG, sp = Math.hypot(vx, vz) / dG; prev = [x, z]; prevG = gNow;
         // speed over at least 0.5 game s (dr21: one-sample sp from a 0.02 s step spiked, the governor braked at a standstill, and
         // S at a standstill is reverse); the governor and the brake read this one
         spHist.push([gNow, x, z]); while (spHist.length > 2 && gNow - spHist[1][0] >= 0.5) spHist.shift();
@@ -311,6 +315,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         const car = await ev(() => { const v = window.__T74.driving?.car?.v, o = v?.object; if (!o) return null; o.updateMatrixWorld(); const e = o.matrixWorld.elements; return { f: [-e[8], -e[10]], dmg: +(v.damage ?? 0).toFixed(2), stage: v.stage ?? null, eng: v.components?.engine != null ? +v.components.engine.toFixed(2) : null, run: v.engine?.running ?? null }; }).catch(() => null);
         const bodyH = car && Array.isArray(car.f) ? Math.atan2(car.f[0], car.f[1]) : null;
         trace.length < 600 && (gNow - tLogG > 4) && (tLogG = gNow, trace.push({ g: Math.round(gNow - gStart), x: +x.toFixed(0), z: +z.toFixed(0), d: +d.toFixed(0), sp: +sp.toFixed(1), spW: +spW.toFixed(1), body: bodyH === null ? null : +bodyH.toFixed(2), aim: aim.map((q) => Math.round(q)), flip, stuck, routed: aim !== target, car: car ? { dmg: car.dmg, stage: car.stage, eng: car.eng, run: car.run } : null }));
+        if (car?.stage === 'destroyed') { trace.push({ g: Math.round(gNow - gStart), wrecked: true }); break; }
         // the route starts behind: a player backs out on opposite lock first
         if (bodyH !== null && sp < 3 && Math.abs(wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH)) > 1.8) {
           const e0 = wrap(Math.atan2(aim[0] - x, aim[1] - z) - bodyH), k = (e0 * flip > 0) ? 'd' : 'a';
@@ -320,10 +325,10 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         }
         // back off in game seconds (dr14: a 1.4 s wall reverse was under one frame at 0.5 fps; the cab sat on full throttle
         // against a wall for ~180 game s until the engine stalled hot). Three tries per wedge, alternating lock, then rest.
-        if (sp < 0.4) { if (++stuck >= 4) { stuck = 0; wedges++; await p.keyboard.up('w'); await p.keyboard.up('a'); await p.keyboard.up('d');
+        if (sp < 0.4) { stuckS += Math.min(0.5, dG); if (stuckS >= 2) { stuckS = 0; stuck++; wedges++; await p.keyboard.up('w'); await p.keyboard.up('a'); await p.keyboard.up('d');
           if (wedges % 4 === 0) { await waitGame(6); } else { await p.keyboard.down('s'); await holdGame(wedges % 2 ? 'a' : 'd', 2.5); await p.keyboard.up('s'); }
           await p.keyboard.down('w'); } lastBody = null; continue; }
-        stuck = 0;
+        stuckS = 0;
         const err = wrap(Math.atan2(aim[0] - x, aim[1] - z) - (bodyH ?? Math.atan2(vx, vz)));
         // which key reduces the error: if the last correction made it worse, the mapping is the other way round
         // which key turns which way: measured from the body's own yaw rate while moving forward on one key (dr16: the old
@@ -598,7 +603,11 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
       const g0 = await gameT(); let giver = null;
       while (!giver && (await gameT()) - g0 < 20) { await sleep(1000); giver = await ev(() => { let w = null; window.__T74.scene.traverse((o) => { if (!w && /^character:char\.delroy_tate/.test(o.name || '')) { const v = new window.__T74.THREE.Vector3(); o.getWorldPosition(v); w = [v.x, v.z]; } }); return w; }); }
       let notes = giver ? `Delroy placed at ${giver.map((v) => v.toFixed(0))}` : 'Delroy not placed within 20 game s';
-      if (giver) { const w = await goTo(giver, 1.8, 90, null); notes += `; walked ${w.ok ? 'up' : `to ${w.d?.toFixed(1)} m`}`; notes += `; talk: ${await useContext(/talk|delroy|speak/i) ?? 'no talk prompt'}`; }
+      if (giver) { const w = await goTo(giver, 1.8, 90, null); notes += `; walked ${w.ok ? 'up' : `to ${w.d?.toFixed(1)} m`}`; 
+        // stop beside him: at ~0.5 fps the walk ran on a frame or more past the 1.8 m mark (dr25: 2.4 m off, no prompt)
+        for (let k = 0; k < 10; k++) { await waitGame(0.3); const [x, z] = await pos(), dd = Math.hypot(giver[0] - x, giver[1] - z); if (dd < 1.7) break; const err = wrap(Math.atan2(giver[0] - x, giver[1] - z) - await camYaw()); if (Math.abs(err) > 0.1) await look(-err / LOOK_K); await waitGame(0.15); await holdGame('w', 0.1); }
+        { const [x, z] = await pos(); notes += ` (${Math.hypot(giver[0] - x, giver[1] - z).toFixed(1)} m)`; }
+        notes += `; talk: ${await useContext(/talk|delroy|speak/i) ?? 'no talk prompt'}`; }
       await sleep(2000);
       const act = await ev(() => window.__T74.missions.active?.def.id ?? null);
       await step('drive scenario: M3 begun by talking to Delroy', act === 'mission.hack', `${notes}; active ${act}`, act === 'mission.hack' ? {} : { owner: giver ? 'engine (talk start)' : 'engine (giver placement)' });
@@ -970,7 +979,8 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // ~0.5 fps (rankAudit: a 40-60 m corridor, no level fault). After M3.1 passed legitimately, the bound cab is moved
         // onto the avenue just past the rank, facing the fare (+z; forward is the body's -Z, so yaw = pi), then driven.
         // Logged as a bot rig, not a player action. Once per run, M3's first fare leg only.
-        if (process.env.BOT_SCENARIO === 'drive' && !driveRigged && o.mission === 'mission.hack' && o.type === 'goto' && o.target) {
+        const legKey = `${o.mission}:${o.idx}`, legTry = legTries[legKey] = (legTries[legKey] ?? 0) + 1; // the rigs are a fallback: the first try of a leg is the real drive
+        if (process.env.BOT_SCENARIO === 'drive' && legTry > 1 && !driveRigged && o.idx === 2 && o.mission === 'mission.hack' && o.type === 'goto' && o.target) {
           const rig = await ev(() => { const T = window.__T74, D = T.driving, v = D?.car?.v, R = T.RAPIER, W = T.physics?.world; if (!v || !v.setPose) return { err: !v ? 'not in a car' : 'no setPose' };
             const role = D.roleCars?.get?.('vehicle_role.cab'); if (role && D.car !== role) return { err: 'in a car that is not the bound cab' };
             const gy = (x, z) => { const h = W.castRay(new R.Ray({ x, y: 30, z }, { x: 0, y: -1, z: 0 }), 60, true, undefined, undefined, undefined, v.physics?.body); return h ? 30 - (h.timeOfImpact ?? h.toi) : null; };
@@ -986,7 +996,7 @@ const chromeRssMb = () => { try { const out = require('child_process').execSync(
         // fare, so each M3 drive leg is a clean run of up to 45 game s (distance and impacts logged), then the cab is moved
         // 30 m short of the target along the map route, facing it (bot rig, not a player action); the bot drives the arrival
         // and the stop, and the step verifies the objective completes and the next leg starts.
-        if (process.env.BOT_SCENARIO === 'drive' && o.mission === 'mission.hack' && o.target && await ev(() => !!window.__T74.driving?.driving).catch(() => false)) {
+        if (process.env.BOT_SCENARIO === 'drive' && legTry > 1 && o.mission === 'mission.hack' && o.target && await ev(() => !!window.__T74.driving?.driving).catch(() => false)) {
           const run = await driveTo(o.target, Math.max(6, Math.min(o.radius ?? 15, 15) - 2), 45);
           await step(`M${o.number}.${o.idx} clean run: ${o.text}`, true, `${run.ok ? 'ARRIVED on the run itself' : `drove ${Math.max(0, (run.d0 ?? 0) - Math.round(run.d ?? 0))} m of ${run.d0} m in ${run.gameS} game s`}; impacts and trace in the drive file`, { owner: 'bot rig (measure)' });
           if (!run.ok && (await objective())?.idx === o.idx) {
