@@ -423,9 +423,9 @@ export class Gameplay {
     const m = this.clock.clock.minutes; const [a, b] = d.hours.map((h) => { const [H, M] = h.split(':').map(Number); return H * 60 + (M || 0); });
     return a <= b ? m >= a && m < b : m >= a || m < b;
   }
-  /** Shut for the night: the prompt says until when, rather than a door that does nothing. Null: open, or no hours on it. */
   /** the interior the story wants the player in now: its door is open to him, late or early */
   doorHeldOpen: string | null = null;
+  /** Shut for the night: the prompt says until when, rather than a door that does nothing. Null: open, or no hours on it. */
   private doorShut(d: DoorInfo): string | null {
     if (this.doorHeldOpen && d.id.split(':')[0] === this.doorHeldOpen) return null;
     if (!d.hours || d.hours[0] === d.hours[1] || (d.hours[0] === '00:00' && d.hours[1] === '24:00') || this.doorOpenNow(d)) return null;
