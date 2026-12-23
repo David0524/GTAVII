@@ -15,6 +15,7 @@ Working list. Figures here are the owners' own unless marked PERF; nothing below
 - vehicles 71d772c4c (L1a vehmerge; draws 1170->1046 self-measured High; WATCH fragment cost: merged shader evaluates 3 looks/pixel — interleaved ?vehmerge=0 pairs: GL draws, FB binds, total CPU, GPU proxy + abshots --parked board)
 - characters: 1d06e1a95 (supersedes 08c8d5b63, whose foot-IK was wrong) vs parent 08c8d5b63~1 - GC count/ms + crowd ms in x15 crowd+walk, interleaved; abboard foot-IK vs ?oldalign. Owner: ~24 KB per ped-frame still allocated walking (from ~62)
 - exteriors: 164443c1 (street reflection on clear shop glass; replaces f1836e13) - High interleaved A/B ?clearhold=0 vs ?clearhold=0&glasstrace=0 at a storefront; owner claims +17% close-up in own rig, zero in shipping default and on Low
+- vehicles 51e11cf8c (L1b shared ground quads, ?vehdecal=0 off; pick order after 4e9065462: ff5e91614, then 51e11cf8c). Owner: test lot, 120 cars, night draws High 180 -> 107, Low 277 -> 130; frame CPU not measured, WebGPU not checked, adds an R8 mipmapped array texture (check Low memory). Views and switches for this and 71d772c4c: docs/batch/vehicles-15x-ab.md on claude/youthful-newton-py223e. Still allocating per frame: lightCandidates, promote() near list, handoff.filter during a promotion
 
 ## High/Ultra 15x rerun
 - after the 9.4 gate: High/Ultra 15x breakdown with long windows, interleaved base/variant pairs (oversight 12-17)
