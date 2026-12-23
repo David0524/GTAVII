@@ -23,3 +23,40 @@ Cheapest ways back under +25% (about −41 MB needed):
 - name and size-cap the 56 unnamed 512² KTX2;
 - lead_teddy WebP → KTX2 (or 512 on Low);
 - card-atlas pages 512 on Low.
+
+### Step 1 rerun, like for like (12-17 runs, analysed 12-23): PASS with interiors' 4496222b, FAIL without it
+Method:
+- Same Low route. The probe now exports every 2D bucket and every texture array, and subtracts deleted textures.
+- `tools/perf/texcat.py` splits textures from render targets (RTs). MB = estimate per format, mips included. One run per build.
+- Local builds have the same source as engine's commits; only `docs/batch/engine-935-asynclinks.patch` differs.
+
+| build | textures (2D + arrays) | vs live | RTs | textures + RTs | GPU-process RSS |
+|---|---|---|---|---|---|
+| live 3a883d02 | 67.0 MB (52.0 + 15.0) | | 8.4 MB | 75.4 MB | 539 MB |
+| = 87d23538, no interiors (local 78af280e) | 89.6 MB (75.2 + 14.4) | **+34%** | 22.4 MB | 112.0 MB (+49%) | 763 MB |
+| = 01247ab1, + interiors (local 158467ab) | 81.6 MB (67.2 + 14.4) | **+22%** | 22.4 MB | 104.0 MB (+38%) | 731 MB |
+
+The textures-only limit is live + 25% = **83.8 MB**. The earlier "~97 MB" came from the old 78 MB live estimate, which included RTs and deleted textures; it does not apply to these numbers.
+
+**Correction.** The 12-17 interim counted vegetation's impostor atlases (2 × 1024×768 with mips, 8 MB) as textures and guessed they were interiors' pages. They are render targets baked at runtime (`src/vegetation/Impostors.ts`, albedoRT and normalRT).
+- The PASS depends on that classification. With them counted as textures, 01247ab1 would be 89.6 MB (+34%), a FAIL.
+- The margin is 2.2 MB.
+
+RTs grew by 14 MB, all from those atlases: 8 MB colour plus 6 MB depth. Both targets keep a depth buffer that only the one-time bake uses; dropping it after the bake would return 6 MB.
+
+## 2. New Game on fe5e9c27, one run per build: NOT SETTLED, repeats running
+Method: run.ts `--notime --gl --phases=boot,intro,dialogue,walk`, without KHR_parallel_shader_compile, SwiftShader. Each cell is 9.3.4 → fe5e9c27.
+
+| | Medium | High |
+|---|---|---|
+| card worst frame | 5.0 → 6.6 s | 5.5 → 6.4 s |
+| cutscene worst frame | 3.6 → 3.6 s | 3.5 → 5.9 s |
+| play worst frame | 1.2 → 1.8 s | 3.7 → **10.0 s** (three walk frames of 9–10 s) |
+| tasks > 1 s, card / cutscene / play | 15 / 9 / 10 → 15 / 16 / 5 | 29 / 27 / 66 → 25 / 20 / 69 |
+| longest single link in the intro and play | 191 → 37 ms (`syncMsMax`) | 304 → 60 ms |
+| New Game → play | 161 → 139 s | 181 → 146 s |
+| Mayhew at play start | absent → shown, 1.6 m | absent → shown, 1.6 m |
+
+- By the letter of the rule (card worst no worse than 9.3.4) this fails on both tiers.
+- `tools/perf/badframes.py`: 85–99% of nearly every slow frame is `(program)` on both builds, i.e. native time outside JS, most likely the main thread waiting for the software GPU. Game JS and links are a small part. That makes single worst frames noisy, so one run each cannot separate a regression from noise.
+- NG_EMU on fe5e9c27: longest link in play 28.0 s (High) and 13.3 s (Medium). 9.3.5 High had 2 links in play, longest 5 ms, but its run had no walk phase. The shim exaggerates these waits. Cast correct at play start, +8 s and +30 s on both tiers.

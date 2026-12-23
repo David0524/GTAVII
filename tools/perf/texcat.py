@@ -36,12 +36,16 @@ def main(run):
         if m and RTNAME.search(nm):
             rtsizes.add(f'{m[1]}x{m[2]}')
     full = 'arrayList' in g
+    # a colour buffer allocated outside backend.createTexture has no name; the same size as a depth buffer = a render
+    # target with mips (vegetation/Impostors.ts albedoRT + normalRT, 1024x768)
+    dsizes = {re.match(r'\d+x\d+', k)[0] for k, _ in g['tex2d'] if int(re.search(r' f(\d+)', k)[1]) in DEPTH}
+    named = {re.search(r'\d+x\d+', nm)[0] for nm, _ in names if re.search(r'\d+x\d+', nm)}
     cats = {'texture': [], 'rt': []}
     for k, (cnt, _rgba) in g['tex2d']:
         m = re.match(r'(\d+)x(\d+) lv(\d+) f(\d+)( cube)?', k)
         w, h, lv, f, cube = int(m[1]), int(m[2]), int(m[3]), int(m[4]), bool(m[5])
         mb = cnt * w * h * BPT.get(f, 4) * (1.33 if lv > 1 else 1) * (6 if cube else 1) / 1048576
-        cat = 'rt' if f in DEPTH or (f'{w}x{h}' in rtsizes and (lv == 1 or cube)) else 'texture'
+        cat = 'rt' if f in DEPTH or (f'{w}x{h}' in dsizes and f'{w}x{h}' not in named) or (f'{w}x{h}' in rtsizes and (lv == 1 or cube)) else 'texture'
         cats[cat].append((mb, cnt, k))
     arr = []
     for k, (cnt, _rgba) in g.get('arrayList') or []:
