@@ -274,6 +274,9 @@ def render(chars, places):
 def main():
     chars, places = load()
     errs, warns = validate(chars, places)
+    service = json.loads((ROOT / "content/cast_service.json").read_text())
+    everyone = chars + next(v for v in service.values() if isinstance(v, list)) if isinstance(service, dict) else chars + service
+    errs += [f"{c['id']}: no `pronouns` (casting and writing read it)" for c in everyone if c.get("pronouns") not in ("he", "she", "they")]
     for x in warns:
         print("WARN ", x)
     for x in errs:

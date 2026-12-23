@@ -53,8 +53,11 @@ precincts["copKilled"] = {"note": "User: 'Fully lethal everywhere'; missions fol
 W("police/precincts.json", precincts)
 
 # ------------------------------------------------------------------ service characters (tier 'service': lighter sheets)
+SHE = {"char.sgt_greer", "char.maureen_kehoe", "char.ida_lorne"}   # every service character has pronouns: casting reads them
+
+
 def svc(id, name, age, role, at, schedule, samples, visual, edges=(), note=""):
-    return {"id": id, "tier": "service", "name": name, "age": age, "role": role, "at": at, "schedule": schedule,
+    return {"id": id, "tier": "service", "name": name, "pronouns": "she" if id in SHE else "he", "age": age, "role": role, "at": at, "schedule": schedule,
             "speech": {"samples": samples}, "visual": visual, "edges": list(edges), "note": note}
 
 
