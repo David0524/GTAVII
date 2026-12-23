@@ -719,3 +719,15 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **`71_to_his_door.patch`:** somebody whose next scene is in another room of the same floor goes there, to the point nearest to where he was. Mr. Hollis had stayed on his bed while his scene was in the corridor.
 - **Seen in the browser (seed 1974, gameplay 68, with crowd 8acbce5f):** M1 played with no skipped step, no jump and no fault in a step. M2 played with no skipped step: he lost to the movers once, Retry put him back on the 11th floor (68), and he won. Not yet right in the pictures: Mrs. Pruitt's first talk (70) and Mr. Hollis after the fight (71).
 - **Checked:** 858 tests, 852 pass, 0 fail; tsc clean. **70 and 71 have not been seen in the browser yet.**
+
+## 2026-12-23: 72, 73, 74. The street, the robber, the desk
+
+- **`72_clear_sidewalk.patch`:** people of a scene in the street no longer stand in a mailbox, a newsstand, a lamp post or a wall. The street furniture is drawn but has no collider, and the placing code did not know of it. Somebody who is to lean gets a wall at his back, or stands. New file `src/engine/streetSpot.ts`; `StreetFurniture.obstacles` can include the hydrants.
+- **`73_robber_on_open_floor.patch`:** the man in a hold-up always gets open floor.
+  - Cause: from 18 of 399 standing spots in the Corwin's lobby, those by the pillar, the search for his place found none. The fallback then put him 1.6 m ahead, and that was inside the counter, where no blow reaches (run pl12, 362 blows).
+  - Now all 399 give him a place, and the fallback turns to a side with room.
+- **`74_at_the_desk.patch`:**
+  - On the telephone at the desk, or waiting there, the camera takes a side with room; it had nobody to turn to.
+  - The end card counts a report by a witness the story names. After Mr. Lefkowitz's call it said "Witnesses: None".
+- **New tool, `tools/gameplay/outdoorCheck.ts`:** the scene check for the street, on the chunks' own meshes, with the furniture and the sim's parked cars. 135 scenes, the lead coming from four sides. With 72, 127 are clean. Seven seat somebody where there is nothing to sit on (narrative told), one has a person mostly out of the picture from one side. Known faults: `docs/scene_check/known_outdoor.json`.
+- **Checked:** 72: 862 tests, 856 pass. 73: 864, 858 pass. 74: 866, 860 pass. No failures; tsc clean. **73 seen in the browser in a trial that began at step o5: he stood on open floor and was beaten in 2 blows. 72 has not been seen in the browser.**

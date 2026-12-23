@@ -1,0 +1,58 @@
+[
+ {
+  "mission": "M4",
+  "step": "o5c",
+  "place": "loc.baek_wholesale",
+  "kind": "seat",
+  "what": "jung_ho_baek is to sit (on a crate by his door) and stands"
+ },
+ {
+  "mission": "M12",
+  "step": "o6",
+  "place": "loc.calloway_car",
+  "kind": "seat",
+  "what": "ruth_calloway is to sit (driver's seat of her parked sedan) and stands"
+ },
+ {
+  "mission": "M13",
+  "step": "o2",
+  "place": "loc.poole_shine",
+  "kind": "seat",
+  "what": "earl_poole is to sit (under the awning) and stands"
+ },
+ {
+  "mission": "M13",
+  "step": "o5",
+  "place": "loc.bryant_park",
+  "kind": "seat",
+  "what": "ricky_vail is to sit (on a west terrace bench) and stands"
+ },
+ {
+  "mission": "M21",
+  "step": "o3b",
+  "place": "loc.lisle_office",
+  "kind": "seat",
+  "what": "delroy_tate is to sit (behind the wheel of his cab) and stands"
+ },
+ {
+  "mission": "M25",
+  "step": "o4",
+  "place": "W 35th St & 8th Ave",
+  "kind": "seat",
+  "what": "carl_mayhew is to sit (driver's seat of his car) and stands"
+ },
+ {
+  "mission": "M26",
+  "step": "o7",
+  "place": "loc.corwin_hotel",
+  "kind": "lens",
+  "what": "gus_wilkie is mostly out of the picture (coming from 1 of 4 sides)"
+ },
+ {
+  "mission": "M26",
+  "step": "o9",
+  "place": "W 31st St & 5th Ave",
+  "kind": "seat",
+  "what": "vic_prentiss is to sit (driver's seat of a parked car) and stands"
+ }
+]

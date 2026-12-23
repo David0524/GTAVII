@@ -1,0 +1,196 @@
+diff --git a/src/engine/CastStage.ts b/src/engine/CastStage.ts
+index e29dbe09..e5e433b1 100644
+--- a/src/engine/CastStage.ts
++++ b/src/engine/CastStage.ts
+@@ -3,12 +3,14 @@
+  * round the spot, facing whom they should, and gone only when he is out of sight of them.
+  *  - Indoors they wait for the room to be built, then take the slot named for them; without one they stand by the
+  *    street door, or by the player when the room has none (an upstairs floor).
+- *  - Outdoors they stand on a sidewalk: raised ground at kerb height, open sky above, nobody's wall in the way.
++ *  - Outdoors they stand on a sidewalk: raised ground at kerb height, open sky above, nobody's wall in the way, and not in a mailbox or a
++ *    lamp post (streetSpot.ts). Who is to lean has a wall at his back; with none near he stands.
+  * Bodies go through CastBodies, so they can be hurt and photographed.
+  */
+ import * as THREE from 'three/webgpu';
+ import type { CastBody, CastHandle } from './CastBodies';
+ import { halfCircle, type StagePerson } from '../mission/staging';
++import type { StreetSpots } from './streetSpot';
+ 
+ type V3 = { x: number; y: number; z: number };
+ export interface StageBody extends CastBody { update(dt: number): void; dispose(): void; act(name: string): void; lookAt(p: THREE.Vector3 | null): void; setSeat(m: THREE.Matrix4 | null, o?: { hip?: boolean; clip?: string }): void }
+@@ -31,6 +33,8 @@ export interface CastStageDeps {
+   ground(x: number, z: number, y0: number): number | null;
+   /** terrain height: the roadway */
+   road(x: number, z: number): number;
++  /** what stands on the sidewalk */
++  street?: StreetSpots;
+ }
+ /** outdoors: brought when the player is this near; gone when he is this far from them */
+ const NEAR = 150, FAR = 45;
+@@ -38,7 +42,7 @@ const NEAR = 150, FAR = 45;
+ const KERB: [number, number] = [0.08, 0.4];
+ const POSE: Record<string, string> = { lean: 'lean_wall', crouch: 'cower', sit: 'sit', fold_arms: 'fold_arms' };
+ 
+-interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number }) | null; ending: boolean; scene: Scene }
++interface Actor { who: string; person: StagePerson; ch: StageBody | null; cast: CastHandle | null; ac: AbortController | null; at: (V3 & { yaw: number; seat?: number; /** his back to a wall: he keeps the way he faces */ wall?: boolean }) | null; ending: boolean; scene: Scene }
+ interface Scene { at: { x: number; z: number }; room: string | null; /** the very room in the building */ cell?: string; /** where one of them was in the scene before: he comes from there (Mr. Hollis from his bed to his door) */ from?: V3; actors: Actor[] }
+ 
+ /** the nearest open sidewalk to (x, z), out to 26 m; null when there is none loaded */
+@@ -128,9 +132,13 @@ export function createCastStage(d: CastStageDeps) {
+     }
+     if (Math.hypot(pl.x - s.at.x, pl.z - s.at.z) > NEAR) return false;
+     const c = sidewalkNear(d, s.at.x, s.at.z); if (!c) return false;
++    const on = (x: number, z: number): V3 | null => { const road = d.road(x, z), y = d.ground(x, z, road + 40); return y !== null && y - road >= KERB[0] && y - road <= KERB[1] ? { x, y, z } : null; };
++    const had = s.actors.filter((a) => a.at && a.ch).map((a) => a.at!), free = (q: V3 | null): q is V3 => !!q && !d.street?.taken(q) && had.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 0.75);
+     halfCircle(c, pl, s.actors.length).forEach((q, i) => {
+-      const road = d.road(q.x, q.z), y = d.ground(q.x, q.z, road + 40), ok = y !== null && y - road >= KERB[0] && y - road <= KERB[1];
+-      s.actors[i].at = ok ? { ...q, y: y!, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 };
++      const a = s.actors[i]; if (a.ch && a.at) return; // here since the scene before
++      const wall = a.person.pose === 'lean' ? d.street?.wall(c) : null, w = wall && on(wall.x, wall.z); if (w && had.every((o) => Math.hypot(o.x - w.x, o.z - w.z) > 0.75)) { a.at = { ...w, yaw: wall!.yaw, wall: true }; had.push(a.at); return; }
++      let to = on(q.x, q.z); for (let r = 0.8; !free(to) && r <= 4; r += 0.4) for (let k = 0; k < 16 && !free(to); k++) to = on(c.x + Math.sin(k * Math.PI / 8) * r, c.z + Math.cos(k * Math.PI / 8) * r);
++      a.at = free(to) ? { ...to, yaw: 0 } : { x: c.x + (i - (s.actors.length - 1) / 2) * 0.8, y: c.y, z: c.z, yaw: 0 }; had.push(a.at);
+     });
+     return true;
+   };
+@@ -143,9 +151,9 @@ export function createCastStage(d: CastStageDeps) {
+     const ac = a.ac = new AbortController();
+     void d.spawn(a.who, ac.signal).then((ch) => {
+       if (ac.signal.aborted || !a.at) { ch.object.removeFromParent(); ch.dispose(); return; }
+-      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
++      a.ch = ch; ch.object.position.set(a.at.x, a.at.y, a.at.z); ch.object.rotation.y = a.at.seat !== undefined || a.at.wall ? a.at.yaw : faceYaw(a) ?? a.at.yaw;
+       if (a.at.seat !== undefined) ch.setSeat(new THREE.Matrix4().makeRotationY(a.at.yaw).setPosition(a.at.x, a.at.y + a.at.seat, a.at.z), { hip: true, clip: 'sit' });
+-      else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose]) ch.act(POSE[a.person.pose]);
++      else if (a.person.pose && a.person.pose !== 'sit' && POSE[a.person.pose] && !(a.person.pose === 'lean' && !a.scene.room && d.street && !a.at.wall)) ch.act(POSE[a.person.pose]);
+       a.cast = d.bind(a.who, ch);
+     }).catch((e) => { a.ac = null; if ((e as Error)?.name !== 'AbortError') { actors.delete(a); console.error(`[stage] ${a.who} failed to build`, e); } });
+   };
+diff --git a/src/engine/streetSpot.ts b/src/engine/streetSpot.ts
+new file mode 100644
+index 00000000..dc599d53
+--- /dev/null
++++ b/src/engine/streetSpot.ts
+@@ -0,0 +1,32 @@
++/**
++ * What stands on the sidewalk where a scene's people are to stand: the street furniture (drawn, but no collider), the posts and the walls.
++ * Pure: main.ts asks it in play, tools/gameplay/outdoorCheck.ts asks it for every scene of the story.
++ */
++import type { Ray } from './sceneFrame';
++type P = { x: number; y: number; z: number };
++export interface StreetSpots { /** somebody standing there would stand in a thing, a post or a wall */ taken(q: P): boolean; /** the nearest wall to lean on: where he stands and which way he faces, his back to it */ wall(q: P): (P & { yaw: number }) | null }
++/** half a body's width, and how far off the wall he stands who leans on it (m) */
++const BODY = 0.28, BACK = 0.3;
++
++export function streetSpots(ray: Ray, things: () => readonly { x: number; z: number; r: number }[]): StreetSpots {
++  const inThing = (q: P) => things().some((t) => Math.hypot(t.x - q.x, t.z - q.z) < t.r + BODY);
++  const hit = (q: P, a: number, len: number) => ray(q.x, q.y + 1.1, q.z, Math.sin(a), 0, Math.cos(a), len);
++  return {
++    taken: (q) => { for (let k = 0; k < 8; k++) if (hit(q, k * Math.PI / 4, BODY) !== null) return true; return inThing(q); },
++    wall(c) {
++      for (const [ox, oz] of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5], [5, 0], [-5, 0], [0, 5], [0, -5]]) {
++      const q = { x: c.x + ox, y: c.y, z: c.z + oz }; if ((ox || oz) && ray(c.x, c.y + 1.1, c.z, Math.sign(ox), 0, Math.sign(oz), Math.hypot(ox, oz)) !== null) continue;
++      const near = Array.from({ length: 16 }, (_, k) => k * Math.PI / 8).map((a) => ({ a, d: hit(q, a, 6) })).filter((h): h is { a: number; d: number } => h.d !== null).sort((u, v) => u.d - v.d);
++      for (const { a, d } of near) {
++        const p = { x: q.x + Math.sin(a) * (d - BACK), y: q.y, z: q.z + Math.cos(a) * (d - BACK) };
++        // a wall and not a post or a sign: there at the hips and the shoulders, and 25 cm to either side; the front of him clear
++        const back = (side: number, h: number) => { const t = ray(p.x + Math.cos(a) * side, p.y + h, p.z - Math.sin(a) * side, Math.sin(a), 0, Math.cos(a), BACK + 0.15); return t !== null && t > 0.1; };
++        if (![-0.25, 0, 0.25].every((s) => back(s, 0.95) && back(s, 1.4)) || inThing(p)) continue;
++        if ([-1, -0.5, 0, 0.5, 1].some((k) => hit(p, a + Math.PI + k * Math.PI / 2 * 0.9, BODY) !== null)) continue;
++        return { ...p, yaw: a + Math.PI };
++      }
++      }
++      return null;
++    },
++  };
++}
+diff --git a/src/main.ts b/src/main.ts
+index 4e90d65d..e033c723 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -51,6 +51,7 @@ import { lightPropsByVolume } from './render/irradianceVolume';
+ import { createCombatantBodies } from './engine/CombatantBodies';
+ import { createCastBodies, type CastHandle } from './engine/CastBodies';
+ import { createCastStage, type StageBody } from './engine/CastStage';
++import { streetSpots } from './engine/streetSpot';
+ import { ShopTalk, type Bark, type Look } from './engine/ShopTalk';
+ import { isDimNight } from './mission/activities';
+ import { HERO_CHILDREN } from './interiors/heroChildren';
+@@ -1217,6 +1218,9 @@ async function main() {
+   };
+   /** the people of the missions' scenes (engine/CastStage.ts) */
+   const inRoom = (room: string, s: { x: number; y: number; z: number }) => !HERO_CHILDREN[room] || HERO_CHILDREN[room] === room || interiors?.inside(s.x, s.y + 0.1, s.z)?.unit === room;
++  /** what a scene's people may not stand in: gathered when the signal heads are up, else with the map's own poles */
++  let sidewalkThings: { x: number; z: number; r: number }[] | null = null;
++  const thingsOnSidewalk = () => { if (sidewalkThings) return sidewalkThings; const heads = signals as SignalHeads | null, list = [...furniture.obstacles(!heads, true), ...(heads?.obstacles() ?? [])]; if (heads) sidewalkThings = list; return list; };
+   const castStage = createCastStage({
+     ready: () => !!chars,
+     spawn: (who, signal) => (who.startsWith('char.') ? castBody(who, 7, signal) : spawnStaged({ seed: npcSeed(who, 7), archetype: who }, signal)) as unknown as Promise<StageBody>,
+@@ -1230,6 +1234,7 @@ async function main() {
+     inside: (room) => !!insideWhere?.ids.includes(room),
+     player: () => player.pos, road: (x, z) => heightAt(x, z),
+     ground: (x, z, y0) => { const t = physics.ray(x, y0, z, 0, -1, 0, 80); return t === null ? null : y0 - t; },
++    street: streetSpots((x, y, z, dx, dy, dz, len) => physics.ray(x, y, z, dx, dy, dz, len, player.collider), thingsOnSidewalk),
+   });
+   /** the man a mission has the player chasing, for gameplay's tackle */
+   const tackling: { id: string | null; hit: boolean } = { id: null, hit: false };
+diff --git a/src/world/StreetFurniture.ts b/src/world/StreetFurniture.ts
+index 0d44bba0..0854b7a2 100644
+--- a/src/world/StreetFurniture.ts
++++ b/src/world/StreetFurniture.ts
+@@ -197,9 +197,9 @@ export class StreetFurniture {
+     return true;
+   }
+ 
+-  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own. */
+-  obstacles(includeSignals = true): { x: number; z: number; r: number }[] {
+-    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15 };
++  /** Sidewalk footprints for the sim's pedestrians to step around (Simulation.setObstacles). Hydrants are the sim's own (asked for by who else needs them). */
++  obstacles(includeSignals = true, includeHydrants = false): { x: number; z: number; r: number }[] {
++    const R: Record<string, number> = { callbox: 0.25, payphone: 0.7, mailbox: 0.4, meter: 0.15, newsstand: 1.5, trash: 0.35, busstop: 0.15, ...(includeHydrants ? { hydrant: 0.22 } : {}) };
+     const out: { x: number; z: number; r: number }[] = [];
+     for (const [type, x, z] of this.data?.items ?? []) if (R[type]) out.push({ x, z, r: R[type] });
+     if (includeSignals) for (const s of this.data?.signals ?? []) out.push({ x: s[0], z: s[1], r: 0.2 });
+diff --git a/tests/streetSpot.test.ts b/tests/streetSpot.test.ts
+new file mode 100644
+index 00000000..0f2d5742
+--- /dev/null
++++ b/tests/streetSpot.test.ts
+@@ -0,0 +1,39 @@
++/** On the sidewalk a scene's people stand clear of the mailbox, the lamp post and the wall, and who leans has the wall at his back. */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import * as THREE from 'three/webgpu';
++import { streetSpots } from '../src/engine/streetSpot';
++import { createCastStage, type StageBody } from '../src/engine/CastStage';
++
++/** boxes standing in the street, as [x0, z0, x1, z1], 3 m high */
++const rayIn = (boxes: number[][]) => (x: number, y: number, z: number, dx: number, _dy: number, dz: number, len: number) => {
++  if (y > 3) return null; let best: number | null = null;
++  for (const [x0, z0, x1, z1] of boxes) { let t0 = 0, t1 = best ?? len, ok = true; for (const [o, d, a, b] of [[x, dx, x0, x1], [z, dz, z0, z1]]) { if (Math.abs(d) < 1e-9) { if (o < a || o > b) ok = false; continue; } let p = (a - o) / d, q = (b - o) / d; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); } if (ok && t0 <= t1) best = t0; }
++  return best;
++};
++const WALL = [10, -50, 30, 50], POST = [7.9, 1.9, 8.1, 2.1];
++
++test('taken: a mailbox (drawn, no collider), a post, too near the wall; open sidewalk is not', () => {
++  const s = streetSpots(rayIn([WALL, POST]), () => [{ x: 8, z: -3, r: 0.4 }]), at = (x: number, z: number) => s.taken({ x, y: 0.15, z });
++  assert.ok(at(8.3, -3)); assert.ok(at(8.2, 2)); assert.ok(at(9.9, 0)); assert.ok(!at(8, 0)); assert.ok(!at(8.8, -3));
++});
++test('wall: he stands 30 cm off it with his back to it, not against a lamp post; none within reach is null', () => {
++  const w = streetSpots(rayIn([WALL, POST]), () => []).wall({ x: 8, y: 0.15, z: 1.2 })!; assert.ok(Math.abs(w.x - 9.7) < 0.05, `x ${w.x}`); assert.ok(Math.sin(w.yaw) < -0.99, 'faces the street');
++  assert.equal(streetSpots(rayIn([POST]), () => []).wall({ x: 8, y: 0.15, z: 1.2 }), null);
++});
++
++function rig(boxes: number[][], things: { x: number; z: number; r: number }[]) {
++  const bodies = new Map<string, { o: THREE.Object3D; acts: string[] }>();
++  const s = createCastStage({ ready: () => true, player: () => ({ x: 8, y: 0, z: 40 }), road: () => 0, ground: (x) => (Math.abs(x) < 6 ? 0 : Math.abs(x) < 10 ? 0.15 : 20), slots: () => [], streetDoors: () => [], inside: () => false, clear: () => true, street: streetSpots(rayIn(boxes), () => things),
++    spawn: async (who) => { const b = { o: new THREE.Object3D(), acts: [] as string[] }; bodies.set(who, b); return { object: b.o, setDowned() {}, update() {}, dispose() {}, act: (n: string) => b.acts.push(n), lookAt() {}, setSeat() {} } as unknown as StageBody; }, bind: () => ({ down: false, release() {} }) });
++  return { s, bodies, tick: async () => { for (let i = 0; i < 3; i++) { s.update(0.1); await new Promise((r) => setImmediate(r)); } } };
++}
++test('three people by a corner full of things: each on free sidewalk, none in another', async () => {
++  const things = [[8, -1.7], [9.2, -1.2], [6.8, -1.2], [8, 1.5], [9.3, 0.4]].map(([x, z]) => ({ x, z, r: 0.4 })), r = rig([WALL], things), spots = streetSpots(rayIn([WALL]), () => things);
++  r.s.stage([{ who: 'char.a' }, { who: 'char.b' }, { who: 'char.c' }], { x: 8, z: 0 }, null); await r.tick(); const at = [...r.bodies.values()].map((b) => b.o.position); assert.equal(at.length, 3);
++  at.forEach((p, i) => { assert.equal(p.y, 0.15); assert.ok(!spots.taken(p), `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); for (const q of at.slice(i + 1)) assert.ok(p.distanceTo(q) > 0.75); });
++});
++test('who leans leans on the wall; with no wall he stands', async () => {
++  const r = rig([WALL], []); r.s.stage([{ who: 'char.a', pose: 'lean' }], { x: 8, z: 0 }, null); await r.tick(); const b = r.bodies.get('char.a')!; assert.ok(Math.abs(b.o.position.x - 9.7) < 0.05); assert.ok(Math.sin(b.o.rotation.y) < -0.99); assert.deepEqual(b.acts, ['lean_wall']);
++  const q = rig([], []); q.s.stage([{ who: 'char.a', pose: 'lean' }], { x: 8, z: 0 }, null); await q.tick(); assert.deepEqual(q.bodies.get('char.a')!.acts, []);
++});
