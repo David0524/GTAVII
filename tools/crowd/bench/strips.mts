@@ -25,6 +25,11 @@ export function stripify(ix: ArrayLike<number>): number[] {
 const key = (a: number, b: number, c: number) => { const m = Math.min(a, b, c); return m === a ? `${a},${b},${c}` : m === b ? `${b},${c},${a}` : `${c},${a},${b}`; };
 /** misses of a 16-entry FIFO, over the shared pattern (corner ids) or a mesh's own indices */
 const misses = (ix: number[]) => { const q: number[] = []; let m = 0; for (const v of ix) if (!q.includes(v)) { m++; q.push(v); if (q.length > 16) q.shift(); } return m; };
+if (process.argv[2]?.endsWith('.json')) { // baked bodies: a list of index arrays
+  const L = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).idx as number[]); let T = 0, a = 0, b = 0, u = 0;
+  for (const ix of L) { const st = stripify(ix), pat: number[] = []; for (let c = 0; c + 2 < st.length; c++) pat.push(c, c + 1, c + 2); T += ix.length / 3; a += misses(pat); b += misses(ix); u += new Set(ix).size; }
+  console.log(JSON.stringify({ baked: L.length, meanTris: Math.round(T / L.length), stripSharedPattern: +(a / T).toFixed(2), ownIndexBuffer: +(b / T).toFixed(2), uniqueVerts: +(u / T).toFixed(2) })); process.exit(0);
+}
 const N = +(process.argv[2] ?? 12), sum = { tris: 0, strip: 0, ownIdx: 0, verts: 0 }, lens: number[] = [];
 for (let i = 0; i < N; i++) {
   const seed = hash2(0x7e3a, i * 7919 + 17), a0 = generateAppearance(seed), o = generateOutfit(seed ^ 0x5bd1e995, { sex: a0.sex, age: a0.age, archetype: 'commuter' }), a = dutyFit(a0, o.uniform);

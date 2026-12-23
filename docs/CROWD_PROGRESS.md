@@ -67,3 +67,30 @@ Next: low mesh with each triangle mapped to its best view, a hair hull, then the
 | lower bound (unique vertices) | 0.71 | - |
 
 (The earlier "about 6 times" was shades per unique vertex on the test spheres; this table is per triangle.) Clothing seams split today's meshes, so strips stay short. To measure again on the baked mesh, against one topology shared by all bodies. The choice waits for that, with skinning, shadows and every cascade counted.
+
+## New mid body, stage 2: the low mesh (2026-12-23)
+
+`shots/crowd/003_baked_mid_vs_full.jpg`: the baked body beside the full-detail person at 4, 10, 20 and 40 m. Test page, rest pose, **not in the game yet**.
+
+- **How** (`tools/crowd/bake/lowmesh.ts`): triangles never seen from 41 directions go; the rest is welded and simplified (700 head, 1,500 body); card hair becomes a hull cut by the real hair outline; each triangle takes the view that sees it best. Skirts go on pelvis and thighs.
+- **One command** for the whole pool: `npx tsx tools/crowd/bake/run.ts --out <dir> --n <people>` (`--preview 4,10,20,40` for the comparison). Rejected people are in `EXCLUDE` (oversight: seed 1736347352, reads young).
+
+Measured on the first 7 people:
+
+| | per person | 200 people |
+|---|---|---|
+| triangles | 2,183-2,657 (source 13,000-31,000) | |
+| bake time here | about 1.3 s, plus the build | about 5-6 min |
+| mesh, packed, not compressed | 60-74 KB | about 13 MB |
+| picture, WebP quality 60 | 9 KB | about 2 MB |
+| picture on the GPU, RGBA8 with mips | 1.0 MB | **about 200 MB: too much** |
+| picture on the GPU at 1 byte / 0.5 byte a texel (calculated) | 0.25 / 0.13 MB | about 50 / 25 MB |
+
+So the pictures must ship GPU-compressed (KTX2). My earlier 20 MB for 96 people assumed a smaller picture (155k texels; it is 197k).
+
+- **Vertex cost:** strips are out. On this mesh they need 2.52 shades per triangle against 1.58 with the body's own index buffer. Left to compare: one topology shared by every body, and one indexed draw per body shape inside a single render object.
+- **Open:**
+  - hair and faces a little dark: the soft light is in the picture and then lit again;
+  - small marks at the belt, collar and cuffs at 4 m;
+  - no far mesh yet; not tried walking, in the street, with shadows, or on WebGPU;
+  - every person still needs an adult check, front and side, before shipping.
