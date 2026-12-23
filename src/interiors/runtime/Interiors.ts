@@ -263,6 +263,7 @@ export class Interiors {
   setWorldState(w: { flag(id: string): boolean; quest(id: string): 'unmet' | 'active' | 'done' }) { this.story = w; }
   /** Does a variant's condition hold now? before = quest unmet; after = quest done; all/none = flags. */
   variantOn(w: VariantWhen): boolean {
+    if ((w.from && worldClock.date < w.from) || (w.until && worldClock.date > w.until)) return false;
     if (w.quest) { const q = this.story.quest(w.quest); if (w.show === 'after' ? q !== 'done' : q !== 'unmet') return false; }
     if (w.all && !w.all.every((f) => this.story.flag(f))) return false;
     if (w.none && w.none.some((f) => this.story.flag(f))) return false;
@@ -562,7 +563,7 @@ export class Interiors {
       type CardE = { a: BuiltInterior['art'][number]; t: THREE.Texture; lit: boolean; at: { mat: THREE.MeshBasicNodeMaterial; uv: [number, number, number, number] } };
       const entries: CardE[] = [];
       for (const a of built.art) {
-        if (a.when && !a.when.lod) continue;
+        if (a.when && !a.when.lod && !a.when.from && !a.when.until) continue;
         const t = acquireCardTexture(a); if (!t) continue; cardTex.push(t);
         const lit = isLitSign(a.art), at = atlasCard(t, lit); if (!at) continue;   // one shared material per atlas page (perf 9.4 gate: no node setup per card)
         entries.push({ a, t, lit, at });
@@ -571,15 +572,15 @@ export class Interiors {
       // near: the near page's rects for the cards on it (Low, camera inside this unit), else every card on its normal page
       const meshCards = (near: Map<THREE.Texture, CardE['at']> | null) => {
         for (const o of [...group.children]) if (o.name === 'art_cards') { group.remove(o); (o as THREE.Mesh).geometry.dispose(); }
-        const byKey = new Map<string, { mat: THREE.Material; lod?: 'near' | 'far'; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
+        const byKey = new Map<string, { mat: THREE.Material; lod?: 'near' | 'far'; when?: VariantWhen; pos: number[]; uv: number[]; nrm: number[]; col: number[] }>();
         for (const { a, t, at: at0 } of entries) {
           const at = near?.get(t) ?? at0;
-          const key = `${at.mat.uuid}${a.when?.lod ?? ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, pos: [], uv: [], nrm: [], col: [] });
+          const dated = a.when && !a.when.lod ? a.when : undefined, key = `${at.mat.uuid}${a.when?.lod ?? ''}${dated ? `${dated.from}${dated.until}` : ''}`; let acc = byKey.get(key); if (!acc) byKey.set(key, acc = { mat: at.mat, lod: a.when?.lod, when: dated, pos: [], uv: [], nrm: [], col: [] });
           cardVerts(a, at.uv, acc);
         }
         for (const acc of byKey.values()) {
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(acc.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(acc.uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(acc.nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(acc.col, 3));
-          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } group.add(me);
+          g.computeBoundingSphere(); const me = new THREE.Mesh(g, acc.mat); me.name = 'art_cards'; me.userData.cardLook = cardLook; if (acc.lod) { me.userData.lod = acc.lod; me.visible = (acc.lod === 'near') === !!group.userData.goodsNear; } if (acc.when) { me.userData.when = acc.when; me.visible = this.variantOn(acc.when); } group.add(me);
         }
       };
       meshCards(null);
@@ -780,6 +781,7 @@ export class Interiors {
         if (c.glass) { if (c.glass.userData.sharedGlass) { if (on) c.glass.visible = true; } else c.glass.visible = on; }
         if (on) { vis++; draws += 1; if (c.glass && !seenGlass.has(c.glass)) { seenGlass.add(c.glass); draws++; } }
       }
+      for (const o of L.group.children) if (o.userData.when) o.visible = this.variantOn(o.userData.when as VariantWhen);   // dated cards
       const anyVis = visible.size > 0;
       for (const d of L.doors) { d.obj.visible = anyVis; if (anyVis) draws += d.obj.children.length; }
     }

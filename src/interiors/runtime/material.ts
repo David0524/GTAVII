@@ -242,7 +242,7 @@ function albedoNode(ultra = false) {
         const r = vec2(uvv.x.add(uvv.y), uvv.y.sub(uvv.x)).mul(0.7071 / 0.152).add(512), ci = floor(r), cf = fract(r), m4 = mod(ci.x.sub(ci.y), 4);
         const flat = m4.lessThan(1.5), a = select(flat, cf.x.add(m4), cf.y.add(float(3).sub(m4))), b = select(flat, cf.y, cf.x);   // along the tile 0..2, across 0..1
         const tid = select(flat, vec2(ci.x.sub(m4), ci.y), vec2(ci.x, ci.y.sub(float(3).sub(m4))).add(vec2(0.37, 0.61)));
-        const e = min(min(a, float(2).sub(a)), min(b, float(1).sub(b))), j = smoothstep(0.035, 0.075, e), sh = h21(tid), dome = smoothstep(0.03, 0.3, e).mul(0.1).add(0.93);
+        const e = min(min(a, float(2).sub(a)), min(b, float(1).sub(b))), j = smoothstep(0.018, 0.045, e), sh = h21(tid), dome = smoothstep(0.03, 0.3, e).mul(0.1).add(0.93);
         col.assign(mix(c.mul(vec3(0.6, 0.59, 0.57)), c.mul(sh.mul(0.26).add(0.86)).mul(mix(vec3(1.03, 1.0, 0.96), vec3(0.97, 1.0, 1.04), fract(sh.mul(7.3)))).mul(dome), j));
       });
     });

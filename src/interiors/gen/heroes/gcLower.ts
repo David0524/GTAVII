@@ -73,13 +73,26 @@ export function gcLower(k: Kit, f: GcFrame) {
     const px = cx + sx * (C + 0.45), pz = cz + sz * (C + 0.45); k.collider({ c: [px, yL + 1.8, pz], h: [0.45, 1.8, 0.45], yaw: 0 });
     const qx = cx + sx * (C + 0.02), qz = cz + sz * (C + 0.02); k.asArch(() => { k.bbox(qx, yL + 0.8, qz, 0.4, 0.8, 0.15, Math.PI / 4 * (sx * sz), STONE, 0.02, { collide: true }); k.bbox(qx, yL + 1.64, qz, 0.45, 0.05, 0.2, Math.PI / 4 * (sx * sz), tint(M.marble, '#c6b9a1'), 0.015); k.bbox(qx, yL + 0.09, qz, 0.44, 0.09, 0.19, Math.PI / 4 * (sx * sz), tint(M.marble, '#6d6252'), 0.015); });   // the room's own piers, not props
   }
-  // the restaurant's front behind the south arch: closed since the end of July (content: grand_central_lower dateVariants)
+  // the restaurant's front behind the south arch: open until 31 July 1974, then shut (content: grand_central_lower dateVariants)
   { const z1 = cz - A, zr = z1 - 1.25, x0 = cx - A, x1 = cx + A, OAK = tint(M.woodDark, '#3d2817');
     wallTo(k, x0, zr, x1, zr, yL, TOP, tint(M.paneling, '#4a3220'), 0, 1); for (const [x, n] of [[x0, 1], [x1, -1]]) wallTo(k, x, zr, x, z1, yL, TOP, STONE, n, 0); k.ceiling(x0, zr, x1, z1, TOP, PLASTER);
     for (const x of [cx - 2.9, cx + 2.9]) { k.box(x - 1.0, yL + 0.95, zr, x + 1.0, yL + 2.35, zr + 0.03, tint(M.glass, '#22241f'), { occlude: false }); for (let q = 0; q <= 4; q++) k.box(x - 1.02 + q * 0.51 - 0.02, yL + 0.93, zr + 0.02, x - 1.02 + q * 0.51 + 0.02, yL + 2.37, zr + 0.06, OAK, { occlude: false }); k.box(x - 1.06, yL + 0.87, zr, x + 1.06, yL + 0.95, zr + 0.12, OAK, { occlude: false }); }
     for (const s of [-1, 1]) { const x = cx + s * 0.52; k.bbox(x, yL + 1.1, zr + 0.04, 0.5, 1.1, 0.03, 0, OAK, 0.01); k.box(x - 0.33, yL + 1.0, zr + 0.07, x + 0.33, yL + 1.95, zr + 0.08, tint(M.glass, '#1d1f1b'), { occlude: false }); k.box(x - 0.36, yL + 0.18, zr + 0.07, x + 0.36, yL + 0.42, zr + 0.08, BRASS, { occlude: false }); k.tube([cx + s * 0.1, yL + 0.95, zr + 0.09], [cx + s * 0.1, yL + 1.35, zr + 0.09], 0.014, BRASS, 6); }
     k.artSlot('sign', cx, yL + 2.62, zr + 0.05, 2.7, 0.5, 0, 1, undefined, undefined, 'int.gc.sign_oyster_room'); k.art[k.art.length - 1].text = 'THE CONCOURSE OYSTER ROOM';
-    k.artSlot('notice', cx - 0.52, yL + 1.55, zr + 0.085, 0.36, 0.48, 0, 1, undefined, undefined, 'int.gc.oyster_closed'); k.art[k.art.length - 1].text = 'CLOSED|REOPENING THIS FALL|UNDER NEW MANAGEMENT';
+    const card = (text: string) => { k.artSlot('notice', cx - 0.52, yL + 1.55, zr + 0.085, 0.36, 0.48, 0, 1, undefined, undefined, 'int.gc.oyster_closed'); k.art[k.art.length - 1].text = text; };
+    // open: lamps behind the glass over cafe curtains, the dinner card; shut: dark, brown paper inside the door glass, the CLOSED card
+    k.variant('oyster_open', { until: '1974-07-31' }, () => {
+      const pane = (a: number, b: number, y0: number, y1: number, z: number) => {
+        const m = y0 + (y1 - y0) * 0.42; k.box(a, m, z, b, y1, z + 0.004, tint(M.bulb, '#b07a3c', { e: 0.34 }), { occlude: false }); k.box(a, y0, z, b, m, z + 0.004, tint(M.bulb, '#a8885c', { e: 0.2 }), { occlude: false }); k.box(a, m - 0.012, z, b, m + 0.012, z + 0.007, BRASS, { occlude: false });
+      };
+      for (const x of [cx - 2.9, cx + 2.9]) { pane(x - 1.0, x + 1.0, yL + 0.95, yL + 2.35, zr + 0.031); for (let q = 0; q < 4; q++) { const lx = x - 0.76 + q * 0.51; k.box(lx - 0.05, yL + 1.98, zr + 0.035, lx + 0.05, yL + 2.1, zr + 0.039, tint(M.bulb, '#ffe2b0', { e: 1.5 }), { occlude: false }); } }
+      for (const s of [-1, 1]) pane(cx + s * 0.52 - 0.33, cx + s * 0.52 + 0.33, yL + 1.0, yL + 1.95, zr + 0.0805);
+      card('THE CONCOURSE|OYSTER ROOM|DINNER FROM 5');
+    });
+    k.variant('oyster_shut', { from: '1974-08-01' }, () => {
+      for (const s of [-1, 1]) k.box(cx + s * 0.52 - 0.31, yL + 1.02, zr + 0.0805, cx + s * 0.52 + 0.31, yL + 1.72 + s * 0.05, zr + 0.0825, tint(M.paper, '#4a3a26'), { occlude: false });
+      card('CLOSED|REOPENING THIS FALL|UNDER NEW MANAGEMENT');
+    });
     k.collider({ c: [cx, yL + 1.2, zr + 0.02], h: [A, 1.2, 0.08], yaw: 0 }); }
   // light: a bronze and opal lantern under the crown, bare lamps at the crown of each arch, and at every pier enough for a face
   k.asArch(() => { const y = yL + 2.62; k.cyl(cx, y + 0.3, cz, 0.012, YS + RA * 1.19 - y - 0.3, BRONZE, 6, { top: false }); k.cyl(cx, y + 0.24, cz, 0.23, 0.05, BRONZE, 8, { r1: 0.06 }); k.cyl(cx, y, cz, 0.19, 0.24, tint(M.bulb, '#ffe6bd', { e: 1.7 }), 8, { r1: 0.21 }); k.cyl(cx, y - 0.03, cz, 0.21, 0.03, BRONZE, 8); for (let q = 0; q < 8; q++) { const a = (q + 0.5) / 8 * Math.PI * 2; k.tube([cx + Math.cos(a) * 0.2, y, cz + Math.sin(a) * 0.2], [cx + Math.cos(a) * 0.215, y + 0.24, cz + Math.sin(a) * 0.215], 0.008, BRONZE, 3); }

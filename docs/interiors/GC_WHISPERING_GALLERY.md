@@ -34,3 +34,7 @@ tile; the restaurant is The Concourse Oyster Room, shut since the end of July 19
 
 ## Slots
 `whisper_a` / `whisper_b` are one diagonal and `whisper_c` / `whisper_d` the other. Each stands facing its pier and is empty unless a scene fills it.
+
+Tile: 30.5 x 15.2 cm (12 x 6 in), measured on the built vault: 30 to 31 cm along the tile over the crown and most of the dome, stretching only in the last half meter by the piers. Joints about 1 cm.
+
+The restaurant is open until 31 July 1974 (lamps behind the glass, DINNER FROM 5) and shut from 1 August (dark, CLOSED card). Gallery: `&date=1974-08-14`.

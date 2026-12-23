@@ -151,7 +151,8 @@ export async function runInteriorsTest() {
       let tris = 0;
       const cellMeshes: THREE.Object3D[] = [];
       const story = params.get('story') ?? 'before';   // ?story=before|after: which foreshadow variants the gallery shows
-      const lod = params.get('lod') ?? 'near', shown = (w?: { lod?: string; show?: string }) => !w || (w.lod ? w.lod === lod : (w.show ?? 'before') === story);   // ?lod=far: shelf goods as the painted strips
+      const lod = params.get('lod') ?? 'near', date = params.get('date') ?? '1974-07-19', shown = (w?: { lod?: string; show?: string; from?: string; until?: string }) => !w || (w.lod ? w.lod === lod : w.from || w.until ? date >= (w.from ?? '') && date <= (w.until ?? '9') : (w.show ?? 'before') === story);   // ?date=1974-08-14: dated decor
+        // ?lod=far: shelf goods as the painted strips
       const sunMat = createSunMaterial(built.sunBoxes);
       // gallery stand-in for the world outside (in game the real street renders through street portals): the facing
       // facade across the street with a sky band, one card per window wall, 16 m out, kept below clipping (?backdrop=0 off)
