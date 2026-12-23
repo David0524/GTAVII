@@ -61,9 +61,9 @@ The stand-in canvas never presents, so nothing makes the page wait. Control: a p
 - **High holds 2.1-2.2 GB in the GPU process, and about 0.9 GB of that is probably this container's.** By my count buffers are 0.14 GB and textures 0.42 GB; the plain control scene needs about 0.34 GB. Of the textures, 217 MB are compressed (ETC2, ASTC). Kept as plain pixels they would take 1,123 MB, 906 MB more. That SwiftShader unpacks them is a likely reading, not proven. It would leave about 0.3 GB unexplained. A real card that supports these formats keeps them compressed; what the browser does where a card lacks them was not looked at.
 
 **What the 29 submits per frame are (6037f1df High, 5 frames, three submits once per render call):**
-- 22 are blur passes: the bloom pyramid's 11 passes, twice a frame. One set is bloom, the other halation: src/render/PostFX.ts:147-148 runs the same three.js bloom node on the same input twice, with radius 0.45 and 0.08 and threshold 1.2 and 1.0.
+- 24 are blur passes: the bloom pyramid's 12 passes, twice a frame (first written here as 22, a miscount). One set is bloom, the other halation: src/render/PostFX.ts:147-148 runs the same three.js bloom node on the same input twice, with radius 0.45 and 0.08 and threshold 1.2 and 1.0.
 - the rest: scene, shadow map, output, plus vehicle shadow layers and head textures made while loading
-- One shared pyramid for both effects would save 11. What these cost on the main thread is not measured.
+- One shared pyramid for both effects would save 12. What these cost on the main thread is not measured.
 
 **Ultra, 640x360, standing, 90 s (about 8 frames):** GPU process 3.03 -> 3.05 GB, buffers 195 -> 202 MB, textures 708 MB, no errors, no refused pipelines.
 
@@ -86,3 +86,7 @@ ETC2 and ASTC hidden from the game (`wgpumem.ts --bc-only`), WebGPU, start view,
 ## Lamp light on WebGPU: no difference (6037f1df, 12-23)
 The street lamp's pool of light that WebGPU seemed to lack was timing. At 20:00 the lamps are still coming on one by one, and the first WebGL2 picture lacked it too. At 22:00, with every lamp on, the pools, lamp glare and lit windows match on both backends in two views (two pictures each). img/webgl2-over-webgpu-6037f1df-22h-13h.png: WebGL2 above, WebGPU below.
 - **Still open: at 13:00, WebGL2 shows strips of sunlight inside the building shadow on the left, and WebGPU does not**, on the same build, in all pictures of both. WebGPU had drawn 48-84 frames by then, WebGL2 230-339, so something may simply not have finished. It is not known which one is right: even strips can also be light leaking through a building. Being checked with more frames (noon-webgpu, noon-webgl).
+
+**Closed: WebGPU is right, WebGL2 leaks light through the Flatiron (6037f1df).** From three points in and beside the strips, looking straight at the sun, the building stands in front of it on both backends: there is no gap for sunlight to come through. The strips stay on WebGL2 after 375 frames and never appear on WebGPU after 131, 5 minutes a picture. img/noon-strips-webgl2-over-webgpu.png: the street, then the view from a strip to the sun; WebGL2 above, WebGPU below. Cause not known. Whether 9.3.4 has it is being checked (noon-934-webgl).
+
+**Every pass of a High frame by name (noon runs, 12 frames, 320x180, same list on both backends): 28.** 24 bloom and halation blur passes, 1 shadow map (2048, one cascade a frame on average), the scene (4x MSAA), one unnamed full-screen pass, and the output to the canvas. Baked lighting's 55 for the HDR look was a different branch; the difference is not explained.
