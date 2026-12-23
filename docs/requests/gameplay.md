@@ -566,3 +566,10 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Tackles:** the chases content marks `finish: "tackle"` now need gameplay's tackle (the context button). Tested headless only.
 - **Rival cab:** the race passes sim's `race: true` (96d01965). The older sim ignores it.
 - **`tests/storyRooms.test.ts`** checks every story room against the interiors index the game ships.
+
+## 2026-12-23: 46. Walking on stairs
+
+- **Patch:** `docs/requests/patches/46_stairs.patch`, after 45 (it applies by itself too). Not for 9.4. It changes engine's `src/player/PlayerController.ts`.
+- **Asked for by characters,** through oversight. On a 36 degree flight the lead now walks up at 0.97 m/s and down at 1.13, and runs up at 2.2. On flat ground nothing changes (1.50). It starts at about 16 degrees and is in full at 20. A kerb or a 10 degree hill does not slow him.
+- **Before,** in the same test: 0.84 up and 1.50 down. The capsule loses speed on a climb by itself, so the patch sets the speed he reaches, not the speed asked for.
+- **Also fixed:** one stray physics contact halved the walking speed for a step, even on flat pavement. It now takes three steps in a row, as a wall gives.
