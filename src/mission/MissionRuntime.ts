@@ -138,6 +138,8 @@ export interface MissionHost {
   fails?: FailsFile | null;
   /** where one of a scene's people stands; null: not in the world (yet) */
   stagedAt?(who: string): { x: number; y: number; z: number } | null;
+  /** from where the player stands the camera can show this spot: near him, nothing before it */
+  inPicture?(at: { x: number; y: number; z: number }): boolean;
   /** the player is still in the street doorway of the building he is in: not in the room yet */
   inDoorway?(): boolean;
   /** a point of that cell's floor, for the marker; null: not built, or no such cell */
@@ -709,7 +711,8 @@ export class MissionRuntime {
     }
     const who = o.type === 'dialogue' && this.staged?.key === `${a.def.id}#${a.idx}` ? [...this.staged.who] : [], door = !!this.host.inDoorway?.();
     const near = who.map((w) => ({ w, at: this.host.stagedAt?.(w) })).filter((q): q is { w: string; at: { x: number; y: number; z: number } } => !!q.at && (p.y === undefined || Math.abs(q.at.y - p.y) < 2.5)).map((q) => ({ ...q, d: Math.hypot(q.at.x - p.x, q.at.z - p.z) })).sort((u, v) => u.d - v.d)[0];
-    if (!door && (!near || near.d <= TALK_M.room)) return false;
+    // near enough, and with her in sight: Mrs. Pruitt talked from behind the lobby's pillar, three metres off (the camera's own question, engine/sceneFrame)
+    if (!door && (!near || (near.d <= TALK_M.room && this.host.inPicture?.(near.at) !== false))) return false;
     if ((a.heldT = (a.heldT ?? 0) + dt) > 45) { a.gaveUp = a.idx; return false; }
     const said = `across#${near?.w ?? ''}`; if (a.said !== said) { a.said = said; this.host.objective({ text: o.text ?? '', target: near ? { x: near.at.x, z: near.at.z, label: this.host.nameOf?.(near.w) } : undefined, mission: a.def.id }); }
     return true;
