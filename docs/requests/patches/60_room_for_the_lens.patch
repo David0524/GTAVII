@@ -1,0 +1,55 @@
+From 45780ba00efc307489744fa4e5da53aabc2d7234 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:58:37 +0000
+Subject: [PATCH] Patch 60: a scene's camera takes the side with room for it; a
+ hold-up begins in view
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H4ZSJ7ih6pW16fwcDhuHtD
+---
+ src/main.ts | 17 ++++++++++++-----
+ 1 file changed, 12 insertions(+), 5 deletions(-)
+
+diff --git a/src/main.ts b/src/main.ts
+index 9579dbba..9108a0b1 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1640,7 +1640,7 @@ async function main() {
+       payLead,
+       giveItem: (item) => { const g = gp?.g; if (!g?.reg.items.has(item)) return false; g.inv.give(party.activeId, item, 1); return true; },
+       setDate: (date) => { worldClock.date = date; },
+-      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => castStage.holdUpSpot(id), streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
++      stage: (people, at, room, cell) => castStage.stage(people, at, room, cell), staged: (who) => castStage.where(who), holdUpSpot: (id) => { const q = castStage.holdUpSpot(id); if (q) glance = { ...q, until: performance.now() + 2500 }; return q; }, streetY: () => { const w = insideWhere?.ids[0]; return w ? interiors?.streetDoors(w)[0]?.y ?? 1e9 : 1e9; }, inDoorway: () => { const w = insideWhere?.ids[0]; return !!w && !!interiors && interiors.streetDoors(w).some((q) => Math.abs(q.y - player.pos.y) < 1.5 && Math.hypot(q.x - player.pos.x, q.z - player.pos.z) < 1.3); }, room: (id) => { const e = interiors?.entrance(HERO_CHILDREN[id] ?? id); return e ? { x: e.x, z: e.z, exact: true } : null; }, hasItem: (item) => (gp?.g?.inv.count(party.activeId, item) ?? 0) > 0,
+       agents: createMissionAgents(sim as never, (role) => VEHICLE_ROLES[role]?.class ?? 'sedan', (who, ped) => (gp?.g as unknown as { aliasCast?(id: string, actor: string | null): void } | undefined)?.aliasCast?.(who, ped === null ? null : `ped:${ped}`), {
+         on: (ped) => { const g = gp?.g; if (!g) return; if (tackling.id) g.clearChaseTarget(tackling.id); tackling.id = ped === null ? null : `ped:${ped}`; tackling.hit = false; if (tackling.id) g.setChaseTarget(tackling.id, { lawful: true }); },
+         hit: () => tackling.hit,
+@@ -1734,15 +1734,22 @@ async function main() {
+   };
+   /** Whoever the player is talking with is in the picture (oversight, 23 Dec: Bernard and Prentiss were heard and never seen). The lead turns to
+    *  him and the camera comes round, gently, a little to one side so the lead is not in front of him; a hand on the camera, or walking, stops it. */
++  const framed = { who: '', t: 0, k: 0 }; let glance: { x: number; y: number; z: number; until: number } | null = null; // glance: something that has just begun, to turn him to
+   const frameSpeaker = (dt: number) => {
+-    const who = missions?.scenePartner; orbit.talking = false; if (!who || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
+-    const at = castStage.where(who) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
++    const who = missions?.scenePartner, seen = !who && glance && performance.now() < glance.until ? glance : null; orbit.talking = false; if ((!who && !seen) || driving?.driving || uiRef.ui?.state !== 'play' || mode !== 'onfoot' || Math.hypot(player.vel.x, player.vel.z) > 0.6) return;
++    const at = seen ?? castStage.where(who!) ?? companions.find((c) => c.ch.object.name.startsWith(`character:${who}:`))?.ch.object.position ?? null; if (!at) return;
+     const dx = at.x - player.pos.x, dz = at.z - player.pos.z, L = Math.hypot(dx, dz); if (L < 0.5 || L > 25 || Math.abs(at.y - player.pos.y) > 3) return;
+     const to = Math.atan2(-dx, -dz), turn = (from: number, want: number, rate: number) => { const d = Math.atan2(Math.sin(want - from), Math.cos(want - from)); return from + Math.max(-rate * dt, Math.min(rate * dt, d * Math.min(1, dt * 4))); };
+     orbit.talking = L < 6; player.heading = turn(player.heading, to, 3);
+     if (orbit.sinceLooked < 2) return;
+-    // far enough round that a man at arm's length stands beside him in the picture and not behind him
+-    const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), off = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)); if (Math.abs(off) > want + 0.15 || Math.abs(off) < want - 0.15) orbit.yaw = turn(orbit.yaw, to + (off > 0 ? -want : want), 1.5);
++    // far enough round that a man at arm's length stands beside him in the picture and not behind him; on the side, and as far round, as there is
++    // room for the lens (against the lobby wall it showed the sofa next to her)
++    if (framed.who !== (who ?? 'glance') || (framed.t -= dt) <= 0) {
++      const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), side = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)) > 0 ? -1 : 1; let best = side * want, room = -1;
++      for (const k of [side * want, -side * want, side * 1.15, -side * 1.15, side * 1.6, -side * 1.6]) { const y = to + k, d = physics.ray(player.pos.x, player.pos.y + 1.45, player.pos.z, Math.sin(y), 0.08, Math.cos(y), 3, player.collider) ?? 3; if (d > room + 0.4) { room = d; best = k; } if (d >= 2.4) break; }
++      Object.assign(framed, { who: who ?? 'glance', t: 2, k: best });
++    }
++    const off = Math.atan2(Math.sin(to + framed.k - orbit.yaw), Math.cos(to + framed.k - orbit.yaw)); if (Math.abs(off) > 0.12) orbit.yaw = turn(orbit.yaw, to + framed.k, 1.8);
+   };
+   const talkShop = (dt: number) => {
+     if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); }
+-- 
+2.43.0
+

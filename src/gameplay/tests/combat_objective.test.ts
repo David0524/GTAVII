@@ -282,3 +282,9 @@ test('a hold-up with a spot of its own: the man stands on it, facing the player,
     const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; assert.ok(Math.hypot(a.pos[0] - spot[0], a.pos[2] - spot[2]) < 0.05, `${a.pos} for ${spot}`);
   }
 });
+
+test('beaten and giving up: he backs off a step or two and goes down on the floor, and stays there', () => {
+  const r = rig(), p = (r.g as unknown as { player: { position(): [number, number, number] } }).player.position(); r.g.beginCombatObjective(M1_STICKUP, [p[0] + 3, p[1], p[2]], 0, true);
+  const a = [...r.g.ai.agents.values()].find((q) => q.id.startsWith('obj.'))!; a.pos[0] = p[0] + 0.3; a.pos[2] = p[2]; a.holdUp = false; a.state = 'surrender'; for (let i = 0; i < 60; i++) r.step(0.1);
+  assert.equal(a.state, 'surrender'); const d = Math.hypot(a.pos[0] - p[0], a.pos[2] - p[2]); assert.ok(d > 1.4 && d < 2.5, `${d} m`); assert.equal(a.stance, 'crouch'); assert.deepEqual(a.vel, [0, 0]);
+});

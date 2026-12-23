@@ -663,3 +663,11 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
   - A body's sex follows from its seed. Parts whose name says it (man, husband, wife, doorman, mover ...) now get a fitting seed (`src/engine/npcSeed.ts`).
 - **Seen fixed in the same run:** Mayhew stays at Teddy's side for the talk at 31st St and both are in the picture (55). Lobby scenes start with Teddy in front of Mrs. Pruitt, who has her seat to herself (54, 55).
 - **Checked:** 847 tests, 841 pass, 0 fail; tsc clean. **59 itself has not been seen in the browser yet.**
+
+## 2026-12-23: 60 and 61. Room for the lens, and a beaten man
+
+- **`60_room_for_the_lens.patch`:** in a scene the camera takes the side of the speaker where there is room for it. It had been against the lobby wall, showing the sofa and not Mrs. Pruitt. A hold-up in a room turns the player towards the man as it begins, because he now stands at the desk and that can be behind the player.
+- **`61_beaten_man.patch`:** a man who gives up backs off a step or two with his hands up, then goes down on the floor. The stick-up man had stood 0.4 m from Teddy to the end of M1. A man running away with nobody after him no longer runs on the spot.
+- **From street crowd:** 74e01d4e on `claude/crowd-74` makes `sit` a core clip. With that line and patch 55, everybody in the Corwin lobby sits.
+- **Seen in the browser:** 59, 60 and the crowd line, in a debugging run that began at M1 o4 (seed 1974). 61 has not been seen yet.
+- **Checked:** 848 tests, 842 pass, 0 fail; tsc clean.
