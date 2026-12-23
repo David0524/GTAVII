@@ -578,6 +578,8 @@ const lacquerK = uniform(1);
 export function vehicleSkyNode(): N { return lacquerK as N; }
 /** Extra specular-only sky gain on the High/Ultra lacquer (A/B: `?vehlacq=0`). */
 const LACQUER_GAIN = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('vehlacq') ?? 2.2) : 2.2;
+/** More of it on doors and fenders. */
+const SIDE_GAIN = 3.2;
 /**
  * The clearcoat's reflection without the clearcoat lighting model (Medium `?vehphys=fake`): the car panorama at the
  * lacquer's roughness, Schlick Fresnel (F0 0.04), times the lacquer weight; once per pixel, not per light. Point and
@@ -888,14 +890,14 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         arch = max(arch, band.mul(behind).mul(low).mul(smoothstep(float(0.25), float(0.85), fan).mul(1.1)).mul(A.w));
       }
       const nR: N = (fractal(pl1.mul(vec3(3, 9, 1.2)), 2) as N).mul(0.5).add(0.5);
-      const rocker: N = smoothstep(sideV.y.add(0.3), sideV.y.sub(0.04), pl1.y).mul(float(0.45).add(nR.mul(0.7)));
+      const rocker: N = smoothstep(sideV.y.add(0.42), sideV.y.sub(0.04), pl1.y).mul(float(0.45).add(nR.mul(0.8)));
       let seam: N = float(0);
       for (const su of seamU) for (const c of ['x', 'y', 'z', 'w'] as const) seam = max(seam, smoothstep(float(0.024), float(0.004), abs(pl1.z.sub((su as N)[c]))));
       const belt: N = beltU;
       seam = seam.mul(step(pl1.y, belt.sub(0.01))).mul(float(0.35).add(smoothstep(belt, sideV.y, pl1.y).mul(0.65)));
-      spray = (clamp(arch.mul(0.95).add(rocker.mul(0.6)).add(seam.mul(0.75)), 0, 1) as N).mul(sideF).mul(clamp((u.dirt as N).mul(1.6).add(0.06), 0, 1)).mul(float(1).sub(u.burnt as N));
+      spray = (clamp(arch.mul(0.95).add(rocker.mul(0.9)).add(seam.mul(0.75)), 0, 1) as N).mul(sideF).mul(clamp((u.dirt as N).mul(1.6).add(0.06), 0, 1)).mul(float(1).sub(u.burnt as N));
     }
-    const sprayCol: N = mix(color(0x5a4f42), color(0x7d715f), (noise(positionLocal.mul(40)) as N).mul(0.5).add(0.5));
+    const sprayCol: N = mix(color(0x453b30), color(0x6e6353), (noise(positionLocal.mul(40)) as N).mul(0.5).add(0.5));
     // use wear (physical tiers): edges rubbed through to primer and then metal on worn cars
     // (screen-space curvature: creases, panel edges, the fender peak, the roof edge), fine
     // scratches on the sides, and fingernail scuffs round the door handles
@@ -1002,10 +1004,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
         pm.clearcoatNormalNode = bumpMap(peelU.add(bead.mul(0.0012).mul(near(1, 8))));
         const facet: N = metK.mul((noise(pl.mul(1300)) as N).mul(0.00003).mul(near(0.4, 2.5)));
         pm.normalNode = bumpMap(facet.add(bubbles));
+      }
+      if (q !== 'medium') {
         // dust: a dry film on the up-facing panels of cars that stand outside (age, dirt), blotchy,
         // washed off where it's wet; dulls the clearcoat and greys the colour
         const dN: N = (fractal(pl.mul(9), 3) as N).mul(0.5).add(0.5);
-        const dust: N = clamp((u.age as N).mul(0.35).add((u.dirt as N).mul(0.55)), 0, 0.7).mul(smoothstep(float(0.6), float(0.97), normalWorld.y))
+        const dust: N = clamp((u.age as N).mul(0.5).add((u.dirt as N).mul(0.6)), 0, 0.85).mul(smoothstep(float(0.6), float(0.97), normalWorld.y))
           .mul(float(0.55).add(smoothstep(float(0.3), float(0.8), dN).mul(0.45))).mul(float(1).sub(wet.mul(0.85))).mul(float(1).sub(u.burnt as N));
         p.colorNode = mix(p.colorNode as N, color(0x9a907f), dust.mul(0.2));
         p.roughnessNode = mix(p.roughnessNode as N, float(0.7), dust.mul(0.6));
@@ -1027,7 +1031,10 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       // day sky in the lacquer: the panorama's sky is held near a lit wall's level because it also fills the
       // diffuse; the clearcoat alone sees it at its real range (hood/roof: sky gradient and skyline, doors: the street)
       const pm = p as THREE.MeshPhysicalNodeMaterial;
-      const lobe = lacquerLobe((pm.clearcoatNode as N).mul(LACQUER_GAIN), pm.clearcoatRoughnessNode as N);
+      // the upright panels show the street more than a 4% mirror would: the panorama's walls are far below a lit wall's
+      // real range, so doors came out one smooth color
+      const upright: N = smoothstep(float(0.75), float(0.35), abs(normalWorld.y));
+      const lobe = lacquerLobe((pm.clearcoatNode as N).mul(upright.mul(SIDE_GAIN).add(LACQUER_GAIN)), pm.clearcoatRoughnessNode as N);
       if (lobe) p.emissiveNode = p.emissiveNode ? (p.emissiveNode as N).add(lobe) : lobe;
     }
     withLodMask(p); reflective(p);
@@ -1292,7 +1299,16 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     }
     headlamp.colorNode = mix(color(0x141312), lensCol, intact);
     headlamp.roughnessNode = mix(float(0.6), rough, intact);
-    headlamp.emissiveNode = emis.mul(float(0.1).add(core.mul(core).mul(2.4))).mul(float(0.7).add(prism.mul(0.6)));
+    // up close: a hot filament image at the center, the fluted glass falling to a dim rim; from down the street the
+    // whole lens fuses to one bright lamp, as it did
+    const close: N = near(3, 11);
+    // how far out from the lens's middle, 0 to 1, by the lean of its shallow dome (body.ts: 12 mm over a 9 cm radius)
+    const nz: N = (normalLocal as N).normalize().z.negate().max(0.2);
+    const out: N = float(1).div(nz.mul(nz)).sub(1).max(0).sqrt().div(0.267);
+    const hot: N = smoothstep(float(0.42), float(0.06), out), bowl: N = smoothstep(float(1.05), float(0.2), out);
+    const flutes: N = mix(float(0.7).add(prism.mul(0.6)), mix(float(0.25).add(prism.mul(1.3)), float(1), hot.mul(0.7)), close);
+    const all0: N = float(0.1).add(core.mul(core).mul(2.4));
+    headlamp.emissiveNode = emis.mul(mix(all0, float(0.012).add(bowl.mul(bowl).mul(0.2)).add(hot.mul(hot).mul(3)), close)).mul(flutes);
     headlamp.transparent = true; headlamp.depthWrite = false;
     headlamp.opacityNode = max(mix(float(0.95), opac, intact), lit.mul(0.8));
   } // glassy lens over a silvered reflector
@@ -1339,7 +1355,8 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const chromeBase: N = ultra ? vec3(CHROME_F0.r, CHROME_F0.g, CHROME_F0.b) : color(0xd6d4cf);
       const buff: N = ultra ? (smoothstep(float(0.6), float(0.95), (noise(vec3(pc.x.mul(3), pc.y.mul(120), pc.z.mul(3))) as N).mul(0.5).add(0.5)) as N).mul(near(0.5, 4)) : float(0);
       return {
-        col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)),
+        // what faces down mirrors the road close under it, in the car's own shade: the dark lower half of a bumper
+        col: mix(mix(chromeBase, color(0x8c877e), dirtC.mul(0.55)), color(0x6a4a2e), freck.mul(0.7)).mul(mix(float(0.45), float(1), smoothstep(float(-0.3), float(0.04), (reflectVector as N).y))),
         rough: float(0.1).add(pit.mul(0.05).mul(near(1, 6))).add(tri('metalR', 1.5).sub(0.4).mul(0.12)).add((u.dirt as N).mul(spots.mul(0.3).add(smudge.mul(0.1)))).add(dirtC.mul(0.35)).add(freck.mul(0.5)).add(buff.mul(0.06)),
         metal: float(1), h: chromeH(pc, freck),
       };
