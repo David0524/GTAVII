@@ -16,7 +16,7 @@ import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, m
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
 import type { GiReply, GiRequest } from './relightWorker';
-import { A_MIN, A_STOPS, type GiAtlas, type GiLight } from './relight';
+import { A_MIN, A_STOPS, adaptStops, type GiAtlas, type GiLight } from './relight';
 import type { GiHeader } from './format';
 
 type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -151,6 +151,23 @@ export class BakedLight {
     if (this.pending) this.upload(renderer);
     if (!this.busy) { const L = this.now(); if (!this.last || this.moved(this.last, L)) this.request(L); }
   }
+  private ev = 0; private evT = 0;
+  /**
+   * Exposure multiplier for the light where the camera stands and looks (?adapt=1; at most a stop, over ~3 s): 1 in the open,
+   * outside the block, at night and when `on` is false (indoors, cutscenes). Read from the volume's CPU copy: no pass, no readback.
+   */
+  adaptation(cam: THREE.Camera, on: boolean, dt: number): number {
+    if ((this.evT -= dt) <= 0) {
+      this.evT = 0.2; const b = this.box(), e = cam.matrixWorld.elements, p = cam.position, L = this.last;
+      const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
+      // where one stands, and 6 and 12 m along the view
+      const pts = [0, 6, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
+      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, pts, L) * (1 - L.lamps) : 0;
+    }
+    this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
+    return 2 ** this.ev;
+  }
+  private evWant = 0;
   /** a slab of the pending volume straight into the texture (three only uploads a 3D texture whole: 14 MB in one frame) */
   private upload(renderer: THREE.WebGPURenderer) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

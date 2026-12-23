@@ -51,7 +51,7 @@ if (!isMainThread) {
   });
 } else {
   const argv = process.argv.slice(2), arg = (k: string, d: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
-  const [W, H] = arg('size', '320x180').split('x').map(Number), time = arg('time', '15:00'), min = Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), sunK = Number(arg('sun', '1.7')), expo = 0.6, t0 = Date.now();
+  const [W, H] = arg('size', '320x180').split('x').map(Number), time = arg('time', '15:00'), min = Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), sunK = Number(arg('sun', '1.7')), expo = Number(arg('exp', '0.72')), t0 = Date.now();
   const { soup } = await buildScene([-136, 184, -144, 80], 150, 1974), sf = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4));
   const albedo = sf(soup.albedo.length); albedo.set(soup.albedo); const flags = new Uint8Array(new SharedArrayBuffer(soup.flags.length)); flags.set(soup.flags);
   const from = [-28.2, 1.6, -20.6], to = [-32.7, 3.2, -16.3], d = to.map((v, i) => v - from[i]), l = Math.hypot(...d), F = d.map((v) => v / l), hl = Math.hypot(F[0], F[2]), R = [-F[2] / hl, F[0] / hl], U = [-F[1] * F[0] / hl, hl, -F[1] * F[2] / hl];
@@ -69,7 +69,7 @@ if (!isMainThread) {
       o[0] += w * Y(skyE) * (sky[p * 4] + sky[p * 4 + 1] * n[0] + sky[p * 4 + 2] * n[1] + sky[p * 4 + 3] * n[2]); const E = (q: number, light: number[]) => Y([0, 1, 2].map((e) => A[p * Z + q * 3 + e] * light[e])) + Y(light) * (B[p * Z + q * 3] * n[0] + B[p * Z + q * 3 + 1] * n[1] + B[p * Z + q * 3 + 2] * n[2]);
       o[1] += w * (E(1 + kb.i, sunE) * (1 - kb.t) + E(1 + kb.j, sunE) * kb.t); o[2] += w * E(0, skyE); } return o.map((v) => Math.max(0, v)); };
   const Y = (c: ArrayLike<number>) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
-  const patches: Record<string, number[]> = { pier: [430, 220, 480, 490], brick: [300, 40, 420, 150], pavement: [100, 480, 300, 530], enamel: [300, 190, 400, 215] };
+  const patches: Record<string, number[]> = { pier: [430, 220, 480, 490], brick: [430, 60, 530, 135], pavement: [100, 480, 300, 530], enamel: [300, 190, 400, 215] };
   for (const [name, [x0, y0, x1, y1]] of Object.entries(patches)) {
     const e = Array(CH).fill(0).map(() => [0, 0, 0]), D = [0, 0, 0], al = [0, 0, 0], vo = [0, 0, 0]; let n = 0;
     for (let y = Math.floor(y0 * H / 540); y < y1 * H / 540; y++) for (let x = Math.floor(x0 * W / 960); x < x1 * W / 960; x++) { const p = y * W + x, f = job.hit[p]; if (f < 0) continue; n++; for (let k = 0; k < CH; k++) for (let c = 0; c < 3; c++) e[k][c] += job.E[(p * CH + k) * 3 + c]; for (let c = 0; c < 3; c++) { D[c] += job.D[p * 3 + c]; al[c] += albedo[f * 3 + c]; } vol([...job.pos.subarray(p * 3, p * 3 + 3)], [...job.nor.subarray(p * 3, p * 3 + 3)]).forEach((v, c) => { vo[c] += v; }); }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeChannel, encodeChannel } from '../src/render/gi/codec';
 import { encodeLayer, encodeSky, LAYER_BYTES, packBits, probeCount, SKY_BYTES, sunBlend, type GiHeader } from '../src/render/gi/format';
-import { atlasOf, relight, sampleAtlas, type GiLight, type GiRecords } from '../src/render/gi/relight';
+import { adaptStops, atlasOf, relight, sampleAtlas, type GiLight, type GiRecords } from '../src/render/gi/relight';
 import { buildBvh, Tracer } from '../tools/gi/bvh';
 import { makeTable, surfelLookup } from '../tools/gi/surfels';
 
@@ -58,4 +58,10 @@ test('the light node adds no varying: garments sit at the WebGPU limit of 16 fra
   const src = (await import('node:fs')).readFileSync(new URL('../src/render/gi/BakedLight.ts', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
   for (const bad of ['normalWorldGeometry', 'attribute(', 'varying', 'uv(']) assert.ok(!src.includes(bad), `BakedLight.ts uses ${bad}`);
   assert.ok(!/positionWorld/.test(src.slice(src.indexOf('  irradiance()'), src.indexOf('  private now()'))), 'the light reads position from positionView');
+});
+test('eye adaptation: nothing in the open, never more than a stop in the dark', () => {
+  const h = H(), at = atlasOf(h.grids), go = (r: GiRecords) => { const t = new Uint8Array(at.width * at.height * at.depth * 4), l = L(); relight(h, r, at, l, t); return adaptStops(h, at, t, [[2, 1, 2]], l); };
+  assert.equal(go(flat(h)), 0);
+  const dark = flat(h); for (const g of dark) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 8; assert.equal(go(dark), 1);
+  const half = flat(h); for (const g of half) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 46; const e = go(half); assert.ok(e > 0.4 && e < 0.8, String(e));
 });

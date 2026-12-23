@@ -217,13 +217,23 @@ export class Atmosphere {
     // full cloud: no direct sun at all (oversight 2026-12-23: crisp sun patches under an overcast sky). The quarter of it
     // that used to stay goes into the sky fill instead, as the light it gave a level surface.
     const lumOf = (c: THREE.Color) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+    const clearSun = this.sun.intensity, clearSky = this.hemi.intensity;
     const kept = 0.25 * oc * this.sun.intensity * Math.max(0, this.lightDir.y) * lumOf(this.sun.color) / Math.max(0.01, lumOf(this.hemi.color));
     this.sun.intensity *= 1 - oc;
     this.bounce.intensity *= 1 - oc;
     this.hemi.intensity = this.hemi.intensity * (1 + 0.33 * oc * day) + kept;
+    // How much light: open ground under full cloud gets about a sixth of a clear day's (oversight: a tenth to a fifth), and
+    // the camera opens up for it. HDR look only; near sunset the cloud makes less difference, so it fades out below 25 deg.
+    let cloudIris = 1;
+    if (this.neutralFill) {
+      const w = oc * smooth(5, 25, el), sky = lumOf(this.hemi.color), up = Math.max(0, this.lightDir.y), clear = clearSun * up * lumOf(this.sun.color) + clearSky * sky;
+      this.hemi.intensity += (0.17 * clear / Math.max(0.01, sky) - this.hemi.intensity) * w;
+      cloudIris = Math.pow(2.1, w);
+    }
     // a cloud deck is grey, a little cool: the clear sky's blue tint goes with the blue sky (same luminance; by day only)
     if (this.neutralFill) for (const c of [this.hemi.color, this.hemi.groundColor]) { const y = lumOf(c); c.lerp(this.tmp.a.setRGB(0.95 * y, 1.0 * y, 1.09 * y), 0.9 * oc * day); }
     const cloudEv = this.neutralFill ? (1 + 0.2 * day) * (1 + 0.5 * oc * day) : 1;
+    this.state.exposure *= cloudIris; // (not in cloudEv: the photographed sky keeps its level on screen)
     this.state.exposure *= cloudEv; // a camera (or an eye) opens up under a cloud deck
     this.sky.showSunDisc.value = 1 - this.overcast;
     if (this.hdri) {

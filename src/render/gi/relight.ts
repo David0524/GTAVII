@@ -72,3 +72,13 @@ export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: nu
   }
   return out;
 }
+
+/**
+ * Eye adaptation from the bake (stops, 0..1): how far the light round (x, y, z), averaged over all directions, lies under an
+ * open square's. The street floor in the middle of an avenue gets next to nothing; deep shade under tall fronts up to a stop.
+ */
+export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, points: number[][], L: GiLight): number {
+  const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, open = Y(L.sky) / 2 + Y(L.sun) * 0.03;
+  let a = 0; for (const p of points) a += Y(sampleAtlas(h, at, tex, p[1] < 7 ? 0 : 1, p, [0, 0, 0])) / points.length;
+  return open > 1e-4 ? Math.min(1, Math.max(0, 0.8 * Math.log2((0.6 * open) / Math.max(a, 1e-4)))) : 0;
+}
