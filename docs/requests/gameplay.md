@@ -551,3 +551,8 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **For UI's "later that week" card** (WS9 builds it): `UiHost.storyGap()` gives the day the story goes on when nothing of it is open today. `UiHost.skipToStory()` moves the calendar there.
 - **Tails that do not mind being followed** use sim's `oblivious` (cd626033).
 - **In the built game, for M1 to M9,** one step uses a mission car: M3's race against a rival cab. Losing it does not fail the mission.
+
+## 2026-12-23: 44. Side pieces with their own first place
+
+- **Patch:** `docs/requests/patches/44_piece_start.patch`, after 43. A side piece that belongs to a job begins at its own first step's place when it names one (Calloway's car in `collections_marked`).
+- **With narrative's content 94856d127** the mission gate is empty. When that content is merged, rewrite the list with `MISSION_DEBT=write`.
