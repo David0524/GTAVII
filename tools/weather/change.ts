@@ -2,14 +2,13 @@
  *  pass until it is dry. Pictures at each stage and a log of rain and wetness.
  *    npx tsx tools/weather/change.ts <dist> <out> [soaked | first | drive | save]   soaked: only the second half, from a soaked street · first: the
  *    first minute of rain, closely · drive: 600 m up Fifth at 20 m/s in the rain, how the height tiles are spread   (WebGL2, High, sim=0: ~2 minutes of game time in software frames) */
-import { chromium } from 'playwright'; import fs from 'node:fs'; import { spawn } from 'node:child_process';
-const [dist, out, half] = process.argv.slice(2), PORT = 8811 + (process.pid % 500); fs.mkdirSync(out, { recursive: true });
-const srv = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
-await new Promise((r) => setTimeout(r, 3000));
+import { chromium } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
+const [dist, out, half] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
+const srv = await serve(dist);
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const p = await b.newPage({ viewport: { width: 192, height: 108 } }); p.setDefaultTimeout(400_000);
-  await p.goto(`http://localhost:${PORT}/?webgl=1&quality=high&fresh=1&title=0&hud=0&minimap=0&time=18:00&weather=clear&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&sim=0&cam=-22,1.62,-33,94.5,4.7`);
+  await p.goto(`${srv.base}/?webgl=1&quality=high&fresh=1&title=0&hud=0&minimap=0&time=18:00&weather=clear&seed=1974&autoq=0&warm=0&look=hdr&clearhold=0&sim=0&cam=-22,1.62,-33,94.5,4.7`);
   await p.waitForFunction('window.__T74'); await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
   await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`); await p.evaluate('window.__T74.whenIdle()');
   const T0 = Date.now(), log: string[] = [], read = () => p.evaluate('({ rain: __T74.weather.rain, wet: __T74.weather.wet, m: __T74.worldClock.minutes, k: __T74.worldClock.weather })') as Promise<{ rain: number; wet: number; m: number; k: string }>;
@@ -23,7 +22,7 @@ try {
       for (let i = 0; i < 80; i++) { await next(); } const t0 = st.tiles; prev = t0;
       for (let i = 0; i < 300; i++) { T.setCamera(-25, 1.7, -100 - i * 2, 0, 0); await next(); rows.push([st.tiles - prev, st.lastDraws]); prev = st.tiles; } // 2 m a frame: 40 m/s at 20 fps
       return { settledTiles: t0, drawnDuringDrive: st.tiles - t0, mostInOneFrame: Math.max(...rows.map((r) => r[0])), mostDraws: Math.max(...rows.filter((r) => r[0]).map((r) => r[1])), meanDraws: rows.filter((r) => r[0]).reduce((a, r) => a + r[1], 0) / Math.max(1, rows.filter((r) => r[0]).length) }; })()`);
-    console.log(JSON.stringify(res)); fs.writeFileSync(`${out}/drive.json`, JSON.stringify(res)); await b.close(); process.kill(-srv.pid!); process.exit(0);
+    console.log(JSON.stringify(res)); fs.writeFileSync(`${out}/drive.json`, JSON.stringify(res)); await b.close(); srv.close(); process.exit(0);
   }
   if (half === 'save') {
     // a real save written to the browser's store, the page closed and opened again on a dry clear day, and the save loaded
@@ -31,12 +30,12 @@ try {
     await p.reload(); await p.waitForFunction('window.__T74'); await p.addStyleTag({ content: 'body *{visibility:hidden!important}canvas[data-shot]{visibility:visible!important}' });
     await p.evaluate(`window.__T74.renderer.domElement.setAttribute('data-shot','1')`); await p.evaluate('window.__T74.whenIdle()'); await shot('s1_reopened_dry');
     const d = await p.evaluate(`(async () => { const d = await __T74.saves.load('manual-3'); return JSON.stringify({ section: d && d.sections.weather, world: d && d.world }); })()`); console.log('save holds', d); log.push(`save holds ${d}`);
-    await p.waitForTimeout(3000); await p.evaluate(`__T74.setCamera(-22, 1.62, -33, 94.5, 4.7)`); await shot('s2_loaded_wet'); await b.close(); process.kill(-srv.pid!); process.exit(0);
+    await p.waitForTimeout(3000); await p.evaluate(`__T74.setCamera(-22, 1.62, -33, 94.5, 4.7)`); await shot('s2_loaded_wet'); await b.close(); srv.close(); process.exit(0);
   }
   if (half === 'first') {
     await shot('f0_dry'); await p.evaluate(`__T74.worldClock.weather = 'rain'`);
     for (const [n, w] of [['f1', 0.03], ['f2', 0.08], ['f3', 0.2], ['f4', 0.45]] as const) { await until(`w.wet > ${w}`); await shot(n); }
-    await b.close(); process.kill(-srv.pid!); process.exit(0);
+    await b.close(); srv.close(); process.exit(0);
   }
   if (half !== 'soaked') await shot('1_dry');
   await p.evaluate(`__T74.worldClock.weather = 'rain'`); if (half === 'soaked') await p.evaluate('Object.assign(__T74.weather, { rain: 0.7, wet: 0.96 })'); else { await until('w.wet > 0.2'); await shot('2_rain_starting'); await until('w.wet > 0.5'); await shot('3_soaking'); }
@@ -45,4 +44,4 @@ try {
   // drying takes ~15 minutes of play: the clock moves on as it does when the player sleeps or waits
   for (const [n, t] of [['6_two_hours_later', '20:15'], ['7_four_hours_later', '22:15']] as const) { await p.evaluate(`__T74.setTime('${t}')`); await p.waitForTimeout(3000); await shot(n); }
   await p.evaluate(`__T74.worldClock.weather = 'clear'; __T74.setTime('23:59')`); await p.waitForTimeout(4000); await p.evaluate(`__T74.setTime('12:00')`); await p.waitForTimeout(4000); await shot('8_next_noon');
-} finally { await b.close(); process.kill(-srv.pid!); }
+} finally { await b.close(); srv.close(); }

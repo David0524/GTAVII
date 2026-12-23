@@ -4,7 +4,7 @@
  *  state = name@HH:MM@weather[@wetness[@view]], e.g. after1800@18:00@overcast@0.9@down
  *  --gpu runs WebGPU (tools/weather/wgpuProbe.js reads the picture back; each frame waits for the GPU). Default: WebGL2.
  *  Draws and passes are three's own counts over one whole drawn frame, written to <out>/<name>.json. */
-import { chromium, type Page } from 'playwright'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
+import { chromium, type Page } from 'playwright'; import fs from 'node:fs'; import { serve } from './serve';
 import { loadTerrain, heightAt } from '../../src/shared/terrain';
 type V3 = [number, number, number];
 const VIEWS: Record<string, { at: V3; to: V3 }> = {
@@ -19,14 +19,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
 const [dist, out, list] = args, gpu = !!opt.gpu, tier = opt.tier ?? 'high', [W, H] = (opt.size ?? '1280x720').split('x').map(Number);
 fs.mkdirSync(out, { recursive: true });
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.svg': 'image/svg+xml' };
-const root = path.resolve(dist);
-const srv = http.createServer((q, r) => {
-  const f = path.join(root, decodeURIComponent(new URL(q.url!, 'http://x').pathname)), p = f.endsWith('/') ? f + 'index.html' : f;
-  if (!p.startsWith(root) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404).end(); return; }
-  r.writeHead(200, { 'content-type': TYPES[path.extname(p)] ?? 'application/octet-stream' }); fs.createReadStream(p).pipe(r);
-});
-await new Promise<void>((r) => srv.listen(0, r)); const base = `http://localhost:${(srv.address() as { port: number }).port}`;
+const srv = await serve(dist), base = srv.base;
 await loadTerrain(`${base}/data/terrain.bin`);
 const poseOf = (name: string) => { const v = VIEWS[name], [x, h, z] = v.at, y = h + heightAt(x, z) + 0.15, dx = v.to[0] - x, dz = v.to[2] - z, dy = v.to[1] + heightAt(v.to[0], v.to[2]) + 0.15 - y;
   return [x, +y.toFixed(2), z, +(-Math.atan2(dx, -dz) * 180 / Math.PI).toFixed(1), +(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI).toFixed(1)].join(','); };

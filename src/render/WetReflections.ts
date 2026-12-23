@@ -79,7 +79,7 @@ export class WetReflectionNode extends Base {
         });
         // no road is flat: a slow roll that bends the picture, and the film riding over the grit (standing water levels both)
         const roll: any = (mx_noise_vec3 as any)(vec3(W.x.mul(0.8), W.z.mul(0.8), 4.2)).xy.mul(0.008).add((mx_noise_vec3 as any)(vec3(W.x.mul(6), W.z.mul(6), 1.7)).xy.mul(0.012).mul(smoothstep(35, 6, dist)));
-        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.8))));
+        rip.addAssign(roll.mul(float(1).sub(sharpOf(m).mul(0.55))));
         const N: any = normalize(view.mul(vec4(rip.x, 1, rip.y, 0)).xyz), V: any = P.div(dist);
         const R: any = reflect(V, N).toVar();
         // the ray's far end, kept in front of the camera; then its track in clip space, cut where it leaves the screen
