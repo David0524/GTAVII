@@ -27,8 +27,9 @@ const tri = (v: number): [number, number, number] => {
   v = Math.min(1, Math.max(0, v));
   return v < 0.5 ? [1 - v * 2, v * 2, 0] : [0, 2 - v * 2, v * 2 - 1];
 };
-/** Youngest age any body may be built at. The game has adults only (CHARACTERS_BRIEF): a hard floor. */
-export const MIN_ADULT_AGE = 18;
+/** Youngest age any body may be built at. The game has adults only (CHARACTERS_BRIEF): a hard floor. (18 until oversight's
+ *  2026-12-23 order: nobody generated is under 25, near or far: 18 to 24 gained nothing and read young at a glance) */
+export const MIN_ADULT_AGE = 25;
 /** Age in years → [child, young, old] weights (25 → young, 90 → old). The child target (11) never gets any weight: the ramp from it
  *  gave an 18-year-old half a child's shape and a 22-year-old a fifth. Adults under 25 are built on the young adult's. */
 export function ageWeights(years: number): [number, number, number] {

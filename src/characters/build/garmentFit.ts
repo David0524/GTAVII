@@ -445,7 +445,10 @@ function* fitMhSteps(g: GarmentAsset, body: FitBody, style: GarmentStyle): Gener
     // 4 mm clear, fading out over the band's edges; never pulls in (?noshoulderease)
     const J = body.joints, ny = J[JI.neck_01 * 3 + 1], nx = J[JI.neck_01 * 3], y0 = ny - 0.09, y1 = ny + 0.01;
     if (!(typeof location !== 'undefined' && location.search.includes('noshoulderease'))) {
-      const r = yield* pushOffSteps(Q, body, (v) => { const y = Q[v * 3 + 1], ax = Math.abs(Q[v * 3] - nx); if (y < y0 || y > y1 || ax < 0.05) return 0; return 0.004 * Math.min(1, (y - y0) / 0.02, (y1 - y) / 0.02, (ax - 0.05) / 0.02); });
+      const r = yield* pushOffSteps(Q, body, (v) => { const y = Q[v * 3 + 1], ax = Math.abs(Q[v * 3] - nx);
+        // a jacket's collar round the back of the neck: the skin came through it by up to 1.6 mm
+        if (g.slot && g.slot[v] === 3 && ax > 0.03 && y > ny - 0.03 && y < ny + 0.11 && Q[v * 3 + 2] < body.joints[JI.neck_01 * 3 + 2] + 0.03) return 0.004 * Math.min(1, (ax - 0.03) / 0.008, (ny + 0.11 - y) / 0.02);
+        if (y < y0 || y > y1 || ax < 0.05) return 0; return 0.004 * Math.min(1, (y - y0) / 0.02, (y1 - y) / 0.02, (ax - 0.05) / 0.02); });
       pushed += r.pushed; maxPush = Math.max(maxPush, r.maxPush);
     }
   }

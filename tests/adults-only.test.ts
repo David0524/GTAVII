@@ -1,5 +1,5 @@
 /**
- * No-child rule (CHARACTERS_BRIEF, oversight 2026-12-02): every body the game can build is an adult (18+), and no child
+ * No-child rule (CHARACTERS_BRIEF, oversight 2026-12-02): every body the game can build is an adult (25+), and no child
  * prop (strollers, prams) is in any spawnable outfit or prop set.
  */
 import { test } from 'node:test';
@@ -9,11 +9,12 @@ import { MIN_ADULT_AGE, ageWeights } from '../src/characters/body/macro';
 import { castBuild } from '../src/characters/cast';
 import { generateOutfit } from '../src/characters/wardrobe/outfit';
 
-test('every generated body is 18 or older, whatever is asked for', () => {
+test('every generated body is 25 or older, whatever is asked for', () => {
   for (let s = 1; s <= 5000; s++) {
     const a = generateAppearance(s * 2654435761 >>> 0);
     assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `seed ${s}: age ${a.age}`);
   }
+  assert.ok(MIN_ADULT_AGE >= 25);
   for (const age of [-5, 0, 8, 11, 15, 17, 17.9, NaN]) {
     const a = generateAppearance(7, { age, minAge: age, maxAge: age });
     assert.ok(a.age >= MIN_ADULT_AGE && a.body.macro.age >= MIN_ADULT_AGE, `asked ${age}: got ${a.age}`);
@@ -27,6 +28,26 @@ test('no generated young adult has a child\'s features: head, cheeks, eyes, fore
     const a = generateAppearance(s * 2654435761 >>> 0), l = a.body.locals; if (a.age >= 36) continue;
     assert.ok((l['head/head-round'] ?? 0) <= 0.12 && l['cheek/lr-cheek-volume-incr'] <= 0 && l['eyes/lr-eye-scale-incr'] <= 0 && l['forehead/forehead-scale-vert-incr'] <= 0 && l['chin/chin-prominent-incr'] > 0 && l['nose/nose-scale-vert-incr'] > 0, `seed ${s}`);
     if (a.age < 32) assert.equal(a.hair.grey, 0, `seed ${s}: grey at ${a.age}`);
+  }
+});
+
+test('the built bodies measure as adults: head to height, face, eyes and lower face, on 500 street people', async () => {
+  const { streetShape, adultShape, LIMITS } = await import('../tools/characters/adult-shape');
+  const out = (s: Record<string, number>) => (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).filter((k) => s[k] < LIMITS[k][0] || s[k] > LIMITS[k][1]).map((k) => `${k} ${s[k].toFixed(3)}`);
+  const bad: string[] = [];
+  for (let k = 1; k <= 500; k++) { const seed = (k * 2654435761) >>> 0, { a, s } = streetShape(seed), o = out(s as never); if (o.length) bad.push(`seed ${seed} age ${a.age}: ${o.join(', ')}`); }
+  assert.equal(bad.length, 0, bad.join('\n'));
+  // it can fail: the same people with the features that read young pushed to their ends are all caught
+  for (let k = 1; k <= 20; k++) { const { a } = streetShape(k * 7919); assert.ok(out(adultShape(youngLooking(a)) as never).length > 0, `control ${k} passed`); }
+});
+
+const youngLooking = (a: ReturnType<typeof generateAppearance>) => ({ ...a.body, stature: Math.min(a.stature, 1.5), locals: { ...a.body.locals, 'head/head-round': 1, 'head/head-fat-incr': 1, 'eyes/lr-eye-scale-incr': 1, 'eyes/lr-eye-trans-up': -1, 'chin/chin-height-incr': -1, 'chin/chin-prominent-incr': -1, 'chin/chin-jaw-drop-incr': -1, 'head/head-scale-horiz-incr': 1, 'forehead/forehead-scale-vert-incr': 1 } });
+
+test('no girlish dress: no boots, flats or sneakers with a skirt under 60, no ponytail or braid on the street', () => {
+  for (let s = 1; s <= 5000; s++) {
+    const a = generateAppearance(s * 2654435761 >>> 0); if (a.sex >= 0.5) continue; const o = generateOutfit(s, { sex: a.sex, age: a.age });
+    assert.ok(!['ponytail', 'braid'].includes(a.hair.style), `seed ${s}: ${a.hair.style}`);
+    if (!o.uniform && a.age < 60 && (o.bottom.kind === 'skirt' || o.bottom.kind === 'shorts')) assert.ok(['pump', 'platform', 'sandal'].includes(o.shoes.kind), `seed ${s}: ${o.shoes.kind} with a ${o.bottom.kind}`);
   }
 });
 
