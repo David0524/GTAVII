@@ -25,7 +25,8 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   const iB = (pid ? prow(1) : attribute('iB', 'vec4')) as any; // frame0, frame1, t, scale
   const iC = attribute('iC', 'vec4'); // hue/val for slots 1 (top) and 2 (bottom)
   const iD = attribute('iD', 'vec4'); // hue/val for slot 3 (outer), skin tone shift, unused
-  const cj = attribute('cj', 'vec4'), cw = attribute('cw', 'vec4');
+  // (the batch's bones are bytes, read as 0..1)
+  const cj = (opts.people ? (attribute('cj', 'vec4') as any).mul(255).add(0.5).floor() : attribute('cj', 'vec4')) as any, cw = attribute('cw', 'vec4');
   const rows = float(ATLAS_ROWS);
   const fetchRow = (frame: any, j: any, k: number) => {
     const block = floor(frame.div(rows)), row = mod(frame, rows);
@@ -60,7 +61,7 @@ export function crowdMaterial(atlas: THREE.DataTexture, opts: { far?: boolean; /
   if (opts.baked) {
     // as the bake's own preview (tools/crowd/bake/page.ts), which is matched to the full-detail person: the hull exists where
     // the hair mask says so, and hair has next to no sheen (the default 4% outshines near-black hair)
-    const u4 = attribute('uv4', 'vec4') as any, cut = opts.people ? u4.z : (attribute('cut', 'float') as any), layer = opts.people ? u4.w : (attribute('layer', 'float') as any), px = texture(opts.baked, opts.people ? u4.xy : uv()).depth(int(layer.add(0.5)));
+    const cl = attribute('cl', 'vec4') as any, cut = opts.people ? cl.x : (attribute('cut', 'float') as any), layer = opts.people ? cl.y.mul(255) : (attribute('layer', 'float') as any), px = texture(opts.baked, uv()).depth(int(layer.add(0.5)));
     m.colorNode = px.rgb; m.opacityNode = mix(float(1), px.a, cut); m.alphaTest = 0.45;
     m.roughnessNode = mix(float(0.8), float(1), cut); (m as THREE.MeshPhysicalNodeMaterial).specularIntensityNode = mix(float(1), float(0.15), cut); m.metalnessNode = float(0);
     return m;

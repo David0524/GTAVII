@@ -201,3 +201,35 @@ The stock walk swings wide: people with a gait swing over ~1.1 carried their han
 ## Written people in the street
 
 Carla (`npc.fit_model`) and the club newcomer (`npc.club_newcomer`) are always built from their own seed in the near ring (`personSeed`), never from the pool. **Open:** beyond the near ring they still wear a pool or template body, so the newcomer (8th Ave and W 41st, evenings) changes as you walk up to her. To do: bake both, with a pool place only their own archetype may take.
+
+## The pool: 115 people chosen from 241 (2026-12-23)
+
+`tools/crowd/bake/judge.py` measures everyone and draws contact sheets; all 241 were looked at front and side; `choose.py` writes `reject.json` (seed, reason).
+
+| left out | people |
+|---|---|
+| hem 0.27 m or wider | 43 |
+| hair hanging as a slab below 0.78 of the height | 17 |
+| not clearly adult at a glance, or young and small | 16 |
+| `Female_Adult_01`: brown neck under a pale face, reads as a beard (on the full person too; characters told) | 11 (14 have this head) |
+| more than 5 loud trousers or skirts; more than 8 of one scanned face | 13 |
+| bald crown with a hard-edged fringe, reads as a headband (seen in the street) | 5 |
+| light waist band; neck colour; swirling stripes; `Male_Adult_02` over 45; lost afro outline | 21 |
+
+- **Women:** 35 of the 115. The first 44 (what High uses) are ordered to hold 20, with each scanned face used as evenly as possible.
+- **Open:** trousers are still flared on nearly everyone (median hem 0.245 m). A straight leg needs new source garments.
+- A new outfit rule or a new head changes the people: judge again, do not reuse the list.
+
+## Pictures compressed, people come in one a frame
+
+- **Format:** ETC1S KTX2, 262 KB on the GPU per person (was 1,050 KB). Six people measured, see `tools/crowd/bake/compress.ts`.
+- **Loading:** `pool.json` first (templates are built as the pool's people from then on). The pictures start once every family of template is in (readiness `street`), two downloads at a time, at most one picture and one mesh handed over per frame. Until a person is in, the template body of the same person is drawn. Behind `?crowdbake=1`.
+- **Mesh:** 32 bytes a vertex in the batch (was 72).
+
+| | 44 people (High) | 115 people |
+|---|---|---|
+| download | 5.3 MB | 13.8 MB |
+| pictures on the GPU | 11.0 MiB | 28.8 MiB |
+| meshes on the GPU | 4.5 MB (was 8.5) | 11.7 MB (was 22.0) |
+
+The copy of the pictures in main memory is the same size again and is kept (needed if the graphics context is lost).
