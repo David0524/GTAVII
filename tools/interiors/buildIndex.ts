@@ -560,6 +560,8 @@ for (const h of heroContent) {
   const ox = ax + ux * t0, oz = az + uz * t0;
   // drop units that overlap the hero span on this frontage
   b.units = b.units.filter((q) => { if (q.street !== sIdx) return true; const s0 = (q.ox - ax) * ux + (q.oz - az) * uz, s1 = s0 + q.w * Math.sign(q.ux * ux + q.uz * uz); return Math.max(s0, s1) <= t0 || Math.min(s0, s1) >= t0 + w; });
+  // nor may a locked decorative door (the arena's garage) stand in the hero's front
+  b.facadeDoors = b.facadeDoors.filter((q) => { const s = (q.x - ax) * ux + (q.z - az) * uz, off = Math.abs((q.x - ax) * -uz + (q.z - az) * ux); return q.style === 'internal' || off > 1 || s + q.w / 2 <= t0 || s - q.w / 2 >= t0 + w; });
   const hn = (-uz * base.nx + ux * base.nz) >= 0 ? [-uz, ux] : [uz, -ux];
   const y = heightAt(ox + ux * w / 2 - base.nx, oz + uz * w / 2 - base.nz) + SIDEWALK_H;
   b.units.unshift({ id: h.id, kind: 'hero', hero: h.id, ox: +ox.toFixed(3), oz: +oz.toFixed(3), ux, uz, nx: hn[0], nz: hn[1], w: +w.toFixed(2), d: Math.max(base.d, 16), door: { t: +(w / 2).toFixed(2), w: 1.6, recess: 0 }, y: +y.toFixed(3), street: sIdx, avenue: false, hours: h.hours, locked: false, seed: b.id * 7 + 1 });

@@ -4,7 +4,7 @@
  * 1968 strip), with the second way out at 7th Ave (M09 o9: the escape is route knowledge, two exits). Below grade
  * (ENGINE_REQUESTS 12): the 8th Ave stair stays inside the building footprint; the 7th Ave stair rises to a sidewalk kiosk
  * and publishes a ground cut-out (BuiltInterior.below). Local frame: x = s along 8th Ave (+ toward W 33rd), z = d inward
- * (toward 7th Ave: its west building line runs d ≈ 245–248 and the kerb d ≈ 250 near W 32nd; the sidewalk is 2.73 m above the 8th Ave floor).
+ * (toward 7th Ave: its west building line runs d ≈ 246 and the kerb d ≈ 248.6 near W 32nd; the sidewalk is 2.57 m above the 8th Ave floor).
  *   8th Ave vestibule (doors, a newsstand) -> stair down 5 m -> the junction:
  *     west: the IND Eighth Avenue mezzanine under the avenue (token booth, turnstiles) and the island platform (-9.6)
  *     east: the connector into the main concourse (-5): low eggcrate ceilings on clad columns, the split-flap departures
@@ -34,7 +34,7 @@ const GRIME = tint(M.concrete, '#6a665e');
 const BEAM = tint(M.paintDarkGreen, '#3e4a3a');
 
 /** Where the 7th Ave stair meets the sidewalk (local; d = 7th Ave west sidewalk, y = sidewalk above the 8th Ave floor). */
-export const PENN_7TH = { s0: 15.6, s1: 26.4, d0: 247.2, d1: 249.2, y: 2.73 };   // north of 392 7th Ave's face (ends s = 9.4), kerb at d ≈ 250–251 here
+export const PENN_7TH = { s0: 17.6, s1: 28.4, d0: 246.5, d1: 248.5, y: 2.57 };   // clear of 392 7th Ave (ends s = 16.1), kerb at d = 248.6; placed from the 8th Ave door of building 4188 (tests/interiorsPins.test.ts)
 
 function squareColumn(k: Kit, x: number, z: number, y0: number, y1: number, h = 0.32) {
   k.box(x - h, y0, z - h, x + h, y1, z + h, CLAD, { collide: true });
@@ -242,7 +242,11 @@ function genPennStationBody(c: GenCtx) {
   k.artSlot('sign', pbx, yC + 2.1, pbz - 0.93, 1.2, 0.22, 0, -1, undefined, undefined, 'int.penn_police_post');   // POLICE · TRANSIT AUTHORITY
   k.slot('transit_cop', pbx, yC, pbz - 1.3, 0);
   // porters, holiday strollers, sleepers; posters and the transit dressing kit
-  for (let q = 0; q < 3; q++) k.slot('penn_porter', mx0 + 6 + q * 12, yC, mz0 + 6 + r.range(0, 30), r.range(0, 6.28));
+  for (let q = 0; q < 3; q++) {   // on open floor: past any bench, kiosk or column in the way
+    const x = mx0 + 6 + q * 12; let z = mz0 + 6 + r.range(0, 30); const hit = () => k.colliders.some((c) => c.c[1] + c.h[1] > yC + 0.3 && c.c[1] - c.h[1] < yC + 1.7 && Math.abs(c.c[0] - x) < Math.max(c.h[0], c.yaw ? c.h[2] : 0) + 0.45 && Math.abs(c.c[2] - z) < Math.max(c.h[2], c.yaw ? c.h[0] : 0) + 0.45);
+    for (let n = 0; n < 30 && hit(); n++) z += 0.5;
+    k.slot('penn_porter', x, yC, z, r.range(0, 6.28));
+  }
   for (let q = 0; q < 6; q++) k.slot('commuter', r.range(mx0 + 3, mx1 - 3), yC, r.range(mz0 + 4, mz1 - 6), r.range(0, 6.28));
   // m09 (oversight 17 Dec: "the hall is empty"): seated travellers on the waiting rows (not the sleepers' benches), a queue
   // at the LIRR windows, two at the hot-dog counter, browsers at the concourse newsstand; prio 2-3 so sim can thin them on
