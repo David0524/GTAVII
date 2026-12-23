@@ -17,7 +17,7 @@ const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
 
 /** what a party wall keeps of the house that stood against it. The frame runs along the wall, y up from the lot, d out into it. */
 function ghostWall(k: Kit, L: number, H: number, old: number, floors: number, lod: 0 | 1 | 2, seed: number) {
-  const fh = (old - 1.0) / floors, PLASTER: V3[] = [[2.2, 2.25, 2.0], [1.55, 1.95, 1.75], [2.35, 1.9, 1.75], [1.9, 1.85, 1.35], [1.5, 1.75, 2.0]];
+  const fh = (old - 1.0) / floors, PLASTER: V3[] = [[1.75, 1.75, 1.6], [1.4, 1.55, 1.4], [1.7, 1.55, 1.42], [1.55, 1.5, 1.25], [1.35, 1.45, 1.5]]; // faded: old whitewash, green, pink, cream, blue
   k.grime = 0.95; k.wall('brick_soot', 0, L, -0.6, H, 0.04);
   k.grime = 0.85; k.box('stone', 0, L, H, H + 0.22, -0.3, 0.12, ['back']);
   if (lod === 2) { k.col = [1.8, 1.8, 1.6]; for (let f = 0; f < floors; f += 2) k.wall('stone', 1.5, L - 2, f * fh + 0.4, (f + 1) * fh - 0.2, 0.06); k.col = null; return; }
@@ -29,7 +29,7 @@ function ghostWall(k: Kit, L: number, H: number, old: number, floors: number, lo
       if (q < 0.22) continue; // the plaster fell
       // each room its own colour, ragged where it let go: three strips of different height
       k.col = PLASTER[Math.floor(q * 97) % PLASTER.length]; k.grime = 0.72 + 0.2 * hash(seed + r * 5.7 + f);
-      const n = lod === 0 ? 5 : 3;
+      const n = lod === 0 ? 9 : 6;
       for (let i = 0; i < n; i++) { const t0 = a + ((b - a) * i) / n, t1 = a + ((b - a) * (i + 1)) / n, lo = hash(seed + f * 31 + r * 17 + i) ** 2 * fh * 0.55, hi = hash(seed + f * 13 + r * 29 + i * 3) ** 3 * fh * 0.4; k.wall('stone', t0, t1, y0 + lo, y1 - hi, 0.055, [k.grime * 0.7, k.grime * 0.75, k.grime, k.grime]); }
     }
     k.col = null;
@@ -38,10 +38,10 @@ function ghostWall(k: Kit, L: number, H: number, old: number, floors: number, lo
     if (lod === 0) for (let s = 0.4; s < L - 0.3; s += 0.42) if (hash(seed + s * 9.1 + f) > 0.12) { k.grime = 0.12; k.wall('brick_soot', s, s + 0.09, y1 - 0.12, y1 + 0.1, 0.058); }
   }
   // flues: two stacks opened to the air, black to the old roof
-  for (const c of [L * 0.3, L * 0.72]) { k.col = [0.16, 0.155, 0.15]; k.grime = 1; k.wall('brick_soot', c - 0.24, c + 0.24, 1.4, old + 0.5, 0.062); k.col = [0.75, 0.62, 0.55]; for (const e of [-1, 1]) k.box('brick', c + e * 0.36 - 0.12, c + e * 0.36 + 0.12, 0.2, old + 0.7, 0.03, 0.14, ['back']); k.col = null; }
+  for (const c of [L * 0.3, L * 0.72]) { k.col = [0.16, 0.155, 0.15]; k.grime = 1; k.wall('brick_soot', c - 0.24, c + 0.24, 1.4, old + 0.5, 0.062); k.col = [0.55, 0.6, 0.62]; for (const e of [-1, 1]) k.box('brick', c + e * 0.36 - 0.12, c + e * 0.36 + 0.12, 0.2, old + 0.7, 0.03, 0.14, ['back']); k.col = null; }
   // the roof line in tar, stepping up at a parapet, and later patching above and below it
   k.col = [0.5, 0.5, 0.5]; k.box('roof', 0, L * 0.62, old - 0.1, old + 0.16, 0.04, 0.09, ['back']); k.box('roof', L * 0.62, L, old + 0.55, old + 0.8, 0.04, 0.09, ['back']); k.box('roof', L * 0.62 - 0.12, L * 0.62 + 0.12, old - 0.1, old + 0.8, 0.04, 0.09, ['back']); k.col = null;
-  for (let i = 0; i < 5; i++) { const s = hash(seed + i * 2.7) * (L - 3), y = 1 + hash(seed + i * 5.9) * (H - 4), w = 1 + hash(seed + i) * 2; k.grime = 0.95; k.wall('brick', s, s + w, y, y + 0.7 + hash(seed + i * 8.1) * 1.4, 0.066); }
+  for (let i = 0; i < 5; i++) { const s = hash(seed + i * 2.7) * (L - 3), y = 1 + hash(seed + i * 5.9) * (H - 4), w = 1 + hash(seed + i) * 2; k.grime = 0.8; k.col = [0.75, 0.85, 0.9]; k.wall('brick', s, s + w, y, y + 0.7 + hash(seed + i * 8.1) * 1.4, 0.066); k.col = null; }
   // rain from the coping
   for (let i = 0; i * 3.2 < L - 1; i++) { const s = i * 3.2 + hash(seed + i * 4.4), w = 1.1; k.rgb = [0.75, w, hash(seed + i)]; k.uvMap = (s2, y) => [(s2 - s) / w, (H - y) / 7]; k.wall('streak', s, s + w, H - 7, H, 0.072); k.rgb = null; k.uvMap = null; }
   k.grime = 1;
@@ -49,13 +49,13 @@ function ghostWall(k: Kit, L: number, H: number, old: number, floors: number, lo
 
 /** weathered boards, both sides, on posts; `gate` leaves the opening for one */
 function fence(k: Kit, a: [number, number], b: [number, number], oy: number, lod: 0 | 1 | 2, seed: number, gate?: [number, number]) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, pw = lod === 0 ? 0.2 : lod === 1 ? 0.8 : 4;
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, pw = lod === 0 ? 0.2 : lod === 1 ? 0.3 : 4;
   k.f = frame(a[0], oy, a[1], tx, tz, -tz, tx); k.resetState();
   const gy = (s: number) => ground(a[0] + tx * s, a[1] + tz * s, oy) - oy;
   for (let s = 0; s < L - 0.01; s += pw) {
     const e = Math.min(L, s + pw), m = (s + e) / 2; if (gate && m > gate[0] && m < gate[1]) continue;
-    const q = hash(seed + s * 3.3), g = gy(m), top = g + 2.35 + (q - 0.5) * (lod === 0 ? 0.07 : 0.03), c = 0.17 + q * 0.1;
-    k.col = [c, c * 0.93, c * 0.83]; k.grime = 1; k.box('roofkit', s + 0.004, e - 0.004, g - 0.1, top, -0.012, 0.012, ['left', 'right', 'bottom'], 1, 0.6);
+    const q = hash(seed + s * 3.3), g = gy(m), top = g + 2.35 + (q - 0.5) * (lod === 2 ? 0 : 0.08), c = 0.11 + q * q * 0.15;
+    k.col = [c, c * 0.84, c * 0.66]; k.grime = 1; k.box('roofkit', s + 0.004, e - 0.004, g - 0.1, top, -0.012, 0.012, ['left', 'right', 'bottom'], 1, 0.6);
   }
   if (lod < 2) for (let s = 0.1; s < L; s += 2.4) { const g = gy(s); if (gate && s > gate[0] && s < gate[1]) continue; k.col = [0.13, 0.12, 0.105]; k.box('roofkit', s - 0.05, s + 0.05, g, g + 2.3, -0.12, -0.012, ['bottom']); }
   if (gate) {
