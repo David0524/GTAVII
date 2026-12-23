@@ -70,3 +70,40 @@ Method: run.ts `--notime --gl --phases=boot,intro,dialogue,walk`, without KHR_pa
 - By the letter of the rule (card worst no worse than 9.3.4) this fails on both tiers.
 - `tools/perf/badframes.py`: 85–99% of nearly every slow frame is `(program)` on both builds, i.e. native time outside JS, most likely the main thread waiting for the software GPU. Game JS and links are a small part. That makes single worst frames noisy, so one run each cannot separate a regression from noise.
 - NG_EMU on fe5e9c27: longest link in play 28.0 s (High) and 13.3 s (Medium). 9.3.5 High had 2 links in play, longest 5 ms, but its run had no walk phase. The shim exaggerates these waits. Cast correct at play start, +8 s and +30 s on both tiers.
+
+## 1b. Low rerun on 83fe5015 (01247ab1 + Low sky cap + impostor depth release): PASS on oversight's rule
+| build | textures + RTs | vs live | GPU-process RSS |
+|---|---|---|---|
+| live 3a883d02 | 75.4 MB | | 539 MB |
+| 01247ab1 | 104.0 MB | +38% | 731 MB |
+| **83fe5015** | **92.0 MB** | **+22%** (limit 94.3) | **767 MB (+42%)** |
+
+- Three sky keyframes were resident this time (two before). The split column is unreliable here: with its depth buffer gone, the classifier no longer recognises the impostor atlas as an RT. The total is unaffected.
+- GPU-process RSS did not fall with the 12 MB. The estimate and RSS are not measuring the same thing: live programs went 98 -> 244 on 01247ab1.
+
+## 2b. New Game with repeats: FAIL
+Without the extension. 9.4 = fe5e9c27 (run 1) and 01247ab1's source (repeats); 9.3.4 = ea523d31. Repeats were interleaved on 12-23. Values are listed per run.
+
+| | High 9.3.4 | High 9.4 | Medium 9.3.4 | Medium 9.4 |
+|---|---|---|---|---|
+| card worst, s | 5.5, 4.3, 4.8 | 6.4, 6.1, 5.5 | 5.0, 3.9 | 6.6, 5.6 |
+| cutscene worst, s | 3.5, 2.9, 2.7 | 5.9, 5.4, 4.6 | 3.6, 2.7 | 3.6, 2.9 |
+| play worst, s | 3.7, 1.5, 1.4 | 10.0, 2.1, 2.0 | 1.2, 1.0 | 1.8, 1.1 |
+| play median frame, s | 1.18, 0.92, 0.93 | 1.45, 1.30, 1.30 | 0.80, 0.67 | 0.82, 0.73 |
+| New Game -> play, s | 181, 158, 156 | 146, 143, 137 | 161, 134 | 139, 138 |
+
+- The three 9-10 s walk frames did **not** repeat without the extension (1 run of 3).
+- **High play is about 40% slower per frame** in the same-day repeats. Draw calls in dialogue, median: 578-585 -> 1415-1459. Triangles: 4.2 -> 6.1 M. Main-loop CPU: 41-43 -> 58-59 ms. Medium draws: 559 -> 859.
+- High GPU-process RSS 2.0 -> 3.6 GB; textures + RTs est. 594 -> 851 MB. Medium 1.4 -> 2.1 GB; 310 -> 433 MB. Measured before the impostor depth release (High -24 MB). Much of the growth is characters' garment and hair kits; d48852fa6 (on demand) is not in 9.4.
+
+NG_EMU (High twice per build, Medium once):
+
+| | High 9.3.5 | High 9.4 | Medium 9.3.5 | Medium 9.4 |
+|---|---|---|---|---|
+| play worst, s | 1.2 (no walk phase), 1.4 | **28.1, 23.0** | 1.0 | 13.4 |
+| longest link in play, ms | 5, 6 | 28029, 22917 | 7 | 13324 |
+| links issued in play | 2, 4 | 36, 41 | 8 | 22 |
+
+- **The long link repeats at the same point**, about 2 s after the walk phase ends, following a burst of 17 links as it ends. By oversight's rule that is a fail.
+- **Caveat: its length is not a hardware prediction.** The shim reports a link complete after 3 frames, finished or not, and three then blocks on it. In the 9.4 runs without the extension no link took longer than 60 ms. What does carry over is that 9.4 issues many more links during play.
+- Cast is correct in every 9.4 run at play start and +30 s; Mayhew is present from play start.

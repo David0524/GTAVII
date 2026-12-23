@@ -57,6 +57,7 @@
     const R = T.renderer, ro = R.renderObject;
     if (typeof ro === 'function') R.renderObject = function (object, scene, camera, geometry, material, ...rest) {
       const prev = P.cur; P.cur = { object, material: material || object.material };
+      if (globalThis.__perfDrawBy && phaseIdx() >= 2) { const k = `${scene?.name || ''}|` + path(object).split('/').slice(0, 3).join('/').replace(/\d{2,}/g, '#'); (P.drawBy = P.drawBy || {})[k] = (P.drawBy[k] || 0) + 1; if (P.drawByF !== P.frames.length) { P.drawByF = P.frames.length; P.drawByN = (P.drawByN || 0) + 1; } }
       try { return ro.call(this, object, scene, camera, geometry, material, ...rest); } finally { P.cur = prev; }
     };
     // node-material setup calls in play (a material rebuilding its node graph after the first frame): which ones

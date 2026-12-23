@@ -63,6 +63,7 @@ if (process.argv.includes('--ngemu')) await page.addInitScript({ content: `(() =
   P.linkProgram = function (pr) { t.set(pr, frame); return lp.call(this, pr); };
   P.getProgramParameter = function (pr, q) { if (q === 0x91B1) return frame - (t.get(pr) ?? 0) >= 3; return gp.call(this, pr, q); };
 })()` });
+if (process.argv.includes('--drawby')) await page.addInitScript('globalThis.__perfDrawBy = true;'); // renderObject calls per owner in play (P.drawBy / P.drawByN frames)
 if (process.argv.includes('--promo')) await page.addInitScript('globalThis.__perfPromo = true;'); // parked LOD0 promotion count per second // GL object counters only on soaks (they wrap hot GL calls)
 await page.addInitScript({ path: path.join(import.meta.dirname, 'probe.js') });
 const consoleErr: string[] = [];
