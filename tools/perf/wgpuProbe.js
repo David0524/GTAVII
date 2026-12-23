@@ -16,9 +16,18 @@
     if (!s.tex || s.tex.width !== width || s.tex.height !== height) { s.tex?.destroy(); s.tex = s.c.device.createTexture({ label: 'canvas-standin', size: [width, height], format: s.c.format, usage: (s.c.usage ?? 16) | 16 | 1 }); }
     W.canvasTex = s.tex; W.dev = s.c.device; return s.tex;
   };
+  // The stand-in never presents, so nothing would make the page wait for SwiftShader: it ran more than a minute behind and
+  // the unfinished work filled the GPU process (docs/perf/webgpu.md). Hold each frame until the GPU has finished all but the
+  // last one, as a real canvas does. W.wait = false runs free.
+  W.wait = globalThis.__wgpuFree !== true;
+  const raf = globalThis.requestAnimationFrame.bind(globalThis); let q = [], ids = 0, armed = false, prev = null;
+  const done = () => W.dev0 && W.wait ? W.dev0.queue.onSubmittedWorkDone().catch(() => {}) : null;
+  const tick = async () => { const p = prev; prev = done(); if (p) await p; const run = q; q = []; armed = false; const t = performance.now(); for (const e of run) if (e[1]) { try { e[1](t); } catch (x) { setTimeout(() => { throw x; }); } } };
+  globalThis.requestAnimationFrame = (cb) => { q.push([++ids, cb]); if (!armed) { armed = true; raf(tick); } return ids; };
+  globalThis.cancelAnimationFrame = (id) => { for (const e of q) if (e[0] === id) e[1] = null; };
   const rd = GPUAdapter.prototype.requestDevice;
   GPUAdapter.prototype.requestDevice = async function (d) {
-    const dev = await rd.call(this, d); W.devices++;
+    const dev = await rd.call(this, d); W.devices++; W.dev0 = dev;
     W.interStage = { asked: d?.requiredLimits?.maxInterStageShaderVariables ?? null, device: dev.limits.maxInterStageShaderVariables, adapter: this.limits.maxInterStageShaderVariables };
     W.adapter = { vendor: this.info?.vendor, architecture: this.info?.architecture, fallback: this.info?.isFallbackAdapter };
     dev.lost.then((i) => { W.lost.push([now(), ph(), i.reason, i.message.slice(0, 300)]); console.error(`[wgpu] device lost at ${now()} ms: ${i.reason} ${i.message.slice(0, 200)}`); });

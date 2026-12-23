@@ -1,7 +1,7 @@
 /**
  * Where the GPU process's memory goes on WebGPU. One page, timed segments, memory sampled every 5 s:
  *   stand     fixed view up 5th Ave, sim on
- *   wait      the same, but each frame first waits until the GPU has finished the last one (onSubmittedWorkDone)
+ *   wait      the same, but each frame waits until the GPU has finished all but the last one (wgpuProbe.js, W.wait)
  *   nocrowd   the same view with the crowd hidden
  *   move      the camera travels up and down 5th Ave, so streaming works
  *   move+wait both
@@ -35,7 +35,7 @@ const page = await browser.newPage({ viewport: { width: W, height: H } });
 await page.addInitScript('globalThis.__name = (f) => f;');
 await page.addInitScript({ path: path.join(import.meta.dirname, 'wgpuProbe.js') });
 await page.addInitScript(() => {
-  const g = globalThis as any, M = (g.__mem = { wait: false, frames: 0, submits: 0, done: 0, live: {} as Record<string, [number, number]>, dev: null as any });
+  const g = globalThis as any, M = (g.__mem = { frames: 0, submits: 0, done: 0, live: {} as Record<string, [number, number]>, dev: null as any });
   const bump = (k: string, n: number, mb: number) => { const e = (M.live[k] ??= [0, 0]); e[0] += n; e[1] += mb; };
   // live objects by kind and label, digits dropped; an object leaves on destroy() or when it is garbage collected
   const gone = new WeakSet(), fin = new FinalizationRegistry((h: any) => { if (!h.x) { h.x = 1; bump(h.k, -1, -h.mb); } }), held = new WeakMap();
@@ -46,7 +46,7 @@ await page.addInitScript(() => {
   const Q = g.GPUQueue.prototype, sub = Q.submit; Q.submit = function (c: any) { M.submits++; return sub.call(this, c); };
   // how far behind the GPU is: every second, ask to be told when everything submitted so far has finished
   (M as any).lag = null; (M as any).asked = []; setInterval(() => { if (!M.dev) return; const n = M.submits, t = performance.now(), a = [n, t]; (M as any).asked.push(a); M.dev.queue.onSubmittedWorkDone().then(() => { M.done = Math.max(M.done, n); (M as any).lag = performance.now() - t; (M as any).asked = (M as any).asked.filter((x: any) => x !== a); }); }, 1000);
-  const raf = g.requestAnimationFrame.bind(g); g.requestAnimationFrame = (cb: any) => raf((t: number) => { if (M.wait && M.dev) M.dev.queue.onSubmittedWorkDone().then(() => cb(performance.now())); else cb(t); });
+  const raf = g.requestAnimationFrame.bind(g);
   const count = () => { M.frames++; raf(count); }; raf(count);
 });
 page.on('console', (m) => { if (/\[wgpu\]|PAGEERR/.test(m.text())) prog(m.text().slice(0, 260)); }); page.on('pageerror', (e) => prog('PAGEERROR ' + String(e).slice(0, 200)));
@@ -66,7 +66,7 @@ try {
   prog('ready ' + JSON.stringify(await sample('ready')));
   const rows: unknown[] = []; meta.rows = rows; let over = false;
   for (const [i, seg] of SEGS.entries()) {
-    meta[`hid${i}`] = await ev((seg: string) => { const g = window as any, T = g.__T74; g.__mem.wait = seg.includes('wait'); const names: string[] = []; if (T) for (const c of T.scene.children) if (/crowd|ped/i.test(c.name)) { names.push(c.name); if (seg === 'nocrowd') { c.__v ??= c.visible; c.visible = false; } else if (c.__v !== undefined) { c.visible = c.__v; delete c.__v; } }
+    meta[`hid${i}`] = await ev((seg: string) => { const g = window as any, T = g.__T74; g.__wgpu.wait = seg.includes('wait'); const names: string[] = []; if (T) for (const c of T.scene.children) if (/crowd|ped/i.test(c.name)) { names.push(c.name); if (seg === 'nocrowd') { c.__v ??= c.visible; c.visible = false; } else if (c.__v !== undefined) { c.visible = c.__v; delete c.__v; } }
       clearInterval(g.__mv); if (seg.includes('move') && T) { const t0 = performance.now(); g.__mv = setInterval(() => { const s = (performance.now() - t0) / 1000 * 3, z = -16.5 - (s % 400 < 200 ? s % 400 : 400 - s % 400); T.setCamera(-1.7, 1.75, z, -5, -4); }, 200); } return names; }, seg);
     const l0 = await live(), a = samples.length; const end = Date.now() + SEC * 1000;
     while (Date.now() < end) { await page.waitForTimeout(5000); const s = await sample(seg); if (s.gpu > MAXGB * 1024) { over = true; prog(`GPU process over ${MAXGB} GB: stopping`); break; } }
@@ -78,7 +78,7 @@ try {
   meta.frameState = await ev(() => JSON.stringify((window as any).__T74?.frameState ?? null)); prog(`frameState ${meta.frameState}`);
   const w = await ev(() => { const w = (window as any).__wgpu; return { lost: w.lost, errorCount: w.errorCount, errors: w.errors.slice(0, 5), failed: w.failed.map((f: any) => f.label) }; }); meta.wgpu = w; prog('wgpu ' + JSON.stringify(w).slice(0, 900));
   // can the picture be read back once the page waits for the GPU?
-  if (!CONTROL) try { await ev(() => { (window as any).__mem.wait = true; }); await page.waitForTimeout(3000); const t = Date.now(), b = await ev(() => (window as any).__wgpu.readCanvas(), undefined, 300) as string; fs.writeFileSync(path.join(OUT, 'view.png'), Buffer.from(b, 'base64')); prog(`picture read back in ${Date.now() - t} ms`); } catch (e) { prog('picture failed: ' + e); }
+  if (!CONTROL) try { await ev(() => { (window as any).__wgpu.wait = true; }); await page.waitForTimeout(3000); const t = Date.now(), b = await ev(() => (window as any).__wgpu.readCanvas(), undefined, 300) as string; fs.writeFileSync(path.join(OUT, 'view.png'), Buffer.from(b, 'base64')); prog(`picture read back in ${Date.now() - t} ms`); } catch (e) { prog('picture failed: ' + e); }
 } catch (e) { meta.error = String(e); prog('ERROR ' + String(e).slice(0, 400)); }
 meta.samples = samples; fs.writeFileSync(path.join(OUT, 'wgpumem.json'), JSON.stringify(meta));
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 15000))]); stop(); prog('done'); process.exit(0);
