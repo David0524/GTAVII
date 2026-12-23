@@ -261,6 +261,9 @@ export function genProwCigar(c: GenCtx) {
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const cell = k.cell('interior.mad_prow_cigar', [Math.min(...xs), 0, Math.min(...zs), Math.max(...xs), H, Math.max(...zs)], 0); k.fillOf(cell, 0.5, 0.9);
   k.polyFloor(flat, 0, { ...tint(M.hexWhite, '#cfc6b0'), wear: 0.6 } as Mat);
+  // the solid floor under it, in half-metre strips cut to the wedge (it was only drawn: nothing to stand on once engine cut its ground away)
+  for (let x = Math.min(...xs), X = Math.max(...xs); x < X; x += 0.5) { const m = Math.min(X, x + 0.5), hit: number[] = []; for (const s of [x + 0.02, (x + m) / 2, m - 0.02]) { const h: number[] = []; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; if ((p[0] > s) !== (q[0] > s)) h.push(p[1] + (q[1] - p[1]) * (s - p[0]) / (q[0] - p[0])); }); if (h.length > 1) hit.push(Math.min(...h), Math.max(...h)); }
+    if (hit.length) { const z0 = Math.min(...hit), z1 = Math.max(...hit); k.collider({ c: [(x + m) / 2, -0.06, (z0 + z1) / 2], h: [(m - x) / 2, 0.06, (z1 - z0) / 2], yaw: 0 }); } }
   // the tin ceiling: a fan from the ring to its centroid, facing down
   const cxm = xs.reduce((a, b) => a + b, 0) / xs.length, czm = zs.reduce((a, b) => a + b, 0) / zs.length;
   k.loft([ring.map((p) => [p[0], H, p[1]] as [number, number, number]), ring.map((p) => [cxm + (p[0] - cxm) * 0.01, H, czm + (p[1] - czm) * 0.01] as [number, number, number])], tint(M.tin, '#c8bca0'), { flip: true });

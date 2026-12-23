@@ -19,6 +19,7 @@ import { type GenCtx, WALL_T, PARTY, coarse } from '../common';
 import { coreFacade, stairTower } from '../vertical';
 import * as FS from './foreshadow';
 import { towerLayout } from '../../layout';
+import { dressOfficeHall } from './lobbyDress';
 
 const MARBLE = tint(M.marble, '#d8d0c0');
 const PANEL = tint(M.paneling, '#6a4a30', { wear: 0.1 });
@@ -176,8 +177,8 @@ export function genLisle(c: GenCtx) {
   const ox = (xc + x1) / 2, oz = WALL_T + (zf - WALL_T) * 0.4;
   k.at(y0, () => {
     P.desk(k, { x: ox, z: oz, yaw: 0 }, 1.9, 0.9, tint(M.woodDark, '#3a2416'));
-    P.armchair(k, { x: ox, z: oz - 0.55, yaw: 0 }, M.vinylBrown);
-    P.armchair(k, { x: ox - 0.7, z: oz + 1.6, yaw: Math.PI + 0.3 }, tint(M.vinylBrown, '#5a2a1a')); P.armchair(k, { x: ox + 0.7, z: oz + 1.6, yaw: Math.PI - 0.3 }, tint(M.vinylBrown, '#5a2a1a'));
+    P.armchair(k, { x: ox, z: oz - 0.75, yaw: Math.PI }, M.vinylBrown);   // (it had its back to the desk, and so did the visitors')
+    P.armchair(k, { x: ox - 0.7, z: oz + 1.6, yaw: 0.3 }, tint(M.vinylBrown, '#5a2a1a')); P.armchair(k, { x: ox + 0.7, z: oz + 1.6, yaw: -0.3 }, tint(M.vinylBrown, '#5a2a1a'));
     deskLamp(k, ox - 0.7, 0.76, oz + 0.3); G2.phone(k, ox + 0.6, 0.76, oz + 0.3); D.paperStacks(k, ox, 0.76, oz + 0.45, 2);
     { const sl = Math.min(3, zf - WALL_T - 1.0); P.shelves(k, { x: xc + 0.42, z: zf - 0.4 - sl, yaw: -Math.PI / 2 }, sl, { h: 2.2, d: 0.35, levels: 6, goods: 'folded', mat: tint(M.woodDark, '#4a2e1a') }); }   // runs from the back wall toward the door, inside the office
     P.sofa(k, { x: x1 - 0.5, z: (WALL_T + zf) / 2 + 0.6, yaw: Math.PI / 2 }, 1.8, tint(M.vinylBrown, '#4a2418'));
@@ -185,7 +186,7 @@ export function genLisle(c: GenCtx) {
   });
   k.box(x1 - 1.35, y0, zf - 0.75, x1 - 0.75, y0 + 0.82, zf - 0.25, tint(M.woodDark, '#3a2416'), { collide: 'cover' });   // bar cart
   k.artSlot('photo', ox, y0 + 1.8, zf - 0.03, 0.8, 0.6, 0, -1, undefined, undefined, 'int.lisle_photo_ribboncut');                      // a framed photograph (art slot)
-  k.slot('lisle', ox, y0, oz - 0.55, 0);
+  k.slot('lisle', ox, y0, oz - 0.75, 0, { pose: 'sit', seat: 0.46 });
   k.marker('safe', xc + 0.05, y0 + 1.4, WALL_T + 1.2, "Lisle's wall safe (behind the painting)");
   P.pendant(k, ox - 1.2, oz + 0.6, y0 + H, 0.7, 3.0, tint(M.enamelGreen, '#2a5a3a')); P.pendant(k, ox + 1.4, oz + 1.6, y0 + H, 0.7, 1.6, M.enamelCream);
   k.use(cells['interior.lisle_conference']);
@@ -195,8 +196,10 @@ export function genLisle(c: GenCtx) {
     k.box(cx - 0.55, 0.72, cz - tl / 2, cx + 0.55, 0.76, cz + tl / 2, tint(M.woodDark, '#3a2416'), { collide: 'cover' });
     for (const sz of [-tl / 2 + 0.3, tl / 2 - 0.3]) k.box(cx - 0.4, 0, cz + sz - 0.08, cx + 0.4, 0.72, cz + sz + 0.08, tint(M.woodDark, '#3a2416'), { occlude: false });
     for (let q = 0; q < Math.floor(tl / 0.75); q++) for (const sx of [-0.85, 0.85]) { const z = cz - tl / 2 + 0.4 + q * 0.75; P.chair(k, { x: cx + sx, z, yaw: sx > 0 ? Math.PI / 2 : -Math.PI / 2 }, tint(M.woodDark, '#3a2416'), tint(M.vinylBrown, '#4a2418')); k.cyl(cx + sx * 0.45, 0.76, z, 0.05, 0.015, M.glass, 8); }   // dark wood, leather seats (a law firm, not a kitchen); an ashtray per seat
-    P.armchair(k, { x: cx, z: cz - tl / 2 - 0.6, yaw: 0 }, tint(M.vinylBrown, '#4a2418')); k.cyl(cx, 0.76, cz, 0.07, 0.24, M.glass, 10);   // the head of the table; the carafe
+    P.armchair(k, { x: cx, z: cz - tl / 2 - 0.6, yaw: Math.PI }, tint(M.vinylBrown, '#4a2418')); k.cyl(cx, 0.76, cz, 0.07, 0.24, M.glass, 10);   // the head of the table; the carafe
   });
+  // the partners' meeting (M20 o3): Lisle at the head, Lomax and Wurtz on either side of the table; empty unless a scene fills them
+  k.slot('conference_lisle', cx, y0, cz - tl / 2 - 0.6, 0, { pose: 'sit', seat: 0.46 }); { const z = cz - tl / 2 + 0.4; k.slot('conference_lomax', cx - 0.85, y0, z, Math.PI / 2, { pose: 'sit', seat: 0.46 }); k.slot('conference_wurtz', cx + 0.85, y0, z, -Math.PI / 2, { pose: 'sit', seat: 0.46 }); }
   // on camera in M20 (Marjorie stalls the partners here): the city map, a clock, the credenza with decanters, diplomas
   k.box(xc - 0.03, y0 + 1.0, cz - 1.4, xc - 0.01, y0 + 2.3, cz + 1.4, tint(M.woodDark, '#3a2416'), { occlude: false });
   k.box(xc - 0.035, y0 + 1.06, cz - 1.34, xc - 0.03, y0 + 2.24, cz + 1.34, tint(M.paper, '#e8e0c4'), { occlude: false });   // the map sheet (art slot draws over it)
@@ -231,6 +234,7 @@ export function genLisle(c: GenCtx) {
   const zm = (zc + zl) / 2;
   k.at(y0, () => k.patrol('guard', [['corridor east', x0 + 0.9, zm], ['records door', (rooms[0].door![0] + rooms[0].door![1]) / 2, zc + 0.6], ['elevator bank', ex, zl - 0.9]], true));
   k.marker('hide', (xr + xc) / 2 + 0.3, y0, zl - 0.35, 'corridor bench (sit, read a paper)');
+  dressOfficeHall(k, { cell: lobby, x0, x1, zl, H: Hl, door: u.door.t, lift: ex, stair: L.x0 + 0.65 });
   k.use(lobby);
 }
 

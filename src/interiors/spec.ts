@@ -56,7 +56,7 @@ export interface CellOut {
   variant?: { id: string; of: number; when: VariantWhen };
 }
 /** quest: show 'before' (quest unmet) or 'after' (quest done); all/none: flags (content/flags.json). All given parts must hold. */
-export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[] }
+export interface VariantWhen { quest?: string; show?: 'before' | 'after'; all?: string[]; none?: string[]; /** game dates, inclusive ('1974-08-01'): content dateVariants */ from?: string; until?: string }
 /** A rectangular opening between two cells (or a cell and the street, b = -1). Local coords. */
 export interface PortalOut {
   a: number; b: number;
@@ -185,7 +185,7 @@ export interface BuiltInterior {
   movers: MoverOut[];
   art: ArtSlotOut[];
   traversal: TraversalMark[];
-  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below/<i>_<j>.json */
+  /** below-grade openings in the street ground (ENGINE_REQUESTS 12), local x/z; buildIndex bakes them to public/data/interiors/below.json */
   below?: BelowOut[];
   /** volumetric sun shafts through windows (engine render/lightShaft.ts lightShaft(), sunGated): local frame like every point
    *  here. from = the window's centre, normal = into the room, box = the window's [width, height], dir = a default slant

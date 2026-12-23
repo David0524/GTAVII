@@ -29,17 +29,21 @@ export function buildCorwinShaft(s: ShaftCtx) {
   const deadY = 2 * fh - 2.4;                                                          // the car hangs between 2 and 3: roof at the floor-3 sill
   // ------------------------------------------------ basement: the service stair down, Gus's switch room, the pit door
   const bx1 = sx0 - 0.1, bz1 = zl + 5.2, stairX0 = x0 + 0.45, stairX1 = stairX0 + 0.95;
+  const bdx0 = stairX1 + 0.12, bdx1 = Math.min(bx1 - 0.08, bdx0 + 0.86);   // the boiler room's doorway, beside the foot of the stair wall
   const base = k.cell('interior.corwin_basement', [x0, yb, zl + 0.1, bx1, 2.4, bz1], -1);
   k.use(base);
   k.portalRect(s.lobby, base, stairX1, zl, stairX0, zl, 0, 2.1);
   k.door(`${s.uid}:basement`, stairX0, 0, zl + 0.02, stairX1 - stairX0, 2.1, 0, 1, { cellA: s.lobby, cellB: base, mat: tint(M.paintBrown, '#3a2a1e', { wear: 0.8 }) });
   k.room(x0, zl + 0.1, bx1, bz1, yb, -0.05, { floor: tint(M.concrete, '#5a5650'), wall: tint(M.brickPainted, '#8a8270', { wear: 0.85 }), ceiling: null },
-    { x1: [{ s0: 0.35, s1: 1.15, y0: yb, y1: yb + 2.0 }] }, { trim: false });
+    { x1: [{ s0: 0.35, s1: 1.15, y0: yb, y1: yb + 2.0 }], z0: [{ s0: bdx0 - x0, s1: bdx1 - x0, y0: yb, y1: yb + 2.0 }] }, { trim: false });
   // ceiling everywhere except over the stair slot, which rises to the lobby door through a boxed stairwell
   k.ceiling(stairX1, zl + 0.1, bx1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
   k.ceiling(stairX0 - 0.35, zl + 4.3, stairX1, bz1, -0.05, tint(M.planksWorn, '#4a4034'));
-  k.wall(stairX1, zl + 0.1, stairX1, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), -1, [], { collide: true });
-  k.wall(stairX0 - 0.35, zl + 4.3, stairX0 - 0.35, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), -1, [], { collide: true });
+  k.wall(stairX1, zl + 0.1, stairX1, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: true });
+  k.wall(stairX0 - 0.35, zl + 4.3, stairX0 - 0.35, zl + 0.1, -0.4, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: true });   // (both faced away: the stairwell showed the sky)
+  k.wall(stairX1, zl + 4.3, stairX0 - 0.35, zl + 4.3, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [], { collide: false });
+  k.wall(stairX0 - 0.35, zl + 0.1, stairX1, zl + 0.1, -0.05, 2.4, tint(M.brickPainted, '#8a8270', { wear: 0.85 }), 1, [{ s0: 0.35, s1: 0.35 + stairX1 - stairX0, y0: -0.05, y1: 2.1 }], { collide: false });
+  k.box(bx1, yb, zl + 0.41, sx0, yb + 2.04, zl + 0.45, M.steel, { occlude: false }); k.box(bx1, yb, zl + 1.25, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false }); k.box(bx1, yb + 2.0, zl + 0.41, sx0, yb + 2.04, zl + 1.29, M.steel, { occlude: false });   // the pit door's frame
   k.ceiling(stairX0 - 0.35, zl + 0.1, stairX1, zl + 4.3, 2.4, tint(M.ceilingPlaster, '#6a6458'));
   k.stair((stairX0 + stairX1) / 2, zl + 0.15, 0, 1, stairX1 - stairX0, 0, yb, tint(M.concrete, '#6a665e'), { run: 0.25, rail: 'right', railMat: M.steel });
   k.at(yb, () => {
@@ -55,6 +59,7 @@ export function buildCorwinShaft(s: ShaftCtx) {
   P.bareBulb(k, (x0 + bx1) / 2 + 0.3, zl + 2.8, -0.05, 0.9);
   k.slot('gus', bx1 - 0.6, yb + 0.4, bz1 - 1.6, Math.PI);
   k.marker('wait', bx1 - 0.6, yb + 0.4, bz1 - 1.2, "Gus's cot (M19: find Gus)");
+  boilerRoom(s, base, yb, bdx0, bdx1);
   // ------------------------------------------------ the shaft
   const shaft = k.cell('interior.corwin_elevator_shaft', [sx0, yb, sz0, sx1, s.roofY, sz1], -1);
   k.use(shaft);
@@ -144,4 +149,44 @@ export function buildCorwinShaft(s: ShaftCtx) {
   P.bareBulb(k, (mx0 + s.towerDoorX[1]) / 2, (hz0 + hz1) / 2, my0 + mH, 0.6);
   k.artSlot('notice', mx0 + 0.04, my0 + 1.5, (hz0 + hz1) / 2, 0.3, 0.4, 1, 0, undefined, undefined, 'int.corwin_floor_closed_notice');   // FLOOR CLOSED / BY ORDER OF THE / BUILDING DEPT.
   return { deadY };
+}
+
+/**
+ * The boiler room, under the lobby (M29 "The Choice", UI 23 Dec): the hotel's riveted boiler, cold in July, a work table under
+ * one hanging bulb and a plain chair by the firebox. cine.m29_open swings the firebox door open on the fire. The rolls it
+ * uses are its own, so nothing built after it moves.
+ */
+function boilerRoom(s: ShaftCtx, base: number, yb: number, d0: number, d1: number) {
+  const { k, x0, zl } = s, a = k.rng as unknown as { s: number }, b = k.wr as unknown as { s: number }, keep = [a.s, b.s], pv = k.cur;
+  const x1 = x0 + 5.7, z0 = zl - 5.8, z1 = zl - 0.02, H = 2.5, yc = yb + H, BRICK = tint(M.brickPainted, '#857a64', { wear: 0.95 }), IRON = tint(M.steel, '#3a3630'), LAG = tint(M.plasterCream, '#b8ae98', { wear: 0.9 });
+  const cell = k.cell('corwin_boiler_room', [x0, yb, z0, x1, yc, zl + 0.1], -1); k.unitOf(cell, 'interior.corwin_basement'); k.use(cell);
+  k.portalRect(base, cell, d1, zl + 0.1, d0, zl + 0.1, yb, yb + 2.0);
+  k.room(x0, z0, x1, z1, yb, yc, { floor: tint(M.concrete, '#55514a'), wall: BRICK, ceiling: tint(M.planksWorn, '#4a4034') }, { z1: [{ s0: x1 - d1, s1: x1 - d0, y0: yb, y1: yb + 2.0 }] }, { trim: false, collide: true });
+  for (const [p, q] of [[d0 - 0.06, d0], [d1, d1 + 0.06]]) k.box(p, yb, z1 - 0.02, q, yb + 2.06, zl + 0.12, M.woodDark, { occlude: false }); k.box(d0 - 0.06, yb + 2.0, z1 - 0.02, d1 + 0.06, yb + 2.06, zl + 0.12, M.woodDark, { occlude: false }); k.box(d0, yb, z1 - 0.02, d1, yb + 0.004, zl + 0.12, tint(M.concrete, '#4a463e'), { collide: true });
+  // the boiler along the far wall's right bay, its front to the room; the breeching elbows into the chimney
+  const R = 0.72, L = 2.5, bx = x1 - 1.15, bz = z0 + 0.35 + L / 2, front = bz + L / 2; D.boiler(k, { x: bx, z: bz, yaw: Math.PI / 2 }, L, R, yb, { flue: 0.32, cold: true, openIf: 'cine.m29_open' });
+  { const y = yb + 0.35 + 2 * R + 0.32, z = bz - L / 2 + 0.3; k.tube([bx, y, z], [bx, y, z0], 0.18, IRON, 10); k.tube([bx, y - 0.02, z], [bx, y + 0.19, z], 0.185, IRON, 10); }
+  k.box(bx - 0.75, yb, bz - L / 2, bx + 0.75, yb + 0.05, front + 0.55, tint(M.concrete, '#6a655a'), { collide: true });   // its pad
+  // mains along the beams, lagged, with a drop to the boiler and two valves; joists
+  for (let z = z0 + 0.5; z < z1 - 0.1; z += 0.8) k.box(x0, yc - 0.16, z - 0.04, x1, yc, z + 0.04, tint(M.planksWorn, '#3e3529'), { occlude: false });
+  for (const [px, r] of [[x0 + 0.5, 0.075], [x0 + 0.72, 0.05], [x1 - 0.3, 0.06]]) k.tube([px, yc - 0.26, z0], [px, yc - 0.26, z1], r, LAG, k.low ? 6 : 9);
+  k.tube([x0 + 0.5, yc - 0.26, bz], [bx, yc - 0.26, bz], 0.06, LAG, k.low ? 6 : 9); k.tube([bx, yc - 0.26, bz], [bx, yb + 0.35 + 2 * R, bz], 0.06, LAG, 8);
+  // the work table (1.2 x 0.7) under its bulb, two metres clear on the stair side and the wall side
+  const tx = x0 + 2.35, tz = z0 + 3.3, ty = yb + 0.78, WOOD = tint(M.wood, '#6e4f30', { wear: 0.9 });
+  for (let q = 0; q < 4; q++) k.box(tx - 0.6, ty - 0.035, tz - 0.35 + q * 0.175 + 0.002, tx + 0.6, ty, tz - 0.35 + (q + 1) * 0.175 - 0.002, tint(WOOD, ['#6e4f30', '#755636', '#68492c', '#71522f'][q]), { occlude: false });
+  for (const sx of [-1, 1]) { for (const sz of [-1, 1]) k.box(tx + sx * 0.54 - 0.035, yb, tz + sz * 0.29 - 0.035, tx + sx * 0.54 + 0.035, ty - 0.035, tz + sz * 0.29 + 0.035, WOOD, { occlude: false }); k.box(tx + sx * 0.54 - 0.015, ty - 0.13, tz - 0.29, tx + sx * 0.54 + 0.015, ty - 0.035, tz + 0.29, WOOD, { occlude: false }); }
+  for (const sz of [-1, 1]) k.box(tx - 0.54, ty - 0.13, tz + sz * 0.29 - 0.015, tx + 0.54, ty - 0.035, tz + sz * 0.29 + 0.015, WOOD, { occlude: false }); k.collider({ c: [tx, yb + 0.39, tz], h: [0.6, 0.39, 0.35], yaw: 0, cover: true });
+  k.tube([tx, yc, tz], [tx, yb + 1.98, tz], 0.006, M.black, 4); k.cyl(tx, yb + 1.9, tz, 0.022, 0.08, M.black, 8); k.cyl(tx, yb + 1.81, tz, 0.034, 0.09, tint(M.bulb, '#ffe0a8', { e: 3 }), 10); k.light(tx, yb + 1.8, tz, [1, 0.74, 0.45], 2.1, 'bulb', undefined, 3, true);
+  k.light(bx - 0.4, yc - 0.3, front + 1.1, [1, 0.72, 0.45], 1.0, 'bulb', undefined, undefined, true);   // a little of it reaches the boiler's face
+  // by the firebox: a plain chair, the ash can, the poker and shovel against the wall; rags and a drain
+  const hx = bx + 0.62, hz = front + 0.75; k.at(yb, () => { P.chair(k, { x: hx, z: hz, yaw: Math.PI / 2 + 0.25 });
+    k.cyl(bx - 0.95, 0, front - 0.1, 0.2, 0.62, tint(M.steel, '#7a7c78', { wear: 0.9 }), 14, { r1: 0.23, top: false, collide: true }); k.cyl(bx - 0.95, 0.5, front - 0.1, 0.215, 0.01, tint(M.concrete, '#8a867e'), 12);
+    for (const [q, h] of [[0, 1.25], [1, 1.1]]) k.tube([x1 - 0.5 + q * 0.14, 0.02, front + 1.55], [x1 - 0.42 + q * 0.14, h, z1 - 0.05], 0.013, q ? tint(M.wood, '#7a5a36') : IRON, 5);
+    P.shelves(k, { x: x0 + 0.4, z: z0 + 0.5, yaw: -Math.PI / 2 }, 1.8, { h: 1.7, d: 0.35, levels: 4, goods: 'boxes' });
+    D.litter(k, x0 + 0.4, z0 + 0.4, x1 - 0.4, z1 - 0.4, 0, 12); });
+  k.cyl(x0 + 3.2, yb + 0.001, zl - 1.0, 0.14, 0.004, IRON, 12);
+  k.marker('prop', tx, ty, tz, "the boiler room table (M29: the ledger)"); k.marker('prop', bx, yb + 0.35 + R - 0.2, front + 0.1, 'the firebox door');
+  k.slot('boiler_chair', hx, yb, hz, -Math.PI / 2 + 0.25, { pose: 'sit', seat: 0.46 });   // Bernard (M29); empty unless a scene fills it
+  k.slot('boiler_table', tx, yb, tz + 0.75, Math.PI);
+  k.use(pv); [a.s, b.s] = keep;
 }
