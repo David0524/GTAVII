@@ -591,7 +591,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s7: { film: { face: { ev: -0.5 } }, camera: { keys: fix([-272.3, r2(Y + 1.5), -676.4], wEye, 50, 4.9) }, actors: { hollis: Wt({ look: [{ t: 0, at: [-272.7, r2(Y + 1.75), -675.6], blend: 0.3 }], expr: [{ t: 0, name: 'jaw_clench', w: 0.3, blend: 0 }] }), teddy: Tm(windowM, wall) } },
         // both men down the length of the room, from beside the door: Teddy on his way out near the lens, Hollis at his radio
         // under the window; he turns it up a notch; back to play
-        s8: { cross: true, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.94, r2(Y + 1.38), -677.63], lensMm: 31, focusM: 3, fStop: 5.6 }, { t: 5, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.94, r2(Y + 1.38), -677.63], lensMm: 31, focusM: 3, fStop: 5.6 }] },
+        s8: { cross: true, film: { face: { ev: -0.5 } }, camera: { toGameplay: true, keys: [{ t: 0, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.76, r2(Y + 1.38), -677.5], lensMm: 31, focusM: 3, fStop: 5.6 }, { t: 5, pos: [-271.4, r2(Y + 1.6), -679.6], look: [-272.76, r2(Y + 1.38), -677.5], lensMm: 31, focusM: 3, fStop: 5.6 }] },
           actors: { hollis: actor(byRadio, { at: [-272.3, -677.4] }, 'idle_relaxed', 'teddy', { ik: [{ t: 2.2, chain: 'hand_r', at: radio, blend: 0.4 }, { t: 3.6, chain: 'hand_r', at: null, blend: 0.4 }] }), teddy: Tm({ at: [-272.55, -678.6], y: Y, second: true }, byRadio) } },
       },
     };
