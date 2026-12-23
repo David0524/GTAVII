@@ -58,7 +58,7 @@ import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/h
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
 import { gazeAngle, gazeStep } from './gaze';
-import { knockedDown } from './fall';
+import { knockedDown, onTheirFront, RUN_FALL } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
 export interface AgentView {
@@ -149,7 +149,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number; /** fell forward, running */ prone?: boolean; /** what they held lies on the ground */ dropped?: boolean;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -680,7 +680,7 @@ export class CrowdRenderer {
       const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: 0, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
       ch.setGround(this.getGround());
       ch.object.position.copy(st.near.object.position); ch.object.quaternion.copy(st.near.object.quaternion);
-      this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined;
+      this.object.remove(st.near.object); st.near.dispose(); st.near = ch; st.nearLod = 0; st.nearAction = undefined; if (st.dropped) ch.setCarried(false);
       this.object.add(ch.object); shadowWarm(ch.object);
       this.stats.nearUpgrades++;
       return;
@@ -693,7 +693,7 @@ export class CrowdRenderer {
     const overrides = head ? { rbHead: head, headTint: tintFor(head, m.appearance.skin.tone) } : undefined;
     const ch = new Character(this.body, this.lib, { seed: m.appearance.seed, overrides }, { lod: st.nearLod ?? this.nearLod, prebuilt: m.asm, appearance: m.appearance, outfit: m.outfit, prebuiltHead: head ? m.head : undefined });
     ch.setGround(this.getGround());
-    st.near = ch;
+    st.near = ch; if (st.dropped) ch.setCarried(false);
     st.nearAction = undefined; // a new body plays nothing yet: with the old one's action still noted, someone seated came back standing (gameplay)
     this.object.add(ch.object); shadowWarm(ch.object);
     this.stats.nearBuilds++;
@@ -739,6 +739,15 @@ export class CrowdRenderer {
       if (p) ch.holdProp(p);
       void ch.animator.play(action, { blendIn: 0.15 }).then(() => { if (p && st.near === ch) ch.holdProp(null); }).catch(() => {});
     }
+  }
+  /** Off their feet: forward from a run (onto the front, the near ring only), else as before. What they hold falls */
+  private knockDown(id: number, st: AgentState) {
+    st.prone = Math.hypot(st.vx, st.vz) >= RUN_FALL; const ch = st.near;
+    if (ch) { ch.dropCarried([st.vx, 0, st.vz]); st.dropped = true; }
+    if (!ch || !st.prone) { this.trigger(id, 'fall_down'); return; }
+    st.oneShot = { action: 'fall_down', until: this.clock + VENDOR_ONE_SHOTS.fall_down.seconds, start: this.clock };
+    st.nearAction = 'down_prone'; // (fall_run goes on into it by itself)
+    void ch.animator.play('fall_run', { blendIn: 0.08 }).catch(() => {});
   }
   /** Continuous work the sim doesn't carry as a state (shoeshine: 'shine_shoes' while a customer waits); null releases it. */
   hold(id: number, action: string | null) {
@@ -802,7 +811,8 @@ export class CrowdRenderer {
       }
       st.frame = frame;
       // knocked down (tackled, shot, bumped): the sim only says 'down'; the fall is ours to play, once
-      if (knockedDown(st.simState, a.state, a.pose)) this.trigger(a.id, 'fall_down');
+      if (knockedDown(st.simState, a.state, a.pose)) this.knockDown(a.id, st);
+      else if (st.prone && !/^down|get_?up/i.test(a.state)) st.prone = false;
       st.simState = a.state;
       if (dt > 0) { const k = Math.min(1, dt * 6); st.vx += ((a.x - st.lastX) / dt - st.vx) * k; st.vz += ((a.z - st.lastZ) / dt - st.vz) * k; }
       st.lastX = a.x; st.lastZ = a.z; st.y = a.y;
@@ -857,10 +867,10 @@ export class CrowdRenderer {
           st.near.setLocomotion({ velocity: [st.vx, 0, st.vz], grounded: true, heading: a.yaw + this.yawOff, mode: a.speed > 4 ? 'sprint' : a.speed > 2.2 ? 'run' : 'walk' });
           // continuous vendor/customer states (one-shots are started by trigger())
           // falling: the fall plays out before the lying pose takes over
-          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until ? st.nearAction ?? '' : st.hold ?? stateAction(T.kind, a)?.near ?? '';
+          const want = st.oneShot?.action === 'fall_down' && this.clock < st.oneShot.until ? st.nearAction ?? '' : onTheirFront(st.hold ?? stateAction(T.kind, a)?.near ?? '', st.prone);
           if (want !== (st.nearAction ?? '')) {
             if (st.nearAction) st.near.animator.stop();
-            if (want) void st.near.animator.play(want, { loop: true, blendIn: 0.3 }).catch(() => {});
+            if (want) void st.near.animator.play(want, { loop: !want.startsWith('get_up'), blendIn: want === 'get_up_prone' ? 0.2 : 0.3 }).catch(() => {});
             st.nearAction = want;
             st.near.holdProp(propFor(want, a.carry));
           }

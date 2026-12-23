@@ -30,6 +30,8 @@ if (args.includes('--pack')) {
   console.log('women in the first 44:', people.slice(0, 44).filter((p) => p.sex < 0.5).length);
   fs.writeFileSync(path.join(dest || pool, 'pool.json'), JSON.stringify({ w: 512, h: 384, people })); console.log('pool', people.length); process.exit(0);
 }
+// --kept: not those reject.json leaves out (same outfits, a newer source). --women: women only
+const rejected = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/crowd/bake/reject.json'), 'utf8')) as Record<string, string>;
 async function main() {
   const port = 7000 + Math.floor(Math.random() * 900), sv = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--bypass-lock'], { cwd: ROOT, stdio: 'pipe', detached: true });
   process.on('exit', () => { try { process.kill(-sv.pid!); } catch { /* gone */ } });
@@ -39,7 +41,7 @@ async function main() {
   await p.goto(`http://localhost:${port}/tools/crowd/bake/index.html?${arg('q', '')}`); await p.waitForFunction(() => (window as any).ready, null, { timeout: 60000 });
   // --skip: people already in --out stay as they are (a stopped run goes on)
   for (let i = +arg('from', '0'); i < +arg('from', '0') + +arg('n', '4'); i++) {
-    const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; if (EXCLUDE.has(seed) || generateAppearance(seed).age < MIN_AGE) { console.log(i, 'excluded'); continue; }
+    const seed = hash2(i * 7 + 1, 0xc0ffee); if (args.includes('--skip') && fs.existsSync(path.join(out, `${i}.json`))) continue; const who = generateAppearance(seed); if (EXCLUDE.has(seed) || who.age < MIN_AGE || (args.includes('--kept') && rejected[seed]) || (args.includes('--women') && who.sex >= 0.5)) { console.log(i, 'excluded'); continue; }
     const r = await p.evaluate(([s, a, d]) => (window as any).bake(s, a, d), [seed, ARCH[i % 4], arg('preview', '').split(',').filter(Boolean).map(Number)] as const) as any;
     if (pool) { fs.writeFileSync(path.join(pool, `${i}.bin`), Buffer.from(r.game.bin, 'base64')); fs.writeFileSync(path.join(pool, `${i}.webp`), Buffer.from(r.game.rgb, 'base64')); fs.writeFileSync(path.join(pool, `${i}_m.webp`), Buffer.from(r.game.mask, 'base64')); }
     delete r.game;
