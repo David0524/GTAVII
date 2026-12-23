@@ -26,6 +26,7 @@ async function main() {
   const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
   const page = await browser.newPage({ viewport: { width: +arg('w', '1600'), height: +arg('h', '900') }, deviceScaleFactor: 1 });
   page.setDefaultTimeout(900000);
+  await page.addInitScript('globalThis.__name = (f) => f'); // esbuild's helper, missing in the page
   const logs: string[] = [];
   page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text().slice(0, 300)}`); });
@@ -51,6 +52,19 @@ async function main() {
       }
     };
   });
+  if (args.includes('--turn')) {
+    // a fast 360: drawing stopped (software GL would stretch the clock), the real crowd, worker and camera otherwise
+    const r = await page.evaluate(async () => {
+      const c = (window as any).__crowd, cam = c.camera.clone(), list0: any[] = []; let list: any[] = list0; const sa = c.setAgents; c.setAgents = (l: any[]) => { list = l.slice(); return sa.call(c, l); };
+      for (let k = 0; k < 600 && !list.length; k++) await new Promise((q) => setTimeout(q, 100));
+      window.requestAnimationFrame = () => 0; await new Promise((q) => setTimeout(q, 500)); const fixed = list.map((a) => ({ ...a, speed: 0 }));
+      cam.rotation.order = 'YXZ'; const yaw0 = cam.rotation.y, out: any = {};
+      const run = async (name: string, secs: number, yaw: (t: number) => number) => { const a0 = c.stats.nearAsked ?? 0, b0 = c.stats.nearBuilds, t0 = performance.now(); let seen = 0, low = 0, n = 0, cpu = 0, kept = 0, shown = 0; while (performance.now() - t0 < secs * 1000) { cam.rotation.y = yaw0 + yaw(Math.min(1, (performance.now() - t0) / 1000 / secs)); cam.updateMatrixWorld(); c.camera = cam; sa.call(c, fixed); n++; cpu += c.stats.cpuMs; kept = c.stats.nearKept ?? 0; shown = c.stats.nearShown ?? 0; for (const a of fixed) { const s = c.agents.get(a.id); if (!s || !(s.d <= c.q.nearR)) continue; c.sphere.center.set(a.x, a.y + 0.9, a.z); if (!c.frustum.intersectsSphere(c.sphere)) continue; seen++; if (!s.near || s.nearFrame !== c.frameNo) low++; } await new Promise((q) => setTimeout(q, 16)); } out[name] = { updates: n, inView: +(seen / n).toFixed(1), lowPct: Math.round(100 * low / Math.max(1, seen)), asked: (c.stats.nearAsked ?? 0) - a0, built: c.stats.nearBuilds - b0, near: c.stats.near, shown, kept, cpuMs: +(cpu / n).toFixed(2) }; };
+      await run('settle', 12, () => 0); await run('turn 1.5 s', 1.5, (t) => t * Math.PI * 2); await run('0.5 s after', 0.5, () => 0); await run('3 s later', 3, () => 0); await run('half turn', 0.75, (t) => t * Math.PI); await run('looking back 3 s', 3, () => Math.PI);
+      return out;
+    });
+    console.log(quality, 'TURN', q.toString().includes('nearbydist') ? 'by distance' : 'by view'); for (const [k, v] of Object.entries(r)) console.log('  ', k.padEnd(18), JSON.stringify(v)); fs.writeFileSync(path.join(out, `${quality}_turn.json`), JSON.stringify(r)); await browser.close(); process.exit(0);
+  }
   // the crowd updates long before the street is drawn (software GL: ~1.5 min of black on High while programs link), so the
   // counts and the shot clock start only once the middle of the page has a picture
   for (let k = 0; k < 120; k++) {

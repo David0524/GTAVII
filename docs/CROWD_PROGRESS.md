@@ -8,7 +8,7 @@ Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the
 - **Cause:** `requestNear` waits for the head to load, then read `a.id`. The sim reuses its `PedView` objects, so by then `a` was another ped. The build went out under that ped's id (logged: 154 sent as 155, 282 as 284), the reply was dropped, and the right person stayed `pending` for good. It needs a head that isn't cached yet; it doesn't depend on machine speed.
 - **Fix:** the id and archetype are taken when the request is made (`?oldnearid`: before). The worker answers every request (`buildFailed`, retried after 5 s), and a request unanswered for 20 s is asked again (`?neartimeout=` s). `crowdStats.nearFailed` / `nearRetries` count them.
 - **Checked:** engine head 1ac827927 plus this change, High, WebGL2 on SwiftShader, 23rd & 5th, one run: nobody left waiting at +20 s, 0 failures, 0 retries (the timeout never fired, so the id fix alone did it). Before: 2 stuck in each of two runs.
-- **For engine:** `docs/crowd/step1-stuck-builds-on-1ac827927.patch`.
+- **For engine:** now part of `docs/crowd/step1-full-on-1ac827927.patch`.
 
 ## Baseline: who is at low detail within 15 m
 
@@ -112,3 +112,23 @@ Board: `shots/crowd/004_baked_heads.jpg`. Average brightness (linear), new body 
 - **Fixes:** colour is read from the materials unlit; the hull is cut by a mask rendered from the hair alone; each head's skin and hair are scaled to the full person's average; almost no sheen on hair. The game's crowd material must do the same with the `cut` attribute.
 - **Open, seen at about 1 m:** scan heads (person 5, 12,000 triangles before) lose shape round the eyes and nose at 700 triangles; ragged collars; the big afro's edge is stringy from the side.
 - The match holds for the test light only. Street light, night and shadow still have to be compared.
+
+## Step 1b: full-detail bodies go to the people you can see (2026-12-23)
+
+- **Fault** (found by characters and oversight): High's 10 bodies went to the 10 nearest people, including those behind the camera.
+- **Now** (`nearPick.ts`): people in view first, then those within about 25 degrees of the view, then those behind; nearest first in each. Holders keep their place against someone only a little nearer. Bodies that lose their place stay hidden, up to 2 / 5 / 7 extra on Medium / High / Ultra (`?nearspare=`), none on Low. While the camera turns faster than 130 degrees a second the choice is held. `?nearbydist`: before.
+- **Measured** in the real game (engine head 1ac827927, High, 23rd & 5th, real crowd standing still, real worker, drawing stopped; one run each; `probe.ts --turn`):
+
+| | by distance | now |
+|---|---|---|
+| facing north: bodies on screen, of 10 | 8 | 10 |
+| facing north: people in view within 13 m at low detail | 47% | 38% |
+| builds during a 360 degree turn in 1.5 s, and just after | 0, 0 | 0, 1 |
+| looking back, first 3 s: low detail (includes building) | 80% | 17% |
+| looking back: bodies on screen | 1 | 5 (all 5 people in view) |
+| crowd CPU, facing north | 1.2-1.7 ms | 1.5-1.7 ms |
+
+- What is left facing north is the limit itself: 16 people in view, 10 bodies. The baked body is the answer to that.
+- **Not measured:** memory of the kept bodies; frame hitches when a body arrives; a walking crowd; Ultra and Medium.
+- `docs/crowd/step1-full-on-1ac827927.patch`: step 1a and 1b together, for engine. It replaces the first patch.
+- Merged `claude/characters-74` (201fedc96: interim mid-ring faces, straight trousers). Their mid faces stay until the baked body replaces them.
