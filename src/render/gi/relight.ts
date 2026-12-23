@@ -79,6 +79,7 @@ export function sampleAtlas(h: GiHeader, at: GiAtlas, tex: Uint8Array, level: nu
  */
 export function adaptStops(h: GiHeader, at: GiAtlas, tex: Uint8Array, points: number[][], L: GiLight): number {
   const Y = (c: number[]) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, open = Y(L.sky) / 2 + Y(L.sun) * 0.03;
-  let a = 0; for (const p of points) a += Y(sampleAtlas(h, at, tex, p[1] < 7 ? 0 : 1, p, [0, 0, 0])) / points.length;
-  return open > 1e-4 ? Math.min(1, Math.max(0, 0.8 * Math.log2((0.6 * open) / Math.max(a, 1e-4)))) : 0;
+  // the darkest of the points: one that falls inside a building reads the indoor fill, far brighter than the shade before it
+  let a = Infinity; for (const p of points) a = Math.min(a, Y(sampleAtlas(h, at, tex, p[1] < 7 ? 0 : 1, p, [0, 0, 0])));
+  return open > 1e-4 ? Math.min(1, Math.max(0, 1.2 * Math.log2((0.75 * open) / Math.max(a, 1e-4)))) : 0;
 }

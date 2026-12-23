@@ -63,5 +63,7 @@ test('eye adaptation: nothing in the open, never more than a stop in the dark', 
   const h = H(), at = atlasOf(h.grids), go = (r: GiRecords) => { const t = new Uint8Array(at.width * at.height * at.depth * 4), l = L(); relight(h, r, at, l, t); return adaptStops(h, at, t, [[2, 1, 2]], l); };
   assert.equal(go(flat(h)), 0);
   const dark = flat(h); for (const g of dark) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 8; assert.equal(go(dark), 1);
-  const half = flat(h); for (const g of half) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 46; const e = go(half); assert.ok(e > 0.4 && e < 0.8, String(e));
+  const half = flat(h); for (const g of half) for (let i = 0; i < g.sky.length; i += 4) g.sky[i] = 75; const e = go(half); assert.ok(e > 0.3 && e < 1, String(e));
+  const l = L(), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, dark, at, l, t); // one probe behind a wall holds the bright indoor fill
+  const o = (3 * at.width * at.height + at.width * 1 + 4) * 4; for (let c = 0; c < 3; c++) t[o + c * at.step[0][1] * at.width * 4] = 200; assert.equal(adaptStops(h, at, t, [[1, 1, 1], [4, 1, 3]], l), 1);
 });

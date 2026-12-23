@@ -16,6 +16,7 @@ import { heroBaseY } from '../../src/world/heroBase';
 import { sliceBays } from '../../src/interiors/slice';
 import { EXT_MATS } from '../../src/world/exteriors/materials';
 import { PROP_BUILDERS, SLICE_SUBWAYS, setSubwayCut } from '../../src/world/exteriors/props';
+import { speciesByKind } from '../../src/vegetation/gen/species';
 import { Kit, frame, type Arrays, type MatKey } from '../../src/world/exteriors/kit';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -40,7 +41,7 @@ class Acc {
 }
 
 /** GroundMaterial's mid tones by facade.x kind */
-export const GROUND: Record<number, [number, number, number]> = { 0: [0.0865, 0.083, 0.0793], 1: [0.31, 0.297, 0.276], 2: [0.055, 0.07, 0.028], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
+export const GROUND: Record<number, [number, number, number]> = { 0: [0.0865, 0.083, 0.0793], 1: [0.31, 0.297, 0.276], 2: [0.09, 0.085, 0.05], 3: [0.035, 0.03, 0.027], 4: [0.31, 0.297, 0.276], 10: [0.16, 0.15, 0.14], 20: [0.3, 0.285, 0.26], 21: [0.3, 0.22, 0.07] };
 /** FacadeMaterial by style: window coverage winFrac × (head − sill) × 0.85, glass and shades average ~0.12 */
 const COVER: Record<number, number> = { 1: 0.23, 2: 0.44, 3: 0.44, 6: 0.38, 9: 0.19, 10: 0.27 };
 function facadeAlbedo(m: MeshArrays, v: number): [number, number, number] {
@@ -126,12 +127,20 @@ export async function buildScene(region: [number, number, number, number], conte
     PROP_BUILDERS[t](k, 1, 0); addKit(acc, k.finish()); props++;
   }
   log.push(`${props} street props: ${acc.f.length - n0} triangles`); n0 = acc.f.length;
-  // trees: leaf cards scattered through the crown, enough to stop ~85% of vertical light, so rays find the same dappled gaps
+  // trees: leaf cards scattered through the crown, so rays find the same dappled gaps
   const parks = JSON.parse(fs.readFileSync(path.join(DATA, 'parks.json'), 'utf8')) as { trees: number[][]; benches: number[][]; lamps: number[][] };
   const trees = drawnTrees(parks).filter(([x, z]) => x > x0 - 40 && x < x1 + 40 && z > z0 - 40 && z < z1 + 40);
   let r = seed >>> 0; const rnd = () => { r = (r + 0x6d2b79f5) >>> 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  for (const [x, z, h, cr] of trees) {
-    const y0 = heightAt(x, z) + CURB_HEIGHT, cy = y0 + h * 0.64, ry = h * 0.36, n = Math.round(Math.PI * cr * cr * 3.8), pos = new Float32Array(n * 12), idx = new Uint32Array(n * 6);
+  // share of light from above each crown stops, from the drawn leaf meshes (vegetation, 2026-12-23, ±5 points)
+  const STOPS = [0.57, 0.38, 0.42, 0.89];
+  for (const [x, z, h, r0, kind] of trees) {
+    // the size it is drawn at (TreeField.finish): parks.json's height and radius, aged and fitted to the species
+    const sp = speciesByKind(kind), park = h >= 13, a = hash1(x * 29, z * 31), age = !park ? 1 : a > 0.9 ? 1.28 + (a - 0.9) * 1.5 : a < 0.25 ? 0.62 + a * 0.4 : 0.9 + (a - 0.25) * 0.25, sc = (h / sp.H) * age;
+    const sw = sc * Math.min(1.18, Math.max(0.82, 1 + (r0 / (sp.crownWidth * sp.H * sc) - 1) * 0.5)) * (park && a > 0.9 ? 1.15 : 1) * (park && a >= 0.25 ? 1.12 : 1);
+    const cr = sp.crownWidth * sp.H * sw, H = h * age, y0 = heightAt(x, z) + CURB_HEIGHT, cy = y0 + H * 0.64, ry = H * 0.36;
+    // 1 m² cards at random tilts cover half their area from above: count for the wanted optical depth over the crown's disc (STOPS is over the inner 80% of the radius,
+    // where an evenly filled crown is 1.225 × as deep as its average)
+    const n = Math.round((Math.PI * cr * cr * 2 * -Math.log(1 - (STOPS[kind] ?? 0.57))) / 1.225), pos = new Float32Array(n * 12), idx = new Uint32Array(n * 6);
     for (let k = 0; k < n; k++) {
       let px = 0, py = 0, pz = 0; do { px = rnd() * 2 - 1; py = rnd() * 2 - 1; pz = rnd() * 2 - 1; } while (px * px + py * py + pz * pz > 1);
       const a = rnd() * 6.2832, t = Math.acos(1 - rnd()), nx = Math.sin(t) * Math.cos(a), ny = Math.cos(t), nz = Math.sin(t) * Math.sin(a);
@@ -140,7 +149,7 @@ export async function buildScene(region: [number, number, number, number], conte
       [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([p, q], m) => { pos[k * 12 + m * 3] = c[0] + ux * p + vx * q; pos[k * 12 + m * 3 + 1] = c[1] + vy * q; pos[k * 12 + m * 3 + 2] = c[2] + uz * p + vz * q; });
       idx.set([0, 1, 2, 0, 2, 3].map((e) => e + k * 4), k * 6);
     }
-    acc.add(pos, idx, 0, 0, 0, () => [0.06, 0.1, 0.03], LEAF | TWO_SIDED);
+    acc.add(pos, idx, 0, 0, 0, () => [0.09, 0.14, 0.05], LEAF | TWO_SIDED);
   }
   log.push(`${trees.length} trees: ${acc.f.length - n0} triangles`);
   return { soup: acc.finish(), log };
