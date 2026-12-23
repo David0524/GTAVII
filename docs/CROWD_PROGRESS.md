@@ -263,3 +263,10 @@ Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees 
 - **Held things** have their own picture (the free strip of the sheet) and a mark in the mesh: the body behind them is whole, and they vanish when dropped.
 - **WebGPU:** compressed pictures, High: 0 errors, 0 failed pipelines, camera 2 right; camera 1 read back black, to be repeated with `--limit16`.
 - **Memory:** crowd template meshes 49.7 -> 29.8 MB after `freeOld`.
+
+## Next after the switch: rain (weather, agreed 2026-12-23)
+
+- **Read:** `wetU.wet`, `wetU.rain` (`src/render/wetness.ts`), CPU `weather.rain`; base on claude/weather-74 fe2930b3, test with `?weather=rain`.
+- **Umbrellas:** by person id, about 4 in 10 at full rain, each opening at their own moment over 20 to 30 s, mostly black; one instanced draw plus one per shadow pass. Mesh and arm: ask characters.
+- **Wet clothes:** colour x 0.55 where normal.y > 0.3, a little shine, behind one compare.
+- **Shelter:** `roofAt` is GPU only. Look it up once per person in the vertex shader with the person's position (umbrella gone where roof > y + 2.3; wetness as one packed value). Someone stopping under cover closes the umbrella over about a second, from the sim's state, so it does not pop.
