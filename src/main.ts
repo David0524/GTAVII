@@ -1721,7 +1721,7 @@ async function main() {
   let dimT = 0, dimNow = false;
   // what the people in shops say (engine/ShopTalk.ts): heard lines are kept with the story, so in the save
   const barkFile = (n: string) => ((Object.values(import.meta.glob('/content/barks/{shops,service,passerby}.json', { eager: true, import: 'default' })) as { id: string; lines: Bark[] }[]).find((f) => f.id === `barks.${n}`)?.lines ?? []);
-  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1;
+  let shopTalk: ShopTalk | null = null, shopTalkFor: unknown = null, shopT = 0, lookT = 0, look: Look = null, drove = -1e9, drivenHp = 1, streetLook = '';
   const looks = (): Look => {
     const g = gp?.g as unknown as { player?: { id: string }; policeSys?: { phase(id: string): string }; healthSys?: { state(id: string): { hp: number; max?: number; maxHp?: number } | undefined }; wardrobe?: { wearing(l: string): string }; reg?: { outfits: Map<string, { price: number }> } } | undefined;
     if (!g?.player) return null;
@@ -1744,10 +1744,13 @@ async function main() {
     const want = Math.max(0.25, Math.min(0.8, Math.atan(1.1 / L))), off = Math.atan2(Math.sin(to - orbit.yaw), Math.cos(to - orbit.yaw)); if (Math.abs(off) > want + 0.15 || Math.abs(off) < want - 0.15) orbit.yaw = turn(orbit.yaw, to + (off > 0 ? -want : want), 1.5);
   };
   const talkShop = (dt: number) => {
-    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); return; }
+    if (driving?.driving) { drove = performance.now(); drivenHp = 1 - (driving.car?.v.damage ?? 0); }
+    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
+    // the street's remarks are the sim's, the shops' are ours: one look for both, and nobody talks over the story
+    const q = !!missions?.speaking, key = `${look}|${q}`; if (key !== streetLook && sim) { streetLook = key; (sim as unknown as { setPlayerLook?(l: Look, quiet: boolean): void }).setPlayerLook?.(look, q); }
+    if (driving?.driving) return;
     if (!sim?.occupants.length || !insideWhere) return;
     if (!shopTalk || shopTalkFor !== narrativeState) { shopTalkFor = narrativeState; shopTalk = new ShopTalk(barkFile('shops'), barkFile('service'), barkFile('passerby'), ((narrativeState as { heard?: Record<string, string[]> }).heard ??= {})); }
-    if ((lookT -= dt) <= 0) { lookT = 1; look = looks(); }
     const a = missions?.active, o = a?.def.objectives[a.idx], l = shopTalk.update(dt, sim.occupants, player.pos, look, !!a && (o?.type === 'dialogue' || o?.type === 'combat' || a.busy));
     if (!l) return;
     const A = audioGlue?.audio as unknown as { say?(sp: string, t: string, at: [number, number, number], o: { subtitle?: boolean; emotion?: string }): Promise<void> } | undefined;

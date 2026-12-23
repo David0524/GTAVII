@@ -778,6 +778,9 @@ export class MissionRuntime {
   /** the one just caught or followed, standing there for the scene after it */
   private heldAgent: string | null = null;
   private facing: string | null = null;
+  private saying = 0;
+  /** a line of the story is being said, in a scene or on a walk: the street and the shops keep quiet */
+  get speaking(): boolean { return this.saying > 0 || !!this.active?.busy; }
   /** Who a running scene is with: whoever is speaking, or while the lead speaks, whoever spoke last. The camera turns to him. */
   get scenePartner(): string | null { return this.active?.busy ? this.facing : null; }
   /** The room the running job needs the player in now: its door stays open to him whatever the hour. */
@@ -1128,7 +1131,7 @@ export class MissionRuntime {
         if (!(this.retrying && this.host.skip?.(key))) { // heard before the fail: skip on the retry (its goto still counts)
           this.host.heard?.(key);
           if (l.speaker && l.speaker !== this.host.player().lead) this.facing = l.speaker;
-          await this.host.say(l, script);
+          this.saying++; try { await this.host.say(l, script); } finally { this.saying--; }
           if (!live()) return;
         }
       }
