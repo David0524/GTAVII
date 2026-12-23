@@ -6,7 +6,8 @@
  * ripples. Whatever is drawn over the ground (people, cars, decals) restores alpha 1 by itself.
  *   trace      half resolution, wet pixels only: a screen-space march to the ray's exit from the screen (24 steps, 4
  *              bisections). A ray that finds nothing takes the picture where it leaves the frame (sky, or the wall
- *              going on upwards), and the sky's horizon colour if something nearer stands there.
+ *              going on upwards), and the sky's horizon colour if something nearer stands there; the shops and lamps
+ *              out there come from a short list (render/streetGlow.ts).
  *   resolve    in the post graph, wet pixels only: a vertical blur (mips) that grows with the film's roughness (wet asphalt
  *              smears lights into streaks towards the viewer), then Fresnel over the shaded ground.
  * Dry: no pass is drawn and the resolve is one uniform compare.
@@ -17,6 +18,7 @@ import {
   Break, Fn, If, Loop, abs, clamp, dot, float, getViewPosition, int, max, min, mix, mx_noise_vec3, normalize, passTexture, reflect,
   select, smoothstep, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
+import { offscreenGlow } from './streetGlow';
 import { rippleSlope, waterFresnel, wetU } from './wetness';
 
 const STEPS = 24, REFINE = 4, TAPS = 7;
@@ -108,7 +110,13 @@ export class WetReflectionNode extends Base {
         }).Else(() => { t.assign(tEnd); });
         const q: any = clamp(a.add(dUv.mul(t)), 0.001, 0.999).toVar();
         const behind: any = hit.greaterThan(0.5).or(isSky(q)).or(zAt(q).lessThan(rayZ(t).add(4)));
-        const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45));
+        const c: any = select(behind, color.sample(q).rgb, vec3(wetU.sky as any).mul(0.45)).toVar();
+        // left the screen: the shops and lamps it would have met out there
+        If(hit.lessThan(0.5), () => {
+          const g: any = offscreenGlow(W, normalize(this.camWorld.mul(vec4(R, 0)).xyz)).toVar();
+          c.assign(select(behind, c, mix(c, vec3(wetU.sky as any).mul(0.1), g.a))); // a wall there, not sky
+          c.assign(max(c, g.rgb));
+        });
         out.assign(vec4(min(c, vec3(12)), 1));
       });
       return out;
@@ -129,10 +137,12 @@ export class WetReflectionNode extends Base {
           const sharp: any = sharpOf(m), rough: any = mix(float(0.42), float(0.03), sharp);
           // wide taps read a coarser mip instead of dithering: small bright signs smear smoothly, with no pattern
           const reach: any = mix(float(0.07), float(0.0012), sharp), lod: any = mix(float(1.8), float(0), sharp.sqrt());
+          // looking down the smear is round, along the street it is a thin vertical streak
+          const wide: any = clamp(dir.y.negate().mul(1.5), 0.08, 1);
           const sum: any = vec4(0).toVar();
           for (let i = -TAPS; i <= TAPS; i++) {
             // (tap spacing ~ one texel of that mip, or a lamp breaks into blobs)
-            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(0.06 * Math.sin(i * 2.4)), reach.mul(f));
+            const f = i / TAPS, g = Math.exp(-2.2 * f * f), o: any = (vec2 as any)(reach.mul(wide).mul(0.7 * Math.sin(i * 2.4)), reach.mul(f));
             // (not .level(): a pass texture's clone drops its uv, r187, and every tap would read the same point)
             const tap: any = this.out.sample(p.add(o)); tap.levelNode = lod;
             sum.addAssign(tap.mul(g));

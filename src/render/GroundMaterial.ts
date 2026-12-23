@@ -122,7 +122,7 @@ export function createGroundMaterial(): GroundMaterial {
   const nWorld = normalize(vec3(nt.x.mul(ns), nt.z, nt.y.mul(ns).negate()));
   m.normalNode = select(w.greaterThan(0.001), transformNormalToView(nWorld), normalView);
   // what the reflection pass reads back: 1 dry .. 1 - FILM_MASK a shiny film .. 0 standing water
-  const mask: any = max(water.x.mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
+  const mask: any = max(water.x.mul(water.z).mul(FILM_MASK), water.y).mul(shine).mul(step(0.5, normalWorld.y)).mul(wetU.ssr);
   m.outputNode = vec4((output as any).rgb, float(1).sub(mask));
   m.emissiveNode = skySheen(water).mul(shine) as any;
   void max;

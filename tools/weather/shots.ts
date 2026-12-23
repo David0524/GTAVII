@@ -11,6 +11,7 @@ const VIEWS: Record<string, { at: V3; to: V3 }> = {
   '23rd': { at: [-22, 1.7, -33], to: [-60, 5, -30] },       // the finish line's wet-street view
   shops: { at: [-90, 1.7, -41.8], to: [-104, 2.2, -45.6] },
   down: { at: [-22, 1.7, -33], to: [-30, 0, -31] },         // the road a few metres ahead
+  awning: { at: [-116, 1.7, -40.5], to: [-128, 0.6, -45] },  // the canvas awning on W 23rd, and the sidewalk under it
   prow: { at: [8, 1.7, -62], to: [6, 24, 0] },
 };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--')), opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
@@ -69,9 +70,12 @@ const run = async (states: string[]) => {
       const be = T.renderer.backend, o = be.beginRender; let passes = 0; const sizes: string[] = [];
       be.beginRender = function (c: unknown) { passes++; const k = c as { width: number; height: number }; sizes.push(`${k.width}x${k.height}`); return o.call(this, c); };
       const until = (n: number) => new Promise<void>((r) => { const t = () => (T.drawnFrames >= n ? r() : requestAnimationFrame(t)); t(); });
-      const n = T.drawnFrames; await until(n + 1); passes = 0; sizes.length = 0; const d0 = performance.now(); await until(n + 2);
+      // draws by object name, to find what a build adds
+      const names: Record<string, number> = {}, bd = be as unknown as { draw(ro: { object: { name: string; type: string; parent?: { name: string } }; material: { name: string; type: string } }, i: unknown): unknown }, d = bd.draw;
+      bd.draw = function (ro, i) { const k = `${ro.object.name || ro.object.parent?.name || ro.object.type}|${ro.material.name || ro.material.type}`; names[k] = (names[k] ?? 0) + 1; return d.call(this, ro, i); };
+      const n = T.drawnFrames; await until(n + 1); for (const k of Object.keys(names)) delete names[k]; passes = 0; sizes.length = 0; const d0 = performance.now(); await until(n + 2);
       const res = { draws: T.renderer.info.render.drawCalls, tris: T.renderer.info.render.triangles, passes, sizes: sizes.slice(), softwareFrameMs: Math.round(performance.now() - d0), weather: T.weather ? { rain: T.weather.rain, wet: T.weather.wet } : null };
-      be.beginRender = o; return res;
+      be.beginRender = o; bd.draw = d; return { ...res, names };
     });
     if (gpu) { fs.writeFileSync(`${out}/${name}.png`, Buffer.from(await p.evaluate('window.__wgpu.readCanvas()') as string, 'base64')); (info as Record<string, unknown>).gpu = await p.evaluate('({n: __wgpu.errorCount, e: __wgpu.errors.slice(0,4), failed: __wgpu.failed.map(f=>f.label+": "+f.message).slice(0,4), lost: __wgpu.lost, interStage: __wgpu.interStage})'); }
     else await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 92 });

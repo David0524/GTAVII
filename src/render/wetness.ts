@@ -42,8 +42,7 @@ export const wetMap: any = texture(blank);
 export const wetMapAt = (xz: any): any => wetMap.sample(xz.sub(wetU.origin).div(WET_SPAN)).level(0);
 
 /**
- * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how far from the kerb
- * (metres). n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
+ * Water on the ground at this fragment: x film (damp and shiny, 0..1), y puddle (standing water), z how thick the film is. n2, n3, n4: the ground material's own noise layers (3 m, 11 cm, 1.1 m), `fine` its near-detail fade.
  */
 export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: any; joint: any; slab: any }): any {
   return Fn(() => {
@@ -56,13 +55,16 @@ export function groundWater(o: { n2: any; n3: any; n4: any; fine: any; onRoad: a
       // roadway: the crown is high and the gutter low; sidewalk: near level, each flag settled a little differently
       const road: any = float(0.2).add(smoothstep(0.0, 3.2, kerb).mul(0.32)).add(bumps);
       const walk: any = float(0.55).add(bumps.mul(0.8)).add(o.slab.mul(2.2)).sub(o.joint.mul(0.2));
-      const h: any = select(o.onRoad, road, walk).toVar();
+      // tyres squeeze the film thin along the wheel paths (lanes ~3.2 m, parked cars keep the first 2.4 m); elsewhere it lies unevenly
+      const lane: any = abs(fract(kerb.sub(2.4).div(3.2)).sub(0.5)).mul(3.2), track: any = smoothstep(0.38, 0.08, abs(lane.sub(0.78))).mul(smoothstep(2.2, 2.8, kerb)).mul(smoothstep(7.9, 7.4, kerb)).mul(inside) /* (the map stops at 8 m) */;
+      const h: any = select(o.onRoad, road.add(track.mul(0.16)), walk).toVar();
       const w: any = wetU.wet;
       // dry under an awning, a marquee, a scaffold; the edge wanders with the drips and the splash
       const cover: any = shelterAt(xz.add(vec2(o.n4.sub(0.5), o.n2.sub(0.5)).mul(0.9)).add(o.n3.sub(0.5).mul(0.12)), positionWorld.y), open: any = float(1).sub(cover.mul(0.92));
       out.x.assign(open.mul(clamp(w.mul(1.9).sub(h.mul(0.9)).div(0.35), 0, 1)));
+      // z: how thick the film is (the mirror's strength), 0.35 .. 1: patches a metre or two across, thin in the wheel paths
+      out.z.assign(clamp(float(1.12).sub(smoothstep(0.35, 0.75, o.n4.mul(0.55).add(o.n2.mul(0.45))).mul(0.5)).sub(select(o.onRoad, track.mul(0.4), float(0))), 0.35, 1));
       out.y.assign(step(cover, 0.5).mul(smoothstep(0.0, 0.05, w.mul(0.8).sub(0.4).sub(h))));
-      out.z.assign(kerb);
     });
     return out;
   })();
