@@ -20,3 +20,22 @@ Owner: the street crowd chat (`claude/crowd-74`). Scope: mid ring, far ring, the
 | Ultra (limit 14) | 420 | 236 | 76 |
 
 Still open: the people over the limit.
+
+## Picture of step 1a, and the counts again (High)
+
+`shots/crowd/001_stuck_builds_fixed_high.jpg`: each person within 15 m labelled full or LOW (labels are a moment older than the picture, so some sit beside their person; the man in the centre with no label is the player). One run, pool complete, counted only after the street had drawn (16 crowd updates): 134 full detail, 64 over the limit, 2 waiting. Not comparable with the baseline table, which includes the seconds behind the fade.
+
+Neck-seam test on this branch: 10 tests, 0 fail, 2 known todos.
+
+## How to draw the crowd: one instanced draw, body shape read from a texture
+
+`tools/crowd/bench` (`node tools/crowd/bench/run.mjs 120`): 120 people, 60 shapes, 2,812 triangles each, one run, software GL. Synthetic: spheres, no skinning, no shadows. Draw commands are counted at the GL / GPU call.
+
+| | WebGL2 draws | WebGPU draws | CPU ms, WebGL2 / WebGPU |
+|---|---|---|---|
+| one mesh per shape (today) | 60 | 60 | 1.0 / 0.8 |
+| BatchedMesh | 1 | **120** | 0.5 / 0.5 |
+| one instanced mesh, vertices from a texture | **1** | **1** | 0.4 / 0.4 |
+
+- **Decision:** the texture path. Draws no longer depend on how many bodies are in the pool, so everyone can keep their own body in every ring and the mid/far stand-ins can go.
+- **Cost to watch:** triangles are unrolled, so each vertex is shaded about 6 times where an indexed mesh shades it once or twice, and every person pays for the largest shape's triangle count. GPU time can't be judged on a software renderer.
