@@ -84,3 +84,9 @@ test('a chase that ends in a tackle: reach is not enough, bringing him down is; 
   assert.equal((m.state() as AgentState).tackled, false); m.state(); assert.deepEqual(calls, [77], 'marked once'); hit = true; assert.equal((m.state() as AgentState).tackled, true);
   m.end('hold'); assert.deepEqual(calls, [77, null]); m.begin(plan({ type: 'follow', target: 'char.l' }).spec); views = [{ id: 'mission2', agentId: 5, ...st({}) }]; assert.equal((m.state() as AgentState).tackled, undefined, 'a man to follow is not one to tackle');
 });
+
+test('it is on the street and he is still upstairs: it sets off when he comes out, not nine floors below him', () => {
+  const r = rig(hack, () => st({ distance: 8 })), w = at('W 42nd St & 8th Ave')!; Object.assign(r.p, w, { interior: 'hero' }); r.rt.begin(hack, i('o6b')); r.run(120);
+  assert.equal(r.cur(), 'o6b'); assert.equal(r.specs.length, 0, 'nobody runs yet'); assert.deepEqual(r.ends, []); Object.assign(r.p, { interior: null }); r.run(1); assert.equal(r.specs.length, 1);
+  const q = rig(hack, () => st({ distance: 8 })); Object.assign(q.p, w, { interior: 'hero' }); q.rt.begin(hack, i('o6b')); q.run(310); assert.equal(q.specs.length, 1, 'not for ever');
+});

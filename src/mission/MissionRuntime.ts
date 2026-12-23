@@ -140,6 +140,8 @@ export interface MissionHost {
   stagedAt?(who: string): { x: number; y: number; z: number } | null;
   /** the player is still in the street doorway of the building he is in: not in the room yet */
   inDoorway?(): boolean;
+  /** the height of the street door of the building he is in */
+  streetY?(): number;
   /** the name people call somebody by */
   nameOf?(id: string): string;
   /** a room of this build by its id: the sidewalk at its street door, and whether being in it can be told; null: not built */
@@ -794,6 +796,13 @@ export class MissionRuntime {
     const minds = !!o.onSpotted || !!a.def.fail?.some((f) => f.type === 'spotted' && (!f.by || f.by === o.target));
     const n = a.def.number, level = n === undefined || a.def.kind === 'side' ? (a.def.acts?.includes(1) ? 'easy' : 'normal') : n <= 9 ? 'easy' : n >= 24 ? 'hard' : 'normal'; // the first act forgives, the last does not
     const plan = () => { const c = planChase(o, this.nudged(a, p)!, (r) => this.where(r), this.placeAfter(a.def, a.idx), minds); if (c) c.spec.level = level; return c; };
+    // it is out on the street and he is still in the building (nine floors up in Feld's loft, and Dwayne was lost in half a minute): it sets off
+    // when he comes out, with the marker on the door. A build that never says he is out gives it five minutes
+    const inn = a.chase === undefined ? this.host.player() : null; if (inn?.interior && (a.heldT = (a.heldT ?? 0) + dt) < 300) {
+      if (a.said !== 'street') { a.said = 'street'; const w = this.roomOf(inn.where?.ids[0] ?? ''); this.host.objective({ text: (inn.y ?? 0) > (this.host.streetY?.() ?? 1e9) + 2.5 ? 'Down to the street' : 'Out to the street', target: w ? { x: w.x, z: w.z } : undefined, mission: a.def.id }); }
+      a.t = 0; return true;
+    }
+    if (a.said === 'street') { a.said = undefined; this.host.objective({ text: o.text ?? '', mission: a.def.id, hint: o.hint, teach: o.teach }); }
     if (a.chase === undefined) { a.chase = plan(); a.spawnTries = 0; if (a.chase) { this.host.agentBegin(a.chase.spec); a.spawnT = a.t + AGENT_WAIT_S; } }
     const c = a.chase; if (!c) return false;
     const s = this.host.agentState?.() ?? null;
