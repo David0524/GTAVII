@@ -19,7 +19,7 @@ type Range = { y: [number, number]; rb: [number, number] };
 const R = (a: number, b: number, c: number, d: number): Range => ({ y: [a, b], rb: [c, d] });
 const RANGE: Record<string, Range> = {
   brick: R(15, 30, 1.6, 4.5), brick_soot: R(15, 30, 1.3, 4.5), brick_paint: R(6, 10, 0.5, 2), shopfront: R(6, 10, 0.5, 2), limestone: R(30, 55, 1, 1.45), limestone_smooth: R(30, 55, 1, 1.45),
-  stone: R(10, 25, 0.95, 1.6), brownstone: R(10, 20, 1.4, 3), slate: R(5, 10, 0.75, 1.2), asphalt: R(8, 12, 0.9, 1.1), sidewalk: R(25, 40, 0.95, 1.25), plaza: R(25, 40, 0.95, 1.25),
+  terracotta_buff: R(30, 55, 1, 1.7), stone: R(10, 25, 0.95, 1.6), brownstone: R(10, 20, 1.4, 3), slate: R(5, 10, 0.75, 1.2), asphalt: R(8, 12, 0.9, 1.1), sidewalk: R(25, 40, 0.95, 1.25), plaza: R(25, 40, 0.95, 1.25),
 };
 let bad = 0;
 const verdict = (k: string, y: number, rb: number) => { const r = RANGE[k]; if (!r) return ''; const w: string[] = []; if (y < r.y[0] || y > r.y[1]) w.push(`${y < r.y[0] ? 'too dark' : 'too light'} (${r.y.join('-')}%)`); if (rb < r.rb[0] || rb > r.rb[1]) w.push(`hue: red/blue ${rb.toFixed(2)} (${r.rb.join('-')})`); if (w.length) bad++; return w.length ? `  <- ${w.join(', ')}` : '  ok'; };

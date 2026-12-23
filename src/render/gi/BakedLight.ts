@@ -12,9 +12,10 @@
  * ?gi=0, or no bake file: none of this is made and the old lights stay in the scene.
  */
 import * as THREE from 'three/webgpu';
-import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
+import { cameraViewMatrix, cameraWorldMatrix, clamp, dot, exp2, float, Fn, If, max, min, mix, normalViewGeometry, normalWorld, positionView, positionWorld, reflectVector, smoothstep, texture3D, uniform, vec3, vec4 } from 'three/tsl';
 import type { Atmosphere } from '../../world/Atmosphere';
 import { exactMinutes } from '../../world/Clock';
+import { lampUniforms } from '../lampLight';
 import type { GiReply, GiRequest } from './relightWorker';
 import { A_MIN, A_STOPS, adaptStops, type GiAtlas, type GiLight } from './relight';
 import type { GiHeader } from './format';
@@ -24,6 +25,8 @@ type N = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const EDGE = 12;
 /** how far off the surface a lookup sits, per level: half a cell, so filtering takes no more from behind a wall than in front */
 const OFFSET = [0.55, 1.6];
+/** a car's street panorama has its walls painted in: this share of the open fill already shows it at full strength */
+const PANORAMA = 0.5;
 /** the two levels cross over between these heights (world y) */
 const BLEND: [number, number] = [6.6, 7.9];
 
@@ -32,7 +35,18 @@ class GiLightSource extends THREE.Light { constructor(readonly gi: BakedLight) {
 class GiLightNode extends THREE.AnalyticLightNode<GiLightSource> {
   constructor(light?: GiLightSource | null) { super(light ?? null); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  override setup(builder: any): undefined { builder.context.irradiance.addAssign((this.light as GiLightSource).gi.irradiance()); return undefined; }
+  override setup(builder: any): undefined {
+    const c = builder.context, gi = (this.light as GiLightSource).gi;
+    // A material with its own reflection map (cars: one fixed street panorama) also gets that map's diffuse light from three,
+    // the same everywhere: a second sky on top of the baked one, three times the shade of a street. In the block the baked
+    // light stands alone, and the reflections follow the light that comes from where they look. The environment's node runs
+    // after the lights and adds to these variables, so what it adds is scaled there.
+    if (builder.material?.envMap && c.radiance && c.iblIrradiance) {
+      const E: N = gi.irradiance(reflectVector).toVar(), scale = (v: N, k: N) => { if (!v) return; const add = v.addAssign.bind(v); v.addAssign = (x: N) => add(x.mul(k)); };
+      c.irradiance.addAssign(E.xyz); scale(c.iblIrradiance, (float(1) as N).sub(gi.weight(viewWorld()))); scale(c.radiance, E.w); scale(c.lightingModel?.clearcoatRadiance, E.w);
+    } else c.irradiance.addAssign(gi.irradiance());
+    return undefined;
+  }
 }
 (GiLightSource as unknown as { registerNode(c: unknown): void }).registerNode(GiLightNode);
 
@@ -42,6 +56,11 @@ export const bakedWeight = (): N => (weightFn ? weightFn() : float(0));
 /** `v` where the light is analytic, 1 where it is baked */
 export const unlessBaked = (v: N): N => (weightFn ? mix(v, float(1), weightFn()) : v);
 
+/** world position from the view position: no varying of its own */
+const viewWorld = (): N => (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz;
+/** the lamp intensity (render/lampLight.ts) the bake was made with: its bounce follows when that changes */
+const LAMP_BAKED = 520;
+const LUM: [number, number, number] = [0.2126, 0.7152, 0.0722];
 const u3 = () => uniform(new THREE.Vector3());
 
 export class BakedLight {
@@ -66,6 +85,8 @@ export class BakedLight {
   /** how much of the night sky fill goes: it was set for streets without lamp bounce, and lit tower tops evenly with no source
    *  (oversight, m3b). Down in the street the bake's lamp bounce takes its place, and fades upward by itself. */
   nightDim = 0.55;
+  /** and how much of what is left goes by 60 m up: the glow over the city comes from its streets (oversight, m3a/m3b) */
+  nightFade = 0.9;
 
   private constructor(private atmosphere: Atmosphere, readonly header: GiHeader, private atlas: GiAtlas, private masks: Uint8Array[]) {
     this.light = new GiLightSource(this);
@@ -95,40 +116,43 @@ export class BakedLight {
   }
 
   private box() { const [a, b] = this.header.grids, hi = (g: typeof a, e: number) => g.origin[e] + (g.dims[e] - 1) * g.cell[e]; return { x0: a.origin[0], x1: hi(a, 0), z0: a.origin[2], z1: hi(a, 2), y0: a.origin[1], top: hi(b ?? a, 1) }; }
-  private weight(P: N = positionWorld): N {
+  weight(P: N = positionWorld): N {
     const { x0, x1, z0, z1 } = this.box(), F: (v: number) => N = float;
     const d: N = min(min(P.x.sub(x0), F(x1).sub(P.x)) as N, min(P.z.sub(z0), F(z1).sub(P.z)) as N);
     return (smoothstep as N)(F(0), F(EDGE), d).mul(this.on);
   }
-  private sample(level: number, P: N, n: N): N {
+  private sample(level: number, P: N, n: N, r?: N): N {
     const g = this.header.grids[level], at = this.atlas, S = vec3(at.width, at.height, at.depth), D = g.dims, tex = this.tex;
     // probe coordinates, held to the block's own probes so neighbouring blocks of the atlas never filter in
     const q: N = clamp(P.sub(vec3(...g.origin)).div(vec3(...g.cell)), vec3(0), vec3(D[0] - 1, D[1] - 1, D[2] - 1)).add(vec3(0.5)).add(vec3(...at.base[level])).toVar();
-    const ch = (c: number): N => { const s: N = (texture3D(tex, q.add(vec3(...(at.step[level].map((v) => v * c) as [number, number, number]))).div(S)) as N).level(0); return exp2(s.x.mul(A_STOPS).add(A_MIN)).mul(max((float(1) as N).add(dot(s.yzw.sub(127 / 255).mul(255 / 127), n)), 0)); };
-    return vec3(ch(0), ch(1), ch(2));
+    const ch = (c: number): N => { const s: N = (texture3D(tex, q.add(vec3(...(at.step[level].map((v) => v * c) as [number, number, number]))).div(S)) as N).level(0); const a: N = exp2(s.x.mul(A_STOPS).add(A_MIN)), b: N = s.yzw.sub(127 / 255).mul(255 / 127), e = (d: N): N => a.mul(max((float(1) as N).add(dot(b, d)), 0)); if (r) back.addAssign(e(r).mul(LUM[c])); return e(n); };
+    const back: N = float(0).toVar(), rgb: N = vec3(ch(0), ch(1), ch(2)).toVar();
+    return vec4(rgb, back);
   }
-  /** the light node's irradiance (added like the hemisphere light's) */
-  irradiance(): N {
+  /** the light node's irradiance (added like the hemisphere light's); given a reflected direction, w is how much of a
+   *  reflection map shows (the light arriving from there against the open fill; 1 outside the block) */
+  irradiance(r?: N): N {
     return Fn(() => {
       // world position from the view position (already passed for shadows and lamps): positionWorld is a varying of its own,
       // one more than the fullest garments can take
-      const P: N = (cameraWorldMatrix as N).mul(vec4(positionView, 1)).xyz.toVar();
-      const n: N = normalWorld, w: N = this.weight(P).toVar(), E: N = vec3(0).toVar();
+      const P: N = viewWorld().toVar();
+      const n: N = normalWorld, w: N = this.weight(P).toVar(), E: N = vec4(0).toVar();
       If(w.greaterThan(0.001), () => {
-        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec3(0).toVar(), b: N = vec3(0).toVar();
-        If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n)); });
-        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n)); });
+        const ng: N = (normalViewGeometry as N).transformNormalByInverseViewMatrix(cameraViewMatrix).normalize(), k: N = smoothstep(BLEND[0], BLEND[1], P.y).toVar(), a: N = vec4(0).toVar(), b: N = vec4(0).toVar();
+        If(k.lessThan(0.999), () => { a.assign(this.sample(0, P.add(ng.mul(OFFSET[0])), n, r)); });
+        If(k.greaterThan(0.001), () => { b.assign(this.sample(1, P.add(ng.mul(OFFSET[1])), n, r)); });
         E.assign(mix(a, b, k));
       });
-      const old: N = mix(this.ground, this.sky, n.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(n, this.bounceDir), 0)));
-      return mix(old, E, w);
+      const fill = (d: N): N => mix(this.ground, this.sky, d.y.mul(0.5).add(0.5)).add(vec3(this.bounce as N).mul(max(dot(d, this.bounceDir), 0)));
+      const lit: N = mix(fill(n), E.xyz, w);
+      return r ? vec4(lit, mix(float(1), clamp(E.w.div(max(dot(fill(r), vec3(...LUM)), 1e-4).mul(PANORAMA)), 0, 1), w)) : lit;
     })();
   }
 
   private now(): GiLight {
     const A = this.atmosphere, s = A.hemi.color, g = A.hemi.groundColor, i = A.hemi.intensity, day = A.state.sunElevation > -5.5 ? A.sun.intensity : 0, c = A.sun.color; // the moon's bounce is nothing
     const k = i * this.skyGain * (1 - this.nightDim * A.state.lightsOn);
-    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn };
+    return { sky: [s.r * k, s.g * k, s.b * k], fill: [s.r * i, s.g * i, s.b * i], ground: [g.r * i, g.g * i, g.b * i], sun: [c.r * day, c.g * day, c.b * day], minutes: exactMinutes(), lamps: A.state.lightsOn * (lampUniforms.intensity.value / LAMP_BAKED), skyFade: this.nightFade * A.state.lightsOn };
   }
   private moved(a: GiLight, b: GiLight) {
     const lv = Math.max(0.02, b.sky[1] + b.sun[1] * 0.15), d = (p: number[], q: number[], k: number) => Math.max(...p.map((v, e) => Math.abs(v - q[e]))) * k;
@@ -165,7 +189,7 @@ export class BakedLight {
       const inside = Math.min(p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z) > EDGE;
       // where one stands, and up to 12 m along the view
       const pts = [0, 3, 6, 9, 12].map((d) => [p.x - e[8] * d, Math.max(1.2, p.y - e[9] * d), p.z - e[10] * d]);
-      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L) * (1 - L.lamps) : 0;
+      this.evWant = on && inside && L && this.stats.ready ? adaptStops(this.header, this.atlas, this.tex.image.data as Uint8Array, this.masks, pts, L) * (1 - this.atmosphere.state.lightsOn) : 0;
     }
     this.ev += (this.evWant - this.ev) * (1 - Math.exp(-dt / 1));
     return 2 ** this.ev;

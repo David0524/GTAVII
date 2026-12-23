@@ -14,6 +14,7 @@
  * Glass vertex colour packing (facade.ts glassRGB): r = lit (≥ 0.5) + seed, g = pane half width (m), b = blind bottom (m) / 3;
  * glass uv = metres from the pane's bottom centre.
  */
+import { bakedWeight } from '../../render/gi/BakedLight';
 import { shopRoomNode } from '../../interiors/windowRooms';
 import { streetStrip, streetStripWidth } from '../../interiors/goodsAtlas';
 import type { ExtMat } from './materials';
@@ -643,7 +644,8 @@ export function buildExtMaterial(THREE: any, def: ExtMat, maps: ExtMaps | null, 
     // perturbed normal) and the texture AO, so mortar joints, spalls and courses catch and shade the lamp light the way
     // the sun's do (emissive skips aoNode); the old shared lampE as a fallback
     const lampT: N = ctx.lampAt && urlFlag('lampat') !== '0' ? vc.mul(ctx.lampAt(normalWorld)).mul(orm.r) : ctx.lampE;
-    m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r));
+    // (not in the baked block: the bake has the lamps' real bounce, strongest low down and fading upward)
+    m.emissiveNode = alb.mul(lampT).add(alb.mul(vec3(1.0, 0.58, 0.26)).mul(ctx.lightsOn.mul(0.018)).mul(orm.r).mul((float(1) as N).sub(bakedWeight())));
     return m;
   }
   const alb: N = K3(def.color ?? [0.5, 0.5, 0.5]);

@@ -35,6 +35,11 @@ test('probes shut inside buildings keep the hemisphere fill, so people indoors a
 test('night light keeps fine steps: levels 100x under noon still come back within 5%', () => {
   const f = lit(H(), flat(H()), L({ sky: [0.02, 0.02, 0.02] })); near(f(0, [2.5, 1.5, 2.5], [0, 1, 0])[1], 0.02, 0.001);
 });
+test('the night sky fill fades with height and leaves the street alone; the lamps do not fade', () => {
+  const h = H(); h.grids[1] = { origin: [0, 0, 0], cell: [4, 20, 4], dims: [2, 5, 2] };
+  const f = lit(h, flat(h), L({ skyFade: 0.9 })), up = (y: number) => f(1, [2, y, 2], [0, 1, 0])[1];
+  near(up(0), 1.2, 0.05); near(up(80), 0.12, 0.01); assert.ok(up(40) < up(20) && up(20) < up(0));
+});
 test('codec: smooth light survives, unreachable probes cost nothing and do no harm, big jumps use the escape', () => {
   const d = [9, 5, 11], n = 9 * 5 * 11, v = new Uint8Array(n); for (let p = 0; p < n; p++) v[p] = p % 9 > 6 ? 250 : 60 + (p % 9) * 6;
   const e = encodeChannel(d, (p) => (p % 9 === 8 ? NaN : v[p]), 0.5), out = new Uint8Array(n * 2), end = decodeChannel(d, e, 0, 0.5, out, 2, 1);
@@ -67,4 +72,10 @@ test('eye adaptation: nothing in the open, never more than a stop in the dark', 
   // a view that runs into a building stops at the wall: the bright indoor fill behind it does not count as open street
   const m = dark.map((x) => ({ ...x, mask: x.mask.slice() })), q = (3 * 3 + 1) * 5 + 4; m[0].mask[q >> 3] &= ~(1 << (q & 7));
   const l = L({ fill: [9, 9, 9], ground: [9, 9, 9] }), t = new Uint8Array(at.width * at.height * at.depth * 4); relight(h, m, at, l, t); assert.equal(adaptStops(h, at, t, m.map((x) => x.mask), [[1, 1, 1], [4, 1, 3]], l), 1);
+});
+test('contact shade: a turned car covers its own outline, far movers are left out, count follows', async () => {
+  const T = await import('three/webgpu'), { ContactShade } = await import('../src/render/gi/ContactShade'), c = new ContactShade(), cam = new T.PerspectiveCamera(), m = new T.Matrix4();
+  c.begin(cam); c.car({ x: 3, y: 0, z: -5, yaw: Math.PI / 2 }, 5.4, 2); c.person({ x: 1, y: 0, z: 2 }); c.person({ x: 90, y: 0, z: 0 }); c.end();
+  assert.equal(c.mesh.count, 2); c.mesh.getMatrixAt(0, m); const nose = new T.Vector3(0, 0, -1).applyMatrix4(m), want = new T.Vector3(0, 0, -(2.7 + 0.35)).applyAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+  near(nose.x - 3, want.x, 1e-4); near(nose.z + 5, want.z, 1e-4); c.begin(cam); c.end(); assert.equal(c.mesh.visible, false);
 });

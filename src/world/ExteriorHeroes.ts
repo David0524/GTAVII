@@ -40,7 +40,9 @@ export interface HeroHost {
 
 /** hero parts that cast nothing (exteriors 2026-12-23): glass and lettering; printed faces flush on a wall or on a solid
  *  box that casts (fascia, signs, papers); 12 mm louvres and comb wires under a shadow texel (wire, spikes) */
-const NO_CAST = new Set<string>(['glass', 'shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
+// (upper-floor panes DO cast: with them left out the sun went in one side of a building and out the other, and threw
+// window-shaped patches across the shaded street. Shop glass stays open, so the sun still reaches into shops.)
+const NO_CAST = new Set<string>(['shopglass', 'clearglass', 'streak', 'lettering', 'fascia', 'signs', 'papers', 'wire', 'spikes']);
 
 /** The slice's road-dressing box (exteriors' board rig), world x0, x1, z0, z1. */
 export const ROAD_BBOX: [number, number, number, number] = [-130, 175, -135, 75];
@@ -252,7 +254,7 @@ export class ExteriorHeroes {
       group.add(mesh);
     }
     if (!road && !casters) for (const o of group.children as THREE.Mesh[]) { if (solidCaster(o.material as THREE.Material)) o.castShadow = false; } // the per-hero casters cast
-    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m))) { c.name = 'ext_caster'; group.add(c); }
+    if (!road && casters) for (const c of mergeCasters(group.children as THREE.Mesh[], (g, m) => new THREE.Mesh(g, m), true)) { c.name = 'ext_caster'; group.add(c); }
     return group;
   }
 

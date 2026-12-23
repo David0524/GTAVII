@@ -7,6 +7,7 @@
  * One page per gi setting; the camera, clock and weather move inside it. Neutral grade (?look=hdr), no crowd
  * or traffic (sim=0), so the two rows differ by the lighting alone. Writes shots/gi/<name>.jpg and .json (draws, passes,
  * main-thread CPU a frame, texture and buffer memory). SwiftShader: no number here is a GPU time.
+ * --stage: the shots edge, edge_low and park get a parked car and two people standing on the shadow line.
  * --live <file>: boot once (gi=1) and stay; every JSON line added to the file is a job {eval?, shots?, times?, weather?, name}
  * run in the open page, so a level or a new bake is seen in seconds. {"quit":1} ends it.
  */
@@ -32,6 +33,17 @@ const SHOTS: Record<string, { label: string; from: number[]; to: number[] }> = {
   park: { label: 'Madison Square Park, under the trees', from: [62, 1.65, -92], to: [30, 4, -62] },
   broadway: { label: 'Broadway & 23rd, looking east', from: [20, 1.7, -24], to: [70, 6, -34] },
 };
+/** board 3: a parked car and two people right on the line between sun and shade (lines found with rays in the running game).
+ *  The noon line runs across Fifth Ave south of 23rd, the 19:45 one along 23rd St. yaw in degrees. */
+const STAGE: Record<string, { car?: [string, number, number, number]; people: [string, number, number, number, number][] }> = {
+  edge: { car: ['bancroft', -19.8, -21.2, 4], people: [['commuter', 42, -15.9, -20.9, 150], ['commuter', 77, -14.7, -21.0, 215]] },
+  edge_low: { car: ['bancroft', -32.5, -29.3, 90], people: [['commuter', 42, -38.2, -29.2, 240], ['commuter', 77, -37.2, -28.7, 300]] },
+  park: { people: [['commuter', 42, 57.6, -87.2, 130], ['commuter', 77, 56.3, -87.6, 60]] },
+};
+Object.assign(SHOTS, {
+  edge: { label: 'car and people on the shadow line, Fifth Ave', from: [-13.6, 1.6, -25.4], to: [-18.4, 0.95, -19.4] },
+  edge_low: { label: 'the same, 23rd St with a low sun', from: [-44.5, 1.6, -32.2], to: [-34, 1.2, -28.6] },
+});
 const shots = arg('shots', 'prow_plaza,well,awnings,doorway').split(','), times = arg('times', '15:00').split(','), weathers = arg('weather', 'clear,overcast').split(','), gis = arg('gi', '0,1').split(','), quality = arg('quality', 'high'), name = arg('name', 'board'), [W, H] = arg('size', '960x540').split('x').map(Number);
 for (const s of [...shots, ...arg('set', '').split(',').filter(Boolean).map((x) => x.split('@')[0])]) if (!SHOTS[s]) throw new Error(`no shot ${s}: ${Object.keys(SHOTS)}`);
 fs.mkdirSync(OUT, { recursive: true });
@@ -63,10 +75,26 @@ async function one(variant: string): Promise<{ tiles: Tile[]; boot: any; errs: s
   await page.waitForFunction(() => { const T = (window as any).__T74, h = T.world.heroes; return T.world.idle && T.world.stats.ready > 0 && h && ['wu186', 'flatiron', 'f200', 'w23_669'].every((i) => h.heroIds.has(i)); }, null, { timeout: 300_000, polling: 500 });
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = 'body > *:not(#app) { visibility: hidden !important }'; document.head.appendChild(s); (window as any).__T74.freeze(); });
   say(`gi=${gi}: booted`);
+  /** put this shot's car and people there: built once, moved between shots, away under the street when a shot has none */
+  const stage = async (s: string) => { const at = await page.evaluate(async (st) => {
+    const T = (window as any).__T74, W = window as any, V = T.THREE.Vector3; if (T.contact) T.contact.staged = [];
+    const C = (W.__stage ??= { people: [], car: null });
+    // the drawn ground, not the physics one (a few centimetres higher on park paths)
+    const rc = new T.THREE.Raycaster(), ground: any[] = []; T.scene.traverse((o: any) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.visible && o.geometry?.index && o.receiveShadow && !W.__stage.car?.object.getObjectById(o.id)) ground.push(o); });
+    const y = (x: number, z: number) => { const top = T.surfaceAt(x, z) + 0.3; rc.set(new V(x, top, z), new V(0, -1, 0)); rc.far = 0.8; const h = ground.flatMap((o) => rc.intersectObject(o, false)).map((q: any) => q.point.y).filter(Number.isFinite); return h.length ? Math.max(...h) : top - 0.3; };
+    if (!C.car) C.car = T.createStaticCar(T.scene, 'bancroft', { x: 0, y: 0, z: 0, yaw: 0 }, { onGround: true, quality: T.quality, variant: 3 });
+    const c = C.car.object; C.y0 ??= c.position.y; if (st?.car) { const [, x, z, a] = st.car, g = y(x, z); c.position.set(x, g + C.y0, z); c.rotation.y = (a * Math.PI) / 180; T.contact?.staged.push({ x, y: g, z, yaw: c.rotation.y, vclass: 'sedan' }); } else c.position.y = -50;
+    for (let i = 0; i < 2; i++) {
+      const p = st?.people[i], b = (C.people[i] ??= await T.chars.spawnAsync(T.scene, { seed: [42, 77][i], archetype: 'commuter' })); if (!p) { b.object.position.y = -50; continue; }
+      const [, , x, z, a] = p, g = y(x, z); b.setGround(() => ({ y: g })); b.teleport(x, g, z, (a * Math.PI) / 180); for (let k = 0; k < 20; k++) b.update(0.05); T.contact?.staged.push({ x, y: g, z });
+    }
+    return [c.position.toArray(), ...C.people.map((b: any) => b.object.position.toArray())].map((v) => v.map((n: number) => +n.toFixed(2)));
+  }, STAGE[s] ?? null); say(`staged ${s}: ${JSON.stringify(at)}`); };
   const shoot = async (shots: string[], times: string[], weathers: string[], name: string) => {
   for (const s of shots) for (const time of times) for (const w of weathers) {
+    if (has('stage')) await stage(s);
     const S = SHOTS[s], d = S.to.map((v, i) => v - S.from[i]);
-    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.world.heightAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; if (T.gi) T.gi.slices = 9999; },
+    await page.evaluate(({ from, yaw, pitch, m, w }) => { const T = (window as any).__T74; T.setCamera(from[0], from[1] + 0.15 + (T.surfaceAt?.(from[0], from[2]) ?? 0), from[2], yaw, pitch); T.worldClock.minutes = m; T.worldClock.weather = w; T.atmosphere.overcast = w === 'clear' ? 0 : 1; if (T.gi) T.gi.slices = 9999; },
       { from: S.from, yaw: (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, pitch: (Math.atan2(d[1], Math.hypot(d[0], d[2])) * 180) / Math.PI, m: Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), w });
     // settled: weather eased, light volume uploaded, every program linked, then some more frames (TAA, cascades)
     const tick = setInterval(() => { void page.evaluate(() => { const T = (window as any).__T74; return `overcast ${T.atmosphere.overcast.toFixed(2)}, links ${T.links.pending()}, world ${T.world.idle}, gi ${T.gi ? `${T.gi.stats.ready}/${T.gi.busy}/${T.gi.stats.relights}` : '-'}, frames ${T.drawnFrames}`; }).then((x) => say(`gi=${gi}: waiting: ${x}`)).catch(() => undefined); }, 15_000);

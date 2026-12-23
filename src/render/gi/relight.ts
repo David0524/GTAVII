@@ -19,7 +19,11 @@ export interface GiLight {
   minutes: number;
   /** street lamps, 0..1 */
   lamps: number;
+  /** how much of the sky's light is gone at FADE[1] metres up (night: the city's glow comes from the streets; 0 by day) */
+  skyFade?: number;
 }
+/** world heights between which `skyFade` sets in */
+export const FADE = [8, 60];
 export interface GiAtlas { width: number; height: number; depth: number; /** per level: texel of probe (0,0,0) of channel c = base + c × step */ base: [number, number, number][]; step: [number, number, number][] }
 export function atlasOf(grids: GiGrid[]): GiAtlas {
   const [a, b] = grids, w = Math.max(a.dims[0], b ? b.dims[0] * 3 : 0), h = Math.max(a.dims[1] * 3, b ? b.dims[1] : 0);
@@ -35,11 +39,14 @@ export function relight(h: GiHeader, rec: GiRecords, at: GiAtlas, L: GiLight, ou
   const use: [number, number, number, number][] = [[li('skyB'), ...L.sky]];
   if (L.sun[1] > 1e-5) { use.push([li(`sun${bl.i}`), L.sun[0] * (1 - bl.t), L.sun[1] * (1 - bl.t), L.sun[2] * (1 - bl.t)]); if (bl.t > 0) use.push([li(`sun${bl.j}`), L.sun[0] * bl.t, L.sun[1] * bl.t, L.sun[2] * bl.t]); }
   if (L.lamps > 0) use.push([li('lamps'), L.lamps, L.lamps, L.lamps]);
-  const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = L.sky, lg = 255 / A_STOPS;
+  const on = use.filter(([i]) => i >= 0), a = [0, 0, 0], b = [0, 0, 0, 0, 0, 0, 0, 0, 0], S = [0, 0, 0], fade = L.skyFade ?? 0, lg = 255 / A_STOPS;
   h.grids.forEach((g, gi) => {
     const { mask, sky, layers } = rec[gi], [nx, ny] = g.dims, n = probeCount(g), base = at.base[gi], st = at.step[gi];
     const off = [0, 1, 2].map((c) => (((base[2] + c * st[2]) * at.height + base[1] + c * st[1]) * at.width + base[0] + c * st[0]) * 4);
+    // the sky's level per row of probes (layer 0 of `on` is its bounce)
+    const rows = Array.from({ length: ny }, (_, j) => { const t = Math.min(1, Math.max(0, (g.origin[1] + j * g.cell[1] - FADE[0]) / (FADE[1] - FADE[0]))); return 1 - fade * t * t * (3 - 2 * t); });
     for (let p = 0; p < n; p++) {
+      const hk = rows[((p / nx) | 0) % ny]; for (let c = 0; c < 3; c++) { S[c] = L.sky[c] * hk; use[0][1 + c] = S[c]; }
       const s = p * SKY_BYTES, v = sky[s] / 255;
       const vx = v * fromS8(sky[s + 1]), vy = v * fromS8(sky[s + 2]), vz = v * fromS8(sky[s + 3]);
       if (!((mask[p >> 3] >> (p & 7)) & 1)) for (let c = 0; c < 3; c++) { a[c] = (L.fill[c] + L.ground[c]) / 2; b[c * 3] = b[c * 3 + 2] = 0; b[c * 3 + 1] = (L.fill[c] - L.ground[c]) / 2; }
