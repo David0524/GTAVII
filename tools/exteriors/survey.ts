@@ -26,7 +26,8 @@ await p.evaluate(`window.__T74.renderer.domElement.id = 'surveycv'`); await p.ad
     for (const [name, v] of vs) {
       await p.evaluate(`window.__T74.setCamera(${pose(v).join(',')})`); await p.evaluate('window.__T74.whenIdle()'); await p.waitForTimeout(15000);
       const n0 = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n0 + 5}`);
-      await p.screenshot({ path: `${OUT}/${name}_${tier}.jpg`, type: 'jpeg', quality: 88, timeout: 600_000 }); console.log(name, tier, g.time, g.weather, pose(v).join(','));
+      // three frames a few seconds of street life apart, to pick one without a truck across the lens (say so in the caption)
+      for (const k of [1, 2, 3]) { await p.screenshot({ path: `${OUT}/${name}_${tier}${k === 1 ? '' : `_${k}`}.jpg`, type: 'jpeg', quality: 88, timeout: 600_000 }); if (k < 3) { await p.waitForTimeout(9000); const n = await p.evaluate('window.__T74.drawnFrames') as number; await p.waitForFunction(`window.__T74.drawnFrames > ${n + 8}`); } } console.log(name, tier, g.time, g.weather, pose(v).join(','));
     }
     await p.close();
   }
