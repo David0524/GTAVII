@@ -42,7 +42,7 @@ F npc.carrier_muscle amused: Feld's sending ex-cops now? Feld should send two.
 R t cold: You collected from me once. Come try the second envelope.
 contact_sheet o3
 F t inner: Gray suit, gray hat, Fifth Avenue at noon. I lost one gray suit in six hundred.
-F t inner: Tailed men for nine years. Lost a lawyer to a crosswalk.
+F t inner: Eight years a cop. Lost a lawyer to a crosswalk.
 R t inner: Twelve-forty. He'll walk out like a man who owns the sidewalk.
 contact_sheet o4
 F t inner: He looked right at the lens. Now he's got a picture of me.
@@ -318,7 +318,7 @@ POOL = """
 t fail lost
 dry: And that's why they gave the good cases to somebody else.
 tired: Gone. I'd put out a bulletin, but nobody'd answer it.
-rueful: Nine years on the job and I'm chasing taillights.
+rueful: Eight years on the job and I'm chasing taillights.
 flat: For the record, I had him. Then I didn't.
 winded: Hold on. Knee. Hold on.
 wry: He's in Queens by now. God help him.

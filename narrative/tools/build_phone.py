@@ -109,9 +109,9 @@ POOLS = {
 
 # How missions reach the lead when the giver isn't standing there: a message on the lead's channel.
 HOOKS = {
- "mission.hack": ("desk", "char.delroy_tate", "Delroy Tate came by. Cab line at Penn, tonight. Bring an appetite. — M."),
+ "mission.hack": ("desk", "char.delroy_tate", "Delroy Tate came by. Cab line at Penn, tonight. Bring your eyes. — M."),
  "mission.surcharge": ("desk", "char.carmen_arce", "Your mother. Mr. Feld wants you at the loft, 37th St. Be polite. — M."),
- "mission.contact_sheet": ("desk", "char.bernard_ostrow", "Mr. Ostrow: 'Lisle lunches at noon. See me first.' — M."),
+ "mission.contact_sheet": ("desk", "char.bernard_ostrow", "Mr. Ostrow: 'Lisle eats at 12:40. See me first.' — M."),
  "mission.five_am": ("desk", "char.carl_mayhew", "Sgt. Mayhew. Will ring the desk at 5 A.M. Says answer it yourself. — M."),
  "mission.lunch_counter": ("underDoor", "char.ruth_calloway", "Mercy's lunch counter, Herald Sq. One o'clock. Come alone. — R.C."),
  "mission.cold_room": ("desk", "char.carl_mayhew", "Sgt. Mayhew, 9:40 and 10:15. Says he'll come by the desk tonight. — M."),

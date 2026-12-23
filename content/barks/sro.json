@@ -335,6 +335,66 @@
       "text": "Every night in this hallway! I've had it!",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Come in off the street. We got a back stairs and bad memories."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "They're not here for me. I'm almost insulted."
+    },
+    {
+      "context": "wanted",
+      "emotion": "calm",
+      "text": "Stand next to me. Nobody ever looks at me."
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Kid stuff. In Murmansk I lost a tooth to a soup can."
+    },
+    {
+      "context": "bruised",
+      "emotion": "kind",
+      "text": "Room nine's got iodine. Room nine's got everything."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "You look like I feel. That's no compliment to either of us."
+    },
+    {
+      "context": "sharp",
+      "emotion": "suspicious",
+      "text": "You from the buyers? You dress like the buyers."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wistful",
+      "text": "I had a jacket like that. I had a ship to wear it on, too."
+    },
+    {
+      "context": "sharp",
+      "emotion": "dry",
+      "text": "Dressed up like that, the elevator might even stop for you."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "I survived two torpedoes for this?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "gruff",
+      "text": "Watch the canes! There's four of us and one curb!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "Whoever taught you to drive should be made to walk."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

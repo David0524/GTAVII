@@ -114,6 +114,66 @@
       "text": "You don't listen. Time to make you listen.",
       "grudge": 3,
       "recall": "insulted"
+    },
+    {
+      "context": "wanted",
+      "emotion": "amused",
+      "text": "Running? In this heat? What'd you take?"
+    },
+    {
+      "context": "wanted",
+      "emotion": "low",
+      "text": "Cut through. We'll tell 'em you went uptown. For free. This once."
+    },
+    {
+      "context": "wanted",
+      "emotion": "cold",
+      "text": "Bring cops on this corner again and we'll have words."
+    },
+    {
+      "context": "bruised",
+      "emotion": "amused",
+      "text": "Somebody beat us to it."
+    },
+    {
+      "context": "bruised",
+      "emotion": "respectful",
+      "text": "Still standing. All right. That counts."
+    },
+    {
+      "context": "bruised",
+      "emotion": "mocking",
+      "text": "Aw. Did the sidewalk start it?"
+    },
+    {
+      "context": "sharp",
+      "emotion": "hungry",
+      "text": "What time is it? On that watch you probably got."
+    },
+    {
+      "context": "sharp",
+      "emotion": "amused",
+      "text": "Nobody dresses like that who isn't lost."
+    },
+    {
+      "context": "sharp",
+      "emotion": "mocking",
+      "text": "Ooh. Careful. Some of the city might get on you."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "amused",
+      "text": "Hey! Drive much?"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "angry",
+      "text": "You clip my car like that, you better keep going to Jersey."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "mocking",
+      "text": "The big round thing's the wheel!"
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."

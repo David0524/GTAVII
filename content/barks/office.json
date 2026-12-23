@@ -381,6 +381,66 @@
       "context": "stealth_searching",
       "emotion": "nervous",
       "text": "Mr. Varelas? Mr. Varelas, are you lost?"
+    },
+    {
+      "context": "wanted",
+      "emotion": "nervous",
+      "text": "I'm just going to look at this mailbox until it's over."
+    },
+    {
+      "context": "wanted",
+      "emotion": "dry",
+      "text": "Police. And me with a one o'clock."
+    },
+    {
+      "context": "wanted",
+      "emotion": "whispering",
+      "text": "Don't look. Is it anybody from Accounting?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "dry",
+      "text": "Rough meeting?"
+    },
+    {
+      "context": "bruised",
+      "emotion": "concerned",
+      "text": "There's a nurse on our floor. She mostly does paper cuts."
+    },
+    {
+      "context": "bruised",
+      "emotion": "wry",
+      "text": "I look like that every Friday. On the inside."
+    },
+    {
+      "context": "sharp",
+      "emotion": "envious",
+      "text": "Must be from the forty-first floor. They have air conditioning."
+    },
+    {
+      "context": "sharp",
+      "emotion": "wry",
+      "text": "Dressed like that in this heat. That's either money or a funeral."
+    },
+    {
+      "context": "sharp",
+      "emotion": "impressed",
+      "text": "I should've gone into whatever that is."
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "indignant",
+      "text": "I have a license plate and a very sharp pencil!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "alarmed",
+      "text": "The light! There was a light! It was red!"
+    },
+    {
+      "context": "bad_driving",
+      "emotion": "dry",
+      "text": "That's how my brother-in-law drives. Drove."
     }
   ],
   "memoryNote": "greet_known/antagonize/fear (sim pedGreets 39af2cb). 'recall' = helped | robbed | violence; untagged lines are a familiar face. recall 'insulted' (alias 'antagonized'): cold greeting / provocation from an NPC the player mouthed off at."
