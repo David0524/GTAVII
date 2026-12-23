@@ -5,7 +5,7 @@
  * Phase 1: untextured. Vertex colours encode surface kind / building style so the
  * city reads clearly; Phase 3 replaces these with PBR facade materials.
  */
-import { outsideSinks, sinkPanels, sinkQuads, type SinkQuad, type UnitFloor } from './groundSink';
+import { outsideSinks, sinkPanels, sinkQuads, type GroundOpening, type SinkQuad, type UnitFloor } from './groundSink';
 import earcut from 'earcut';
 import { type ChunkData, type BuildingRec, type DoorRecC, GroundKind, Style, BuildingFlag } from '../shared/chunkFormat';
 import { buildingCondition } from '../shared/condition';
@@ -297,13 +297,13 @@ function buildGround(g: Builder, data: ChunkData, half: number, hf: HeightFn, si
   for (const p of sinkPanels(sinks)) groundFan(g, p.poly, () => p.top, GROUND_COLORS[GroundKind.Sidewalk]);
 }
 /** The ground of one chunk alone (the shop-floor check builds every chunk's). */
-export function groundMesh(data: ChunkData, chunkSize: number, hf: HeightFn, floors: UnitFloor[], ox: number, oz: number): MeshArrays {
+export function groundMesh(data: ChunkData, chunkSize: number, hf: HeightFn, floors: UnitFloor[], ox: number, oz: number, openings: GroundOpening[] = []): MeshArrays {
   const g = new Builder(); g.facadeMode = true;
-  buildGround(g, data, chunkSize / 2, hf, sinkQuads(floors, ox, oz));
+  buildGround(g, data, chunkSize / 2, hf, sinkQuads(floors, ox, oz, openings));
   return g.finish();
 }
 
-export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; floors?: (x0: number, z0: number, x1: number, z1: number) => UnitFloor[]; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
+export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = () => 0, ox = 0, opts: { oz?: number; openings?: OpeningsFn; floors?: (x0: number, z0: number, x1: number, z1: number) => UnitFloor[]; groundOpenings?: (x0: number, z0: number, x1: number, z1: number) => GroundOpening[]; doorNear?: (buildingId: number, x: number, z: number, r: number) => boolean } = {}): ChunkMeshes {
   // facade cuts: a decorative pipeline door on top of (or beside) an interiors opening goes; interiors draw the real one
   if (opts.openings && opts.doorNear) { const dn = opts.doorNear, oz = opts.oz ?? 0; data = { ...data, doors: data.doors.filter((d) => !dn(d.buildingId, d.x + ox, d.z + oz, 2.5)) }; }
   const bAll = new Builder(); bAll.facadeMode = true;
@@ -321,7 +321,8 @@ export function buildChunk(data: ChunkData, chunkSize: number, hf: HeightFn = ()
     maxHeight = Math.max(maxHeight, rec.height);
   }
   const half = chunkSize / 2;
-  buildGround(g, data, half, hf, opts.floors ? sinkQuads(opts.floors(ox - half, (opts.oz ?? 0) - half, ox + half, (opts.oz ?? 0) + half), ox, opts.oz ?? 0) : []);
+  const gz = opts.oz ?? 0, box = [ox - half, gz - half, ox + half, gz + half] as const;
+  buildGround(g, data, half, hf, sinkQuads(opts.floors?.(...box) ?? [], ox, gz, opts.groundOpenings?.(...box)));
   // road paint: thin quads on the road surface (terrain-following), kind 20 white / 21 yellow
   for (const st of data.paint) {
     g.curFac = [st.kind === 2 ? 21 : 20, 0, 0, 0];

@@ -66,3 +66,14 @@ test('no ground above the floor of any enterable unit', () => {
   assert.ok(units >= 9000, `units checked: ${units}`);
   assert.deepEqual(bad.slice(0, 10), [], `${bad.length} units with ground above the floor`);
 });
+
+test("a published stair opens the ground: nothing left inside it, not even a shop's panel, and nothing lost outside", () => {
+  const file = JSON.parse(fs.readFileSync('public/data/interiors/below/-4_-4.json', 'utf8')) as { cutouts: { poly: [number, number][] }[] }, o = file.cutouts[0];
+  const data = readChunk(new Uint8Array(fs.readFileSync('public/data/chunks/-4_-4.bin')).buffer as ArrayBuffer), ox = (data.i + 0.5) * S, oz = (data.j + 0.5) * S, hf = (x: number, z: number) => heightAt(ox + x, oz + z);
+  const cx = o.poly.reduce((a, p) => a + p[0], 0) / o.poly.length, cz = o.poly.reduce((a, p) => a + p[1], 0) / o.poly.length;
+  const covered = (m: { position: ArrayLike<number>; index: ArrayLike<number> }, x: number, z: number) => { const P = m.position, I = m.index; for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], s = (u: number, v: number) => (P[v] - P[u]) * (z - P[u + 2]) - (P[v + 2] - P[u + 2]) * (x - P[u]); const d = [s(a, b), s(b, c), s(c, a)]; if (d.every((q) => q >= 0) || d.every((q) => q <= 0)) { if (Math.abs((P[b] - P[a]) * (P[c + 2] - P[a + 2]) - (P[b + 2] - P[a + 2]) * (P[c] - P[a])) > 1e-6) return true; } } return false; };
+  const shop = { ox: cx - 1, oz: cz - 1, ux: 1, uz: 0, nx: 0, nz: 1, w: 2, d: 2, y: 0 };
+  const plain = groundMesh(data, S, hf, [shop], ox, oz), cut = groundMesh(data, S, hf, [shop], ox, oz, file.cutouts);
+  assert.ok(covered(plain, cx - ox, cz - oz)); assert.ok(!covered(cut, cx - ox, cz - oz));
+  for (const [x, z] of o.poly) for (const [k, want] of [[0.95, false], [1.12, true]] as const) assert.equal(covered(cut, cx + (x - cx) * k - ox, cz + (z - cz) * k - oz), want, `${k}`);
+});

@@ -6,20 +6,23 @@
  */
 import { decodeIndex, type BuildingIdx, type WireIndex } from '../interiors/indexFormat';
 import { facadeOpenings } from '../interiors/facade';
-import type { UnitFloor } from './groundSink';
+import type { GroundOpening, UnitFloor } from './groundSink';
 
 export interface Span { s0: number; s1: number; y0: number; y1: number; kind: 'door' | 'alcove' | 'window' | 'transom'; unit: string }
 export type OpeningsFn = (buildingId: number, x0: number, z0: number, x1: number, z1: number) => Span[];
 
 let byId: Map<number, BuildingIdx> | null = null;
+let below: GroundOpening[] = [];
 let loading: Promise<void> | null = null;
 
 export function loadOpenings(url: string): Promise<void> {
-  return (loading ??= fetch(url).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
+  // the stairs that go down from the street (interiors' bakeBelow.ts, beside the index); a build without the file has none
+  const stairs = () => fetch(url.replace(/index\.json/, 'below.json')).then((r) => (r.ok ? r.json() : null)).then((d: { cutouts?: GroundOpening[] } | null) => { below = d?.cutouts ?? []; }).catch(() => { below = []; });
+  return (loading ??= Promise.all([stairs(), fetch(url).then((r) => (r.ok ? r.json() : null)).then((w: WireIndex | null) => {
     byId = new Map();
     if (!w) return;
     for (const b of decodeIndex(w, () => undefined).buildings) byId.set(b.id, b);
-  }).catch(() => { byId = new Map(); }));
+  }).catch(() => { byId = new Map(); })]).then(() => undefined));
 }
 
 /**
@@ -42,6 +45,11 @@ export function unitFloorsIn(x0: number, z0: number, x1: number, z1: number): Un
     if (hiX > x0 && loX < x1 && hiZ > z0 && loZ < z1) out.push(u);
   }
   return out;
+}
+
+/** Openings in the ground that touch a box (world). */
+export function groundOpeningsIn(x0: number, z0: number, x1: number, z1: number): GroundOpening[] {
+  return below.filter((o) => { const xs = o.poly.map((p) => p[0]), zs = o.poly.map((p) => p[1]); return Math.max(...xs) > x0 && Math.min(...xs) < x1 && Math.max(...zs) > z0 && Math.min(...zs) < z1; });
 }
 
 /** Test hook: install an index directly. */
