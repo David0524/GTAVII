@@ -233,3 +233,7 @@ Carla (`npc.fit_model`) and the club newcomer (`npc.club_newcomer`) are always b
 | meshes on the GPU | 4.5 MB (was 8.5) | 11.7 MB (was 22.0) |
 
 The copy of the pictures in main memory is the same size again and is kept (needed if the graphics context is lost).
+
+## Heads turn to who they look at
+
+Near bodies follow the sim's `lookX` / `lookZ` (sim 799bb54d): up to 69 degrees off the body, eased, back to rest when released or when the target is behind. `gaze.ts`, tested on its own; not seen in the running game yet. The mid ring does not turn its heads.

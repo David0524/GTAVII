@@ -57,6 +57,7 @@ import { readyGarmentData } from '../build/rbGarment';
 import { mhHairFor, mhHairsLoaded, requestMhHair, NPC_MH_HAIR } from '../build/hairMap';
 import { type ArchetypeRegistry } from '../archetypes';
 import { personSeed, writtenPerson, KIND } from '../persons';
+import { gazeAngle, gazeStep } from './gaze';
 import { knockedDown } from './fall';
 import { releaseMesh, releaseObject } from '../render/release';
 
@@ -66,7 +67,11 @@ export interface AgentView {
   carry?: string;
   /** sim occupancy (OccView.pose): 'lie' on a bed, 'sit', 'stand', ... (street peds: undefined) */
   pose?: string;
+  /** sim PedView: the spot they look at (NaN: nothing in particular) */
+  lookX?: number; lookZ?: number;
 }
+
+const GAZE = new THREE.Vector3();
 
 /**
  * Street vendors and their customers (sim: docs/SIM_PROGRESS.md "Street vendors"). One mapping for
@@ -144,7 +149,7 @@ interface AgentState { /** camera distance this frame */ d?: number; /** the fra
   /** nearPick.ts: in view / beside it / behind; built, held a slot, when, since when; this frame's slot, or kept hidden without one */ view?: 0 | 1 | 2; built?: boolean; held?: boolean; heldAt?: number; since?: number; slot?: boolean; keep?: boolean; keepFrame?: number; phase: number; clip: number; tpl: number; lastX: number; lastZ: number; y?: number; vx: number; vz: number; near: Character | null; pending: boolean; headId?: string | null; head?: HeadAsset | null;
   /** the agent's own archetype is a garment worker (draws the hand cart) */
   cartOk?: boolean;
-  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string;
+  oneShot?: { action: string; until: number; start: number } | null; hold?: string | null; nearAction?: string; gaze?: number;
   /** the near build's outfit signature (variety rule) */ outfitSig?: string | null;
   /** the LOD its near Character was requested at */ nearLod?: number;
   /** its near build's seed (the variety rule's pick), and a LOD 0 rebuild in flight (promotion at conversation range) */ seed?: number; upgrading?: boolean; /** the archetype its near body was built as */ arch?: string; /** the sim's state last frame */ simState?: string;
@@ -843,6 +848,9 @@ export class CrowdRenderer {
             st.near.holdProp(propFor(want, a.carry));
           }
           st.near.setDrunk(a.state === 'drunk' ? 1 : 0);
+          // the head turns to whoever the sim says (not lying down, falling or getting up)
+          const facing = a.yaw + this.yawOff, g0 = st.gaze ?? 0, g1 = (st.gaze = gazeStep(g0, (st.oneShot && this.clock < st.oneShot.until) || /^down|get_?up|dead/i.test(a.state) || a.pose === 'lie' ? null : gazeAngle(a.x, a.z, facing, a.lookX, a.lookZ), dt));
+          if (g1) st.near.lookAt(GAZE.set(a.x + Math.sin(facing + g1) * 4, a.y + T.height * 0.93, a.z + Math.cos(facing + g1) * 4)); else if (g0) st.near.lookAt(null);
           if (visible) { const tn = performance.now(); st.near.update(dt); nearMs += performance.now() - tn; }
           st.near.object.visible = visible;
           near++; if (visible) shown++;
