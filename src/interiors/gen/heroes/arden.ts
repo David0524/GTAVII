@@ -219,7 +219,7 @@ export function genArden(c: GenCtx) {
   const svc = k.cell('arden_service', [sx0, 0, sz0, sx1, H, sz1], 0); k.unitOf(svc, 'interior.arden_back_stairs');
   k.portalRect(lobby, svc, x0 + 1.0, zl, x0 + 1.9, zl, 0, 2.05);
   k.door(`${u.id}:service`, x0 + 1.0, 0, zl + 0.05, 0.9, 2.05, 0, 1, { cellA: lobby, cellB: svc, mat: tint(M.paintBrown, '#3a2a1a'), locked: false });
-  k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, {}, { skip: ['z0'] });
+  k.room(sx0, sz0, sx1, sz1, 0, H, { floor: M.concrete, wall: tint(M.paintGrey, '#7a766a'), ceiling: M.ceilingPlaster }, { x1: [{ s0: 0.3, s1: 1.1, y0: 0, y1: 2.05 }] }, { skip: ['z0'] });   // the boiler room's doorway (it was walled shut on this side)
   P.bareBulb(k, (sx0 + sx1) / 2, sz0 + 0.8, H, 1.5);
   k.marker('service', (sx0 + sx1) / 2, 0, sz0 + 0.6, 'door to the lobby bar (staff)');
   // the back stairs: a service flight up along the corridor's far wall to a locked landing door (the hotel floors)

@@ -62,6 +62,7 @@ export const HERO_PLACEMENT: Record<string, { width: number; prefer: 'tallest_pr
   'interior.carmen_apartment': { width: 10, prefer: 'any', minFloors: 8, minYear: 1955, building: 1137, face: 'W 26th St', front: [-916.1, -253.2], block: ['West 26th Street', '8th Avenue', '9th Avenue'] },   // Penn South at 8th Ave and W 26th (1963): the slab's north end, set back behind its lawn
   'interior.pigeon_roof': { width: 8, prefer: 'lowrise', minFloors: 5, maxFloors: 7, minFront: 8 },   // the Commodore's walk-up roof, W 29th St & 7th Ave
   'interior.grand_central_concourse': { width: 84, prefer: 'any', minFloors: 1, minFront: 60, building: 3960, face: 'E 42nd St', block: ['East 42nd Street', 'Vanderbilt Avenue', 'Lexington Avenue'] },   // the head house, 89 E 42nd St (1913): concourse 84 x 37 m behind the waiting-room strip
+  'interior.corner_pocket': { width: 7, prefer: 'any', minFloors: 2, building: 2092, face: 'W 40th St', block: ['West 40th Street', '8th Avenue', '9th Avenue'] },   // up a straight stair: the building must be deep enough for the flight and a room behind it (it stood in one 4.5 m deep; none on W 41st is deep enough)
   'interior.pennington_er': { width: 14, prefer: 'any', minFloors: 3, uses: [4, 5, 6, 8], minFront: 12, minDepth: 15 },       // Pennington General ER (local entry until narrative lists it)
 };
 // content heroes (side interiors): placement from their widths

@@ -20,7 +20,7 @@ import type { Kit } from '../../kit/Kit';
 import * as P from '../../kit/props';
 import * as S from '../../kit/sets';
 import * as G from '../../kit/propsGap';
-import { type GenCtx, WALL_T } from '../common';
+import { type GenCtx, WALL_T, aroundWell } from '../common';
 import { dressPenn, dressPennV3, pennCopy, stationBench, stationBin, shoeshineStand, luggageSits, floorBed, carDisplay, fashionBank, graffiti, waterStreaks } from './pennDress';
 
 const TERRAZZO = tint(M.terrazzo, '#8a7a64', { p: 1 });   // photoreal pass: darker again so the scan's aggregate and the pools read   // v4: the muted terrazzo (finer, quieter chips); m09: a step darker, so the tube pools and the glints read on it
@@ -380,7 +380,8 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   k.portalRect(ent, mez, jx0 + 0.4, WALL_T, jx1 - 0.4, WALL_T, yC, yC + 2.5);
   const isl0 = -17.5, isl1 = -12.5, sx = (isl0 + isl1) / 2;
   const sTop = ix0 + 1.2, nR = Math.round(4.6 / 0.19), sLen = nR * 0.27;
-  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: GRIME, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
+  aroundWell([ix0 - 0.06, zx0 - 0.06, ix1 + 0.06, zx1 + 0.06], [sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0], (a, b, p, q) => k.floor(a, b, p, q, yC, GRIME));   // round the platform stair's well
+  k.room(ix0, zx0, ix1, zx1, yC, yC + Hm, { floor: null, wall: IND_TILE, ceiling: tint(M.ceilingPlaster, '#9a968a') }, { z1: [{ s0: ix1 - (jx1 - 0.4), s1: ix1 - (jx0 + 0.4), y0: yC, y1: yC + 2.5 }] }, { collide: true });
   for (const [ax, az, bx, bz, nx, nz] of [[ix0, zx0, ix1, zx0, 0, 1], [ix1, zx0, ix1, zx1, -1, 0], [ix0, zx1, ix0, zx0, 1, 0]] as number[][]) k.quad([ax + nx * 0.005, yC + 1.95, az + nz * 0.005], [bx - ax, 0, bz - az], [0, 0.22, 0], [nx, 0, nz], IND_BAND);
   // token booth and the turnstile line across the mezzanine (free side toward the 8th Ave stair, paid side west)
   const tz = -7.0, tbx = ix1 - 1.6;
@@ -405,7 +406,7 @@ function indPlatform(c: GenCtx, ent: number, jx0: number, jx1: number, yC: numbe
   }
   // stair down from the paid side onto the island platform (runs -z... along x toward the far end)
   k.portalFloor(mez, -1, sTop, isl0 + 1.0, sTop + sLen, isl1 - 1.0, yC);
-  k.stair(sTop, sx, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
+  k.stair(sTop, sx - 1.2, 1, 0, 2.4, yC, yC - 4.6, GRIME, { run: 0.27, rail: 'both', railMat: M.steel });
   for (const wz of [isl0 + 1.0, isl1 - 1.0]) k.box(sTop, yC, wz - 0.03, sTop + sLen, yC + 1.0, wz + 0.03, M.steel, { collide: true });
   k.artSlot('sign', ix0 + 0.03, yC + 2.3, (zx0 + zx1) / 2, 2.4, 0.4, 1, 0, undefined, undefined, 'int.penn_ind_tablet');   // 34 ST · PENN STATION (IND blue)
   for (let x = ix0 + 2; x < ix1; x += 4) P.fluorescent(k, x, -4, yC + Hm, 1.22, 1.5, 0, r.chance(0.3) ? 1 : 0);
