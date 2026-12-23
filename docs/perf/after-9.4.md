@@ -22,7 +22,8 @@ Working list. Figures here are the owners' own unless marked PERF; nothing below
 - **Facades:** only "no neon or light patches in the shadow casters" is for 9.4. The main-pass cut (Medium 35, Low 10), warming per tier and values as uniforms move to 9.5.
 - **vehicle:bancroft:** check on the next head. If the 128 draws repeat, find the cause and send it to vehicles.
 - **f4bbefd1 does not ship** (oversight, 12-23). Blockers with engine: the Bancroft's first draw, the first near pedestrians, the card's worst frame. Ultra and Low are skipped on it; find the source of the walk's +45% CPU.
-- **9.3.6** = live 3a883d02 + docs/releases/9.3.6.patch (claude/awesome-keller-i9tmmu). Checked: its only source difference from local 9.3.5 (cac5b3f2) is the WebGPU limit request in renderer.ts. PERF runs 5 minutes of play on it, WebGPU High.
+- **No Vercel deploys until the game is final or close to it** (user, relayed by oversight, 12-23). The 9.3.6 play test and further 9.3.5 / 9.3.6 runs are dropped; 9.3.4 stays only as the 9.4 baseline. 9.3.6 exists as docs/releases/9.3.6.patch on claude/awesome-keller-i9tmmu, so the live build keeps the WebGPU clothing bug for now.
+- 9.4 stays an internal gate with the same limits. **Next: the 15x target on desktop.** Finish High and Medium on f4bbefd1, explain the walk's CPU, then the bundle and merging spike.
 - **Order on the next head:** High, Ultra, Medium, then a short Low check. The bundle spike waits for the gate (spike-bundles.md).
 
 ## WebGPU, High (oversight, 12-23)

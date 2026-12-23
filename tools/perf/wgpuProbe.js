@@ -14,7 +14,7 @@
   C.getCurrentTexture = function () {
     const s = conf.get(this), { width, height } = this.canvas;
     if (!s.tex || s.tex.width !== width || s.tex.height !== height) { s.tex?.destroy(); s.tex = s.c.device.createTexture({ label: 'canvas-standin', size: [width, height], format: s.c.format, usage: (s.c.usage ?? 16) | 16 | 1 }); }
-    return s.tex;
+    W.canvasTex = s.tex; W.dev = s.c.device; return s.tex;
   };
   const rd = GPUAdapter.prototype.requestDevice;
   GPUAdapter.prototype.requestDevice = async function (d) {
@@ -50,5 +50,15 @@
   wrap(GPUTexture.prototype, 'destroy', (r, a, o) => { if (bytes.has(o)) { T.texX++; T.texMB -= bytes.get(o); bytes.delete(o); } });
   wrap(D, 'createBindGroup', () => { T.bind++; }); wrap(D, 'createBindGroupLayout', () => { T.layout++; }); wrap(GPUTexture.prototype, 'createView', () => { T.view++; });
   wrap(GPUQueue.prototype, 'submit', () => { T.submit++; }); wrap(GPUQueue.prototype, 'writeBuffer', (r, a) => { T.writeN++; T.writeMB += (a[4] !== undefined ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : a[2].byteLength) / 1048576; });
+  W.totalsNow = () => ({ ...T });
+  // the stand-in canvas as a base64 PNG
+  W.readCanvas = async () => {
+    const t = W.canvasTex, d = W.dev, w = t.width, h = t.height, row = Math.ceil(w * 4 / 256) * 256, b = d.createBuffer({ size: row * h, usage: 9 }), e = d.createCommandEncoder();
+    e.copyTextureToBuffer({ texture: t }, { buffer: b, bytesPerRow: row }, [w, h]); d.queue.submit([e.finish()]); await b.mapAsync(1);
+    const s = new Uint8Array(b.getMappedRange()), o = new ImageData(w, h), bgr = t.format.startsWith('bgra');
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * row + x * 4, j = (y * w + x) * 4; o.data[j] = s[i + (bgr ? 2 : 0)]; o.data[j + 1] = s[i + 1]; o.data[j + 2] = s[i + (bgr ? 0 : 2)]; o.data[j + 3] = 255; }
+    b.destroy(); const c = new OffscreenCanvas(w, h); c.getContext('2d').putImageData(o, 0, 0); const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+    let r = ''; for (let i = 0; i < u.length; i += 32768) r += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(r);
+  };
   W.totals = []; setInterval(() => { W.totals.push([now(), ph(), Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)]))]); }, 10000);
 })();
