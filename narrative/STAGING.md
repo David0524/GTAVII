@@ -32,8 +32,8 @@ People face the player unless noted. `slot` names are interiors' slots. **†** 
 | M6 o5c | 8th Ave & W 38th St | tina_mercado: beside the player, stand |  |
 | M6 o7 | interior.arden_lobby | marcus_teague: at the gray service door, stand |  |
 | M7 o1 | interior.corwin_lobby † | vic_prentiss: in the 4th-floor corridor, stand; walter_hollis: at his end of the corridor, stand, faces vic_prentiss |  |
-| M7 o2b | loc.penn_south | carmen_arce: at the head of the table, sit; penn_south_neighbor: across the table from the player, sit |  |
-| M7 o3 | loc.penn_south | carmen_arce: at the stove, stand |  |
+| M7 o2b | interior.carmen_apartment † | carmen_arce: at the head of the table, sit; penn_south_neighbor: across the table from the player, sit |  |
+| M7 o3 | interior.carmen_apartment † | carmen_arce: at the stove, stand |  |
 | M7 o5 | interior.station_house_desk | pat_kearney: slot `staff_desk_sergeant`, sit |  |
 | M7 o7 | interior.shamrock_rail | carl_mayhew: on the last stool, sit | cut.m07_yes |
 | M7 o8 | interior.shamrock_rail | carl_mayhew: on the last stool, sit; off_duty_cop: three stools down, sit, faces the bar |  |

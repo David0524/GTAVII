@@ -58,13 +58,15 @@
       "type": "dialogue",
       "script": "dlg.m07_dinner_sideways",
       "text": "Ma's dinner, Penn South. Company.",
-      "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3)."
+      "note": "Comedy beat: a set-up, a burnt roast, cousins in fur in July. Then the serious talk (o3).",
+      "marker": "interior.carmen_apartment"
     },
     {
       "id": "o3",
       "type": "dialogue",
       "script": "dlg.m07_carmen",
-      "text": "Sit down. Eat. Talk to Ma"
+      "text": "Sit down. Eat. Talk to Ma",
+      "marker": "interior.carmen_apartment"
     },
     {
       "id": "o4",

@@ -43,8 +43,8 @@ CHANNELS = {
 
 # Extra numbers that aren't Pocketbook people
 SERVICES = {
-    "svc.bail_bondsman": {"name": "Sol Weintraub, Bail Bonds", "number": "KLondike 5-0176", "book": [D, T],
-                          "note": "Across from the courthouse, answers day and night."},
+    "svc.bail_bondsman": {"name": "Frankie Abend, Abend Bail Bonds", "number": "KLondike 5-0176", "book": [D, T],
+                          "note": "W 31st & 8th, across from the Shamrock Rail. Answers day and night."},
     "svc.varelas_garage": {"name": "Varelas garage, W 30th St", "number": "KLondike 5-0109", "book": [N],
                            "note": "The night man brings the car around."},
     "svc.cab_dispatch": {"name": "radio cab dispatcher", "number": "KLondike 5-0151", "book": [T, D, N],

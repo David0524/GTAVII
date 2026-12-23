@@ -488,7 +488,7 @@
       "objective": "o2b",
       "script": "dlg.m07_dinner_sideways",
       "lead": "char.teddy_arce",
-      "place": "loc.penn_south",
+      "place": "interior.carmen_apartment",
       "mode": "live",
       "people": [
         {
@@ -512,7 +512,7 @@
       "objective": "o3",
       "script": "dlg.m07_carmen",
       "lead": "char.teddy_arce",
-      "place": "loc.penn_south",
+      "place": "interior.carmen_apartment",
       "mode": "live",
       "people": [
         {

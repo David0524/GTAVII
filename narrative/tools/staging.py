@@ -69,6 +69,7 @@ DIALOGUE_MARKER = {
     ("the_address", "o1"): _COR, ("fire_watch", "o1"): _COR, ("exposure", "o1"): _ARD,
     ("exposure", "o3"): "interior.varelas_office", ("the_march", "o1"): _COR, ("the_ledger", "o1"): _COR,
     ("the_ledger", "o2"): _COR, ("closing", "o1"): "interior.varelas_office", ("lease", "o1"): _ARD,
+    ("yes", "o2b"): "interior.carmen_apartment", ("yes", "o3"): "interior.carmen_apartment",
     ("surcharge", "o1"): "interior.feld_loft",
     ("lease", "o4"): "interior.hanyang_house", ("shoebox", "o10"): "interior.hanyang_house",
     ("flip", "o2"): "interior.gc_whispering_gallery", ("whispering_corner", "o6"): "interior.gc_whispering_gallery",

@@ -461,13 +461,13 @@
     {
       "id": "ph.bail_bondsman",
       "service": "svc.bail_bondsman",
-      "name": "Sol Weintraub, Bail Bonds",
+      "name": "Frankie Abend, Abend Bail Bonds",
       "number": "KLondike 5-0176",
       "books": [
         "char.delphine_moore",
         "char.teddy_arce"
       ],
-      "note": "Across from the courthouse, answers day and night.",
+      "note": "W 31st & 8th, across from the Shamrock Rail. Answers day and night.",
       "gate": "always",
       "calls": [
         {
