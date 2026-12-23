@@ -390,9 +390,9 @@ export const MERCYS: Record<string, BuildingSpec> = Object.fromEntries([
   part('mercys_7th', [P7], (k, oy, lod, t) => west(k, oy, lod, t, P7, [2, 6], 701)),
   part('mercys_35e', PN, (k, oy, lod, t) => PN.forEach((q, i) => back35(k, oy, lod, t, q, { top: Y.rail, floors: E35, seed: 351 + i, crown: true }))),
   part('mercys_35w', [P35W, ...PNOTCH], (k, oy, lod, t) => [P35W, ...PNOTCH].forEach((q, i) => back35(k, oy, lod, t, q, { top: 61.5, floors: [Y.third, ...WEST.slice(0, -1), 61.4], seed: 361 + i, crown: false }))),
-  part('mercys_steps', stepFaces, steps, 1948, 0.05),
-  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.05),
-  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.05), seat: undefined },
+  part('mercys_steps', stepFaces, steps, 1948, 0.12),
+  part('mercys_attic', ATTIC.slice(0, -1).map((a, i): [P2, P2] => [a, ATTIC[i + 1]]), attic, 1948, 0.12),
+  { ...part('mercys_sign', [HB, H34], cornerSign, 2519, 0.12), seat: undefined },
   { // its street storeys, from the grammar
     id: 'corner2519', name: 'The corner building', address: '1313 Broadway', gameId: 2519, bbox: bbox([HB, H34]), collapse: 'faces' as const, blades: [], phase: 0,
     floors: [{ kind: 'shop' as const, h: 4.3, mat: 'brick_paint' as MatKey, courseAbove: 0.2 }, { kind: 'paired' as const, h: 3.5, mat: 'brick_soot' as MatKey, w: 1.05, sill: 0.7, head: 2.8 }], cornice: { h: 0.35, proj: 0.25 }, crown: 'parapet' as const, roofH: 22.1, reveal: 0.22,
