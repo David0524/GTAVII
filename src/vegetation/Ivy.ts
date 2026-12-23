@@ -47,8 +47,16 @@ export class Ivy {
           if (rnd() > p) continue;
           const len = 0.6 + rnd() * 0.8, off = 0.03 * sgn; if (s + len > L) break;
           const x0 = ax + dx * s + nx * off, z0 = az + dz * s + nz * off, x1 = x0 + dx * len, z1 = z0 + dz * len;
-          card(x0, z0, x1, z1, 0.3 + rnd() * 0.15, rnd() < 0.5 ? 0 : 1);
-          const m = 0.12 * sgn; card(x0 + nx * m, z0 + nz * m, x1 + nx * m, z1 + nz * m, 0.16, rnd() < 0.5 ? 2 : 3);
+          // leafy mats woven through the hoops: overlapping 0.5 m cards of the ground-mat tiles on both faces, lower toward the ends
+          // of the patch, and spilling onto the soil (single stem sprays read as curled ribbons, 2026-12-23)
+          void x1; void z1;
+          const N = Math.max(3, Math.round(len / 0.2));
+          for (let i = 0; i < N; i++) {
+            const u = (i + rnd() * 0.6) / N, c = s + u * len, w = 0.24 + rnd() * 0.06, a = (rnd() - 0.5) * 0.12, f = (i % 2 ? 1 : -1) * (0.02 + rnd() * 0.05);
+            const h = (0.3 + rnd() * 0.16) * (1 - 0.55 * Math.abs(u * 2 - 1)), px = (d: number, o: number): [number, number] => [ax + dx * d + nx * o, az + dz * d + nz * o];
+            card(...px(c - w, f + a), ...px(c + w, f - a), h, 2 + (i % 2));
+            if (rnd() < 0.7) { const g = (0.08 + rnd() * 0.12) * sgn; card(...px(c - w, g + a), ...px(c + w, g - a), h * 0.45, 3 - (i % 2)); }
+          }
           this.patches++;
         }
       }

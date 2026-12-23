@@ -47,7 +47,7 @@ if (typeof location !== 'undefined') for (const [k, u] of [['lod1tone', vegUnifo
 export const treeHue = (tint: THREE.Node) => (LEAF_OLD ? mix(vec3(0.92, 1.0, 0.86), vec3(1.06, 1.02, 0.9), tint as never) : mix(vec3(0.88, 0.96, 0.98), vec3(1.1, 1.04, 0.94), tint as never));
 
 const has = (k: string) => typeof location !== 'undefined' && new URLSearchParams(location.search).has(k);
-const BARK_OLD = has('vegbarkold'), TRANS_OLD = has('vegtransold'); // A/B: pre close-up pass (2026-12-23)
+const WIND_OLD = has('vegwindold'), BARK_OLD = has('vegbarkold'), TRANS_OLD = has('vegtransold'); // A/B: pre close-up pass (2026-12-23)
 /** share of the sky's light that comes through the blades, on every leaf and on the impostors (x0.4 in the baked block, where
  *  buildings hide ~60% of the sky at street level) */
 export const SKY_THRU = TRANS_OLD ? 0 : 0.14;
@@ -192,11 +192,14 @@ export class TreeKit {
       return vec3(v.x.mul(c).add(v.z.mul(sn)), v.y, v.x.negate().mul(sn).add(v.z.mul(c)));
     };
     const H = uH;
-    const gust = sin(U.time.mul(0.31).add(ph)).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
+    // gusts travel across the park downwind (~7 m/s, fronts ~70 m apart) with a little of each tree's own phase; they were
+    // random per tree, so the canopy shivered everywhere at once. positionLocal is already in world space here
+    const front = positionLocal.x.mul(0.8).add(positionLocal.z.mul(0.6)).mul(WIND_OLD ? 0 : 0.09);
+    const gust = sin(U.time.mul(WIND_OLD ? 0.31 : 0.63).sub(front).add(ph.mul(WIND_OLD ? 1 : 0.15))).mul(0.5).add(0.5).mul(sin(U.time.mul(0.13).add(ph.mul(0.7))).mul(0.3).add(0.7));
     const windOffset = (leaf: boolean) => {
       const h = clamp(p.y.div(H), 0, 1);
       // whole-tree bend (quadratic in height), slow and gusty
-      const bend = U.wind.mul(float(0.006).add(gust.mul(0.012))).mul(sin(U.time.mul(0.7).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
+      const bend = U.wind.mul(float(WIND_OLD ? 0.006 : 0.002).add(gust.mul(WIND_OLD ? 0.012 : 0.007))).mul(sin(U.time.mul(WIND_OLD ? 0.7 : 1.5).add(ph)).mul(0.4).add(1)).mul(h.mul(h)).mul(H);
       // primary limb sway around its pivot (grows with the square of the distance, capped)
       const dA = length(p.sub(wa.xyz));
       const limb = sin(U.time.mul(1.45).add(wa.w).add(ph)).mul(U.wind).mul(gust.add(0.4)).mul(0.0022).mul(dA.mul(dA).min(60));

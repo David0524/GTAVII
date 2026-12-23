@@ -140,8 +140,8 @@ export class LitterDrift {
     const nw = normalize(T.mul(nxy.x).add(Bv.mul(nxy.y)).add(N.mul(nz)));
     mat.normalNode = normalize(cameraViewMatrix.mul(vec4(nw, 0)).xyz);
     mat.roughnessNode = nr.b;
-    // dead leaves and card in the atlas are ~0.07 linear, about half of real dry leaves (dark clumps, like droppings); paper is right
-    mat.colorNode = a.rgb.mul(mix(float(1.9), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722)))));
+    // dead leaves and card in the atlas are ~0.07 linear, darker than real dry leaves (dark clumps, like droppings; x1.9 read as pale stones); paper is right
+    mat.colorNode = a.rgb.mul(mix(float(1.35), float(1), smoothstep(0.12, 0.26, dot(a.rgb, vec3(0.2126, 0.7152, 0.0722)))));
     const R = FADE[this.quality];
     mat.opacityNode = a.a.mul(smoothstep(R, R * 0.7, length(positionWorld.sub(cameraPosition))));
     if (this.quality === 'low') {

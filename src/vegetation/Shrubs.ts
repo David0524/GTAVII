@@ -1,7 +1,7 @@
 /**
  * Shrub borders (vegetation stream, eye-level pass): clipped privet-like clumps on the lawn side of the Madison Square
  * rails, inside the hoop fences, 1974 Parks Department planting.
- *   shrub    (2026-12-23) a dark leafy core at 78% size inside two depths of privet sprigs (leaf_privet atlas: 4-5 cm leaves on
+ *   shrub    (2026-12-23) a dark leafy core at 72% size inside two depths of privet sprigs (leaf_privet atlas: 4-5 cm leaves on
  *            upright shoots, 0.45 m cards): some lie on the clipped face, some stand out of it as shoots. The form is a rounded
  *            box (a clipped hedge), built in metres so the instance scale does not stretch the leaves
  *   detail   full sprigs within NEAR_M, fewer and larger ones beyond; one set of materials
@@ -24,7 +24,7 @@ const SHRUB_FLATCORE = typeof location !== 'undefined' && location.search.includ
 const SLICE = { minX: -20, maxX: 140, minZ: -280, maxZ: -30 }; // Madison Square
 const RADIUS: Record<QualityName, number> = { ultra: 140, high: 90, medium: 60, low: 35 };
 /** sprigs per clump up close (Low has no near set) and beyond NEAR_M; far sprigs are larger, for the same cover */
-const NEAR: Record<QualityName, number> = { ultra: 240, high: 180, medium: 110, low: 0 }, FAR: Record<QualityName, number> = { ultra: 72, high: 64, medium: 56, low: 56 };
+const NEAR: Record<QualityName, number> = { ultra: 260, high: 210, medium: 160, low: 0 }, FAR: Record<QualityName, number> = { ultra: 72, high: 64, medium: 56, low: 56 };
 const NEAR_M = 20;
 /** build size (m) per kind: privet, privet, box/yew, lilac-like specimen; sprig size (m); how boxy the clipped form is */
 const PROP = [[1.95, 0.83, 0.92], [1.95, 0.83, 0.92], [1.4, 0.6, 0.8], [1.7, 2.05, 1.55]], SPRIG = [0.44, 0.44, 0.3, 0.46], BOXY = [3.6, 3.2, 3, 2.2];
@@ -98,10 +98,10 @@ export class Shrubs {
     cardMat.positionNode = positionLocal.add(vec3(sway, 0, sway.mul(0.6)));
     applyLampLight(cardMat as never);
     const coreMat = new THREE.MeshLambertNodeMaterial();
-    // the core reads as leaf mass, not a dark ball: two world-space projections of one atlas tile, dark gaps between leaves
+    // the core reads as leaf mass, not a dark ball: two slanted world-space projections of one atlas tile (slanted, so the flat top does not streak), dark gaps between leaves
     const leafAt = (q: never) => texture(leafTex, fract(q).mul(0.5));
-    const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2)).mul(3.4) as never);
-    const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y).mul(2.9).add(0.37) as never);
+    const la = leafAt(vec2(positionWorld.x.add(positionWorld.z), positionWorld.y.mul(1.2).add(positionWorld.x.sub(positionWorld.z).mul(0.6))).mul(3.4) as never);
+    const lb = leafAt(vec2(positionWorld.x.sub(positionWorld.z), positionWorld.y.sub(positionWorld.x.add(positionWorld.z).mul(0.7))).mul(2.9).add(0.37) as never);
     const gap = vec3(0.02, 0.03, 0.013);
     const leafCol = (t: typeof la) => mix(gap, natural(t.rgb, 'privet').mul(0.55), t.a.mul(1.4).min(1));
     coreMat.colorNode = SHRUB_FLATCORE ? gap : leafCol(la).max(leafCol(lb));
@@ -142,7 +142,7 @@ export class Shrubs {
     // the rounded box along direction d, with slow bumps where shoots grew unevenly
     const surf = (d: THREE.Vector3) => { const hy = d.y > 0 ? H * 0.6 : H * 0.4, k = Math.pow(Math.abs(d.x / hx) ** e + Math.abs(d.y / hy) ** e + Math.abs(d.z / hz) ** e, -1 / e), b = 1 + 0.05 * Math.sin(d.x * 7 + v) * Math.cos(d.z * 6 + d.y * 5 + v * 2); return d.clone().multiplyScalar(k * b); };
     const core = mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv').deleteAttribute('normal')), cp = core.attributes.position;
-    for (let i = 0; i < cp.count; i++) { const q = surf(V(cp.getX(i), cp.getY(i), cp.getZ(i)).normalize()).multiplyScalar(0.8).add(c0); cp.setXYZ(i, q.x / W, Math.max(0, q.y) / H, q.z / D); }
+    for (let i = 0; i < cp.count; i++) { const q = surf(V(cp.getX(i), cp.getY(i), cp.getZ(i)).normalize()).multiplyScalar(0.72).add(c0); cp.setXYZ(i, q.x / W, Math.max(0, q.y) / H, q.z / D); }
     core.computeVertexNormals();
     const pos: number[] = [], nrm: number[] = [], uvs: number[] = [], shade: number[] = [], jits: number[] = [], idx: number[] = [];
     const hulls = LEAF_HULLS.privet[4], faces = [W * D, H * W, H * W, H * D, H * D], sum = faces.reduce((a, b) => a + b);
