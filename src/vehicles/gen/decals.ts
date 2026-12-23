@@ -90,6 +90,31 @@ function draw(kind: DecalAnchor['kind'], seed: number, onDark = false): { c: HTM
       g.font = `bold 22px ${MONO}`; g.fillText('PASSENGERS PAY TOLLS', 14, 216);
       return { c, emissive: false };
     }
+    case 'hack': {
+      // hack driver's identification card: an invented licence, no real seal; the photo is a plain head-and-shoulders
+      const c = canvas(192, 244), g = c.getContext('2d')!;
+      const NAMES = ['A. MORETTI', 'S. KAPLAN', 'J. OKAFOR', 'R. DELGADO', 'M. PAPPAS', 'E. WASHINGTON', 'T. BRANNIGAN', 'L. HOROWITZ'];
+      g.fillStyle = '#e2d6ae'; g.fillRect(0, 0, 192, 244);
+      g.fillStyle = '#8c2a22'; g.fillRect(0, 0, 192, 40);
+      g.fillStyle = '#efe6c8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `bold 21px ${GOTHIC}`; g.fillText('HACK DRIVER', 96, 21);
+      const bg = g.createLinearGradient(0, 48, 0, 160); bg.addColorStop(0, '#a9a79e'); bg.addColorStop(1, '#7f7d75');
+      g.fillStyle = bg; g.fillRect(12, 50, 86, 108);
+      const skin = ['#c9a27e', '#8a6246', '#b58a66', '#5f4433'][Math.floor(r() * 4)], hair = ['#1c1814', '#3a2a1e', '#77716a'][Math.floor(r() * 3)];
+      g.save(); g.beginPath(); g.rect(12, 50, 86, 108); g.clip();
+      g.fillStyle = '#2f3238'; g.beginPath(); g.ellipse(55, 162, 40, 34, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = skin; g.fillRect(46, 118, 18, 18); g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(46, 118, 18, 18);
+      g.fillStyle = hair; g.beginPath(); g.ellipse(55, 90, 23, 27, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = skin; g.beginPath(); g.ellipse(55, 100, 18, 24, 0, 0, Math.PI * 2); g.fill();
+      if (r() < 0.5) { g.fillStyle = hair; g.fillRect(46, 109, 18, 4); }
+      g.fillStyle = '#241c18'; g.fillRect(45, 95, 6, 2); g.fillRect(59, 95, 6, 2);
+      g.restore();
+      g.fillStyle = '#1b1a18'; g.font = `bold 14px ${GOTHIC}`; g.fillText('LIC. NO.', 146, 62);
+      g.font = `bold 21px ${MONO}`; g.fillText(String(10000 + Math.floor(r() * 89999)), 146, 86);
+      g.font = `bold 14px ${GOTHIC}`; g.fillText('EXPIRES', 146, 122); g.font = `bold 19px ${MONO}`; g.fillText('MAY 75', 146, 144);
+      g.font = `bold 21px ${GOTHIC}`; g.fillText(NAMES[Math.floor(r() * NAMES.length)], 96, 184);
+      g.fillStyle = '#5a5448'; g.fillRect(14, 202, 164, 2); g.font = `12px ${GOTHIC}`; g.fillText('CARD MUST BE IN VIEW', 96, 216); g.fillText('OF PASSENGERS', 96, 231);
+      return { c, emissive: false };
+    }
     case 'unit': {
       const c = canvas(256, 96), g = c.getContext('2d')!;
       g.fillStyle = '#111'; g.font = `64px ${GOTHIC}`; g.textBaseline = 'middle'; g.textAlign = 'center';

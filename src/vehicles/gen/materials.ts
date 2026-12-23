@@ -176,7 +176,7 @@ export interface WearShape {
 }
 export interface WearOptions { age: number; rust: number; shape?: WearShape; /** per-car: where the rust took hold */ seed?: number }
 /** Cabin wear (hero interiors): the driver's H-point, belt and floor heights (car local), and how hard the car is used (a cab ~1). */
-export interface CabinWear { driver: [number, number, number]; belt: number; floor: number; heavy: number }
+export interface CabinWear { driver: [number, number, number]; belt: number; floor: number; heavy: number; /** a cab's partition plane */ partZ?: number }
 
 /** What a joined mesh draws with: slot i of the body, or i + SLOTS.length of a wheel, is look looks[i] of mats[bins[i]]. */
 export interface JoinedSet { mats: THREE.Material[]; bins: number[]; looks: number[] }
@@ -429,7 +429,7 @@ function dialFace(): THREE.Texture | null {
 }
 
 /**
- * Fare meter window: red seven-segment-style digits on black, "FARE" and "EXTRAS" readouts and a
+ * Fare meter window: number wheels (no cab had a digital meter in 1974), "FARE" and "EXTRAS" readouts and a
  * small RATE legend (an invented meter, no maker's name). Colour map and emissive map in one.
  */
 let meterTex: THREE.Texture | null | undefined;
@@ -444,24 +444,22 @@ function meterFace(): THREE.Texture | null {
   if (typeof document === 'undefined') return (meterTex = null);
   const W = 256, H = 96, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d')!;
+  // a mechanical meter: cream enamel plate, white figures on black number wheels behind two windows, lit from inside
   g.fillStyle = '#0b0a0a'; g.fillRect(0, 0, W, H);
-  // seven-segment digits drawn as bars (a period LED/gas-discharge read, no font needed)
-  const SEG: Record<string, number[]> = { '0': [0, 1, 2, 4, 5, 6], '1': [2, 5], '2': [0, 2, 3, 4, 6], '3': [0, 2, 3, 5, 6], '4': [1, 2, 3, 5], '5': [0, 1, 3, 5, 6], '6': [0, 1, 3, 4, 5, 6], '7': [0, 2, 5], '8': [0, 1, 2, 3, 4, 5, 6], '9': [0, 1, 2, 3, 5, 6] };
-  const digit = (x: number, y: number, w: number, h: number, ch: string, col: string) => {
-    const t = Math.max(2, w * 0.18), on = SEG[ch] ?? [];
-    const bars: [number, number, number, number][] = [
-      [x + t, y, w - 2 * t, t], [x, y + t, t, h / 2 - t], [x + w - t, y + t, t, h / 2 - t], [x + t, y + h / 2 - t / 2, w - 2 * t, t],
-      [x, y + h / 2, t, h / 2 - t], [x + w - t, y + h / 2, t, h / 2 - t], [x + t, y + h - t, w - 2 * t, t]];
-    bars.forEach((b, i) => { g.fillStyle = on.includes(i) ? col : '#1c0807'; g.fillRect(b[0], b[1], b[2], b[3]); });
+  g.fillStyle = '#6b6252'; g.fillRect(4, 4, W - 8, H - 8);
+  const wheels = (x: number, y: number, w: number, h: number, text: string) => {
+    g.fillStyle = '#050505'; g.fillRect(x - 3, y - 3, w * text.length + 6, h + 6);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...text].forEach((ch, i) => {
+      const lg = g.createLinearGradient(0, y, 0, y + h); // the wheel curves away top and bottom
+      lg.addColorStop(0, '#060606'); lg.addColorStop(0.5, '#24211d'); lg.addColorStop(1, '#060606');
+      g.fillStyle = lg; g.fillRect(x + i * w + 1, y, w - 2, h);
+      g.fillStyle = '#f3e8c8'; g.font = `bold ${Math.round(h * 0.78)}px sans-serif`; g.fillText(ch, x + (i + 0.5) * w, y + h * 0.54);
+    });
   };
-  const readout = (x: number, y: number, w: number, h: number, text: string, col: string) => {
-    let cx = x;
-    for (const ch of text) { if (ch === '.') { g.fillStyle = col; g.fillRect(cx - w * 0.22, y + h - w * 0.2, w * 0.16, w * 0.16); continue; } digit(cx, y, w, h, ch, col); cx += w * 1.3; }
-  };
-  readout(18, 14, 26, 44, '1.15', '#ff3a1e');
-  readout(176, 22, 14, 26, '.00', '#ff8a2a');
-  g.fillStyle = '#d8d2c4'; g.font = 'bold 13px sans-serif'; g.textBaseline = 'top';
-  g.fillText('FARE', 52, 70); g.fillText('EXTRAS', 168, 56); g.font = '10px sans-serif'; g.fillText('RATE 1', 18, 82);
+  wheels(16, 26, 31, 46, '1.15'); wheels(170, 32, 22, 34, '.00');
+  g.fillStyle = '#17130e'; g.font = 'bold 14px sans-serif'; g.textBaseline = 'alphabetic';
+  g.fillText('FARE', 78, 19); g.fillText('EXTRAS', 203, 22); g.font = 'bold 11px sans-serif'; g.fillText('RATE 1', 203, 84);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
   return (meterTex = t);
@@ -728,6 +726,15 @@ function cabinFillU(albedo: number): N {
   const c = new THREE.Color(albedo), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   return cu(c.clone().lerp(new THREE.Color(0x77716a), Math.min(0.8, Math.max(0, 0.45 - lum) * 1.8)));
 }
+/**
+ * How much of the windows a cabin surface sees: the footwells and undersides (dash, visors) fall away dark, which the
+ * scene's ambient light can't know. `k`: 0 off (no cabin).
+ */
+function cabinOcc(floorY: N, k: N): N {
+  const h: N = smoothstep(floorY.sub(0.05), floorY.add(0.62), positionLocal.y as N);
+  const down: N = smoothstep(float(0.2), float(-0.8), normalLocal.y as N);
+  return mix(float(1), mix(float(0.3), float(1), h).mul(float(1).sub(down.mul(0.55))), smoothstep(float(0), float(0.4), k));
+}
 /** The cabin fill's emission from its colour uniform. */
 function cabinFillE(fill: N, strength: number): N {
   const y: N = positionLocal.y;
@@ -776,6 +783,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   const seamU = [cu(new THREE.Vector4(sz(0), sz(1), sz(2), sz(3))), cu(new THREE.Vector4(sz(4), sz(5), sz(6), sz(7)))];
   const beltU = cu(sh?.belt ?? 0.9);
   const screenU = cu(new THREE.Vector4(sh?.screen?.y ?? 0, sh?.screen?.z ?? 0, sh?.screen?.hw ?? 0.6, sh?.screen ? 1 : 0));
+  const partZ: N = cu(o.cabin?.partZ ?? -99); // the partition's plane (car local z)
   const wheelU = cu(new THREE.Vector2(sh?.wheel?.r ?? 0.36, sh?.wheel?.rim ?? 0.22));
   const physical = q !== 'low' && !(q === 'medium' && MEDIUM_STANDARD), ultra = q === 'ultra';
   const owned: THREE.Material[] = [];
@@ -1055,9 +1063,12 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
 
   // Glass: dark, glossy; rain streaks when wet; crazed when cracked; per pane so a bullet or a
   // smashed window affects only that pane. 'broken' = shattered out: you see the dark cabin.
-  const makeGlass = (cracked: FloatUniform | N, broken: FloatUniform | N, seeThrough = false, impact?: { hit: N; laminated: boolean | N }, wiper: boolean | N = false) => {
+  const makeGlass = (cracked0: FloatUniform | N, broken0: FloatUniform | N, seeThrough = false, impact?: { hit: N; laminated: boolean | N }, wiper: boolean | N = false) => {
     const glass = new THREE.MeshPhysicalNodeMaterial({ color: 0x0b0e10, metalness: 0.1, roughness: 0.05, clearcoat: 0 });
     const p: N = positionLocal;
+    // a cab's partition draws in the back window's slot: its own clear, scratched sheet, untouched by the window's damage
+    const part: N = seeThrough ? step(abs((p.z as N).sub(partZ)), float(0.012)) : float(0);
+    const cracked: N = seeThrough ? (cracked0 as N).mul(float(1).sub(part)) : cracked0, broken: N = seeThrough ? (broken0 as N).mul(float(1).sub(part)) : broken0;
     const nz = (x: N): N => noise(x);
     const wob: N = nz(p.mul(vec3(6, 0.8, 6))).mul(0.6);
     const streak: N = (smoothstep(float(0.82), float(0.98), fract(p.x.add(p.z).mul(23).add(wob).add(nz(p.mul(vec3(40, 2, 40))).mul(0.3)))) as N)
@@ -1135,7 +1146,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     // the pane mirrors the car panorama (street, sky and lamp heads), not each of the scene's lights: what direct light
     // is left on the surface is a faint glint. Cheaper too: no clearcoat per light
     if (physical) {
-      const mirror = lacquerLobe(float(1).sub(br).mul(1.9), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
+      const mirror = lacquerLobe(float(1).sub(br).mul(1.9).mul(float(1).sub(part.mul(0.8))), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
       if (mirror) glass.emissiveNode = mirror;
       glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
     }
@@ -1143,7 +1154,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
-      glass.opacityNode = mix(mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
+      glass.opacityNode = mix(mix(mix(mix(mix(float(0.58), float(0.16), part), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
     withLodMask(glass); reflective(glass, physical && vehEnv ? 0 : 1.15); // (the mirror above reads it instead)
     owned.push(glass);
@@ -1188,6 +1199,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       const emis = cabinFillE(imFill, 0.42);
       if (!scuffU) return { col: imCol, rough: imR, metal: float(0), emis };
       const p: N = positionLocal, { floorY, drv, k } = scuffU;
+      const occ: N = cabinOcc(floorY, k);
       const low: N = float(1).sub(smoothstep(floorY.add(0.12), floorY.add(0.3), p.y)).mul(smoothstep(floorY.add(0.015), floorY.add(0.04), p.y));
       const streak: N = smoothstep(float(0.55), float(0.85), noise(vec3(p.x.mul(6), p.y.mul(40), p.z.mul(9))) as N);
       const smudge: N = smoothstep(float(0.2), float(0.7), noise(p.mul(5)) as N);
@@ -1195,7 +1207,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
       let c: N = mix(imCol, imCol.mul(0.6), smudge.mul(low).mul(k.mul(0.5)));
       c = mix(c, vec3(0.42, 0.4, 0.37), streak.mul(low).mul(k.mul(0.45)));
       c = mix(c, imCol.mul(1.35).add(0.05), heel.mul(0.7));
-      return { col: c, rough: imR.sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15)), metal: float(0), emis };
+      return { col: c.mul(occ), rough: imR.sub(heel.mul(0.3)).sub(streak.mul(low).mul(0.15)), metal: float(0), emis: emis.mul(occ) };
     };
   }
   // seat wear (physical tiers, cabin cars): where the driver slides in and sits, the outboard cushion and back
@@ -1328,7 +1340,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   { const ft = dialFace(); if (ft) { gauge.color.setHex(0xffffff); gauge.map = ft; gauge.emissiveMap = ft; } }
   const needle = lamp(0xd2501a, 0xff6a20);
   const dome = lamp(0xe6e0d2, 0xfff0d6); dome.roughness = 0.4;
-  const meter = lamp(0x1a0806, 0xff4a2a); meter.roughness = 0.2;
+  const meter = lamp(0x1a1408, 0xffc890); meter.roughness = 0.2;
   { const mt = meterFace(); if (mt) { meter.color.setHex(0xffffff); meter.map = mt; meter.emissiveMap = mt; } }
   // every plain lamp carries a (white) face map too, so tail, indicator, reverse, needle, dome, gauge and meter
   // all draw with one program (a texture's identity is not part of it)
