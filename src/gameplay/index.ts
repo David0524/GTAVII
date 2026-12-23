@@ -1111,6 +1111,27 @@ export class Gameplay {
     const id = `muscle${this.crimeSeq++}`;
     return this.spawnCombatant({ id, faction: 'muscle', squad: 'player', pos: [p[0] + 1.5, p[1], p[2] + 1.5], weapon: 'weapon.pistol', melee: 'weapon.pipe', ammo: 40, hp: 120 }) ? id : null;
   }
+  /** story characters in the world (the engine's companions and givers), by cast id */
+  private cast = new Map<string, { pos: () => V3; yaw: () => number }>();
+  /** Twice a passer-by's: he walks beside a player who draws fire, and one stray round must not end the job. */
+  static CAST_HP = 200;
+  /**
+   * A story character's body is in the world: he can be hurt by bullets, cars and fire, and his death is `essentialKilled`.
+   * The player's fists pass over him (melee team 'player'), and lock-on never picks him. In a combat objective that
+   * protects him, the enemy goes for him too. Returns the unbind; binding the same id again replaces the body.
+   */
+  bindCast(id: string, body: { pos: () => V3; yaw: () => number }): () => void {
+    if (this.actors.has(id) && !this.cast.has(id)) return () => {}; // already a fighter here under his own name
+    this.cast.set(id, body);
+    this.healthSys.register(id, { maxHp: Gameplay.CAST_HP });
+    this.actors.set(id, { id, kind: 'npc', team: 'civilian', pos: body.pos, yaw: body.yaw, stance: () => 'stand' });
+    this.melee.add(id, { pos: body.pos(), yaw: body.yaw(), weapon: this.reg.weapon('weapon.fists'), profile: { damage: 0, speed: 1, parryWindow: 0, dodgeIframes: 0, npc: true }, team: 'player' });
+    this.essential.add(id);
+    return () => {
+      if (this.cast.get(id) !== body) return;
+      this.cast.delete(id); this.essential.delete(id); this.actors.delete(id); this.healthSys.remove(id); this.melee.remove(id);
+    };
+  }
   private pedPruneT = 1;
   /**
    * Forget sim peds the sim no longer has (streamed out, despawned). Without this every ped ever seen stayed an actor,
@@ -2366,6 +2387,7 @@ export class Gameplay {
     if (p) this.updatePlayer(dt, p);
     // AI
     this.cover.rebuild();
+    for (const [id, c] of this.cast) { const f = this.melee.fighters.get(id); if (f) { f.pos = c.pos(); f.yaw = c.yaw(); } }
     this.ai.update(dt, { world: this.world, cover: this.cover, health: this.healthSys, melee: this.melee, targets: this.combatTargets(), walkable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + 0.5), reachable: (ax, az, bx, bz, y) => !this.world.blocked(ax, az, bx, bz, (y ?? this.world.ground(ax, az)) + REACH_EYE_H) });
     // sync police units that are fighting
     for (const u of this.policeSys.units.values()) { const a = this.ai.agents.get(u.id); if (a && u.state === 'combat') { u.x = a.pos[0]; u.z = a.pos[2]; u.yaw = a.yaw; } }
@@ -2936,6 +2958,8 @@ export class Gameplay {
     const out: CombatTarget[] = [];
     const p = this.player;
     if (p && !this.healthSys.state(p.id)?.dead && !this.pc.surrendered) { const pp = p.position(); out.push({ id: p.id, pos: pp, vel: [0, 0], team: 'player', alive: true, inCover: !!this.pc.cover, stance: this.playerStance(), noise: this.footstepNoise(), light: this.light(pp[0], pp[2]) }); }
+    const ward = this.combatObj?.o.protect, w = ward ? this.cast.get(ward) : undefined;
+    if (w && !this.healthSys.state(ward!)?.dead) out.push({ id: ward!, pos: w.pos(), vel: [0, 0], team: 'player', alive: true, inCover: false, stance: 'stand' });
     for (const a of this.ai.agents.values()) if (a.alive && a.faction !== 'muscle' && a.state !== 'surrender' && a.state !== 'flee') out.push({ id: a.id, pos: a.pos, vel: a.vel, team: 'enemy', alive: true, inCover: a.state === 'inCover', stance: a.stance });
     return out;
   }

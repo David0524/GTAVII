@@ -426,3 +426,29 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 - **Side pieces (15):** cart_racket o3, coop_thief o2, ev_bike_snatch o1, ev_light_fingers o2 o3, ev_no_radio o2, hat_wind o2, lost_tourists o3, numbers_runner o4, overdue o2, pigeon_commodore o3, platform_dip o2, purse_snatch o2, runaway_rack o2, tar_beach o3.
 - Gameplay's `chaseOutcome` already decides caught, lost and boxed in, but nothing calls it. It needs a live quarry or pursuer to measure. That work also covers `target_lost` and `caught`.
 - the_address o6b names `vehicle_role.cab` with no `enter_vehicle` before it, so no cab is placed.
+
+## 2026-12-23: 32. Story characters can die (`essential_died`), and a gate against silent passes (oversight)
+
+- **Patch:** `docs/requests/patches/32_essential_died.patch`. Apply after patch 31, with `git am -3`. Made on d75fddfd. Its `src/gameplay` part is also on claude/gameplay-74, so a later merge brings the same lines.
+- **Why nobody could die:** companions and givers were drawn by the engine but unknown to gameplay. Bullets and cars passed through them.
+- **What changes:**
+  - Story characters have health and a hitbox, react to hits, and lie down when killed. The player's lock-on and fists skip them; bullets, cars and fire do not.
+  - One killed in the running mission fails it: "<Name> died", then the usual checkpoint retry.
+  - A giver killed before the job can't be talked to until the player has gone 220 m away and come back.
+  - A combat objective's `protect` character is now present, and the enemy goes for her. Before, Mrs. Pruitt was missing from the fight in the_march.
+- **The gate:** `tests/missionGate.test.ts` runs every objective through the real MissionRuntime: doing nothing, with the spawn refused, and standing on the marker. It also lists declared fail types nothing reads. `tests/fixtures/mission_debt.json` must match exactly, so the list can only shrink.
+- **Found: 150 entries. After this patch: 118** (103 objectives, 15 fail rules).
+
+| Objective type | Main | Side | What happens today |
+|---|---|---|---|
+| chase, follow, evade | 16 | 15 | finish by themselves after 3 s |
+| photo | 9 | 11 | finish by themselves after 3 s |
+| wait | 0 | 15 | `seconds` is ignored, so they end at once |
+| deliver, rhythm | 0 | 2 | finish by themselves after 3 s |
+| combat | 22 | 8 | finish after 3 s if the squad can't spawn |
+| chase with a witness, calm wait, escort | 1 | 2 | finish without the player if the spawn is refused |
+| chase and follow with a place (hack o4, brownout o7) | 2 | 0 | finish on reaching the marker, with no rival or truck |
+
+- Unread fail rules: `target_lost` 8, `spotted` 4, `caught` 2, `timer` 1.
+- **Not done:** the note on `essential_died` also asks for a skip after repeated failures. That is not built.
+- **Tested headless only.** Not yet played in the built game.
