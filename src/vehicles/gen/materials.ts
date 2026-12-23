@@ -1041,7 +1041,7 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
   // Glass: dark, glossy; rain streaks when wet; crazed when cracked; per pane so a bullet or a
   // smashed window affects only that pane. 'broken' = shattered out: you see the dark cabin.
   const makeGlass = (cracked: FloatUniform | N, broken: FloatUniform | N, seeThrough = false, impact?: { hit: N; laminated: boolean | N }, wiper: boolean | N = false) => {
-    const glass = new THREE.MeshPhysicalNodeMaterial({ color: 0x0b0e10, metalness: 0.1, roughness: 0.05, clearcoat: physical ? 1 : 0, clearcoatRoughness: 0.02 });
+    const glass = new THREE.MeshPhysicalNodeMaterial({ color: 0x0b0e10, metalness: 0.1, roughness: 0.05, clearcoat: 0 });
     const p: N = positionLocal;
     const nz = (x: N): N => mx_noise_float(x);
     const wob: N = nz(p.mul(vec3(6, 0.8, 6))).mul(0.6);
@@ -1117,17 +1117,21 @@ function buildSet(q: Quality, o: { paint: number; paint2?: number; roof: 'paint'
     const lit: N = (mix(mix(tintC, color(0x5c6266), streak.mul(wet).mul(0.5)), color(0xa8aeb0), crazed.mul(0.75)) as N).mul(float(1).sub(burnt.mul(0.6)));
     glass.colorNode = mix(mix(lit, color(0x6a6356), clamp(film.mul(0.85), 0, 0.8)), color(0x050404), br);
     glass.roughnessNode = mix(mix(float(0.05), float(0.5), crazed.add(burnt).add(film.mul(0.6))), float(1), br);
-    glass.clearcoatNode = float(1).sub(br).mul(physical ? 1 : 0);
-    // the pane's surface is the clearcoat; the base under it is dust and tint, which hardly shine. With a full specular
-    // of its own at the film's roughness, a street lamp laid a broad white band down a dirty back window at night
-    if (physical) glass.specularIntensityNode = mix(float(0.03), float(0.6), crazed);
+    // The pane mirrors the car panorama (street, sky and lamp heads), not the scene's lights: a light's lobe can't be
+    // tighter than three's least roughness, so a street lamp drew a broad white band down the curved back window. What
+    // direct light is left on the surface is a faint glint. Cheaper too: no clearcoat per light.
+    if (physical) {
+      const mirror = lacquerLobe(float(1).sub(br).mul(1.9), mix(float(0.05), float(0.4), clamp(crazed.add(film.mul(0.35)), 0, 1)));
+      if (mirror) glass.emissiveNode = mirror;
+      glass.specularIntensityNode = mix(float(0.12), float(0.6), crazed);
+    }
     glass.metalnessNode = physical ? float(0) : mix(float(0.1), float(0), br);
     if (seeThrough) {
       // tinted, partly transparent so the cabin reads; cracked glass goes milky, shattered is open
       glass.transparent = true; glass.depthWrite = false;
       glass.opacityNode = mix(mix(mix(mix(float(0.58), float(0.9), (u.tint as N).mul(mix(float(1), float(0.3), lam))), float(0.9), clamp(film.mul(0.9), 0, 1)), float(0.88), (cracked as N)), float(0.0), br);
     }
-    withLodMask(glass); reflective(glass, physical ? 1.9 : 1.15); // (two surfaces' worth of reflection from the one lobe)
+    withLodMask(glass); reflective(glass, physical && vehEnv ? 0 : 1.15); // (the mirror above reads it instead)
     owned.push(glass);
     return glass;
   };
