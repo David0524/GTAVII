@@ -85,7 +85,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
   })() : shape1;
   const F = computeFields(model, shape);
   const ff = faceFrame(shape, F);
-  const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5 };
+  const ctx: GarmentCtx = { model, shape, F, outfit, lod, male: app.sex >= 0.5, noDrape: !!opts.mhHide && !(opts.keepSlots ?? []).some((s) => s === 1 || s === 3) };
   const mb = new MeshBuilder();
   const P = shape.pos;
   const gp = garmentPieces(ctx);
@@ -382,7 +382,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const k = sl ? sl[v] : 3, base = watch && k === 3 ? [0.05, 0.035, 0.025] as [number, number, number] : colour(k), m = mean.get(k)!, r0 = lum(v) / Math.max(0.02, m[0] / m[1]), r = r0 < 0.45 ? 1 : Math.min(1.3, Math.max(0.7, r0)); // far darker than its slot: a hole or gutter in the texture, not shading
       const denim = k === 2 && outfit.bottom.kind === 'jeans' && lod <= 1;
       const c: [number, number, number] = base ? [base[0] * r, base[1] * r, base[2] * r] : vc ? [s2l(vc[v * 3]), s2l(vc[v * 3 + 1]), s2l(vc[v * 3 + 2])] : [0.2, 0.2, 0.2];
-      for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+      for (let q = 0; q < 4; q++) { sj[q] = (fit.follow?.sj ?? g.sj)[v * 4 + q]; sw[q] = fit.follow ? fit.follow.sw[v * 4 + q] : g.sw[v * 4 + q] / 255; }
       mb.slot = k === 5 ? 5 : k;
       o = mb.vertex([fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]], [fit.nrm[v * 3], fit.nrm[v * 3 + 1], fit.nrm[v * 3 + 2]], sj, sw, { cA: c, cB: denim ? denimSeam(shape.joints, [fit.pos[v * 3], fit.pos[v * 3 + 1], fit.pos[v * 3 + 2]]) : c, m0: [denim ? 11 : 0, denim ? 0.0035 : 1, denim ? 0.9 : 0.8, 0], m1: [KIND.cloth, 0, 0.03, 0] });
       map.set(v, o); return o;
@@ -398,7 +398,7 @@ export function assemble(model: BodyModel, shape0: BodyShape, app: Appearance, o
       const cut = new Map<string, [number, number] | null>();
       for (let i = 0; i < idx.length; i += 3) for (let c = 0; c < 3; c++) { const a = idx[i + c], b = idx[i + (c + 1) % 3], x = id[a], y = id[b], s = x < y ? `${x},${y}` : `${y},${x}`; cut.set(s, cut.has(s) ? null : [a, b]); }
       const inn = new Map<number, number>(), T = 0.004;
-      const inner = (v: number) => { let o = inn.get(v); if (o === undefined) { const e = emit(v), p = mb.posAt(e), N = fit.nrm, k = sl ? sl[v] : 3; for (let q = 0; q < 4; q++) { sj[q] = g.sj[v * 4 + q]; sw[q] = g.sw[v * 4 + q] / 255; }
+      const inner = (v: number) => { let o = inn.get(v); if (o === undefined) { const e = emit(v), p = mb.posAt(e), N = fit.nrm, k = sl ? sl[v] : 3; for (let q = 0; q < 4; q++) { sj[q] = (fit.follow?.sj ?? g.sj)[v * 4 + q]; sw[q] = fit.follow ? fit.follow.sw[v * 4 + q] : g.sw[v * 4 + q] / 255; }
         const base = colour(k) ?? [0.2, 0.2, 0.2]; mb.slot = k; o = mb.vertex([p[0] - N[v * 3] * T, p[1] - N[v * 3 + 1] * T, p[2] - N[v * 3 + 2] * T], [-N[v * 3], -N[v * 3 + 1], -N[v * 3 + 2]], sj, sw, { cA: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], cB: [base[0] * 0.7, base[1] * 0.7, base[2] * 0.7], m0: [0, 1, 0.9, 0], m1: [KIND.cloth, 0, 0.03, 0] }); inn.set(v, o); } return o; };
       for (const e of cut.values()) { if (!e || g.role?.[e[0]] || (app.sex >= 0.5 && fit.pos[e[0] * 3 + 1] > shape.joints[JI.neck_01 * 3 + 1] - 0.2 && Math.abs(fit.pos[e[0] * 3] - shape.joints[JI.neck_01 * 3]) < 0.12) || (sl && (sl[e[0]] > 3 || sl[e[1]] > 3))) continue; const [a, b] = e; if (opts.kit.style?.skirt && (!sl || sl[a] === 2 || fit.pos[a * 3 + 1] < shape.joints[JI.pelvis * 3 + 1])) continue; /* a swinging skirt keeps its single edge */
         if (sl && sl[a] === 1 && fit.pos[a * 3 + 1] < shape.joints[JI.spine_01 * 3 + 1] + 0.06 && Math.abs(fit.pos[a * 3] - shape.joints[JI.pelvis * 3]) < 0.25) continue; /* a hem in or on the waistband */

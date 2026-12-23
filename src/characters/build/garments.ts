@@ -78,6 +78,8 @@ export interface GarmentCtx {
   model: BodyModel; shape: BodyShape; F: Fields; outfit: Outfit; lod: number;
   /** Men: the drape may shave small convex chest detail (never on a bust). */
   male?: boolean;
+  /** a kit replaces the top and the jacket: our own cloth's drape is not worked out (it was a fifth of a near person's build, thrown away) */
+  noDrape?: boolean;
 }
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -123,7 +125,7 @@ export function garmentPieces(ctx: GarmentCtx): { pieces: PieceSpec[]; trims: ((
   // Their base surface is a Taubin-smoothed copy of the torso (close LODs only; arms stay exact so cuffs cut cleanly).
   // Smoothing may only move cloth outwards (bridge hollows); convex shapes stay, so the shell
   // never sinks inside the body and skin can't show through.
-  const drape = ctx.lod <= 2 ? (() => {
+  const drape = ctx.lod <= 2 && !ctx.noDrape ? (() => {
     // at LOD 0 the shoulder caps (upper arm, armS < 0.45) are draped too: on the 7k body the sleeve head followed the deltoid
     // and the doctor's, guard's and bellhop's shoulders bulged like padded armour (oversight on board 116; ?shoulderdrape0)
     // (LOD 1 drapes as LOD 0 does now that it is cut from the same body LOD: on it the finer body printed its muscles through)
