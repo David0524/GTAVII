@@ -556,3 +556,13 @@ After M1 fails, "Carry on" leaves the mission `available`. `MissionRuntime.updat
 
 - **Patch:** `docs/requests/patches/44_piece_start.patch`, after 43. A side piece that belongs to a job begins at its own first step's place when it names one (Calloway's car in `collections_marked`).
 - **With narrative's content 94856d127** the mission gate is empty. When that content is merged, rewrite the list with `MISSION_DEBT=write`.
+
+## 2026-12-23: 45. Story rooms at their real doors; tackles; the rival cab
+
+- **Patch:** `docs/requests/patches/45_story_rooms_tackle.patch`, after 44. The stack merges cleanly with engine 1ac82792.
+- **Markers for rooms were in the wrong place.** The runtime read the written address, but interiors put each room at a real door. The two were up to 122 m apart (Royal Cafeteria), 67 m for Feld's loft, and 416 m for Carmen's flat in Penn South. The marker is now at the room's street door.
+- **The wrong room counted.** In M4 a diner at Feld's address passed as his ninth-floor loft, and the scene played there. A room this build has is now matched by its own id.
+- **interiors' file touched:** `Interiors.entrance(id)`, a new read-only method.
+- **Tackles:** the chases content marks `finish: "tackle"` now need gameplay's tackle (the context button). Tested headless only.
+- **Rival cab:** the race passes sim's `race: true` (96d01965). The older sim ignores it.
+- **`tests/storyRooms.test.ts`** checks every story room against the interiors index the game ships.
