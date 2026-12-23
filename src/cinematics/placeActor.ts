@@ -1,4 +1,4 @@
-/** Puts a cutscene actor's root on its mark for this frame: the ground under it, its facing, and its feet. */
+/** Puts a cutscene actor's root on its mark for this frame: the ground under it, its facing, and the plane its feet plant on. The legs of a walk are Character's (markVelocity). */
 import type * as THREE from 'three';
 type Ground = (x: number, z: number) => number;
 export interface Placed { ch: { object: THREE.Object3D; setLocomotion?(s: { velocity: [number, number, number]; grounded: boolean; heading: number; mode: string }): void }; /** its own floor's height, null: the street, undefined: not set yet */ floorY?: number | null }
@@ -7,9 +7,6 @@ export interface Placed { ch: { object: THREE.Object3D; setLocomotion?(s: { velo
 // Facing: engine heading 0 faces -Z; a Character's yaw 0 faces +Z (its rest pose), so yaw = heading + PI. The Character
 // turns smoothly toward its locomotion heading; a cutscene snaps it (a cut must not show a turn), so set both.
 export function placeActor(a: Placed, p: { x: number; y?: number; z: number; heading: number }, ground?: Ground) {
-  // a walk in a scene is the clip's, over a root the scene moves: to the character that is standing still, both feet planted,
-  // and they stayed behind on the pavement (Mayhew crossed 23rd St on folded legs). While the root moves, no foot is locked
-  const o = a.ch.object.position; if (Math.hypot(p.x - o.x, p.z - o.z) > 0.002) (a.ch as unknown as { resetFootLocks?(): void }).resetFootLocks?.();
   a.ch.object.position.set(p.x, p.y ?? ground?.(p.x, p.z) ?? a.ch.object.position.y, p.z);
   // a mark with its own floor (an upper storey, the office platform): the feet plant on that plane. The engine's ground
   // sampler rays down from street height + 2.5 m, so above that it found the street and foot IK dropped the pelvis its

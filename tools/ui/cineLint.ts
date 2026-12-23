@@ -31,6 +31,7 @@ function inWalls(scene: Cutscene): LintIssue[] {
   }
   return out;
 }
+const GAIT = /^(Walk|Walk_Formal|Walk_Carry|Jog_Fwd|Sprint)_Loop$/;
 /** A walk is 1 to 1.5 m/s, faces where it goes, and never needs a jog the script didn't ask for (characters, Dec 2026). */
 function walking(scene: Cutscene): LintIssue[] {
   const out: LintIssue[] = [], say = (shot: string, text: string) => out.push({ level: 'error', shot, rule: 'walk', text } as LintIssue);
@@ -39,6 +40,9 @@ function walking(scene: Cutscene): LintIssue[] {
     for (const l of legs(keys)) {
       if (clips.some((c) => /run|jog|sprint/i.test(c.clip ?? '')) && l.v < 5.5) continue;
       if (l.v > 2.05) say(s.id, `${who} covers ${l.d.toFixed(1)} m in ${(l.b.t - l.a.t).toFixed(1)} s from ${l.a.t} s (${l.v.toFixed(1)} m/s)`);
+      // the legs come from the gait clip he plays (Character walks a gait at the speed the marks move him); any other full-body clip slides
+      const mid = (l.a.t + l.b.t) / 2, at = clips.filter((c) => (c.t ?? 0) <= mid && !c.layer);
+      if (!clips.some((c) => (c.t ?? 0) <= mid && GAIT.test(c.clip ?? ''))) say(s.id, `${who} slides ${l.d.toFixed(1)} m on ${at[at.length - 1]?.clip ?? 'no clip'} from ${l.a.t} s`);
       if (l.off > 0.6) say(s.id, `${who} walks ${Math.round((l.off * 180) / Math.PI)} degrees off his path from ${l.a.t} s`);
     }
   }

@@ -291,7 +291,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         s5: { camera: { keys: fixCam([-463.45, r2(Y + 1.35), -620.3], dHead, 75, 4.9, [0.03, 0, 0]) }, actors: { delphine: D({ expr: [{ t: 0, name: 'smirk', w: 0.2, blend: 0.4 }] }), nick: N(nickDesk) } },
         // Nick sits: the desk between them in profile, for the first time level; hold two beats, then back to play
         s6: { cross: true, camera: { toGameplay: true, keys: [...fixCam([-461.85, r2(Y + 1.3), -620.4], [-464.2, r2(Y + 1.0), -620.4], 35, 4.2, [0, 0, 0.05]), { t: 5.2, pos: [0, 0, 0], look: [0, 0, 0] }] },
-          actors: { delphine: D(), nick: { ...N(nickChair, 'Sitting_Idle_Loop'), keys: [{ t: 0, x: nickDesk.at[0], y: Y, z: nickDesk.at[1], heading: r2(facing(nickDesk.at, del.at)) }, { t: 1.2, x: nickChair.at[0], y: Y, z: nickChair.at[1], heading: r2(facing(nickChair.at, del.at)) }], clips: [{ t: 0, clip: 'idle_relaxed', loop: true }, { t: 1.0, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }] } } },
+          actors: { delphine: D(), nick: { ...N(nickChair, 'Sitting_Idle_Loop'), keys: [{ t: 0, x: nickDesk.at[0], y: Y, z: nickDesk.at[1], heading: r2(facing(nickDesk.at, del.at)) }, { t: 1.2, x: nickChair.at[0], y: Y, z: nickChair.at[1], heading: r2(facing(nickChair.at, del.at)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }, { t: 1.0, clip: 'Sitting_Idle_Loop', blend: 0.4, loop: true }] } } },
       },
     };
   },
@@ -527,7 +527,7 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
           actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: door[0], y: Y, z: r2(door[1] + 0.6), heading: 0 }, { t: 3.6, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, teddy.at)) }], clips: [{ t: 0, clip: 'Walk_Carry_Loop', loop: true }, { t: 3.4, clip: 'Idle_Talking_Loop', blend: 0.4, loop: true }], lips: 'auto' } },
           cards: [{ t: 1, text: 'Hotel Corwin · 9:40 PM', style: 'lower', seconds: 2.6 }] },
         s2: { camera: { keys: shot('medium', prentiss, teddy, S, 40, 4.2, { push: 0.2 }) }, actors: { teddy: T(), odessa: O(), prentiss: P({ expr: [{ t: 0, name: 'smile', w: 0.9, blend: 0 }, { t: 0, name: 'brow_raise', w: 0.6, blend: 0 }] }) } },
-        s3: { durationSec: 2.5, camera: { keys: shot('close', teddy, prentiss, S, 85, 2.5, { subjectH: 1.22 }) }, actors: { teddy: T({ expr: [{ t: 0, name: 'lip_press', w: 0.3, blend: 0 }] }), odessa: O(), prentiss: P() } },
+        s3: { durationSec: 2.5, camera: { keys: shot('close', teddy, prentiss, S, 85, 2.5, { subjectH: 1.28 }) }, actors: { teddy: T({ expr: [{ t: 0, name: 'lip_press', w: 0.3, blend: 0 }] }), odessa: O(), prentiss: P() } },
         s4: { camera: { keys: shot('medium', prentiss, teddy, S, 50, 8.7) }, actors: { teddy: T(), odessa: O(), prentiss: P({ expr: [{ t: 0, name: 'smile', w: 0.6, blend: 0 }] }) } },
         // Odessa by the window, hat on, not turning her head
         s5: { camera: { keys: shot('close', odessa, window, S, 50, 3, { subjectH: 1.2, cover: 0.75 }) }, actors: { teddy: T(), odessa: O({ expr: [{ t: 0, name: 'lip_press', w: 0.5, blend: 0 }], look: [{ t: 0, at: [window.at[0], r2(Y + 1.3), window.at[1]], blend: 0 }] }), prentiss: P() } },
@@ -538,8 +538,8 @@ const SCENES: Record<string, () => Record<string, unknown>> = {
         // lid up against the grille), from the lobby side, the box frame-right and the room for the list on the left; Teddy
         // soft through the grille behind
         s7: { durationSec: 2.4, camera: { keys: fixCam([r2(ledge[0] + 0.85), r2(ledge[1] + 0.78), r2(ledge[2] + 0.85)], [r2(ledge[0] + 0.33), r2(ledge[1] + 0.16), r2(ledge[2] + 0.31)], 50, 2.4, [0, 0, 0.01]) } /* down into the open box from over Prentiss's shoulder. The look point stays above the counter top (Y + 1.05): inside it, the unblock pulls the lens onto the box */, actors: { teddy: T({ look: [{ t: 0, at: ledge, blend: 0 }] }), odessa: O(), prentiss: P() } },
-        s8a: { camera: { keys: shot('close', teddy, prentiss, S, 85, 3.6, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 1.6, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
-        s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2, { subjectH: 1.22 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
+        s8a: { camera: { keys: shot('close', teddy, prentiss, S, 85, 3.6, { subjectH: 1.28 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 1.6, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
+        s8b: { camera: { keys: shot('close', teddy, prentiss, S, 85, 4.2, { subjectH: 1.28 }) }, actors: { teddy: T({ ik: [{ t: 0.4, chain: 'hand_r', at: ledge, blend: 0.3 }, { t: 2, chain: 'hand_r', at: null, blend: 0.4 }] }), odessa: O(), prentiss: P() } },
         // Prentiss leaves; nobody moves until the door closes; then back to play behind the desk
         s9: { camera: { toGameplay: true, keys: [{ t: 0, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.2), door[1]], lensMm: 28, focusM: 5, fStop: 4 }, { t: 5, pos: [-285.7, r2(Y + 1.45), -679.7], look: [door[0], r2(Y + 1.2), door[1]], lensMm: 28, focusM: 5, fStop: 4 }] },
           actors: { teddy: T(), odessa: O(), prentiss: { keys: [{ t: 0, x: prentiss.at[0], y: Y, z: prentiss.at[1], heading: r2(facing(prentiss.at, door)) }, { t: 3.4, x: door[0], y: Y, z: r2(door[1] + 0.6), heading: r2(facing(prentiss.at, door)) }], clips: [{ t: 0, clip: 'Walk_Loop', loop: true }] } } },
