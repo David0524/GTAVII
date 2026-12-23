@@ -89,7 +89,7 @@
     {
       "id": "o3c",
       "type": "enter_interior",
-      "text": "Lisle's table, the Iron Gate",
+      "text": "Lisle at Nick's table, the Iron Gate",
       "marker": "interior.iron_gate",
       "if": "flag.ledger_kept"
     },

@@ -86,7 +86,7 @@
     {
       "id": "o6",
       "type": "dialogue",
-      "text": "Call Eleni from the booth",
+      "text": "Call Eleni from a phone booth",
       "script": "dlg.m20_eleni_call"
     }
   ],
