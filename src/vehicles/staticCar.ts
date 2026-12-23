@@ -6,6 +6,8 @@ import type { ModelSpec } from './gen/spec';
 import { createMaterialSet, sharesMaterials, type Quality } from './gen/materials';
 import { bindTex, sharedPlateMaterial } from './gen/objTex';
 import { wearShape } from './wearShape';
+import { fixedMeshes, VEH_ONE } from './oneMesh';
+import { SignSheet, signsOf } from './signSheet';
 import { buildDecals } from './gen/decals';
 import { drawPlate } from './gen/decals';
 
@@ -71,7 +73,12 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   const car = new THREE.Group();
   root.add(car);
   const mesh = (geo: THREE.BufferGeometry | null, arr = mats.array) => { if (!geo) return null; const m = new THREE.Mesh(geo, arr); m.castShadow = true; m.receiveShadow = true; car.add(m); return m; };
-  const own: THREE.BufferGeometry[] = [];
+  const own: { dispose(): void }[] = [];
+  if (o.merged && VEH_ONE) { // the detailed cars' own mesh and shaders (oneMesh.ts)
+    const f = fixedMeshes(g, mats.joined, spec.tireW + 0.04);
+    car.add(f.mesh, f.shadow); own.push(f);
+    return finish(scene, root, car, spec, g, v, pose, o, mats, own);
+  }
   if (o.merged) {
     const panels = [g.body, g.bumperF, g.bumperR, g.steering?.geo ?? null, g.trunkLid?.geo ?? null, g.hood, ...g.doors.map((d) => d.geo)]
       .filter((x): x is THREE.BufferGeometry => !!x).map((geo) => ({ geo }));
@@ -133,7 +140,7 @@ export function createStaticCar(scene: THREE.Object3D, modelId: string, pose: { 
   return finish(scene, root, car, spec, g, v, pose, o, mats, own);
 }
 
-function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: THREE.BufferGeometry[]) {
+function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec: ModelSpec, g: GeneratedModel, v: Variant, pose: { x: number; y: number; z: number; yaw: number }, o: StaticCarOptions, mats: ReturnType<typeof createMaterialSet>, own: { dispose(): void }[]) {
   // lettering and plates
   const shared = !!o.share && sharesMaterials(o.quality ?? 'high');
   mats.bind(root); // shared sets: this car's values (no-op for its own set)
@@ -144,6 +151,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
   const plateMat = shared ? sharedPlateMaterial() : new THREE.MeshStandardNodeMaterial({ map: plateTex, roughness: 0.5, metalness: 0.2 });
   const plateGeos: THREE.BufferGeometry[] = [];
   if (!o.showroom) for (const p of g.plates) { const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.305, 0.152), plateMat); plateGeos.push(pm.geometry); pm.position.set(...p.pos); pm.lookAt(p.pos[0] + p.normal[0], p.pos[1] + p.normal[1], p.pos[2] + p.normal[2]); if (shared) bindTex(pm, plateTex); car.add(pm); }
+  const sheet = shared && o.merged && VEH_ONE ? SignSheet.make(root, car, signsOf(car)) : null;
   // the model's origin is the ground under it; the body's underside sits at sillY - 0.08
   const underside = spec.sillY - 0.08;
   root.position.set(pose.x, o.onGround ? pose.y : pose.y - underside, pose.z);
@@ -158,6 +166,7 @@ function finish(scene: THREE.Object3D, root: THREE.Group, car: THREE.Group, spec
       root.traverse((c) => c.dispatchEvent({ type: 'dispose' } as never));
       decals.dispose(); mats.dispose(); plateTex.dispose(); if (!shared) plateMat.dispose(); for (const pg of plateGeos) pg.dispose();
       for (const x of own) x.dispose();
+      sheet?.dispose();
       car.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && (m.geometry.type === 'CylinderGeometry' || m.geometry.userData.flatTyre)) m.geometry.dispose(); });
     },
   };

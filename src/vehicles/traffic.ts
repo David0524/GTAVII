@@ -1,3 +1,4 @@
+import { SHADOW_ONLY_LAYER } from './shadowLayer';
 import * as THREE from 'three/webgpu';
 import { SLOTS, type Slot } from './gen/builder';
 import { trafficSlotColor, sharesMaterials, reflective, vehicleSkyNode, type Quality } from './gen/materials';
@@ -809,7 +810,7 @@ function upload(a: THREE.BufferAttribute, n: number) {
  * The layer only shadow cameras see: engine's SHADOW_ONLY_LAYER (render/warmup.ts, fa0de6a8; = 30). Every cascade
  * (and the single sun map) enables 0 and 30 from its first shadowed frame; no other camera sees 30.
  */
-export const SHADOW_ONLY_LAYER = 30;
+export { SHADOW_ONLY_LAYER };
 /** Inside this distance (m) a near-band car casts with its own LOD1 shape (oversight gate: contact shadows within ~8 m). */
 const CAST_NEAR = 15;
 /** The lamp bits plus a delivery stop's open rear (both change what the instance draws). */

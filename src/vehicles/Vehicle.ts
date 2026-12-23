@@ -17,6 +17,8 @@ import { ZONES, type Zone } from './gen/morphs';
 import { SLOTS, partialNormals, pw } from './gen/builder';
 import { TRUCK_CAB } from './gen/body';
 import { FadeLOD } from './fadeLod';
+import { OneMesh, VEH_ONE } from './oneMesh';
+import { SignSheet, signsOf } from './signSheet';
 import { shardsFor } from './shards';
 import { shadowBake, groundPlane, shadowMaterial, headPoolGeometry, rearPoolGeometry, groundLightMats, groundLightLevel, streakMaterials, streakGeometry, wetAt, type LightCandidate, type Lightable } from './lighting';
 import { CLASS_MODELS, PROPOSED_CLASS_MODELS } from './registry';
@@ -231,6 +233,9 @@ export class Vehicle implements Lightable {
   private bodyMesh: THREE.Mesh;
   private hoodPivot: THREE.Group | null = null;
   private hoodAngle = 0;
+  /** Draws the detailed car's parts as one mesh (null with `?vehone=0`). */
+  private one: OneMesh | null = null;
+  private signs: SignSheet | null = null;
   private wheelObjs: { lod: THREE.LOD; pivot: THREE.Object3D; spin: THREE.Object3D }[] = [];
   private beaconMat: THREE.MeshStandardNodeMaterial | null = null;
   private beaconMesh: THREE.Mesh | null = null;
@@ -448,7 +453,7 @@ export class Vehicle implements Lightable {
     }
     // bullet holes (instanced dark discs in body space)
     this.holes = new THREE.InstancedMesh(new THREE.CircleGeometry(0.012, 6), this.sharedOneOffs ? sharedHolesMaterial() : new THREE.MeshBasicNodeMaterial({ color: 0x0c0a09, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), MAX_HOLES);
-    this.holes.count = 0; this.holes.frustumCulled = false;
+    this.holes.count = 0; this.holes.frustumCulled = false; this.holes.visible = false;
     lod0.add(this.holes);
     // ---- LOD1 / LOD2
     const lod1 = new THREE.Mesh(g1.body, opaque);
@@ -506,6 +511,19 @@ export class Vehicle implements Lightable {
       pivot.position.set(w.x, w.y, w.z);
       this.object.add(pivot);
       this.wheelObjs.push({ lod: wl, pivot, spin });
+    }
+
+    // ---- one mesh for the detailed car (oneMesh.ts): the part meshes above stop drawing, their state still rules
+    if (VEH_ONE) {
+      const parts = new Map<string, THREE.Mesh>([['body', this.bodyMesh]]);
+      for (const [n, p] of Object.entries(this.parts)) if (p) parts.set(n, p.mesh);
+      if (this.steerMesh) parts.set('steering', this.steerMesh);
+      this.wheelObjs.forEach((o, i) => { (o.lod as FadeLOD).anchor = this.lod; o.lod.levels[0].object.children.forEach((m, k) => parts.set(`wheel${i}.${k}`, m as THREE.Mesh)); });
+      this.one = new OneMesh(this.object, lod0, parts, this.mats.joined);
+      this.one.setZones(this.dmgW);
+      this.one.setModel(g0);
+      this.one.setPanel(this.mismatchPart);
+      if (this.sharedOneOffs) this.signs = SignSheet.make(this.object, lod0, signsOf(this.object));
     }
 
     // ---- effects in world space
@@ -844,9 +862,9 @@ export class Vehicle implements Lightable {
     const p = this.doors.length ? this.parts[this.doors[0].name] : this.parts.hood;
     if (!p) return;
     const arr = this.mats.array.slice(); arr[SLOTS.indexOf('paint')] = this.mats.extraPaint(this.variant.paint);
-    p.mesh.material = arr; this.mismatchPart = p.mesh;
+    p.mesh.material = arr; this.mismatchPart = p.mesh; this.one?.setPanel(p.mesh);
   }
-  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; } }
+  respray(hex: number | null) { this.paint = hex; this.mats.setPaint(hex ?? this.variant.paint); if (this.mismatchPart) { this.mismatchPart.material = this.mats.array; this.mismatchPart = null; this.one?.setPanel(null); } }
   /** Garage service: new shocks/tyres/brakes etc. Pass the parts to renew (default all wear items). */
   service(parts: (keyof Omit<Condition, 'mileage' | 'tyreType'>)[] = ['shocks', 'tyres', 'alignment', 'brakes', 'engine', 'radiator', 'battery']) {
     for (const p of parts) (this.condition as unknown as Record<string, number>)[p] = 0;
@@ -951,7 +969,7 @@ export class Vehicle implements Lightable {
     const m = new THREE.Matrix4().lookAt(new THREE.Vector3(), n, new THREE.Vector3(0, 1, 0));
     m.setPosition(lp.x + n.x * 0.004, lp.y + n.y * 0.004, lp.z + n.z * 0.004);
     this.holes.setMatrixAt(i, m);
-    this.holes.count = Math.min(MAX_HOLES, this.holeN);
+    this.holes.count = Math.min(MAX_HOLES, this.holeN); this.holes.visible = true;
     this.holes.instanceMatrix.needsUpdate = true;
   }
 
@@ -999,7 +1017,7 @@ export class Vehicle implements Lightable {
     this.engine.coolant = 1;
     this.mats.u.burnt.value = 0; this.mats.u.cracked.value = 0;
     this.chipSlots = []; this.syncChips();
-    this.holes.count = 0; this.holeN = 0;
+    this.holes.count = 0; this.holeN = 0; this.holes.visible = false;
     this.dropDentGeo(true);
     this.dentLog.length = 0;
     this.dentJobs.length = 0; deforming.delete(this);
@@ -1647,6 +1665,7 @@ export class Vehicle implements Lightable {
       const lvl = o.lod.levels[0].object;
       lvl.traverse((m) => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).geometry = w.side > 0 ? g.wheelR : g.wheelL; });
     });
+    this.one?.setModel(g);
     // re-apply the dents to the new mesh through the same frame-spread queue (a swap mid-pile-up must not
     // replay every dent in one frame)
     this.dentJobs = this.dentLog.map((op) => ({ op, stage: 0, moved: null }));
@@ -1682,6 +1701,7 @@ export class Vehicle implements Lightable {
   /** A hero swap is being staged (updateHeroRing stages one car at a time). */
   get heroStaging() { return !!this.heroStage; }
   private stageHero(g: GeneratedModel): boolean {
+    if (this.one) return true; // the joined hero mesh has the same layout and materials: nothing to build
     let s = this.heroStage;
     if (s && s.model !== g) { this.endHeroStage(); s = null; }
     if (!s) {
@@ -1733,7 +1753,8 @@ export class Vehicle implements Lightable {
     // every mesh drawing one of the asset's morphed panels (body, hood, bumpers, doors, deck lid), wherever it hangs
     const l = this.asset.lod0;
     const panels = new Set([l.body, l.hood, l.bumperF, l.bumperR, l.trunkLid?.geo, ...l.doors.map((d) => d.geo)].filter(Boolean));
-    this.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && panels.has(m.geometry)) { m.geometry = proxy(m.geometry); m.updateMorphTargets(); } });
+    this.one?.useProxy();
+    this.object.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.layers.mask && panels.has(m.geometry)) { m.geometry = proxy(m.geometry); m.updateMorphTargets(); } });
   }
   private parts: Record<string, { mesh: THREE.Mesh; holder: THREE.Object3D; body: RAPIER.RigidBody | null; sag: number } | undefined> = {};
   /** Doors (LOD0 passenger cars): open amount 0..1 (1 = ~70°), animated toward `target`. */
@@ -2172,10 +2193,11 @@ export class Vehicle implements Lightable {
     this.object.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
     this.ground.traverse((o) => o.dispatchEvent({ type: 'dispose' } as never));
     const releaseShared = () => { if (this.hero) { releaseHero(this.hero); this.hero = null; } if (this.holdsAsset) { this.holdsAsset = false; releaseAsset(this.asset); } };
-    if (keepGpu) { releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
+    if (keepGpu) { this.one?.dispose(); releaseShared(); this.physics.dispose(); this.listeners.clear(); return; }
     this.shadowMesh.geometry.dispose(); this.shadowMat?.dispose();
     this.headPool.geometry.dispose(); this.rearPool.geometry.dispose();
     this.dropDentGeo(false);
+    this.one?.dispose(); this.signs?.dispose();
     this.smoke.dispose(); this.fire.dispose(); this.sparks.dispose();
     this.decals.dispose();
     this.mats.dispose();
